@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.032">
+<meta name="app-version" content="2.7.033">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -26167,6 +26167,11 @@ function addDrag(el, siblingsArray, id, acceptsCrossDrag, folderForInto){
     if(!unlockedDrag){ e.preventDefault(); return; }
     dragCtx = {siblingsArray, id};
     e.dataTransfer.effectAllowed = "move";
+    // Something in the drag, or WebKitGTK (the Linux app) offers the drop to
+    // no one: the row moved with the pointer but nothing below showed where
+    // it would land, and nothing took it (kr37's T470, 28 Nov 2026; Firefox
+    // and the other apps never needed it). The name, as text (2.7.033).
+    try{ const n = siblingsArray.find(x=> x.id === id); e.dataTransfer.setData("text/plain", (n && n.name) || ""); }catch(err){}
     // Under the app's CSS zoom (transform:scale), the browser's default drag
     // image can end up positioned inconsistently relative to the pointer —
     // reported symptom: a row grabbed near its bottom edge visually hovers
@@ -26726,6 +26731,8 @@ function wireDragSource(rowEl, opts){
       dragSource = { pane: opts.pane, sourceArray: opts.sourceArray, ids: [opts.itemId] };
       if(opts.template && opts.template.kind==="track") addTrackDragOut(e, opts.template.refId);
     }
+    // Something in every drag, for WebKitGTK (2.7.033; see column A's).
+    try{ if(!e.dataTransfer.types || !e.dataTransfer.types.length) e.dataTransfer.setData("text/plain", (opts.template && opts.template.name) || ""); }catch(err){}
     e.dataTransfer.effectAllowed = "copyMove";
     e.stopPropagation();
   });
