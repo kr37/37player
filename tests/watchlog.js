@@ -21,8 +21,8 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   await p.evaluateOnNewDocument((shell)=>{
     window.__noAutoConverter = true; window.__fakeShellNoPlace = true; window.__diskBlobMin = 1048576;
     if(!sessionStorage.getItem('watchOnce')){ sessionStorage.setItem('watchOnce', '1');
-      window.__fakeWatch = {stalls: [{at: Date.UTC(2026, 10, 16, 13, 22, 40), ms: 31200, focused: true}, {at: Date.UTC(2026, 10, 16, 13, 30, 0), ms: 4100, focused: false}],
-        last_session: {started: Date.UTC(2026, 10, 16, 11, 40), alive: Date.UTC(2026, 10, 16, 13, 23, 30), version: '2.5.3', panic: 'called `Option::unwrap()` on a `None` value (src/files.rs:88)'}}; }
+      window.__fakeWatch = {stalls: [{at: Date.UTC(2026, 10, 16, 13, 22, 40), ms: 31200, focused: true}, {at: Date.UTC(2026, 10, 16, 13, 30, 0), ms: 4100, focused: false}], page_ended: [Date.UTC(2026, 10, 16, 13, 31, 5)], page_silences: [{at: Date.UTC(2026, 10, 16, 13, 40, 0), ms: 95000}],
+        last_session: {started: Date.UTC(2026, 10, 16, 11, 40), alive: Date.UTC(2026, 10, 16, 13, 23, 30), version: '2.5.3', panic: 'called `Option::unwrap()` on a `None` value (src/files.rs:88)', page_silent_since: Date.UTC(2026, 10, 16, 13, 21, 0), main_stalled_since: Date.UTC(2026, 10, 16, 13, 22, 40)}}; }
     (0, eval)(shell);
   }, SHELL);
   await p.goto(APP, {waitUntil: 'domcontentloaded'});
@@ -34,6 +34,9 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   let L = await log(p);
   ok(/37 Player didn't close normally last time \(app 2\.5\.3, last seen running at .+\); it stopped on an error: called `Option::unwrap\(\)` on a `None` value \(src\/files\.rs:88\)/.test(L), 'the last session ending unexpectedly, with the error, is in the playback log');
   ok(/the app's window didn't respond for 31 s, from \S+/.test(L) && /didn't respond for 4 s, from .+ \(in the background\)/.test(L), 'and each time the window didn\'t respond, in front or in the background');
+  ok(/; its page had stopped answering the app since .+; its window had stopped answering since /.test(L), 'when it froze: the page\'s silence and the window\'s hang, from running.json (shell 2.7.3)');
+  ok(/the page didn't answer the app for 95 s, from /.test(L), 'a silence that ended, when the page answers again');
+  ok(/the window's page stopped at .+? \(its process crashed or the system ended it, perhaps for memory\); the app reloaded it/.test(L), 'the page\'s process ending (shell 2.7.2) is in the playback log');
   ok(!/this start was a reload/.test(L), 'a fresh start isn\'t called a reload');
   // Asked again 20 s later: nothing new, so nothing more.
   const n1 = (L.match(/didn't respond/g) || []).length;
@@ -53,5 +56,24 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   await p.reload({waitUntil: 'domcontentloaded'}); await sleep(3000);
   L = await log(p);
   ok(/37 Player opened \(2\.5\.\d+\) —\n?[^\n]*this start was a reload of the window/.test(L) || /this start was a reload of the window/.test(L), 'a reload of the window says so');
+  // The page says when it may sleep (2.7.016, shell 2.7.10): hidden and
+  // playing nothing; at once when that changes, not only every 20 s.
+  const told = ()=> p.evaluate(()=> (window.__fakeWatchAsks || []).slice(-1)[0]);
+  ok(await told() === false, 'on screen: it doesn\'t say it may sleep');
+  await p.evaluate(()=>{ window.__hiddenNow = true; Object.defineProperty(document, 'visibilityState', {configurable: true, get: ()=> window.__hiddenNow ? 'hidden' : 'visible'}); document.dispatchEvent(new Event('visibilitychange')); });
+  await sleep(1200);
+  ok(await told() === true, 'hidden and playing nothing: it says so at once');
+  await p.evaluate(()=>{ window.__hiddenNow = false; document.dispatchEvent(new Event('visibilitychange')); });
+  await sleep(1200);
+  ok(await told() === false, 'back on screen: said at once');
+  // Closed with its X while the page wasn't answering (shell 2.7.12, page
+  // 2.7.025; kr37's T470): the shell keeps it, and the next start says so,
+  // with the window's stalls nobody took. Not "didn't close normally".
+  await p.evaluate(()=>{ window.__fakeWatch = {stalls: [], last_session: {started: Date.UTC(2026, 10, 26, 21, 20), alive: Date.UTC(2026, 10, 26, 21, 29, 40), version: '2.7.12', closed: Date.UTC(2026, 10, 26, 21, 29, 40), page_silent_since: Date.UTC(2026, 10, 26, 21, 27, 10), stalls: [{at: Date.UTC(2026, 10, 26, 21, 27, 30), ms: 12000, focused: true}]}}; });
+  await sleep(21500);
+  L = await log(p);
+  ok(/37 Player was closed at .+ \(app 2\.7\.12\) while its page wasn't answering the app, since /.test(L), 'a close while the page wasn\'t answering is said at the next start');
+  ok(/before that close, the app's window didn't respond for 12 s, from /.test(L), 'with the window\'s stalls nobody took');
+  ok((L.match(/didn't close normally/g) || []).length === 1, 'and it isn\'t called "didn\'t close normally"');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();
