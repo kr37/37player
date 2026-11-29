@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.038">
+<meta name="app-version" content="2.7.039">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3854,9 +3854,11 @@ async function desktopImportFolder(){
 async function desktopImportFolderSteps(){
   const rid = "in-" + LIBRARY_ID + "-" + uid().slice(0, 8);
   let path;
+  playLog("import: the app's folder chooser opened");
   try{ path = await desktopInvoke("fs_root_choose", {id: rid, title: t("placeChooseTitle")}); }
-  catch(err){ alert(t("desktopFindFailed", {error: (err && err.message) || String(err)})); return; }
+  catch(err){ playLog("import: the app's folder chooser failed"); alert(t("desktopFindFailed", {error: (err && err.message) || String(err)})); return; }
   desktopRootsCache = null;
+  playLog("import: " + (path ? "a folder chosen" : "nothing chosen") + " (the app's folder chooser)");
   if(!path) return;
   let info = {path, other_drive: false};
   try{ info = await desktopInvoke("fs_root_info", {id: rid}); }catch(err){}
@@ -27776,19 +27778,20 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
       e.preventDefault(); e.stopPropagation();
       const inp = document.createElement("input");
       inp.type="file"; inp.accept=IMPORT_ACCEPT; inp.multiple=true;
-      inp.addEventListener("change", ()=> importFiles(inp.files, pl));
-      inp.click();
+      inp.addEventListener("change", ()=>{ importPickLog("files for a playlist", inp.files.length); importFiles(inp.files, pl); });
+      importPickerOpen(inp, "files for a playlist");
     });
     dz.querySelector("#dzChooseFolder").addEventListener("click",(e)=>{
       e.preventDefault(); e.stopPropagation();
       const inp = document.createElement("input");
       inp.type="file"; inp.webkitdirectory = true; inp.directory = true; inp.multiple = true;
       inp.addEventListener("change", ()=>{
+        importPickLog("a folder for a playlist", inp.files.length);
         const candidates = Array.from(inp.files).filter(f=> isImportableAudioFile(f));
         if(!candidates.length){ alert(t("alertNoAudioFound")); return; }
         confirmLargeImport(candidates.length, ()=> importFiles(inp.files, pl));
       });
-      inp.click();
+      importPickerOpen(inp, "a folder for a playlist");
     });
     dz.addEventListener("dragover",(e)=>{ if(!crossDragItems){ e.preventDefault(); dz.classList.add("over"); } });
     dz.addEventListener("dragleave",()=> dz.classList.remove("over"));
@@ -28262,12 +28265,12 @@ function renderPlayer(){
       dz.addEventListener("click", ()=>{
         const inp = document.createElement("input");
         inp.type="file"; inp.accept=IMPORT_ACCEPT; inp.multiple=true;
-        inp.addEventListener("change", ()=> importFiles(inp.files, browsedPl));
-        inp.click();
+        inp.addEventListener("change", ()=>{ importPickLog("files for a playlist", inp.files.length); importFiles(inp.files, browsedPl); });
+        importPickerOpen(inp, "files for a playlist");
       });
       dz.addEventListener("dragover",(e)=>{ e.preventDefault(); dz.classList.add("over"); });
       dz.addEventListener("dragleave",()=> dz.classList.remove("over"));
-      dz.addEventListener("drop",(e)=>{ e.preventDefault(); dz.classList.remove("over"); takeDrop(e.dataTransfer).then(files=> importFiles(files, browsedPl, null, true)); });
+      dz.addEventListener("drop",(e)=>{ e.preventDefault(); dz.classList.remove("over"); takeDrop(e.dataTransfer).then(files=>{ playLog("import: " + files.length + " dropped on a playlist"); importFiles(files, browsedPl, null, true); }); });
       scroll.appendChild(dz);
     }
   } else {
@@ -43942,16 +43945,34 @@ function openImportExportDialog(){
   document.getElementById("ieExport").addEventListener("click", ()=>{ closeModal(); openExportDialog(); });
   // An ordinary folder input, not the Chrome-only folder picker, so a backup
   // folder or an unzipped native archive can be restored in any browser.
-  document.getElementById("ieRestoreFolder").addEventListener("click", ()=>{ closeModal(); document.getElementById("restoreFolderInput").click(); });
+  document.getElementById("ieRestoreFolder").addEventListener("click", ()=>{ closeModal(); importPickerOpen(document.getElementById("restoreFolderInput"), "a backup folder"); });
   document.getElementById("ieShared").addEventListener("click", ()=>{ closeModal(); openSharedSettings(); });
+}
+// Import's file pickers write what happened to the playback log (2.7.039):
+// that one opened, and how many files came back, or that none did. A choice
+// that seemed to vanish (report 2026-11-29-145201-828c22: Import → Files did
+// nothing, then worked on a second try) can then be told apart: a press that
+// missed (no "opened"), a choice that never came back ("opened" and nothing
+// after), or one that came back and went no further. Counts only, never file
+// names. "Nothing chosen" needs the picker's cancel event (Safari 16.4,
+// Chrome 113, Firefox 91); without it, an "opened" line with nothing after
+// it is the sign. Drops and pastes are logged as they arrive.
+function importPickLog(what, n){
+  playLog("import: " + (n ? n.toLocaleString() + " file" + (n === 1 ? "" : "s") + " chosen" : "nothing chosen") + " (" + what + ")");
+}
+function importPickerOpen(inp, what){
+  playLog("import: the picker for " + what + " opened");
+  inp.dataset.what = what;
+  if(!inp.dataset.cancelLog){ inp.dataset.cancelLog = "1"; inp.addEventListener("cancel", ()=> importPickLog(inp.dataset.what, 0)); }
+  inp.click();
 }
 // One or a few audio files, through the same review as a folder (files
 // already in the library found, same-name files to choose about…).
 function pickAudioFilesForImport(){
   const inp = document.createElement("input");
   inp.type = "file"; inp.multiple = true; inp.accept = IMPORT_ACCEPT;
-  inp.addEventListener("change", ()=>{ const files = Array.from(inp.files || []); if(files.length) bulkImportFolder(files); });
-  inp.click();
+  inp.addEventListener("change", ()=>{ const files = Array.from(inp.files || []); importPickLog("files", files.length); if(files.length) bulkImportFolder(files); });
+  importPickerOpen(inp, "files");
 }
 (function(){
   const lib = document.getElementById("libraryScreen");
@@ -43962,6 +43983,7 @@ function pickAudioFilesForImport(){
     e.preventDefault(); lib.classList.remove("file-drop-hover");
     takeDrop(e.dataTransfer).then(all=>{
       const files = all.filter(f=> isImportableAudioFile(f) || /\.(m3u8?|xspf|jpe?g|png)$/i.test(f.name));
+      playLog("import: " + all.length + " dropped on the Library, " + files.length + " of them usable");
       if(!files.length){ alert(t("alertNoAudioFound")); return; }
       bulkImportFolder(files);
     });
@@ -43994,6 +44016,7 @@ document.addEventListener("paste", (e)=>{
     return;
   }
   e.preventDefault();
+  playLog("import: " + files.length + " pasted");
   if(appMode === "library") return bulkImportFolder(files);
   const pl = editingPlaylistId ? (findNode(editingPlaylistId)||{}).node : null;
   if(!pl) return;
@@ -44011,8 +44034,8 @@ async function openImportChoice(){
     {label: t("cancel"), value:null},
   ]);
   if(choice==="files") return pickAudioFilesForImport();
-  if(choice==="zip") document.getElementById("importFile").click();
-  else if(choice==="folder"){ if(STORAGE_KIND === "desktop") desktopImportFolder(); else document.getElementById("bulkFolderInput").click(); }
+  if(choice==="zip") importPickerOpen(document.getElementById("importFile"), "a zip file");
+  else if(choice==="folder"){ if(STORAGE_KIND === "desktop") desktopImportFolder(); else importPickerOpen(document.getElementById("bulkFolderInput"), "a folder"); }
 }
 document.getElementById("btnImportExport").addEventListener("click", openImportExportDialog);
 
@@ -44895,7 +44918,7 @@ async function openLibraryRecovery(){
       if(backupPermission!=="granted") await requestBackupPermission();
       if(backupPermission==="granted") await restoreFromBackupHandle(backupInfo.handle, null);
     } else if(choice==="pick"){
-      document.getElementById("restoreFolderInput").click();
+      importPickerOpen(document.getElementById("restoreFolderInput"), "a backup folder");
     } else if(choice==="rebuild"){
       libraryUnreadable = null; forceLibraryWrite = true;
       if(backupInfo.handle){ backupInfo.heldAfterRecovery = true; await saveBackupInfo(); }
@@ -45235,6 +45258,7 @@ async function restoreFromFileList(fileList){
 // picking the same folder again fires 'change'.
 document.getElementById("restoreFolderInput").addEventListener("change", async (e)=>{
   const files = Array.from(e.target.files || []);
+  importPickLog(e.target.dataset.what || "a backup folder", files.length);
   e.target.value = "";
   if(!files.length){ alert(t("folderEmptyOrBlocked")); return; }
   if(!(await filesReadableOrSay(files))) return;
@@ -46044,7 +46068,7 @@ async function restoreFromEntry(e){
       {label: t("cancel"), value: null},
     ]);
     if(c === "folder") return chooseBackupFolder();
-    if(c === "files") return document.getElementById("importFile").click();
+    if(c === "files") return importPickerOpen(document.getElementById("importFile"), "a backup's files");
   }
 }
 // Settings → Backups: the switch.
@@ -46656,6 +46680,7 @@ async function parseZipBundle(file){
 
 document.getElementById("bulkFolderInput").addEventListener("change", async (e)=>{
   const files = Array.from(e.target.files || []); // copied before clearing — see restoreFolderInput above
+  importPickLog(e.target.dataset.what || "a folder", files.length);
   e.target.value = ""; // so picking the same folder again still fires 'change'
   if(!files.length){ alert(t("folderEmptyOrBlocked")); return; }
   // Something on screen at once — a big folder (a Downloads folder, say) can
@@ -46670,6 +46695,7 @@ document.getElementById("bulkFolderInput").addEventListener("change", async (e)=
   if(readable.length) await bulkImportFolder(readable);
 });
 document.getElementById("importFile").addEventListener("change", async (e)=>{
+  importPickLog(e.target.dataset.what || "a zip file", (e.target.files || []).length);
   const file = e.target.files[0];
   if(!file) return;
   if(e.target.files.length > 1){ const all = [...e.target.files]; e.target.value = ""; return restoreFromBackupZips(all); }
