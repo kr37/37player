@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.000">
+<meta name="app-version" content="2.8.001">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -37557,12 +37557,19 @@ function hookInLoadedPlayers(gesture){
 // isn't hooked in, is held (paused before any sound): the engine is asked
 // to start (a play from outside the window, a media key or Now Playing, may
 // be enough for the browser), and once it runs the player is hooked in and
-// plays, from the same spot. If it isn't running within a moment and a
-// half, the player stays paused and says one click in the window is
+// plays, from the same spot. If it isn't running within three seconds
+// (LEVEL_HOLD_MS), the player stays paused and says one click in the window is
 // needed: a quiet track is never played at the wrong level. (If hooking in
 // itself fails, which shouldn't happen, the track plays as it is and the
 // playback log says so, rather than never playing.)
 const levelHeld = new WeakSet();
+// How long a play is held for the engine to start before the page gives up
+// and asks for a click (2.8.001; 1.5 s before): Firefox on GitHub's test
+// machine started it in just over 1.5 s, the hold gave up, and the track
+// stayed paused though the engine was running a moment later (hookin.js).
+// A slow computer may be as slow; giving up costs the play itself, while
+// the longer wait matters only when the engine is slow or can't start.
+const LEVEL_HOLD_MS = 3000;
 function guardLevelOnPlay(el){
   if(!el || el._levelGuard) return;
   el._levelGuard = true;
@@ -37588,7 +37595,7 @@ function guardLevelOnPlay(el){
         else go();
         return;
       }
-      if(Date.now() - started > 1500){
+      if(Date.now() - started > LEVEL_HOLD_MS){
         levelHeld.delete(el);
         if(el === audioEl) playLog("“" + name + "” waits for a click in the window: evening out needs the sound engine, which hasn't started");
         showToast(t("levelNeedsClick"));

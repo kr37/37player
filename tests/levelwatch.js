@@ -36,8 +36,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(before.routed && before.state === 'running' && !before.paused, 'a turned-up track plays through Web Audio (' + JSON.stringify(before) + ')');
   // Suspended, and the first attempt to start it again does nothing (as
   // WebKit's "interrupted" went unanswered): only the watch can bring it back.
-  await p.evaluate(()=>{ const ctx = window.__lvl().ctx, real = ctx.resume.bind(ctx); let n = 0; ctx.resume = ()=>{ n++; return n === 1 ? Promise.resolve() : real(); }; return ctx.suspend(); }); await sleep(300);
-  ok(await p.evaluate(()=> window.__lvl().ctx.state) === 'suspended', 'the context stopped while it plays (as the big import did)');
+  // (Its state read as the suspend ends: 300 ms later the page's watch, once a second, may have started it again already.)
+  const stopped = await p.evaluate(async()=>{ const ctx = window.__lvl().ctx, real = ctx.resume.bind(ctx); let n = 0; ctx.resume = ()=>{ n++; return n === 1 ? Promise.resolve() : real(); }; await ctx.suspend(); return ctx.state; });
+  ok(stopped === 'suspended', 'the context stopped while it plays (as the big import did)');
   await sleep(2500);
   const after = await p.evaluate(()=> ({state: window.__lvl().ctx.state, paused: window.__aud().paused, log: window.__log().join('\n')}));
   ok(after.state === 'running' && !after.paused, 'within a couple of seconds it runs again (' + after.state + ')');
