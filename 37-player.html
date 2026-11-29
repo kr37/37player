@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.036">
+<meta name="app-version" content="2.7.037">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -27969,6 +27969,7 @@ function renderPlayer(){
   // children get wiped), so it's a safe place to remember this across renders.
   const prevScrollArea = playerEl.querySelector(".scroll-area");
   const savedScrollTop = prevScrollArea ? prevScrollArea.scrollTop : null;
+  const playAnchor = prevScrollArea ? listAnchor(prevScrollArea, prevScrollArea.querySelectorAll("#playingTrackList .item-row[data-id]")) : null;
   const prevBrowsedPlId = playerEl.dataset.browsedPlaylistId || null;
 
   playerEl.innerHTML = "";
@@ -28254,7 +28255,10 @@ function renderPlayer(){
   }
 
   playerEl.appendChild(scroll);
-  if(savedScrollTop!=null && browsedPl && browsedPl.id===prevBrowsedPlId) scroll.scrollTop = savedScrollTop;
+  if(savedScrollTop!=null && browsedPl && browsedPl.id===prevBrowsedPlId){
+    scroll.scrollTop = savedScrollTop;
+    if(playAnchor) listAnchorRestore(scroll, playAnchor, scroll.querySelector('#playingTrackList .item-row[data-id="' + CSS.escape(playAnchor.id) + '"]'));
+  }
   // When the playing entry changes and has gone out of sight (the next
   // track, below the bottom), the list follows it — once per change, so
   // scrolling away by hand to look ahead isn't undone.
@@ -38697,6 +38701,30 @@ function updateLibPreviewPlayIcon(){
      as its words and the column's width stay the same.
    - A list of LIB_BROWSE_LAZY_MIN tracks or fewer, or a column that isn't on
      screen to be measured, is drawn whole, as it always was. */
+// Keeping a scrolling list's place across a redraw (2.7.037). A redraw put
+// back the scroll distance from the top, so when rows above the view changed
+// height, what was in view moved: a track not here yet has its note on a
+// second line, and as tracks arrived from the shared library and became one
+// line, Browse jumped (kr37's iPad, report 2026-11-29-142811-194dc0). Now the
+// first row in view, and how far its top was from the list's top, are noted
+// before the redraw, and the same row is put back in the same place after.
+// rows: the list's rows in order, each with a data-id. At the very top, the
+// list stays at the top.
+function listAnchor(scrollEl, rows){
+  if(!scrollEl || !scrollEl.scrollTop || !rows.length) return null;
+  const top = scrollEl.getBoundingClientRect().top;
+  let a = 0, b = rows.length;
+  while(a < b){ const m = (a + b) >> 1; if(rows[m].getBoundingClientRect().bottom <= top) a = m + 1; else b = m; }
+  if(a >= rows.length || !rows[a].dataset.id) return null;
+  return {id: rows[a].dataset.id, off: (rows[a].getBoundingClientRect().top - top) / currentZoom()};
+}
+// Puts the anchored row back where it was. False when it isn't in the new list.
+function listAnchorRestore(scrollEl, anchor, row){
+  if(!anchor || !row || !scrollEl.contains(row)) return false;
+  const off = (row.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top) / currentZoom();
+  scrollEl.scrollTop += off - anchor.off;
+  return true;
+}
 const LIB_BROWSE_LAZY_MIN = 200;
 let libBrowseView = null; // the list as last drawn: {fill(row), shells, width}
 const libBrowseHeights = {sig: "", map: new Map()}; // track id → {key, h} for rows that wrap
@@ -38753,6 +38781,7 @@ function renderLibraryTracks(){
   // The place is kept by hand: the draw below measures a row part-way, and
   // with the list still short the browser would take the scroll back to the top.
   const keepTop = container.scrollTop;
+  const anchor = listAnchor(container, container.querySelectorAll(".lib-row[data-id]"));
   container.innerHTML = "";
   const tracks = getLibraryTracksFiltered();
   const orderedIds = tracks.map(t=>t.id);
@@ -38880,6 +38909,7 @@ function renderLibraryTracks(){
     libBrowseWatch(container);
   }
   container.scrollTop = keepTop;
+  if(anchor) listAnchorRestore(container, anchor, container.querySelector('.lib-row[data-id="' + CSS.escape(anchor.id) + '"]'));
   view.width = container.clientWidth;
   if(view.shells) libBrowseFillInView();
 }
