@@ -72,8 +72,10 @@ const N = 2800;
   const one = await p.evaluate((id)=>{ const r = document.querySelector('#libColTracks .lib-row[data-id="'+id+'"]'); return {full: r.classList.contains('name-full'), shell: r.classList.contains('lib-shell'), drag: r.draggable, title: !!r.title, btns: r.querySelectorAll('[data-act]').length}; }, ids[3]);
   ok(one.full && !one.shell && one.drag && one.title && one.btns === 3, 'the selected row is filled: its buttons, its tooltip, draggable');
   c = await rowBox(ids[1500]); await sleep(100); c = await rowBox(ids[1500]);
+  const pre = await p.evaluate((id, c)=>{ const r = document.querySelector('#libColTracks .lib-row[data-id="'+id+'"]'); const at = document.elementFromPoint(c.x, c.y); return 'target ' + (r.classList.contains('lib-shell') ? 'a shell' : 'filled') + ', under the pointer ' + (at && at.closest('.lib-row') ? at.closest('.lib-row').dataset.id : at && at.tagName) + ', wanted ' + id; }, ids[1500], c);
   await p.keyboard.down('Shift'); await p.mouse.click(c.x, c.y); await p.keyboard.up('Shift'); await sleep(450);
-  s = await st(); ok(s.sel.length === 1498 && s.sel[0] === ids[3] && s.sel[1497] === ids[1500], 'Shift-click far down selects the whole range, rows not yet filled included (' + s.sel.length + ')');
+  s = await st(); if(s.sel.length !== 1498) console.log('     ' + pre + '; selected now: ' + s.sel.slice(0, 3).join(',') + (s.sel.length > 3 ? ',…' : ''));
+  ok(s.sel.length === 1498 && s.sel[0] === ids[3] && s.sel[1497] === ids[1500], 'Shift-click far down selects the whole range, rows not yet filled included (' + s.sel.length + ')');
   ok(s.shells > N * 0.9, 'and they stay shells, with their highlight');
   await p.keyboard.down('Control'); await p.keyboard.press('a'); await p.keyboard.up('Control'); await sleep(200);
   s = await st(); ok(s.sel.length === N, 'Ctrl-A selects every track');
@@ -81,6 +83,7 @@ const N = 2800;
   for(let i=0;i<60;i++){ await p.keyboard.press('ArrowDown'); }
   await sleep(300);
   const arrow = await p.evaluate((id)=>{ const c = document.getElementById('libColTracks'), r = c.querySelector('.lib-row[data-id="'+id+'"]'); const b = r.getBoundingClientRect(), cr = c.getBoundingClientRect(); return {sel: r.classList.contains('selected'), shell: r.classList.contains('lib-shell'), seen: b.top >= cr.top - 1 && b.bottom <= cr.bottom + 1, words: r.querySelector('.ln') ? r.querySelector('.ln').textContent : ''}; }, ids[70]);
+  if(!(arrow.sel && !arrow.shell && arrow.seen && arrow.words)){ const s2 = await st(); console.log('     ' + JSON.stringify(arrow) + '; selected: ' + s2.sel.slice(0, 3).map(id=> id + ' (row ' + ids.indexOf(id) + ')').join(', ') + ' of ' + s2.sel.length + '; scrolled to ' + s2.top); }
   ok(arrow.sel && !arrow.shell && arrow.seen && arrow.words, '60 presses of the down arrow: the 70th row is selected, in view and filled');
   // one artist's tracks: drawn whole
   await p.evaluate(()=> document.querySelector('#libColArtists .lib-row-artist:nth-child(3)').click()); await sleep(600);

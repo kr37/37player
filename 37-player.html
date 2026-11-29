@@ -37688,7 +37688,7 @@ function showTracksInLibrary(ids, focusEntryId){
     if(appMode!=="library") return;
     libPreviewFollowSelection(); renderLibraryScreen();
     if(libTableOn()) libTableShowSelection();
-    else { const row = document.querySelector(`#libColTracks .lib-row[data-id="${CSS.escape(first)}"]`); if(row) row.scrollIntoView({block: "center"}); }
+    else { const row = document.querySelector(`#libColTracks .lib-row[data-id="${CSS.escape(first)}"]`); if(row){ row.scrollIntoView({block: "center"}); libBrowseFillInView(); } }
   }, 0);
 }
 // Says which track(s) — name, then artist / album / file — so it's clear
@@ -38591,6 +38591,9 @@ function libBrowseWatch(container){
   if(libBrowseWatched) return;
   libBrowseWatched = true;
   container.addEventListener("scroll", libBrowseFillInView, {passive: true});
+  // A press on a row that's in view but not filled yet (the scroll's event
+  // hasn't come) fills it first, so the press finds its handlers.
+  container.addEventListener("pointerdown", (e)=>{ const row = e.target.closest && e.target.closest(".lib-shell"); if(row && libBrowseView) libBrowseView.fill(row); }, true);
   // The column growing (the window, the player hidden) shows more rows
   // without a scroll: fill them. A change of width can change every height
   // (wrapping rows break elsewhere; below 900 px a row loses its buttons), so
@@ -47728,7 +47731,7 @@ document.addEventListener("keydown",(e)=>{
         saveState(); renderEditorScreen();
         e.preventDefault();
         const rowEl = next != null && document.getElementById("editorColB")?.querySelector(`[data-id="${CSS.escape(String(next))}"]`);
-        if(rowEl) rowEl.scrollIntoView({block: "nearest"});
+        if(rowEl){ rowEl.scrollIntoView({block: "nearest"}); libBrowseFillInView(); } // Browse's rows there are filled at once, not at the scroll's event
       }
     }
   } else if(e.key==="Enter"){
@@ -47788,7 +47791,7 @@ document.addEventListener("keydown",(e)=>{
         if(libSel.list==="tracks" && libTableOn()){ libTableScrollTo(target); return; }
         const listEl = document.getElementById(libSel.list==="tracks" ? "libColTracks" : libSel.list==="albums" ? "libColAlbums" : "libColArtists");
         const rowEl = listEl && listEl.querySelector(`[data-id="${CSS.escape(String(target))}"]`);
-        if(rowEl) rowEl.scrollIntoView({block: "nearest"});
+        if(rowEl){ rowEl.scrollIntoView({block: "nearest"}); libBrowseFillInView(); } // Browse's rows there are filled at once, not at the scroll's event
       }
     }
   } else if((e.key==="ArrowUp" || e.key==="ArrowDown") && appMode==="library"){
@@ -47814,7 +47817,7 @@ document.addEventListener("keydown",(e)=>{
         // Keep the newly selected row in view.
         const listEl = document.getElementById(libSel.list==="tracks" ? "libColTracks" : libSel.list==="albums" ? "libColAlbums" : "libColArtists");
         const rowEl = listEl && listEl.querySelector(`[data-id="${CSS.escape(String(nextId))}"]`);
-        if(rowEl) rowEl.scrollIntoView({block: "nearest"});
+        if(rowEl){ rowEl.scrollIntoView({block: "nearest"}); libBrowseFillInView(); } // Browse's rows there are filled at once, not at the scroll's event
       }
     }
   } else if(key==="e" && !mod && appMode==="library"){
