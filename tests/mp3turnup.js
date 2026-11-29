@@ -95,7 +95,7 @@ const rmsDb = (p, url)=> p.evaluate(async(url)=>{
   p = await open(b, false);
   await p.evaluate(()=> window.__play('iw')); await sleep(2500);
   s = await state(p);
-  ok(!s.paused && !s.gain && s.routed, 'not an MP3, by default: turned up through Web Audio, as before');
+  ok(!s.paused && !s.gain && s.routed, 'not an MP3, by default: turned up through Web Audio, as before' + (!s.paused && !s.gain && s.routed ? '' : ' (' + JSON.stringify(Object.assign(s, {log: (await p.evaluate(()=> window.__log())).slice(-6)})) + ')'));
   await p.close();
   // ---- as on an iPad
   p = await open(b, true);
