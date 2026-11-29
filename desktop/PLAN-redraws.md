@@ -131,7 +131,7 @@ per track, which costs a few milliseconds per thousand.
   Stage 4 remembers such rows' measured heights, so they can be shells from
   the second draw on.
 - **Filling**: after each draw and at every scroll (one listener on the
-  column, and on resize), rows within a screen's height above and below the
+  column, and on resize), rows within two screens' height above and below the
   column's visible part are filled. First the range is found by reading
   (binary search on the rows' positions), then filled by writing, so the
   page is laid out once. Filling a plain shell doesn't change its height, so

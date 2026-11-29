@@ -38565,7 +38565,7 @@ function updateLibPreviewPlayIcon(){
    - A list of LIB_BROWSE_LAZY_MIN tracks or fewer, or a column that isn't on
      screen to be measured, is drawn whole, as it always was. */
 const LIB_BROWSE_LAZY_MIN = 200;
-let libBrowseView = null; // the list as last drawn: {fill(row), shells, wrapping, width}
+let libBrowseView = null; // the list as last drawn: {fill(row), shells, width}
 const libBrowseHeights = {sig: "", map: new Map()}; // track id → {key, h} for rows that wrap
 function libBrowseFillInView(){
   const view = libBrowseView, container = document.getElementById("libColTracks");
@@ -38573,7 +38573,7 @@ function libBrowseFillInView(){
   const rect = container.getBoundingClientRect();
   if(!rect.height) return;
   const top = Math.max(rect.top, 0), bottom = Math.min(rect.bottom, window.innerHeight);
-  const margin = Math.max(300, bottom - top); // a screen's height each way
+  const margin = Math.max(600, 2 * (bottom - top)); // two screens' height each way: a fast scroll or a flick shouldn't outrun it
   const lo = top - margin, hi = bottom + margin;
   // Read first, then write: the rows to fill are found from their positions,
   // and only then filled, so the page is laid out once. Filling a shell
@@ -38586,21 +38586,30 @@ function libBrowseFillInView(){
   while(a < b){ const m = (a + b) >> 1; if(kids[m].getBoundingClientRect().top <= hi) a = m + 1; else b = m; }
   for(let i = first; i < a; i++){ if(kids[i].classList.contains("lib-shell")) view.fill(kids[i]); }
 }
-let libBrowseWatched = false;
+let libBrowseWatched = false, libBrowseWidthTimer = null;
 function libBrowseWatch(container){
   if(libBrowseWatched) return;
   libBrowseWatched = true;
   container.addEventListener("scroll", libBrowseFillInView, {passive: true});
-  // The column growing (the window, a divider, the player hidden) shows rows
-  // without a scroll. A change of width changes where wrapping rows break:
-  // those are measured again.
+  // The column growing (the window, the player hidden) shows more rows
+  // without a scroll: fill them. A change of width can change every height
+  // (wrapping rows break elsewhere; below 900 px a row loses its buttons), so
+  // the list is drawn again, once the dragging has stopped.
   if(window.ResizeObserver) new ResizeObserver(()=>{
     const view = libBrowseView;
-    if(!view || !view.shells || appMode !== "library" || libTableOn()) return;
-    if(view.wrapping && container.clientWidth !== view.width){ libBrowseHeights.map.clear(); renderLibraryTracks(); }
-    else libBrowseFillInView();
+    if(!view || !view.shells || !container.offsetParent) return;
+    if(container.clientWidth === view.width) return libBrowseFillInView();
+    clearTimeout(libBrowseWidthTimer);
+    libBrowseWidthTimer = setTimeout(libBrowseRemeasure, 250);
   }).observe(container);
   else window.addEventListener("resize", libBrowseFillInView);
+}
+// Draws Browse's list again when it has unfilled rows whose heights may no
+// longer hold. Looks only at the page, so it's safe to call from anywhere
+// (applyDisplaySettings runs before the Library has ever been drawn).
+function libBrowseRemeasure(){
+  const c = document.getElementById("libColTracks");
+  if(c && c.offsetParent && c.querySelector(".lib-shell")) renderLibraryTracks();
 }
 function renderLibraryTracks(){
   if(libTableOn()) return renderLibraryTable();
@@ -38687,7 +38696,7 @@ function renderLibraryTracks(){
       confirmDeleteTracksFromLibrary([t.id], ()=> deleteLibraryTracks([t.id]));
     });
   };
-  const view = libBrowseView = {fill, shells: 0, wrapping: 0, width: 0};
+  const view = libBrowseView = {fill, shells: 0, width: 0};
   let lazy = tracks.length > LIB_BROWSE_LAZY_MIN && !!container.offsetParent;
   const kept = libQuickFilter === "kept", allWrap = !!root.settings.wrapNames || kept;
   const single = libSelectedTracks.size === 1 ? [...libSelectedTracks][0] : null;
@@ -38726,7 +38735,6 @@ function renderLibraryTracks(){
     // an earlier draw with the same words, it can wait as a shell too.
     const key = [t.name, t.id === single ? 1 : 0, cant ? cant.note : miss ? sharedMissingNote(miss) : "", kept && t.original ? (t.filename || "") + "\u0001" + (t.original.filename || "") : ""].join("\u0001");
     const known = libBrowseHeights.map.get(t.id);
-    view.wrapping++;
     if(known && known.key === key){ row.classList.add("lib-shell"); row.style.height = known.h; view.shells++; }
     else { fill(row, t); toMeasure.push([row, t.id, key]); }
   });
@@ -40952,6 +40960,7 @@ function applyDisplaySettings(){
   document.getElementById("trackWaveformsToggle").checked = !!root.settings.showTrackWaveforms;
   document.getElementById("showLoudnessToggle").checked = !!root.settings.showLoudness;
   applyStaticTranslations();
+  libBrowseRemeasure(); // Wrap names, the density: Browse's unfilled rows were given heights that no longer hold
 }
 // The whole app sits in one scaled container (the display-size setting),
 // and nothing inside it can be layered above the Settings or Help panels,

@@ -12,7 +12,8 @@
 //   the filled rows, a filled row's buttons and dragging;
 // - a list of 200 or fewer (one artist's tracks) is drawn whole;
 // - Wrap names: every row is measured at the first draw, and waits as a
-//   shell of its own height from the second.
+//   shell of its own height from the second; switching it off, or a
+//   narrower window, gives the unfilled rows their heights again.
 //   node browsefill.js     (needs only the page server, ./serve.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -91,8 +92,8 @@ const N = 2800;
   ok(hl.n === N && hl.shell.length && same(hl), 'with the loudness column: the same height again (' + hl.filled.join(',') + ' / ' + hl.shell.join(',') + ')');
   // Wrap names
   await p.evaluate(()=>{ const r = window.__dbg.getRoot(); r.settings.showLoudness = false; r.settings.wrapNames = true; window.__dbg.disp(r.settings.theme, r.settings.moreContrast); });
-  const w1 = await redraw(); s = await st();
-  ok(s.shells === 0, 'Wrap names, first draw: every row is filled and measured (' + w1 + ' ms)');
+  s = await st(); // switching it drew the list again (applyDisplaySettings)
+  ok(s.shells === 0, 'Wrap names, first draw: every row is filled and measured');
   const hw = s.height;
   const w2 = await redraw(); s = await st();
   ok(s.shells > N * 0.9 && s.height === hw, 'second draw: shells of their own heights, the list exactly as tall (' + s.height + ' / ' + hw + '; ' + w2 + ' ms)');
@@ -100,6 +101,16 @@ const N = 2800;
   ok(tall > 1, 'rows of ' + tall + ' different heights among them');
   v = await filledAt(30000);
   ok(v.shells === 0 && v.height === hw && Math.abs(v.top - 30000) < 2, 'scrolled: filled, and nothing moved');
+  // the Wrap names switch itself, and the column's width: unfilled rows are given their heights again
+  await p.evaluate(()=>{ window.__draws = 0; new MutationObserver(m=>{ if(m.some(x=> x.removedNodes.length > 100)) window.__draws++; }).observe(document.getElementById('libColTracks'), {childList: true}); });
+  await p.evaluate(()=>{ const c = document.getElementById('wrapNamesToggle'); c.checked = false; c.dispatchEvent(new Event('change', {bubbles: true})); }); await sleep(200);
+  s = await st();
+  const plain = await p.evaluate(()=> [...new Set([...document.querySelectorAll('#libColTracks .lib-shell')].map(r=> r.style.height))]);
+  ok(s.shells > N * 0.9 && plain.length === 1 && s.height < hw, 'Wrap names switched off: drawn again, every shell one line high (' + plain.join(',') + ')');
+  await p.setViewport({width: 820, height: 900}); await sleep(900);
+  const narrow = await p.evaluate(()=>{ const c = document.getElementById('libColTracks'); const f = [...c.querySelectorAll('.lib-row:not(.lib-shell):not(.name-full)')][1], sh = c.querySelector('.lib-shell'); return {f: f.getBoundingClientRect().height, s: sh.getBoundingClientRect().height, was: sh.style.height}; });
+  ok(await p.evaluate(()=> window.__draws) === 2, 'the list was drawn again for each (' + await p.evaluate(()=> window.__draws) + ')');
+  ok(Math.abs(narrow.f - narrow.s) < 0.02, 'a narrower window: shells as tall as the rows (' + narrow.was + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error('ERR', e); process.exit(1); });
