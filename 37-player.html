@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.034">
+<meta name="app-version" content="2.7.035">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -34608,14 +34608,26 @@ async function maybeBackfillTags(libraryId){
 }
 let artworkUrlCache = {};
 const ARTWORK_CACHE_LIMIT = 300; // small images, but still bounded rather than growing all session
+// The picture's address if it's loaded already (null: the track has none),
+// else undefined. A hit moves it to the end of the cache, so pictures in use
+// are the last to be dropped (the cache had dropped in the order they were
+// first loaded, whether still on screen or not).
+function artworkUrlCached(libraryId){
+  const url = artworkUrlCache[libraryId];
+  if(url === undefined) return undefined;
+  delete artworkUrlCache[libraryId];
+  artworkUrlCache[libraryId] = url;
+  return url;
+}
 async function getArtworkUrl(libraryId){
-  if(artworkUrlCache[libraryId] !== undefined) return artworkUrlCache[libraryId];
+  const hit = artworkUrlCached(libraryId);
+  if(hit !== undefined) return hit;
   const rec = await idbGet("artwork", libraryId);
   const url = rec ? URL.createObjectURL(rec.blob) : null;
   artworkUrlCache[libraryId] = url;
   const keys = Object.keys(artworkUrlCache);
   if(keys.length > ARTWORK_CACHE_LIMIT){
-    const oldestKey = keys[0]; // insertion order — evict whatever's been cached longest
+    const oldestKey = keys[0]; // the one used longest ago (artworkUrlCached)
     if(artworkUrlCache[oldestKey]) URL.revokeObjectURL(artworkUrlCache[oldestKey]);
     delete artworkUrlCache[oldestKey];
   }
@@ -34626,31 +34638,50 @@ async function getArtworkUrl(libraryId){
 // track at once; loading every thumbnail up front meant thousands of image
 // addresses and full-size decodes in a row, which froze the page for
 // seconds, and indefinitely in a sandboxed Chrome on Linux.
-let artworkThumbObserver = null;
-function fillArtworkThumb(slotEl, libraryId){
+// - A picture already loaded goes in at once (2.7.035). Each redraw makes new
+//   rows, and their pictures went back to ♪ for a frame or two while the
+//   observer and the cache answered: the blink at every redraw
+//   (desktop/PLAN-redraws.md, step 3).
+// - root: the list's own scrolling column, when it has one. The observer's
+//   margin is measured from its root, and with the window as the root a row
+//   just below a scrolling column is cut off by the column, not counted as
+//   near, so the 400 px "about to be" never applied: a picture started only
+//   once its row was in view, and on an iPad it could be seen arriving
+//   (report 2026-11-29-124746-bae477). With the column as the root, a
+//   picture starts loading a column's height before its row comes into view.
+let artworkThumbObserver = null; // the window's
+const artworkThumbObservers = new WeakMap(); // a scrolling column → its own
+function fillArtworkThumb(slotEl, libraryId, root){
+  const hit = artworkUrlCached(libraryId);
+  if(hit !== undefined){ if(hit) putArtworkThumb(slotEl, hit); return; }
   if(!("IntersectionObserver" in window)) return loadArtworkThumb(slotEl, libraryId);
-  if(!artworkThumbObserver){
-    artworkThumbObserver = new IntersectionObserver((entries)=>{
+  let obs = root ? artworkThumbObservers.get(root) : artworkThumbObserver;
+  if(!obs){
+    obs = new IntersectionObserver((entries)=>{
       for(const e of entries){
         if(!e.isIntersecting) continue;
-        artworkThumbObserver.unobserve(e.target);
+        obs.unobserve(e.target);
         loadArtworkThumb(e.target, e.target.dataset.artId);
       }
-    }, {rootMargin: "400px 0px"});
+    }, root ? {root, rootMargin: "100% 0px"} : {rootMargin: "400px 0px"});
+    if(root) artworkThumbObservers.set(root, obs); else artworkThumbObserver = obs;
   }
   slotEl.dataset.artId = libraryId;
-  artworkThumbObserver.observe(slotEl);
+  obs.observe(slotEl);
 }
-async function loadArtworkThumb(slotEl, libraryId){
-  if(!slotEl.isConnected) return;
-  const url = await getArtworkUrl(libraryId);
-  if(!url || !slotEl.isConnected) return;
+function putArtworkThumb(slotEl, url){
   const img = document.createElement("img");
   img.className = "thumb";
   img.decoding = "async";
   img.src = url;
   img.alt = "";
   slotEl.replaceWith(img);
+}
+async function loadArtworkThumb(slotEl, libraryId){
+  if(!slotEl.isConnected) return;
+  const url = await getArtworkUrl(libraryId);
+  if(!url || !slotEl.isConnected) return;
+  putArtworkThumb(slotEl, url);
 }
 // The flat waveform used when a file couldn't be analyzed.
 // The stand-in is 0.15 all along (the only value ever used). Not just "all
@@ -38661,7 +38692,7 @@ function renderLibraryTracks(){
     row.addEventListener("pointerdown", ()=> prepareTrackDragOut(t.id));
     row.addEventListener("dragstart", (e)=>{ e.dataTransfer.effectAllowed = "copy"; addTrackDragOut(e, t.id); });
     row.title = trackTooltip(t);
-    if(t.hasArtwork) fillArtworkThumb(row.querySelector(".thumb-placeholder"), t.id);
+    if(t.hasArtwork) fillArtworkThumb(row.querySelector(".thumb-placeholder"), t.id, container);
     // Same "single click re-renders before dblclick can register" problem
     // as the Playing screen's track rows and the rail's playlist rows —
     // see those for the fuller explanation. Same debounce fix.

@@ -84,7 +84,15 @@ See "Step 2 in detail" below, and NOTES.md's 2.7.034 entry for what was
 built and measured: 2,800 tracks 352 → 38 ms, 15,000 tracks 1.84 s → 175 ms.
 All five stages are done.
 
-### Step 3. Thumbnails without the blink (small)
+### Step 3. Thumbnails without the blink (done: 2.7.035, branch `thumbs-now`)
+
+Done as below, and widened after kr37's iPad report (2026-11-29-124746-bae477):
+Browse's pictures now also start loading a screen before their rows come
+into view (the column is the observer's root; with the window as root the
+400 px margin never applied inside a scrolling column). NOTES.md, 2.7.035.
+
+As planned:
+
 
 In `fillArtworkThumb`: when the picture's address is already in
 `artworkUrlCache`, put the `<img>` in at once (no observer, no await), so a
