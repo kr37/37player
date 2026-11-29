@@ -7,7 +7,8 @@
 // On a computer (the player's volume can be set):
 // - q plays from a copy turned up 8 steps, the same size, decoded 12 dB
 //   louder than the original; the player's volume trims the rest; no Web
-//   Audio; the copy is made ahead while the track before plays;
+//   Audio; the copy is made ahead while the track before plays, also when
+//   the next track was made ready already (2.7.041);
 // - l plays from its own file, turned down by the player's volume;
 // - the Library's player turns q up the same way;
 // - with "Play it at its own level", b and w play at their own level, no
@@ -65,12 +66,19 @@ const rmsDb = (p, url)=> p.evaluate(async(url)=>{
   ok(!s.paused && s.gain && s.gain.steps === 0 && Math.abs(s.vol - Math.pow(10, -6 / 20)) < 0.01 && !s.routed, 'the loud MP3 plays from its own file, its player at ' + s.vol.toFixed(3) + ' (−6 dB), no Web Audio');
   await sleep(1200);
   ok((await p.evaluate(()=> window.__mp3g.copies())).includes('q'), 'while it plays, the next track (the quiet MP3) has its copy made ahead');
+  // The next track made ready already, but its copy gone (as after a reload,
+  // where the next track was made ready before): the copy is made again
+  // ahead (2.7.041), not at the start.
+  await p.evaluate(()=> window.__mp3g.forget());
+  await p.evaluate(()=> window.__play('il')); await sleep(2000);
+  ok((await p.evaluate(()=> window.__mp3g.copies())).includes('q') && await p.evaluate(()=> window.__nextReady()) === 'q', 'the next track already made ready, its copy gone: made again ahead');
   const origUrl = await p.evaluate(async()=> URL.createObjectURL((await window.__dbg3.get('audio', 'q')).blob)).catch(()=> null);
   await p.evaluate(()=> window.__play('iq')); await sleep(1500);
   s = await state(p);
   ok(!s.paused && !s.err && s.gain && s.gain.steps === 8 && /^blob:/.test(s.src) && !s.routed, 'the quiet MP3 plays from a copy turned up 8 steps, no Web Audio');
   ok(Math.abs(s.vol - Math.pow(10, 12 / 20) / 4) < 0.01, 'its player trims the rest: ' + s.vol.toFixed(3) + ' (+12 dB wanted, +12.04 in the copy)');
-  ok(await logCount(p, /“Quiet” turned up 12\.0 dB in a copy/) === 1, 'the playback log says so, once (made ahead, used at the start)');
+  { const L = await p.evaluate(()=> window.__log()); const made = L.map((l, i)=> /“Quiet” turned up 12\.0 dB in a copy/.test(l) ? i : -1).filter(i=> i >= 0), start = L.findIndex(l=> /start “Quiet”/.test(l));
+    ok(made.length && start > made[made.length - 1], 'the playback log says so, made before the track started (ahead)'); }
   const up = await rmsDb(p, s.src);
   const orig = origUrl ? await rmsDb(p, origUrl) : await rmsDb(p, 'ten.mp3');
   ok(up.size === orig.size && Math.abs(up.db - orig.db - 12.04) < 0.1, 'the copy: the same size, decoded ' + (up.db - orig.db).toFixed(2) + ' dB louder than the original');

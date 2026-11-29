@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.040">
+<meta name="app-version" content="2.7.041">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -39774,7 +39774,10 @@ async function prepareNextTrack(itemId){
   const next = nextTrackAfter(itemId);
   if(!next || !next.refId || next.refId === (findItemContext(itemId) || {}).item?.refId) return;
   const id = next.refId;
-  if(nextReadyId === id && objectUrlCache[id]) return;
+  // Ready already (made ready before a reload, say): its MP3 copy too, which
+  // this used to skip, so the copy was made at the start (2.7.041; kr37's
+  // Mac, 29 Nov 2026: made at the start in 0.11 s, not ahead).
+  if(nextReadyId === id && objectUrlCache[id]){ await playerSourceFor(id, objectUrlCache[id]); return; }
   if(trackCantPlay(id)) return;
   const cfg = sharedConfig();
   if(cfg){ const pending = await sharedLoadPending(); if(pending.audio[id] !== undefined) return; } // not here yet: no download now
