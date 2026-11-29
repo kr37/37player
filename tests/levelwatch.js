@@ -25,7 +25,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   for(let i=0; i<80; i++){ await sleep(250); if(await p.evaluate(()=> window.__dbg.getRoot().library.length && !document.getElementById('bulkImportStatus'))) break; }
   await sleep(1000); await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   // Turned up 6 dB, so it plays through Web Audio; a click makes the context.
-  await p.evaluate(async()=>{ window.__dbg.getRoot().library[0].volumeDb = 6; await window.__dbg.saveState(); });
+  // Counted as not an MP3 (2.7.040): an MP3 is now turned up in a copy, with
+  // no Web Audio, and this is about a track turned up through Web Audio.
+  await p.evaluate(async()=>{ const t = window.__dbg.getRoot().library[0]; t.volumeDb = 6; t.fileType = 'm4a'; await window.__dbg.saveState(); });
   await p.mouse.click(5, 5); await sleep(300);
   await p.evaluate(()=>{ window.__dbg.setMode('playing'); const f = ns=>{ for(const n of ns){ if(n.kind==='playlist' && n.items.length) return n; if(n.children){ const x=f(n.children); if(x) return x; } } }; window.__play(f(window.__dbg.getRoot().tree).items[0].id); });
   for(let i=0; i<40 && await p.evaluate(()=> window.__aud().paused || window.__aud().t < 0.2); i++) await sleep(250);

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.039">
+<meta name="app-version" content="2.7.040">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4070,7 +4070,7 @@ async function placeAwarePlay(el, trackId){
       const url = await getPlayableAudioUrl(trackId);
       if(!url){ showAudioMissing(trackId); return false; }
       delete el.dataset.p37stuck;
-      el.src = url;
+      loadPlayerSource(el, trackId, await playerSourceFor(trackId, url));
       el.addEventListener("loadedmetadata", ()=>{ try{ el.currentTime = at; }catch(err){} }, {once: true});
       playLog("its drive is back: the track used in place starts again at " + Math.round(at) + " s");
     }
@@ -5220,6 +5220,10 @@ const STRINGS = {
     "levelNote": "Recordings arrive at very different loudness. With this on, 37 Player turns each one up or down as it plays, so they sound about equally loud (aiming at −18 LUFS, the ReplayGain level). Track by track evens out every track; album by album moves each album as a whole, so its own quiet and loud parts stay as recorded. It applies to every player in the app — 'Playing' and the previews alike. The files themselves are never changed.",
     "levelBoostNote": "Evening out can turn a quiet track up past its loudest moment. Where it does, those moments go past full volume and start to distort; the track's details (✎) say by how much, and turning that track down by as much avoids it.",
     "levelTrackAdjustNote": "To turn one track up or down, open its details (✎) and set its Volume. That works with evening out on or off.",
+    "levelTurnUpLabel": "A quiet track that can't be turned up by itself",
+    "levelTurnUpWebAudio": "Turn it up through Web Audio",
+    "levelTurnUpOwn": "Play it at its own level",
+    "levelTurnUpNote": "MP3s are turned up by themselves, in a copy kept while they play, with no Web Audio (on an iPhone or iPad, turned down that way too). Other kinds of file, and MP3s too big for a copy, need Web Audio to be turned up. If Web Audio gives trouble on this device (now and then it falls silent until 37 Player is quit), choose “Play it at its own level”, or convert such tracks to MP3. This choice is for this device only.",
     "levelMeasuredAll": "Loudness has been measured for every track.",
     "levelMeasuredSome": "Loudness measured for {n} of {total} tracks. The rest are measured in the background while nothing is playing; until then they play as they are.",
     "editVolumeLabel": "Volume (dB)",
@@ -7400,6 +7404,10 @@ const STRINGS = {
     "levelNote": "Las grabaciones llegan con volúmenes muy distintos. Con esto activado, 37 Player sube o baja cada una al reproducirla, para que suenen con un volumen parecido (apuntando a −18 LUFS, el nivel de ReplayGain). Pista por pista iguala cada pista; álbum por álbum mueve cada álbum en conjunto, de modo que sus partes suaves y fuertes quedan como se grabaron. Se aplica a todos los reproductores de la aplicación: 'Reproduciendo' y las vistas previas. Los archivos nunca se modifican.",
     "levelBoostNote": "Igualar puede subir una pista suave más allá de su momento más fuerte. Cuando ocurre, esos momentos superan el volumen máximo y empiezan a distorsionar; los detalles de la pista (✎) dicen cuánto, y bajar esa pista otro tanto lo evita.",
     "levelTrackAdjustNote": "Para subir o bajar una sola pista, abre sus detalles (✎) y ajusta su Volumen. Funciona con la igualación activada o no.",
+    "levelTurnUpLabel": "Una pista baja que no se puede subir por sí sola",
+    "levelTurnUpWebAudio": "Subirla con Web Audio",
+    "levelTurnUpOwn": "Reproducirla a su propio volumen",
+    "levelTurnUpNote": "Los MP3 se suben por sí solos, en una copia que se guarda mientras suenan, sin Web Audio (en un iPhone o iPad, también se bajan así). Otros tipos de archivo, y los MP3 demasiado grandes para una copia, necesitan Web Audio para subirse. Si Web Audio da problemas en este dispositivo (a veces se queda en silencio hasta que se cierra 37 Player), elija «Reproducirla a su propio volumen» o convierta esas pistas a MP3. Esta opción es solo para este dispositivo.",
     "levelMeasuredAll": "Se ha medido el volumen de todas las pistas.",
     "levelMeasuredSome": "Volumen medido en {n} de {total} pistas. Las demás se miden en segundo plano mientras no se reproduce nada; hasta entonces suenan tal cual.",
     "editVolumeLabel": "Volumen (dB)",
@@ -9579,6 +9587,10 @@ const STRINGS = {
     "levelNote": "Les enregistrements arrivent avec des volumes très différents. Avec ceci activé, 37 Player monte ou baisse chacun pendant la lecture, pour qu'ils sonnent à peu près aussi fort (visant −18 LUFS, le niveau ReplayGain). Piste par piste égalise chaque piste ; album par album déplace chaque album d'un bloc, en gardant ses passages doux et forts tels qu'enregistrés. Cela s'applique à tous les lecteurs de l'application — « Lecture » comme les aperçus. Les fichiers ne sont jamais modifiés.",
     "levelBoostNote": "L'égalisation peut monter une piste douce au-delà de son passage le plus fort. Dans ce cas, ces passages dépassent le volume maximal et commencent à saturer ; les détails de la piste (✎) indiquent de combien, et baisser cette piste d'autant l'évite.",
     "levelTrackAdjustNote": "Pour monter ou baisser une seule piste, ouvrez ses détails (✎) et réglez son Volume. Cela marche avec ou sans égalisation.",
+    "levelTurnUpLabel": "Une piste faible qui ne peut pas être montée d'elle-même",
+    "levelTurnUpWebAudio": "La monter avec Web Audio",
+    "levelTurnUpOwn": "La lire à son propre niveau",
+    "levelTurnUpNote": "Les MP3 sont montés d'eux-mêmes, dans une copie gardée pendant leur lecture, sans Web Audio (sur un iPhone ou un iPad, ils sont aussi baissés ainsi). Les autres types de fichier, et les MP3 trop gros pour une copie, ont besoin de Web Audio pour être montés. Si Web Audio pose problème sur cet appareil (il devient parfois muet jusqu'à ce que 37 Player soit quitté), choisissez « La lire à son propre niveau », ou convertissez ces pistes en MP3. Ce choix ne vaut que pour cet appareil.",
     "levelMeasuredAll": "Le volume de toutes les pistes a été mesuré.",
     "levelMeasuredSome": "Volume mesuré pour {n} pistes sur {total}. Les autres sont mesurées en arrière-plan quand rien ne joue ; d'ici là, elles jouent telles quelles.",
     "editVolumeLabel": "Volume (dB)",
@@ -11758,6 +11770,10 @@ const STRINGS = {
     "levelNote": "As gravações chegam com volumes muito diferentes. Com isto ligado, o 37 Player aumenta ou diminui cada uma ao tocar, para que soem com volume parecido (mirando −18 LUFS, o nível do ReplayGain). Faixa a faixa iguala cada faixa; álbum a álbum move cada álbum como um todo, mantendo suas partes suaves e fortes como foram gravadas. Vale para todos os players do app — 'Reproduzindo' e as prévias. Os arquivos nunca são alterados.",
     "levelBoostNote": "Igualar pode subir uma faixa suave além do seu momento mais forte. Quando isso acontece, esses momentos passam do volume máximo e começam a distorcer; os detalhes da faixa (✎) dizem quanto, e baixar essa faixa outro tanto evita-o.",
     "levelTrackAdjustNote": "Para aumentar ou diminuir uma só faixa, abra os detalhes dela (✎) e ajuste o Volume. Funciona com a igualação ligada ou não.",
+    "levelTurnUpLabel": "Uma faixa baixa que não pode ser aumentada por si só",
+    "levelTurnUpWebAudio": "Aumentá-la com o Web Audio",
+    "levelTurnUpOwn": "Tocá-la no seu próprio volume",
+    "levelTurnUpNote": "Os MP3 são aumentados por si sós, numa cópia mantida enquanto tocam, sem Web Audio (num iPhone ou iPad, também são abaixados assim). Outros tipos de arquivo, e MP3 grandes demais para uma cópia, precisam do Web Audio para ser aumentados. Se o Web Audio der problemas neste dispositivo (às vezes fica em silêncio até o 37 Player ser fechado), escolha “Tocá-la no seu próprio volume” ou converta essas faixas para MP3. Esta escolha vale só para este dispositivo.",
     "levelMeasuredAll": "O volume de todas as faixas foi medido.",
     "levelMeasuredSome": "Volume medido em {n} de {total} faixas. As demais são medidas em segundo plano enquanto nada toca; até lá, tocam como estão.",
     "editVolumeLabel": "Volume (dB)",
@@ -13937,6 +13953,10 @@ const STRINGS = {
     "levelNote": "Aufnahmen kommen mit sehr unterschiedlicher Lautstärke. Ist dies an, regelt 37 Player jede beim Abspielen lauter oder leiser, sodass sie etwa gleich laut klingen (Ziel −18 LUFS, der ReplayGain-Pegel). Titel für Titel gleicht jeden Titel an; Album für Album verschiebt jedes Album als Ganzes, sodass seine leisen und lauten Stellen wie aufgenommen bleiben. Das gilt für alle Player der App – 'Wiedergabe' wie die Vorschauen. Die Dateien selbst werden nie verändert.",
     "levelBoostNote": "Das Angleichen kann einen leisen Titel über seine lauteste Stelle hinaus anheben. Dann gehen diese Stellen über die volle Lautstärke hinaus und beginnen zu verzerren; die Details des Titels (✎) sagen, um wie viel, und den Titel um so viel leiser zu stellen vermeidet es.",
     "levelTrackAdjustNote": "Um einen einzelnen Titel lauter oder leiser zu machen, öffnen Sie seine Details (✎) und stellen die Lautstärke ein. Das wirkt mit und ohne Angleichen.",
+    "levelTurnUpLabel": "Ein leiser Titel, der sich nicht selbst lauter stellen lässt",
+    "levelTurnUpWebAudio": "Mit Web Audio lauter stellen",
+    "levelTurnUpOwn": "In seiner eigenen Lautstärke abspielen",
+    "levelTurnUpNote": "MP3s werden selbst lauter gestellt, in einer Kopie, die während der Wiedergabe gehalten wird, ohne Web Audio (auf einem iPhone oder iPad werden sie so auch leiser gestellt). Andere Dateiarten und MP3s, die für eine Kopie zu groß sind, brauchen Web Audio, um lauter gestellt zu werden. Macht Web Audio auf diesem Gerät Probleme (manchmal verstummt es, bis 37 Player beendet wird), wählen Sie „In seiner eigenen Lautstärke abspielen“ oder wandeln Sie solche Titel in MP3 um. Diese Wahl gilt nur für dieses Gerät.",
     "levelMeasuredAll": "Die Lautheit aller Titel ist gemessen.",
     "levelMeasuredSome": "Lautheit für {n} von {total} Titeln gemessen. Die übrigen werden im Hintergrund gemessen, während nichts spielt; bis dahin spielen sie unverändert.",
     "editVolumeLabel": "Lautstärke (dB)",
@@ -16116,6 +16136,10 @@ const STRINGS = {
     "levelNote": "录音的响度差别很大。开启后，37 Player 会在播放时调高或调低每一首，让它们听起来差不多一样响（目标 −18 LUFS，即 ReplayGain 标准）。“逐首”统一每一首；“按专辑”整体调整每张专辑，保留专辑内原有的轻重变化。适用于应用中的所有播放器——“播放”页和各处预览都一样。文件本身绝不会被修改。",
     "levelBoostNote": "统一响度可能会把安静的曲目提高到超过其最响的时刻。这时，这些时刻会超过满音量并开始失真；曲目详情（✎）会显示超出多少，把该曲目调低相同的量即可避免。",
     "levelTrackAdjustNote": "要单独调高或调低某一首，打开其详情（✎）设置“音量”。无论是否统一响度都有效。",
+    "levelTurnUpLabel": "无法自行调大的较轻曲目",
+    "levelTurnUpWebAudio": "通过 Web Audio 调大",
+    "levelTurnUpOwn": "按原音量播放",
+    "levelTurnUpNote": "MP3 会自行调大：播放时保留一份调整过的副本，不用 Web Audio（在 iPhone 或 iPad 上，也用这种方式调小）。其他类型的文件，以及太大而无法复制的 MP3，需要 Web Audio 才能调大。如果 Web Audio 在这台设备上出问题（偶尔会一直无声，直到退出 37 Player），请选择“按原音量播放”，或把这些曲目转换为 MP3。此选项仅适用于这台设备。",
     "levelMeasuredAll": "所有曲目的响度都已测量。",
     "levelMeasuredSome": "已测量 {n}/{total} 首曲目的响度。其余会在没有播放时于后台测量；在此之前按原样播放。",
     "editVolumeLabel": "音量 (dB)",
@@ -18295,6 +18319,10 @@ const STRINGS = {
     "levelNote": "Các bản ghi có độ lớn rất khác nhau. Khi bật, 37 Player tăng hoặc giảm từng bài lúc phát để chúng nghe lớn gần như nhau (nhắm tới −18 LUFS, mức ReplayGain). Từng bài cân bằng mọi bài; từng album điều chỉnh cả album, giữ nguyên các đoạn nhỏ và lớn như khi ghi. Áp dụng cho mọi trình phát trong ứng dụng — 'Đang phát' lẫn các bản nghe thử. Các tệp không bao giờ bị thay đổi.",
     "levelBoostNote": "Cân bằng có thể tăng một bản nhỏ vượt quá chỗ to nhất của nó. Khi đó, những chỗ ấy vượt mức tối đa và bắt đầu méo tiếng; chi tiết bản nhạc (✎) cho biết vượt bao nhiêu, và giảm bản đó bấy nhiêu sẽ tránh được.",
     "levelTrackAdjustNote": "Để tăng hoặc giảm riêng một bài, mở chi tiết của bài (✎) và đặt Âm lượng. Có tác dụng dù bật hay tắt cân bằng.",
+    "levelTurnUpLabel": "Bản nhạc nhỏ tiếng không thể tự tăng lên",
+    "levelTurnUpWebAudio": "Tăng lên qua Web Audio",
+    "levelTurnUpOwn": "Phát ở âm lượng vốn có",
+    "levelTurnUpNote": "Các tệp MP3 được tự tăng lên, trong một bản sao giữ trong lúc phát, không cần Web Audio (trên iPhone hoặc iPad, chúng cũng được giảm xuống theo cách này). Các loại tệp khác, và MP3 quá lớn để sao chép, cần Web Audio để tăng lên. Nếu Web Audio gặp trục trặc trên thiết bị này (đôi khi bị im lặng cho đến khi thoát 37 Player), hãy chọn “Phát ở âm lượng vốn có”, hoặc chuyển các bản nhạc đó sang MP3. Lựa chọn này chỉ áp dụng cho thiết bị này.",
     "levelMeasuredAll": "Đã đo độ lớn cho mọi bài.",
     "levelMeasuredSome": "Đã đo độ lớn {n}/{total} bài. Số còn lại được đo trong nền khi không có gì đang phát; trước đó chúng phát như cũ.",
     "editVolumeLabel": "Âm lượng (dB)",
@@ -20474,6 +20502,10 @@ const STRINGS = {
     "levelNote": "Οι ηχογραφήσεις έρχονται με πολύ διαφορετική ένταση. Με αυτό ενεργό, το 37 Player δυναμώνει ή χαμηλώνει καθεμία καθώς παίζει, ώστε να ακούγονται περίπου το ίδιο δυνατά (στόχος −18 LUFS, το επίπεδο ReplayGain). Ανά κομμάτι εξισώνει κάθε κομμάτι· ανά άλμπουμ μετακινεί κάθε άλμπουμ ως σύνολο, κρατώντας τα σιγανά και δυνατά του σημεία όπως ηχογραφήθηκαν. Ισχύει για όλα τα προγράμματα αναπαραγωγής της εφαρμογής — 'Αναπαραγωγή' και προεπισκοπήσεις. Τα αρχεία δεν αλλάζουν ποτέ.",
     "levelBoostNote": "Η εξίσωση μπορεί να ανεβάσει ένα σιγανό κομμάτι πέρα από την πιο δυνατή του στιγμή. Τότε αυτές οι στιγμές ξεπερνούν την πλήρη ένταση και αρχίζουν να παραμορφώνουν· οι λεπτομέρειες του κομματιού (✎) λένε πόσο, και αν χαμηλώσετε το κομμάτι τόσο, αποφεύγεται.",
     "levelTrackAdjustNote": "Για να δυναμώσετε ή να χαμηλώσετε ένα μόνο κομμάτι, ανοίξτε τα στοιχεία του (✎) και ορίστε την Ένταση. Λειτουργεί με ή χωρίς εξίσωση.",
+    "levelTurnUpLabel": "Ένα σιγανό κομμάτι που δεν μπορεί να δυναμώσει από μόνο του",
+    "levelTurnUpWebAudio": "Δυνάμωμα μέσω Web Audio",
+    "levelTurnUpOwn": "Αναπαραγωγή στη δική του ένταση",
+    "levelTurnUpNote": "Τα MP3 δυναμώνουν από μόνα τους, σε ένα αντίγραφο που κρατιέται όσο παίζουν, χωρίς Web Audio (σε iPhone ή iPad χαμηλώνουν κι έτσι). Άλλοι τύποι αρχείων, και MP3 πολύ μεγάλα για αντίγραφο, χρειάζονται το Web Audio για να δυναμώσουν. Αν το Web Audio δημιουργεί προβλήματα σε αυτή τη συσκευή (κάποιες φορές σωπαίνει μέχρι να κλείσει το 37 Player), επιλέξτε «Αναπαραγωγή στη δική του ένταση» ή μετατρέψτε αυτά τα κομμάτια σε MP3. Αυτή η επιλογή ισχύει μόνο για αυτή τη συσκευή.",
     "levelMeasuredAll": "Η ένταση όλων των κομματιών έχει μετρηθεί.",
     "levelMeasuredSome": "Ένταση μετρημένη για {n} από {total} κομμάτια. Τα υπόλοιπα μετρώνται στο παρασκήνιο όταν δεν παίζει τίποτα· μέχρι τότε παίζουν ως έχουν.",
     "editVolumeLabel": "Ένταση (dB)",
@@ -22653,6 +22685,10 @@ const STRINGS = {
     "levelNote": "Le registrazioni arrivano con volumi molto diversi. Con questa opzione, 37 Player alza o abbassa ciascuna mentre suona, così che suonino più o meno allo stesso volume (puntando a −18 LUFS, il livello ReplayGain). Brano per brano uniforma ogni brano; album per album sposta ogni album nel suo insieme, lasciando le sue parti piano e forti come sono state registrate. Vale per tutti i lettori dell'app — 'In riproduzione' e le anteprime. I file non vengono mai modificati.",
     "levelBoostNote": "Uniformare può alzare una traccia debole oltre il suo momento più forte. In quel caso quei momenti superano il volume massimo e iniziano a distorcere; i dettagli della traccia (✎) dicono di quanto, e abbassare la traccia di altrettanto lo evita.",
     "levelTrackAdjustNote": "Per alzare o abbassare un solo brano, apri i suoi dettagli (✎) e imposta il Volume. Funziona con l'uniformazione attiva o no.",
+    "levelTurnUpLabel": "Un brano basso che non può essere alzato da solo",
+    "levelTurnUpWebAudio": "Alzarlo con Web Audio",
+    "levelTurnUpOwn": "Riprodurlo al suo volume",
+    "levelTurnUpNote": "Gli MP3 vengono alzati da soli, in una copia tenuta mentre suonano, senza Web Audio (su un iPhone o un iPad vengono anche abbassati così). Gli altri tipi di file, e gli MP3 troppo grandi per una copia, hanno bisogno di Web Audio per essere alzati. Se Web Audio dà problemi su questo dispositivo (a volte resta muto finché 37 Player non viene chiuso), scegli «Riprodurlo al suo volume» oppure converti questi brani in MP3. Questa scelta vale solo per questo dispositivo.",
     "levelMeasuredAll": "Il volume di tutti i brani è stato misurato.",
     "levelMeasuredSome": "Volume misurato per {n} brani su {total}. Gli altri vengono misurati in background quando non suona nulla; fino ad allora suonano così come sono.",
     "editVolumeLabel": "Volume (dB)",
@@ -24760,7 +24796,7 @@ function scheduleSpareLibrary(value, rev){
 // kept once per device (localStorage) and laid over whichever library's own
 // settings are open, so switching library never changes the language, the
 // look, or how playback behaves with the screen off.
-const DEVICE_SETTING_KEYS = ["volume", "language", "theme", "uiScale", "moreContrast", "density", "wrapNames", "showAlbumColumn", "showTrackWaveforms", "showLoudness", "showPlayLoudness", "columnWidths", "narrowColumnWidths", "keepScreenOn", "stopLockScreen", "showEdPreviewBar", "standardizeOnlyWhenIdle", "updateUrl", "librariesUrl", "sharedLastDevice", "sharedLastUrl", "feedbackReply"];
+const DEVICE_SETTING_KEYS = ["turnUpVia", "volume", "language", "theme", "uiScale", "moreContrast", "density", "wrapNames", "showAlbumColumn", "showTrackWaveforms", "showLoudness", "showPlayLoudness", "columnWidths", "narrowColumnWidths", "keepScreenOn", "stopLockScreen", "showEdPreviewBar", "standardizeOnlyWhenIdle", "updateUrl", "librariesUrl", "sharedLastDevice", "sharedLastUrl", "feedbackReply"];
 function readDeviceSettings(){ try{ const v = JSON.parse(localStorage.getItem(DEVICE_SETTINGS_KEY) || "null"); return v && typeof v === "object" ? v : null; }catch(err){ return null; } }
 function applyDeviceSettings(settings){
   const dev = readDeviceSettings();
@@ -37465,7 +37501,7 @@ function levelCtxReady(gesture){
 // I pause and continue, and now loudness has been applied?"). The next
 // track is hooked in as it loads, as evening out always works.
 function hookInLoadedPlayers(gesture){
-  if(!LEVEL_ROUTE_ALLOWED || !levelCtxReady(gesture)) return;
+  if(!levelRouteAllowed() || !levelCtxReady(gesture)) return;
   for(const el of [audioEl, ...levelPreviewEls()]){
     if(!el || levelGains.has(el) || !el._levelTrack || !el.getAttribute("src") || el.ended) continue;
     if(levelGainWanted(el, el._levelTrack) <= 1.001) continue;
@@ -37501,7 +37537,7 @@ function guardLevelOnPlay(el){
   if(!el || el._levelGuard) return;
   el._levelGuard = true;
   el.addEventListener("play", ()=>{
-    if(!LEVEL_ROUTE_ALLOWED || levelHeld.has(el) || levelGains.has(el) || !el._levelTrack || el._levelGiveUp === el._levelTrack) return;
+    if(!levelRouteAllowed() || levelHeld.has(el) || levelGains.has(el) || !el._levelTrack || el._levelGiveUp === el._levelTrack) return;
     if(levelGainWanted(el, el._levelTrack) <= 1.001) return;
     levelHeld.add(el);
     if(el === audioEl) pauseMain(); else el.pause();
@@ -37534,9 +37570,144 @@ function guardLevelOnPlay(el){
   });
 }
 setTimeout(()=>{ guardLevelOnPlay(audioEl); ["libPreviewAudio", "edPreviewAudio"].forEach(id=> guardLevelOnPlay(document.getElementById(id))); }, 0);
+/* MP3s turned up in the file itself, with no Web Audio (2.7.040; NOTES.md,
+   "Loudness without Web Audio"). Turning a track up needed the player routed
+   through Web Audio, and Web Audio can fail where nothing on the page can
+   see it (kr37's Mac, 29 Nov 2026: every routed track silent until the app
+   was quit). An MP3 stores its sound in frames, each with a "global gain"
+   for each granule and channel; adding n to it turns the frame up by
+   n × 1.5 dB (as MP3Gain does): nothing is decoded or re-encoded, and the
+   file keeps its size. So an MP3 that wants turning up is given to its
+   player as a copy in memory with its frames turned up (to the step at or
+   above what's wanted; the player's own volume trims the rest), made as it
+   loads (and ahead, for the next track), kept only while it's used. Where a
+   page can't set a player's volume at all (an iPhone or iPad), MP3s are
+   turned down the same way, to the nearest step: before, a loud track there
+   was turned down only once a quiet one had routed the player through Web
+   Audio, which was evening out by chance. Loud moments past full volume
+   just clip, as through Web Audio (kr37: "Those moments should just clip").
+   Other formats, and an MP3 too big for a copy (MP3_GAIN_MAX_BYTES), turn up
+   through Web Audio as before, or play at their own level if Settings →
+   Playback says so (turnUpVia). The code that changes the frames is the
+   same as mp3gain-test.html's, checked against ffmpeg by tests/mp3gain.js. */
+const MP3_GAIN_STEP_DB = 1.5;
+// A copy is held in memory while it plays (and one for the next track):
+// smaller on a phone or tablet. 120 MB is about 85 minutes at 192 kbit/s.
+const MP3_GAIN_MAX_BYTES = window.__mp3GainMaxBytes || ((COARSE_POINTER || !VOLUME_CONTROLLABLE) ? 120 * 1048576 : 400 * 1048576); // (tests: a smaller one)
+const MP3_BR1 = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320], MP3_BR2 = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+const MP3_SR = {3: [44100,48000,32000], 2: [22050,24000,16000], 0: [11025,12000,8000]};
+function mp3FrameHeader(b, i){
+  if(i + 4 > b.length || b[i] !== 0xFF || (b[i+1] & 0xE0) !== 0xE0) return null;
+  const ver = (b[i+1] >> 3) & 3, layer = (b[i+1] >> 1) & 3, prot = !(b[i+1] & 1);
+  const bri = b[i+2] >> 4, sri = (b[i+2] >> 2) & 3, pad = (b[i+2] >> 1) & 1, mono = (b[i+3] >> 6) === 3;
+  if(ver === 1 || layer !== 1 || bri === 0 || bri === 15 || sri === 3) return null; // Layer III only; no free format
+  const mpeg1 = ver === 3, sr = MP3_SR[ver][sri], br = (mpeg1 ? MP3_BR1 : MP3_BR2)[bri];
+  return {mpeg1, prot, nch: mono ? 1 : 2, len: Math.floor((mpeg1 ? 144000 : 72000) * br / sr) + pad, side: mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17)};
+}
+// Changes every frame's global gains by n (up or down) in place. Returns how
+// many frames were changed (0: not an MP3 this can read).
+function mp3GainPatch(b, n){
+  let pos = 0, frames = 0, synced = false;
+  if(b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) pos = 10 + ((b[6] & 0x7F) << 21 | (b[7] & 0x7F) << 14 | (b[8] & 0x7F) << 7 | (b[9] & 0x7F)) + ((b[5] & 0x10) ? 10 : 0); // an ID3v2 tag
+  const byteAt = (off, bit)=>{ const i = off + (bit >> 3), k = bit & 7; return k ? ((b[i] << k) | (b[i+1] >> (8 - k))) & 0xFF : b[i]; };
+  const setAt = (off, bit, v)=>{ const i = off + (bit >> 3), k = bit & 7; if(!k){ b[i] = v; return; } b[i] = (b[i] & (0xFF << (8 - k)) & 0xFF) | (v >> k); b[i+1] = (b[i+1] & (0xFF >> k)) | ((v << (8 - k)) & 0xFF); };
+  const crc = (start, end, c)=>{ for(let i = start; i < end; i++){ c ^= b[i] << 8; for(let k = 0; k < 8; k++) c = (c & 0x8000) ? ((c << 1) ^ 0x8005) & 0xFFFF : (c << 1) & 0xFFFF; } return c; };
+  while(pos + 4 <= b.length){
+    let h = mp3FrameHeader(b, pos);
+    // Finding the frames (at the start, or after bytes that aren't frames,
+    // such as a tag): one more must follow, or it's a false start.
+    if(h && !synced && !(pos + h.len + 4 > b.length || mp3FrameHeader(b, pos + h.len))) h = null;
+    if(!h){ pos++; synced = false; continue; }
+    if(pos + h.len > b.length) break;
+    const off = pos + 4 + (h.prot ? 2 : 0), at = off + h.side;
+    const tag = String.fromCharCode(b[at], b[at+1], b[at+2], b[at+3]), vbri = String.fromCharCode(b[pos+36], b[pos+37], b[pos+38], b[pos+39]);
+    if(!(frames === 0 && !synced && (tag === "Xing" || tag === "Info" || vbri === "VBRI"))){ // the Info frame holds no sound
+      const bits = [];
+      if(h.mpeg1){ const base = 9 + (h.nch === 1 ? 5 : 3) + 4 * h.nch; for(let gr = 0; gr < 2; gr++) for(let ch = 0; ch < h.nch; ch++) bits.push(base + (gr * h.nch + ch) * 59 + 21); }
+      else { const base = 8 + (h.nch === 1 ? 1 : 2); for(let ch = 0; ch < h.nch; ch++) bits.push(base + ch * 63 + 21); }
+      for(const bit of bits) setAt(off, bit, Math.max(0, Math.min(255, byteAt(off, bit) + n)));
+      if(h.prot){ const c = crc(off, off + h.side, crc(pos + 2, pos + 4, 0xFFFF)); b[pos+4] = c >> 8; b[pos+5] = c & 0xFF; }
+      frames++;
+    }
+    synced = true;
+    pos += h.len;
+  }
+  return frames;
+}
+// The device's choice for a quiet track that can't be turned up by itself.
+function turnUpVia(){ return (root.settings && root.settings.turnUpVia) === "own" ? "own" : "webaudio"; }
+function levelRouteAllowed(){ return LEVEL_ROUTE_ALLOWED && turnUpVia() !== "own"; }
+// How many 1.5 dB steps an MP3 of this track is changed by: up only where
+// the player's own volume can turn it down the rest of the way; up or down,
+// to the nearest step, where it can't.
+function mp3GainSteps(trackId){
+  const tr = findLibraryTrack(trackId); if(!tr) return 0;
+  const db = trackLevel(tr).db;
+  if(!VOLUME_CONTROLLABLE) return Math.round(db / MP3_GAIN_STEP_DB);
+  return db > 0.01 ? Math.ceil(db / MP3_GAIN_STEP_DB - 1e-6) : 0;
+}
+const mp3GainCopies = new Map(); // track id → {src, steps, url}
+const mp3GainMaking = new Map(); // track id → the promise of one being made
+const mp3GainTooBigSaid = new Set();
+// What to give a player for a track: {url, steps, mp3}. mp3: an MP3 this
+// way covers (even at 0 steps), so it's never routed through Web Audio.
+async function playerSourceFor(trackId, url){
+  const tr = findLibraryTrack(trackId);
+  if(!url || !tr || trackExt(tr) !== "mp3") return {url, steps: 0, mp3: false};
+  const steps = mp3GainSteps(trackId);
+  if(!steps) return {url, steps: 0, mp3: true};
+  if((tr.fileSize || 0) > MP3_GAIN_MAX_BYTES){
+    const said = trackId + "|" + levelRouteAllowed(); // said again if the choice changes
+    if(!mp3GainTooBigSaid.has(said)){ mp3GainTooBigSaid.add(said); playLog("“" + tr.name + "” is too big to turn " + (steps > 0 ? "up" : "down") + " in a copy (" + Math.round(tr.fileSize / 1048576) + " MB): " + (steps > 0 && levelRouteAllowed() ? "through Web Audio" : "at its own level")); }
+    return {url, steps: 0, mp3: false};
+  }
+  const hit = mp3GainCopies.get(trackId);
+  if(hit && hit.src === url && hit.steps === steps) return {url: hit.url, steps, mp3: true};
+  const key = trackId + "|" + steps + "|" + url;
+  let making = mp3GainMaking.get(key);
+  if(!making){
+    making = (async ()=>{
+      const t0 = performance.now();
+      const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      if(!mp3GainPatch(bytes, steps)) return null;
+      const made = {src: url, steps, url: URL.createObjectURL(new Blob([bytes], {type: "audio/mpeg"}))};
+      const old = mp3GainCopies.get(trackId);
+      mp3GainCopies.set(trackId, made);
+      if(old){ if(mp3GainInUse(old.url)) retiredAudioUrls.push(old.url); else URL.revokeObjectURL(old.url); } // one still playing goes when it's let go
+      mp3GainTidy();
+      playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB in a copy (no Web Audio; " + ((performance.now() - t0) / 1000).toFixed(2) + " s)");
+      return made;
+    })().catch(err=>{ console.warn("Couldn't turn the MP3 up in a copy:", err); return null; }).finally(()=> mp3GainMaking.delete(key));
+    mp3GainMaking.set(key, making);
+  }
+  const made = await making;
+  return made ? {url: made.url, steps, mp3: true} : {url, steps: 0, mp3: false};
+}
+const mp3GainPlayers = ()=> [audioEl, ...levelPreviewEls()];
+function mp3GainInUse(url){ return mp3GainPlayers().some(el=> el && el.src === url); }
+// At most the copies the players hold, and the next track's.
+function mp3GainTidy(){
+  for(const [id, c] of mp3GainCopies){
+    if(id === nextReadyId || mp3GainInUse(c.url)) continue;
+    if(mp3GainCopies.size <= 2) break;
+    mp3GainCopies.delete(id); URL.revokeObjectURL(c.url);
+  }
+}
+// Gives a player its source, noting whether it's an MP3 this way covers.
+function loadPlayerSource(el, trackId, src){
+  el._mp3Gain = src.mp3 ? {track: trackId, steps: src.steps, url: new URL(src.url, location.href).href} : null;
+  el.src = src.url;
+}
+// The player's MP3 gain for this track, if what it holds is it.
+function mp3GainOf(el, trackId){ const g = el && el._mp3Gain; return g && g.track === trackId && el.src === g.url ? g : null; }
 // The gain a player's track wants: its level, and Playing's slider (every
-// player follows the slider, 2.6.005).
-function levelGainWanted(el, trackId){ return Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20) * mainVolumeGain(); }
+// player follows the slider, 2.6.005). An MP3 covered above wants no more
+// than its own level from the player, whatever's left over (2.7.040).
+function levelGainWanted(el, trackId){
+  const raw = Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20) * mainVolumeGain();
+  const g = mp3GainOf(el, trackId);
+  return g ? Math.min(1, raw / Math.pow(2, g.steps / 4)) : raw;
+}
 function levelPreviewEls(){ return ["libPreviewAudio", "edPreviewAudio", "dupAudio"].map(id=> document.getElementById(id)).filter(Boolean); }
 // Sets an element's level for a track. atStart: the track is just being
 // loaded (the only moment a route through Web Audio may be made).
@@ -37555,7 +37726,7 @@ function applyLevel(el, trackId, atStart, gesture){
   // 2026-11-20-054746). The shell answers with Access-Control-Allow-Origin,
   // so the marked load passes. The mark stays on the element, so every
   // later track it loads is fetched the same way.
-  if(LEVEL_ROUTE_ALLOWED && atStart && (isDesktopHttpUrl(el.src) || isP37libUrl(el.src)) && el.crossOrigin !== "anonymous" && levelCtxReady(gesture)
+  if(levelRouteAllowed() && atStart && (isDesktopHttpUrl(el.src) || isP37libUrl(el.src)) && el.crossOrigin !== "anonymous" && levelCtxReady(gesture)
       && levelGainWanted(el, trackId) > 1.001){ const u = el.src; el.crossOrigin = "anonymous"; el.src = u; }
   el._levelTrack = trackId;
   // Whether this track is heard without the boost it wants (not hooked in):
@@ -37569,13 +37740,15 @@ function applyLevel(el, trackId, atStart, gesture){
   // wouldn't they all follow the same?"): before, the others played as if
   // it were at the top.
   const base = mainVolumeGain();
-  const g = Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20);
+  // An MP3 changed in its copy (mp3GainOf): what's left for the player.
+  const mg = mp3GainOf(el, trackId);
+  const g = Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20) / (mg ? Math.pow(2, mg.steps / 4) : 1);
   let gain = levelGains.get(el);
-  if(!gain && g * base > 1.001 && atStart && !LEVEL_ROUTE_ALLOWED && el === audioEl && !levelRouteRefusedSaid){
+  if(!gain && !mg && g * base > 1.001 && atStart && !LEVEL_ROUTE_ALLOWED && el === audioEl && !levelRouteRefusedSaid){
     levelRouteRefusedSaid = true;
     playLog("tracks aren't turned up in this browser (an older Safari: Web Audio would distort them); they play at their own level");
   }
-  if(!gain && g * base > 1.001 && atStart && LEVEL_ROUTE_ALLOWED && levelCtxReady(gesture)){
+  if(!gain && !mg && g * base > 1.001 && atStart && levelRouteAllowed() && levelCtxReady(gesture)){
     try{
       const src = levelCtx.createMediaElementSource(el);
       gain = levelCtx.createGain();
@@ -38335,7 +38508,9 @@ async function playLibraryPreview(trackId, seekRatio){
   libPreviewUrl = await audioObjectUrl(rec.blob, trackFileName(trackId));
   libPreviewTrackId = trackId;
   const audioEl = document.getElementById("libPreviewAudio");
-  audioEl.src = libPreviewUrl;
+  const src = await playerSourceFor(trackId, libPreviewUrl);
+  if(libPreviewTrackId !== trackId) return; // another chosen meanwhile
+  loadPlayerSource(audioEl, trackId, src);
   applyLevel(audioEl, trackId, true);
   if(seekRatio!=null){
     audioEl.addEventListener("loadedmetadata", function onLoaded(){
@@ -39296,7 +39471,7 @@ async function ensureEditorPreviewSource(){
   if(cant){ showCantPlay(id, cant); throw new Error("can't be played"); }
   const url = await getPlayableAudioUrl(id);
   if(!url){ showAudioMissing(id); throw new Error("audio missing"); }
-  a.src = url;
+  loadPlayerSource(a, id, await playerSourceFor(id, url));
   a.dataset.trackId = id;
   applyLevel(a, id, true);
   await new Promise(res=>{ if(a.readyState>=1) res(); else a.addEventListener("loadedmetadata", res, {once:true}); });
@@ -39612,8 +39787,10 @@ async function prepareNextTrack(itemId){
   // (Kept only where it's kept in memory: the Linux app's local address isn't, so there's nothing to make ready.)
   const kept = !!url && objectUrlCache[id] === url;
   nextReadyId = kept ? id : null; nextReadyUrl = kept ? url : null;
+  if(kept) await playerSourceFor(id, url); // an MP3's turned-up copy too, so it's ready at the start
 }
 function releaseUnusedAudioUrls(keepId){
+  mp3GainTidy();
   retiredAudioUrls = retiredAudioUrls.filter(u=>{ if(audioEl.src === u) return true; URL.revokeObjectURL(u); return false; });
   for(const id of Object.keys(objectUrlCache)){
     if(id !== keepId && id !== nextReadyId){
@@ -39726,7 +39903,7 @@ async function activateItem(itemId, autoplay){
   // on, and the screen doesn't claim a track is loaded when the old one
   // still is (which is what happened before: the display switched while
   // the old track stayed in the player, so Space resumed the wrong audio).
-  let url = null;
+  let url = null, src = null;
   if(item.kind==="track"){
     // A track no browser here can play isn't loaded at all (the player would
     // count itself as playing something silent): it's said plainly, with a
@@ -39739,6 +39916,8 @@ async function activateItem(itemId, autoplay){
     url = await getPlayableAudioUrl(item.refId);
     if(seq !== activateSeq) return;
     if(!url){ endPlayBridge("audio missing"); showAudioMissing(item.refId); return; }
+    src = await playerSourceFor(item.refId, url); // an MP3 turned up in a copy (2.7.040)
+    if(seq !== activateSeq) return;
   }
   // (How the recording reaches the player, for the Linux app's troubles: never the address itself, which holds a secret.)
   const reach = !url ? "" : isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""; // (Windows: http://p37lib.localhost/, 2.7.014)
@@ -39780,7 +39959,7 @@ async function activateItem(itemId, autoplay){
     updateMediaSessionMetadata();
     updateMediaSessionPlaybackState();
   } else {
-    audioEl.src = url;
+    loadPlayerSource(audioEl, item.refId, src);
     mainTrackStartedAt = Date.now(); mainTrackResumed = false;
     applyLevel(audioEl, item.refId, true);
     if(autoplay) audioEl.play().catch(err=>{ playLog("play() refused: " + (err && err.name)); endPlayBridge("play refused"); });
@@ -42595,6 +42774,10 @@ async function renderSettingsSection(fromTimer){
       <p class="settings-note">${t("levelBoostNote")}</p>
       <p class="settings-note">${t("levelTrackAdjustNote")}</p>
       <p class="settings-note" id="levelMeasured"></p>
+      <div class="settings-row" style="gap:12px; flex-wrap:wrap; align-items:center; margin-top:16px;"><strong>${escapeHtmlText(t("levelTurnUpLabel"))}</strong><span class="settings-saved" id="turnUpSaved"></span></div>
+      <label class="export-format"><input type="radio" name="turnUpVia" value="webaudio" ${turnUpVia()==="webaudio"?"checked":""}> <span>${escapeHtmlText(t("levelTurnUpWebAudio"))}</span></label>
+      <label class="export-format"><input type="radio" name="turnUpVia" value="own" ${turnUpVia()==="own"?"checked":""}> <span>${escapeHtmlText(t("levelTurnUpOwn"))}</span></label>
+      <p class="settings-note">${escapeHtmlText(t("levelTurnUpNote"))}</p>
       ${silentLoopUsed() ? `<div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:18px;">
         <strong>${escapeHtmlText(t("stopLockLabel"))}</strong>
         <label class="switch"><input type="checkbox" id="stopLockToggle" ${stopsKeepLockScreen() ? "checked" : ""}><span class="track"></span></label>
@@ -42614,6 +42797,17 @@ async function renderSettingsSection(fromTimer){
     // the same setting (kr37, 15 Nov 2026: the switch with two radio
     // buttons looked like a main switch that overrode Playing's).
     document.getElementById("levelModeSlot").append(playingLevelControl("levelModeSelect", true));
+    // A quiet track that can't be turned up by itself (2.7.040): kept per
+    // device (DEVICE_SETTING_KEYS), since it's this device's Web Audio that
+    // may give trouble. A player already routed through Web Audio stays so
+    // until the window is reloaded; tracks loaded from now follow the choice.
+    body.querySelectorAll('input[name="turnUpVia"]').forEach(r=> r.addEventListener("change", ()=>{
+      if(!r.checked) return;
+      root.settings.turnUpVia = r.value === "own" ? "own" : "webaudio";
+      saveState();
+      settingsSaved(document.getElementById("turnUpSaved"));
+      playLog("a quiet track that can't be turned up by itself: " + (r.value === "own" ? "plays at its own level" : "turned up through Web Audio") + " (Settings → Playback)");
+    }));
     wireIdleSwitch();
     document.getElementById("playLog").textContent = playLogLines.slice().reverse().join("\n");
     const c = loudnessMeasuredCounts();
@@ -43475,7 +43669,7 @@ async function dupPlay(id){
   if(a.dataset.url) URL.revokeObjectURL(a.dataset.url);
   a.dataset.url = await audioObjectUrl(rec.blob, trackFileName(id));
   a.dataset.id = id;
-  a.src = a.dataset.url;
+  loadPlayerSource(a, id, await playerSourceFor(id, a.dataset.url));
   applyLevel(a, id, true);
   a.play().catch(()=>{});
   const tr = findLibraryTrack(id);
@@ -48456,7 +48650,7 @@ async function restoreSession(){
       if(ctx.item.kind==="track"){
         const url = await getAudioUrl(ctx.item.refId);
         if(url){
-          audioEl.src = url;
+          loadPlayerSource(audioEl, ctx.item.refId, await playerSourceFor(ctx.item.refId, url));
           applyLevel(audioEl, ctx.item.refId, true);
           if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""));
           const pos = sess.positionSeconds || 0;
