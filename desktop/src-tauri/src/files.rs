@@ -722,6 +722,20 @@ pub async fn fs_stat(app: tauri::AppHandle, root: String, path: String) -> Resul
     crate::blocking(move || stat(&roots(&app).get_read(&root, &path)?, &path)).await
 }
 
+// Whether a recording is an MP3 whose frames the shell turns as it serves
+// it, at its address with "/.p37gain.<n>.mp3" on the end (shell 2.8.0,
+// mp3gain.rs): the page asks before it gives a player that address, and
+// turns the MP3 in a copy of its own when the answer is no.
+#[tauri::command]
+pub async fn fs_mp3_turnable(app: tauri::AppHandle, root: String, path: String) -> Result<bool, String> {
+    crate::blocking(move || {
+        let full = resolve(&roots(&app).get_read(&root, &path)?, &path)?;
+        let mut f = fs::File::open(&full).map_err(|e| e.to_string())?;
+        let len = f.metadata().map_err(|e| e.to_string())?.len();
+        crate::mp3gain::turnable(&mut f, len).map_err(|e| e.to_string())
+    }).await
+}
+
 #[tauri::command]
 pub async fn fs_read(app: tauri::AppHandle, root: String, path: String, start: Option<u64>, end: Option<u64>) -> Result<tauri::ipc::Response, String> {
     crate::blocking(move || Ok(tauri::ipc::Response::new(read(&roots(&app).get_read(&root, &path)?, &path, start.unwrap_or(0), end)?))).await
@@ -933,6 +947,7 @@ pub fn serve(app: &tauri::AppHandle, req: &tauri::http::Request<Vec<u8>>) -> tau
     let fail = |code: StatusCode, msg: String| Response::builder().status(code).header("Access-Control-Allow-Origin", "*").body(msg.into_bytes()).unwrap();
     let path = percent_decode(req.uri().path().trim_start_matches('/'));
     let Some((root, rel)) = path.split_once('/') else { return fail(StatusCode::NOT_FOUND, "no root".into()) };
+    let (rel, gain) = crate::mp3gain::strip_gain_suffix(rel);
     let rel = strip_type_suffix(rel);
     if let Some(ms) = silence_asked(root, rel) {
         let all = silence_wav(ms);
@@ -955,7 +970,9 @@ pub fn serve(app: &tauri::AppHandle, req: &tauri::http::Request<Vec<u8>>) -> tau
     let Ok((start, end, partial)) = piece_of(range, len) else {
         return Response::builder().status(StatusCode::RANGE_NOT_SATISFIABLE).header("Content-Range", format!("bytes */{}", len)).header("Access-Control-Allow-Origin", "*").body(vec![]).unwrap();
     };
-    let body = match read(&base, rel, start, Some(end)) { Ok(b) => b, Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, e) };
+    // An MP3 turned up or down as it's served ("/.p37gain.<n>.mp3", shell 2.8.0, mp3gain.rs).
+    let got = if gain != 0 { fs::File::open(&full).and_then(|mut f| crate::mp3gain::serve_vec(&mut f, len, start, end, gain)).map_err(|e| e.to_string()) } else { read(&base, rel, start, Some(end)) };
+    let body = match got { Ok(b) => b, Err(e) => return fail(StatusCode::INTERNAL_SERVER_ERROR, e) };
     let mut r = Response::builder()
         .header("Content-Type", mime).header("Accept-Ranges", "bytes").header("Content-Length", body.len().to_string())
         .header("Access-Control-Allow-Origin", "*").header("Access-Control-Allow-Headers", "Range").header("Access-Control-Expose-Headers", "Content-Range, Content-Length, Accept-Ranges");

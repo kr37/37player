@@ -35,6 +35,7 @@ mod oauth;
 mod pages;
 mod updates;
 mod fileserver;
+mod mp3gain;
 mod watch;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -140,7 +141,7 @@ const BRIDGE: u32 = 2;
 // the next build by hand.
 fn can_update_itself() -> bool { !cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some() }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, system: Option<String>, files_http: Option<String> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, system: Option<String>, files_http: Option<String> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -171,6 +172,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         page_progress: true,
         // update_progress: the shell's update download tells its progress ("p37-shell-update-progress"), can be cancelled (p37_shell_update_cancel) and gives up when it stalls (updates.rs, shell 2.7.7).
         update_progress: true,
+        // mp3_gain: an MP3's frames turned up or down as it's served, at its address with "/.p37gain.<n>.mp3" on the end, when fs_mp3_turnable says so (mp3gain.rs, shell 2.8.0).
+        mp3_gain: true,
         // system: the system's name and version ("macOS 12.7.6"), only on a Mac, where the web view's user agent stays "10_15_7" through every macOS update though an update can change what WebKit plays: the page tries again what this device can play when it changes (shell 2.7.8).
         system: system_version(),
         // files_http: where recordings are also served, on Linux (fileserver.rs, shell 2.5.0).
@@ -616,7 +619,7 @@ pub fn run() {
             files::fs_roots, files::fs_root_default, files::fs_root_choose, files::fs_root_forget,
             files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_root_trash, files::fs_places_restore, files::fs_remove_if_empty,
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
-            files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers,
+            files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers, files::fs_mp3_turnable,
             updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress])
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(f) = event { if let Some(w) = watch::get() { w.set_focused(*f, watch::now_ms()); } }

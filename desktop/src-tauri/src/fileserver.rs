@@ -63,6 +63,7 @@ pub fn answer(req: &Request, token: &str, find: &dyn Fn(&str, &str) -> Result<Pa
     let Some(rest) = path.strip_prefix('/').and_then(|p| p.strip_prefix(token)).and_then(|p| p.strip_prefix('/')) else { return refuse(out, "403 Forbidden") };
     let rest = crate::files::percent_decode(rest);
     let Some((root, rel)) = rest.split_once('/') else { return refuse(out, "404 Not Found") };
+    let (rel, gain) = crate::mp3gain::strip_gain_suffix(rel);
     let rel = crate::files::strip_type_suffix(rel);
     // Silence made to length (shell 2.7.4, files::silence_wav), as p37lib serves it.
     if let Some(ms) = crate::files::silence_asked(root, rel) {
@@ -92,6 +93,8 @@ pub fn answer(req: &Request, token: &str, find: &dyn Fn(&str, &str) -> Result<Pa
     if req.method == "HEAD" { return Ok(()); }
     // Straight from the disk, a piece at a time: a long recording is never held whole.
     let mut f = File::open(&full)?;
+    // An MP3 turned up or down as it's served ("/.p37gain.<n>.mp3", shell 2.8.0, mp3gain.rs).
+    if gain != 0 { return crate::mp3gain::serve(&mut f, len, start, end, gain, &mut |b| out.write_all(b)); }
     f.seek(SeekFrom::Start(start))?;
     let mut left = end - start;
     let mut buf = vec![0u8; 64 * 1024];
@@ -185,6 +188,29 @@ mod tests {
         assert!(ask("GET", "/s3cret/lib-a/../../etc/passwd", None, &d).0.starts_with("HTTP/1.1 404"));
         assert!(ask("PUT", p, None, &d).0.starts_with("HTTP/1.1 405"));
         assert!(ask("OPTIONS", p, None, &d).0.starts_with("HTTP/1.1 204"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn serves_an_mp3_turned() {
+        let d = std::env::temp_dir().join(format!("p37-fileserver-gain-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(d.join("music")).unwrap();
+        let s = crate::mp3gain::tests::stream(2000, false, true, 3000, true);
+        std::fs::write(d.join("music/01 Quiet.mp3"), &s).unwrap();
+        let len = s.len() as u64;
+        let whole = crate::mp3gain::serve_vec(&mut std::io::Cursor::new(s.clone()), len, 0, len, 4).unwrap();
+        assert_ne!(whole, s);
+        let p = "/s3cret/lib-a/music/01%20Quiet.mp3/.p37gain.4.mp3";
+        let (h, b) = ask("GET", p, None, &d);
+        assert!(h.starts_with("HTTP/1.1 200") && h.contains("Content-Type: audio/mpeg") && h.contains(&format!("Content-Length: {}", len)), "{}", h);
+        assert_eq!(b, whole);
+        let (h, b) = ask("GET", p, Some("bytes=100000-300000"), &d);
+        assert!(h.contains(&format!("Content-Range: bytes 100000-300000/{}", len)), "{}", h);
+        assert_eq!(b, whole[100_000..300_001]);
+        let (_, b) = ask("GET", "/s3cret/lib-a/music/01%20Quiet.mp3/.p37type.mp3/.p37gain.4.mp3", Some("bytes=5-"), &d);
+        assert_eq!(b, whole[5..]);
+        // Without the tail, as it is.
+        assert_eq!(ask("GET", "/s3cret/lib-a/music/01%20Quiet.mp3", None, &d).1, s);
         let _ = std::fs::remove_dir_all(&d);
     }
     #[test]
