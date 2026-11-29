@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.033">
+<meta name="app-version" content="2.7.043">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1313,6 +1313,8 @@
   .switch input:checked + .track:before{ transform:translateX(16px); background:var(--text); }
 
   .lib-row{ display:flex; align-items:center; gap:10px; padding:calc(7px * var(--density)) 2px; border-bottom:1px solid var(--line-row); border-left:4px solid transparent; font-size:15.5px; user-select:none; }
+  /* A row not yet filled in (renderLibraryTracks): empty, at a filled row's height. The column is a flex column, which would squeeze an empty row. */
+  .lib-row.lib-shell{ flex:none; }
   .lib-row.selected{ background-color:rgba(217,164,65,0.45); border-left-color:var(--amber); }
   .lib-row.selected.pane-unfocused{ background-color:rgba(217,164,65,0.13); border-left-color:var(--amber); }
   .thumb, .thumb-placeholder{ width:30px; height:30px; border-radius:5px; flex-shrink:0; object-fit:cover; background:var(--bg-panel); }
@@ -3852,9 +3854,11 @@ async function desktopImportFolder(){
 async function desktopImportFolderSteps(){
   const rid = "in-" + LIBRARY_ID + "-" + uid().slice(0, 8);
   let path;
+  playLog("import: the app's folder chooser opened");
   try{ path = await desktopInvoke("fs_root_choose", {id: rid, title: t("placeChooseTitle")}); }
-  catch(err){ alert(t("desktopFindFailed", {error: (err && err.message) || String(err)})); return; }
+  catch(err){ playLog("import: the app's folder chooser failed"); alert(t("desktopFindFailed", {error: (err && err.message) || String(err)})); return; }
   desktopRootsCache = null;
+  playLog("import: " + (path ? "a folder chosen" : "nothing chosen") + " (the app's folder chooser)");
   if(!path) return;
   let info = {path, other_drive: false};
   try{ info = await desktopInvoke("fs_root_info", {id: rid}); }catch(err){}
@@ -4066,7 +4070,7 @@ async function placeAwarePlay(el, trackId){
       const url = await getPlayableAudioUrl(trackId);
       if(!url){ showAudioMissing(trackId); return false; }
       delete el.dataset.p37stuck;
-      el.src = url;
+      loadPlayerSource(el, trackId, await playerSourceFor(trackId, url));
       el.addEventListener("loadedmetadata", ()=>{ try{ el.currentTime = at; }catch(err){} }, {once: true});
       playLog("its drive is back: the track used in place starts again at " + Math.round(at) + " s");
     }
@@ -5216,6 +5220,10 @@ const STRINGS = {
     "levelNote": "Recordings arrive at very different loudness. With this on, 37 Player turns each one up or down as it plays, so they sound about equally loud (aiming at −18 LUFS, the ReplayGain level). Track by track evens out every track; album by album moves each album as a whole, so its own quiet and loud parts stay as recorded. It applies to every player in the app — 'Playing' and the previews alike. The files themselves are never changed.",
     "levelBoostNote": "Evening out can turn a quiet track up past its loudest moment. Where it does, those moments go past full volume and start to distort; the track's details (✎) say by how much, and turning that track down by as much avoids it.",
     "levelTrackAdjustNote": "To turn one track up or down, open its details (✎) and set its Volume. That works with evening out on or off.",
+    "levelTurnUpLabel": "A quiet track that can't be turned up by itself",
+    "levelTurnUpWebAudio": "Turn it up through Web Audio",
+    "levelTurnUpOwn": "Play it at its own level",
+    "levelTurnUpNote": "MP3s are turned up by themselves, in a copy kept while they play, with no Web Audio (on an iPhone or iPad, turned down that way too). Other kinds of file, and MP3s too big for a copy, need Web Audio to be turned up. If Web Audio gives trouble on this device (now and then it falls silent until 37 Player is quit), choose “Play it at its own level”, or convert such tracks to MP3. This choice is for this device only.",
     "levelMeasuredAll": "Loudness has been measured for every track.",
     "levelMeasuredSome": "Loudness measured for {n} of {total} tracks. The rest are measured in the background while nothing is playing; until then they play as they are.",
     "editVolumeLabel": "Volume (dB)",
@@ -6726,6 +6734,7 @@ const STRINGS = {
     "ctxPlayer": "Player",
     "ctxPlayerTip": "Show the player bar at the bottom",
     "ctxEdit": "Edit",
+    "ctxMerge": "Merge",
     "ctxSplit": "Split",
     "ctxCopy": "Copy",
     "ctxCopied": "Copied",
@@ -7396,6 +7405,10 @@ const STRINGS = {
     "levelNote": "Las grabaciones llegan con volúmenes muy distintos. Con esto activado, 37 Player sube o baja cada una al reproducirla, para que suenen con un volumen parecido (apuntando a −18 LUFS, el nivel de ReplayGain). Pista por pista iguala cada pista; álbum por álbum mueve cada álbum en conjunto, de modo que sus partes suaves y fuertes quedan como se grabaron. Se aplica a todos los reproductores de la aplicación: 'Reproduciendo' y las vistas previas. Los archivos nunca se modifican.",
     "levelBoostNote": "Igualar puede subir una pista suave más allá de su momento más fuerte. Cuando ocurre, esos momentos superan el volumen máximo y empiezan a distorsionar; los detalles de la pista (✎) dicen cuánto, y bajar esa pista otro tanto lo evita.",
     "levelTrackAdjustNote": "Para subir o bajar una sola pista, abre sus detalles (✎) y ajusta su Volumen. Funciona con la igualación activada o no.",
+    "levelTurnUpLabel": "Una pista baja que no se puede subir por sí sola",
+    "levelTurnUpWebAudio": "Subirla con Web Audio",
+    "levelTurnUpOwn": "Reproducirla a su propio volumen",
+    "levelTurnUpNote": "Los MP3 se suben por sí solos, en una copia que se guarda mientras suenan, sin Web Audio (en un iPhone o iPad, también se bajan así). Otros tipos de archivo, y los MP3 demasiado grandes para una copia, necesitan Web Audio para subirse. Si Web Audio da problemas en este dispositivo (a veces se queda en silencio hasta que se cierra 37 Player), elija «Reproducirla a su propio volumen» o convierta esas pistas a MP3. Esta opción es solo para este dispositivo.",
     "levelMeasuredAll": "Se ha medido el volumen de todas las pistas.",
     "levelMeasuredSome": "Volumen medido en {n} de {total} pistas. Las demás se miden en segundo plano mientras no se reproduce nada; hasta entonces suenan tal cual.",
     "editVolumeLabel": "Volumen (dB)",
@@ -8905,6 +8918,7 @@ const STRINGS = {
     "ctxPlayer": "Reproductor",
     "ctxPlayerTip": "Mostrar la barra de reproducción abajo",
     "ctxEdit": "Editar",
+    "ctxMerge": "Fusionar",
     "ctxSplit": "Dividir",
     "ctxCopy": "Copiar",
     "ctxCopied": "Copiado",
@@ -9575,6 +9589,10 @@ const STRINGS = {
     "levelNote": "Les enregistrements arrivent avec des volumes très différents. Avec ceci activé, 37 Player monte ou baisse chacun pendant la lecture, pour qu'ils sonnent à peu près aussi fort (visant −18 LUFS, le niveau ReplayGain). Piste par piste égalise chaque piste ; album par album déplace chaque album d'un bloc, en gardant ses passages doux et forts tels qu'enregistrés. Cela s'applique à tous les lecteurs de l'application — « Lecture » comme les aperçus. Les fichiers ne sont jamais modifiés.",
     "levelBoostNote": "L'égalisation peut monter une piste douce au-delà de son passage le plus fort. Dans ce cas, ces passages dépassent le volume maximal et commencent à saturer ; les détails de la piste (✎) indiquent de combien, et baisser cette piste d'autant l'évite.",
     "levelTrackAdjustNote": "Pour monter ou baisser une seule piste, ouvrez ses détails (✎) et réglez son Volume. Cela marche avec ou sans égalisation.",
+    "levelTurnUpLabel": "Une piste faible qui ne peut pas être montée d'elle-même",
+    "levelTurnUpWebAudio": "La monter avec Web Audio",
+    "levelTurnUpOwn": "La lire à son propre niveau",
+    "levelTurnUpNote": "Les MP3 sont montés d'eux-mêmes, dans une copie gardée pendant leur lecture, sans Web Audio (sur un iPhone ou un iPad, ils sont aussi baissés ainsi). Les autres types de fichier, et les MP3 trop gros pour une copie, ont besoin de Web Audio pour être montés. Si Web Audio pose problème sur cet appareil (il devient parfois muet jusqu'à ce que 37 Player soit quitté), choisissez « La lire à son propre niveau », ou convertissez ces pistes en MP3. Ce choix ne vaut que pour cet appareil.",
     "levelMeasuredAll": "Le volume de toutes les pistes a été mesuré.",
     "levelMeasuredSome": "Volume mesuré pour {n} pistes sur {total}. Les autres sont mesurées en arrière-plan quand rien ne joue ; d'ici là, elles jouent telles quelles.",
     "editVolumeLabel": "Volume (dB)",
@@ -11084,6 +11102,7 @@ const STRINGS = {
     "ctxPlayer": "Lecteur",
     "ctxPlayerTip": "Afficher la barre de lecture en bas",
     "ctxEdit": "Modifier",
+    "ctxMerge": "Fusionner",
     "ctxSplit": "Diviser",
     "ctxCopy": "Copier",
     "ctxCopied": "Copié",
@@ -11754,6 +11773,10 @@ const STRINGS = {
     "levelNote": "As gravações chegam com volumes muito diferentes. Com isto ligado, o 37 Player aumenta ou diminui cada uma ao tocar, para que soem com volume parecido (mirando −18 LUFS, o nível do ReplayGain). Faixa a faixa iguala cada faixa; álbum a álbum move cada álbum como um todo, mantendo suas partes suaves e fortes como foram gravadas. Vale para todos os players do app — 'Reproduzindo' e as prévias. Os arquivos nunca são alterados.",
     "levelBoostNote": "Igualar pode subir uma faixa suave além do seu momento mais forte. Quando isso acontece, esses momentos passam do volume máximo e começam a distorcer; os detalhes da faixa (✎) dizem quanto, e baixar essa faixa outro tanto evita-o.",
     "levelTrackAdjustNote": "Para aumentar ou diminuir uma só faixa, abra os detalhes dela (✎) e ajuste o Volume. Funciona com a igualação ligada ou não.",
+    "levelTurnUpLabel": "Uma faixa baixa que não pode ser aumentada por si só",
+    "levelTurnUpWebAudio": "Aumentá-la com o Web Audio",
+    "levelTurnUpOwn": "Tocá-la no seu próprio volume",
+    "levelTurnUpNote": "Os MP3 são aumentados por si sós, numa cópia mantida enquanto tocam, sem Web Audio (num iPhone ou iPad, também são abaixados assim). Outros tipos de arquivo, e MP3 grandes demais para uma cópia, precisam do Web Audio para ser aumentados. Se o Web Audio der problemas neste dispositivo (às vezes fica em silêncio até o 37 Player ser fechado), escolha “Tocá-la no seu próprio volume” ou converta essas faixas para MP3. Esta escolha vale só para este dispositivo.",
     "levelMeasuredAll": "O volume de todas as faixas foi medido.",
     "levelMeasuredSome": "Volume medido em {n} de {total} faixas. As demais são medidas em segundo plano enquanto nada toca; até lá, tocam como estão.",
     "editVolumeLabel": "Volume (dB)",
@@ -13263,6 +13286,7 @@ const STRINGS = {
     "ctxPlayer": "Leitor",
     "ctxPlayerTip": "Mostrar a barra de reprodução em baixo",
     "ctxEdit": "Editar",
+    "ctxMerge": "Mesclar",
     "ctxSplit": "Dividir",
     "ctxCopy": "Copiar",
     "ctxCopied": "Copiado",
@@ -13933,6 +13957,10 @@ const STRINGS = {
     "levelNote": "Aufnahmen kommen mit sehr unterschiedlicher Lautstärke. Ist dies an, regelt 37 Player jede beim Abspielen lauter oder leiser, sodass sie etwa gleich laut klingen (Ziel −18 LUFS, der ReplayGain-Pegel). Titel für Titel gleicht jeden Titel an; Album für Album verschiebt jedes Album als Ganzes, sodass seine leisen und lauten Stellen wie aufgenommen bleiben. Das gilt für alle Player der App – 'Wiedergabe' wie die Vorschauen. Die Dateien selbst werden nie verändert.",
     "levelBoostNote": "Das Angleichen kann einen leisen Titel über seine lauteste Stelle hinaus anheben. Dann gehen diese Stellen über die volle Lautstärke hinaus und beginnen zu verzerren; die Details des Titels (✎) sagen, um wie viel, und den Titel um so viel leiser zu stellen vermeidet es.",
     "levelTrackAdjustNote": "Um einen einzelnen Titel lauter oder leiser zu machen, öffnen Sie seine Details (✎) und stellen die Lautstärke ein. Das wirkt mit und ohne Angleichen.",
+    "levelTurnUpLabel": "Ein leiser Titel, der sich nicht selbst lauter stellen lässt",
+    "levelTurnUpWebAudio": "Mit Web Audio lauter stellen",
+    "levelTurnUpOwn": "In seiner eigenen Lautstärke abspielen",
+    "levelTurnUpNote": "MP3s werden selbst lauter gestellt, in einer Kopie, die während der Wiedergabe gehalten wird, ohne Web Audio (auf einem iPhone oder iPad werden sie so auch leiser gestellt). Andere Dateiarten und MP3s, die für eine Kopie zu groß sind, brauchen Web Audio, um lauter gestellt zu werden. Macht Web Audio auf diesem Gerät Probleme (manchmal verstummt es, bis 37 Player beendet wird), wählen Sie „In seiner eigenen Lautstärke abspielen“ oder wandeln Sie solche Titel in MP3 um. Diese Wahl gilt nur für dieses Gerät.",
     "levelMeasuredAll": "Die Lautheit aller Titel ist gemessen.",
     "levelMeasuredSome": "Lautheit für {n} von {total} Titeln gemessen. Die übrigen werden im Hintergrund gemessen, während nichts spielt; bis dahin spielen sie unverändert.",
     "editVolumeLabel": "Lautstärke (dB)",
@@ -15442,6 +15470,7 @@ const STRINGS = {
     "ctxPlayer": "Player",
     "ctxPlayerTip": "Die Wiedergabeleiste unten zeigen",
     "ctxEdit": "Bearbeiten",
+    "ctxMerge": "Zusammenführen",
     "ctxSplit": "Teilen",
     "ctxCopy": "Kopieren",
     "ctxCopied": "Kopiert",
@@ -16112,6 +16141,10 @@ const STRINGS = {
     "levelNote": "录音的响度差别很大。开启后，37 Player 会在播放时调高或调低每一首，让它们听起来差不多一样响（目标 −18 LUFS，即 ReplayGain 标准）。“逐首”统一每一首；“按专辑”整体调整每张专辑，保留专辑内原有的轻重变化。适用于应用中的所有播放器——“播放”页和各处预览都一样。文件本身绝不会被修改。",
     "levelBoostNote": "统一响度可能会把安静的曲目提高到超过其最响的时刻。这时，这些时刻会超过满音量并开始失真；曲目详情（✎）会显示超出多少，把该曲目调低相同的量即可避免。",
     "levelTrackAdjustNote": "要单独调高或调低某一首，打开其详情（✎）设置“音量”。无论是否统一响度都有效。",
+    "levelTurnUpLabel": "无法自行调大的较轻曲目",
+    "levelTurnUpWebAudio": "通过 Web Audio 调大",
+    "levelTurnUpOwn": "按原音量播放",
+    "levelTurnUpNote": "MP3 会自行调大：播放时保留一份调整过的副本，不用 Web Audio（在 iPhone 或 iPad 上，也用这种方式调小）。其他类型的文件，以及太大而无法复制的 MP3，需要 Web Audio 才能调大。如果 Web Audio 在这台设备上出问题（偶尔会一直无声，直到退出 37 Player），请选择“按原音量播放”，或把这些曲目转换为 MP3。此选项仅适用于这台设备。",
     "levelMeasuredAll": "所有曲目的响度都已测量。",
     "levelMeasuredSome": "已测量 {n}/{total} 首曲目的响度。其余会在没有播放时于后台测量；在此之前按原样播放。",
     "editVolumeLabel": "音量 (dB)",
@@ -17621,6 +17654,7 @@ const STRINGS = {
     "ctxPlayer": "播放条",
     "ctxPlayerTip": "在底部显示播放条",
     "ctxEdit": "编辑",
+    "ctxMerge": "合并",
     "ctxSplit": "拆分",
     "ctxCopy": "复制",
     "ctxCopied": "已复制",
@@ -18291,6 +18325,10 @@ const STRINGS = {
     "levelNote": "Các bản ghi có độ lớn rất khác nhau. Khi bật, 37 Player tăng hoặc giảm từng bài lúc phát để chúng nghe lớn gần như nhau (nhắm tới −18 LUFS, mức ReplayGain). Từng bài cân bằng mọi bài; từng album điều chỉnh cả album, giữ nguyên các đoạn nhỏ và lớn như khi ghi. Áp dụng cho mọi trình phát trong ứng dụng — 'Đang phát' lẫn các bản nghe thử. Các tệp không bao giờ bị thay đổi.",
     "levelBoostNote": "Cân bằng có thể tăng một bản nhỏ vượt quá chỗ to nhất của nó. Khi đó, những chỗ ấy vượt mức tối đa và bắt đầu méo tiếng; chi tiết bản nhạc (✎) cho biết vượt bao nhiêu, và giảm bản đó bấy nhiêu sẽ tránh được.",
     "levelTrackAdjustNote": "Để tăng hoặc giảm riêng một bài, mở chi tiết của bài (✎) và đặt Âm lượng. Có tác dụng dù bật hay tắt cân bằng.",
+    "levelTurnUpLabel": "Bản nhạc nhỏ tiếng không thể tự tăng lên",
+    "levelTurnUpWebAudio": "Tăng lên qua Web Audio",
+    "levelTurnUpOwn": "Phát ở âm lượng vốn có",
+    "levelTurnUpNote": "Các tệp MP3 được tự tăng lên, trong một bản sao giữ trong lúc phát, không cần Web Audio (trên iPhone hoặc iPad, chúng cũng được giảm xuống theo cách này). Các loại tệp khác, và MP3 quá lớn để sao chép, cần Web Audio để tăng lên. Nếu Web Audio gặp trục trặc trên thiết bị này (đôi khi bị im lặng cho đến khi thoát 37 Player), hãy chọn “Phát ở âm lượng vốn có”, hoặc chuyển các bản nhạc đó sang MP3. Lựa chọn này chỉ áp dụng cho thiết bị này.",
     "levelMeasuredAll": "Đã đo độ lớn cho mọi bài.",
     "levelMeasuredSome": "Đã đo độ lớn {n}/{total} bài. Số còn lại được đo trong nền khi không có gì đang phát; trước đó chúng phát như cũ.",
     "editVolumeLabel": "Âm lượng (dB)",
@@ -19800,6 +19838,7 @@ const STRINGS = {
     "ctxPlayer": "Thanh phát",
     "ctxPlayerTip": "Hiện thanh phát ở dưới cùng",
     "ctxEdit": "Sửa",
+    "ctxMerge": "Gộp",
     "ctxSplit": "Tách",
     "ctxCopy": "Sao chép",
     "ctxCopied": "Đã chép",
@@ -20470,6 +20509,10 @@ const STRINGS = {
     "levelNote": "Οι ηχογραφήσεις έρχονται με πολύ διαφορετική ένταση. Με αυτό ενεργό, το 37 Player δυναμώνει ή χαμηλώνει καθεμία καθώς παίζει, ώστε να ακούγονται περίπου το ίδιο δυνατά (στόχος −18 LUFS, το επίπεδο ReplayGain). Ανά κομμάτι εξισώνει κάθε κομμάτι· ανά άλμπουμ μετακινεί κάθε άλμπουμ ως σύνολο, κρατώντας τα σιγανά και δυνατά του σημεία όπως ηχογραφήθηκαν. Ισχύει για όλα τα προγράμματα αναπαραγωγής της εφαρμογής — 'Αναπαραγωγή' και προεπισκοπήσεις. Τα αρχεία δεν αλλάζουν ποτέ.",
     "levelBoostNote": "Η εξίσωση μπορεί να ανεβάσει ένα σιγανό κομμάτι πέρα από την πιο δυνατή του στιγμή. Τότε αυτές οι στιγμές ξεπερνούν την πλήρη ένταση και αρχίζουν να παραμορφώνουν· οι λεπτομέρειες του κομματιού (✎) λένε πόσο, και αν χαμηλώσετε το κομμάτι τόσο, αποφεύγεται.",
     "levelTrackAdjustNote": "Για να δυναμώσετε ή να χαμηλώσετε ένα μόνο κομμάτι, ανοίξτε τα στοιχεία του (✎) και ορίστε την Ένταση. Λειτουργεί με ή χωρίς εξίσωση.",
+    "levelTurnUpLabel": "Ένα σιγανό κομμάτι που δεν μπορεί να δυναμώσει από μόνο του",
+    "levelTurnUpWebAudio": "Δυνάμωμα μέσω Web Audio",
+    "levelTurnUpOwn": "Αναπαραγωγή στη δική του ένταση",
+    "levelTurnUpNote": "Τα MP3 δυναμώνουν από μόνα τους, σε ένα αντίγραφο που κρατιέται όσο παίζουν, χωρίς Web Audio (σε iPhone ή iPad χαμηλώνουν κι έτσι). Άλλοι τύποι αρχείων, και MP3 πολύ μεγάλα για αντίγραφο, χρειάζονται το Web Audio για να δυναμώσουν. Αν το Web Audio δημιουργεί προβλήματα σε αυτή τη συσκευή (κάποιες φορές σωπαίνει μέχρι να κλείσει το 37 Player), επιλέξτε «Αναπαραγωγή στη δική του ένταση» ή μετατρέψτε αυτά τα κομμάτια σε MP3. Αυτή η επιλογή ισχύει μόνο για αυτή τη συσκευή.",
     "levelMeasuredAll": "Η ένταση όλων των κομματιών έχει μετρηθεί.",
     "levelMeasuredSome": "Ένταση μετρημένη για {n} από {total} κομμάτια. Τα υπόλοιπα μετρώνται στο παρασκήνιο όταν δεν παίζει τίποτα· μέχρι τότε παίζουν ως έχουν.",
     "editVolumeLabel": "Ένταση (dB)",
@@ -21979,6 +22022,7 @@ const STRINGS = {
     "ctxPlayer": "Πρόγραμμα",
     "ctxPlayerTip": "Εμφάνιση της γραμμής αναπαραγωγής κάτω",
     "ctxEdit": "Επεξεργασία",
+    "ctxMerge": "Συγχώνευση",
     "ctxSplit": "Διαίρεση",
     "ctxCopy": "Αντιγραφή",
     "ctxCopied": "Αντιγράφηκε",
@@ -22649,6 +22693,10 @@ const STRINGS = {
     "levelNote": "Le registrazioni arrivano con volumi molto diversi. Con questa opzione, 37 Player alza o abbassa ciascuna mentre suona, così che suonino più o meno allo stesso volume (puntando a −18 LUFS, il livello ReplayGain). Brano per brano uniforma ogni brano; album per album sposta ogni album nel suo insieme, lasciando le sue parti piano e forti come sono state registrate. Vale per tutti i lettori dell'app — 'In riproduzione' e le anteprime. I file non vengono mai modificati.",
     "levelBoostNote": "Uniformare può alzare una traccia debole oltre il suo momento più forte. In quel caso quei momenti superano il volume massimo e iniziano a distorcere; i dettagli della traccia (✎) dicono di quanto, e abbassare la traccia di altrettanto lo evita.",
     "levelTrackAdjustNote": "Per alzare o abbassare un solo brano, apri i suoi dettagli (✎) e imposta il Volume. Funziona con l'uniformazione attiva o no.",
+    "levelTurnUpLabel": "Un brano basso che non può essere alzato da solo",
+    "levelTurnUpWebAudio": "Alzarlo con Web Audio",
+    "levelTurnUpOwn": "Riprodurlo al suo volume",
+    "levelTurnUpNote": "Gli MP3 vengono alzati da soli, in una copia tenuta mentre suonano, senza Web Audio (su un iPhone o un iPad vengono anche abbassati così). Gli altri tipi di file, e gli MP3 troppo grandi per una copia, hanno bisogno di Web Audio per essere alzati. Se Web Audio dà problemi su questo dispositivo (a volte resta muto finché 37 Player non viene chiuso), scegli «Riprodurlo al suo volume» oppure converti questi brani in MP3. Questa scelta vale solo per questo dispositivo.",
     "levelMeasuredAll": "Il volume di tutti i brani è stato misurato.",
     "levelMeasuredSome": "Volume misurato per {n} brani su {total}. Gli altri vengono misurati in background quando non suona nulla; fino ad allora suonano così come sono.",
     "editVolumeLabel": "Volume (dB)",
@@ -24158,6 +24206,7 @@ const STRINGS = {
     "ctxPlayer": "Lettore",
     "ctxPlayerTip": "Mostra la barra del lettore in basso",
     "ctxEdit": "Modifica",
+    "ctxMerge": "Unisci",
     "ctxSplit": "Dividi",
     "ctxCopy": "Copia",
     "ctxCopied": "Copiato",
@@ -24756,7 +24805,7 @@ function scheduleSpareLibrary(value, rev){
 // kept once per device (localStorage) and laid over whichever library's own
 // settings are open, so switching library never changes the language, the
 // look, or how playback behaves with the screen off.
-const DEVICE_SETTING_KEYS = ["volume", "language", "theme", "uiScale", "moreContrast", "density", "wrapNames", "showAlbumColumn", "showTrackWaveforms", "showLoudness", "showPlayLoudness", "columnWidths", "narrowColumnWidths", "keepScreenOn", "stopLockScreen", "showEdPreviewBar", "standardizeOnlyWhenIdle", "updateUrl", "librariesUrl", "sharedLastDevice", "sharedLastUrl", "feedbackReply"];
+const DEVICE_SETTING_KEYS = ["turnUpVia", "volume", "language", "theme", "uiScale", "moreContrast", "density", "wrapNames", "showAlbumColumn", "showTrackWaveforms", "showLoudness", "showPlayLoudness", "columnWidths", "narrowColumnWidths", "keepScreenOn", "stopLockScreen", "showEdPreviewBar", "standardizeOnlyWhenIdle", "updateUrl", "librariesUrl", "sharedLastDevice", "sharedLastUrl", "feedbackReply"];
 function readDeviceSettings(){ try{ const v = JSON.parse(localStorage.getItem(DEVICE_SETTINGS_KEY) || "null"); return v && typeof v === "object" ? v : null; }catch(err){ return null; } }
 function applyDeviceSettings(settings){
   const dev = readDeviceSettings();
@@ -25479,7 +25528,7 @@ async function reloadLibraryFromStorage(){
   undoRebase(); // another window's change: its Undo, not this one's
   try{ const b = await idbGet("state","backup"); if(b) backupInfo = b; }catch(err){}
   reconcilePlaybackAfterTreeChange();
-  refreshCurrentView();
+  redrawSoon();
   updateBackupIndicator();
 }
 const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(libScoped("37player-sync")) : null;
@@ -25666,7 +25715,7 @@ function renderRail(){
 let overlayPl = null; // {id, selectedId, startRatio, scrollTop} while open
 let overlayPending = null; // a row clicked a moment ago (see the click debounce below)
 function openPlaylistOverlay(plId){
-  overlayPl = {id: plId, selectedId: null, startRatio: 0, scrollTop: 0};
+  overlayPl = {id: plId, selectedId: null, startRatio: 0, scrollTop: 0, anchor: null};
   renderRail();
   renderPlaylistOverlay();
 }
@@ -25709,10 +25758,27 @@ function drawOverlayWave(canvas, item){
   ctx.fillStyle = "#D9A441";
   ctx.fillRect(Math.max(0, x-1.5), 0, 3, h);
 }
+// Notes where the overlay's list is scrolled to, from the overlay on screen,
+// before it's rebuilt (2.7.038). A Playing redraw empties the player, overlay
+// and all, before the overlay is drawn again, so its scroll used to be noted
+// only when the overlay alone was redrawn (a click in it): a file arriving
+// or a track ending put it back where it was last noted, often the top. It's
+// now noted before every redraw, with the first row in view (listAnchor), so
+// that row comes back in the same place even when rows above it changed
+// height (a track arriving loses its "not here yet" line). Only for the same
+// playlist: an overlay moved to another playlist starts at the top (it used
+// to take the scroll of the one before).
+function overlaySavePlace(){
+  const old = document.getElementById("plOverlayWrap");
+  if(!old || !overlayPl || old.dataset.plId !== overlayPl.id) return;
+  const sc = old.querySelector(".plov-scroll"); if(!sc) return;
+  overlayPl.scrollTop = sc.scrollTop;
+  overlayPl.anchor = listAnchor(sc, sc.querySelectorAll(".plov-list .item-row[data-id]"));
+}
 function renderPlaylistOverlay(){
   playerEl.classList.toggle("browsing-playlist", !!overlayPl && appMode === "playing");
   const old = document.getElementById("plOverlayWrap");
-  if(old){ if(old.anchorObserver) old.anchorObserver.disconnect(); const sc = old.querySelector(".plov-scroll"); if(sc && overlayPl) overlayPl.scrollTop = sc.scrollTop; old.remove(); }
+  if(old){ if(old.anchorObserver) old.anchorObserver.disconnect(); overlaySavePlace(); old.remove(); }
   if(!overlayPl || appMode!=="playing") return;
   const f = findNode(overlayPl.id);
   if(!f || f.node.kind!=="playlist"){ overlayPl = null; playerEl.classList.remove("browsing-playlist"); return; }
@@ -25724,6 +25790,7 @@ function renderPlaylistOverlay(){
   const top = anchor ? anchor.offsetTop + anchor.offsetHeight + 2 : 0;
   const wrap = document.createElement("div");
   wrap.id = "plOverlayWrap";
+  wrap.dataset.plId = pl.id;
   wrap.className = "plov-backdrop";
   wrap.style.top = top + "px";
   const active = findPlayingContext();
@@ -25851,6 +25918,7 @@ function renderPlaylistOverlay(){
   }
   const sc = wrap.querySelector(".plov-scroll");
   if(overlayPl.scrollTop) sc.scrollTop = overlayPl.scrollTop;
+  if(overlayPl.anchor) listAnchorRestore(sc, overlayPl.anchor, sc.querySelector('.plov-list .item-row[data-id="' + CSS.escape(overlayPl.anchor.id) + '"]'));
 }
 // Enter: always starts a track from its beginning — the one selected in
 // the overlay (or clicked a moment ago), otherwise the playlist's first.
@@ -26380,6 +26448,108 @@ function refreshCurrentView(){
   else { renderRail(); renderPlayer(); }
 }
 
+/* One gate for redraws nobody pressed for (2.7.036; desktop/PLAN-redraws.md,
+   step 1). A file received, the shared library's changes, another window's
+   save, each conversion, Standardize, the split queue, the "what can this
+   device play" check: each redrew the whole screen the moment it finished.
+   A redraw replaces every row and button, and one landing between a press
+   and its release loses the press: tested in Chrome with a mouse, Play,
+   Next and a playlist in column A did nothing, and a volume drag stopped
+   following the mouse. Now they ask redrawSoon(), which:
+   - waits while a mouse button, a finger or a drag is down (pressHeld), and
+     for REDRAW_AFTER_RELEASE_MS after it, then redraws at once;
+   - merges: any number of asks before it runs make one redraw;
+   - waits for a frame, so a hidden window (screen off, minimized) draws
+     nothing until it's shown, then once;
+   - after a redraw that took T, waits 9 T before the next, so background
+     redraws never take more than about a tenth of the page's time (Browse
+     on a slow device with a big library took longer than the gap between
+     files arriving);
+   - writes a playback-log line when one takes over REDRAW_SLOW_MS (at most
+     one a minute), for the timing audit's record of a busy page.
+   Every redraw is still a whole one, so nothing can show something old: a
+   held one is only later, by the length of the press. A redraw set off by a
+   press itself (after its release) stays immediate, as before.
+   A press that never reports its release (the mouse let go over another
+   window, a touch the browser took over) is forgotten after
+   REDRAW_HOLD_MAX_MS, and a drag after REDRAW_DRAG_MAX_MS, so a lost event
+   can only delay a redraw, never stop it. */
+const REDRAW_AFTER_RELEASE_MS = 350; // a double-click's second press lands on the rows it pressed first
+const REDRAW_HOLD_MAX_MS = 10000, REDRAW_DRAG_MAX_MS = 60000;
+const REDRAW_SLOW_MS = 100, REDRAW_MAX_WAIT_MS = 5000;
+const pressDown = {pointers: new Set(), touches: 0, dragging: false, since: 0, releasedAt: 0};
+// change: what the event does to pressDown. The press starts when the first
+// of them goes down and ends when the last is let go.
+function pressNote(change){
+  const was = pressHeldRaw();
+  change();
+  const now = pressHeldRaw();
+  if(now && !was) pressDown.since = Date.now();
+  if(was && !now){ pressDown.releasedAt = Date.now(); clearTimeout(redrawTimer); redrawTimer = null; redrawKick(); }
+}
+function pressHeldRaw(){ return pressDown.pointers.size > 0 || pressDown.touches > 0 || pressDown.dragging; }
+// Is a mouse button, a finger or a drag down right now?
+function pressDownNow(){
+  if(!pressHeldRaw()) return false;
+  const now = Date.now();
+  if(now - pressDown.since < (pressDown.dragging ? REDRAW_DRAG_MAX_MS : REDRAW_HOLD_MAX_MS)) return true;
+  pressLetGo(); // a release that never came
+  pressDown.releasedAt = now;
+  return false;
+}
+// …or was one let go a moment ago? For background work that would replace
+// what's under the finger.
+function pressHeld(){ return pressDownNow() || Date.now() - pressDown.releasedAt < REDRAW_AFTER_RELEASE_MS; }
+const pressLetGo = ()=>{ pressDown.pointers.clear(); pressDown.touches = 0; pressDown.dragging = false; };
+document.addEventListener("pointerdown", (e)=> pressNote(()=> pressDown.pointers.add(e.pointerId)), true);
+for(const type of ["pointerup", "pointercancel"]) document.addEventListener(type, (e)=> pressNote(()=> pressDown.pointers.delete(e.pointerId)), true);
+// A mouse moving with no button down has nothing pressed, whatever was missed.
+document.addEventListener("pointermove", (e)=>{ if(e.pointerType === "mouse" && !e.buttons && pressDown.pointers.size) pressNote(()=> pressDown.pointers.clear()); }, true);
+for(const type of ["touchstart", "touchend", "touchcancel"]) document.addEventListener(type, (e)=> pressNote(()=>{ pressDown.touches = e.touches.length; }), {capture: true, passive: true});
+document.addEventListener("dragstart", ()=> pressNote(()=>{ pressDown.dragging = true; }), true);
+for(const type of ["dragend", "drop"]) document.addEventListener(type, ()=> pressNote(()=>{ pressDown.dragging = false; }), true);
+window.addEventListener("blur", ()=> pressNote(pressLetGo));
+
+let redrawWanted = null; // null, "any", or a Set of the screens it's wanted on (appMode values)
+let redrawTimer = null, redrawFrame = 0, redrawNotBefore = 0;
+const redrawSlow = {at: 0, n: 0, worst: 0};
+// screen: redraw only if that screen (an appMode) is the one showing when
+// the redraw comes; left out, whichever screen is showing.
+function redrawSoon(screen){
+  if(!screen || redrawWanted === "any") redrawWanted = "any";
+  else (redrawWanted = redrawWanted || new Set()).add(screen);
+  redrawKick();
+}
+function redrawKick(){
+  if(!redrawWanted || redrawFrame || redrawTimer) return;
+  const now = Date.now();
+  // Held by a press: looked at again at the release (pressNote), and every
+  // half second too, so a release that goes unnoticed is let go by
+  // pressDownNow's limit.
+  const wait = pressDownNow() ? 500 : Math.max(redrawNotBefore - now, REDRAW_AFTER_RELEASE_MS - (now - pressDown.releasedAt));
+  if(wait > 0){ redrawTimer = setTimeout(()=>{ redrawTimer = null; redrawKick(); }, wait); return; }
+  redrawFrame = requestAnimationFrame(redrawRun);
+}
+function redrawRun(){
+  redrawFrame = 0;
+  if(!redrawWanted) return;
+  if(pressHeld()) return redrawKick(); // pressed since the frame was asked for
+  const wanted = redrawWanted; redrawWanted = null;
+  if(wanted !== "any" && !wanted.has(appMode)) return;
+  const t0 = performance.now();
+  try{ refreshCurrentView(); }catch(err){ console.warn("A redraw failed:", err); }
+  const took = performance.now() - t0;
+  redrawNotBefore = Date.now() + Math.min(REDRAW_MAX_WAIT_MS, 9 * took);
+  if(took > REDRAW_SLOW_MS){
+    redrawSlow.n++; redrawSlow.worst = Math.max(redrawSlow.worst, took);
+    if(Date.now() - redrawSlow.at > 60000){
+      playLog("a redraw of " + appMode + " in the background took " + Math.round(took) + " ms" + (redrawSlow.n > 1 ? " (" + redrawSlow.n + " over " + REDRAW_SLOW_MS + " ms since the last line, the longest " + Math.round(redrawSlow.worst) + " ms)" : ""));
+      redrawSlow.at = Date.now(); redrawSlow.n = 0; redrawSlow.worst = 0;
+    }
+  }
+  if(redrawWanted) redrawKick(); // asked for again while drawing
+}
+
 // Column C's albums. An album name used by more than one artist is that
 // many albums (1.4.131, as loudness counts them: albumLevelKey), each with
 // its artist under the name (byArtist); its key is name + "\u0001" + artist.
@@ -26824,7 +26994,8 @@ const CTX_ICONS = {
 function ctxSvg(name, size){
   return `<svg viewBox="0 0 24 24" width="${size || 18}" height="${size || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CTX_ICONS[name]}"/></svg>`;
 }
-// def: {icon, label, tip?, act, on?: ()=>bool, enabled?: ()=>bool, danger?, lock?: ()=>bool, id?}
+// def: {icon, label, tip?, act, on?: ()=>bool, enabled?: ()=>bool, danger?, lock?: ()=>bool, id?,
+// labelOf?: ()=>string (a label that follows the selection, as Edit / Merge)}
 function ctxBtn(def){
   const b = document.createElement("button");
   b.type = "button"; b.className = "tb-btn" + (def.danger ? " danger" : "") + (def.iconOnly ? " icon-only" : "");
@@ -26842,6 +27013,7 @@ function ctxBtnState(b){
   const d = b._ctx; if(!d) return;
   if(d.on){ const on = !!d.on(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }
   if(d.enabled) b.disabled = !d.enabled();
+  if(d.labelOf){ const l = d.labelOf(), el = b.querySelector(".tb-label"); if(el && el.textContent !== l) el.textContent = l; if(d.iconOnly) b.setAttribute("aria-label", l); }
   if(d.lock){ const old = b.querySelector(".tb-lock"); if(old) old.remove(); if(d.lock()) b.insertAdjacentHTML("beforeend", `<svg class="tb-lock" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${CTX_ICONS.lock}"/></svg>`); }
 }
 function ctxSep(){ const s = document.createElement("span"); s.className = "tb-sep"; s.setAttribute("aria-hidden", "true"); return s; }
@@ -27188,9 +27360,13 @@ function libGroupTop(container, field){
   container.appendChild(top);
   const sel = ()=> (field === "artist" ? libSelectedArtists : libSelectedAlbums).size > 0;
   const bar = top.lastChild;
+  // Edit is Merge with two or more chosen, which is what it does then (kr37,
+  // 29 Nov 2026: Merge had been there since 1.4.112, but hidden behind
+  // Edit); Delete first, so it doesn't move as Edit's label changes.
+  const many = ()=> (field === "artist" ? libSelectedArtists : libSelectedAlbums).size > 1;
   fillCtxBar(bar, [
-    {icon: "edit", label: t("ctxEdit"), tip: t(field === "artist" ? "libEditArtistsTip" : "libEditAlbumsTip"), enabled: sel, act: ()=> libEditGroups(field)},
-    {icon: "del", label: t("ctxDelete"), tip: t(field === "artist" ? "libDeleteArtistsTip" : "libDeleteAlbumsTip"), danger: true, enabled: sel, act: ()=> libDeleteGroups(field)}
+    {icon: "del", label: t("ctxDelete"), tip: t(field === "artist" ? "libDeleteArtistsTip" : "libDeleteAlbumsTip"), danger: true, enabled: sel, act: ()=> libDeleteGroups(field)},
+    {icon: "edit", label: many() ? t("ctxMerge") : t("ctxEdit"), labelOf: ()=> many() ? t("ctxMerge") : t("ctxEdit"), tip: t(field === "artist" ? "libEditArtistsTip" : "libEditAlbumsTip"), enabled: sel, act: ()=> libEditGroups(field)}
   ]);
   setTimeout(()=> watchCtxFit(bar), 0);
 }
@@ -27653,19 +27829,20 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
       e.preventDefault(); e.stopPropagation();
       const inp = document.createElement("input");
       inp.type="file"; inp.accept=IMPORT_ACCEPT; inp.multiple=true;
-      inp.addEventListener("change", ()=> importFiles(inp.files, pl));
-      inp.click();
+      inp.addEventListener("change", ()=>{ importPickLog("files for a playlist", inp.files.length); importFiles(inp.files, pl); });
+      importPickerOpen(inp, "files for a playlist");
     });
     dz.querySelector("#dzChooseFolder").addEventListener("click",(e)=>{
       e.preventDefault(); e.stopPropagation();
       const inp = document.createElement("input");
       inp.type="file"; inp.webkitdirectory = true; inp.directory = true; inp.multiple = true;
       inp.addEventListener("change", ()=>{
+        importPickLog("a folder for a playlist", inp.files.length);
         const candidates = Array.from(inp.files).filter(f=> isImportableAudioFile(f));
         if(!candidates.length){ alert(t("alertNoAudioFound")); return; }
         confirmLargeImport(candidates.length, ()=> importFiles(inp.files, pl));
       });
-      inp.click();
+      importPickerOpen(inp, "a folder for a playlist");
     });
     dz.addEventListener("dragover",(e)=>{ if(!crossDragItems){ e.preventDefault(); dz.classList.add("over"); } });
     dz.addEventListener("dragleave",()=> dz.classList.remove("over"));
@@ -27865,6 +28042,8 @@ function renderPlayer(){
   // children get wiped), so it's a safe place to remember this across renders.
   const prevScrollArea = playerEl.querySelector(".scroll-area");
   const savedScrollTop = prevScrollArea ? prevScrollArea.scrollTop : null;
+  const playAnchor = prevScrollArea ? listAnchor(prevScrollArea, prevScrollArea.querySelectorAll("#playingTrackList .item-row[data-id]")) : null;
+  overlaySavePlace(); // the overlay goes with the rest just below, and is drawn again at the end
   const prevBrowsedPlId = playerEl.dataset.browsedPlaylistId || null;
 
   playerEl.innerHTML = "";
@@ -28137,12 +28316,12 @@ function renderPlayer(){
       dz.addEventListener("click", ()=>{
         const inp = document.createElement("input");
         inp.type="file"; inp.accept=IMPORT_ACCEPT; inp.multiple=true;
-        inp.addEventListener("change", ()=> importFiles(inp.files, browsedPl));
-        inp.click();
+        inp.addEventListener("change", ()=>{ importPickLog("files for a playlist", inp.files.length); importFiles(inp.files, browsedPl); });
+        importPickerOpen(inp, "files for a playlist");
       });
       dz.addEventListener("dragover",(e)=>{ e.preventDefault(); dz.classList.add("over"); });
       dz.addEventListener("dragleave",()=> dz.classList.remove("over"));
-      dz.addEventListener("drop",(e)=>{ e.preventDefault(); dz.classList.remove("over"); takeDrop(e.dataTransfer).then(files=> importFiles(files, browsedPl, null, true)); });
+      dz.addEventListener("drop",(e)=>{ e.preventDefault(); dz.classList.remove("over"); takeDrop(e.dataTransfer).then(files=>{ playLog("import: " + files.length + " dropped on a playlist"); importFiles(files, browsedPl, null, true); }); });
       scroll.appendChild(dz);
     }
   } else {
@@ -28150,7 +28329,10 @@ function renderPlayer(){
   }
 
   playerEl.appendChild(scroll);
-  if(savedScrollTop!=null && browsedPl && browsedPl.id===prevBrowsedPlId) scroll.scrollTop = savedScrollTop;
+  if(savedScrollTop!=null && browsedPl && browsedPl.id===prevBrowsedPlId){
+    scroll.scrollTop = savedScrollTop;
+    if(playAnchor) listAnchorRestore(scroll, playAnchor, scroll.querySelector('#playingTrackList .item-row[data-id="' + CSS.escape(playAnchor.id) + '"]'));
+  }
   // When the playing entry changes and has gone out of sight (the next
   // track, below the bottom), the list follows it — once per change, so
   // scrolling away by hand to look ahead isn't undone.
@@ -30751,7 +30933,7 @@ function schedulePlayableCheck(){
     if(playableHere()) return;
     let busy = false; try{ busy = playingHere(); }catch(err){}
     if(busy){ setTimeout(again, 30000); return; }
-    checkPlayableHere(false).then(()=>{ try{ refreshCurrentView(); }catch(err){} }).catch(err=> console.warn("What this device can play:", err));
+    checkPlayableHere(false).then(()=> redrawSoon()).catch(err=> console.warn("What this device can play:", err));
   }, window.__playableCheckMs || 15000);
 }
 let cantPlayIndex = null, cantPlayIndexOf = null, cantPlayIndexLen = -1;
@@ -31571,7 +31753,7 @@ async function runConvertQueue(){
             convertStalledNow.add(id);
           }
           convertQueueSave();
-          refreshCurrentView();
+          redrawSoon();
           renderCleanupConvert();
           continue;
         }
@@ -31584,7 +31766,7 @@ async function runConvertQueue(){
         convertFailures.push({name, reason: err.message || String(err)});
       }
       convertQueueSave();
-      refreshCurrentView();
+      redrawSoon();
       renderCleanupConvert(); // just that section: the rest of Library cleanup isn't redrawn
     }
   };
@@ -32487,7 +32669,7 @@ async function runSplitQueue(){
       try{
         await splitTrackInto(job.track, job.cuts, job.pieces, {onStep: show, fine: job.fine,
           beforeSave: job.replace ? (tracks)=> splitReplaceEntry(job.replace, tracks) : null});
-        refreshCurrentView();
+        redrawSoon();
       }catch(err){
         console.error("Track split failed:", err);
         // Say why: the device being full is the likely cause on an iPad
@@ -34606,14 +34788,26 @@ async function maybeBackfillTags(libraryId){
 }
 let artworkUrlCache = {};
 const ARTWORK_CACHE_LIMIT = 300; // small images, but still bounded rather than growing all session
+// The picture's address if it's loaded already (null: the track has none),
+// else undefined. A hit moves it to the end of the cache, so pictures in use
+// are the last to be dropped (the cache had dropped in the order they were
+// first loaded, whether still on screen or not).
+function artworkUrlCached(libraryId){
+  const url = artworkUrlCache[libraryId];
+  if(url === undefined) return undefined;
+  delete artworkUrlCache[libraryId];
+  artworkUrlCache[libraryId] = url;
+  return url;
+}
 async function getArtworkUrl(libraryId){
-  if(artworkUrlCache[libraryId] !== undefined) return artworkUrlCache[libraryId];
+  const hit = artworkUrlCached(libraryId);
+  if(hit !== undefined) return hit;
   const rec = await idbGet("artwork", libraryId);
   const url = rec ? URL.createObjectURL(rec.blob) : null;
   artworkUrlCache[libraryId] = url;
   const keys = Object.keys(artworkUrlCache);
   if(keys.length > ARTWORK_CACHE_LIMIT){
-    const oldestKey = keys[0]; // insertion order — evict whatever's been cached longest
+    const oldestKey = keys[0]; // the one used longest ago (artworkUrlCached)
     if(artworkUrlCache[oldestKey]) URL.revokeObjectURL(artworkUrlCache[oldestKey]);
     delete artworkUrlCache[oldestKey];
   }
@@ -34624,31 +34818,50 @@ async function getArtworkUrl(libraryId){
 // track at once; loading every thumbnail up front meant thousands of image
 // addresses and full-size decodes in a row, which froze the page for
 // seconds, and indefinitely in a sandboxed Chrome on Linux.
-let artworkThumbObserver = null;
-function fillArtworkThumb(slotEl, libraryId){
+// - A picture already loaded goes in at once (2.7.035). Each redraw makes new
+//   rows, and their pictures went back to ♪ for a frame or two while the
+//   observer and the cache answered: the blink at every redraw
+//   (desktop/PLAN-redraws.md, step 3).
+// - root: the list's own scrolling column, when it has one. The observer's
+//   margin is measured from its root, and with the window as the root a row
+//   just below a scrolling column is cut off by the column, not counted as
+//   near, so the 400 px "about to be" never applied: a picture started only
+//   once its row was in view, and on an iPad it could be seen arriving
+//   (report 2026-11-29-124746-bae477). With the column as the root, a
+//   picture starts loading a column's height before its row comes into view.
+let artworkThumbObserver = null; // the window's
+const artworkThumbObservers = new WeakMap(); // a scrolling column → its own
+function fillArtworkThumb(slotEl, libraryId, root){
+  const hit = artworkUrlCached(libraryId);
+  if(hit !== undefined){ if(hit) putArtworkThumb(slotEl, hit); return; }
   if(!("IntersectionObserver" in window)) return loadArtworkThumb(slotEl, libraryId);
-  if(!artworkThumbObserver){
-    artworkThumbObserver = new IntersectionObserver((entries)=>{
+  let obs = root ? artworkThumbObservers.get(root) : artworkThumbObserver;
+  if(!obs){
+    obs = new IntersectionObserver((entries)=>{
       for(const e of entries){
         if(!e.isIntersecting) continue;
-        artworkThumbObserver.unobserve(e.target);
+        obs.unobserve(e.target);
         loadArtworkThumb(e.target, e.target.dataset.artId);
       }
-    }, {rootMargin: "400px 0px"});
+    }, root ? {root, rootMargin: "100% 0px"} : {rootMargin: "400px 0px"});
+    if(root) artworkThumbObservers.set(root, obs); else artworkThumbObserver = obs;
   }
   slotEl.dataset.artId = libraryId;
-  artworkThumbObserver.observe(slotEl);
+  obs.observe(slotEl);
 }
-async function loadArtworkThumb(slotEl, libraryId){
-  if(!slotEl.isConnected) return;
-  const url = await getArtworkUrl(libraryId);
-  if(!url || !slotEl.isConnected) return;
+function putArtworkThumb(slotEl, url){
   const img = document.createElement("img");
   img.className = "thumb";
   img.decoding = "async";
   img.src = url;
   img.alt = "";
   slotEl.replaceWith(img);
+}
+async function loadArtworkThumb(slotEl, libraryId){
+  if(!slotEl.isConnected) return;
+  const url = await getArtworkUrl(libraryId);
+  if(!url || !slotEl.isConnected) return;
+  putArtworkThumb(slotEl, url);
 }
 // The flat waveform used when a file couldn't be analyzed.
 // The stand-in is 0.15 all along (the only value ever used). Not just "all
@@ -36870,7 +37083,7 @@ async function runStandardizeStepHere(){
     await saveState();
   }finally{
     standardizeRunning = false;
-    if(appMode==="library") renderLibraryScreen(); // reflect the updated counts/queue if that screen happens to be open
+    redrawSoon("library"); // reflect the updated counts/queue if that screen happens to be open
   }
 }
 // Ticks every 5 seconds — frequent enough that background work makes steady
@@ -37303,7 +37516,7 @@ function levelCtxReady(gesture){
 // I pause and continue, and now loudness has been applied?"). The next
 // track is hooked in as it loads, as evening out always works.
 function hookInLoadedPlayers(gesture){
-  if(!LEVEL_ROUTE_ALLOWED || !levelCtxReady(gesture)) return;
+  if(!levelRouteAllowed() || !levelCtxReady(gesture)) return;
   for(const el of [audioEl, ...levelPreviewEls()]){
     if(!el || levelGains.has(el) || !el._levelTrack || !el.getAttribute("src") || el.ended) continue;
     if(levelGainWanted(el, el._levelTrack) <= 1.001) continue;
@@ -37339,7 +37552,7 @@ function guardLevelOnPlay(el){
   if(!el || el._levelGuard) return;
   el._levelGuard = true;
   el.addEventListener("play", ()=>{
-    if(!LEVEL_ROUTE_ALLOWED || levelHeld.has(el) || levelGains.has(el) || !el._levelTrack || el._levelGiveUp === el._levelTrack) return;
+    if(!levelRouteAllowed() || levelHeld.has(el) || levelGains.has(el) || !el._levelTrack || el._levelGiveUp === el._levelTrack) return;
     if(levelGainWanted(el, el._levelTrack) <= 1.001) return;
     levelHeld.add(el);
     if(el === audioEl) pauseMain(); else el.pause();
@@ -37372,9 +37585,144 @@ function guardLevelOnPlay(el){
   });
 }
 setTimeout(()=>{ guardLevelOnPlay(audioEl); ["libPreviewAudio", "edPreviewAudio"].forEach(id=> guardLevelOnPlay(document.getElementById(id))); }, 0);
+/* MP3s turned up in the file itself, with no Web Audio (2.7.040; NOTES.md,
+   "Loudness without Web Audio"). Turning a track up needed the player routed
+   through Web Audio, and Web Audio can fail where nothing on the page can
+   see it (kr37's Mac, 29 Nov 2026: every routed track silent until the app
+   was quit). An MP3 stores its sound in frames, each with a "global gain"
+   for each granule and channel; adding n to it turns the frame up by
+   n × 1.5 dB (as MP3Gain does): nothing is decoded or re-encoded, and the
+   file keeps its size. So an MP3 that wants turning up is given to its
+   player as a copy in memory with its frames turned up (to the step at or
+   above what's wanted; the player's own volume trims the rest), made as it
+   loads (and ahead, for the next track), kept only while it's used. Where a
+   page can't set a player's volume at all (an iPhone or iPad), MP3s are
+   turned down the same way, to the nearest step: before, a loud track there
+   was turned down only once a quiet one had routed the player through Web
+   Audio, which was evening out by chance. Loud moments past full volume
+   just clip, as through Web Audio (kr37: "Those moments should just clip").
+   Other formats, and an MP3 too big for a copy (MP3_GAIN_MAX_BYTES), turn up
+   through Web Audio as before, or play at their own level if Settings →
+   Playback says so (turnUpVia). The code that changes the frames is the
+   same as mp3gain-test.html's, checked against ffmpeg by tests/mp3gain.js. */
+const MP3_GAIN_STEP_DB = 1.5;
+// A copy is held in memory while it plays (and one for the next track):
+// smaller on a phone or tablet. 120 MB is about 85 minutes at 192 kbit/s.
+const MP3_GAIN_MAX_BYTES = window.__mp3GainMaxBytes || ((COARSE_POINTER || !VOLUME_CONTROLLABLE) ? 120 * 1048576 : 400 * 1048576); // (tests: a smaller one)
+const MP3_BR1 = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320], MP3_BR2 = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+const MP3_SR = {3: [44100,48000,32000], 2: [22050,24000,16000], 0: [11025,12000,8000]};
+function mp3FrameHeader(b, i){
+  if(i + 4 > b.length || b[i] !== 0xFF || (b[i+1] & 0xE0) !== 0xE0) return null;
+  const ver = (b[i+1] >> 3) & 3, layer = (b[i+1] >> 1) & 3, prot = !(b[i+1] & 1);
+  const bri = b[i+2] >> 4, sri = (b[i+2] >> 2) & 3, pad = (b[i+2] >> 1) & 1, mono = (b[i+3] >> 6) === 3;
+  if(ver === 1 || layer !== 1 || bri === 0 || bri === 15 || sri === 3) return null; // Layer III only; no free format
+  const mpeg1 = ver === 3, sr = MP3_SR[ver][sri], br = (mpeg1 ? MP3_BR1 : MP3_BR2)[bri];
+  return {mpeg1, prot, nch: mono ? 1 : 2, len: Math.floor((mpeg1 ? 144000 : 72000) * br / sr) + pad, side: mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17)};
+}
+// Changes every frame's global gains by n (up or down) in place. Returns how
+// many frames were changed (0: not an MP3 this can read).
+function mp3GainPatch(b, n){
+  let pos = 0, frames = 0, synced = false;
+  if(b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) pos = 10 + ((b[6] & 0x7F) << 21 | (b[7] & 0x7F) << 14 | (b[8] & 0x7F) << 7 | (b[9] & 0x7F)) + ((b[5] & 0x10) ? 10 : 0); // an ID3v2 tag
+  const byteAt = (off, bit)=>{ const i = off + (bit >> 3), k = bit & 7; return k ? ((b[i] << k) | (b[i+1] >> (8 - k))) & 0xFF : b[i]; };
+  const setAt = (off, bit, v)=>{ const i = off + (bit >> 3), k = bit & 7; if(!k){ b[i] = v; return; } b[i] = (b[i] & (0xFF << (8 - k)) & 0xFF) | (v >> k); b[i+1] = (b[i+1] & (0xFF >> k)) | ((v << (8 - k)) & 0xFF); };
+  const crc = (start, end, c)=>{ for(let i = start; i < end; i++){ c ^= b[i] << 8; for(let k = 0; k < 8; k++) c = (c & 0x8000) ? ((c << 1) ^ 0x8005) & 0xFFFF : (c << 1) & 0xFFFF; } return c; };
+  while(pos + 4 <= b.length){
+    let h = mp3FrameHeader(b, pos);
+    // Finding the frames (at the start, or after bytes that aren't frames,
+    // such as a tag): one more must follow, or it's a false start.
+    if(h && !synced && !(pos + h.len + 4 > b.length || mp3FrameHeader(b, pos + h.len))) h = null;
+    if(!h){ pos++; synced = false; continue; }
+    if(pos + h.len > b.length) break;
+    const off = pos + 4 + (h.prot ? 2 : 0), at = off + h.side;
+    const tag = String.fromCharCode(b[at], b[at+1], b[at+2], b[at+3]), vbri = String.fromCharCode(b[pos+36], b[pos+37], b[pos+38], b[pos+39]);
+    if(!(frames === 0 && !synced && (tag === "Xing" || tag === "Info" || vbri === "VBRI"))){ // the Info frame holds no sound
+      const bits = [];
+      if(h.mpeg1){ const base = 9 + (h.nch === 1 ? 5 : 3) + 4 * h.nch; for(let gr = 0; gr < 2; gr++) for(let ch = 0; ch < h.nch; ch++) bits.push(base + (gr * h.nch + ch) * 59 + 21); }
+      else { const base = 8 + (h.nch === 1 ? 1 : 2); for(let ch = 0; ch < h.nch; ch++) bits.push(base + ch * 63 + 21); }
+      for(const bit of bits) setAt(off, bit, Math.max(0, Math.min(255, byteAt(off, bit) + n)));
+      if(h.prot){ const c = crc(off, off + h.side, crc(pos + 2, pos + 4, 0xFFFF)); b[pos+4] = c >> 8; b[pos+5] = c & 0xFF; }
+      frames++;
+    }
+    synced = true;
+    pos += h.len;
+  }
+  return frames;
+}
+// The device's choice for a quiet track that can't be turned up by itself.
+function turnUpVia(){ return (root.settings && root.settings.turnUpVia) === "own" ? "own" : "webaudio"; }
+function levelRouteAllowed(){ return LEVEL_ROUTE_ALLOWED && turnUpVia() !== "own"; }
+// How many 1.5 dB steps an MP3 of this track is changed by: up only where
+// the player's own volume can turn it down the rest of the way; up or down,
+// to the nearest step, where it can't.
+function mp3GainSteps(trackId){
+  const tr = findLibraryTrack(trackId); if(!tr) return 0;
+  const db = trackLevel(tr).db;
+  if(!VOLUME_CONTROLLABLE) return Math.round(db / MP3_GAIN_STEP_DB);
+  return db > 0.01 ? Math.ceil(db / MP3_GAIN_STEP_DB - 1e-6) : 0;
+}
+const mp3GainCopies = new Map(); // track id → {src, steps, url}
+const mp3GainMaking = new Map(); // track id → the promise of one being made
+const mp3GainTooBigSaid = new Set();
+// What to give a player for a track: {url, steps, mp3}. mp3: an MP3 this
+// way covers (even at 0 steps), so it's never routed through Web Audio.
+async function playerSourceFor(trackId, url){
+  const tr = findLibraryTrack(trackId);
+  if(!url || !tr || trackExt(tr) !== "mp3") return {url, steps: 0, mp3: false};
+  const steps = mp3GainSteps(trackId);
+  if(!steps) return {url, steps: 0, mp3: true};
+  if((tr.fileSize || 0) > MP3_GAIN_MAX_BYTES){
+    const said = trackId + "|" + levelRouteAllowed(); // said again if the choice changes
+    if(!mp3GainTooBigSaid.has(said)){ mp3GainTooBigSaid.add(said); playLog("“" + tr.name + "” is too big to turn " + (steps > 0 ? "up" : "down") + " in a copy (" + Math.round(tr.fileSize / 1048576) + " MB): " + (steps > 0 && levelRouteAllowed() ? "through Web Audio" : "at its own level")); }
+    return {url, steps: 0, mp3: false};
+  }
+  const hit = mp3GainCopies.get(trackId);
+  if(hit && hit.src === url && hit.steps === steps) return {url: hit.url, steps, mp3: true};
+  const key = trackId + "|" + steps + "|" + url;
+  let making = mp3GainMaking.get(key);
+  if(!making){
+    making = (async ()=>{
+      const t0 = performance.now();
+      const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+      if(!mp3GainPatch(bytes, steps)) return null;
+      const made = {src: url, steps, url: URL.createObjectURL(new Blob([bytes], {type: "audio/mpeg"}))};
+      const old = mp3GainCopies.get(trackId);
+      mp3GainCopies.set(trackId, made);
+      if(old){ if(mp3GainInUse(old.url)) retiredAudioUrls.push(old.url); else URL.revokeObjectURL(old.url); } // one still playing goes when it's let go
+      mp3GainTidy();
+      playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB in a copy (no Web Audio; " + ((performance.now() - t0) / 1000).toFixed(2) + " s)");
+      return made;
+    })().catch(err=>{ console.warn("Couldn't turn the MP3 up in a copy:", err); return null; }).finally(()=> mp3GainMaking.delete(key));
+    mp3GainMaking.set(key, making);
+  }
+  const made = await making;
+  return made ? {url: made.url, steps, mp3: true} : {url, steps: 0, mp3: false};
+}
+const mp3GainPlayers = ()=> [audioEl, ...levelPreviewEls()];
+function mp3GainInUse(url){ return mp3GainPlayers().some(el=> el && el.src === url); }
+// At most the copies the players hold, and the next track's.
+function mp3GainTidy(){
+  for(const [id, c] of mp3GainCopies){
+    if(id === nextReadyId || mp3GainInUse(c.url)) continue;
+    if(mp3GainCopies.size <= 2) break;
+    mp3GainCopies.delete(id); URL.revokeObjectURL(c.url);
+  }
+}
+// Gives a player its source, noting whether it's an MP3 this way covers.
+function loadPlayerSource(el, trackId, src){
+  el._mp3Gain = src.mp3 ? {track: trackId, steps: src.steps, url: new URL(src.url, location.href).href} : null;
+  el.src = src.url;
+}
+// The player's MP3 gain for this track, if what it holds is it.
+function mp3GainOf(el, trackId){ const g = el && el._mp3Gain; return g && g.track === trackId && el.src === g.url ? g : null; }
 // The gain a player's track wants: its level, and Playing's slider (every
-// player follows the slider, 2.6.005).
-function levelGainWanted(el, trackId){ return Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20) * mainVolumeGain(); }
+// player follows the slider, 2.6.005). An MP3 covered above wants no more
+// than its own level from the player, whatever's left over (2.7.040).
+function levelGainWanted(el, trackId){
+  const raw = Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20) * mainVolumeGain();
+  const g = mp3GainOf(el, trackId);
+  return g ? Math.min(1, raw / Math.pow(2, g.steps / 4)) : raw;
+}
 function levelPreviewEls(){ return ["libPreviewAudio", "edPreviewAudio", "dupAudio"].map(id=> document.getElementById(id)).filter(Boolean); }
 // Sets an element's level for a track. atStart: the track is just being
 // loaded (the only moment a route through Web Audio may be made).
@@ -37393,7 +37741,7 @@ function applyLevel(el, trackId, atStart, gesture){
   // 2026-11-20-054746). The shell answers with Access-Control-Allow-Origin,
   // so the marked load passes. The mark stays on the element, so every
   // later track it loads is fetched the same way.
-  if(LEVEL_ROUTE_ALLOWED && atStart && (isDesktopHttpUrl(el.src) || isP37libUrl(el.src)) && el.crossOrigin !== "anonymous" && levelCtxReady(gesture)
+  if(levelRouteAllowed() && atStart && (isDesktopHttpUrl(el.src) || isP37libUrl(el.src)) && el.crossOrigin !== "anonymous" && levelCtxReady(gesture)
       && levelGainWanted(el, trackId) > 1.001){ const u = el.src; el.crossOrigin = "anonymous"; el.src = u; }
   el._levelTrack = trackId;
   // Whether this track is heard without the boost it wants (not hooked in):
@@ -37407,19 +37755,24 @@ function applyLevel(el, trackId, atStart, gesture){
   // wouldn't they all follow the same?"): before, the others played as if
   // it were at the top.
   const base = mainVolumeGain();
-  const g = Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20);
+  // An MP3 changed in its copy (mp3GainOf): what's left for the player.
+  const mg = mp3GainOf(el, trackId);
+  const g = Math.pow(10, trackLevel(findLibraryTrack(trackId)).db / 20) / (mg ? Math.pow(2, mg.steps / 4) : 1);
   let gain = levelGains.get(el);
-  if(!gain && g * base > 1.001 && atStart && !LEVEL_ROUTE_ALLOWED && el === audioEl && !levelRouteRefusedSaid){
+  if(!gain && !mg && g * base > 1.001 && atStart && !LEVEL_ROUTE_ALLOWED && el === audioEl && !levelRouteRefusedSaid){
     levelRouteRefusedSaid = true;
     playLog("tracks aren't turned up in this browser (an older Safari: Web Audio would distort them); they play at their own level");
   }
-  if(!gain && g * base > 1.001 && atStart && LEVEL_ROUTE_ALLOWED && levelCtxReady(gesture)){
+  if(!gain && !mg && g * base > 1.001 && atStart && levelRouteAllowed() && levelCtxReady(gesture)){
     try{
       const src = levelCtx.createMediaElementSource(el);
       gain = levelCtx.createGain();
       src.connect(gain); gain.connect(levelCtx.destination);
       levelGains.set(el, gain);
-      if(el === audioEl) playLog("player now turns tracks up through Web Audio (until reloaded)");
+      // Which track, and why it couldn't be turned up by itself (2.7.042: on
+      // kr37's iPad the line came after a track was queued, not started, so
+      // nothing near it said which).
+      if(el === audioEl){ const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase(); playLog("player now turns tracks up through Web Audio (until reloaded), for “" + (tr.name || "?") + "”" + (ext === "MP3" ? " (an MP3 too big for a copy)" : ext ? " (" + ext + ", not an MP3)" : "")); }
       if(desktopFilesHttp() || window.__clockLeadTest) holdClockForSound(el);
       el.addEventListener("play", ()=>{ if(levelCtx.state !== "running") levelCtx.resume().catch(()=>{}); });
     }catch(err){ console.warn("Couldn't route through Web Audio:", err); gain = null; }
@@ -37686,7 +38039,7 @@ function showTracksInLibrary(ids, focusEntryId){
     if(appMode!=="library") return;
     libPreviewFollowSelection(); renderLibraryScreen();
     if(libTableOn()) libTableShowSelection();
-    else { const row = document.querySelector(`#libColTracks .lib-row[data-id="${CSS.escape(first)}"]`); if(row) row.scrollIntoView({block: "center"}); }
+    else { const row = document.querySelector(`#libColTracks .lib-row[data-id="${CSS.escape(first)}"]`); if(row){ row.scrollIntoView({block: "center"}); libBrowseFillInView(); } }
   }, 0);
 }
 // Says which track(s) — name, then artist / album / file — so it's clear
@@ -37988,7 +38341,7 @@ async function refreshLibMissingAudio(){
     const next = new Set(root.library.filter(x=> (!stored.has(x.id) || libUnreadableAudio.has(x.id)) && !(sharedConfig() && sharedTrackMissing(x.id))).map(x=> x.id));
     const changed = next.size !== libMissingAudio.size || [...next].some(id=> !libMissingAudio.has(id));
     libMissingAudio = next;
-    if(changed && appMode === "library") renderLibraryScreen();
+    if(changed) redrawSoon("library");
   }catch(err){}
   finally{ libMissingAudioBusy = false; }
 }
@@ -38173,7 +38526,9 @@ async function playLibraryPreview(trackId, seekRatio){
   libPreviewUrl = await audioObjectUrl(rec.blob, trackFileName(trackId));
   libPreviewTrackId = trackId;
   const audioEl = document.getElementById("libPreviewAudio");
-  audioEl.src = libPreviewUrl;
+  const src = await playerSourceFor(trackId, libPreviewUrl);
+  if(libPreviewTrackId !== trackId) return; // another chosen meanwhile
+  loadPlayerSource(audioEl, trackId, src);
   applyLevel(audioEl, trackId, true);
   if(seekRatio!=null){
     audioEl.addEventListener("loadedmetadata", function onLoaded(){
@@ -38543,9 +38898,106 @@ function updateLibPreviewPlayIcon(){
   for(const ev of ["loadedmetadata", "durationchange", "emptied"]) audioEl.addEventListener(ev, ()=>{ if(appMode === "library") refreshCtxBars(); });
 })();
 
+/* Browse's track list: every track has its row, but only rows near the view
+   are filled in (2.7.034; desktop/PLAN-redraws.md). Building, laying out and
+   wiring a full row for each of 2,800 tracks took 350 ms at every draw, and
+   the list is drawn again at every click, arrow key, file received and
+   conversion. A row not yet filled (a shell, .lib-shell) is the same
+   div.lib-row with its data-id and its classes (selected, previewing), empty,
+   and given a filled row's exact height. So everything that finds a row by
+   its ID (scrollIntoView after an arrow key or Show in Library, pulseRowById,
+   touch selection) works as before, and nothing has to work out where a row
+   would be. libBrowseFillInView fills what's within a screen of the view,
+   after each draw and at every scroll.
+   - A plain row is one line high: the first one is filled and measured, and
+     every shell is given its height.
+   - A row whose height depends on its words (Wrap names, Kept originals, the
+     one selected track's full name, a "not here" note) is filled and measured
+     the first time, and its height remembered (libBrowseHeights) for as long
+     as its words and the column's width stay the same.
+   - A list of LIB_BROWSE_LAZY_MIN tracks or fewer, or a column that isn't on
+     screen to be measured, is drawn whole, as it always was. */
+// Keeping a scrolling list's place across a redraw (2.7.037). A redraw put
+// back the scroll distance from the top, so when rows above the view changed
+// height, what was in view moved: a track not here yet has its note on a
+// second line, and as tracks arrived from the shared library and became one
+// line, Browse jumped (kr37's iPad, report 2026-11-29-142811-194dc0). Now the
+// first row in view, and how far its top was from the list's top, are noted
+// before the redraw, and the same row is put back in the same place after.
+// rows: the list's rows in order, each with a data-id. At the very top, the
+// list stays at the top.
+function listAnchor(scrollEl, rows){
+  if(!scrollEl || !scrollEl.scrollTop || !rows.length) return null;
+  const top = scrollEl.getBoundingClientRect().top;
+  let a = 0, b = rows.length;
+  while(a < b){ const m = (a + b) >> 1; if(rows[m].getBoundingClientRect().bottom <= top) a = m + 1; else b = m; }
+  if(a >= rows.length || !rows[a].dataset.id) return null;
+  return {id: rows[a].dataset.id, off: (rows[a].getBoundingClientRect().top - top) / currentZoom()};
+}
+// Puts the anchored row back where it was. False when it isn't in the new list.
+function listAnchorRestore(scrollEl, anchor, row){
+  if(!anchor || !row || !scrollEl.contains(row)) return false;
+  const off = (row.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top) / currentZoom();
+  scrollEl.scrollTop += off - anchor.off;
+  return true;
+}
+const LIB_BROWSE_LAZY_MIN = 200;
+let libBrowseView = null; // the list as last drawn: {fill(row), shells, width}
+const libBrowseHeights = {sig: "", map: new Map()}; // track id → {key, h} for rows that wrap
+function libBrowseFillInView(){
+  const view = libBrowseView, container = document.getElementById("libColTracks");
+  if(!view || !view.shells || !container) return;
+  const rect = container.getBoundingClientRect();
+  if(!rect.height) return;
+  const top = Math.max(rect.top, 0), bottom = Math.min(rect.bottom, window.innerHeight);
+  const margin = Math.max(600, 2 * (bottom - top)); // two screens' height each way: a fast scroll or a flick shouldn't outrun it
+  const lo = top - margin, hi = bottom + margin;
+  // Read first, then write: the rows to fill are found from their positions,
+  // and only then filled, so the page is laid out once. Filling a shell
+  // doesn't change its height.
+  const kids = container.children;
+  let a = 0, b = kids.length;
+  while(a < b){ const m = (a + b) >> 1; if(kids[m].getBoundingClientRect().bottom < lo) a = m + 1; else b = m; }
+  const first = a;
+  b = kids.length;
+  while(a < b){ const m = (a + b) >> 1; if(kids[m].getBoundingClientRect().top <= hi) a = m + 1; else b = m; }
+  for(let i = first; i < a; i++){ if(kids[i].classList.contains("lib-shell")) view.fill(kids[i]); }
+}
+let libBrowseWatched = false, libBrowseWidthTimer = null;
+function libBrowseWatch(container){
+  if(libBrowseWatched) return;
+  libBrowseWatched = true;
+  container.addEventListener("scroll", libBrowseFillInView, {passive: true});
+  // A press on a row that's in view but not filled yet (the scroll's event
+  // hasn't come) fills it first, so the press finds its handlers.
+  container.addEventListener("pointerdown", (e)=>{ const row = e.target.closest && e.target.closest(".lib-shell"); if(row && libBrowseView) libBrowseView.fill(row); }, true);
+  // The column growing (the window, the player hidden) shows more rows
+  // without a scroll: fill them. A change of width can change every height
+  // (wrapping rows break elsewhere; below 900 px a row loses its buttons), so
+  // the list is drawn again, once the dragging has stopped.
+  if(window.ResizeObserver) new ResizeObserver(()=>{
+    const view = libBrowseView;
+    if(!view || !view.shells || !container.offsetParent) return;
+    if(container.clientWidth === view.width) return libBrowseFillInView();
+    clearTimeout(libBrowseWidthTimer);
+    libBrowseWidthTimer = setTimeout(libBrowseRemeasure, 250);
+  }).observe(container);
+  else window.addEventListener("resize", libBrowseFillInView);
+}
+// Draws Browse's list again when it has unfilled rows whose heights may no
+// longer hold. Looks only at the page, so it's safe to call from anywhere
+// (applyDisplaySettings runs before the Library has ever been drawn).
+function libBrowseRemeasure(){
+  const c = document.getElementById("libColTracks");
+  if(c && c.offsetParent && c.querySelector(".lib-shell")) renderLibraryTracks();
+}
 function renderLibraryTracks(){
   if(libTableOn()) return renderLibraryTable();
   const container = document.getElementById("libColTracks");
+  // The place is kept by hand: the draw below measures a row part-way, and
+  // with the list still short the browser would take the scroll back to the top.
+  const keepTop = container.scrollTop;
+  const anchor = listAnchor(container, container.querySelectorAll(".lib-row[data-id]"));
   container.innerHTML = "";
   const tracks = getLibraryTracksFiltered();
   const orderedIds = tracks.map(t=>t.id);
@@ -38555,19 +39007,18 @@ function renderLibraryTracks(){
   const editDetailsLabel = t("editDetails"), duplicateLabel = t("duplicate"), deleteLabel = t("dlgDelete");
   const keptLine = (key, file)=> t(key, {file}); // inside the loop below, t is the track
   const showLoud = !!root.settings.showLoudness;
-  tracks.forEach(t=>{
-    const albumKey = t.album || "";
-    if(albumKey !== lastAlbumKey){
-      lastAlbumKey = albumKey;
-      const header = document.createElement("div");
-      header.style.cssText = "padding:10px 2px 4px 2px; color:var(--folder); font-size:12.5px; font-weight:600;";
-      header.textContent = albumKey ? (albumKey + (t.artist ? " — "+t.artist : "")) : noAlbumLabel;
-      container.appendChild(header);
-    }
-    const usage = countUsage(t.id);
-    const row = document.createElement("div");
-    row.className = "lib-row" + (libSelectedTracks.has(t.id) ? " selected" : "") + (libSelectedTracks.size===1 && libSelectedTracks.has(t.id) ? " name-full" : "") + (t.id===libPreviewTrackId ? " previewing" : "") + (libFocusedList!=="tracks" ? " pane-unfocused" : "");
-    row.dataset.id = t.id;
+  // Each track's playlists, counted once for the whole list (as Table does).
+  // countUsage(t.id) per row walked every playlist once per track: 70 ms of
+  // a 350 ms draw with 2,800 tracks (desktop/PLAN-redraws.md).
+  const usageCounts = libUsageCounts();
+  const byId = new Map(tracks.map(x=> [x.id, x]));
+  // Puts a row's cells in and wires it: what every row got at every draw
+  // before. (t is the track here too.)
+  const fill = (row, t)=>{
+    t = t || byId.get(row.dataset.id);
+    if(!t) return;
+    if(row.classList.contains("lib-shell")){ row.classList.remove("lib-shell"); row.style.height = ""; view.shells--; }
+    const usage = usageCounts.get(t.id) || 0;
     row.innerHTML = `<span class="lidx">${t.trackNo!=null ? t.trackNo : "–"}</span><span class="thumb-placeholder">♪</span><span class="ln"></span>${showLoud ? '<span class="lloud"></span>' : ''}<span class="lmeta">${fmtTime(t.duration)}<span class="lused"> · used ${usage}×</span></span>
       <button class="row-icon-btn" data-act="edit" title="${editDetailsLabel}">✎</button>
       <button class="row-icon-btn" data-act="dup" title="${duplicateLabel}">⧉</button>
@@ -38588,7 +39039,7 @@ function renderLibraryTracks(){
     row.addEventListener("pointerdown", ()=> prepareTrackDragOut(t.id));
     row.addEventListener("dragstart", (e)=>{ e.dataTransfer.effectAllowed = "copy"; addTrackDragOut(e, t.id); });
     row.title = trackTooltip(t);
-    if(t.hasArtwork) fillArtworkThumb(row.querySelector(".thumb-placeholder"), t.id);
+    if(t.hasArtwork) fillArtworkThumb(row.querySelector(".thumb-placeholder"), t.id, container);
     // Same "single click re-renders before dblclick can register" problem
     // as the Playing screen's track rows and the rail's playlist rows —
     // see those for the fuller explanation. Same debounce fix.
@@ -38625,9 +39076,58 @@ function renderLibraryTracks(){
       e.stopPropagation();
       confirmDeleteTracksFromLibrary([t.id], ()=> deleteLibraryTracks([t.id]));
     });
+  };
+  const view = libBrowseView = {fill, shells: 0, width: 0};
+  let lazy = tracks.length > LIB_BROWSE_LAZY_MIN && !!container.offsetParent;
+  const kept = libQuickFilter === "kept", allWrap = !!root.settings.wrapNames || kept;
+  const single = libSelectedTracks.size === 1 ? [...libSelectedTracks][0] : null;
+  if(lazy){
+    const st = root.settings;
+    const sig = [container.clientWidth, st.density, st.uiScale, st.theme, st.language, !!st.wrapNames, kept, showLoud, document.body.className].join("|");
+    if(sig !== libBrowseHeights.sig){ libBrowseHeights.sig = sig; libBrowseHeights.map.clear(); }
+  }
+  let plainH = null;
+  const toMeasure = [];
+  tracks.forEach(t=>{
+    const albumKey = t.album || "";
+    if(albumKey !== lastAlbumKey){
+      lastAlbumKey = albumKey;
+      const header = document.createElement("div");
+      header.style.cssText = "padding:10px 2px 4px 2px; color:var(--folder); font-size:12.5px; font-weight:600;";
+      header.textContent = albumKey ? (albumKey + (t.artist ? " — "+t.artist : "")) : noAlbumLabel;
+      container.appendChild(header);
+    }
+    const row = document.createElement("div");
+    row.className = "lib-row" + (libSelectedTracks.has(t.id) ? " selected" : "") + (libSelectedTracks.size===1 && libSelectedTracks.has(t.id) ? " name-full" : "") + (t.id===libPreviewTrackId ? " previewing" : "") + (libFocusedList!=="tracks" ? " pane-unfocused" : "");
+    row.dataset.id = t.id;
     container.appendChild(row);
+    if(!lazy){ fill(row, t); return; }
+    const cant = trackCantPlay(t.id), miss = cant ? null : sharedTrackMissing(t.id);
+    if(!allWrap && t.id !== single && !cant && !miss){
+      // A plain row: one line. The first is filled and measured.
+      if(plainH === null){
+        fill(row, t);
+        plainH = getComputedStyle(row).height;
+        if(!(parseFloat(plainH) > 0)) lazy = false; // can't be measured: the rest are drawn whole
+      } else { row.classList.add("lib-shell"); row.style.height = plainH; view.shells++; }
+      return;
+    }
+    // A row that may wrap: its height is whatever its words need. Known from
+    // an earlier draw with the same words, it can wait as a shell too.
+    const key = [t.name, t.id === single ? 1 : 0, cant ? cant.note : miss ? sharedMissingNote(miss) : "", kept && t.original ? (t.filename || "") + "\u0001" + (t.original.filename || "") : ""].join("\u0001");
+    const known = libBrowseHeights.map.get(t.id);
+    if(known && known.key === key){ row.classList.add("lib-shell"); row.style.height = known.h; view.shells++; }
+    else { fill(row, t); toMeasure.push([row, t.id, key]); }
   });
   if(!tracks.length) container.innerHTML = `<div class="editor-empty">${root.library.length?t("noMatches"):t("nothingImportedYet")}</div>`;
+  if(lazy){
+    toMeasure.forEach(([row, id, key])=>{ const h = getComputedStyle(row).height; if(parseFloat(h) > 0) libBrowseHeights.map.set(id, {key, h}); });
+    libBrowseWatch(container);
+  }
+  container.scrollTop = keepTop;
+  if(anchor) listAnchorRestore(container, anchor, container.querySelector('.lib-row[data-id="' + CSS.escape(anchor.id) + '"]'));
+  view.width = container.clientWidth;
+  if(view.shells) libBrowseFillInView();
 }
 
 /* ===================== Library → Table =====================
@@ -38989,7 +39489,7 @@ async function ensureEditorPreviewSource(){
   if(cant){ showCantPlay(id, cant); throw new Error("can't be played"); }
   const url = await getPlayableAudioUrl(id);
   if(!url){ showAudioMissing(id); throw new Error("audio missing"); }
-  a.src = url;
+  loadPlayerSource(a, id, await playerSourceFor(id, url));
   a.dataset.trackId = id;
   applyLevel(a, id, true);
   await new Promise(res=>{ if(a.readyState>=1) res(); else a.addEventListener("loadedmetadata", res, {once:true}); });
@@ -39292,7 +39792,10 @@ async function prepareNextTrack(itemId){
   const next = nextTrackAfter(itemId);
   if(!next || !next.refId || next.refId === (findItemContext(itemId) || {}).item?.refId) return;
   const id = next.refId;
-  if(nextReadyId === id && objectUrlCache[id]) return;
+  // Ready already (made ready before a reload, say): its MP3 copy too, which
+  // this used to skip, so the copy was made at the start (2.7.041; kr37's
+  // Mac, 29 Nov 2026: made at the start in 0.11 s, not ahead).
+  if(nextReadyId === id && objectUrlCache[id]){ await playerSourceFor(id, objectUrlCache[id]); return; }
   if(trackCantPlay(id)) return;
   const cfg = sharedConfig();
   if(cfg){ const pending = await sharedLoadPending(); if(pending.audio[id] !== undefined) return; } // not here yet: no download now
@@ -39305,8 +39808,10 @@ async function prepareNextTrack(itemId){
   // (Kept only where it's kept in memory: the Linux app's local address isn't, so there's nothing to make ready.)
   const kept = !!url && objectUrlCache[id] === url;
   nextReadyId = kept ? id : null; nextReadyUrl = kept ? url : null;
+  if(kept) await playerSourceFor(id, url); // an MP3's turned-up copy too, so it's ready at the start
 }
 function releaseUnusedAudioUrls(keepId){
+  mp3GainTidy();
   retiredAudioUrls = retiredAudioUrls.filter(u=>{ if(audioEl.src === u) return true; URL.revokeObjectURL(u); return false; });
   for(const id of Object.keys(objectUrlCache)){
     if(id !== keepId && id !== nextReadyId){
@@ -39419,7 +39924,7 @@ async function activateItem(itemId, autoplay){
   // on, and the screen doesn't claim a track is loaded when the old one
   // still is (which is what happened before: the display switched while
   // the old track stayed in the player, so Space resumed the wrong audio).
-  let url = null;
+  let url = null, src = null;
   if(item.kind==="track"){
     // A track no browser here can play isn't loaded at all (the player would
     // count itself as playing something silent): it's said plainly, with a
@@ -39432,6 +39937,8 @@ async function activateItem(itemId, autoplay){
     url = await getPlayableAudioUrl(item.refId);
     if(seq !== activateSeq) return;
     if(!url){ endPlayBridge("audio missing"); showAudioMissing(item.refId); return; }
+    src = await playerSourceFor(item.refId, url); // an MP3 turned up in a copy (2.7.040)
+    if(seq !== activateSeq) return;
   }
   // (How the recording reaches the player, for the Linux app's troubles: never the address itself, which holds a secret.)
   const reach = !url ? "" : isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""; // (Windows: http://p37lib.localhost/, 2.7.014)
@@ -39473,7 +39980,7 @@ async function activateItem(itemId, autoplay){
     updateMediaSessionMetadata();
     updateMediaSessionPlaybackState();
   } else {
-    audioEl.src = url;
+    loadPlayerSource(audioEl, item.refId, src);
     mainTrackStartedAt = Date.now(); mainTrackResumed = false;
     applyLevel(audioEl, item.refId, true);
     if(autoplay) audioEl.play().catch(err=>{ playLog("play() refused: " + (err && err.name)); endPlayBridge("play refused"); });
@@ -39482,6 +39989,12 @@ async function activateItem(itemId, autoplay){
     updateMediaSessionMetadata();
   }
   prepareNextTrackSoon(itemId);
+  // Most track changes come by themselves, at a track's end: drawn at once
+  // unless something is being pressed at that moment (the gate draws it,
+  // whole, at the release) or the window is hidden (drawn when it's shown).
+  // A press's own track change (Next, a double-click) comes after its
+  // release, so it's drawn at once as before.
+  if(pressDownNow() || document.hidden){ redrawSoon("playing"); return; }
   if(appMode==="playing") renderRail(); // the ▶ beside the playlist that's now playing
   renderPlayer();
   // Confirms exactly which row just actually started — a track playing, a
@@ -40842,6 +41355,7 @@ function applyDisplaySettings(){
   document.getElementById("trackWaveformsToggle").checked = !!root.settings.showTrackWaveforms;
   document.getElementById("showLoudnessToggle").checked = !!root.settings.showLoudness;
   applyStaticTranslations();
+  libBrowseRemeasure(); // Wrap names, the density: Browse's unfilled rows were given heights that no longer hold
 }
 // The whole app sits in one scaled container (the display-size setting),
 // and nothing inside it can be layered above the Settings or Help panels,
@@ -42281,6 +42795,10 @@ async function renderSettingsSection(fromTimer){
       <p class="settings-note">${t("levelBoostNote")}</p>
       <p class="settings-note">${t("levelTrackAdjustNote")}</p>
       <p class="settings-note" id="levelMeasured"></p>
+      <div class="settings-row" style="gap:12px; flex-wrap:wrap; align-items:center; margin-top:16px;"><strong>${escapeHtmlText(t("levelTurnUpLabel"))}</strong><span class="settings-saved" id="turnUpSaved"></span></div>
+      <label class="export-format"><input type="radio" name="turnUpVia" value="webaudio" ${turnUpVia()==="webaudio"?"checked":""}> <span>${escapeHtmlText(t("levelTurnUpWebAudio"))}</span></label>
+      <label class="export-format"><input type="radio" name="turnUpVia" value="own" ${turnUpVia()==="own"?"checked":""}> <span>${escapeHtmlText(t("levelTurnUpOwn"))}</span></label>
+      <p class="settings-note">${escapeHtmlText(t("levelTurnUpNote"))}</p>
       ${silentLoopUsed() ? `<div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:18px;">
         <strong>${escapeHtmlText(t("stopLockLabel"))}</strong>
         <label class="switch"><input type="checkbox" id="stopLockToggle" ${stopsKeepLockScreen() ? "checked" : ""}><span class="track"></span></label>
@@ -42300,6 +42818,17 @@ async function renderSettingsSection(fromTimer){
     // the same setting (kr37, 15 Nov 2026: the switch with two radio
     // buttons looked like a main switch that overrode Playing's).
     document.getElementById("levelModeSlot").append(playingLevelControl("levelModeSelect", true));
+    // A quiet track that can't be turned up by itself (2.7.040): kept per
+    // device (DEVICE_SETTING_KEYS), since it's this device's Web Audio that
+    // may give trouble. A player already routed through Web Audio stays so
+    // until the window is reloaded; tracks loaded from now follow the choice.
+    body.querySelectorAll('input[name="turnUpVia"]').forEach(r=> r.addEventListener("change", ()=>{
+      if(!r.checked) return;
+      root.settings.turnUpVia = r.value === "own" ? "own" : "webaudio";
+      saveState();
+      settingsSaved(document.getElementById("turnUpSaved"));
+      playLog("a quiet track that can't be turned up by itself: " + (r.value === "own" ? "plays at its own level" : "turned up through Web Audio") + " (Settings → Playback)");
+    }));
     wireIdleSwitch();
     document.getElementById("playLog").textContent = playLogLines.slice().reverse().join("\n");
     const c = loudnessMeasuredCounts();
@@ -43161,7 +43690,7 @@ async function dupPlay(id){
   if(a.dataset.url) URL.revokeObjectURL(a.dataset.url);
   a.dataset.url = await audioObjectUrl(rec.blob, trackFileName(id));
   a.dataset.id = id;
-  a.src = a.dataset.url;
+  loadPlayerSource(a, id, await playerSourceFor(id, a.dataset.url));
   applyLevel(a, id, true);
   a.play().catch(()=>{});
   const tr = findLibraryTrack(id);
@@ -43631,16 +44160,34 @@ function openImportExportDialog(){
   document.getElementById("ieExport").addEventListener("click", ()=>{ closeModal(); openExportDialog(); });
   // An ordinary folder input, not the Chrome-only folder picker, so a backup
   // folder or an unzipped native archive can be restored in any browser.
-  document.getElementById("ieRestoreFolder").addEventListener("click", ()=>{ closeModal(); document.getElementById("restoreFolderInput").click(); });
+  document.getElementById("ieRestoreFolder").addEventListener("click", ()=>{ closeModal(); importPickerOpen(document.getElementById("restoreFolderInput"), "a backup folder"); });
   document.getElementById("ieShared").addEventListener("click", ()=>{ closeModal(); openSharedSettings(); });
+}
+// Import's file pickers write what happened to the playback log (2.7.039):
+// that one opened, and how many files came back, or that none did. A choice
+// that seemed to vanish (report 2026-11-29-145201-828c22: Import → Files did
+// nothing, then worked on a second try) can then be told apart: a press that
+// missed (no "opened"), a choice that never came back ("opened" and nothing
+// after), or one that came back and went no further. Counts only, never file
+// names. "Nothing chosen" needs the picker's cancel event (Safari 16.4,
+// Chrome 113, Firefox 91); without it, an "opened" line with nothing after
+// it is the sign. Drops and pastes are logged as they arrive.
+function importPickLog(what, n){
+  playLog("import: " + (n ? n.toLocaleString() + " file" + (n === 1 ? "" : "s") + " chosen" : "nothing chosen") + " (" + what + ")");
+}
+function importPickerOpen(inp, what){
+  playLog("import: the picker for " + what + " opened");
+  inp.dataset.what = what;
+  if(!inp.dataset.cancelLog){ inp.dataset.cancelLog = "1"; inp.addEventListener("cancel", ()=> importPickLog(inp.dataset.what, 0)); }
+  inp.click();
 }
 // One or a few audio files, through the same review as a folder (files
 // already in the library found, same-name files to choose about…).
 function pickAudioFilesForImport(){
   const inp = document.createElement("input");
   inp.type = "file"; inp.multiple = true; inp.accept = IMPORT_ACCEPT;
-  inp.addEventListener("change", ()=>{ const files = Array.from(inp.files || []); if(files.length) bulkImportFolder(files); });
-  inp.click();
+  inp.addEventListener("change", ()=>{ const files = Array.from(inp.files || []); importPickLog("files", files.length); if(files.length) bulkImportFolder(files); });
+  importPickerOpen(inp, "files");
 }
 (function(){
   const lib = document.getElementById("libraryScreen");
@@ -43651,6 +44198,7 @@ function pickAudioFilesForImport(){
     e.preventDefault(); lib.classList.remove("file-drop-hover");
     takeDrop(e.dataTransfer).then(all=>{
       const files = all.filter(f=> isImportableAudioFile(f) || /\.(m3u8?|xspf|jpe?g|png)$/i.test(f.name));
+      playLog("import: " + all.length + " dropped on the Library, " + files.length + " of them usable");
       if(!files.length){ alert(t("alertNoAudioFound")); return; }
       bulkImportFolder(files);
     });
@@ -43683,6 +44231,7 @@ document.addEventListener("paste", (e)=>{
     return;
   }
   e.preventDefault();
+  playLog("import: " + files.length + " pasted");
   if(appMode === "library") return bulkImportFolder(files);
   const pl = editingPlaylistId ? (findNode(editingPlaylistId)||{}).node : null;
   if(!pl) return;
@@ -43700,8 +44249,8 @@ async function openImportChoice(){
     {label: t("cancel"), value:null},
   ]);
   if(choice==="files") return pickAudioFilesForImport();
-  if(choice==="zip") document.getElementById("importFile").click();
-  else if(choice==="folder"){ if(STORAGE_KIND === "desktop") desktopImportFolder(); else document.getElementById("bulkFolderInput").click(); }
+  if(choice==="zip") importPickerOpen(document.getElementById("importFile"), "a zip file");
+  else if(choice==="folder"){ if(STORAGE_KIND === "desktop") desktopImportFolder(); else importPickerOpen(document.getElementById("bulkFolderInput"), "a folder"); }
 }
 document.getElementById("btnImportExport").addEventListener("click", openImportExportDialog);
 
@@ -44584,7 +45133,7 @@ async function openLibraryRecovery(){
       if(backupPermission!=="granted") await requestBackupPermission();
       if(backupPermission==="granted") await restoreFromBackupHandle(backupInfo.handle, null);
     } else if(choice==="pick"){
-      document.getElementById("restoreFolderInput").click();
+      importPickerOpen(document.getElementById("restoreFolderInput"), "a backup folder");
     } else if(choice==="rebuild"){
       libraryUnreadable = null; forceLibraryWrite = true;
       if(backupInfo.handle){ backupInfo.heldAfterRecovery = true; await saveBackupInfo(); }
@@ -44924,6 +45473,7 @@ async function restoreFromFileList(fileList){
 // picking the same folder again fires 'change'.
 document.getElementById("restoreFolderInput").addEventListener("change", async (e)=>{
   const files = Array.from(e.target.files || []);
+  importPickLog(e.target.dataset.what || "a backup folder", files.length);
   e.target.value = "";
   if(!files.length){ alert(t("folderEmptyOrBlocked")); return; }
   if(!(await filesReadableOrSay(files))) return;
@@ -45733,7 +46283,7 @@ async function restoreFromEntry(e){
       {label: t("cancel"), value: null},
     ]);
     if(c === "folder") return chooseBackupFolder();
-    if(c === "files") return document.getElementById("importFile").click();
+    if(c === "files") return importPickerOpen(document.getElementById("importFile"), "a backup's files");
   }
 }
 // Settings → Backups: the switch.
@@ -46345,6 +46895,7 @@ async function parseZipBundle(file){
 
 document.getElementById("bulkFolderInput").addEventListener("change", async (e)=>{
   const files = Array.from(e.target.files || []); // copied before clearing — see restoreFolderInput above
+  importPickLog(e.target.dataset.what || "a folder", files.length);
   e.target.value = ""; // so picking the same folder again still fires 'change'
   if(!files.length){ alert(t("folderEmptyOrBlocked")); return; }
   // Something on screen at once — a big folder (a Downloads folder, say) can
@@ -46359,6 +46910,7 @@ document.getElementById("bulkFolderInput").addEventListener("change", async (e)=
   if(readable.length) await bulkImportFolder(readable);
 });
 document.getElementById("importFile").addEventListener("change", async (e)=>{
+  importPickLog(e.target.dataset.what || "a zip file", (e.target.files || []).length);
   const file = e.target.files[0];
   if(!file) return;
   if(e.target.files.length > 1){ const all = [...e.target.files]; e.target.value = ""; return restoreFromBackupZips(all); }
@@ -47609,7 +48161,7 @@ document.addEventListener("keydown",(e)=>{
         saveState(); renderEditorScreen();
         e.preventDefault();
         const rowEl = next != null && document.getElementById("editorColB")?.querySelector(`[data-id="${CSS.escape(String(next))}"]`);
-        if(rowEl) rowEl.scrollIntoView({block: "nearest"});
+        if(rowEl){ rowEl.scrollIntoView({block: "nearest"}); libBrowseFillInView(); } // Browse's rows there are filled at once, not at the scroll's event
       }
     }
   } else if(e.key==="Enter"){
@@ -47669,7 +48221,7 @@ document.addEventListener("keydown",(e)=>{
         if(libSel.list==="tracks" && libTableOn()){ libTableScrollTo(target); return; }
         const listEl = document.getElementById(libSel.list==="tracks" ? "libColTracks" : libSel.list==="albums" ? "libColAlbums" : "libColArtists");
         const rowEl = listEl && listEl.querySelector(`[data-id="${CSS.escape(String(target))}"]`);
-        if(rowEl) rowEl.scrollIntoView({block: "nearest"});
+        if(rowEl){ rowEl.scrollIntoView({block: "nearest"}); libBrowseFillInView(); } // Browse's rows there are filled at once, not at the scroll's event
       }
     }
   } else if((e.key==="ArrowUp" || e.key==="ArrowDown") && appMode==="library"){
@@ -47695,7 +48247,7 @@ document.addEventListener("keydown",(e)=>{
         // Keep the newly selected row in view.
         const listEl = document.getElementById(libSel.list==="tracks" ? "libColTracks" : libSel.list==="albums" ? "libColAlbums" : "libColArtists");
         const rowEl = listEl && listEl.querySelector(`[data-id="${CSS.escape(String(nextId))}"]`);
-        if(rowEl) rowEl.scrollIntoView({block: "nearest"});
+        if(rowEl){ rowEl.scrollIntoView({block: "nearest"}); libBrowseFillInView(); } // Browse's rows there are filled at once, not at the scroll's event
       }
     }
   } else if(key==="e" && !mod && appMode==="library"){
@@ -48119,7 +48671,7 @@ async function restoreSession(){
       if(ctx.item.kind==="track"){
         const url = await getAudioUrl(ctx.item.refId);
         if(url){
-          audioEl.src = url;
+          loadPlayerSource(audioEl, ctx.item.refId, await playerSourceFor(ctx.item.refId, url));
           applyLevel(audioEl, ctx.item.refId, true);
           if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""));
           const pos = sess.positionSeconds || 0;
@@ -50302,7 +50854,7 @@ let sharedRefreshTimer = null;
 // "not here yet" stayed up until the whole batch had arrived).
 function sharedRefreshSoon(){
   if(sharedRefreshTimer) return;
-  sharedRefreshTimer = setTimeout(()=>{ sharedRefreshTimer = null; try{ refreshCurrentView(); }catch(err){} }, 1500);
+  sharedRefreshTimer = setTimeout(()=>{ sharedRefreshTimer = null; redrawSoon(); }, 1500);
 }
 // "Get them now" on Playing: fetches a playlist's missing tracks at once,
 // even while something plays.
@@ -50743,7 +51295,7 @@ async function sharedApplyDoc(doc, cfg){
     try{ await idbDelete("artwork", id); }catch(err){}
     if(objectUrlCache[id]){ URL.revokeObjectURL(objectUrlCache[id]); delete objectUrlCache[id]; }
   }
-  refreshCurrentView();
+  redrawSoon();
 }
 // Sends the audio, artwork and waveforms the server doesn't have yet.
 // Files the server refused as too big (413: its web server's upload limit).
@@ -54292,7 +54844,7 @@ async function applyIncomingCopies(){
       try{ await idbPut("state", {key: INCOMING_KEY, value: list}); }catch(e){}
       return;
     }
-    refreshCurrentView();
+    redrawSoon();
     notes.forEach(n=> showToast(n));
     // Copied in is brought in (2.5.060): converted as an import's files are
     // (in a shared library, any kind not every device plays).
@@ -54352,7 +54904,7 @@ window.addEventListener("storage", (e)=>{
     applyDeviceSettings(root.settings);
     lastDeviceSettingsJson = e.newValue;
     applyDisplaySettings();
-    if(root.settings.language !== before){ applyStaticTranslations(); refreshCurrentView(); }
+    if(root.settings.language !== before){ applyStaticTranslations(); redrawSoon(); }
   } else if(e.key === LIBRARY_LIST_KEY) updateLibrarySwitch();
 });
 function libraryDisplayName(entry){ return (entry && entry.name && entry.name.trim()) || t("libDefaultName"); }

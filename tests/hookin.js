@@ -55,7 +55,7 @@ async function open(b){
   p = await open(b);
   await p.evaluate(()=>{ window.__dbg.setMode('playing'); window.__play('it'); }); await sleep(2000);
   L = await p.evaluate(()=> window.__lvl());
-  ok(L.ctx && L.routed && !(await p.evaluate(()=> window.__st().paused)), 'a play with no engine: the engine is started, Playing hooked in, and it plays');
+  { const st = await p.evaluate(()=> window.__st()); ok(L.ctx && L.routed && !st.paused, 'a play with no engine: the engine is started, Playing hooked in, and it plays' + (L.ctx && L.routed && !st.paused ? '' : ' (' + JSON.stringify({ctx: !!L.ctx, routed: L.routed, paused: st.paused, t: st.t, err: st.err, log: (await p.evaluate(()=> window.__log())).slice(-6)}) + ')')); }
   await p.close();
   // 3b. The engine can't start (a browser that wants a click): it waits, and says so.
   p = await open(b);
