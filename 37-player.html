@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.042">
+<meta name="app-version" content="2.7.043">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6734,6 +6734,7 @@ const STRINGS = {
     "ctxPlayer": "Player",
     "ctxPlayerTip": "Show the player bar at the bottom",
     "ctxEdit": "Edit",
+    "ctxMerge": "Merge",
     "ctxSplit": "Split",
     "ctxCopy": "Copy",
     "ctxCopied": "Copied",
@@ -8917,6 +8918,7 @@ const STRINGS = {
     "ctxPlayer": "Reproductor",
     "ctxPlayerTip": "Mostrar la barra de reproducción abajo",
     "ctxEdit": "Editar",
+    "ctxMerge": "Fusionar",
     "ctxSplit": "Dividir",
     "ctxCopy": "Copiar",
     "ctxCopied": "Copiado",
@@ -11100,6 +11102,7 @@ const STRINGS = {
     "ctxPlayer": "Lecteur",
     "ctxPlayerTip": "Afficher la barre de lecture en bas",
     "ctxEdit": "Modifier",
+    "ctxMerge": "Fusionner",
     "ctxSplit": "Diviser",
     "ctxCopy": "Copier",
     "ctxCopied": "Copié",
@@ -13283,6 +13286,7 @@ const STRINGS = {
     "ctxPlayer": "Leitor",
     "ctxPlayerTip": "Mostrar a barra de reprodução em baixo",
     "ctxEdit": "Editar",
+    "ctxMerge": "Mesclar",
     "ctxSplit": "Dividir",
     "ctxCopy": "Copiar",
     "ctxCopied": "Copiado",
@@ -15466,6 +15470,7 @@ const STRINGS = {
     "ctxPlayer": "Player",
     "ctxPlayerTip": "Die Wiedergabeleiste unten zeigen",
     "ctxEdit": "Bearbeiten",
+    "ctxMerge": "Zusammenführen",
     "ctxSplit": "Teilen",
     "ctxCopy": "Kopieren",
     "ctxCopied": "Kopiert",
@@ -17649,6 +17654,7 @@ const STRINGS = {
     "ctxPlayer": "播放条",
     "ctxPlayerTip": "在底部显示播放条",
     "ctxEdit": "编辑",
+    "ctxMerge": "合并",
     "ctxSplit": "拆分",
     "ctxCopy": "复制",
     "ctxCopied": "已复制",
@@ -19832,6 +19838,7 @@ const STRINGS = {
     "ctxPlayer": "Thanh phát",
     "ctxPlayerTip": "Hiện thanh phát ở dưới cùng",
     "ctxEdit": "Sửa",
+    "ctxMerge": "Gộp",
     "ctxSplit": "Tách",
     "ctxCopy": "Sao chép",
     "ctxCopied": "Đã chép",
@@ -22015,6 +22022,7 @@ const STRINGS = {
     "ctxPlayer": "Πρόγραμμα",
     "ctxPlayerTip": "Εμφάνιση της γραμμής αναπαραγωγής κάτω",
     "ctxEdit": "Επεξεργασία",
+    "ctxMerge": "Συγχώνευση",
     "ctxSplit": "Διαίρεση",
     "ctxCopy": "Αντιγραφή",
     "ctxCopied": "Αντιγράφηκε",
@@ -24198,6 +24206,7 @@ const STRINGS = {
     "ctxPlayer": "Lettore",
     "ctxPlayerTip": "Mostra la barra del lettore in basso",
     "ctxEdit": "Modifica",
+    "ctxMerge": "Unisci",
     "ctxSplit": "Dividi",
     "ctxCopy": "Copia",
     "ctxCopied": "Copiato",
@@ -26985,7 +26994,8 @@ const CTX_ICONS = {
 function ctxSvg(name, size){
   return `<svg viewBox="0 0 24 24" width="${size || 18}" height="${size || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CTX_ICONS[name]}"/></svg>`;
 }
-// def: {icon, label, tip?, act, on?: ()=>bool, enabled?: ()=>bool, danger?, lock?: ()=>bool, id?}
+// def: {icon, label, tip?, act, on?: ()=>bool, enabled?: ()=>bool, danger?, lock?: ()=>bool, id?,
+// labelOf?: ()=>string (a label that follows the selection, as Edit / Merge)}
 function ctxBtn(def){
   const b = document.createElement("button");
   b.type = "button"; b.className = "tb-btn" + (def.danger ? " danger" : "") + (def.iconOnly ? " icon-only" : "");
@@ -27003,6 +27013,7 @@ function ctxBtnState(b){
   const d = b._ctx; if(!d) return;
   if(d.on){ const on = !!d.on(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }
   if(d.enabled) b.disabled = !d.enabled();
+  if(d.labelOf){ const l = d.labelOf(), el = b.querySelector(".tb-label"); if(el && el.textContent !== l) el.textContent = l; if(d.iconOnly) b.setAttribute("aria-label", l); }
   if(d.lock){ const old = b.querySelector(".tb-lock"); if(old) old.remove(); if(d.lock()) b.insertAdjacentHTML("beforeend", `<svg class="tb-lock" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="${CTX_ICONS.lock}"/></svg>`); }
 }
 function ctxSep(){ const s = document.createElement("span"); s.className = "tb-sep"; s.setAttribute("aria-hidden", "true"); return s; }
@@ -27349,9 +27360,13 @@ function libGroupTop(container, field){
   container.appendChild(top);
   const sel = ()=> (field === "artist" ? libSelectedArtists : libSelectedAlbums).size > 0;
   const bar = top.lastChild;
+  // Edit is Merge with two or more chosen, which is what it does then (kr37,
+  // 29 Nov 2026: Merge had been there since 1.4.112, but hidden behind
+  // Edit); Delete first, so it doesn't move as Edit's label changes.
+  const many = ()=> (field === "artist" ? libSelectedArtists : libSelectedAlbums).size > 1;
   fillCtxBar(bar, [
-    {icon: "edit", label: t("ctxEdit"), tip: t(field === "artist" ? "libEditArtistsTip" : "libEditAlbumsTip"), enabled: sel, act: ()=> libEditGroups(field)},
-    {icon: "del", label: t("ctxDelete"), tip: t(field === "artist" ? "libDeleteArtistsTip" : "libDeleteAlbumsTip"), danger: true, enabled: sel, act: ()=> libDeleteGroups(field)}
+    {icon: "del", label: t("ctxDelete"), tip: t(field === "artist" ? "libDeleteArtistsTip" : "libDeleteAlbumsTip"), danger: true, enabled: sel, act: ()=> libDeleteGroups(field)},
+    {icon: "edit", label: many() ? t("ctxMerge") : t("ctxEdit"), labelOf: ()=> many() ? t("ctxMerge") : t("ctxEdit"), tip: t(field === "artist" ? "libEditArtistsTip" : "libEditAlbumsTip"), enabled: sel, act: ()=> libEditGroups(field)}
   ]);
   setTimeout(()=> watchCtxFit(bar), 0);
 }
