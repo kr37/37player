@@ -47,10 +47,15 @@ async function open(b, mobile){
     window.__stopClicks = true;
     // Each new Playing screen has a new Play button: counted, frame by frame.
     window.__draws = 0; let last = document.getElementById('btnPlay');
-    (function tick(){ const now = document.getElementById('btnPlay'); if(now !== last){ window.__draws++; last = now; } requestAnimationFrame(tick); })();
+    (function tick(){ const now = document.getElementById('btnPlay'); if(now !== last){ window.__draws++; window.__drawAt = performance.now(); last = now; } requestAnimationFrame(tick); })();
   });
   return p;
 }
+// Nothing waiting: no redraw asked for or held, and none for a moment.
+const settle = async (p)=>{ for(let i=0;i<40;i++){ const n = await p.evaluate(()=> window.__draws); await sleep(150); if(await p.evaluate(()=> window.__draws) === n && !(await p.evaluate(()=> window.__redraw.held()))) return; } };
+// Waits up to 2 s after a release for the redraw: how many came, and how
+// long after the release the first did.
+const afterRelease = async (p, upAt)=>{ for(let i=0;i<20;i++){ const g = await p.evaluate(()=> ({draws: window.__draws, at: window.__drawAt})); if(g.draws) { await sleep(300); const g2 = await p.evaluate(()=> window.__draws); return {draws: g2, ms: Math.round(g.at - upAt)}; } await sleep(100); } return {draws: 0, ms: '-'}; };
 const center = (p, sel)=> p.evaluate((sel)=>{ const r = document.querySelector(sel).getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2}; }, sel);
 const reset = (p)=> p.evaluate(()=>{ window.__clicks = []; window.__draws = 0; });
 const got = (p)=> p.evaluate(()=> ({clicks: window.__clicks, draws: window.__draws}));
@@ -62,17 +67,18 @@ const got = (p)=> p.evaluate(()=> ({clicks: window.__clicks, draws: window.__dra
   for(const [label, sel, want] of [['Play', '#btnPlay', 'btnPlay'], ['Next', '#btnNext', 'btnNext'], ['a row', '#playingTrackList .item-row:nth-child(6)', null], ['a playlist in column A', '#rail .playlist-row:nth-child(3)', null]]){
     const c = await center(p, sel);
     const id = want || await p.evaluate((sel)=>{ const el = document.querySelector(sel); return el.dataset.id || el.className; }, sel);
-    await reset(p); await p.mouse.move(c.x, c.y); await p.mouse.down();
+    await p.mouse.move(c.x, c.y); await settle(p); await reset(p); await p.mouse.down();
     await p.evaluate(()=> window.__redraw.soon()); await sleep(400);
     const during = await got(p);
-    await p.mouse.up(); await sleep(50);
-    const at = await got(p); await sleep(600); const after = await got(p);
+    await p.mouse.up(); const upAt = await p.evaluate(()=> performance.now()); await sleep(50);
+    const at = await got(p);
+    const after = await afterRelease(p, upAt);
     ok(during.draws === 0, label + ': no redraw while it\'s held down');
     ok(at.clicks.length === 1 && at.clicks[0] === id, label + ': the click reaches it (' + JSON.stringify(at.clicks) + ')');
-    ok(after.draws === 1, label + ': the redraw follows the release (' + after.draws + ')');
+    ok(after.draws === 1, label + ': the redraw follows the release (' + after.draws + ', ' + after.ms + ' ms after it)');
   }
   // --- without the press, a redraw comes at once (next frame)
-  await reset(p); await p.evaluate(()=> window.__redraw.soon()); await sleep(100);
+  await settle(p); await reset(p); await p.evaluate(()=> window.__redraw.soon()); await sleep(100);
   let g = await got(p); ok(g.draws === 1, 'nothing pressed: the redraw comes in the next frame');
   // --- merged
   await sleep(300); await reset(p);
@@ -94,14 +100,15 @@ const got = (p)=> p.evaluate(()=> ({clicks: window.__clicks, draws: window.__dra
     await p.evaluate(()=>{ window.__stopClicks = true; });
   } else ok(false, 'the volume slider is on screen');
   // --- a press whose release never comes
-  await reset(p);
+  await settle(p); await reset(p);
   await p.evaluate(()=>{ document.dispatchEvent(new PointerEvent('pointerdown', {pointerId: 77, pointerType: 'pen', bubbles: true})); window.__redraw.soon(); });
   await sleep(4000); g = await got(p);
   ok(g.draws === 0 && await p.evaluate(()=> window.__redraw.down()), 'a press with no release: the redraw waits (4 s)');
   await sleep(7000); g = await got(p);
   ok(g.draws === 1 && !(await p.evaluate(()=> window.__redraw.down())), 'and comes by 11 s: the press is let go after 10 s (' + g.draws + ')');
-  // --- a finger
+  // --- a finger (Chrome only: the WebKit and Firefox runs have no touch screen)
   const t = await open(b, true);
+  if(!t.touchscreen){ console.log('     a finger: skipped (no touch screen in this browser\'s run)'); console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close(); process.exit(fails ? 1 : 0); }
   const tc = await center(t, '#btnPlay');
   await reset(t); await t.touchscreen.touchStart(tc.x, tc.y);
   await t.evaluate(()=> window.__redraw.soon()); await sleep(300);
