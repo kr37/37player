@@ -13,7 +13,7 @@ const code = html.slice(html.indexOf('/* MP3GAIN:BEGIN */'), html.indexOf('/* MP
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
   const p = await b.newPage(); p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
-  await p.goto('http://localhost:8861/manifest.webmanifest');
+  await p.goto('http://localhost:8861/old.html', {waitUntil: 'domcontentloaded'}); // any page of the server's (Firefox downloads the manifest instead of opening it)
   await p.evaluate((code)=>{ window.MP3Gain = new Function(code + '\nreturn MP3Gain;')(); }, code);
   for(const [f, type] of [['longfmt/x.opus', 'audio/ogg'], ['longfmt/x.webm', 'audio/webm']]){
     const r = await p.evaluate(async(f, type)=>{
@@ -22,10 +22,12 @@ const code = html.slice(html.indexOf('/* MP3GAIN:BEGIN */'), html.indexOf('/* MP
       if(!up) return {err: 'no OpusHead'};
       const rms = async(blob)=>{ const a = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(await blob.arrayBuffer()); let s = 0, n = 0; for(let c = 0; c < a.numberOfChannels; c++){ const d = a.getChannelData(c); for(let i = 0; i < d.length; i += 9){ s += d[i]*d[i]; n++; } } return 10 * Math.log10(s / n); };
       let db = null, derr = null; try{ db = (await rms(up.blob)) - (await rms(orig)); }catch(e){ derr = String(e && e.message || e); }
-      const plays = await new Promise(res=>{ const a = new Audio(URL.createObjectURL(up.blob)); a.muted = true; const t = setTimeout(()=> res('no start'), 8000); a.onplaying = ()=>{ setTimeout(()=>{ clearTimeout(t); res(a.currentTime > 0.3 ? 'plays' : 'stuck'); a.pause(); }, 800); }; a.onerror = ()=>{ clearTimeout(t); res('error ' + (a.error && a.error.code)); }; a.play().catch(e=>{ clearTimeout(t); res('refused ' + e.name); }); });
-      return {container: up.container, size: up.blob.size === orig.size, db, derr, plays};
+      const playsOf = (blob)=> new Promise(res=>{ const a = new Audio(URL.createObjectURL(blob)); a.muted = true; const t = setTimeout(()=> res('no start'), 8000); a.onplaying = ()=>{ setTimeout(()=>{ clearTimeout(t); res(a.currentTime > 0.3 ? 'plays' : 'stuck'); a.pause(); }, 800); }; a.onerror = ()=>{ clearTimeout(t); res('error ' + (a.error && a.error.code)); }; a.play().catch(e=>{ clearTimeout(t); res('refused ' + e.name); }); });
+      const plays = await playsOf(up.blob), origPlays = plays === 'plays' ? 'plays' : await playsOf(orig);
+      return {container: up.container, size: up.blob.size === orig.size, db, derr, plays, origPlays};
     }, f, type);
-    ok(r.size && r.db != null && Math.abs(r.db - 6.02) < 0.15 && r.plays === 'plays', f + ' (' + r.container + '): decoded ' + (r.db != null ? r.db.toFixed(2) + ' dB louder' : 'not: ' + r.derr) + ', the same size ' + r.size + ', ' + r.plays + (r.err ? ', ' + r.err : ''));
+      // A player that doesn't play the original from a blob either (WebKitGTK's Ogg) says nothing about the copy.
+    ok(r.size && r.db != null && Math.abs(r.db - 6.02) < 0.15 && (r.plays === 'plays' || r.origPlays !== 'plays'), f + ' (' + r.container + '): decoded ' + (r.db != null ? r.db.toFixed(2) + ' dB louder' : 'not: ' + r.derr) + ', the same size ' + r.size + ', ' + r.plays + (r.plays !== 'plays' ? ' (the original: ' + r.origPlays + ')' : '') + (r.err ? ', ' + r.err : ''));
   }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close(); process.exit(fails ? 1 : 0);
