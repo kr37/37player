@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.001">
+<meta name="app-version" content="2.8.002">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5951,6 +5951,7 @@ const STRINGS = {
     "tidyDone": "Freed {size}.",
     "tidyFailed": "Stopped: {error}",
     "sharedFailServer": "The shared library's server answered with an error ({code}). It will try again.",
+    "sharedFailWentBack": "The shared library's server says its newest version is {to}, but this device already had {from}: something is wrong on the server. Nothing was synced, and nothing here was changed. It will try again.",
     "sharedFailOther": "Syncing failed here ({error}). It will try again.",
     "sharedConflictNote": "Changed on two devices at once — both versions kept: {names}",
     "sharedSyncNowBtn": "Sync now",
@@ -8136,6 +8137,7 @@ const STRINGS = {
     "tidyDone": "Liberado: {size}.",
     "tidyFailed": "Detenido: {error}",
     "sharedFailServer": "El servidor de la biblioteca compartida respondió con un error ({code}). Se volverá a intentar.",
+    "sharedFailWentBack": "El servidor de la biblioteca compartida dice que su versión más reciente es {to}, pero este dispositivo ya tenía la {from}: algo va mal en el servidor. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
     "sharedFailOther": "La sincronización falló aquí ({error}). Se volverá a intentar.",
     "sharedConflictNote": "Cambiado en dos dispositivos a la vez — se conservan ambas versiones: {names}",
     "sharedSyncNowBtn": "Sincronizar ahora",
@@ -10320,6 +10322,7 @@ const STRINGS = {
     "tidyDone": "{size} libérés.",
     "tidyFailed": "Arrêté : {error}",
     "sharedFailServer": "Le serveur de la bibliothèque partagée a répondu par une erreur ({code}). Un nouvel essai suivra.",
+    "sharedFailWentBack": "Le serveur de la bibliothèque partagée dit que sa version la plus récente est la {to}, mais cet appareil avait déjà la {from} : quelque chose ne va pas sur le serveur. Rien n'a été synchronisé et rien n'a été changé ici. Un nouvel essai suivra.",
     "sharedFailOther": "La synchronisation a échoué ici ({error}). Un nouvel essai suivra.",
     "sharedConflictNote": "Modifié sur deux appareils à la fois — les deux versions sont gardées : {names}",
     "sharedSyncNowBtn": "Synchroniser",
@@ -12504,6 +12507,7 @@ const STRINGS = {
     "tidyDone": "{size} liberados.",
     "tidyFailed": "Parado: {error}",
     "sharedFailServer": "O servidor da biblioteca compartilhada respondeu com um erro ({code}). Haverá nova tentativa.",
+    "sharedFailWentBack": "O servidor da biblioteca compartilhada diz que a versão mais recente é a {to}, mas este dispositivo já tinha a {from}: algo está errado no servidor. Nada foi sincronizado e nada foi alterado aqui. Haverá nova tentativa.",
     "sharedFailOther": "A sincronização falhou aqui ({error}). Haverá nova tentativa.",
     "sharedConflictNote": "Alterado em dois dispositivos ao mesmo tempo — ambas as versões mantidas: {names}",
     "sharedSyncNowBtn": "Sincronizar agora",
@@ -14688,6 +14692,7 @@ const STRINGS = {
     "tidyDone": "{size} freigegeben.",
     "tidyFailed": "Abgebrochen: {error}",
     "sharedFailServer": "Der Server der gemeinsamen Bibliothek hat mit einem Fehler geantwortet ({code}). Es wird erneut versucht.",
+    "sharedFailWentBack": "Der Server der gemeinsamen Bibliothek nennt Version {to} als neueste, dieses Gerät hatte aber schon {from}: Auf dem Server stimmt etwas nicht. Nichts wurde abgeglichen, und hier wurde nichts geändert. Es wird erneut versucht.",
     "sharedFailOther": "Die Synchronisierung ist hier fehlgeschlagen ({error}). Es wird erneut versucht.",
     "sharedConflictNote": "Auf zwei Geräten gleichzeitig geändert – beide Fassungen behalten: {names}",
     "sharedSyncNowBtn": "Jetzt abgleichen",
@@ -16872,6 +16877,7 @@ const STRINGS = {
     "tidyDone": "已腾出 {size}。",
     "tidyFailed": "已停止：{error}",
     "sharedFailServer": "共享曲库的服务器返回了错误（{code}）。稍后会再试。",
+    "sharedFailWentBack": "共享曲库的服务器说它最新的版本是 {to}，但本设备已经有版本 {from}：服务器出了问题。没有同步任何内容，这里也没有任何改动。稍后会再试。",
     "sharedFailOther": "这里的同步失败了（{error}）。稍后会再试。",
     "sharedConflictNote": "两台设备同时修改——两个版本都已保留：{names}",
     "sharedSyncNowBtn": "立即同步",
@@ -19056,6 +19062,7 @@ const STRINGS = {
     "tidyDone": "Đã giải phóng {size}.",
     "tidyFailed": "Đã dừng: {error}",
     "sharedFailServer": "Máy chủ của thư viện dùng chung trả về lỗi ({code}). Sẽ thử lại sau.",
+    "sharedFailWentBack": "Máy chủ của thư viện dùng chung báo phiên bản mới nhất là {to}, nhưng thiết bị này đã có phiên bản {from}: máy chủ đang có vấn đề. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
     "sharedFailOther": "Đồng bộ thất bại ở đây ({error}). Sẽ thử lại sau.",
     "sharedConflictNote": "Bị sửa trên hai thiết bị cùng lúc — giữ cả hai bản: {names}",
     "sharedSyncNowBtn": "Đồng bộ ngay",
@@ -21240,6 +21247,7 @@ const STRINGS = {
     "tidyDone": "Ελευθερώθηκαν {size}.",
     "tidyFailed": "Σταμάτησε: {error}",
     "sharedFailServer": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης απάντησε με σφάλμα ({code}). Θα γίνει νέα προσπάθεια.",
+    "sharedFailWentBack": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης λέει ότι η νεότερη έκδοσή του είναι η {to}, αλλά αυτή η συσκευή είχε ήδη την {from}: κάτι δεν πάει καλά στον διακομιστή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
     "sharedFailOther": "Ο συγχρονισμός απέτυχε εδώ ({error}). Θα γίνει νέα προσπάθεια.",
     "sharedConflictNote": "Άλλαξε σε δύο συσκευές ταυτόχρονα — κρατήθηκαν και οι δύο εκδοχές: {names}",
     "sharedSyncNowBtn": "Συγχρονισμός τώρα",
@@ -23424,6 +23432,7 @@ const STRINGS = {
     "tidyDone": "Liberati {size}.",
     "tidyFailed": "Interrotto: {error}",
     "sharedFailServer": "Il server della libreria condivisa ha risposto con un errore ({code}). Si riproverà.",
+    "sharedFailWentBack": "Il server della libreria condivisa dice che la sua versione più recente è la {to}, ma questo dispositivo aveva già la {from}: qualcosa non va sul server. Non è stato sincronizzato nulla e qui non è cambiato nulla. Si riproverà.",
     "sharedFailOther": "La sincronizzazione qui non è riuscita ({error}). Si riproverà.",
     "sharedConflictNote": "Modificato su due dispositivi insieme — tenute entrambe le versioni: {names}",
     "sharedSyncNowBtn": "Sincronizza ora",
@@ -49892,6 +49901,7 @@ function sharedFailText(err){
   // With files still to come here, they're what fills the device: say so,
   // and where to bring less (kr37, 18 Nov 2026; sharedStillToComeHere).
   if(isQuotaError(err)){ const n = sharedStillToComeHere(); return n ? t("sharedFailFullOwn", {n}) : t("sharedFailFull"); }
+  if(err && err.wentBack) return t("sharedFailWentBack", {from: err.wentBack.from, to: err.wentBack.to});
   if(err && err.name === "TypeError") return t("sharedOffline"); // the request never got an answer
   const m = /\b([45]\d\d)\b/.exec(String(err && err.message || ""));
   if(m) return t("sharedFailServer", {code: m[1]});
@@ -50721,13 +50731,32 @@ function sharedStateKey(cfg){ return cfg.kind === "gdrive" ? "gd:" + cfg.folderI
 async function sharedGetState(cfg){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
   const res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
-  if(res.status === 304 && cached){
-    sharedNotModified++;
-    return {version: cached.version, doc: syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+  const notModified = res.status === 304 && !!cached;
+  if(!notModified && !res.ok) throw new Error("state " + res.status);
+  const version = notModified ? cached.version : parseInt(res.headers.get("X-Version") || "0", 10) || 0;
+  // A shared library never goes back: a version is never changed or taken
+  // away, and a roll-back is a new version (2.8.002). kr37's MacBook, 29 Nov
+  // 2026 (report 2026-11-29-211719-bc7517): sync.php answered version 0 and
+  // no list at all, its "latest" file most likely written empty on a full
+  // disk, and this device, at version 1050, took that for a shared library
+  // someone had emptied. Its merge removed every track and playlist here
+  // but the playlist just changed (2,794 tracks to 4), and saved that as
+  // version 1, over the real version 1. So a version older than this
+  // device's base is never merged or saved over: the sync stops and says so.
+  // (Also when the server says "not modified" to an older version the
+  // device still has from before.)
+  let known = sharedBaseVersionKnown;
+  if(known === null){ await sharedLoadBase(); known = sharedBaseVersionKnown || 0; }
+  if(known > 0 && version < known){
+    const e = new Error("the shared library on the server went back from version " + known + " to " + version + (version ? "" : " (no versions at all)") + ": nothing synced");
+    e.wentBack = {from: known, to: version};
+    throw e;
   }
-  if(!res.ok) throw new Error("state " + res.status);
+  if(notModified){
+    sharedNotModified++;
+    return {version, doc: syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+  }
   sharedServerGzip = res.headers.get("X-Accepts-Gzip") === "1";
-  const version = parseInt(res.headers.get("X-Version") || "0", 10) || 0;
   const name = decodeURIComponent(res.headers.get("X-Library-Name") || "");
   const doc = await res.json() || syncEmptyDoc();
   // Fields each device keeps for itself never count as part of the shared
@@ -50821,8 +50850,12 @@ function sharedDocFromLibrary(){
   if(root.backupKeepers && Object.keys(root.backupKeepers).length) doc.keepers = syncClone(root.backupKeepers);
   return doc;
 }
-async function sharedLoadBase(){ try{ const r = await idbGet("state", "sharedBase"); return r && r.value || null; }catch(err){ return null; } }
-async function sharedSaveBase(value){ await idbPut("state", {key: "sharedBase", value}); }
+// The version this device last agreed with the shared library (its base),
+// as last read or saved: sharedGetState's check that the shared library
+// hasn't gone back (null: not read yet in this window).
+let sharedBaseVersionKnown = null;
+async function sharedLoadBase(){ try{ const r = await idbGet("state", "sharedBase"); const v = r && r.value || null; sharedBaseVersionKnown = v ? (v.version || 0) : 0; return v; }catch(err){ return null; } }
+async function sharedSaveBase(value){ await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0; }
 async function sharedLoadPending(){
   if(sharedPending) return sharedPending;
   try{ const r = await idbGet("state", "sharedPending"); sharedPending = r && r.value || null; }catch(err){}
@@ -52301,7 +52334,7 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   if(useShared) root.backupKeepers = null; // the shared library's own come with it
   root.settings.sharedLibrary = cfg;
   libraryAdoptSharedName(remote.name);
-  await idbDelete("state", "sharedBase").catch(()=>{});
+  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   await saveState();
@@ -52317,7 +52350,7 @@ async function leaveSharedLibrary(){
   root.backupKeepers = null;
   sharedCoveredFp = null; sharedSyncedFp = null;
   await idbDelete("state", "sharedCovered").catch(()=>{});
-  await idbDelete("state", "sharedBase").catch(()=>{});
+  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   clearTimeout(sharedSyncTimer);

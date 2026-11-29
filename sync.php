@@ -77,7 +77,8 @@
  *
  * Settings: DATA_DIR below, or a sync-config.php beside this file that
  * defines it (so updating this file never loses the setting), or the
- * SYNC37_DATA_DIR environment variable.
+ * SYNC37_DATA_DIR environment variable. RESERVE_BYTES (or
+ * SYNC37_RESERVE_BYTES): the space uploads always leave free, 1 GB.
  */
 
 if (is_file(__DIR__ . '/sync-config.php')) require __DIR__ . '/sync-config.php';
@@ -86,16 +87,23 @@ if (!defined('KEEP_DAYS')) define('KEEP_DAYS', 30);       // every version from 
 if (!defined('KEEP_VERSIONS')) define('KEEP_VERSIONS', 300); // and at least the last 300, however old
 if (!defined('MAX_DOC_BYTES')) define('MAX_DOC_BYTES', 50 * 1024 * 1024);
 if (!defined('MAX_LOG_BYTES')) define('MAX_LOG_BYTES', 1024 * 1024);
+// Space always left free on the disk for the libraries' lists (2.8.002): an
+// upload that would leave less is refused ("out of space", 507), so big
+// recordings can never fill the disk and leave a list half written.
+if (!defined('RESERVE_BYTES')) define('RESERVE_BYTES', getenv('SYNC37_RESERVE_BYTES') !== false ? intval(getenv('SYNC37_RESERVE_BYTES')) : 1024 * 1024 * 1024);
 
 const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.5.043';
+const SYNC_VERSION = '2.8.002';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
 // ---------- web ----------
+// A warning (a full disk's "No space left on device") goes to the server's
+// log, not into an answer, where it made the JSON unreadable (2.8.002).
+ini_set('display_errors', '0');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, HEAD, OPTIONS');
 header('Access-Control-Allow-Headers: X-Library, Content-Type, Range, X-Body-Gzip, X-Saved-By, X-Change');
@@ -151,9 +159,13 @@ if ($op === 'state' && $method === 'POST') {
     $cur = latest($dir);
     if ($cur !== $base) { flock($lock, LOCK_UN); http_response_code(409); header('X-Version: ' . $cur); json_out(['version' => $cur]); }
     $new = $cur + 1;
-    $tmp = state_file($dir, $new) . '.tmp';
-    file_put_contents($tmp, gzencode($body, 6));
-    rename($tmp, state_file($dir, $new));
+    // A version is never written over (2.8.002): "latest" behind the files
+    // kept means something's wrong here, not a new version to save.
+    if (is_file(state_file($dir, $new))) { flock($lock, LOCK_UN); fail(500, "Version $new is already saved but the newest on record is $cur: nothing saved"); }
+    // Every write checked (2.8.002; kr37's library, 29 Nov 2026: the disk
+    // most likely full, "latest" was written empty, so this said "no
+    // versions at all", and a device took that for an emptied library).
+    if (!write_whole(state_file($dir, $new), gzencode($body, 6))) { flock($lock, LOCK_UN); fail(507, 'The server is out of space: nothing saved'); }
     // Who saved it and what it changed, as the device says (1.4.084): small,
     // and read by op=history without opening the documents themselves.
     $by = substr(rawurldecode($_SERVER['HTTP_X_SAVED_BY'] ?? ''), 0, 120);
@@ -168,9 +180,13 @@ if ($op === 'state' && $method === 'POST') {
     // on what a device says, and it has no size limit.
     $prev = $cur > 0 && is_file(state_file($dir, $cur)) ? json_decode(gzdecode(file_get_contents(state_file($dir, $cur))), true) : null;
     $info['c'] = changed_ids(is_array($prev) ? $prev : ['tracks' => [], 'tree' => []], $doc);
-    file_put_contents(info_file($dir, $new), json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    file_put_contents($dir . '/latest.tmp', (string)$new);
-    rename($dir . '/latest.tmp', $dir . '/latest');
+    // The version is saved only once "latest" names it; if that can't be
+    // written, it's taken away again and "latest" still names the one before.
+    if (!write_whole(info_file($dir, $new), json_encode($info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
+        || !write_whole($dir . '/latest', (string)$new)) {
+        @unlink(info_file($dir, $new)); @unlink(state_file($dir, $new));
+        flock($lock, LOCK_UN); fail(507, 'The server is out of space: nothing saved');
+    }
     flock($lock, LOCK_UN);
     header('X-Version: ' . $new);
     json_out(['version' => $new]);
@@ -209,14 +225,16 @@ if ($op === 'file') {
         if (isset($_GET['at'])) put_piece($f, intval($_GET['at']), intval($_GET['total'] ?? -1));
         $tmp = $f . '.' . bin2hex(random_bytes(4)) . '.tmp';
         ignore_user_abort(true); // finish the checks below even if the sender has gone
+        $expected = isset($_SERVER['CONTENT_LENGTH']) ? intval($_SERVER['CONTENT_LENGTH']) : -1;
+        room_for($dir, max(0, $expected));
         $in = fopen('php://input', 'rb'); $out = fopen($tmp, 'wb');
-        stream_copy_to_stream($in, $out); fclose($in); fclose($out);
+        $copied = $out ? stream_copy_to_stream($in, $out) : false; fclose($in); $closed = $out && fclose($out);
+        if ($copied === false || !$closed) { @unlink($tmp); fail(507, 'The server is out of space'); }
         clearstatcache(true, $tmp);
         $got = filesize($tmp);
         // A connection that dropped part-way (a laptop going to sleep) leaves
         // a short file: never keep it, or later attempts would skip it as
         // already here. Browsers always say how much they're sending.
-        $expected = isset($_SERVER['CONTENT_LENGTH']) ? intval($_SERVER['CONTENT_LENGTH']) : -1;
         if (!$got || ($expected >= 0 && $got !== $expected)) { unlink($tmp); fail(400, 'Incomplete upload'); }
         rename($tmp, $f);
         json_out(['stored' => true]);
@@ -315,7 +333,34 @@ function authenticate() {
     if (!$meta || !hash_equals($meta['hash'], hash('sha256', $key))) { usleep(300000); fail(403, 'Unknown library or wrong join code'); }
     return $lib;
 }
-function latest($dir) { $f = "$dir/latest"; return is_file($f) ? intval(trim(file_get_contents($f))) : 0; }
+// The newest version: what "latest" says, if that version is kept. If
+// "latest" is missing, empty or names a version that isn't there (a write
+// that failed: 2.8.002), the newest version kept, never "no versions" for a
+// library that has some.
+function latest($dir) {
+    $f = "$dir/latest";
+    $v = is_file($f) ? intval(trim((string)@file_get_contents($f))) : 0;
+    if ($v > 0 && is_file(state_file($dir, $v))) return $v;
+    $vs = versions($dir);
+    if ($vs) error_log("37 Player sync: \"latest\" in $dir reads " . var_export(is_file($f) ? @file_get_contents($f) : null, true) . "; using version " . end($vs));
+    return $vs ? end($vs) : 0;
+}
+// A whole small file, written beside its place and then put there: false if
+// any of it couldn't be written (the disk full), and then nothing changed.
+function write_whole($path, $data) {
+    $tmp = $path . '.' . bin2hex(random_bytes(4)) . '.tmp';
+    $n = @file_put_contents($tmp, $data);
+    if ($n !== strlen($data) || !@rename($tmp, $path)) { @unlink($tmp); return false; }
+    return true;
+}
+// Whether the disk has room for $bytes more and RESERVE_BYTES besides; by
+// default refuses at once ("out of space", 507) when it hasn't.
+function room_for($dir, $bytes, $refuse = true) {
+    $free = @disk_free_space($dir);
+    $ok = $free === false || $free - $bytes >= RESERVE_BYTES;
+    if (!$ok && $refuse) fail(507, 'The server is out of space');
+    return $ok;
+}
 function state_file($dir, $v) { return sprintf('%s/state/%06d.json.gz', $dir, $v); }
 function info_file($dir, $v) { return sprintf('%s/state/%06d.json', $dir, $v); }
 function versions($dir) {
@@ -339,17 +384,27 @@ function put_piece($f, $at, $total) {
     if ($have !== $at) { flock($lock, LOCK_UN); fclose($lock); http_response_code(409); json_out(['have' => $have]); }
     ignore_user_abort(true);
     $expected = isset($_SERVER['CONTENT_LENGTH']) ? intval($_SERVER['CONTENT_LENGTH']) : -1;
+    // Room for this piece twice over (it's written aside, then added to the part) and the reserve (2.8.002).
+    if (!room_for(dirname($f), max(0, $expected) * 2, false)) { flock($lock, LOCK_UN); fclose($lock); fail(507, 'The server is out of space'); }
     $tmp = $part . '.' . bin2hex(random_bytes(4)) . '.tmp';
     $in = fopen('php://input', 'rb'); $out = fopen($tmp, 'wb');
-    stream_copy_to_stream($in, $out); fclose($in); fclose($out);
+    $copied = $out ? stream_copy_to_stream($in, $out) : false; fclose($in); $closed = $out && fclose($out);
+    if ($copied === false || !$closed) { @unlink($tmp); flock($lock, LOCK_UN); fclose($lock); fail(507, 'The server is out of space'); }
     clearstatcache(true, $tmp);
     $got = filesize($tmp);
     // Only whole pieces join the part (a dropped connection leaves a short one).
     if (!$got || ($expected >= 0 && $got !== $expected) || $at + $got > $total) { unlink($tmp); flock($lock, LOCK_UN); fclose($lock); fail(400, 'Incomplete piece'); }
     $src = fopen($tmp, 'rb'); $dst = fopen($part, 'ab');
-    stream_copy_to_stream($src, $dst); fclose($src); fclose($dst); unlink($tmp);
+    $copied = $dst ? stream_copy_to_stream($src, $dst) : false; fclose($src); $closed = $dst && fclose($dst); unlink($tmp);
     clearstatcache(true, $part);
-    $have = filesize($part);
+    $have = is_file($part) ? filesize($part) : 0;
+    // A piece only partly added (the disk full meanwhile): the part goes back
+    // to where it was, and the sender is told, rather than answered as if
+    // all was well.
+    if ($copied !== $got || !$closed || $have !== $at + $got) {
+        if (($h = @fopen($part, 'r+'))) { ftruncate($h, $at); fclose($h); }
+        flock($lock, LOCK_UN); fclose($lock); fail(507, 'The server is out of space');
+    }
     if ($have === $total) { rename($part, $f); flock($lock, LOCK_UN); fclose($lock); @unlink("$f.partlock"); json_out(['stored' => true]); }
     flock($lock, LOCK_UN); fclose($lock);
     json_out(['have' => $have]);
