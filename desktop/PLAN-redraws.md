@@ -78,9 +78,11 @@ Tests: press, redraw, release on Play, Next, a row, a playlist in column A
 make one redraw; a hidden window draws once when shown. The scheduler's
 "presses first" rule (audit, Part 3) uses the same "is something pressed".
 
-### Step 2. Library → Browse fills only the rows in view (this branch)
+### Step 2. Library → Browse fills only the rows in view (done: 2.7.034, branch `browse-window`)
 
-See "Step 2 in detail" below.
+See "Step 2 in detail" below, and NOTES.md's 2.7.034 entry for what was
+built and measured: 2,800 tracks 352 → 38 ms, 15,000 tracks 1.84 s → 175 ms.
+All five stages are done.
 
 ### Step 3. Thumbnails without the blink (small)
 
@@ -136,6 +138,9 @@ per track, which costs a few milliseconds per thousand.
   (binary search on the rows' positions), then filled by writing, so the
   page is laid out once. Filling a plain shell doesn't change its height, so
   nothing moves.
+- WebKit sends the scroll's event later than Chrome, so the page's own
+  scrolls to a row fill at once, and a press on an unfilled row in view fills
+  it first (found by the test in WebKit).
 - Playlist use is counted once per draw (`libUsageCounts`, as Table does),
   and only looked up for rows that are filled.
 - A row's handlers belong to the draw that made the row, as before: a redraw
