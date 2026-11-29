@@ -138,8 +138,8 @@ per track, which costs a few milliseconds per thousand.
   nothing moves.
 - Playlist use is counted once per draw (`libUsageCounts`, as Table does),
   and only looked up for rows that are filled.
-- Handlers look up the track and the list's order at the time of the press
-  (`libBrowseView`), not from the draw that made the row.
+- A row's handlers belong to the draw that made the row, as before: a redraw
+  replaces every row, so a row never outlives its draw's list.
 
 **Stages**, each committed working:
 
