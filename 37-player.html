@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.037">
+<meta name="app-version" content="2.7.038">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -25668,7 +25668,7 @@ function renderRail(){
 let overlayPl = null; // {id, selectedId, startRatio, scrollTop} while open
 let overlayPending = null; // a row clicked a moment ago (see the click debounce below)
 function openPlaylistOverlay(plId){
-  overlayPl = {id: plId, selectedId: null, startRatio: 0, scrollTop: 0};
+  overlayPl = {id: plId, selectedId: null, startRatio: 0, scrollTop: 0, anchor: null};
   renderRail();
   renderPlaylistOverlay();
 }
@@ -25711,10 +25711,27 @@ function drawOverlayWave(canvas, item){
   ctx.fillStyle = "#D9A441";
   ctx.fillRect(Math.max(0, x-1.5), 0, 3, h);
 }
+// Notes where the overlay's list is scrolled to, from the overlay on screen,
+// before it's rebuilt (2.7.038). A Playing redraw empties the player, overlay
+// and all, before the overlay is drawn again, so its scroll used to be noted
+// only when the overlay alone was redrawn (a click in it): a file arriving
+// or a track ending put it back where it was last noted, often the top. It's
+// now noted before every redraw, with the first row in view (listAnchor), so
+// that row comes back in the same place even when rows above it changed
+// height (a track arriving loses its "not here yet" line). Only for the same
+// playlist: an overlay moved to another playlist starts at the top (it used
+// to take the scroll of the one before).
+function overlaySavePlace(){
+  const old = document.getElementById("plOverlayWrap");
+  if(!old || !overlayPl || old.dataset.plId !== overlayPl.id) return;
+  const sc = old.querySelector(".plov-scroll"); if(!sc) return;
+  overlayPl.scrollTop = sc.scrollTop;
+  overlayPl.anchor = listAnchor(sc, sc.querySelectorAll(".plov-list .item-row[data-id]"));
+}
 function renderPlaylistOverlay(){
   playerEl.classList.toggle("browsing-playlist", !!overlayPl && appMode === "playing");
   const old = document.getElementById("plOverlayWrap");
-  if(old){ if(old.anchorObserver) old.anchorObserver.disconnect(); const sc = old.querySelector(".plov-scroll"); if(sc && overlayPl) overlayPl.scrollTop = sc.scrollTop; old.remove(); }
+  if(old){ if(old.anchorObserver) old.anchorObserver.disconnect(); overlaySavePlace(); old.remove(); }
   if(!overlayPl || appMode!=="playing") return;
   const f = findNode(overlayPl.id);
   if(!f || f.node.kind!=="playlist"){ overlayPl = null; playerEl.classList.remove("browsing-playlist"); return; }
@@ -25726,6 +25743,7 @@ function renderPlaylistOverlay(){
   const top = anchor ? anchor.offsetTop + anchor.offsetHeight + 2 : 0;
   const wrap = document.createElement("div");
   wrap.id = "plOverlayWrap";
+  wrap.dataset.plId = pl.id;
   wrap.className = "plov-backdrop";
   wrap.style.top = top + "px";
   const active = findPlayingContext();
@@ -25853,6 +25871,7 @@ function renderPlaylistOverlay(){
   }
   const sc = wrap.querySelector(".plov-scroll");
   if(overlayPl.scrollTop) sc.scrollTop = overlayPl.scrollTop;
+  if(overlayPl.anchor) listAnchorRestore(sc, overlayPl.anchor, sc.querySelector('.plov-list .item-row[data-id="' + CSS.escape(overlayPl.anchor.id) + '"]'));
 }
 // Enter: always starts a track from its beginning — the one selected in
 // the overlay (or clicked a moment ago), otherwise the playlist's first.
@@ -27970,6 +27989,7 @@ function renderPlayer(){
   const prevScrollArea = playerEl.querySelector(".scroll-area");
   const savedScrollTop = prevScrollArea ? prevScrollArea.scrollTop : null;
   const playAnchor = prevScrollArea ? listAnchor(prevScrollArea, prevScrollArea.querySelectorAll("#playingTrackList .item-row[data-id]")) : null;
+  overlaySavePlace(); // the overlay goes with the rest just below, and is drawn again at the end
   const prevBrowsedPlId = playerEl.dataset.browsedPlaylistId || null;
 
   playerEl.innerHTML = "";

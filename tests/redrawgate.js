@@ -2,7 +2,8 @@
 // step 1). A redraw landing between a press and its release replaced what
 // was pressed, and the press did nothing. With the gate, a background redraw
 // waits for the release:
-// - press Play, Next, a row, a playlist in column A; a background redraw is
+// - press Play, Next, a row, a playlist in column A, a row in the overlay
+//   (another playlist looked at while one is loaded); a background redraw is
 //   asked for; release: the click reaches what was pressed, and the redraw
 //   follows straight after;
 // - a volume drag across a background redraw keeps following the mouse;
@@ -64,7 +65,7 @@ const got = (p)=> p.evaluate(()=> ({clicks: window.__clicks, draws: window.__dra
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
   const p = await open(b, false);
   // --- a press with a background redraw asked for in the middle
-  for(const [label, sel, want] of [['Play', '#btnPlay', 'btnPlay'], ['Next', '#btnNext', 'btnNext'], ['a row', '#playingTrackList .item-row:nth-child(6)', null], ['a playlist in column A', '#rail .playlist-row:nth-child(3)', null]]){
+  const pressCase = async (label, sel, want)=>{
     const c = await center(p, sel);
     const id = want || await p.evaluate((sel)=>{ const el = document.querySelector(sel); return el.dataset.id || el.className; }, sel);
     await p.mouse.move(c.x, c.y); await settle(p); await reset(p); await p.mouse.down();
@@ -76,7 +77,15 @@ const got = (p)=> p.evaluate(()=> ({clicks: window.__clicks, draws: window.__dra
     ok(during.draws === 0, label + ': no redraw while it\'s held down');
     ok(at.clicks.length === 1 && at.clicks[0] === id, label + ': the click reaches it (' + JSON.stringify(at.clicks) + ')');
     ok(after.draws === 1, label + ': the redraw follows the release (' + after.draws + ', ' + after.ms + ' ms after it)');
-  }
+  };
+  for(const [label, sel, want] of [['Play', '#btnPlay', 'btnPlay'], ['Next', '#btnNext', 'btnNext'], ['a row', '#playingTrackList .item-row:nth-child(6)', null], ['a playlist in column A', '#rail .playlist-row:nth-child(3)', null]]) await pressCase(label, sel, want);
+  // The overlay (another playlist looked at while one is loaded): it's part
+  // of Playing, drawn again with it, so the gate covers its rows too.
+  await p.evaluate(()=>{ window.__stopClicks = false; const r = [...document.querySelectorAll('#rail .playlist-row')].find(x=> /List 1/.test(x.textContent)); r.click(); }); await sleep(700);
+  await p.evaluate(()=>{ window.__stopClicks = true; });
+  ok(await p.evaluate(()=> !!document.getElementById('plOverlayWrap')), 'the overlay is open on another playlist');
+  await pressCase('a row in the overlay', '#plOverlayWrap .plov-list .item-row:nth-child(4)', null);
+  await p.keyboard.press('Escape'); await sleep(300);
   // --- without the press, a redraw comes at once (next frame)
   await settle(p); await reset(p); await p.evaluate(()=> window.__redraw.soon()); await sleep(100);
   let g = await got(p); ok(g.draws === 1, 'nothing pressed: the redraw comes in the next frame');

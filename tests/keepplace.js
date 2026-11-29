@@ -7,7 +7,11 @@
 // - Library → Browse, 2,800 tracks, the first 400 with a note: scrolled
 //   down, the notes go, a redraw: the same first row, in the same place;
 // - and at the top, the list stays at the top;
-// - Playing, a 200-item playlist, the first 60 with a note: the same.
+// - Playing, a 200-item playlist, the first 60 with a note: the same;
+// - the overlay (another playlist looked at while one is loaded), scrolled
+//   down: a Playing redraw keeps its place (2.7.038: it used to go back to
+//   where it was last noted, often the top), and keeps it as notes go;
+//   moved to another playlist, it starts at the top.
 //   node keepplace.js     (needs only the page server, ./serve.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -25,7 +29,8 @@ const N = 2800;
     const r = window.__dbg.getRoot(); const lib = [];
     for(let i=0;i<N;i++) lib.push({id:'t'+i, name:'Track '+i, artist:'Artist', album:'Album '+String(Math.floor(i/14)).padStart(4,'0'), trackNo:(i%14)+1, duration:120+(i%400), peaks:[0.15,0.15,0.15], filename:'t'+i+'.mp3', fileSize:4e6+i, sampleRate:44100, channels:2, needsConvert: i < 400 ? '?' : undefined});
     r.library = lib;
-    r.tree = [{id:'pl1', kind:'playlist', name:'Long', order:0, items: lib.slice(0,200).map((t,k)=>({id:'e'+k, kind:'track', refId:t.id}))}];
+    r.tree = [{id:'pl1', kind:'playlist', name:'Long', order:0, items: lib.slice(0,200).map((t,k)=>({id:'e'+k, kind:'track', refId:t.id}))},
+      {id:'pl2', kind:'playlist', name:'Session', order:1, items: [{id:'s1', kind:'silence', name:'Silence', seconds: 900}]}];
     delete r.settings.starterPlaylistId; r.settings.wrapNames = false;
   }, N);
   // The first row in view of a list, and how far its top is below the list's top.
@@ -60,6 +65,26 @@ const N = 2800;
   await p.evaluate(()=> window.__dbg.render()); await sleep(300);
   const p2 = await first('.scroll-area', '#playingTrackList .item-row[data-id]');
   ok(notedP >= 50 && p1.id === p2.id && Math.abs(p1.off - p2.off) <= 1, 'Playing: ' + notedP + ' notes above the view gone, a redraw: the same first row (' + p1.id + ' → ' + p2.id + '), in the same place (' + p1.off + ' → ' + p2.off + ' px)');
+  // --- the overlay: 'Session' (a long silence) loaded, 'Long' looked at over it
+  await p.evaluate(()=>{ window.__dbg.getRoot().library.slice(0, 60).forEach(t=>{ t.needsConvert = '?'; }); });
+  await p.evaluate(()=>{ const r = [...document.querySelectorAll('#rail .playlist-row')].find(x=> /Session/.test(x.textContent)); r.click(); }); await sleep(600);
+  await p.evaluate(()=> document.getElementById('btnStartPlaylist').click()); await sleep(600);
+  await p.evaluate(()=>{ const r = [...document.querySelectorAll('#rail .playlist-row')].find(x=> /Long/.test(x.textContent)); r.click(); }); await sleep(700);
+  const open = await p.evaluate(()=> !!document.getElementById('plOverlayWrap'));
+  await p.evaluate(()=>{ document.querySelector('#plOverlayWrap .plov-scroll').scrollTop = 3000; }); await sleep(300);
+  const o1 = await first('#plOverlayWrap .plov-scroll', '.plov-list .item-row[data-id]');
+  await p.evaluate(()=> window.__dbg.render()); await sleep(300);
+  const o2 = await first('#plOverlayWrap .plov-scroll', '.plov-list .item-row[data-id]');
+  ok(open && o1.id === o2.id && Math.abs(o1.off - o2.off) <= 1, 'the overlay, scrolled down: a Playing redraw keeps its place (' + o1.id + ' → ' + o2.id + ', ' + o1.off + ' → ' + o2.off + ' px)');
+  await clearNotes(60);
+  await p.evaluate(()=> window.__dbg.render()); await sleep(300);
+  const o3 = await first('#plOverlayWrap .plov-scroll', '.plov-list .item-row[data-id]');
+  ok(o2.id === o3.id && Math.abs(o2.off - o3.off) <= 1 && o3.scrollTop < o2.scrollTop - 100, 'the notes above its view gone, a redraw: the same first row in the same place (' + o2.id + ' → ' + o3.id + ', ' + o2.off + ' → ' + o3.off + ' px; scrolled ' + o2.scrollTop + ' → ' + o3.scrollTop + ')');
+  // moved to another playlist, the overlay starts at the top
+  await p.evaluate(()=>{ window.__dbg.getRoot().tree.push({id:'pl3', kind:'playlist', name:'Other', order:2, items: window.__dbg.getRoot().library.slice(300, 500).map((t,k)=>({id:'o'+k, kind:'track', refId:t.id}))}); window.__redraw.soon(); }); await sleep(400); // the rail too
+  await p.evaluate(()=>{ document.querySelector('#plOverlayWrap .plov-scroll').scrollTop = 3000; }); await sleep(200);
+  await p.evaluate(()=>{ const r = [...document.querySelectorAll('#rail .playlist-row')].find(x=> /Other/.test(x.textContent)); r.click(); }); await sleep(700);
+  ok(await p.evaluate(()=> document.querySelector('#plOverlayWrap').dataset.plId === 'pl3' && document.querySelector('#plOverlayWrap .plov-scroll').scrollTop === 0), 'moved to another playlist, the overlay starts at the top');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error('ERR', e); process.exit(1); });
