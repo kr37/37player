@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.002">
+<meta name="app-version" content="2.8.003">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3179,6 +3179,63 @@ class FolderLibraryStore {
     if(ph === undefined) this.recordings.delete(id); else this.recordings.set(id, ph);
   }
   forgetRecordings(){ this.recordings = null; this.recordingsGen = (this.recordingsGen || 0) + 1; }
+  // A track's recording already in this folder with nothing pointing at it
+  // (2.8.003): found by its name in audio/ (an older library's, or an
+  // import's: "<id>.<tag>.<ext>") or at its readable path ("music/Artist/
+  // Album/01 Title.mp3", or "… (2).mp3"), of exactly the size the shared
+  // library says. kr37's MacBook, 29 Nov 2026 (report 2026-11-29-211719-
+  // bc7517): a merge with a shared library its server had lost took 2,790
+  // tracks out of this library, their records with them, and left their
+  // recordings on disk; bringing the tracks back would have downloaded
+  // every one again (50 GB, over a phone's hotspot). look: a cache for one
+  // round ({audio: Map fk → names, dirs: Map path → Map lower-case name →
+  // name}). {kind: "blob", name} or {kind: "path", path}, or null.
+  async findRecording(id, size, ext, look){
+    if(!(size > 0)) return null;
+    await this.open();
+    const fk = fileKeyOf(id), sizeOf = async(dir, name)=>{ try{ return (await (await dir.getFileHandle(name)).getFile()).size; }catch(err){ return -1; } };
+    const audio = await this.sub("audio");
+    if(!look.audio){
+      look.audio = new Map();
+      for await (const [name, h] of audio.entries()){
+        if(h.kind !== "file" || /\.json$/.test(name) || /\.(tmp|p37part)$/.test(name) || name.includes(".p37tmp-")) continue;
+        const k = name.split(".")[0];
+        if(!look.audio.has(k)) look.audio.set(k, []);
+        look.audio.get(k).push(name);
+      }
+    }
+    for(const name of look.audio.get(fk) || []) if(await sizeOf(audio, name) === size) return {kind: "blob", name};
+    const base = this.opts.recordingPath ? this.opts.recordingPath(id) : null;
+    if(!base) return null;
+    const parts = base.split("/"), stem = parts.pop(), dirPath = parts.join("/");
+    if(!look.dirs) look.dirs = new Map();
+    let names = look.dirs.get(dirPath);
+    if(names === undefined){
+      names = null;
+      const at = await this.pathDir(dirPath + "/x", false);
+      if(at){ names = new Map(); for await (const [name, h] of at.dir.entries()) if(h.kind === "file") names.set(name.toLowerCase(), name); names.dir = at.dir; }
+      look.dirs.set(dirPath, names);
+    }
+    if(!names) return null;
+    const exts = [ext, ".mp3", ".m4a", ".mp4", ".aac", ".wav", ".flac", ".ogg", ".oga", ".opus", ".webm", ".aif", ".aiff", ".wma"].filter((x, i, a)=> x && a.indexOf(x) === i);
+    for(let n = 1; n <= 6; n++) for(const e of exts){
+      const name = names.get((stem + (n > 1 ? " (" + n + ")" : "") + e).toLowerCase());
+      if(name && await sizeOf(names.dir, name) === size) return {kind: "path", path: dirPath + "/" + name};
+    }
+    return null;
+  }
+  // Points a track's record at a recording findRecording found, without
+  // copying it, and takes it off the waiting list.
+  linkRecording(id, found, type, size){
+    return this.locked(async()=>{
+      const blob = found.kind === "blob" ? {$blob: found.name, type: type || "", size} : {$path: found.path, type: type || "", size};
+      await writeWholeFile(await this.sub("audio"), fileKeyOf(id) + ".json", JSON.stringify({id, blob}));
+      this.noteRecording(id, blob); this.places = null;
+      const ledger = await this.readLedger(), k = found.kind === "blob" ? "audio/" + found.name : "/" + found.path;
+      const hit = Object.keys(ledger).find(x=> x.toLowerCase() === k.toLowerCase());
+      if(hit){ delete ledger[hit]; await writeWholeFile(this.own, "orphans.json", JSON.stringify(ledger)); }
+    });
+  }
   // Keeps a set of text files under `prefix` (playlists/) as given: writes
   // the ones that changed, removes the ones it wrote before that aren't in
   // the set any more (and folders left empty). Only files it wrote itself
@@ -51624,6 +51681,33 @@ async function sharedQueueAbsentAudio(doc, sure){
   });
   if(n){ await sharedSavePending(); sharedLog(n + " tracks here have no audio: fetching them from the shared library"); }
 }
+// Before downloading: in a library kept as a folder, recordings already
+// there with nothing pointing at them are pointed at again, not downloaded
+// (2.8.003; FolderLibraryStore.findRecording says why). Only of exactly the
+// size the track's details say. Returns how many.
+async function sharedLinkKeptRecordings(pending){
+  if(!(libStore instanceof FolderLibraryStore) || !libStore.findRecording) return 0;
+  const look = {}, t0 = Date.now();
+  let n = 0;
+  for(const id of Object.keys(pending.audio)){
+    const tr = findLibraryTrack(id);
+    if(!tr || !(tr.fileSize > 0)) continue;
+    try{
+      if(await idbGet("audio", id)) continue; // it has one: not this case
+      const ext = "." + (trackExt(tr) || "mp3").toLowerCase();
+      const found = await libStore.findRecording(id, tr.fileSize, ext, look);
+      if(!found) continue;
+      await libStore.linkRecording(id, found, DISK_TYPES[ext.slice(1)] || "", tr.fileSize);
+      delete pending.audio[id]; n++;
+    }catch(err){ console.warn("Looking for a track's recording in the folder:", err); }
+  }
+  if(n){
+    sharedLog(n + " recording" + (n === 1 ? " was" : "s were") + " already in this library's folder: used again, not downloaded (" + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
+    if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
+    refreshCurrentView();
+  }
+  return n;
+}
 function sharedSameAudio(localTrack, docTrack){
   if(!localTrack || !docTrack) return false;
   if(sharedAudioAbsent.has(localTrack.id)) return false;
@@ -51652,6 +51736,7 @@ async function sharedDownloadPendingHere(cfg){
   try{
     const pending = await sharedLoadPending();
     await sharedDropStalePieces(pending);
+    if(Object.keys(pending.audio).length && await sharedLinkKeptRecordings(pending)) await sharedSavePending();
     const wanted = [...Object.keys(pending.audio).map(id=> ["audio", id]), ...Object.keys(pending.art).map(id=> ["art", id])];
     if(!wanted.length){ sharedSetStatus({arriving: 0, storeFull: false}); return; }
     const res = await sharedFetch(cfg, {op: "list"});
