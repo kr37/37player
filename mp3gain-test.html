@@ -41,12 +41,12 @@
 </head>
 <body>
 <main>
-  <h1>An MP3 turned up, with no Web Audio</h1>
-  <p class="lead">A test for 37 Player. It changes the gain number in each of the MP3's frames (no re-encoding, in steps of 1.5 dB) and plays the result in the ordinary player. Nothing is saved anywhere: the file stays as it is.</p>
+  <h1>An MP3 or Opus file turned up, with no Web Audio</h1>
+  <p class="lead">A test for 37 Player. For an MP3 it changes the gain number in each frame (no re-encoding, in steps of 1.5 dB); for Opus (WebM, Ogg), the one gain number in its header. It plays the result in the ordinary player. Nothing is saved anywhere: the file stays as it is. For Opus, the question is whether this browser's player applies that number: if the turned-up one doesn't sound louder, it doesn't.</p>
 
   <section>
-    <label for="file">1. Choose an MP3 (a long, quiet talk is the best test)</label>
-    <input type="file" id="file" accept=".mp3,audio/mpeg">
+    <label for="file">1. Choose an MP3, or an Opus file (.webm, .opus, .ogg); a long, quiet talk is the best test</label>
+    <input type="file" id="file" accept=".mp3,audio/mpeg,.webm,.opus,.ogg,audio/webm,audio/ogg">
     <label for="steps">2. How much to turn it up</label>
     <select id="steps"></select>
     <div class="row" style="margin-top:12px">
@@ -208,7 +208,52 @@ const MP3Gain = (function(){
     }
     return {blob: new Blob([all], {type: "audio/mpeg"}), clamped};
   }
-  return {scan, piecesBlob, copyBlob, header, gainBits, crc16};
+  // Opus (2.7.043, kr37: "if it's easy, we should"): an Opus stream's
+  // header (OpusHead, in an Ogg file's first page or a WebM file's
+  // CodecPrivate) holds an "output gain" (16 bits, in 1/256 dB) that every
+  // decoder must apply (RFC 7845, 5.1). Adding to it turns the whole file up
+  // or down, exactly, with nothing else changed. In Ogg the page's CRC-32 is
+  // made again; WebM has none to make (an EBML CRC-32 element is optional,
+  // and no player checks it). Whether a browser's decoder really applies the
+  // gain is what this page is for: Chrome and Firefox were checked in a
+  // session's sandbox; Safari is kr37's to try.
+  function oggCrc(b, start, end){
+    let c = 0;
+    for(let i = start; i < end; i++){ c ^= b[i] << 24; for(let k = 0; k < 8; k++) c = (c & 0x80000000) ? ((c << 1) ^ 0x04C11DB7) : (c << 1); c >>>= 0; }
+    return c >>> 0;
+  }
+  // Finds "OpusHead" in the first part of the file. Returns {at, ogg: page start or -1} or null.
+  function findOpusHead(b){
+    const lim = Math.min(b.length - 19, 1 << 20);
+    for(let i = 0; i < lim; i++){
+      if(b[i] === 0x4F && b[i+1] === 0x70 && b[i+2] === 0x75 && b[i+3] === 0x73 && b[i+4] === 0x48 && b[i+5] === 0x65 && b[i+6] === 0x61 && b[i+7] === 0x64 && (b[i+8] & 0xF0) === 0){
+        let ogg = -1;
+        for(let j = i - 27; j >= Math.max(0, i - 27 - 255); j--){ if(b[j] === 0x4F && b[j+1] === 0x67 && b[j+2] === 0x67 && b[j+3] === 0x53 && j + 27 + b[j+26] === i){ ogg = j; break; } }
+        return {at: i, ogg};
+      }
+    }
+    return null;
+  }
+  // Changes an Opus file's output gain by db, in place. Returns {before, after} (dB) or null.
+  function opusGainPatch(b, db){
+    const h = findOpusHead(b); if(!h) return null;
+    const g = h.at + 16, old = (b[g] | (b[g+1] << 8)) << 16 >> 16;
+    const v = Math.max(-32768, Math.min(32767, old + Math.round(db * 256)));
+    b[g] = v & 0xFF; b[g+1] = (v >> 8) & 0xFF;
+    if(h.ogg >= 0){
+      const p = h.ogg, nseg = b[p+26]; let len = 27 + nseg; for(let k = 0; k < nseg; k++) len += b[p+27+k];
+      b[p+22] = b[p+23] = b[p+24] = b[p+25] = 0;
+      const c = oggCrc(b, p, p + len);
+      b[p+22] = c & 0xFF; b[p+23] = (c >> 8) & 0xFF; b[p+24] = (c >> 16) & 0xFF; b[p+25] = (c >>> 24) & 0xFF;
+    }
+    return {before: old / 256, after: v / 256, container: h.ogg >= 0 ? "Ogg" : "WebM"};
+  }
+  async function opusCopyBlob(blob, db, type){
+    const all = new Uint8Array(await blob.arrayBuffer());
+    const r = opusGainPatch(all, db);
+    return r ? Object.assign(r, {blob: new Blob([all], {type: type || blob.type || "audio/ogg"})}) : null;
+  }
+  return {scan, piecesBlob, copyBlob, header, gainBits, crc16, findOpusHead, opusGainPatch, opusCopyBlob};
 })();
 if(typeof module !== "undefined") module.exports = MP3Gain;
 /* MP3GAIN:END */
@@ -265,6 +310,20 @@ if(typeof document !== "undefined"){
   $("copy").addEventListener("click", async ()=>{
     $("copy").disabled = true;
     try{
+      const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+      const isOgg = head[0] === 0x4F && head[1] === 0x67 && head[2] === 0x67 && head[3] === 0x53, isWebm = head[0] === 0x1A && head[1] === 0x45 && head[2] === 0xDF && head[3] === 0xA3;
+      if(isOgg || isWebm){
+        const n = parseInt($("steps").value, 10), db = n * 1.5, t0 = performance.now();
+        const r = await MP3Gain.opusCopyBlob(file, db, isWebm ? "audio/webm" : "audio/ogg");
+        if(!r){ say("No Opus header found in this " + (isOgg ? "Ogg" : "WebM") + " file (Vorbis, or another codec?): this way can't turn it up."); return; }
+        say("Opus in " + r.container + ": the header's gain " + r.before.toFixed(2) + " → " + r.after.toFixed(2) + " dB, made in " + ((performance.now() - t0) / 1000).toFixed(2) + " s, " + mb(r.blob.size));
+        const u = fresh(URL.createObjectURL(r.blob)), t1 = performance.now();
+        $("upCopy").src = u; $("upCopy").hidden = $("copyLabel").hidden = false;
+        $("upCopy").addEventListener("loadedmetadata", ()=> say("The player had it ready in " + ((performance.now() - t1) / 1000).toFixed(2) + " s; its length " + Math.floor($("upCopy").duration / 60) + " min " + Math.round($("upCopy").duration % 60) + " s. Does it sound " + db.toFixed(1) + " dB louder than the original?"), {once: true});
+        $("upCopy").addEventListener("error", ()=> say("The player couldn't play it: " + (($("upCopy").error || {}).message || "error " + (($("upCopy").error || {}).code))), {once: true});
+        $("dl").href = u; $("dl").download = file.name.replace(/\.(webm|opus|ogg)$/i, "") + " (+" + db.toFixed(1) + " dB)." + (isWebm ? "webm" : (file.name.match(/\.(opus|ogg)$/i) || [, "ogg"])[1]); $("dl").hidden = false;
+        return;
+      }
       const s = await ensureScanned(); if(!s) return;
       const n = parseInt($("steps").value, 10);
       const t0 = performance.now();
