@@ -57,7 +57,7 @@
     }
     for(const k of ['toRoot', 'to_root']) if(args[k] != null && opened[args[k]] != null) throw new Error('no folder called ' + args[k] + ' on the list');
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, files_http: window.__fakeFilesHttp || null};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
       case 'p37_zoom': if(!window.__fakeShellZoom) throw new Error('unknown command'); (window.__fakeZooms = window.__fakeZooms || []).push(args.scale); return null;
@@ -203,6 +203,8 @@
         if(adding && at != null && window.__fakeShellAppendAt && window.__fakeLandTwice > 0){ window.__fakeLandTwice--; await writeFile(root, path, args, true); await refuse(); }
         await writeFile(root, path, args, adding); window.__fakeShellWrites = (window.__fakeShellWrites || 0) + 1; window.__fakeShellWriteBytes = (window.__fakeShellWriteBytes || 0) + (args.byteLength || args.length || 0); window.__fakeShellBiggestWrite = Math.max(window.__fakeShellBiggestWrite || 0, args.byteLength || args.length || 0); return window.__fakeSlowRoute ? 'slow' : null; }
       case 'fs_stat': return statOf(args.root, args.path);
+      // Shell 2.8.0 (mp3gain.rs): whether an MP3's frames can be turned as it's served; here, whether the page's own code finds frames at its start (mp3turnshell.js).
+      case 'fs_mp3_turnable': { if(!window.__fakeShellMp3Gain) throw new Error('unknown command'); window.__fakeTurnableAsked = (window.__fakeTurnableAsked || 0) + 1; const f = await fileOf(args.root, args.path); return window.__mp3g.patch(new Uint8Array(await f.slice(0, 65536).arrayBuffer()), 0) > 0; }
       case 'fs_mkdir': await dirOf(args.root, args.path, true); return null;
       case 'fs_list': { const d = await dirOf(args.root, args.path, false), out = []; for await (const [n] of d.entries()){ const st = await statOf(args.root, args.path ? args.path + '/' + n : n); if(st) out.push(st); } return out.sort((a, b)=> a.name < b.name ? -1 : 1); }
       case 'fs_read': { const f = await fileOf(args.root, args.path); const s = args.start || 0, e = args.end == null ? f.size : Math.min(args.end, f.size); window.__fakeShellReadBytes = (window.__fakeShellReadBytes || 0) + Math.max(0, e - s); const buf = await f.slice(s, e).arrayBuffer(); return window.__fakeSlowRoute ? Array.from(new Uint8Array(buf)) : buf; }
@@ -246,12 +248,15 @@
   try{ const at = JSON.parse(localStorage.getItem('__fakeOpenAtStart') || 'null'); if(at){ localStorage.removeItem('__fakeOpenAtStart'); window.__fakeShellOpened = true; openedAtStart = window.__fakeOpen(...at).catch(e=> console.warn('fake open:', e)); } }catch(e){}
   // Reading a file by address (p37lib://localhost/<root>/<path>), as the
   // shell serves it: the stand-in hands the page the file itself.
-  // An address's "/.p37type.<ext>" tail comes off, as shell 2.5.6 does (files::strip_type_suffix); the paths asked for are kept for typedpath.js.
+  // An address's "/.p37type.<ext>" tail comes off, as shell 2.5.6 does (files::strip_type_suffix), and "/.p37gain.<n>.mp3" before it (shell 2.8.0); the paths asked for are kept for typedpath.js and mp3turnshell.js.
   window.__fileUrlPaths = [];
   window.__p37FileUrl = async (root, path)=>{ window.__fileUrlPaths.push(path);
     // Silence made to length (shell 2.7.4): 8 kHz 8-bit mono, as the shell makes it (silenceshell.js).
     if(root === '_silence'){ (window.__fakeSilences = window.__fakeSilences || []).push(+path); const n = Math.max(1, +path * 8), b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t)=> [...t].forEach((c, i)=> v.setUint8(o + i, c.charCodeAt(0)));
       w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); new Uint8Array(b, 44).fill(128);
-      if(window.__fakeSilenceBroken) return 'data:audio/wav;base64,AAAA'; window.__inFakeShell = true; try{ return URL.createObjectURL(new Blob([b], {type: 'audio/wav'})); } finally { window.__inFakeShell = false; } } const m = /\/\.p37type\.[A-Za-z0-9]{1,5}$/.exec(path); return URL.createObjectURL(await fileOf(root, m ? path.slice(0, m.index) : path)); };
+      if(window.__fakeSilenceBroken) return 'data:audio/wav;base64,AAAA'; window.__inFakeShell = true; try{ return URL.createObjectURL(new Blob([b], {type: 'audio/wav'})); } finally { window.__inFakeShell = false; } } const g = /\/\.p37gain\.(-?\d+)\.mp3$/.exec(path); if(g) path = path.slice(0, g.index); const m = /\/\.p37type\.[A-Za-z0-9]{1,5}$/.exec(path); const file = await fileOf(root, m ? path.slice(0, m.index) : path);
+    // "/.p37gain.<n>.mp3" (shell 2.8.0): the MP3 turned as the shell turns it, with the page's own code (the same changes).
+    if(g){ const b = new Uint8Array(await file.arrayBuffer()); window.__mp3g.patch(b, +g[1]); return URL.createObjectURL(new Blob([b], {type: 'audio/mpeg'})); }
+    return URL.createObjectURL(file); };
   window.__fakeShell = {readRoots, fileOf, statOf};
 })();

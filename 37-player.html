@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.043">
+<meta name="app-version" content="2.8.000">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4473,7 +4473,23 @@ function desktopHttpUrlFor(blob){
   const base = desktopFilesHttp();
   if(!base || !blob) return "";
   const at = isDiskBlob(blob) ? (blob.whole ? {root: blob.p37root, path: blob.p37path} : null) : blob.p37at;
-  return at && at.root && at.path ? base + "/" + [at.root].concat(String(at.path).split("/")).map(encodeURIComponent).join("/") : "";
+  return at && at.root && at.path ? noteShellUrl(desktopHttpUrlOf(at.root, at.path), at.root, at.path, "", true) : "";
+}
+function desktopHttpUrlOf(root, path){ return desktopFilesHttp() + "/" + [root].concat(String(path).split("/")).map(encodeURIComponent).join("/"); }
+// The file each address from the desktop app names, and how the address was
+// made (playerSourceFor asks the shell about the file, and makes the
+// address again with a tail, 2.8.000). Kept for the last 500 addresses.
+const shellUrlFile = new Map();
+function noteShellUrl(url, root, path, tail, http){
+  if(typeof url !== "string") return url;
+  shellUrlFile.delete(url); shellUrlFile.set(url, {root, path, tail, http});
+  if(shellUrlFile.size > 500) shellUrlFile.delete(shellUrlFile.keys().next().value);
+  return url;
+}
+// The address p37lib serves a library's file at (path may end in a tail the shell takes off).
+async function shellFileUrl(root, path){
+  if(window.__p37FileUrl) return window.__p37FileUrl(root, path); // the tests' stand-in shell
+  return window.__TAURI__.core.convertFileSrc(root + "/" + path, "p37lib");
 }
 // (Such an address names the file's place, which a rename changes: not kept between plays.)
 function isDesktopHttpUrl(url){ const base = desktopFilesHttp(); return !!base && typeof url === "string" && url.startsWith(base + "/"); }
@@ -4501,8 +4517,7 @@ async function audioObjectUrl(blob, filenameHint){
   if(isDiskBlob(blob) && !blob.whole) blob = await realBlob(blob); // a part of a file: its own bytes
   if(isDiskBlob(blob)){
     const tail = await playbackTypeTail(blob);
-    if(window.__p37FileUrl) return window.__p37FileUrl(blob.p37root, blob.p37path + tail); // the tests' stand-in shell
-    return window.__TAURI__.core.convertFileSrc(blob.p37root + "/" + blob.p37path + tail, "p37lib");
+    return noteShellUrl(await shellFileUrl(blob.p37root, blob.p37path + tail), blob.p37root, blob.p37path, tail, false);
   }
   return URL.createObjectURL(await typedAudioBlob(blob, filenameHint));
 }
@@ -37671,6 +37686,8 @@ async function playerSourceFor(trackId, url){
   if(!url || !tr || trackExt(tr) !== "mp3") return {url, steps: 0, mp3: false};
   const steps = mp3GainSteps(trackId);
   if(!steps) return {url, steps: 0, mp3: true};
+  const served = await mp3ShellGainUrl(trackId, tr, url, steps);
+  if(served) return {url: served, steps, mp3: true};
   if((tr.fileSize || 0) > MP3_GAIN_MAX_BYTES){
     const said = trackId + "|" + levelRouteAllowed(); // said again if the choice changes
     if(!mp3GainTooBigSaid.has(said)){ mp3GainTooBigSaid.add(said); playLog("“" + tr.name + "” is too big to turn " + (steps > 0 ? "up" : "down") + " in a copy (" + Math.round(tr.fileSize / 1048576) + " MB): " + (steps > 0 && levelRouteAllowed() ? "through Web Audio" : "at its own level")); }
@@ -37697,6 +37714,32 @@ async function playerSourceFor(trackId, url){
   }
   const made = await making;
   return made ? {url: made.url, steps, mp3: true} : {url, steps: 0, mp3: false};
+}
+// In the desktop app (shell 2.8.0), an MP3 read from a library's folder is
+// turned by the shell as it serves it (desktop/src-tauri/src/mp3gain.rs,
+// the same changes as mp3GainPatch's): its own address with
+// "/.p37gain.<n>.mp3" on the end. Nothing is held in the page, any size is
+// turned, and the player streams from the disk as for any other recording
+// (2.7.014): a copy played as a blob is the arrangement of the 18 Nov
+// freeze. The shell is asked first whether it can read the file's frames
+// (fs_mp3_turnable, once an address); if not, the page's own copy as before.
+const mp3ShellTurnable = new Map(); // address → true or false
+const mp3ShellSaid = new Set();
+async function mp3ShellGainUrl(trackId, tr, url, steps){
+  const at = typeof url === "string" && shellUrlFile.get(url);
+  if(!at || !(IN_DESKTOP_APP && desktopShell && desktopShell.mp3_gain)) return "";
+  let ok = mp3ShellTurnable.get(url);
+  if(ok === undefined){
+    try{ ok = (await desktopInvoke("fs_mp3_turnable", {root: at.root, path: at.path})) === true; mp3ShellTurnable.set(url, ok); }
+    catch(err){ return ""; } // asked again next time
+    if(!ok) playLog("the app can't find the frames of “" + tr.name + "” to turn it as it serves it: turned in a copy");
+  }
+  if(!ok) return "";
+  const tail = at.tail + "/.p37gain." + steps + ".mp3";
+  const served = at.http ? desktopHttpUrlOf(at.root, at.path + tail) : await shellFileUrl(at.root, at.path + tail);
+  const said = trackId + "|" + steps;
+  if(!mp3ShellSaid.has(said)){ mp3ShellSaid.add(said); playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB as the app serves it (no Web Audio, no copy)"); }
+  return served;
 }
 const mp3GainPlayers = ()=> [audioEl, ...levelPreviewEls()];
 function mp3GainInUse(url){ return mp3GainPlayers().some(el=> el && el.src === url); }
@@ -55670,7 +55713,7 @@ if(IN_DESKTOP_APP){
   window.addEventListener("resize", fitHeight);
 }
 const DESKTOP_BRIDGE_NEEDED = +((document.querySelector('meta[name="desktop-bridge"]') || {}).content || 1);
-let desktopShell = null; // {version, bridge, pages, device, updates, zoom, trash (2.5.2), watch (2.5.3), append_range (2.5.3), files_http, typed_path (2.5.6), opened (2.6.0), slow_route (2.7.0), close_seen (2.7.1), silence (2.7.4), append_at (2.7.5), page_progress (2.7.6), update_progress (2.7.7), system (2.7.8: the system's name and version, "macOS 12.7.6"; only on a Mac)}
+let desktopShell = null; // {version, bridge, pages, device, updates, zoom, trash (2.5.2), watch (2.5.3), append_range (2.5.3), files_http, typed_path (2.5.6), opened (2.6.0), slow_route (2.7.0), close_seen (2.7.1), silence (2.7.4), append_at (2.7.5), page_progress (2.7.6), update_progress (2.7.7), system (2.7.8: the system's name and version, "macOS 12.7.6"; only on a Mac), mp3_gain (2.8.0: fs_mp3_turnable, and an MP3 turned as it's served at its address with "/.p37gain.<n>.mp3")}
 async function desktopShellCheck(){
   if(!IN_DESKTOP_APP || !window.__TAURI__ || !window.__TAURI__.core) return;
   try{ desktopShell = await window.__TAURI__.core.invoke("p37_shell_info"); }catch(err){ desktopShell = {version: "?", bridge: 0}; }
