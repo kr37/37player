@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>37 Player test: an MP3 turned up without Web Audio</title>
+<!--
+  A test page, not part of 37 Player (kr37, 29 Nov 2026). The question: can
+  a quiet MP3 be turned up for the ordinary player, with no Web Audio, by
+  changing each frame's "global gain" (as MP3Gain does), and can that be
+  done as the player reads, with no copy kept? Two ways are tried:
+  - a full copy (the main button): the whole file read into memory, its
+    frames' gain changed, and played. In Chrome in a session's sandbox, a
+    2-hour 192k talk (165 MB) took 1.1 s (4.5 s with the CPU slowed 4x);
+  - pieces: a Blob made of slices of the original with only the changed
+    bytes of each frame put in (no copy of the audio). Far too slow in
+    Chrome (a 10-minute track: 6.6 s to make, 8 s before the player was
+    ready; two pieces a frame). Kept to see whether Safari does better.
+  Each is timed. See NOTES.md, "Loudness without Web Audio".
+  The code between MP3GAIN:BEGIN and MP3GAIN:END is also run by
+  tests/mp3gain.js, which checks it against ffmpeg's decoding.
+-->
+<style>
+  body{ font-family: -apple-system, system-ui, sans-serif; background:#1b1e26; color:#e6e1d6; margin:0; padding:24px; line-height:1.45; }
+  main{ max-width:760px; margin:0 auto; }
+  h1{ font-size:22px; margin:0 0 6px; }
+  p.lead{ color:#b9b3a6; margin-top:0; }
+  section{ background:#252935; border-radius:10px; padding:16px 18px; margin:14px 0; }
+  label{ display:block; margin:8px 0 4px; }
+  select, input[type=file]{ font-size:15px; }
+  button{ font-size:15px; padding:8px 14px; border-radius:8px; border:1px solid #d9a441; background:#d9a441; color:#1b1e26; font-weight:600; cursor:pointer; }
+  button.ghost{ background:transparent; color:#e6e1d6; border-color:#6b7183; font-weight:500; }
+  button:disabled{ opacity:.45; cursor:default; }
+  audio{ width:100%; margin:4px 0 10px; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .note{ color:#b9b3a6; font-size:14px; }
+  pre{ white-space:pre-wrap; background:#14161c; padding:10px; border-radius:8px; font-size:13px; }
+  a{ color:#d9a441; }
+</style>
+</head>
+<body>
+<main>
+  <h1>An MP3 turned up, with no Web Audio</h1>
+  <p class="lead">A test for 37 Player. It changes the gain number in each of the MP3's frames (no re-encoding, in steps of 1.5 dB) and plays the result in the ordinary player. Nothing is saved anywhere: the file stays as it is.</p>
+
+  <section>
+    <label for="file">1. Choose an MP3 (a long, quiet talk is the best test)</label>
+    <input type="file" id="file" accept=".mp3,audio/mpeg">
+    <label for="steps">2. How much to turn it up</label>
+    <select id="steps"></select>
+    <div class="row" style="margin-top:12px">
+      <button id="copy" disabled>Turn it up</button>
+      <button id="go" class="ghost" disabled>Also try it in pieces</button>
+    </div>
+    <p class="note">"Turn it up" makes a turned-up copy in memory: with a 2-hour talk, about 170 MB while it plays. "In pieces" keeps no copy, but in Chrome it was far too slow (a 10-minute track took 15 s); it's here to see whether Safari does better. With a long file, give it time.</p>
+  </section>
+
+  <section>
+    <div>The original</div>
+    <audio id="orig" controls preload="metadata"></audio>
+    <div id="copyLabel" hidden>Turned up</div>
+    <audio id="upCopy" controls preload="metadata" hidden></audio>
+    <div id="upLabel" hidden>Turned up, in pieces</div>
+    <audio id="up" controls preload="metadata" hidden></audio>
+    <div class="row"><a id="dl" hidden download>Download the turned-up file</a></div>
+    <p class="note">Play both and compare. Try moving to the middle and near the end of the turned-up one. A turned-up track whose loudest moments were already near the top will distort (clip): that would happen through Web Audio too.</p>
+  </section>
+
+  <section>
+    <div>What happened (copy this into a feedback report)</div>
+    <pre id="out">Nothing yet.</pre>
+  </section>
+</main>
+<script>
+/* MP3GAIN:BEGIN */
+// MP3 frames and their global gain (ISO 11172-3 and 13818-3, Layer III).
+// Each frame: a 4-byte header, a 2-byte CRC when its protection bit is 0,
+// then the side information, which holds, for each granule and channel, an
+// 8-bit global_gain at a fixed bit position. Adding n to it turns that
+// granule up by n × 1.5 dB (2^(n/4) in amplitude). Nothing else changes, so
+// the file keeps its length and every other byte.
+const MP3Gain = (function(){
+  const BR1 = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320];
+  const BR2 = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+  const SR = {3: [44100,48000,32000], 2: [22050,24000,16000], 0: [11025,12000,8000]};
+  // A frame header at b[i..i+3], or null.
+  function header(b, i){
+    if(b[i] !== 0xFF || (b[i+1] & 0xE0) !== 0xE0) return null;
+    const ver = (b[i+1] >> 3) & 3, layer = (b[i+1] >> 1) & 3, prot = !(b[i+1] & 1);
+    const bri = b[i+2] >> 4, sri = (b[i+2] >> 2) & 3, pad = (b[i+2] >> 1) & 1, mode = b[i+3] >> 6;
+    if(ver === 1 || layer !== 1 || bri === 0 || bri === 15 || sri === 3) return null; // Layer III only; no free format
+    const mpeg1 = ver === 3, sr = SR[ver][sri], br = (mpeg1 ? BR1 : BR2)[bri];
+    const len = Math.floor((mpeg1 ? 144000 : 72000) * br / sr) + pad;
+    const mono = mode === 3, nch = mono ? 1 : 2;
+    const side = mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17);
+    return {mpeg1, sr, br, len, prot, nch, side, granules: mpeg1 ? 2 : 1, patch: 4 + (prot ? 2 : 0) + side};
+  }
+  // Bit positions of each global_gain, from the start of the side information.
+  function gainBits(h){
+    const out = [];
+    if(h.mpeg1){
+      const base = 9 + (h.nch === 1 ? 5 : 3) + 4 * h.nch; // main_data_begin, private bits, scfsi
+      for(let gr = 0; gr < 2; gr++) for(let ch = 0; ch < h.nch; ch++) out.push(base + (gr * h.nch + ch) * 59 + 21);
+    } else {
+      const base = 8 + (h.nch === 1 ? 1 : 2);
+      for(let ch = 0; ch < h.nch; ch++) out.push(base + ch * 63 + 21);
+    }
+    return out;
+  }
+  function getByteAt(b, off, bit){ const i = off + (bit >> 3), s = bit & 7; return s ? ((b[i] << s) | (b[i+1] >> (8 - s))) & 0xFF : b[i]; }
+  function setByteAt(b, off, bit, v){
+    const i = off + (bit >> 3), s = bit & 7;
+    if(!s){ b[i] = v; return; }
+    b[i] = (b[i] & (0xFF << (8 - s)) & 0xFF) | (v >> s);
+    b[i+1] = (b[i+1] & (0xFF >> s)) | ((v << (8 - s)) & 0xFF);
+  }
+  // CRC-16 (0x8005, starting at 0xFFFF) over the header's last two bytes and the side information.
+  function crc16(b, start, end, crc){
+    for(let i = start; i < end; i++){
+      crc ^= b[i] << 8;
+      for(let k = 0; k < 8; k++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x8005) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc;
+  }
+  function isInfoFrame(b, i, h){ // the Xing/Info or VBRI frame: no sound, left alone
+    const at = i + 4 + (h.prot ? 2 : 0) + h.side, tag = String.fromCharCode(b[at], b[at+1], b[at+2], b[at+3]);
+    const v = String.fromCharCode(b[i+36], b[i+37], b[i+38], b[i+39]);
+    return tag === "Xing" || tag === "Info" || v === "VBRI";
+  }
+  // Reads the file in pieces and notes each frame: where it is, and its
+  // header, CRC and side information (the only bytes ever changed).
+  // onProgress(fraction) now and then.
+  async function scan(blob, onProgress){
+    const CHUNK = 4 << 20, size = blob.size;
+    let buf = new Uint8Array(0), bufAt = 0;
+    const load = async (pos, need)=>{ // makes buf hold pos .. pos+need (as far as the file goes)
+      if(pos >= bufAt && pos + need <= bufAt + buf.length) return;
+      bufAt = pos; buf = new Uint8Array(await blob.slice(pos, Math.min(size, pos + Math.max(CHUNK, need))).arrayBuffer());
+    };
+    let pos = 0;
+    await load(0, 10);
+    if(buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33){ // an ID3v2 tag first
+      pos = 10 + ((buf[6] & 0x7F) << 21 | (buf[7] & 0x7F) << 14 | (buf[8] & 0x7F) << 7 | (buf[9] & 0x7F)) + ((buf[5] & 0x10) ? 10 : 0);
+    }
+    const frames = []; // [pos, patchLen, offset into patches]
+    const patches = []; let patchBytes = 0;
+    let first = null, skipped = 0, info = 0, lastReport = 0, synced = false;
+    while(pos + 4 <= size){
+      await load(pos, 4 + 2 + 32 + 4);
+      const i = pos - bufAt;
+      let h = header(buf, i);
+      // Finding the frames again (at the start, or after bytes that aren't
+      // a frame, such as a tag at the end): one more must follow, or it's a
+      // false start, and its bytes are left alone.
+      if(h && !synced){
+        await load(pos, h.len + 4);
+        const j = pos - bufAt;
+        if(!(pos + h.len + 4 > size || header(buf, j + h.len))) h = null;
+      }
+      if(!h){ pos++; skipped++; synced = false; continue; }
+      synced = true;
+      if(pos + h.len > size) break; // cut short at the end
+      if(!first) first = h;
+      const j = pos - bufAt;
+      if(frames.length === 0 && isInfoFrame(buf, j, h)){ info++; pos += h.len; continue; }
+      const p = buf.slice(j, j + h.patch);
+      frames.push(pos); patches.push(p); patchBytes += p.length;
+      pos += h.len;
+      if(onProgress && pos - lastReport > (8 << 20)){ lastReport = pos; onProgress(pos / size); await new Promise(r=> setTimeout(r, 0)); }
+    }
+    return {frames, patches, patchBytes, first, skippedBytes: skipped, infoFrames: info, size};
+  }
+  // The frame's changed bytes, n steps up. Returns how many gains hit the
+  // top (255) and had to stop there.
+  function turnUp(p, n){
+    const h = header(p, 0); let clamped = 0;
+    const off = 4 + (h.prot ? 2 : 0);
+    for(const bit of gainBits(h)){
+      const g = getByteAt(p, off, bit), v = Math.min(255, g + n);
+      if(g + n > 255) clamped++;
+      setByteAt(p, off, bit, v);
+    }
+    if(h.prot){ const c = crc16(p, off, off + h.side, crc16(p, 2, 4, 0xFFFF)); p[4] = c >> 8; p[5] = c & 0xFF; }
+    return clamped;
+  }
+  // The file turned up, as a Blob made of the original's slices and the
+  // frames' changed bytes: no copy of the audio itself.
+  function piecesBlob(blob, s, n){
+    const parts = []; let at = 0, clamped = 0;
+    for(let k = 0; k < s.frames.length; k++){
+      const f = s.frames[k], p = s.patches[k].slice();
+      clamped += turnUp(p, n);
+      if(f > at) parts.push(blob.slice(at, f));
+      parts.push(p);
+      at = f + p.length;
+    }
+    if(at < blob.size) parts.push(blob.slice(at));
+    return {blob: new Blob(parts, {type: "audio/mpeg"}), clamped, parts: parts.length};
+  }
+  // The same, as one copy in memory.
+  async function copyBlob(blob, s, n){
+    const all = new Uint8Array(await blob.arrayBuffer()); let clamped = 0;
+    for(let k = 0; k < s.frames.length; k++){
+      const p = s.patches[k].slice();
+      clamped += turnUp(p, n);
+      all.set(p, s.frames[k]);
+    }
+    return {blob: new Blob([all], {type: "audio/mpeg"}), clamped};
+  }
+  return {scan, piecesBlob, copyBlob, header, gainBits, crc16};
+})();
+if(typeof module !== "undefined") module.exports = MP3Gain;
+/* MP3GAIN:END */
+
+if(typeof document !== "undefined"){
+  const $ = (id)=> document.getElementById(id);
+  for(let n = 1; n <= 12; n++){ const o = document.createElement("option"); o.value = n; o.textContent = "+" + (n * 1.5).toFixed(1) + " dB"; if(n === 4) o.selected = true; $("steps").appendChild(o); }
+  let file = null, scanned = null, urls = [];
+  const lines = [];
+  const say = (s)=>{ lines.push(s); $("out").textContent = lines.join("\n"); };
+  const mb = (n)=> (n / 1048576).toFixed(1) + " MB";
+  const fresh = (u)=>{ urls.push(u); return u; };
+  $("file").addEventListener("change", ()=>{
+    file = $("file").files[0] || null; scanned = null;
+    urls.forEach(u=> URL.revokeObjectURL(u)); urls = [];
+    ["orig", "up", "upCopy"].forEach(id=> $(id).removeAttribute("src"));
+    $("dl").hidden = true; $("upCopy").hidden = $("copyLabel").hidden = $("up").hidden = $("upLabel").hidden = true;
+    lines.length = 0;
+    if(!file){ $("out").textContent = "Nothing yet."; $("go").disabled = $("copy").disabled = true; return; }
+    $("orig").src = fresh(URL.createObjectURL(file));
+    say("Browser: " + navigator.userAgent);
+    say("File: " + mb(file.size));
+    $("go").disabled = $("copy").disabled = false;
+  });
+  async function ensureScanned(){
+    if(scanned) return scanned;
+    const t0 = performance.now();
+    say("Reading the frames…");
+    scanned = await MP3Gain.scan(file, (f)=>{ $("out").textContent = lines.join("\n") + " " + Math.round(f * 100) + "%"; });
+    const t = (performance.now() - t0) / 1000;
+    const h = scanned.first;
+    if(!h){ say("No MP3 frames found in this file."); return null; }
+    const secs = scanned.frames.length * (h.mpeg1 ? 1152 : 576) / h.sr;
+    say("Read " + scanned.frames.length.toLocaleString() + " frames (" + Math.floor(secs / 60) + " min " + Math.round(secs % 60) + " s, " + (h.mpeg1 ? "MPEG-1" : "MPEG-2") + ", " + h.sr + " Hz, " + (h.nch === 1 ? "mono" : "stereo") + (h.prot ? ", with checksums" : "") + ") in " + t.toFixed(2) + " s" + (scanned.infoFrames ? "; the Info frame left alone" : "") + (scanned.skippedBytes ? "; " + scanned.skippedBytes.toLocaleString() + " bytes that weren't frames skipped" : ""));
+    return scanned;
+  }
+  $("go").addEventListener("click", async ()=>{
+    $("go").disabled = true;
+    try{
+      const s = await ensureScanned(); if(!s) return;
+      const n = parseInt($("steps").value, 10);
+      const t0 = performance.now();
+      const r = MP3Gain.piecesBlob(file, s, n);
+      const t = (performance.now() - t0) / 1000;
+      say("In pieces, +" + (n * 1.5).toFixed(1) + " dB: made in " + t.toFixed(2) + " s, " + r.parts.toLocaleString() + " pieces, " + mb(r.blob.size) + (r.blob.size === file.size ? " (the same size as the original)" : " (NOT the original's size)") + (r.clamped ? "; " + r.clamped + " gains already at the top" : ""));
+      const u = fresh(URL.createObjectURL(r.blob));
+      const t1 = performance.now();
+      $("up").src = u; $("up").hidden = $("upLabel").hidden = false;
+      $("up").addEventListener("loadedmetadata", ()=> say("The player had it ready in " + ((performance.now() - t1) / 1000).toFixed(2) + " s; its length " + Math.floor($("up").duration / 60) + " min " + Math.round($("up").duration % 60) + " s"), {once: true});
+      $("up").addEventListener("error", ()=> say("The player couldn't play it: " + (($("up").error || {}).message || "error " + (($("up").error || {}).code))), {once: true});
+    }catch(err){ say("In pieces failed: " + (err && err.message || err)); }
+    finally{ $("go").disabled = false; }
+  });
+  $("copy").addEventListener("click", async ()=>{
+    $("copy").disabled = true;
+    try{
+      const s = await ensureScanned(); if(!s) return;
+      const n = parseInt($("steps").value, 10);
+      const t0 = performance.now();
+      const r = await MP3Gain.copyBlob(file, s, n);
+      say("Turned up, +" + (n * 1.5).toFixed(1) + " dB: made in " + ((performance.now() - t0) / 1000).toFixed(2) + " s, " + mb(r.blob.size) + (r.blob.size === file.size ? " (the same size as the original)" : " (NOT the original's size)") + (r.clamped ? "; " + r.clamped + " gains already at the top" : ""));
+      const u = fresh(URL.createObjectURL(r.blob)), t1 = performance.now();
+      $("upCopy").src = u; $("upCopy").hidden = $("copyLabel").hidden = false;
+      $("upCopy").addEventListener("loadedmetadata", ()=> say("The player had it ready in " + ((performance.now() - t1) / 1000).toFixed(2) + " s; its length " + Math.floor($("upCopy").duration / 60) + " min " + Math.round($("upCopy").duration % 60) + " s"), {once: true});
+      $("upCopy").addEventListener("error", ()=> say("The player couldn't play it: " + (($("upCopy").error || {}).message || "error " + (($("upCopy").error || {}).code))), {once: true});
+      $("dl").href = u; $("dl").download = file.name.replace(/\.mp3$/i, "") + " (+" + (n * 1.5).toFixed(1) + " dB).mp3"; $("dl").hidden = false;
+    }catch(err){ say("Turning it up failed: " + (err && err.message || err)); }
+    finally{ $("copy").disabled = false; }
+  });
+}
+</script>
+</body>
+</html>
