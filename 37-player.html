@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.035">
+<meta name="app-version" content="2.7.036">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -25481,7 +25481,7 @@ async function reloadLibraryFromStorage(){
   undoRebase(); // another window's change: its Undo, not this one's
   try{ const b = await idbGet("state","backup"); if(b) backupInfo = b; }catch(err){}
   reconcilePlaybackAfterTreeChange();
-  refreshCurrentView();
+  redrawSoon();
   updateBackupIndicator();
 }
 const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(libScoped("37player-sync")) : null;
@@ -26380,6 +26380,108 @@ function refreshCurrentView(){
   if(appMode==="editing"){ renderEditorScreen(); }
   else if(appMode==="library"){ renderLibraryScreen(); }
   else { renderRail(); renderPlayer(); }
+}
+
+/* One gate for redraws nobody pressed for (2.7.036; desktop/PLAN-redraws.md,
+   step 1). A file received, the shared library's changes, another window's
+   save, each conversion, Standardize, the split queue, the "what can this
+   device play" check: each redrew the whole screen the moment it finished.
+   A redraw replaces every row and button, and one landing between a press
+   and its release loses the press: tested in Chrome with a mouse, Play,
+   Next and a playlist in column A did nothing, and a volume drag stopped
+   following the mouse. Now they ask redrawSoon(), which:
+   - waits while a mouse button, a finger or a drag is down (pressHeld), and
+     for REDRAW_AFTER_RELEASE_MS after it, then redraws at once;
+   - merges: any number of asks before it runs make one redraw;
+   - waits for a frame, so a hidden window (screen off, minimized) draws
+     nothing until it's shown, then once;
+   - after a redraw that took T, waits 9 T before the next, so background
+     redraws never take more than about a tenth of the page's time (Browse
+     on a slow device with a big library took longer than the gap between
+     files arriving);
+   - writes a playback-log line when one takes over REDRAW_SLOW_MS (at most
+     one a minute), for the timing audit's record of a busy page.
+   Every redraw is still a whole one, so nothing can show something old: a
+   held one is only later, by the length of the press. A redraw set off by a
+   press itself (after its release) stays immediate, as before.
+   A press that never reports its release (the mouse let go over another
+   window, a touch the browser took over) is forgotten after
+   REDRAW_HOLD_MAX_MS, and a drag after REDRAW_DRAG_MAX_MS, so a lost event
+   can only delay a redraw, never stop it. */
+const REDRAW_AFTER_RELEASE_MS = 350; // a double-click's second press lands on the rows it pressed first
+const REDRAW_HOLD_MAX_MS = 10000, REDRAW_DRAG_MAX_MS = 60000;
+const REDRAW_SLOW_MS = 100, REDRAW_MAX_WAIT_MS = 5000;
+const pressDown = {pointers: new Set(), touches: 0, dragging: false, since: 0, releasedAt: 0};
+// change: what the event does to pressDown. The press starts when the first
+// of them goes down and ends when the last is let go.
+function pressNote(change){
+  const was = pressHeldRaw();
+  change();
+  const now = pressHeldRaw();
+  if(now && !was) pressDown.since = Date.now();
+  if(was && !now){ pressDown.releasedAt = Date.now(); clearTimeout(redrawTimer); redrawTimer = null; redrawKick(); }
+}
+function pressHeldRaw(){ return pressDown.pointers.size > 0 || pressDown.touches > 0 || pressDown.dragging; }
+// Is a mouse button, a finger or a drag down right now?
+function pressDownNow(){
+  if(!pressHeldRaw()) return false;
+  const now = Date.now();
+  if(now - pressDown.since < (pressDown.dragging ? REDRAW_DRAG_MAX_MS : REDRAW_HOLD_MAX_MS)) return true;
+  pressLetGo(); // a release that never came
+  pressDown.releasedAt = now;
+  return false;
+}
+// …or was one let go a moment ago? For background work that would replace
+// what's under the finger.
+function pressHeld(){ return pressDownNow() || Date.now() - pressDown.releasedAt < REDRAW_AFTER_RELEASE_MS; }
+const pressLetGo = ()=>{ pressDown.pointers.clear(); pressDown.touches = 0; pressDown.dragging = false; };
+document.addEventListener("pointerdown", (e)=> pressNote(()=> pressDown.pointers.add(e.pointerId)), true);
+for(const type of ["pointerup", "pointercancel"]) document.addEventListener(type, (e)=> pressNote(()=> pressDown.pointers.delete(e.pointerId)), true);
+// A mouse moving with no button down has nothing pressed, whatever was missed.
+document.addEventListener("pointermove", (e)=>{ if(e.pointerType === "mouse" && !e.buttons && pressDown.pointers.size) pressNote(()=> pressDown.pointers.clear()); }, true);
+for(const type of ["touchstart", "touchend", "touchcancel"]) document.addEventListener(type, (e)=> pressNote(()=>{ pressDown.touches = e.touches.length; }), {capture: true, passive: true});
+document.addEventListener("dragstart", ()=> pressNote(()=>{ pressDown.dragging = true; }), true);
+for(const type of ["dragend", "drop"]) document.addEventListener(type, ()=> pressNote(()=>{ pressDown.dragging = false; }), true);
+window.addEventListener("blur", ()=> pressNote(pressLetGo));
+
+let redrawWanted = null; // null, "any", or a Set of the screens it's wanted on (appMode values)
+let redrawTimer = null, redrawFrame = 0, redrawNotBefore = 0;
+const redrawSlow = {at: 0, n: 0, worst: 0};
+// screen: redraw only if that screen (an appMode) is the one showing when
+// the redraw comes; left out, whichever screen is showing.
+function redrawSoon(screen){
+  if(!screen || redrawWanted === "any") redrawWanted = "any";
+  else (redrawWanted = redrawWanted || new Set()).add(screen);
+  redrawKick();
+}
+function redrawKick(){
+  if(!redrawWanted || redrawFrame || redrawTimer) return;
+  const now = Date.now();
+  // Held by a press: looked at again at the release (pressNote), and every
+  // half second too, so a release that goes unnoticed is let go by
+  // pressDownNow's limit.
+  const wait = pressDownNow() ? 500 : Math.max(redrawNotBefore - now, REDRAW_AFTER_RELEASE_MS - (now - pressDown.releasedAt));
+  if(wait > 0){ redrawTimer = setTimeout(()=>{ redrawTimer = null; redrawKick(); }, wait); return; }
+  redrawFrame = requestAnimationFrame(redrawRun);
+}
+function redrawRun(){
+  redrawFrame = 0;
+  if(!redrawWanted) return;
+  if(pressHeld()) return redrawKick(); // pressed since the frame was asked for
+  const wanted = redrawWanted; redrawWanted = null;
+  if(wanted !== "any" && !wanted.has(appMode)) return;
+  const t0 = performance.now();
+  try{ refreshCurrentView(); }catch(err){ console.warn("A redraw failed:", err); }
+  const took = performance.now() - t0;
+  redrawNotBefore = Date.now() + Math.min(REDRAW_MAX_WAIT_MS, 9 * took);
+  if(took > REDRAW_SLOW_MS){
+    redrawSlow.n++; redrawSlow.worst = Math.max(redrawSlow.worst, took);
+    if(Date.now() - redrawSlow.at > 60000){
+      playLog("a redraw of " + appMode + " in the background took " + Math.round(took) + " ms" + (redrawSlow.n > 1 ? " (" + redrawSlow.n + " over " + REDRAW_SLOW_MS + " ms since the last line, the longest " + Math.round(redrawSlow.worst) + " ms)" : ""));
+      redrawSlow.at = Date.now(); redrawSlow.n = 0; redrawSlow.worst = 0;
+    }
+  }
+  if(redrawWanted) redrawKick(); // asked for again while drawing
 }
 
 // Column C's albums. An album name used by more than one artist is that
@@ -30753,7 +30855,7 @@ function schedulePlayableCheck(){
     if(playableHere()) return;
     let busy = false; try{ busy = playingHere(); }catch(err){}
     if(busy){ setTimeout(again, 30000); return; }
-    checkPlayableHere(false).then(()=>{ try{ refreshCurrentView(); }catch(err){} }).catch(err=> console.warn("What this device can play:", err));
+    checkPlayableHere(false).then(()=> redrawSoon()).catch(err=> console.warn("What this device can play:", err));
   }, window.__playableCheckMs || 15000);
 }
 let cantPlayIndex = null, cantPlayIndexOf = null, cantPlayIndexLen = -1;
@@ -31573,7 +31675,7 @@ async function runConvertQueue(){
             convertStalledNow.add(id);
           }
           convertQueueSave();
-          refreshCurrentView();
+          redrawSoon();
           renderCleanupConvert();
           continue;
         }
@@ -31586,7 +31688,7 @@ async function runConvertQueue(){
         convertFailures.push({name, reason: err.message || String(err)});
       }
       convertQueueSave();
-      refreshCurrentView();
+      redrawSoon();
       renderCleanupConvert(); // just that section: the rest of Library cleanup isn't redrawn
     }
   };
@@ -32489,7 +32591,7 @@ async function runSplitQueue(){
       try{
         await splitTrackInto(job.track, job.cuts, job.pieces, {onStep: show, fine: job.fine,
           beforeSave: job.replace ? (tracks)=> splitReplaceEntry(job.replace, tracks) : null});
-        refreshCurrentView();
+        redrawSoon();
       }catch(err){
         console.error("Track split failed:", err);
         // Say why: the device being full is the likely cause on an iPad
@@ -36903,7 +37005,7 @@ async function runStandardizeStepHere(){
     await saveState();
   }finally{
     standardizeRunning = false;
-    if(appMode==="library") renderLibraryScreen(); // reflect the updated counts/queue if that screen happens to be open
+    redrawSoon("library"); // reflect the updated counts/queue if that screen happens to be open
   }
 }
 // Ticks every 5 seconds — frequent enough that background work makes steady
@@ -38021,7 +38123,7 @@ async function refreshLibMissingAudio(){
     const next = new Set(root.library.filter(x=> (!stored.has(x.id) || libUnreadableAudio.has(x.id)) && !(sharedConfig() && sharedTrackMissing(x.id))).map(x=> x.id));
     const changed = next.size !== libMissingAudio.size || [...next].some(id=> !libMissingAudio.has(id));
     libMissingAudio = next;
-    if(changed && appMode === "library") renderLibraryScreen();
+    if(changed) redrawSoon("library");
   }catch(err){}
   finally{ libMissingAudioBusy = false; }
 }
@@ -39634,6 +39736,12 @@ async function activateItem(itemId, autoplay){
     updateMediaSessionMetadata();
   }
   prepareNextTrackSoon(itemId);
+  // Most track changes come by themselves, at a track's end: drawn at once
+  // unless something is being pressed at that moment (the gate draws it,
+  // whole, at the release) or the window is hidden (drawn when it's shown).
+  // A press's own track change (Next, a double-click) comes after its
+  // release, so it's drawn at once as before.
+  if(pressDownNow() || document.hidden){ redrawSoon("playing"); return; }
   if(appMode==="playing") renderRail(); // the ▶ beside the playlist that's now playing
   renderPlayer();
   // Confirms exactly which row just actually started — a track playing, a
@@ -50455,7 +50563,7 @@ let sharedRefreshTimer = null;
 // "not here yet" stayed up until the whole batch had arrived).
 function sharedRefreshSoon(){
   if(sharedRefreshTimer) return;
-  sharedRefreshTimer = setTimeout(()=>{ sharedRefreshTimer = null; try{ refreshCurrentView(); }catch(err){} }, 1500);
+  sharedRefreshTimer = setTimeout(()=>{ sharedRefreshTimer = null; redrawSoon(); }, 1500);
 }
 // "Get them now" on Playing: fetches a playlist's missing tracks at once,
 // even while something plays.
@@ -50896,7 +51004,7 @@ async function sharedApplyDoc(doc, cfg){
     try{ await idbDelete("artwork", id); }catch(err){}
     if(objectUrlCache[id]){ URL.revokeObjectURL(objectUrlCache[id]); delete objectUrlCache[id]; }
   }
-  refreshCurrentView();
+  redrawSoon();
 }
 // Sends the audio, artwork and waveforms the server doesn't have yet.
 // Files the server refused as too big (413: its web server's upload limit).
@@ -54445,7 +54553,7 @@ async function applyIncomingCopies(){
       try{ await idbPut("state", {key: INCOMING_KEY, value: list}); }catch(e){}
       return;
     }
-    refreshCurrentView();
+    redrawSoon();
     notes.forEach(n=> showToast(n));
     // Copied in is brought in (2.5.060): converted as an import's files are
     // (in a shared library, any kind not every device plays).
@@ -54505,7 +54613,7 @@ window.addEventListener("storage", (e)=>{
     applyDeviceSettings(root.settings);
     lastDeviceSettingsJson = e.newValue;
     applyDisplaySettings();
-    if(root.settings.language !== before){ applyStaticTranslations(); refreshCurrentView(); }
+    if(root.settings.language !== before){ applyStaticTranslations(); redrawSoon(); }
   } else if(e.key === LIBRARY_LIST_KEY) updateLibrarySwitch();
 });
 function libraryDisplayName(entry){ return (entry && entry.name && entry.name.trim()) || t("libDefaultName"); }

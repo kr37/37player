@@ -50,7 +50,14 @@ measured on a Mac, an iPad or in WebKit.
 
 Each on its own branch, as for the audit fixes.
 
-### Step 1. One gate for background redraws (small)
+### Step 1. One gate for background redraws (done: 2.7.036, branch `redraw-gate`)
+
+Built as below; NOTES.md, 2.7.036, has what differs (a track change is still
+drawn at once unless something is pressed or the window is hidden; a press
+is forgotten after 10 s, a drag after 60 s).
+
+As planned:
+
 
 About ten places redraw with nobody pressing anything: `sharedRefreshSoon`
 (a file received), `sharedApplyDoc`, `reloadLibraryFromStorage` (another
