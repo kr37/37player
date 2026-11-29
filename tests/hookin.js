@@ -30,17 +30,19 @@ async function open(b){
   let p = await open(b);
   await p.evaluate(()=>{ window.__dbg.setMode('playing'); window.__play('it'); }); await sleep(2500);
   await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(300);
+  const before = await p.evaluate(()=> ({st: window.__st(), log: window.__log().slice(-5)}));
   // A reload: Playing puts the track back, paused, where it was (as on the Mac mini).
   await p.evaluate(async()=>{ await window.__dbg.saveState(); }); await sleep(300);
   await p.reload({waitUntil:'load'}); await sleep(3000);
-  const pos = (await p.evaluate(()=> window.__st())).t;
+  const after = await p.evaluate(()=> ({st: window.__st(), log: window.__log().slice(-6)}));
+  const pos = after.st.t;
   let L = await p.evaluate(()=> window.__lvl());
   ok(!L.ctx && !L.routed, 'before any click: no engine, Playing not hooked in');
   await p.mouse.click(640, 5); await sleep(800);
   L = await p.evaluate(()=> window.__lvl());
   ok(L.ctx && L.routed, 'the first click starts the engine and hooks Playing in');
   const pos2 = (await p.evaluate(()=> window.__st())).t;
-  ok(Math.abs(pos2 - pos) < 0.3 && pos > 1, 'the paused track keeps its place (' + pos.toFixed(2) + ' → ' + pos2.toFixed(2) + ')');
+  ok(Math.abs(pos2 - pos) < 0.3 && pos > 1, 'the paused track keeps its place (' + pos.toFixed(2) + ' → ' + pos2.toFixed(2) + ')' + (Math.abs(pos2 - pos) < 0.3 && pos > 1 ? '' : ' ' + JSON.stringify({before, after})));
   // 2. Every player follows Playing's slider.
   await p.evaluate(()=> window.__vol.set(0.5)); await sleep(200);
   await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(400);
