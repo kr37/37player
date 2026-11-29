@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.041">
+<meta name="app-version" content="2.7.042">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -37754,7 +37754,10 @@ function applyLevel(el, trackId, atStart, gesture){
       gain = levelCtx.createGain();
       src.connect(gain); gain.connect(levelCtx.destination);
       levelGains.set(el, gain);
-      if(el === audioEl) playLog("player now turns tracks up through Web Audio (until reloaded)");
+      // Which track, and why it couldn't be turned up by itself (2.7.042: on
+      // kr37's iPad the line came after a track was queued, not started, so
+      // nothing near it said which).
+      if(el === audioEl){ const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase(); playLog("player now turns tracks up through Web Audio (until reloaded), for “" + (tr.name || "?") + "”" + (ext === "MP3" ? " (an MP3 too big for a copy)" : ext ? " (" + ext + ", not an MP3)" : "")); }
       if(desktopFilesHttp() || window.__clockLeadTest) holdClockForSound(el);
       el.addEventListener("play", ()=>{ if(levelCtx.state !== "running") levelCtx.resume().catch(()=>{}); });
     }catch(err){ console.warn("Couldn't route through Web Audio:", err); gain = null; }
