@@ -38555,6 +38555,10 @@ function renderLibraryTracks(){
   const editDetailsLabel = t("editDetails"), duplicateLabel = t("duplicate"), deleteLabel = t("dlgDelete");
   const keptLine = (key, file)=> t(key, {file}); // inside the loop below, t is the track
   const showLoud = !!root.settings.showLoudness;
+  // Each track's playlists, counted once for the whole list (as Table does).
+  // countUsage(t.id) per row walked every playlist once per track: 70 ms of
+  // a 350 ms draw with 2,800 tracks (desktop/PLAN-redraws.md).
+  const usageCounts = libUsageCounts();
   tracks.forEach(t=>{
     const albumKey = t.album || "";
     if(albumKey !== lastAlbumKey){
@@ -38564,7 +38568,7 @@ function renderLibraryTracks(){
       header.textContent = albumKey ? (albumKey + (t.artist ? " — "+t.artist : "")) : noAlbumLabel;
       container.appendChild(header);
     }
-    const usage = countUsage(t.id);
+    const usage = usageCounts.get(t.id) || 0;
     const row = document.createElement("div");
     row.className = "lib-row" + (libSelectedTracks.has(t.id) ? " selected" : "") + (libSelectedTracks.size===1 && libSelectedTracks.has(t.id) ? " name-full" : "") + (t.id===libPreviewTrackId ? " previewing" : "") + (libFocusedList!=="tracks" ? " pane-unfocused" : "");
     row.dataset.id = t.id;
