@@ -15,7 +15,8 @@
   - pieces: a Blob made of slices of the original with only the changed
     bytes of each frame put in (no copy of the audio). Far too slow in
     Chrome (a 10-minute track: 6.6 s to make, 8 s before the player was
-    ready; two pieces a frame). Kept to see whether Safari does better.
+    ready; two pieces a frame), and it crashed Safari on kr37's iPad ("A
+    problem repeatedly occurred", 29 Nov 2026). Its button is hidden.
   Each is timed. See NOTES.md, "Loudness without Web Audio".
   The code between MP3GAIN:BEGIN and MP3GAIN:END is also run by
   tests/mp3gain.js, which checks it against ffmpeg's decoding.
@@ -50,9 +51,9 @@
     <select id="steps"></select>
     <div class="row" style="margin-top:12px">
       <button id="copy" disabled>Turn it up</button>
-      <button id="go" class="ghost" disabled>Also try it in pieces</button>
+      <button id="go" class="ghost" disabled hidden>Also try it in pieces</button>
     </div>
-    <p class="note">"Turn it up" makes a turned-up copy in memory: with a 2-hour talk, about 170 MB while it plays. "In pieces" keeps no copy, but in Chrome it was far too slow (a 10-minute track took 15 s); it's here to see whether Safari does better. With a long file, give it time.</p>
+    <p class="note">"Turn it up" makes a turned-up copy in memory: with a 2-hour talk, about 170 MB while it plays. (The other way tried, "in pieces", is switched off: far too slow in Chrome, and it crashed Safari on an iPad.)</p>
   </section>
 
   <section>
