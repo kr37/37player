@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.006">
+<meta name="app-version" content="2.8.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6055,6 +6055,13 @@ const STRINGS = {
     "sharedFailServer": "The shared library's server answered with an error ({code}). It will try again.",
     "sharedFailWentBack": "The shared library's server says its newest version is {to}, but this device already had {from}: something is wrong on the server. Nothing was synced, and nothing here was changed. It will try again.",
     "sharedFailWentBackDrive": "Google Drive shows version {to} as the shared library’s newest, but this device already had {from}. Some of the library’s files may be in Drive’s trash (restore them from there), or Drive may not be listing them all just now. Nothing was synced, and nothing here was changed. It will try again.",
+    "wbTitle": "The shared library has gone back",
+    "wbBody": "The shared library “{lib}” now has version {to} as its newest, but this device had already synced version {from}: the versions after {to} are gone from it. Until that’s put right, a device that had a later version doesn’t sync, so nothing on it is lost or written over.",
+    "wbDrive": "If someone put the library’s files in Google Drive’s trash, restore them from there instead: then everything is as it was.",
+    "wbPutUp": "This device can put its own library up as the newest version: everything it has now (version {from}, and any changes made here since) goes up, with its recordings, and the other devices carry on from it by themselves. What the shared library has now (version {to}) is replaced; it stays in History. Do this on the device that synced last.",
+    "wbCantReceive": "This device only receives, so it can’t put its library up. Do that on a device that sends its changes and holds all of the shared library, ideally the one that synced last; this one then carries on by itself.",
+    "wbCantPartial": "This device holds only part of the shared library, so it can’t put its library up. Do that on a device that holds all of it, ideally the one that synced last; this one then carries on by itself.",
+    "wbPutUpBtn": "Put this device’s library up as the newest",
     "tidyListShort": "Google Drive lists version {seen} as the newest, but this device has already seen version {known}: Drive’s list looks incomplete just now, so nothing was deleted. Try again later.",
     "sharedFailOther": "Syncing failed here ({error}). It will try again.",
     "sharedConflictNote": "Changed on two devices at once — both versions kept: {names}",
@@ -8255,6 +8262,13 @@ const STRINGS = {
     "sharedFailServer": "El servidor de la biblioteca compartida respondió con un error ({code}). Se volverá a intentar.",
     "sharedFailWentBack": "El servidor de la biblioteca compartida dice que su versión más reciente es {to}, pero este dispositivo ya tenía la {from}: algo va mal en el servidor. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
     "sharedFailWentBackDrive": "Google Drive muestra la versión {to} como la más reciente de la biblioteca compartida, pero este dispositivo ya tenía la {from}. Puede que algunos archivos de la biblioteca estén en la papelera de Drive (restáuralos desde allí), o que Drive no los esté mostrando todos ahora mismo. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
+    "wbTitle": "La biblioteca compartida ha retrocedido",
+    "wbBody": "La biblioteca compartida «{lib}» tiene ahora la versión {to} como la más reciente, pero este dispositivo ya había sincronizado la {from}: las versiones posteriores a la {to} ya no están. Hasta que se arregle, un dispositivo que tenía una versión posterior no sincroniza, así que no pierde nada ni se sobrescribe nada en él.",
+    "wbDrive": "Si alguien puso los archivos de la biblioteca en la papelera de Google Drive, restáuralos desde allí: así todo queda como estaba.",
+    "wbPutUp": "Este dispositivo puede subir su propia biblioteca como la versión más reciente: todo lo que tiene ahora (la versión {from} y los cambios hechos aquí desde entonces) se sube, con sus grabaciones, y los demás dispositivos siguen a partir de ella por sí solos. Lo que la biblioteca compartida tiene ahora (la versión {to}) se reemplaza; queda en el Historial. Hazlo en el dispositivo que sincronizó por última vez.",
+    "wbCantReceive": "Este dispositivo solo recibe, así que no puede subir su biblioteca. Hazlo en un dispositivo que envíe sus cambios y tenga toda la biblioteca compartida, mejor el que sincronizó por última vez; después este sigue solo.",
+    "wbCantPartial": "Este dispositivo tiene solo una parte de la biblioteca compartida, así que no puede subir su biblioteca. Hazlo en un dispositivo que la tenga entera, mejor el que sincronizó por última vez; después este sigue solo.",
+    "wbPutUpBtn": "Subir la biblioteca de este dispositivo como la más reciente",
     "tidyListShort": "Google Drive muestra la versión {seen} como la más reciente, pero este dispositivo ya ha visto la {known}: la lista de Drive parece incompleta ahora mismo, así que no se borró nada. Inténtalo más tarde.",
     "sharedFailOther": "La sincronización falló aquí ({error}). Se volverá a intentar.",
     "sharedConflictNote": "Cambiado en dos dispositivos a la vez — se conservan ambas versiones: {names}",
@@ -10454,6 +10468,13 @@ const STRINGS = {
     "sharedFailServer": "Le serveur de la bibliothèque partagée a répondu par une erreur ({code}). Un nouvel essai suivra.",
     "sharedFailWentBack": "Le serveur de la bibliothèque partagée dit que sa version la plus récente est la {to}, mais cet appareil avait déjà la {from} : quelque chose ne va pas sur le serveur. Rien n'a été synchronisé et rien n'a été changé ici. Un nouvel essai suivra.",
     "sharedFailWentBackDrive": "Google Drive indique la version {to} comme la plus récente de la bibliothèque partagée, mais cet appareil avait déjà la {from}. Certains fichiers de la bibliothèque sont peut-être dans la corbeille de Drive (restaurez-les depuis là), ou Drive ne les liste pas tous en ce moment. Rien n’a été synchronisé et rien n’a changé ici. Nouvel essai plus tard.",
+    "wbTitle": "La bibliothèque partagée est revenue en arrière",
+    "wbBody": "La bibliothèque partagée « {lib} » a maintenant la version {to} comme plus récente, mais cet appareil avait déjà synchronisé la version {from} : les versions après la {to} ont disparu. Tant que ce n’est pas réglé, un appareil qui avait une version plus récente ne synchronise pas : rien n’y est perdu ni écrasé.",
+    "wbDrive": "Si quelqu’un a mis les fichiers de la bibliothèque dans la corbeille de Google Drive, restaurez-les plutôt depuis là : tout redevient comme avant.",
+    "wbPutUp": "Cet appareil peut mettre sa propre bibliothèque en ligne comme version la plus récente : tout ce qu’il a maintenant (la version {from} et les modifications faites ici depuis) est envoyé, avec ses enregistrements, et les autres appareils repartent de là tout seuls. Ce que la bibliothèque partagée a maintenant (la version {to}) est remplacé ; il reste dans l’Historique. Faites-le sur l’appareil qui a synchronisé en dernier.",
+    "wbCantReceive": "Cet appareil ne fait que recevoir : il ne peut pas mettre sa bibliothèque en ligne. Faites-le sur un appareil qui envoie ses modifications et contient toute la bibliothèque partagée, de préférence celui qui a synchronisé en dernier ; celui-ci reprend ensuite tout seul.",
+    "wbCantPartial": "Cet appareil ne contient qu’une partie de la bibliothèque partagée : il ne peut pas mettre sa bibliothèque en ligne. Faites-le sur un appareil qui la contient en entier, de préférence celui qui a synchronisé en dernier ; celui-ci reprend ensuite tout seul.",
+    "wbPutUpBtn": "Mettre la bibliothèque de cet appareil comme la plus récente",
     "tidyListShort": "Google Drive indique la version {seen} comme la plus récente, mais cet appareil a déjà vu la {known} : la liste de Drive semble incomplète en ce moment, donc rien n’a été supprimé. Réessayez plus tard.",
     "sharedFailOther": "La synchronisation a échoué ici ({error}). Un nouvel essai suivra.",
     "sharedConflictNote": "Modifié sur deux appareils à la fois — les deux versions sont gardées : {names}",
@@ -12653,6 +12674,13 @@ const STRINGS = {
     "sharedFailServer": "O servidor da biblioteca compartilhada respondeu com um erro ({code}). Haverá nova tentativa.",
     "sharedFailWentBack": "O servidor da biblioteca compartilhada diz que a versão mais recente é a {to}, mas este dispositivo já tinha a {from}: algo está errado no servidor. Nada foi sincronizado e nada foi alterado aqui. Haverá nova tentativa.",
     "sharedFailWentBackDrive": "O Google Drive mostra a versão {to} como a mais recente da biblioteca compartilhada, mas este dispositivo já tinha a {from}. Alguns arquivos da biblioteca podem estar na lixeira do Drive (restaure-os de lá), ou o Drive pode não estar listando todos agora. Nada foi sincronizado e nada mudou aqui. Vai tentar de novo.",
+    "wbTitle": "A biblioteca compartilhada voltou atrás",
+    "wbBody": "A biblioteca compartilhada “{lib}” agora tem a versão {to} como a mais recente, mas este dispositivo já tinha sincronizado a {from}: as versões depois da {to} sumiram. Até isso ser resolvido, um dispositivo que tinha uma versão posterior não sincroniza, então nada nele se perde nem é sobrescrito.",
+    "wbDrive": "Se alguém colocou os arquivos da biblioteca na lixeira do Google Drive, restaure-os de lá: assim tudo fica como estava.",
+    "wbPutUp": "Este dispositivo pode enviar a própria biblioteca como a versão mais recente: tudo o que tem agora (a versão {from} e as mudanças feitas aqui desde então) é enviado, com as gravações, e os outros dispositivos continuam a partir dela sozinhos. O que a biblioteca compartilhada tem agora (a versão {to}) é substituído; fica no Histórico. Faça isso no dispositivo que sincronizou por último.",
+    "wbCantReceive": "Este dispositivo só recebe, então não pode enviar a sua biblioteca. Faça isso num dispositivo que envia suas mudanças e tem toda a biblioteca compartilhada, de preferência o que sincronizou por último; depois este continua sozinho.",
+    "wbCantPartial": "Este dispositivo guarda só uma parte da biblioteca compartilhada, então não pode enviar a sua biblioteca. Faça isso num dispositivo que a tenha inteira, de preferência o que sincronizou por último; depois este continua sozinho.",
+    "wbPutUpBtn": "Enviar a biblioteca deste dispositivo como a mais recente",
     "tidyListShort": "O Google Drive mostra a versão {seen} como a mais recente, mas este dispositivo já viu a {known}: a lista do Drive parece incompleta agora, então nada foi apagado. Tente mais tarde.",
     "sharedFailOther": "A sincronização falhou aqui ({error}). Haverá nova tentativa.",
     "sharedConflictNote": "Alterado em dois dispositivos ao mesmo tempo — ambas as versões mantidas: {names}",
@@ -14852,6 +14880,13 @@ const STRINGS = {
     "sharedFailServer": "Der Server der gemeinsamen Bibliothek hat mit einem Fehler geantwortet ({code}). Es wird erneut versucht.",
     "sharedFailWentBack": "Der Server der gemeinsamen Bibliothek nennt Version {to} als neueste, dieses Gerät hatte aber schon {from}: Auf dem Server stimmt etwas nicht. Nichts wurde abgeglichen, und hier wurde nichts geändert. Es wird erneut versucht.",
     "sharedFailWentBackDrive": "Google Drive zeigt Version {to} als neueste der gemeinsamen Bibliothek, aber dieses Gerät hatte schon {from}. Vielleicht liegen Dateien der Bibliothek im Papierkorb von Drive (dort wiederherstellen), oder Drive listet gerade nicht alle auf. Nichts wurde synchronisiert, hier hat sich nichts geändert. Es wird erneut versucht.",
+    "wbTitle": "Die gemeinsame Bibliothek ist zurückgefallen",
+    "wbBody": "Die gemeinsame Bibliothek „{lib}“ hat jetzt Version {to} als neueste, aber dieses Gerät hatte schon Version {from} synchronisiert: Die Versionen nach {to} fehlen. Bis das behoben ist, synchronisiert ein Gerät mit einer späteren Version nicht, damit darauf nichts verloren geht oder überschrieben wird.",
+    "wbDrive": "Falls jemand die Dateien der Bibliothek in den Papierkorb von Google Drive gelegt hat, stellen Sie sie besser dort wieder her: Dann ist alles wie vorher.",
+    "wbPutUp": "Dieses Gerät kann seine eigene Bibliothek als neueste Version hochladen: Alles, was es jetzt hat (Version {from} und die Änderungen hier seitdem), geht mit den Aufnahmen hoch, und die anderen Geräte machen von selbst damit weiter. Was die gemeinsame Bibliothek jetzt hat (Version {to}), wird ersetzt; es bleibt im Verlauf. Tun Sie das auf dem Gerät, das zuletzt synchronisiert hat.",
+    "wbCantReceive": "Dieses Gerät empfängt nur und kann seine Bibliothek deshalb nicht hochladen. Tun Sie das auf einem Gerät, das seine Änderungen sendet und die ganze gemeinsame Bibliothek hat, am besten dem, das zuletzt synchronisiert hat; dieses macht dann von selbst weiter.",
+    "wbCantPartial": "Dieses Gerät hat nur einen Teil der gemeinsamen Bibliothek und kann seine Bibliothek deshalb nicht hochladen. Tun Sie das auf einem Gerät, das die ganze Bibliothek hat, am besten dem, das zuletzt synchronisiert hat; dieses macht dann von selbst weiter.",
+    "wbPutUpBtn": "Bibliothek dieses Geräts als neueste hochladen",
     "tidyListShort": "Google Drive nennt Version {seen} als neueste, aber dieses Gerät hat schon Version {known} gesehen: Die Liste von Drive scheint gerade unvollständig, daher wurde nichts gelöscht. Später noch einmal versuchen.",
     "sharedFailOther": "Die Synchronisierung ist hier fehlgeschlagen ({error}). Es wird erneut versucht.",
     "sharedConflictNote": "Auf zwei Geräten gleichzeitig geändert – beide Fassungen behalten: {names}",
@@ -17051,6 +17086,13 @@ const STRINGS = {
     "sharedFailServer": "共享曲库的服务器返回了错误（{code}）。稍后会再试。",
     "sharedFailWentBack": "共享曲库的服务器说它最新的版本是 {to}，但本设备已经有版本 {from}：服务器出了问题。没有同步任何内容，这里也没有任何改动。稍后会再试。",
     "sharedFailWentBackDrive": "Google 云端硬盘显示共享曲库最新的版本是 {to}，但本设备已经有版本 {from}。曲库的部分文件可能在云端硬盘的回收站里（请从那里恢复），也可能是云端硬盘此刻没有列出全部文件。没有同步任何内容，这里也没有任何改动。稍后会再试。",
+    "wbTitle": "共享曲库回退了",
+    "wbBody": "共享曲库“{lib}”现在最新的版本是 {to}，但本设备已经同步过版本 {from}：{to} 之后的版本都不见了。在解决之前，拥有更新版本的设备不会同步，因此它上面的内容不会丢失或被覆盖。",
+    "wbDrive": "如果有人把曲库的文件放进了 Google 云端硬盘的回收站，请改为从那里恢复：这样一切都会恢复原样。",
+    "wbPutUp": "本设备可以把自己的曲库上传为最新版本：它现在的全部内容（版本 {from}，以及之后在这里做的更改）连同录音一起上传，其他设备会自行从它继续。共享曲库现在的内容（版本 {to}）会被替换，但仍保留在“历史记录”中。请在最后同步的那台设备上执行。",
+    "wbCantReceive": "本设备只接收，无法上传自己的曲库。请在会发送更改并保存完整共享曲库的设备上执行，最好是最后同步的那台；之后本设备会自行继续。",
+    "wbCantPartial": "本设备只保存共享曲库的一部分，无法上传自己的曲库。请在保存完整曲库的设备上执行，最好是最后同步的那台；之后本设备会自行继续。",
+    "wbPutUpBtn": "把本设备的曲库上传为最新版本",
     "tidyListShort": "Google 云端硬盘列出的最新版本是 {seen}，但本设备已经见过版本 {known}：云端硬盘的列表此刻似乎不完整，所以没有删除任何内容。请稍后再试。",
     "sharedFailOther": "这里的同步失败了（{error}）。稍后会再试。",
     "sharedConflictNote": "两台设备同时修改——两个版本都已保留：{names}",
@@ -19250,6 +19292,13 @@ const STRINGS = {
     "sharedFailServer": "Máy chủ của thư viện dùng chung trả về lỗi ({code}). Sẽ thử lại sau.",
     "sharedFailWentBack": "Máy chủ của thư viện dùng chung báo phiên bản mới nhất là {to}, nhưng thiết bị này đã có phiên bản {from}: máy chủ đang có vấn đề. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
     "sharedFailWentBackDrive": "Google Drive cho thấy phiên bản {to} là mới nhất của thư viện dùng chung, nhưng thiết bị này đã có phiên bản {from}. Có thể một số tệp của thư viện đang nằm trong thùng rác của Drive (hãy khôi phục từ đó), hoặc lúc này Drive chưa liệt kê đủ. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
+    "wbTitle": "Thư viện dùng chung đã bị lùi lại",
+    "wbBody": "Thư viện dùng chung “{lib}” giờ có phiên bản {to} là mới nhất, nhưng thiết bị này đã đồng bộ phiên bản {from}: các phiên bản sau {to} đã mất. Cho đến khi được khắc phục, thiết bị nào có phiên bản mới hơn sẽ không đồng bộ, nên không có gì trên đó bị mất hay bị ghi đè.",
+    "wbDrive": "Nếu ai đó đã bỏ các tệp của thư viện vào thùng rác của Google Drive, hãy khôi phục từ đó: khi ấy mọi thứ sẽ như cũ.",
+    "wbPutUp": "Thiết bị này có thể đưa thư viện của chính nó lên làm phiên bản mới nhất: mọi thứ nó đang có (phiên bản {from} và các thay đổi ở đây từ đó) được đưa lên cùng các bản ghi âm, và các thiết bị khác tự tiếp tục từ đó. Những gì thư viện dùng chung đang có (phiên bản {to}) sẽ bị thay thế; nó vẫn còn trong Lịch sử. Hãy làm việc này trên thiết bị đồng bộ gần đây nhất.",
+    "wbCantReceive": "Thiết bị này chỉ nhận nên không thể đưa thư viện của nó lên. Hãy làm việc đó trên một thiết bị gửi thay đổi và giữ toàn bộ thư viện dùng chung, tốt nhất là thiết bị đồng bộ gần đây nhất; sau đó thiết bị này tự tiếp tục.",
+    "wbCantPartial": "Thiết bị này chỉ giữ một phần thư viện dùng chung nên không thể đưa thư viện của nó lên. Hãy làm việc đó trên một thiết bị giữ toàn bộ thư viện, tốt nhất là thiết bị đồng bộ gần đây nhất; sau đó thiết bị này tự tiếp tục.",
+    "wbPutUpBtn": "Đưa thư viện của thiết bị này lên làm mới nhất",
     "tidyListShort": "Google Drive liệt kê phiên bản {seen} là mới nhất, nhưng thiết bị này đã thấy phiên bản {known}: lúc này danh sách của Drive có vẻ chưa đủ, nên không xóa gì. Hãy thử lại sau.",
     "sharedFailOther": "Đồng bộ thất bại ở đây ({error}). Sẽ thử lại sau.",
     "sharedConflictNote": "Bị sửa trên hai thiết bị cùng lúc — giữ cả hai bản: {names}",
@@ -21449,6 +21498,13 @@ const STRINGS = {
     "sharedFailServer": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης απάντησε με σφάλμα ({code}). Θα γίνει νέα προσπάθεια.",
     "sharedFailWentBack": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης λέει ότι η νεότερη έκδοσή του είναι η {to}, αλλά αυτή η συσκευή είχε ήδη την {from}: κάτι δεν πάει καλά στον διακομιστή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
     "sharedFailWentBackDrive": "Το Google Drive δείχνει την έκδοση {to} ως τη νεότερη της κοινόχρηστης βιβλιοθήκης, αλλά αυτή η συσκευή είχε ήδη την {from}. Ίσως κάποια αρχεία της βιβλιοθήκης είναι στον κάδο του Drive (επαναφέρετέ τα από εκεί) ή το Drive δεν τα εμφανίζει όλα αυτή τη στιγμή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
+    "wbTitle": "Η κοινή βιβλιοθήκη γύρισε πίσω",
+    "wbBody": "Η κοινή βιβλιοθήκη «{lib}» έχει τώρα ως νεότερη την έκδοση {to}, αλλά αυτή η συσκευή είχε ήδη συγχρονίσει την {from}: οι εκδόσεις μετά την {to} χάθηκαν. Μέχρι να διορθωθεί, μια συσκευή που είχε νεότερη έκδοση δεν συγχρονίζει, οπότε τίποτα σε αυτήν δεν χάνεται ούτε αντικαθίσταται.",
+    "wbDrive": "Αν κάποιος έβαλε τα αρχεία της βιβλιοθήκης στον κάδο του Google Drive, επαναφέρετέ τα καλύτερα από εκεί: τότε όλα γίνονται όπως ήταν.",
+    "wbPutUp": "Αυτή η συσκευή μπορεί να ανεβάσει τη δική της βιβλιοθήκη ως νεότερη έκδοση: ό,τι έχει τώρα (την έκδοση {from} και τις αλλαγές που έγιναν εδώ από τότε) ανεβαίνει μαζί με τις ηχογραφήσεις, και οι άλλες συσκευές συνεχίζουν από αυτήν μόνες τους. Ό,τι έχει τώρα η κοινή βιβλιοθήκη (η έκδοση {to}) αντικαθίσταται· μένει στο Ιστορικό. Κάντε το στη συσκευή που συγχρονίστηκε τελευταία.",
+    "wbCantReceive": "Αυτή η συσκευή μόνο λαμβάνει, οπότε δεν μπορεί να ανεβάσει τη βιβλιοθήκη της. Κάντε το σε συσκευή που στέλνει τις αλλαγές της και έχει όλη την κοινή βιβλιοθήκη, καλύτερα σε αυτήν που συγχρονίστηκε τελευταία· μετά αυτή συνεχίζει μόνη της.",
+    "wbCantPartial": "Αυτή η συσκευή έχει μόνο μέρος της κοινής βιβλιοθήκης, οπότε δεν μπορεί να ανεβάσει τη βιβλιοθήκη της. Κάντε το σε συσκευή που την έχει ολόκληρη, καλύτερα σε αυτήν που συγχρονίστηκε τελευταία· μετά αυτή συνεχίζει μόνη της.",
+    "wbPutUpBtn": "Ανέβασμα της βιβλιοθήκης αυτής της συσκευής ως νεότερης",
     "tidyListShort": "Το Google Drive δείχνει την έκδοση {seen} ως τη νεότερη, αλλά αυτή η συσκευή έχει ήδη δει την {known}: η λίστα του Drive μοιάζει ελλιπής αυτή τη στιγμή, οπότε δεν διαγράφηκε τίποτα. Δοκιμάστε αργότερα.",
     "sharedFailOther": "Ο συγχρονισμός απέτυχε εδώ ({error}). Θα γίνει νέα προσπάθεια.",
     "sharedConflictNote": "Άλλαξε σε δύο συσκευές ταυτόχρονα — κρατήθηκαν και οι δύο εκδοχές: {names}",
@@ -23648,6 +23704,13 @@ const STRINGS = {
     "sharedFailServer": "Il server della libreria condivisa ha risposto con un errore ({code}). Si riproverà.",
     "sharedFailWentBack": "Il server della libreria condivisa dice che la sua versione più recente è la {to}, ma questo dispositivo aveva già la {from}: qualcosa non va sul server. Non è stato sincronizzato nulla e qui non è cambiato nulla. Si riproverà.",
     "sharedFailWentBackDrive": "Google Drive indica la versione {to} come la più recente della libreria condivisa, ma questo dispositivo aveva già la {from}. Alcuni file della libreria potrebbero essere nel cestino di Drive (ripristinali da lì), oppure Drive in questo momento non li elenca tutti. Non è stato sincronizzato nulla e qui non è cambiato nulla. Riproverà.",
+    "wbTitle": "La libreria condivisa è tornata indietro",
+    "wbBody": "La libreria condivisa «{lib}» ha ora la versione {to} come la più recente, ma questo dispositivo aveva già sincronizzato la {from}: le versioni dopo la {to} sono sparite. Finché non si rimedia, un dispositivo che aveva una versione successiva non sincronizza, così non perde nulla e nulla viene sovrascritto.",
+    "wbDrive": "Se qualcuno ha messo i file della libreria nel cestino di Google Drive, ripristinali piuttosto da lì: così tutto torna com’era.",
+    "wbPutUp": "Questo dispositivo può caricare la propria libreria come versione più recente: tutto ciò che ha ora (la versione {from} e le modifiche fatte qui da allora) viene caricato, con le registrazioni, e gli altri dispositivi ripartono da lì da soli. Ciò che la libreria condivisa ha ora (la versione {to}) viene sostituito; resta nella Cronologia. Fallo sul dispositivo che ha sincronizzato per ultimo.",
+    "wbCantReceive": "Questo dispositivo riceve soltanto, quindi non può caricare la sua libreria. Fallo su un dispositivo che invia le sue modifiche e contiene tutta la libreria condivisa, meglio quello che ha sincronizzato per ultimo; poi questo prosegue da solo.",
+    "wbCantPartial": "Questo dispositivo contiene solo una parte della libreria condivisa, quindi non può caricare la sua libreria. Fallo su un dispositivo che la contiene tutta, meglio quello che ha sincronizzato per ultimo; poi questo prosegue da solo.",
+    "wbPutUpBtn": "Carica la libreria di questo dispositivo come la più recente",
     "tidyListShort": "Google Drive indica la versione {seen} come la più recente, ma questo dispositivo ha già visto la {known}: l’elenco di Drive sembra incompleto in questo momento, quindi non è stato eliminato nulla. Riprova più tardi.",
     "sharedFailOther": "La sincronizzazione qui non è riuscita ({error}). Si riproverà.",
     "sharedConflictNote": "Modificato su due dispositivi insieme — tenute entrambe le versioni: {names}",
@@ -45875,6 +45938,7 @@ function updateBackupIndicator(){
 document.getElementById("btnBackup").addEventListener("click", ()=>{
   if(sharedConfig() && sharedConfig().kind === "gdrive" && driveNeedsSignIn) return openSharedSettings();
   if(sharedConfig() && sharedBrake) return askSharedBrake();
+  if(sharedConfig() && sharedWentBack) return askSharedWentBack();
   if(!backupInfo.handle && syncStuck()) return openSyncStuckDialog();
   // A library kept in a folder (the desktop app's, or Chrome's) has no
   // backups to make here: the button shows where it is (Settings → Library,
@@ -50488,6 +50552,12 @@ async function driveLatest(cfg, lib){
   const same = files.filter(f=> f.name.slice(0, 6) === top).sort(driveEarliest);
   return {version: parseInt(top, 10), file: same[0]};
 }
+// The file that counts for a version: of the ones with its number (two
+// devices may have saved it at once), the earliest. null if none is listed.
+async function driveVersionFile(cfg, lib, v){
+  const q = new URLSearchParams({q: driveQuote(lib.state) + " in parents and trashed=false and name contains " + driveQuote(drivePad(v)), fields: "files(id,name,createdTime)", pageSize: "10", spaces: "drive"});
+  return ((await driveJson(cfg, "/drive/v3/files?" + q)).files || []).filter(f=> f.name.slice(0, 6) === drivePad(v) && /^\d{6}\.json(\.gz)?$/.test(f.name)).sort(driveEarliest)[0] || null;
+}
 function driveEarliest(a, b){ return (Date.parse(a.createdTime) - Date.parse(b.createdTime)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
 // Files by name in one of the library's file folders, as of the last list.
 const driveNames = new Map(); // folderId → Map(name → {id, size})
@@ -50646,14 +50716,18 @@ async function driveFetch(cfg, params, init){
   if(op === "state" && method === "GET" && params.version){
     // An earlier version (History).
     const want = parseInt(params.version, 10);
-    const q = new URLSearchParams({q: driveQuote(lib.state) + " in parents and trashed=false and name contains " + driveQuote(drivePad(want)), fields: "files(id,name,createdTime)", pageSize: "10", spaces: "drive"});
-    const file = ((await driveJson(cfg, "/drive/v3/files?" + q)).files || []).filter(f=> f.name.slice(0, 6) === drivePad(want) && /^\d{6}\.json(\.gz)?$/.test(f.name)).sort(driveEarliest)[0];
+    const file = await driveVersionFile(cfg, lib, want);
     if(!file) return driveResponse({error: "No such version"}, 404);
     const res = await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(file.id) + "?alt=media");
     if(!res.ok) return driveResponse({error: "state " + res.status}, res.status);
     const blob = await res.blob();
     const text = /\.gz$/.test(file.name) ? await driveGunzip(blob) : await blob.text();
     return driveResponse(text, 200, Object.assign({"X-Version": String(want)}, nameHeader));
+  }
+  // Which file counts for a version (2.8.007, sharedDriveSettleBase).
+  if(op === "stateid" && method === "GET"){
+    const file = await driveVersionFile(cfg, lib, parseInt(params.version, 10));
+    return driveResponse({id: file ? file.id : null});
   }
   if(op === "changes" && method === "GET"){
     // As sync.php's: what the versions after `since` changed, and which
@@ -50694,12 +50768,12 @@ async function driveFetch(cfg, params, init){
     if(!file) return driveResponse("null", 200, Object.assign({"X-Version": "0", "X-Accepts-Gzip": "1"}, nameHeader));
     // Already this device's version (2.5.043): the listing told us, so
     // nothing to download (as sync.php's ?have=N).
-    if(params.have && parseInt(params.have, 10) === version) return driveResponse(null, 304, Object.assign({"X-Version": String(version), "X-Accepts-Gzip": "1"}, nameHeader));
+    if(params.have && parseInt(params.have, 10) === version) return driveResponse(null, 304, Object.assign({"X-Version": String(version), "X-Version-Id": file.id, "X-Accepts-Gzip": "1"}, nameHeader));
     const res = await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(file.id) + "?alt=media");
     if(!res.ok) return driveResponse({error: "state " + res.status}, res.status);
     const blob = await res.blob();
     const text = /\.gz$/.test(file.name) ? await driveGunzip(blob) : await blob.text();
-    return driveResponse(text, 200, Object.assign({"X-Version": String(version), "X-Accepts-Gzip": "1"}, nameHeader));
+    return driveResponse(text, 200, Object.assign({"X-Version": String(version), "X-Version-Id": file.id, "X-Accepts-Gzip": "1"}, nameHeader));
   }
   if(op === "state" && method === "POST"){
     const base = parseInt(params.base, 10);
@@ -50709,19 +50783,22 @@ async function driveFetch(cfg, params, init){
     const headers = init.headers || {};
     let body = init.body, gz = headers["X-Body-Gzip"] === "1";
     if(!gz){ const z = await driveGz(typeof body === "string" ? body : await new Blob([body]).text()); if(z){ body = z; gz = true; } }
-    const name = drivePad(base + 1) + (gz ? ".json.gz" : ".json");
+    // At least `next` (2.8.008, sharedPutUp): above every version a device had.
+    const nv = Math.max(base + 1, parseInt(params.next, 10) || 0);
+    const name = drivePad(nv) + (gz ? ".json.gz" : ".json");
     const mine = await driveUpload(cfg, lib.state, name, body instanceof Blob ? body : new Blob([body]), gz ? "application/gzip" : "application/json", driveHistoryProps(headers));
     // Did another device add the same number meanwhile?
-    const params2 = new URLSearchParams({q: driveQuote(lib.state) + " in parents and trashed=false and name contains " + driveQuote(drivePad(base + 1)), fields: "files(id,name,createdTime)", pageSize: "10", spaces: "drive"});
-    const all = ((await driveJson(cfg, "/drive/v3/files?" + params2)).files || []).filter(f=> f.name.slice(0, 6) === drivePad(base + 1) && /^\d{6}\.json(\.gz)?$/.test(f.name)).sort(driveEarliest);
-    if(all.length > 1 && all[0].id !== mine.id){
+    // (If Drive's list is behind, neither device sees the other's: see
+    // sharedDriveSettleBase, 2.8.007.)
+    const first = await driveVersionFile(cfg, lib, nv);
+    if(first && first.id !== mine.id){
       await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(mine.id), {method: "DELETE"}).catch(()=>{});
-      return driveResponse({version: base + 1}, 409, {"X-Version": String(base + 1)});
+      return driveResponse({version: nv}, 409, {"X-Version": String(nv)});
     }
     // What this version changed, beside it (2.5.015). Not needed for the
     // save itself, so a failure here is let pass.
-    if(headers["X-Changed"]) await driveUpload(cfg, lib.state, drivePad(base + 1) + ".changes.json", new Blob([headers["X-Changed"]]), "application/json").catch(err=> sharedLog("couldn't write what version " + (base + 1) + " changed: " + (err && err.message)));
-    return driveResponse({version: base + 1}, 200, {"X-Version": String(base + 1)});
+    if(headers["X-Changed"]) await driveUpload(cfg, lib.state, drivePad(nv) + ".changes.json", new Blob([headers["X-Changed"]]), "application/json").catch(err=> sharedLog("couldn't write what version " + nv + " changed: " + (err && err.message)));
+    return driveResponse({version: nv, id: mine.id}, 200, {"X-Version": String(nv), "X-Version-Id": mine.id});
   }
   if(op === "list" && method === "GET"){
     const out = {};
@@ -51037,7 +51114,7 @@ async function openDriveChooser(res, intent){
 let sharedServerGzip = false;
 // prev: the version this save replaces, to say what it changed (History,
 // 1.4.084); extra: more for that summary (a restore says from when).
-async function sharedPostState(cfg, base, doc, prev, extra){
+async function sharedPostState(cfg, base, doc, prev, extra, next){
   const json = JSON.stringify(doc);
   const headers = {"Content-Type": "application/json"};
   // Only to a server that knows these headers: across sites (a downloaded
@@ -51055,7 +51132,7 @@ async function sharedPostState(cfg, base, doc, prev, extra){
     try{ body = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).blob(); headers["X-Body-Gzip"] = "1"; }
     catch(err){ body = json; }
   }
-  const res = await sharedFetch(cfg, {op: "state", base}, {method: "POST", headers, body});
+  const res = await sharedFetch(cfg, next ? {op: "state", base, next} : {op: "state", base}, {method: "POST", headers, body});
   if(!res.ok && res.status !== 409){
     let why = ""; try{ why = (await res.json()).error || ""; }catch(err){}
     throw new Error("save " + res.status + (why ? ": " + why : ""));
@@ -51075,7 +51152,7 @@ async function sharedPostState(cfg, base, doc, prev, extra){
 let sharedStateCache = null; // {key, version, doc, name}
 let sharedNotModified = 0;   // syncs answered "not modified" this session (tests)
 function sharedStateKey(cfg){ return cfg.kind === "gdrive" ? "gd:" + cfg.folderId : (cfg.url || "") + "|" + String(cfg.code || "").trim(); }
-async function sharedGetState(cfg){
+async function sharedGetState(cfg, o){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
   const res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
   const notModified = res.status === 304 && !!cached;
@@ -51094,7 +51171,7 @@ async function sharedGetState(cfg){
   // device still has from before.)
   let known = sharedBaseVersionKnown;
   if(known === null){ await sharedLoadBase(); known = sharedBaseVersionKnown || 0; }
-  if(known > 0 && version < known){
+  if(known > 0 && version < known && !(o && o.allowBack)){
     const e = new Error("the shared library on the server went back from version " + known + " to " + version + (version ? "" : " (no versions at all)") + ": nothing synced");
     e.wentBack = {from: known, to: version};
     throw e;
@@ -51202,6 +51279,48 @@ function sharedDocFromLibrary(){
 // hasn't gone back (null: not read yet in this window).
 let sharedBaseVersionKnown = null;
 async function sharedLoadBase(){ try{ const r = await idbGet("state", "sharedBase"); const v = r && r.value || null; sharedBaseVersionKnown = v ? (v.version || 0) : 0; return v; }catch(err){ return null; } }
+/* ---- Two devices saving one version of a Google Drive library (2.8.007) ----
+   Each device adds its file with the next number, then lists the files of
+   that number: if another one is earlier, it deletes its own and tries
+   again (409). When Drive's list is behind, neither sees the other's, both
+   count the save as theirs, and the earliest file is the one that counts
+   (driveEarliest). The other device's base then names a document that isn't
+   the shared one, and at its next sync its own changes would look removed
+   by someone else and be taken away here (NOTES, "Google Drive: what can go
+   wrong"; kr37, 30 Nov 2026: "Yes, great"). So a base this device saved
+   keeps its file's ID (own), and each sync, before anything else, asks
+   which file counts for that version. The same, and a minute has passed
+   for Drive's list to catch up: settled (no more asking). Another: the
+   base goes back to the version before, which both saves were
+   made from, so the merge keeps both devices' changes; if that one is no
+   longer kept (Free up space), or this device holds only part (its base is
+   its part), no base at all: merged as when joining, which takes nothing
+   away. sync.php has no such case (it saves under a lock). */
+const DRIVE_BASE_SETTLE_MS = 60 * 1000;
+function sharedBaseOwn(value, savedId){ return savedId ? Object.assign(value, {versionId: savedId, own: true, savedAt: Date.now()}) : value; }
+async function sharedDriveSettleBase(cfg){
+  if(!cfg || cfg.kind !== "gdrive") return;
+  try{
+    const base = await sharedLoadBase();
+    if(!base || !base.own || !base.versionId) return;
+    const res = await sharedFetch(cfg, {op: "stateid", version: base.version});
+    if(!res.ok) return;
+    const id = (await res.json()).id;
+    if(!id) return; // not listed just now: asked again at a later sync
+    if(id === base.versionId){
+      if(Date.now() - (base.savedAt || 0) >= DRIVE_BASE_SETTLE_MS){ const b = Object.assign({}, base); delete b.own; delete b.savedAt; await sharedSaveBase(b); }
+      return;
+    }
+    let doc = null;
+    if(!cfg.partial && base.version > 1) try{
+      const r = await sharedFetch(cfg, {op: "state", version: base.version - 1});
+      if(r.ok){ doc = await r.json(); if(doc) (doc.tracks || []).forEach(x=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete x[k])); }
+    }catch(err){ doc = null; }
+    sharedLog("two devices saved version " + base.version + " at once and the other one's counts (Google Drive's list was behind): "
+      + (doc ? "merged against version " + (base.version - 1) + ", so neither one's changes are lost" : "merged as when joining, so nothing is taken away (" + (cfg.partial ? "this device holds part" : "version " + (base.version - 1) + " is no longer kept") + ")"));
+    await sharedSaveBase(doc ? {version: base.version - 1, doc} : null);
+  }catch(err){}
+}
 async function sharedSaveBase(value){ await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0; }
 async function sharedLoadPending(){
   if(sharedPending) return sharedPending;
@@ -51553,12 +51672,80 @@ async function askSharedBrake(){
     runSharedSync({force: true});
   } finally { sharedBrakeAsking = false; }
 }
+/* ---- A shared library that went back: put this device's library up (2.8.008) ----
+   2.8.002 stops a device from merging a shared library whose newest
+   version is older than one it had synced (NOTES, Shared library sync,
+   "Guards"; the droplet, 29 Nov 2026). If the later versions really are
+   gone (deleted for good, on the droplet or from Google Drive), every
+   device that had one stays stopped for ever. So the device asks (once a
+   time it's seen, again at Sync now or the top-bar button), explaining
+   what happened and what it can do: put its own library up as the newest
+   version (kr37, 30 Nov 2026: "Sounds good, with some explanation in the
+   dialog"). What goes up is this library as it is (its base, the version
+   it had, and what changed here since); what the shared library has now
+   is replaced (it stays in History). It's numbered after the version this
+   device had (sync.php's and Drive's ?next=, 2.8.008), so every device
+   that had that version or an earlier one finds a newer version again and
+   merges as usual against its own base, which this library comes from;
+   one that had a later version is still stopped and asks the same, which
+   is why the dialog says to do it on the device that synced last. A
+   device that holds part, or only receives, can't: it says where to.
+   An older sync.php ignores ?next: then the version is the next number,
+   and devices that had a later one stay stopped (logged). */
+let sharedWentBack = null;     // {from, to, asked}
+let sharedPutUpWanted = null;  // {from, to}: the person said put it up (done at the next sync round)
+function sharedNoteWentBack(wb, opts){
+  const same = sharedWentBack && sharedWentBack.from === wb.from && sharedWentBack.to === wb.to;
+  if(!same){ sharedWentBack = {from: wb.from, to: wb.to, asked: false}; }
+  if(!sharedWentBack.asked || (opts && opts.force)){ sharedWentBack.asked = true; setTimeout(askSharedWentBack, 300); }
+}
+let sharedWentBackAsking = false;
+async function askSharedWentBack(){
+  if(sharedWentBackAsking || !sharedWentBack) return;
+  sharedWentBackAsking = true;
+  try{
+    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    const wb = sharedWentBack, cfg = sharedConfig();
+    if(!wb || !cfg) return;
+    const can = !cfg.partial && !cfg.receiveOnly, p = x=> `<p>${escapeHtmlText(x)}</p>`;
+    const body = p(t("wbBody", {lib: cfg.libraryName || sharedStatus.libraryName || "", from: wb.from, to: wb.to}))
+      + (cfg.kind === "gdrive" ? p(t("wbDrive")) : "")
+      + p(can ? t("wbPutUp", {from: wb.from, to: wb.to}) : t(cfg.receiveOnly ? "wbCantReceive" : "wbCantPartial"));
+    const buttons = (can ? [{label: t("wbPutUpBtn"), value: "up", kind: "primary"}] : []).concat([{label: t("notNowBtn"), value: "later", kind: "ghost"}]);
+    const c = await askChoice(t("wbTitle"), body, buttons);
+    if(c !== "up" || sharedWentBack !== wb){ if(c !== "up") sharedLog("gone back: not now"); return; }
+    sharedLog("gone back: put this device's library up (it had version " + wb.from + ", the shared library has " + wb.to + ")");
+    sharedPutUpWanted = {from: wb.from, to: wb.to};
+    runSharedSync({force: true});
+  } finally { sharedWentBackAsking = false; }
+}
+async function sharedPutUp(cfg, wb){
+  if(cfg.partial || cfg.receiveOnly) return;
+  const remote = await sharedGetState(cfg, {allowBack: true});
+  if(remote.version >= wb.from){ sharedLog("not put up: the shared library is at version " + remote.version + " again"); sharedWentBack = null; return runSharedSync({force: true}); }
+  const local = sharedDocFromLibrary();
+  const res = await sharedPostState(cfg, remote.version, local, remote.doc, {putUp: wb.from}, wb.from + 1);
+  if(res.status === 409){ sharedLog("not put up: someone saved meanwhile; ask again at the next sync"); sharedWentBack = null; return; }
+  if(!res.ok) throw new Error("save " + res.status);
+  const saved = await res.json();
+  await sharedSaveBase(sharedBaseOwn({version: saved.version, doc: local}, saved.id || null));
+  sharedWentBack = null;
+  sharedLog("put this device's library up as version " + saved.version + " (the shared library had gone back from " + wb.from + " to " + wb.to + ")"
+    + (saved.version > wb.from ? "" : "; the server numbered it on from " + wb.to + ", not after " + wb.from + " (sync.php older than 2.8.008?), so a device that had a later version is still stopped"));
+  undoMarkSynced();
+  await sharedQueueAbsentAudio(local, true);
+  sharedSyncedFp = libraryFingerprint();
+  sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version: saved.version, libraryName: remote.name || sharedStatus.libraryName});
+  sharedUploadInBackground(cfg);
+}
 async function sharedSyncOnce(opts){
   const cfg = sharedConfig();
   if(!cfg || libraryUnreadable) return;
   sharedSetStatus({state: "syncing", message: ""});
   await sharedRefreshPending();
   await sharedFindAbsentAudio();
+  await sharedDriveSettleBase(cfg);
+  if(sharedPutUpWanted){ const wb = sharedPutUpWanted; sharedPutUpWanted = null; try{ await sharedPutUp(cfg, wb); }catch(err){ sharedLog("putting this device's library up failed: " + errText(err)); sharedSetStatus({state: "error", message: sharedFailText(err)}); } return; }
   // "Review changes before syncing": only look. Nothing changes here or in
   // the shared library until the review's Synchronize. Files already agreed
   // on still travel.
@@ -51625,7 +51812,7 @@ async function sharedSyncOnce(opts){
       // Many tracks or playlists about to go from here: ask first (the brake).
       if(base && !opts.useShared && await sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts)) return;
       if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); await sharedApplyDoc(forHere, cfg); }
-      let version = remote.version;
+      let version = remote.version, savedId = null;
       // The library's details go first, so the shared library is complete and
       // usable at once; the audio follows in the background (sharedUploadInBackground).
       // A device that wants a file not sent yet just waits for it.
@@ -51633,7 +51820,8 @@ async function sharedSyncOnce(opts){
         const res = await sharedPostState(cfg, remote.version, merged, remote.doc);
         if(res.status === 409){ await sharedSaveBase({version: remote.version, doc: remote.doc}); continue; }
         if(!res.ok) throw new Error("save " + res.status);
-        version = (await res.json()).version;
+        const saved = await res.json();
+        version = saved.version; savedId = saved.id || null;
         sharedLog("saved version " + version + (conflicts.length ? ", kept both: " + conflicts.join(", ") : ""));
         const now = Date.now();
         sharedSaveTimes = sharedSaveTimes.filter(x=> now - x < 120000).concat(now);
@@ -51644,7 +51832,7 @@ async function sharedSyncOnce(opts){
           return;
         }
       }
-      await sharedSaveBase({version, doc: agreed || merged});
+      await sharedSaveBase(sharedBaseOwn({version, doc: agreed || merged}, savedId));
       undoMarkSynced();
       if(keepBack){ sharedLog("put back in the shared library: " + keepBack.tracks.size + " tracks and " + keepBack.nodes.size + " folders or playlists (version " + version + ")"); sharedBrakeKeep = null; }
       sharedBrakeOk.clear();
@@ -51674,6 +51862,7 @@ async function sharedSyncOnce(opts){
       }
       if(cfg.partial) sharedUpdatePartialNew(agreed || merged, forHere, merged);
       opts.useShared = false;
+      sharedWentBack = null;
       if(version === remote.version && syncEq(merged, local)) sharedLog("checked: nothing new (version " + version + ")");
       sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version, libraryName: remote.name || sharedStatus.libraryName,
         conflicts: conflicts.length ? conflicts : sharedStatus.conflicts});
@@ -51689,6 +51878,7 @@ async function sharedSyncOnce(opts){
     if(err && err.driveFull) sharedDriveFullAt = Date.now();
     sharedLog("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : ""));
     sharedSetStatus({state: "error", message: sharedFailText(err)});
+    if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
   }
 }
 /* ---- Two copies of one recording (1.4.190, kr37's five cases)
@@ -54365,7 +54555,7 @@ async function applySharedReview(){
       const keep = syncMergeKeepers(st.base && st.base.doc ? st.base.doc.keepers : undefined, st.local.keepers, st.remote.doc ? st.remote.doc.keepers : undefined);
       [res.shared, res.local, res.base].forEach(d=>{ if(d && keep) d.keepers = keep; });
     }
-    let version = st.remote.version;
+    let version = st.remote.version, savedId = null;
     if(!syncEq(res.shared, st.remote.doc)){
       const r = await sharedPostState(st.cfg, st.remote.version, res.shared, st.remote.doc);
       if(r.status === 409){
@@ -54376,10 +54566,11 @@ async function applySharedReview(){
         return;
       }
       if(!r.ok) throw new Error("save " + r.status);
-      version = (await r.json()).version;
+      const saved = await r.json();
+      version = saved.version; savedId = saved.id || null;
     }
     if(!syncEq(res.local, st.local)) await sharedApplyDoc(res.local, st.cfg);
-    await sharedSaveBase({version, doc: res.base});
+    await sharedSaveBase(sharedBaseOwn({version, doc: res.base}, savedId));
     const n = k=> st.rows.filter(r=> st.choices[r.key] === k && !(r.lower && k === "skip")).length;
     sharedLog("reviewed: sent " + n("send") + ", took " + n("take") + ", skipped " + n("skip") + " (version " + version + ")");
     const after = syncReviewRows(res.base, res.local, res.shared);
@@ -54631,15 +54822,16 @@ async function sharedApplySelection(ticked){
       const pol = syncMergePolicy(base && base.doc ? base.doc.policy : undefined, local.policy, remote.doc ? remote.doc.policy : undefined);
       const keep = syncMergeKeepers(base && base.doc ? base.doc.keepers : undefined, local.keepers, remote.doc ? remote.doc.keepers : undefined);
       [res.shared, res.local, res.base].forEach(d=>{ if(d){ if(pol) d.policy = syncClone(pol); if(keep) d.keepers = keep; } });
-      let version = remote.version;
+      let version = remote.version, savedId = null;
       if(!cfg.receiveOnly && !syncEq(res.shared, remote.doc)){
         const r = await sharedPostState(cfg, remote.version, res.shared, remote.doc);
         if(r.status === 409) continue;
         if(!r.ok) throw new Error("save " + r.status);
-        version = (await r.json()).version;
+        const saved = await r.json();
+        version = saved.version; savedId = saved.id || null;
       }
       if(!syncEq(res.local, local)) await sharedApplyDoc(res.local, cfg);
-      await sharedSaveBase({version, doc: res.base});
+      await sharedSaveBase(sharedBaseOwn({version, doc: res.base}, savedId));
       // Everything not chosen now counts as seen: only later additions are "new".
       const after = syncReviewRows(res.base, res.local, res.shared);
       syncClassifyPartial(after.rows, after.maps, new Set(cfg.deleteEverywhere || []));

@@ -1,7 +1,7 @@
 <?php
 /*
  * 37 Player — shared library sync server.
- * Version 2.5.043 (the 37 Player version this file was last changed for;
+ * Version 2.8.008 (the 37 Player version this file was last changed for;
  * keep it the same as SYNC_VERSION below).
  *
  * One file, plain PHP (7.4+), no database. It keeps each shared library in
@@ -96,7 +96,7 @@ const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.8.002';
+const SYNC_VERSION = '2.8.008';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
@@ -159,6 +159,15 @@ if ($op === 'state' && $method === 'POST') {
     $cur = latest($dir);
     if ($cur !== $base) { flock($lock, LOCK_UN); http_response_code(409); header('X-Version: ' . $cur); json_out(['version' => $cur]); }
     $new = $cur + 1;
+    // Numbered at least ?next=N (2.8.008): a device putting its own library
+    // up after the shared library went back (versions after $cur gone) asks
+    // for a number after the newest it had, so every device that had a
+    // version up to that one finds a newer one and carries on. Never the
+    // number of a version still kept.
+    if (isset($_GET['next'])) {
+        $new = max($new, intval($_GET['next']));
+        for ($i = 0; $i < 1000 && is_file(state_file($dir, $new)); $i++) $new++;
+    }
     // A version is never written over (2.8.002): "latest" behind the files
     // kept means something's wrong here, not a new version to save.
     if (is_file(state_file($dir, $new))) { flock($lock, LOCK_UN); fail(500, "Version $new is already saved but the newest on record is $cur: nothing saved"); }
