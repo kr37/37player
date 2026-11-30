@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.008">
+<meta name="app-version" content="2.8.009">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6055,6 +6055,7 @@ const STRINGS = {
     "sharedFailServer": "The shared library's server answered with an error ({code}). It will try again.",
     "sharedFailWentBack": "The shared library's server says its newest version is {to}, but this device already had {from}: something is wrong on the server. Nothing was synced, and nothing here was changed. It will try again.",
     "sharedFailWentBackDrive": "Google Drive shows version {to} as the shared library’s newest, but this device already had {from}. Some of the library’s files may be in Drive’s trash (restore them from there), or Drive may not be listing them all just now. Nothing was synced, and nothing here was changed. It will try again.",
+    "sharedFailDriveNoVersions": "Google Drive lists no versions of this shared library, though it has recordings, so nothing was synced (a new library would have neither). Drive may not be listing them just now (it will try again), or they may be in Drive’s trash (restore them from there). If they were deleted for good, a device that had synced this library can put its own library up.",
     "wbTitle": "The shared library has gone back",
     "wbBody": "The shared library “{lib}” now has version {to} as its newest, but this device had already synced version {from}: the versions after {to} are gone from it. Until that’s put right, a device that had a later version doesn’t sync, so nothing on it is lost or written over.",
     "wbDrive": "If someone put the library’s files in Google Drive’s trash, restore them from there instead: then everything is as it was.",
@@ -8262,6 +8263,7 @@ const STRINGS = {
     "sharedFailServer": "El servidor de la biblioteca compartida respondió con un error ({code}). Se volverá a intentar.",
     "sharedFailWentBack": "El servidor de la biblioteca compartida dice que su versión más reciente es {to}, pero este dispositivo ya tenía la {from}: algo va mal en el servidor. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
     "sharedFailWentBackDrive": "Google Drive muestra la versión {to} como la más reciente de la biblioteca compartida, pero este dispositivo ya tenía la {from}. Puede que algunos archivos de la biblioteca estén en la papelera de Drive (restáuralos desde allí), o que Drive no los esté mostrando todos ahora mismo. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
+    "sharedFailDriveNoVersions": "Google Drive no muestra ninguna versión de esta biblioteca compartida, aunque tiene grabaciones, así que no se sincronizó nada (una biblioteca nueva no tendría ni lo uno ni lo otro). Puede que Drive no las esté mostrando ahora mismo (se volverá a intentar) o que estén en la papelera de Drive (restáuralas desde allí). Si se borraron definitivamente, un dispositivo que ya había sincronizado esta biblioteca puede subir la suya.",
     "wbTitle": "La biblioteca compartida ha retrocedido",
     "wbBody": "La biblioteca compartida «{lib}» tiene ahora la versión {to} como la más reciente, pero este dispositivo ya había sincronizado la {from}: las versiones posteriores a la {to} ya no están. Hasta que se arregle, un dispositivo que tenía una versión posterior no sincroniza, así que no pierde nada ni se sobrescribe nada en él.",
     "wbDrive": "Si alguien puso los archivos de la biblioteca en la papelera de Google Drive, restáuralos desde allí: así todo queda como estaba.",
@@ -10468,6 +10470,7 @@ const STRINGS = {
     "sharedFailServer": "Le serveur de la bibliothèque partagée a répondu par une erreur ({code}). Un nouvel essai suivra.",
     "sharedFailWentBack": "Le serveur de la bibliothèque partagée dit que sa version la plus récente est la {to}, mais cet appareil avait déjà la {from} : quelque chose ne va pas sur le serveur. Rien n'a été synchronisé et rien n'a été changé ici. Un nouvel essai suivra.",
     "sharedFailWentBackDrive": "Google Drive indique la version {to} comme la plus récente de la bibliothèque partagée, mais cet appareil avait déjà la {from}. Certains fichiers de la bibliothèque sont peut-être dans la corbeille de Drive (restaurez-les depuis là), ou Drive ne les liste pas tous en ce moment. Rien n’a été synchronisé et rien n’a changé ici. Nouvel essai plus tard.",
+    "sharedFailDriveNoVersions": "Google Drive n’indique aucune version de cette bibliothèque partagée, alors qu’elle a des enregistrements : rien n’a été synchronisé (une nouvelle bibliothèque n’aurait ni l’un ni l’autre). Drive ne les liste peut-être pas en ce moment (nouvel essai plus tard), ou elles sont dans la corbeille de Drive (restaurez-les depuis là). Si elles ont été supprimées définitivement, un appareil qui avait synchronisé cette bibliothèque peut mettre la sienne en ligne.",
     "wbTitle": "La bibliothèque partagée est revenue en arrière",
     "wbBody": "La bibliothèque partagée « {lib} » a maintenant la version {to} comme plus récente, mais cet appareil avait déjà synchronisé la version {from} : les versions après la {to} ont disparu. Tant que ce n’est pas réglé, un appareil qui avait une version plus récente ne synchronise pas : rien n’y est perdu ni écrasé.",
     "wbDrive": "Si quelqu’un a mis les fichiers de la bibliothèque dans la corbeille de Google Drive, restaurez-les plutôt depuis là : tout redevient comme avant.",
@@ -12674,6 +12677,7 @@ const STRINGS = {
     "sharedFailServer": "O servidor da biblioteca compartilhada respondeu com um erro ({code}). Haverá nova tentativa.",
     "sharedFailWentBack": "O servidor da biblioteca compartilhada diz que a versão mais recente é a {to}, mas este dispositivo já tinha a {from}: algo está errado no servidor. Nada foi sincronizado e nada foi alterado aqui. Haverá nova tentativa.",
     "sharedFailWentBackDrive": "O Google Drive mostra a versão {to} como a mais recente da biblioteca compartilhada, mas este dispositivo já tinha a {from}. Alguns arquivos da biblioteca podem estar na lixeira do Drive (restaure-os de lá), ou o Drive pode não estar listando todos agora. Nada foi sincronizado e nada mudou aqui. Vai tentar de novo.",
+    "sharedFailDriveNoVersions": "O Google Drive não mostra nenhuma versão desta biblioteca compartilhada, embora ela tenha gravações, então nada foi sincronizado (uma biblioteca nova não teria nenhum dos dois). Talvez o Drive não as esteja listando agora (vai tentar de novo), ou estejam na lixeira do Drive (restaure-as de lá). Se foram apagadas de vez, um dispositivo que já tinha sincronizado esta biblioteca pode enviar a sua.",
     "wbTitle": "A biblioteca compartilhada voltou atrás",
     "wbBody": "A biblioteca compartilhada “{lib}” agora tem a versão {to} como a mais recente, mas este dispositivo já tinha sincronizado a {from}: as versões depois da {to} sumiram. Até isso ser resolvido, um dispositivo que tinha uma versão posterior não sincroniza, então nada nele se perde nem é sobrescrito.",
     "wbDrive": "Se alguém colocou os arquivos da biblioteca na lixeira do Google Drive, restaure-os de lá: assim tudo fica como estava.",
@@ -14880,6 +14884,7 @@ const STRINGS = {
     "sharedFailServer": "Der Server der gemeinsamen Bibliothek hat mit einem Fehler geantwortet ({code}). Es wird erneut versucht.",
     "sharedFailWentBack": "Der Server der gemeinsamen Bibliothek nennt Version {to} als neueste, dieses Gerät hatte aber schon {from}: Auf dem Server stimmt etwas nicht. Nichts wurde abgeglichen, und hier wurde nichts geändert. Es wird erneut versucht.",
     "sharedFailWentBackDrive": "Google Drive zeigt Version {to} als neueste der gemeinsamen Bibliothek, aber dieses Gerät hatte schon {from}. Vielleicht liegen Dateien der Bibliothek im Papierkorb von Drive (dort wiederherstellen), oder Drive listet gerade nicht alle auf. Nichts wurde synchronisiert, hier hat sich nichts geändert. Es wird erneut versucht.",
+    "sharedFailDriveNoVersions": "Google Drive zeigt keine Versionen dieser gemeinsamen Bibliothek, obwohl sie Aufnahmen hat; daher wurde nichts synchronisiert (eine neue Bibliothek hätte keins von beiden). Vielleicht listet Drive sie gerade nicht auf (es wird erneut versucht), oder sie liegen im Papierkorb von Drive (dort wiederherstellen). Wurden sie endgültig gelöscht, kann ein Gerät, das diese Bibliothek schon synchronisiert hatte, seine eigene Bibliothek hochladen.",
     "wbTitle": "Die gemeinsame Bibliothek ist zurückgefallen",
     "wbBody": "Die gemeinsame Bibliothek „{lib}“ hat jetzt Version {to} als neueste, aber dieses Gerät hatte schon Version {from} synchronisiert: Die Versionen nach {to} fehlen. Bis das behoben ist, synchronisiert ein Gerät mit einer späteren Version nicht, damit darauf nichts verloren geht oder überschrieben wird.",
     "wbDrive": "Falls jemand die Dateien der Bibliothek in den Papierkorb von Google Drive gelegt hat, stellen Sie sie besser dort wieder her: Dann ist alles wie vorher.",
@@ -17086,6 +17091,7 @@ const STRINGS = {
     "sharedFailServer": "共享曲库的服务器返回了错误（{code}）。稍后会再试。",
     "sharedFailWentBack": "共享曲库的服务器说它最新的版本是 {to}，但本设备已经有版本 {from}：服务器出了问题。没有同步任何内容，这里也没有任何改动。稍后会再试。",
     "sharedFailWentBackDrive": "Google 云端硬盘显示共享曲库最新的版本是 {to}，但本设备已经有版本 {from}。曲库的部分文件可能在云端硬盘的回收站里（请从那里恢复），也可能是云端硬盘此刻没有列出全部文件。没有同步任何内容，这里也没有任何改动。稍后会再试。",
+    "sharedFailDriveNoVersions": "Google 云端硬盘没有列出这个共享曲库的任何版本，但它有录音，因此没有同步任何内容（新的曲库两者都不会有）。可能是云端硬盘此刻没有列出它们（稍后会再试），也可能它们在云端硬盘的回收站里（请从那里恢复）。如果已被永久删除，曾经同步过这个曲库的设备可以把自己的曲库上传。",
     "wbTitle": "共享曲库回退了",
     "wbBody": "共享曲库“{lib}”现在最新的版本是 {to}，但本设备已经同步过版本 {from}：{to} 之后的版本都不见了。在解决之前，拥有更新版本的设备不会同步，因此它上面的内容不会丢失或被覆盖。",
     "wbDrive": "如果有人把曲库的文件放进了 Google 云端硬盘的回收站，请改为从那里恢复：这样一切都会恢复原样。",
@@ -19292,6 +19298,7 @@ const STRINGS = {
     "sharedFailServer": "Máy chủ của thư viện dùng chung trả về lỗi ({code}). Sẽ thử lại sau.",
     "sharedFailWentBack": "Máy chủ của thư viện dùng chung báo phiên bản mới nhất là {to}, nhưng thiết bị này đã có phiên bản {from}: máy chủ đang có vấn đề. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
     "sharedFailWentBackDrive": "Google Drive cho thấy phiên bản {to} là mới nhất của thư viện dùng chung, nhưng thiết bị này đã có phiên bản {from}. Có thể một số tệp của thư viện đang nằm trong thùng rác của Drive (hãy khôi phục từ đó), hoặc lúc này Drive chưa liệt kê đủ. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
+    "sharedFailDriveNoVersions": "Google Drive không liệt kê phiên bản nào của thư viện dùng chung này, dù nó có bản ghi âm, nên chưa đồng bộ gì (một thư viện mới sẽ không có cả hai). Có thể lúc này Drive chưa liệt kê chúng (sẽ thử lại), hoặc chúng nằm trong thùng rác của Drive (hãy khôi phục từ đó). Nếu chúng đã bị xóa vĩnh viễn, một thiết bị đã từng đồng bộ thư viện này có thể đưa thư viện của nó lên.",
     "wbTitle": "Thư viện dùng chung đã bị lùi lại",
     "wbBody": "Thư viện dùng chung “{lib}” giờ có phiên bản {to} là mới nhất, nhưng thiết bị này đã đồng bộ phiên bản {from}: các phiên bản sau {to} đã mất. Cho đến khi được khắc phục, thiết bị nào có phiên bản mới hơn sẽ không đồng bộ, nên không có gì trên đó bị mất hay bị ghi đè.",
     "wbDrive": "Nếu ai đó đã bỏ các tệp của thư viện vào thùng rác của Google Drive, hãy khôi phục từ đó: khi ấy mọi thứ sẽ như cũ.",
@@ -21498,6 +21505,7 @@ const STRINGS = {
     "sharedFailServer": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης απάντησε με σφάλμα ({code}). Θα γίνει νέα προσπάθεια.",
     "sharedFailWentBack": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης λέει ότι η νεότερη έκδοσή του είναι η {to}, αλλά αυτή η συσκευή είχε ήδη την {from}: κάτι δεν πάει καλά στον διακομιστή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
     "sharedFailWentBackDrive": "Το Google Drive δείχνει την έκδοση {to} ως τη νεότερη της κοινόχρηστης βιβλιοθήκης, αλλά αυτή η συσκευή είχε ήδη την {from}. Ίσως κάποια αρχεία της βιβλιοθήκης είναι στον κάδο του Drive (επαναφέρετέ τα από εκεί) ή το Drive δεν τα εμφανίζει όλα αυτή τη στιγμή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
+    "sharedFailDriveNoVersions": "Το Google Drive δεν δείχνει καμία έκδοση αυτής της κοινόχρηστης βιβλιοθήκης, αν και έχει ηχογραφήσεις, οπότε δεν συγχρονίστηκε τίποτα (μια νέα βιβλιοθήκη δεν θα είχε ούτε το ένα ούτε το άλλο). Ίσως το Drive δεν τις εμφανίζει αυτή τη στιγμή (θα γίνει νέα προσπάθεια) ή είναι στον κάδο του Drive (επαναφέρετέ τις από εκεί). Αν διαγράφηκαν οριστικά, μια συσκευή που είχε συγχρονίσει αυτή τη βιβλιοθήκη μπορεί να ανεβάσει τη δική της.",
     "wbTitle": "Η κοινή βιβλιοθήκη γύρισε πίσω",
     "wbBody": "Η κοινή βιβλιοθήκη «{lib}» έχει τώρα ως νεότερη την έκδοση {to}, αλλά αυτή η συσκευή είχε ήδη συγχρονίσει την {from}: οι εκδόσεις μετά την {to} χάθηκαν. Μέχρι να διορθωθεί, μια συσκευή που είχε νεότερη έκδοση δεν συγχρονίζει, οπότε τίποτα σε αυτήν δεν χάνεται ούτε αντικαθίσταται.",
     "wbDrive": "Αν κάποιος έβαλε τα αρχεία της βιβλιοθήκης στον κάδο του Google Drive, επαναφέρετέ τα καλύτερα από εκεί: τότε όλα γίνονται όπως ήταν.",
@@ -23704,6 +23712,7 @@ const STRINGS = {
     "sharedFailServer": "Il server della libreria condivisa ha risposto con un errore ({code}). Si riproverà.",
     "sharedFailWentBack": "Il server della libreria condivisa dice che la sua versione più recente è la {to}, ma questo dispositivo aveva già la {from}: qualcosa non va sul server. Non è stato sincronizzato nulla e qui non è cambiato nulla. Si riproverà.",
     "sharedFailWentBackDrive": "Google Drive indica la versione {to} come la più recente della libreria condivisa, ma questo dispositivo aveva già la {from}. Alcuni file della libreria potrebbero essere nel cestino di Drive (ripristinali da lì), oppure Drive in questo momento non li elenca tutti. Non è stato sincronizzato nulla e qui non è cambiato nulla. Riproverà.",
+    "sharedFailDriveNoVersions": "Google Drive non elenca nessuna versione di questa libreria condivisa, anche se ha delle registrazioni, quindi non è stato sincronizzato nulla (una libreria nuova non avrebbe né le une né le altre). Forse Drive in questo momento non le elenca (riproverà), oppure sono nel cestino di Drive (ripristinale da lì). Se sono state eliminate definitivamente, un dispositivo che aveva sincronizzato questa libreria può caricare la propria.",
     "wbTitle": "La libreria condivisa è tornata indietro",
     "wbBody": "La libreria condivisa «{lib}» ha ora la versione {to} come la più recente, ma questo dispositivo aveva già sincronizzato la {from}: le versioni dopo la {to} sono sparite. Finché non si rimedia, un dispositivo che aveva una versione successiva non sincronizza, così non perde nulla e nulla viene sovrascritto.",
     "wbDrive": "Se qualcuno ha messo i file della libreria nel cestino di Google Drive, ripristinali piuttosto da lì: così tutto torna com’era.",
@@ -50312,6 +50321,7 @@ function sharedFailText(err){
   // highest-numbered file in the library's state folder, so a version that
   // went back is files gone from Drive's list: put in Drive's trash, or a
   // list that's short just then (2.8.006; NOTES, Google Drive: what can go wrong).
+  if(err && err.driveNoVersions) return t("sharedFailDriveNoVersions");
   if(err && err.wentBack){ const cfg = sharedConfig(); return t(cfg && cfg.kind === "gdrive" ? "sharedFailWentBackDrive" : "sharedFailWentBack", {from: err.wentBack.from, to: err.wentBack.to}); }
   if(err && err.name === "TypeError") return t("sharedOffline"); // the request never got an answer
   const m = /\b([45]\d\d)\b/.exec(String(err && err.message || ""));
@@ -51154,10 +51164,10 @@ let sharedNotModified = 0;   // syncs answered "not modified" this session (test
 function sharedStateKey(cfg){ return cfg.kind === "gdrive" ? "gd:" + cfg.folderId : (cfg.url || "") + "|" + String(cfg.code || "").trim(); }
 async function sharedGetState(cfg, o){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
-  const res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
+  let res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
   const notModified = res.status === 304 && !!cached;
   if(!notModified && !res.ok) throw new Error("state " + res.status);
-  const version = notModified ? cached.version : parseInt(res.headers.get("X-Version") || "0", 10) || 0;
+  let version = notModified ? cached.version : parseInt(res.headers.get("X-Version") || "0", 10) || 0;
   // A shared library never goes back: a version is never changed or taken
   // away, and a roll-back is a new version (2.8.002). kr37's MacBook, 29 Nov
   // 2026 (report 2026-11-29-211719-bc7517): sync.php answered version 0 and
@@ -51171,6 +51181,9 @@ async function sharedGetState(cfg, o){
   // device still has from before.)
   let known = sharedBaseVersionKnown;
   if(known === null){ await sharedLoadBase(); known = sharedBaseVersionKnown || 0; }
+  // No versions, on Google Drive, to a device with no base yet (joining):
+  // a new library, or Drive's list empty just then? (2.8.009, sharedDriveEmptyCheck.)
+  if(version === 0 && !known && cfg.kind === "gdrive"){ res = await sharedDriveEmptyCheck(cfg, res); version = parseInt(res.headers.get("X-Version") || "0", 10) || 0; }
   if(known > 0 && version < known && !(o && o.allowBack)){
     const e = new Error("the shared library on the server went back from version " + known + " to " + version + (version ? "" : " (no versions at all)") + ": nothing synced");
     e.wentBack = {from: known, to: version};
@@ -51191,6 +51204,43 @@ async function sharedGetState(cfg, o){
   (doc.tracks || []).forEach(t=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete t[k]));
   sharedStateCache = version > 0 ? {key, version, doc: syncClone(doc), name} : null;
   return {version, doc, name};
+}
+/* ---- Joining a Google Drive library while Drive lists no versions (2.8.009) ----
+   NOTES, "Google Drive: what can go wrong"; kr37, 30 Nov 2026: "Yes,
+   please add that". To a device with no base yet, a library with no
+   versions is a new one: it sends its own library up as version 1. If
+   Drive's list of an existing library came back empty just then, that
+   version 1 would sit beside the real ones, and at the next sync the
+   device would find the real newest and take its own tracks for removed
+   elsewhere. So a second question: has the library any recordings or
+   artwork? A new one has neither, and goes ahead. One that has isn't
+   believed: Drive is asked again, three times in all, a few seconds
+   apart; if there are still no versions, nothing is synced, the sync says
+   why, and tries again at the next one. (Once a device has a base, the
+   check for a library that went back, 2.8.002, covers this.) The answer to
+   go on with is returned: the first, or the one that listed versions. */
+const DRIVE_EMPTY_LOOKS = 3, DRIVE_EMPTY_WAIT_MS = 3000;
+async function driveHasFiles(cfg){
+  const lib = await driveLibrary(cfg);
+  for(const folder of [lib.audio, lib.artwork]){
+    if(!folder) continue;
+    const q = new URLSearchParams({q: driveQuote(folder) + " in parents and trashed=false", fields: "files(id)", pageSize: "1", spaces: "drive"});
+    if(((await driveJson(cfg, "/drive/v3/files?" + q)).files || []).length) return true;
+  }
+  return false;
+}
+async function sharedDriveEmptyCheck(cfg, res){
+  if(!(await driveHasFiles(cfg))) return res;
+  for(let i = 1; i < DRIVE_EMPTY_LOOKS; i++){
+    await new Promise(r=> setTimeout(r, DRIVE_EMPTY_WAIT_MS));
+    const again = await sharedFetch(cfg, {op: "state"});
+    if(!again.ok) throw new Error("state " + again.status);
+    const v = parseInt(again.headers.get("X-Version") || "0", 10) || 0;
+    if(v > 0){ sharedLog("Google Drive listed no versions of this library at first, though it has recordings; looked again: version " + v); return again; }
+  }
+  const e = new Error("Google Drive lists no versions of this library, though it has recordings (asked " + DRIVE_EMPTY_LOOKS + " times): nothing synced");
+  e.driveNoVersions = true;
+  throw e;
 }
 // History: the versions kept, newest first ({version, time, size, by?, what?}).
 // The device's index of what each version changed: fetched once a version,

@@ -64,8 +64,8 @@ kr37's direction (29 Nov):
    happens").** Two fixes from it (the went-back message for Drive, and Free
    up space refusing a short list); then, with kr37's yes (30 Nov), two
    saves of one version on Drive (2.8.007) and a library that really went
-   back: put this device's library up (2.8.008). Still proposed: joining
-   while Drive's list is empty.
+   back: put this device's library up (2.8.008); and joining while Drive's
+   list is empty (2.8.009).
    As planned: **Google Drive's failure modes,** written down in NOTES with what
    happens in each: the version is the highest-numbered file in the
    library's state folder, so a listing that comes back empty or short

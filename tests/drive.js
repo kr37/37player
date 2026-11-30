@@ -9,6 +9,8 @@
 // deletes nothing (2.8.006). Two devices saving one version while Drive's
 // list is behind: both changes kept (2.8.007). Versions deleted for good:
 // it asks, and puts its library up after the version it had (2.8.008).
+// Joining while Drive lists no versions of a library with recordings: not
+// taken for a new one (2.8.009).
 //   node drive.js        (needs the app server from serve.sh on 8861)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), {spawn} = require('child_process');
@@ -340,6 +342,24 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     await C.evaluate(()=>{ const b = [...document.querySelectorAll('.modal button')].find(x=> x.textContent.trim() === 'Put this device’s library up as the newest'); if(b) b.click(); }); await sleep(2500); await waitIdle(C);
     const top2 = Math.max(...stateFiles().map(f=> parseInt(f.name, 10)));
     ok(top2 === had + 1 && await C.evaluate(()=> window.__dbg3.status().state) !== 'error', 'put up as version ' + top2 + ', after the ' + had + ' it had, and syncing again');
+    // Joining while Drive lists no versions (2.8.009): this device with no
+    // base again, and every version out of Drive's list (in its trash): the
+    // library has recordings, so that isn't taken for a new library.
+    await C.evaluate(()=> window.__shr.saveBase(null));
+    const libBefore = await names(C), countBefore = stateFiles().length;
+    stateFiles().forEach(f=> f.trashed = true);
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(1000); await waitIdle(C);
+    const noV = await C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message}));
+    const madeNow = [...g.files.values()].filter(f=> f.parents.join() === stateDir && /^\d{6}\.json/.test(f.name) && !f.trashed).length;
+    ok(noV.state === 'error' && /Google Drive lists no versions of this shared library, though it has recordings, so nothing was synced/.test(noV.message), 'joining while Drive lists no versions but the library has recordings: not taken for a new one (' + noV.message + ')');
+    ok(madeNow === 0 && await names(C) === libBefore, 'nothing sent up as a version 1, nothing changed here');
+    // Drive lists them again while it's still looking: it carries on.
+    const syncing = C.evaluate(()=> window.__dbg3.sync());
+    await sleep(2000);
+    [...g.files.values()].filter(f=> f.parents.join() === stateDir).forEach(f=> f.trashed = false);
+    await syncing; await sleep(1000); await waitIdle(C);
+    const back = await C.evaluate(()=> ({state: window.__dbg3.status().state, log: window.__sharedLog().filter(l=> /looked again: version/.test(l)).join(' | ')}));
+    ok(back.state !== 'error' && /looked again: version \d+/.test(back.log) && stateFiles().length === countBefore && await names(C) === libBefore, 'listed again while it looked: it carries on as usual (' + back.log + ')');
   } finally {
     console.log(fails ? fails + ' FAILED' : 'ALL OK');
     await b.close(); g.close(); php.kill();
