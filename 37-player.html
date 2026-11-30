@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.003">
+<meta name="app-version" content="2.8.004">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2962,10 +2962,10 @@ class FolderLibraryStore {
     catch(err){ if(!err || err.name !== "NotFoundError") throw err; }
     return names.map(n=> n.startsWith("/") ? n : store + "/" + n);
   }
-  async addOrphans(paths){
+  async addOrphans(paths, at){
     if(!paths.length) return;
-    const ledger = await this.readLedger(), now = Date.now();
-    paths.forEach(p=>{ if(!ledger[p]) ledger[p] = now; });
+    const ledger = await this.readLedger(), now = at || Date.now();
+    paths.forEach(p=>{ if(!ledger[p] || at) ledger[p] = now; });
     await writeWholeFile(this.own, "orphans.json", JSON.stringify(ledger));
   }
   async readLedger(){
@@ -2985,6 +2985,16 @@ class FolderLibraryStore {
         if(store === "state" && k === "root"){ gone = gone.concat(await this.removeRecord("state", WAVES_KEY)); this.wavesCache = null; } // the waveforms go with it
       }
       await this.addOrphans(gone);
+    });
+  }
+  // As del, its files onto the waiting list as already a day old, so the
+  // next tidy removes them (what Undo kept aside 36 hours: undoTrashPurge).
+  delOld(store, keys){
+    keys = Array.isArray(keys) ? keys : [keys];
+    return this.locked(async()=>{
+      let gone = [];
+      for(const k of keys) gone = gone.concat(await this.removeRecord(store, k));
+      await this.addOrphans(gone, Date.now() - FILES_GRACE_MS);
     });
   }
   // A record moved to a new key, its file left where it is: only its .json
@@ -3224,14 +3234,37 @@ class FolderLibraryStore {
     }
     return null;
   }
-  // Points a track's record at a recording findRecording found, without
-  // copying it, and takes it off the waiting list.
-  linkRecording(id, found, type, size){
+  // A track's artwork with nothing pointing at it (2.8.004; after the loss
+  // of 29 Nov every track's artwork was queued to download): in artwork/ by
+  // its ID ("<id>.<tag>.<ext>"); of several, the newest. {kind: "blob",
+  // name, size, type} or null. look: as findRecording's.
+  async findArtwork(id, look){
+    await this.open();
+    const dir = await this.sub("artwork");
+    if(!look.art){
+      look.art = new Map();
+      for await (const [name, h] of dir.entries()){
+        if(h.kind !== "file" || /\.json$/.test(name) || /\.(tmp|p37part)$/.test(name) || name.includes(".p37tmp-")) continue;
+        const k = name.split(".")[0];
+        if(!look.art.has(k)) look.art.set(k, []);
+        look.art.get(k).push(name);
+      }
+    }
+    let best = null;
+    for(const name of look.art.get(fileKeyOf(id)) || []){
+      try{ const f = await (await dir.getFileHandle(name)).getFile(); if(f.size && (!best || f.lastModified > best.at)) best = {kind: "blob", name, size: f.size, at: f.lastModified, type: ({jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", bmp: "image/bmp"})[(name.split(".").pop() || "").toLowerCase()] || ""}; }catch(err){}
+    }
+    return best;
+  }
+  // Points a track's record (audio or artwork) at a file findRecording or
+  // findArtwork found, without copying it, and takes it off the waiting list.
+  linkRecording(id, found, type, size, store){
+    store = store || "audio";
     return this.locked(async()=>{
       const blob = found.kind === "blob" ? {$blob: found.name, type: type || "", size} : {$path: found.path, type: type || "", size};
-      await writeWholeFile(await this.sub("audio"), fileKeyOf(id) + ".json", JSON.stringify({id, blob}));
-      this.noteRecording(id, blob); this.places = null;
-      const ledger = await this.readLedger(), k = found.kind === "blob" ? "audio/" + found.name : "/" + found.path;
+      await writeWholeFile(await this.sub(store), fileKeyOf(id) + ".json", JSON.stringify({id, blob}));
+      if(store === "audio"){ this.noteRecording(id, blob); this.places = null; }
+      const ledger = await this.readLedger(), k = found.kind === "blob" ? store + "/" + found.name : "/" + found.path;
       const hit = Object.keys(ledger).find(x=> x.toLowerCase() === k.toLowerCase());
       if(hit){ delete ledger[hit]; await writeWholeFile(this.own, "orphans.json", JSON.stringify(ledger)); }
     });
@@ -5671,11 +5704,12 @@ const STRINGS = {
     "undoFileAudio": "audio replaced",
     "undoFileArt": "artwork changed",
     "histThisDevice": "This device",
+    "undoFromShared": "from the shared library",
     "histStepsLabel": "This device, not yet synced",
     "histVersionsLabel": "Versions of the shared library",
     "histBeforeSteps": "Before these changes",
     "histSubtitleLocal": "“{name}”, the changes Undo has kept on this device",
-    "histOlderLocal": "Undo keeps the last {n} changes.",
+    "histOlderLocal": "Undo keeps the changes of the last 36 hours.",
     "histNoSteps": "Nothing to undo yet. Changes made on this device will be listed here.",
     "histOfflineNote": "The shared library can't be reached, so its versions aren't listed.",
     "histRbNowNoteLocal": "What this device has now.",
@@ -7857,11 +7891,12 @@ const STRINGS = {
     "undoFileAudio": "audio reemplazado",
     "undoFileArt": "carátula cambiada",
     "histThisDevice": "Este dispositivo",
+    "undoFromShared": "de la biblioteca compartida",
     "histStepsLabel": "Este dispositivo, aún sin sincronizar",
     "histVersionsLabel": "Versiones de la biblioteca compartida",
     "histBeforeSteps": "Antes de estos cambios",
     "histSubtitleLocal": "«{name}», los cambios que Deshacer ha guardado en este dispositivo",
-    "histOlderLocal": "Deshacer guarda los últimos {n} cambios.",
+    "histOlderLocal": "Deshacer guarda los cambios de las últimas 36 horas.",
     "histNoSteps": "Aún no hay nada que deshacer. Los cambios hechos en este dispositivo aparecerán aquí.",
     "histOfflineNote": "No se puede acceder a la biblioteca compartida, así que sus versiones no aparecen.",
     "histRbNowNoteLocal": "Lo que este dispositivo tiene ahora.",
@@ -10042,11 +10077,12 @@ const STRINGS = {
     "undoFileAudio": "audio remplacé",
     "undoFileArt": "pochette modifiée",
     "histThisDevice": "Cet appareil",
+    "undoFromShared": "de la bibliothèque partagée",
     "histStepsLabel": "Cet appareil, pas encore synchronisé",
     "histVersionsLabel": "Versions de la bibliothèque partagée",
     "histBeforeSteps": "Avant ces modifications",
     "histSubtitleLocal": "« {name} », les modifications qu'Annuler a gardées sur cet appareil",
-    "histOlderLocal": "Annuler garde les {n} dernières modifications.",
+    "histOlderLocal": "Annuler garde les modifications des 36 dernières heures.",
     "histNoSteps": "Rien à annuler pour l'instant. Les modifications faites sur cet appareil apparaîtront ici.",
     "histOfflineNote": "La bibliothèque partagée est inaccessible : ses versions ne sont pas affichées.",
     "histRbNowNoteLocal": "Ce que cet appareil contient maintenant.",
@@ -12227,11 +12263,12 @@ const STRINGS = {
     "undoFileAudio": "áudio substituído",
     "undoFileArt": "capa alterada",
     "histThisDevice": "Este dispositivo",
+    "undoFromShared": "da biblioteca compartilhada",
     "histStepsLabel": "Este dispositivo, ainda não sincronizado",
     "histVersionsLabel": "Versões da biblioteca compartilhada",
     "histBeforeSteps": "Antes destas alterações",
     "histSubtitleLocal": "“{name}”, as alterações que o Desfazer guardou neste dispositivo",
-    "histOlderLocal": "O Desfazer guarda as últimas {n} alterações.",
+    "histOlderLocal": "O Desfazer guarda as alterações das últimas 36 horas.",
     "histNoSteps": "Ainda não há nada para desfazer. As alterações feitas neste dispositivo aparecerão aqui.",
     "histOfflineNote": "Não foi possível acessar a biblioteca compartilhada, por isso suas versões não aparecem.",
     "histRbNowNoteLocal": "O que este dispositivo tem agora.",
@@ -14412,11 +14449,12 @@ const STRINGS = {
     "undoFileAudio": "Audio ersetzt",
     "undoFileArt": "Cover geändert",
     "histThisDevice": "Dieses Gerät",
+    "undoFromShared": "aus der gemeinsamen Bibliothek",
     "histStepsLabel": "Dieses Gerät, noch nicht synchronisiert",
     "histVersionsLabel": "Versionen der gemeinsamen Bibliothek",
     "histBeforeSteps": "Vor diesen Änderungen",
     "histSubtitleLocal": "„{name}“, die Änderungen, die Rückgängig auf diesem Gerät behalten hat",
-    "histOlderLocal": "Rückgängig behält die letzten {n} Änderungen.",
+    "histOlderLocal": "Rückgängig behält die Änderungen der letzten 36 Stunden.",
     "histNoSteps": "Noch nichts rückgängig zu machen. Änderungen auf diesem Gerät erscheinen hier.",
     "histOfflineNote": "Die gemeinsame Bibliothek ist nicht erreichbar, daher werden ihre Versionen nicht aufgeführt.",
     "histRbNowNoteLocal": "Was dieses Gerät jetzt enthält.",
@@ -16597,11 +16635,12 @@ const STRINGS = {
     "undoFileAudio": "已替换音频",
     "undoFileArt": "已更改封面",
     "histThisDevice": "此设备",
+    "undoFromShared": "来自共享资料库",
     "histStepsLabel": "此设备，尚未同步",
     "histVersionsLabel": "共享资料库的版本",
     "histBeforeSteps": "这些更改之前",
     "histSubtitleLocal": "“{name}”，撤销功能在此设备上保留的更改",
-    "histOlderLocal": "撤销功能保留最近 {n} 次更改。",
+    "histOlderLocal": "撤销功能保留最近 36 小时内的更改。",
     "histNoSteps": "还没有可撤销的内容。在此设备上所做的更改会列在这里。",
     "histOfflineNote": "无法连接共享资料库，因此没有列出它的版本。",
     "histRbNowNoteLocal": "此设备现在的内容。",
@@ -18782,11 +18821,12 @@ const STRINGS = {
     "undoFileAudio": "đã thay âm thanh",
     "undoFileArt": "đã đổi ảnh bìa",
     "histThisDevice": "Thiết bị này",
+    "undoFromShared": "từ thư viện dùng chung",
     "histStepsLabel": "Thiết bị này, chưa đồng bộ",
     "histVersionsLabel": "Các phiên bản của thư viện dùng chung",
     "histBeforeSteps": "Trước những thay đổi này",
     "histSubtitleLocal": "“{name}”, những thay đổi mà Hoàn tác còn giữ trên thiết bị này",
-    "histOlderLocal": "Hoàn tác giữ {n} thay đổi gần nhất.",
+    "histOlderLocal": "Hoàn tác giữ các thay đổi trong 36 giờ qua.",
     "histNoSteps": "Chưa có gì để hoàn tác. Những thay đổi thực hiện trên thiết bị này sẽ hiện ở đây.",
     "histOfflineNote": "Không kết nối được với thư viện dùng chung nên các phiên bản của nó không được liệt kê.",
     "histRbNowNoteLocal": "Những gì thiết bị này đang có.",
@@ -20967,11 +21007,12 @@ const STRINGS = {
     "undoFileAudio": "αντικαταστάθηκε ο ήχος",
     "undoFileArt": "άλλαξε το εξώφυλλο",
     "histThisDevice": "Αυτή η συσκευή",
+    "undoFromShared": "από την κοινόχρηστη βιβλιοθήκη",
     "histStepsLabel": "Αυτή η συσκευή, χωρίς συγχρονισμό ακόμη",
     "histVersionsLabel": "Εκδόσεις της κοινόχρηστης βιβλιοθήκης",
     "histBeforeSteps": "Πριν από αυτές τις αλλαγές",
     "histSubtitleLocal": "«{name}», οι αλλαγές που έχει κρατήσει η Αναίρεση σε αυτή τη συσκευή",
-    "histOlderLocal": "Η Αναίρεση κρατά τις τελευταίες {n} αλλαγές.",
+    "histOlderLocal": "Η Αναίρεση κρατά τις αλλαγές των τελευταίων 36 ωρών.",
     "histNoSteps": "Δεν υπάρχει ακόμη κάτι για αναίρεση. Οι αλλαγές που γίνονται σε αυτή τη συσκευή θα εμφανίζονται εδώ.",
     "histOfflineNote": "Η κοινόχρηστη βιβλιοθήκη δεν είναι προσβάσιμη, οπότε οι εκδόσεις της δεν εμφανίζονται.",
     "histRbNowNoteLocal": "Ό,τι έχει τώρα αυτή η συσκευή.",
@@ -23152,11 +23193,12 @@ const STRINGS = {
     "undoFileAudio": "audio sostituito",
     "undoFileArt": "copertina cambiata",
     "histThisDevice": "Questo dispositivo",
+    "undoFromShared": "dalla libreria condivisa",
     "histStepsLabel": "Questo dispositivo, non ancora sincronizzato",
     "histVersionsLabel": "Versioni della libreria condivisa",
     "histBeforeSteps": "Prima di queste modifiche",
     "histSubtitleLocal": "“{name}”, le modifiche che Annulla ha conservato su questo dispositivo",
-    "histOlderLocal": "Annulla conserva le ultime {n} modifiche.",
+    "histOlderLocal": "Annulla conserva le modifiche delle ultime 36 ore.",
     "histNoSteps": "Non c'è ancora nulla da annullare. Le modifiche fatte su questo dispositivo compariranno qui.",
     "histOfflineNote": "La libreria condivisa non è raggiungibile, quindi le sue versioni non sono elencate.",
     "histRbNowNoteLocal": "Ciò che questo dispositivo contiene adesso.",
@@ -25211,20 +25253,27 @@ async function doSaveState(){
 /* ===================== Undo and redo (1.4.084) =====================
    Every save that changes the library's tracks, playlists or folders can be
    undone: the change is kept as the records it touched, before and after
-   (the rows the review engine finds, syncReviewRows), up to UNDO_MAX steps,
-   in this library's own storage so they survive a reload. Saves within
-   UNDO_JOIN_MS of each other make one step.
-   Not a step: what arrives from the shared library (sharedApplyDoc) or
+   (the rows the review engine finds, syncReviewRows), for a rolling 36
+   hours however many there are (UNDO_KEEP_MS; 2.8.004, kr37: "drop the
+   count of how many steps", until then the last 30), in this library's own
+   storage so they survive a reload. Saves within UNDO_JOIN_MS of each other
+   make one step.
+   What a sync brings in is a step too (2.8.004, undoNoteReceived: after
+   the loss of 29 Nov, when a merge removed 2,790 tracks here and Undo had
+   nothing to undo), marked as from the shared library; not on a device that
+   chooses what it holds or only receives. Not a step: what arrives from
    another window, and undoing itself; each moves the starting point
    (undoRebase). Background work changes only a track's audio and artwork
    details (waveform, loudness, tags written into the file, a conversion),
    which are left out of the comparison, so it never makes a step either.
    Undoing puts back only what is still as the step left it: something
    changed since (on another device, say) stays, and Undo says so. Redo is
-   the same the other way. A track deleted by a step keeps its audio for a
-   day ("undotrash" records), so undoing brings the sound back too; in a
+   the same the other way. A track a step removes, by a delete here or by a
+   sync, keeps its recording and artwork where they are for the same 36
+   hours, and its waveform with them ("undotrash" records, undoTrashPut), so
+   undoing brings all of the track back (NOTES.md, "What a track is"); in a
    shared library a track whose audio isn't here comes from the server. */
-const UNDO_MAX = 30, UNDO_JOIN_MS = 1200, UNDO_TRASH_MS = 24 * 3600 * 1000;
+const UNDO_KEEP_MS = 36 * 3600 * 1000, UNDO_JOIN_MS = 1200, UNDO_TRASH_MS = UNDO_KEEP_MS;
 let undoStack = [], redoStack = [], undoBase = null, undoBaseStr = "", undoBaseObjs = new Map(), undoLoaded = false, undoSaveTimer = null;
 // The library as Undo compares it: tracks without their audio and artwork
 // details or this device's own fields.
@@ -25263,12 +25312,22 @@ function undoMarkSynced(){
   if(any) undoPersist();
 }
 function undoRebase(){ undoBase = undoDoc(); undoBaseStr = JSON.stringify(undoBase); undoBaseObjs = new Map((root.library || []).map(t=> [t.id, t])); }
+// Steps older than 36 hours go (oldest first: the stack's bottom).
+function undoPrune(){
+  const cut = Date.now() - UNDO_KEEP_MS, n = undoStack.length + redoStack.length;
+  undoStack = undoStack.filter(st=> st.at >= cut); redoStack = redoStack.filter(st=> st.at >= cut);
+  return undoStack.length + redoStack.length !== n;
+}
+// A track as a step keeps it: without its waveform, which goes aside with
+// its recording (undoTrashPut), so the step stays small.
+function undoFullTrack(tr){ const c = syncClone(tr); delete c.peaks; return c; }
 async function undoInit(){
   try{ const r = await idbGet("state", "undo"); if(r && r.value){ undoStack = r.value.undo || []; redoStack = r.value.redo || []; } }catch(err){}
   undoRebase();
   undoLoaded = true;
+  if(undoPrune()) undoPersist();
   undoTrashPurge();
-  setInterval(undoTrashPurge, 3600 * 1000);
+  setInterval(()=>{ if(undoPrune()){ undoPersist(); updateUndoButtons(); } undoTrashPurge(); }, 3600 * 1000);
   updateUndoButtons();
 }
 function undoPersist(){
@@ -25287,12 +25346,12 @@ function undoNoteSaved(){
   const {rows} = syncReviewRows(undoBase, undoBase, now);
   stampTrackDates(rows);
   const full = {};
-  rows.forEach(r=>{ if(r.kind === "track" && !r.r){ const tr = (undoBaseObjs.get(r.id)); if(tr) full[r.id] = syncClone(tr); } });
+  rows.forEach(r=>{ if(r.kind === "track" && !r.r){ const tr = (undoBaseObjs.get(r.id)); if(tr) full[r.id] = undoFullTrack(tr); } });
   undoRebase();
   if(!rows.length && !files.length) return;
   const changes = rows.map(r=> ({key: r.key, kind: r.kind, id: r.id, before: r.l || null, after: r.r || null}));
   const last = undoStack[undoStack.length - 1];
-  if(last && !redoStack.length && Date.now() - last.at < UNDO_JOIN_MS){
+  if(last && !last.received && !redoStack.length && Date.now() - last.at < UNDO_JOIN_MS){
     // One step: the first "before" and the latest "after" of each record.
     const byKey = new Map(last.changes.map(c=> [c.key, c]));
     changes.forEach(c=>{ const o = byKey.get(c.key); if(o) o.after = c.after; else { last.changes.push(c); byKey.set(c.key, c); } });
@@ -25304,10 +25363,29 @@ function undoNoteSaved(){
     if(!last.changes.length && !(last.files || []).length) undoStack.pop();
   } else {
     undoStack.push(files.length ? {at: Date.now(), changes, full, files} : {at: Date.now(), changes, full});
-    if(undoStack.length > UNDO_MAX) undoStack.shift();
+    undoPrune();
   }
   undoOldOk = false;
   redoStack = [];
+  undoPersist();
+  updateUndoButtons();
+}
+// What a sync just applied here, as a step (2.8.004; report
+// 2026-11-29-211719-bc7517). It's in the shared library already (synced);
+// undoing it is a change of this device's, sent on as any other. Redo is
+// kept: each record is checked as it's redone.
+function undoNoteReceived(){
+  if(!undoLoaded || !undoBase) return;
+  const now = undoDoc();
+  if(JSON.stringify(now) === undoBaseStr){ undoRebase(); return; }
+  const {rows} = syncReviewRows(undoBase, undoBase, now);
+  const full = {};
+  rows.forEach(r=>{ if(r.kind === "track" && !r.r){ const tr = undoBaseObjs.get(r.id); if(tr) full[r.id] = undoFullTrack(tr); } });
+  undoRebase();
+  if(!rows.length) return;
+  undoStack.push({at: Date.now(), changes: rows.map(r=> ({key: r.key, kind: r.kind, id: r.id, before: r.l || null, after: r.r || null})), full, synced: true, received: true});
+  undoPrune();
+  undoOldOk = false;
   undoPersist();
   updateUndoButtons();
 }
@@ -25330,7 +25408,8 @@ function undoLabel(step){
   const words = step.changes.length ? [histSummaryText(w)] : [];
   if((step.files || []).some(f=> f.kind === "audio")) words.push(t("undoFileAudio"));
   if((step.files || []).some(f=> f.kind === "art")) words.push(t("undoFileArt"));
-  return words.length ? words.join(" · ") : histSummaryText(w);
+  const text = words.length ? words.join(" · ") : histSummaryText(w);
+  return step.received ? text + " (" + t("undoFromShared") + ")" : text;
 }
 // What applying a step to a document gives, without touching the library:
 // the tracks' fields (T), the folders and playlists (N, tree), how much had
@@ -25408,7 +25487,7 @@ async function undoApply(step, dir){
   undoRebase();
   let keptFiles = 0;
   for(const f of (step.files || [])){ if(!(await undoFileSwap(f))) keptFiles++; }
-  for(const id of removed) await undoTrashPut(id);
+  for(const id of removed) await undoTrashPut(id, objs.get(id));
   const cfg = sharedConfig();
   for(const id of restored){
     if(await undoTrashTake(id)) continue;
@@ -25527,33 +25606,69 @@ function updateUndoButtons(){
   r.title = redoStack.length ? t("redoTitle", {what: undoLabel(redoStack[redoStack.length - 1])}) : t("redoNothing");
   u.setAttribute("aria-label", u.title); r.setAttribute("aria-label", r.title);
 }
-// Audio of deleted tracks, kept a day for Undo: "undotrash:<time>:<id>".
-async function undoTrashPut(id){
+// A removed track's recording, artwork and waveform, kept for Undo for 36
+// hours: "undotrash:<time>:<id>". Since 2.8.004 the recording and artwork
+// stay where they are, their records too, and the mark says so ({kept:
+// true}, with the revisions they were and the waveform); until then they
+// were copied into the mark and their records deleted (in a folder library
+// that copied every recording: fine for a few, not for a sync's thousands).
+// The mark keeps them out of Library cleanup's "audio with no track"
+// (orphanAudioIds), and the shared library's tracks that come back to this
+// device use them (sharedLinkKeptRecordings). After 36 hours the purge
+// removes them, unless the track is back.
+async function undoTrashPut(id, track){
   try{
-    const audio = await idbGet("audio", id), art = await idbGet("artwork", id);
-    if(audio || art) await idbPut("state", {key: "undotrash:" + Date.now() + ":" + id, id, audio: audio || null, art: art || null});
-  }catch(err){ console.warn("Couldn't keep the audio for Undo:", err); }
-  try{ await idbDelete("audio", id); }catch(err){}
-  try{ await idbDelete("artwork", id); }catch(err){}
+    const tr = track || findLibraryTrack(id) || {};
+    await idbPut("state", {key: "undotrash:" + Date.now() + ":" + id, id, kept: true, audioRev: tr.audioRev || null, artRev: tr.artRev || null, hasArtwork: !!tr.hasArtwork, fileSize: tr.fileSize || 0, peaks: tr.peaks && tr.peaks.length ? tr.peaks : null});
+  }catch(err){ console.warn("Couldn't keep the track for Undo:", err); }
 }
 async function undoTrashKeys(){
   return libStore.keys("state", "undotrash:");
 }
+// The tracks whose files are kept aside now, by id.
+async function undoKeptIds(){
+  try{ return new Set((await undoTrashKeys()).map(k=> String(k).split(":")[2]).filter(Boolean)); }catch(err){ return new Set(); }
+}
+// A track's mark ("undotrash:<time>:<id>", not a replaced file's, which has
+// more after the id), the newest.
+async function undoTrashMark(id){
+  const key = (await undoTrashKeys()).filter(k=>{ const p = String(k).split(":"); return p.length === 3 && p[2] === id; }).pop();
+  return key ? {key, rec: await idbGet("state", key).catch(()=> null)} : null;
+}
 async function undoTrashTake(id){
   try{
-    const key = (await undoTrashKeys()).filter(k=> String(k).endsWith(":" + id)).pop();
-    if(!key) return false;
-    const rec = await idbGet("state", key);
-    if(rec && rec.audio) await idbPut("audio", rec.audio);
-    if(rec && rec.art) await idbPut("artwork", rec.art);
-    await idbDelete("state", key);
-    return !!(rec && rec.audio);
+    const m = await undoTrashMark(id);
+    if(!m || !m.rec) return false;
+    const rec = m.rec;
+    let has;
+    if(rec.kept) has = !!(await idbGet("audio", id).catch(()=> null)); // where it was all along
+    else {
+      if(rec.audio) await idbPut("audio", rec.audio);
+      if(rec.art) await idbPut("artwork", rec.art);
+      has = !!rec.audio;
+    }
+    const tr = findLibraryTrack(id);
+    if(tr && rec.peaks && !(tr.peaks && tr.peaks.length)) tr.peaks = rec.peaks;
+    await idbDelete("state", m.key);
+    return has;
   }catch(err){ return false; }
 }
 async function undoTrashPurge(){
   try{
     const old = (await undoTrashKeys()).filter(k=> Date.now() - (+String(k).split(":")[1] || 0) > UNDO_TRASH_MS);
-    if(old.length) await idbDeleteMany("state", old);
+    if(!old.length) return;
+    const here = new Set((root.library || []).map(t=> t.id));
+    for(const key of old){
+      const parts = String(key).split(":"), id = parts[2];
+      const rec = parts.length === 3 ? await idbGet("state", key).catch(()=> null) : null;
+      // Its 36 hours are over: the recording, its kept original and its
+      // artwork go, unless the track came back. (In a folder, onto the
+      // waiting list as already a day old: the next tidy removes them.)
+      if(rec && rec.kept && id && !here.has(id)){
+        for(const [store, ks] of [["audio", [id, ORIGINAL_KEY_PREFIX + id]], ["artwork", [id]]]){ try{ await (libStore.delOld ? libStore.delOld(store, ks) : libStore.del(store, ks)); }catch(err){} }
+      }
+      await idbDelete("state", key).catch(()=>{});
+    }
   }catch(err){}
 }
 // A long press on Undo, or a right-click, opens History (kr37, 14 Nov 2026).
@@ -38379,6 +38494,7 @@ async function deleteLibraryTracks(trackIds, opts){
   const pcfg = typeof sharedConfig === "function" ? sharedConfig() : null;
   if(tidied.length && pcfg && pcfg.partial && (pcfg.deleteEverywhere || []).some(id=> idSet.has(id)))
     pcfg.deleteEverywhere = [...new Set([...pcfg.deleteEverywhere, ...tidied])];
+  const goneTracks = new Map(root.library.filter(t=> idSet.has(t.id)).map(t=> [t.id, t])); // for Undo: their waveforms and revisions
   root.library = root.library.filter(t=>!idSet.has(t.id));
   reconcilePlaybackAfterTreeChange();
   // Deleted tracks obviously can't stay selected, but the artist/album you were
@@ -38387,15 +38503,15 @@ async function deleteLibraryTracks(trackIds, opts){
   libSelectedTracks.clear();
   if(opts.clearArtists) libSelectedArtists.clear();
   if(opts.clearAlbums) libSelectedAlbums.clear();
-  // The screen shows them gone at once; putting their audio aside (kept a
-  // day, so Undo can bring it back: undoTrashPut) and the save follow, one
+  // The screen shows them gone at once; putting their audio aside (kept 36
+  // hours, so Undo can bring it back: undoTrashPut) and the save follow, one
   // track at a time, in afterDialog (2.5.031: until then the dialog closed
   // and the tracks stayed on screen until all of it had finished). Everything
   // above runs before this function's first await, so a caller that doesn't
   // wait for it can redraw its own list straight away.
   refreshCurrentView();
   return afterDialog("bgDeleting", "bgDeleteFailed", async ()=>{
-    for(const id of trackIds) await undoTrashPut(id);
+    for(const id of trackIds) await undoTrashPut(id, goneTracks.get(id));
     await saveState();
   });
 }
@@ -45225,8 +45341,8 @@ async function storedAudioIds(){
   return (await libStore.keys("audio")).filter(notOriginal);
 }
 async function orphanAudioIds(){
-  const have = new Set(root.library.map(tr=> tr.id));
-  return (await storedAudioIds()).filter(id=> !have.has(id));
+  const have = new Set(root.library.map(tr=> tr.id)), kept = await undoKeptIds(); // kept aside for Undo (36 hours) aren't orphans
+  return (await storedAudioIds()).filter(id=> !have.has(id) && !kept.has(id));
 }
 let libraryRecoveryOpen = false;
 async function openLibraryRecovery(){
@@ -51384,6 +51500,12 @@ async function sharedReconcileAudio(cfg, remoteDoc){
 // Standardize's notes) where the audio hasn't changed, fetches waveforms for
 // audio that's new or replaced, and queues those files for download.
 async function sharedApplyDoc(doc, cfg){
+  // What a sync brings in is an Undo step (2.8.004), not on a device that
+  // chooses what it holds (what leaves it is still in the shared library)
+  // or only receives (it never sends what it undoes). This device's own
+  // change not yet a step is made one first, on its own.
+  const asStep = !!cfg && !cfg.partial && !cfg.receiveOnly;
+  if(asStep) undoNoteSaved();
   if(doc.policy) root.formatPolicy = syncClone(doc.policy); // the shared library's format settings
   root.backupKeepers = doc.keepers ? syncClone(doc.keepers) : null; // which devices back it up
   const localById = new Map(root.library.map(t=> [t.id, t]));
@@ -51421,19 +51543,25 @@ async function sharedApplyDoc(doc, cfg){
   needPeaks.forEach(t=>{ if(objectUrlCache[t.id]){ URL.revokeObjectURL(objectUrlCache[t.id]); delete objectUrlCache[t.id]; } });
   Object.keys(pending.art).forEach(id=>{ if(artworkUrlCache[id]){ URL.revokeObjectURL(artworkUrlCache[id]); } delete artworkUrlCache[id]; });
   snapshotPlayingOrder();
-  const goneIds = root.library.filter(t=> !keep.has(t.id)).map(t=> t.id);
+  const gone = root.library.filter(t=> !keep.has(t.id));
   root.library = tracks;
   root.tree = syncClone(doc.tree);
   migrateLegacyItemKinds(root.tree);
   reconcilePlaybackAfterTreeChange();
-  undoRebase(); // from the shared library: not this device's own step
+  if(asStep) undoNoteReceived(); else undoRebase();
   await saveState();
-  // Tracks no longer in this library (deleted elsewhere, or out of a partial
-  // device's part): their audio goes too.
-  for(const id of goneIds){
-    try{ await idbDelete("audio", id); }catch(err){}
-    try{ await idbDelete("artwork", id); }catch(err){}
-    if(objectUrlCache[id]){ URL.revokeObjectURL(objectUrlCache[id]); delete objectUrlCache[id]; }
+  // Tracks no longer in this library (deleted elsewhere): their recording,
+  // artwork and waveform kept aside for Undo, as a delete's are (2.8.004;
+  // until then deleted at once, so the loss of 29 Nov left nothing to bring
+  // back). Out of a partial device's part, they go at once, as before: the
+  // shared library still has them.
+  for(const tr of gone){
+    if(asStep) await undoTrashPut(tr.id, tr);
+    else {
+      try{ await idbDelete("audio", tr.id); }catch(err){}
+      try{ await idbDelete("artwork", tr.id); }catch(err){}
+    }
+    if(objectUrlCache[tr.id]){ URL.revokeObjectURL(objectUrlCache[tr.id]); delete objectUrlCache[tr.id]; }
   }
   redrawSoon();
 }
@@ -51681,32 +51809,59 @@ async function sharedQueueAbsentAudio(doc, sure){
   });
   if(n){ await sharedSavePending(); sharedLog(n + " tracks here have no audio: fetching them from the shared library"); }
 }
-// Before downloading: in a library kept as a folder, recordings already
-// there with nothing pointing at them are pointed at again, not downloaded
-// (2.8.003; FolderLibraryStore.findRecording says why). Only of exactly the
-// size the track's details say. Returns how many.
+// Before downloading, a track's files already on this device are used
+// (2.8.003, 2.8.004): what Undo kept aside when it was removed here (its
+// mark says which revisions; any library), and, in a library kept as a
+// folder, a recording or artwork with nothing pointing at it
+// (FolderLibraryStore.findRecording, findArtwork; a recording only of
+// exactly the size the track's details say). The log says how many, and
+// names a few recordings it couldn't place. Returns how many files.
 async function sharedLinkKeptRecordings(pending){
-  if(!(libStore instanceof FolderLibraryStore) || !libStore.findRecording) return 0;
-  const look = {}, t0 = Date.now();
-  let n = 0;
-  for(const id of Object.keys(pending.audio)){
-    const tr = findLibraryTrack(id);
-    if(!tr || !(tr.fileSize > 0)) continue;
-    try{
-      if(await idbGet("audio", id)) continue; // it has one: not this case
-      const ext = "." + (trackExt(tr) || "mp3").toLowerCase();
-      const found = await libStore.findRecording(id, tr.fileSize, ext, look);
-      if(!found) continue;
-      await libStore.linkRecording(id, found, DISK_TYPES[ext.slice(1)] || "", tr.fileSize);
-      delete pending.audio[id]; n++;
-    }catch(err){ console.warn("Looking for a track's recording in the folder:", err); }
+  const folder = libStore instanceof FolderLibraryStore && !!libStore.findRecording;
+  const look = {}, t0 = Date.now(), misses = [];
+  let kept = null, nAudio = 0, nArt = 0;
+  try{ kept = await undoKeptIds(); }catch(err){ kept = new Set(); }
+  for(const kind of ["audio", "art"]){
+    for(const id of Object.keys(kind === "audio" ? pending.audio : pending.art)){
+      const tr = findLibraryTrack(id);
+      if(!tr) continue;
+      const store = kind === "audio" ? "audio" : "artwork", rev = kind === "audio" ? pending.audio[id] : pending.art[id];
+      try{
+        // Kept aside by Undo, as it was: used again.
+        if(kept.has(id)){
+          const m = await undoTrashMark(id), had = await idbGet(store, id).catch(()=> null);
+          if(m && m.rec && m.rec.kept && had && sharedRev(kind === "audio" ? m.rec.audioRev : m.rec.artRev) === rev){
+            if(kind === "audio" && m.rec.peaks && !(tr.peaks && tr.peaks.length)) tr.peaks = m.rec.peaks;
+            if(kind === "audio") delete pending.audio[id]; else delete pending.art[id];
+            kind === "audio" ? nAudio++ : nArt++;
+            continue;
+          }
+        }
+        if(!folder) continue;
+        if(await idbGet(store, id)) continue; // it has one: a new revision is coming
+        if(kind === "audio"){
+          if(!(tr.fileSize > 0)) continue;
+          const ext = "." + (trackExt(tr) || "mp3").toLowerCase();
+          const found = await libStore.findRecording(id, tr.fileSize, ext, look);
+          if(!found){ if(misses.length < 5) misses.push("“" + (tr.name || id) + "” (" + (libStore.opts.recordingPath && libStore.opts.recordingPath(id) || id) + ext + ", " + fmtBytes(tr.fileSize) + ")"); continue; }
+          await libStore.linkRecording(id, found, DISK_TYPES[ext.slice(1)] || "", tr.fileSize);
+          delete pending.audio[id]; nAudio++;
+        } else {
+          const found = await libStore.findArtwork(id, look);
+          if(!found) continue;
+          await libStore.linkRecording(id, found, found.type, found.size, "artwork");
+          delete pending.art[id]; nArt++;
+        }
+      }catch(err){ console.warn("Looking for a track's file on this device:", err); }
+    }
   }
-  if(n){
-    sharedLog(n + " recording" + (n === 1 ? " was" : "s were") + " already in this library's folder: used again, not downloaded (" + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
+  if(nAudio || nArt){
+    sharedLog((nAudio ? nAudio + " recording" + (nAudio === 1 ? "" : "s") : "") + (nAudio && nArt ? " and " : "") + (nArt ? nArt + " artwork" : "") + " already on this device: used again, not downloaded (" + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
     if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
     refreshCurrentView();
   }
-  return n;
+  if(misses.length) sharedLog("not found in this library's folder, so downloaded: " + misses.join(", ") + (misses.length === 5 ? " and others" : ""));
+  return nAudio + nArt;
 }
 function sharedSameAudio(localTrack, docTrack){
   if(!localTrack || !docTrack) return false;
@@ -51736,7 +51891,7 @@ async function sharedDownloadPendingHere(cfg){
   try{
     const pending = await sharedLoadPending();
     await sharedDropStalePieces(pending);
-    if(Object.keys(pending.audio).length && await sharedLinkKeptRecordings(pending)) await sharedSavePending();
+    if((Object.keys(pending.audio).length || Object.keys(pending.art).length) && await sharedLinkKeptRecordings(pending)) await sharedSavePending();
     const wanted = [...Object.keys(pending.audio).map(id=> ["audio", id]), ...Object.keys(pending.art).map(id=> ["art", id])];
     if(!wanted.length){ sharedSetStatus({arriving: 0, storeFull: false}); return; }
     const res = await sharedFetch(cfg, {op: "list"});
@@ -52762,9 +52917,11 @@ const HIST_BEFORE = -1000000;
 function histStepEntries(st){
   if(st.cfg.receiveOnly) return [];
   let first = undoStack.length;
-  while(first > 0 && (st.local || !undoStack[first - 1].synced)) first--;
+  // Every step when the shared library can't be reached, or has gone back
+  // (2.8.004: this device's 36 hours are then all there is to go back to).
+  while(first > 0 && (st.local || st.offline || !undoStack[first - 1].synced)) first--;
   const out = [];
-  for(let i = undoStack.length - 1; i >= first; i--) out.push({version: -(i + 1), time: undoStack[i].at, by: st.local ? "" : t("histThisDevice"), text: undoLabel(undoStack[i]), step: true, undo: undoStack.length - 1 - i});
+  for(let i = undoStack.length - 1; i >= first; i--) out.push({version: -(i + 1), time: undoStack[i].at, by: undoStack[i].received ? t("undoFromShared") : st.local ? "" : t("histThisDevice"), text: undoLabel(undoStack[i]), step: true, undo: undoStack.length - 1 - i});
   if(out.length) out.push({version: HIST_BEFORE, time: undoStack[first].at - 1, by: "", text: t("histBeforeSteps"), step: true, before: true, undo: undoStack.length - first});
   return out;
 }
@@ -52869,7 +53026,7 @@ function renderSharedHistory(){
       <span class="hist-point-top"><span class="hist-point-time">${escapeHtmlText(p.before ? "" : histTime(p.time))}${i === 0 ? ` <span class="hist-now">${escapeHtmlText(t("histNow"))}</span>` : ""}</span><span class="hist-point-by">${escapeHtmlText(p.by || "")}</span></span>
       <span class="hist-point-what">${escapeHtmlText(p.step ? p.text : histSummaryText(p.what))}</span></button>`;
   });
-  listHtml += `<p class="hist-older">${escapeHtmlText(!hasVersions ? (st.offline ? t("histOfflineNote") : t("histOlderLocal", {n: UNDO_MAX})) : st.cfg.kind === "gdrive" ? t("histOlderDrive") : t("histOlder", {days: 30}))}</p>`;
+  listHtml += `<p class="hist-older">${escapeHtmlText(!hasVersions ? (st.offline ? t("histOfflineNote") : t("histOlderLocal")) : st.cfg.kind === "gdrive" ? t("histOlderDrive") : t("histOlder", {days: 30}))}</p>`;
   const at = st.list.findIndex(x=> x.version === st.sel);
   const main = rollTab ? histRollMainHtml(st, sel, isNow) : histBringMainHtml(st);
   // Two tabs (kr37, 14 Nov 2026: Undo on this device is part of Roll

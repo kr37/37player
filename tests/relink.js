@@ -4,7 +4,9 @@
 // library, their records with them; their recordings stayed in the folder,
 // on the waiting list to be tidied a day later. Once the server was put
 // right, the tracks came back from the shared library, and every recording
-// would have been downloaded again, over a phone's hotspot. Here, through
+// would have been downloaded again, over a phone's hotspot. (Since 2.8.004
+// a sync's removal keeps the records aside 36 hours, for Undo: undosync.js;
+// this is for the files of a loss without them.) Here, through
 // the tests' stand-in shell: a library of 4 tracks (two with the same
 // name, so one is "… (2)"), joined; then the same loss: the shared list
 // with only one of them applied here, the tracks gone, the records too;
@@ -60,6 +62,8 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
     small.tracks = small.tracks.filter(t=> t.id === keep);
     (function w(a){ (a || []).forEach(n=>{ if(n.items) n.items = n.items.filter(it=> it.kind !== 'track' || it.refId === keep); if(n.children) w(n.children); }); })(small.tree);
     await window.__shr.apply(small);
+    // As it was before 2.8.004: the removed tracks' records deleted at once (now they're kept aside 36 hours).
+    await window.__shr.dropKept(full.tracks.map(t=> t.id).filter(id=> id !== keep));
     await window.__shr.saveBase({version: base.version, doc: small}); // as the Mac's: its own small list, agreed
   }, keep);
   const gone = await p.evaluate(async()=> ({n: window.__dbg.getRoot().library.length, ledger: Object.keys(await window.__shr.ledger() || {})}));
@@ -93,7 +97,7 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   }, keep);
   ok(after.tracks.length === 4 && after.tracks.every(t=> t.has || (!movedOk && t.name === 'Dedication')), 'the 3 tracks come back, each with its own recording, at its readable path or by its ID in audio/ (' + JSON.stringify(after.tracks) + ', ' + movedTo.to + ')');
   ok(downloads.length === 0, 'nothing downloaded (' + JSON.stringify(downloads) + ')');
-  ok(new RegExp((movedOk ? 3 : 2) + " recordings were already in this library's folder: used again, not downloaded").test(after.log), 'the sync log says so');
+  ok(new RegExp((movedOk ? 3 : 2) + " recordings( and \\d+ artwork)? already on this device: used again, not downloaded").test(after.log), 'the sync log says so');
   const still = after.at.filter(x=> after.ledger.some(k=> k.toLowerCase() === x.toLowerCase()));
   ok(after.at.length === (movedOk ? 3 : 2) && !still.length, 'and the folder\'s tidy takes them off the waiting list (' + after.at.join(', ') + (still.length ? '; still on it: ' + still.join(', ') : '') + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();

@@ -34,7 +34,7 @@ kr37's direction (29 Nov):
    back to the newest version kept, keeps 1 GB free against uploads.
    Recordings already in a folder library are linked again, not downloaded.
 
-2. **Undo covers what a sync brings in, for a rolling 36 hours.**
+2. **Done (2.8.004). Undo covers what a sync brings in, for a rolling 36 hours.**
    - A change a sync applies here becomes an Undo step like any other,
      marked as from the shared library (History… → This device). Undoing it
      is a change of this device's, and syncs to the others, as any Undo.
@@ -43,10 +43,11 @@ kr37's direction (29 Nov):
    - A track a sync removes is put aside as a delete's is now, in a folder
      library and in a browser's: its recording and its artwork kept, and
      its entry's details, so that an Undo brings back all of it.
-   - Kept aside 36 hours (Undo's `UNDO_TRASH_MS` and the folder's tidy,
-     `FILES_GRACE_MS`, both from 24), then gone.
+   - Kept aside 36 hours (`UNDO_TRASH_MS`), where they are (no copies),
+     then gone at the folder's next tidy (`FILES_GRACE_MS` stays a day: it's
+     for what an interrupted write leaves).
 
-3. **Artwork brought back with the recording.** 2.8.003 links recordings
+3. **Done (2.8.004). Artwork brought back with the recording.** 2.8.003 links recordings
    found in the folder again; artwork the same way (on the Mac, every
    track's artwork was queued to download). Its log names a few it
    couldn't place, and why.

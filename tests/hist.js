@@ -108,7 +108,9 @@ const versions = async ()=> JSON.parse(require('child_process').execSync(`curl -
   await A.evaluate(()=> window.__hist.open()); for(let i=0;i<120;i++){ await sleep(250); if(await A.$('.hist-point')) break; }
   const off = await A.evaluate(()=> ({points: [...document.querySelectorAll('.hist-point')].map(b=> b.innerText.replace(/\s+/g,' ').trim()), tabs: document.querySelectorAll('.hist-tabs .mode-tab').length, older: (document.querySelector('.hist-older') || {}).textContent || ''}));
   console.log('offline:', JSON.stringify(off));
-  ok(off.points.length === 2 && /This device/.test(off.points[0]) && /Before these changes/.test(off.points[1]) && off.tabs === 0 && /can't be reached/.test(off.older), 'offline, History lists only this device\'s unsynced change, and says the versions can\'t be reached');
+  // Every step this device has kept (2.8.004: its 36 hours are all there is to go back to), the newest first.
+  const nSteps = (await A.evaluate(()=> window.__undo.stacks())).undo;
+  ok(off.points.length === nSteps + 1 && /This device/.test(off.points[0]) && /Changed while offline|renamed|changed/i.test(off.points[0]) && /Before these changes/.test(off.points[off.points.length - 1]) && off.tabs === 0 && /can't be reached/.test(off.older), 'offline, History lists every step this device has kept (' + nSteps + '), its unsynced change first, and says the versions can\'t be reached');
   ok(await A.evaluate(()=> /Undo back to this/.test((document.getElementById('rbGo') || {}).textContent || '') && /only on this device so far/.test(document.querySelector('.rb-foot').innerText)), 'the button is Undo back to this, and the foot says it is only on this device');
   await A.evaluate(()=> document.getElementById('rbGo').click()); await sleep(1500);
   ok(!(await A.$('#historyPage')) && await trackName(A) === original, 'undone here: the track has its name back (' + await trackName(A) + ')');
