@@ -52,10 +52,13 @@ kr37's direction (29 Nov):
    track's artwork was queued to download). Its log names a few it
    couldn't place, and why.
 
-4. **A brake on big removals.** A sync that would remove more than 20
-   tracks, or a tenth of the library, stops and asks first, saying how many,
-   in which version, from which device; keep them here, or remove them.
-   (The threshold to confirm with kr37.)
+4. **Done (2.8.005). A brake on big removals.** A sync that would take more
+   than 20 tracks from a device, or 5 or more that are a tenth of its, stops
+   there and asks first (playlists: more than 10, or 3 or more that are half
+   of them), saying how many, which version took them and which device saved
+   it. Keep them, and put them back in the shared library; remove them here
+   too (an Undo step); or decide later (not syncing until then). A device
+   that holds part or only receives can't put them back: it says where to.
 
 5. **Google Drive's failure modes,** written down in NOTES with what
    happens in each: the version is the highest-numbered file in the

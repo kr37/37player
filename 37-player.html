@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.004">
+<meta name="app-version" content="2.8.005">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5928,6 +5928,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}” was moved to the Recycle Bin.",
     "sdLaterBtn": "Decide later (it won’t sync until then)",
     "sdHeldIndicator": "Not syncing",
+    "brakeTitle": "Remove {what} here too?",
+    "brakeBody": "The shared library “{lib}” no longer has {what} that this device has: version {version}{who} took them away. A sync never removes this many without asking, in case something went wrong rather than someone tidying up.",
+    "brakeWho": ", saved by “{device}” ({time}),",
+    "brakeNames": "Among them: {names}.",
+    "brakeUndoNote": "If you remove them, Undo can bring them back, whole, for 36 hours.",
+    "brakeCantKeepPartial": "This device holds only part of the shared library, so it can’t put them back itself. If they went by mistake, put them back with Undo or History on a device that holds all of it; this one then carries on by itself.",
+    "brakeCantKeepReceive": "This device only receives, so it can’t put them back itself. If they went by mistake, put them back with Undo or History on a device that sends its changes; this one then carries on by itself.",
+    "brakeKeepBtn": "Keep them, and put them back in the shared library",
+    "brakeRemoveBtn": "Remove them here too",
+    "brakeStatus": "Not syncing: version {version} of the shared library would remove {what} from this device. Press Sync now to choose.",
+    "brakeAnd": "{a} and {b}",
     "sharedJoinBtn": "Join",
     "sharedJoining": "Connecting…",
     "sharedJoiningNamed": "Joining “{name}”…",
@@ -8115,6 +8126,17 @@ const STRINGS = {
     "libTrashDoneWin": "«{name}» se movió a la Papelera de reciclaje.",
     "sdLaterBtn": "Decidir más tarde (no se sincroniza hasta entonces)",
     "sdHeldIndicator": "Sin sincronizar",
+    "brakeTitle": "¿Quitar {what} también aquí?",
+    "brakeBody": "La biblioteca compartida «{lib}» ya no tiene {what} que este dispositivo sí tiene: los quitó la versión {version}{who}. Una sincronización nunca quita tantos sin preguntar, por si algo salió mal y no es que alguien esté ordenando.",
+    "brakeWho": ", guardada por «{device}» ({time}),",
+    "brakeNames": "Entre ellos: {names}.",
+    "brakeUndoNote": "Si los quitas, Deshacer puede devolverlos, completos, durante 36 horas.",
+    "brakeCantKeepPartial": "Este dispositivo tiene solo una parte de la biblioteca compartida, así que no puede devolverlos por sí mismo. Si se fueron por error, devuélvelos con Deshacer o Historial en un dispositivo que la tenga entera; después este sigue solo.",
+    "brakeCantKeepReceive": "Este dispositivo solo recibe, así que no puede devolverlos por sí mismo. Si se fueron por error, devuélvelos con Deshacer o Historial en un dispositivo que envíe sus cambios; después este sigue solo.",
+    "brakeKeepBtn": "Conservarlos y devolverlos a la biblioteca compartida",
+    "brakeRemoveBtn": "Quitarlos también aquí",
+    "brakeStatus": "Sin sincronizar: la versión {version} de la biblioteca compartida quitaría {what} de este dispositivo. Pulsa Sincronizar ahora para elegir.",
+    "brakeAnd": "{a} y {b}",
     "sharedJoinBtn": "Unirse",
     "sharedJoining": "Conectando…",
     "sharedJoiningNamed": "Uniéndose a «{name}»…",
@@ -10301,6 +10323,17 @@ const STRINGS = {
     "libTrashDoneWin": "« {name} » a été mis à la Corbeille.",
     "sdLaterBtn": "Décider plus tard (pas de synchronisation d’ici là)",
     "sdHeldIndicator": "Pas de synchronisation",
+    "brakeTitle": "Retirer {what} ici aussi ?",
+    "brakeBody": "La bibliothèque partagée « {lib} » n’a plus {what} que cet appareil possède : la version {version}{who} les a retirés. Une synchronisation n’en retire jamais autant sans demander, au cas où quelque chose aurait mal tourné plutôt que quelqu’un fasse du rangement.",
+    "brakeWho": ", enregistrée par « {device} » ({time}),",
+    "brakeNames": "Parmi eux : {names}.",
+    "brakeUndoNote": "Si vous les retirez, Annuler peut les ramener, entiers, pendant 36 heures.",
+    "brakeCantKeepPartial": "Cet appareil ne contient qu’une partie de la bibliothèque partagée : il ne peut pas les remettre lui-même. S’ils sont partis par erreur, remettez-les avec Annuler ou l’Historique sur un appareil qui la contient en entier ; celui-ci reprend ensuite tout seul.",
+    "brakeCantKeepReceive": "Cet appareil ne fait que recevoir : il ne peut pas les remettre lui-même. S’ils sont partis par erreur, remettez-les avec Annuler ou l’Historique sur un appareil qui envoie ses modifications ; celui-ci reprend ensuite tout seul.",
+    "brakeKeepBtn": "Les garder et les remettre dans la bibliothèque partagée",
+    "brakeRemoveBtn": "Les retirer ici aussi",
+    "brakeStatus": "Pas de synchronisation : la version {version} de la bibliothèque partagée retirerait {what} de cet appareil. Appuyez sur Synchroniser pour choisir.",
+    "brakeAnd": "{a} et {b}",
     "sharedJoinBtn": "Rejoindre",
     "sharedJoining": "Connexion…",
     "sharedJoiningNamed": "Connexion à « {name} »…",
@@ -12487,6 +12520,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}” foi movida para a Lixeira.",
     "sdLaterBtn": "Decidir mais tarde (não sincroniza até lá)",
     "sdHeldIndicator": "Sem sincronizar",
+    "brakeTitle": "Remover {what} aqui também?",
+    "brakeBody": "A biblioteca compartilhada “{lib}” não tem mais {what} que este dispositivo tem: a versão {version}{who} os removeu. Uma sincronização nunca remove tantos sem perguntar, caso algo tenha dado errado em vez de alguém estar arrumando.",
+    "brakeWho": ", salva por “{device}” ({time}),",
+    "brakeNames": "Entre eles: {names}.",
+    "brakeUndoNote": "Se você os remover, Desfazer pode trazê-los de volta, inteiros, por 36 horas.",
+    "brakeCantKeepPartial": "Este dispositivo guarda só uma parte da biblioteca compartilhada, então não pode devolvê-los sozinho. Se saíram por engano, devolva-os com Desfazer ou Histórico num dispositivo que a tenha inteira; depois este continua sozinho.",
+    "brakeCantKeepReceive": "Este dispositivo só recebe, então não pode devolvê-los sozinho. Se saíram por engano, devolva-os com Desfazer ou Histórico num dispositivo que envia suas mudanças; depois este continua sozinho.",
+    "brakeKeepBtn": "Mantê-los e devolvê-los à biblioteca compartilhada",
+    "brakeRemoveBtn": "Removê-los aqui também",
+    "brakeStatus": "Sem sincronizar: a versão {version} da biblioteca compartilhada removeria {what} deste dispositivo. Toque em Sincronizar agora para escolher.",
+    "brakeAnd": "{a} e {b}",
     "sharedJoinBtn": "Aderir",
     "sharedJoining": "A ligar…",
     "sharedJoiningNamed": "Entrando em “{name}”…",
@@ -14673,6 +14717,17 @@ const STRINGS = {
     "libTrashDoneWin": "„{name}“ liegt jetzt im Papierkorb.",
     "sdLaterBtn": "Später entscheiden (bis dahin keine Synchronisierung)",
     "sdHeldIndicator": "Keine Synchronisierung",
+    "brakeTitle": "{what} auch hier entfernen?",
+    "brakeBody": "In der gemeinsamen Bibliothek „{lib}“ fehlen jetzt {what}, die dieses Gerät noch hat: Version {version}{who} hat sie entfernt. Eine Synchronisierung entfernt nie so viele, ohne zu fragen – falls etwas schiefgegangen ist und nicht jemand aufräumt.",
+    "brakeWho": ", gespeichert von „{device}“ ({time}),",
+    "brakeNames": "Darunter: {names}.",
+    "brakeUndoNote": "Wenn Sie sie entfernen, kann Rückgängig sie 36 Stunden lang vollständig zurückholen.",
+    "brakeCantKeepPartial": "Dieses Gerät hat nur einen Teil der gemeinsamen Bibliothek und kann sie deshalb nicht selbst zurückbringen. Falls sie versehentlich verschwunden sind, holen Sie sie mit Rückgängig oder Verlauf auf einem Gerät zurück, das die ganze Bibliothek hat; dieses macht dann von selbst weiter.",
+    "brakeCantKeepReceive": "Dieses Gerät empfängt nur und kann sie deshalb nicht selbst zurückbringen. Falls sie versehentlich verschwunden sind, holen Sie sie mit Rückgängig oder Verlauf auf einem Gerät zurück, das seine Änderungen sendet; dieses macht dann von selbst weiter.",
+    "brakeKeepBtn": "Behalten und wieder in die gemeinsame Bibliothek stellen",
+    "brakeRemoveBtn": "Auch hier entfernen",
+    "brakeStatus": "Keine Synchronisierung: Version {version} der gemeinsamen Bibliothek würde {what} von diesem Gerät entfernen. „Jetzt abgleichen“ drücken, um zu wählen.",
+    "brakeAnd": "{a} und {b}",
     "sharedJoinBtn": "Beitreten",
     "sharedJoining": "Verbinde…",
     "sharedJoiningNamed": "„{name}“ wird beigetreten …",
@@ -16859,6 +16914,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}”已移到回收站。",
     "sdLaterBtn": "稍后决定（在此之前不同步）",
     "sdHeldIndicator": "未同步",
+    "brakeTitle": "也在这里删除{what}吗？",
+    "brakeBody": "共享曲库“{lib}”中已没有此设备上的{what}：是版本 {version}{who}删除的。同步从不会不经询问就删除这么多，以防是出了问题而不是有人在整理。",
+    "brakeWho": "（由“{device}”保存，{time}）",
+    "brakeNames": "其中包括：{names}。",
+    "brakeUndoNote": "如果删除，36 小时内可用“撤销”完整找回。",
+    "brakeCantKeepPartial": "此设备只保存共享曲库的一部分，无法自己把它们放回。如果是误删，请在保存完整资料库的设备上用“撤销”或“历史记录”放回；之后此设备会自行继续。",
+    "brakeCantKeepReceive": "此设备只接收，无法自己把它们放回。如果是误删，请在会发送更改的设备上用“撤销”或“历史记录”放回；之后此设备会自行继续。",
+    "brakeKeepBtn": "保留，并放回共享曲库",
+    "brakeRemoveBtn": "也在这里删除",
+    "brakeStatus": "未同步：共享曲库的版本 {version} 会从此设备删除{what}。按“立即同步”进行选择。",
+    "brakeAnd": "{a}和{b}",
     "sharedJoinBtn": "加入",
     "sharedJoining": "正在连接…",
     "sharedJoiningNamed": "正在加入“{name}”…",
@@ -19045,6 +19111,17 @@ const STRINGS = {
     "libTrashDoneWin": "Đã chuyển “{name}” vào Thùng rác.",
     "sdLaterBtn": "Quyết định sau (chưa đồng bộ cho đến lúc đó)",
     "sdHeldIndicator": "Chưa đồng bộ",
+    "brakeTitle": "Cũng xóa {what} ở đây?",
+    "brakeBody": "Thư viện dùng chung “{lib}” không còn {what} mà thiết bị này đang có: phiên bản {version}{who} đã xóa chúng. Đồng bộ không bao giờ xóa nhiều như vậy mà không hỏi, phòng khi có sự cố chứ không phải ai đó đang dọn dẹp.",
+    "brakeWho": ", do “{device}” lưu ({time}),",
+    "brakeNames": "Trong đó có: {names}.",
+    "brakeUndoNote": "Nếu bạn xóa, Hoàn tác có thể đưa chúng trở lại, đầy đủ, trong 36 giờ.",
+    "brakeCantKeepPartial": "Thiết bị này chỉ giữ một phần thư viện dùng chung nên không thể tự đưa chúng trở lại. Nếu bị xóa nhầm, hãy đưa lại bằng Hoàn tác hoặc Lịch sử trên một thiết bị giữ toàn bộ thư viện; sau đó thiết bị này tự tiếp tục.",
+    "brakeCantKeepReceive": "Thiết bị này chỉ nhận nên không thể tự đưa chúng trở lại. Nếu bị xóa nhầm, hãy đưa lại bằng Hoàn tác hoặc Lịch sử trên một thiết bị gửi thay đổi của nó; sau đó thiết bị này tự tiếp tục.",
+    "brakeKeepBtn": "Giữ lại và đưa trở lại thư viện dùng chung",
+    "brakeRemoveBtn": "Cũng xóa ở đây",
+    "brakeStatus": "Chưa đồng bộ: phiên bản {version} của thư viện dùng chung sẽ xóa {what} khỏi thiết bị này. Nhấn Đồng bộ ngay để chọn.",
+    "brakeAnd": "{a} và {b}",
     "sharedJoinBtn": "Tham gia",
     "sharedJoining": "Đang kết nối…",
     "sharedJoiningNamed": "Đang tham gia “{name}”…",
@@ -21231,6 +21308,17 @@ const STRINGS = {
     "libTrashDoneWin": "Η «{name}» μεταφέρθηκε στον Κάδο Ανακύκλωσης.",
     "sdLaterBtn": "Απόφαση αργότερα (δεν συγχρονίζεται ως τότε)",
     "sdHeldIndicator": "Χωρίς συγχρονισμό",
+    "brakeTitle": "Να αφαιρεθούν και εδώ {what};",
+    "brakeBody": "Η κοινή βιβλιοθήκη «{lib}» δεν έχει πια {what} που έχει αυτή η συσκευή: τα αφαίρεσε η έκδοση {version}{who}. Ένας συγχρονισμός δεν αφαιρεί ποτέ τόσα χωρίς να ρωτήσει, μήπως κάτι πήγε στραβά και δεν πρόκειται για τακτοποίηση.",
+    "brakeWho": ", που αποθήκευσε η «{device}» ({time}),",
+    "brakeNames": "Ανάμεσά τους: {names}.",
+    "brakeUndoNote": "Αν τα αφαιρέσετε, η Αναίρεση μπορεί να τα επαναφέρει, ολόκληρα, για 36 ώρες.",
+    "brakeCantKeepPartial": "Αυτή η συσκευή έχει μόνο μέρος της κοινής βιβλιοθήκης, οπότε δεν μπορεί να τα επαναφέρει μόνη της. Αν χάθηκαν κατά λάθος, επαναφέρετέ τα με Αναίρεση ή Ιστορικό σε συσκευή που την έχει ολόκληρη· μετά αυτή συνεχίζει μόνη της.",
+    "brakeCantKeepReceive": "Αυτή η συσκευή μόνο λαμβάνει, οπότε δεν μπορεί να τα επαναφέρει μόνη της. Αν χάθηκαν κατά λάθος, επαναφέρετέ τα με Αναίρεση ή Ιστορικό σε συσκευή που στέλνει τις αλλαγές της· μετά αυτή συνεχίζει μόνη της.",
+    "brakeKeepBtn": "Διατήρηση και επαναφορά στην κοινή βιβλιοθήκη",
+    "brakeRemoveBtn": "Αφαίρεση και εδώ",
+    "brakeStatus": "Χωρίς συγχρονισμό: η έκδοση {version} της κοινής βιβλιοθήκης θα αφαιρούσε {what} από αυτή τη συσκευή. Πατήστε «Συγχρονισμός τώρα» για να επιλέξετε.",
+    "brakeAnd": "{a} και {b}",
     "sharedJoinBtn": "Συμμετοχή",
     "sharedJoining": "Σύνδεση…",
     "sharedJoiningNamed": "Σύνδεση με «{name}»…",
@@ -23417,6 +23505,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}” è stata spostata nel Cestino.",
     "sdLaterBtn": "Decidi più tardi (fino ad allora non si sincronizza)",
     "sdHeldIndicator": "Nessuna sincronizzazione",
+    "brakeTitle": "Rimuovere {what} anche qui?",
+    "brakeBody": "La libreria condivisa «{lib}» non ha più {what} che questo dispositivo ha: li ha tolti la versione {version}{who}. Una sincronizzazione non ne rimuove mai così tanti senza chiedere, nel caso qualcosa sia andato storto e non si tratti di qualcuno che fa ordine.",
+    "brakeWho": ", salvata da «{device}» ({time}),",
+    "brakeNames": "Tra questi: {names}.",
+    "brakeUndoNote": "Se li rimuovi, Annulla può riportarli, interi, per 36 ore.",
+    "brakeCantKeepPartial": "Questo dispositivo contiene solo una parte della libreria condivisa, quindi non può rimetterli da solo. Se sono spariti per errore, rimettili con Annulla o Cronologia su un dispositivo che la contiene tutta; poi questo prosegue da solo.",
+    "brakeCantKeepReceive": "Questo dispositivo riceve soltanto, quindi non può rimetterli da solo. Se sono spariti per errore, rimettili con Annulla o Cronologia su un dispositivo che invia le sue modifiche; poi questo prosegue da solo.",
+    "brakeKeepBtn": "Tienili e rimettili nella libreria condivisa",
+    "brakeRemoveBtn": "Rimuovili anche qui",
+    "brakeStatus": "Nessuna sincronizzazione: la versione {version} della libreria condivisa rimuoverebbe {what} da questo dispositivo. Premi Sincronizza ora per scegliere.",
+    "brakeAnd": "{a} e {b}",
     "sharedJoinBtn": "Unisciti",
     "sharedJoining": "Connessione…",
     "sharedJoiningNamed": "Accesso a «{name}»…",
@@ -45730,6 +45829,8 @@ function updateBackupIndicator(){
   // Held until the person says which device this is (askSharedDeviceCopy):
   // not "In sync" or "In a folder", which read as if all were well (2.4.003).
   else if(sharedConfig() && sharedDeviceUnconfirmed()){ label = t("sdHeldIndicator"); cls = "warn"; title = t("sdHeldStatus"); }
+  // Held by the brake on big removals (2.8.005): the button asks.
+  else if(sharedConfig() && sharedBrake){ label = t("sdHeldIndicator"); cls = "warn"; title = sharedBrakeStatusText(); }
   // (A desktop library in a shared library shows how its syncing stands.)
   else if((libraryFolderName(LIBRARY_ID) || (libraryInDesktopFolder(LIBRARY_ID) && !sharedConfig())) && !syncStuck()){ label = t("folderLibIndicator"); cls = "ok"; title = t("folderLibIndicatorTip", {name: libraryFolderLabel()}); }
   else if(backupRunning){ label = (backupProgress && backupProgress.total > 20) ? t("backupIndicatorProgress", {done: workingOn(backupProgress.done, backupProgress.total), total: backupProgress.total}) : t("backupIndicatorRunning"); cls = "busy"; title = lastTip; }
@@ -45755,6 +45856,7 @@ function updateBackupIndicator(){
 }
 document.getElementById("btnBackup").addEventListener("click", ()=>{
   if(sharedConfig() && sharedConfig().kind === "gdrive" && driveNeedsSignIn) return openSharedSettings();
+  if(sharedConfig() && sharedBrake) return askSharedBrake();
   if(!backupInfo.handle && syncStuck()) return openSyncStuckDialog();
   // A library kept in a folder (the desktop app's, or Chrome's) has no
   // backups to make here: the button shows where it is (Settings → Library,
@@ -49731,6 +49833,56 @@ function syncRestore(now, then, chosenKeys){
   if(now.keepers) doc.keepers = syncClone(now.keepers);
   return {doc, keys: new Set(rows.filter(r=> choices[r.key] === "take").map(r=> r.key))};
 }
+// What a sync would take away from this device (2.8.005, the brake on big
+// removals): the tracks, and the folders and playlists, here (local) that
+// are neither in what this device keeps (forHere) nor in the shared library
+// (merged). A track that a device holding only part stops holding is still
+// in the shared library, so it doesn't count; nor does one the merge keeps
+// because a playlist still uses it. ofTracks, ofPlaylists: how many this
+// device has.
+function syncRemovals(local, forHere, merged){
+  local = local || syncEmptyDoc();
+  const inT = new Set();
+  [forHere, merged].forEach(d=> ((d && d.tracks) || []).forEach(x=> inT.add(x.id)));
+  const tracks = (local.tracks || []).filter(x=> !inT.has(x.id)).map(x=> x.id);
+  const fn = syncFlattenTree(forHere ? forHere.tree : []), mn = syncFlattenTree(merged ? merged.tree : []);
+  const nodes = [], playlists = []; let ofPlaylists = 0;
+  syncFlattenTree(local.tree).forEach((n, id)=>{
+    if(n.kind === "playlist") ofPlaylists++;
+    if(fn.has(id) || mn.has(id)) return;
+    nodes.push(id);
+    if(n.kind === "playlist") playlists.push(id);
+  });
+  return {tracks, nodes, playlists, ofTracks: (local.tracks || []).length, ofPlaylists};
+}
+// Too many to take away without asking: more than 20 tracks, or 5 or more
+// that are a tenth of this device's; more than 10 playlists, or 3 or more
+// that are half of its.
+function syncRemovalIsBig(r){
+  const nt = r.tracks.length, np = r.playlists.length;
+  return nt > 20 || (nt >= 5 && nt * 10 >= r.ofTracks) || np > 10 || (np >= 3 && np * 2 >= r.ofPlaylists);
+}
+// The base as it would be had this device never known the tracks, and the
+// folders or playlists, given (Sets of ids): the merge then takes them as
+// new here and keeps them, with their places in playlists ("Keep them, and
+// put them back in the shared library", the brake). A folder's children not
+// given stay, a level up.
+function syncBaseWithout(base, trackIds, nodeIds){
+  const out = syncClone(base || syncEmptyDoc());
+  out.tracks = (out.tracks || []).filter(x=> !trackIds.has(x.id));
+  const walk = arr=>{
+    const kept = [];
+    (arr || []).forEach(n=>{
+      if(n.items) n.items = n.items.filter(it=> !(it.kind === "track" && trackIds.has(it.refId)));
+      if(n.children) n.children = walk(n.children);
+      if(nodeIds.has(n.id)) kept.push(...(n.children || []));
+      else kept.push(n);
+    });
+    return kept;
+  };
+  out.tree = walk(out.tree);
+  return out;
+}
 /* SYNC-MERGE:END */
 
 /* ===================== Shared library: sync =====================
@@ -51286,6 +51438,99 @@ async function runSharedSync(opts){
     sharedSyncAgain = false;
   }
 }
+/* ---- A brake on big removals (2.8.005) ----
+   The loss of 29 Nov 2026 (report 2026-11-29-211719-bc7517): one sync took
+   2,790 of the Mac's 2,794 tracks away, and nothing asked. 2.8.002 stops
+   the cause seen that day (a shared library that went back), and 2.8.004
+   makes what a sync removes an Undo step, whole. This is the guard for
+   causes not seen yet (desktop/PLAN-protections.md, step 4): a sync that
+   would take many tracks or playlists away from this device asks first.
+   Many: more than 20 tracks, or 5 or more that are a tenth of this
+   device's; more than 10 playlists, or 3 or more that are half of its
+   (syncRemovalIsBig; kr37, 29 Nov: "more than 20 tracks, or a tenth of the
+   library"). What a person deletes on this device isn't held here (they
+   were asked when they deleted it): the other devices ask, saying which
+   version took them and which device saved it.
+   Until someone answers, this device doesn't sync at all (its status, and
+   "Not syncing" in the top bar); "Decide later" leaves it so, and Sync now
+   or the top-bar button asks again. The answers:
+   - Keep them, and put them back in the shared library (a device that
+     sends and holds all of it): the next merge takes them as new here
+     (syncBaseWithout), so they go back up with their places in playlists.
+   - Remove them here too: the sync goes ahead (an Undo step, 2.8.004).
+   A device that holds only part, or only receives, can't send them back:
+   it says where that's done, and carries on by itself once it has been
+   (the removal gone, the check passes). Kept in memory only: after a
+   restart it asks again. */
+let sharedBrake = null;           // held: syncRemovals' answer, with version (the round's), in, by, at (who took them), canKeep, names
+const sharedBrakeOk = new Set();  // ids the person let go
+let sharedBrakeKeep = null;       // {tracks, nodes}: Sets of ids to put back at the next sync
+let sharedBrakeAsking = false;
+function sharedBrakeWhat(b){
+  const tr = b.tracks.length ? t(b.tracks.length === 1 ? "chooseTrackOne" : "chooseTrackCount", {n: b.tracks.length}) : "";
+  const pl = b.playlists.length ? t(b.playlists.length === 1 ? "reviewPlCountOne" : "reviewPlCountMany", {n: b.playlists.length}) : "";
+  return tr && pl ? t("brakeAnd", {a: tr, b: pl}) : tr || pl;
+}
+function sharedBrakeStatusText(){ return sharedBrake ? t("brakeStatus", {version: sharedBrake.in || sharedBrake.version, what: sharedBrakeWhat(sharedBrake)}) : ""; }
+// In a sync round, once it knows what it would do here: true if held.
+async function sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts){
+  const r = syncRemovals(local, forHere, merged);
+  ["tracks", "nodes", "playlists"].forEach(k=> r[k] = r[k].filter(id=> !sharedBrakeOk.has(id)));
+  if(!syncRemovalIsBig(r)){
+    if(sharedBrake){ sharedLog("no longer held: no big removal for this device in version " + remote.version); sharedBrake = null; updateBackupIndicator(); }
+    return false;
+  }
+  const same = !!sharedBrake && sharedBrake.version === remote.version && sharedBrake.tracks.length === r.tracks.length && sharedBrake.nodes.length === r.nodes.length;
+  if(!same){
+    const names = new Map((local.tracks || []).map(x=> [x.id, x.name]));
+    syncFlattenTree(local.tree).forEach((n, id)=> names.set(id, n.name));
+    const named = (r.tracks.length ? r.tracks : r.playlists).map(id=> names.get(id)).filter(Boolean);
+    const b = Object.assign(r, {version: remote.version, canKeep: !cfg.partial && !cfg.receiveOnly, names: named.slice(0, 3)});
+    // Which version took them, and who saved it: of the versions since this
+    // device's last sync, the one that took the most tracks.
+    try{
+      let best = null;
+      (await sharedHistoryList(cfg)).forEach(e=>{
+        if(!(e.version > base.version && e.version <= remote.version)) return;
+        const n = (e.what && (e.what.td || 0) + (e.what.pd || 0)) || 0;
+        if(!best || n > best.n) best = {n, e};
+      });
+      if(best){ b.in = best.e.version; b.by = best.e.by || ""; b.at = best.e.time || 0; }
+    }catch(err){}
+    sharedBrake = b;
+    sharedLog("held: version " + remote.version + " would remove " + r.tracks.length + " of this device's " + r.ofTracks + " tracks and " + r.playlists.length + " of its " + r.ofPlaylists + " playlists"
+      + (b.in ? " (taken away in version " + b.in + (b.by ? ", saved by " + b.by : "") + ")" : "") + ": nothing synced until someone says");
+  }
+  sharedSetStatus({state: "error", message: sharedBrakeStatusText(), version: remote.version});
+  if(!same || opts.force) setTimeout(askSharedBrake, 300);
+  return true;
+}
+async function askSharedBrake(){
+  if(sharedBrakeAsking || !sharedBrake) return;
+  sharedBrakeAsking = true;
+  try{
+    // After whatever is being asked already.
+    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    const b = sharedBrake, cfg = sharedConfig();
+    if(!b || !cfg) return;
+    const what = sharedBrakeWhat(b), p = x=> `<p>${escapeHtmlText(x)}</p>`;
+    const body = p(t("brakeBody", {lib: cfg.libraryName || sharedStatus.libraryName || "", what, version: b.in || b.version, who: b.by ? t("brakeWho", {device: b.by, time: histWhen(b.at || Date.now())}) : ""}))
+      + (b.names.length ? p(t("brakeNames", {names: b.names.join(", ")})) : "") // ("Among them": the rest go unnamed)
+      + p(b.canKeep ? t("brakeUndoNote") : t(cfg.receiveOnly ? "brakeCantKeepReceive" : "brakeCantKeepPartial"));
+    const buttons = (b.canKeep ? [{label: t("brakeKeepBtn"), value: "keep", kind: "primary"}] : [])
+      .concat([{label: t("brakeRemoveBtn"), value: "remove"}, {label: t("sdLaterBtn"), value: "later", kind: "ghost"}]);
+    const c = await askChoice(t("brakeTitle", {what}), body, buttons);
+    if(sharedBrake !== b) return; // changed meanwhile: the next sync asks about what it is now
+    const said = b.tracks.length + " tracks, " + b.playlists.length + " playlists";
+    if(c === "keep"){ sharedBrakeKeep = {tracks: new Set(b.tracks), nodes: new Set(b.nodes)}; sharedLog("held: keep them, and put them back in the shared library (" + said + ")"); }
+    else if(c === "remove"){ b.tracks.concat(b.nodes).forEach(id=> sharedBrakeOk.add(id)); sharedLog("held: remove them here too (" + said + ")"); }
+    else { sharedLog("held: decided later"); return; }
+    sharedBrake = null;
+    updateBackupIndicator();
+    if(settingsPageOpen() && settingsSection === "shared") renderSharedStatusInto();
+    runSharedSync({force: true});
+  } finally { sharedBrakeAsking = false; }
+}
 async function sharedSyncOnce(opts){
   const cfg = sharedConfig();
   if(!cfg || libraryUnreadable) return;
@@ -51331,6 +51576,10 @@ async function sharedSyncOnce(opts){
       const remoteForMerge = (!base && !(cfg.receiveOnly || opts.useShared)) ? await sharedReconcileAudio(cfg, remote.doc) : remote.doc;
       const local = sharedDocFromLibrary();
       const localHash = libraryHashOf(root);
+      // "Keep them, and put them back in the shared library" (the brake):
+      // merged as if this device had never known them, so they go back up.
+      const keepBack = base && sharedBrakeKeep && !cfg.partial && !cfg.receiveOnly && !opts.useShared ? sharedBrakeKeep : null;
+      const baseDoc = keepBack ? syncBaseWithout(base.doc, keepBack.tracks, keepBack.nodes) : (base ? base.doc : null);
       let merged, conflicts = [];
       let mine = null, agreed = null; // partial sync: this device's part, and the new base
       if(cfg.receiveOnly || opts.useShared){
@@ -51339,7 +51588,7 @@ async function sharedSyncOnce(opts){
         const r = syncMergePartial(base ? base.doc : null, local, remoteForMerge, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid, deleteEverywhere: new Set(cfg.deleteEverywhere || []), purge: new Set(cfg.purgeFromPlaylists || [])});
         merged = r.doc; conflicts = r.conflicts; mine = r.local; agreed = r.base;
       } else {
-        const r = syncMerge(base ? base.doc : null, local, remoteForMerge, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid});
+        const r = syncMerge(baseDoc, local, remoteForMerge, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid});
         merged = r.doc; conflicts = r.conflicts;
       }
       if(!(cfg.receiveOnly || opts.useShared)){
@@ -51351,6 +51600,8 @@ async function sharedSyncOnce(opts){
       // Something changed here while the shared copy was on its way — start over with it.
       if(libraryHashOf(root) !== localHash) continue;
       const forHere = mine || merged;
+      // Many tracks or playlists about to go from here: ask first (the brake).
+      if(base && !opts.useShared && await sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts)) return;
       if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); await sharedApplyDoc(forHere, cfg); }
       let version = remote.version;
       // The library's details go first, so the shared library is complete and
@@ -51373,6 +51624,8 @@ async function sharedSyncOnce(opts){
       }
       await sharedSaveBase({version, doc: agreed || merged});
       undoMarkSynced();
+      if(keepBack){ sharedLog("put back in the shared library: " + keepBack.tracks.size + " tracks and " + keepBack.nodes.size + " folders or playlists (version " + version + ")"); sharedBrakeKeep = null; }
+      sharedBrakeOk.clear();
       await sharedQueueAbsentAudio(agreed || merged, !!(opts.force || opts.useShared));
       // What the shared library now holds is this library, as it is now
       // (once its audio has gone up too: see sharedNoteCovered). A device
@@ -54849,6 +55102,7 @@ function renderSharedStatusInto(){
   let s;
   if(sharedStatus.state === "syncing") s = t("sharedChecking");
   else if(sharedDeviceUnconfirmed()) s = t("sdHeldStatus");
+  else if(sharedBrake) s = sharedBrakeStatusText();
   else if(sharedStatus.state === "error") s = sharedStatus.message;
   else if(sharedStatus.lastSyncAt) s = t("sharedLastChecked", {time: new Date(sharedStatus.lastSyncAt).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}) + " "
     // Receiving stopped because this device is full: why, and the way out
