@@ -47,7 +47,8 @@ const ask = (q, o)=> fetch(URL_SYNC + '?' + q, Object.assign({headers: {'X-Libra
       const cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'X-Version, X-Library-Name, X-Accepts-Gzip, X-Sync-Version'};
       if(standIn.kind === 'none') return r.respond({status: 200, contentType: 'application/json', headers: Object.assign({'X-Version': '0', 'X-Library-Name': 'Test', 'X-Accepts-Gzip': '1'}, cors), body: 'null'});
       const have = /[?&]have=(\d+)/.exec(r.url());
-      if(standIn.kind === 'older' && have && +have[1] === standIn.v) return r.respond({status: 304, headers: Object.assign({'X-Version': String(standIn.v)}, cors), body: ''});
+      // ("Not modified" stood in for only in Chrome: WebKit's test browser never finishes a fetch given a 304 by hand.)
+      if(standIn.kind === 'older' && have && +have[1] === standIn.v && process.env.ENGINE !== 'webkit') return r.respond({status: 304, headers: Object.assign({'X-Version': String(standIn.v)}, cors), body: ''});
       if(standIn.kind === 'older') return r.respond({status: 200, contentType: 'application/json', headers: Object.assign({'X-Version': String(standIn.v), 'X-Library-Name': 'Test', 'X-Accepts-Gzip': '1'}, cors), body: standIn.body});
     }
     r.continue();
