@@ -57,11 +57,12 @@ const addTracks = (p, ids, at)=> p.evaluate(async(ids, at)=>{
   B.on('request', req=>{
     const u = req.url();
     if(!u.includes('sync.php')) return req.continue().catch(()=>{});
-    if(starve && req.method() === 'PUT' && /op=file/.test(u) && /kind=audio/.test(u)){ puts.add(req); heldPuts++; return; } // never answered: the upload fills the connection
+    if(starve && req.method() === 'PUT' && /op=file/.test(u) && /kind=audio/.test(u)){ puts.add(u); heldPuts++; return; } // never answered: the upload fills the connection
     if(puts.size && req.method() === 'GET' && /op=file/.test(u)){ slowGets++; setTimeout(()=> req.continue().catch(()=>{}), 6000); return; }
     req.continue().catch(()=>{});
   });
-  B.on('requestfailed', req=>{ if(puts.has(req)){ puts.delete(req); abortedPuts++; starve = false; } });
+  // (By address: in WebKit and Firefox the tests' adapter hands over another object here.)
+  B.on('requestfailed', req=>{ const u = req.url(); if(puts.has(u)){ puts.delete(u); abortedPuts++; starve = false; } });
   await B.evaluate((c,u)=>{ window.__dbg3.join(u,c,'iPad'); }, CODE, URL_SYNC); // (not waited for: its sync meets the slow connection)
   for(let k = 0; k < 80; k++){ if(await B.evaluate(()=> window.__radio('^Combine'))) break; await sleep(250); }
   const got = await waitFor(B, ()=> window.__sharedLog().some(l=> /receiving has fetched what it can: sending carries on/.test(l)), 90000);
