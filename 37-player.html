@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.009">
+<meta name="app-version" content="2.8.010">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3233,6 +3233,32 @@ class FolderLibraryStore {
       if(name && await sizeOf(names.dir, name) === size) return {kind: "path", path: dirPath + "/" + name};
     }
     return null;
+  }
+  // Why findRecording didn't find a recording (2.8.010; kr37's MacBook, 30
+  // Nov 2026: about 1,400 recordings downloading over a 1 Mbps hotspot that
+  // he expects are on its disk). Asked after findRecording, with the same
+  // look (its listings are there already). {why, detail}: "audio-size" (in
+  // audio/ by its ID, another size), "no-path", "no-folder" (with the
+  // nearest folder there is), "size" (that name, another size), "name"
+  // (that size, another name), "absent" (neither: how many files there).
+  async whyMissing(id, size, ext, look){
+    const fk = fileKeyOf(id), inAudio = (look.audio && look.audio.get(fk)) || [];
+    if(inAudio.length) return {why: "audio-size", detail: "audio/" + inAudio.join(", ")};
+    const base = this.opts.recordingPath ? this.opts.recordingPath(id) : null;
+    if(!base) return {why: "no-path", detail: ""};
+    const parts = base.split("/"), stem = parts.pop(), dirPath = parts.join("/");
+    const names = look.dirs && look.dirs.get(dirPath);
+    if(!names){
+      let up = parts.slice();
+      while(up.length > 1){ up.pop(); if(await this.pathDir(up.join("/") + "/x", false).catch(()=> null)) break; }
+      return {why: "no-folder", detail: dirPath + " (there is " + up.join("/") + ")"};
+    }
+    if(!names.sizes) names.sizes = new Map();
+    const sizeOf = async name=>{ if(!names.sizes.has(name)){ let n = -1; try{ n = (await (await names.dir.getFileHandle(name)).getFile()).size; }catch(err){} names.sizes.set(name, n); } return names.sizes.get(name); };
+    const s0 = stem.toLowerCase(), named = lower=> lower.startsWith(s0) && /^( \(\d+\))?\.[a-z0-9]+$/.test(lower.slice(s0.length));
+    for(const [lower, name] of names) if(named(lower) && await sizeOf(name) !== size) return {why: "size", detail: dirPath + "/" + name + ", " + fmtBytes(await sizeOf(name)) + " (" + size + " bytes wanted, " + (await sizeOf(name)) + " there)"};
+    for(const [, name] of names) if(await sizeOf(name) === size) return {why: "name", detail: dirPath + "/" + name};
+    return {why: "absent", detail: dirPath + " (" + names.size + " files)"};
   }
   // A track's artwork with nothing pointing at it (2.8.004; after the loss
   // of 29 Nov every track's artwork was queued to download): in artwork/ by
@@ -52333,7 +52359,7 @@ async function sharedQueueAbsentAudio(doc, sure){
 // names a few recordings it couldn't place. Returns how many files.
 async function sharedLinkKeptRecordings(pending){
   const folder = libStore instanceof FolderLibraryStore && !!libStore.findRecording;
-  const look = {}, t0 = Date.now(), misses = [];
+  const look = {}, t0 = Date.now(), misses = [], whyCount = {}, whyEg = {};
   let kept = null, nAudio = 0, nArt = 0;
   try{ kept = await undoKeptIds(); }catch(err){ kept = new Set(); }
   for(const kind of ["audio", "art"]){
@@ -52358,7 +52384,15 @@ async function sharedLinkKeptRecordings(pending){
           if(!(tr.fileSize > 0)) continue;
           const ext = "." + (trackExt(tr) || "mp3").toLowerCase();
           const found = await libStore.findRecording(id, tr.fileSize, ext, look);
-          if(!found){ if(misses.length < 5) misses.push("“" + (tr.name || id) + "” (" + (libStore.opts.recordingPath && libStore.opts.recordingPath(id) || id) + ext + ", " + fmtBytes(tr.fileSize) + ")"); continue; }
+          if(!found){
+            // Why not (2.8.010): counted by reason, two examples of each.
+            const w = libStore.whyMissing ? await libStore.whyMissing(id, tr.fileSize, ext, look).catch(()=> ({why: "?", detail: ""})) : {why: "?", detail: ""};
+            whyCount[w.why] = (whyCount[w.why] || 0) + 1;
+            if(!whyEg[w.why]) whyEg[w.why] = [];
+            if(whyEg[w.why].length < 2) whyEg[w.why].push("“" + (tr.name || id) + "”, " + fmtBytes(tr.fileSize) + ": " + w.detail);
+            misses.push(id);
+            continue;
+          }
           await libStore.linkRecording(id, found, DISK_TYPES[ext.slice(1)] || "", tr.fileSize);
           delete pending.audio[id]; nAudio++;
         } else {
@@ -52375,7 +52409,11 @@ async function sharedLinkKeptRecordings(pending){
     if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
     refreshCurrentView();
   }
-  if(misses.length) sharedLog("not found in this library's folder, so downloaded: " + misses.join(", ") + (misses.length === 5 ? " and others" : ""));
+  if(misses.length){
+    const said = {"audio-size": "in audio/ by its ID but another size", "no-path": "no readable name", "no-folder": "no such folder", "size": "that name in its folder but another size", "name": "that size in its folder under another name", "absent": "not in its folder", "?": "couldn't look"};
+    sharedLog("not found in this library's folder, so downloaded: " + misses.length + " recording" + (misses.length === 1 ? "" : "s") + ". "
+      + Object.keys(whyCount).map(k=> whyCount[k] + " " + said[k] + " (for example " + whyEg[k].join("; ") + ")").join(". "));
+  }
   return nAudio + nArt;
 }
 function sharedSameAudio(localTrack, docTrack){

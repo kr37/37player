@@ -100,5 +100,35 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   ok(new RegExp((movedOk ? 3 : 2) + " recordings( and \\d+ artwork)? already on this device: used again, not downloaded").test(after.log), 'the sync log says so');
   const still = after.at.filter(x=> after.ledger.some(k=> k.toLowerCase() === x.toLowerCase()));
   ok(after.at.length === (movedOk ? 3 : 2) && !still.length, 'and the folder\'s tidy takes them off the waiting list (' + after.at.join(', ') + (still.length ? '; still on it: ' + still.join(', ') : '') + ')');
+  // Why a recording isn't found (2.8.010): the loss again, then one
+  // recording renamed in its folder, another moved out of it (the other
+  // Migtsema, another size, still has its name). The sync log says how
+  // many, and why, with examples.
+  await p.evaluate(async(keep)=>{
+    const full = window.__shr.doc(), base = await window.__shr.loadBase();
+    const small = JSON.parse(JSON.stringify(full));
+    small.tracks = small.tracks.filter(t=> t.id === keep);
+    (function w(a){ (a || []).forEach(n=>{ if(n.items) n.items = n.items.filter(it=> it.kind !== 'track' || it.refId === keep); if(n.children) w(n.children); }); })(small.tree);
+    await window.__shr.apply(small);
+    await window.__shr.dropKept(full.tracks.map(t=> t.id).filter(id=> id !== keep));
+    await window.__shr.saveBase({version: base.version, doc: small});
+  }, keep);
+  const paths = after.at.filter(x=> x.startsWith('/music/')).map(x=> x.slice(1));
+  const moves = await p.evaluate(async(paths)=>{
+    const inv = window.__TAURI_INTERNALS__.invoke, roots = await inv('fs_roots', {}), root = Object.keys(roots).find(k=> k.startsWith('lib-'));
+    const g = paths.find(x=> /Gyalwa/.test(x)), m = paths.find(x=> /Migtsema/.test(x));
+    const out = [];
+    if(g){ const to = g.replace(/Gyalwa(\.mp3)$/, 'Gyalwa, renamed$1'); await inv('fs_rename', {root, from: g, to}); out.push(to); }
+    if(m){ const to = 'music/Elsewhere/' + m.split('/').pop(); await inv('fs_rename', {root, from: m, to}); out.push(to); }
+    return out;
+  }, paths);
+  await p.evaluate(()=> window.__dbg3.sync()); await sleep(2000); await waitIdle(p); await sleep(1500); await waitIdle(p);
+  const why = await p.evaluate(()=> window.__sharedLog().filter(l=> /not found in this library's folder/.test(l)).pop() || '');
+  // (Which file is where after the first part varies a little by run: each
+  // moved one is asked about only if it was moved.)
+  const gMoved = moves.some(x=> /Gyalwa, renamed/.test(x)), mMoved = moves.some(x=> /Elsewhere/.test(x));
+  ok(moves.length >= 1 && /not found in this library's folder, so downloaded: \d+ recordings?\./.test(why)
+    && (!gMoved || /that size in its folder under another name \(for example “Gyalwa”.*Gyalwa, renamed\.mp3\)/.test(why))
+    && (!mMoved || /(that name in its folder but another size|not in its folder) \(for example “Migtsema”/.test(why)), 'a recording not found: the log says why (' + why + '; moved: ' + moves.join(', ') + '; records at: ' + after.at.join(', ') + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();
