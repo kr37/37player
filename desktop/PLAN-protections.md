@@ -60,7 +60,12 @@ kr37's direction (29 Nov):
    too (an Undo step); or decide later (not syncing until then). A device
    that holds part or only receives can't put them back: it says where to.
 
-5. **Google Drive's failure modes,** written down in NOTES with what
+5. **Done (2.8.006; NOTES, "Google Drive: what can go wrong, and what
+   happens").** Two fixes from it (the went-back message for Drive, and Free
+   up space refusing a short list); two proposed (a save two devices both
+   think they won, joining while Drive's list is empty) and one to decide
+   (what a device offers when a library really went back).
+   As planned: **Google Drive's failure modes,** written down in NOTES with what
    happens in each: the version is the highest-numbered file in the
    library's state folder, so a listing that comes back empty or short
    (files trashed by someone, sharing changed, a Drive hiccup) looked to

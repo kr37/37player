@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.005">
+<meta name="app-version" content="2.8.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6054,6 +6054,8 @@ const STRINGS = {
     "tidyFailed": "Stopped: {error}",
     "sharedFailServer": "The shared library's server answered with an error ({code}). It will try again.",
     "sharedFailWentBack": "The shared library's server says its newest version is {to}, but this device already had {from}: something is wrong on the server. Nothing was synced, and nothing here was changed. It will try again.",
+    "sharedFailWentBackDrive": "Google Drive shows version {to} as the shared library’s newest, but this device already had {from}. Some of the library’s files may be in Drive’s trash (restore them from there), or Drive may not be listing them all just now. Nothing was synced, and nothing here was changed. It will try again.",
+    "tidyListShort": "Google Drive lists version {seen} as the newest, but this device has already seen version {known}: Drive’s list looks incomplete just now, so nothing was deleted. Try again later.",
     "sharedFailOther": "Syncing failed here ({error}). It will try again.",
     "sharedConflictNote": "Changed on two devices at once — both versions kept: {names}",
     "sharedSyncNowBtn": "Sync now",
@@ -8252,6 +8254,8 @@ const STRINGS = {
     "tidyFailed": "Detenido: {error}",
     "sharedFailServer": "El servidor de la biblioteca compartida respondió con un error ({code}). Se volverá a intentar.",
     "sharedFailWentBack": "El servidor de la biblioteca compartida dice que su versión más reciente es {to}, pero este dispositivo ya tenía la {from}: algo va mal en el servidor. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
+    "sharedFailWentBackDrive": "Google Drive muestra la versión {to} como la más reciente de la biblioteca compartida, pero este dispositivo ya tenía la {from}. Puede que algunos archivos de la biblioteca estén en la papelera de Drive (restáuralos desde allí), o que Drive no los esté mostrando todos ahora mismo. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
+    "tidyListShort": "Google Drive muestra la versión {seen} como la más reciente, pero este dispositivo ya ha visto la {known}: la lista de Drive parece incompleta ahora mismo, así que no se borró nada. Inténtalo más tarde.",
     "sharedFailOther": "La sincronización falló aquí ({error}). Se volverá a intentar.",
     "sharedConflictNote": "Cambiado en dos dispositivos a la vez — se conservan ambas versiones: {names}",
     "sharedSyncNowBtn": "Sincronizar ahora",
@@ -10449,6 +10453,8 @@ const STRINGS = {
     "tidyFailed": "Arrêté : {error}",
     "sharedFailServer": "Le serveur de la bibliothèque partagée a répondu par une erreur ({code}). Un nouvel essai suivra.",
     "sharedFailWentBack": "Le serveur de la bibliothèque partagée dit que sa version la plus récente est la {to}, mais cet appareil avait déjà la {from} : quelque chose ne va pas sur le serveur. Rien n'a été synchronisé et rien n'a été changé ici. Un nouvel essai suivra.",
+    "sharedFailWentBackDrive": "Google Drive indique la version {to} comme la plus récente de la bibliothèque partagée, mais cet appareil avait déjà la {from}. Certains fichiers de la bibliothèque sont peut-être dans la corbeille de Drive (restaurez-les depuis là), ou Drive ne les liste pas tous en ce moment. Rien n’a été synchronisé et rien n’a changé ici. Nouvel essai plus tard.",
+    "tidyListShort": "Google Drive indique la version {seen} comme la plus récente, mais cet appareil a déjà vu la {known} : la liste de Drive semble incomplète en ce moment, donc rien n’a été supprimé. Réessayez plus tard.",
     "sharedFailOther": "La synchronisation a échoué ici ({error}). Un nouvel essai suivra.",
     "sharedConflictNote": "Modifié sur deux appareils à la fois — les deux versions sont gardées : {names}",
     "sharedSyncNowBtn": "Synchroniser",
@@ -12646,6 +12652,8 @@ const STRINGS = {
     "tidyFailed": "Parado: {error}",
     "sharedFailServer": "O servidor da biblioteca compartilhada respondeu com um erro ({code}). Haverá nova tentativa.",
     "sharedFailWentBack": "O servidor da biblioteca compartilhada diz que a versão mais recente é a {to}, mas este dispositivo já tinha a {from}: algo está errado no servidor. Nada foi sincronizado e nada foi alterado aqui. Haverá nova tentativa.",
+    "sharedFailWentBackDrive": "O Google Drive mostra a versão {to} como a mais recente da biblioteca compartilhada, mas este dispositivo já tinha a {from}. Alguns arquivos da biblioteca podem estar na lixeira do Drive (restaure-os de lá), ou o Drive pode não estar listando todos agora. Nada foi sincronizado e nada mudou aqui. Vai tentar de novo.",
+    "tidyListShort": "O Google Drive mostra a versão {seen} como a mais recente, mas este dispositivo já viu a {known}: a lista do Drive parece incompleta agora, então nada foi apagado. Tente mais tarde.",
     "sharedFailOther": "A sincronização falhou aqui ({error}). Haverá nova tentativa.",
     "sharedConflictNote": "Alterado em dois dispositivos ao mesmo tempo — ambas as versões mantidas: {names}",
     "sharedSyncNowBtn": "Sincronizar agora",
@@ -14843,6 +14851,8 @@ const STRINGS = {
     "tidyFailed": "Abgebrochen: {error}",
     "sharedFailServer": "Der Server der gemeinsamen Bibliothek hat mit einem Fehler geantwortet ({code}). Es wird erneut versucht.",
     "sharedFailWentBack": "Der Server der gemeinsamen Bibliothek nennt Version {to} als neueste, dieses Gerät hatte aber schon {from}: Auf dem Server stimmt etwas nicht. Nichts wurde abgeglichen, und hier wurde nichts geändert. Es wird erneut versucht.",
+    "sharedFailWentBackDrive": "Google Drive zeigt Version {to} als neueste der gemeinsamen Bibliothek, aber dieses Gerät hatte schon {from}. Vielleicht liegen Dateien der Bibliothek im Papierkorb von Drive (dort wiederherstellen), oder Drive listet gerade nicht alle auf. Nichts wurde synchronisiert, hier hat sich nichts geändert. Es wird erneut versucht.",
+    "tidyListShort": "Google Drive nennt Version {seen} als neueste, aber dieses Gerät hat schon Version {known} gesehen: Die Liste von Drive scheint gerade unvollständig, daher wurde nichts gelöscht. Später noch einmal versuchen.",
     "sharedFailOther": "Die Synchronisierung ist hier fehlgeschlagen ({error}). Es wird erneut versucht.",
     "sharedConflictNote": "Auf zwei Geräten gleichzeitig geändert – beide Fassungen behalten: {names}",
     "sharedSyncNowBtn": "Jetzt abgleichen",
@@ -17040,6 +17050,8 @@ const STRINGS = {
     "tidyFailed": "已停止：{error}",
     "sharedFailServer": "共享曲库的服务器返回了错误（{code}）。稍后会再试。",
     "sharedFailWentBack": "共享曲库的服务器说它最新的版本是 {to}，但本设备已经有版本 {from}：服务器出了问题。没有同步任何内容，这里也没有任何改动。稍后会再试。",
+    "sharedFailWentBackDrive": "Google 云端硬盘显示共享曲库最新的版本是 {to}，但本设备已经有版本 {from}。曲库的部分文件可能在云端硬盘的回收站里（请从那里恢复），也可能是云端硬盘此刻没有列出全部文件。没有同步任何内容，这里也没有任何改动。稍后会再试。",
+    "tidyListShort": "Google 云端硬盘列出的最新版本是 {seen}，但本设备已经见过版本 {known}：云端硬盘的列表此刻似乎不完整，所以没有删除任何内容。请稍后再试。",
     "sharedFailOther": "这里的同步失败了（{error}）。稍后会再试。",
     "sharedConflictNote": "两台设备同时修改——两个版本都已保留：{names}",
     "sharedSyncNowBtn": "立即同步",
@@ -19237,6 +19249,8 @@ const STRINGS = {
     "tidyFailed": "Đã dừng: {error}",
     "sharedFailServer": "Máy chủ của thư viện dùng chung trả về lỗi ({code}). Sẽ thử lại sau.",
     "sharedFailWentBack": "Máy chủ của thư viện dùng chung báo phiên bản mới nhất là {to}, nhưng thiết bị này đã có phiên bản {from}: máy chủ đang có vấn đề. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
+    "sharedFailWentBackDrive": "Google Drive cho thấy phiên bản {to} là mới nhất của thư viện dùng chung, nhưng thiết bị này đã có phiên bản {from}. Có thể một số tệp của thư viện đang nằm trong thùng rác của Drive (hãy khôi phục từ đó), hoặc lúc này Drive chưa liệt kê đủ. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
+    "tidyListShort": "Google Drive liệt kê phiên bản {seen} là mới nhất, nhưng thiết bị này đã thấy phiên bản {known}: lúc này danh sách của Drive có vẻ chưa đủ, nên không xóa gì. Hãy thử lại sau.",
     "sharedFailOther": "Đồng bộ thất bại ở đây ({error}). Sẽ thử lại sau.",
     "sharedConflictNote": "Bị sửa trên hai thiết bị cùng lúc — giữ cả hai bản: {names}",
     "sharedSyncNowBtn": "Đồng bộ ngay",
@@ -21434,6 +21448,8 @@ const STRINGS = {
     "tidyFailed": "Σταμάτησε: {error}",
     "sharedFailServer": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης απάντησε με σφάλμα ({code}). Θα γίνει νέα προσπάθεια.",
     "sharedFailWentBack": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης λέει ότι η νεότερη έκδοσή του είναι η {to}, αλλά αυτή η συσκευή είχε ήδη την {from}: κάτι δεν πάει καλά στον διακομιστή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
+    "sharedFailWentBackDrive": "Το Google Drive δείχνει την έκδοση {to} ως τη νεότερη της κοινόχρηστης βιβλιοθήκης, αλλά αυτή η συσκευή είχε ήδη την {from}. Ίσως κάποια αρχεία της βιβλιοθήκης είναι στον κάδο του Drive (επαναφέρετέ τα από εκεί) ή το Drive δεν τα εμφανίζει όλα αυτή τη στιγμή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
+    "tidyListShort": "Το Google Drive δείχνει την έκδοση {seen} ως τη νεότερη, αλλά αυτή η συσκευή έχει ήδη δει την {known}: η λίστα του Drive μοιάζει ελλιπής αυτή τη στιγμή, οπότε δεν διαγράφηκε τίποτα. Δοκιμάστε αργότερα.",
     "sharedFailOther": "Ο συγχρονισμός απέτυχε εδώ ({error}). Θα γίνει νέα προσπάθεια.",
     "sharedConflictNote": "Άλλαξε σε δύο συσκευές ταυτόχρονα — κρατήθηκαν και οι δύο εκδοχές: {names}",
     "sharedSyncNowBtn": "Συγχρονισμός τώρα",
@@ -23631,6 +23647,8 @@ const STRINGS = {
     "tidyFailed": "Interrotto: {error}",
     "sharedFailServer": "Il server della libreria condivisa ha risposto con un errore ({code}). Si riproverà.",
     "sharedFailWentBack": "Il server della libreria condivisa dice che la sua versione più recente è la {to}, ma questo dispositivo aveva già la {from}: qualcosa non va sul server. Non è stato sincronizzato nulla e qui non è cambiato nulla. Si riproverà.",
+    "sharedFailWentBackDrive": "Google Drive indica la versione {to} come la più recente della libreria condivisa, ma questo dispositivo aveva già la {from}. Alcuni file della libreria potrebbero essere nel cestino di Drive (ripristinali da lì), oppure Drive in questo momento non li elenca tutti. Non è stato sincronizzato nulla e qui non è cambiato nulla. Riproverà.",
+    "tidyListShort": "Google Drive indica la versione {seen} come la più recente, ma questo dispositivo ha già visto la {known}: l’elenco di Drive sembra incompleto in questo momento, quindi non è stato eliminato nulla. Riprova più tardi.",
     "sharedFailOther": "La sincronizzazione qui non è riuscita ({error}). Si riproverà.",
     "sharedConflictNote": "Modificato su due dispositivi insieme — tenute entrambe le versioni: {names}",
     "sharedSyncNowBtn": "Sincronizza ora",
@@ -50226,7 +50244,11 @@ function sharedFailText(err){
   // With files still to come here, they're what fills the device: say so,
   // and where to bring less (kr37, 18 Nov 2026; sharedStillToComeHere).
   if(isQuotaError(err)){ const n = sharedStillToComeHere(); return n ? t("sharedFailFullOwn", {n}) : t("sharedFailFull"); }
-  if(err && err.wentBack) return t("sharedFailWentBack", {from: err.wentBack.from, to: err.wentBack.to});
+  // On Google Drive there's no server of 37 Player's: the version is the
+  // highest-numbered file in the library's state folder, so a version that
+  // went back is files gone from Drive's list: put in Drive's trash, or a
+  // list that's short just then (2.8.006; NOTES, Google Drive: what can go wrong).
+  if(err && err.wentBack){ const cfg = sharedConfig(); return t(cfg && cfg.kind === "gdrive" ? "sharedFailWentBackDrive" : "sharedFailWentBack", {from: err.wentBack.from, to: err.wentBack.to}); }
   if(err && err.name === "TypeError") return t("sharedOffline"); // the request never got an answer
   const m = /\b([45]\d\d)\b/.exec(String(err && err.message || ""));
   if(m) return t("sharedFailServer", {code: m[1]});
@@ -54839,6 +54861,11 @@ async function driveTidyPlan(cfg, days, onStep){
   states.splice(0, states.length, ...states.filter(f=> !companions.includes(f)));
   if(!states.length) return null;
   const newest = states[states.length - 1];
+  // A list that's short just then (2.8.006): Drive's newest older than what
+  // this device has already seen. Keeping only what that list names would
+  // delete files a newer version needs; nothing is deleted.
+  const known = sharedBaseVersionKnown || 0;
+  if(newest.v < known) throw new Error(t("tidyListShort", {seen: newest.v, known}));
   const keep = states.filter(f=> f === newest || f.at >= cutoff), drop = states.filter(f=> !keep.includes(f));
   const keptV = new Set(keep.map(f=> f.v));
   companions.forEach(f=>{ if(!keptV.has(f.v)) drop.push(f); });

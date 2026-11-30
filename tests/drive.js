@@ -5,6 +5,8 @@
 // sign-in and signing in again, and a big file sent in pieces. The account:
 // remembered on joining, offered first when signing in again, a different
 // one refused with a plain message, and learned by a library that lacks it.
+// Its newest version put in Drive's trash: nothing synced, and Free up space
+// deletes nothing (2.8.006).
 //   node drive.js        (needs the app server from serve.sh on 8861)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), {spawn} = require('child_process');
@@ -284,6 +286,25 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     const left = [...g.files.values()].filter(f=> /^\d{6}\.json/.test(f.name)).length;
     ok(left === 1, 'only the current version is left: ' + left);
     await C.evaluate(()=> document.querySelectorAll('.modal [data-close], .modal .btn.primary').forEach(b=> b.click()));
+    // The newest version in Drive's trash (2.8.006): the library went back, as
+    // the droplet's did on 29 Nov 2026 (report 2026-11-29-211719-bc7517): nothing
+    // synced, and it says where to look; Free up space deletes nothing.
+    await C.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree[0].name = r.tree[0].name + '+'; await window.__dbg.saveState(); await window.__dbg3.sync(); }); await sleep(1200);
+    const newestState = [...g.files.values()].filter(f=> /^\d{6}\.json/.test(f.name) && !f.trashed).sort((x, y)=> y.name.localeCompare(x.name))[0];
+    newestState.trashed = true;
+    const beforeGone = await names(C);
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
+    const stGone = await C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message}));
+    ok(stGone.state === 'error' && /Google Drive shows version \d+ as the shared library’s newest, but this device already had \d+/.test(stGone.message) && /Drive’s trash/.test(stGone.message), 'its newest version in Drive\'s trash: nothing synced, and it says to look in Drive\'s trash (' + stGone.message + ')');
+    ok(await names(C) === beforeGone, 'nothing here changed');
+    await openShared(C); await sleep(1200);
+    await C.evaluate(()=> document.querySelector('#shDriveSpace button').click()); await sleep(300);
+    for(let i = 0; i < 40; i++){ await sleep(250); tidyMsg = await C.evaluate(()=> document.getElementById('tidyMsg')?.textContent || ''); if(/Stopped|Frees|Nothing to/.test(tidyMsg) && !/Looking/.test(tidyMsg)) break; }
+    ok(/Stopped: Google Drive lists version \d+ as the newest, but this device has already seen version \d+/.test(tidyMsg) && await C.evaluate(()=> document.getElementById('tidyGo').disabled), 'and Free up space deletes nothing (' + tidyMsg + ')');
+    await C.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=> b.click()));
+    newestState.trashed = false;
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
+    ok(await C.evaluate(()=> window.__dbg3.status().state) !== 'error', 'restored from the trash: syncing carries on');
   } finally {
     console.log(fails ? fails + ' FAILED' : 'ALL OK');
     await b.close(); g.close(); php.kill();
