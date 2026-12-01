@@ -26,12 +26,13 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and eight
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and nine
     topic files, `playback.md`, `sync.md`, `libraries.md`,
     `import-and-files.md`, `desktop-app.md`, `history-and-undo.md`,
-    `backups.md` and `google-drive.md`, are in `dev` (pull request #49),
-    waiting for kr37 to merge into `main`. Next: the other three topic
-    files, one at a time (Opus 5.5 on High), `screens.md` first.
+    `backups.md`, `google-drive.md` and `screens.md`, are in `dev` (pull
+    request #49), waiting for kr37 to merge into `main`. Next: the other
+    two topic files, one at a time (Opus 5.5 on High), `platforms.md`
+    first.
     Until it's in `main`, nobody else edits NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
@@ -52,7 +53,7 @@ Agreed work. kr37 orders and numbers these.
 - The notes: the other topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
   on High). Done: playback, sync, libraries, import-and-files,
-  desktop-app, history-and-undo, backups, google-drive.
+  desktop-app, history-and-undo, backups, google-drive, screens.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -126,6 +127,10 @@ Agreed work. kr37 orders and numbers these.
   popup"; it has been a redirect through token.php since 1.4.009 (and in
   the person's browser in the desktop app). Found 30 Nov.
   [docs/notes/google-drive.md]
+- The two "Enter PIN" dialogs (`requestAppMode`, `withPin`) have their
+  English words written into the markup ("Enter PIN", "This protects the
+  library…", "Unlock"), so they aren't translated, though `enterPinTitle`
+  is in all nine languages. Found 30 Nov. [docs/notes/screens.md]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
