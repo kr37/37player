@@ -26,11 +26,11 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and two
-    topic files, `playback.md` and `sync.md`, are in `dev`, waiting for
-    kr37 to merge into `main`. Next: the other nine topic files, one at a
-    time (Opus 5.5 on High). Until it's in `main`, nobody else edits
-    NOTES.md.
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and three
+    topic files, `playback.md`, `sync.md` and `libraries.md`, are in `dev`,
+    waiting for kr37 to merge into `main`. Next: the other eight topic
+    files, one at a time (Opus 5.5 on High). Until it's in `main`, nobody
+    else edits NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
   docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
@@ -47,9 +47,9 @@ when it finishes, and brings the rest up to date.
 
 Agreed work. kr37 orders and numbers these.
 
-- The notes: the other nine topic files written, one at a time, after the
+- The notes: the other topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
-  on High). Done: playback, sync.
+  on High). Done: playback, sync, libraries.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -103,6 +103,10 @@ Agreed work. kr37 orders and numbers these.
 - Stop during an import only takes effect between files. [same entry]
 - After a Move, offer to remove the folders it emptied. kr37, 15 Nov.
   [2.5 · 15 Nov]
+- A folder used in place that's gone, in a shared library: ask once
+  whether to fetch its tracks from the shared library. Agreed 11 Nov.
+  [desktop/PLAN-library-backups-sync.md, section 10, item 4;
+  docs/notes/libraries.md]
 - "Stop waiting" for a device that vanished without leaving: in Library
   cleanup; a sender that comes back must not lose its tracks; their places
   in playlists become Stops. kr37, 13 Nov. Not built.
@@ -156,7 +160,7 @@ Agreed work. kr37 orders and numbers these.
   housekeeping. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…";
   docs/notes/sync.md]
 - **Use in place in Chrome and Edge.** Agreed 14 Nov, not built; to check
-  on real machines first. [2.5 · 14 Nov]
+  on real machines first. [2.5 · 14 Nov; docs/notes/libraries.md]
 - **Stitch,** the opposite of the Splitter. kr37, 17 Nov. [2.5 · 17 Nov]
 - **Help for each screen,** and on-screen guidance for a newcomer (Edit
   Playlists' columns). kr37, 6 Nov. [1.x · 6 Nov; 1.x · "First-time guidance"]

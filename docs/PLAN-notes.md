@@ -7,8 +7,8 @@ change; (2) kr37 can keep track of to-dos and loose ends.
 
 **Status (30 Nov 2026, evening): agreed by kr37, with the changes under
 "Decided" at the end. Steps 1 to 3, the test, and the topic files
-`playback.md` and `sync.md` are in `dev`, waiting for kr37 to merge; step
-4 goes on, one topic file at a time.**
+`playback.md`, `sync.md` and `libraries.md` are in `dev`, waiting for
+kr37 to merge; step 4 goes on, one topic file at a time.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -279,6 +279,12 @@ a good moment.
   lines, the 116 history entries tagged `sync`, and 8 more about sync that
   the keyword tagging missed (their `Topics:` lines now say `sync`). 167
   names, all in the code.
+- **docs/notes/libraries.md** (conversation "Cleanup 8a - NOTES.md ->
+  libraries.md"): written from its old lines, the 22 history entries
+  tagged `libraries`, 21 more the keyword tagging missed (their `Topics:`
+  lines now say `libraries`), desktop/FILES-DESIGN.md and
+  desktop/PLAN-library-backups-sync.md. Every name in the code, except
+  four of the shell's (listed in the file).
 
 ## How to write the next topic file (for the session that does it)
 
@@ -304,7 +310,8 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other nine topic files,** as above. `history-and-undo.md`
+- **Step 4, the other eight topic files,** as above (next:
+  import-and-files). `history-and-undo.md`
   and `desktop-app.md` don't exist yet: all their material is in history
   (and, for the shell, in docs/history/shell.md on `desktop`).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
