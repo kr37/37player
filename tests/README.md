@@ -169,6 +169,32 @@ By hand: `./serve.sh` in one terminal (servers on ports 8861 and 8870), then
 | fileshttp | The Linux app: a track's address is the shell's local http one (files_http), by the file's place, and the player is marked cross-origin; a shell without it gives a blob as before |
 | firstplay | The desktop app: the first Play after a start plays at once, though reading which tracks are used in place is slow |
 
+## Measuring the page's background work (tests/timing/)
+
+Not tests: they pass or fail nothing. They measure what the page does when
+left alone and how long its library-wide work takes, for the timing audit
+(desktop/AUDIT-timing.md), on a made-up library of 2,800 tracks.
+
+```
+cd tests/timing
+CHROME=/usr/bin/google-chrome ./run.sh     # all of it, about 25 minutes
+```
+
+- `build.py` makes a measuring copy of the app (the tests' hooks, plus a
+  count of every timer by the line that set it) in a temporary folder;
+  nothing is written in the repo. `build.py <folder> opfs` keeps the
+  library as files instead of IndexedDB.
+- `idle.js`: not in a shared library. The page left alone on each screen,
+  with the first-run glow on and off; then single calls (the library's
+  fingerprint, the sync document, a save).
+- `joined.js "<join code>"`: in a shared library on a local sync.php, with
+  400 tracks whose recordings are nowhere yet. A sync round that finds
+  nothing new, a receiving pass with nothing to fetch, the backup
+  indicator, and the page left alone.
+- "x4" in the results is Chrome slowing the page's processor fourfold: a
+  rough stand-in for a slow device, not a model of one. Run again after a
+  fix, the same numbers show what it changed.
+
 ## The converter test page (tests/convert/)
 
 A page to try ffmpeg.wasm (ffmpeg compiled for browsers) on real devices

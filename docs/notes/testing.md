@@ -124,6 +124,13 @@ A change here can reach these; read the other file's part first.
   converter test page, headless). Also not in it, with nothing said why:
   dlgfast, emptyplay, fullowned, libtrash and waveforms, so neither the
   full run nor the engines workflow runs them (a line in TODO.md).
+- **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
+  measures what the page does left alone (timers fired, the main thread's
+  time, requests) and how long its library-wide work takes, on a made-up
+  library of 2,800 tracks, alone and in a shared library, in IndexedDB and
+  as files. It passes or fails nothing; it's run again after a fix from
+  desktop/AUDIT-timing.md to see what changed. About 25 minutes; nothing is
+  written in the repo. [2.8 · 1 Dec, "The timing audit, done again"]
 - **One file, one name space:** every function in 37-player.html is in the
   same scope, so a new helper with an existing name silently replaces the
   old one. `names` fails if the page declares a top-level name twice
