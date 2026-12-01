@@ -7,9 +7,9 @@ change; (2) kr37 can keep track of to-dos and loose ends.
 
 **Status (30 Nov 2026, evening): agreed by kr37, with the changes under
 "Decided" at the end. Steps 1 to 3, the test, and the topic files
-`playback.md`, `sync.md`, `libraries.md`, `import-and-files.md` and
-`desktop-app.md` are in `dev`, waiting for kr37 to merge; step 4 goes on,
-one topic file at a time.**
+`playback.md`, `sync.md`, `libraries.md`, `import-and-files.md`,
+`desktop-app.md` and `history-and-undo.md` are in `dev`, waiting for kr37
+to merge; step 4 goes on, one topic file at a time.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -299,6 +299,14 @@ a good moment.
   desktop/PAGE-UPDATES.md, desktop/AUDIT-boundaries.md, and the shell's
   source and workflows on `desktop` (shell 2.8.0). Every name in the page,
   except the shell's own (listed in the file).
+- **docs/notes/history-and-undo.md** (conversation "Cleanup 8e - NOTES.md
+  -> history-and-undo.md"): a new file (NOTES.md had no section on it),
+  written from the 25 history entries tagged `history-and-undo`, 17 more
+  the keyword tagging missed (their `Topics:` lines now say
+  `history-and-undo`), help 128 and the page's Undo and History code.
+  Every name in the code. Where the help and two comments still say "the
+  last 30" steps and "a day" for kept files, the code (36 hours, however
+  many, since 2.8.004) is right: a line in TODO.md.
 
 ## How to write the next topic file (for the session that does it)
 
@@ -324,9 +332,7 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other six topic files,** as above (next:
-  history-and-undo). `history-and-undo.md` doesn't exist yet: all its
-  material is in history.
+- **Step 4, the other five topic files,** as above (next: backups).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
   never had (the shell's log, about 33 KB) and two fuller lines. When this
   reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.

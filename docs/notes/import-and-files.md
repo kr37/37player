@@ -47,10 +47,10 @@ A change here can reach these; read the other file's part first.
   wrongly (`webkitOwnBytes`, `putRewrittenAudio`), no WebAssembly SIMD on
   older WebKit (the converter's build), macOS 12's WebKit and WebM, what
   a phone can decode whole.
-- **History and Undo** (history-and-undo.md, not written yet: search
-  `Topics:.*history-and-undo`): a split replacing a playlist entry is one
-  Undo step; Replace file can be undone (the old recording comes back);
-  Undo puts a track's `fileType` back with its file (`UNDO_FILE_AUDIO`).
+- **History and Undo** (history-and-undo.md): a split replacing a playlist
+  entry is one Undo step; Replace file can be undone (the old recording
+  comes back); Undo puts a track's `fileType` back with its file
+  (`UNDO_FILE_AUDIO`).
 - **Screens** (screens.md): the status bar's jobs (`activeOps`), dialogs
   that wait their turn (`showWhenFree`), Library → Table and its Convert,
   Settings → File conversion and Library cleanup, the Splitter's page.

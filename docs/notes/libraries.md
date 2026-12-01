@@ -49,11 +49,10 @@ A change here can reach these; read the other file's part first.
   (`trackHeldByAPlayer`, which counts the track loaded ahead); switching
   library while something plays asks (`playingHere`). In the desktop app
   every recording plays from the shell's address.
-- **History and Undo** (history-and-undo.md, not written yet: search
-  `Topics:.*history-and-undo`): Undo moves a recording back to its old
-  name; a deleted track's recording is kept aside 36 hours for Undo
-  (`undoTrashPut`), longer than the files store's day (`FILES_GRACE_MS`);
-  a copy into another library is one Undo step there.
+- **History and Undo** (history-and-undo.md): Undo moves a recording back
+  to its old name; a deleted track's recording is kept aside 36 hours for
+  Undo (`undoTrashPut`), longer than the files store's day
+  (`FILES_GRACE_MS`); a copy into another library is one Undo step there.
 - **The desktop app** (desktop-app.md): every file command (`fs_read`,
   `fs_write`, `fs_copy`, `fs_append_range`, `fs_find_libraries`,
   `fs_root_trash`, …), the roots a library or a folder used in place is

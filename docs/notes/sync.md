@@ -25,13 +25,13 @@ A change here can reach these; read the other file's part first.
   "Keep syncing with the screen off" is the silent loop under the phone's
   rules (`sharedAwakeCheck`), and a sync after a pause must leave the
   paused track on the lock screen.
-- **History and Undo** (history-and-undo.md, not written yet: search
-  `Topics:.*history-and-undo`): what a sync brings in is an Undo step for
-  36 hours (`undoNoteReceived`, `undoFromShared`); History lists the shared
-  library's versions and what each changed (`openSharedHistory`,
-  `histChangeIndex`); Roll back and Bring back are built on the merge
-  engine (`syncRestore`, `syncApplyDependencies`); what counts as a
-  person's change (`SYNC_MEANING_TRACK_SKIP`) is one rule for both.
+- **History and Undo** (history-and-undo.md): what a sync brings in is an
+  Undo step for 36 hours (`undoNoteReceived`, `undoFromShared`); History
+  lists the shared library's versions and what each changed
+  (`openSharedHistory`, `histChangeIndex`); Roll back and Bring back are
+  built on the merge engine (`syncRestore`, `syncApplyDependencies`); what
+  counts as a person's change (`SYNC_MEANING_TRACK_SKIP`) is one rule for
+  both.
 - **Google Drive** (google-drive.md): `driveFetch` answers the requests
   sync.php answers, so everything above `sharedFetch` is the same code for
   both. What only Drive does (no lock: a save adds the next number and

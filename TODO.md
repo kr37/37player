@@ -26,12 +26,12 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and five
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and six
     topic files, `playback.md`, `sync.md`, `libraries.md`,
-    `import-and-files.md` and `desktop-app.md`, are in `dev`, waiting for
-    kr37 to merge into `main`. Next: the other six topic files, one at a
-    time (Opus 5.5 on High). Until it's in `main`, nobody else edits
-    NOTES.md.
+    `import-and-files.md`, `desktop-app.md` and `history-and-undo.md`, are
+    in `dev`, waiting for kr37 to merge into `main`. Next: the other five
+    topic files, one at a time (Opus 5.5 on High), `backups.md` first.
+    Until it's in `main`, nobody else edits NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
   docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
@@ -51,7 +51,7 @@ Agreed work. kr37 orders and numbers these.
 - The notes: the other topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
   on High). Done: playback, sync, libraries, import-and-files,
-  desktop-app.
+  desktop-app, history-and-undo.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -122,6 +122,11 @@ Agreed work. kr37 orders and numbers these.
   "Check stored files". [2.5 · 2.5.035, "Less of a recording in memory"]
 - Play it now (a file opened with 37 Player): an MP3 may not seek
   correctly. kr37, 20 Nov. [2.5 · 20 Nov, "The silent WebM, settled"]
+- Help 128 ('History and Undo') still says Undo keeps "up to 30 steps"
+  and a deleted track's audio "for a day"; since 2.8.004 it's 36 hours,
+  however many. Two comments in the page say "a day" too (above
+  `undoFileAside`, and `sharedReconcileAudio`'s log line). Found 30 Nov.
+  [2.8 · 2.8.004; docs/notes/history-and-undo.md]
 - History: a way to jump to a date in a long list; a track moved to
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.
