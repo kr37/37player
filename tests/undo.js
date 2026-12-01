@@ -1,7 +1,8 @@
 // Undo and redo (1.4.084): every saved change to tracks, playlists and
 // folders is a step; quick saves join into one; undo puts back only what
 // is still as the step left it; a deleted track's audio comes back; the
-// steps survive a reload; changes from the shared library are not steps.
+// steps survive a reload; changes from the shared library are steps too
+// (2.8.004), marked so, and undoing one sends it on.
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const CODE = process.argv[2], URL_SYNC = 'http://127.0.0.1:8870/sync.php';
@@ -103,7 +104,7 @@ async function device(b, name){
   await A.evaluate(()=> window.__undo.undo()); await sleep(600);
   ok(await A.evaluate(()=> window.__dbg.getRoot().library[0].name) === 'Someone else', 'and still undoes');
 
-  // Shared library: what arrives isn't a step
+  // Shared library: what arrives is a step too (2.8.004; until then it wasn't), marked as from the shared library
   await A.evaluate((c,u)=> window.__dbg3.join(u,c,'Laptop'), CODE, URL_SYNC); await waitIdle(A); await sleep(1500); await waitIdle(A);
   const B = await device(b, 'B');
   await B.evaluate((c,u)=> window.__dbg3.join(u,c,'iPad'), CODE, URL_SYNC); await waitIdle(B); await sleep(1500); await waitIdle(B);
@@ -112,7 +113,12 @@ async function device(b, name){
   await B.evaluate(()=> window.__dbg3.sync()); await sleep(800); await waitIdle(B);
   await A.evaluate(()=> window.__dbg3.sync()); await sleep(800); await waitIdle(A); await sleep(500);
   ok(await A.evaluate(()=> window.__dbg.getRoot().library[0].name) === 'From the iPad', 'the laptop got the iPad\'s rename');
-  ok((await st(A)).undo === n0, 'and it is not a step on the laptop');
+  ok((await st(A)).undo === n0 + 1 && await A.evaluate(()=> /from the shared library/.test(document.getElementById('btnUndo').title)), 'and it is a step on the laptop, from the shared library: ' + JSON.stringify(await A.evaluate(()=> document.getElementById('btnUndo').title)));
+  await A.evaluate(()=> window.__undo.undo()); await sleep(600);
+  ok(await A.evaluate(()=> window.__dbg.getRoot().library[0].name) === 'Someone else', 'which Undo takes back on the laptop');
+  await A.evaluate(()=> window.__dbg3.sync()); await sleep(800); await waitIdle(A);
+  await B.evaluate(()=> window.__dbg3.sync()); await sleep(800); await waitIdle(B);
+  ok(await B.evaluate(()=> window.__dbg.getRoot().library[0].name) === 'Someone else', 'and sends on, as any change of the laptop\'s: the iPad has it back');
   console.log(fails ? fails+' FAILED' : 'ALL OK');
   await b.close();
 })();

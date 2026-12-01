@@ -35,7 +35,7 @@ const openHist = async p=>{ await p.evaluate(()=> window.__hist.open()); for(let
   let pts = await p.evaluate(()=> [...document.querySelectorAll('.hist-point')].map(x=> ({v: +x.dataset.v, text: x.innerText.replace(/\s+/g,' ').trim(), on: x.classList.contains('on')})));
   console.log('points:', JSON.stringify(pts));
   ok(pts.length === base + 4 && /Before these changes/.test(pts[pts.length - 1].text) && /Now/i.test(pts[0].text), 'History lists this device\'s steps, newest first and marked Now, with Before these changes last');
-  ok(await p.evaluate(()=> !document.querySelector('.hist-tabs') && /Undo keeps the last 30 changes/.test(document.querySelector('.hist-older').textContent) && /changes Undo has kept/.test(document.querySelector('.hist-sub').textContent)), 'a library that isn\'t shared has no tabs, and the list says what Undo keeps');
+  ok(await p.evaluate(()=> !document.querySelector('.hist-tabs') && /Undo keeps the changes of the last 36 hours/.test(document.querySelector('.hist-older').textContent) && /changes Undo has kept/.test(document.querySelector('.hist-sub').textContent)), 'a library that isn\'t shared has no tabs, and the list says what Undo keeps');
   ok(pts[1].on && await p.evaluate(()=> /Undo back to this/.test(document.getElementById('rbGo').textContent)), 'the step below the newest is chosen, and the button is Undo back to this');
   let rows = await p.evaluate(()=> [...document.querySelectorAll('.rb-row')].map(r=> r.innerText.replace(/\s+/g,' ').trim()));
   ok(rows.some(r=> /Evening added since/.test(r)) && !rows.some(r=> /renamed/.test(r)), 'that point: only the newest change shows (Evening added since)');

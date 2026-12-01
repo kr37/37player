@@ -5,6 +5,12 @@
 // sign-in and signing in again, and a big file sent in pieces. The account:
 // remembered on joining, offered first when signing in again, a different
 // one refused with a plain message, and learned by a library that lacks it.
+// Its newest version put in Drive's trash: nothing synced, and Free up space
+// deletes nothing (2.8.006). Two devices saving one version while Drive's
+// list is behind: both changes kept (2.8.007). Versions deleted for good:
+// it asks, and puts its library up after the version it had (2.8.008).
+// Joining while Drive lists no versions of a library with recordings: not
+// taken for a new one (2.8.009).
 //   node drive.js        (needs the app server from serve.sh on 8861)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), {spawn} = require('child_process');
@@ -284,6 +290,76 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     const left = [...g.files.values()].filter(f=> /^\d{6}\.json/.test(f.name)).length;
     ok(left === 1, 'only the current version is left: ' + left);
     await C.evaluate(()=> document.querySelectorAll('.modal [data-close], .modal .btn.primary').forEach(b=> b.click()));
+    // The newest version in Drive's trash (2.8.006): the library went back, as
+    // the droplet's did on 29 Nov 2026 (report 2026-11-29-211719-bc7517): nothing
+    // synced, and it says where to look; Free up space deletes nothing.
+    await C.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree[0].name = r.tree[0].name + '+'; await window.__dbg.saveState(); await window.__dbg3.sync(); }); await sleep(1200);
+    const newestState = [...g.files.values()].filter(f=> /^\d{6}\.json/.test(f.name) && !f.trashed).sort((x, y)=> y.name.localeCompare(x.name))[0];
+    newestState.trashed = true;
+    const beforeGone = await names(C);
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
+    const stGone = await C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message}));
+    ok(stGone.state === 'error' && /Google Drive shows version \d+ as the shared library’s newest, but this device already had \d+/.test(stGone.message) && /Drive’s trash/.test(stGone.message), 'its newest version in Drive\'s trash: nothing synced, and it says to look in Drive\'s trash (' + stGone.message + ')');
+    ok(await names(C) === beforeGone, 'nothing here changed');
+    await openShared(C); await sleep(1200);
+    await C.evaluate(()=> document.querySelector('#shDriveSpace button').click()); await sleep(300);
+    for(let i = 0; i < 40; i++){ await sleep(250); tidyMsg = await C.evaluate(()=> document.getElementById('tidyMsg')?.textContent || ''); if(/Stopped|Frees|Nothing to/.test(tidyMsg) && !/Looking/.test(tidyMsg)) break; }
+    ok(/Stopped: Google Drive lists version \d+ as the newest, but this device has already seen version \d+/.test(tidyMsg) && await C.evaluate(()=> document.getElementById('tidyGo').disabled), 'and Free up space deletes nothing (' + tidyMsg + ')');
+    await C.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=> b.click()));
+    newestState.trashed = false;
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
+    ok(await C.evaluate(()=> window.__dbg3.status().state) !== 'error', 'restored from the trash: syncing carries on');
+    // Two devices saved one version at once and Drive's list was behind, so
+    // both counted the save as theirs (2.8.007): the other's file, made just
+    // before this one's, counts. This device's next sync finds that out and
+    // merges against the version before: both devices' changes stay.
+    await C.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree[0].name = 'Saved here'; await window.__dbg.saveState(); await window.__dbg3.sync(); }); await sleep(1500);
+    const own = await C.evaluate(async()=>{ const b = await window.__shr.loadBase(); return {version: b.version, own: !!b.own, id: b.versionId}; });
+    ok(own.own && !!own.id && g.files.has(own.id), 'a version this device saved on Drive keeps its file\'s ID: ' + JSON.stringify(own));
+    const mineF = g.files.get(own.id);
+    const prevDoc = await C.evaluate(async(v)=> (await window.__drive.fetch({op: 'state', version: String(v)})).json(), own.version - 1);
+    prevDoc.tracks[0].name = 'Named on the other device';
+    const otherId = 'fother' + Date.now();
+    g.files.set(otherId, Object.assign({}, mineF, {id: otherId, name: mineF.name.slice(0, 6) + '.json', mimeType: 'application/json', appProperties: {by: 'Other'}, createdTime: new Date(Date.parse(mineF.createdTime) - 5000).toISOString(), data: Buffer.from(JSON.stringify(prevDoc))}));
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(1500); await waitIdle(C);
+    const afterTie = await C.evaluate(()=>{ const r = window.__dbg.getRoot(); return {pl: r.tree[0].name, tr: r.library.find(t=> t.name === 'Named on the other device') ? 1 : 0, log: window.__sharedLog().filter(l=> /two devices saved version/.test(l)).join(' | ')}; });
+    ok(/two devices saved version \d+ at once and the other one's counts .*merged against version \d+, so neither one's changes are lost/.test(afterTie.log), 'the next sync finds the other device\'s file counts: ' + afterTie.log);
+    ok(afterTie.pl === 'Saved here' && afterTie.tr === 1, 'both changes kept here: this device\'s and the other\'s (' + JSON.stringify({pl: afterTie.pl, tr: afterTie.tr}) + ')');
+    const newest = [...g.files.values()].filter(f=> /^\d{6}\.json/.test(f.name) && f.parents.join() === mineF.parents.join() && !f.trashed).sort((x, y)=> y.name.localeCompare(x.name))[0];
+    ok(parseInt(newest.name, 10) === own.version + 1, 'and sent up as version ' + (own.version + 1) + ' (' + newest.name + ')');
+    const settled = await C.evaluate(async()=>{ const b = await window.__shr.loadBase(); b.savedAt = 0; await window.__shr.saveBase(b); await window.__dbg3.sync(); await new Promise(r=> setTimeout(r, 1500)); const a = await window.__shr.loadBase(); return {own: !!a.own, version: a.version}; });
+    ok(!settled.own, 'a version that counts is settled once Drive has had a minute: ' + JSON.stringify(settled));
+    // Its two newest versions deleted for good from Drive (2.8.008): this
+    // device stops, explains, and puts its library up, numbered after the
+    // version it had.
+    const stateDir = mineF.parents.join();
+    const stateFiles = ()=> [...g.files.values()].filter(f=> f.parents.join() === stateDir && /^\d{6}\.json/.test(f.name) && !f.trashed);
+    const had = Math.max(...stateFiles().map(f=> parseInt(f.name, 10)));
+    for(const f of [...g.files.values()]) if(f.parents.join() === stateDir && parseInt(f.name, 10) > had - 2) g.files.delete(f.id);
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(2500);
+    const wbText = await C.evaluate(()=> document.getElementById('modalBackdrop')?.classList.contains('show') ? document.querySelector('.modal').innerText : '');
+    ok(/The shared library has gone back/.test(wbText) && new RegExp('now has version ' + (had - 2) + ' as its newest, but this device had already synced version ' + had).test(wbText) && /Google Drive’s trash, restore them from there instead/.test(wbText), 'two versions deleted for good from Drive: it asks, and mentions Drive\'s trash first: ' + JSON.stringify(wbText.slice(0, 300)));
+    await C.evaluate(()=>{ const b = [...document.querySelectorAll('.modal button')].find(x=> x.textContent.trim() === 'Put this device’s library up as the newest'); if(b) b.click(); }); await sleep(2500); await waitIdle(C);
+    const top2 = Math.max(...stateFiles().map(f=> parseInt(f.name, 10)));
+    ok(top2 === had + 1 && await C.evaluate(()=> window.__dbg3.status().state) !== 'error', 'put up as version ' + top2 + ', after the ' + had + ' it had, and syncing again');
+    // Joining while Drive lists no versions (2.8.009): this device with no
+    // base again, and every version out of Drive's list (in its trash): the
+    // library has recordings, so that isn't taken for a new library.
+    await C.evaluate(()=> window.__shr.saveBase(null));
+    const libBefore = await names(C), countBefore = stateFiles().length;
+    stateFiles().forEach(f=> f.trashed = true);
+    await C.evaluate(()=> window.__dbg3.sync()); await sleep(1000); await waitIdle(C);
+    const noV = await C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message}));
+    const madeNow = [...g.files.values()].filter(f=> f.parents.join() === stateDir && /^\d{6}\.json/.test(f.name) && !f.trashed).length;
+    ok(noV.state === 'error' && /Google Drive lists no versions of this shared library, though it has recordings, so nothing was synced/.test(noV.message), 'joining while Drive lists no versions but the library has recordings: not taken for a new one (' + noV.message + ')');
+    ok(madeNow === 0 && await names(C) === libBefore, 'nothing sent up as a version 1, nothing changed here');
+    // Drive lists them again while it's still looking: it carries on.
+    const syncing = C.evaluate(()=> window.__dbg3.sync());
+    await sleep(2000);
+    [...g.files.values()].filter(f=> f.parents.join() === stateDir).forEach(f=> f.trashed = false);
+    await syncing; await sleep(1000); await waitIdle(C);
+    const back = await C.evaluate(()=> ({state: window.__dbg3.status().state, log: window.__sharedLog().filter(l=> /looked again: version/.test(l)).join(' | ')}));
+    ok(back.state !== 'error' && /looked again: version \d+/.test(back.log) && stateFiles().length === countBefore && await names(C) === libBefore, 'listed again while it looked: it carries on as usual (' + back.log + ')');
   } finally {
     console.log(fails ? fails + ' FAILED' : 'ALL OK');
     await b.close(); g.close(); php.kill();
