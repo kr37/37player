@@ -5,8 +5,10 @@ with. Two goals: (1) an AI agent gets the right information for its task
 without needing the strongest model at the highest effort for a modest
 change; (2) kr37 can keep track of to-dos and loose ends.
 
-**Status: outline only, for kr37 to agree. Nothing has been moved.**
-Branch `notes-structure`, off `dev`.
+**Status (30 Nov 2026, evening): agreed by kr37, with the changes under
+"Decided" at the end. Steps 1 to 3 and the test are done on the branch
+`notes-structure` (off `dev`); step 4, the topic files, is next. Not in
+`dev` yet.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -42,8 +44,8 @@ One job per file, and a rule for how each one grows.
 | `CLAUDE.md` | The rules, and a map: which file for which task | every conversation (loaded by itself) | about 5 KB |
 | `NOTES.md` | The big picture **now**, and kr37's standing decisions | every conversation, whole | 30 KB; a test fails over 40 |
 | `TODO.md` | Everything open: next, waiting, later, loose ends | every conversation, whole; kr37, any time | 15 KB; fails over 20 |
-| `notes/<topic>.md` | One area: how it works now, each decision and why | only the one or two a task touches | 30–50 KB each; fails over 60 |
-| `history/<era>.md` | The record: every release entry, device finding and design talk, word for word, by date | never read whole; searched by version, report ID, function name or date | no limit |
+| `docs/notes/<topic>.md` | One area: how it works now, each decision and why | only the one or two a task touches | 30–50 KB each; fails over 60 |
+| `docs/history/<era>.md` | The record: every release entry, device finding and design talk, word for word, by date | never read whole; searched by version, report ID, function name or date | no limit |
 | `desktop/PLAN-*.md` and the like | A plan or report for one piece of work | when that work is under way | as now |
 
 A modest change then reads CLAUDE.md, NOTES.md, TODO.md and one topic file:
@@ -72,7 +74,7 @@ roughly 25,000 tokens in place of 150,000, and all of it current.
 
 No version-by-version entries. It changes only when the big picture does.
 
-### notes/ (eleven files, from what today's NOTES.md holds)
+### docs/notes/ (eleven files, from what today's NOTES.md holds)
 
 - `playback.md`: the playback model, silences and stops, the screen off and
   the lock screen, loudness (volume, MP3s turned up, Web Audio),
@@ -108,15 +110,15 @@ Every topic file has the same four parts:
 1. **How it works now** (present tense, with the function names).
 2. **Decisions, and why.** Each decision as it stands, kr37's own words
    where NOTES.md has them, the date, and the version it came in with, so
-   the full entry is one search away in `history/`.
+   the full entry is one search away in `docs/history/`.
 3. **Agreed, not built.** Designs that are settled but not written (sharing
    by link, Use in place in Chrome). TODO.md has a line pointing here.
 4. **Tests.**
 
 A decision that changes is edited where it stands. Nothing is appended
-under it: the old wording is in `history/`.
+under it: the old wording is in `docs/history/`.
 
-### history/ (one file per era, oldest first, new entries at the end)
+### docs/history/ (one file per era, oldest first, new entries at the end)
 
 `1.x.md` (to 1.4.200), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md`, and a
 new file whenever the middle number moves, so the file being added to stays
@@ -130,27 +132,34 @@ devices, measurements, design talks (the seven sketches of Roll back) and
 "where things stand" snapshots go in by their date, the same way.
 
 A session adds an entry at the end of the newest file and needn't open the
-rest. Looking for why something is as it is: search `history/` for the
+rest. Looking for why something is as it is: search `docs/history/` for the
 function, the version or the report ID.
 
 ### TODO.md (about 15 KB), for kr37 first
+
+In kr37's shape (30 Nov 2026):
 
 - **Inbox.** kr37 types anything here, in any form. The next session files
   it and says where.
 - **Right now.** Five to ten lines, rewritten (not added to) when a
   conversation finishes: what's released, what's on `dev` and `desktop`
   unmerged, which conversations are working where, any freeze.
-- **Waiting on kr37.** Things to try on a device; decisions asked of him.
-- **Next.** Agreed work, in order.
-- **Later.** Agreed, no date.
-- **Ideas, not decided.**
-- **Loose ends.** "Not checked on a real device", "looked at, not
-  explained", work left half done.
+- **Next.** Agreed work; kr37 orders and numbers it.
+- **For kr37.** Things to try on a device; decisions asked of him.
+- **Fixes and small changes. Big features. Ideas.**
+- **Conversation to-dos.** What a conversation didn't get to, dumped under
+  its name, not sorted; moved up into the sections later.
+- **Still open?** What older notes leave unsettled, for kr37 to say.
 
 One line each: what it is, who asked and when, where the detail is. Done
 items leave the list; their history entry is the record. A to-do exists
 only here. `desktop/TODO-2026-11-11.md`'s open items and the PLAN files'
 unfinished steps come in as lines pointing at them.
+
+Why a session reads it whole: so it notices when its task touches
+something already asked for (changing import while "choosing files should
+offer Use in place / Copy / Move" is waiting). At 15 KB that costs about
+4,000 tokens.
 
 ## Where each of today's sections goes
 
@@ -159,14 +168,14 @@ unfinished steps come in as lines pointing at them.
 | What it is; Where it lives | 7 KB | NOTES.md (the old Macs' detail to `platforms.md`) |
 | Architecture in brief | 16 KB | NOTES.md keeps the rules; the storage layer and readable names to `libraries.md` |
 | Playback model; Playing with the screen off | 8 KB | `playback.md` |
-| Shared library sync | 75 KB | the opening 25 entries (how sync works) to `sync.md`; the 49 release entries after them to `history/`, their decisions to their own topics (most aren't about sync) |
+| Shared library sync | 75 KB | the opening 25 entries (how sync works) to `sync.md`; the 49 release entries after them to `docs/history/`, their decisions to their own topics (most aren't about sync) |
 | Google Drive: what can go wrong | 6 KB | `google-drive.md`, whole |
 | Chat branch toolbar | 1 KB | `screens.md` |
-| Non-obvious decisions | 141 KB | every entry to `history/` word for word; each decision restated in its topic file |
+| Non-obvious decisions | 141 KB | every entry to `docs/history/` word for word; each decision restated in its topic file |
 | Browser quirks and workarounds | 8 KB | `platforms.md` |
 | Tried and abandoned | 1.5 KB | NOTES.md |
 | Testing | 6 KB | `testing.md`; the rules stay in CLAUDE.md |
-| Open / later | 313 KB | release entries, findings and design talks to `history/`; settled designs to "Agreed, not built" in their topic file; every open item to a line in TODO.md |
+| Open / later | 313 KB | release entries, findings and design talks to `docs/history/`; settled designs to "Agreed, not built" in their topic file; every open item to a line in TODO.md |
 
 ## How CLAUDE.md points at them
 
@@ -174,7 +183,7 @@ unfinished steps come in as lines pointing at them.
 
 - **Read:** NOTES.md and TODO.md, whole, at the start. Then the topic
   file for what you're changing (a table: the task touches → read). Don't
-  read `history/`; search it.
+  read `docs/history/`; search it.
 - **Every shipped change** adds its entry at the end of the newest history
   file: what was asked or found and by whom (the report's ID), what
   changed, why, the tests.
@@ -185,7 +194,7 @@ unfinished steps come in as lines pointing at them.
 - **NOTES.md** changes only when the big picture does.
 - **The sizes are a test** (`tests/notes.js`, beside `names.js`): over a
   limit, or a map naming a file that isn't there, fails. Over the limit
-  means something belongs in `history/`.
+  means something belongs in `docs/history/`.
 
 ## Keeping every decision and its reason
 
@@ -214,13 +223,54 @@ conversations shouldn't edit NOTES.md (a change there would clash with the
 move); `dev`, `main` and `desktop` are level on NOTES.md today, so this is
 a good moment.
 
-## For kr37 to decide
+## Decided (kr37, 30 Nov 2026)
 
-1. `notes/` and `history/` at the repo's top (so also on the website,
-   unless they get `desktop/`'s "not part of the website" rule), or both
-   inside one `docs/` folder?
-2. History by era, as above, or one HISTORY.md (simpler to name, but it
-   would start at about 450 KB)?
-3. Does TODO.md's shape suit how he'd use it, the Inbox in particular?
-4. After step 3 the pattern is set. The remaining topic files could go to
-   Opus 5.5, if he'd rather not spend Fable on them.
+1. One `docs/` folder: `docs/notes/` and `docs/history/` ("structured and
+   deep rather than long and random"). It has `desktop/`'s rule, so it
+   isn't part of the website.
+2. History split by era.
+3. TODO.md in his shape (above), with the Inbox and Conversation to-dos.
+4. Opus 5.5 on High for the remaining topic files, once the pattern is set.
+5. CLAUDE.md says to ask kr37 for permission before adding the reports
+   repository: a session adding it by itself is refused each time.
+
+## Done so far
+
+- **Step 1, the move** (758a066). 869 non-blank lines carried word for
+  word; the check found none lost, none doubled. Release entries, findings
+  and design talks: 351 entries in five history files (1.x 198 KB, 2.0-2.4
+  85 KB, 2.5 156 KB, 2.6-2.7 92 KB, 2.8 37 KB), in order of version and
+  date, each under an added `###` line and `Topics:` line (topics by
+  keyword: a search aid, not exact). Reference sections: nine topic files,
+  as they stood. Open items went to history too, as the record of what was
+  asked and when; TODO.md points at them.
+- **Step 2, TODO.md.** Open items checked against later entries and the
+  code at 2.8.011; what couldn't be settled is under "Still open?".
+- **Step 3, NOTES.md** in its short form (18 KB) with the standing
+  decisions, and **CLAUDE.md**'s map and rules. Five lines of the old
+  NOTES.md were reworded there (its first line, "One self-contained HTML
+  file", "Users so far", the layout's "NOTES.md (this file)", and the
+  pointer in "Google Drive via OAuth as the only storage"); the minimum
+  requirements' detail went to docs/notes/platforms.md as it stood.
+- **The test:** `node tests/notes.js` (sizes, files named, Topics lines).
+
+## Still to do
+
+- **Step 4, the topic files,** one commit each, each from its own lines
+  and the history entries tagged with its name. `history-and-undo.md` and
+  `desktop-app.md` don't exist yet: all their material is in history.
+- **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
+  never had (the shell's log, about 33 KB) and two fuller lines. When this
+  reaches `main` and `main` is merged into `desktop`, NOTES.md clashes:
+  take `main`'s, and move those entries word for word into
+  `docs/history/shell.md` on `desktop` (a file only that branch adds to,
+  so later merges don't clash), with the same check.
+- **`wifitest`'s notes.** The Wi-Fi share design so far is in that
+  branch's NOTES.md; it comes into docs/history/ when that work resumes.
+- **Comments in 37-player.html** that say `NOTES.md, "<title>"` (eleven)
+  are left as they are: changing the page would make a release. The title
+  still finds the entry by a search of `docs/`. They're corrected when
+  those lines are next touched.
+- **The claude.ai Project's pointer** (its doc `claude/NOTES.md`) still
+  carries a hand-off of 21 Nov. Once this is in `main` it becomes a pointer
+  to NOTES.md and TODO.md only: "Right now" in TODO.md is the hand-off.

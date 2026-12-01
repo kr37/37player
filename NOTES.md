@@ -1,19 +1,16 @@
 # 37 Player: notes
 
-The big picture as of 31 October 2026 (version 1.4.148). Commit messages hold the detail of each change. This file says how the whole thing works and why it is the way it is. Update it when a decision changes.
+The big picture as of 30 November 2026 (page 2.8.011, desktop app 2.8.0). Read this whole, and TODO.md, at the start of every conversation; then the topic file in docs/notes/ for what you're changing (the list is at the end). What happened, release by release, is in docs/history/: search it, don't read it. This file changes only when the big picture does.
 
 ## What it is
 
 A playlist player for live sessions at Kadampa centers: chanting, prayers, mandala offerings, teachings, with silences and stops between them. It's built for an operator who needs the right audio, in the right order, every time, often on an old computer or an iPad. It came out of IKRC's old and new Macs being unable to share a Music.app library, and Music.app becoming hard for non-technical people to use.
 
-- One self-contained HTML file, `37-player.html`, running as a PWA. It's offline-capable, and the whole library (audio included) lives in the browser's IndexedDB.
-- Users so far: kr37, two friends, and Samudrabadra (Fort Myers). Prospective: KMC Texas (three rooms wanting one shared library) and IKRC (Macs and an iPad). Phones are a "handy sometimes" platform, not the main target.
-- **Minimum requirements** (written down 26 Nov 2026; nothing below them is tested or supported):
-  - **Browser:** Safari 13.1 (iPadOS/iOS 13.4) or later, or a current Chrome, Edge or Firefox. The page uses optional chaining (`?.`), which older browsers can't parse, so on them it won't start at all. Raise this line when the page starts using something newer.
-  - **Mac:** macOS 10.13 High Sierra or later in Safari (High Sierra's last Safari is 13.1.2); macOS 10.15.4 Catalina or later for the desktop app (below). Older systems also can't reach 37player.com: they don't trust Let's Encrypt's current root (ISRG Root X1, trusted from macOS 10.12.1), so the site fails before the page loads. Seen on kr37's parents' Mac mini (OS X 10.9.5, Safari 9.1.3, 26 Nov 2026), where many other sites fail too.
-    - The same Mac mini (Late 2012) on later systems, 26–27 Nov 2026: Sierra 10.12.6 with Safari 10.1.2 shows the home page and only part of 37 Player (the script can't be read). **Mojave 10.14.6 with Safari 14.1.2 runs it fairly well in Safari**, the Splitter included, but the player bar isn't held at the window's bottom: with only a track or two in Edit playlists or the Library, it sits just below them. **The desktop app on Mojave doesn't work**: it draws part of the screen and nothing can be clicked. Its console (main's app, page 2.6.008, 27 Nov 2026): "SyntaxError: Unexpected token '.'" at line 24942, the page's first `?.`, so the app's WebKit is older than Safari 13.1 although that Mac's Safari is 14.1.2. A Safari update on an older macOS brings a newer WebKit for Safari only; other apps' web views, the desktop app's included, keep the one the system came with (Mojave's is Safari 12's). So the desktop app needs a macOS whose own WebKit reads `?.`: **Catalina 10.15.4 or later** (it came with Safari 13.1).
-  - **Windows:** whatever WebView2 runs on (Windows 10 and 11).
-  - The cure for an old Mac is a newer macOS where its hardware allows (Mac mini A1347: 2010–2011 to 10.13, 2012 to 10.15, 2014 to 12). Firefox ESR 78 is the last Firefox for OS X 10.9–10.11 and has its own certificates, but it has had no security updates since 2021 and 37 Player hasn't been tried in it.
+- **Purposes, in order** (kr37, 20 Nov 2026): first, a player that helps Centers run their pujas and retreats; everything else comes second. Then, a player for individuals, with shared libraries across their own devices.
+- **Platforms, in order** (kr37, 20 Nov 2026): Macs, then iPads, then Windows; Android and Linux matter less. Phones are a "handy sometimes" platform, not the main target.
+- **How it runs:** one self-contained page, `37-player.html`, in a browser or installed from one (a PWA, offline-capable), or inside the desktop app for Mac, Windows and Linux (a small shell around the same page). The library, audio included, lives in the browser's storage (IndexedDB) or, in the desktop app and in Chrome and Edge, as ordinary files in a folder. A shared library (on 37player.com's server or on Google Drive) keeps several devices alike.
+- Users so far: kr37, two friends, and Samudrabadra (Fort Myers). Prospective: KMC Texas (three rooms wanting one shared library) and IKRC (Macs and an iPad). Phones are a "handy sometimes" platform, not the main target. (Written in October 2026.)
+- **Minimum requirements** (26 Nov 2026): Safari 13.1 (iPadOS/iOS 13.4) or later, or a current Chrome, Edge or Firefox; the desktop app needs macOS 10.15.4 Catalina or later, or Windows 10 or 11. Nothing below these is tested or supported. The reasons, and what was seen on older Macs: docs/notes/platforms.md.
 
 ## Where it lives
 
@@ -23,7 +20,9 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
   - `index.html` (the about page, not the app) and `homepage/` (its icon, logo and screenshots);
   - `scripts/` (`convert_incompatible_audio.py`, `scan_incompatible_audio.py`, `get_ffmpeg.sh`, `pull_droplet_backup.sh`);
   - `tests/` (browser tests; see tests/README.md);
-  - `NOTES.md` (this file).
+  - `NOTES.md` (this file), `TODO.md` (everything open), `CLAUDE.md` (the rules for AI agents);
+  - `docs/notes/` (one file per area: how it works and why), `docs/history/` (the record, by era);
+  - `desktop/`: plans, reports and designs for single pieces of work (PLAN-*, AUDIT-*, FILES-DESIGN, PAGE-UPDATES). On the `desktop` branch it also holds the app's source.
 - **Site:** `37player.com/` (before 1.4.010: `player.37dakinis.net`, still served as a `ServerAlias` so older devices keep working; see "The move" below) is a git working copy of the repo on the droplet, plus `libraries/` (not in git: only the starter track, `STARTER_TRACK_FILE`, since server libraries were removed in 1.4.006). `sync.php`'s data is outside the web root at `/var/lib/37player/`, bind-mounted (fstab) from its own 62 GB DigitalOcean volume, `/mnt/37-player-libraries/var/lib/37player` (since 1 Nov 2026; the websites' `/var/www` is on the 37 GB `/mnt/volume_1`). kr37's own library (`rinzin`, 47 GB on 1 Nov 2026) is most of it; he plans to move his personal library to pCloud once 37 Player can keep a library there, so the droplet holds only Centers'. The fstab bind line should wait for its own volume (`x-systemd.requires-mounts-for=/mnt/37-player-libraries`; it said `/mnt/volume_1`, fix suggested 1 Nov).
 - **Release routine:** the droplet's copy is also the live test bed (the laptop mounts it over SSH).
   - Changes made there: run `help/generate_help.py` (embeds the help topics into `37-player.html`, writes `help.json`) commit; push.
@@ -34,8 +33,12 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
   - **Commits** from Claude sessions are made as `kr37 <kr37@users.noreply.github.com>`, with the session's Co-Authored-By line (kr37, 29 Oct 2026; the name and GitHub's private address since 16 Nov 2026, earlier commits being under his own name and email).
   - `sync.php` changes take effect as soon as the droplet has them. `SYNC-SETUP.md` covers first-time setup and the Apache upload limit.
 - **Backups of the droplet:** running (29 Oct 2026). `scripts/pull_droplet_backup.sh`, on a systemd timer on the T470, pulls dated, hard-linked daily copies of `/var/lib/37player/` (SYNC-SETUP.md section 6).
+- **Branches:** `main` is what kr37 has approved; `dev` is where page work lands for him to try on test.37player.com; `desktop` is where the desktop app's own source lives (`desktop/src-tauri` and the workflow that builds the apps), with `main` merged into it now and then. (13 Nov 2026; the branch was `tauri-spike` before.)
+- **Desktop builds** (kr37, 7 Nov 2026): a push to `desktop` makes a **d** build, which follows `dev`'s pages (`page-test`); started by hand with channel main, an **m** build, which follows `main`'s (`page-latest`). Claude sessions make the builds; kr37 runs "Desktop app on the home page" to put an m build on 37player.com. Friends get m builds, so only pages kr37 has merged. Both are one app to the computer and share its libraries. The page updates itself inside the app (desktop/PAGE-UPDATES.md).
+- **Version numbers** (kr37, 6, 7 and 13 Nov 2026): the first number is an era (2 = the desktop app keeping libraries as files). The middle number follows the shell: it goes up, the page's and the shell's together (x.y.000 and x.y.0), when the page calls or could call on something earlier shells don't have. The third is everything else: every shipped change adds one. `sync.php` carries its own (`SYNC_VERSION`), set to the app's whenever sync.php changes.
+- **A release frozen:** when other conversations are about to work, a release waiting for kr37's test is put on its own branches (`release-…`) so their work can't slip into `main` untried (20 Nov 2026).
 
-## Architecture in brief
+## How it's built, in brief
 
 - **IndexedDB `temple-sound-library`.** Never rename it, or every user loses their library. Stores: `state`, `audio`, `artwork`. Audio and artwork are keyed by track ID; IDs never change.
 - **State is split** into the library (`library`, `tree`, `rev`) and the view (settings, session). The library is written only when its hash changes, and only if no other window has written since (`idbWriteLibraryIfCurrent`). A BroadcastChannel keeps other windows live.
@@ -44,6 +47,30 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
 - **`sw.js`** can't be inlined (a spec restriction). It caches only the app page and `help.json`, network-first, and skips Range requests.
 - **Help** is Markdown in `help/NNN Title.md`. It's embedded into the HTML because a `file://` copy can't fetch `help.json`. It's English only, by design.
 - **The UI** is translated into 9 languages (en, es, fr, pt, de, zh, vi, el, it). Every new string goes into all nine.
+- **The storage layer** (1.4.151): nothing outside it touches IndexedDB or the disk; a library's storage is a library store with one small interface, in the browser's storage or in a folder. docs/notes/libraries.md.
+- **The page and the shell:** the desktop app's shell (Tauri 2, Rust) serves the page, reads and writes the library's files, serves recordings to the player and updates itself; the page asks it through a bridge. Every place the two talk was gone through in desktop/AUDIT-boundaries.md (20–28 Nov 2026).
+- **Shared libraries:** each version of a library is one small file; devices merge three ways (this device, the shared library, the last agreed base); recordings move in the background. `sync.php` on the droplet, or Google Drive with no server of ours. docs/notes/sync.md, docs/notes/google-drive.md.
+
+## Standing decisions
+
+kr37's decisions that bear on almost any change. The words in brackets say where the full entry is (a file in docs/history/, and the date or version to search for).
+
+- **Temple first.** The principal use on a mobile device is a dedicated iPad in a meditation room; the design should make that case perfect and worry less about phone interruptions. If the screen locks during a puja, playing goes on. [2.6-2.7 · 2.7.020]
+- **A fix never interrupts playing.** If something is playing and still works, a recovery (restarting the window, say) waits until nothing plays (kr37, during the audit of the page and the shell). [2.6-2.7 · 2.7.000]
+- **Stability first** (18 Nov 2026): clearing up what's convoluted, and cutting memory use and extra processing, serve that, as long as the changes aren't too disruptive. [2.5 · 18 Nov, "The direction from here"]
+- **Repairs stay available, and don't run all the time** (20 Nov 2026): a repair lives in Check library or Library cleanup, runs when a person asks, and says what it found. [2.5 · 20 Nov, "kr37's rule for repairs"]
+- **No one-time fixes in the code.** Fix the rule going forward and make the app cope with old data; a conversion is kept only while a device unopened for a while might still need it. Ordinary housekeeping (tidying leftover temporary files) is fine. [2.5 · "One-time conversions looked at the same day"]
+- **What a track is** (29 Nov 2026): to kr37, and in what we tell people, a track is the file with its details and artwork, all of it. Bringing a track back means its details, recording, artwork, waveform and loudness; say "the track's entry" when only that is meant. [2.8 · 29 Nov]
+- **Partial sync is a LEFT JOIN** with the device on the left: everything on the device is also in the shared library, which may hold more. "Partial" only means the device holds less. [docs/notes/sync.md]
+- **Every file playable everywhere** (20 Nov 2026): only MP3 and AAC in M4A play on every device, so the recommended setting converts every other kind as it comes in, and a shared library holds only those. Files a browser can't play are kept, never thrown away. [2.5 · 2.5.060; 1.x · 1.3.048]
+- **Tag edits never need a re-encode, and never silently destroy tag information.** The right audio in the right order matters most. [docs/notes/import-and-files.md]
+- **Ask nothing until it matters** (28 Oct 2026): before the first import there's nothing to lose; the first import is the moment for protection questions. [1.x · 1.4.092]
+- **A dialog closes first, then does its work** (16 Nov 2026): the dialog goes, the status bar says what's happening, then the work. [2.5 · 2.5.031]
+- **Wording:** not "tick" or "tick box" (too British for an international app); "check" can read as "look this over". A shared library "works well for multiple devices". [2.0-2.4 · 2.2.029; 2.0-2.4 · 2.2.023]
+- **No personal name in public-facing text** (16 Nov 2026): the app, help, website and privacy page don't say who makes it; in the repository write "kr37". [2.5 · 16 Nov]
+- **Colours and controls:** reuse the existing vocabulary and theme variables; no new button style for a new screen. Weighty choices are radio buttons, and two buttons acting as a switch need more than colour to show which is chosen. [1.x · 1.4.149, "Colours and controls"; 1.x · 1.4.034]
+- **Periodic work has one home** (31 Oct 2026): no jobs scattered through the code; one housekeeping call, when it's built. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+- **The droplet hosts Centers' libraries only,** not individuals'; individuals use their own Google Drive. [1.x · "Hosting"; the first line of Tried and abandoned, below]
 
 ## Tried and abandoned (don't go back)
 
@@ -53,5 +80,28 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
 - **Phone columns trading width with their neighbour** (1.4.053): a pair's total stayed fixed and the line to their left ate into it, so columns 3 and 4 often fit in less than the screen. On a phone each line sizes one column.
 - **Merging two people's reordering of the same playlist:** that's where automatic merges go wrong. Keep both copies instead.
 - **Master/follower roles for sync:** a joined device can edit, and can have things of its own.
-- **Google Drive via OAuth as the *only* storage:** Google Cloud setup, sign-in tied to one site, and uncertain sharing across accounts. It comes back as one storage among several, per library (see Open / later).
+- **Google Drive via OAuth as the *only* storage:** Google Cloud setup, sign-in tied to one site, and uncertain sharing across accounts. It comes back as one storage among several, per library (docs/notes/google-drive.md).
 - **A localhost helper for backups:** too much to install. Backups are automatic in Chrome/Edge and manual zips elsewhere.
+
+## The topic files (docs/notes/)
+
+Read the one or two your task touches. Each is being reworked into four parts: how it works now; decisions, and why; agreed, not built; tests (desktop/PLAN-notes.md, step 4). Until a file is reworked, the entries tagged with its name in docs/history/ (`Topics:.*<name>`) are the fuller source.
+
+- `playback.md`: the playback model, silences and stops, the screen off and the lock screen, loudness, interruptions.
+- `sync.md`: shared libraries: versions, merging, transfers, partial sync, Review changes, joining and leaving, the protections of 29–30 Nov 2026, sync.php.
+- `google-drive.md`: Google Drive as storage, and what can go wrong there; the other storage looked at.
+- `libraries.md`: where a library lives: the storage layer, several libraries, folder libraries and readable names, Use in place / Copy / Move, a full device.
+- `backups.md`: backup folders, manual backups, automatic restore, the first run, the saved copies (sw.js).
+- `import-and-files.md`: import, tags, File conversion and the converter, damaged files, Library cleanup and Check library, the Splitter, export.
+- `history-and-undo.md` (not written yet): Undo, History, Roll back, Bring back.
+- `desktop-app.md` (not written yet): the shell and its bridge, page updates, builds, signing, the wry patch, Windows and Linux.
+- `screens.md`: colours and controls, toolbars, the three tabs, Settings, dialogs, redraws, translations, Help.
+- `platforms.md`: the ways to run it, minimum requirements, WebKit, Safari, iPad and Chromium quirks, old Macs, memory with long recordings.
+- `testing.md`: the tests, the other engines, the logs, feedback reports, what has been tried on real devices.
+
+## The history (docs/history/)
+
+`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md` (the newest: new entries go at its end). Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
+
+    grep -n '^### 2.7.02' docs/history/*.md
+    grep -n -A1 '^### ' docs/history/*.md | grep -B1 'Topics:.*playback'
