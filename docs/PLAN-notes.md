@@ -6,9 +6,9 @@ without needing the strongest model at the highest effort for a modest
 change; (2) kr37 can keep track of to-dos and loose ends.
 
 **Status (30 Nov 2026, evening): agreed by kr37, with the changes under
-"Decided" at the end. Steps 1 to 3 and the test are done on the branch
-`notes-structure` (off `dev`); step 4, the topic files, is next. Not in
-`dev` yet.**
+"Decided" at the end. Steps 1 to 3, the test, and the topic files
+`playback.md` and `sync.md` are in `dev`, waiting for kr37 to merge; step
+4 goes on, one topic file at a time.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -275,6 +275,10 @@ a good moment.
 - **The reports repository:** a session adds it straight away, and asks
   only if that's refused.
 - **`desktop`'s notes** are on the branch `desktop-notes` (below).
+- **docs/notes/sync.md** (conversation "Cleanup 8a"): written from its old
+  lines, the 116 history entries tagged `sync`, and 8 more about sync that
+  the keyword tagging missed (their `Topics:` lines now say `sync`). 167
+  names, all in the code.
 
 ## How to write the next topic file (for the session that does it)
 
@@ -300,7 +304,7 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other ten topic files,** as above. `history-and-undo.md`
+- **Step 4, the other nine topic files,** as above. `history-and-undo.md`
   and `desktop-app.md` don't exist yet: all their material is in history
   (and, for the shell, in docs/history/shell.md on `desktop`).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's

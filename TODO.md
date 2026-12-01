@@ -26,10 +26,11 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and the
-    first topic file, `playback.md`, are in `dev`, waiting for kr37 to
-    merge into `main`. Next: the other ten topic files, one at a time
-    (Opus 5.5 on High). Until it's in `main`, nobody else edits NOTES.md.
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and two
+    topic files, `playback.md` and `sync.md`, are in `dev`, waiting for
+    kr37 to merge into `main`. Next: the other nine topic files, one at a
+    time (Opus 5.5 on High). Until it's in `main`, nobody else edits
+    NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
   docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
@@ -46,9 +47,9 @@ when it finishes, and brings the rest up to date.
 
 Agreed work. kr37 orders and numbers these.
 
-- The notes: the other ten topic files written, one at a time, after the
+- The notes: the other nine topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
-  on High).
+  on High). Done: playback, sync.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -56,7 +57,7 @@ Agreed work. kr37 orders and numbers these.
 - The size check 8 s after every start (`reconcileFileSizes`) comes out of
   the start and stays in Check library (agreed 20 Nov, kr37's rule for
   repairs). It still runs at the start in 2.8.011.
-  [2.5 · 20 Nov, "The 8-second size check"]
+  [2.5 · 20 Nov, "The 8-second size check"; docs/notes/sync.md]
 
 ## For kr37: to do, to try, to decide
 
@@ -105,7 +106,7 @@ Agreed work. kr37 orders and numbers these.
 - "Stop waiting" for a device that vanished without leaving: in Library
   cleanup; a sender that comes back must not lose its tracks; their places
   in playlists become Stops. kr37, 13 Nov. Not built.
-  [2.0-2.4 · 13 Nov, "Files promised and never sent"]
+  [2.0-2.4 · 13 Nov, "Files promised and never sent"; docs/notes/sync.md]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
 - The first run's "Keeping it safe" step: the choices named for what they
@@ -152,7 +153,8 @@ Agreed work. kr37 orders and numbers these.
 - **Sharing by link, Borrow, Mirror, and one home for periodic work.**
   Designed 31 Oct, nothing built: two joining fixes, "Receive updates
   only" renamed Mirror, static .37share links, the Shares screen,
-  housekeeping. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+  housekeeping. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…";
+  docs/notes/sync.md]
 - **Use in place in Chrome and Edge.** Agreed 14 Nov, not built; to check
   on real machines first. [2.5 · 14 Nov]
 - **Stitch,** the opposite of the Splitter. kr37, 17 Nov. [2.5 · 17 Nov]
