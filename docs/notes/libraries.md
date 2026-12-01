@@ -1,0 +1,640 @@
+# Where a library lives
+
+Where a library is kept and how it's stored: the storage layer, several
+libraries on one device, libraries kept as files (in Chrome and Edge, and
+always in the desktop app), readable names, Use in place / Copy / Move,
+copying between libraries, taking a library off the list, a full device
+and storage that comes back empty. As of 2.8.011 (30 Nov 2026; shell
+2.8.0). The words in brackets say where the full entry is: a file in
+docs/history/ and the version or date to search for; "as-of" is
+docs/history/as-of-2026-11-30.md, which has what NOTES.md said about
+libraries until this file was written ("Where a library lives:
+Architecture in brief"). The plans behind it are desktop/FILES-DESIGN.md
+(the files backend, 5–7 Nov 2026) and desktop/PLAN-library-backups-sync.md
+(each way of running, what survives what, 11–12 Nov 2026).
+
+## What this touches
+
+A change here can reach these; read the other file's part first.
+
+- **Sync** (sync.md): only the open library syncs, with channels, locks and
+  keys of its own (`libScoped`). A folder library receives straight onto
+  its disk (`sharedReceiveOnDisk`) and looks in its folder for recordings
+  it already has before downloading (`sharedLinkKeptRecordings`,
+  `FolderLibraryStore.findRecording`). A copied library folder arrives
+  joined, and asks whether it's another device (`installId`,
+  `askSharedDeviceCopy`). Receiving stops on a full device
+  (`sharedStoreBackoff`, `sharedStillToComeHere`). A recording being sent
+  isn't moved meanwhile (`trackFileReaders`). Anything that rewrites a
+  track's `fileSize` (`reconcileFileSizes`) can make other devices
+  download it again (`sharedSameAudio`).
+- **Backups** (backups.md): a library kept as files is its own safe copy
+  (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
+  true), with the "ordinary files" notice (`maybeFilesNotice`); a
+  restore's Replace clears the library first (`idbClearAll`,
+  `REPLACING_KEY`); deleting a library can delete its backup folder;
+  Automatic restore remembers each library on the device.
+- **Files** (import-and-files.md): a recording's readable name follows its
+  details, so an edit that rewrites tags moves or rewrites its file
+  (`rewriteFileTagsIfPossible`, `renameRecordings`, `noteSuperseded`); a
+  file's extension comes from its content (`recordingExtFor`); a file in
+  the converter's queue isn't moved (`canMove`); a track used in place is
+  never re-tagged, and converting one keeps its original where it is; big
+  files are `DiskBlob`s (`DISK_BLOB_MIN`, `BIG_FILE_BYTES`). Library
+  cleanup's "Audio not in the library" and the start's size check read
+  every stored recording.
+- **Playback** (playback.md): a track used in place whose drive is gone
+  (`placeAwarePlay`, `watchPlaceDrive`, the `p37stuck` mark); a file a
+  player holds is copied, not moved, when its name changes
+  (`trackHeldByAPlayer`, which counts the track loaded ahead); switching
+  library while something plays asks (`playingHere`). In the desktop app
+  every recording plays from the shell's address.
+- **History and Undo** (history-and-undo.md): Undo moves a recording back
+  to its old name; a deleted track's recording is kept aside 36 hours for
+  Undo (`undoTrashPut`), longer than the files store's day
+  (`FILES_GRACE_MS`); a copy into another library is one Undo step there.
+- **The desktop app** (desktop-app.md): every file command (`fs_read`,
+  `fs_write`, `fs_copy`, `fs_append_range`, `fs_find_libraries`,
+  `fs_root_trash`, …), the roots a library or a folder used in place is
+  known by, the `p37lib://` address, the slow route (`desktopNoteRoute`).
+  A change to the shell's files.rs is a change here.
+- **Screens** (screens.md): Settings → Library and All libraries, the
+  library's name in the top bar (`updateLibrarySwitch`), the In a folder
+  button, the questions at a start (they wait their turn:
+  `myModalTurn`).
+- **Platforms** (platforms.md): which browsers can keep a folder
+  (`showDirectoryPicker`: Chrome and Edge on a computer; Brave with its
+  flag), Safari erasing a site's storage after 7 days unused, a full iPad
+  handing the page empty storage.
+
+## How it works now
+
+### Where a library can be kept
+
+- **In the browser's storage** (IndexedDB): everywhere a page runs; the
+  only choice on phones and tablets, in Safari and in Firefox.
+- **In a folder the person chooses:** Chrome and Edge on a computer (Keep
+  it in a folder…, or a new library's first question).
+- **In the desktop app,** always in a folder of its own: there's no
+  browser storage for libraries there (`STORAGE_KIND` is `"desktop"`).
+- **In the browser's private file system (OPFS):** the files store run
+  without a folder, chosen per device by localStorage `37player.storage`
+  = `opfs`. Nothing in the app offers it; the tests use it (`STORE=opfs`).
+- desktop/PLAN-library-backups-sync.md, section 2, has a row for each way
+  of running, with where the library should live and what keeps it safe.
+
+### The storage layer
+
+- **Nothing outside it touches IndexedDB or the disk** (1.4.151). A
+  library's storage is a *library store* with one small interface: `get`,
+  `put`, `del` (one key or several, all or none), `keys` (optionally by
+  prefix), `update` (read some records and write or delete in one step),
+  `clear` / `pruneExcept` (keeping `STATE_KEPT_ON_CLEAR`: backup,
+  converter, libraryInfo), `writeRootIfCurrent` (the library record, only
+  if its revision is unchanged) and `close`. [as-of, "The storage layer"]
+- **Two implementations:** `IdbLibraryStore` (reconnecting when the
+  browser closed the connection; `settleTx` resolves only once a write is
+  really done) and `FolderLibraryStore` (below). This window's library is
+  `libStore`; another library's is `storageOpen(id)`; the device's
+  libraries are `storageLibraryIds()` and `storageRemove(id)`.
+- **The app's own rules stay above it,** in `idbPut`, `idbDelete` and the
+  rest: revisions, backups to redo, a library that didn't load.
+- **A quick save** (2.2.035): IndexedDB keeps the library's revision in a
+  small record of its own (`rootRev`, written with `root` by
+  `keepRootRev`); a folder's root.json starts with its revision, which
+  `rootRevQuick` reads from the first 64 bytes. A save that changed one
+  track takes about the write itself; one that changed nothing, a few
+  milliseconds. The library's hash counts a waveform by a fingerprint made
+  once per array (`peaksPrint`). [2.0-2.4 · 2.2.035]
+
+### Several libraries on one device
+
+- **Each library is its own database** (1.4.001): the first is
+  `temple-sound-library` (ID `main`), the others
+  `temple-sound-library~<id>`; in a folder library, its folder. The list
+  is localStorage `37player.libraries` (names, sizes, the last one chosen,
+  the IDs of ones deleted); each library also holds its own name (state
+  record `libraryInfo`), so a lost list is rebuilt from
+  `indexedDB.databases()` (`rediscoverLibraries`). Every browser's first
+  library is `main`. [as-of, "Several libraries on one device"]
+- **Switching reloads the page** into the other library (`switchLibrary`),
+  so nothing in memory carries over. Which library a window has open is
+  per window (sessionStorage `37player.library`): two windows can have two
+  libraries open. Switching while something plays, while audio is being
+  sent (1.4.087) or while a copy runs asks first, in words, and Switch
+  anyway skips the browser's own "Leave this page?"
+  (`leavingOnPurpose`). [1.x · 1.4.087; 2.0-2.4 · 2.0.002]
+- **Per library:** everything in its storage (the library, view
+  settings, session, backup record, `sharedBase` and the rest), and the
+  channels, locks and localStorage keys about its contents, through
+  `libScoped()`, which adds `~<id>`. The first library keeps the old
+  names, so an older window still agrees with a newer one.
+- **Per device:** `DEVICE_SETTING_KEYS` (language, display, screen-off
+  playback, the default device name, server addresses) in localStorage
+  `37player.device`, laid over each library's settings on load. The
+  converter stays in the first library's database (`mainStateGet`); in the
+  desktop app the device's own records are in the webview's database
+  `37player-device` (a cache, fetched again when missing). Device-wide
+  channels: `37player-playing`, `37player-version`, `37player-convert`,
+  `37player-libraries`.
+- **A new library** starts empty (the starter prayer is only for the
+  first). New library → Join a shared library joins at once after the
+  reload (sessionStorage `37player.pendingJoin`; Google Drive too,
+  `runPendingLibraryJoin`) and takes the shared library's name. Joining
+  from a library that already has tracks offers a new library first.
+  [1.x · 1.4.027]
+
+### A library kept as files (`FolderLibraryStore`)
+
+The same promises as IndexedDB, kept with files (1.4.152). Used for
+Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
+[as-of, "The files store"]
+
+- **The folder:** `37 Player library.json` (`FOLDER_MARKER`: format,
+  library ID, name, and while a copy is being made `copyToken`) and a
+  README at the top; `music/` and `playlists/` (below); everything else in
+  `37 Player's own files/` (`ownFiles`): `state/`, `audio/`, `artwork/`,
+  one `<key>.json` per record. A library made before 1.4.174 keeps
+  `state/`, `audio/` and `artwork/` at its top. Keys keep a–z 0–9 _ -;
+  anything else, capitals included, is %XXXX (Windows and Mac folders
+  ignore case).
+- **A record's files** (blobs) stand in its .json as `{"$blob": name,
+  type, size}`; a recording kept under a readable name is `{"$path": …}`;
+  one used in place is `{$place: root, $at: path, …}` (below).
+- **Every write gives a file a new name,** files first and the .json
+  last, so an interruption leaves the record as it was. The replaced or
+  deleted file waits a day on the waiting list, `orphans.json`
+  (`FILES_GRACE_MS`), before it's removed: a browser can't read a file
+  that changed after it was opened, and a track playing while its
+  recording was replaced carries on. A readable recording replaced by a
+  new version of the same track (its details written in again) goes about
+  a minute later instead, once no player here holds it (`noteSuperseded`,
+  `dropSuperseded`); a deleted track's still waits its day.
+  [2.0-2.4 · 2.2.033]
+- **The tidy** runs 20 s after opening and every 6 hours while open
+  (`FILES_TIDY_EVERY_MS`): it removes what has waited its day and finds
+  leftovers of an interrupted write. It reads every record without the
+  library's lock and takes the lock only to weigh and remove; if anything
+  in this window took the lock meanwhile (`lockedCalls`), nothing is
+  removed that time (2.7.026: on the Surface, 2,791 tracks, the tidy held
+  saves up for two minutes). **Only a window's own library tidies**
+  (`opts.tidies`, 2.5.056): another library's store is a quick look. In
+  the desktop app the same run removes `.p37part` and `.p37tmp-` files
+  more than a day old (`desktopTidyLeftovers`, `fs_tidy_leftovers`).
+  [2.6-2.7 · 2.7.026, 2.7.008; 2.5 · 2.5.032]
+- **One writer at a time per library,** across windows (Web Locks);
+  reads unlocked, since each .json is swapped in whole.
+- **Files kept apart from records** (2.5.021): the store keeps each
+  recording's file details in memory (`recordingList`, read once;
+  `noteRecording` from its own writes, `rekey` and moves), so a save
+  doesn't read every audio record. Another window's "library" message
+  resets it (`forgetRecordings`). [as-of, "Read once"]
+
+### Readable names, and playlists/
+
+- **Recordings are `music/<Artist>/<Album>/<NN> <Title>.<ext>`** (1.4.174,
+  under `music/` since 1.4.179), named as the portable export names them
+  (`recordingPathFor`, `recordingPathPart`: `Unknown Artist` / `Unknown
+  Album`; what Windows and the Mac refuse becomes "-", device names get
+  "_", parts kept to 80 characters); a clash gets " (2)". The extension
+  comes from the file's first bytes when its name or type disagrees
+  (`recordingExtFor`, 2.5.048). Only the window's own library gets names
+  (`storageOpen` for `LIBRARY_ID`, and the move into a folder).
+  [as-of, "Readable recording names"; 2.5 · 2.5.048]
+- **The name follows the details:** `renameRecordings` runs 2.5 s after
+  each save (`scheduleRecordingRenames`) and once after opening. A
+  recording whose details changed is moved, so Undo moves it back. One a
+  player holds, one in the converter's queue, and one being sent to the
+  shared library is copied instead and the old file waits its day
+  (`canMove`, `trackHeldByAPlayer`, `trackFileReaders`, 2.6.001). A change
+  of capitals only is left alone. Emptied album and artist folders go too.
+  [2.6-2.7 · 2.6.001]
+- **Nothing in the folder that 37 Player didn't write is ever deleted:**
+  a readable file goes on the waiting list before it's written, so an
+  interrupted write is tidied, and nothing else is.
+- **`playlists/`** (1.4.179): an .m3u8 for each playlist, in its folders,
+  pointing into `../music/`, written as the portable export writes them
+  (`buildPlaylistEntries`), tracks only. A courtesy for other players;
+  37 Player never reads them. Kept in step after each change
+  (`syncPlaylistFiles` → `FolderLibraryStore.keepFiles`, which rewrites
+  only what changed and removes only files it wrote itself, remembered in
+  `37 Player's own files/written.json`). The README is kept the same way.
+- **Recordings misnamed before 2.5.048** (a WebM called .mp3) keep their
+  names on disk; they play from an address that says their real type
+  (`playbackTypeTail`). [2.5 · 2.5.048]
+
+### Folder libraries in Chrome and Edge
+
+- **Keep it in a folder…** (Settings → Library → Kept in;
+  `moveLibraryToFolder`, 1.4.153): explains (where, about how much,
+  automatic backups stop), the person picks a place
+  (`showDirectoryPicker`, starting in Music), and 37 Player makes a folder
+  named after the library there. A folder that's this library's, or empty
+  and named like it, is used as it is; another empty folder asks "Use “X”"
+  or "Make “Name” inside", the latter suggested when X looks like a holder
+  (1.4.180). It writes the marker and README, copies audio and artwork,
+  then the state records last, holding the sync, transfer, backup,
+  standardize and incoming locks; checks every key arrived and the
+  revision didn't move; marks the list entry `folder`, keeps the folder's
+  handle in its own database `37player-folders`, tells other windows
+  (`moved`) and reloads. Then `offerRemoveBrowserCopy` offers to delete
+  the browser's copy. A stopped or failed copy leaves the browser's
+  library as it was; choosing the same place again carries on.
+- **A folder that already holds a library is never written into**
+  (2.2.019): only this library's own unfinished copy is carried on into,
+  known by the marker's `copyToken` (also kept in the library's own
+  storage, state record `folderCopy`) or by having no library record yet
+  (`folderHasLibraryRecord`). Another library's folder is refused
+  ("already holds a 37 Player library"), with **Open that library**.
+  A sub-folder of another library's folder can't be noticed: a browser
+  can't look upward from a chosen folder.
+  [2.0-2.4 · 11 Nov, "The plan for where libraries live"]
+- **A new library made in Settings** asks "Where should this library be
+  kept?": **In a folder** chosen already, or **In this browser's
+  storage** (2.2.022). `newLibraryFolderIn` applies the rules above, and
+  `createLibrary(name, join, {parent})` writes the marker, README and the
+  list entry's `folder` before the library first opens, so it starts
+  there. [2.0-2.4 · 2.2.022]
+- **Find a library folder…** (Settings → Library → All libraries;
+  `openLibraryFolder`, `canOpenLibraryFolder`, 2.2.020): opens a library
+  folder that's already there (Chrome's data cleared; a folder copied from
+  another computer). Nothing in it is written by opening it. The library
+  keeps the folder's ID (`libraryFolderDir` finds a folder by it), so when
+  this browser already has that ID:
+
+  | This browser's library with the same ID | What happens |
+  |---|---|
+  | none | added to the list |
+  | kept in another folder | asks; **Use “X”** runs it from the new folder, the other stays |
+  | in browser storage, still only the starter (`libraryJustStarterIn`) | the folder's library takes its place and name; the browser's copy is left alone |
+  | in browser storage, with tracks or playlists | refused, nothing changed |
+
+  A desktop app's folder opens too; its tracks used in place show as not
+  connected. [desktop/PLAN-library-backups-sync.md, 5.2]
+- **At a start** (`ensureLibraryFolder`, before anything is read): no
+  permission → **Open it** (asks); folder gone or handle lost → **Find
+  the folder…** (refusing a folder whose marker isn't this library's); or
+  **Open another library**. An installed app keeps the permission; a tab
+  may ask after a restart.
+- **Backups:** a folder library is its own safe copy. The top button reads
+  **In a folder** (its tooltip: back it up with the computer, or export a
+  .37p; clicking still offers a manual backup).
+
+### The desktop app's libraries
+
+- **Every library is a folder** (1.4.193, 1.4.196; `libraryInDesktopFolder`,
+  `desktopLibraryDir`: root `lib-<id>`), in the libraries' place, asked at
+  the first start: **Where should your libraries live?** with
+  `Music/37 Player Libraries` suggested (**Use this place** / **Choose
+  another place…**). [1.x · 1.4.193, 1.4.195]
+- **A library's folder follows its name:** at a start, before the library
+  opens, the shell renames its folder (`fs_root_rename`; " (2)" when the
+  name is taken). Not while it's open: Windows won't rename a folder whose
+  files are in use. Renaming the library, and taking a shared library's
+  name on joining, write the name into the marker too
+  (`desktopMarkerName`). [2.0-2.4 · 2.0.002, 2.0.001]
+- **Found again** (`desktopLibrariesAtStart`): with no list, or folders
+  the shell doesn't know, the shell looks directly inside the libraries'
+  place for folders with a marker (`fs_find_libraries`) and lists them.
+  Elsewhere: Settings → Libraries → **Find a library folder…**
+  (`fs_root_choose_library`). A folder without a marker (a backup from
+  before 2.0) isn't a library.
+- **Copies of one library** in the place (2.2.041): of folders with the
+  same ID the shell takes one that can be saved in, then the newest
+  (`best_copy`), and the page asks **Copies of “…”**, with each folder's
+  date and a read-only mark (`askWhichLibraryCopy`). A folder isn't
+  renamed beside a copy holding its name. [2.0-2.4 · 2.2.041]
+- **A folder that can't be found** (a drive unplugged, a folder moved) is
+  asked about before the library opens (`ensureDesktopFolder`: Try again /
+  Find a library folder… / Open another library), never made again
+  empty. [1.x · 1.4.195]
+- **The webview's storage wiped** (the wipe test, 2.0.004): a library's
+  own small values in localStorage are kept in its folder too, as
+  `37 Player's own files/local.json` (`libraryMirrorKeys`), and put back as
+  it opens; the shell puts back the folders used in place that the
+  library's own record names (`fs_places_restore`), before the library
+  opens. [2.0-2.4 · 2.0.004]
+- **Big files are read where they lie** (1.4.194): a file over
+  `DISK_BLOB_MIN` (32 MB) is a `DiskBlob`, read from the shell in pieces
+  only when read, and played from its address. It is deliberately not a
+  Blob (its `toString` throws, so a missed place fails loudly); where a
+  real one is needed, `realBlob()` reads it 8 MB at a time.
+  [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
+- **Writing:** a whole `DiskBlob` is copied by the shell (`fs_copy`), never
+  through the page. Anything else over 8 MB goes in pieces into
+  `<name>.p37part`, each saying the size it expects before it (`p37-at`,
+  so a piece that comes twice is noticed), checked for the whole size, and
+  renamed onto the file. New details written into a big MP3 or M4A are
+  joined from stretches of the old file on disk (`fs_append_range`).
+  [2.6-2.7 · 2.7.008; 2.5 · 2.5.035, "New details are written into a
+  recording on the disk"]
+- **A save refused** (`isDeniedError`: a read-only folder, access denied)
+  says 37 Player isn't allowed to save in the library's folder, names it
+  (`libraryFolderShown`) and suggests permission or another copy
+  (`notSavingDeniedBody`); it doesn't blame a full device.
+  [2.0-2.4 · 2.2.041]
+- **No backup prompts:** `libraryIsFolder` is true for every desktop
+  library. Settings → Library shows the folder (with Show), how many
+  recordings are in it and how many used in place, and "None needed from
+  37 Player" under Backups. [2.0-2.4 · 2.0.002]
+
+### Use in place, Copy and Move (the desktop app)
+
+- **Import / Export → Choose a folder…** (`desktopImportFolder`, 1.4.199)
+  makes the folder a root on the shell's list (`in-<library>-<n>`) and
+  asks how to take its recordings: **Use in place**, **Copy into the
+  library**, **Move into the library**. A folder on another drive
+  (`fs_root_info`'s `other_drive`) makes Copy the suggestion and says why.
+  Its files are listed through the shell (`placeListFiles`), then the usual
+  import review. [1.x · 1.4.199]
+- **Only that import is in place:** dropped or picked files, and anything
+  imported on Edit Playlists, are copied. [2.0-2.4 · 2.0.004]
+- **Used in place, a recording is a reference:** this window's store
+  (`keepsPlaces`) writes it as `{$place, $at}` in any record (audio, a kept
+  original, Undo's trash); it's never orphaned, renamed or deleted, and
+  its file is never re-tagged (`rewriteFileTagsIfPossible`): edits live in
+  the records, and exports, .37p and the shared library's copy get them
+  written into their own copies. Anything made from one (a split's piece,
+  a conversion) is the library's own; converting one keeps its original
+  as a reference (`showKeepOriginals` leaves it out). Deleting such a
+  track only forgets it. Another library's store copies it instead.
+- **Copy and Move** are the same import, then `placeIntoLibrary`: each
+  reference made the library's own file (the shell copies it into
+  `music/`), read back at its size, and with Move the original deleted
+  (`fs_remove`). One that fails stays in place; the folder is forgotten
+  only when none is left. A Move that leaves the folder with nothing but
+  empty folders and the system's leftovers offers to remove it
+  (`fs_remove_if_empty`).
+- **The folders** are the library's state record `places` (root, its path,
+  when added, and every file it gave the library and the track it became:
+  `placeRemember`, `placeKnownPaths`). Settings → Library lists them
+  (`renderPlaceFolders`): **Look for new files** (`placeLookForNew`),
+  **Copy into the library**, **Move into the library**, and **Find this
+  folder…** when it can't be reached. `tidyPlaces` (a few seconds after a
+  start; not while a folder's question is open, `placeChoosing`) forgets
+  folders nothing points into. [2.0-2.4 · 2.0.003, 2.0.002]
+- **A recording that can't be reached:** if its folder can't be reached,
+  "On a drive that isn't connected"; if the folder can but the file is
+  gone, "Its recording isn't in its folder" (`placeMarkMissing`), with how
+  to put it right. Neither counts as missing audio
+  (`tracksWithMissingAudio`). A drive unplugged while a track plays: the
+  three players are watched (`watchPlaceDrive`), Play says so while it's
+  gone and loads the file again once it's back (`placeAwarePlay`).
+  [2.0-2.4 · 2.2.029, 2.0.003]
+- **playlists/** reaches them with `../` from the library's folder, or the
+  full path on another Windows drive (`placePathFrom`).
+
+### Copy to another library
+
+Import / Export → Copy to another library, shown with more than one
+library (`openCopyToLibraryDialog`, `copyToLibrary`, 1.4.126): what to
+copy as for Export, then a library list that starts at "Choose a
+library…" every time.
+
+- **Tracks keep their IDs:** one the other library already has is left as
+  it is there; a playlist with the same ID is brought up to date; playlists
+  go into the same folder path by name; a different playlist of the same
+  name gets "(library)" added. Nothing stays linked.
+- **How:** the copying window writes only the new tracks' audio and
+  artwork into the other library's store (`storageOpen`), noting first
+  what it's about to write (`COPY_PARTIAL_KEY`), then adds an entry to its
+  state record `incomingCopies`; it never writes the other library's
+  library record. The other library applies it with its own code
+  (`applyIncomingCopies`): at once in a window that has it open, else at
+  its next start, under a lock. So Undo (one step), sync and backups treat
+  it as anything added there.
+- **Interruptions** (1.4.129): while copying (`copyRunning`), closing or
+  refreshing asks first, and switching lists the copy among what would
+  stop. A stopped or failed copy deletes what it wrote; a page that died
+  mid-copy is tidied by the other library (`cleanUpDeadCopy`, when nobody
+  holds the lock `37player-copyinto~<id>`). [1.x · 1.4.126]
+
+### Taking a library off the list
+
+- **A library in the browser's storage is deleted** (Settings → Library →
+  All libraries → Delete…; `deleteLibrary`): its database goes; the first
+  library's is emptied instead, as it holds the converter. Windows on it
+  are told, close it at once and reload into another. Deleting can delete
+  its backup folder too, but only 37 Player's files, and only while the
+  folder still holds that library's backup. [1.x · 1.4.051]
+- **A library kept in a folder is only forgotten** (2.4.003): **Remove
+  from list…** (`libForget*`), saying that the folder and everything in it
+  stay and that Find a library folder… brings it back. In the desktop app
+  this holds for the first library too. A library taken off the list
+  isn't put back by a later search of the place (the list's `deleted`).
+  [2.0-2.4 · 2.4.003]
+- **Remove and move its folder to the Trash…** (2.5.032, the desktop app
+  with a shell that can: `canTrashLibraries`; Recycle Bin on Windows,
+  `trashWord`): a second question (`trashLibraryAsked`) says what goes and
+  how much would be lost, from the library's own records
+  (`libraryTrashFacts`): all in its shared library or a backup is a calm
+  line; not all sent, or an older backup, a red strip; neither, "This is
+  the only copy of this library". The shell's `fs_root_trash` moves only a
+  library's own folder holding its marker. Nothing is ever deleted
+  outright. [2.5 · 2.5.032]
+- **A removed library's folder isn't made again:** `desktopLibraryDir`
+  never makes a folder for a library that's off the list and isn't this
+  window's. [2.5 · 2.5.032, "Removing no longer makes an empty folder"]
+
+### A full device
+
+- **A save that fails** (`saveState` → `noteSaveFailed`) shows **Device
+  full: not saving** (or **Not saving**, naming the error) in red in the
+  top bar, with a dialog the first time unless something plays; it's
+  retried every 30 s and when the app comes back on screen; the first save
+  that works clears it (`noteSaveWorked`). Nothing is lost while the
+  window stays open. A failed audio or artwork write takes back the new
+  revision. [1.x · 1.4.060]
+- **Knowing it's full:** `isQuotaError` knows the usual wordings, and an
+  aborted transaction with no reason (Safari on a full iPad: `settleTx`
+  marks it `noReason`). `storage.estimate()` can't warn ahead: Safari
+  reported a 32.4 GB quota on a full disk. [1.x · 1.4.060, 1.4.061]
+- **The dialog stays until it's closed** (2.5.044): "Saving works again",
+  or "Still not saving". With files from the shared library still to come
+  (`sharedStillToComeHere`), it says the device is probably full of 37
+  Player's own doing and offers **What's on this device…** beside freeing
+  space; Settings says the same (`storeFull`). [2.5 · 2.5.044]
+- **Exports and backups** try a save first, and ask before building a file
+  on a full device (`exportScope`). Receiving waits 2, 4, 8 … 30 minutes
+  (`sharedStoreBackoff`); one file that can't be stored for another reason
+  is skipped, and three in a row stop the round (2.7.024).
+  [1.x · 1.4.060; 2.6-2.7 · 2.7.024]
+
+### Storage that comes back empty
+
+- **An empty library with signs of earlier use is "not loaded"**
+  (`storageLooksUsedBefore`, `libraryNotLoaded`, 1.4.065): the device's
+  list says it had tracks or was shared; or, in WebKit only (1.4.181),
+  storage is persistent around a database created just now (37 Player asks
+  for persistence every time it opens, and a browser drops it only when it
+  clears the site). One dialog that can't be dismissed: "Your library
+  didn't load …" with **Try again** and **Start with an empty library
+  anyway** (asks once more). Meanwhile nothing is written (`idbPut`,
+  `idbDelete`, `idbWriteLibraryIfCurrent` refuse), and there's no starter
+  track, welcome or sync. A library meant to be new (New library, a
+  pending join) is never warned about. [1.x · 1.4.060, "Storage that
+  comes back empty"]
+- **A replace cut off** (1.4.154): a Replace restore and "Get the current
+  shared library" write a marker first (`REPLACING_KEY`, kept through the
+  clear, `idbClearAll`); a start that finds it and no library record opens
+  the library empty and says so (`interruptedReplace`). A new library's
+  name record is written the moment it's made (`createLibrary`).
+  [1.x · 1.4.060, "Only storage that's really empty"]
+- **Storage that doesn't answer** for 8 seconds: "This device's storage
+  isn't responding", with Try again.
+
+### Messages
+
+- **"Your library is ordinary files (this is good!)"** (`maybeFilesNotice`,
+  2.2.022): once per library, after a save, a library kept as files that
+  has tracks and isn't in a shared library is told where it is and that
+  37 Player makes no second copy: include the folder in the computer's
+  backup, or join a shared library. [2.0-2.4 · 2.2.022]
+- **Library cleanup's "Audio not in the library"** says the files are
+  "stored with this library" (2.6.010), not "in this browser".
+
+## Decisions, and why
+
+- **One library, in one place, as ordinary files, wherever the device
+  allows it; no second full copy on the same disk unless asked**
+  (desktop/PLAN-library-backups-sync.md, section 1, 11 Nov 2026, built in
+  2.2.019–2.2.027): a backup folder beside a 50 GB library is what filled
+  the T470. Browser storage is for trying 37 Player out, and for devices
+  that offer nothing else.
+- **Leaving IndexedDB on computers** (4 Nov 2026, v2): one copy of each
+  recording, not three (the originals, IndexedDB, the backup folder). The
+  JavaScript keeps every decision; the storage layer came first, with no
+  change in behaviour, then the files store, then the shell behind the
+  same layer. Windows and Mac first; Linux needn't be first-class.
+  [1.x · 4 Nov, "v2.0: Tauri 2 for storage"]
+- **Folders in Chrome and Edge** (kr37's option C, 4 Nov 2026): the
+  closest a browser gets to Move and manage, and down from three copies to
+  two. [as-of, "Libraries in a folder the person chose"]
+- **No continuous backups for a library kept as files** (kr37, v2): one
+  stable, readable library, plus a .37p export. Never "you don't need a
+  backup": "Your library is ordinary files (this is good!)" (kr37, 12 Nov
+  2026: say that it's a good thing). [2.0-2.4 · 2.2.022]
+- **Readable names are integral** (kr37, 5 Nov 2026: ideally the same week
+  as leaving IndexedDB). `music/` at the top so the folder reads like a
+  table of contents and matches the portable export, and `playlists/` as a
+  courtesy for other players (kr37, 6 Nov 2026). [as-of, "Readable
+  recording names"]
+- **A new library in Chrome or Edge: a folder suggested, not forced**
+  (kr37, 11 Nov 2026): a tab that isn't installed can't open a folder
+  library after a restart until permission is given again, and someone
+  hitting that needs a way through. [2.0-2.4 · 2.2.022]
+- **A folder that holds another library is never written into**
+  (2.2.019): before, the ID alone decided, and every browser's first
+  library is `main`, so a new, empty first library pointed at an old
+  library's folder wrote its empty records over that library's. On kr37's
+  T470 only read-only files stopped it. [2.0-2.4 · 11 Nov, "The plan for
+  where libraries live"]
+- **Find a library folder… keeps refusing** a folder whose ID clashes with
+  a browser library that has content (kr37, 12 Nov 2026: keep refusing;
+  he'll test it). Giving the folder a new ID would break its being found
+  by anything that knows the old one. [as-of, "Opening a library folder
+  that's already there"; TODO.md, "For kr37"]
+- **The desktop app: the place is the person's choice,**
+  `Music/37 Player Libraries` suggested (kr37, 5 Nov 2026).
+  [1.x · 1.4.195]
+- **No move from the webview's storage** (kr37, 6 Nov 2026): built in
+  1.4.195, dropped in 1.4.196, since only kr37 had used the 1.4 desktop
+  app and the 2.0 app's identifier starts with empty storage anyway.
+  Libraries from a browser come over as a shared library or a .37p.
+  [1.x · 1.4.195]
+- **Why the desktop app, where Chrome or Edge would do** (kr37, 6 Nov
+  2026): folders without permission prompts, fewer ways for volunteers to
+  go wrong (wrong browser, private window, cleared profile), Macs without
+  Chrome, and updates that arrive by themselves. [1.x · 4 Nov, "v2.0:
+  Tauri 2 for storage"]
+- **Use in place never touches the person's files** (kr37, 5 Nov 2026,
+  his b): edits live in the library's records, said at the start of the
+  import; to get them into files, export, or Copy or Move. The mode
+  belongs to each import, not the library; anything 37 Player makes goes
+  in the library's own folder; removable drives default to Copy. Use in
+  place before rolling 2.0 out (kr37, 7 Nov 2026: "real ease of entry").
+  [1.x · 4 Nov, "v2.0"; 1.x · 1.4.199]
+- **Edit Playlists' imports stay questionless** (kr37, 7 Nov 2026): on
+  Edit Playlists every obstacle to making a playlist is removed, so they
+  copy. [2.0-2.4 · 2.0.004]
+- **A drive unplugged mid-play:** watched and said, no more (kr37, 7 Nov
+  2026: odd-ball, not worth much more for now). [2.0-2.4 · 2.0.003]
+- **Taking a library off the list deletes nothing in a folder** (2.4.003),
+  and the Trash is offered, never deletion outright (kr37, 16 Nov 2026),
+  so a mistaken yes can be undone. The second question is stern in
+  proportion to what would be lost. [2.0-2.4 · 2.4.003; 2.5 · 2.5.032]
+- **No repair passes for old data here** (kr37's rule): the empty folders
+  the removal bug made (2.5.056) are his to put in the Trash; recordings
+  misnamed before 2.5.048 keep their names on disk. [2.5 · 2.5.032,
+  2.5.048]
+- **Housekeeping is fine:** removing the shell's leftover pieces of
+  interrupted writes, with the tidy (kr37: general housekeeping).
+  [2.6-2.7 · 2.7.008]
+- **A replaced recording goes in a minute, not a day** (kr37, 12 Nov 2026:
+  each rename of an album left a whole copy of it in the folder, and the
+  T470 stays open for days). [2.0-2.4 · 2.2.033]
+- **Copy to another library starts at "Choose a library…" every time**
+  (kr37's design): it helps avoid sending to the wrong one. Wanted from
+  wherever you are, through Import / Export, not a choose-and-copy screen.
+  [1.x · 1.4.126]
+- **Switching library asks in its own words** before the browser's
+  "Leave this page?" can: Firefox, once that box was cancelled, ignored
+  every reload in the tab. [1.x · 1.4.087]
+- **The persistence sign only in WebKit** (kr37, 6 Nov 2026): Chrome lends
+  an incognito window the persistence it gave the normal profile, so a
+  fresh incognito window said "didn't load". [1.x · 1.4.060]
+
+## Agreed, not built
+
+- **Use in place in Chrome and Edge** (kr37, 14 Nov 2026): offered only
+  where the browser already remembers access for 37 Player (Chrome 122+'s
+  persistent permission, found silently by `queryPermission()` on a folder
+  it keeps); not remembered, not offered, with a line saying why and that
+  the desktop app has it. A top-bar indicator if access is taken away
+  later; never a prompt at Play. To check on real machines first.
+  [2.5 · 14 Nov, "Use in place in Chrome and Edge"]
+- **A folder used in place that's gone, in a shared library:** ask once,
+  "Fetch these N tracks from the shared library (size)?" (agreed 11 Nov
+  2026; a drive may just be unplugged). [desktop/PLAN-library-backups-
+  sync.md, section 10, item 4]
+- **After a Move, offer to remove the folders it emptied,** even when the
+  top folder can't go, never one with anything of the person's in it
+  (kr37, 15 Nov 2026). Needs a shell command. [2.5 · 15 Nov, "after a
+  Move"]
+- **Importing files, not only a folder, offers Use in place / Copy /
+  Move** (kr37, 11 Nov 2026). [2.0-2.4 · 11 Nov; list 11 Nov]
+- **Each stored recording records what it is** (direction to explore, 20
+  Nov 2026): the `audioRev` it was stored as, in the record beside it;
+  then the start's size check (`reconcileFileSizes`, 8 s after every start)
+  compares each file with its own record, and comes out of the start into
+  Check library. [2.5 · 20 Nov, "The 8-second size check"]
+- Ideas not decided (other libraries' playlists on Playing, read-only;
+  two import modes; a path column in Library → Table; encouraging a backup
+  in the desktop app) are in TODO.md.
+
+## Tests
+
+Run the ones for what you changed (tests/README.md). Any test runs on the
+files store with `STORE=opfs`, and as the desktop app against a stand-in
+shell with `STORE=desktop` (tests/fake-shell.js), except tests that open
+IndexedDB themselves.
+
+- The storage layer and the files store: filestore (the tidy, the lock),
+  readnames (names, moves, nothing read when nothing moves), savefast,
+  appendtwice, diskblob, bigfile, tagdisk, slowroute, sizecheck.
+- Several libraries: libs (two windows on two libraries too),
+  switchplaying, switchsend, libdel, copylib.
+- Chrome and Edge folders: folderlib (moving in, refusing, opening, the
+  four cases), setup.
+- The desktop app's libraries: desktoplibs (the question, found again,
+  the wipe test, copies, the first library forgotten), denied, libtrash,
+  copied, relink.
+- Use in place: inplace, stuckpause.
+- A full device and empty storage: full, fullowned, quota, notloaded,
+  interrupted, dlcrash.
+- The shell's own: files.rs's `cargo test` (`of_two_copies_the_one_that_can_be_saved_in`,
+  `only_a_library_folder_may_go_to_the_trash`, `a_stretch_of_a_file_goes_on_the_end_of_another`).
+- What a real device does (a full iPad, a read-only folder, a drive
+  pulled out) has to be tried on it.
+
+<!-- names not in the page: best_copy, of_two_copies_the_one_that_can_be_saved_in, only_a_library_folder_may_go_to_the_trash, a_stretch_of_a_file_goes_on_the_end_of_another -->

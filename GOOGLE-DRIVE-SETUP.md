@@ -120,5 +120,5 @@ sudo chmod 640 /etc/37player/google-config.php
 Tested 30 October 2026 with a test page (since removed) and Google's folder
 picker: with `drive.file`, each account sees only what 37 Player made while
 signed in as that account, plus a folder it picked, never what others put
-in it. So a Drive library is one account on every device. NOTES.md has the
-details. The Picker API and its API key aren't needed.
+in it. So a Drive library is one account on every device.
+docs/notes/google-drive.md has the details. The Picker API and its API key aren't needed.

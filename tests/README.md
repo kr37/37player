@@ -19,7 +19,7 @@ npm install                 # puppeteer-core only; it uses your own Chrome
 ## Running
 
 ```
-CHROME=/usr/bin/google-chrome ./run-all.sh            # everything, ~15 minutes
+CHROME=/usr/bin/google-chrome ./run-all.sh            # everything, over an hour (ask kr37 first)
 CHROME=/usr/bin/google-chrome ./run-all.sh miss play  # some
 ```
 
@@ -202,7 +202,7 @@ app) and Firefox:
 the adapter itself. On GitHub, `.github/workflows/tests-engines.yml` runs both
 engines on each pull request to main, and when asked; free there (public
 repository). Not every test can pass in every engine: some exercise Chrome-only
-things (folder access, CDP); the list of those is kept in NOTES.md, Testing.
+things (folder access, CDP); the list of those is kept in docs/notes/testing.md.
 
 
 ## The iCloud test page (tests/cloudkit/)

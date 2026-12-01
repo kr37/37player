@@ -1,0 +1,462 @@
+# Google Drive and other storage
+
+How a shared library is kept in a Google Drive: the folder and its files,
+signing in through token.php, saving without a lock, sending and
+receiving, one Google account per library, a full Drive and Free up
+space, and what can go wrong there; then the other storage looked at
+(pCloud, Dropbox, iCloud, MEGA, OneDrive, S3). As of 2.8.011 (30 Nov
+2026). What a shared library is, merging, joining and the guards that
+apply to both kinds are sync.md; this file is what only Drive does. The
+words in brackets say where the full entry is: a file in docs/history/
+and the version or date to search for; "as-of" is
+docs/history/as-of-2026-11-30.md, which has what NOTES.md said about
+Google Drive ("Google Drive: what can go wrong, and what happens", 29 Nov
+2026) until this file was written. Setting Google up (the Cloud project,
+the OAuth client, the secret on the droplet) is GOOGLE-DRIVE-SETUP.md.
+
+## What this touches
+
+A change here can reach these; read the other file's part first.
+
+- **Sync** (sync.md): `driveFetch` answers the same requests as sync.php
+  (state, stateid, changes, history, list, file, peaks, logs, log) with
+  the same kind of answers, so everything above `sharedFetch` is one code
+  for both kinds. A change to what sync asks of sync.php must be answered
+  here too, and the other way round: a request Drive can't answer breaks
+  every Drive library. The guards in `sharedGetState` (a library that went
+  back, 2.8.002) and the brake (2.8.005) work on both; Drive adds its own
+  checks before them (`sharedDriveSettleBase`, `sharedDriveEmptyCheck`).
+- **History and Undo** (history-and-undo.md): on Drive the saving device
+  writes what a version changed (`<version>.changes.json`, from
+  `syncChangedIds`) and who saved it (`driveHistoryProps`), since there's
+  no server to work it out; Free up space decides how far back History
+  reaches.
+- **The desktop app** (desktop-app.md): sign-in happens in the person's
+  browser and comes back to the shell (oauth.rs, `p37_google_signin`);
+  token.php accepts the app's origins and its one-time address. A
+  recording sent from a folder library stays on the disk until each piece
+  is read (`DiskBlob` through `driveUpload`).
+- **Backups and the first run** (backups.md): automatic restore carries a
+  Drive library's folder and account, never a sign-in; the first run's
+  "Keeping it safe" step asks "Do you use Google Drive?"; a Safari tab's
+  Drive library is carried into the Home Screen app (`setupCarryJoin`).
+- **Libraries** (libraries.md): New library → Join a shared library →
+  Google Drive… (`runPendingLibraryJoin`); each library has its own Drive
+  sign-in, in its own settings.
+- **Screens** (screens.md): the top bar's **Sign in to Google**
+  (`driveNeedsSignIn`), Settings → Shared library's account and space
+  lines, the chooser and Free up space dialogs; every string in nine
+  languages.
+- **The droplet:** token.php is on it, so if the droplet is down, Drive
+  libraries stop syncing once the hour's access token runs out. A change
+  to token.php takes effect only when kr37 deploys it; the page must work
+  with the one deployed. The privacy page (privacy.html) says what goes
+  where: a change to what 37 Player sends to Google or the droplet changes
+  it in the same commit.
+
+## How it works now
+
+### The library on Drive
+
+- **A folder, "37 Player – <name>",** made by 37 Player in the account's
+  My Drive (`driveCreateLibrary`), with four subfolders: `state`, `audio`,
+  `artwork`, `peaks`, and a `logs` folder made the first time a device
+  sends its logs. The folder's `appProperties` say it's a library (`p37`
+  "library", its name `nm`) and name the subfolders' IDs (`st`, `au`,
+  `ar`, `pk`, `lg`), so opening it is one request (`driveLibrary`; cached
+  in `driveFolders`). While it's being made it says `p37` "creating", so a
+  half-made one isn't offered to join. The folder itself can be moved or
+  renamed in Drive; what's inside it can't.
+- **The versions:** `state/000123.json.gz`, the library document at each
+  version, gzipped (`driveGz`; `driveGunzip` reads it, with its own inflate
+  where the browser has no DecompressionStream: `gunzipBytes`,
+  `inflateRawBytes`, for WebKit before Safari 16.4). Beside each, what it
+  changed (`000123.changes.json`), and on the file itself who saved it and
+  a summary (`appProperties` `by` and `w`, at most 124 bytes each with the
+  key: `driveHistoryProps` shortens the names, then drops them).
+  [1.x · 1.4.084; 2.5 · 2.5.015; 2.0-2.4 · 2.2.000]
+- **Recordings, artwork and waveforms** are named as on the droplet
+  (`<id>.<rev>`). Names are looked up once and remembered (`driveFindFile`,
+  `driveNames`, filled by each `list`); of two files with one name, the
+  earliest counts (`driveEarliest`). A stand-in waveform is found by its
+  size (3601 bytes) and then read.
+- **No "latest" file, on purpose:** the version is the highest-numbered
+  file in `state` as Drive lists it (`driveLatest`). Drive can't make two
+  writes one, so the listing is the truth. [2.5 · 2.5.043]
+- **37 Player sees only what it made** (`drive.file`, `GDRIVE_SCOPE`):
+  nothing else in that Drive. The libraries offered to join are the
+  folders it made in this account (`driveFindLibraries`).
+
+### Saving a version without a lock
+
+Drive v3 has no conditional write, so "save only if still at version N"
+(sync.php's lock) is done by adding and looking (`driveFetch`, state
+POST): if the newest listed isn't N, 409 at once; otherwise add the file
+for N+1 (or `?next=`, 2.8.008's put-up, if higher), then list that number
+(`driveVersionFile`). Another file of that number listed and earlier than
+this one: this device deletes its own and answers 409, and the sync
+merges and tries again, as after sync.php's 409. Since 2.8.007 a save is
+also refused when another file of that number is listed but its own
+isn't. A version this device saved keeps its file's ID in the base (`own`,
+`sharedBaseOwn`) until it's settled (below). [1.x · 1.4.009; 2.8 · 2.8.007]
+
+### The other requests
+
+- **Not modified:** a sync that finds the newest listed is the version it
+  already has answers 304 from the listing alone; nothing is downloaded.
+  [2.5 · 2.5.043]
+- **History, changes, an earlier version:** listed from `state`, the
+  earliest file of each number counting; each `.changes.json` is fetched
+  once by each device, which keeps its own index (history-and-undo.md).
+- **Sending a file** (`driveUpload`): up to 5 MB in one request
+  (`GDRIVE_SIMPLE_MAX`, multipart); bigger ones resumable, in 16 MB pieces
+  (`GDRIVE_CHUNK`), each piece read from the disk as it goes. A piece that
+  fails asks the session where it got to and carries on from there. Drive
+  makes the file only when the last piece arrives, so a dropped send leaves
+  nothing (an unfinished session expires after a week). A file already
+  listed by name isn't sent again; a waveform may be replaced in place.
+  Three files at once (`SHARED_UPLOADS_AT_ONCE`): one at a time managed
+  about 11 a minute, since Drive is slow to make each new file. The status
+  bar shows how much of a big file has gone (`onProgress`).
+  [1.x · 1.4.013; 2.0-2.4 · 2.2.010, 2.2.009 "From the Mac mini, 11 Nov"]
+- **Receiving** goes in 16 MB pieces, as from the droplet: `driveFetch`
+  passes the Range on to Google (`sharedReceive`, `sharedFetchFileOnce`).
+  [1.x · 1.4.060]
+- **Time limits:** every Drive request and the token request go through
+  `fetchWithLimits` (30 s to an answer for small ones, `NET_SMALL_MS`; a
+  body given up after 60 s with nothing more, `NET_QUIET_MS`).
+  [2.6-2.7 · 2.7.009]
+
+### Signing in (token.php)
+
+- **Why a server at all:** a page alone gets only an hour's access, and
+  renewing it silently is unreliable on Safari, so an iPad would keep
+  asking. token.php on the droplet holds the OAuth client secret and makes
+  the two exchanges that need it: a sign-in's code for a lasting refresh
+  token, and a refresh token for an hour's access. It stores nothing and
+  logs nothing. The refresh token is kept on the device, in the library's
+  own settings (`cfg.refreshToken`); access tokens only in memory, one per
+  library folder (`driveTokens`). Library data goes straight between the
+  device and Google. [1.x · 20 Oct, "Other storage"; 1.x · 1.4.009]
+- **A redirect, not a popup** (popups fail in an iPad's Home Screen app):
+  `driveBeginSignIn` → `token.php?op=start` (with `return`, a nonce kept in
+  sessionStorage, `hint`) → Google (`access_type` offline, `prompt`
+  consent, so a refresh token every time) → token.php → back to the page
+  with the result after `#p37auth=`, which `driveTakeSignInResult` takes
+  out of the address at once and matches against the nonce;
+  `driveHandleSignIn` carries on with what was being done (`intent`: join,
+  sign in again). `driveAvailable` asks `token.php?op=status` first, and
+  `driveStartFrom` says why not where it can't (`driveOnlyWebsite` for a
+  copy opened as a file, `driveNotAvailable`).
+- **Leaving the page stops playing,** so a sign-in while something plays
+  asks first: **Stop and sign in** / Cancel. [1.x · 1.4.094]
+- **In the desktop app** Google refuses its own web view, so the shell
+  opens token.php's start in the person's browser, with `return` a
+  one-time address it listens on (`http://127.0.0.1:<port>/p37auth`, RFC
+  8252's loopback), and hands back what follows the `#`. Nothing leaves
+  the page, so playing goes on. token.php accepts that address (exactly
+  that path, on 127.0.0.1) and the app's origins whatever its config says;
+  Google's redirect is still token.php, so nothing changed in Google
+  Cloud. The app uses 37player.com's token.php (`GDRIVE_TOKEN_URL`). Only
+  with bridge 2 (`driveCanSignInHere`; `driveNotInDesktop` on a 1.4
+  shell). [1.x · 1.4.200]
+- **Which token.php:** the site's own (test.37player.com signs in through
+  its copy; each site's token.php is a redirect URI of the one Google
+  client). At an old address, the new one's; from a downloaded copy or the
+  desktop app, 37player.com's. [1.x · 1.4.010, "The move"]
+- **A refresh refused** (access removed in the Google account, or six
+  months unused): `driveNeedsSignIn`; the top bar says **Sign in to
+  Google**, which opens Settings → Shared library and **Sign in to Google
+  again**. A 401 from Drive is retried once with a new access token first.
+  token.php unreachable: the sync fails ("token.php unreachable") and is
+  tried again at the next; nothing is changed.
+
+### One Google account per library
+
+- **The Simple Google Drive setup** (kr37's name): every device of a
+  library signs in with the same account; for a Center, one made for it
+  (`sound@…`, `driveOneAccountTip`). A token belongs to the account chosen
+  at sign-in, not the browser's default account.
+- **A library remembers its account** (`cfg.account`, from
+  `driveAccountEmail`: Drive's `about`, which `drive.file` may ask;
+  libraries joined before 1.4.124 learn it once a start,
+  `driveNoteAccount`). Signing in again passes it as `hint` (Google's
+  `login_hint`), so it's offered first; if another account comes back,
+  nothing is kept and "A different Google account" names both
+  (`driveSameAccount`: unknown on either side counts as the same). The
+  chooser says "Signed in as …", Settings "Stored in the Google Drive of
+  …". [1.x · 1.4.009, "Which account (1.4.124)"]
+- **That account's storage** holds the whole library, shared with its
+  Gmail and Photos (15 GB free). Help 125 suggests a new account just for
+  37 Player when the Drive is already full of email and photos.
+
+### Joining and making one
+
+- **Where the shared library is kept** (the join dialog, New library's
+  Join, the first run): Google Drive → **Use Google Drive…** → sign in →
+  the chooser (`openDriveChooser`): this Drive's libraries, or **Make a new
+  library on Google Drive** with a name; the device's name; then the
+  question with the sizes (Next until Do it now, as for the droplet). The
+  config is `cfg.kind` "gdrive", `cfg.folderId`, and `cfg.code`
+  "gdrive <folderId>" so code that wants a code still works.
+  [1.x · 1.4.027, 1.4.071]
+- **A new library backed out of** at the last question, or failing before
+  anything is saved in it, goes to the Drive's trash
+  (`driveRemoveIfUnused`, only when its four folders are empty); the last
+  question says so (`driveMadeSizeHint`). [1.x · 1.4.134]
+- **Carried along:** a Safari tab's Drive library into its Home Screen
+  app (`sk` g, `sf` its folder; never a sign-in or the account, which
+  would sit in the icon's address), where the chooser opens on that folder
+  (`intent.folder`); automatic restore brings a Drive library back after
+  a new sign-in with its account as the hint ("sign in to Google again to
+  bring it back"). [2.5 · 2.5.051; 1.x · 1.4.093]
+
+### A full Drive, and Free up space
+
+- **Full:** Google answers 403 `storageQuotaExceeded`; `driveError` marks
+  it `driveFull`, so it isn't taken for this device being full
+  (`isQuotaError` says no). Nothing is written, so no half-written
+  version. The status says "The Google Drive of <account> is full…"
+  (`sharedFailDriveFull`), the sync log "(Google Drive is full)", and
+  sending waits half an hour between tries (`sharedDriveFullAt`,
+  `DRIVE_FULL_RETRY_MS`), or until Sync now. Sync rounds go on: a small
+  save can still get through on a full Drive (Google's refusal isn't
+  all-or-nothing), but nothing makes sure it does. Files put in Drive's
+  trash by hand still count until it's emptied. [1.x · 1.4.140]
+- **How full:** Settings → Shared library, under the library's line:
+  "Google Drive: X of Y used (N%)" (`driveSpace`, `fillDriveSpace`,
+  `about.storageQuota`); from 90%, in red with a link to Google's storage
+  page.
+- **Free up space…** beside it (`openDriveTidy`, `driveTidyPlan`; not on a
+  device that only receives): keep what History needs for 1, 7 (the
+  default) or 30 days, or **Current version only**. It deletes for good
+  (not to Drive's trash, so the space comes back at once) versions made
+  before then, the newest always kept, with their `.changes.json`; and
+  recordings, artwork and waveforms no kept version names, made before
+  then. It reads every kept version to know what's named, says what it
+  frees before anything goes, deletes four at a time under the sync lock,
+  logs its start and end, and asks before the window is closed meanwhile
+  (`tidyRunning`). A device missing a file it needs sends it again.
+  [1.x · 1.4.140 "The tidy-up (part 1) for Drive: 1.4.141"]
+- **A short list is never tidied from:** if the newest version Drive lists
+  is older than this device's base, nothing is deleted (`tidyListShort`).
+  [2.8 · 2.8.006]
+
+### What can go wrong, and what happens
+
+Gone through on 29–30 Nov 2026 after the droplet's loss (report
+2026-11-29-211719-bc7517), since Drive matters as much (desktop/
+PLAN-protections.md, step 5). The difference from the droplet: no server
+of 37 Player's and no "latest" file, so most of what can go wrong is
+Drive's list being short or behind. [as-of, "Google Drive: what can go
+wrong"; 2.8 · 2.8.006]
+
+- **Drive's list comes back empty or short** (a hiccup, files put in
+  Drive's trash, the library's folder trashed, a list made before the
+  newest file shows in it). The page never merges a library that went
+  back (`sharedGetState`, as for the droplet): nothing synced, nothing
+  changed here, tried at the next sync; the message says to look in
+  Drive's trash (`sharedFailWentBackDrive`). A trashed folder: the sync
+  log says "not a 37 Player library (or in the trash)" (`driveLibrary`;
+  what Settings says, below). Restoring from Drive's trash (30 days) puts
+  it right.
+- **A library that really went back** (files deleted for good from the
+  trash): every device that had a later version stays stopped; it asks,
+  and can put its own library up as the newest version, numbered after
+  the one it had (`sharedPutUp`, sync.md). For Drive the dialog says to
+  restore from Drive's trash first if that's where they are.
+  [2.8 · 2.8.008]
+- **Two devices saving one version while the list is behind:** neither
+  sees the other's file, both think they saved it, and the earliest
+  counts; the other device's base then names a document that isn't the
+  shared one, and its next merge would take its own changes for removed
+  elsewhere. Each sync first asks which file counts for this device's
+  base (`sharedDriveSettleBase`, "stateid"). The same file, a minute
+  (`DRIVE_BASE_SETTLE_MS`) after the save: settled, no more asking.
+  Another: the base goes back to the version before, which both saves came
+  from, so the merge keeps both devices' changes; if that version is no
+  longer kept, or the device holds part (its base is its part), no base:
+  merged as when joining, which takes nothing away. [2.8 · 2.8.007]
+- **Joining while Drive lists no versions** (no base yet, so the
+  went-back check can't help): a device would take an existing library
+  for a new one and send its own up as version 1 beside the real ones. With
+  no base and no versions, `sharedDriveEmptyCheck` asks whether the audio
+  or artwork folder has anything (`driveHasFiles`); a new library has
+  neither and goes ahead. One that has is asked again, three times in all,
+  3 s apart (`DRIVE_EMPTY_LOOKS`, `DRIVE_EMPTY_WAIT_MS`); still none:
+  nothing synced, and the status says why (`sharedFailDriveNoVersions`).
+  [2.8 · 2.8.009]
+- **Free up space with a short list:** deletes nothing (above).
+- **A file sent only in part:** nothing is made. If the answer is lost
+  after a version's file was made, the save counts as failed, and the next
+  sync finds that version, its own, as the newest and goes on. A recording
+  missing from the list is sent again; one listed by name isn't, so a
+  short list costs at most a second copy (the earliest counts).
+- **Drive full:** above. **Access removed or six months unused:** sign in
+  again, nothing changed meanwhile. **Signed in as another account:**
+  refused.
+- **The library's folder deleted while joined:** the sync log says "not a
+  37 Player library (or in the trash)", but Settings → Shared library says
+  "Google needs you to sign in again" (`sharedRejectedText` says that for
+  every refusal on Drive), and the person isn't signed out. A to-do in
+  TODO.md. [1.x · 1.4.148, "A deleted Drive library says sign in again"]
+
+## Decisions, and why
+
+- **Drive alongside the droplet, not instead of it** (Oct 2026): Drive as
+  the *only* storage was tried and dropped (Google Cloud setup, sign-in
+  tied to one site, uncertain sharing across accounts). It came back as
+  one storage among several, chosen per library, with a small adapter and
+  the merge engine unchanged. Centers on the droplet, individuals on their
+  own Google Drive. [NOTES.md, "Tried and abandoned"; 1.x · 20 Oct,
+  "Other storage"; 1.x · "Hosting"]
+- **`drive.file` only** (20 Oct 2026): a non-sensitive scope, so no
+  security review. The full `drive` scope is restricted (a paid yearly
+  assessment): not worth it. [1.x · 20 Oct, "Other storage"]
+- **token.php for the refresh token** (20 Oct 2026): one Google Cloud
+  project for everyone, published out of Testing (in Testing, sign-ins
+  expire after 7 days); the secret alone opens nobody's Drive.
+  [1.x · 20 Oct; GOOGLE-DRIVE-SETUP.md]
+- **Add the next number, then look** (20 Oct 2026): works on any service,
+  Drive included, which has no ETag for a conditional write. The earliest
+  file wins a tie. [1.x · 20 Oct; 1.x · 1.4.009]
+- **One account per library** (29–30 Oct 2026): sharing one library
+  across several people's own accounts was tested with Google's Picker
+  (a test page, `gdrive-picker-test.html`, since removed; in git history):
+  picking a folder grants that folder only, never files others put in it,
+  not even the folder and files another account made through 37 Player
+  (`drive.file` grants are per user). A shared library's files arrive all
+  the time, so picking each is no answer; and the Picker stayed blank in
+  Firefox until tracking protection was turned off (third-party cookies).
+  So a Drive library is one account on every device; people wanting their
+  own accounts use the droplet (join codes), or later another service.
+  [1.x · 20 Oct, "Google Drive with several accounts"]
+- **Sign-in while playing asks first** (1.4.094): a new tab was the other
+  idea, but the sign-in comes back into whichever page started it, and a
+  second 37 Player window on one library is what the rest of the app
+  avoids. [1.x · 1.4.094]
+- **A cancelled new library goes to the trash** (kr37, 7 Nov 2026: the
+  cleanest, in case another shared library is chosen later; 2.0.001 had
+  kept it). The last question says it was set up, for someone on mobile
+  data. [1.x · 1.4.134]
+- **Free up space deletes for good, and needs no grace period** (kr37,
+  31 Oct 2026): a device saves the version first and records it as agreed
+  only once the save went through, and sends only files that version
+  names; the newest is always kept. So a file on its way is never deleted.
+  1.4.142–145 kept the last hour's files on the wrong idea that it might
+  be. "Current version only" (kr37: "start fresh right now") gives up
+  History. [1.x · 1.4.140]
+- **Full, not "this device is full"** (30 Oct 2026, kr37's Drive): Settings
+  said "This device is full" on the T470 and the iPad said "Couldn't reach
+  the shared library". Sending waits half an hour instead of starting all
+  136 files every 3 minutes. [1.x · 1.4.140]
+- **Whatever is learned about the droplet applies to Drive** (kr37,
+  29 Nov 2026: "Whatever we're learning about the droplet shares, we
+  should look and see to what extent it applies to Google Drive").
+  [2.8 · 29 Nov; desktop/PLAN-protections.md]
+- **Two saves of one version: settle the base** (kr37, 30 Nov 2026: "Yes,
+  great"). Rare (two saves within the seconds Drive takes to list a new
+  file). [2.8 · 2.8.007]
+- **Joining with an empty list: ask whether it has files** (kr37, 30 Nov
+  2026, after asking how it differs from joining an empty library: "Yes,
+  please add that"). To the device the two looked the same, and that was
+  the trouble. [2.8 · 2.8.009]
+- **Big files never whole in the page** (11 Nov 2026, kr37's Mac mini
+  froze at 5.48 GB sending a 2.7 GB WAV to Drive): `sharedFetch` had made
+  a real Blob before Drive's own piece-by-piece upload began. Now the body
+  stays a `DiskBlob` to `driveUpload`, and `driveCall` makes each piece
+  real. That WAV then went up in 20 to 25 minutes, the page at 67.8 MB.
+  [2.0-2.4 · 2.2.010, 2.2.009]
+- **Gzip read by hand where the browser can't** (8 Nov 2026, the Mac
+  mini's macOS 12 WebKit): joining an existing Drive library went quietly
+  back to the Shared library page, because other devices' state files are
+  gzipped. [2.0-2.4 · 2.2.000, "Fixed (2.2.003)"]
+
+### Other storage looked at
+
+- **pCloud** (kr37 and friends use it; kr37 wanted his personal library
+  there): approved 1 Nov 2026; `pcloud-test.html` showed the API works
+  from a page, uploads work, and two saves of one version work by
+  `renameifexists`; but **it can't serve files back to a web page**
+  (`getfilelink`: "Invalid link referer", referrer restricted to
+  pcloud.com, and links tied to the asking IP). Possible only from the
+  desktop app's shell. kr37: "not worth much", the desktop app only if
+  ever. [1.x · 1 Nov, "pCloud"; 1.x · 20 Oct]
+- **Dropbox:** browser apps get refresh tokens (PKCE), so no server; 2 GB
+  free; App folder access; register in minutes, development mode to 500
+  accounts but two weeks for production once 50 link. Not started.
+  [1.x · 20 Oct, "Other providers' approvals"]
+- **iCloud (CloudKit): put aside** (12 Nov 2026): records save, but no
+  file upload from a web page gets through (Apple's upload server gives no
+  CORS headers). Look again only if Apple fixes it (`tests/cloudkit/`
+  shows it). **MEGA: dropped** (kr37, same day): hardly anyone has an
+  account, and a second Google account gives 15 GB free with Drive's safer
+  sign-in; MEGA would mean a password typed into 37 Player and a session
+  that unlocks the whole account. [2.0-2.4 · 12 Nov;
+  desktop/RESEARCH-icloud-mega.md]
+- **OneDrive and SharePoint: dropped** (kr37, 29 Oct 2026): Microsoft's
+  publisher verification needs a verified business partner account, and
+  Center tenants would need admin consent anyway.
+- **AWS S3:** no approval needed, and conditional writes make the save
+  clean, but a Center would need someone technical (a bucket, CORS,
+  limited credentials). Later, if asked. [1.x · 20 Oct]
+- A new service would be an adapter like `driveFetch` answering the same
+  requests, added to `SHARED_WHERE_KINDS`.
+
+## Agreed, not built
+
+- **Sharing by link on Drive, the daily Drive tidy, a Drive space
+  overview** (talked through 31 Oct 2026; the whole plan, with Mirror and
+  housekeeping, is in sync.md). Drive's parts: an **Offerings** folder in
+  the library's folder holds the shares; each file a share uses gets
+  "anyone with the link" one by one (never the folder), read with the
+  app's API key so a taker needs no Google account (needs the Picker API
+  enabled again and an API key restricted to 37player.com); Drive can't
+  expire such a permission, so housekeeping does. Free up space and the
+  tidy keep what a current share lists. Housekeeping's **Drive tidy**,
+  daily, by one device that sends changes, marked by a tag on the
+  library's folder, this device's other two-way Drive libraries included.
+  **The space overview** (Settings → Library → All libraries, with more
+  than one Drive library): each one's space, Free up space and Delete from
+  Drive; "Google Drive is full" points there; deleting a device's last
+  copy of a Drive library offers to delete it from Drive too.
+  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+- **A full Drive keeps small changes flowing** when only big files can't
+  go (the plan's part 3, after the tidy and the space line).
+  [1.x · 30 Oct; 1.x · 1.4.140]
+- **Shared Library Management inside 37 Player** (kr37, 7 Nov 2026): what
+  `sync.php list` and `cleanup` show and do, for Drive too. [2.0-2.4 · 7 Nov]
+- **Droplet shares behind a switch in All settings,** Google Drive the one
+  offered (desktop/PLAN-protections.md, "Later").
+- **The first run's "Keeping it safe" step** (kr37, 26 Nov 2026): "Do you
+  use Google Drive?" hides 37player.com's shared libraries behind Yes, and
+  "No" has no way back; the choices named for what they are, and a Back.
+  [2.6-2.7 · 26 Nov; backups.md]
+- Things to try or decide (a sign-in trouble on an iPhone, the deleted
+  folder's message) are in TODO.md.
+
+## Tests
+
+Run the ones for what you changed (tests/README.md).
+
+- **drive** (against a fake Google, tests/fake-google.js, and the real
+  token.php under `php -S`): token.php's return addresses, the desktop
+  app's included; signing in and making a library; backing out of a new
+  one; a second device joining in a WebKit without (De)CompressionStream;
+  changes both ways; two saves at once and a true tie; an access token
+  expiring; a revoked sign-in and signing in again; another account
+  refused; an old library learning its account; New library → Google
+  Drive; a full Drive; what each version changed; Free up space and
+  Current version only; the newest version in the trash (2.8.006); two
+  saves while the list is behind (2.8.007); versions deleted for good and
+  put up (2.8.008); joining while no versions are listed (2.8.009).
+- **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
+  is 1 MB.
+- **netlimits:** `fetchWithLimits`, which `driveCall` and the token
+  request go through.
+- **moved:** the moved notice for a Drive library, and an old address's
+  token.php rewritten to the new one.
+- **carry:** a Safari tab's Drive library (its folder) carried into the
+  Home Screen app's address.
+- Google itself (the consent screen, real accounts, the Picker) only on a
+  real sign-in; the fake answers as Google's documentation says.
