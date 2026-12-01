@@ -8,9 +8,9 @@ change; (2) kr37 can keep track of to-dos and loose ends.
 **Status (30 Nov 2026, evening): agreed by kr37, with the changes under
 "Decided" at the end. Steps 1 to 3, the test, and the topic files
 `playback.md`, `sync.md`, `libraries.md`, `import-and-files.md`,
-`desktop-app.md`, `history-and-undo.md`, `backups.md`, `google-drive.md`
-and `screens.md` are in `dev`, waiting for kr37 to merge; step 4 goes on,
-one topic file at a time.**
+`desktop-app.md`, `history-and-undo.md`, `backups.md`, `google-drive.md`,
+`screens.md` and `platforms.md` are in `dev`, waiting for kr37 to merge;
+step 4 goes on with the last topic file, `testing.md`.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -336,6 +336,19 @@ a good moment.
   begins). Every name in the code. Found: the two "Enter PIN" dialogs
   aren't translated (a line in TODO.md); every language has all of
   English's 2,205 strings.
+- **docs/notes/platforms.md** (conversation "Cleanup 8h - NOTES.md ->
+  platforms.md"): written from its two old sections, the 47 history
+  entries tagged `platforms`, 13 more the keyword tagging missed (1.3.048
+  twice, 1.3.049, 1.4.166's artwork pickers, 1.4.168, "v2.0: Tauri 2 for
+  storage", 2.2.023, 2.2.030, 2.5.000, 2.5.005, the Mac mini's start-up of
+  19 Nov, 2.7.013, 2.7.033; their `Topics:` lines now say `platforms`),
+  and the page's code. Every name in the code. Where the old lines and the
+  code disagreed, the code: a phone or tablet's budget for a whole decode
+  is 600 MB, not 1,000; the desktop app keeps every library in a folder
+  (the table said browser storage); the Linux app exists (the table said
+  not built); import takes an `audio/` type as well as the extension,
+  after leaving out playlist files. Found: the WebKit test is written three
+  times (a line in TODO.md).
 
 ## How to write the next topic file (for the session that does it)
 
@@ -361,7 +374,7 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other two topic files,** as above (next: platforms).
+- **Step 4, the last topic file,** as above: testing.
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
   never had (the shell's log, about 33 KB) and two fuller lines. When this
   reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.
