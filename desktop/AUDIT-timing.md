@@ -1,8 +1,8 @@
 # Audit: timing in the page, done again (background work, waits, presses)
 
 A report for kr37's review, 1 December 2026. **Nothing in the page was
-changed.** It replaces the report of 28 November with the same name, which
-stays on the branch `timing-audit` as the record. Fixes come after kr37's
+changed.** It replaces the report of 28 November, which is kept beside it
+as the record (`AUDIT-timing-first.md`). Fixes come after kr37's
 decisions, one small step at a time, as for the page–shell audit
 (`AUDIT-boundaries.md`).
 

@@ -27,19 +27,8 @@ when it finishes, and brings the rest up to date.
   2.8.0), and the shell's own log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
-- **In progress:**
-  - "Cleanup 9 - Timing audit again" (30 Nov, night): the page's
-    background work audited again from scratch and compared with the
-    first report. The new report is written (1 Dec): desktop/AUDIT-timing.md
-    on the branch `timing-audit-2`, with the measuring scripts in
-    tests/timing/. No change to the page. kr37's first decisions (1 Dec)
-    are in the report's "Decisions": every fix agreed (4 as changed; the
-    small writes of 2.17 left alone). Nothing is built yet: the fixes are
-    to be built in new conversations, in the report's order.
-- **Branches not merged:** `timing-audit-2` (desktop/AUDIT-timing.md, the
-  timing audit done again, for kr37's review; and tests/timing/),
-  `timing-audit` (the first report, of 28 Nov, which the second replaces;
-  kept as the record), `wifitest` (the Wi-Fi share test
+- **In progress:** nothing.
+- **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
 - **No other conversation is working** (kr37, 30 Nov).
@@ -51,7 +40,7 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md on `timing-audit-2`. **To build, in its order,**
+  desktop/AUDIT-timing.md. **To build, in its order,**
   one version each: 1 the first-run glow stops after 24 hours; 2 the
   receiving pass stops asking every 30 s for ever; 3 a record of slow
   presses and a busy page; 4 Send feedback's wait shortened behind the
@@ -61,7 +50,7 @@ Agreed work. kr37 orders and numbers these.
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
-  timing audit, done again", on `timing-audit-2`]
+  timing audit, done again"]
 - The size check 8 s after every start (`reconcileFileSizes`) comes out of
   the start and stays in Check library (agreed 20 Nov, kr37's rule for
   repairs). It still runs at the start in 2.8.011.
@@ -71,6 +60,9 @@ Agreed work. kr37 orders and numbers these.
 
 - **Put build 96m on the home page:** Actions → "Desktop app on the home
   page" → build 96m. Until then the main-channel app plays MP3s as before.
+- To delete on GitHub: the branches `timing-audit` and `timing-audit-2`
+  (both reports are in `dev`: desktop/AUDIT-timing.md and
+  desktop/AUDIT-timing-first.md).
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
