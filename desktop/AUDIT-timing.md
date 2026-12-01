@@ -10,6 +10,9 @@ Read against `dev` at d749aa9 (page 2.8.011). The page was assessed first on
 its own, from the code and by measuring; only then was the first report read
 and compared ("Where this differs from the first report", near the end).
 
+kr37's answers and first decisions (1 Dec) are in "Decisions" at the end,
+and the findings they change say so.
+
 ## The short version
 
 1. **The timers aren't the load.** The dozen that run all day fire about 185
@@ -231,12 +234,12 @@ someone else set up, nobody opens that menu.
 
 The animation changes a shadow, which the browser repaints every frame, on
 the page's own thread. It is about a hundred times everything else the idle
-page does. Whether any device in use still glows isn't known: a button with
-a slow amber pulse says so.
+page does. None of kr37's devices still glows (1 Dec); a new device does
+until its three buttons have been pressed.
 - **Risk to the goals:** 4 (a device kept warm for nothing), and on a slow
   device a little of 2.
-- **Fix:** the glow ends by itself: after a few pulses each time the screen
-  is shown, or for good after the first day. Either is one rule.
+- **Fix (decided, kr37, 1 Dec: "stop after 24 hours"):** the glow ends for
+  good 24 hours after the first run, pressed or not.
 - **Risk of the fix:** none to behaviour.
 
 **2.2 Tracks still on their way are asked for every 30 seconds, for ever
@@ -255,9 +258,9 @@ down. Each pass, playing or not:
   since the last;
 - and writes a line in the sync log each time (2.8.003; in its present form
   since 2.8.010): "not found in this library's folder, so downloaded: 400
-  recordings…". Nothing was downloaded. The sync log keeps 300 lines, so in two and a half hours
-  nothing else is left in it. In the desktop app each line also rewrites the
-  log's copy in the library's folder.
+  recordings…". Nothing was downloaded. The sync log keeps 300 lines, so in
+  two and a half hours nothing else is left in it. In the desktop app each
+  line also rewrites the log's copy in the library's folder.
 
 Measured here with 400 waiting, the library kept as files: a pass took 1.3 s
 with the main thread busy 0.35 to 0.4 s; at ×4, 4.6 s and 1.2 to 1.3 s.
@@ -281,6 +284,12 @@ another device has tracks it hasn't sent.
   saves the track's details first and sends its recording afterwards, so
   no new version announces the recording: only asking finds it.) Touches
   receiving (docs/notes/sync.md).
+- **Not touched** (kr37, 1 Dec, who values joining a big library anywhere,
+  choosing a playlist, pressing Get them now, and playing it within a
+  minute): Get them now fetches each of the playlist's files itself, at
+  once (`sharedFetchTracksNow`), and a first pass after joining fetches
+  whatever the shared library has. Only the passes that come back with
+  nothing they can fetch are slowed.
 
 **2.3 A sync round that finds nothing new does the whole round (measured
 here; the first report's 2.17, confirmed).** The server answers "not
@@ -360,19 +369,29 @@ things are waited for, none with a limit:
 | The server: storing it, mailing it, then **filing each file on GitHub, one request each, before it answers** | 4 s in the middle, 12 s at most |
 
 So every Send takes about 5 seconds for a reason the person has no use for,
-and on a connection busy with sending files, most of a minute. The request
-isn't one of the sync's own, so "sending gives way to receiving" (2.8.011)
-doesn't make room for it. Whether a browser's limit of six connections to
-one server also holds it behind transfers depends on whether 37player.com
-answers by HTTP/2 (a question for kr37, below).
-- **Risk to the goals:** 2, and the standing decision "a dialog closes
-  first, then does its work".
-- **Fix:** (a) the dialog closes at once; "Sending feedback…" in the status
-  bar; "Thank you" when it's done. If it fails or passes a limit (two
-  minutes, say), the message is kept and a dialog says so, with Try again.
-  (b) `feedback.php` answers as soon as the report is stored, and mails and
-  files it afterwards. (c) Sending files gives way to a report being sent.
-- **Risk of the fix:** (a) small. (b) is on the server: kr37 deploys it.
+and on a connection busy with sending files, most of a minute: kr37's
+minute was on the hotspot, the MacBook still sending and receiving after
+its library had been lost (1 Dec). The request isn't one of the sync's own,
+so "sending gives way to receiving" (2.8.011) doesn't make room for it.
+37player.com answers by HTTP/1.1 (kr37, 1 Dec), where a browser allows six
+connections to one server at a time. The page's own transfers use up to
+four (one file received, three sent), so a report normally gets one of the
+other two: the slow connection is the cause, not a queue for a connection.
+- **Risk to the goals:** 2.
+- **Fix (changed after kr37, 1 Dec):** the dialog stays up until the report
+  is known to be sent or not, as now. kr37: "I value any feedback that
+  others would send… The present method makes it very clear whether it got
+  sent or not. If we make the dialogue disappear instantly, they may not
+  know that the feedback actually didn't send properly." So this is an
+  exception to "a dialog closes first, then does its work": here the
+  answer is what the person is waiting for. What changes is the wait:
+  (a) `feedback.php` answers as soon as the report is stored, and mails and
+  files it afterwards (about 4 s off every Send); (b) sending and receiving
+  files pause while a report goes; (c) a limit of two minutes, after which
+  the dialog says it wasn't sent, with the message still there and Send to
+  try again (a failure already does this); (d) the dialog says from the
+  start that this can take a moment on a slow connection.
+- **Risk of the fix:** small. (a) is on the server: kr37 deploys it.
 
 **2.8 Work that goes through the whole library, on the main thread (measured
 here; the first report's 2.2).** What a press can find itself behind:
@@ -430,13 +449,24 @@ first draw, and one after it:
   (`rootRevQuick`).
 - **`help.json` is fetched from the network, with no time limit, before the
   screen is drawn** (the website; the service worker passes it straight to
-  the network). The help is already inside the page; the file only brings
-  newer wording. With no connection it fails at once. On a connection that
+  the network). With no connection it fails at once. On a connection that
   accepts and doesn't answer, the screen waits for the browser to give up.
+  kr37 asked (1 Dec) why it's fetched at all, and he's right that it
+  needn't be: it dates from the earliest versions, when the help lived
+  only in that file ("a development-time override", the code still says).
+  Since then `help/generate_help.py` writes the same topics into the page
+  and into `help.json` in one run, so the page always carries the help
+  that goes with it, and a newer page brings newer help.
 - **The track that was playing is fetched, if it hasn't arrived, before the
   screen is drawn,** whatever its size (`restoreSession`, through
   `getAudioUrl`, which has no limit; pressing Play on the same track waits 3
-  seconds at most).
+  seconds at most). kr37 asked (1 Dec) why a track that was already
+  playing would be downloaded. Nearly always it isn't: its recording is on
+  the device, and the start only hands it to the player. A download
+  happens only when the item last queued is one whose recording is "still
+  on its way": a playlist queued before its files arrived, or a library
+  whose recordings were lost and are being fetched again (kr37's MacBook
+  after 29 Nov).
 - **A slow start is taken for a bad version.** The page tells the service
   worker (or the desktop app) "started" when the screen is drawn. Without
   that within a minute, the version is put aside and the one before it
@@ -454,12 +484,14 @@ first draw, and one after it:
   check still among them.
 - **Risk to the goals:** 3, and stability: an update refused for a reason
   that had nothing to do with it.
-- **Fix:** (a) the second read becomes a read of the number; (b) `help.json`
-  is fetched after the screen is drawn, with a limit; (c) the session's
-  track is put back without waiting for a download (the 3-second rule, or
-  none at the start); (d) a question open, or a fetch under way, during the
-  start counts as progress, not as a failed start; (e) the 8-second size
-  check comes out, as agreed.
+- **Fix:** (a) the second read becomes a read of the number; (b) the page
+  stops fetching `help.json` (proposed after kr37's question, 1 Dec; the
+  file can go on being written for now, and `sw.js` left as it is); (c) the
+  session's track is put back without waiting for a download: if its
+  recording isn't here, the item is still the one queued, and Play fetches
+  it as Play does anywhere (3 seconds, then "still coming"); (d) a question
+  open, or a fetch under way, during the start counts as progress, not as
+  a failed start; (e) the 8-second size check comes out, as agreed.
 - **Risk of the fix:** (a) to (c) and (e) small. (d) is the watchdog, which
   exists to rescue a broken update: its change has to keep that, and its
   test (`swfallback`) with it.
@@ -506,7 +538,10 @@ rule of its own:
 - the two scans look for work that only appears when a track arrives, is
   converted or is replaced;
 - the "library not loaded" check runs every 1.5 s in every session, for a
-  flag that's set in almost none;
+  flag that's set in almost none. (It's set when the library comes back
+  empty on a device that had one: a browser that cleared its storage. kr37,
+  1 Dec: it has happened on a full iPad, rarely. The check stays; it only
+  needs to run once the flag is set);
 - the level watch runs every second whether or not anything goes through
   Web Audio, and since 2.7.040 MP3s don't;
 - `sharedAwakeCheck` runs every 5 s, and is also called on each event that
@@ -519,15 +554,19 @@ canvas is asked for in a way that keeps it off the graphics chip in Chrome
 (`willReadFrequently`), though nothing reads it back.
 - **Fix:** not drawn while the window is hidden; drawn once when it's shown.
 
-**2.17 Small writes on a clock (from the code).** In a browser the end watch
-writes its record every 5 seconds, playing or not, though only its time has
-changed. While playing, the place is written every 5 seconds, which in a
-library kept as files is a file replaced through the library's write lock
-each time; if the lock is held, they queue up, twelve a minute, though only
-the last matters.
-- **Fix:** the end watch writes when what it says changes, and otherwise once
-  a minute; a place still waiting to be written is replaced, not queued
-  behind.
+**2.17 Small writes on a clock (from the code). No fix proposed.** In a
+browser the end watch writes its record every 5 seconds while on screen,
+playing or not. While playing, the place is written every 5 seconds, which
+in a library kept as files is a file replaced through the library's write
+lock each time.
+- **Left as it is (after kr37's question, 1 Dec, whether a fix would get in
+  the way of carrying on at once where it stopped):** it won't be touched.
+  The place written every 5 seconds is what lets 37 Player carry on from
+  where it was after it's closed for any reason, and that stays exactly as
+  it is. The end watch's record is a different thing (how the page knows at
+  its next start that it ended unexpectedly), and its 5 seconds are part
+  of how it tells a page that ended from one still open; writing it less
+  often would mean changing that test, for a saving of 1 to 2 ms a minute.
 
 ### What was looked at and found sound
 
@@ -579,9 +618,26 @@ next is due, with about twenty jobs moved into it one by one.
    time, never while playing or pressed, its error logged with its name.
    This is the "one home for periodic work" kr37 decided on 31 Oct, and
    where Drive's tidy and the shares' clean-up go when they're built.
-3. **"When it's free."** One way to wait for a dialog to close, and one for
-   a sync round to end, that answer when it happens (the places that close a
-   dialog and end a round say so), in place of the loops of 2.14.
+3. **"When it's free."** Whatever waits for something is told when it
+   happens, in place of looking every so often (the loops of 2.14 and the
+   "transfers held" row of 1.2). Three things are waited for: a dialog
+   closing, a sync round ending, and playing stopping. kr37 (1 Dec) asked
+   for exactly this for dialogs, and described it for playing: sending and
+   receiving say they want to go, wait without looking, and are told the
+   moment playing stops. It is simpler than checking, on two conditions:
+   - **One place announces each.** Dialogs already close in one place
+     (`closeModal`, which has a list of things to call). Playing starting
+     and stopping is already announced to other windows the moment it
+     happens (`sayPlaying`); the same call tells this window's waiters. A
+     sync round ends in one place.
+   - **A slow look stays as a safety net,** every 30 seconds or so while
+     anything waits. A missed announcement would otherwise be a wait with
+     no end (goal 3), and one case has no announcement at all: another
+     window that was playing and was closed mid-track simply stops being
+     heard from.
+
+   This is a notice board, not a scheduler: it doesn't run the jobs or
+   order them, it only wakes whoever is waiting.
 
 **And fewer clocks.** The jobs of 2.15 stop being timers: the scans run when
 a track arrives, is converted or is replaced, and once after the start; the
@@ -656,17 +712,16 @@ sleep (its 2.11); the preview's wait (its 2.13). They're in 2.13 here.
   while receiving goes first, a 2-second wait for up to an hour (2.8.011).
 - **Its counts:** 181 `setTimeout` then, 190 now.
 
-## Questions for kr37
+## Questions for kr37, answered (1 Dec)
 
-1. **Is anything still glowing** on the devices in use (the Display button
-   especially, on the IKRC iPad and the Mac mini)?
-2. **Does 37player.com answer by HTTP/2?** On any computer:
-   `curl -sI --http2 https://37player.com/ | head -1`. If it says HTTP/1.1,
-   a browser allows six connections to it at a time, and a report (or a sync
-   check) can wait behind six transfers.
-3. **How long did Send take when it took a minute,** and was the device
-   sending or receiving files then? (The reports that arrived show 22 s at
-   most before the server's 4.)
+1. **Is anything still glowing** on the devices in use? "No buttons are
+   still glowing."
+2. **Does 37player.com answer by HTTP/2?** No: `HTTP/1.1 200 OK`. What that
+   means for a report is in 2.7: the page's own transfers leave two of the
+   six connections free, so no change to the server is asked for.
+3. **When Send took a minute, was the device sending or receiving?** "I
+   believe there was syncing going on": the MacBook, on the hotspot, not
+   yet recovered from its library being lost.
 
 ## The fixes, in order (proposed)
 
@@ -674,11 +729,11 @@ Cheapest and safest first; the careful ones once the record is in.
 
 | # | Fix | Finding | Goals | Size |
 |---|---|---|---|---|
-| 1 | The glow ends by itself | 2.1 | 4 | very small |
+| 1 | The glow ends 24 hours after the first run | 2.1 | 4 | very small |
 | 2 | The receiving pass: looks on disk once, slows down while nothing arrives, one true log line | 2.2 | 4, 1 | small; touches receiving |
 | 3 | The record: slow presses and the busy-page watch | 2.9 | all, by showing them | small |
-| 4 | Send feedback: the dialog closes at once, a limit, the message kept if it fails; `feedback.php` answers first | 2.7 | 2, 3 | small, and one on the server |
-| 5 | The start: one read; `help.json` after the draw; no download before the draw; the 8-second size check out | 2.11 a, b, c, e | 3, 2 | small each |
+| 4 | Send feedback: the dialog stays until it's known; `feedback.php` answers first; transfers pause for a report; a two-minute limit | 2.7 | 2, 3 | small, and one on the server |
+| 5 | The start: one read; `help.json` no longer fetched; no download before the draw; the 8-second size check out | 2.11 a, b, c, e | 3, 2 | small each |
 | 6 | The sync document without the waveform copies | 2.4 | 2, 4 | very small |
 | 7 | The indicator's fingerprint made once per change | 2.5 | 2, 4 | small |
 | 8 | Review changes and Choose open at once | 2.6 | 2 | very small |
@@ -686,8 +741,8 @@ Cheapest and safest first; the careful ones once the record is in.
 | 10 | A start that waits on a person or the network isn't a failed version | 2.11 d | 3 | careful (the watchdog) |
 | 11 | Limits: requests outside the sync; Play's read; a sync round's watch; watches that slept; waiting locks logged | 2.10, 2.12, 2.13 | 3 | small each |
 | 12 | Fewer clocks: the scans by events, the flag checks only while set, the level watch only while routed | 2.15 | 4, 5 | small each |
-| 13 | The three homes: after the start, housekeeping, "when it's free" | 2.14, Part 3 | 5 | medium, in three steps |
-| 14 | The waveform not drawn while hidden; the small writes | 2.16, 2.17 | 4 | small |
+| 13 | The three homes: after the start; housekeeping; "when it's free" (a dialog closing, a sync round ending, playing stopping) | 2.14, Part 3 | 5 | medium, in three steps |
+| 14 | The waveform not drawn while hidden | 2.16 | 4 | small |
 | 15 | The preview's wait | 2.13 | 3 | very small |
 
 After each, `tests/timing/run.sh` again; after 3, a few days of kr37's own
@@ -697,8 +752,9 @@ use and a report from the iPad and the MacBook, before 9.
 
 - **On real devices:** every number here. The record (fix 3) brings them.
 - **Taking in another device's changes** (2.8): not measured.
-- **Every dialog against "closes first, then does its work":** two were
-  found (2.6, 2.7). The rest weren't gone through one by one.
+- **Every dialog against "closes first, then does its work":** one was
+  found (2.6), and Send feedback is kept as an exception (2.7). The rest
+  weren't gone through one by one.
 - **Google Drive:** what a receiving pass and a sync round cost in requests
   there (2.2 counts from the code), and Drive's limits on them.
 - **The shell's side of a start that waits on a question** (2.11 d): read in
@@ -711,7 +767,15 @@ use and a report from the iPad and the MacBook, before 9.
 
 ## Decisions (kr37)
 
-None yet. To be gone through one fix at a time.
+Of 1 Dec 2026, from his reading of the report. Fixes not listed are still to
+be gone through.
 
 | # | Decision | Date |
 |---|---|---|
+| 1 | **Yes.** The glow stops 24 hours after the first run. ("Yes stop after 24 hours.") | 1 Dec |
+| 2 | **Yes.** ("Yes, great.") Joining a big library anywhere, choosing a playlist, Get them now and playing within a minute must stay as it is; it does (2.2) | 1 Dec |
+| 4 | **Not as first proposed.** The dialog must go on showing whether the report was sent. A changed fix is in 2.7, for his yes or no | 1 Dec |
+| 5 b | **Asked** why `help.json` is fetched at all. Proposed in reply: the page stops fetching it. For his yes or no | 1 Dec |
+| 5 c | **Asked** why a track already playing is downloaded. Answered in 2.11; the fix stands as proposed, for his yes or no | 1 Dec |
+| 13 | **Yes, to the three homes** ("I'm happy with what you propose"). The first report's one scheduler was his own idea; what he wanted from it (a waiter told the moment playing stops, a dialog closes) is home 3, widened to playing stopping | 1 Dec |
+| 14 | **The small writes (2.17) are left alone,** after his question about carrying on at once where it stopped. The waveform half stands | 1 Dec |
