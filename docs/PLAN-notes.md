@@ -8,8 +8,9 @@ change; (2) kr37 can keep track of to-dos and loose ends.
 **Status (30 Nov 2026, evening): agreed by kr37, with the changes under
 "Decided" at the end. Steps 1 to 3, the test, and the topic files
 `playback.md`, `sync.md`, `libraries.md`, `import-and-files.md`,
-`desktop-app.md`, `history-and-undo.md` and `backups.md` are in `dev`,
-waiting for kr37 to merge; step 4 goes on, one topic file at a time.**
+`desktop-app.md`, `history-and-undo.md`, `backups.md` and
+`google-drive.md` are in `dev`, waiting for kr37 to merge; step 4 goes on,
+one topic file at a time.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -317,6 +318,15 @@ a good moment.
   "network-first"; the page has opened from the saved copy since 1.4.104,
   corrected there. Stale wording found in the backup folder's README, help
   120, a fallback message and a comment: a line in TODO.md.
+- **docs/notes/google-drive.md** (conversation "Cleanup 8g - NOTES.md ->
+  google-drive.md"): written from its old section ("Google Drive: what can
+  go wrong", 29 Nov), the 24 history entries tagged `google-drive`, 15
+  more the keyword tagging missed (their `Topics:` lines now say
+  `google-drive`), GOOGLE-DRIVE-SETUP.md, token.php, help 125 and the
+  page's Drive code. Every name in the code. The 1.4.148 report (a deleted
+  Drive folder reads as "sign in again") is still so in the code: moved
+  from "Still open?" to a fix in TODO.md, with a stale comment found
+  above `GDRIVE_API`.
 
 ## How to write the next topic file (for the session that does it)
 
@@ -342,7 +352,7 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other four topic files,** as above (next: google-drive).
+- **Step 4, the other three topic files,** as above (next: screens).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
   never had (the shell's log, about 33 KB) and two fuller lines. When this
   reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.

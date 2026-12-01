@@ -26,12 +26,12 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and seven
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and eight
     topic files, `playback.md`, `sync.md`, `libraries.md`,
-    `import-and-files.md`, `desktop-app.md`, `history-and-undo.md` and
-    `backups.md`, are in `dev`, waiting for kr37 to merge into `main`.
-    Next: the other four topic files, one at a time (Opus 5.5 on High),
-    `google-drive.md` first.
+    `import-and-files.md`, `desktop-app.md`, `history-and-undo.md`,
+    `backups.md` and `google-drive.md`, are in `dev` (pull request #49),
+    waiting for kr37 to merge into `main`. Next: the other three topic
+    files, one at a time (Opus 5.5 on High), `screens.md` first.
     Until it's in `main`, nobody else edits NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
@@ -52,7 +52,7 @@ Agreed work. kr37 orders and numbers these.
 - The notes: the other topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
   on High). Done: playback, sync, libraries, import-and-files,
-  desktop-app, history-and-undo, backups.
+  desktop-app, history-and-undo, backups, google-drive.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -115,6 +115,17 @@ Agreed work. kr37 orders and numbers these.
   [2.0-2.4 · 13 Nov, "Files promised and never sent"; docs/notes/sync.md]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
+- A Drive library whose folder was deleted (or trashed) while joined:
+  Settings says "Google needs you to sign in again" (`sharedRejectedText`
+  says it for every refusal on Drive), though the sync log is right ("not a
+  37 Player library (or in the trash)") and nobody is signed out. Should say
+  the library is gone from Drive (or in its trash), and offer Leave. Report
+  2026-10-31-223227; still so in 2.8.011. [1.x · 1.4.148;
+  docs/notes/google-drive.md]
+- A stale comment above `GDRIVE_API`: "Sign-in is Google's code flow in a
+  popup"; it has been a redirect through token.php since 1.4.009 (and in
+  the person's browser in the desktop app). Found 30 Nov.
+  [docs/notes/google-drive.md]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
@@ -253,9 +264,9 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
 - In WebKit, Undo of a deleted track brought it back without its audio.
   Deleted recordings are put aside since then, which may have ended it.
   [docs/notes/testing.md, "In WebKit and Firefox too"]
-- From the reports of 31 Oct – 1 Nov: a deleted Drive library says "sign
-  in again"; a white screen during a big import; "Your library didn't
-  load" with no way out; the message when the home partition is full.
+- From the reports of 31 Oct – 1 Nov: a white screen during a big import;
+  "Your library didn't load" with no way out; the message when the home
+  partition is full.
   [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
 - Converting at import: "reading the file: HTTP 404" for a 299 MB WAV in
   the desktop app (17 Nov). Very likely what 2.6.001 fixed (the file moved

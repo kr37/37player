@@ -85,7 +85,7 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 
 ## The topic files (docs/notes/)
 
-Read the one or two your task touches. Each is being rewritten into five parts: what this touches (in other areas); how it works now; decisions, and why; agreed, not built; tests (docs/PLAN-notes.md, step 4). `playback.md` (the pattern), `sync.md`, `libraries.md`, `import-and-files.md`, `desktop-app.md`, `history-and-undo.md` and `backups.md` are done. Until a file is rewritten it holds NOTES.md's old lines, and the entries tagged with its name in docs/history/ (`Topics:.*<name>`) are the fuller source.
+Read the one or two your task touches. Each is being rewritten into five parts: what this touches (in other areas); how it works now; decisions, and why; agreed, not built; tests (docs/PLAN-notes.md, step 4). `playback.md` (the pattern), `sync.md`, `libraries.md`, `import-and-files.md`, `desktop-app.md`, `history-and-undo.md`, `backups.md` and `google-drive.md` are done. Until a file is rewritten it holds NOTES.md's old lines, and the entries tagged with its name in docs/history/ (`Topics:.*<name>`) are the fuller source.
 
 - `playback.md`: the playback model, silences and stops, the screen off and the lock screen, loudness, interruptions.
 - `sync.md`: shared libraries: versions, merging, transfers, partial sync, Review changes, joining and leaving, the protections of 29–30 Nov 2026, sync.php.
