@@ -5,10 +5,10 @@ with. Two goals: (1) an AI agent gets the right information for its task
 without needing the strongest model at the highest effort for a modest
 change; (2) kr37 can keep track of to-dos and loose ends.
 
-**Status (30 Nov 2026, late): agreed by kr37, with the changes under
-"Decided" at the end. Steps 1 to 4 and the test are in `dev`, all eleven
-topic files written, waiting for kr37 to merge. What's left is under
-"Still to do", at the end.**
+**Status (30 Nov 2026, night): done. Steps 1 to 4 and the test, all
+eleven topic files, merged into `main` by kr37 (pull request #49);
+`desktop`'s own notes are in docs/history/shell.md on that branch. What's
+left is under "Still to do", at the end.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -362,6 +362,12 @@ a good moment.
   netlimits (lines in TODO.md). tests/run-engines.sh pointed at
   testing.md, and tests/README.md's "~15 minutes" made "over an hour".
 
+- **After the merge** (30 Nov 2026, night): `dev` set level with `main`;
+  `desktop-notes` with `main` merged went into `desktop` (nothing under
+  `desktop/` or the page changed, so no build); the claude.ai Project's
+  doc `claude/NOTES.md` is now only a pointer to NOTES.md and TODO.md
+  ("Right now" in TODO.md is the hand-off).
+
 ## How to write the next topic file (for the session that does it)
 
 1. Read CLAUDE.md, NOTES.md, TODO.md, this plan and docs/notes/playback.md.
@@ -386,20 +392,9 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
-  never had (the shell's log, about 33 KB) and two fuller lines. When this
-  reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.
-  Prepared on the branch `desktop-notes` (off `desktop`, this restructure
-  merged in): NOTES.md is main's, and those entries are word for word in
-  `docs/history/shell.md` (a file only `desktop` adds to, so later merges
-  don't clash), checked the same way. It goes into `desktop` once kr37
-  has merged the pull request.
 - **`wifitest`'s notes.** The Wi-Fi share design so far is in that
   branch's NOTES.md; it comes into docs/history/ when that work resumes.
 - **Comments in 37-player.html** that say `NOTES.md, "<title>"` (eleven)
   are left as they are: changing the page would make a release. The title
   still finds the entry by a search of `docs/`. They're corrected when
   those lines are next touched.
-- **The claude.ai Project's pointer** (its doc `claude/NOTES.md`) still
-  carries a hand-off of 21 Nov. Once this is in `main` it becomes a pointer
-  to NOTES.md and TODO.md only: "Right now" in TODO.md is the hand-off.

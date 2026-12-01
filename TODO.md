@@ -15,28 +15,19 @@ edits it whenever he likes; a line he moves or numbers stays as he put it.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (30 Nov 2026, evening)
+## Right now (30 Nov 2026, night)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #48, 2.8.000–2.8.011. `main` and `dev` are
-  level; `desktop` has `main` merged (shell 2.8.0).
+- **Released:** pull request #48, 2.8.000–2.8.011. Pull request #49 (the
+  notes restructured, docs/PLAN-notes.md; no change to the page) merged
+  30 Nov. `main` and `dev` are level; `desktop` has `main` merged (shell
+  2.8.0), and the shell's own log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
-- **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 4, all
-    eleven topic files, are in `dev` (pull request #49), waiting for kr37
-    to merge into `main`. Until it's in `main`, nobody else edits
-    NOTES.md. Left: the claude.ai Project's pointer, and `desktop-notes`
-    into `desktop` after the merge (below).
-- **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
-  (the shell's log) and two fuller lines. They're word for word in
-  docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
-  the restructure merged in). When kr37 has merged the pull request,
-  `desktop-notes` goes into `desktop`; it changes nothing under
-  `desktop/` or the page, so it starts no build.
+- **In progress:** nothing.
 - **Branches not merged:** `timing-audit` (desktop/AUDIT-timing.md, the
   report, for kr37's review; no code), `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
