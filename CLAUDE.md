@@ -22,6 +22,9 @@
    | a browser's or a device's quirk, old Macs, memory | `platforms.md` |
    | tests, logs, feedback reports | `testing.md` |
 
+   Each topic file begins with **"What this touches"**: what in other
+   areas a change there can reach. Read it, and before changing a function,
+   grep its name in `docs/notes/`: another area may lean on it.
 4. `docs/history/` is the record of every release, finding and design talk.
    **Search it; never read it whole.** To learn why something is as it is,
    grep for the function's name, the version, the report's ID or the date.
@@ -39,17 +42,27 @@
     in `docs/history/`: a line `### <version> · <date> · <title>`, a line
     `Topics: <topic files it bears on>`, then what was asked or found and
     by whom (a report by its ID), what changed (the functions), why, and
-    the tests. A new middle number starts a new file.
+    the tests. A new middle number starts a new file. On `desktop`, a
+    change to the shell goes at the end of `docs/history/shell.md`, which
+    only that branch has.
   - **If it changes how something works, or a decision,** change the
     sentence in the topic file that says so. Edit it where it stands;
-    don't add a dated note under it.
+    don't add a dated note under it. If it reaches another area, say so
+    in both files' "What this touches".
   - **To-dos** go into `TODO.md` when asked for or found, and out when
     done. What a conversation didn't get to goes under "Conversation
-    to-dos", by the conversation's name. Rewrite "Right now" when the
-    conversation's work is finished.
+    to-dos", by the conversation's name.
+  - **"Right now" in `TODO.md`:** when a conversation starts work on a
+    branch, it adds its line under "In progress" (what it is, its branch,
+    what it touches) and pushes that one commit of TODO.md to `dev` at
+    once, so other conversations see it; it reads "Right now" as `dev`
+    has it before starting. It changes the line as things change, and
+    when it finishes, takes the line out and brings the rest of "Right
+    now" up to date.
   - **`NOTES.md`** changes only when the big picture or a standing
     decision does.
-  - `node tests/notes.js` checks the sizes and that the files named exist.
+  - `node tests/notes.js` checks the sizes, that the files named exist,
+    and that every function a topic file names is still in the code.
     Over a limit means something belongs in `docs/history/`.
 - **Every shipped change bumps** `<meta name="app-version">` in
   `37-player.html` (only that first tag; docs/history/1.x.md, "Every
@@ -66,11 +79,12 @@ People's Send feedback reports land in the private repository
 `kr37/37player-reports`, and `INDEX.md` there lists every report and names
 the newest one a session has read.
 
-- **At the start of every conversation**, before the task: **ask kr37 for
-  permission to add that repository to the session.** A session that adds
-  it by itself is refused by its own permission check; with his yes in the
-  conversation it goes through. Then add it (push access), clone it
-  (`--depth 1`) and compare `reports/` with `INDEX.md`. Tell kr37 about
+- **At the start of every conversation**, before the task: add that
+  repository to the session (push access) straight away. kr37 approves
+  the prompt if one appears. If the session's own permission check
+  refuses it with no prompt (it has, each time), ask him in one line; once
+  he has said yes in the conversation, the add goes through. Then clone
+  it (`--depth 1`) and compare `reports/` with `INDEX.md`. Tell kr37 about
   each new report in a line or two: who and which device, the version,
   what it says, and anything the logs show at a glance. Then add its line
   to `INDEX.md`, move the "newest read" line on, and push. Don't start

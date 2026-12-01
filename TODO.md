@@ -17,19 +17,25 @@ says where it went.
 
 ## Right now (30 Nov 2026, evening)
 
-Rewritten, not added to, when a conversation finishes its work.
+Kept current, not added to. A conversation that starts work puts its line
+under "In progress" and pushes it to `dev` at once; it takes the line out
+when it finishes, and brings the rest up to date.
 
 - **Released:** pull request #48, 2.8.000–2.8.011. `main` and `dev` are
   level; `desktop` has `main` merged (shell 2.8.0).
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
-- **In progress:** the notes restructured, branch `notes-structure`
-  (desktop/PLAN-notes.md). Not in `dev` yet. Until it's merged, nobody else
-  edits NOTES.md.
-- **When it reaches `main`:** `desktop`'s NOTES.md has 30 entries of its
-  own (the shell's log, about 33 KB) and two fuller lines. Merging `main`
-  into `desktop` then clashes; those entries go word for word into
-  docs/history/shell.md on `desktop`, by the same script and check.
+- **In progress:**
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and the
+    first topic file, `playback.md`, are in `dev`, waiting for kr37 to
+    merge into `main`. Next: the other ten topic files, one at a time
+    (Opus 5.5 on High). Until it's in `main`, nobody else edits NOTES.md.
+- **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
+  (the shell's log) and two fuller lines. They're word for word in
+  docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
+  the restructure merged in). When kr37 has merged the pull request,
+  `desktop-notes` goes into `desktop`; it changes nothing under
+  `desktop/` or the page, so it starts no build.
 - **Branches not merged:** `timing-audit` (desktop/AUDIT-timing.md, the
   report, for kr37's review; no code), `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
@@ -40,8 +46,9 @@ Rewritten, not added to, when a conversation finishes its work.
 
 Agreed work. kr37 orders and numbers these.
 
-- The notes: topic files written, one at a time (desktop/PLAN-notes.md,
-  step 4; Opus 5.5 on High is enough once the first is done).
+- The notes: the other ten topic files written, one at a time, after the
+  pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
+  on High).
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -55,8 +62,6 @@ Agreed work. kr37 orders and numbers these.
 
 - **Put build 96m on the home page:** Actions → "Desktop app on the home
   page" → build 96m. Until then the main-channel app plays MP3s as before.
-- **Reports in every conversation:** a session is refused when it adds
-  `kr37/37player-reports` by itself. CLAUDE.md now says to ask kr37 first.
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]

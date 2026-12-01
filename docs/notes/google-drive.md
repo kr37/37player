@@ -1,6 +1,6 @@
 # Google Drive and other storage
 
-Moved word for word from NOTES.md on 30 Nov 2026 (desktop/PLAN-notes.md). Still to be reworked into this file's four parts (how it works now; decisions, and why; agreed, not built; tests), from these lines and from the entries tagged `google-drive` in docs/history/.
+Moved word for word from NOTES.md on 30 Nov 2026 (docs/PLAN-notes.md). Still to be reworked into this file's four parts (how it works now; decisions, and why; agreed, not built; tests), from these lines and from the entries tagged `google-drive` in docs/history/.
 
 ### Google Drive: what can go wrong, and what happens (29 Nov 2026)
 

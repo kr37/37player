@@ -105,8 +105,14 @@ No version-by-version entries. It changes only when the big picture does.
 - `testing.md`: the tests, the other engines, the playback and sync logs,
   feedback reports, what has been tried on real devices.
 
-Every topic file has the same four parts:
+Every topic file has the same five parts (docs/notes/playback.md is the
+pattern):
 
+0. **What this touches.** What in other areas a change here can reach, and
+   which file to read for it. Added 30 Nov 2026, after kr37 asked whether
+   splitting the notes by area loses the habit of noticing how one change
+   affects another: a session that reads only one area's file needs the
+   links written down.
 1. **How it works now** (present tense, with the function names).
 2. **Decisions, and why.** Each decision as it stands, kr37's own words
    where NOTES.md has them, the date, and the version it came in with, so
@@ -254,17 +260,57 @@ a good moment.
   requirements' detail went to docs/notes/platforms.md as it stood.
 - **The test:** `node tests/notes.js` (sizes, files named, Topics lines).
 
+## Done since (30 Nov 2026, later)
+
+- **The reference sections kept word for word:**
+  docs/history/as-of-2026-11-30.md holds what each topic file was given
+  from NOTES.md, so rewriting a topic file can't lose anything.
+- **docs/notes/playback.md, the pattern.** Written from its old lines and
+  the 47 history entries about playing. Every function it names is in the
+  code (now part of `tests/notes.js`), every test it names exists.
+- **This plan moved** to docs/ (it was desktop/PLAN-notes.md): a file under
+  `desktop/` makes the `desktop` branch build an app.
+- **"Right now" has "In progress"** lines, one per conversation at work,
+  pushed to `dev` at once (kr37's idea).
+- **The reports repository:** a session adds it straight away, and asks
+  only if that's refused.
+- **`desktop`'s notes** are on the branch `desktop-notes` (below).
+
+## How to write the next topic file (for the session that does it)
+
+1. Read CLAUDE.md, NOTES.md, TODO.md, this plan and docs/notes/playback.md.
+2. Gather the material: the file's present lines, and every history
+   entry tagged with its name (`grep -n -A1 '^### ' docs/history/*.md |
+   grep -B1 'Topics:.*<name>'`). The tags were made by keyword: also
+   search the headings for the area's own words, and add the name to the
+   `Topics:` line of any entry that was missed.
+3. Read all of it before writing. Write the five parts. "How it works
+   now" is the present, with function names; a superseded way is left
+   out, or named in one clause under the decision that replaced it. Each
+   decision keeps kr37's own words where the entry has them, the date,
+   and in brackets the history file and the version or date to search.
+4. Check: `node tests/notes.js` (the names must be in the code); the
+   quoted wordings and the tests named exist. Where the notes and the
+   code disagree, the code is right: say so in the commit.
+5. Don't edit the history entries (only their `Topics:` lines). One
+   commit per topic file. Update NOTES.md's list and TODO.md.
+
+Suggested order: sync, libraries, import-and-files, desktop-app,
+history-and-undo, backups, google-drive, screens, platforms, testing.
+
 ## Still to do
 
-- **Step 4, the topic files,** one commit each, each from its own lines
-  and the history entries tagged with its name. `history-and-undo.md` and
-  `desktop-app.md` don't exist yet: all their material is in history.
+- **Step 4, the other ten topic files,** as above. `history-and-undo.md`
+  and `desktop-app.md` don't exist yet: all their material is in history
+  (and, for the shell, in docs/history/shell.md on `desktop`).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
   never had (the shell's log, about 33 KB) and two fuller lines. When this
-  reaches `main` and `main` is merged into `desktop`, NOTES.md clashes:
-  take `main`'s, and move those entries word for word into
-  `docs/history/shell.md` on `desktop` (a file only that branch adds to,
-  so later merges don't clash), with the same check.
+  reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.
+  Prepared on the branch `desktop-notes` (off `desktop`, this restructure
+  merged in): NOTES.md is main's, and those entries are word for word in
+  `docs/history/shell.md` (a file only `desktop` adds to, so later merges
+  don't clash), checked the same way. It goes into `desktop` once kr37
+  has merged the pull request.
 - **`wifitest`'s notes.** The Wi-Fi share design so far is in that
   branch's NOTES.md; it comes into docs/history/ when that work resumes.
 - **Comments in 37-player.html** that say `NOTES.md, "<title>"` (eleven)

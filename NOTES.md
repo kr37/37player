@@ -85,7 +85,7 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 
 ## The topic files (docs/notes/)
 
-Read the one or two your task touches. Each is being reworked into four parts: how it works now; decisions, and why; agreed, not built; tests (desktop/PLAN-notes.md, step 4). Until a file is reworked, the entries tagged with its name in docs/history/ (`Topics:.*<name>`) are the fuller source.
+Read the one or two your task touches. Each is being rewritten into five parts: what this touches (in other areas); how it works now; decisions, and why; agreed, not built; tests (docs/PLAN-notes.md, step 4). `playback.md` is done and is the pattern. Until a file is rewritten it holds NOTES.md's old lines, and the entries tagged with its name in docs/history/ (`Topics:.*<name>`) are the fuller source.
 
 - `playback.md`: the playback model, silences and stops, the screen off and the lock screen, loudness, interruptions.
 - `sync.md`: shared libraries: versions, merging, transfers, partial sync, Review changes, joining and leaving, the protections of 29–30 Nov 2026, sync.php.
@@ -101,7 +101,7 @@ Read the one or two your task touches. Each is being reworked into four parts: h
 
 ## The history (docs/history/)
 
-`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md` (the newest: new entries go at its end). Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
+`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md` (the newest: new entries go at its end), and `as-of-2026-11-30.md` (NOTES.md's reference sections as they stood that day, word for word; nothing is added to it). On the `desktop` branch, `shell.md` is the shell's own log. Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
 
     grep -n '^### 2.7.02' docs/history/*.md
     grep -n -A1 '^### ' docs/history/*.md | grep -B1 'Topics:.*playback'
