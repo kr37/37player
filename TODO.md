@@ -32,9 +32,9 @@ when it finishes, and brings the rest up to date.
     background work audited again from scratch and compared with the
     first report. The new report is written (1 Dec): desktop/AUDIT-timing.md
     on the branch `timing-audit-2`, with the measuring scripts in
-    tests/timing/. No change to the page. Next in that conversation: its
-    fifteen fixes gone through one at a time, kr37's decisions recorded in
-    the report.
+    tests/timing/. No change to the page. kr37's first decisions (1 Dec)
+    are in the report's "Decisions": fixes 1, 2 and 13 yes; 4 changed; the
+    rest still to go through, in that conversation.
 - **Branches not merged:** `timing-audit-2` (desktop/AUDIT-timing.md, the
   timing audit done again, for kr37's review; and tests/timing/),
   `timing-audit` (the first report, of 28 Nov, which the second replaces;
@@ -65,14 +65,12 @@ Agreed work. kr37 orders and numbers these.
 
 - **Put build 96m on the home page:** Actions → "Desktop app on the home
   page" → build 96m. Until then the main-channel app plays MP3s as before.
-- To decide: the timing audit's fixes, one at a time.
-  [desktop/AUDIT-timing.md on `timing-audit-2`, "The fixes, in order"]
-- To look: is any button still glowing (a slow amber pulse) on the devices
-  in use, the Display button especially, on the IKRC iPad and the Mac
-  mini? [the same report, 2.1]
-- To run, on any computer: `curl -sI --http2 https://37player.com/ | head -1`
-  (whether the site answers by HTTP/2 decides whether a feedback report
-  can wait behind six transfers). [the same report, 2.7]
+- To decide: the rest of the timing audit's fixes. Waiting for a yes or
+  no: Send feedback's changed fix (4); the page no longer fetching
+  `help.json` (5 b); the start not waiting for a download (5 c). Not yet
+  gone through: 3, 5 a and e, 6 to 12, 14, 15.
+  [desktop/AUDIT-timing.md on `timing-audit-2`, "Decisions" and "The
+  fixes, in order"]
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
