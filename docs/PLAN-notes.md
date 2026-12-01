@@ -5,12 +5,10 @@ with. Two goals: (1) an AI agent gets the right information for its task
 without needing the strongest model at the highest effort for a modest
 change; (2) kr37 can keep track of to-dos and loose ends.
 
-**Status (30 Nov 2026, evening): agreed by kr37, with the changes under
-"Decided" at the end. Steps 1 to 3, the test, and the topic files
-`playback.md`, `sync.md`, `libraries.md`, `import-and-files.md`,
-`desktop-app.md`, `history-and-undo.md`, `backups.md`, `google-drive.md`,
-`screens.md` and `platforms.md` are in `dev`, waiting for kr37 to merge;
-step 4 goes on with the last topic file, `testing.md`.**
+**Status (30 Nov 2026, late): agreed by kr37, with the changes under
+"Decided" at the end. Steps 1 to 4 and the test are in `dev`, all eleven
+topic files written, waiting for kr37 to merge. What's left is under
+"Still to do", at the end.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -349,6 +347,20 @@ a good moment.
   not built); import takes an `audio/` type as well as the extension,
   after leaving out playlist files. Found: the WebKit test is written three
   times (a line in TODO.md).
+- **docs/notes/testing.md** (conversation "Cleanup 8j - NOTES.md ->
+  testing.md"), the last: written from its old section, the 28 history
+  entries tagged `testing`, 18 more the keyword tagging missed (19 Oct's
+  sync field tests, 24 Oct's full run, 1.4.183, 6 Nov's crash reading,
+  2.0.004, 2.2.009, 2.5.035, 2.5.038, 2.5.055, the Mac mini's start-up of
+  19 Nov, 2.5.058, the silent WebM of 20 Nov, 2.7.024's tracing taken out,
+  2.7.025's close during a freeze, 2.7.042, 2.8.001 and the releases of
+  28 and 30 Nov; their `Topics:` lines now say `testing`), tests/README.md,
+  the runners, the stand-ins, the engines workflow, feedback.php and the
+  page's logs. Every name in the code, except the tests' own (listed in
+  the file). Found: five browser tests not in run-all.sh's list, 68 tests
+  without a line in tests/README.md, and Firefox's `AbortError` in
+  netlimits (lines in TODO.md). tests/run-engines.sh pointed at
+  testing.md, and tests/README.md's "~15 minutes" made "over an hour".
 
 ## How to write the next topic file (for the session that does it)
 
@@ -374,7 +386,6 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the last topic file,** as above: testing.
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
   never had (the shell's log, about 33 KB) and two fuller lines. When this
   reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.

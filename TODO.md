@@ -26,13 +26,11 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and ten
-    topic files, `playback.md`, `sync.md`, `libraries.md`,
-    `import-and-files.md`, `desktop-app.md`, `history-and-undo.md`,
-    `backups.md`, `google-drive.md`, `screens.md` and `platforms.md`, are
-    in `dev` (pull request #49), waiting for kr37 to merge into `main`.
-    Next: the last topic file, `testing.md` (Opus 5.5 on High).
-    Until it's in `main`, nobody else edits NOTES.md.
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 4, all
+    eleven topic files, are in `dev` (pull request #49), waiting for kr37
+    to merge into `main`. Until it's in `main`, nobody else edits
+    NOTES.md. Left: the claude.ai Project's pointer, and `desktop-notes`
+    into `desktop` after the merge (below).
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
   docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
@@ -49,11 +47,6 @@ when it finishes, and brings the rest up to date.
 
 Agreed work. kr37 orders and numbers these.
 
-- The notes: the other topic files written, one at a time, after the
-  pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
-  on High). Done: playback, sync, libraries, import-and-files,
-  desktop-app, history-and-undo, backups, google-drive, screens,
-  platforms.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -135,6 +128,17 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
+- Five browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
+  emptyplay, fullowned, libtrash, waveforms; 2.5.031–2.5.044), with
+  nothing saying why, so neither a full run nor the engines workflow runs
+  them. Run each once, then add them. Found 30 Nov.
+  [docs/notes/testing.md, "Running them"]
+- `tests/README.md`'s table has no line for 68 of the tests (each test's
+  opening comment says what it checks). Found 30 Nov.
+- Firefox: netlimits' "a body that stops" ends as an `AbortError`, not
+  with 37 Player's "given up" wording (it's still tried again). Seen in
+  the engine tests on #46, "to look at". [2.6-2.7 · 28 Nov, "Released";
+  docs/notes/testing.md]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go

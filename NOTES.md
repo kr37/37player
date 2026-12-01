@@ -85,7 +85,7 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 
 ## The topic files (docs/notes/)
 
-Read the one or two your task touches. Each is being rewritten into five parts: what this touches (in other areas); how it works now; decisions, and why; agreed, not built; tests (docs/PLAN-notes.md, step 4). `playback.md` (the pattern), `sync.md`, `libraries.md`, `import-and-files.md`, `desktop-app.md`, `history-and-undo.md`, `backups.md`, `google-drive.md`, `screens.md` and `platforms.md` are done. Until a file is rewritten it holds NOTES.md's old lines, and the entries tagged with its name in docs/history/ (`Topics:.*<name>`) are the fuller source.
+Read the one or two your task touches. Each has five parts: what this touches (in other areas); how it works now; decisions, and why; agreed, not built; tests (docs/PLAN-notes.md, step 4; `playback.md` was the pattern). The entries tagged with a file's name in docs/history/ (`Topics:.*<name>`) are the fuller source.
 
 - `playback.md`: the playback model, silences and stops, the screen off and the lock screen, loudness, interruptions.
 - `sync.md`: shared libraries: versions, merging, transfers, partial sync, Review changes, joining and leaving, the protections of 29–30 Nov 2026, sync.php.
@@ -97,7 +97,7 @@ Read the one or two your task touches. Each is being rewritten into five parts: 
 - `desktop-app.md`: the shell and how the page talks to it, how recordings are served, page updates and the app's own, builds and channels, signing, the wry patch, the watch, closing, what differs on Windows and Linux.
 - `screens.md`: the top bar, the three tabs and the PIN, the display menu, colours and controls, toolbars, Playing, Edit Playlists and Library, Settings, Help, dialogs and the status bar, redraws, translations.
 - `platforms.md`: the ways to run it and how the page tells them apart, minimum requirements, what older WebKit lacks, WebKit, Safari, iPad, Chromium, Firefox and WebKitGTK quirks, what plays where, memory with long recordings, old Macs.
-- `testing.md`: the tests, the other engines, the logs, feedback reports, what has been tried on real devices.
+- `testing.md`: the test copy and the stand-ins, running the tests, WebKit and Firefox, full runs, the playback and sync logs and the watches that write into them, Send feedback and the reports, test pages, what has been tried on real devices.
 
 ## The history (docs/history/)
 
