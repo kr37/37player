@@ -723,7 +723,7 @@ sleep (its 2.11); the preview's wait (its 2.13). They're in 2.13 here.
    believe there was syncing going on": the MacBook, on the hotspot, not
    yet recovered from its library being lost.
 
-## The fixes, in order (proposed)
+## The fixes, in order (agreed, 1 Dec)
 
 Cheapest and safest first; the careful ones once the record is in.
 
@@ -767,8 +767,9 @@ use and a report from the iPad and the MacBook, before 9.
 
 ## Decisions (kr37)
 
-Of 1 Dec 2026, from his reading of the report. Fixes not listed are still to
-be gone through.
+Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
+those he didn't comment on: "I'm in agreement with every fix that I didn't
+mention." Nothing is built yet.
 
 | # | Decision | Date |
 |---|---|---|
@@ -779,3 +780,4 @@ be gone through.
 | 5 c | **Yes.** He asked why a track already playing is downloaded (answered in 2.11); the start doesn't wait for a download | 1 Dec |
 | 13 | **Yes, to the three homes** ("I'm happy with what you propose"). The first report's one scheduler was his own idea; what he wanted from it (a waiter told the moment playing stops, a dialog closes) is home 3, widened to playing stopping | 1 Dec |
 | 14 | **The small writes (2.17) are left alone,** after his question about carrying on at once where it stopped. The waveform half stands | 1 Dec |
+| 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |
