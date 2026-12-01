@@ -37,13 +37,12 @@ A change here can reach these; read the other file's part first.
   `trackFileReaders`); kept originals live under `originals/` in a folder
   library; Copy to another library converts what a shared library can't
   hold (`applyIncomingCopies` → `convertAfterImport`).
-- **The desktop app** (desktop-app.md, not written yet: search
-  `Topics:.*desktop-app`): big files are `DiskBlob`s read where they lie;
-  the converter reads them through the shell's address (`lazyInput`); tag
-  writes copy the sound on disk (`fs_append_range`); the shell types what
-  it serves by the first bytes, and a recording whose name and content
-  disagree is played through a `/.p37type.<ext>` tail. Files opened with
-  the app ("Open with") come in through the shell.
+- **The desktop app** (desktop-app.md): big files are `DiskBlob`s read
+  where they lie; the converter reads them through the shell's address
+  (`lazyInput`); tag writes copy the sound on disk (`fs_append_range`);
+  the shell types what it serves by the first bytes, and a recording whose
+  name and content disagree is played through a `/.p37type.<ext>` tail.
+  Files opened with the app ("Open with") come in through the shell.
 - **Platforms** (platforms.md): WebKit's browser storage storing slices
   wrongly (`webkitOwnBytes`, `putRewrittenAudio`), no WebAssembly SIMD on
   older WebKit (the converter's build), macOS 12's WebKit and WebM, what

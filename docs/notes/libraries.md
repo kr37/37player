@@ -54,12 +54,11 @@ A change here can reach these; read the other file's part first.
   name; a deleted track's recording is kept aside 36 hours for Undo
   (`undoTrashPut`), longer than the files store's day (`FILES_GRACE_MS`);
   a copy into another library is one Undo step there.
-- **The desktop app** (desktop-app.md, not written yet: search
-  `Topics:.*desktop-app`): every file command (`fs_read`, `fs_write`,
-  `fs_copy`, `fs_append_range`, `fs_find_libraries`, `fs_root_trash`, …),
-  the roots a library or a folder used in place is known by, the
-  `p37lib://` address, the slow route (`desktopNoteRoute`). A change to
-  the shell's files.rs is a change here.
+- **The desktop app** (desktop-app.md): every file command (`fs_read`,
+  `fs_write`, `fs_copy`, `fs_append_range`, `fs_find_libraries`,
+  `fs_root_trash`, …), the roots a library or a folder used in place is
+  known by, the `p37lib://` address, the slow route (`desktopNoteRoute`).
+  A change to the shell's files.rs is a change here.
 - **Screens** (screens.md): Settings → Library and All libraries, the
   library's name in the top bar (`updateLibrarySwitch`), the In a folder
   button, the questions at a start (they wait their turn:

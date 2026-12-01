@@ -1,0 +1,651 @@
+# The desktop app
+
+The desktop app for Mac, Windows and Linux: the shell around the page, how
+the two talk, how recordings are served, the page's updates and the app's
+own, builds and channels, signing, the wry patch, the watch, closing, and
+what differs on each system. As of 2.8.011 (30 Nov 2026; shell 2.8.0). The
+words in brackets say where the full entry is: a file in docs/history/ and
+the version or date to search for. "shell" is docs/history/shell.md, the
+shell's own log by shell version, which only the `desktop` branch keeps
+(until `desktop-notes` is merged into it, it's on that branch; `desktop`'s
+NOTES.md has the same entries). The shell's source is on `desktop`
+(`desktop/src-tauri`); the plans and reports behind it are
+desktop/PAGE-UPDATES.md (page updates), desktop/AUDIT-boundaries.md (every
+place the page and the shell talk, 20–28 Nov 2026), desktop/FILES-DESIGN.md
+(the files backend) and, on `desktop`, desktop/SPIKE-RESULTS.md (the
+Windows spike of 4–5 Nov 2026).
+
+## What this touches
+
+A change here can reach these; read the other file's part first.
+
+- **Libraries** (libraries.md): in the app every library is a folder
+  (`STORAGE_KIND` "desktop": a `FolderLibraryStore` over `DesktopDirHandle`),
+  known to the shell as a root (`lib-<id>`; a folder used in place
+  `in-<library>-<n>`). Finding libraries by their marker
+  (`fs_find_libraries`), copies of one library, the folder following the
+  name (`fs_root_rename`), the Trash (`fs_root_trash`) and Use in place are
+  the shell's file commands. A change to files.rs is a change there.
+- **Files** (import-and-files.md): big files are `DiskBlob`s read where they
+  lie (`DISK_BLOB_MIN`); the converter reads through the shell's address
+  (`converterInput`); tag writes copy the sound on disk (`fs_append_range`);
+  the shell types what it serves by its first bytes, and a recording whose
+  name and content disagree is played through a `/.p37type.<ext>` tail;
+  files opened with the app come in through the shell.
+- **Playback** (playback.md): every recording plays from the shell's
+  address (`audioRecordForPlay`), silences come from it (`_silence`), MP3s
+  are turned up as it serves them (`/.p37gain.<n>.mp3`), and the app starts
+  the sound engine as it opens (`ensureLevelCtx`). A change to how the shell
+  serves a file is a change to playback.
+- **Sync** (sync.md): a recording is sent read where it lies and received
+  onto one file (`sharedReceiveOnDisk`: `fs_write` appending, `fs_copy`);
+  closing asks while something is being sent (`closingWouldStop`).
+- **Google Drive** (google-drive.md): sign-in happens in the person's
+  browser and comes back to the shell (oauth.rs, `p37_google_signin`).
+- **Backups** (backups.md): a desktop library is ordinary files, so there
+  are no backup prompts (`libraryIsFolder`); device.json and each
+  library's local.json keep what the webview's storage held.
+- **Screens** (screens.md): Size is the webview's zoom (`p37_zoom`); the
+  page's height comes from the window (`fit-height`); About names the
+  channel; the Install guide offers the app; the shell's own dialogs speak
+  in the page's words.
+- **Platforms** (platforms.md): the Mac app is the system's WebKit, as old
+  as that Mac's Safari; Windows is WebView2; Linux is WebKitGTK with
+  GStreamer. A quirk found in the app may be the engine's, not the shell's.
+- **Testing** (testing.md): the shell's watch writes into the playback log;
+  feedback reports come from the app through feedback.php; a crash is read
+  with the build's symbols.
+- **Version numbers** (NOTES.md): a page that calls on something new in
+  the shell moves the minor number, the page's and the shell's together.
+
+## How it works now
+
+### What it is
+
+- **A Tauri 2 shell (Rust) around the same page.** The JavaScript keeps
+  every decision; the shell holds the window, reaches the folders the
+  person chose, serves recordings, keeps a few files of its own and updates
+  itself and the page. [1.x · 4 Nov, "v2.0: Tauri 2 for storage"]
+- **Engines:** the Mac's own WebKit (WKWebView; a universal build, Intel
+  and Apple silicon); Windows' WebView2 (Chromium); on Linux WebKitGTK 4.1,
+  x86_64 only.
+- **The identifier is `com.player37.app`** (2.0 on, d and m builds alike).
+  It names the app's data folder (`roots.json`, `device.json`, `pages/`,
+  `running.json`) and the webview's storage. The 1.4 test builds were
+  `com.player37.spike`; folders by that name are leftovers.
+  [1.x · 6 Nov, "What the numbers mean"; 2.0-2.4 · 13 Nov, "The branch `desktop`"]
+- **The page's address:** `tauri://localhost` on the Mac and Linux;
+  `tauri.localhost` on Windows (tauri.conf.json has `useHttpsScheme`).
+  Chosen once and never changed: the webview's storage belongs to the
+  address. feedback.php and token.php let these origins in.
+  [1.x · 1.4.187, 1.4.200]
+- **The source** (`desktop/src-tauri/src` on `desktop`): lib.rs (the
+  window, the menu, closing, the command list, p37lib), files.rs (roots,
+  the file commands, serving recordings, silences), fileserver.rs (Linux's
+  local server), pages.rs (page updates), updates.rs (the app's own),
+  device.rs, watch.rs, closing.rs, oauth.rs, mp3gain.rs. `desktop/copy-app.mjs`
+  puts the page, help.json, the converter (ffmpeg.wasm, no SIMD) and the
+  starter track into dist/; on the app's address the page takes them from
+  beside itself (`servedBesideApp`).
+- **One instance:** a second launch brings the window forward and hands
+  over any files it was given. **The window fits the screen:** 1300×900 at
+  most, never bigger than the screen's free area (`fit_window`).
+- **The Mac's menu bar:** 37 Player (About, Hide, Quit, which is the app's
+  own item so it asks the page), Edit (Undo to Select All, acting in the
+  page) and Window. [2.5 · 15 Nov, "For later: the Mac app's menu bar"]
+- **Sound starts without a click:** wry's autoplay is on in every engine;
+  the page starts its sound engine as it opens. [2.6-2.7 · 2.6.009]
+- **The page's height** comes from `window.innerHeight` (`html.fit-height`,
+  `--app-h`): in Monterey's WebKit `100vh` came out 28 px (the title bar)
+  taller than the window, cutting off the bottom.
+  [1.x · 1.4.184]
+
+### How the page and the shell talk
+
+- **In the app** (`IN_DESKTOP_APP`), the shell's init script sets
+  `window.__p37Bridge` (2) and `window.__p37Device` before the page runs;
+  with bridge 2 the libraries are folders (`STORAGE_KIND`).
+- **What the shell can do:** `p37_shell_info` (`desktopShellCheck`, kept in
+  `desktopShell`): its version, its bridge, and a flag for each call added
+  since: `pages`, `device`, `updates`, `zoom`, `trash`, `watch`,
+  `append_range`, `typed_path`, `opened`, `slow_route`, `close_seen`,
+  `silence`, `append_at`, `page_progress`, `update_progress`, `mp3_gain`,
+  `system` (the Mac's version) and `files_http` (Linux's server). The page
+  uses a newer call only when the shell says it has it, and otherwise
+  behaves as before.
+- **What the page can't do without:** `<meta name="desktop-bridge">`
+  (`DESKTOP_BRIDGE_NEEDED`; 1 today). A downloaded page asking more isn't
+  used by the shell, and a page whose shell is too old says to download the
+  newer app (`desktopShellOldTitle`).
+- **Every call** goes through `desktopInvoke`, which refuses any change to a
+  folder used in place (`desktopChangedRoots`), or `desktopInvokeMoving`;
+  both pass through `desktopNoteRoute`, which keeps the calls not yet
+  answered (`desktopCallsUnderWay`, named when a save runs long) and
+  notices Tauri's slower route (below).
+- **Messages from the shell:** `p37-close-requested`, `p37-page-ready`,
+  `p37-files-opened`, `p37-shell-update-progress`.
+- **The shell's threads.** Its main thread draws the window, takes in every
+  message from the page and hands every answer to WebKit. Every command
+  that may wait for a disk runs on Tauri's pool for blocking work
+  (`blocking`, which grows as needed), never on the main thread or the
+  shared pool (one thread per core), where a 2 GB copy or an open folder
+  chooser held up every other command. Where order matters it's kept: each
+  device.json write takes its turn and an older one never lands after a
+  newer one; roots.json is saved one at a time; `fs_root_default` makes one
+  folder at a time; kept pages are read before the pages' lock is taken.
+  [shell · 2.6.1; 2.0-2.4 · 2.2.000, "From the Mac mini, 8 Nov"]
+- **Answers to WebKit on the Mac go on the main thread.** WebKit cancels a
+  request on its main thread, and wry checks a request is alive before each
+  step of an answer; answered from another thread, a cancel could land
+  between the two and the app aborted. p37lib reads on its own thread and
+  answers through `run_on_main_thread` (shell 2.5.7), and wry itself is
+  patched to hand every answer to the main queue, Tauri's command replies
+  included (shell 2.5.8: `desktop/vendor/wry`, through `[patch.crates-io]`;
+  `desktop/vendor/wry/PATCHED-FOR-37-PLAYER.md` says how to carry it to a
+  newer wry). Windows and Linux answered on their main threads already.
+  [2.5 · 20 Nov, "Shell 2.5.7", "Shell 2.5.8", "Upstream"; 2.5 · 2.5.058]
+- **Tauri's slower route.** When one request on Tauri's own route (a fetch
+  to `ipc://localhost/<command>`) fails, Tauri sends it again by the
+  webview's message route and stays there until the page reloads; there a
+  write's bytes come as a JSON list of numbers and, on the Mac, a read's
+  answer too. The shell takes either (`body_bytes`) and answers a write
+  "slow"; the page makes a read's numbers bytes again, logs the switch once
+  (`desktopIpcSwitched`) and, when nothing would stop, offers **"37
+  Player's window should restart"** (Restart now / Not now). Never seen in
+  a log; insurance. [2.6-2.7 · 2.7.000]
+
+### Files: roots, commands and addresses
+
+- **Roots** are the only folders the shell reaches, each by a name on its
+  list (`roots.json`): `lib-<id>` (a library's folder), `in-<library>-<n>`
+  (a folder used in place), `open-<n>` (a file opened with 37 Player, read
+  only, this run only, never saved). Only the person adds a root: the
+  system's folder dialog, or the default place `Music/37 Player
+  Libraries/<name>`. Every path is checked inside its root: no `..`,
+  nothing absolute, no `\`, `:` or NUL, no way out through a link.
+  [1.x · 4 Nov, "Groundwork for bridge 2"; 2.6-2.7 · 2.6.000]
+- **The file commands:** `fs_list`, `fs_stat`, `fs_read` (a range),
+  `fs_write` (the bytes as the body, written aside and swapped in; with
+  `p37-append` onto `<name>.p37part`, and `p37-at` saying the size it
+  expects), `fs_copy`, `fs_append_range`, `fs_rename`, `fs_remove`,
+  `fs_mkdir`, `fs_tidy_leftovers`, `fs_mp3_turnable`. For roots and
+  libraries: `fs_roots`, `fs_root_default`, `fs_root_choose`,
+  `fs_root_choose_library`, `fs_root_forget`, `fs_root_info`,
+  `fs_root_rename`, `fs_root_show` (Finder, Explorer, `xdg-open`),
+  `fs_root_trash`, `fs_root_use_found`, `fs_place`, `fs_place_default`,
+  `fs_find_libraries`, `fs_places_restore`, `fs_remove_if_empty`. What each
+  is for in a library: libraries.md.
+- **A recording's address, p37lib:** `p37lib://localhost/<root>/<path>` on
+  the Mac, `p37lib.localhost` over http(s) on Windows (`convertFileSrc`;
+  `isP37libUrl` knows both). Each request is read on a thread of its own and
+  answered with Range; an open-ended Range gets at most 4 MB at a time
+  (`SERVE_PIECE`), and a request with no Range gets the whole file (a drag
+  out of the Windows app asks that way). The type comes from the file's
+  first bytes, else its extension (`mime_for_file`). Two tails are taken
+  off before the file is found: `/.p37type.<ext>` (`strip_type_suffix`,
+  shell 2.5.6) and `/.p37gain.<n>.mp3` (mp3gain.rs, shell 2.8.0). It answers
+  CORS, a preflight included (shell 2.2.2), so the converter's worker can
+  read with synchronous Range requests, and a recording marked
+  `crossOrigin = "anonymous"` can go through Web Audio.
+  [1.x · 1.4.194; 2.5 · 2.5.048, 2.5.057; shell · 2.2.2, 2.7.9, 2.7.11]
+- **Silences:** `…/_silence/<ms>` is a silent WAV made on request (8 kHz,
+  8-bit mono, up to 2 minutes, Range answered), no file kept anywhere;
+  `_silence` is never a root's name. [2.6-2.7 · 2.7.007; shell · 2.7.4]
+- **Linux's local server** (fileserver.rs, shell 2.5.0): WebKitGTK plays a
+  blob from the wrong place and refuses p37lib for audio, but plays http
+  correctly. So on Linux the shell listens on `http://127.0.0.1:<port>/<secret>/`,
+  the port and the secret new at each start, with the same roots and
+  checks, Range, 64 KB at a time from the disk, a thread per request, and a
+  200 ms wait after an accept error (shell 2.7.9). It says where in
+  `files_http`; the page uses it for every recording in a library folder
+  (`desktopHttpUrlFor`, `isDesktopHttpUrl`) and doesn't keep such an
+  address between plays (it names the file's place). [2.5 · 2.5.000]
+- **Big files** are `DiskBlob`s over 32 MB (`DISK_BLOB_MIN`), read from the
+  shell in pieces of at most 8 MB only when read; writes over 8 MB go in
+  8 MB pieces into `.p37part`, renamed on at the end once its size is
+  right; whole files are copied by the shell, never through the page.
+  [1.x · 1.4.194; 2.6-2.7 · 2.7.008]
+- **Leftovers:** `fs_tidy_leftovers` removes `.p37part` and the shell's
+  hidden `.p37tmp-` files more than a day old from a library's own folder,
+  never from a folder used in place (`desktopTidyLeftovers`, with the files
+  store's tidy). [2.6-2.7 · 2.7.008]
+
+### The device's own settings
+
+- The shell keeps `device.json` in the app's data folder (device.rs: only
+  known keys, string values, written beside and renamed, the one before kept
+  as `device.json.bak`) and hands it to the page before it runs. The page
+  (`DEVICE_MIRROR_KEYS`: the list of libraries, the device's settings, the
+  Library table's columns, storage kind, automatic restore, Drive sign-in,
+  the playback log) puts back any key missing from localStorage and logs it,
+  and sends them all a second after any change (`p37_device_put`). A key
+  the shell refuses is dropped and the rest sent again
+  (`deviceMirrorRefused`). [1.x · 1.4.192]
+- A library's own small values go into its folder as `37 Player's own
+  files/local.json` (`libraryMirrorKeys`). [1.x · 1.4.195]
+- So the **wipe test** passes: delete the webview's storage, then the app's
+  data folder too, and the libraries are found again in their place, still
+  joined, the folders used in place put back from the library's own record
+  (`fs_places_restore`). [2.0-2.4 · 2.0.004; 2.2.009, "From the Mac mini, 11 Nov"]
+
+### The page updates itself (pages.rs)
+
+- **Signed pages:** `.github/workflows/page-release.yml` signs the page
+  (`index.html`, `help.json`, their `.sig`, a `page.json`) on every push:
+  `main` to the release `page-latest`, `dev` to `page-test`. The key pair is
+  kr37's (public in `desktop/src-tauri/page-key.pub`, private in the secret
+  `TAURI_SIGNING_PRIVATE_KEY`); the same key signs the app's own updates.
+- **A build follows one channel**, fixed when it's built
+  (`P37_PAGE_CHANNEL`): an m build `page-latest`, a d build `page-test`.
+  Each channel's pages are kept apart in the data folder (`pages/latest`,
+  `pages/test`).
+- **Checking:** about every 20 hours (looked at hourly, from a minute after
+  the start) and when About's Check for updates asks (`p37_page_check`). The
+  shell, not the page, downloads, so a page whose check is broken can
+  still be replaced: `page.json` first, then the files if newer, size- and
+  time-limited, written beside and renamed, checked against the key and
+  the bridge. One check at a time, with a folder of its own; a kept page
+  that's incomplete or altered is removed and fetched again. The newest two
+  are kept, and the one running. [shell · 2.5.1]
+- **Which page runs:** at the start the newest usable kept page, served as
+  the app's own `index.html` and `help.json` (the same address, so the same
+  storage), else the one the app was built with, which is never replaced.
+  Used from the next start, or at once with **Update now** (`p37_page_switch`;
+  the window reloads; if the shell names no different version the page says
+  so, `desktopSwitchFailed`, and stops offering it). [1.x · 6 Nov, "The
+  desktop app's page updates itself"]
+- **A page that doesn't start** is put aside and the one before it opens
+  (`swReverted` says so): a new page says it started (`p37_page_ok`, from
+  `signalAppUp`, once its library has loaded) and that its start is getting
+  on (`p37_page_progress` at each step, `desktopStartProgress`); the shell
+  gives up after a minute with no progress at all or ten minutes in all
+  (`START_QUIET_MS`, `START_TOTAL_MS`, `watch_page`), or after two starts
+  without word. About can set a page aside by hand.
+  [2.6-2.7 · 2.7.010; shell · 2.7.6]
+- **A build carries the newest page** of its channel's branch
+  (`copy-app.mjs` with `P37_PAGE_BRANCH`), and refuses one that needs a
+  newer bridge than the shell has. [shell · 13 Nov, "A build carries the newest page"]
+
+### The app updates itself (updates.rs)
+
+- Tauri's updater plugin, its packages signed with the page key. Its
+  channel's `latest.json`: `desktop-latest` for an m build,
+  `desktop-latest-dev` for a d build.
+- **When:** 90 s after a start (`shellUpdateLater`), once a start, only when
+  nothing would stop (`closingWouldStop`) and no dialog is open: "A new
+  version of the desktop app …" **Update and restart** / **Not now** (until
+  the next start). Check for updates looks for a newer app first, since it
+  brings its own page. It saves before installing. [2.0-2.4 · 2.2.040]
+- **The download** shows its progress with a **Cancel** (`offerShellUpdate`,
+  `p37_shell_update_cancel`) and is given up after a minute with nothing
+  arriving or 30 minutes in all; once whole and checked, installing goes on.
+  Windows installs passively. [2.6-2.7 · 2.7.011; shell · 2.7.7]
+- **The Linux app doesn't update itself:** the updater replaces only an
+  AppImage, so a .deb or .rpm says `updates` false (`can_update_itself`).
+  Its pages still update; the Install guide says to download the app again
+  now and then. [2.0-2.4 · 2.3.000, "The Linux app on the home page"; shell · 2.7.12]
+
+### Builds, channels and releases
+
+- **`desktop-mac.yml`** (on `desktop`): a push to `desktop` makes a **d**
+  build; Run workflow with channel **main** makes an **m** build; the
+  `page_branch` input makes a build carry a page branch's page. Jobs: mac
+  (universal, signed and notarized), windows (an NSIS setup.exe and an .msi,
+  not signed), linux (ubuntu-22.04, so WebKitGTK 4.1: a .deb and an .rpm),
+  each running `cargo test` first; a failed Linux build doesn't hold up the
+  others. Published as a pre-release `desktop-test-<n>`, titled "37 Player
+  <page> for computers (build N, app <shell>)", files named by version
+  (`37-Player-<v>-mac.dmg`, `…-windows-setup.exe`, `…-windows.msi`,
+  `…-linux-amd64.deb`, `…-linux-x86_64.rpm`), with the update packages and
+  their signatures, and the Mac's symbols.
+  [2.0-2.4 · 2.2.000, "the middle number is the bridge"; 2.2.017, "Builds 32d and 33m"]
+- **`desktop-latest.yml`** (on `main`, since GitHub runs `workflow_run`
+  from the default branch): copies a build's installers to fixed names on
+  `desktop-latest` (37player.com's home page; m builds, run by hand with
+  the build number) or `desktop-latest-dev` (test.37player.com's; the
+  newest d build by itself after each build), and writes `latest.json`,
+  with no Linux entry. The home page links to those fixed addresses and
+  reads the version from GitHub. [2.0-2.4 · 7 Nov, "The desktop app on the home page"]
+- **Also on `main`:** `notary-status.yml` (Apple's notarizations, run by
+  hand), `tag-versions.yml` (a tag for each page version, `v2.8.011`, so any
+  version's page can be downloaded), `tests-engines.yml` (WebKit and
+  Firefox runs). [1.x · 6 Nov, "What the numbers mean"]
+- **d and m are one app to the computer:** the same identifier, data folder
+  and libraries; installing one replaces the other, and each runs its own
+  channel's pages at once. [2.0-2.4 · 7 Nov, "m and d builds"]
+- **Who runs them:** Claude sessions make the builds (`gh api -X POST
+  …/actions/workflows/<file>/dispatches`); kr37 runs "Desktop app on the
+  home page" to put an m build on 37player.com.
+- **The branch `desktop`** holds the source (`desktop/src-tauri`,
+  `desktop/vendor/wry`) and `main` merged in now and then; it was
+  `tauri-spike` until 13 Nov 2026. A push there changing anything under
+  `desktop/` makes a build, so plans live in `docs/`.
+  [2.0-2.4 · 13 Nov, "The branch `desktop`"]
+
+### Signing
+
+- **Mac:** signed with kr37's Developer ID Application certificate and
+  notarized (builds since 39d, 12 Nov 2026; the certificate runs to
+  12 Dec 2027). The mac job imports the certificate into a keychain of its
+  own, Tauri signs the app, the .dmg is signed and sent to Apple, waited for
+  up to 45 minutes and stapled if accepted; not back in time, it's
+  published signed anyway and the notarization lands by itself. Six secrets
+  (`APPLE_CERTIFICATE` and the like); without them the build is unsigned.
+  macOS asks only whether to open an app from the internet.
+  [shell · 12 Nov, "The Mac build is signed and notarized"; 2.0-2.4 · 2.3.002]
+- **Windows isn't signed:** SmartScreen → More info → Run anyway, and the
+  Install guide says so. **Linux packages** aren't signed.
+- **Reading a Mac crash:** each build attaches `*-mac-symbols.zip`
+  (dSYMs); match its UUID with the report's, then `llvm-symbolizer
+  --obj=…/DWARF/player37_desktop --inlining` with 0x100000000 plus each
+  frame's offset (or `atos`). [1.x · 6 Nov, "Reading a desktop crash"; 2.5 · 2.5.058]
+
+### Versions
+
+- The page has its own version (`APP_VERSION`); the shell's (tauri.conf.json
+  and Cargo.toml) is the page's as of the shell's own last change, like
+  sync.php's, and it's the installers' (an MSI takes three parts only).
+  About shows both. [1.x · 4 Nov, "Version numbers in the desktop app"]
+- **The minor number follows the shell:** when a page calls, or could call,
+  on something earlier shells don't have, the page's and the shell's go up
+  together (x.y.000 and x.y.0): 2.3 (the app's update, the chosen copy),
+  2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
+  calls), 2.8 (MP3s turned as served). A shell change the page doesn't call
+  on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
+- **The bridge** is what the shell can do that a page may need; 2 since
+  2.0 (libraries in folders). The page's `desktop-bridge` is what it can't
+  work without; the audit's calls were kept optional so it needn't rise
+  (below).
+
+### Closing and quitting (closing.rs)
+
+- Closing the window, the menu's Quit and the system's quit are held back
+  and the page asked (`p37-close-requested`). The page answers at once
+  (`desktopCloseSeen`: `p37_close_seen`, which at its start also hands the
+  shell its dialogs' words in the page's language), asks if something would
+  stop (`closingWouldStop`: playing, sending, a copy, a save running long),
+  saves (`desktopSaveBeforeQuit`: past 10 s, `QUIT_SAVE_ASK_MS`, it asks
+  **Wait** / **Quit anyway**) and then says `p37_quit`.
+- **A page that doesn't answer:** after 5 s unanswered, the next close or
+  Quit gets the system's own "37 Player isn't responding" (Quit / Wait);
+  when the system asked (a log-out, a restart, the Dock's Quit) it comes by
+  itself after 10 s; a page noted as not answering gets it at once.
+  [2.6-2.7 · 2.7.001; shell · 2.7.1]
+
+### The watch (watch.rs)
+
+- **The window not answering:** a thread asks the main thread to run a
+  no-op every 250 ms and counts a wait over 2 s as a stall (when, how long,
+  in front or not); a tick that comes far too late is the computer asleep.
+- **How the last session ended:** `running.json`, renewed every 30 s and
+  removed on a clean exit, so one found at the start means it didn't close
+  normally, with the first Rust panic's message if any. A close while the
+  page wasn't answering, or with stalls nobody took, keeps it with
+  `closed`, so the next start says so. [2.5 · 2.5.035, "What the desktop
+  app saw"; 2.6-2.7 · 2.7.025]
+- **The page not answering:** the page asks `p37_watch` every 20 s
+  (`desktopWatchPoll`), saying whether it's hidden with nothing playing
+  (`desktopMaySleep`, told again at once when that changes:
+  `desktopWatchTell`). The shell notes a page silent for a minute in front,
+  or five minutes away from the front, at once in `running.json`
+  (`page_silent_since`, with `main_stalled_since`); a hidden page playing
+  nothing isn't counted until it comes to the front, and a computer asleep
+  never is. All of it goes into the playback log.
+  [2.6-2.7 · 2.7.006, 2.7.016; shell · 2.7.3, 2.7.10]
+- **Only recorded, never acted on:** nothing reloads or restarts because
+  the page went quiet.
+- **The page's process ending** (WebKit's page process crashing, or the
+  system ending it for memory) is logged and the window reloaded; a third
+  time within two minutes, the system's dialog asks **"37 Player's window
+  keeps stopping"** (Reload / Quit). Mac: Tauri's
+  `on_web_content_process_terminate`; Windows: WebView2's `ProcessFailed`
+  (`windows_page_watch`; WebView2 itself gone goes straight to the
+  dialog); Linux: WebKitGTK's `web-process-terminated` (`linux_page_watch`).
+  [2.6-2.7 · 2.7.005; shell · 2.7.2, 2.7.13, 2.7.14]
+- **The start's watch:** before its library opens the page waits on the
+  shell several times; after 8 s "37 Player is taking long to start" names
+  the step (`startWatchBegin`, `startStepIs`), and the log has each wait.
+  [2.6-2.7 · 2.7.004]
+- **Big moves** of 16 MB or more through the page are logged (`bigMoveLog`),
+  and a start that was a reload says so. [2.5 · 2.5.035]
+
+### Files opened with 37 Player
+
+- The Mac app is listed for audio (`tauri.macos.conf.json`: `public.audio`
+  and the usual extensions, role Viewer, rank Alternate, so it's under Open
+  with but never the default by itself) and gets the files as an Apple
+  Event, at the start or while running. Windows and Linux register
+  nothing; files given on the command line, or handed over by a second
+  launch, are taken.
+- Each file is a read-only root for this run (`open-<n>`); the shell keeps
+  them until the page asks (`p37_opened_take`, `desktopOpenedFilesStart`,
+  `desktopTakeOpenedFiles`), and they go to the same question as a browser's
+  (`takeOpenedFiles`). [2.6-2.7 · 2.6.000]
+
+### Other things the shell does
+
+- **Size** is the webview's zoom (`p37_zoom`, between 1 and 2;
+  `desktopShellZooms`), so everything grows together and stays sharp.
+  [2.0-2.4 · 2.4.000]
+- **Google sign-in** in the person's browser, back to a one-time address on
+  127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
+  [1.x · 1.4.200; google-drive.md]
+- **The Trash** for a removed library's folder, never a deletion
+  (`fs_root_trash`, `canTrashLibraries`, `trashWord`). [2.5 · 2.5.032]
+- **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
+  a d build links to test.37player.com and says it's a test build
+  (`aboutTestBuild`). [2.5 · 2.5.049]
+- **The Mac's version** (`system`, from the kernel), so the page tries
+  again what this device can play after a macOS update (`playableHereKey`).
+  [2.6-2.7 · 2.7.013]
+- **The Install guide** offers the app on a Mac, Windows and Linux x86_64
+  (`desktopAppOffered`, `desktopDownloadUrl`; the test site's from
+  `desktop-latest-dev`); on Linux on ARM, or "I can't install apps on this
+  computer", Chrome's way. [2.0-2.4 · 2.2.023, 2.3.000]
+- **Dragging a track out** of the Windows app to Explorer
+  (`addTrackDragOut`) carries its p37lib address; the shell answers it
+  whole. [2.6-2.7 · 2.7.014; shell · 2.7.11]
+
+### What differs on each system
+
+- **Mac:** the system's WebKit, as old as that Mac's Safari (macOS 12's has
+  no DecompressionStream, no WebAssembly SIMD, and can't decode WebM Opus
+  though `canPlayType` says "probably"). macOS 10.15.4 Catalina at least
+  (`minimumSystemVersion`; older Macs refuse it with macOS's own message).
+  WebKit chooses its player by the address's extension before any answer
+  comes. Every piece of a playing recording passes the page's main thread,
+  from p37lib or from a blob alike, and WebKit's Networking process holds
+  every Blob's bytes. Signed and notarized; updates itself; the menu bar;
+  Open with. [2.5 · 20 Nov, "The silent WebM, settled", "The audit …", fix 10;
+  2.6-2.7 · 27 Nov, "Older Macs"]
+- **Windows:** WebView2, which played everything like Chrome in the spike
+  (minimised, covered, asleep, media keys, a 1.2 GB WAV). Not signed; an
+  NSIS installer and an MSI; updates itself.
+- **Linux:** WebKitGTK 4.1 with GStreamer. Recordings over the local http
+  server; a player routed through Web Audio runs its clock ahead, held back
+  by `holdClockForSound` (playback.md); a drag needs something in it or no
+  drop target sees it (2.7.033); the page's own magnifying was blurred (so
+  Size is the zoom). A .deb (Ubuntu 22.04, Debian 12 and newer) and an
+  .rpm; doesn't update itself; not signed; Open with not registered. A file
+  not yet in a library (an import's check, the Splitter's source) still
+  plays as a blob there. [2.5 · 2.5.000, 2.5.005; 2.6-2.7 · 2.7.033]
+
+## Decisions, and why
+
+- **Why a desktop app, where Chrome or Edge would do** (kr37, 6 Nov 2026):
+  folders without permission prompts (they can lapse in Chrome after a
+  restart), fewer ways for volunteers to go wrong (the wrong browser, a
+  private window, a cleared profile), Macs without Chrome (Safari can't keep
+  folders; old Macs can't install a current Chrome), and updates that
+  arrive by themselves. [1.x · 4 Nov, "v2.0: Tauri 2 for storage"]
+- **The JavaScript keeps every decision; Rust only stores files safely,**
+  behind the storage layer (4 Nov 2026). Windows and Mac first; Linux
+  needn't be first-class. A .deb came on 12 Nov ("if you get totally
+  bored"), worked on his T470, and the Linux app went on the home page on
+  13 Nov. [same entry; shell · 12 Nov, "A Linux .deb"; 2.0-2.4 · 2.3.000]
+- **Out of the App Store** (kr37, 6 Nov 2026): the sandbox, review of every
+  update, and its rules would likely forbid the page updating itself. The
+  Developer Program for Developer ID signing and notarization instead; a
+  notarized app keeps running after the membership lapses, and renewing is
+  needed only to sign a new shell, which page updates make rare.
+  [1.x · 4 Nov, "Apple"]
+- **One identifier, one address, chosen once** (6 Nov 2026):
+  `com.player37.app`, set before friends' tests and never changed; changing
+  either leaves the webview's storage behind, as renaming the IndexedDB
+  would. [1.x · 6 Nov, "What the numbers mean"]
+- **Pages from GitHub, test builds following `dev`, Update now offered**
+  (kr37, 6 Nov 2026, his answers in desktop/PAGE-UPDATES.md). GitHub builds
+  a new app only when the shell changes. The page the app shipped with is
+  always there to fall back to (kr37 likes this). Only pages kr37's key
+  signed run, since a page can reach the library folders.
+- **"Be as persistent as possible"** (kr37, 6 Nov 2026): his test for 2.0 is
+  deleting the webview's storage (CCleaner) and finding nothing missing;
+  hence device.json and local.json. [1.x · 1.4.192]
+- **No move from browser storage at 2.0** (kr37, 6 Nov 2026): only he had
+  used the 1.4 app, and the new identifier starts empty anyway; libraries
+  from a browser come over by a shared library or a .37p. The libraries'
+  place is the person's choice. [1.x · 1.4.195]
+- **m and d builds** (kr37, 7 Nov 2026): friends get m builds, so only pages
+  he has merged to `main`. [2.0-2.4 · 7 Nov, "m and d builds"]
+- **Version numbers** (kr37, 6, 7 and 13 Nov 2026): the first number an era
+  (2 = libraries as files through the shell; 2.0.000 was "Use in place
+  functioning", and he doesn't download x.0.0 himself, so friends start at
+  .001 or later); the minor number follows the shell. When a new call was
+  first numbered 2.5.062, he pointed to the rule and it became 2.6.000.
+  [1.x · 6 Nov, "What the numbers mean"; 2.0-2.4 · 2.3.000]
+- **New calls are optional; the bridge stays 2** (kr37, 23 Nov 2026): pages
+  reach the app by themselves every day, but a new shell is installed only
+  when someone says yes, and a Center's Mac mini nobody touches may run an
+  older shell for weeks. Raising the bridge would stop older shells getting
+  any newer page; optional calls keep them getting page fixes without the
+  new protections. [desktop/AUDIT-boundaries.md, "Decided (kr37, 23 Nov)"]
+- **A build carries the newest page** (kr37, 13 Nov 2026: "a standing
+  practice"): a new install ran the branch's old page until its first check,
+  and that's also the page fallen back to. [shell · 13 Nov]
+- **The app updates itself, early** (kr37, 13 Nov 2026: "is that possible
+  to make it earlier for folks?"): only an app that already has the updater
+  can update itself, so everyone installing before it needed one more
+  download by hand. [2.0-2.4 · 2.2.040]
+- **No Test / Main switch in About** (kr37, 19 Nov 2026, considered and set
+  aside): choosing the other channel could mean stepping back to an older
+  page, and if test had restructured the library or the settings kept on
+  disk, an older m page could damage someone's library.
+  [2.5 · 19 Nov, "A Test / Main switch"]
+- **Linux packages: .deb and .rpm only** (kr37, 13 Nov 2026: avoid Flatpak
+  and AppImage); between them they cover most Linux computers.
+  [2.0-2.4 · 2.3.000]
+- **Size is the webview's zoom** (kr37, 13 Nov 2026): chosen over sizing
+  everything in font-relative units as the more coherent within one app;
+  everything grows together and narrow-window rules go by the real room.
+  [2.0-2.4 · 2.4.000]
+- **Open with never takes over** (20 Nov 2026): rank Alternate on the Mac;
+  the Windows installers could take over the .mp3 default, not wanted
+  unasked. [2.6-2.7 · 2.6.000]
+- **The audit** (kr37, 20 Nov 2026: "finding a place where the
+  communication between two processes can fail seems like one of the most
+  important stability improvements"). He trusted its order of fixes
+  (23 Nov): one small step per branch, each shell step a d build for him to
+  try. [2.5 · 20 Nov, "The audit of every place …"]
+- **The wry patch** (kr37, 20 Nov 2026: "build it all, including the wry
+  patch"), kept in the repo until a wry release has pull request #1856,
+  which makes the same fix; kr37 commented on wry's issue #1822 on 21 Nov,
+  after the fix held on the Mac mini. [2.5 · 20 Nov, "Upstream"]
+- **The watch records and never acts** (kr37, 18 and 23 Nov 2026): for the
+  18 Nov freeze a reload would very likely meet the same stuck media
+  process, and a restart by itself, perhaps mid-puja on a false alarm, is
+  worse than a frozen window someone can see. It adds no thread, timer or
+  page call of its own. Reconsider only if the records show freezes a
+  restart reliably cures. [shell · 2.7.3]
+- **A fix never interrupts playing** (kr37, 23 Nov 2026): the window
+  restarts after Tauri's switch only when nothing would stop; reloading at
+  once would also have lost edits made since. [2.6-2.7 · 2.7.000]
+- **Ask before quitting on a long save** (kr37, 23 Nov 2026): ask, rather
+  than quit by itself. [2.6-2.7 · 2.7.001]
+- **A new page is given up for no progress, not for time** (kr37, 23 Nov
+  2026): a swapping Mac mini once set a good page aside after a minute.
+  Counting a page as started when its script first runs, or a fixed three
+  minutes, were set aside. [shell · 2.7.6]
+- **Silences from the shell, made to length** (kr37, 23 Nov 2026: "the
+  shell's silence, made to length", not a folder of silent files), so no
+  audio the page made plays in the app. [shell · 2.7.4]
+- **A download is answered whole** (26 Nov 2026): a file cut at 4 MB saved
+  without a word is worse than the memory a whole answer takes (a dragged
+  1.3 GB WAV holds 1.3 GB for that answer). Streaming it would need Tauri's
+  responder to take a stream. [shell · 2.7.11]
+- **No 30-second write limit on Linux's server:** the one connection that
+  waits is a paused player's, and closing it under the pause risks the main
+  function for nothing seen. [shell · 2.7.9]
+- **Every system gets the page-process fix** (kr37, 27 Nov 2026 for
+  Windows; 28 Nov for Linux: "absolutely make give linux the same fix as mac
+  and windows"). [shell · 2.7.13, 2.7.14]
+- **Older Macs refused plainly** (kr37, 27 Nov 2026, after his parents'
+  Mac mini on Mojave: a half-drawn window that took no clicks): 10.15.4 is
+  the first macOS whose WebKit reads the page's `?.`. [shell · 2.7.12;
+  platforms.md]
+- **Removing a library never deletes outright** (kr37, 16 Nov 2026): a web
+  page can only delete, the app can use the Trash, so a mistaken yes can be
+  undone. [2.5 · 2.5.032]
+- **Converting giant files stays in the app** (kr37, 11 Nov 2026); since
+  2.5.001 the converter reads from the disk a block at a time, so a big
+  file converts by itself there. The native converter in the shell (a
+  bridge 3) planned as the fallback hasn't been needed. [2.0-2.4 · 2.2.009;
+  2.5 · 2.5.001; import-and-files.md]
+
+## Agreed, not built
+
+- **The Mac's menu bar** (kr37, 15 Nov 2026, for later): a Settings… item
+  that opens Settings; perhaps Edit's Undo and Redo acting in the window,
+  though he isn't sure (the buttons say what would be undone).
+  [2.5 · 15 Nov, "For later: the Mac app's menu bar"]
+- **The audit's last fixes:** 17 (C: wry reads request bodies in 64 KB
+  pieces), only if a slow Mac shows it matters (IKRC's old MacBook, while
+  converting); 20 (kr37's iPad test of the silent loop, under way on
+  26 Nov: playback.md); N (playback in the shell), later, and only if sound
+  still stops.
+  [desktop/AUDIT-boundaries.md, "The fixes, in order"]
+- **Keeping the audit's checks going** (kr37, 23 Nov 2026): once its fixes
+  are done, a way to make sure its questions are asked of future features
+  and fixes; to discuss. The Wi-Fi share (WebRTC between devices) is a new
+  kind of crossing that would want them. [desktop/AUDIT-boundaries.md,
+  "Afterwards"]
+- **wry:** when a wry release has #1856, `desktop/vendor/wry` and the
+  `[patch.crates-io]` entry go.
+- **A .37p double-clicked in the desktop app:** needs an exported type for
+  .37p on the Mac. [2.6-2.7 · 2.6.000]
+- **The in-place limit in the shell itself:** the page refuses to change a
+  folder used in place (`desktopInvoke`), the shell doesn't yet
+  (TODO.md, "Still open?").
+- **Command-line options** (sketched 6 Nov 2026, nothing decided):
+  `--bundled-page`, `--list-libraries`, `--library <name>`, or a small window
+  with the list. [desktop/PAGE-UPDATES.md, "Command-line options"]
+- Ideas not decided (whether the app encourages a backup or a shared
+  library) and things to try on a device (the .rpm on Fedora, an m build
+  for the home page) are in TODO.md.
+
+## Tests
+
+Run the ones for what you changed (tests/README.md).
+
+- **The shell's own:** `cargo test` in `desktop/src-tauri` (on `desktop`),
+  run by the build workflow on the Mac and Windows before building: paths
+  and roots, copies, the Trash, appends and leftovers, silences, types and
+  tails, `piece_of`, pages (the check, the choice, a kept page missing a
+  file, two checks at once), the app's update stalling, closing, the watch
+  (stalls, sleep, a page that may sleep), device.json's order, the sign-in
+  listener, Linux's server, mp3gain.rs, `fit_window`. The Mac-only and
+  Windows-only parts compile only on their runners.
+- **The page against a stand-in shell** (tests/fake-shell.js; `STORE=desktop`
+  builds the test copy as the desktop app, except for tests that open
+  IndexedDB themselves): desktop (Check for updates, Update now, About,
+  device.json), desktoplibs, inplace, diskblob, appendtwice, tagdisk,
+  piecesdisk, typedpath, extfix, fileshttp, playaddr, silenceshell,
+  mp3turnshell, openwith, libtrash, denied, shellupd, shellupdprog,
+  shellzoom, watchlog, closeseen, slowroute, saveslow, startwatch,
+  pageprogress, setup, helpabout, firstplay, hookin.
+- **By hand, on real builds:** a real update needs two builds in a row;
+  on each Windows build, drag a big track out to Explorer (it must arrive
+  whole); ending 37 Player's renderer in Task Manager (its command line has
+  `com.player37.app`) should reload the window and log it; the wipe test
+  (the webview's storage, then the data folder too).
+
+<!-- names not in the page: useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of -->

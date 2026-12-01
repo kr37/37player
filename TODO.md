@@ -26,11 +26,12 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and four
-    topic files, `playback.md`, `sync.md`, `libraries.md` and
-    `import-and-files.md`, are in `dev`, waiting for kr37 to merge into
-    `main`. Next: the other seven topic files, one at a time (Opus 5.5 on
-    High). Until it's in `main`, nobody else edits NOTES.md.
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and five
+    topic files, `playback.md`, `sync.md`, `libraries.md`,
+    `import-and-files.md` and `desktop-app.md`, are in `dev`, waiting for
+    kr37 to merge into `main`. Next: the other six topic files, one at a
+    time (Opus 5.5 on High). Until it's in `main`, nobody else edits
+    NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
   docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
@@ -49,7 +50,8 @@ Agreed work. kr37 orders and numbers these.
 
 - The notes: the other topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
-  on High). Done: playback, sync, libraries, import-and-files.
+  on High). Done: playback, sync, libraries, import-and-files,
+  desktop-app.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -85,9 +87,10 @@ Agreed work. kr37 orders and numbers these.
 - To decide: after "Undo it" for a change over 2 hours old, no more asking
   for that run of undos? Proposed 14 Nov, not confirmed.
   [2.5 · 14 Nov, "History and Undo, the next piece"]
-- wry: a comment on upstream issue #1822, if kr37 wants to post one. When a
-  wry release has pull request #1856, `desktop/vendor/wry` can go.
-  [2.5 · 20 Nov, "Upstream"]
+- To talk over: how the audit's questions get asked of future work, once
+  its fixes are done (kr37, 23 Nov; the Wi-Fi share is a new kind of
+  crossing). [desktop/AUDIT-boundaries.md, "Afterwards";
+  docs/notes/desktop-app.md]
 
 ## Fixes and small changes
 
@@ -145,7 +148,10 @@ Agreed work. kr37 orders and numbers these.
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
-  [2.5 · 15 Nov]
+  [2.5 · 15 Nov; docs/notes/desktop-app.md]
+- wry: when a wry release has pull request #1856, `desktop/vendor/wry` and
+  the `[patch.crates-io]` entry go (kr37 commented on wry's issue #1822 on
+  21 Nov). [2.5 · 20 Nov, "Upstream"; docs/notes/desktop-app.md]
 
 ## Big features
 
@@ -241,6 +247,11 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   to its readable name while the converter read it, the cause guessed on
   17 Nov). [2.5 · 17 Nov, "From kr37's tests"; 2.6-2.7 · 2.6.001]
 - "1 tracks", "receiving 1 files". [1.x · 23 Oct, "Next conversation"]
+- The Linux app's page process aborting inside GStreamer (the T470,
+  28 Nov): not reproduced here; his WebKitGTK and GStreamer versions and
+  the abort's own message were asked for. Since shell 2.7.14 the window
+  reloads and the log says so. [docs/history/shell.md on `desktop-notes`,
+  "Shell 2.7.14"]
 - Partial sync: new items shown highlighted in Review changes.
   [1.x · "Partial sync"]
 - The not-loaded guard and the storage watchdog, on a full iPad.
