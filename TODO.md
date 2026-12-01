@@ -26,11 +26,12 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and six
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and seven
     topic files, `playback.md`, `sync.md`, `libraries.md`,
-    `import-and-files.md`, `desktop-app.md` and `history-and-undo.md`, are
-    in `dev`, waiting for kr37 to merge into `main`. Next: the other five
-    topic files, one at a time (Opus 5.5 on High), `backups.md` first.
+    `import-and-files.md`, `desktop-app.md`, `history-and-undo.md` and
+    `backups.md`, are in `dev`, waiting for kr37 to merge into `main`.
+    Next: the other four topic files, one at a time (Opus 5.5 on High),
+    `google-drive.md` first.
     Until it's in `main`, nobody else edits NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
@@ -51,7 +52,7 @@ Agreed work. kr37 orders and numbers these.
 - The notes: the other topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
   on High). Done: playback, sync, libraries, import-and-files,
-  desktop-app, history-and-undo.
+  desktop-app, history-and-undo, backups.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -127,6 +128,15 @@ Agreed work. kr37 orders and numbers these.
   however many. Two comments in the page say "a day" too (above
   `undoFileAside`, and `sharedReconcileAudio`'s log line). Found 30 Nov.
   [2.8 · 2.8.004; docs/notes/history-and-undo.md]
+- Stale wording about backups and the local copy: the backup folder's
+  README.txt says to choose the folder "in its setup" (setup hasn't
+  offered a backup folder since 1.4.092; Settings → Backups → Choose
+  folder… does); help 120 says setup offers 37-player.html (Help's "Runs
+  in a browser" does, Set up locally); that button's fallback says
+  "index.html and sw.js were downloaded" (only 37-player.html is,
+  `setupLocallyFallbackInstructions`); the comment above `backupInfo`
+  still describes a "Save?" prompt on leaving Edit Playlists (gone in
+  1.4.092). Found 30 Nov. [docs/notes/backups.md; 1.x · 1.4.092]
 - History: a way to jump to a date in a long list; a track moved to
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.

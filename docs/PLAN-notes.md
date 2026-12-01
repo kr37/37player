@@ -8,8 +8,8 @@ change; (2) kr37 can keep track of to-dos and loose ends.
 **Status (30 Nov 2026, evening): agreed by kr37, with the changes under
 "Decided" at the end. Steps 1 to 3, the test, and the topic files
 `playback.md`, `sync.md`, `libraries.md`, `import-and-files.md`,
-`desktop-app.md` and `history-and-undo.md` are in `dev`, waiting for kr37
-to merge; step 4 goes on, one topic file at a time.**
+`desktop-app.md`, `history-and-undo.md` and `backups.md` are in `dev`,
+waiting for kr37 to merge; step 4 goes on, one topic file at a time.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -307,6 +307,16 @@ a good moment.
   Every name in the code. Where the help and two comments still say "the
   last 30" steps and "a day" for kept files, the code (36 hours, however
   many, since 2.8.004) is right: a line in TODO.md.
+- **docs/notes/backups.md** (conversation "Cleanup 8f - NOTES.md ->
+  backups.md"): written from its three old lines, the 35 history entries
+  tagged `backups`, 9 more the keyword tagging missed (their `Topics:`
+  lines now say `backups`), desktop/PLAN-library-backups-sync.md, help
+  100 and 120, restore.php, sw.js and the page's code (the backup folder,
+  the spare and the recovery dialog were built before the history
+  begins). Every name in the code. NOTES.md's line on sw.js said
+  "network-first"; the page has opened from the saved copy since 1.4.104,
+  corrected there. Stale wording found in the backup folder's README, help
+  120, a fallback message and a comment: a line in TODO.md.
 
 ## How to write the next topic file (for the session that does it)
 
@@ -332,7 +342,7 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other five topic files,** as above (next: backups).
+- **Step 4, the other four topic files,** as above (next: google-drive).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
   never had (the shell's log, about 33 KB) and two fuller lines. When this
   reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.
