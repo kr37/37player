@@ -26,11 +26,11 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and three
-    topic files, `playback.md`, `sync.md` and `libraries.md`, are in `dev`,
-    waiting for kr37 to merge into `main`. Next: the other eight topic
-    files, one at a time (Opus 5.5 on High). Until it's in `main`, nobody
-    else edits NOTES.md.
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and four
+    topic files, `playback.md`, `sync.md`, `libraries.md` and
+    `import-and-files.md`, are in `dev`, waiting for kr37 to merge into
+    `main`. Next: the other seven topic files, one at a time (Opus 5.5 on
+    High). Until it's in `main`, nobody else edits NOTES.md.
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
   docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
@@ -49,7 +49,7 @@ Agreed work. kr37 orders and numbers these.
 
 - The notes: the other topic files written, one at a time, after the
   pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
-  on High). Done: playback, sync, libraries.
+  on High). Done: playback, sync, libraries, import-and-files.
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -93,8 +93,6 @@ Agreed work. kr37 orders and numbers these.
 
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
-- Converting at import: "reading the file: HTTP 404" for a 299 MB WAV in
-  the desktop app. Not looked into. [same entry]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
   waveforms before drawing anything. [same entry; 2.5 · 18 Nov,
   "Waveforms, the start"]
@@ -119,6 +117,8 @@ Agreed work. kr37 orders and numbers these.
   through it. [2.8 · 29 Nov, "Loudness without Web Audio"]
 - Whole files still pass through the page in exports, the Splitter and
   "Check stored files". [2.5 · 2.5.035, "Less of a recording in memory"]
+- Play it now (a file opened with 37 Player): an MP3 may not seek
+  correctly. kr37, 20 Nov. [2.5 · 20 Nov, "The silent WebM, settled"]
 - History: a way to jump to a date in a long list; a track moved to
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.
@@ -236,6 +236,10 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   in again"; a white screen during a big import; "Your library didn't
   load" with no way out; the message when the home partition is full.
   [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
+- Converting at import: "reading the file: HTTP 404" for a 299 MB WAV in
+  the desktop app (17 Nov). Very likely what 2.6.001 fixed (the file moved
+  to its readable name while the converter read it, the cause guessed on
+  17 Nov). [2.5 · 17 Nov, "From kr37's tests"; 2.6-2.7 · 2.6.001]
 - "1 tracks", "receiving 1 files". [1.x · 23 Oct, "Next conversation"]
 - Partial sync: new items shown highlighted in Review changes.
   [1.x · "Partial sync"]

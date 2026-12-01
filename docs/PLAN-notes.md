@@ -7,8 +7,9 @@ change; (2) kr37 can keep track of to-dos and loose ends.
 
 **Status (30 Nov 2026, evening): agreed by kr37, with the changes under
 "Decided" at the end. Steps 1 to 3, the test, and the topic files
-`playback.md`, `sync.md` and `libraries.md` are in `dev`, waiting for
-kr37 to merge; step 4 goes on, one topic file at a time.**
+`playback.md`, `sync.md`, `libraries.md` and `import-and-files.md` are in
+`dev`, waiting for kr37 to merge; step 4 goes on, one topic file at a
+time.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -285,6 +286,12 @@ a good moment.
   lines now say `libraries`), desktop/FILES-DESIGN.md and
   desktop/PLAN-library-backups-sync.md. Every name in the code, except
   four of the shell's (listed in the file).
+- **docs/notes/import-and-files.md** (conversation "Cleanup 8c - NOTES.md
+  -> import-and-files.md"): written from its two old lines, the 103 history
+  entries tagged `import-and-files`, and 6 more the keyword tagging missed
+  (their `Topics:` lines now say `import-and-files`). Every name in the
+  code. The old line "Re-encode target is AAC 192 kbps" no longer matched
+  the code (Standard, MP3 192k, is the default) and is corrected there.
 
 ## How to write the next topic file (for the session that does it)
 
@@ -310,8 +317,8 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other eight topic files,** as above (next:
-  import-and-files). `history-and-undo.md`
+- **Step 4, the other seven topic files,** as above (next:
+  desktop-app). `history-and-undo.md`
   and `desktop-app.md` don't exist yet: all their material is in history
   (and, for the shell, in docs/history/shell.md on `desktop`).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
