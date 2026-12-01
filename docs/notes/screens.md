@@ -1,12 +1,549 @@
 # Screens and controls
 
-Moved word for word from NOTES.md on 30 Nov 2026 (docs/PLAN-notes.md). Still to be reworked into this file's four parts (how it works now; decisions, and why; agreed, not built; tests), from these lines and from the entries tagged `screens` in docs/history/.
+How 37 Player looks and answers a press: the frame (top bar, three tabs,
+the PIN), the display settings, the vocabulary of colours and controls,
+the toolbars, the three screens, Settings and Help, dialogs, the status
+bar, redraws and translations. As of 2.8.011 (30 Nov 2026). The words in
+brackets say where the full entry is: a file in docs/history/ and the
+version or date to search for; "as-of" is docs/history/as-of-2026-11-30.md,
+which has what NOTES.md said about screens until this file was written.
+Much of the frame (themes, the PIN, Help, the language machinery) was
+built before the history begins; those parts are written from the code.
 
-## Chat branch toolbar and transport controls (2.2.003–2.2.008, 9–10 Nov 2026; ChatGPT with kr37, merged into dev as 2.2.009)
+## What this touches
 
-- Playing's context toolbar has a centered chevron to collapse/show only the option row. Transport, waveform, volume and playlist remain visible; the setting survives redraws and is kept per browser in localStorage (`37player.playingToolbarCollapsed`). Colours follow existing CSS variables, including high contrast.
-- Previous/next controls in Playing, Library and the splitter share our own inline SVG (`ICON_SKIP_BACK` / `ICON_SKIP_FORWARD`), the same on every device instead of the platform's ⏮ ⏭ glyphs (kr37's to-do: "something of our own"). 2.2.009 (Claude, reviewing the branch): a bar and one triangle, the usual sign for previous/next track, where the branch had two triangles (the sign for rewind/fast-forward). The toolbar chevron's label is translated (`playingToolbarShow` / `playingToolbarHide`).
+A change here can reach these; read the other file's part first.
 
-## From "Non-obvious decisions"
+- **Playback** (playback.md): Playing's toolbar and its Loudness picker,
+  the overlay for another playlist, All settings' playback rows. A redraw
+  must never lose a press on Play, and `activateItem` draws Playing at
+  once (below, Redraws). The Library's and Edit Playlists' players follow
+  Playing's loudness and slider.
+- **Sync** (sync.md): files received and the shared library's changes
+  redraw through the gate (`sharedRefreshSoon`, `sharedApplyDoc` →
+  `redrawSoon`); Settings → Shared library and its More fold; the joining
+  dialog's steps; the top bar's "In sync", "Not syncing", "Sync isn't
+  finishing" and shared-changes buttons. A track not here yet has a second
+  line under its name (`.not-here-note`), which changes row heights.
+- **History** (history-and-undo.md): the History page uses the page tabs,
+  the toolbars and Wrap from here; Undo and Redo are the same two buttons
+  moved into whichever bar shows (`undoRedoEls`); Undo, Redo and switching
+  libraries wait for a dialog's work (`afterDialogIdle`).
+- **Files** (import-and-files.md): the status bar carries every import,
+  conversion and split; Library → Browse and Table, Show, Convert and
+  Library cleanup's lists are drawn here; an import's summary and
+  questions wait their turn as dialogs (`showWhenFree`).
+- **Libraries** (libraries.md): Settings → Library (All libraries, Where
+  this library lives); switching is a reload that keeps the place
+  (`PLACE_KEY`); Remove from list's wording.
+- **Backups** (backups.md): the first run's language step, the glow on ▶,
+  Import / Export and ◐, the top bar's backup button and its colours, the
+  Heads-up and daily prompts (`maybeDailyPrompt` runs from `applyAppMode`).
+- **The desktop app** (desktop-app.md): the Size setting is the webview's
+  zoom there (`p37_zoom`); the device's settings are kept by the shell too
+  (`DEVICE_MIRROR_KEYS`); About names the channel; a drag must carry data
+  for the Linux app; the shell's watch logs a window that didn't respond.
+- **Platforms** (platforms.md): Safari before 15.4 and `dvh`, WebKit's late
+  scroll event and kept dialog scroll, scrollbars only with a mouse, the
+  iPad's touch, very small windows.
+- **Testing** (testing.md): the playback log gets a line for a slow
+  background redraw, the page's start-up timings and the status bar's jobs
+  at an unexpected end (`endWatchNote`).
+- **Every string** goes into all nine languages (below, Translations).
 
-- **The PIN only guards against accidental edits.** The repo is public.
+## How it works now
+
+### The frame: top bar, three tabs, the PIN
+
+- **The top bar** (never redrawn as a whole): ☰ (on Playing the playlist
+  drawer, `rail`; elsewhere a small About card, `toggleAboutPopover`), the
+  tabs **Playing**, **Edit Playlists**, **Library** (`.mode-tab`), ? (Help),
+  on the two editing tabs ↶ ↷, Import / Export and ⚙ (`editOnlyActions`),
+  the library's name once there's more than one, the indicator buttons
+  (Not saving, Moved, Update, shared changes, the backup button that also
+  reads In sync / In a folder / Still saving, Install), and ◐ (Display).
+  ? and ⚙ close their page when it's open.
+- **The tabs:** `appMode` is "playing", "editing" or "library";
+  `applyAppMode` shows one screen and draws it; `editMode` is true on the
+  two editing tabs. Leaving Playing ends the overlay; leaving Library stops
+  its preview. Playing never lets anything be edited.
+- **The PIN** (Settings → PIN): Edit Playlists and Library ask for it
+  (`requestAppMode`), and so do actions on Playing that lead into settings
+  (`withPin`: Playing's Playback button, Library cleanup links from
+  dialogs, Replace file). Once given it holds for 21 minutes
+  (`PIN_UNLOCK_MS`), in memory only. "please" always works
+  (`PIN_BACKDOOR`). Settings opens only from the editing tabs, so About is
+  also in Help.
+- **The 10-minute revert:** Edit Playlists or Library untouched for 10
+  minutes (`EDIT_INACTIVITY_TIMEOUT_MS`, `resetEditInactivityTimer`)
+  closes any dialog and Help, locks the PIN again and goes back to
+  Playing, without playing anything.
+- **A reload keeps the look and the place** (1.4.052): a script right
+  after `<body>` sets the theme from localStorage before the first paint;
+  on `pagehide` the tab, the Settings section or the Help topic go into
+  sessionStorage (`PLACE_KEY`) and come back through `requestAppMode`, so
+  the PIN is still asked. A session put back shows its own item's
+  playlist (`restoreSession`, 2.7.028).
+
+### The display menu (◐) and the device's settings
+
+- **Theme:** Dark (the default), Light, Auto (`effectiveTheme`, following
+  the device's light or dark, live). **More contrast:** the person's
+  choice, or else what the device asks for (`effectiveMoreContrast`).
+  **Keep screen on** (the Wake Lock API, asked again whenever the page
+  comes back) and **Full screen** (touch devices with the Fullscreen API)
+  show only where the browser can. **Size:** four steps, 1 to 1.45.
+  **Density:** Compact, Normal, Roomy (`--density`, `--hpad…`).
+  **Language.** **Reset column widths.** All applied by
+  `applyDisplaySettings`.
+- **Size in a browser** magnifies `#app` with a transform (`--ui-scale`),
+  not CSS zoom, which made scrolling stop short of the bottom. Settings,
+  Help and dialogs sit outside `#app` and don't follow it; menus lifted to
+  the top level are scaled by hand (`currentZoom()`). **In the desktop
+  app** the shell zooms the webview (`desktopShellZooms`, `desktopZoom`),
+  everything grows together and `--ui-scale` stays 1. [2.0-2.4 · 2.4.000]
+- **Switches that moved to the toolbars** (Wrap, Album column, track
+  waveforms, Library's loudness) are still in the menu's markup, hidden
+  (`.popover-section.moved-out`): the bars click them, so their handlers
+  and All settings are unchanged. [1.x · 1.4.097]
+- **Kept per device, not per library:** `DEVICE_SETTING_KEYS` (language,
+  theme, size, contrast, density, the display switches, column widths,
+  volume, and more) in localStorage, laid over each library's settings at
+  load; in the desktop app also in the shell's device.json. The volume is
+  kept 400 ms after it stops moving, and the slider is squared (half way
+  −6 dB). [2.0-2.4 · 2.2.038]
+- **Column widths:** a computer keeps pixel widths, a line trading width
+  between its neighbours. At 900px and under, columns are shares of the
+  screen (`--nw900`, `--nw600` on a portrait phone; `narrowColumnWidths`),
+  a line sizing only the column to its left, 20–90% (`NARROW_MAX`), the
+  row scrolling sideways with snapping. To begin with: Library's Artists
+  270px, Albums 300px; Edit Playlists 210 / 480 / 210.
+  [1.x · 1.4.053, 1.4.058]
+- **Scrollbars are always shown** with a mouse or trackpad (thin, in
+  `--scroll-thumb`; `::-webkit-scrollbar`, the standard properties for
+  Firefox only); phones and tablets keep their own. [2.5 · 2.5.040]
+- **The page's height** is `100vh`, then `100dvh` under
+  `@supports (height: 100dvh)`. [2.6-2.7 · 2.7.021]
+
+### Colours and controls: one vocabulary
+
+[1.x · 1.4.149, "Colours and controls"]
+
+- **Green** is what's playing now (the row, its playlist's name in the
+  trees, the bars icon `ICON_PLAYING`). **Amber** is what's selected, and
+  the Jump to target. **Brown** (`--active-bg`) is the chosen option in a
+  toolbar or segmented group, the page tabs (`.mode-tabs`, also History's
+  and Library's Browse | Table) and Play: a rounded square with a white
+  triangle, everywhere (Playing, Edit Playlists' preview, the overlay, the
+  splitter). **Muted grey with a ✓** is already played.
+- A silence shows a clock and a stop a square, in the row's own text
+  colour, in the artwork column. Play is a triangle and disclosure a
+  chevron, never the other way round: folders in the trees have no
+  triangle (the line down from an open folder shows what's in it,
+  `addTreeLine`); Settings' sections have a big chevron and its logs a
+  small one; every other `<details>` has the logs' chevron and a line down
+  the left of what opens. Previous and next are our own bar-and-triangle
+  icons (`ICON_SKIP_BACK`, `ICON_SKIP_FORWARD`). Icons are inline SVG in
+  the Lucide/Feather style. [as-of, "Chat branch toolbar"]
+- **The CSS** for these is one section at the end of the style sheet; its
+  colours are variables set on `body.theme-light` (and More contrast) with
+  the dark value as each `var()`'s fallback. With More contrast,
+  unavailable buttons are faded (opacity .38).
+- **Buttons:** a quiet button beside a Remove has a light outline
+  (`.btn.outline`). [2.5 · 2.5.055] Questions' buttons (`askChoice`) stand
+  in one column at the right, as wide as the widest. [2.0-2.4 · 2.2.030]
+- **Weighty choices are radio buttons** with one button that acts
+  (`askRadio`); a radio choice in a dialog acts as one button (hover, no
+  text selection). Through a task of several steps every go-ahead says
+  **Next** and the step that acts says **Do it now**. [1.x · 1.4.034,
+  1.4.071]
+- **Number fields** in dialogs have full-height up and down buttons
+  (`timeSpinnerHtml`, `attachTimeSpinners`): a tap is ±1, held it repeats.
+  [1.x · 1.4.149, "Minutes and Seconds"]
+- **Library** is warm in Browse and cool in Table's data
+  (`--lib-table-*`).
+- **The icon** (1.4.122): five bars on black with a centre line, gold
+  left, blue right, a red middle bar, drawn on whole pixels at 16, 32 and
+  48 px (`art/37player-icon.svg`).
+
+### Toolbars
+
+[1.x · 1.4.097, "Context toolbars"]
+
+- **How:** `fillCtxBar` builds a bar from definitions (icon, label, tip,
+  action, on, enabled; `ctxSeg` for a segmented group; `iconOnly`; group
+  labels hidden at 600px and under). Each screen rebuilds its bar as it
+  draws, so the words follow the language; `refreshCtxBars()` updates
+  on, off and unavailable after a selection changes, with no redraw.
+  Icon and word side by side on Playing and Library, the word under the
+  icon on Edit Playlists and at 600px or narrower. A bar too narrow drops
+  its words, some first (`fitCtxInline`; Table's lower bar,
+  `fitLibTableView`); the words stay as tooltips.
+- **Playing** (`buildPlayingCtxBar`): Wrap, Album, Loudness as icons |
+  **Loudness**, a drop-down with By album (recommended), Off, By track
+  (`playingLevelControl`, the same control in Settings → Playback) |
+  Playback (behind the PIN). A centred chevron folds the bar away, kept
+  per browser (`37player.playingToolbarCollapsed`). [1.x · 1.4.128;
+  2.0-2.4 · 2.2.005]
+- **Edit Playlists** (`#edCtxBar`, across all four columns): Undo, Redo |
+  Wrap, Waveforms, Player (`showEdPreviewBar`) | Edit, Split | Copy,
+  Paste (n), Delete | Silence, Stop.
+- **Library:** the top bar chooses what's shown: Browse | Table, search,
+  **Show** (`renderLibShow`, `libQuickFilter`: All, Last import, missing
+  details, Can't be played, Missing audio, Damaged files, Kept originals,
+  Not on this device; each with its count), Duplicates, the totals. In
+  Browse each column has a heading and a bar (`libGroupTop`): Artists and
+  Albums have Delete, then Edit, which reads **Merge** with two or more
+  chosen (`ctxMerge`, `mergeLibraryGroups`); Tracks has the selection's
+  count and time, Undo, Redo | Wrap, Player, Loudness | Edit, Split,
+  Convert, Delete. Table's lower bar (`buildLibTableViewControls`) is how
+  it's shown (Fit / Scroll / Full, Wrap, Columns, Player, Waveforms) and
+  what to do with the selection. [2.6-2.7 · 2.7.043; 2.5 · 2.5.059]
+
+### Playing
+
+- **The rail** (`renderRail`): the playlists, folders with only their
+  icon and no triangle, spaced so a wrapped title reads as one, and a line
+  down from each open folder. **The player** (`renderPlayer`): the
+  toolbar, transport, title, waveform seekbar, volume, and the list. With
+  no playlists at all it says "First, make a playlist on “Edit
+  Playlists”." (`noPlaylistsYetToBegin`). [2.5 · 2.5.032]
+- **Another playlist while one plays** opens over it in the overlay
+  (`openPlaylistOverlay`, `renderPlaylistOverlay`, `overlayPl`), headed
+  **Browsing** with the count and **Use this playlist** (makes it active
+  at its first item without starting), **Play from here** (the selected
+  item at the waveform's cursor, warning first while something plays) and
+  **Close**. On windows up to 850px high the live player above shrinks to
+  give the list room. Title clicks, double-clicks, Enter, Escape and a
+  click outside work as before. [2.0-2.4 · 2.2.006, 2.2.007]
+- **Track rows:** the row playing or chosen next shows its title in full.
+  The album column gets the title's treatment: cut short where the title
+  is, wrapped where it wraps, at most min(170px, 22%) of the row
+  (`.talbum`). [2.6-2.7 · 2.7.027] Loudness shows in whole dB, a track's
+  own volume in bold (`fillPlayLoudCell`, `fmtDbInt`).
+- **Deleting a track that's playing** warns in a strip at the top of the
+  question, in the colours of what's playing (`.delete-playing`).
+  [1.x · 1.4.162]
+
+### Edit Playlists
+
+- **Four columns** with labels: A "Organize playlists here" (slate blue),
+  B "Edit playlist here" (purple), C with D "Choose songs here" (plum; D
+  "and here"). Open folders in A and C hang from a line placed between
+  the ⠿ handle and the triangle (`addTreeLine`, positions divided by the
+  zoom). [1.x · 1.4.097, 1.4.130]
+- **Albums** in C are name and artist (`getAlbumGroups`): a name used by
+  two artists is listed once for each, the artist small under it. An
+  album dragged into B goes in whole, in D's order (`albumTracksInOrder`),
+  always a copy; mouse only. [1.x · 1.4.130]
+- Where one track is needed and several are selected, Edit, the preview
+  and Paste use the one clicked last (`selectionFocus`, an amber edge).
+  **L** shows the selected tracks in the Library (`showTracksInLibrary`).
+  [1.x · 1.4.095]
+- **Every drag carries data:** column A's carries the playlist's or
+  folder's name, an item drag the item's name; without it the Linux app
+  (WebKitGTK) offered the drag to no one. [2.6-2.7 · 2.7.033]
+- Imports here ask no questions: files and folders dropped or chosen are
+  copied in. [2.0-2.4 · 2.0.004]
+- Playlist details: the notes box is six lines, can be dragged taller;
+  Enter in the name saves. [2.0-2.4 · 2.2.038]
+
+### Library
+
+- **Browse | Table** (the header's first item, so it doesn't move).
+  **Table** (`renderLibraryTable`): one sortable table, Name pinned while
+  scrolling sideways, columns chosen under Columns; only the rows in view
+  (± 30) are in the page (`libTableDraw`), except with Wrap on, when rows
+  differ in height and it's drawn whole. ↑ ↓ go by the table's own order
+  (`libTableIds`, `libTableScrollTo`). View, sort and columns are kept per
+  device (localStorage `37player.libTable`). [1.x · 1.4.069, 1.4.097]
+- **Browse's track list** keeps an element for every track but fills only
+  the rows within two screens of the view (`renderLibraryTracks`,
+  `libBrowseFillInView`; an empty row is a `.lib-shell` at a filled row's
+  height). A row whose height depends on its words is measured once and
+  remembered (`libBrowseHeights`); a change of width, Wrap, density or
+  language draws it again (`libBrowseRemeasure`). 200 tracks or fewer
+  (`LIB_BROWSE_LAZY_MIN`) are drawn whole. A press on a row in view not
+  yet filled fills it first. Each track's playlists are counted once per
+  draw (`libUsageCounts`). [2.6-2.7 · 2.7.034]
+- **The player** is one line at the bottom of the page in both views
+  (`#libPlayerBar`): ⏮ ▶ ⏭, album and name, the time, the waveform (a
+  second line on a narrow screen); Player hides it. While it plays, the
+  bars are refreshed only when its audio loads or changes, not at each
+  position update (`canSplitLibraryPreviewNow`). [1.x · 1.4.168;
+  2.6-2.7 · 2.7.017]
+- **Search** redraws once typing pauses (150 ms). [2.0-2.4 · 2.2.035]
+- **Show → Kept originals** puts the current and original file under each
+  name in Browse, and "c: …" over "o: …" in Table where they differ.
+  [1.x · 1.4.097]
+
+### Settings
+
+- A page over the screen (`openSettingsPage`), its sections in this order
+  (`SETTINGS_SECTIONS`): **Undo history** (not a section: it opens History
+  and closes Settings), **Library** (id `info`: All libraries folded at the
+  top, `libsMoreOpen`, then this library and Where this library lives),
+  **Shared library** (the less used switches and the sync log under a
+  closed **More**, `sharedMoreOpen`), **Playback**, **Library cleanup**,
+  **File conversion** (id `standardization`), **Backups**, **PIN**, **All
+  settings**, **About**. Drawn by `renderSettingsSection`.
+  [1.x · 1.4.132; 2.5 · 2.5.013]
+- **All settings** (`renderAllSettings`, `allSettingsRows`): a table,
+  Setting / Value / What it does, grouped This device / This library /
+  Everyone in the shared library. Display settings, language, the
+  lock-screen switch, work during playback and loudness change in the
+  table (the display ones by working the menu's own controls); the rest
+  link to their page (`goToSettingsSection`). [1.x · 1.4.031]
+- **About** (`aboutSectionInto`, shared with Help's): the page's version,
+  the desktop app's, the converter's (`aboutConverterLine`), where it runs
+  from, Check for updates, and the site of its own channel
+  (`aboutShowSite`; a d build says it's a test build, `aboutTestBuild`).
+  [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049]
+
+### Help
+
+- **Topics are Markdown** in `help/NNN Title.md` (the number is the
+  order). `help/generate_help.py` writes `help.json` and embeds the same
+  topics into `37-player.html` between `HELP_TOPICS:BEGIN` and `END`,
+  because a `file://` copy can't fetch help.json; served over http(s),
+  help.json, when present, replaces the built-in topics whole. A body's
+  `{{setup-locally}}` is filled in at render. English only, by design.
+- **The page** (`renderHelpScreen`): the topics, then **About** (made by
+  the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
+  then Send feedback. Dialogs open a topic directly (`openHelpTopic`: the
+  can't-be-played dialog → Audio playback problems, help 140).
+  [2.5 · 2.5.006, 2.5.059]
+
+### Dialogs, toasts and the status bar
+
+- **One dialog area.** `openModal` replaces whatever is there (right for
+  the steps of one task); `closeModal` empties it. A new dialog starts at
+  its top (`scrollTop` 0), since WebKit kept the last dialog's scroll on a
+  shorter one. [2.5 · 2.5.034]
+- **Dialogs nobody asked for just then wait their turn**
+  (`showWhenFree(label, fn, ownSelector)`, `myModalTurn`): shown once no
+  dialog is open and none has opened for 600 ms, one at a time, in order;
+  meanwhile the status bar says "…: waiting until the open dialog is
+  closed". A task's own dialog isn't in the way, and work finishing closes
+  only its own dialog (`closeOwnModal`). Not a stack. [2.0-2.4 · 2.2.028]
+- **A dialog closes first, then does its work**
+  (`afterDialog(textKey, failKey, work)`): the change shows at once, the
+  jobs run one at a time in order, and the status bar says "Saving…"
+  (`bgSaving`, `bgDeleting`, `bgReplacing`) only past half a second
+  (`AFTER_DIALOG_SHOW_MS`). Something that fails says so once the screen
+  is free (`afterDialogFailed`), except a save, which the top bar already
+  shows. Closing the window asks while a job waits (`closingWouldStop`),
+  and Undo, Redo, Update now and switching libraries wait
+  (`afterDialogIdle`). [2.5 · 2.5.031]
+- **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
+- **The status bar** (`#globalOperationBar`) shows every job side by side
+  (`activeOps`, keyed; `setActiveOperationProgress`,
+  `clearActiveOperation(key)`), each with its own Stop and any links
+  (Converting's Settings and Help, `convertBarLinks`). Clicking it brings
+  the job's dialog back (`reopenOperationDialog`,
+  `rememberOperationDialog`). While it shows, `#app` is shorter by its
+  height (`--opbar-h`, `trackOperationBarHeight`), so every screen ends
+  at its top. [1.x · 1.4.102, "The bar at the bottom"; 2.0-2.4 · 2.2.037]
+- **Saving shows in the top bar:** a failing save turns the backup button
+  red, Not saving (`noteSaveFailed`); one that hasn't finished after 30 s
+  reads **Still saving** in amber, red at 2 minutes (`saveSlowCheck`).
+  [2.6-2.7 · 2.7.002]
+- **An unexpected end is said at the next start** in a browser: while on
+  screen the page keeps a record of what it was doing (`endWatchNote`, the
+  status bar's jobs and the track playing), and a record left behind is
+  said once (`endWatchSay`). [2.6-2.7 · 2.7.015]
+
+### Redraws
+
+[desktop/PLAN-redraws.md; 2.6-2.7 · 2.7.034–2.7.038]
+
+- **Each screen redraws whole:** Playing (`renderRail`, `renderPlayer`),
+  Edit Playlists (`renderEditorScreen`), Library (`renderLibraryScreen`).
+  The top bar is never rebuilt; Play/Pause, the times, the waveform and
+  the volume update in place. A language change redraws what's showing
+  (`refreshCurrentView`), with no reload. Measured on 2,800 tracks in
+  Chrome: Playing 20–35 ms, Edit Playlists 55 ms, Table 25 ms, Browse
+  38 ms (it was 350 ms before its rows were filled as they're seen).
+- **Redraws nobody pressed for go through one gate** (`redrawSoon`): a
+  file received, the shared library's changes, another window's save,
+  each conversion, Standardize, the missing-audio recount, the split
+  queue, the "what can this device play" check, files opened from
+  outside, the language changed in another window. It waits while a
+  mouse button, a finger or a drag is down (`pressDownNow`) and 350 ms
+  after the release (`pressHeld`); merges asks into one; waits for a
+  frame, so a hidden window draws once when shown; after a redraw that
+  took T waits 9 T before the next (at most 5 s); and logs one over
+  100 ms (at most a line a minute). A lost release only delays: a press is
+  forgotten after 10 s, a drag after 60 s. `activateItem` still draws at
+  once, unless something is pressed or the window is hidden.
+  [2.6-2.7 · 2.7.036]
+- **A redraw keeps the list's place:** `listAnchor` notes the first row in
+  view and its offset, `listAnchorRestore` puts the same row back in the
+  same place, in Browse, Playing and the overlay (`overlaySavePlace`;
+  only for the same playlist, else it starts at the top).
+  [2.6-2.7 · 2.7.037, 2.7.038]
+- **Thumbnails without the blink:** a picture already loaded
+  (`artworkUrlCache`, `artworkUrlCached`) goes in at once
+  (`putArtworkThumb`); others load as their row nears the view
+  (`fillArtworkThumb`). Browse's observer has the column as its root, so
+  pictures start a screen ahead (`artworkThumbObservers`). The cache keeps
+  300, the one used longest ago going first. [2.6-2.7 · 2.7.035]
+
+### Translations
+
+- **Nine languages** (`LANGUAGES`: en, es, fr, pt, de, zh, vi, el, it), one
+  table of strings (`STRINGS`); on 2.8.011 each has all 2,205 of
+  English's keys. `t(key, vars)` looks a key up in the language chosen,
+  then English, then gives the key itself, and fills `{placeholders}`.
+  Markup carries `data-i18n`, `data-i18n-title` and
+  `data-i18n-placeholder`, filled by `applyStaticTranslations`.
+- **The language** is the device's (`DEVICE_SETTING_KEYS`), from the
+  browser's at first (`detectDefaultLanguage`), asked once at the first
+  run, changed in ◐.
+- **Not translated:** Help, by design; and the two "Enter PIN" dialogs
+  (`requestAppMode`, `withPin`), whose words are written into the markup
+  although `enterPinTitle` exists (TODO.md).
+
+## Decisions, and why
+
+- **One vocabulary of colours and controls** (1.4.149, designed with
+  ChatGPT on 2–3 Nov 2026 in the `chat` branch, merged by Claude): a new
+  screen copies Playing's buttons rather than inventing its own; reuse the
+  theme variables. kr37 asked for Play's rounded square in the overlay and
+  the splitter too (1.4.164). [1.x · 1.4.149]
+- **Folders have no triangle** (kr37: too many icons in a row); the line
+  down from an open folder shows the structure. A stop's square is in the
+  row's text colour, since red looked pressable. [1.x · 1.4.149, 1.4.130]
+- **Toolbars keep their words** (kr37, 28 Oct 2026, from a mockup on a
+  Design canvas); a narrow bar drops them only as it must.
+  [1.x · 1.4.097]
+- **Weighty choices are radio buttons:** buttons that act at once could be
+  taken for options. Two buttons acting as a switch need more than colour
+  to show which is chosen (he found History's two-coloured toggles hard to
+  read). [1.x · 1.4.034; 2.5 · 14 Nov, "History redesign"]
+- **Next until it happens, then Do it now** (1.4.075): nothing moves
+  before the last step, and the button says which step that is.
+  [1.x · 1.4.071]
+- **The PIN only guards against accidental edits** (as-of; the repo is
+  public, hence "please"): "This protects the library from accidental
+  changes during playback." The 10-minute revert serves the same end: a
+  station left unattended locks again and shows Playing.
+- **A dialog closes first, then does its work** (kr37, 16 Nov 2026: "when
+  someone presses Save, can the dialog disappear before any of the
+  background work starts? Then it would feel snappy"). Asked whether
+  leaving it up has any benefit: no, since a failed save already shows in
+  the top bar and is retried. [2.5 · 2.5.031]
+- **Dialogs that open by themselves wait** (kr37: "Import finished" made
+  the dialogs he was working in disappear). Not a stack: bringing back a
+  half-finished dialog with its work in flight would be fragile.
+  [2.0-2.4 · 2.2.028]
+- **Every redraw is a whole one,** so the screen always matches the data
+  (kr37, Cleanup 6: no targeted redraws that could leave something old on
+  screen). A held redraw is only later, by the length of the press.
+  Playing in sections, and a comparing helper or a framework, were left
+  alone. [2.6-2.7 · 2.7.036; desktop/PLAN-redraws.md, "Left alone"]
+- **Browse's rows are shells, not Table's rows that don't exist** until
+  scrolled to: everything that finds a row by its ID keeps working
+  (scrolling to a row, Show in Library, Shift-click, touch). Below about
+  12 ms per thousand tracks would take Table's way. [2.6-2.7 · 2.7.034]
+- **Keep the list from jumping** (kr37, 29 Nov 2026: "a nice courtesy",
+  though the jump is a cue that the download is happening).
+  [2.6-2.7 · 2.7.037]
+- **Size is a transform in a browser, the webview's zoom in the desktop
+  app** (kr37, 13 Nov 2026): CSS zoom stopped scrolling short; the
+  transform blurred in WebKitGTK and left Settings, Help and dialogs at one
+  size. Font-relative units everywhere would be sharp but meant most of
+  the stylesheet. Scaling dialog text with Size was tried (1.4.148.8) and
+  set aside. [2.0-2.4 · 2.4.000; 1.x · 1.4.149, "Minutes and Seconds"]
+- **Scrollbars always shown** (kr37: disappearing scrollbars are a hassle
+  for less practised people). [2.5 · 2.5.040]
+- **Steer people to Loudness By album** (kr37, 6 Nov 2026): a drop-down
+  with "By album (recommended)" first and a tooltip saying why, rather
+  than Settings-only radio buttons or a pop-up explanation.
+  [1.x · 6 Nov, "steer people to Loudness By album"; 2.0-2.4 · 2.2.005]
+- **The album gets the title's treatment** (kr37, 28 Nov 2026: "If we're
+  wrapping, wrap both; if we're truncating, truncate both").
+  [2.6-2.7 · 2.7.027]
+- **Merge, named** (kr37, 29 Nov 2026: "Just change the name from Edit to
+  Merge, but let's put Delete to the left of Edit/Merge so it doesn't
+  bounce around"). [2.6-2.7 · 2.7.043]
+- **A quiet button beside Remove has a light outline** (kr37, 19 Nov
+  2026: a ghost button read as plain text beside the outlined Remove; the
+  two of equal weight). [2.5 · 2.5.055, 2.5.061]
+- **Undo history first in Settings' list** (kr37, 15 Nov 2026: once
+  people have settled in, they'll come for this more than to change
+  settings). One drop-down for loudness, the same as Playing's: a switch
+  looked like a main switch overriding Playing's. [2.5 · 2.5.013]
+- **About is also in Help** (kr37, 14 Nov 2026: people without the PIN
+  couldn't see the version), and names the channel (19 Nov).
+  [2.5 · 2.5.006, 2.5.049]
+- **Help is English only;** the UI is in nine languages, and every new
+  string goes into all nine (NOTES.md). The Playing controls were
+  translated from the start, not left to fall back. [2.0-2.4 · 2.2.008]
+- **The glow, not a theme tour** (28 Oct 2026): ▶, Import / Export and ◐
+  glow until each is clicked once, only for a device's first library; a
+  drawn tour of the themes was thought too long for someone just looking.
+  [1.x · 1.4.092; 2.0-2.4 · 2.2.029]
+- **On a phone each column line sizes one column:** trading width between
+  neighbours left columns 3 and 4 in less than the screen (NOTES.md,
+  "Tried and abandoned"). [1.x · 1.4.053]
+- **The icon's red is kept** (kr37, 1.4.122), though faint in a 16-px
+  Firefox tab on KDE; a traced waveform, thin bars and a darker red were
+  tried and dropped the same day. [1.x · 1.4.122]
+- **Wording:** see NOTES.md (not "tick"; a shared library "works well for
+  multiple devices"; no personal name). On History, "version" not "save",
+  and say what *would* happen in full ("above this line would be undone")
+  rather than saving words. [2.5 · 2.5.010, 2.5.024]
+
+## Agreed, not built
+
+- **Help for each screen** (kr37, 6 Nov 2026): ? opens a topic for the
+  screen you're on (its parts, keyboard shortcuts, tips), all of Help one
+  step away; with it, first-time guidance (quieter labels for columns C
+  and D). [1.x · 6 Nov, "help for each screen"; 1.x, "First-time
+  guidance"]
+- **Very small windows keep play/pause, the track and next** (kr37, 6 Nov
+  2026): at small heights the header folds and the player comes first.
+  [1.x · 6 Nov, "very small windows"]
+- **Searching columns C and D** (kr37, 7 Nov 2026): a magnifying glass on
+  the plum bar opens a box over its words. Open: how to go back to just
+  the glass. [2.0-2.4 · 7 Nov]
+- **A watermark for Library's Show** naming what it shows, none for All
+  (kr37, 7 Nov 2026). [2.0-2.4 · 7 Nov]
+- **Drag an album onto column A** to start a new playlist with its name,
+  at the place dropped (kr37, 6 Nov 2026). Touch drags from column C
+  aren't wired at all yet. [1.x · 6 Nov, "drag an album"]
+- **A ⋯ menu on track rows** with several buttons, with Show in Finder /
+  Explorer / file manager, Convert, Check for duplicates, and "Send this
+  file with feedback" (kr37, 17–20 Nov 2026). [2.5 · 17 Nov]
+- **Edit several tracks at once on Edit Playlists,** never changing the
+  titles and with no track number (kr37, 20 Nov 2026). [2.5 · 20 Nov]
+- **The Mac app's menu bar:** a Settings… item; Undo and Redo there only
+  perhaps, since the buttons say on hover what they'd undo (kr37, 15 Nov
+  2026). [2.5 · 15 Nov, "the Mac app's menu bar"]
+- **The page's background work as a whole** (kr37, 26 Nov 2026): about a
+  dozen repeating timers wake the page a few times a second; an
+  inventory, then keep, slow or wake on an event (TODO.md, "Next").
+  [2.6-2.7 · 26 Nov]
+- **Other libraries' playlists on Playing,** read-only, folded (an idea,
+  kr37, 5 Nov 2026). [1.x · 5 Nov]
+- **Not done:** in a browser, dialogs, Settings and Help don't follow
+  Size. [2.0-2.4 · 2.4.000]
+
+## Tests
+
+Run the ones for what you changed (tests/README.md).
+
+- The frame and display: shellzoom, phonecols, emptyplay, restoreview,
+  wrapalbum, volume.
+- Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
+  pldetails, delplaying.
+- Settings and Help: allsettings, helpabout.
+- Dialogs and the status bar: dialogq, dlgfast, feedback (a new dialog
+  starts at its top), analyzebar, saveslow, endwatch, setup (questions'
+  buttons, the guide redrawn).
+- Redraws: redrawgate, keepplace, browsefill, thumbs; browsefill and
+  redrawgate also run in WebKit and Firefox through the engines workflow.
+- One name space: names.
+- Headless Chrome hides scrollbars and can't simulate a WebKitGTK drag:
+  those are tried on the device.

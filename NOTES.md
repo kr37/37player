@@ -44,7 +44,7 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
 - **State is split** into the library (`library`, `tree`, `rev`) and the view (settings, session). The library is written only when its hash changes, and only if no other window has written since (`idbWriteLibraryIfCurrent`). A BroadcastChannel keeps other windows live.
 - **Old windows:** two windows on one computer share one library, so a window left open on an old version syncs by old rules (a 1.3.021 window and a 1.3.045 one re-saved the library every 3 minutes all night). Each window announces its version on BroadcastChannel `37player-version`; one that hears of a newer version stops syncing and asks to be reloaded (1.3.047). Devices also strip local-only fields (`SYNC_LOCAL_TRACK_FIELDS`) from the shared library as they receive it (1.3.046).
 - **Rule for all code:** `root.library` and `root.tree` can be replaced at any moment by another window or a sync. Hold IDs, never long-lived object references.
-- **`sw.js`** can't be inlined (a spec restriction). It caches only the app page and `help.json`, network-first, and skips Range requests.
+- **`sw.js`** can't be inlined (a spec restriction). It looks after only the app page (opened at once from the copy it saved, since 1.4.104; docs/notes/backups.md) and `help.json` (network-first), and skips Range requests.
 - **Help** is Markdown in `help/NNN Title.md`. It's embedded into the HTML because a `file://` copy can't fetch `help.json`. It's English only, by design.
 - **The UI** is translated into 9 languages (en, es, fr, pt, de, zh, vi, el, it). Every new string goes into all nine.
 - **The storage layer** (1.4.151): nothing outside it touches IndexedDB or the disk; a library's storage is a library store with one small interface, in the browser's storage or in a folder. docs/notes/libraries.md.
@@ -85,19 +85,19 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 
 ## The topic files (docs/notes/)
 
-Read the one or two your task touches. Each is being rewritten into five parts: what this touches (in other areas); how it works now; decisions, and why; agreed, not built; tests (docs/PLAN-notes.md, step 4). `playback.md` is done and is the pattern. Until a file is rewritten it holds NOTES.md's old lines, and the entries tagged with its name in docs/history/ (`Topics:.*<name>`) are the fuller source.
+Read the one or two your task touches. Each has five parts: what this touches (in other areas); how it works now; decisions, and why; agreed, not built; tests (docs/PLAN-notes.md, step 4; `playback.md` was the pattern). The entries tagged with a file's name in docs/history/ (`Topics:.*<name>`) are the fuller source.
 
 - `playback.md`: the playback model, silences and stops, the screen off and the lock screen, loudness, interruptions.
 - `sync.md`: shared libraries: versions, merging, transfers, partial sync, Review changes, joining and leaving, the protections of 29–30 Nov 2026, sync.php.
 - `google-drive.md`: Google Drive as storage, and what can go wrong there; the other storage looked at.
 - `libraries.md`: where a library lives: the storage layer, several libraries, folder libraries and readable names, Use in place / Copy / Move, a full device.
-- `backups.md`: backup folders, manual backups, automatic restore, the first run, the saved copies (sw.js).
+- `backups.md`: the backup folder, backups by hand (.37p), who keeps backups, the backup button and its prompts, restoring, an unreadable library record, automatic restore, the first run and the Install guide, the saved copies (sw.js).
 - `import-and-files.md`: import, tags, File conversion and the converter, damaged files, Library cleanup and Check library, the Splitter, export.
-- `history-and-undo.md` (not written yet): Undo, History, Roll back, Bring back.
-- `desktop-app.md` (not written yet): the shell and its bridge, page updates, builds, signing, the wry patch, Windows and Linux.
-- `screens.md`: colours and controls, toolbars, the three tabs, Settings, dialogs, redraws, translations, Help.
-- `platforms.md`: the ways to run it, minimum requirements, WebKit, Safari, iPad and Chromium quirks, old Macs, memory with long recordings.
-- `testing.md`: the tests, the other engines, the logs, feedback reports, what has been tried on real devices.
+- `history-and-undo.md`: Undo and Redo (a sync's changes included, 36 hours), the History page, Roll back, Bring back, what each version records, the files kept aside so a track comes back whole.
+- `desktop-app.md`: the shell and how the page talks to it, how recordings are served, page updates and the app's own, builds and channels, signing, the wry patch, the watch, closing, what differs on Windows and Linux.
+- `screens.md`: the top bar, the three tabs and the PIN, the display menu, colours and controls, toolbars, Playing, Edit Playlists and Library, Settings, Help, dialogs and the status bar, redraws, translations.
+- `platforms.md`: the ways to run it and how the page tells them apart, minimum requirements, what older WebKit lacks, WebKit, Safari, iPad, Chromium, Firefox and WebKitGTK quirks, what plays where, memory with long recordings, old Macs.
+- `testing.md`: the test copy and the stand-ins, running the tests, WebKit and Firefox, full runs, the playback and sync logs and the watches that write into them, Send feedback and the reports, test pages, what has been tried on real devices.
 
 ## The history (docs/history/)
 

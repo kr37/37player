@@ -5,10 +5,10 @@ with. Two goals: (1) an AI agent gets the right information for its task
 without needing the strongest model at the highest effort for a modest
 change; (2) kr37 can keep track of to-dos and loose ends.
 
-**Status (30 Nov 2026, evening): agreed by kr37, with the changes under
-"Decided" at the end. Steps 1 to 3 and the test are done on the branch
-`notes-structure` (off `dev`); step 4, the topic files, is next. Not in
-`dev` yet.**
+**Status (30 Nov 2026, late): agreed by kr37, with the changes under
+"Decided" at the end. Steps 1 to 4 and the test are in `dev`, all eleven
+topic files written, waiting for kr37 to merge. What's left is under
+"Still to do", at the end.**
 
 ## What's wrong today (measured on `dev`, 30 Nov 2026, 2.8.011)
 
@@ -275,6 +275,92 @@ a good moment.
 - **The reports repository:** a session adds it straight away, and asks
   only if that's refused.
 - **`desktop`'s notes** are on the branch `desktop-notes` (below).
+- **docs/notes/sync.md** (conversation "Cleanup 8a"): written from its old
+  lines, the 116 history entries tagged `sync`, and 8 more about sync that
+  the keyword tagging missed (their `Topics:` lines now say `sync`). 167
+  names, all in the code.
+- **docs/notes/libraries.md** (conversation "Cleanup 8a - NOTES.md ->
+  libraries.md"): written from its old lines, the 22 history entries
+  tagged `libraries`, 21 more the keyword tagging missed (their `Topics:`
+  lines now say `libraries`), desktop/FILES-DESIGN.md and
+  desktop/PLAN-library-backups-sync.md. Every name in the code, except
+  four of the shell's (listed in the file).
+- **docs/notes/import-and-files.md** (conversation "Cleanup 8c - NOTES.md
+  -> import-and-files.md"): written from its two old lines, the 103 history
+  entries tagged `import-and-files`, and 6 more the keyword tagging missed
+  (their `Topics:` lines now say `import-and-files`). Every name in the
+  code. The old line "Re-encode target is AAC 192 kbps" no longer matched
+  the code (Standard, MP3 192k, is the default) and is corrected there.
+- **docs/notes/desktop-app.md** (conversation "Cleanup 8d - NOTES.md ->
+  desktop-app.md"): a new file, written from the 70 history entries tagged
+  `desktop-app`, 14 more the keyword tagging missed (their `Topics:` lines
+  now say `desktop-app`), docs/history/shell.md on `desktop-notes`,
+  desktop/PAGE-UPDATES.md, desktop/AUDIT-boundaries.md, and the shell's
+  source and workflows on `desktop` (shell 2.8.0). Every name in the page,
+  except the shell's own (listed in the file).
+- **docs/notes/history-and-undo.md** (conversation "Cleanup 8e - NOTES.md
+  -> history-and-undo.md"): a new file (NOTES.md had no section on it),
+  written from the 25 history entries tagged `history-and-undo`, 17 more
+  the keyword tagging missed (their `Topics:` lines now say
+  `history-and-undo`), help 128 and the page's Undo and History code.
+  Every name in the code. Where the help and two comments still say "the
+  last 30" steps and "a day" for kept files, the code (36 hours, however
+  many, since 2.8.004) is right: a line in TODO.md.
+- **docs/notes/backups.md** (conversation "Cleanup 8f - NOTES.md ->
+  backups.md"): written from its three old lines, the 35 history entries
+  tagged `backups`, 9 more the keyword tagging missed (their `Topics:`
+  lines now say `backups`), desktop/PLAN-library-backups-sync.md, help
+  100 and 120, restore.php, sw.js and the page's code (the backup folder,
+  the spare and the recovery dialog were built before the history
+  begins). Every name in the code. NOTES.md's line on sw.js said
+  "network-first"; the page has opened from the saved copy since 1.4.104,
+  corrected there. Stale wording found in the backup folder's README, help
+  120, a fallback message and a comment: a line in TODO.md.
+- **docs/notes/google-drive.md** (conversation "Cleanup 8g - NOTES.md ->
+  google-drive.md"): written from its old section ("Google Drive: what can
+  go wrong", 29 Nov), the 24 history entries tagged `google-drive`, 15
+  more the keyword tagging missed (their `Topics:` lines now say
+  `google-drive`), GOOGLE-DRIVE-SETUP.md, token.php, help 125 and the
+  page's Drive code. Every name in the code. The 1.4.148 report (a deleted
+  Drive folder reads as "sign in again") is still so in the code: moved
+  from "Still open?" to a fix in TODO.md, with a stale comment found
+  above `GDRIVE_API`.
+- **docs/notes/screens.md** (conversation "Cleanup 8h - NOTES.md ->
+  screens.md"): written from its two old sections, the 108 history
+  entries tagged `screens`, 4 more the keyword tagging missed (2.2.005,
+  2.2.031, 1.4.095, 2.5.028; their `Topics:` lines now say `screens`),
+  desktop/PLAN-redraws.md and the page's code (the top bar, the PIN, the
+  display menu, Help and the strings were built before the history
+  begins). Every name in the code. Found: the two "Enter PIN" dialogs
+  aren't translated (a line in TODO.md); every language has all of
+  English's 2,205 strings.
+- **docs/notes/platforms.md** (conversation "Cleanup 8h - NOTES.md ->
+  platforms.md"): written from its two old sections, the 47 history
+  entries tagged `platforms`, 13 more the keyword tagging missed (1.3.048
+  twice, 1.3.049, 1.4.166's artwork pickers, 1.4.168, "v2.0: Tauri 2 for
+  storage", 2.2.023, 2.2.030, 2.5.000, 2.5.005, the Mac mini's start-up of
+  19 Nov, 2.7.013, 2.7.033; their `Topics:` lines now say `platforms`),
+  and the page's code. Every name in the code. Where the old lines and the
+  code disagreed, the code: a phone or tablet's budget for a whole decode
+  is 600 MB, not 1,000; the desktop app keeps every library in a folder
+  (the table said browser storage); the Linux app exists (the table said
+  not built); import takes an `audio/` type as well as the extension,
+  after leaving out playlist files. Found: the WebKit test is written three
+  times (a line in TODO.md).
+- **docs/notes/testing.md** (conversation "Cleanup 8j - NOTES.md ->
+  testing.md"), the last: written from its old section, the 28 history
+  entries tagged `testing`, 18 more the keyword tagging missed (19 Oct's
+  sync field tests, 24 Oct's full run, 1.4.183, 6 Nov's crash reading,
+  2.0.004, 2.2.009, 2.5.035, 2.5.038, 2.5.055, the Mac mini's start-up of
+  19 Nov, 2.5.058, the silent WebM of 20 Nov, 2.7.024's tracing taken out,
+  2.7.025's close during a freeze, 2.7.042, 2.8.001 and the releases of
+  28 and 30 Nov; their `Topics:` lines now say `testing`), tests/README.md,
+  the runners, the stand-ins, the engines workflow, feedback.php and the
+  page's logs. Every name in the code, except the tests' own (listed in
+  the file). Found: five browser tests not in run-all.sh's list, 68 tests
+  without a line in tests/README.md, and Firefox's `AbortError` in
+  netlimits (lines in TODO.md). tests/run-engines.sh pointed at
+  testing.md, and tests/README.md's "~15 minutes" made "over an hour".
 
 ## How to write the next topic file (for the session that does it)
 
@@ -300,9 +386,6 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **Step 4, the other ten topic files,** as above. `history-and-undo.md`
-  and `desktop-app.md` don't exist yet: all their material is in history
-  (and, for the shell, in docs/history/shell.md on `desktop`).
 - **`desktop`'s own notes.** That branch's NOTES.md has 30 entries main's
   never had (the shell's log, about 33 KB) and two fuller lines. When this
   reaches `main` and `main` is merged into `desktop`, NOTES.md clashes.

@@ -1,16 +1,503 @@
 # Testing and diagnostics
 
-Moved word for word from NOTES.md on 30 Nov 2026 (docs/PLAN-notes.md). Still to be reworked into this file's four parts (how it works now; decisions, and why; agreed, not built; tests), from these lines and from the entries tagged `testing` in docs/history/.
+How 37 Player is tested, and how a problem on someone's device reaches us:
+the test copy and its servers, the tests by area, the runs in WebKit and
+Firefox, the playback and sync logs, the watches that write into them, Send
+feedback and the reports repository, and what has been tried on real
+devices. As of 2.8.011 (30 Nov 2026). The words in brackets say where the
+full entry is: a file in docs/history/ and the version or date to search
+for; "as-of" is docs/history/as-of-2026-11-30.md, which has what NOTES.md
+said about testing until this file was written.
 
-## Testing
+## What this touches
 
-- **One file, one name space:** every function in 37-player.html is in the same scope, so a new helper with an existing name silently replaces the old one. 1.4.114's `concatBytes(parts)` replaced the WAV splitter's `concatBytes(a, b)`, and split WAV parts lost their header (caught by the full run; renamed `joinBytes`, 1.4.123). Before adding a top-level function, grep for its name.
-- **Tests and arguments:** run-all.sh passes every test two library names as arguments, so a test that picks things by `process.argv` must not; morepieces.js and convpieces.js take `ONLY=` instead.
-- **Full run, 16 Nov 2026 (2.5.027, kr37's go-ahead):** 131 tests and the five engine tests; 128 passed at once. The other three were the tests, not 37 Player: setup.js still expected the Mac's Control-click warning (gone since 2.3.002, the app being signed), reconcile.js the sync log's words before 2.4.002, and desktop.js timed out now and then waiting for the network to go quiet after a reload: a track had been playing, the page restores it, and its audio element can keep a paused load of the recording open (now it waits for `load` there; six runs in a row passed).
-- **Ask kr37 before running the full suite** (`run-all.sh` with no names): it uses a good share of his weekly usage. Single tests for what changed are fine; suggest a full run when it seems a good time, and he may add things first.
-- **Environment:** Puppeteer driving real Chromium, on a test copy with debug hooks injected. Never on the shipped file.
-- **Suites:**
-  - two-device sync scenarios run against `php -S` with a scratch data folder;
-  - the merge engine has standalone tests.
-- **Simulating the screen off:** override `document.hidden` and send `visibilitychange`. This tests the logic only. Real phone behavior has to be checked on a phone, with the playback log.
-- **In WebKit and Firefox too** (6 Nov 2026, after WebKit's .zip fault went unseen by Chrome-only tests): `tests/engines/` runs the same Puppeteer test files through Playwright (`ENGINE=webkit|firefox`, `tests/run-engines.sh`), and `.github/workflows/tests-engines.yml` runs both on every pull request to main and when asked. Free on GitHub's standard Linux machines (public repository). The adapter (`engines/adapter.js`) gives each test's browser context a profile on disk (`launchPersistentContext`), not a private one: WebKit's private sessions can't keep a Blob in IndexedDB ("Error preparing Blob/File data to be stored in object store"), so the first run failed nearly every WebKit import. Safari's Private Browsing has failed the same way on and off for years, on iPhone and iPad especially (WebKit bugs 188438, 198278, 268037), so a library in a private window there may not be able to keep recordings. The few DevTools commands the tests send (downloads, picking a folder for a file input, network throttling, which is skipped) are done Playwright's way (`FakeCDP`). A request handler may answer later (held or delayed requests), as in Puppeteer. **Chrome only** (skipped in other engines, `SKIP` in `run-engines.sh`): `ipad` and `phonecols`, whose touch gestures only Chrome's emulation gives a desktop browser; the iPad itself is tested by hand. **They had never passed** (6–13 Nov 2026: 21 tests failing in WebKit, 27 in Firefox); most of it was the setup, not 37 Player. What it took (13 Nov): a **sound device** on GitHub's machine (PulseAudio's null sink; without a sound card audio never left 0 s in either engine); the adapter routing **only http(s)** (in WebKit a route on everything caught the page's own `blob:` addresses: "Blocked by Web Inspector" for every recording a test had intercepted requests around); Puppeteer's `mouse.wheel`, `waitForNavigation` (a navigation still to come), double clicks, `emulate` (user agent, and a touch screen as matchMedia sees it), network throttling (e2e's slow upload), and a blank page kept when a context's last page closes (a persistent context ends with it); and tests that took Chrome for granted (`performance.memory`; Chrome cases given a folder picker and a Chrome user agent in welcome and setup; a Chrome-only case in notloaded skipped elsewhere; a `<select>`'s text). **Engines really differ** (tests now allow it, saying so): WebKit's MP3 decoder keeps the encoder's ~25 ms delay (splitter); AAC pieces decoded at their edges differ by up to ~1.3%, and more in the first 0.5 s and the last 0.1 s (m4apieces, allowed 2% outside Chrome; loudness and length equal); WebKit won't tell the adapter a Blob upload's size, so e2e's "files still on their way" isn't measured there. **Found in 37 Player:** the pause bug above. **Open:** in WebKit, Undo of a deleted track brings it back without its audio (undo.js): Undo keeps the database's Blob and the record is deleted, and WebKit can't read such a Blob afterwards (as in dbl); keeping a deleted track's audio stored until its Undo step expires (kr37's to-do, "Undo keeping audio 7 days") would fix it. A double-click in Table doesn't start the Library's own player in WebKit (table). **16 Nov 2026, on 2.5.027:** WebKit 10 failing (bridge3, conv3, hist, levelwatch, openwith, pausesync, stopimport, table, undo, undofiles), Firefox 3 (drive, hist, openwith); awk2, setup, webkitstore, reconcile, place and clocklead pass now. hist stopped at Puppeteer's `setOfflineMode`, which the adapter lacked (now `context.setOffline`); undofiles (new, 2.5.012) is the WebKit Blob limit above; stopimport and bridge3 passed in WebKit on 14 Nov and in Chrome now, not looked into. Drive's sign-in round trip in Firefox (drive) still loses its way. WebKit plays Apple Lossless, so it wasn't converted there (conv3), and a shared library's Chrome and Windows devices got a file they couldn't play: now converted at import everywhere (2.3.003, below); the lock screen's state after a pause while syncing reads back "playing" in WebKit (pausesync), to be looked at on the iPad.
+A change here can reach these; read the other file's part first.
+
+- **Every area:** each topic file ends with its own Tests part, the tests
+  to run for a change there. This file has how they run and what they
+  share, and places the few tests no other file names (below, Tests).
+- **The page** (37-player.html): the test copy is built by putting
+  `tests/debug-hooks.js` in front of `(async function init(){`, and one
+  line into `function sharedTransfersOutstanding(){`
+  (`make-debug-copy.py`). Renaming either, or a function a hook names,
+  makes the test copy fail to load: fix the hook in the same commit. The
+  page also reads a few switches only tests set (`__playableCheckMs`,
+  `__p37WebKit`, `__convertResumeMs`, `__noAutoConverter`).
+- **The desktop app** (desktop-app.md): the page's side of the shell is
+  tested against a stand-in (`tests/fake-shell.js`). A new shell command,
+  or a change in what one answers, needs the stand-in changed too, or the
+  tests pass against a shell that no longer exists. The shell's watch
+  writes into the playback log; a Mac crash is read with the build's
+  symbols (desktop-app.md, "Reading a Mac crash").
+- **Sync** (sync.md): the merge engine's tests run on the block between
+  `SYNC-MERGE:BEGIN` and `SYNC-MERGE:END`, pulled out of the page by
+  `tests/engine/extract-engine.py`, which also names the functions it
+  exports: a merge function added or renamed goes into that list. The sync
+  log is the first thing to ask for about sync; devices' logs travel in the
+  shared library (sync.php `op=log`, `op=logs`; a "logs" folder on Drive).
+- **Google Drive** (google-drive.md): `tests/fake-google.js` stands in for
+  Drive's API and Google's sign-in, and drive.js runs the real `token.php`
+  against it. A Drive call the page starts making needs it there too.
+- **Playback** (playback.md): the playback log's lines about playing, the
+  lock screen and the sound engine are described there; the log itself is
+  here.
+- **Screens** (screens.md): the playback log gets a line for a slow
+  background redraw (`REDRAW_SLOW_MS`), the start's timings ("started: the
+  page ran …") and the status bar's jobs at an unexpected end
+  (`endWatchNote`). The feedback form is a dialog like any other.
+- **Platforms** (platforms.md): the engines workflow's WebKit is Linux's,
+  playing through GStreamer, not Apple's. An iPad, a Mac's Safari, the Mac
+  app and the Linux app are tried by hand.
+- **feedback.php and the droplet:** feedback.php changes take effect only
+  when kr37 deploys them, so the page must still work with the one there.
+  Reports carry personal details: none of them come into this public
+  repository (CLAUDE.md, "Feedback reports").
+- **The notes:** `tests/notes.js` checks that every function a topic file
+  names is still in the code. Renaming a function means changing the topic
+  files that name it (grep `docs/notes/`).
+
+## How it works now
+
+### The test copy and its servers
+
+- **Puppeteer, driving real Chrome or Chromium,** against a test copy of
+  the page (`tests/www/37-player.html`), never the shipped file.
+  `make-debug-copy.py` builds it: the hooks from `debug-hooks.js`, the
+  switch `window.__fakeOut` (it overrides "is there anything to sync?"),
+  converting carrying on 6 s after opening instead of a minute, and
+  `old.html`, the same page claiming version 1.0.000 (twowin). Top-level
+  functions aren't on `window`, so tests reach them through the hooks
+  (`window.__dbg`, `__dbg3`, `__conv`, `__st` …).
+- **What the hooks turn off,** so tests aren't interrupted by things they
+  aren't about: the quiet converter download (`__noAutoConverter`), the
+  Heads-up and the daily backup prompt (unless `__headsUpOn`), and the
+  welcome's question, answered as "Try it out" (unless `__welcomeOn`).
+  welcome.js and setup.js turn them back on.
+- **Storage:** `STORE=opfs` builds a test copy whose libraries are files in
+  the browser's private file system; `STORE=desktop` runs the page as the
+  desktop app against the stand-in shell. Tests that open IndexedDB
+  themselves can't run either way. Most desktop tests bring the stand-in
+  themselves (`evaluateOnNewDocument` with fake-shell.js), about 30 of them.
+- **The stand-in shell** keeps its folders in the browser's private file
+  system under `fake-shell/`, reads every file where it lies however small
+  (`__diskBlobMin` = 0, so every place that needs a real Blob is found),
+  and has a switch for each awkward case a test needs: a command that
+  never answers (`__fakeHang`, startwatch), writes held (`__fakeWriteHold`,
+  closeseen), what the watch reports (`__fakeWatch`, watchlog), a read-only
+  folder (`__fakeReadOnly`, denied), a piece that lands twice
+  (`__fakeLandTwice`, appendtwice), the slower route (`__fakeSlowRoute`).
+- **Servers** (`serve.sh`, or `run-all.sh` itself): the page and the test
+  audio on port 8861 (`python3 -m http.server` in tests/www); sync.php on
+  8870 with its data in tests/syncdata (`SYNC37_DATA_DIR`). Each test gets
+  fresh shared libraries from `new-library.sh` (sync.php's `create` from
+  the command line). Tests with their own servers: restore (restore.php on
+  8863), drive (the fake Google on 8872), feedback (feedback.php on 8874,
+  its mail caught by a stand-in sendmail).
+- **The test audio** is made by `make-fixtures.sh` with ffmpeg (about
+  1.3 GB in tests/www, not in git; nothing copyrighted is kept): sine
+  tones whose volume changes (a steady tone has a flat waveform, which the
+  tests would take for a stand-in), WAVs of every sample format, a 2-hour
+  MP3, a small folder with two playlists, files no browser plays, and the
+  converter in `www/ffmpeg/`. Only `fixtures/` (the starter track and a
+  tone) is in git. With the converter there, the default setting converts
+  imported WAVs: a test that needs one kept sets `when: 'untouched'`.
+  [1.x · 24 Oct, "Full test run"]
+
+### Running them
+
+- `CHROME=<Chrome or Chromium> LANG=C.UTF-8 ./run-all.sh name …` runs the
+  named tests; with no names, the whole list (the full run). It builds
+  the test copy, starts both servers, runs the merge engine's six tests
+  in plain Node (rev-test, part-test, part2, keepers-test, hist-test,
+  brake-test), then each browser test with two new join codes as
+  arguments and a limit of 10 minutes. One line per test: `ALL OK`, `N
+  FAILED`, or no result (a crash). Each test's output and screenshots go
+  to `tests/shots/<name>.out`.
+- **A UTF-8 locale** (`LANG=C.UTF-8`): tests with non-ASCII file names fail
+  without it. [1.x · 24 Oct, "Full test run"]
+- **Arguments:** every test gets two join codes, so a test that picks
+  things by `process.argv` must not; morepieces and convpieces take `ONLY=`
+  instead. [as-of]
+- **The list:** run-all.sh names 179 browser tests. Not in it: `mp3gain`
+  and `opusgain` (test pages, not the app; opusgain runs in the engines),
+  `notes` (the notes' sizes and names, plain Node), `convert-page` (the
+  converter test page, headless). Also not in it, with nothing said why:
+  dlgfast, emptyplay, fullowned, libtrash and waveforms, so neither the
+  full run nor the engines workflow runs them (a line in TODO.md).
+- **One file, one name space:** every function in 37-player.html is in the
+  same scope, so a new helper with an existing name silently replaces the
+  old one. `names` fails if the page declares a top-level name twice
+  (2.5.038: 2.5.037's new `sameBytes` had replaced the tag writers', and
+  changed artwork stopped being written into M4A and FLAC files; found on
+  `dev` before release, renamed `sameFileBytes`). Grep before adding one
+  anyway (CLAUDE.md). [1.x · 1.4.123; 2.5 · 2.5.038]
+
+### Phones and tablets, emulated
+
+Touch screens are emulated (Chrome's touch emulation and an iPad user
+agent; `"ontouchend" in document` is what the page counts). The app leaving
+the screen is simulated by overriding `document.hidden` and sending
+`visibilitychange`. This tests 37 Player's logic only: what a phone really
+does off screen has to be tried on the phone, with the playback log.
+[as-of, "Simulating the screen off"; 2.5 · 2.5.055]
+
+### In WebKit and Firefox too
+
+- **The adapter** (`tests/engines/adapter.js`): a Puppeteer-shaped wrapper
+  over Playwright, as much of it as the tests use; `engines/hook.js` hands
+  it out for `puppeteer-core` when `ENGINE` is set. So the same test files
+  run in WebKit (Safari's engine) and Firefox:
+  `./run-engines.sh webkit|firefox [tests]`; `chromium` runs them through
+  the adapter in Chrome, to check the adapter itself.
+- **On GitHub** (`.github/workflows/tests-engines.yml`, "Tests in WebKit
+  and Firefox"): both engines on every pull request to main, and when
+  asked (Run workflow, with a list of tests or none). Free on GitHub's
+  standard Linux machines (a public repository). A sound device is made
+  first (PulseAudio's null sink): without one, audio never left 0 s. The
+  summary shows each test's line, and the log what each failing test said;
+  output and screenshots are kept a week as an artifact.
+- **What the adapter does for them:**
+  - each test's context has a profile on disk
+    (`launchPersistentContext`), not a private one: WebKit's private
+    sessions can't keep a Blob in IndexedDB;
+  - only http(s) is routed: in WebKit a route on everything also caught
+    the page's own `blob:` addresses ("Blocked by Web Inspector");
+  - DevTools commands the tests send (downloads, a folder for a file
+    input) are done Playwright's way (`FakeCDP`); network throttling is
+    skipped;
+  - `"ontouchend"` is faked for a touch screen, so an emulated iPad gets
+    the silent loop;
+  - also `waitForFileChooser`, `setOfflineMode` (as `context.setOffline`),
+    double clicks (`count: 2`), `mouse.wheel`, `emulate`.
+  [as-of, "In WebKit and Firefox too"; 2.5 · 2.5.055; 2.8 · 2.8.001]
+- **Chrome only** (`SKIP` in `run-engines.sh`): ipad and phonecols, whose
+  touch gestures only Chrome's emulation gives a desktop browser. The iPad
+  itself is tried by hand.
+- **Where engines really differ** (the tests allow it, and say so):
+  WebKit's MP3 decoder keeps the encoder's ~25 ms delay (splitter); AAC
+  pieces decoded at their edges differ by up to ~1.3% (m4apieces, 2%
+  allowed outside Chrome); WebKit won't tell the adapter a Blob upload's
+  size (e2e's "files still on their way" isn't measured there).
+- **Where they stand** (pull requests #46 and #48, 28–30 Nov 2026): the
+  long-standing failures, last listed one by one on 16 Nov (2.5.027; hist,
+  table, levelwatch and hookin have since been the tests' and are fixed):
+  in WebKit, undo and undofiles (WebKit can't read a Blob kept from a
+  deleted record; deleted recordings have been put aside since 2.8.004,
+  which may have ended it), some playback tests that pass in one run and
+  fail in the next, and newer tests whose timing GitHub's machine doesn't
+  give (playablehere, endwatch, silenceshell, lockguard's 10 s step). In
+  Firefox, Drive's sign-in round trip (drive), plays its autoplay rule
+  blocks, playaddr in the stand-in shell, and netlimits, a real
+  difference: a body that stops ends as an `AbortError` there, not with
+  "given up" (it's still tried again). stopimport is flaky in both (it presses Stop at a moment
+  set by timing); noloop fails now and then in WebKit with real playback
+  (the same track again after a 2 s silence, off screen, won't load from
+  the address that just played it). kr37 merges once the engine tests
+  have run, reading past these.
+  [2.6-2.7 · 28 Nov, "Released"; 2.8 · 30 Nov, "Released"; 2.5 · 2.5.055]
+
+### Full runs
+
+| When | Version | Tests | Result |
+|---|---|---|---|
+| 24 Oct 2026 | | all | all but ipad (fixed 29 Oct) |
+| 29 Oct 2026 | | 74 | all pass |
+| 7 Nov 2026 | 1.4.197 | 101, and 17 with `STORE=desktop` (1.4.200) | all pass |
+| 12 Nov 2026 | 2.2.029 | 110 | all pass |
+| 16 Nov 2026 | 2.5.027 | 131, and the engine's | 128; three were the tests' |
+| 27 Nov 2026 | 2.7.025 | all | all pass after two tests were updated |
+
+A full run took 15 minutes in October; it takes over an hour now. What the
+failures were each time is in the entries: setup.js still expecting a
+warning gone since 2.3.002, reconcile.js the sync log's older words,
+desktop.js waiting for the network to go quiet after a reload while a
+restored track kept a paused load open (16 Nov); ipad.js's drags missing
+while the playable check decoded its samples, and dlcrash.js's endless
+download no longer read through `Response.blob()` (27 Nov). The run once
+caught a real fault: 1.4.114's `concatBytes(parts)` had replaced the WAV
+splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
+2.0.000, 2.2.030; as-of, "Full run"; 2.6-2.7 · 2.7.025]
+
+### The logs
+
+- **The playback log** (Settings → Playback, `playLog()`): the last 400
+  lines, kept in localStorage (`PLAY_LOG_KEY`), one per browser profile
+  and address, across libraries. The audio element's own events with the
+  position; the app leaving and returning to the screen; the browser
+  freezing the page; "37 Player opened (version)" and whether that start
+  was a reload; "still playing" each minute while playing off screen (a
+  gap means the page was stopped). The other areas add their own lines
+  (playback.md lists playing's).
+- **The sync log** (Settings → Shared library, `sharedLog()`): the last 300
+  lines, per library (`SHARED_LOG_KEY`, `libScoped`), with the page's
+  memory at the end of each line where the browser tells it (Chrome).
+  "still running" every 10 minutes while a library is joined, with the
+  transfer under way. Kept between sessions, so after a crash it still
+  shows what was happening just before.
+- **Getting a log off a device:** each log has **Copy all** and **Share…**
+  (a dated .txt through the share sheet; **Save as a file** where
+  `navigator.canShare({files})` says no). Both begin with a header in
+  English (`logExportText`, `LOG_KINDS`): version, device, browser and
+  whether installed, address, library and its size, the shared library
+  and its settings, storage, a short guide to the lines, and links to
+  37player.com and NOTES.md, so a helper, or an AI someone asks, can read
+  it without the page. Lines oldest first. File names
+  `37player-<log>-<device>-<date>.txt` (`logFileName`). [1.x · 1.4.077]
+- **Each device's logs in the shared library:** after a sync round, at
+  most every half hour (`LOGS_EVERY_MS`) and not in the first two minutes
+  after opening, a device puts its two logs there, replacing its last copy
+  (`sharedSendLogs`): sync.php `op=log` (from sync.php 1.4.137) into
+  `<library>/logs/`, pruned by cleanup after 90 days unsent; on Drive a
+  "logs" folder, made the first time. Named
+  `<device>-<hash>-play.txt` / `-sync.txt` (`logFileStem`: the hash keeps
+  apart two devices whose names differ only in letters a file name can't
+  carry). Over 400 KB, the header and the newest lines go.
+  [1.x · 1.4.136, "Other devices' logs"]
+
+### What the watches write into the playback log
+
+Each was added after a report that said too little. They only log, unless
+said otherwise.
+
+- **The page's own errors** (2.7.024): `window` `error` (script errors, not
+  files that didn't load, not another origin's "Script error.") and
+  `unhandledrejection`, as "page error (script|promise): …" with the line;
+  each message at most once a minute and twenty in a session, so a fault
+  that repeats can't push the rest out. [2.6-2.7 · 2.7.024]
+- **An unexpected end, in a browser** (2.7.015): while on screen the page
+  keeps a record in localStorage (`37player.onscreen.<window id>`,
+  `endWatchNote`): when, the status bar's jobs and the track playing,
+  written on the existing 5-second position timer (no timer of its own) and
+  taken away when the page is hidden or closed. A record found at the next
+  start is a page that ended in front of someone: said once, in a dialog
+  and the log (`endWatchSay`); on an iPad, that this usually means the
+  system ended it for memory. [2.6-2.7 · 2.7.015]
+- **The desktop app's watch** (shell 2.5.3 on): the shell counts the main
+  thread held up over 2 s as a stall, keeps `running.json` while it runs,
+  and notes when the page stops asking `p37_watch`. The page asks every
+  20 s (`desktopWatchPoll`) and writes "didn't close normally last time"
+  (with a Rust panic's message), "the app's window didn't respond for N s",
+  "was closed … while its page wasn't answering", "the window's page
+  stopped … the app reloaded it" and "the page didn't answer the app for
+  N s". The page tells the shell when it may be put to sleep
+  (`desktopMaySleep`, `desktopWatchTell`), so a hidden page playing nothing
+  isn't taken for a freeze. Also logged: a file of 16 MB or more read whole
+  into the page or written through the app (`bigMoveLog`).
+  [2.5 · 2.5.035; 2.6-2.7 · 2.7.005, 2.7.006, 2.7.016, 2.7.025]
+- **A start that waits** (`startWatchBegin`, `startStepIs`): every step of
+  the start that waited on the shell or storage, by name; after 8 s a
+  dialog says which ("37 Player is taking long to start"). Time with a
+  question open for the person isn't counted. [2.6-2.7 · 2.7.004]
+- **A save that runs long** (`saveSlowCheck`): at 30 s, what the running
+  save is doing (`saveStep`) and, in the desktop app, the oldest call to
+  the shell not yet answered (`desktopCallsUnderWay`); the top bar shows
+  Still saving. Never given up. [2.6-2.7 · 2.7.002]
+- **What this device can play,** at each start (`logPlayableFormats`, and
+  the samples tried by `checkPlayableHere`). [2.5 · 2.5.058]
+- **Import's pickers** (`importPickerOpen`, `importPickLog`): "the picker
+  for … opened", then how many files were chosen, or nothing chosen.
+  Counts only, never file names. [2.6-2.7 · 2.7.039]
+- **Why a recording isn't found on disk,** in the sync log
+  (`FolderLibraryStore.whyMissing`): a count per reason and two examples
+  of each. [2.8 · 2.8.010]
+- **Which track went through Web Audio, and why** ("(M4A, not an MP3)",
+  "(an MP3 too big for a copy)"). [2.6-2.7 · 2.7.042]
+- **Tracing for one fault, then out:** 2.7.018 logged every `play()` and
+  `pause()` with its callers on phones and tablets while the lock screen's
+  restarts were looked for; 2.7.024 took it out once the long iPad test
+  passed, keeping only the guard's line (`playerStateNote()`).
+  [2.6-2.7 · 2.7.018, 2.7.024]
+
+### Send feedback
+
+- **The form** (Help, under the topics, and Settings → About;
+  `openFeedbackDialog`): a message, an optional reply address (remembered,
+  `root.settings.feedbackReply`), a box for each of this device's logs
+  (chosen when not empty), and the other devices' logs from the shared
+  library (`sharedOtherLogs`), named with their age, none chosen, with
+  Select all / Select none. What this device sent is listed under the form
+  (the last 20, `FEEDBACK_SENT_KEY`). Shown on the website and in the
+  desktop app (`feedbackAvailable`); a copy opened from a file has no
+  feedback.php beside it. The desktop app sends to
+  `https://37player.com/feedback.php` (`feedbackUrl`).
+  [1.x · 1.4.136, 1.4.187; 1.x · 23 Oct, "Feedback and logs"]
+- **feedback.php:** mails only `FEEDBACK_TO` (kr37), through the droplet's
+  own Postfix, subject "37-Player: <first line>", logs attached, a reply
+  address only as Reply-To; keeps a copy in `DATA_DIR/feedback/<when>-<id>/`;
+  and files it in the private repository `kr37/37player-reports` as
+  `reports/<when>-<id>/` when `DATA_DIR/feedback-github-token` exists.
+  Same origin only, plus the desktop app's own origins (`tauri://localhost`,
+  `https://tauri.localhost`). Limits: 3 MB a message, 1 MB a log, 8 logs;
+  6 an hour and 20 a day from one address, kept only as a hash. Setup:
+  SYNC-SETUP.md, Feedback. [1.x · 1.4.136, 1.4.187]
+- **After sending,** the form closes and a "Thank you" dialog opens at its
+  top (2.5.034: WebKit had kept the tall form's scroll on the short
+  dialog, which showed an empty box). [2.5 · 2.5.034]
+
+### Reading feedback reports
+
+- Each report is `reports/<date-time-id>/` in `kr37/37player-reports`:
+  `message.md`, this device's logs, and the other devices' logs chosen.
+  `INDEX.md` there lists every report with what came of it, and names the
+  newest one a session has read.
+- **At the start of every conversation** a session adds that repository
+  (push access), clones it, compares `reports/` with `INDEX.md`, tells kr37
+  about each new report in a line or two (who, which device, the version,
+  what it says, what the logs show at a glance), adds its line to
+  `INDEX.md` and moves "newest read" on. In a long conversation, again
+  after about a day. Fixing waits until he asks. The rules are in
+  CLAUDE.md, "Feedback reports". [1.x · 1.4.146; CLAUDE.md]
+- **A report is named by its ID** in the notes, commits and this
+  repository (`2026-11-29-145201-828c22`), never by the person's name,
+  address or library.
+
+### Test pages for real devices
+
+Pages that try one thing on a device before it goes into 37 Player. None
+of them touches a 37 Player library.
+
+- `tests/convert/`: ffmpeg.wasm on a device: load time, speed, memory,
+  gaps. Measured 20 Oct 2026 on the T470, the iPad and an Android phone
+  before the converter went in. [1.x · 1.3.048, "Measured 20 Oct 2026"]
+- `tests/cloudkit/`: iCloud (CloudKit JS) as a home for shared libraries,
+  only at test.37player.com. [2.0-2.4 · 12 Nov, "iCloud (CloudKit) and
+  MEGA"; google-drive.md]
+- `mp3gain-test.html` (at the site's root): an MP3, or an Opus file by its
+  header's gain, turned up with no Web Audio; checked against ffmpeg by
+  mp3gain.js and opusgain.js. Whether Apple's Safari applies an Opus
+  file's header gain is kr37's to try. [2.8 · 29 Nov, "Opus on the test
+  page"; playback.md]
+- `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
+  was put aside. [1.x · 1 Nov, "pCloud"]
+
+### What has been tried on real devices
+
+The tests check logic in Chrome and in Linux's WebKit and Firefox; these
+were tried by hand. The details are in the entries.
+
+- **Sync** (19 Oct 2026): seven field tests, including closing the laptop
+  mid-send, syncing with the iPad's screen off, and Safari keeping the
+  iPad's library through two weeks unused. [1.x · 19 Oct]
+- **The iPad** (29 Oct 2026, kr37): Share… on a log into WhatsApp, Back up
+  library, splitting a 1.2 GB WAV, Undo, the Splitter by finger. The long
+  lock-screen test on 2.7.020 (26 Nov). [1.x · 24 Oct, "On the iPad";
+  2.6-2.7 · 2.7.024]
+- **The Mac mini** (Monterey's WebKit): page updates, a pCloud .zip
+  converted, a 1.2 GB WAV received in pieces (6 Nov); its start-up
+  measured (19 Nov); the silent WebM settled by a memory test (20 Nov).
+  [1.x · 1.4.183; 2.5 · 19 Nov, 20 Nov; platforms.md, "Old Macs"]
+- **The desktop app on Windows:** the wipe test on the HP (7 Nov 2026: the
+  webview's storage, then the data folder too).
+  [2.0-2.4 · 2.0.004; desktop-app.md, Tests]
+- **kr37's MacBook:** the audit's samples and measurements (26 Nov 2026),
+  which found the Library preview's redraws and two false alarms of the
+  watch's own. [2.6-2.7 · 2.7.016, 2.7.017]
+- Still to try on a device: TODO.md, "For kr37".
+
+## Decisions, and why
+
+- **Ask kr37 before running the full suite** (`run-all.sh` with no names):
+  it uses a good share of his weekly usage. Single tests for what changed
+  are fine; suggest a full run when it seems a good time, and he may add
+  things first. [as-of, "Ask kr37 before running the full suite"]
+- **Never on the shipped file:** the hooks go into a test copy only, so
+  nothing a test needs can reach a device. [as-of, "Environment"]
+- **The engines on every pull request to main** (6 Nov 2026), after
+  WebKit's .zip fault went unseen by tests run only in Chrome. It runs on
+  GitHub's machines, at no cost, rather than in a session.
+  [as-of, "In WebKit and Firefox too"]
+- **Feedback only ever mails kr37** (decided 23–24 Oct 2026): no "copy to
+  me" at a typed address, which would let anyone use the droplet to mail
+  strangers. Through the droplet's own mail, so it works in every browser
+  (the share sheet can't send files from Linux Chrome). Not GitHub issues:
+  they need an account. A copy kept on the server, so nothing is lost if
+  mail fails. [1.x · 23 Oct, "Feedback and logs"]
+- **Nothing is sent without being shown:** each log has its box. The other
+  devices' logs start unchosen (kr37, report 2026-11-20-153553: about 20
+  were listed, the recent ones chosen, and he took them off one by one
+  every time). [1.x · 23 Oct; 2.6-2.7 · 2.6.000]
+- **Logs in the shared library raise no privacy question** within the
+  library: device and track names are already shared there.
+  [1.x · 23 Oct, "Logs in the shared library"]
+- **A log's header is in English, and says how to read it,** so a helper
+  or an AI can read it without the page (34,000 lines then). Copying the
+  log by hand on the iPad had once sent an old log through WhatsApp:
+  hence Copy all and Share…. [1.x · 1.4.077]
+- **Log it when a failure is silent** (kr37, 29 Nov 2026, on a history of
+  silent failures and dialogs that seemed to vanish: "being able to log it
+  is a help"). Counts and states, never file names. Considered and not
+  done for the Files picker: making it part of the page, which guards
+  against something never seen. [2.6-2.7 · 2.7.039]
+- **Watches add no work of their own where they can help it:** the
+  unexpected-end record rides on the 5-second position timer; the page's
+  errors are capped so a repeating fault can't fill the log. A watch on
+  the page from the shell, to restart it, was not done (kr37: no more
+  background work). [2.6-2.7 · 2.7.015, 2.7.024; playback.md, "No silent
+  loop on a computer"]
+- **Diagnostic tracing comes out once its fault is found** (2.7.018 →
+  2.7.024).
+- **Reports' personal details stay out of this repository** (CLAUDE.md);
+  the notes name a report by its ID. No personal name in public-facing
+  text, and "kr37" in the repository (16 Nov 2026). The mail address and
+  his droplet login are kept as they are: they're working names.
+  [2.5 · 16 Nov, "No personal name"]
+- **Every conversation reads the new reports first** (kr37, 16 Nov 2026),
+  and adds the repository straight away, asking only if that's refused
+  (30 Nov 2026). [1.x · 1.4.146; docs/PLAN-notes.md]
+- **Where a test and an engine really differ, the test allows it and says
+  so,** rather than being skipped. Skipping is for what an engine can't
+  do at all (touch gestures). [as-of]
+- **A test that fails because it's out of date is brought up to date in
+  the same work** and the run's entry says which were the tests' and which
+  the page's. [as-of, "Full run"; 2.6-2.7 · 2.7.025; 2.8 · 2.8.001]
+
+## Agreed, not built
+
+- **Files with feedback** (kr37, 18 and 20 Nov 2026): Send feedback can
+  attach files, and the ⋯ menu on a track gets "Send this file with
+  feedback". Feedback is limited to 3 MB, so a first step sends a file's
+  opening stretch (about 2 MB: its headers and some sound) with what 37
+  Player finds in it (the kind inside, codec, rate, channels, length).
+  Whole files would need a place on the server apart from git and mail.
+  [2.5 · 18 Nov, "Files with feedback"; 2.5 · 20 Nov, "To do: Send this
+  file with feedback"]
+- **An import that dies part-way** says so at the next start (what came
+  in, what didn't, Make the playlists now / carry on), like the
+  unexpected-end dialog. From the white screen of 1 Nov.
+  [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
+- **A warning on every device** when no device has backed up the shared
+  library for about 7 days. [1.x · 24 Oct, "Keeper warning"]
+- **The page's background work, as a whole** (kr37, 26 Nov 2026): an
+  inventory of the dozen repeating timers, measured on his MacBook and the
+  iPad, then each kept, slowed, woken by an event or paused while hidden.
+  [2.6-2.7 · 26 Nov, "Planned"; TODO.md, Next]
+- These are in TODO.md, with the open findings (the engines' failures,
+  the five tests run-all.sh leaves out).
+
+## Tests
+
+The tests of each area are in its topic file's Tests part; tests/README.md
+has a line for most. The tests of testing itself, and those no other file
+names:
+
+- The notes: notes (sizes, the files named, every topic file's names still
+  in the code, every history entry's Topics line). The page: names (no
+  top-level name declared twice).
+- The logs: logs (Copy all, Share…, the header), sharedlogs (each device's
+  logs in the shared library; Send feedback lists the others, none chosen),
+  pageerrorlog, importlog.
+- Feedback: feedback (the real feedback.php under `php -S`, its mail
+  caught: kept, mailed only to kr37, Reply-To, the list on the device, the
+  rate limit; the "Thank you" dialog at its top).
+- The watches: endwatch, startwatch, saveslow, watchlog, closeseen,
+  netlimits.
+- Not named elsewhere: pk2 (waveforms on the server: flat ones never sent),
+  retry2 (flat stand-in waveforms repaired; Check for updates), af
+  (autofill off; the viewport and the keyboard), big413 (a file the server
+  refuses as too big isn't sent again each sync), conv4 (converting waits
+  while another window plays), conv5 (the File format settings),
+  openshell (a file opened with the desktop app), editdel (after Delete in
+  a playlist, the next item is selected).
+- The adapter itself: `./run-engines.sh chromium`.
+
+<!-- names not in the page: launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

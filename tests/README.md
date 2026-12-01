@@ -19,7 +19,7 @@ npm install                 # puppeteer-core only; it uses your own Chrome
 ## Running
 
 ```
-CHROME=/usr/bin/google-chrome ./run-all.sh            # everything, ~15 minutes
+CHROME=/usr/bin/google-chrome ./run-all.sh            # everything, over an hour (ask kr37 first)
 CHROME=/usr/bin/google-chrome ./run-all.sh miss play  # some
 ```
 

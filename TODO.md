@@ -26,10 +26,11 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
-  - The notes restructured (docs/PLAN-notes.md): steps 1 to 3 and the
-    first topic file, `playback.md`, are in `dev`, waiting for kr37 to
-    merge into `main`. Next: the other ten topic files, one at a time
-    (Opus 5.5 on High). Until it's in `main`, nobody else edits NOTES.md.
+  - The notes restructured (docs/PLAN-notes.md): steps 1 to 4, all
+    eleven topic files, are in `dev` (pull request #49), waiting for kr37
+    to merge into `main`. Until it's in `main`, nobody else edits
+    NOTES.md. Left: the claude.ai Project's pointer, and `desktop-notes`
+    into `desktop` after the merge (below).
 - **`desktop`'s own notes:** its NOTES.md had 30 entries main's never had
   (the shell's log) and two fuller lines. They're word for word in
   docs/history/shell.md on the branch `desktop-notes` (off `desktop`, with
@@ -46,9 +47,6 @@ when it finishes, and brings the rest up to date.
 
 Agreed work. kr37 orders and numbers these.
 
-- The notes: the other ten topic files written, one at a time, after the
-  pattern of docs/notes/playback.md (docs/PLAN-notes.md, step 4; Opus 5.5
-  on High).
 - The page's background work, as a whole: about a dozen repeating timers
   (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
   redraws came first and are done (desktop/PLAN-redraws.md).
@@ -56,7 +54,7 @@ Agreed work. kr37 orders and numbers these.
 - The size check 8 s after every start (`reconcileFileSizes`) comes out of
   the start and stays in Check library (agreed 20 Nov, kr37's rule for
   repairs). It still runs at the start in 2.8.011.
-  [2.5 · 20 Nov, "The 8-second size check"]
+  [2.5 · 20 Nov, "The 8-second size check"; docs/notes/sync.md]
 
 ## For kr37: to do, to try, to decide
 
@@ -84,16 +82,15 @@ Agreed work. kr37 orders and numbers these.
 - To decide: after "Undo it" for a change over 2 hours old, no more asking
   for that run of undos? Proposed 14 Nov, not confirmed.
   [2.5 · 14 Nov, "History and Undo, the next piece"]
-- wry: a comment on upstream issue #1822, if kr37 wants to post one. When a
-  wry release has pull request #1856, `desktop/vendor/wry` can go.
-  [2.5 · 20 Nov, "Upstream"]
+- To talk over: how the audit's questions get asked of future work, once
+  its fixes are done (kr37, 23 Nov; the Wi-Fi share is a new kind of
+  crossing). [desktop/AUDIT-boundaries.md, "Afterwards";
+  docs/notes/desktop-app.md]
 
 ## Fixes and small changes
 
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
-- Converting at import: "reading the file: HTTP 404" for a 299 MB WAV in
-  the desktop app. Not looked into. [same entry]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
   waveforms before drawing anything. [same entry; 2.5 · 18 Nov,
   "Waveforms, the start"]
@@ -102,18 +99,68 @@ Agreed work. kr37 orders and numbers these.
 - Stop during an import only takes effect between files. [same entry]
 - After a Move, offer to remove the folders it emptied. kr37, 15 Nov.
   [2.5 · 15 Nov]
+- A folder used in place that's gone, in a shared library: ask once
+  whether to fetch its tracks from the shared library. Agreed 11 Nov.
+  [desktop/PLAN-library-backups-sync.md, section 10, item 4;
+  docs/notes/libraries.md]
 - "Stop waiting" for a device that vanished without leaving: in Library
   cleanup; a sender that comes back must not lose its tracks; their places
   in playlists become Stops. kr37, 13 Nov. Not built.
-  [2.0-2.4 · 13 Nov, "Files promised and never sent"]
+  [2.0-2.4 · 13 Nov, "Files promised and never sent"; docs/notes/sync.md]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
+- A Drive library whose folder was deleted (or trashed) while joined:
+  Settings says "Google needs you to sign in again" (`sharedRejectedText`
+  says it for every refusal on Drive), though the sync log is right ("not a
+  37 Player library (or in the trash)") and nobody is signed out. Should say
+  the library is gone from Drive (or in its trash), and offer Leave. Report
+  2026-10-31-223227; still so in 2.8.011. [1.x · 1.4.148;
+  docs/notes/google-drive.md]
+- A stale comment above `GDRIVE_API`: "Sign-in is Google's code flow in a
+  popup"; it has been a redirect through token.php since 1.4.009 (and in
+  the person's browser in the desktop app). Found 30 Nov.
+  [docs/notes/google-drive.md]
+- The two "Enter PIN" dialogs (`requestAppMode`, `withPin`) have their
+  English words written into the markup ("Enter PIN", "This protects the
+  library…", "Unlock"), so they aren't translated, though `enterPinTitle`
+  is in all nine languages. Found 30 Nov. [docs/notes/screens.md]
+- One test for WebKit, written three times: `WEBKIT_ENGINE` and
+  `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
+  makes it again inline. One name would do. Found 30 Nov.
+  [docs/notes/platforms.md]
+- Five browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
+  emptyplay, fullowned, libtrash, waveforms; 2.5.031–2.5.044), with
+  nothing saying why, so neither a full run nor the engines workflow runs
+  them. Run each once, then add them. Found 30 Nov.
+  [docs/notes/testing.md, "Running them"]
+- `tests/README.md`'s table has no line for 68 of the tests (each test's
+  opening comment says what it checks). Found 30 Nov.
+- Firefox: netlimits' "a body that stops" ends as an `AbortError`, not
+  with 37 Player's "given up" wording (it's still tried again). Seen in
+  the engine tests on #46, "to look at". [2.6-2.7 · 28 Nov, "Released";
+  docs/notes/testing.md]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
   through it. [2.8 · 29 Nov, "Loudness without Web Audio"]
 - Whole files still pass through the page in exports, the Splitter and
   "Check stored files". [2.5 · 2.5.035, "Less of a recording in memory"]
+- Play it now (a file opened with 37 Player): an MP3 may not seek
+  correctly. kr37, 20 Nov. [2.5 · 20 Nov, "The silent WebM, settled"]
+- Help 128 ('History and Undo') still says Undo keeps "up to 30 steps"
+  and a deleted track's audio "for a day"; since 2.8.004 it's 36 hours,
+  however many. Two comments in the page say "a day" too (above
+  `undoFileAside`, and `sharedReconcileAudio`'s log line). Found 30 Nov.
+  [2.8 · 2.8.004; docs/notes/history-and-undo.md]
+- Stale wording about backups and the local copy: the backup folder's
+  README.txt says to choose the folder "in its setup" (setup hasn't
+  offered a backup folder since 1.4.092; Settings → Backups → Choose
+  folder… does); help 120 says setup offers 37-player.html (Help's "Runs
+  in a browser" does, Set up locally); that button's fallback says
+  "index.html and sw.js were downloaded" (only 37-player.html is,
+  `setupLocallyFallbackInstructions`); the comment above `backupInfo`
+  still describes a "Save?" prompt on leaving Edit Playlists (gone in
+  1.4.092). Found 30 Nov. [docs/notes/backups.md; 1.x · 1.4.092]
 - History: a way to jump to a date in a long list; a track moved to
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.
@@ -140,7 +187,10 @@ Agreed work. kr37 orders and numbers these.
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
-  [2.5 · 15 Nov]
+  [2.5 · 15 Nov; docs/notes/desktop-app.md]
+- wry: when a wry release has pull request #1856, `desktop/vendor/wry` and
+  the `[patch.crates-io]` entry go (kr37 commented on wry's issue #1822 on
+  21 Nov). [2.5 · 20 Nov, "Upstream"; docs/notes/desktop-app.md]
 
 ## Big features
 
@@ -152,9 +202,10 @@ Agreed work. kr37 orders and numbers these.
 - **Sharing by link, Borrow, Mirror, and one home for periodic work.**
   Designed 31 Oct, nothing built: two joining fixes, "Receive updates
   only" renamed Mirror, static .37share links, the Shares screen,
-  housekeeping. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+  housekeeping. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…";
+  docs/notes/sync.md]
 - **Use in place in Chrome and Edge.** Agreed 14 Nov, not built; to check
-  on real machines first. [2.5 · 14 Nov]
+  on real machines first. [2.5 · 14 Nov; docs/notes/libraries.md]
 - **Stitch,** the opposite of the Splitter. kr37, 17 Nov. [2.5 · 17 Nov]
 - **Help for each screen,** and on-screen guidance for a newcomer (Edit
   Playlists' columns). kr37, 6 Nov. [1.x · 6 Nov; 1.x · "First-time guidance"]
@@ -226,11 +277,20 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
 - In WebKit, Undo of a deleted track brought it back without its audio.
   Deleted recordings are put aside since then, which may have ended it.
   [docs/notes/testing.md, "In WebKit and Firefox too"]
-- From the reports of 31 Oct – 1 Nov: a deleted Drive library says "sign
-  in again"; a white screen during a big import; "Your library didn't
-  load" with no way out; the message when the home partition is full.
+- From the reports of 31 Oct – 1 Nov: a white screen during a big import;
+  "Your library didn't load" with no way out; the message when the home
+  partition is full.
   [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
+- Converting at import: "reading the file: HTTP 404" for a 299 MB WAV in
+  the desktop app (17 Nov). Very likely what 2.6.001 fixed (the file moved
+  to its readable name while the converter read it, the cause guessed on
+  17 Nov). [2.5 · 17 Nov, "From kr37's tests"; 2.6-2.7 · 2.6.001]
 - "1 tracks", "receiving 1 files". [1.x · 23 Oct, "Next conversation"]
+- The Linux app's page process aborting inside GStreamer (the T470,
+  28 Nov): not reproduced here; his WebKitGTK and GStreamer versions and
+  the abort's own message were asked for. Since shell 2.7.14 the window
+  reloads and the log says so. [docs/history/shell.md on `desktop-notes`,
+  "Shell 2.7.14"]
 - Partial sync: new items shown highlighted in Review changes.
   [1.x · "Partial sync"]
 - The not-loaded guard and the storage watchdog, on a full iPad.
