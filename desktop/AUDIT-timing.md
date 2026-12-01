@@ -378,8 +378,8 @@ connections to one server at a time. The page's own transfers use up to
 four (one file received, three sent), so a report normally gets one of the
 other two: the slow connection is the cause, not a queue for a connection.
 - **Risk to the goals:** 2.
-- **Fix (changed after kr37, 1 Dec):** the dialog stays up until the report
-  is known to be sent or not, as now. kr37: "I value any feedback that
+- **Fix (changed after kr37, 1 Dec, and agreed):** the dialog stays up
+  until the report is known to be sent or not, as now. kr37: "I value any feedback that
   others would send… The present method makes it very clear whether it got
   sent or not. If we make the dialogue disappear instantly, they may not
   know that the feedback actually didn't send properly." So this is an
@@ -485,7 +485,7 @@ first draw, and one after it:
 - **Risk to the goals:** 3, and stability: an update refused for a reason
   that had nothing to do with it.
 - **Fix:** (a) the second read becomes a read of the number; (b) the page
-  stops fetching `help.json` (proposed after kr37's question, 1 Dec; the
+  stops fetching `help.json` (after kr37's question, 1 Dec; agreed; the
   file can go on being written for now, and `sw.js` left as it is); (c) the
   session's track is put back without waiting for a download: if its
   recording isn't here, the item is still the one queued, and Play fetches
@@ -774,8 +774,8 @@ be gone through.
 |---|---|---|
 | 1 | **Yes.** The glow stops 24 hours after the first run. ("Yes stop after 24 hours.") | 1 Dec |
 | 2 | **Yes.** ("Yes, great.") Joining a big library anywhere, choosing a playlist, Get them now and playing within a minute must stay as it is; it does (2.2) | 1 Dec |
-| 4 | **Not as first proposed.** The dialog must go on showing whether the report was sent. A changed fix is in 2.7, for his yes or no | 1 Dec |
-| 5 b | **Asked** why `help.json` is fetched at all. Proposed in reply: the page stops fetching it. For his yes or no | 1 Dec |
-| 5 c | **Asked** why a track already playing is downloaded. Answered in 2.11; the fix stands as proposed, for his yes or no | 1 Dec |
+| 4 | **Yes, as changed.** Not as first proposed: the dialog must go on showing whether the report was sent. The changed fix in 2.7 (the dialog stays; `feedback.php` answers first; transfers pause for a report; a two-minute limit): yes | 1 Dec |
+| 5 b | **Yes.** He asked why `help.json` is fetched at all; the page stops fetching it | 1 Dec |
+| 5 c | **Yes.** He asked why a track already playing is downloaded (answered in 2.11); the start doesn't wait for a download | 1 Dec |
 | 13 | **Yes, to the three homes** ("I'm happy with what you propose"). The first report's one scheduler was his own idea; what he wanted from it (a waiter told the moment playing stops, a dialog closes) is home 3, widened to playing stopping | 1 Dec |
 | 14 | **The small writes (2.17) are left alone,** after his question about carrying on at once where it stopped. The waveform half stands | 1 Dec |
