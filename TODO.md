@@ -15,7 +15,7 @@ edits it whenever he likes; a line he moves or numbers stays as he put it.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (30 Nov 2026, night)
+## Right now (1 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -29,13 +29,16 @@ when it finishes, and brings the rest up to date.
   page. The home page still offers 93m (2.7.033).
 - **In progress:**
   - "Cleanup 9 - Timing audit again" (30 Nov, night): the page's
-    background work audited again from scratch (every timer, wait, lock
-    and background job in 2.8.011), then compared with
-    desktop/AUDIT-timing.md. Branch `timing-audit-2`; a report only
-    (desktop/AUDIT-timing-2.md), no change to the page, so nothing else
-    is touched.
-- **Branches not merged:** `timing-audit` (desktop/AUDIT-timing.md, the
-  report, for kr37's review; no code), `wifitest` (the Wi-Fi share test
+    background work audited again from scratch and compared with the
+    first report. The new report is written (1 Dec): desktop/AUDIT-timing.md
+    on the branch `timing-audit-2`, with the measuring scripts in
+    tests/timing/. No change to the page. Next in that conversation: its
+    fifteen fixes gone through one at a time, kr37's decisions recorded in
+    the report.
+- **Branches not merged:** `timing-audit-2` (desktop/AUDIT-timing.md, the
+  timing audit done again, for kr37's review; and tests/timing/),
+  `timing-audit` (the first report, of 28 Nov, which the second replaces;
+  kept as the record), `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
 - **No other conversation is working** (kr37, 30 Nov).
@@ -44,10 +47,15 @@ when it finishes, and brings the rest up to date.
 
 Agreed work. kr37 orders and numbers these.
 
-- The page's background work, as a whole: about a dozen repeating timers
-  (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
-  redraws came first and are done (desktop/PLAN-redraws.md).
-  [2.6-2.7 · 26 Nov, "the page's background work"]
+- The page's background work, as a whole (kr37, 26 Nov, after the audit;
+  audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
+  and no decisions yet, is desktop/AUDIT-timing.md on `timing-audit-2`.
+  Its first fixes: the first-run glow ends by itself; the receiving pass
+  stops asking every 30 s for ever; a record of slow presses; Send
+  feedback closes at once. The redraws came first and are done
+  (desktop/PLAN-redraws.md).
+  [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
+  timing audit, done again", on `timing-audit-2`]
 - The size check 8 s after every start (`reconcileFileSizes`) comes out of
   the start and stays in Check library (agreed 20 Nov, kr37's rule for
   repairs). It still runs at the start in 2.8.011.
@@ -57,6 +65,14 @@ Agreed work. kr37 orders and numbers these.
 
 - **Put build 96m on the home page:** Actions → "Desktop app on the home
   page" → build 96m. Until then the main-channel app plays MP3s as before.
+- To decide: the timing audit's fixes, one at a time.
+  [desktop/AUDIT-timing.md on `timing-audit-2`, "The fixes, in order"]
+- To look: is any button still glowing (a slow amber pulse) on the devices
+  in use, the Display button especially, on the IKRC iPad and the Mac
+  mini? [the same report, 2.1]
+- To run, on any computer: `curl -sI --http2 https://37player.com/ | head -1`
+  (whether the site answers by HTTP/2 decides whether a feedback report
+  can wait behind six transfers). [the same report, 2.7]
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
