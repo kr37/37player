@@ -27,7 +27,13 @@ when it finishes, and brings the rest up to date.
   2.8.0), and the shell's own log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
-- **In progress:** nothing.
+- **In progress:**
+  - "Cleanup 9 - Timing audit again" (30 Nov, night): the page's
+    background work audited again from scratch (every timer, wait, lock
+    and background job in 2.8.011), then compared with
+    desktop/AUDIT-timing.md. Branch `timing-audit-2`; a report only
+    (desktop/AUDIT-timing-2.md), no change to the page, so nothing else
+    is touched.
 - **Branches not merged:** `timing-audit` (desktop/AUDIT-timing.md, the
   report, for kr37's review; no code), `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
