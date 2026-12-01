@@ -33,8 +33,8 @@ when it finishes, and brings the rest up to date.
     first report. The new report is written (1 Dec): desktop/AUDIT-timing.md
     on the branch `timing-audit-2`, with the measuring scripts in
     tests/timing/. No change to the page. kr37's first decisions (1 Dec)
-    are in the report's "Decisions": fixes 1, 2 and 13 yes; 4 changed; the
-    rest still to go through, in that conversation.
+    are in the report's "Decisions": fixes 1, 2, 4 (as changed), 5 b, 5 c
+    and 13 yes; the rest still to go through. Nothing is built yet.
 - **Branches not merged:** `timing-audit-2` (desktop/AUDIT-timing.md, the
   timing audit done again, for kr37's review; and tests/timing/),
   `timing-audit` (the first report, of 28 Nov, which the second replaces;
@@ -65,10 +65,9 @@ Agreed work. kr37 orders and numbers these.
 
 - **Put build 96m on the home page:** Actions → "Desktop app on the home
   page" → build 96m. Until then the main-channel app plays MP3s as before.
-- To decide: the rest of the timing audit's fixes. Waiting for a yes or
-  no: Send feedback's changed fix (4); the page no longer fetching
-  `help.json` (5 b); the start not waiting for a download (5 c). Not yet
-  gone through: 3, 5 a and e, 6 to 12, 14, 15.
+- To decide: the rest of the timing audit's fixes: 3, 5 a and e, 6 to 12,
+  14, 15. (Decided, 1 Dec, and ready to build: 1, 2, 4 as changed, 5 b,
+  5 c, 13.)
   [desktop/AUDIT-timing.md on `timing-audit-2`, "Decisions" and "The
   fixes, in order"]
 - To try, Chrome: Find a library folder… on a folder whose library has the
