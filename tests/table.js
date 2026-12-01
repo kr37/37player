@@ -89,8 +89,8 @@ const bytes = s=>{ const m = /([\d.,]+)\s*(B|KB|MB|GB)/.exec(s); if(!m) return 0
   ok(new RegExp(n + ' tracks').test(dlg), 'Delete asks about the selected tracks: ' + JSON.stringify(dlg.slice(0, 60)));
   await clickText(p, '.modal button', '^Cancel$'); await sleep(300);
   ok(await p.evaluate(()=> window.__dbg.getRoot().library.length) === n, 'Cancel deletes nothing');
-  // Double-click plays in the preview panel
-  await p.click(`#libTableWrap tr.lt-row[data-id="${all[1]}"] td.c-name`, {clickCount: 2}); await sleep(250); // these tracks last a second: soon the preview moves on
+  // Double-click plays in the preview panel ({count: 2}: Puppeteer's clickCount is now only the events' detail, one click)
+  await p.click(`#libTableWrap tr.lt-row[data-id="${all[1]}"] td.c-name`, {count: 2}); await sleep(250); // these tracks last a second: soon the preview moves on
   ok(await p.evaluate((id)=> document.querySelector(`#libTableWrap tr.lt-row[data-id="${id}"]`).classList.contains('previewing'), all[1]), 'a double-click plays it in the Library\'s own player');
   // ✎ edits
   await p.click(`#libTableWrap tr.lt-row[data-id="${all[1]}"] td.c-name`); await sleep(450); // just it

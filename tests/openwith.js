@@ -38,8 +38,9 @@ async function finishImport(p){
   await p.screenshot({path: 'shots/openwith-ask.png'});
   const before = await p.evaluate(()=> window.__dbg.getRoot().library.length);
   // Play it now
-  await clickText(p, '.modal button', '^Play it now$'); await sleep(1500);
-  const st = await p.evaluate(()=>{ const a = document.getElementById('openedAudio'); return a ? {paused: a.paused, t: a.currentTime, name: document.getElementById('openPlayingName').textContent} : null; });
+  await clickText(p, '.modal button', '^Play it now$');
+  let st = null;
+  for(let k = 0; k < 25; k++){ await sleep(200); st = await p.evaluate(()=>{ const a = document.getElementById('openedAudio'); return a ? {paused: a.paused, t: a.currentTime, name: document.getElementById('openPlayingName').textContent} : null; }); if(st && !st.paused && st.t > 0) break; } // up to 5 s (WebKit's test browser can take a while to start)
   ok(st && !st.paused && st.t > 0 && st.name === 'Opened talk.mp3', 'Play it now plays it: ' + JSON.stringify(st));
   ok(await p.evaluate(()=> window.__dbg.getRoot().library.length) === before, 'and the library stays as it was');
   await p.screenshot({path: 'shots/openwith-play.png'});

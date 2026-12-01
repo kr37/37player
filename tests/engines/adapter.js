@@ -53,7 +53,7 @@ class Page {
   $(sel){ return this.p.$(sel).then(x=> x && new Element(x)); }
   $$(sel){ return this.p.$$(sel).then(xs=> xs.map(x=> new Element(x))); }
   // A double click as Puppeteer gives it: a dblclick event too.
-  click(sel, o){ return o && o.clickCount === 2 ? this.p.dblclick(sel, {...o, clickCount: undefined}) : this.p.click(sel, o); }
+  click(sel, o){ return o && (o.clickCount === 2 || o.count === 2) ? this.p.dblclick(sel, {...o, clickCount: undefined, count: undefined}) : this.p.click(sel, o); }
   hover(sel){ return this.p.hover(sel); }
   select(sel, ...values){ return this.p.selectOption(sel, values); }
   $eval(sel, fn, ...args){ return this.p.$eval(sel, asFnOn(fn, args)); }

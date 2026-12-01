@@ -28,19 +28,22 @@ async function open(b){
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
   // 1. Paused in Playing, no engine yet; the first click hooks it in.
   let p = await open(b);
-  await p.evaluate(()=>{ window.__dbg.setMode('playing'); window.__play('it'); }); await sleep(2500);
+  await p.evaluate(()=>{ window.__dbg.setMode('playing'); window.__play('it'); });
+  for(let k = 0; k < 40 && !((await p.evaluate(()=> window.__st().t)) > 1.5); k++) await sleep(200); // played a while (the engine may take its time: Firefox)
   await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(300);
+  const before = await p.evaluate(()=> ({st: window.__st(), log: window.__log().slice(-5)}));
   // A reload: Playing puts the track back, paused, where it was (as on the Mac mini).
   await p.evaluate(async()=>{ await window.__dbg.saveState(); }); await sleep(300);
   await p.reload({waitUntil:'load'}); await sleep(3000);
-  const pos = (await p.evaluate(()=> window.__st())).t;
+  const after = await p.evaluate(()=> ({st: window.__st(), log: window.__log().slice(-6)}));
+  const pos = after.st.t;
   let L = await p.evaluate(()=> window.__lvl());
   ok(!L.ctx && !L.routed, 'before any click: no engine, Playing not hooked in');
   await p.mouse.click(640, 5); await sleep(800);
   L = await p.evaluate(()=> window.__lvl());
   ok(L.ctx && L.routed, 'the first click starts the engine and hooks Playing in');
   const pos2 = (await p.evaluate(()=> window.__st())).t;
-  ok(Math.abs(pos2 - pos) < 0.3 && pos > 1, 'the paused track keeps its place (' + pos.toFixed(2) + ' → ' + pos2.toFixed(2) + ')');
+  ok(Math.abs(pos2 - pos) < 0.3 && pos > 1, 'the paused track keeps its place (' + pos.toFixed(2) + ' → ' + pos2.toFixed(2) + ')' + (Math.abs(pos2 - pos) < 0.3 && pos > 1 ? '' : ' ' + JSON.stringify({before, after})));
   // 2. Every player follows Playing's slider.
   await p.evaluate(()=> window.__vol.set(0.5)); await sleep(200);
   await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(400);
@@ -53,13 +56,14 @@ async function open(b){
   // 3. A play with no engine yet (as from a media key, not a click): held a
   // moment, the engine started, hooked in, then played: never unboosted.
   p = await open(b);
-  await p.evaluate(()=>{ window.__dbg.setMode('playing'); window.__play('it'); }); await sleep(2000);
+  await p.evaluate(()=>{ window.__dbg.setMode('playing'); window.__play('it'); });
+  for(let k = 0; k < 25 && (await p.evaluate(()=> window.__st().paused)); k++) await sleep(200); // up to the hold's 3 s (LEVEL_HOLD_MS) and a little
   L = await p.evaluate(()=> window.__lvl());
   { const st = await p.evaluate(()=> window.__st()); ok(L.ctx && L.routed && !st.paused, 'a play with no engine: the engine is started, Playing hooked in, and it plays' + (L.ctx && L.routed && !st.paused ? '' : ' (' + JSON.stringify({ctx: !!L.ctx, routed: L.routed, paused: st.paused, t: st.t, err: st.err, log: (await p.evaluate(()=> window.__log())).slice(-6)}) + ')')); }
   await p.close();
   // 3b. The engine can't start (a browser that wants a click): it waits, and says so.
   p = await open(b);
-  await p.evaluate(()=>{ window.__noLevelStart = true; window.__dbg.setMode('playing'); window.__play('it'); }); await sleep(2500);
+  await p.evaluate(()=>{ window.__noLevelStart = true; window.__dbg.setMode('playing'); window.__play('it'); }); await sleep(3600); // past the hold (LEVEL_HOLD_MS)
   L = await p.evaluate(()=> window.__lvl());
   const st3 = await p.evaluate(()=> window.__st().paused);
   ok(!L.routed && st3, 'no engine to be had: the quiet track stays paused rather than play unboosted (routed ' + L.routed + ', paused ' + st3 + ')');

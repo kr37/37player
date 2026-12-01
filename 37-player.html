@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.7.043">
+<meta name="app-version" content="2.8.011">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2962,10 +2962,10 @@ class FolderLibraryStore {
     catch(err){ if(!err || err.name !== "NotFoundError") throw err; }
     return names.map(n=> n.startsWith("/") ? n : store + "/" + n);
   }
-  async addOrphans(paths){
+  async addOrphans(paths, at){
     if(!paths.length) return;
-    const ledger = await this.readLedger(), now = Date.now();
-    paths.forEach(p=>{ if(!ledger[p]) ledger[p] = now; });
+    const ledger = await this.readLedger(), now = at || Date.now();
+    paths.forEach(p=>{ if(!ledger[p] || at) ledger[p] = now; });
     await writeWholeFile(this.own, "orphans.json", JSON.stringify(ledger));
   }
   async readLedger(){
@@ -2985,6 +2985,16 @@ class FolderLibraryStore {
         if(store === "state" && k === "root"){ gone = gone.concat(await this.removeRecord("state", WAVES_KEY)); this.wavesCache = null; } // the waveforms go with it
       }
       await this.addOrphans(gone);
+    });
+  }
+  // As del, its files onto the waiting list as already a day old, so the
+  // next tidy removes them (what Undo kept aside 36 hours: undoTrashPurge).
+  delOld(store, keys){
+    keys = Array.isArray(keys) ? keys : [keys];
+    return this.locked(async()=>{
+      let gone = [];
+      for(const k of keys) gone = gone.concat(await this.removeRecord(store, k));
+      await this.addOrphans(gone, Date.now() - FILES_GRACE_MS);
     });
   }
   // A record moved to a new key, its file left where it is: only its .json
@@ -3179,6 +3189,112 @@ class FolderLibraryStore {
     if(ph === undefined) this.recordings.delete(id); else this.recordings.set(id, ph);
   }
   forgetRecordings(){ this.recordings = null; this.recordingsGen = (this.recordingsGen || 0) + 1; }
+  // A track's recording already in this folder with nothing pointing at it
+  // (2.8.003): found by its name in audio/ (an older library's, or an
+  // import's: "<id>.<tag>.<ext>") or at its readable path ("music/Artist/
+  // Album/01 Title.mp3", or "… (2).mp3"), of exactly the size the shared
+  // library says. kr37's MacBook, 29 Nov 2026 (report 2026-11-29-211719-
+  // bc7517): a merge with a shared library its server had lost took 2,790
+  // tracks out of this library, their records with them, and left their
+  // recordings on disk; bringing the tracks back would have downloaded
+  // every one again (50 GB, over a phone's hotspot). look: a cache for one
+  // round ({audio: Map fk → names, dirs: Map path → Map lower-case name →
+  // name}). {kind: "blob", name} or {kind: "path", path}, or null.
+  async findRecording(id, size, ext, look){
+    if(!(size > 0)) return null;
+    await this.open();
+    const fk = fileKeyOf(id), sizeOf = async(dir, name)=>{ try{ return (await (await dir.getFileHandle(name)).getFile()).size; }catch(err){ return -1; } };
+    const audio = await this.sub("audio");
+    if(!look.audio){
+      look.audio = new Map();
+      for await (const [name, h] of audio.entries()){
+        if(h.kind !== "file" || /\.json$/.test(name) || /\.(tmp|p37part)$/.test(name) || name.includes(".p37tmp-")) continue;
+        const k = name.split(".")[0];
+        if(!look.audio.has(k)) look.audio.set(k, []);
+        look.audio.get(k).push(name);
+      }
+    }
+    for(const name of look.audio.get(fk) || []) if(await sizeOf(audio, name) === size) return {kind: "blob", name};
+    const base = this.opts.recordingPath ? this.opts.recordingPath(id) : null;
+    if(!base) return null;
+    const parts = base.split("/"), stem = parts.pop(), dirPath = parts.join("/");
+    if(!look.dirs) look.dirs = new Map();
+    let names = look.dirs.get(dirPath);
+    if(names === undefined){
+      names = null;
+      const at = await this.pathDir(dirPath + "/x", false);
+      if(at){ names = new Map(); for await (const [name, h] of at.dir.entries()) if(h.kind === "file") names.set(name.toLowerCase(), name); names.dir = at.dir; }
+      look.dirs.set(dirPath, names);
+    }
+    if(!names) return null;
+    const exts = [ext, ".mp3", ".m4a", ".mp4", ".aac", ".wav", ".flac", ".ogg", ".oga", ".opus", ".webm", ".aif", ".aiff", ".wma"].filter((x, i, a)=> x && a.indexOf(x) === i);
+    for(let n = 1; n <= 6; n++) for(const e of exts){
+      const name = names.get((stem + (n > 1 ? " (" + n + ")" : "") + e).toLowerCase());
+      if(name && await sizeOf(names.dir, name) === size) return {kind: "path", path: dirPath + "/" + name};
+    }
+    return null;
+  }
+  // Why findRecording didn't find a recording (2.8.010; kr37's MacBook, 30
+  // Nov 2026: about 1,400 recordings downloading over a 1 Mbps hotspot that
+  // he expects are on its disk). Asked after findRecording, with the same
+  // look (its listings are there already). {why, detail}: "audio-size" (in
+  // audio/ by its ID, another size), "no-path", "no-folder" (with the
+  // nearest folder there is), "size" (that name, another size), "name"
+  // (that size, another name), "absent" (neither: how many files there).
+  async whyMissing(id, size, ext, look){
+    const fk = fileKeyOf(id), inAudio = (look.audio && look.audio.get(fk)) || [];
+    if(inAudio.length) return {why: "audio-size", detail: "audio/" + inAudio.join(", ")};
+    const base = this.opts.recordingPath ? this.opts.recordingPath(id) : null;
+    if(!base) return {why: "no-path", detail: ""};
+    const parts = base.split("/"), stem = parts.pop(), dirPath = parts.join("/");
+    const names = look.dirs && look.dirs.get(dirPath);
+    if(!names){
+      let up = parts.slice();
+      while(up.length > 1){ up.pop(); if(await this.pathDir(up.join("/") + "/x", false).catch(()=> null)) break; }
+      return {why: "no-folder", detail: dirPath + " (there is " + up.join("/") + ")"};
+    }
+    if(!names.sizes) names.sizes = new Map();
+    const sizeOf = async name=>{ if(!names.sizes.has(name)){ let n = -1; try{ n = (await (await names.dir.getFileHandle(name)).getFile()).size; }catch(err){} names.sizes.set(name, n); } return names.sizes.get(name); };
+    const s0 = stem.toLowerCase(), named = lower=> lower.startsWith(s0) && /^( \(\d+\))?\.[a-z0-9]+$/.test(lower.slice(s0.length));
+    for(const [lower, name] of names) if(named(lower) && await sizeOf(name) !== size) return {why: "size", detail: dirPath + "/" + name + ", " + fmtBytes(await sizeOf(name)) + " (" + size + " bytes wanted, " + (await sizeOf(name)) + " there)"};
+    for(const [, name] of names) if(await sizeOf(name) === size) return {why: "name", detail: dirPath + "/" + name};
+    return {why: "absent", detail: dirPath + " (" + names.size + " files)"};
+  }
+  // A track's artwork with nothing pointing at it (2.8.004; after the loss
+  // of 29 Nov every track's artwork was queued to download): in artwork/ by
+  // its ID ("<id>.<tag>.<ext>"); of several, the newest. {kind: "blob",
+  // name, size, type} or null. look: as findRecording's.
+  async findArtwork(id, look){
+    await this.open();
+    const dir = await this.sub("artwork");
+    if(!look.art){
+      look.art = new Map();
+      for await (const [name, h] of dir.entries()){
+        if(h.kind !== "file" || /\.json$/.test(name) || /\.(tmp|p37part)$/.test(name) || name.includes(".p37tmp-")) continue;
+        const k = name.split(".")[0];
+        if(!look.art.has(k)) look.art.set(k, []);
+        look.art.get(k).push(name);
+      }
+    }
+    let best = null;
+    for(const name of look.art.get(fileKeyOf(id)) || []){
+      try{ const f = await (await dir.getFileHandle(name)).getFile(); if(f.size && (!best || f.lastModified > best.at)) best = {kind: "blob", name, size: f.size, at: f.lastModified, type: ({jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", bmp: "image/bmp"})[(name.split(".").pop() || "").toLowerCase()] || ""}; }catch(err){}
+    }
+    return best;
+  }
+  // Points a track's record (audio or artwork) at a file findRecording or
+  // findArtwork found, without copying it, and takes it off the waiting list.
+  linkRecording(id, found, type, size, store){
+    store = store || "audio";
+    return this.locked(async()=>{
+      const blob = found.kind === "blob" ? {$blob: found.name, type: type || "", size} : {$path: found.path, type: type || "", size};
+      await writeWholeFile(await this.sub(store), fileKeyOf(id) + ".json", JSON.stringify({id, blob}));
+      if(store === "audio"){ this.noteRecording(id, blob); this.places = null; }
+      const ledger = await this.readLedger(), k = found.kind === "blob" ? store + "/" + found.name : "/" + found.path;
+      const hit = Object.keys(ledger).find(x=> x.toLowerCase() === k.toLowerCase());
+      if(hit){ delete ledger[hit]; await writeWholeFile(this.own, "orphans.json", JSON.stringify(ledger)); }
+    });
+  }
   // Keeps a set of text files under `prefix` (playlists/) as given: writes
   // the ones that changed, removes the ones it wrote before that aren't in
   // the set any more (and folders left empty). Only files it wrote itself
@@ -4473,7 +4589,23 @@ function desktopHttpUrlFor(blob){
   const base = desktopFilesHttp();
   if(!base || !blob) return "";
   const at = isDiskBlob(blob) ? (blob.whole ? {root: blob.p37root, path: blob.p37path} : null) : blob.p37at;
-  return at && at.root && at.path ? base + "/" + [at.root].concat(String(at.path).split("/")).map(encodeURIComponent).join("/") : "";
+  return at && at.root && at.path ? noteShellUrl(desktopHttpUrlOf(at.root, at.path), at.root, at.path, "", true) : "";
+}
+function desktopHttpUrlOf(root, path){ return desktopFilesHttp() + "/" + [root].concat(String(path).split("/")).map(encodeURIComponent).join("/"); }
+// The file each address from the desktop app names, and how the address was
+// made (playerSourceFor asks the shell about the file, and makes the
+// address again with a tail, 2.8.000). Kept for the last 500 addresses.
+const shellUrlFile = new Map();
+function noteShellUrl(url, root, path, tail, http){
+  if(typeof url !== "string") return url;
+  shellUrlFile.delete(url); shellUrlFile.set(url, {root, path, tail, http});
+  if(shellUrlFile.size > 500) shellUrlFile.delete(shellUrlFile.keys().next().value);
+  return url;
+}
+// The address p37lib serves a library's file at (path may end in a tail the shell takes off).
+async function shellFileUrl(root, path){
+  if(window.__p37FileUrl) return window.__p37FileUrl(root, path); // the tests' stand-in shell
+  return window.__TAURI__.core.convertFileSrc(root + "/" + path, "p37lib");
 }
 // (Such an address names the file's place, which a rename changes: not kept between plays.)
 function isDesktopHttpUrl(url){ const base = desktopFilesHttp(); return !!base && typeof url === "string" && url.startsWith(base + "/"); }
@@ -4501,8 +4633,7 @@ async function audioObjectUrl(blob, filenameHint){
   if(isDiskBlob(blob) && !blob.whole) blob = await realBlob(blob); // a part of a file: its own bytes
   if(isDiskBlob(blob)){
     const tail = await playbackTypeTail(blob);
-    if(window.__p37FileUrl) return window.__p37FileUrl(blob.p37root, blob.p37path + tail); // the tests' stand-in shell
-    return window.__TAURI__.core.convertFileSrc(blob.p37root + "/" + blob.p37path + tail, "p37lib");
+    return noteShellUrl(await shellFileUrl(blob.p37root, blob.p37path + tail), blob.p37root, blob.p37path, tail, false);
   }
   return URL.createObjectURL(await typedAudioBlob(blob, filenameHint));
 }
@@ -5599,11 +5730,12 @@ const STRINGS = {
     "undoFileAudio": "audio replaced",
     "undoFileArt": "artwork changed",
     "histThisDevice": "This device",
+    "undoFromShared": "from the shared library",
     "histStepsLabel": "This device, not yet synced",
     "histVersionsLabel": "Versions of the shared library",
     "histBeforeSteps": "Before these changes",
     "histSubtitleLocal": "“{name}”, the changes Undo has kept on this device",
-    "histOlderLocal": "Undo keeps the last {n} changes.",
+    "histOlderLocal": "Undo keeps the changes of the last 36 hours.",
     "histNoSteps": "Nothing to undo yet. Changes made on this device will be listed here.",
     "histOfflineNote": "The shared library can't be reached, so its versions aren't listed.",
     "histRbNowNoteLocal": "What this device has now.",
@@ -5822,6 +5954,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}” was moved to the Recycle Bin.",
     "sdLaterBtn": "Decide later (it won’t sync until then)",
     "sdHeldIndicator": "Not syncing",
+    "brakeTitle": "Remove {what} here too?",
+    "brakeBody": "The shared library “{lib}” no longer has {what} that this device has: version {version}{who} took them away. A sync never removes this many without asking, in case something went wrong rather than someone tidying up.",
+    "brakeWho": ", saved by “{device}” ({time}),",
+    "brakeNames": "Among them: {names}.",
+    "brakeUndoNote": "If you remove them, Undo can bring them back, whole, for 36 hours.",
+    "brakeCantKeepPartial": "This device holds only part of the shared library, so it can’t put them back itself. If they went by mistake, put them back with Undo or History on a device that holds all of it; this one then carries on by itself.",
+    "brakeCantKeepReceive": "This device only receives, so it can’t put them back itself. If they went by mistake, put them back with Undo or History on a device that sends its changes; this one then carries on by itself.",
+    "brakeKeepBtn": "Keep them, and put them back in the shared library",
+    "brakeRemoveBtn": "Remove them here too",
+    "brakeStatus": "Not syncing: version {version} of the shared library would remove {what} from this device. Press Sync now to choose.",
+    "brakeAnd": "{a} and {b}",
     "sharedJoinBtn": "Join",
     "sharedJoining": "Connecting…",
     "sharedJoiningNamed": "Joining “{name}”…",
@@ -5936,6 +6079,17 @@ const STRINGS = {
     "tidyDone": "Freed {size}.",
     "tidyFailed": "Stopped: {error}",
     "sharedFailServer": "The shared library's server answered with an error ({code}). It will try again.",
+    "sharedFailWentBack": "The shared library's server says its newest version is {to}, but this device already had {from}: something is wrong on the server. Nothing was synced, and nothing here was changed. It will try again.",
+    "sharedFailWentBackDrive": "Google Drive shows version {to} as the shared library’s newest, but this device already had {from}. Some of the library’s files may be in Drive’s trash (restore them from there), or Drive may not be listing them all just now. Nothing was synced, and nothing here was changed. It will try again.",
+    "sharedFailDriveNoVersions": "Google Drive lists no versions of this shared library, though it has recordings, so nothing was synced (a new library would have neither). Drive may not be listing them just now (it will try again), or they may be in Drive’s trash (restore them from there). If they were deleted for good, a device that had synced this library can put its own library up.",
+    "wbTitle": "The shared library has gone back",
+    "wbBody": "The shared library “{lib}” now has version {to} as its newest, but this device had already synced version {from}: the versions after {to} are gone from it. Until that’s put right, a device that had a later version doesn’t sync, so nothing on it is lost or written over.",
+    "wbDrive": "If someone put the library’s files in Google Drive’s trash, restore them from there instead: then everything is as it was.",
+    "wbPutUp": "This device can put its own library up as the newest version: everything it has now (version {from}, and any changes made here since) goes up, with its recordings, and the other devices carry on from it by themselves. What the shared library has now (version {to}) is replaced; it stays in History. Do this on the device that synced last.",
+    "wbCantReceive": "This device only receives, so it can’t put its library up. Do that on a device that sends its changes and holds all of the shared library, ideally the one that synced last; this one then carries on by itself.",
+    "wbCantPartial": "This device holds only part of the shared library, so it can’t put its library up. Do that on a device that holds all of it, ideally the one that synced last; this one then carries on by itself.",
+    "wbPutUpBtn": "Put this device’s library up as the newest",
+    "tidyListShort": "Google Drive lists version {seen} as the newest, but this device has already seen version {known}: Drive’s list looks incomplete just now, so nothing was deleted. Try again later.",
     "sharedFailOther": "Syncing failed here ({error}). It will try again.",
     "sharedConflictNote": "Changed on two devices at once — both versions kept: {names}",
     "sharedSyncNowBtn": "Sync now",
@@ -7784,11 +7938,12 @@ const STRINGS = {
     "undoFileAudio": "audio reemplazado",
     "undoFileArt": "carátula cambiada",
     "histThisDevice": "Este dispositivo",
+    "undoFromShared": "de la biblioteca compartida",
     "histStepsLabel": "Este dispositivo, aún sin sincronizar",
     "histVersionsLabel": "Versiones de la biblioteca compartida",
     "histBeforeSteps": "Antes de estos cambios",
     "histSubtitleLocal": "«{name}», los cambios que Deshacer ha guardado en este dispositivo",
-    "histOlderLocal": "Deshacer guarda los últimos {n} cambios.",
+    "histOlderLocal": "Deshacer guarda los cambios de las últimas 36 horas.",
     "histNoSteps": "Aún no hay nada que deshacer. Los cambios hechos en este dispositivo aparecerán aquí.",
     "histOfflineNote": "No se puede acceder a la biblioteca compartida, así que sus versiones no aparecen.",
     "histRbNowNoteLocal": "Lo que este dispositivo tiene ahora.",
@@ -8007,6 +8162,17 @@ const STRINGS = {
     "libTrashDoneWin": "«{name}» se movió a la Papelera de reciclaje.",
     "sdLaterBtn": "Decidir más tarde (no se sincroniza hasta entonces)",
     "sdHeldIndicator": "Sin sincronizar",
+    "brakeTitle": "¿Quitar {what} también aquí?",
+    "brakeBody": "La biblioteca compartida «{lib}» ya no tiene {what} que este dispositivo sí tiene: los quitó la versión {version}{who}. Una sincronización nunca quita tantos sin preguntar, por si algo salió mal y no es que alguien esté ordenando.",
+    "brakeWho": ", guardada por «{device}» ({time}),",
+    "brakeNames": "Entre ellos: {names}.",
+    "brakeUndoNote": "Si los quitas, Deshacer puede devolverlos, completos, durante 36 horas.",
+    "brakeCantKeepPartial": "Este dispositivo tiene solo una parte de la biblioteca compartida, así que no puede devolverlos por sí mismo. Si se fueron por error, devuélvelos con Deshacer o Historial en un dispositivo que la tenga entera; después este sigue solo.",
+    "brakeCantKeepReceive": "Este dispositivo solo recibe, así que no puede devolverlos por sí mismo. Si se fueron por error, devuélvelos con Deshacer o Historial en un dispositivo que envíe sus cambios; después este sigue solo.",
+    "brakeKeepBtn": "Conservarlos y devolverlos a la biblioteca compartida",
+    "brakeRemoveBtn": "Quitarlos también aquí",
+    "brakeStatus": "Sin sincronizar: la versión {version} de la biblioteca compartida quitaría {what} de este dispositivo. Pulsa Sincronizar ahora para elegir.",
+    "brakeAnd": "{a} y {b}",
     "sharedJoinBtn": "Unirse",
     "sharedJoining": "Conectando…",
     "sharedJoiningNamed": "Uniéndose a «{name}»…",
@@ -8121,6 +8287,17 @@ const STRINGS = {
     "tidyDone": "Liberado: {size}.",
     "tidyFailed": "Detenido: {error}",
     "sharedFailServer": "El servidor de la biblioteca compartida respondió con un error ({code}). Se volverá a intentar.",
+    "sharedFailWentBack": "El servidor de la biblioteca compartida dice que su versión más reciente es {to}, pero este dispositivo ya tenía la {from}: algo va mal en el servidor. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
+    "sharedFailWentBackDrive": "Google Drive muestra la versión {to} como la más reciente de la biblioteca compartida, pero este dispositivo ya tenía la {from}. Puede que algunos archivos de la biblioteca estén en la papelera de Drive (restáuralos desde allí), o que Drive no los esté mostrando todos ahora mismo. No se sincronizó nada y aquí no se cambió nada. Se volverá a intentar.",
+    "sharedFailDriveNoVersions": "Google Drive no muestra ninguna versión de esta biblioteca compartida, aunque tiene grabaciones, así que no se sincronizó nada (una biblioteca nueva no tendría ni lo uno ni lo otro). Puede que Drive no las esté mostrando ahora mismo (se volverá a intentar) o que estén en la papelera de Drive (restáuralas desde allí). Si se borraron definitivamente, un dispositivo que ya había sincronizado esta biblioteca puede subir la suya.",
+    "wbTitle": "La biblioteca compartida ha retrocedido",
+    "wbBody": "La biblioteca compartida «{lib}» tiene ahora la versión {to} como la más reciente, pero este dispositivo ya había sincronizado la {from}: las versiones posteriores a la {to} ya no están. Hasta que se arregle, un dispositivo que tenía una versión posterior no sincroniza, así que no pierde nada ni se sobrescribe nada en él.",
+    "wbDrive": "Si alguien puso los archivos de la biblioteca en la papelera de Google Drive, restáuralos desde allí: así todo queda como estaba.",
+    "wbPutUp": "Este dispositivo puede subir su propia biblioteca como la versión más reciente: todo lo que tiene ahora (la versión {from} y los cambios hechos aquí desde entonces) se sube, con sus grabaciones, y los demás dispositivos siguen a partir de ella por sí solos. Lo que la biblioteca compartida tiene ahora (la versión {to}) se reemplaza; queda en el Historial. Hazlo en el dispositivo que sincronizó por última vez.",
+    "wbCantReceive": "Este dispositivo solo recibe, así que no puede subir su biblioteca. Hazlo en un dispositivo que envíe sus cambios y tenga toda la biblioteca compartida, mejor el que sincronizó por última vez; después este sigue solo.",
+    "wbCantPartial": "Este dispositivo tiene solo una parte de la biblioteca compartida, así que no puede subir su biblioteca. Hazlo en un dispositivo que la tenga entera, mejor el que sincronizó por última vez; después este sigue solo.",
+    "wbPutUpBtn": "Subir la biblioteca de este dispositivo como la más reciente",
+    "tidyListShort": "Google Drive muestra la versión {seen} como la más reciente, pero este dispositivo ya ha visto la {known}: la lista de Drive parece incompleta ahora mismo, así que no se borró nada. Inténtalo más tarde.",
     "sharedFailOther": "La sincronización falló aquí ({error}). Se volverá a intentar.",
     "sharedConflictNote": "Cambiado en dos dispositivos a la vez — se conservan ambas versiones: {names}",
     "sharedSyncNowBtn": "Sincronizar ahora",
@@ -9968,11 +10145,12 @@ const STRINGS = {
     "undoFileAudio": "audio remplacé",
     "undoFileArt": "pochette modifiée",
     "histThisDevice": "Cet appareil",
+    "undoFromShared": "de la bibliothèque partagée",
     "histStepsLabel": "Cet appareil, pas encore synchronisé",
     "histVersionsLabel": "Versions de la bibliothèque partagée",
     "histBeforeSteps": "Avant ces modifications",
     "histSubtitleLocal": "« {name} », les modifications qu'Annuler a gardées sur cet appareil",
-    "histOlderLocal": "Annuler garde les {n} dernières modifications.",
+    "histOlderLocal": "Annuler garde les modifications des 36 dernières heures.",
     "histNoSteps": "Rien à annuler pour l'instant. Les modifications faites sur cet appareil apparaîtront ici.",
     "histOfflineNote": "La bibliothèque partagée est inaccessible : ses versions ne sont pas affichées.",
     "histRbNowNoteLocal": "Ce que cet appareil contient maintenant.",
@@ -10191,6 +10369,17 @@ const STRINGS = {
     "libTrashDoneWin": "« {name} » a été mis à la Corbeille.",
     "sdLaterBtn": "Décider plus tard (pas de synchronisation d’ici là)",
     "sdHeldIndicator": "Pas de synchronisation",
+    "brakeTitle": "Retirer {what} ici aussi ?",
+    "brakeBody": "La bibliothèque partagée « {lib} » n’a plus {what} que cet appareil possède : la version {version}{who} les a retirés. Une synchronisation n’en retire jamais autant sans demander, au cas où quelque chose aurait mal tourné plutôt que quelqu’un fasse du rangement.",
+    "brakeWho": ", enregistrée par « {device} » ({time}),",
+    "brakeNames": "Parmi eux : {names}.",
+    "brakeUndoNote": "Si vous les retirez, Annuler peut les ramener, entiers, pendant 36 heures.",
+    "brakeCantKeepPartial": "Cet appareil ne contient qu’une partie de la bibliothèque partagée : il ne peut pas les remettre lui-même. S’ils sont partis par erreur, remettez-les avec Annuler ou l’Historique sur un appareil qui la contient en entier ; celui-ci reprend ensuite tout seul.",
+    "brakeCantKeepReceive": "Cet appareil ne fait que recevoir : il ne peut pas les remettre lui-même. S’ils sont partis par erreur, remettez-les avec Annuler ou l’Historique sur un appareil qui envoie ses modifications ; celui-ci reprend ensuite tout seul.",
+    "brakeKeepBtn": "Les garder et les remettre dans la bibliothèque partagée",
+    "brakeRemoveBtn": "Les retirer ici aussi",
+    "brakeStatus": "Pas de synchronisation : la version {version} de la bibliothèque partagée retirerait {what} de cet appareil. Appuyez sur Synchroniser pour choisir.",
+    "brakeAnd": "{a} et {b}",
     "sharedJoinBtn": "Rejoindre",
     "sharedJoining": "Connexion…",
     "sharedJoiningNamed": "Connexion à « {name} »…",
@@ -10305,6 +10494,17 @@ const STRINGS = {
     "tidyDone": "{size} libérés.",
     "tidyFailed": "Arrêté : {error}",
     "sharedFailServer": "Le serveur de la bibliothèque partagée a répondu par une erreur ({code}). Un nouvel essai suivra.",
+    "sharedFailWentBack": "Le serveur de la bibliothèque partagée dit que sa version la plus récente est la {to}, mais cet appareil avait déjà la {from} : quelque chose ne va pas sur le serveur. Rien n'a été synchronisé et rien n'a été changé ici. Un nouvel essai suivra.",
+    "sharedFailWentBackDrive": "Google Drive indique la version {to} comme la plus récente de la bibliothèque partagée, mais cet appareil avait déjà la {from}. Certains fichiers de la bibliothèque sont peut-être dans la corbeille de Drive (restaurez-les depuis là), ou Drive ne les liste pas tous en ce moment. Rien n’a été synchronisé et rien n’a changé ici. Nouvel essai plus tard.",
+    "sharedFailDriveNoVersions": "Google Drive n’indique aucune version de cette bibliothèque partagée, alors qu’elle a des enregistrements : rien n’a été synchronisé (une nouvelle bibliothèque n’aurait ni l’un ni l’autre). Drive ne les liste peut-être pas en ce moment (nouvel essai plus tard), ou elles sont dans la corbeille de Drive (restaurez-les depuis là). Si elles ont été supprimées définitivement, un appareil qui avait synchronisé cette bibliothèque peut mettre la sienne en ligne.",
+    "wbTitle": "La bibliothèque partagée est revenue en arrière",
+    "wbBody": "La bibliothèque partagée « {lib} » a maintenant la version {to} comme plus récente, mais cet appareil avait déjà synchronisé la version {from} : les versions après la {to} ont disparu. Tant que ce n’est pas réglé, un appareil qui avait une version plus récente ne synchronise pas : rien n’y est perdu ni écrasé.",
+    "wbDrive": "Si quelqu’un a mis les fichiers de la bibliothèque dans la corbeille de Google Drive, restaurez-les plutôt depuis là : tout redevient comme avant.",
+    "wbPutUp": "Cet appareil peut mettre sa propre bibliothèque en ligne comme version la plus récente : tout ce qu’il a maintenant (la version {from} et les modifications faites ici depuis) est envoyé, avec ses enregistrements, et les autres appareils repartent de là tout seuls. Ce que la bibliothèque partagée a maintenant (la version {to}) est remplacé ; il reste dans l’Historique. Faites-le sur l’appareil qui a synchronisé en dernier.",
+    "wbCantReceive": "Cet appareil ne fait que recevoir : il ne peut pas mettre sa bibliothèque en ligne. Faites-le sur un appareil qui envoie ses modifications et contient toute la bibliothèque partagée, de préférence celui qui a synchronisé en dernier ; celui-ci reprend ensuite tout seul.",
+    "wbCantPartial": "Cet appareil ne contient qu’une partie de la bibliothèque partagée : il ne peut pas mettre sa bibliothèque en ligne. Faites-le sur un appareil qui la contient en entier, de préférence celui qui a synchronisé en dernier ; celui-ci reprend ensuite tout seul.",
+    "wbPutUpBtn": "Mettre la bibliothèque de cet appareil comme la plus récente",
+    "tidyListShort": "Google Drive indique la version {seen} comme la plus récente, mais cet appareil a déjà vu la {known} : la liste de Drive semble incomplète en ce moment, donc rien n’a été supprimé. Réessayez plus tard.",
     "sharedFailOther": "La synchronisation a échoué ici ({error}). Un nouvel essai suivra.",
     "sharedConflictNote": "Modifié sur deux appareils à la fois — les deux versions sont gardées : {names}",
     "sharedSyncNowBtn": "Synchroniser",
@@ -12152,11 +12352,12 @@ const STRINGS = {
     "undoFileAudio": "áudio substituído",
     "undoFileArt": "capa alterada",
     "histThisDevice": "Este dispositivo",
+    "undoFromShared": "da biblioteca compartilhada",
     "histStepsLabel": "Este dispositivo, ainda não sincronizado",
     "histVersionsLabel": "Versões da biblioteca compartilhada",
     "histBeforeSteps": "Antes destas alterações",
     "histSubtitleLocal": "“{name}”, as alterações que o Desfazer guardou neste dispositivo",
-    "histOlderLocal": "O Desfazer guarda as últimas {n} alterações.",
+    "histOlderLocal": "O Desfazer guarda as alterações das últimas 36 horas.",
     "histNoSteps": "Ainda não há nada para desfazer. As alterações feitas neste dispositivo aparecerão aqui.",
     "histOfflineNote": "Não foi possível acessar a biblioteca compartilhada, por isso suas versões não aparecem.",
     "histRbNowNoteLocal": "O que este dispositivo tem agora.",
@@ -12375,6 +12576,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}” foi movida para a Lixeira.",
     "sdLaterBtn": "Decidir mais tarde (não sincroniza até lá)",
     "sdHeldIndicator": "Sem sincronizar",
+    "brakeTitle": "Remover {what} aqui também?",
+    "brakeBody": "A biblioteca compartilhada “{lib}” não tem mais {what} que este dispositivo tem: a versão {version}{who} os removeu. Uma sincronização nunca remove tantos sem perguntar, caso algo tenha dado errado em vez de alguém estar arrumando.",
+    "brakeWho": ", salva por “{device}” ({time}),",
+    "brakeNames": "Entre eles: {names}.",
+    "brakeUndoNote": "Se você os remover, Desfazer pode trazê-los de volta, inteiros, por 36 horas.",
+    "brakeCantKeepPartial": "Este dispositivo guarda só uma parte da biblioteca compartilhada, então não pode devolvê-los sozinho. Se saíram por engano, devolva-os com Desfazer ou Histórico num dispositivo que a tenha inteira; depois este continua sozinho.",
+    "brakeCantKeepReceive": "Este dispositivo só recebe, então não pode devolvê-los sozinho. Se saíram por engano, devolva-os com Desfazer ou Histórico num dispositivo que envia suas mudanças; depois este continua sozinho.",
+    "brakeKeepBtn": "Mantê-los e devolvê-los à biblioteca compartilhada",
+    "brakeRemoveBtn": "Removê-los aqui também",
+    "brakeStatus": "Sem sincronizar: a versão {version} da biblioteca compartilhada removeria {what} deste dispositivo. Toque em Sincronizar agora para escolher.",
+    "brakeAnd": "{a} e {b}",
     "sharedJoinBtn": "Aderir",
     "sharedJoining": "A ligar…",
     "sharedJoiningNamed": "Entrando em “{name}”…",
@@ -12489,6 +12701,17 @@ const STRINGS = {
     "tidyDone": "{size} liberados.",
     "tidyFailed": "Parado: {error}",
     "sharedFailServer": "O servidor da biblioteca compartilhada respondeu com um erro ({code}). Haverá nova tentativa.",
+    "sharedFailWentBack": "O servidor da biblioteca compartilhada diz que a versão mais recente é a {to}, mas este dispositivo já tinha a {from}: algo está errado no servidor. Nada foi sincronizado e nada foi alterado aqui. Haverá nova tentativa.",
+    "sharedFailWentBackDrive": "O Google Drive mostra a versão {to} como a mais recente da biblioteca compartilhada, mas este dispositivo já tinha a {from}. Alguns arquivos da biblioteca podem estar na lixeira do Drive (restaure-os de lá), ou o Drive pode não estar listando todos agora. Nada foi sincronizado e nada mudou aqui. Vai tentar de novo.",
+    "sharedFailDriveNoVersions": "O Google Drive não mostra nenhuma versão desta biblioteca compartilhada, embora ela tenha gravações, então nada foi sincronizado (uma biblioteca nova não teria nenhum dos dois). Talvez o Drive não as esteja listando agora (vai tentar de novo), ou estejam na lixeira do Drive (restaure-as de lá). Se foram apagadas de vez, um dispositivo que já tinha sincronizado esta biblioteca pode enviar a sua.",
+    "wbTitle": "A biblioteca compartilhada voltou atrás",
+    "wbBody": "A biblioteca compartilhada “{lib}” agora tem a versão {to} como a mais recente, mas este dispositivo já tinha sincronizado a {from}: as versões depois da {to} sumiram. Até isso ser resolvido, um dispositivo que tinha uma versão posterior não sincroniza, então nada nele se perde nem é sobrescrito.",
+    "wbDrive": "Se alguém colocou os arquivos da biblioteca na lixeira do Google Drive, restaure-os de lá: assim tudo fica como estava.",
+    "wbPutUp": "Este dispositivo pode enviar a própria biblioteca como a versão mais recente: tudo o que tem agora (a versão {from} e as mudanças feitas aqui desde então) é enviado, com as gravações, e os outros dispositivos continuam a partir dela sozinhos. O que a biblioteca compartilhada tem agora (a versão {to}) é substituído; fica no Histórico. Faça isso no dispositivo que sincronizou por último.",
+    "wbCantReceive": "Este dispositivo só recebe, então não pode enviar a sua biblioteca. Faça isso num dispositivo que envia suas mudanças e tem toda a biblioteca compartilhada, de preferência o que sincronizou por último; depois este continua sozinho.",
+    "wbCantPartial": "Este dispositivo guarda só uma parte da biblioteca compartilhada, então não pode enviar a sua biblioteca. Faça isso num dispositivo que a tenha inteira, de preferência o que sincronizou por último; depois este continua sozinho.",
+    "wbPutUpBtn": "Enviar a biblioteca deste dispositivo como a mais recente",
+    "tidyListShort": "O Google Drive mostra a versão {seen} como a mais recente, mas este dispositivo já viu a {known}: a lista do Drive parece incompleta agora, então nada foi apagado. Tente mais tarde.",
     "sharedFailOther": "A sincronização falhou aqui ({error}). Haverá nova tentativa.",
     "sharedConflictNote": "Alterado em dois dispositivos ao mesmo tempo — ambas as versões mantidas: {names}",
     "sharedSyncNowBtn": "Sincronizar agora",
@@ -14336,11 +14559,12 @@ const STRINGS = {
     "undoFileAudio": "Audio ersetzt",
     "undoFileArt": "Cover geändert",
     "histThisDevice": "Dieses Gerät",
+    "undoFromShared": "aus der gemeinsamen Bibliothek",
     "histStepsLabel": "Dieses Gerät, noch nicht synchronisiert",
     "histVersionsLabel": "Versionen der gemeinsamen Bibliothek",
     "histBeforeSteps": "Vor diesen Änderungen",
     "histSubtitleLocal": "„{name}“, die Änderungen, die Rückgängig auf diesem Gerät behalten hat",
-    "histOlderLocal": "Rückgängig behält die letzten {n} Änderungen.",
+    "histOlderLocal": "Rückgängig behält die Änderungen der letzten 36 Stunden.",
     "histNoSteps": "Noch nichts rückgängig zu machen. Änderungen auf diesem Gerät erscheinen hier.",
     "histOfflineNote": "Die gemeinsame Bibliothek ist nicht erreichbar, daher werden ihre Versionen nicht aufgeführt.",
     "histRbNowNoteLocal": "Was dieses Gerät jetzt enthält.",
@@ -14559,6 +14783,17 @@ const STRINGS = {
     "libTrashDoneWin": "„{name}“ liegt jetzt im Papierkorb.",
     "sdLaterBtn": "Später entscheiden (bis dahin keine Synchronisierung)",
     "sdHeldIndicator": "Keine Synchronisierung",
+    "brakeTitle": "{what} auch hier entfernen?",
+    "brakeBody": "In der gemeinsamen Bibliothek „{lib}“ fehlen jetzt {what}, die dieses Gerät noch hat: Version {version}{who} hat sie entfernt. Eine Synchronisierung entfernt nie so viele, ohne zu fragen – falls etwas schiefgegangen ist und nicht jemand aufräumt.",
+    "brakeWho": ", gespeichert von „{device}“ ({time}),",
+    "brakeNames": "Darunter: {names}.",
+    "brakeUndoNote": "Wenn Sie sie entfernen, kann Rückgängig sie 36 Stunden lang vollständig zurückholen.",
+    "brakeCantKeepPartial": "Dieses Gerät hat nur einen Teil der gemeinsamen Bibliothek und kann sie deshalb nicht selbst zurückbringen. Falls sie versehentlich verschwunden sind, holen Sie sie mit Rückgängig oder Verlauf auf einem Gerät zurück, das die ganze Bibliothek hat; dieses macht dann von selbst weiter.",
+    "brakeCantKeepReceive": "Dieses Gerät empfängt nur und kann sie deshalb nicht selbst zurückbringen. Falls sie versehentlich verschwunden sind, holen Sie sie mit Rückgängig oder Verlauf auf einem Gerät zurück, das seine Änderungen sendet; dieses macht dann von selbst weiter.",
+    "brakeKeepBtn": "Behalten und wieder in die gemeinsame Bibliothek stellen",
+    "brakeRemoveBtn": "Auch hier entfernen",
+    "brakeStatus": "Keine Synchronisierung: Version {version} der gemeinsamen Bibliothek würde {what} von diesem Gerät entfernen. „Jetzt abgleichen“ drücken, um zu wählen.",
+    "brakeAnd": "{a} und {b}",
     "sharedJoinBtn": "Beitreten",
     "sharedJoining": "Verbinde…",
     "sharedJoiningNamed": "„{name}“ wird beigetreten …",
@@ -14673,6 +14908,17 @@ const STRINGS = {
     "tidyDone": "{size} freigegeben.",
     "tidyFailed": "Abgebrochen: {error}",
     "sharedFailServer": "Der Server der gemeinsamen Bibliothek hat mit einem Fehler geantwortet ({code}). Es wird erneut versucht.",
+    "sharedFailWentBack": "Der Server der gemeinsamen Bibliothek nennt Version {to} als neueste, dieses Gerät hatte aber schon {from}: Auf dem Server stimmt etwas nicht. Nichts wurde abgeglichen, und hier wurde nichts geändert. Es wird erneut versucht.",
+    "sharedFailWentBackDrive": "Google Drive zeigt Version {to} als neueste der gemeinsamen Bibliothek, aber dieses Gerät hatte schon {from}. Vielleicht liegen Dateien der Bibliothek im Papierkorb von Drive (dort wiederherstellen), oder Drive listet gerade nicht alle auf. Nichts wurde synchronisiert, hier hat sich nichts geändert. Es wird erneut versucht.",
+    "sharedFailDriveNoVersions": "Google Drive zeigt keine Versionen dieser gemeinsamen Bibliothek, obwohl sie Aufnahmen hat; daher wurde nichts synchronisiert (eine neue Bibliothek hätte keins von beiden). Vielleicht listet Drive sie gerade nicht auf (es wird erneut versucht), oder sie liegen im Papierkorb von Drive (dort wiederherstellen). Wurden sie endgültig gelöscht, kann ein Gerät, das diese Bibliothek schon synchronisiert hatte, seine eigene Bibliothek hochladen.",
+    "wbTitle": "Die gemeinsame Bibliothek ist zurückgefallen",
+    "wbBody": "Die gemeinsame Bibliothek „{lib}“ hat jetzt Version {to} als neueste, aber dieses Gerät hatte schon Version {from} synchronisiert: Die Versionen nach {to} fehlen. Bis das behoben ist, synchronisiert ein Gerät mit einer späteren Version nicht, damit darauf nichts verloren geht oder überschrieben wird.",
+    "wbDrive": "Falls jemand die Dateien der Bibliothek in den Papierkorb von Google Drive gelegt hat, stellen Sie sie besser dort wieder her: Dann ist alles wie vorher.",
+    "wbPutUp": "Dieses Gerät kann seine eigene Bibliothek als neueste Version hochladen: Alles, was es jetzt hat (Version {from} und die Änderungen hier seitdem), geht mit den Aufnahmen hoch, und die anderen Geräte machen von selbst damit weiter. Was die gemeinsame Bibliothek jetzt hat (Version {to}), wird ersetzt; es bleibt im Verlauf. Tun Sie das auf dem Gerät, das zuletzt synchronisiert hat.",
+    "wbCantReceive": "Dieses Gerät empfängt nur und kann seine Bibliothek deshalb nicht hochladen. Tun Sie das auf einem Gerät, das seine Änderungen sendet und die ganze gemeinsame Bibliothek hat, am besten dem, das zuletzt synchronisiert hat; dieses macht dann von selbst weiter.",
+    "wbCantPartial": "Dieses Gerät hat nur einen Teil der gemeinsamen Bibliothek und kann seine Bibliothek deshalb nicht hochladen. Tun Sie das auf einem Gerät, das die ganze Bibliothek hat, am besten dem, das zuletzt synchronisiert hat; dieses macht dann von selbst weiter.",
+    "wbPutUpBtn": "Bibliothek dieses Geräts als neueste hochladen",
+    "tidyListShort": "Google Drive nennt Version {seen} als neueste, aber dieses Gerät hat schon Version {known} gesehen: Die Liste von Drive scheint gerade unvollständig, daher wurde nichts gelöscht. Später noch einmal versuchen.",
     "sharedFailOther": "Die Synchronisierung ist hier fehlgeschlagen ({error}). Es wird erneut versucht.",
     "sharedConflictNote": "Auf zwei Geräten gleichzeitig geändert – beide Fassungen behalten: {names}",
     "sharedSyncNowBtn": "Jetzt abgleichen",
@@ -16520,11 +16766,12 @@ const STRINGS = {
     "undoFileAudio": "已替换音频",
     "undoFileArt": "已更改封面",
     "histThisDevice": "此设备",
+    "undoFromShared": "来自共享资料库",
     "histStepsLabel": "此设备，尚未同步",
     "histVersionsLabel": "共享资料库的版本",
     "histBeforeSteps": "这些更改之前",
     "histSubtitleLocal": "“{name}”，撤销功能在此设备上保留的更改",
-    "histOlderLocal": "撤销功能保留最近 {n} 次更改。",
+    "histOlderLocal": "撤销功能保留最近 36 小时内的更改。",
     "histNoSteps": "还没有可撤销的内容。在此设备上所做的更改会列在这里。",
     "histOfflineNote": "无法连接共享资料库，因此没有列出它的版本。",
     "histRbNowNoteLocal": "此设备现在的内容。",
@@ -16743,6 +16990,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}”已移到回收站。",
     "sdLaterBtn": "稍后决定（在此之前不同步）",
     "sdHeldIndicator": "未同步",
+    "brakeTitle": "也在这里删除{what}吗？",
+    "brakeBody": "共享曲库“{lib}”中已没有此设备上的{what}：是版本 {version}{who}删除的。同步从不会不经询问就删除这么多，以防是出了问题而不是有人在整理。",
+    "brakeWho": "（由“{device}”保存，{time}）",
+    "brakeNames": "其中包括：{names}。",
+    "brakeUndoNote": "如果删除，36 小时内可用“撤销”完整找回。",
+    "brakeCantKeepPartial": "此设备只保存共享曲库的一部分，无法自己把它们放回。如果是误删，请在保存完整资料库的设备上用“撤销”或“历史记录”放回；之后此设备会自行继续。",
+    "brakeCantKeepReceive": "此设备只接收，无法自己把它们放回。如果是误删，请在会发送更改的设备上用“撤销”或“历史记录”放回；之后此设备会自行继续。",
+    "brakeKeepBtn": "保留，并放回共享曲库",
+    "brakeRemoveBtn": "也在这里删除",
+    "brakeStatus": "未同步：共享曲库的版本 {version} 会从此设备删除{what}。按“立即同步”进行选择。",
+    "brakeAnd": "{a}和{b}",
     "sharedJoinBtn": "加入",
     "sharedJoining": "正在连接…",
     "sharedJoiningNamed": "正在加入“{name}”…",
@@ -16857,6 +17115,17 @@ const STRINGS = {
     "tidyDone": "已腾出 {size}。",
     "tidyFailed": "已停止：{error}",
     "sharedFailServer": "共享曲库的服务器返回了错误（{code}）。稍后会再试。",
+    "sharedFailWentBack": "共享曲库的服务器说它最新的版本是 {to}，但本设备已经有版本 {from}：服务器出了问题。没有同步任何内容，这里也没有任何改动。稍后会再试。",
+    "sharedFailWentBackDrive": "Google 云端硬盘显示共享曲库最新的版本是 {to}，但本设备已经有版本 {from}。曲库的部分文件可能在云端硬盘的回收站里（请从那里恢复），也可能是云端硬盘此刻没有列出全部文件。没有同步任何内容，这里也没有任何改动。稍后会再试。",
+    "sharedFailDriveNoVersions": "Google 云端硬盘没有列出这个共享曲库的任何版本，但它有录音，因此没有同步任何内容（新的曲库两者都不会有）。可能是云端硬盘此刻没有列出它们（稍后会再试），也可能它们在云端硬盘的回收站里（请从那里恢复）。如果已被永久删除，曾经同步过这个曲库的设备可以把自己的曲库上传。",
+    "wbTitle": "共享曲库回退了",
+    "wbBody": "共享曲库“{lib}”现在最新的版本是 {to}，但本设备已经同步过版本 {from}：{to} 之后的版本都不见了。在解决之前，拥有更新版本的设备不会同步，因此它上面的内容不会丢失或被覆盖。",
+    "wbDrive": "如果有人把曲库的文件放进了 Google 云端硬盘的回收站，请改为从那里恢复：这样一切都会恢复原样。",
+    "wbPutUp": "本设备可以把自己的曲库上传为最新版本：它现在的全部内容（版本 {from}，以及之后在这里做的更改）连同录音一起上传，其他设备会自行从它继续。共享曲库现在的内容（版本 {to}）会被替换，但仍保留在“历史记录”中。请在最后同步的那台设备上执行。",
+    "wbCantReceive": "本设备只接收，无法上传自己的曲库。请在会发送更改并保存完整共享曲库的设备上执行，最好是最后同步的那台；之后本设备会自行继续。",
+    "wbCantPartial": "本设备只保存共享曲库的一部分，无法上传自己的曲库。请在保存完整曲库的设备上执行，最好是最后同步的那台；之后本设备会自行继续。",
+    "wbPutUpBtn": "把本设备的曲库上传为最新版本",
+    "tidyListShort": "Google 云端硬盘列出的最新版本是 {seen}，但本设备已经见过版本 {known}：云端硬盘的列表此刻似乎不完整，所以没有删除任何内容。请稍后再试。",
     "sharedFailOther": "这里的同步失败了（{error}）。稍后会再试。",
     "sharedConflictNote": "两台设备同时修改——两个版本都已保留：{names}",
     "sharedSyncNowBtn": "立即同步",
@@ -18704,11 +18973,12 @@ const STRINGS = {
     "undoFileAudio": "đã thay âm thanh",
     "undoFileArt": "đã đổi ảnh bìa",
     "histThisDevice": "Thiết bị này",
+    "undoFromShared": "từ thư viện dùng chung",
     "histStepsLabel": "Thiết bị này, chưa đồng bộ",
     "histVersionsLabel": "Các phiên bản của thư viện dùng chung",
     "histBeforeSteps": "Trước những thay đổi này",
     "histSubtitleLocal": "“{name}”, những thay đổi mà Hoàn tác còn giữ trên thiết bị này",
-    "histOlderLocal": "Hoàn tác giữ {n} thay đổi gần nhất.",
+    "histOlderLocal": "Hoàn tác giữ các thay đổi trong 36 giờ qua.",
     "histNoSteps": "Chưa có gì để hoàn tác. Những thay đổi thực hiện trên thiết bị này sẽ hiện ở đây.",
     "histOfflineNote": "Không kết nối được với thư viện dùng chung nên các phiên bản của nó không được liệt kê.",
     "histRbNowNoteLocal": "Những gì thiết bị này đang có.",
@@ -18927,6 +19197,17 @@ const STRINGS = {
     "libTrashDoneWin": "Đã chuyển “{name}” vào Thùng rác.",
     "sdLaterBtn": "Quyết định sau (chưa đồng bộ cho đến lúc đó)",
     "sdHeldIndicator": "Chưa đồng bộ",
+    "brakeTitle": "Cũng xóa {what} ở đây?",
+    "brakeBody": "Thư viện dùng chung “{lib}” không còn {what} mà thiết bị này đang có: phiên bản {version}{who} đã xóa chúng. Đồng bộ không bao giờ xóa nhiều như vậy mà không hỏi, phòng khi có sự cố chứ không phải ai đó đang dọn dẹp.",
+    "brakeWho": ", do “{device}” lưu ({time}),",
+    "brakeNames": "Trong đó có: {names}.",
+    "brakeUndoNote": "Nếu bạn xóa, Hoàn tác có thể đưa chúng trở lại, đầy đủ, trong 36 giờ.",
+    "brakeCantKeepPartial": "Thiết bị này chỉ giữ một phần thư viện dùng chung nên không thể tự đưa chúng trở lại. Nếu bị xóa nhầm, hãy đưa lại bằng Hoàn tác hoặc Lịch sử trên một thiết bị giữ toàn bộ thư viện; sau đó thiết bị này tự tiếp tục.",
+    "brakeCantKeepReceive": "Thiết bị này chỉ nhận nên không thể tự đưa chúng trở lại. Nếu bị xóa nhầm, hãy đưa lại bằng Hoàn tác hoặc Lịch sử trên một thiết bị gửi thay đổi của nó; sau đó thiết bị này tự tiếp tục.",
+    "brakeKeepBtn": "Giữ lại và đưa trở lại thư viện dùng chung",
+    "brakeRemoveBtn": "Cũng xóa ở đây",
+    "brakeStatus": "Chưa đồng bộ: phiên bản {version} của thư viện dùng chung sẽ xóa {what} khỏi thiết bị này. Nhấn Đồng bộ ngay để chọn.",
+    "brakeAnd": "{a} và {b}",
     "sharedJoinBtn": "Tham gia",
     "sharedJoining": "Đang kết nối…",
     "sharedJoiningNamed": "Đang tham gia “{name}”…",
@@ -19041,6 +19322,17 @@ const STRINGS = {
     "tidyDone": "Đã giải phóng {size}.",
     "tidyFailed": "Đã dừng: {error}",
     "sharedFailServer": "Máy chủ của thư viện dùng chung trả về lỗi ({code}). Sẽ thử lại sau.",
+    "sharedFailWentBack": "Máy chủ của thư viện dùng chung báo phiên bản mới nhất là {to}, nhưng thiết bị này đã có phiên bản {from}: máy chủ đang có vấn đề. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
+    "sharedFailWentBackDrive": "Google Drive cho thấy phiên bản {to} là mới nhất của thư viện dùng chung, nhưng thiết bị này đã có phiên bản {from}. Có thể một số tệp của thư viện đang nằm trong thùng rác của Drive (hãy khôi phục từ đó), hoặc lúc này Drive chưa liệt kê đủ. Chưa đồng bộ gì, và ở đây không có gì bị thay đổi. Sẽ thử lại sau.",
+    "sharedFailDriveNoVersions": "Google Drive không liệt kê phiên bản nào của thư viện dùng chung này, dù nó có bản ghi âm, nên chưa đồng bộ gì (một thư viện mới sẽ không có cả hai). Có thể lúc này Drive chưa liệt kê chúng (sẽ thử lại), hoặc chúng nằm trong thùng rác của Drive (hãy khôi phục từ đó). Nếu chúng đã bị xóa vĩnh viễn, một thiết bị đã từng đồng bộ thư viện này có thể đưa thư viện của nó lên.",
+    "wbTitle": "Thư viện dùng chung đã bị lùi lại",
+    "wbBody": "Thư viện dùng chung “{lib}” giờ có phiên bản {to} là mới nhất, nhưng thiết bị này đã đồng bộ phiên bản {from}: các phiên bản sau {to} đã mất. Cho đến khi được khắc phục, thiết bị nào có phiên bản mới hơn sẽ không đồng bộ, nên không có gì trên đó bị mất hay bị ghi đè.",
+    "wbDrive": "Nếu ai đó đã bỏ các tệp của thư viện vào thùng rác của Google Drive, hãy khôi phục từ đó: khi ấy mọi thứ sẽ như cũ.",
+    "wbPutUp": "Thiết bị này có thể đưa thư viện của chính nó lên làm phiên bản mới nhất: mọi thứ nó đang có (phiên bản {from} và các thay đổi ở đây từ đó) được đưa lên cùng các bản ghi âm, và các thiết bị khác tự tiếp tục từ đó. Những gì thư viện dùng chung đang có (phiên bản {to}) sẽ bị thay thế; nó vẫn còn trong Lịch sử. Hãy làm việc này trên thiết bị đồng bộ gần đây nhất.",
+    "wbCantReceive": "Thiết bị này chỉ nhận nên không thể đưa thư viện của nó lên. Hãy làm việc đó trên một thiết bị gửi thay đổi và giữ toàn bộ thư viện dùng chung, tốt nhất là thiết bị đồng bộ gần đây nhất; sau đó thiết bị này tự tiếp tục.",
+    "wbCantPartial": "Thiết bị này chỉ giữ một phần thư viện dùng chung nên không thể đưa thư viện của nó lên. Hãy làm việc đó trên một thiết bị giữ toàn bộ thư viện, tốt nhất là thiết bị đồng bộ gần đây nhất; sau đó thiết bị này tự tiếp tục.",
+    "wbPutUpBtn": "Đưa thư viện của thiết bị này lên làm mới nhất",
+    "tidyListShort": "Google Drive liệt kê phiên bản {seen} là mới nhất, nhưng thiết bị này đã thấy phiên bản {known}: lúc này danh sách của Drive có vẻ chưa đủ, nên không xóa gì. Hãy thử lại sau.",
     "sharedFailOther": "Đồng bộ thất bại ở đây ({error}). Sẽ thử lại sau.",
     "sharedConflictNote": "Bị sửa trên hai thiết bị cùng lúc — giữ cả hai bản: {names}",
     "sharedSyncNowBtn": "Đồng bộ ngay",
@@ -20888,11 +21180,12 @@ const STRINGS = {
     "undoFileAudio": "αντικαταστάθηκε ο ήχος",
     "undoFileArt": "άλλαξε το εξώφυλλο",
     "histThisDevice": "Αυτή η συσκευή",
+    "undoFromShared": "από την κοινόχρηστη βιβλιοθήκη",
     "histStepsLabel": "Αυτή η συσκευή, χωρίς συγχρονισμό ακόμη",
     "histVersionsLabel": "Εκδόσεις της κοινόχρηστης βιβλιοθήκης",
     "histBeforeSteps": "Πριν από αυτές τις αλλαγές",
     "histSubtitleLocal": "«{name}», οι αλλαγές που έχει κρατήσει η Αναίρεση σε αυτή τη συσκευή",
-    "histOlderLocal": "Η Αναίρεση κρατά τις τελευταίες {n} αλλαγές.",
+    "histOlderLocal": "Η Αναίρεση κρατά τις αλλαγές των τελευταίων 36 ωρών.",
     "histNoSteps": "Δεν υπάρχει ακόμη κάτι για αναίρεση. Οι αλλαγές που γίνονται σε αυτή τη συσκευή θα εμφανίζονται εδώ.",
     "histOfflineNote": "Η κοινόχρηστη βιβλιοθήκη δεν είναι προσβάσιμη, οπότε οι εκδόσεις της δεν εμφανίζονται.",
     "histRbNowNoteLocal": "Ό,τι έχει τώρα αυτή η συσκευή.",
@@ -21111,6 +21404,17 @@ const STRINGS = {
     "libTrashDoneWin": "Η «{name}» μεταφέρθηκε στον Κάδο Ανακύκλωσης.",
     "sdLaterBtn": "Απόφαση αργότερα (δεν συγχρονίζεται ως τότε)",
     "sdHeldIndicator": "Χωρίς συγχρονισμό",
+    "brakeTitle": "Να αφαιρεθούν και εδώ {what};",
+    "brakeBody": "Η κοινή βιβλιοθήκη «{lib}» δεν έχει πια {what} που έχει αυτή η συσκευή: τα αφαίρεσε η έκδοση {version}{who}. Ένας συγχρονισμός δεν αφαιρεί ποτέ τόσα χωρίς να ρωτήσει, μήπως κάτι πήγε στραβά και δεν πρόκειται για τακτοποίηση.",
+    "brakeWho": ", που αποθήκευσε η «{device}» ({time}),",
+    "brakeNames": "Ανάμεσά τους: {names}.",
+    "brakeUndoNote": "Αν τα αφαιρέσετε, η Αναίρεση μπορεί να τα επαναφέρει, ολόκληρα, για 36 ώρες.",
+    "brakeCantKeepPartial": "Αυτή η συσκευή έχει μόνο μέρος της κοινής βιβλιοθήκης, οπότε δεν μπορεί να τα επαναφέρει μόνη της. Αν χάθηκαν κατά λάθος, επαναφέρετέ τα με Αναίρεση ή Ιστορικό σε συσκευή που την έχει ολόκληρη· μετά αυτή συνεχίζει μόνη της.",
+    "brakeCantKeepReceive": "Αυτή η συσκευή μόνο λαμβάνει, οπότε δεν μπορεί να τα επαναφέρει μόνη της. Αν χάθηκαν κατά λάθος, επαναφέρετέ τα με Αναίρεση ή Ιστορικό σε συσκευή που στέλνει τις αλλαγές της· μετά αυτή συνεχίζει μόνη της.",
+    "brakeKeepBtn": "Διατήρηση και επαναφορά στην κοινή βιβλιοθήκη",
+    "brakeRemoveBtn": "Αφαίρεση και εδώ",
+    "brakeStatus": "Χωρίς συγχρονισμό: η έκδοση {version} της κοινής βιβλιοθήκης θα αφαιρούσε {what} από αυτή τη συσκευή. Πατήστε «Συγχρονισμός τώρα» για να επιλέξετε.",
+    "brakeAnd": "{a} και {b}",
     "sharedJoinBtn": "Συμμετοχή",
     "sharedJoining": "Σύνδεση…",
     "sharedJoiningNamed": "Σύνδεση με «{name}»…",
@@ -21225,6 +21529,17 @@ const STRINGS = {
     "tidyDone": "Ελευθερώθηκαν {size}.",
     "tidyFailed": "Σταμάτησε: {error}",
     "sharedFailServer": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης απάντησε με σφάλμα ({code}). Θα γίνει νέα προσπάθεια.",
+    "sharedFailWentBack": "Ο διακομιστής της κοινόχρηστης βιβλιοθήκης λέει ότι η νεότερη έκδοσή του είναι η {to}, αλλά αυτή η συσκευή είχε ήδη την {from}: κάτι δεν πάει καλά στον διακομιστή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
+    "sharedFailWentBackDrive": "Το Google Drive δείχνει την έκδοση {to} ως τη νεότερη της κοινόχρηστης βιβλιοθήκης, αλλά αυτή η συσκευή είχε ήδη την {from}. Ίσως κάποια αρχεία της βιβλιοθήκης είναι στον κάδο του Drive (επαναφέρετέ τα από εκεί) ή το Drive δεν τα εμφανίζει όλα αυτή τη στιγμή. Δεν συγχρονίστηκε τίποτα και τίποτα δεν άλλαξε εδώ. Θα γίνει νέα προσπάθεια.",
+    "sharedFailDriveNoVersions": "Το Google Drive δεν δείχνει καμία έκδοση αυτής της κοινόχρηστης βιβλιοθήκης, αν και έχει ηχογραφήσεις, οπότε δεν συγχρονίστηκε τίποτα (μια νέα βιβλιοθήκη δεν θα είχε ούτε το ένα ούτε το άλλο). Ίσως το Drive δεν τις εμφανίζει αυτή τη στιγμή (θα γίνει νέα προσπάθεια) ή είναι στον κάδο του Drive (επαναφέρετέ τις από εκεί). Αν διαγράφηκαν οριστικά, μια συσκευή που είχε συγχρονίσει αυτή τη βιβλιοθήκη μπορεί να ανεβάσει τη δική της.",
+    "wbTitle": "Η κοινή βιβλιοθήκη γύρισε πίσω",
+    "wbBody": "Η κοινή βιβλιοθήκη «{lib}» έχει τώρα ως νεότερη την έκδοση {to}, αλλά αυτή η συσκευή είχε ήδη συγχρονίσει την {from}: οι εκδόσεις μετά την {to} χάθηκαν. Μέχρι να διορθωθεί, μια συσκευή που είχε νεότερη έκδοση δεν συγχρονίζει, οπότε τίποτα σε αυτήν δεν χάνεται ούτε αντικαθίσταται.",
+    "wbDrive": "Αν κάποιος έβαλε τα αρχεία της βιβλιοθήκης στον κάδο του Google Drive, επαναφέρετέ τα καλύτερα από εκεί: τότε όλα γίνονται όπως ήταν.",
+    "wbPutUp": "Αυτή η συσκευή μπορεί να ανεβάσει τη δική της βιβλιοθήκη ως νεότερη έκδοση: ό,τι έχει τώρα (την έκδοση {from} και τις αλλαγές που έγιναν εδώ από τότε) ανεβαίνει μαζί με τις ηχογραφήσεις, και οι άλλες συσκευές συνεχίζουν από αυτήν μόνες τους. Ό,τι έχει τώρα η κοινή βιβλιοθήκη (η έκδοση {to}) αντικαθίσταται· μένει στο Ιστορικό. Κάντε το στη συσκευή που συγχρονίστηκε τελευταία.",
+    "wbCantReceive": "Αυτή η συσκευή μόνο λαμβάνει, οπότε δεν μπορεί να ανεβάσει τη βιβλιοθήκη της. Κάντε το σε συσκευή που στέλνει τις αλλαγές της και έχει όλη την κοινή βιβλιοθήκη, καλύτερα σε αυτήν που συγχρονίστηκε τελευταία· μετά αυτή συνεχίζει μόνη της.",
+    "wbCantPartial": "Αυτή η συσκευή έχει μόνο μέρος της κοινής βιβλιοθήκης, οπότε δεν μπορεί να ανεβάσει τη βιβλιοθήκη της. Κάντε το σε συσκευή που την έχει ολόκληρη, καλύτερα σε αυτήν που συγχρονίστηκε τελευταία· μετά αυτή συνεχίζει μόνη της.",
+    "wbPutUpBtn": "Ανέβασμα της βιβλιοθήκης αυτής της συσκευής ως νεότερης",
+    "tidyListShort": "Το Google Drive δείχνει την έκδοση {seen} ως τη νεότερη, αλλά αυτή η συσκευή έχει ήδη δει την {known}: η λίστα του Drive μοιάζει ελλιπής αυτή τη στιγμή, οπότε δεν διαγράφηκε τίποτα. Δοκιμάστε αργότερα.",
     "sharedFailOther": "Ο συγχρονισμός απέτυχε εδώ ({error}). Θα γίνει νέα προσπάθεια.",
     "sharedConflictNote": "Άλλαξε σε δύο συσκευές ταυτόχρονα — κρατήθηκαν και οι δύο εκδοχές: {names}",
     "sharedSyncNowBtn": "Συγχρονισμός τώρα",
@@ -23072,11 +23387,12 @@ const STRINGS = {
     "undoFileAudio": "audio sostituito",
     "undoFileArt": "copertina cambiata",
     "histThisDevice": "Questo dispositivo",
+    "undoFromShared": "dalla libreria condivisa",
     "histStepsLabel": "Questo dispositivo, non ancora sincronizzato",
     "histVersionsLabel": "Versioni della libreria condivisa",
     "histBeforeSteps": "Prima di queste modifiche",
     "histSubtitleLocal": "“{name}”, le modifiche che Annulla ha conservato su questo dispositivo",
-    "histOlderLocal": "Annulla conserva le ultime {n} modifiche.",
+    "histOlderLocal": "Annulla conserva le modifiche delle ultime 36 ore.",
     "histNoSteps": "Non c'è ancora nulla da annullare. Le modifiche fatte su questo dispositivo compariranno qui.",
     "histOfflineNote": "La libreria condivisa non è raggiungibile, quindi le sue versioni non sono elencate.",
     "histRbNowNoteLocal": "Ciò che questo dispositivo contiene adesso.",
@@ -23295,6 +23611,17 @@ const STRINGS = {
     "libTrashDoneWin": "“{name}” è stata spostata nel Cestino.",
     "sdLaterBtn": "Decidi più tardi (fino ad allora non si sincronizza)",
     "sdHeldIndicator": "Nessuna sincronizzazione",
+    "brakeTitle": "Rimuovere {what} anche qui?",
+    "brakeBody": "La libreria condivisa «{lib}» non ha più {what} che questo dispositivo ha: li ha tolti la versione {version}{who}. Una sincronizzazione non ne rimuove mai così tanti senza chiedere, nel caso qualcosa sia andato storto e non si tratti di qualcuno che fa ordine.",
+    "brakeWho": ", salvata da «{device}» ({time}),",
+    "brakeNames": "Tra questi: {names}.",
+    "brakeUndoNote": "Se li rimuovi, Annulla può riportarli, interi, per 36 ore.",
+    "brakeCantKeepPartial": "Questo dispositivo contiene solo una parte della libreria condivisa, quindi non può rimetterli da solo. Se sono spariti per errore, rimettili con Annulla o Cronologia su un dispositivo che la contiene tutta; poi questo prosegue da solo.",
+    "brakeCantKeepReceive": "Questo dispositivo riceve soltanto, quindi non può rimetterli da solo. Se sono spariti per errore, rimettili con Annulla o Cronologia su un dispositivo che invia le sue modifiche; poi questo prosegue da solo.",
+    "brakeKeepBtn": "Tienili e rimettili nella libreria condivisa",
+    "brakeRemoveBtn": "Rimuovili anche qui",
+    "brakeStatus": "Nessuna sincronizzazione: la versione {version} della libreria condivisa rimuoverebbe {what} da questo dispositivo. Premi Sincronizza ora per scegliere.",
+    "brakeAnd": "{a} e {b}",
     "sharedJoinBtn": "Unisciti",
     "sharedJoining": "Connessione…",
     "sharedJoiningNamed": "Accesso a «{name}»…",
@@ -23409,6 +23736,17 @@ const STRINGS = {
     "tidyDone": "Liberati {size}.",
     "tidyFailed": "Interrotto: {error}",
     "sharedFailServer": "Il server della libreria condivisa ha risposto con un errore ({code}). Si riproverà.",
+    "sharedFailWentBack": "Il server della libreria condivisa dice che la sua versione più recente è la {to}, ma questo dispositivo aveva già la {from}: qualcosa non va sul server. Non è stato sincronizzato nulla e qui non è cambiato nulla. Si riproverà.",
+    "sharedFailWentBackDrive": "Google Drive indica la versione {to} come la più recente della libreria condivisa, ma questo dispositivo aveva già la {from}. Alcuni file della libreria potrebbero essere nel cestino di Drive (ripristinali da lì), oppure Drive in questo momento non li elenca tutti. Non è stato sincronizzato nulla e qui non è cambiato nulla. Riproverà.",
+    "sharedFailDriveNoVersions": "Google Drive non elenca nessuna versione di questa libreria condivisa, anche se ha delle registrazioni, quindi non è stato sincronizzato nulla (una libreria nuova non avrebbe né le une né le altre). Forse Drive in questo momento non le elenca (riproverà), oppure sono nel cestino di Drive (ripristinale da lì). Se sono state eliminate definitivamente, un dispositivo che aveva sincronizzato questa libreria può caricare la propria.",
+    "wbTitle": "La libreria condivisa è tornata indietro",
+    "wbBody": "La libreria condivisa «{lib}» ha ora la versione {to} come la più recente, ma questo dispositivo aveva già sincronizzato la {from}: le versioni dopo la {to} sono sparite. Finché non si rimedia, un dispositivo che aveva una versione successiva non sincronizza, così non perde nulla e nulla viene sovrascritto.",
+    "wbDrive": "Se qualcuno ha messo i file della libreria nel cestino di Google Drive, ripristinali piuttosto da lì: così tutto torna com’era.",
+    "wbPutUp": "Questo dispositivo può caricare la propria libreria come versione più recente: tutto ciò che ha ora (la versione {from} e le modifiche fatte qui da allora) viene caricato, con le registrazioni, e gli altri dispositivi ripartono da lì da soli. Ciò che la libreria condivisa ha ora (la versione {to}) viene sostituito; resta nella Cronologia. Fallo sul dispositivo che ha sincronizzato per ultimo.",
+    "wbCantReceive": "Questo dispositivo riceve soltanto, quindi non può caricare la sua libreria. Fallo su un dispositivo che invia le sue modifiche e contiene tutta la libreria condivisa, meglio quello che ha sincronizzato per ultimo; poi questo prosegue da solo.",
+    "wbCantPartial": "Questo dispositivo contiene solo una parte della libreria condivisa, quindi non può caricare la sua libreria. Fallo su un dispositivo che la contiene tutta, meglio quello che ha sincronizzato per ultimo; poi questo prosegue da solo.",
+    "wbPutUpBtn": "Carica la libreria di questo dispositivo come la più recente",
+    "tidyListShort": "Google Drive indica la versione {seen} come la più recente, ma questo dispositivo ha già visto la {known}: l’elenco di Drive sembra incompleto in questo momento, quindi non è stato eliminato nulla. Riprova più tardi.",
     "sharedFailOther": "La sincronizzazione qui non è riuscita ({error}). Si riproverà.",
     "sharedConflictNote": "Modificato su due dispositivi insieme — tenute entrambe le versioni: {names}",
     "sharedSyncNowBtn": "Sincronizza ora",
@@ -25130,20 +25468,27 @@ async function doSaveState(){
 /* ===================== Undo and redo (1.4.084) =====================
    Every save that changes the library's tracks, playlists or folders can be
    undone: the change is kept as the records it touched, before and after
-   (the rows the review engine finds, syncReviewRows), up to UNDO_MAX steps,
-   in this library's own storage so they survive a reload. Saves within
-   UNDO_JOIN_MS of each other make one step.
-   Not a step: what arrives from the shared library (sharedApplyDoc) or
+   (the rows the review engine finds, syncReviewRows), for a rolling 36
+   hours however many there are (UNDO_KEEP_MS; 2.8.004, kr37: "drop the
+   count of how many steps", until then the last 30), in this library's own
+   storage so they survive a reload. Saves within UNDO_JOIN_MS of each other
+   make one step.
+   What a sync brings in is a step too (2.8.004, undoNoteReceived: after
+   the loss of 29 Nov, when a merge removed 2,790 tracks here and Undo had
+   nothing to undo), marked as from the shared library; not on a device that
+   chooses what it holds or only receives. Not a step: what arrives from
    another window, and undoing itself; each moves the starting point
    (undoRebase). Background work changes only a track's audio and artwork
    details (waveform, loudness, tags written into the file, a conversion),
    which are left out of the comparison, so it never makes a step either.
    Undoing puts back only what is still as the step left it: something
    changed since (on another device, say) stays, and Undo says so. Redo is
-   the same the other way. A track deleted by a step keeps its audio for a
-   day ("undotrash" records), so undoing brings the sound back too; in a
+   the same the other way. A track a step removes, by a delete here or by a
+   sync, keeps its recording and artwork where they are for the same 36
+   hours, and its waveform with them ("undotrash" records, undoTrashPut), so
+   undoing brings all of the track back (NOTES.md, "What a track is"); in a
    shared library a track whose audio isn't here comes from the server. */
-const UNDO_MAX = 30, UNDO_JOIN_MS = 1200, UNDO_TRASH_MS = 24 * 3600 * 1000;
+const UNDO_KEEP_MS = 36 * 3600 * 1000, UNDO_JOIN_MS = 1200, UNDO_TRASH_MS = UNDO_KEEP_MS;
 let undoStack = [], redoStack = [], undoBase = null, undoBaseStr = "", undoBaseObjs = new Map(), undoLoaded = false, undoSaveTimer = null;
 // The library as Undo compares it: tracks without their audio and artwork
 // details or this device's own fields.
@@ -25182,12 +25527,22 @@ function undoMarkSynced(){
   if(any) undoPersist();
 }
 function undoRebase(){ undoBase = undoDoc(); undoBaseStr = JSON.stringify(undoBase); undoBaseObjs = new Map((root.library || []).map(t=> [t.id, t])); }
+// Steps older than 36 hours go (oldest first: the stack's bottom).
+function undoPrune(){
+  const cut = Date.now() - UNDO_KEEP_MS, n = undoStack.length + redoStack.length;
+  undoStack = undoStack.filter(st=> st.at >= cut); redoStack = redoStack.filter(st=> st.at >= cut);
+  return undoStack.length + redoStack.length !== n;
+}
+// A track as a step keeps it: without its waveform, which goes aside with
+// its recording (undoTrashPut), so the step stays small.
+function undoFullTrack(tr){ const c = syncClone(tr); delete c.peaks; return c; }
 async function undoInit(){
   try{ const r = await idbGet("state", "undo"); if(r && r.value){ undoStack = r.value.undo || []; redoStack = r.value.redo || []; } }catch(err){}
   undoRebase();
   undoLoaded = true;
+  if(undoPrune()) undoPersist();
   undoTrashPurge();
-  setInterval(undoTrashPurge, 3600 * 1000);
+  setInterval(()=>{ if(undoPrune()){ undoPersist(); updateUndoButtons(); } undoTrashPurge(); }, 3600 * 1000);
   updateUndoButtons();
 }
 function undoPersist(){
@@ -25206,12 +25561,12 @@ function undoNoteSaved(){
   const {rows} = syncReviewRows(undoBase, undoBase, now);
   stampTrackDates(rows);
   const full = {};
-  rows.forEach(r=>{ if(r.kind === "track" && !r.r){ const tr = (undoBaseObjs.get(r.id)); if(tr) full[r.id] = syncClone(tr); } });
+  rows.forEach(r=>{ if(r.kind === "track" && !r.r){ const tr = (undoBaseObjs.get(r.id)); if(tr) full[r.id] = undoFullTrack(tr); } });
   undoRebase();
   if(!rows.length && !files.length) return;
   const changes = rows.map(r=> ({key: r.key, kind: r.kind, id: r.id, before: r.l || null, after: r.r || null}));
   const last = undoStack[undoStack.length - 1];
-  if(last && !redoStack.length && Date.now() - last.at < UNDO_JOIN_MS){
+  if(last && !last.received && !redoStack.length && Date.now() - last.at < UNDO_JOIN_MS){
     // One step: the first "before" and the latest "after" of each record.
     const byKey = new Map(last.changes.map(c=> [c.key, c]));
     changes.forEach(c=>{ const o = byKey.get(c.key); if(o) o.after = c.after; else { last.changes.push(c); byKey.set(c.key, c); } });
@@ -25223,10 +25578,29 @@ function undoNoteSaved(){
     if(!last.changes.length && !(last.files || []).length) undoStack.pop();
   } else {
     undoStack.push(files.length ? {at: Date.now(), changes, full, files} : {at: Date.now(), changes, full});
-    if(undoStack.length > UNDO_MAX) undoStack.shift();
+    undoPrune();
   }
   undoOldOk = false;
   redoStack = [];
+  undoPersist();
+  updateUndoButtons();
+}
+// What a sync just applied here, as a step (2.8.004; report
+// 2026-11-29-211719-bc7517). It's in the shared library already (synced);
+// undoing it is a change of this device's, sent on as any other. Redo is
+// kept: each record is checked as it's redone.
+function undoNoteReceived(){
+  if(!undoLoaded || !undoBase) return;
+  const now = undoDoc();
+  if(JSON.stringify(now) === undoBaseStr){ undoRebase(); return; }
+  const {rows} = syncReviewRows(undoBase, undoBase, now);
+  const full = {};
+  rows.forEach(r=>{ if(r.kind === "track" && !r.r){ const tr = undoBaseObjs.get(r.id); if(tr) full[r.id] = undoFullTrack(tr); } });
+  undoRebase();
+  if(!rows.length) return;
+  undoStack.push({at: Date.now(), changes: rows.map(r=> ({key: r.key, kind: r.kind, id: r.id, before: r.l || null, after: r.r || null})), full, synced: true, received: true});
+  undoPrune();
+  undoOldOk = false;
   undoPersist();
   updateUndoButtons();
 }
@@ -25249,7 +25623,8 @@ function undoLabel(step){
   const words = step.changes.length ? [histSummaryText(w)] : [];
   if((step.files || []).some(f=> f.kind === "audio")) words.push(t("undoFileAudio"));
   if((step.files || []).some(f=> f.kind === "art")) words.push(t("undoFileArt"));
-  return words.length ? words.join(" · ") : histSummaryText(w);
+  const text = words.length ? words.join(" · ") : histSummaryText(w);
+  return step.received ? text + " (" + t("undoFromShared") + ")" : text;
 }
 // What applying a step to a document gives, without touching the library:
 // the tracks' fields (T), the folders and playlists (N, tree), how much had
@@ -25327,7 +25702,7 @@ async function undoApply(step, dir){
   undoRebase();
   let keptFiles = 0;
   for(const f of (step.files || [])){ if(!(await undoFileSwap(f))) keptFiles++; }
-  for(const id of removed) await undoTrashPut(id);
+  for(const id of removed) await undoTrashPut(id, objs.get(id));
   const cfg = sharedConfig();
   for(const id of restored){
     if(await undoTrashTake(id)) continue;
@@ -25446,33 +25821,69 @@ function updateUndoButtons(){
   r.title = redoStack.length ? t("redoTitle", {what: undoLabel(redoStack[redoStack.length - 1])}) : t("redoNothing");
   u.setAttribute("aria-label", u.title); r.setAttribute("aria-label", r.title);
 }
-// Audio of deleted tracks, kept a day for Undo: "undotrash:<time>:<id>".
-async function undoTrashPut(id){
+// A removed track's recording, artwork and waveform, kept for Undo for 36
+// hours: "undotrash:<time>:<id>". Since 2.8.004 the recording and artwork
+// stay where they are, their records too, and the mark says so ({kept:
+// true}, with the revisions they were and the waveform); until then they
+// were copied into the mark and their records deleted (in a folder library
+// that copied every recording: fine for a few, not for a sync's thousands).
+// The mark keeps them out of Library cleanup's "audio with no track"
+// (orphanAudioIds), and the shared library's tracks that come back to this
+// device use them (sharedLinkKeptRecordings). After 36 hours the purge
+// removes them, unless the track is back.
+async function undoTrashPut(id, track){
   try{
-    const audio = await idbGet("audio", id), art = await idbGet("artwork", id);
-    if(audio || art) await idbPut("state", {key: "undotrash:" + Date.now() + ":" + id, id, audio: audio || null, art: art || null});
-  }catch(err){ console.warn("Couldn't keep the audio for Undo:", err); }
-  try{ await idbDelete("audio", id); }catch(err){}
-  try{ await idbDelete("artwork", id); }catch(err){}
+    const tr = track || findLibraryTrack(id) || {};
+    await idbPut("state", {key: "undotrash:" + Date.now() + ":" + id, id, kept: true, audioRev: tr.audioRev || null, artRev: tr.artRev || null, hasArtwork: !!tr.hasArtwork, fileSize: tr.fileSize || 0, peaks: tr.peaks && tr.peaks.length ? tr.peaks : null});
+  }catch(err){ console.warn("Couldn't keep the track for Undo:", err); }
 }
 async function undoTrashKeys(){
   return libStore.keys("state", "undotrash:");
 }
+// The tracks whose files are kept aside now, by id.
+async function undoKeptIds(){
+  try{ return new Set((await undoTrashKeys()).map(k=> String(k).split(":")[2]).filter(Boolean)); }catch(err){ return new Set(); }
+}
+// A track's mark ("undotrash:<time>:<id>", not a replaced file's, which has
+// more after the id), the newest.
+async function undoTrashMark(id){
+  const key = (await undoTrashKeys()).filter(k=>{ const p = String(k).split(":"); return p.length === 3 && p[2] === id; }).pop();
+  return key ? {key, rec: await idbGet("state", key).catch(()=> null)} : null;
+}
 async function undoTrashTake(id){
   try{
-    const key = (await undoTrashKeys()).filter(k=> String(k).endsWith(":" + id)).pop();
-    if(!key) return false;
-    const rec = await idbGet("state", key);
-    if(rec && rec.audio) await idbPut("audio", rec.audio);
-    if(rec && rec.art) await idbPut("artwork", rec.art);
-    await idbDelete("state", key);
-    return !!(rec && rec.audio);
+    const m = await undoTrashMark(id);
+    if(!m || !m.rec) return false;
+    const rec = m.rec;
+    let has;
+    if(rec.kept) has = !!(await idbGet("audio", id).catch(()=> null)); // where it was all along
+    else {
+      if(rec.audio) await idbPut("audio", rec.audio);
+      if(rec.art) await idbPut("artwork", rec.art);
+      has = !!rec.audio;
+    }
+    const tr = findLibraryTrack(id);
+    if(tr && rec.peaks && !(tr.peaks && tr.peaks.length)) tr.peaks = rec.peaks;
+    await idbDelete("state", m.key);
+    return has;
   }catch(err){ return false; }
 }
 async function undoTrashPurge(){
   try{
     const old = (await undoTrashKeys()).filter(k=> Date.now() - (+String(k).split(":")[1] || 0) > UNDO_TRASH_MS);
-    if(old.length) await idbDeleteMany("state", old);
+    if(!old.length) return;
+    const here = new Set((root.library || []).map(t=> t.id));
+    for(const key of old){
+      const parts = String(key).split(":"), id = parts[2];
+      const rec = parts.length === 3 ? await idbGet("state", key).catch(()=> null) : null;
+      // Its 36 hours are over: the recording, its kept original and its
+      // artwork go, unless the track came back. (In a folder, onto the
+      // waiting list as already a day old: the next tidy removes them.)
+      if(rec && rec.kept && id && !here.has(id)){
+        for(const [store, ks] of [["audio", [id, ORIGINAL_KEY_PREFIX + id]], ["artwork", [id]]]){ try{ await (libStore.delOld ? libStore.delOld(store, ks) : libStore.del(store, ks)); }catch(err){} }
+      }
+      await idbDelete("state", key).catch(()=>{});
+    }
   }catch(err){}
 }
 // A long press on Undo, or a right-click, opens History (kr37, 14 Nov 2026).
@@ -37542,12 +37953,19 @@ function hookInLoadedPlayers(gesture){
 // isn't hooked in, is held (paused before any sound): the engine is asked
 // to start (a play from outside the window, a media key or Now Playing, may
 // be enough for the browser), and once it runs the player is hooked in and
-// plays, from the same spot. If it isn't running within a moment and a
-// half, the player stays paused and says one click in the window is
+// plays, from the same spot. If it isn't running within three seconds
+// (LEVEL_HOLD_MS), the player stays paused and says one click in the window is
 // needed: a quiet track is never played at the wrong level. (If hooking in
 // itself fails, which shouldn't happen, the track plays as it is and the
 // playback log says so, rather than never playing.)
 const levelHeld = new WeakSet();
+// How long a play is held for the engine to start before the page gives up
+// and asks for a click (2.8.001; 1.5 s before): Firefox on GitHub's test
+// machine started it in just over 1.5 s, the hold gave up, and the track
+// stayed paused though the engine was running a moment later (hookin.js).
+// A slow computer may be as slow; giving up costs the play itself, while
+// the longer wait matters only when the engine is slow or can't start.
+const LEVEL_HOLD_MS = 3000;
 function guardLevelOnPlay(el){
   if(!el || el._levelGuard) return;
   el._levelGuard = true;
@@ -37573,7 +37991,7 @@ function guardLevelOnPlay(el){
         else go();
         return;
       }
-      if(Date.now() - started > 1500){
+      if(Date.now() - started > LEVEL_HOLD_MS){
         levelHeld.delete(el);
         if(el === audioEl) playLog("“" + name + "” waits for a click in the window: evening out needs the sound engine, which hasn't started");
         showToast(t("levelNeedsClick"));
@@ -37671,6 +38089,8 @@ async function playerSourceFor(trackId, url){
   if(!url || !tr || trackExt(tr) !== "mp3") return {url, steps: 0, mp3: false};
   const steps = mp3GainSteps(trackId);
   if(!steps) return {url, steps: 0, mp3: true};
+  const served = await mp3ShellGainUrl(trackId, tr, url, steps);
+  if(served) return {url: served, steps, mp3: true};
   if((tr.fileSize || 0) > MP3_GAIN_MAX_BYTES){
     const said = trackId + "|" + levelRouteAllowed(); // said again if the choice changes
     if(!mp3GainTooBigSaid.has(said)){ mp3GainTooBigSaid.add(said); playLog("“" + tr.name + "” is too big to turn " + (steps > 0 ? "up" : "down") + " in a copy (" + Math.round(tr.fileSize / 1048576) + " MB): " + (steps > 0 && levelRouteAllowed() ? "through Web Audio" : "at its own level")); }
@@ -37697,6 +38117,32 @@ async function playerSourceFor(trackId, url){
   }
   const made = await making;
   return made ? {url: made.url, steps, mp3: true} : {url, steps: 0, mp3: false};
+}
+// In the desktop app (shell 2.8.0), an MP3 read from a library's folder is
+// turned by the shell as it serves it (desktop/src-tauri/src/mp3gain.rs,
+// the same changes as mp3GainPatch's): its own address with
+// "/.p37gain.<n>.mp3" on the end. Nothing is held in the page, any size is
+// turned, and the player streams from the disk as for any other recording
+// (2.7.014): a copy played as a blob is the arrangement of the 18 Nov
+// freeze. The shell is asked first whether it can read the file's frames
+// (fs_mp3_turnable, once an address); if not, the page's own copy as before.
+const mp3ShellTurnable = new Map(); // address → true or false
+const mp3ShellSaid = new Set();
+async function mp3ShellGainUrl(trackId, tr, url, steps){
+  const at = typeof url === "string" && shellUrlFile.get(url);
+  if(!at || !(IN_DESKTOP_APP && desktopShell && desktopShell.mp3_gain)) return "";
+  let ok = mp3ShellTurnable.get(url);
+  if(ok === undefined){
+    try{ ok = (await desktopInvoke("fs_mp3_turnable", {root: at.root, path: at.path})) === true; mp3ShellTurnable.set(url, ok); }
+    catch(err){ return ""; } // asked again next time
+    if(!ok) playLog("the app can't find the frames of “" + tr.name + "” to turn it as it serves it: turned in a copy");
+  }
+  if(!ok) return "";
+  const tail = at.tail + "/.p37gain." + steps + ".mp3";
+  const served = at.http ? desktopHttpUrlOf(at.root, at.path + tail) : await shellFileUrl(at.root, at.path + tail);
+  const said = trackId + "|" + steps;
+  if(!mp3ShellSaid.has(said)){ mp3ShellSaid.add(said); playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB as the app serves it (no Web Audio, no copy)"); }
+  return served;
 }
 const mp3GainPlayers = ()=> [audioEl, ...levelPreviewEls()];
 function mp3GainInUse(url){ return mp3GainPlayers().some(el=> el && el.src === url); }
@@ -38263,6 +38709,7 @@ async function deleteLibraryTracks(trackIds, opts){
   const pcfg = typeof sharedConfig === "function" ? sharedConfig() : null;
   if(tidied.length && pcfg && pcfg.partial && (pcfg.deleteEverywhere || []).some(id=> idSet.has(id)))
     pcfg.deleteEverywhere = [...new Set([...pcfg.deleteEverywhere, ...tidied])];
+  const goneTracks = new Map(root.library.filter(t=> idSet.has(t.id)).map(t=> [t.id, t])); // for Undo: their waveforms and revisions
   root.library = root.library.filter(t=>!idSet.has(t.id));
   reconcilePlaybackAfterTreeChange();
   // Deleted tracks obviously can't stay selected, but the artist/album you were
@@ -38271,15 +38718,15 @@ async function deleteLibraryTracks(trackIds, opts){
   libSelectedTracks.clear();
   if(opts.clearArtists) libSelectedArtists.clear();
   if(opts.clearAlbums) libSelectedAlbums.clear();
-  // The screen shows them gone at once; putting their audio aside (kept a
-  // day, so Undo can bring it back: undoTrashPut) and the save follow, one
+  // The screen shows them gone at once; putting their audio aside (kept 36
+  // hours, so Undo can bring it back: undoTrashPut) and the save follow, one
   // track at a time, in afterDialog (2.5.031: until then the dialog closed
   // and the tracks stayed on screen until all of it had finished). Everything
   // above runs before this function's first await, so a caller that doesn't
   // wait for it can redraw its own list straight away.
   refreshCurrentView();
   return afterDialog("bgDeleting", "bgDeleteFailed", async ()=>{
-    for(const id of trackIds) await undoTrashPut(id);
+    for(const id of trackIds) await undoTrashPut(id, goneTracks.get(id));
     await saveState();
   });
 }
@@ -45109,8 +45556,8 @@ async function storedAudioIds(){
   return (await libStore.keys("audio")).filter(notOriginal);
 }
 async function orphanAudioIds(){
-  const have = new Set(root.library.map(tr=> tr.id));
-  return (await storedAudioIds()).filter(id=> !have.has(id));
+  const have = new Set(root.library.map(tr=> tr.id)), kept = await undoKeptIds(); // kept aside for Undo (36 hours) aren't orphans
+  return (await storedAudioIds()).filter(id=> !have.has(id) && !kept.has(id));
 }
 let libraryRecoveryOpen = false;
 async function openLibraryRecovery(){
@@ -45498,6 +45945,8 @@ function updateBackupIndicator(){
   // Held until the person says which device this is (askSharedDeviceCopy):
   // not "In sync" or "In a folder", which read as if all were well (2.4.003).
   else if(sharedConfig() && sharedDeviceUnconfirmed()){ label = t("sdHeldIndicator"); cls = "warn"; title = t("sdHeldStatus"); }
+  // Held by the brake on big removals (2.8.005): the button asks.
+  else if(sharedConfig() && sharedBrake){ label = t("sdHeldIndicator"); cls = "warn"; title = sharedBrakeStatusText(); }
   // (A desktop library in a shared library shows how its syncing stands.)
   else if((libraryFolderName(LIBRARY_ID) || (libraryInDesktopFolder(LIBRARY_ID) && !sharedConfig())) && !syncStuck()){ label = t("folderLibIndicator"); cls = "ok"; title = t("folderLibIndicatorTip", {name: libraryFolderLabel()}); }
   else if(backupRunning){ label = (backupProgress && backupProgress.total > 20) ? t("backupIndicatorProgress", {done: workingOn(backupProgress.done, backupProgress.total), total: backupProgress.total}) : t("backupIndicatorRunning"); cls = "busy"; title = lastTip; }
@@ -45523,6 +45972,8 @@ function updateBackupIndicator(){
 }
 document.getElementById("btnBackup").addEventListener("click", ()=>{
   if(sharedConfig() && sharedConfig().kind === "gdrive" && driveNeedsSignIn) return openSharedSettings();
+  if(sharedConfig() && sharedBrake) return askSharedBrake();
+  if(sharedConfig() && sharedWentBack) return askSharedWentBack();
   if(!backupInfo.handle && syncStuck()) return openSyncStuckDialog();
   // A library kept in a folder (the desktop app's, or Chrome's) has no
   // backups to make here: the button shows where it is (Settings → Library,
@@ -49499,6 +49950,56 @@ function syncRestore(now, then, chosenKeys){
   if(now.keepers) doc.keepers = syncClone(now.keepers);
   return {doc, keys: new Set(rows.filter(r=> choices[r.key] === "take").map(r=> r.key))};
 }
+// What a sync would take away from this device (2.8.005, the brake on big
+// removals): the tracks, and the folders and playlists, here (local) that
+// are neither in what this device keeps (forHere) nor in the shared library
+// (merged). A track that a device holding only part stops holding is still
+// in the shared library, so it doesn't count; nor does one the merge keeps
+// because a playlist still uses it. ofTracks, ofPlaylists: how many this
+// device has.
+function syncRemovals(local, forHere, merged){
+  local = local || syncEmptyDoc();
+  const inT = new Set();
+  [forHere, merged].forEach(d=> ((d && d.tracks) || []).forEach(x=> inT.add(x.id)));
+  const tracks = (local.tracks || []).filter(x=> !inT.has(x.id)).map(x=> x.id);
+  const fn = syncFlattenTree(forHere ? forHere.tree : []), mn = syncFlattenTree(merged ? merged.tree : []);
+  const nodes = [], playlists = []; let ofPlaylists = 0;
+  syncFlattenTree(local.tree).forEach((n, id)=>{
+    if(n.kind === "playlist") ofPlaylists++;
+    if(fn.has(id) || mn.has(id)) return;
+    nodes.push(id);
+    if(n.kind === "playlist") playlists.push(id);
+  });
+  return {tracks, nodes, playlists, ofTracks: (local.tracks || []).length, ofPlaylists};
+}
+// Too many to take away without asking: more than 20 tracks, or 5 or more
+// that are a tenth of this device's; more than 10 playlists, or 3 or more
+// that are half of its.
+function syncRemovalIsBig(r){
+  const nt = r.tracks.length, np = r.playlists.length;
+  return nt > 20 || (nt >= 5 && nt * 10 >= r.ofTracks) || np > 10 || (np >= 3 && np * 2 >= r.ofPlaylists);
+}
+// The base as it would be had this device never known the tracks, and the
+// folders or playlists, given (Sets of ids): the merge then takes them as
+// new here and keeps them, with their places in playlists ("Keep them, and
+// put them back in the shared library", the brake). A folder's children not
+// given stay, a level up.
+function syncBaseWithout(base, trackIds, nodeIds){
+  const out = syncClone(base || syncEmptyDoc());
+  out.tracks = (out.tracks || []).filter(x=> !trackIds.has(x.id));
+  const walk = arr=>{
+    const kept = [];
+    (arr || []).forEach(n=>{
+      if(n.items) n.items = n.items.filter(it=> !(it.kind === "track" && trackIds.has(it.refId)));
+      if(n.children) n.children = walk(n.children);
+      if(nodeIds.has(n.id)) kept.push(...(n.children || []));
+      else kept.push(n);
+    });
+    return kept;
+  };
+  out.tree = walk(out.tree);
+  return out;
+}
 /* SYNC-MERGE:END */
 
 /* ===================== Shared library: sync =====================
@@ -49842,6 +50343,12 @@ function sharedFailText(err){
   // With files still to come here, they're what fills the device: say so,
   // and where to bring less (kr37, 18 Nov 2026; sharedStillToComeHere).
   if(isQuotaError(err)){ const n = sharedStillToComeHere(); return n ? t("sharedFailFullOwn", {n}) : t("sharedFailFull"); }
+  // On Google Drive there's no server of 37 Player's: the version is the
+  // highest-numbered file in the library's state folder, so a version that
+  // went back is files gone from Drive's list: put in Drive's trash, or a
+  // list that's short just then (2.8.006; NOTES, Google Drive: what can go wrong).
+  if(err && err.driveNoVersions) return t("sharedFailDriveNoVersions");
+  if(err && err.wentBack){ const cfg = sharedConfig(); return t(cfg && cfg.kind === "gdrive" ? "sharedFailWentBackDrive" : "sharedFailWentBack", {from: err.wentBack.from, to: err.wentBack.to}); }
   if(err && err.name === "TypeError") return t("sharedOffline"); // the request never got an answer
   const m = /\b([45]\d\d)\b/.exec(String(err && err.message || ""));
   if(m) return t("sharedFailServer", {code: m[1]});
@@ -49874,6 +50381,49 @@ function sharedUrl(cfg, params){
    shared library's log with why, and is tried again as any is. */
 const NET_SMALL_MS = window.__netSmallMs || 30000, NET_QUIET_MS = window.__netQuietMs || 60000, NET_UPLOAD_CRAWL = 32 * 1024, NET_UPLOAD_FROM = 65536;
 function netGivenUp(why){ const e = new TypeError("Failed to fetch (" + why + ")"); e.netGivenUp = true; return e; }
+/* ---- Sending gives way to receiving on a slow connection (2.8.011) ----
+   kr37's MacBook on a phone's hotspot, 29–30 Nov 2026 (reports
+   2026-11-30-150052-c4bd66, -154625-2db49e): 1 Mbps up. Every time 37 Player
+   opened, it started sending two big test recordings (338 MB, about 45
+   minutes of that upload), and meanwhile every download and sync request
+   got "no answer in 30 s": the upload filled the connection. Nothing
+   arrived until the sending stopped; then 60 MB came in about 3 s. So: a
+   request that sends little (a sync, a download) given up while files are
+   being sent means the sending is in the way. The sending in progress is
+   stopped (a piece already on the server stays; the one under way goes
+   again later), and no more is sent until a pass of receiving gets through
+   everything it can fetch without a request given up, or for at most an
+   hour (then it tries again, and gives way again if it must). Receiving
+   first: what's on its way makes this device usable; what it sends can
+   wait. On a good connection nothing is given up, so nothing changes.
+   Logged when it starts and ends. (kr37, 30 Nov: "Would you go ahead and
+   implement 'sending shouldn't starve receiving'?") */
+let sharedSendYield = null; // {since}: sending is giving way to receiving
+const SEND_YIELD_MAX_MS = 60 * 60 * 1000;
+const netUploads = new Set(); // the AbortControllers of requests sending a body now
+function netHeldBack(){ const e = new TypeError("held back while receiving"); e.heldBack = true; return e; }
+function sharedSendYielding(){
+  if(!sharedSendYield) return false;
+  if(Date.now() - sharedSendYield.since > SEND_YIELD_MAX_MS){ sharedSendYield = null; sharedLog("sending tries again after giving way to receiving for an hour"); return false; }
+  return true;
+}
+function sharedNoteStarved(why){
+  if(sharedSendYield || !sharedUploading || !netUploads.size) return;
+  sharedSendYield = {since: Date.now()};
+  sharedLog("a request got " + why + " while files were being sent: the connection is too slow for both (most likely its sending side), so sending waits until receiving has fetched what it can");
+  for(const c of [...netUploads]){ try{ c.abort(netHeldBack()); }catch(err){ c.abort(); } }
+}
+function sharedSendYieldDone(){
+  if(!sharedSendYield) return;
+  sharedSendYield = null;
+  sharedLog("receiving has fetched what it can: sending carries on");
+  const c = sharedConfig(); if(c && !c.receiveOnly) setTimeout(()=> sharedUploadInBackground(c), 0);
+}
+// Before each file sent, and each piece: what holds all transfers, then giving way to receiving.
+async function sharedWaitForSending(){
+  await sharedWaitForTransfers();
+  while(sharedSendYielding() && sharedConfig()) await new Promise(r=> setTimeout(r, 2000));
+}
 async function fetchWithLimits(url, init){
   init = Object.assign({}, init || {});
   const b = init.body;
@@ -49881,14 +50431,20 @@ async function fetchWithLimits(url, init){
   const ctl = new AbortController();
   let given = null;
   const said = (why)=>{ try{ sharedLog("a request was given up (" + why + "): " + String(url).replace(/[?#].*$/, "")); }catch(err){} };
-  const giveUp = (why)=>{ given = netGivenUp(why); said(why); try{ ctl.abort(given); }catch(err){ ctl.abort(); } };
+  // A request that sends nothing much given up while files are being sent:
+  // sending gives way (sharedNoteStarved, 2.8.011).
+  const giveUp = (why)=>{ given = netGivenUp(why); said(why); try{ ctl.abort(given); }catch(err){ ctl.abort(); } if(!sending) try{ sharedNoteStarved(why); }catch(err){} };
   init.signal = ctl.signal;
+  // (Files only: sync.php's op=file, Google Drive's uploads; not a saved version.)
+  const sending = size > NET_UPLOAD_FROM && /[?&]op=file(&|$)|\/upload\/drive\//.test(String(url));
+  if(sending) netUploads.add(ctl);
   const firstMs = size > NET_UPLOAD_FROM ? NET_QUIET_MS + Math.ceil(size / NET_UPLOAD_CRAWL) * 1000 : NET_SMALL_MS;
   const timer = setTimeout(()=> giveUp("no answer in " + Math.round(firstMs / 1000) + " s"), firstMs);
   let res;
   try{ res = await fetch(url, init); }
-  catch(err){ clearTimeout(timer); throw given || err; }
+  catch(err){ clearTimeout(timer); if(sending) netUploads.delete(ctl); throw given || (ctl.signal.reason && ctl.signal.reason.heldBack ? ctl.signal.reason : err); }
   clearTimeout(timer);
+  if(sending) netUploads.delete(ctl);
   if(!res.body || typeof TransformStream !== "function" || [101, 103, 204, 205, 304].includes(res.status)) return res; // (no body to watch)
   // The quiet limit runs only while a read is waiting for the next piece
   // (2.7.016): an answer nobody reads (many callers look only at the status)
@@ -49904,6 +50460,7 @@ async function fetchWithLimits(url, init){
       quiet = setTimeout(()=>{
         const why = "nothing more for " + Math.round(NET_QUIET_MS / 1000) + " s", e = netGivenUp(why);
         said(why); given = e;
+        try{ sharedNoteStarved(why); }catch(err){}
         try{ c.error(e); }catch(err){}
         try{ ctl.abort(e); }catch(err){ ctl.abort(); }
       }, NET_QUIET_MS);
@@ -50081,6 +50638,12 @@ async function driveLatest(cfg, lib){
   const same = files.filter(f=> f.name.slice(0, 6) === top).sort(driveEarliest);
   return {version: parseInt(top, 10), file: same[0]};
 }
+// The file that counts for a version: of the ones with its number (two
+// devices may have saved it at once), the earliest. null if none is listed.
+async function driveVersionFile(cfg, lib, v){
+  const q = new URLSearchParams({q: driveQuote(lib.state) + " in parents and trashed=false and name contains " + driveQuote(drivePad(v)), fields: "files(id,name,createdTime)", pageSize: "10", spaces: "drive"});
+  return ((await driveJson(cfg, "/drive/v3/files?" + q)).files || []).filter(f=> f.name.slice(0, 6) === drivePad(v) && /^\d{6}\.json(\.gz)?$/.test(f.name)).sort(driveEarliest)[0] || null;
+}
 function driveEarliest(a, b){ return (Date.parse(a.createdTime) - Date.parse(b.createdTime)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
 // Files by name in one of the library's file folders, as of the last list.
 const driveNames = new Map(); // folderId → Map(name → {id, size})
@@ -50239,14 +50802,18 @@ async function driveFetch(cfg, params, init){
   if(op === "state" && method === "GET" && params.version){
     // An earlier version (History).
     const want = parseInt(params.version, 10);
-    const q = new URLSearchParams({q: driveQuote(lib.state) + " in parents and trashed=false and name contains " + driveQuote(drivePad(want)), fields: "files(id,name,createdTime)", pageSize: "10", spaces: "drive"});
-    const file = ((await driveJson(cfg, "/drive/v3/files?" + q)).files || []).filter(f=> f.name.slice(0, 6) === drivePad(want) && /^\d{6}\.json(\.gz)?$/.test(f.name)).sort(driveEarliest)[0];
+    const file = await driveVersionFile(cfg, lib, want);
     if(!file) return driveResponse({error: "No such version"}, 404);
     const res = await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(file.id) + "?alt=media");
     if(!res.ok) return driveResponse({error: "state " + res.status}, res.status);
     const blob = await res.blob();
     const text = /\.gz$/.test(file.name) ? await driveGunzip(blob) : await blob.text();
     return driveResponse(text, 200, Object.assign({"X-Version": String(want)}, nameHeader));
+  }
+  // Which file counts for a version (2.8.007, sharedDriveSettleBase).
+  if(op === "stateid" && method === "GET"){
+    const file = await driveVersionFile(cfg, lib, parseInt(params.version, 10));
+    return driveResponse({id: file ? file.id : null});
   }
   if(op === "changes" && method === "GET"){
     // As sync.php's: what the versions after `since` changed, and which
@@ -50287,12 +50854,12 @@ async function driveFetch(cfg, params, init){
     if(!file) return driveResponse("null", 200, Object.assign({"X-Version": "0", "X-Accepts-Gzip": "1"}, nameHeader));
     // Already this device's version (2.5.043): the listing told us, so
     // nothing to download (as sync.php's ?have=N).
-    if(params.have && parseInt(params.have, 10) === version) return driveResponse(null, 304, Object.assign({"X-Version": String(version), "X-Accepts-Gzip": "1"}, nameHeader));
+    if(params.have && parseInt(params.have, 10) === version) return driveResponse(null, 304, Object.assign({"X-Version": String(version), "X-Version-Id": file.id, "X-Accepts-Gzip": "1"}, nameHeader));
     const res = await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(file.id) + "?alt=media");
     if(!res.ok) return driveResponse({error: "state " + res.status}, res.status);
     const blob = await res.blob();
     const text = /\.gz$/.test(file.name) ? await driveGunzip(blob) : await blob.text();
-    return driveResponse(text, 200, Object.assign({"X-Version": String(version), "X-Accepts-Gzip": "1"}, nameHeader));
+    return driveResponse(text, 200, Object.assign({"X-Version": String(version), "X-Version-Id": file.id, "X-Accepts-Gzip": "1"}, nameHeader));
   }
   if(op === "state" && method === "POST"){
     const base = parseInt(params.base, 10);
@@ -50302,19 +50869,22 @@ async function driveFetch(cfg, params, init){
     const headers = init.headers || {};
     let body = init.body, gz = headers["X-Body-Gzip"] === "1";
     if(!gz){ const z = await driveGz(typeof body === "string" ? body : await new Blob([body]).text()); if(z){ body = z; gz = true; } }
-    const name = drivePad(base + 1) + (gz ? ".json.gz" : ".json");
+    // At least `next` (2.8.008, sharedPutUp): above every version a device had.
+    const nv = Math.max(base + 1, parseInt(params.next, 10) || 0);
+    const name = drivePad(nv) + (gz ? ".json.gz" : ".json");
     const mine = await driveUpload(cfg, lib.state, name, body instanceof Blob ? body : new Blob([body]), gz ? "application/gzip" : "application/json", driveHistoryProps(headers));
     // Did another device add the same number meanwhile?
-    const params2 = new URLSearchParams({q: driveQuote(lib.state) + " in parents and trashed=false and name contains " + driveQuote(drivePad(base + 1)), fields: "files(id,name,createdTime)", pageSize: "10", spaces: "drive"});
-    const all = ((await driveJson(cfg, "/drive/v3/files?" + params2)).files || []).filter(f=> f.name.slice(0, 6) === drivePad(base + 1) && /^\d{6}\.json(\.gz)?$/.test(f.name)).sort(driveEarliest);
-    if(all.length > 1 && all[0].id !== mine.id){
+    // (If Drive's list is behind, neither device sees the other's: see
+    // sharedDriveSettleBase, 2.8.007.)
+    const first = await driveVersionFile(cfg, lib, nv);
+    if(first && first.id !== mine.id){
       await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(mine.id), {method: "DELETE"}).catch(()=>{});
-      return driveResponse({version: base + 1}, 409, {"X-Version": String(base + 1)});
+      return driveResponse({version: nv}, 409, {"X-Version": String(nv)});
     }
     // What this version changed, beside it (2.5.015). Not needed for the
     // save itself, so a failure here is let pass.
-    if(headers["X-Changed"]) await driveUpload(cfg, lib.state, drivePad(base + 1) + ".changes.json", new Blob([headers["X-Changed"]]), "application/json").catch(err=> sharedLog("couldn't write what version " + (base + 1) + " changed: " + (err && err.message)));
-    return driveResponse({version: base + 1}, 200, {"X-Version": String(base + 1)});
+    if(headers["X-Changed"]) await driveUpload(cfg, lib.state, drivePad(nv) + ".changes.json", new Blob([headers["X-Changed"]]), "application/json").catch(err=> sharedLog("couldn't write what version " + nv + " changed: " + (err && err.message)));
+    return driveResponse({version: nv, id: mine.id}, 200, {"X-Version": String(nv), "X-Version-Id": mine.id});
   }
   if(op === "list" && method === "GET"){
     const out = {};
@@ -50630,7 +51200,7 @@ async function openDriveChooser(res, intent){
 let sharedServerGzip = false;
 // prev: the version this save replaces, to say what it changed (History,
 // 1.4.084); extra: more for that summary (a restore says from when).
-async function sharedPostState(cfg, base, doc, prev, extra){
+async function sharedPostState(cfg, base, doc, prev, extra, next){
   const json = JSON.stringify(doc);
   const headers = {"Content-Type": "application/json"};
   // Only to a server that knows these headers: across sites (a downloaded
@@ -50648,7 +51218,7 @@ async function sharedPostState(cfg, base, doc, prev, extra){
     try{ body = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).blob(); headers["X-Body-Gzip"] = "1"; }
     catch(err){ body = json; }
   }
-  const res = await sharedFetch(cfg, {op: "state", base}, {method: "POST", headers, body});
+  const res = await sharedFetch(cfg, next ? {op: "state", base, next} : {op: "state", base}, {method: "POST", headers, body});
   if(!res.ok && res.status !== 409){
     let why = ""; try{ why = (await res.json()).error || ""; }catch(err){}
     throw new Error("save " + res.status + (why ? ": " + why : ""));
@@ -50668,16 +51238,38 @@ async function sharedPostState(cfg, base, doc, prev, extra){
 let sharedStateCache = null; // {key, version, doc, name}
 let sharedNotModified = 0;   // syncs answered "not modified" this session (tests)
 function sharedStateKey(cfg){ return cfg.kind === "gdrive" ? "gd:" + cfg.folderId : (cfg.url || "") + "|" + String(cfg.code || "").trim(); }
-async function sharedGetState(cfg){
+async function sharedGetState(cfg, o){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
-  const res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
-  if(res.status === 304 && cached){
-    sharedNotModified++;
-    return {version: cached.version, doc: syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+  let res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
+  const notModified = res.status === 304 && !!cached;
+  if(!notModified && !res.ok) throw new Error("state " + res.status);
+  let version = notModified ? cached.version : parseInt(res.headers.get("X-Version") || "0", 10) || 0;
+  // A shared library never goes back: a version is never changed or taken
+  // away, and a roll-back is a new version (2.8.002). kr37's MacBook, 29 Nov
+  // 2026 (report 2026-11-29-211719-bc7517): sync.php answered version 0 and
+  // no list at all, its "latest" file most likely written empty on a full
+  // disk, and this device, at version 1050, took that for a shared library
+  // someone had emptied. Its merge removed every track and playlist here
+  // but the playlist just changed (2,794 tracks to 4), and saved that as
+  // version 1, over the real version 1. So a version older than this
+  // device's base is never merged or saved over: the sync stops and says so.
+  // (Also when the server says "not modified" to an older version the
+  // device still has from before.)
+  let known = sharedBaseVersionKnown;
+  if(known === null){ await sharedLoadBase(); known = sharedBaseVersionKnown || 0; }
+  // No versions, on Google Drive, to a device with no base yet (joining):
+  // a new library, or Drive's list empty just then? (2.8.009, sharedDriveEmptyCheck.)
+  if(version === 0 && !known && cfg.kind === "gdrive"){ res = await sharedDriveEmptyCheck(cfg, res); version = parseInt(res.headers.get("X-Version") || "0", 10) || 0; }
+  if(known > 0 && version < known && !(o && o.allowBack)){
+    const e = new Error("the shared library on the server went back from version " + known + " to " + version + (version ? "" : " (no versions at all)") + ": nothing synced");
+    e.wentBack = {from: known, to: version};
+    throw e;
   }
-  if(!res.ok) throw new Error("state " + res.status);
+  if(notModified){
+    sharedNotModified++;
+    return {version, doc: syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+  }
   sharedServerGzip = res.headers.get("X-Accepts-Gzip") === "1";
-  const version = parseInt(res.headers.get("X-Version") || "0", 10) || 0;
   const name = decodeURIComponent(res.headers.get("X-Library-Name") || "");
   const doc = await res.json() || syncEmptyDoc();
   // Fields each device keeps for itself never count as part of the shared
@@ -50688,6 +51280,43 @@ async function sharedGetState(cfg){
   (doc.tracks || []).forEach(t=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete t[k]));
   sharedStateCache = version > 0 ? {key, version, doc: syncClone(doc), name} : null;
   return {version, doc, name};
+}
+/* ---- Joining a Google Drive library while Drive lists no versions (2.8.009) ----
+   NOTES, "Google Drive: what can go wrong"; kr37, 30 Nov 2026: "Yes,
+   please add that". To a device with no base yet, a library with no
+   versions is a new one: it sends its own library up as version 1. If
+   Drive's list of an existing library came back empty just then, that
+   version 1 would sit beside the real ones, and at the next sync the
+   device would find the real newest and take its own tracks for removed
+   elsewhere. So a second question: has the library any recordings or
+   artwork? A new one has neither, and goes ahead. One that has isn't
+   believed: Drive is asked again, three times in all, a few seconds
+   apart; if there are still no versions, nothing is synced, the sync says
+   why, and tries again at the next one. (Once a device has a base, the
+   check for a library that went back, 2.8.002, covers this.) The answer to
+   go on with is returned: the first, or the one that listed versions. */
+const DRIVE_EMPTY_LOOKS = 3, DRIVE_EMPTY_WAIT_MS = 3000;
+async function driveHasFiles(cfg){
+  const lib = await driveLibrary(cfg);
+  for(const folder of [lib.audio, lib.artwork]){
+    if(!folder) continue;
+    const q = new URLSearchParams({q: driveQuote(folder) + " in parents and trashed=false", fields: "files(id)", pageSize: "1", spaces: "drive"});
+    if(((await driveJson(cfg, "/drive/v3/files?" + q)).files || []).length) return true;
+  }
+  return false;
+}
+async function sharedDriveEmptyCheck(cfg, res){
+  if(!(await driveHasFiles(cfg))) return res;
+  for(let i = 1; i < DRIVE_EMPTY_LOOKS; i++){
+    await new Promise(r=> setTimeout(r, DRIVE_EMPTY_WAIT_MS));
+    const again = await sharedFetch(cfg, {op: "state"});
+    if(!again.ok) throw new Error("state " + again.status);
+    const v = parseInt(again.headers.get("X-Version") || "0", 10) || 0;
+    if(v > 0){ sharedLog("Google Drive listed no versions of this library at first, though it has recordings; looked again: version " + v); return again; }
+  }
+  const e = new Error("Google Drive lists no versions of this library, though it has recordings (asked " + DRIVE_EMPTY_LOOKS + " times): nothing synced");
+  e.driveNoVersions = true;
+  throw e;
 }
 // History: the versions kept, newest first ({version, time, size, by?, what?}).
 // The device's index of what each version changed: fetched once a version,
@@ -50771,8 +51400,54 @@ function sharedDocFromLibrary(){
   if(root.backupKeepers && Object.keys(root.backupKeepers).length) doc.keepers = syncClone(root.backupKeepers);
   return doc;
 }
-async function sharedLoadBase(){ try{ const r = await idbGet("state", "sharedBase"); return r && r.value || null; }catch(err){ return null; } }
-async function sharedSaveBase(value){ await idbPut("state", {key: "sharedBase", value}); }
+// The version this device last agreed with the shared library (its base),
+// as last read or saved: sharedGetState's check that the shared library
+// hasn't gone back (null: not read yet in this window).
+let sharedBaseVersionKnown = null;
+async function sharedLoadBase(){ try{ const r = await idbGet("state", "sharedBase"); const v = r && r.value || null; sharedBaseVersionKnown = v ? (v.version || 0) : 0; return v; }catch(err){ return null; } }
+/* ---- Two devices saving one version of a Google Drive library (2.8.007) ----
+   Each device adds its file with the next number, then lists the files of
+   that number: if another one is earlier, it deletes its own and tries
+   again (409). When Drive's list is behind, neither sees the other's, both
+   count the save as theirs, and the earliest file is the one that counts
+   (driveEarliest). The other device's base then names a document that isn't
+   the shared one, and at its next sync its own changes would look removed
+   by someone else and be taken away here (NOTES, "Google Drive: what can go
+   wrong"; kr37, 30 Nov 2026: "Yes, great"). So a base this device saved
+   keeps its file's ID (own), and each sync, before anything else, asks
+   which file counts for that version. The same, and a minute has passed
+   for Drive's list to catch up: settled (no more asking). Another: the
+   base goes back to the version before, which both saves were
+   made from, so the merge keeps both devices' changes; if that one is no
+   longer kept (Free up space), or this device holds only part (its base is
+   its part), no base at all: merged as when joining, which takes nothing
+   away. sync.php has no such case (it saves under a lock). */
+const DRIVE_BASE_SETTLE_MS = 60 * 1000;
+function sharedBaseOwn(value, savedId){ return savedId ? Object.assign(value, {versionId: savedId, own: true, savedAt: Date.now()}) : value; }
+async function sharedDriveSettleBase(cfg){
+  if(!cfg || cfg.kind !== "gdrive") return;
+  try{
+    const base = await sharedLoadBase();
+    if(!base || !base.own || !base.versionId) return;
+    const res = await sharedFetch(cfg, {op: "stateid", version: base.version});
+    if(!res.ok) return;
+    const id = (await res.json()).id;
+    if(!id) return; // not listed just now: asked again at a later sync
+    if(id === base.versionId){
+      if(Date.now() - (base.savedAt || 0) >= DRIVE_BASE_SETTLE_MS){ const b = Object.assign({}, base); delete b.own; delete b.savedAt; await sharedSaveBase(b); }
+      return;
+    }
+    let doc = null;
+    if(!cfg.partial && base.version > 1) try{
+      const r = await sharedFetch(cfg, {op: "state", version: base.version - 1});
+      if(r.ok){ doc = await r.json(); if(doc) (doc.tracks || []).forEach(x=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete x[k])); }
+    }catch(err){ doc = null; }
+    sharedLog("two devices saved version " + base.version + " at once and the other one's counts (Google Drive's list was behind): "
+      + (doc ? "merged against version " + (base.version - 1) + ", so neither one's changes are lost" : "merged as when joining, so nothing is taken away (" + (cfg.partial ? "this device holds part" : "version " + (base.version - 1) + " is no longer kept") + ")"));
+    await sharedSaveBase(doc ? {version: base.version - 1, doc} : null);
+  }catch(err){}
+}
+async function sharedSaveBase(value){ await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0; }
 async function sharedLoadPending(){
   if(sharedPending) return sharedPending;
   try{ const r = await idbGet("state", "sharedPending"); sharedPending = r && r.value || null; }catch(err){}
@@ -51030,12 +51705,173 @@ async function runSharedSync(opts){
     sharedSyncAgain = false;
   }
 }
+/* ---- A brake on big removals (2.8.005) ----
+   The loss of 29 Nov 2026 (report 2026-11-29-211719-bc7517): one sync took
+   2,790 of the Mac's 2,794 tracks away, and nothing asked. 2.8.002 stops
+   the cause seen that day (a shared library that went back), and 2.8.004
+   makes what a sync removes an Undo step, whole. This is the guard for
+   causes not seen yet (desktop/PLAN-protections.md, step 4): a sync that
+   would take many tracks or playlists away from this device asks first.
+   Many: more than 20 tracks, or 5 or more that are a tenth of this
+   device's; more than 10 playlists, or 3 or more that are half of its
+   (syncRemovalIsBig; kr37, 29 Nov: "more than 20 tracks, or a tenth of the
+   library"). What a person deletes on this device isn't held here (they
+   were asked when they deleted it): the other devices ask, saying which
+   version took them and which device saved it.
+   Until someone answers, this device doesn't sync at all (its status, and
+   "Not syncing" in the top bar); "Decide later" leaves it so, and Sync now
+   or the top-bar button asks again. The answers:
+   - Keep them, and put them back in the shared library (a device that
+     sends and holds all of it): the next merge takes them as new here
+     (syncBaseWithout), so they go back up with their places in playlists.
+   - Remove them here too: the sync goes ahead (an Undo step, 2.8.004).
+   A device that holds only part, or only receives, can't send them back:
+   it says where that's done, and carries on by itself once it has been
+   (the removal gone, the check passes). Kept in memory only: after a
+   restart it asks again. */
+let sharedBrake = null;           // held: syncRemovals' answer, with version (the round's), in, by, at (who took them), canKeep, names
+const sharedBrakeOk = new Set();  // ids the person let go
+let sharedBrakeKeep = null;       // {tracks, nodes}: Sets of ids to put back at the next sync
+let sharedBrakeAsking = false;
+function sharedBrakeWhat(b){
+  const tr = b.tracks.length ? t(b.tracks.length === 1 ? "chooseTrackOne" : "chooseTrackCount", {n: b.tracks.length}) : "";
+  const pl = b.playlists.length ? t(b.playlists.length === 1 ? "reviewPlCountOne" : "reviewPlCountMany", {n: b.playlists.length}) : "";
+  return tr && pl ? t("brakeAnd", {a: tr, b: pl}) : tr || pl;
+}
+function sharedBrakeStatusText(){ return sharedBrake ? t("brakeStatus", {version: sharedBrake.in || sharedBrake.version, what: sharedBrakeWhat(sharedBrake)}) : ""; }
+// In a sync round, once it knows what it would do here: true if held.
+async function sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts){
+  const r = syncRemovals(local, forHere, merged);
+  ["tracks", "nodes", "playlists"].forEach(k=> r[k] = r[k].filter(id=> !sharedBrakeOk.has(id)));
+  if(!syncRemovalIsBig(r)){
+    if(sharedBrake){ sharedLog("no longer held: no big removal for this device in version " + remote.version); sharedBrake = null; updateBackupIndicator(); }
+    return false;
+  }
+  const same = !!sharedBrake && sharedBrake.version === remote.version && sharedBrake.tracks.length === r.tracks.length && sharedBrake.nodes.length === r.nodes.length;
+  if(!same){
+    const names = new Map((local.tracks || []).map(x=> [x.id, x.name]));
+    syncFlattenTree(local.tree).forEach((n, id)=> names.set(id, n.name));
+    const named = (r.tracks.length ? r.tracks : r.playlists).map(id=> names.get(id)).filter(Boolean);
+    const b = Object.assign(r, {version: remote.version, canKeep: !cfg.partial && !cfg.receiveOnly, names: named.slice(0, 3)});
+    // Which version took them, and who saved it: of the versions since this
+    // device's last sync, the one that took the most tracks.
+    try{
+      let best = null;
+      (await sharedHistoryList(cfg)).forEach(e=>{
+        if(!(e.version > base.version && e.version <= remote.version)) return;
+        const n = (e.what && (e.what.td || 0) + (e.what.pd || 0)) || 0;
+        if(!best || n > best.n) best = {n, e};
+      });
+      if(best){ b.in = best.e.version; b.by = best.e.by || ""; b.at = best.e.time || 0; }
+    }catch(err){}
+    sharedBrake = b;
+    sharedLog("held: version " + remote.version + " would remove " + r.tracks.length + " of this device's " + r.ofTracks + " tracks and " + r.playlists.length + " of its " + r.ofPlaylists + " playlists"
+      + (b.in ? " (taken away in version " + b.in + (b.by ? ", saved by " + b.by : "") + ")" : "") + ": nothing synced until someone says");
+  }
+  sharedSetStatus({state: "error", message: sharedBrakeStatusText(), version: remote.version});
+  if(!same || opts.force) setTimeout(askSharedBrake, 300);
+  return true;
+}
+async function askSharedBrake(){
+  if(sharedBrakeAsking || !sharedBrake) return;
+  sharedBrakeAsking = true;
+  try{
+    // After whatever is being asked already.
+    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    const b = sharedBrake, cfg = sharedConfig();
+    if(!b || !cfg) return;
+    const what = sharedBrakeWhat(b), p = x=> `<p>${escapeHtmlText(x)}</p>`;
+    const body = p(t("brakeBody", {lib: cfg.libraryName || sharedStatus.libraryName || "", what, version: b.in || b.version, who: b.by ? t("brakeWho", {device: b.by, time: histWhen(b.at || Date.now())}) : ""}))
+      + (b.names.length ? p(t("brakeNames", {names: b.names.join(", ")})) : "") // ("Among them": the rest go unnamed)
+      + p(b.canKeep ? t("brakeUndoNote") : t(cfg.receiveOnly ? "brakeCantKeepReceive" : "brakeCantKeepPartial"));
+    const buttons = (b.canKeep ? [{label: t("brakeKeepBtn"), value: "keep", kind: "primary"}] : [])
+      .concat([{label: t("brakeRemoveBtn"), value: "remove"}, {label: t("sdLaterBtn"), value: "later", kind: "ghost"}]);
+    const c = await askChoice(t("brakeTitle", {what}), body, buttons);
+    if(sharedBrake !== b) return; // changed meanwhile: the next sync asks about what it is now
+    const said = b.tracks.length + " tracks, " + b.playlists.length + " playlists";
+    if(c === "keep"){ sharedBrakeKeep = {tracks: new Set(b.tracks), nodes: new Set(b.nodes)}; sharedLog("held: keep them, and put them back in the shared library (" + said + ")"); }
+    else if(c === "remove"){ b.tracks.concat(b.nodes).forEach(id=> sharedBrakeOk.add(id)); sharedLog("held: remove them here too (" + said + ")"); }
+    else { sharedLog("held: decided later"); return; }
+    sharedBrake = null;
+    updateBackupIndicator();
+    if(settingsPageOpen() && settingsSection === "shared") renderSharedStatusInto();
+    runSharedSync({force: true});
+  } finally { sharedBrakeAsking = false; }
+}
+/* ---- A shared library that went back: put this device's library up (2.8.008) ----
+   2.8.002 stops a device from merging a shared library whose newest
+   version is older than one it had synced (NOTES, Shared library sync,
+   "Guards"; the droplet, 29 Nov 2026). If the later versions really are
+   gone (deleted for good, on the droplet or from Google Drive), every
+   device that had one stays stopped for ever. So the device asks (once a
+   time it's seen, again at Sync now or the top-bar button), explaining
+   what happened and what it can do: put its own library up as the newest
+   version (kr37, 30 Nov 2026: "Sounds good, with some explanation in the
+   dialog"). What goes up is this library as it is (its base, the version
+   it had, and what changed here since); what the shared library has now
+   is replaced (it stays in History). It's numbered after the version this
+   device had (sync.php's and Drive's ?next=, 2.8.008), so every device
+   that had that version or an earlier one finds a newer version again and
+   merges as usual against its own base, which this library comes from;
+   one that had a later version is still stopped and asks the same, which
+   is why the dialog says to do it on the device that synced last. A
+   device that holds part, or only receives, can't: it says where to.
+   An older sync.php ignores ?next: then the version is the next number,
+   and devices that had a later one stay stopped (logged). */
+let sharedWentBack = null;     // {from, to, asked}
+let sharedPutUpWanted = null;  // {from, to}: the person said put it up (done at the next sync round)
+function sharedNoteWentBack(wb, opts){
+  const same = sharedWentBack && sharedWentBack.from === wb.from && sharedWentBack.to === wb.to;
+  if(!same){ sharedWentBack = {from: wb.from, to: wb.to, asked: false}; }
+  if(!sharedWentBack.asked || (opts && opts.force)){ sharedWentBack.asked = true; setTimeout(askSharedWentBack, 300); }
+}
+let sharedWentBackAsking = false;
+async function askSharedWentBack(){
+  if(sharedWentBackAsking || !sharedWentBack) return;
+  sharedWentBackAsking = true;
+  try{
+    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    const wb = sharedWentBack, cfg = sharedConfig();
+    if(!wb || !cfg) return;
+    const can = !cfg.partial && !cfg.receiveOnly, p = x=> `<p>${escapeHtmlText(x)}</p>`;
+    const body = p(t("wbBody", {lib: cfg.libraryName || sharedStatus.libraryName || "", from: wb.from, to: wb.to}))
+      + (cfg.kind === "gdrive" ? p(t("wbDrive")) : "")
+      + p(can ? t("wbPutUp", {from: wb.from, to: wb.to}) : t(cfg.receiveOnly ? "wbCantReceive" : "wbCantPartial"));
+    const buttons = (can ? [{label: t("wbPutUpBtn"), value: "up", kind: "primary"}] : []).concat([{label: t("notNowBtn"), value: "later", kind: "ghost"}]);
+    const c = await askChoice(t("wbTitle"), body, buttons);
+    if(c !== "up" || sharedWentBack !== wb){ if(c !== "up") sharedLog("gone back: not now"); return; }
+    sharedLog("gone back: put this device's library up (it had version " + wb.from + ", the shared library has " + wb.to + ")");
+    sharedPutUpWanted = {from: wb.from, to: wb.to};
+    runSharedSync({force: true});
+  } finally { sharedWentBackAsking = false; }
+}
+async function sharedPutUp(cfg, wb){
+  if(cfg.partial || cfg.receiveOnly) return;
+  const remote = await sharedGetState(cfg, {allowBack: true});
+  if(remote.version >= wb.from){ sharedLog("not put up: the shared library is at version " + remote.version + " again"); sharedWentBack = null; return runSharedSync({force: true}); }
+  const local = sharedDocFromLibrary();
+  const res = await sharedPostState(cfg, remote.version, local, remote.doc, {putUp: wb.from}, wb.from + 1);
+  if(res.status === 409){ sharedLog("not put up: someone saved meanwhile; ask again at the next sync"); sharedWentBack = null; return; }
+  if(!res.ok) throw new Error("save " + res.status);
+  const saved = await res.json();
+  await sharedSaveBase(sharedBaseOwn({version: saved.version, doc: local}, saved.id || null));
+  sharedWentBack = null;
+  sharedLog("put this device's library up as version " + saved.version + " (the shared library had gone back from " + wb.from + " to " + wb.to + ")"
+    + (saved.version > wb.from ? "" : "; the server numbered it on from " + wb.to + ", not after " + wb.from + " (sync.php older than 2.8.008?), so a device that had a later version is still stopped"));
+  undoMarkSynced();
+  await sharedQueueAbsentAudio(local, true);
+  sharedSyncedFp = libraryFingerprint();
+  sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version: saved.version, libraryName: remote.name || sharedStatus.libraryName});
+  sharedUploadInBackground(cfg);
+}
 async function sharedSyncOnce(opts){
   const cfg = sharedConfig();
   if(!cfg || libraryUnreadable) return;
   sharedSetStatus({state: "syncing", message: ""});
   await sharedRefreshPending();
   await sharedFindAbsentAudio();
+  await sharedDriveSettleBase(cfg);
+  if(sharedPutUpWanted){ const wb = sharedPutUpWanted; sharedPutUpWanted = null; try{ await sharedPutUp(cfg, wb); }catch(err){ sharedLog("putting this device's library up failed: " + errText(err)); sharedSetStatus({state: "error", message: sharedFailText(err)}); } return; }
   // "Review changes before syncing": only look. Nothing changes here or in
   // the shared library until the review's Synchronize. Files already agreed
   // on still travel.
@@ -51075,6 +51911,10 @@ async function sharedSyncOnce(opts){
       const remoteForMerge = (!base && !(cfg.receiveOnly || opts.useShared)) ? await sharedReconcileAudio(cfg, remote.doc) : remote.doc;
       const local = sharedDocFromLibrary();
       const localHash = libraryHashOf(root);
+      // "Keep them, and put them back in the shared library" (the brake):
+      // merged as if this device had never known them, so they go back up.
+      const keepBack = base && sharedBrakeKeep && !cfg.partial && !cfg.receiveOnly && !opts.useShared ? sharedBrakeKeep : null;
+      const baseDoc = keepBack ? syncBaseWithout(base.doc, keepBack.tracks, keepBack.nodes) : (base ? base.doc : null);
       let merged, conflicts = [];
       let mine = null, agreed = null; // partial sync: this device's part, and the new base
       if(cfg.receiveOnly || opts.useShared){
@@ -51083,7 +51923,7 @@ async function sharedSyncOnce(opts){
         const r = syncMergePartial(base ? base.doc : null, local, remoteForMerge, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid, deleteEverywhere: new Set(cfg.deleteEverywhere || []), purge: new Set(cfg.purgeFromPlaylists || [])});
         merged = r.doc; conflicts = r.conflicts; mine = r.local; agreed = r.base;
       } else {
-        const r = syncMerge(base ? base.doc : null, local, remoteForMerge, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid});
+        const r = syncMerge(baseDoc, local, remoteForMerge, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid});
         merged = r.doc; conflicts = r.conflicts;
       }
       if(!(cfg.receiveOnly || opts.useShared)){
@@ -51095,8 +51935,10 @@ async function sharedSyncOnce(opts){
       // Something changed here while the shared copy was on its way — start over with it.
       if(libraryHashOf(root) !== localHash) continue;
       const forHere = mine || merged;
+      // Many tracks or playlists about to go from here: ask first (the brake).
+      if(base && !opts.useShared && await sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts)) return;
       if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); await sharedApplyDoc(forHere, cfg); }
-      let version = remote.version;
+      let version = remote.version, savedId = null;
       // The library's details go first, so the shared library is complete and
       // usable at once; the audio follows in the background (sharedUploadInBackground).
       // A device that wants a file not sent yet just waits for it.
@@ -51104,7 +51946,8 @@ async function sharedSyncOnce(opts){
         const res = await sharedPostState(cfg, remote.version, merged, remote.doc);
         if(res.status === 409){ await sharedSaveBase({version: remote.version, doc: remote.doc}); continue; }
         if(!res.ok) throw new Error("save " + res.status);
-        version = (await res.json()).version;
+        const saved = await res.json();
+        version = saved.version; savedId = saved.id || null;
         sharedLog("saved version " + version + (conflicts.length ? ", kept both: " + conflicts.join(", ") : ""));
         const now = Date.now();
         sharedSaveTimes = sharedSaveTimes.filter(x=> now - x < 120000).concat(now);
@@ -51115,8 +51958,10 @@ async function sharedSyncOnce(opts){
           return;
         }
       }
-      await sharedSaveBase({version, doc: agreed || merged});
+      await sharedSaveBase(sharedBaseOwn({version, doc: agreed || merged}, savedId));
       undoMarkSynced();
+      if(keepBack){ sharedLog("put back in the shared library: " + keepBack.tracks.size + " tracks and " + keepBack.nodes.size + " folders or playlists (version " + version + ")"); sharedBrakeKeep = null; }
+      sharedBrakeOk.clear();
       await sharedQueueAbsentAudio(agreed || merged, !!(opts.force || opts.useShared));
       // What the shared library now holds is this library, as it is now
       // (once its audio has gone up too: see sharedNoteCovered). A device
@@ -51143,6 +51988,7 @@ async function sharedSyncOnce(opts){
       }
       if(cfg.partial) sharedUpdatePartialNew(agreed || merged, forHere, merged);
       opts.useShared = false;
+      sharedWentBack = null;
       if(version === remote.version && syncEq(merged, local)) sharedLog("checked: nothing new (version " + version + ")");
       sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version, libraryName: remote.name || sharedStatus.libraryName,
         conflicts: conflicts.length ? conflicts : sharedStatus.conflicts});
@@ -51158,6 +52004,7 @@ async function sharedSyncOnce(opts){
     if(err && err.driveFull) sharedDriveFullAt = Date.now();
     sharedLog("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : ""));
     sharedSetStatus({state: "error", message: sharedFailText(err)});
+    if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
   }
 }
 /* ---- Two copies of one recording (1.4.190, kr37's five cases)
@@ -51244,6 +52091,12 @@ async function sharedReconcileAudio(cfg, remoteDoc){
 // Standardize's notes) where the audio hasn't changed, fetches waveforms for
 // audio that's new or replaced, and queues those files for download.
 async function sharedApplyDoc(doc, cfg){
+  // What a sync brings in is an Undo step (2.8.004), not on a device that
+  // chooses what it holds (what leaves it is still in the shared library)
+  // or only receives (it never sends what it undoes). This device's own
+  // change not yet a step is made one first, on its own.
+  const asStep = !!cfg && !cfg.partial && !cfg.receiveOnly;
+  if(asStep) undoNoteSaved();
   if(doc.policy) root.formatPolicy = syncClone(doc.policy); // the shared library's format settings
   root.backupKeepers = doc.keepers ? syncClone(doc.keepers) : null; // which devices back it up
   const localById = new Map(root.library.map(t=> [t.id, t]));
@@ -51281,19 +52134,25 @@ async function sharedApplyDoc(doc, cfg){
   needPeaks.forEach(t=>{ if(objectUrlCache[t.id]){ URL.revokeObjectURL(objectUrlCache[t.id]); delete objectUrlCache[t.id]; } });
   Object.keys(pending.art).forEach(id=>{ if(artworkUrlCache[id]){ URL.revokeObjectURL(artworkUrlCache[id]); } delete artworkUrlCache[id]; });
   snapshotPlayingOrder();
-  const goneIds = root.library.filter(t=> !keep.has(t.id)).map(t=> t.id);
+  const gone = root.library.filter(t=> !keep.has(t.id));
   root.library = tracks;
   root.tree = syncClone(doc.tree);
   migrateLegacyItemKinds(root.tree);
   reconcilePlaybackAfterTreeChange();
-  undoRebase(); // from the shared library: not this device's own step
+  if(asStep) undoNoteReceived(); else undoRebase();
   await saveState();
-  // Tracks no longer in this library (deleted elsewhere, or out of a partial
-  // device's part): their audio goes too.
-  for(const id of goneIds){
-    try{ await idbDelete("audio", id); }catch(err){}
-    try{ await idbDelete("artwork", id); }catch(err){}
-    if(objectUrlCache[id]){ URL.revokeObjectURL(objectUrlCache[id]); delete objectUrlCache[id]; }
+  // Tracks no longer in this library (deleted elsewhere): their recording,
+  // artwork and waveform kept aside for Undo, as a delete's are (2.8.004;
+  // until then deleted at once, so the loss of 29 Nov left nothing to bring
+  // back). Out of a partial device's part, they go at once, as before: the
+  // shared library still has them.
+  for(const tr of gone){
+    if(asStep) await undoTrashPut(tr.id, tr);
+    else {
+      try{ await idbDelete("audio", tr.id); }catch(err){}
+      try{ await idbDelete("artwork", tr.id); }catch(err){}
+    }
+    if(objectUrlCache[tr.id]){ URL.revokeObjectURL(objectUrlCache[tr.id]); delete objectUrlCache[tr.id]; }
   }
   redrawSoon();
 }
@@ -51333,7 +52192,7 @@ async function sharedUploadFiles(cfg, doc){
   const sendOne = async (j)=>{
     if(j.kind !== "peaks"){
       sharedSetStatus({transfer: {kind: "up", done, total: fileJobs}});
-      await sharedWaitForTransfers();
+      await sharedWaitForSending();
     }
     if(!sharedConfig()){ stop = true; return; }
     let body = null;
@@ -51394,7 +52253,12 @@ async function sharedUploadFiles(cfg, doc){
     }
     const init = {method: "PUT", body};
     if(cfg.kind === "gdrive" && j.kind === "audio" && body.size >= SHARED_PIECE_UP_MIN) init.onProgress = partDone; // (Google Drive's own pieces)
-    const r = await sharedFetch(cfg, Object.assign({op: "file", kind: j.kind, name: j.name}, j.replace ? {replace: "1"} : {}), init);
+    let r;
+    for(;;){
+      try{ r = await sharedFetch(cfg, Object.assign({op: "file", kind: j.kind, name: j.name}, j.replace ? {replace: "1"} : {}), init); break; }
+      catch(err){ if(!(err && err.heldBack)) throw err; await sharedWaitForSending(); if(!sharedConfig()){ stop = true; return; } }
+    }
+    if(r.status === 507) throw new Error("the shared library's server is out of space (507)");
     if(r.status === 413 && j.kind !== "peaks"){
       sharedTooBig.add(j.name);
       sharedLog("the server refused “" + ((tr && tr.name) || j.id) + "” (" + (body.size / 1e6).toFixed(0) + " MB) as too big for its upload limit; not sending it again until “Sync now”");
@@ -51437,16 +52301,20 @@ async function sharedSendInPieces(cfg, j, body, onProgress){
   let at = 0, fails = 0;
   for(;;){
     let r = null;
+    await sharedWaitForSending();
+    if(!sharedConfig()) return "stored";
     try{
       const piece = body.slice(at, Math.min(body.size, at + SHARED_PIECE_UP_SIZE));
       r = await sharedFetch(cfg, {op: "file", kind: j.kind, name: j.name, at: String(at), total: String(body.size)}, {method: "PUT", body: piece});
     }catch(err){
       if(err && err.rejected) throw err;
+      if(err && err.heldBack) continue; // (giving way to receiving: not a failure)
       if(++fails > 5) throw err;
       await new Promise(res=> setTimeout(res, 2000 * fails));
       continue;
     }
     if(r.status === 413) return "too-big";
+    if(r.status === 507) throw new Error("the shared library's server is out of space (507)");
     const x = (r.ok || r.status === 409) ? await r.json().catch(()=> ({})) : {};
     if(x.stored || x.exists) return "stored";
     if(typeof x.have === "number" && x.have >= 0 && x.have < body.size){
@@ -51541,6 +52409,72 @@ async function sharedQueueAbsentAudio(doc, sure){
   });
   if(n){ await sharedSavePending(); sharedLog(n + " tracks here have no audio: fetching them from the shared library"); }
 }
+// Before downloading, a track's files already on this device are used
+// (2.8.003, 2.8.004): what Undo kept aside when it was removed here (its
+// mark says which revisions; any library), and, in a library kept as a
+// folder, a recording or artwork with nothing pointing at it
+// (FolderLibraryStore.findRecording, findArtwork; a recording only of
+// exactly the size the track's details say). The log says how many, and
+// names a few recordings it couldn't place. Returns how many files.
+async function sharedLinkKeptRecordings(pending){
+  const folder = libStore instanceof FolderLibraryStore && !!libStore.findRecording;
+  const look = {}, t0 = Date.now(), misses = [], whyCount = {}, whyEg = {};
+  let kept = null, nAudio = 0, nArt = 0;
+  try{ kept = await undoKeptIds(); }catch(err){ kept = new Set(); }
+  for(const kind of ["audio", "art"]){
+    for(const id of Object.keys(kind === "audio" ? pending.audio : pending.art)){
+      const tr = findLibraryTrack(id);
+      if(!tr) continue;
+      const store = kind === "audio" ? "audio" : "artwork", rev = kind === "audio" ? pending.audio[id] : pending.art[id];
+      try{
+        // Kept aside by Undo, as it was: used again.
+        if(kept.has(id)){
+          const m = await undoTrashMark(id), had = await idbGet(store, id).catch(()=> null);
+          if(m && m.rec && m.rec.kept && had && sharedRev(kind === "audio" ? m.rec.audioRev : m.rec.artRev) === rev){
+            if(kind === "audio" && m.rec.peaks && !(tr.peaks && tr.peaks.length)) tr.peaks = m.rec.peaks;
+            if(kind === "audio") delete pending.audio[id]; else delete pending.art[id];
+            kind === "audio" ? nAudio++ : nArt++;
+            continue;
+          }
+        }
+        if(!folder) continue;
+        if(await idbGet(store, id)) continue; // it has one: a new revision is coming
+        if(kind === "audio"){
+          if(!(tr.fileSize > 0)) continue;
+          const ext = "." + (trackExt(tr) || "mp3").toLowerCase();
+          const found = await libStore.findRecording(id, tr.fileSize, ext, look);
+          if(!found){
+            // Why not (2.8.010): counted by reason, two examples of each.
+            const w = libStore.whyMissing ? await libStore.whyMissing(id, tr.fileSize, ext, look).catch(()=> ({why: "?", detail: ""})) : {why: "?", detail: ""};
+            whyCount[w.why] = (whyCount[w.why] || 0) + 1;
+            if(!whyEg[w.why]) whyEg[w.why] = [];
+            if(whyEg[w.why].length < 2) whyEg[w.why].push("“" + (tr.name || id) + "”, " + fmtBytes(tr.fileSize) + ": " + w.detail);
+            misses.push(id);
+            continue;
+          }
+          await libStore.linkRecording(id, found, DISK_TYPES[ext.slice(1)] || "", tr.fileSize);
+          delete pending.audio[id]; nAudio++;
+        } else {
+          const found = await libStore.findArtwork(id, look);
+          if(!found) continue;
+          await libStore.linkRecording(id, found, found.type, found.size, "artwork");
+          delete pending.art[id]; nArt++;
+        }
+      }catch(err){ console.warn("Looking for a track's file on this device:", err); }
+    }
+  }
+  if(nAudio || nArt){
+    sharedLog((nAudio ? nAudio + " recording" + (nAudio === 1 ? "" : "s") : "") + (nAudio && nArt ? " and " : "") + (nArt ? nArt + " artwork" : "") + " already on this device: used again, not downloaded (" + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
+    if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
+    refreshCurrentView();
+  }
+  if(misses.length){
+    const said = {"audio-size": "in audio/ by its ID but another size", "no-path": "no readable name", "no-folder": "no such folder", "size": "that name in its folder but another size", "name": "that size in its folder under another name", "absent": "not in its folder", "?": "couldn't look"};
+    sharedLog("not found in this library's folder, so downloaded: " + misses.length + " recording" + (misses.length === 1 ? "" : "s") + ". "
+      + Object.keys(whyCount).map(k=> whyCount[k] + " " + said[k] + " (for example " + whyEg[k].join("; ") + ")").join(". "));
+  }
+  return nAudio + nArt;
+}
 function sharedSameAudio(localTrack, docTrack){
   if(!localTrack || !docTrack) return false;
   if(sharedAudioAbsent.has(localTrack.id)) return false;
@@ -51565,12 +52499,13 @@ async function sharedDownloadPendingHere(cfg){
   if(sharedDownloading) return;
   await sharedRefreshPending();
   sharedDownloading = true;
-  let waiting = 0, full = false;
+  let waiting = 0, full = false, netFails = 0, passed = false;
   try{
     const pending = await sharedLoadPending();
     await sharedDropStalePieces(pending);
+    if((Object.keys(pending.audio).length || Object.keys(pending.art).length) && await sharedLinkKeptRecordings(pending)) await sharedSavePending();
     const wanted = [...Object.keys(pending.audio).map(id=> ["audio", id]), ...Object.keys(pending.art).map(id=> ["art", id])];
-    if(!wanted.length){ sharedSetStatus({arriving: 0, storeFull: false}); return; }
+    if(!wanted.length){ sharedSetStatus({arriving: 0, storeFull: false}); sharedSendYieldDone(); return; }
     const res = await sharedFetch(cfg, {op: "list"});
     if(!res.ok) throw new Error("list " + res.status);
     const have = await res.json();
@@ -51643,17 +52578,20 @@ async function sharedDownloadPendingHere(cfg){
           break;
         }
         waiting++;
+        if(err && (err.netGivenUp || err instanceof TypeError)) netFails++;
         // Said once per file and reason, not at every retry.
         const note = id + " " + errText(err);
         if(!sharedFetchErrorsSaid.has(note)){ sharedFetchErrorsSaid.add(note); sharedLog("couldn't receive " + what + ": " + errText(err)); }
       }
       done++;
     }
+    passed = true;
   }catch(err){
     console.warn("Shared library download paused:", err);
     sharedLog("receiving stopped: " + (err && err.message || err));
   } finally {
     sharedDownloading = false;
+    if(passed && !netFails && !full) sharedSendYieldDone();
     if(sharedDownloadAgain){ sharedDownloadAgain = false; setTimeout(()=>{ if(sharedConfig()) sharedDownloadPending(sharedConfig()); }, 0); }
     sharedSetStatus({transfer: sharedStatus.transfer && sharedStatus.transfer.kind === "down" ? null : sharedStatus.transfer, arriving: waiting, storeFull: full && waiting > 0});
     clearTimeout(sharedRetryTimer);
@@ -52251,7 +53189,7 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   if(useShared) root.backupKeepers = null; // the shared library's own come with it
   root.settings.sharedLibrary = cfg;
   libraryAdoptSharedName(remote.name);
-  await idbDelete("state", "sharedBase").catch(()=>{});
+  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   await saveState();
@@ -52267,7 +53205,7 @@ async function leaveSharedLibrary(){
   root.backupKeepers = null;
   sharedCoveredFp = null; sharedSyncedFp = null;
   await idbDelete("state", "sharedCovered").catch(()=>{});
-  await idbDelete("state", "sharedBase").catch(()=>{});
+  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   clearTimeout(sharedSyncTimer);
@@ -52594,9 +53532,11 @@ const HIST_BEFORE = -1000000;
 function histStepEntries(st){
   if(st.cfg.receiveOnly) return [];
   let first = undoStack.length;
-  while(first > 0 && (st.local || !undoStack[first - 1].synced)) first--;
+  // Every step when the shared library can't be reached, or has gone back
+  // (2.8.004: this device's 36 hours are then all there is to go back to).
+  while(first > 0 && (st.local || st.offline || !undoStack[first - 1].synced)) first--;
   const out = [];
-  for(let i = undoStack.length - 1; i >= first; i--) out.push({version: -(i + 1), time: undoStack[i].at, by: st.local ? "" : t("histThisDevice"), text: undoLabel(undoStack[i]), step: true, undo: undoStack.length - 1 - i});
+  for(let i = undoStack.length - 1; i >= first; i--) out.push({version: -(i + 1), time: undoStack[i].at, by: undoStack[i].received ? t("undoFromShared") : st.local ? "" : t("histThisDevice"), text: undoLabel(undoStack[i]), step: true, undo: undoStack.length - 1 - i});
   if(out.length) out.push({version: HIST_BEFORE, time: undoStack[first].at - 1, by: "", text: t("histBeforeSteps"), step: true, before: true, undo: undoStack.length - first});
   return out;
 }
@@ -52701,7 +53641,7 @@ function renderSharedHistory(){
       <span class="hist-point-top"><span class="hist-point-time">${escapeHtmlText(p.before ? "" : histTime(p.time))}${i === 0 ? ` <span class="hist-now">${escapeHtmlText(t("histNow"))}</span>` : ""}</span><span class="hist-point-by">${escapeHtmlText(p.by || "")}</span></span>
       <span class="hist-point-what">${escapeHtmlText(p.step ? p.text : histSummaryText(p.what))}</span></button>`;
   });
-  listHtml += `<p class="hist-older">${escapeHtmlText(!hasVersions ? (st.offline ? t("histOfflineNote") : t("histOlderLocal", {n: UNDO_MAX})) : st.cfg.kind === "gdrive" ? t("histOlderDrive") : t("histOlder", {days: 30}))}</p>`;
+  listHtml += `<p class="hist-older">${escapeHtmlText(!hasVersions ? (st.offline ? t("histOfflineNote") : t("histOlderLocal")) : st.cfg.kind === "gdrive" ? t("histOlderDrive") : t("histOlder", {days: 30}))}</p>`;
   const at = st.list.findIndex(x=> x.version === st.sel);
   const main = rollTab ? histRollMainHtml(st, sel, isNow) : histBringMainHtml(st);
   // Two tabs (kr37, 14 Nov 2026: Undo on this device is part of Roll
@@ -53765,7 +54705,7 @@ async function applySharedReview(){
       const keep = syncMergeKeepers(st.base && st.base.doc ? st.base.doc.keepers : undefined, st.local.keepers, st.remote.doc ? st.remote.doc.keepers : undefined);
       [res.shared, res.local, res.base].forEach(d=>{ if(d && keep) d.keepers = keep; });
     }
-    let version = st.remote.version;
+    let version = st.remote.version, savedId = null;
     if(!syncEq(res.shared, st.remote.doc)){
       const r = await sharedPostState(st.cfg, st.remote.version, res.shared, st.remote.doc);
       if(r.status === 409){
@@ -53776,10 +54716,11 @@ async function applySharedReview(){
         return;
       }
       if(!r.ok) throw new Error("save " + r.status);
-      version = (await r.json()).version;
+      const saved = await r.json();
+      version = saved.version; savedId = saved.id || null;
     }
     if(!syncEq(res.local, st.local)) await sharedApplyDoc(res.local, st.cfg);
-    await sharedSaveBase({version, doc: res.base});
+    await sharedSaveBase(sharedBaseOwn({version, doc: res.base}, savedId));
     const n = k=> st.rows.filter(r=> st.choices[r.key] === k && !(r.lower && k === "skip")).length;
     sharedLog("reviewed: sent " + n("send") + ", took " + n("take") + ", skipped " + n("skip") + " (version " + version + ")");
     const after = syncReviewRows(res.base, res.local, res.shared);
@@ -54031,15 +54972,16 @@ async function sharedApplySelection(ticked){
       const pol = syncMergePolicy(base && base.doc ? base.doc.policy : undefined, local.policy, remote.doc ? remote.doc.policy : undefined);
       const keep = syncMergeKeepers(base && base.doc ? base.doc.keepers : undefined, local.keepers, remote.doc ? remote.doc.keepers : undefined);
       [res.shared, res.local, res.base].forEach(d=>{ if(d){ if(pol) d.policy = syncClone(pol); if(keep) d.keepers = keep; } });
-      let version = remote.version;
+      let version = remote.version, savedId = null;
       if(!cfg.receiveOnly && !syncEq(res.shared, remote.doc)){
         const r = await sharedPostState(cfg, remote.version, res.shared, remote.doc);
         if(r.status === 409) continue;
         if(!r.ok) throw new Error("save " + r.status);
-        version = (await r.json()).version;
+        const saved = await r.json();
+        version = saved.version; savedId = saved.id || null;
       }
       if(!syncEq(res.local, local)) await sharedApplyDoc(res.local, cfg);
-      await sharedSaveBase({version, doc: res.base});
+      await sharedSaveBase(sharedBaseOwn({version, doc: res.base}, savedId));
       // Everything not chosen now counts as seen: only later additions are "new".
       const after = syncReviewRows(res.base, res.local, res.shared);
       syncClassifyPartial(after.rows, after.maps, new Set(cfg.deleteEverywhere || []));
@@ -54261,6 +55203,11 @@ async function driveTidyPlan(cfg, days, onStep){
   states.splice(0, states.length, ...states.filter(f=> !companions.includes(f)));
   if(!states.length) return null;
   const newest = states[states.length - 1];
+  // A list that's short just then (2.8.006): Drive's newest older than what
+  // this device has already seen. Keeping only what that list names would
+  // delete files a newer version needs; nothing is deleted.
+  const known = sharedBaseVersionKnown || 0;
+  if(newest.v < known) throw new Error(t("tidyListShort", {seen: newest.v, known}));
   const keep = states.filter(f=> f === newest || f.at >= cutoff), drop = states.filter(f=> !keep.includes(f));
   const keptV = new Set(keep.map(f=> f.v));
   companions.forEach(f=>{ if(!keptV.has(f.v)) drop.push(f); });
@@ -54524,6 +55471,7 @@ function renderSharedStatusInto(){
   let s;
   if(sharedStatus.state === "syncing") s = t("sharedChecking");
   else if(sharedDeviceUnconfirmed()) s = t("sdHeldStatus");
+  else if(sharedBrake) s = sharedBrakeStatusText();
   else if(sharedStatus.state === "error") s = sharedStatus.message;
   else if(sharedStatus.lastSyncAt) s = t("sharedLastChecked", {time: new Date(sharedStatus.lastSyncAt).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}) + " "
     // Receiving stopped because this device is full: why, and the way out
@@ -55670,7 +56618,7 @@ if(IN_DESKTOP_APP){
   window.addEventListener("resize", fitHeight);
 }
 const DESKTOP_BRIDGE_NEEDED = +((document.querySelector('meta[name="desktop-bridge"]') || {}).content || 1);
-let desktopShell = null; // {version, bridge, pages, device, updates, zoom, trash (2.5.2), watch (2.5.3), append_range (2.5.3), files_http, typed_path (2.5.6), opened (2.6.0), slow_route (2.7.0), close_seen (2.7.1), silence (2.7.4), append_at (2.7.5), page_progress (2.7.6), update_progress (2.7.7), system (2.7.8: the system's name and version, "macOS 12.7.6"; only on a Mac)}
+let desktopShell = null; // {version, bridge, pages, device, updates, zoom, trash (2.5.2), watch (2.5.3), append_range (2.5.3), files_http, typed_path (2.5.6), opened (2.6.0), slow_route (2.7.0), close_seen (2.7.1), silence (2.7.4), append_at (2.7.5), page_progress (2.7.6), update_progress (2.7.7), system (2.7.8: the system's name and version, "macOS 12.7.6"; only on a Mac), mp3_gain (2.8.0: fs_mp3_turnable, and an MP3 turned as it's served at its address with "/.p37gain.<n>.mp3")}
 async function desktopShellCheck(){
   if(!IN_DESKTOP_APP || !window.__TAURI__ || !window.__TAURI__.core) return;
   try{ desktopShell = await window.__TAURI__.core.invoke("p37_shell_info"); }catch(err){ desktopShell = {version: "?", bridge: 0}; }
