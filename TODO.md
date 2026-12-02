@@ -27,7 +27,7 @@ when it finishes, and brings the rest up to date.
   has `main` merged (shell 2.8.0), and the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
-  page. The home page still offers 93m (2.7.033).
+  page; 37player.com's home page offers 96m (kr37, 1 Dec).
 - **In progress:** nothing.
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6 (2 Dec); no pull request opened yet.
@@ -57,11 +57,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- **Put build 96m on the home page:** Actions → "Desktop app on the home
-  page" → build 96m. Until then the main-channel app plays MP3s as before.
-- To delete on GitHub: the branches `timing-audit` and `timing-audit-2`
-  (both reports are in `dev`: desktop/AUDIT-timing.md and
-  desktop/AUDIT-timing-first.md).
 - To try, on test.37player.com (2.8.012–2.8.014): Help shows its topics
   (help.json is no longer fetched); a track queued before its recording
   arrived: Play fetches it, then plays it where it was; Library cleanup →
