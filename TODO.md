@@ -4,6 +4,9 @@ Everything that's open, in one place. A session reads this whole at its
 start, to see whether its task touches something already asked for. kr37
 edits it whenever he likes; a line he moves or numbers stays as he put it.
 
+**The current copy is the one on `dev`** (kr37, 2 Dec 2026: "dev is the
+only one that can be definitive"). `main`'s is as of the last merge.
+
 - One line each: what it is, who asked and when, and in brackets where the
   detail is. `[2.5 · 17 Nov]` means docs/history/2.5.md, the entry of that
   date (search for the words). `[list 11 Nov]` is desktop/TODO-2026-11-11.md.
