@@ -748,6 +748,32 @@ Cheapest and safest first; the careful ones once the record is in.
 After each, `tests/timing/run.sh` again; after 3, a few days of kr37's own
 use and a report from the iPad and the MacBook, before 9.
 
+### Built so far, and measured after
+
+`tests/timing/run.sh` here before (2.8.011) and after (2.8.014), the same
+computer, 2 Dec 2026. (Section 2 of the run after timed out once while
+joining, under load; run again on its own it went through, and its numbers
+are from that run.)
+
+| Fix | Version | |
+|---|---|---|
+| 1 The glow ends 24 hours after the first run | 2.8.012 | The run's glow rows are unchanged, as they should be: its library's first run is minutes old |
+| 5 a, b, c, e The start | 2.8.013 | The screen drawn at 0.6 s, against 0.8 s (2,800 tracks); e: the size check is Check library's sixth step, not removed, as agreed on 20 Nov |
+| 6 The sync document | 2.8.014 | Below |
+
+| | Before | After |
+|---|---|---|
+| Building the sync document (`sharedDocFromLibrary`) | 177 ms; ×4 713 ms | 21 ms; ×4 128 ms |
+| A merge of three equal documents | 245 ms; ×4 1,183 ms | 95 ms; ×4 427 ms |
+| A sync round that finds nothing new, the library in IndexedDB: the main thread busy, its longest piece | 717 ms, 389 ms; ×4 2,051 ms, 1,221 ms | 500 ms, 179 ms; ×4 1,498 ms, 761 ms |
+| The same, the library kept as files | 579 ms, 235 ms; ×4 2,692 ms, 1,147 ms | 434 ms, 143 ms; ×4 1,608 ms, 683 ms |
+| Left alone in a shared library, kept as files: busy each minute | 2.31 s | 1.81 s |
+
+The single call "the library record read again" in the run is the measuring
+script reading the record itself, so it doesn't change: what 5 a changed is
+that the start no longer makes that read (nothing needs it nearly always),
+and reads only the revision in a library kept as files.
+
 ## Still to check
 
 - **On real devices:** every number here. The record (fix 3) brings them.
@@ -769,7 +795,8 @@ use and a report from the iPad and the MacBook, before 9.
 
 Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
 those he didn't comment on: "I'm in agreement with every fix that I didn't
-mention." Nothing is built yet.
+mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
+above).
 
 | # | Decision | Date |
 |---|---|---|

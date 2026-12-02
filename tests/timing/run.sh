@@ -13,7 +13,7 @@ newcode(){ local name="m$(date +%s%N | tail -c 7)"; SYNC37_DATA_DIR="$WORK/syncd
 python3 build.py "$WORK" || exit 1
 SYNC37_DATA_DIR="$WORK/syncdata" php -S 127.0.0.1:8871 -t ../.. > "$WORK/php.log" 2>&1 &
 PHP=$!
-(cd "$WORK/www" && python3 -m http.server 8862 > "$WORK/http.log" 2>&1) &
+(cd "$WORK/www" && exec python3 -m http.server 8862 > "$WORK/http.log" 2>&1) &
 HTTP=$!
 trap 'kill $PHP $HTTP 2>/dev/null; rm -rf "$WORK"' EXIT
 sleep 1

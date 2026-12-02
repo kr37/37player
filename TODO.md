@@ -15,7 +15,7 @@ edits it whenever he likes; a line he moves or numbers stays as he put it.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (1 Dec 2026)
+## Right now (2 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -23,15 +23,14 @@ when it finishes, and brings the rest up to date.
 
 - **Released:** pull request #48, 2.8.000–2.8.011. Pull request #49 (the
   notes restructured, docs/PLAN-notes.md; no change to the page) merged
-  30 Nov. `main` and `dev` are level; `desktop` has `main` merged (shell
-  2.8.0), and the shell's own log is in docs/history/shell.md there.
+  30 Nov. `main` and `dev` were level until 2.8.012 (below); `desktop`
+  has `main` merged (shell 2.8.0), and the shell's own log is in
+  docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
-- **In progress:** the timing audit's fixes 1, 5 and 6, one version
-  each (2.8.012–2.8.014), on `dev`: the first-run glow; the start
-  (`snapshotLegacyTagTracks`, `loadHelpTopicsFromJson`, `restoreSession`,
-  `reconcileFileSizes`); the sync document (`syncTrackForDoc`). Touches
-  screens, backups, sync, import-and-files. (2 Dec)
+- **In progress:** nothing.
+- **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
+  fixes 1, 5 and 6 (2 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -44,12 +43,12 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **To build, in its order,**
-  one version each: 1 the first-run glow stops after 24 hours; 2 the
-  receiving pass stops asking every 30 s for ever; 3 a record of slow
-  presses and a busy page; 4 Send feedback's wait shortened behind the
-  same dialog (and feedback.php, which kr37 deploys); 5 the start; 6 to
-  8; then the careful ones, 9 (a sync round ends early) and 10 (the start
+  desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
+  (2.8.013), 6 (2.8.014), 2 Dec. **Still to build, in its order,** one
+  version each: 2 the receiving pass stops asking every 30 s for ever; 3 a
+  record of slow presses and a busy page; 4 Send feedback's wait shortened
+  behind the same dialog (and feedback.php, which kr37 deploys); 7 and 8;
+  then the careful ones, 9 (a sync round ends early) and 10 (the start
   watchdog), after 3 has brought numbers from his devices; 11 to 15.
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
@@ -63,6 +62,11 @@ Agreed work. kr37 orders and numbers these.
 - To delete on GitHub: the branches `timing-audit` and `timing-audit-2`
   (both reports are in `dev`: desktop/AUDIT-timing.md and
   desktop/AUDIT-timing-first.md).
+- To try, on test.37player.com (2.8.012–2.8.014): Help shows its topics
+  (help.json is no longer fetched); a track queued before its recording
+  arrived: Play fetches it, then plays it where it was; Library cleanup →
+  Check library has a sizes step and says how many it corrected; syncing
+  as before. [2.8 · 2.8.012–2.8.014]
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
