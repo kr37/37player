@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.011">
+<meta name="app-version" content="2.8.012">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -46115,6 +46115,7 @@ async function firstRunDone(){
   // The glow is for someone new to 37 Player: not again for a second or third
   // library on the same device (2.2.029, kr37).
   backupInfo.glow = readLibraryList().list.length > 1 ? [] : ["play", "import", "display"];
+  backupInfo.glowSince = Date.now();
   // Even out loudness: By album from the start (2.2.029, kr37), for a
   // new install or library that hasn't chosen. Not in a shared library, whose
   // own setting comes with it.
@@ -46124,7 +46125,22 @@ async function firstRunDone(){
 }
 
 // ---- The glow
+// It ends for good 24 hours after the first run, pressed or not (2.8.012,
+// kr37: the Display button may never be pressed on a dedicated iPad, and the
+// animation kept the page busy about 2 s a minute; desktop/AUDIT-timing.md,
+// 2.1). A glow from before 2.8.012 has no start: its 24 hours start now.
+const FIRST_GLOW_MS = 24 * 3600 * 1000;
+let firstGlowTimer = null;
 function applyFirstGlow(){
+  clearTimeout(firstGlowTimer); firstGlowTimer = null;
+  if(backupInfo.glow && backupInfo.glow.length){
+    if(!backupInfo.glowSince){ backupInfo.glowSince = Date.now(); saveBackupInfo(); }
+    const left = backupInfo.glowSince + FIRST_GLOW_MS - Date.now();
+    if(left <= 0){ backupInfo.glow = []; delete backupInfo.glowSince; saveBackupInfo(); }
+    // Looked at again within the hour, so a computer that slept through the
+    // end doesn't glow on for long after it wakes.
+    else firstGlowTimer = setTimeout(applyFirstGlow, Math.min(left, 3600 * 1000) + 1000);
+  }
   const g = (backupInfo.glow || []).join(" ");
   if(g) document.body.dataset.glow = g; else delete document.body.dataset.glow;
 }

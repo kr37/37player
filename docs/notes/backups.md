@@ -63,7 +63,7 @@ Each library has one record, `backup` in its `state` store (`backupInfo`,
 `loadBackupInfo`, `saveBackupInfo`): the folder (`handle`, `folderName`),
 the last backup (`lastBackupAt`, `lastFingerprint`), the last full manual
 backup (`manualBase`), the first run's flags (`setupDone`, `headsUpPending`,
-`glow`, `trial`, `quickJob`), and this copy of 37 Player's identity
+`glow` and `glowSince`, `trial`, `quickJob`), and this copy of 37 Player's identity
 (`copyId`, made once; a copy is one browser at one address). It's kept
 when a library is replaced, and lost with everything else when the
 browser's storage is wiped.
@@ -298,7 +298,8 @@ name only, or the last file's name, with the date) whenever that changes
     once and taken out of the address). An installed app goes straight to
     the guide. Closing it asks again at the next start.
 - **First run's end** (`firstRunDone`): the glow on ▶, Import / Export and
-  the display button until each is clicked, only for a device's first
+  the display button until each is clicked, and for 24 hours at most
+  (`applyFirstGlow`, `glowSince`), only for a device's first
   library; Even out loudness starts By album unless the library is shared
   (playback.md). [1.x · 1.4.092; 2.0-2.4 · 2.2.029]
 - **Try it out** (`startTrial`): quiet for two days or until the fifth
@@ -519,6 +520,11 @@ never touches the rest of the site.
   it; a real address (`manifest.php`, kr37's choice) rather than a
   `data:` manifest. [2.5 · 2.5.051]
 - **The glow only for a device's first library** (kr37, 2.2.029).
+- **The glow ends 24 hours after the first run, pressed or not** (kr37,
+  1 Dec 2026: "Yes stop after 24 hours"): on a dedicated iPad nobody may
+  ever press the display button, and the endless animation kept the page
+  busy about 2 s of every minute (desktop/AUDIT-timing.md, 2.1). A glow
+  from before 2.8.012 starts its 24 hours when it's first seen. [2.8 · 2.8.012]
 - **Old backup layouts and archives without artwork still restore**
   (kr37's review of one-time conversions). [2.5, "One-time conversions
   looked at the same day"]

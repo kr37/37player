@@ -481,7 +481,8 @@ A change here can reach these; read the other file's part first.
   string goes into all nine (NOTES.md). The Playing controls were
   translated from the start, not left to fall back. [2.0-2.4 · 2.2.008]
 - **The glow, not a theme tour** (28 Oct 2026): ▶, Import / Export and ◐
-  glow until each is clicked once, only for a device's first library; a
+  glow until each is clicked once (or 24 hours have passed since the first
+  run, 2.8.012, backups.md), only for a device's first library; a
   drawn tour of the themes was thought too long for someone just looking.
   [1.x · 1.4.092; 2.0-2.4 · 2.2.029]
 - **On a phone each column line sizes one column:** trading width between
