@@ -27,7 +27,11 @@ when it finishes, and brings the rest up to date.
   2.8.0), and the shell's own log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page. The home page still offers 93m (2.7.033).
-- **In progress:** nothing.
+- **In progress:** the timing audit's fixes 1, 5 and 6, one version
+  each (2.8.012–2.8.014), on `dev`: the first-run glow; the start
+  (`snapshotLegacyTagTracks`, `loadHelpTopicsFromJson`, `restoreSession`,
+  `reconcileFileSizes`); the sync document (`syncTrackForDoc`). Touches
+  screens, backups, sync, import-and-files. (2 Dec)
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
