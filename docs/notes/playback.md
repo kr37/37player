@@ -14,7 +14,8 @@ A change here can reach these; read the other file's part first.
 - **Sync** (sync.md): sending and receiving wait while anything plays
   (`sharedTransferHold`, `sharedWaitWhilePlaying`), by the same switch as
   converting and waveforms. A track pressed while its audio is still in
-  the shared library is fetched first. "Keep syncing with the screen off"
+  the shared library is fetched first (one put back at a start, only when
+  Play is pressed). "Keep syncing with the screen off"
   lives by the same phone rules about a page that makes no sound.
 - **Files** (import-and-files.md): loudness and waveforms are measured at
   import (`analyzeAudio`, `measureTrackLoudness`); a track's kind decides
@@ -60,7 +61,12 @@ A change here can reach these; read the other file's part first.
   it; one that arrives from another device or window lets it finish.
   [1.x · 1.4.162]
 - **A session put back at a start** shows the playlist of the item put
-  back (`restoreSession`). [2.6-2.7 · 2.7.028]
+  back (`restoreSession`). [2.6-2.7 · 2.7.028] If its recording is still
+  on its way from the shared library, the start doesn't download it (it
+  used to, before drawing the screen, with no limit): the item stays the
+  one queued, and Play fetches it as Play does anywhere, 3 s then "Not
+  here yet", and starts it where it was (`sessionAudioWaiting`). [2.8 ·
+  2.8.013]
 - **Play inside the click.** In the desktop app the first Play doesn't
   wait to learn which tracks are used in place: it starts, then looks.
   Only a track used in place there is ever marked "stuck"

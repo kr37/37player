@@ -26,7 +26,7 @@ A change here can reach these; read the other file's part first.
   `askSharedDeviceCopy`). Receiving stops on a full device
   (`sharedStoreBackoff`, `sharedStillToComeHere`). A recording being sent
   isn't moved meanwhile (`trackFileReaders`). Anything that rewrites a
-  track's `fileSize` (`reconcileFileSizes`) can make other devices
+  track's `fileSize` (Check library's size step) can make other devices
   download it again (`sharedSameAudio`).
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
@@ -41,8 +41,8 @@ A change here can reach these; read the other file's part first.
   the converter's queue isn't moved (`canMove`); a track used in place is
   never re-tagged, and converting one keeps its original where it is; big
   files are `DiskBlob`s (`DISK_BLOB_MIN`, `BIG_FILE_BYTES`). Library
-  cleanup's "Audio not in the library" and the start's size check read
-  every stored recording.
+  cleanup's "Audio not in the library" and Check library's size step
+  read every stored recording's record.
 - **Playback** (playback.md): a track used in place whose drive is gone
   (`placeAwarePlay`, `watchPlaceDrive`, the `p37stuck` mark); a file a
   player holds is copied, not moved, when its name changes
@@ -605,9 +605,9 @@ library…" every time.
   Move** (kr37, 11 Nov 2026). [2.0-2.4 · 11 Nov; list 11 Nov]
 - **Each stored recording records what it is** (direction to explore, 20
   Nov 2026): the `audioRev` it was stored as, in the record beside it;
-  then the start's size check (`reconcileFileSizes`, 8 s after every start)
-  compares each file with its own record, and comes out of the start into
-  Check library. [2.5 · 20 Nov, "The 8-second size check"]
+  then Check library's size step (out of the start since 2.8.013)
+  compares each file with its own record. [2.5 · 20 Nov, "The 8-second
+  size check"]
 - Ideas not decided (other libraries' playlists on Playing, read-only;
   two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.

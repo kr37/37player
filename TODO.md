@@ -55,10 +55,6 @@ Agreed work. kr37 orders and numbers these.
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
-- The size check 8 s after every start (`reconcileFileSizes`) comes out of
-  the start and stays in Check library (agreed 20 Nov, kr37's rule for
-  repairs). It still runs at the start in 2.8.011.
-  [2.5 · 20 Nov, "The 8-second size check"; docs/notes/sync.md]
 
 ## For kr37: to do, to try, to decide
 

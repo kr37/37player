@@ -48,7 +48,7 @@ A change here can reach these; read the other file's part first.
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
   (`audioLooksWrong`). Sync knows a recording by its revision and size
   (`sharedSameAudio`), so anything that rewrites a track's `fileSize`
-  (`reconcileFileSizes`) can make other devices download it again.
+  (Check library's size step) can make other devices download it again.
   Loudness travels in the document, waveforms beside it.
 - **Backups** (backups.md): a shared library is a joined device's backup
   ("In sync", `sharedCoversLibrary`); restoring on a joined device
@@ -664,12 +664,13 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
     with the logs, backup keepers, and a daily Drive tidy by one device
     (tagged on the library's folder), other Drive libraries on the device
     included.
-- **The size check comes out of the start** and stays in Check library
-  (kr37, 20 Nov 2026: it "isn't sync-state aware"). `reconcileFileSizes`
-  set a Pixel's track sizes from the old files it still held while their
-  converted ones were coming, and the MacBook downloaded 23 recordings
-  again. Direction to explore: each stored recording records the revision
-  it is, in the record beside it, so "the same audio" is exact and the
+- **Each stored recording records the revision it is** (direction to
+  explore). The size check came out of the start in 2.8.013 and is only in
+  Check library, skipping tracks still on their way (kr37, 20 Nov 2026: it
+  "isn't sync-state aware"); at the start it had set a Pixel's track sizes
+  from the old files it still held while their converted ones were
+  coming, and the MacBook downloaded 23 recordings again. The direction:
+  each stored recording records the revision it is, in the record beside it, so "the same audio" is exact and the
   files still to fetch can't drift; old data with nothing recorded is
   taken as current when nothing is pending and the size agrees (no repair
   pass). [2.5 · 20 Nov, "The 8-second size check"]

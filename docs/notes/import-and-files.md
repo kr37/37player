@@ -28,8 +28,8 @@ A change here can reach these; read the other file's part first.
   (`SYNC_MEANING_TRACK_SKIP`, and `meaning_track` in sync.php). A file
   waiting to be converted isn't sent (`convertSoon`); a damaged one is
   never sent (`audioLooksWrong`). Re-tagging a file gives it a new
-  revision, so it goes to the shared library again. The start's size check
-  (`reconcileFileSizes`) rewrites `fileSize`, which sync compares.
+  revision, so it goes to the shared library again. Check library's size
+  step rewrites `fileSize`, which sync compares.
 - **Libraries** (libraries.md): Use in place, Copy and Move are an import
   (`desktopImportFolder`, `placeIntoLibrary`); a recording's readable name
   follows its details and its extension its content (`recordingExtFor`); a
@@ -408,11 +408,15 @@ Settings → Library cleanup, in order:
   they differ. It can be undone. A long file says it's being read
   (`replaceReadingFile`). Help 140, "Audio playback problems". [2.5 ·
   2.5.054]
-- **The start's size check** (`reconcileFileSizes`, 8 s after every start)
-  still overwrites each track's `fileSize` from the stored file; it's
-  agreed to come out of the start (below). Checks over every track ask the
-  store for a size (`storedAudioSize`) instead of reading the file.
-  [2.5 · 2.5.039]
+- **The size check** is Check library's sixth step: each track's
+  `fileSize` is set from its stored file where they differ, and the
+  summary says how many (`chkSized`). It skips a track whose recording is
+  still on its way, since the file here is then the old one. Until 2.8.013
+  it ran silently 8 s after every start (`reconcileFileSizes`); it came out
+  as agreed on 20 Nov 2026 (kr37's rule for repairs; desktop/AUDIT-timing.md,
+  2.11 e). Checks over every track ask the store for a size
+  (`storedAudioSize`) instead of reading the file. [2.5 · 2.5.039; 2.8 ·
+  2.8.013]
 
 ### The Splitter
 
@@ -602,9 +606,8 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
 
 ## Agreed, not built
 
-- **The size check out of the start,** into Check library, skipping tracks
-  whose new file hasn't arrived (agreed 20 Nov 2026); and the direction
-  behind it, each stored recording recording the revision it is (sync.md,
+- **Each stored recording records the revision it is** (the direction
+  behind taking the size check out of the start, 20 Nov 2026; sync.md,
   libraries.md). [2.5 · 20 Nov, "The 8-second size check"]
 - **Deleting a track stops the work on it** (its upload, its conversion,
   its waveform; kr37, 17 Nov 2026): between pieces, check the track still

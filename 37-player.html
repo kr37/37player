@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.012">
+<meta name="app-version" content="2.8.013">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2783,8 +2783,8 @@ class FolderLibraryStore {
   // A stored record's file: its size, without reading it (2.5.039), and
   // with probe, whether its first byte reads. get() would read every file
   // of 32 MB or less whole in the desktop app (DesktopFileHandle.getFile),
-  // so the checks that look at every track (reconcileFileSizes at each
-  // start, the missing-audio check in Library cleanup) put the whole
+  // so the checks that look at every track (the size check, at each start
+  // until 2.8.013 and now in Check library; the missing-audio check in Library cleanup) put the whole
   // library through the page: on kr37's new Mac, about 25 minutes after a
   // start, ending in a version of 1036 tracks "changed" (sizes only).
   // undefined: no record; null: its file isn't there or can't be read.
@@ -7060,6 +7060,7 @@ const STRINGS = {
     "chkTaskSaving": "saving",
     "chkStepSaving": "Checking the library: saving…",
     "chkStepPlayable": "Checking the library: what this device can play…",
+    "chkStepSizes": "Checking the library: the recorded sizes, {done} of {total}…",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "37 Player closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -7068,6 +7069,7 @@ const STRINGS = {
     "endedPhone": "On an iPad or iPhone this usually means the system ended it for using too much memory. Big imports go better in smaller batches.",
     "endedElse": "Browsers don't say why a page ended: it may have crashed, or the device may have lost power.",
     "chkMistyped": "Files that are another kind than their names say (Table's Type now shows what they are): {n}.",
+    "chkSized": "Tracks whose recorded size wasn't their file's, now corrected: {n}.",
     "chkWhyLong": "Too long to read whole on this device, and it couldn't be read a piece at a time (the converter, which can, may not be on this device yet).",
     "chkWhyDecode": "This browser plays it, but couldn't decode it to draw one.",
     "chkShowInLibrary": "Show them in the Library",
@@ -9267,6 +9269,7 @@ const STRINGS = {
     "chkTaskSaving": "guardando",
     "chkStepSaving": "Revisando la biblioteca: guardando…",
     "chkStepPlayable": "Revisando la biblioteca: qué puede reproducir este dispositivo…",
+    "chkStepSizes": "Revisando la biblioteca: los tamaños registrados, {done} de {total}…",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "37 Player se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -9275,6 +9278,7 @@ const STRINGS = {
     "endedPhone": "En un iPad o iPhone esto suele significar que el sistema lo cerró por usar demasiada memoria. Las importaciones grandes van mejor en tandas más pequeñas.",
     "endedElse": "Los navegadores no dicen por qué terminó una página: puede que fallara o que el dispositivo se quedara sin corriente.",
     "chkMistyped": "Archivos de otro tipo que el que dicen sus nombres (el Tipo de la Tabla ahora muestra lo que son): {n}.",
+    "chkSized": "Pistas cuyo tamaño registrado no era el de su archivo, ahora corregido: {n}.",
     "chkWhyLong": "Demasiado larga para leerla entera en este dispositivo, y no se pudo leer por partes (el convertidor, que puede hacerlo, quizá aún no esté en este dispositivo).",
     "chkWhyDecode": "Este navegador la reproduce, pero no pudo decodificarla para dibujarla.",
     "chkShowInLibrary": "Mostrarlas en la biblioteca",
@@ -11474,6 +11478,7 @@ const STRINGS = {
     "chkTaskSaving": "enregistrement",
     "chkStepSaving": "Vérification de la bibliothèque : enregistrement…",
     "chkStepPlayable": "Vérification de la bibliothèque : ce que cet appareil peut lire…",
+    "chkStepSizes": "Vérification de la bibliothèque : les tailles enregistrées, {done} sur {total}…",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "37 Player s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -11482,6 +11487,7 @@ const STRINGS = {
     "endedPhone": "Sur un iPad ou un iPhone, cela signifie le plus souvent que le système l'a arrêté parce qu'il utilisait trop de mémoire. Les grosses importations passent mieux par petits lots.",
     "endedElse": "Les navigateurs ne disent pas pourquoi une page s'est arrêtée : elle a pu planter, ou l'appareil a pu perdre son alimentation.",
     "chkMistyped": "Fichiers d'un autre type que ce que disent leurs noms (le Type du Tableau montre maintenant ce qu'ils sont) : {n}.",
+    "chkSized": "Pistes dont la taille enregistrée n'était pas celle de leur fichier, maintenant corrigée : {n}.",
     "chkWhyLong": "Trop longue pour être lue en entier sur cet appareil, et elle n'a pas pu être lue morceau par morceau (le convertisseur, qui le peut, n'est peut-être pas encore sur cet appareil).",
     "chkWhyDecode": "Ce navigateur la lit, mais n'a pas pu la décoder pour la dessiner.",
     "chkShowInLibrary": "Les montrer dans la bibliothèque",
@@ -13681,6 +13687,7 @@ const STRINGS = {
     "chkTaskSaving": "guardando",
     "chkStepSaving": "Verificando a biblioteca: guardando…",
     "chkStepPlayable": "Verificando a biblioteca: o que este dispositivo consegue tocar…",
+    "chkStepSizes": "Verificando a biblioteca: os tamanhos registrados, {done} de {total}…",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O 37 Player fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -13689,6 +13696,7 @@ const STRINGS = {
     "endedPhone": "Num iPad ou iPhone, isto quer normalmente dizer que o sistema o terminou por usar demasiada memória. As importações grandes correm melhor em lotes mais pequenos.",
     "endedElse": "Os navegadores não dizem porque é que uma página terminou: pode ter falhado, ou o dispositivo pode ter ficado sem energia.",
     "chkMistyped": "Arquivos de outro tipo do que dizem os seus nomes (o Tipo da Tabela agora mostra o que são): {n}.",
+    "chkSized": "Faixas cujo tamanho registrado não era o do seu arquivo, agora corrigido: {n}.",
     "chkWhyLong": "Demasiado longa para ler inteira neste dispositivo, e não foi possível lê-la por partes (o conversor, que consegue, talvez ainda não esteja neste dispositivo).",
     "chkWhyDecode": "Este navegador reprodu-la, mas não a conseguiu descodificar para a desenhar.",
     "chkShowInLibrary": "Mostrá-las na biblioteca",
@@ -15888,6 +15896,7 @@ const STRINGS = {
     "chkTaskSaving": "wird gespeichert",
     "chkStepSaving": "Bibliothek wird geprüft: wird gespeichert…",
     "chkStepPlayable": "Bibliothek wird geprüft: was dieses Gerät abspielen kann…",
+    "chkStepSizes": "Bibliothek wird geprüft: die gespeicherten Größen, {done} von {total}…",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "37 Player wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -15896,6 +15905,7 @@ const STRINGS = {
     "endedPhone": "Auf einem iPad oder iPhone heißt das meist, dass das System ihn beendet hat, weil er zu viel Speicher brauchte. Große Importe gehen in kleineren Portionen besser.",
     "endedElse": "Browser sagen nicht, warum eine Seite endete: Sie kann abgestürzt sein, oder das Gerät hatte keinen Strom mehr.",
     "chkMistyped": "Dateien, die eine andere Art sind, als ihre Namen sagen (der Typ in der Tabelle zeigt jetzt, was sie sind): {n}.",
+    "chkSized": "Titel, deren gespeicherte Größe nicht die ihrer Datei war, jetzt korrigiert: {n}.",
     "chkWhyLong": "Zu lang, um auf diesem Gerät ganz gelesen zu werden, und stückweise ließ er sich nicht lesen (der Konverter, der das kann, ist vielleicht noch nicht auf diesem Gerät).",
     "chkWhyDecode": "Dieser Browser spielt ihn ab, konnte ihn aber nicht decodieren, um eine zu zeichnen.",
     "chkShowInLibrary": "In der Bibliothek zeigen",
@@ -18095,6 +18105,7 @@ const STRINGS = {
     "chkTaskSaving": "正在保存",
     "chkStepSaving": "正在检查资料库：正在保存…",
     "chkStepPlayable": "正在检查资料库：此设备能播放什么…",
+    "chkStepSizes": "正在检查资料库：记录的大小，第 {done} 个，共 {total} 个…",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "37 Player 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -18103,6 +18114,7 @@ const STRINGS = {
     "endedPhone": "在 iPad 或 iPhone 上，这通常表示系统因为它占用了太多内存而将其结束。大批导入分成小批会更顺利。",
     "endedElse": "浏览器不会说明页面为何结束：可能是崩溃了，也可能是设备断电了。",
     "chkMistyped": "实际类型与文件名不符的文件（表格的类型现在显示其真实类型）：{n}。",
+    "chkSized": "记录的大小与文件不符的曲目，现已更正：{n}。",
     "chkWhyLong": "太长，无法在此设备上一次读完，也无法分段读取（能做到的转换器可能还不在此设备上）。",
     "chkWhyDecode": "此浏览器能播放它，但无法解码以绘制波形。",
     "chkShowInLibrary": "在资料库中显示",
@@ -20302,6 +20314,7 @@ const STRINGS = {
     "chkTaskSaving": "đang lưu",
     "chkStepSaving": "Đang kiểm tra thư viện: đang lưu…",
     "chkStepPlayable": "Đang kiểm tra thư viện: thiết bị này phát được gì…",
+    "chkStepSizes": "Đang kiểm tra thư viện: kích thước đã ghi, {done} trên {total}…",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "37 Player đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -20310,6 +20323,7 @@ const STRINGS = {
     "endedPhone": "Trên iPad hoặc iPhone, điều này thường có nghĩa là hệ thống đã tắt nó vì dùng quá nhiều bộ nhớ. Nhập nhiều tệp sẽ tốt hơn nếu chia thành từng đợt nhỏ.",
     "endedElse": "Trình duyệt không cho biết vì sao một trang kết thúc: có thể nó bị lỗi, hoặc thiết bị bị mất điện.",
     "chkMistyped": "Tệp có loại khác với tên của chúng (cột Loại trong Bảng giờ cho thấy loại thật): {n}.",
+    "chkSized": "Bản nhạc có kích thước đã ghi khác với tệp của nó, nay đã sửa: {n}.",
     "chkWhyLong": "Quá dài để đọc một lần trên thiết bị này, và không đọc từng phần được (bộ chuyển đổi, vốn làm được, có thể chưa có trên thiết bị này).",
     "chkWhyDecode": "Trình duyệt này phát được, nhưng không giải mã được để vẽ.",
     "chkShowInLibrary": "Hiện trong thư viện",
@@ -22509,6 +22523,7 @@ const STRINGS = {
     "chkTaskSaving": "αποθήκευση",
     "chkStepSaving": "Έλεγχος βιβλιοθήκης: αποθήκευση…",
     "chkStepPlayable": "Έλεγχος βιβλιοθήκης: τι μπορεί να παίξει αυτή η συσκευή…",
+    "chkStepSizes": "Έλεγχος βιβλιοθήκης: τα καταγεγραμμένα μεγέθη, {done} από {total}…",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το 37 Player έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -22517,6 +22532,7 @@ const STRINGS = {
     "endedPhone": "Σε iPad ή iPhone αυτό συνήθως σημαίνει ότι το σύστημα το τερμάτισε επειδή χρησιμοποιούσε πολλή μνήμη. Οι μεγάλες εισαγωγές πάνε καλύτερα σε μικρότερες δόσεις.",
     "endedElse": "Οι φυλλομετρητές δεν λένε γιατί τελείωσε μια σελίδα: μπορεί να κόλλησε ή η συσκευή να έμεινε χωρίς ρεύμα.",
     "chkMistyped": "Αρχεία άλλου είδους από αυτό που λένε τα ονόματά τους (ο Τύπος στον Πίνακα δείχνει τώρα τι είναι): {n}.",
+    "chkSized": "Κομμάτια των οποίων το καταγεγραμμένο μέγεθος δεν ήταν του αρχείου τους, τώρα διορθωμένο: {n}.",
     "chkWhyLong": "Πολύ μεγάλο για να διαβαστεί ολόκληρο σε αυτή τη συσκευή, και δεν διαβάστηκε κομμάτι-κομμάτι (ο μετατροπέας, που μπορεί, ίσως δεν είναι ακόμη σε αυτή τη συσκευή).",
     "chkWhyDecode": "Αυτός ο browser το παίζει, αλλά δεν μπόρεσε να το αποκωδικοποιήσει για να τη σχεδιάσει.",
     "chkShowInLibrary": "Εμφάνιση στη βιβλιοθήκη",
@@ -24716,6 +24732,7 @@ const STRINGS = {
     "chkTaskSaving": "salvataggio",
     "chkStepSaving": "Controllo della libreria: salvataggio…",
     "chkStepPlayable": "Controllo della libreria: cosa può riprodurre questo dispositivo…",
+    "chkStepSizes": "Controllo della libreria: le dimensioni registrate, {done} di {total}…",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "37 Player si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -24724,6 +24741,7 @@ const STRINGS = {
     "endedPhone": "Su un iPad o un iPhone di solito significa che il sistema lo ha chiuso perché usava troppa memoria. Le importazioni grandi vanno meglio a piccoli gruppi.",
     "endedElse": "I browser non dicono perché una pagina è terminata: potrebbe essersi bloccata, o il dispositivo potrebbe essere rimasto senza corrente.",
     "chkMistyped": "File di un tipo diverso da quello che dicono i loro nomi (il Tipo della Tabella ora mostra cosa sono): {n}.",
+    "chkSized": "Brani la cui dimensione registrata non era quella del loro file, ora corretta: {n}.",
     "chkWhyLong": "Troppo lunga per leggerla intera su questo dispositivo, e non si è potuta leggere a pezzi (il convertitore, che può farlo, forse non è ancora su questo dispositivo).",
     "chkWhyDecode": "Questo browser la riproduce, ma non è riuscito a decodificarla per disegnarla.",
     "chkShowInLibrary": "Mostrale nella libreria",
@@ -30494,10 +30512,28 @@ async function libraryFileTypeCounts(){
 // them now, at start-up and before anything can be edited, means every edit
 // from here on is recognized as one. (MP3 and M4A are left without: for
 // them the library already counts as authoritative — see effectiveTagMeta.)
+// Nearly always there's nothing to record: every track has its values, or is
+// an MP3 or M4A by its name. Then nothing is read. When there is, the stored
+// revision is compared with the one loaded, and in a library kept as files
+// only the number is read (rootRevQuick), not the whole record again: at the
+// start that second read was 165 ms here, about 500 ms with the processor
+// slowed fourfold, before the screen was drawn (2.8.013;
+// desktop/AUDIT-timing.md, 2.11 a).
+function legacyTagCandidate(track){
+  if(track.fileTags) return false;
+  const m = (track.filename || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+  return !m || !["mp3", "m4a", "mp4", "m4b", "aac"].includes(m[1]);
+}
+async function storedLibraryRev(){
+  if(libStore instanceof FolderLibraryStore){ const quick = await libStore.rootRevQuick(); if(quick != null) return quick; }
+  const rec = await idbGet("state", "root");
+  return rec ? (rec.rev || 0) : null;
+}
 async function snapshotLegacyTagTracks(){
+  if(!root.library.some(legacyTagCandidate)) return;
   const run = async ()=>{
-    const rec = await idbGet("state", "root");
-    if(rec && (rec.rev || 0) !== libraryRev) return; // another window saved since this one loaded — it takes care of this
+    const rev = await storedLibraryRev();
+    if(rev != null && rev !== libraryRev) return; // another window saved since this one loaded — it takes care of this
     let changed = false;
     for(const track of root.library){
       if(track.fileTags) continue;
@@ -30548,12 +30584,6 @@ async function blobWithCurrentTags(track, blob, opts){
   const out = await writeTagsForKind(fmt.kind, typed, meta, opts.carry || null);
   return {blob: out, fmt, written: true, snapshot};
 }
-// Each track's recorded size should be its stored file's size: an import
-// finds a file that's already in the library by size first (then content).
-// Older versions didn't always record it, and tag rewrites didn't update it,
-// so once per start it's checked against the stored files (their sizes are
-// known without reading them) and corrected where it differs.
-let fileSizeCheckDone = false;
 // A stored recording's size, and with probe whether its first byte reads,
 // without reading it where the store can (FolderLibraryStore.blobSize);
 // null when it isn't there or can't be read.
@@ -30564,19 +30594,6 @@ async function storedAudioSize(id, probe){
   if(probe && rec.blob.size) await rec.blob.slice(0, 1).arrayBuffer();
   return rec.blob.size;
 }
-async function reconcileFileSizes(){
-  if(fileSizeCheckDone || libraryUnreadable || !root.library.length) return;
-  fileSizeCheckDone = true;
-  let changed = 0;
-  for(const tr of root.library.slice()){
-    try{
-      const size = await storedAudioSize(tr.id);
-      if(size && tr.fileSize !== size){ tr.fileSize = size; changed++; }
-    }catch(err){}
-  }
-  if(changed){ console.log("Track sizes corrected:", changed); await saveState(); }
-}
-setTimeout(reconcileFileSizes, 8000);
 // ---- Damaged stored files
 // A stored file whose data isn't the length it says it is: Safari stored
 // re-tagged files wrongly (see putRewrittenAudio), and a browser can lose
@@ -40360,6 +40377,9 @@ function drawStartWave(canvas, peaks, ratio){
 // state for something inherently time-driven the way there is for a track
 // sitting paused at 0:00.
 let activateSeq = 0;
+// The track put back at the start whose recording hadn't arrived
+// (restoreSession): {itemId, pos} until a track is loaded into the player.
+let sessionAudioWaiting = null;
 async function activateItem(itemId, autoplay){
   const ctx = findItemContext(itemId); if(!ctx) return;
   // Only the latest press counts: one still waiting for its audio when
@@ -40428,6 +40448,7 @@ async function activateItem(itemId, autoplay){
     updateMediaSessionPlaybackState();
   } else {
     loadPlayerSource(audioEl, item.refId, src);
+    sessionAudioWaiting = null;
     mainTrackStartedAt = Date.now(); mainTrackResumed = false;
     applyLevel(audioEl, item.refId, true);
     if(autoplay) audioEl.play().catch(err=>{ playLog("play() refused: " + (err && err.name)); endPlayBridge("play refused"); });
@@ -41111,6 +41132,18 @@ function togglePlay(){
     // Stops are resumed via the dedicated "Continue playing" button, not this toggle.
     return;
   } else {
+    // The track put back at the start before its recording had arrived
+    // (restoreSession): fetched now, as any press of a track is, and
+    // started where it was.
+    const w = sessionAudioWaiting;
+    if(w && w.itemId === currentItemId){
+      Promise.resolve(playItem(currentItemId)).then(()=>{
+        if(sessionAudioWaiting || currentItemId !== w.itemId || !w.pos) return;
+        const at = ()=>{ try{ audioEl.currentTime = Math.min(w.pos, audioEl.duration || w.pos); }catch(e){} };
+        if(audioEl.readyState >= 1) at(); else audioEl.addEventListener("loadedmetadata", at, {once: true});
+      });
+      return;
+    }
     // (A track used in place: its drive may have gone, or come back.)
     if(audioEl.paused || audioEl.dataset.p37stuck === "1") placeAwarePlay(audioEl, ctx && ctx.item.refId); else pauseMain();
   }
@@ -41373,13 +41406,10 @@ const HELP_TOPICS = [
 /* HELP_TOPICS:END */
 // The one dynamic piece any help topic can ask for: a literal
 // "{{setup-locally}}" token in its body gets replaced with this at render
-// time, regardless of whether the topic came from the hardcoded fallback
-// below or from help.json — so there's exactly one place that knows how to
-// build it, not two copies drifting apart. Everything else in a topic is
-// static content; this one piece needs real JS (feature-detection,
-// location.protocol, an actual click handler), which markdown — or even
-// hand-written HTML in a help.json entry — has no way to express on its
-// own.
+// time, so there's exactly one place that knows how to build it. Everything
+// else in a topic is static content; this one piece needs real JS
+// (feature-detection, location.protocol, an actual click handler), which
+// markdown has no way to express on its own.
 function buildSetupLocallyBlockHtml(){
   if(location.protocol==="http:"||location.protocol==="https:"){
     return `
@@ -41390,13 +41420,15 @@ function buildSetupLocallyBlockHtml(){
   }
   return `<p>You're already running this from a local copy, so there's nothing further to set up.</p>`;
 }
-// Help topics normally come from the hardcoded HELP_TOPICS array below, but
-// during development they can instead be authored as markdown files and
-// compiled into help.json by a companion script — see loadHelpTopicsFromJson().
-// ACTIVE_HELP_TOPICS is whichever of the two is actually in use; everything
-// else in the app reads from this, never from HELP_TOPICS directly, so the
-// switch is invisible to the rest of the Help screen's own code.
-let ACTIVE_HELP_TOPICS = HELP_TOPICS;
+// Help's topics are the ones built into the page (HELP_TOPICS, written by
+// help/generate_help.py from help/*.md). Before 2.8.013 a page served over
+// http(s) also fetched help.json before drawing its first screen, with no
+// time limit, and let it replace them: a development-time override from
+// when the help lived only in that file. generate_help.py writes the same
+// topics into both, so the page always carries the help that goes with it
+// and help.json isn't fetched any more (2.8.013; desktop/AUDIT-timing.md,
+// 2.11 b). help.json is still written; sw.js is left as it is.
+const ACTIVE_HELP_TOPICS = HELP_TOPICS;
 let selectedHelpTopicId = HELP_TOPICS[0].id;
 // Help's last topic, made by the app (it says what's running here), not from help/*.md.
 const HELP_ABOUT_ID = "about";
@@ -41439,35 +41471,6 @@ function renderHelpScreen(){
   if(setupBtn){
     setupBtn.textContent = t("setupLocallyBtn");
     setupBtn.addEventListener("click", setupLocally);
-  }
-}
-// Development-time override: if help.json exists next to index.html (built
-// by the companion help/generate_help.py script from markdown source
-// files) and is valid, its topics completely replace ACTIVE_HELP_TOPICS —
-// help.json, when present, is the single source of truth, not merged with
-// the hardcoded fallback. If it's missing, unreachable, or malformed for
-// any reason (including the well-known case of running from a file:// URL,
-// where fetch() to a sibling file is blocked by the browser), this quietly
-// leaves ACTIVE_HELP_TOPICS on the hardcoded HELP_TOPICS array — the Help
-// screen works either way, it just won't reflect markdown edits until
-// served over a real http(s) origin.
-async function loadHelpTopicsFromJson(){
-  // A file:// page can never fetch help.json (the browser blocks it), and
-  // the attempt just prints alarming-looking errors in the console — the
-  // built-in topics, kept current by generate_help.py, are what's used there.
-  if(location.protocol==="file:") return;
-  try{
-    const res = await fetch("./help.json", {cache:"no-store"});
-    if(!res.ok) return;
-    const data = await res.json();
-    if(!data || !Array.isArray(data.topics) || !data.topics.length) return;
-    const valid = data.topics.every(t=> t && typeof t.id==="string" && typeof t.title==="string" && typeof t.bodyHtml==="string");
-    if(!valid) return;
-    ACTIVE_HELP_TOPICS = data.topics;
-    selectedHelpTopicId = ACTIVE_HELP_TOPICS[0].id;
-  }catch(err){
-    // Deliberately silent — this is a best-effort dev-time convenience,
-    // never something that should surface an error to a real user.
   }
 }
 function downloadBlob(blob, filename){
@@ -42862,6 +42865,13 @@ async function whyNoWaveform(blob, a){
 //   5. what this device can play is tried again (checkPlayableHere, 2.7.013),
 //      and the tracks of a kind it can't are counted: they're unplayable here
 //      (trackCantPlay); the summary's Convert them now converts them.
+//   6. each track's recorded size is compared with its stored file's and
+//      corrected where it differs (an import finds a file already in the
+//      library by its size first). Until 2.8.013 this ran by itself 8 s
+//      after every start (reconcileFileSizes); it came out of the start, as
+//      agreed on 20 Nov 2026 (kr37: it "isn't sync-state aware"), and
+//      skips a track whose recording is still on its way, since the file
+//      here is then the old one (desktop/AUDIT-timing.md, 2.11 e).
 // Add new checks at the end. Progress in the status bar, with Stop. The
 // status names every stage, and the track and what's being done to it
 // (2.7.013; the audit's fix 22): "looking again at 3 of 40: Long Life
@@ -42875,7 +42885,7 @@ async function checkLibrary(){
   const stop = ()=>{ stopped = true; };
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress(text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: []};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0};
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
     step(t("chkStepDates"));
@@ -42910,6 +42920,17 @@ async function checkLibrary(){
     const kinds = new Set();
     for(const tr of root.library){ const k = trackKindCantPlayHere(tr); if(k && !tr.needsConvert){ out.cantHere++; out.cantHereIds.push(tr.id); kinds.add(playableKindLabel(k)); } }
     out.cantHereKinds = [...kinds];
+    // 6. The recorded sizes.
+    const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}};
+    const sizeIds = root.library.filter(tr=> pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)).map(tr=> tr.id);
+    for(let i = 0; i < sizeIds.length; i++){
+      step(t("chkStepSizes", {done: i + 1, total: sizeIds.length}));
+      let size = null;
+      try{ size = await storedAudioSize(sizeIds[i]); }catch(err){}
+      const tr = findLibraryTrack(sizeIds[i]); // (looked up again: a sync may have replaced the library meanwhile)
+      if(tr && size && tr.fileSize !== size && pend.audio[tr.id] === undefined){ tr.fileSize = size; out.sized++; }
+    }
+    if(out.sized) await saving();
     await idbPut("state", {key: "checkLibrary", value: {at: Date.now(), version: 1}}).catch(()=>{});
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
@@ -42927,6 +42948,7 @@ async function checkLibrary(){
   if(out.noWave) lines.push(t("chkNoWave", {n: out.noWave}));
   if(out.mistyped) lines.push(t("chkMistyped", {n: out.mistyped}));
   if(out.cantHere) lines.push(t("chkCantPlayHere", {n: out.cantHere, kinds: out.cantHereKinds.join(", ")}));
+  if(out.sized) lines.push(t("chkSized", {n: out.sized}));
   if(!lines.length) lines.push(t("chkNothing"));
   // The tracks still without a waveform, by name, with their format, length
   // and why (1.4.108), and a way to find them.
@@ -49136,6 +49158,18 @@ async function restoreSession(){
     if(ctx){
       currentItemId = sess.currentItemId;
       if(ctx.item.kind==="track"){
+        // A recording still on its way (a playlist queued before its files
+        // arrived, or a library whose recordings are being fetched again)
+        // isn't downloaded here: the start used to wait for it, whatever its
+        // size and with no limit, before drawing the screen (2.8.013;
+        // desktop/AUDIT-timing.md, 2.11 c). The item stays the one queued;
+        // Play fetches it as Play does anywhere (3 s, then "still coming").
+        const cfg = sharedConfig();
+        if(cfg && (await sharedLoadPending()).audio[ctx.item.refId] !== undefined){
+          sessionAudioWaiting = {itemId: sess.currentItemId, pos: sess.positionSeconds || 0};
+          playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”: its recording is still on its way, so Play fetches it");
+          return;
+        }
         const url = await getAudioUrl(ctx.item.refId);
         if(url){
           loadPlayerSource(audioEl, ctx.item.refId, await playerSourceFor(ctx.item.refId, url));
@@ -56868,7 +56902,6 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   initResizableColumns();
   requestPersistentStorage();
   applyDisplaySettings();
-  await loadHelpTopicsFromJson();
   applyAppMode();
   updateBackupIndicator();
   updateMovedIndicator();

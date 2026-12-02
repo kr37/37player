@@ -303,10 +303,13 @@ A change here can reach these; read the other file's part first.
 ### Help
 
 - **Topics are Markdown** in `help/NNN Title.md` (the number is the
-  order). `help/generate_help.py` writes `help.json` and embeds the same
-  topics into `37-player.html` between `HELP_TOPICS:BEGIN` and `END`,
-  because a `file://` copy can't fetch help.json; served over http(s),
-  help.json, when present, replaces the built-in topics whole. A body's
+  order). `help/generate_help.py` embeds them into `37-player.html`
+  between `HELP_TOPICS:BEGIN` and `END`, and those are the help
+  (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
+  `help.json`, which the page no longer fetches: until 2.8.013 a page
+  served over http(s) waited for it before drawing its first screen, with
+  no time limit, and let it replace the topics (kr37, 1 Dec 2026, asked
+  why it was fetched at all; desktop/AUDIT-timing.md, 2.11 b). A body's
   `{{setup-locally}}` is filled in at render. English only, by design.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
