@@ -90,8 +90,10 @@ A change here can reach these; read the other file's part first.
   two documents never differ by order alone), the tree of folders and
   playlists, the library's format settings (`policy`) and who keeps
   backups (`keepers`). This device's own fields stay off
-  (`SYNC_LOCAL_TRACK_FIELDS`: waveforms, Standardize's notes), and are
-  stripped from what's received. A recording and its details travel as
+  (`SYNC_LOCAL_TRACK_FIELDS`: waveforms, Standardize's notes), left out
+  before each track is copied (`syncTrackForDoc`; copying the waveforms
+  and deleting them after was most of the document's time, 2.8.014), and
+  are stripped from what's received. A recording and its details travel as
   one field (`SYNC_AUDIO_FIELDS`: revision, sender, name, kind, size,
   length, loudness, tags), and so do the artwork and its flag
   (`SYNC_ART_FIELDS`).
@@ -697,7 +699,8 @@ Run the ones for what you changed (tests/README.md: most need sync.php
 served and a new library, `new-library.sh`).
 
 - The merge engine, in Node after `extract-engine.py`: tests/engine
-  (part-test, part2, rev-test, hist-test, keepers-test, brake-test).
+  (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
+  doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
   rejoin, copied, carry.
 - Partial and review: part, choose, rev.

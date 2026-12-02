@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.013">
+<meta name="app-version" content="2.8.014">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -49522,10 +49522,16 @@ function syncChangedIds(a, b){
 }
 function syncClone(v){ return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
 function syncEmptyDoc(){ return {format: SYNC_DOC_FORMAT, tracks: [], tree: []}; }
+// The device's own fields (the 720-number waveform among them) are left out
+// before the copy, not deleted after it: copying every waveform as text and
+// back, for 2,800 tracks, was most of the time building the document took
+// (190 ms here, about 0.8 s with the processor slowed fourfold, against 23
+// ms and 100 ms; 2.8.014, desktop/AUDIT-timing.md, 2.4). The result is the
+// same.
 function syncTrackForDoc(t){
-  const c = syncClone(t);
-  SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete c[k]);
-  return c;
+  const c = {};
+  Object.keys(t).forEach(k=>{ if(!SYNC_LOCAL_TRACK_FIELDS.includes(k)) c[k] = t[k]; });
+  return syncClone(c);
 }
 // A track as named fields, with the audio and artwork groups each as one.
 function syncTrackFields(t){

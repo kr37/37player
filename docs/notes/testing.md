@@ -107,9 +107,9 @@ A change here can reach these; read the other file's part first.
 
 - `CHROME=<Chrome or Chromium> LANG=C.UTF-8 ./run-all.sh name …` runs the
   named tests; with no names, the whole list (the full run). It builds
-  the test copy, starts both servers, runs the merge engine's six tests
+  the test copy, starts both servers, runs the merge engine's seven tests
   in plain Node (rev-test, part-test, part2, keepers-test, hist-test,
-  brake-test), then each browser test with two new join codes as
+  brake-test, doc-test), then each browser test with two new join codes as
   arguments and a limit of 10 minutes. One line per test: `ALL OK`, `N
   FAILED`, or no result (a crash). Each test's output and screenshots go
   to `tests/shots/<name>.out`.
