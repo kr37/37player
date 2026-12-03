@@ -88,8 +88,6 @@ Agreed work. kr37 orders and numbers these.
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
   [2.5 · 2.5.051]
-- To try, a Mac: after a start, the playback log says "Web Audio running"
-  before any click. [2.6-2.7 · 2.6.009]
 - To try, a Mac or iPad: a playlist with one track twice and a short
   silence between, played with the window hidden.
   [2.5 · 2.5.055, "WebKit and Firefox runs"]
