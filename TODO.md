@@ -37,8 +37,8 @@ when it finishes, and brings the rest up to date.
   pickers (desktop-app.md). (3 Dec, Cleanup 9c)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
-  2.8.016, a track that won't load read again (3 Dec); no pull request
-  opened yet.
+  2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
+  the app's writes take (3 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -71,13 +71,13 @@ Agreed work. kr37 orders and numbers these.
   arrived: Play fetches it, then plays it where it was; Library cleanup →
   Check library has a sizes step and says how many it corrected; syncing
   as before. [2.8 · 2.8.012–2.8.014]
-- To try, the MacBook during a catch-up (2.8.015): in a d build (95d),
-  after About → Check for updates (`page-test` has it; an m build gets it
-  only once `dev` is merged into `main`). Add audio files, choose some: they arrive;
-  again, Cancel: the window takes clicks; while the picker is open the
-  status bar says "paused while you choose a file or folder", and
-  receiving carries on after. If the window still stops taking clicks,
-  that's the shell's part (fixes 3 and 4 below). [2.8 · 2.8.015]
+- To try, the MacBook during a catch-up, build 97d (app 2.8.1, page
+  2.8.017): Add audio files opens as a sheet on the window; choose some:
+  they arrive; again, Cancel: the window takes clicks; the status bar says
+  "paused while you choose a file or folder". Then send feedback: the
+  playback log's "writes through the app" lines say whether the window's
+  thread is still slow; if so, the shell receiving recordings itself is
+  next to decide. [2.8 · 2.8.015, 2.8.017]
 - To try, Safari (2.8.016): skip to tracks still arriving; each plays.
   If the log says "wouldn't load … read again", send feedback: its sizes
   say why. [2.8 · 2.8.016]
@@ -108,27 +108,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- **A file picker during a catch-up** (kr37's MacBook, reports
-  2026-12-02-224444-927573, -224846-577645, -225234-c74da6; 2026-11-29-145201-828c22
-  the same): with recordings being received, Add audio files' choice
-  never reaches the page, and once the window stayed unclickable after
-  Cancel (scrolling still worked). With nothing being received it works.
-  kr37, 2 Dec: "The page should be responsive to the user, and background
-  processes of syncing should behave themselves." **Built in 2.8.015**
-  (desktop/AUDIT-timing.md, 2.18): (1) every picker goes through
-  `pickFiles`, its input kept in the page until it answers or is
-  cancelled (Check my backup files' input, redrawn every 4 s, was found
-  to have the same fault); (2) sending and receiving wait while any
-  picker is open (the "picker" hold). **Still to do, in the next app
-  build:**
-  (3) the shell shows the picker with `runModal()` inside WebKit's own
-  callback (vendor/wry, `run_file_upload_panel`), an app-wide modal loop,
-  which fits a window that scrolls but takes no clicks; a sheet
-  (`beginSheetModalForWindow`) would not be; (4) wry reads each
-  `fs_write` body 128 bytes at a time on the shell's main thread
-  (desktop/AUDIT-boundaries.md 1.1); measure first how long each
-  `fs_write` takes during a catch-up. [2.8 · 2.8.015; conversations "Choose audio
-  files picker failures" and "Cleanup 9 - Timing audit again", 2 Dec]
 - pausesync.js's "Settings moves up above the bottom bar, and back" fails
   (51 / 35 / 51 / 16: Settings doesn't move up while the bar shows), on
   2.8.014 as on 2.8.015, so older than the picker work; not looked into.
@@ -232,8 +211,9 @@ Agreed work. kr37 orders and numbers these.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
   [2.5 · 15 Nov; docs/notes/desktop-app.md]
-- wry: when a wry release has pull request #1856, `desktop/vendor/wry` and
-  the `[patch.crates-io]` entry go (kr37 commented on wry's issue #1822 on
+- wry: when a wry release has pull request #1856, the picker as a sheet
+  and big body reads (shell 2.8.1), `desktop/vendor/wry` and the
+  `[patch.crates-io]` entry go (kr37 commented on wry's issue #1822 on
   21 Nov). [2.5 · 20 Nov, "Upstream"; docs/notes/desktop-app.md]
 
 ## Big features

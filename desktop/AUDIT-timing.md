@@ -594,13 +594,15 @@ are built:
 - **Transfers didn't give way (fixed).** Sending and receiving paused only
   for playing and Review changes, so the pieces kept coming with a picker
   open, on the same main thread in the desktop app.
-- **Left for an app build:** the shell shows WebKit's picker with
-  `runModal()` inside WebKit's own callback (vendor/wry,
-  `run_file_upload_panel`), an app-wide modal loop that fits a window that
-  scrolls but takes no clicks, where a sheet would not be one; and wry
-  reads each `fs_write` body 128 bytes at a time on the shell's main
-  thread (AUDIT-boundaries.md 1.1). TODO.md's item keeps these as its
-  fixes 3 and 4, with a measurement first.
+- **The app's part (built, shell 2.8.1, build 97d):** the shell showed
+  WebKit's picker with `runModal()` inside WebKit's own callback
+  (vendor/wry, `run_file_upload_panel`), an app-wide modal loop that fits
+  a window that scrolls but takes no clicks; now a sheet on the window. And
+  wry read each `fs_write` body 128 bytes at a time on the shell's main
+  thread (AUDIT-boundaries.md 1.1); now 1 MB at a time, and how long each
+  write takes goes into the playback log (2.8.017), to decide whether the
+  shell should receive recordings itself. The shell's folder chooser was
+  a sheet already.
 - **Risk to the goals:** 2 (a choice lost, a window that takes no
   clicks), 3.
 - **Fix (built, 2.8.015):** (1) every picker goes through one helper,

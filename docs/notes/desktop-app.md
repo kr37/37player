@@ -52,9 +52,9 @@ A change here can reach these; read the other file's part first.
 - **Platforms** (platforms.md): the Mac app is the system's WebKit, as old
   as that Mac's Safari; Windows is WebView2; Linux is WebKitGTK with
   GStreamer. A quirk found in the app may be the engine's, not the shell's.
-- **Testing** (testing.md): the shell's watch writes into the playback log;
-  feedback reports come from the app through feedback.php; a crash is read
-  with the build's symbols.
+- **Testing** (testing.md): the shell's watch writes into the playback log,
+  and so does how long its writes took; feedback reports come from the app
+  through feedback.php; a crash is read with the build's symbols.
 - **Version numbers** (NOTES.md): a page that calls on something new in
   the shell moves the minor number, the page's and the shell's together.
 
@@ -125,7 +125,11 @@ A change here can reach these; read the other file's part first.
 - **Messages from the shell:** `p37-close-requested`, `p37-page-ready`,
   `p37-files-opened`, `p37-shell-update-progress`.
 - **The shell's threads.** Its main thread draws the window, takes in every
-  message from the page and hands every answer to WebKit. Every command
+  message from the page (on the Mac reading its body 1 MB at a time, to its
+  end; wry read 128 bytes at a time: shell 2.8.1) and hands every answer to
+  WebKit. Every picker is a sheet on the window, WebKit's (shell 2.8.1) and
+  the shell's folder choosers alike, so an open one holds the window, not
+  the main thread. Every command
   that may wait for a disk runs on Tauri's pool for blocking work
   (`blocking`, which grows as needed), never on the main thread or the
   shared pool (one thread per core), where a 2 GB copy or an open folder
@@ -144,6 +148,15 @@ A change here can reach these; read the other file's part first.
   `desktop/vendor/wry/PATCHED-FOR-37-PLAYER.md` says how to carry it to a
   newer wry). Windows and Linux answered on their main threads already.
   [2.5 · 20 Nov, "Shell 2.5.7", "Shell 2.5.8", "Upstream"; 2.5 · 2.5.058]
+- **The rest of the wry patch** (shell 2.8.1): WebKit's file picker is a
+  sheet on the window (`beginSheetModalForWindow`), not `runModal()`, an
+  app-wide modal loop run inside WebKit's callback (with recordings coming
+  in, a choice never reached the page and the window once took no clicks
+  after Cancel); WebKit's completion handler is called exactly once, the
+  window closing under the sheet included, since one let go uncalled raises
+  and aborts the app (`OpenPanelAnswer`). A request's body is read 1 MB at
+  a time until the stream says it ended; one cut short by an error is
+  marked, and `fs_write` refuses it. [2.8 · 2.8.017]
 - **Tauri's slower route.** When one request on Tauri's own route (a fetch
   to `ipc://localhost/<command>`) fails, Tauri sends it again by the
   webview's message route and stays there until the page reloads; there a
@@ -394,6 +407,15 @@ A change here can reach these; read the other file's part first.
   [2.6-2.7 · 2.7.006, 2.7.016; shell · 2.7.3, 2.7.10]
 - **Only recorded, never acted on:** nothing reloads or restarts because
   the page went quiet.
+- **How long writes take** (shell 2.8.1, page 2.8.017): the Mac's wry says
+  how long it took to read each body on the main thread
+  (`p37-body-read-us`), and `fs_write` counts its writes with that and the
+  rest of the command (`WriteTimes`), handed over at the next `p37_watch`
+  (`writes`). The page adds its own time from each write's ask to its answer
+  and logs one line every five minutes while writes go on, and once they
+  stop (`desktopWritesNote`), only for 16 MB or more or an answer of a
+  second or more. It decides whether the shell should one day receive
+  recordings itself (TODO.md). [2.8 · 2.8.017]
 - **The page's process ending** (WebKit's page process crashing, or the
   system ending it for memory) is logged and the window reloaded; a third
   time within two minutes, the system's dialog asks **"37 Player's window
@@ -549,7 +571,9 @@ A change here can reach these; read the other file's part first.
 - **The wry patch** (kr37, 20 Nov 2026: "build it all, including the wry
   patch"), kept in the repo until a wry release has pull request #1856,
   which makes the same fix; kr37 commented on wry's issue #1822 on 21 Nov,
-  after the fix held on the Mac mini. [2.5 · 20 Nov, "Upstream"]
+  after the fix held on the Mac mini. Since shell 2.8.1 it also carries the
+  picker as a sheet and the 1 MB reads, which wry 0.57 doesn't have, so it
+  stays until those are in wry too. [2.5 · 20 Nov, "Upstream"; 2.8 · 2.8.017]
 - **The watch records and never acts** (kr37, 18 and 23 Nov 2026): for the
   18 Nov freeze a reload would very likely meet the same stuck media
   process, and a restart by itself, perhaps mid-puja on a false alarm, is
@@ -597,18 +621,18 @@ A change here can reach these; read the other file's part first.
   that opens Settings; perhaps Edit's Undo and Redo acting in the window,
   though he isn't sure (the buttons say what would be undone).
   [2.5 · 15 Nov, "For later: the Mac app's menu bar"]
-- **The audit's last fixes:** 17 (C: wry reads request bodies in 64 KB
-  pieces), only if a slow Mac shows it matters (IKRC's old MacBook, while
-  converting); 20 (kr37's iPad test of the silent loop, under way on
-  26 Nov: playback.md); N (playback in the shell), later, and only if sound
-  still stops.
+- **The audit's last fixes:** 20 (kr37's iPad test of the silent loop,
+  under way on 26 Nov: playback.md); N (playback in the shell), later, and
+  only if sound still stops. (17, C, bodies read in bigger pieces, came in
+  shell 2.8.1, with the picker.)
   [desktop/AUDIT-boundaries.md, "The fixes, in order"]
 - **Keeping the audit's checks going** (kr37, 23 Nov 2026): once its fixes
   are done, a way to make sure its questions are asked of future features
   and fixes; to discuss. The Wi-Fi share (WebRTC between devices) is a new
   kind of crossing that would want them. [desktop/AUDIT-boundaries.md,
   "Afterwards"]
-- **wry:** when a wry release has #1856, `desktop/vendor/wry` and the
+- **wry:** when a wry release has #1856, a sheet for WebKit's picker and
+  bodies read in big pieces, `desktop/vendor/wry` and the
   `[patch.crates-io]` entry go.
 - **A .37p double-clicked in the desktop app:** needs an exported type for
   .37p on the Mac. [2.6-2.7 · 2.6.000]
@@ -632,8 +656,10 @@ Run the ones for what you changed (tests/README.md).
   tails, `piece_of`, pages (the check, the choice, a kept page missing a
   file, two checks at once), the app's update stalling, closing, the watch
   (stalls, sleep, a page that may sleep), device.json's order, the sign-in
-  listener, Linux's server, mp3gain.rs, `fit_window`. The Mac-only and
-  Windows-only parts compile only on their runners.
+  listener, Linux's server, mp3gain.rs, `fit_window`, the writes' times.
+  The Mac-only and Windows-only parts compile only on their runners; the
+  patched wry's and the shell's Mac code can be type-checked on Linux with
+  a Rust library for aarch64-apple-darwin built from source (2.8.017).
 - **The page against a stand-in shell** (tests/fake-shell.js; `STORE=desktop`
   builds the test copy as the desktop app, except for tests that open
   IndexedDB themselves): desktop (Check for updates, Update now, About,
@@ -648,4 +674,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of -->
+<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of -->

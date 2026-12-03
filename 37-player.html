@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.016">
+<meta name="app-version" content="2.8.017">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4301,7 +4301,7 @@ const desktopCallsUnderWay = new Set();
 function desktopNoteRoute(cmd, p){
   const call = {cmd, at: Date.now()};
   desktopCallsUnderWay.add(call);
-  const settled = ()=>{ desktopCallsUnderWay.delete(call); desktopStartProgress(); };
+  const settled = ()=>{ desktopCallsUnderWay.delete(call); desktopStartProgress(); if(cmd === "fs_write") desktopWriteAnswered(Date.now() - call.at); };
   p.then(settled, settled);
   return p.then(r=>{
     if(cmd === "fs_write" && r === "slow") desktopIpcSwitched(cmd);
@@ -56924,6 +56924,45 @@ async function desktopWatchPoll(){
   await desktopWatchAsk();
   setTimeout(desktopWatchPoll, DESKTOP_WATCH_MS);
 }
+/* How long the app's writes take (2.8.017, shell 2.8.1; TODO.md, "A file
+   picker during a catch-up", 4). Every piece of a recording received, and
+   every save, reaches the app as fs_write; on a Mac the app's window thread
+   reads each one's bytes before they're written, and with recordings coming
+   in the system's file picker there stopped answering (reports
+   2026-12-02-224444 and after). At each ask the shell says how many it
+   wrote, how long their reading took on its window thread (the Mac's, from
+   shell 2.8.1) and the rest (`writes`); this page times each from its ask to
+   the app's answer. Gathered into one playback-log line every five minutes
+   while writes go on, and once they stop; only for 16 MB or more, or an
+   answer taking a second or more, so ordinary saves don't fill the log.
+   Whether the window thread's reading is the cost decides whether the app
+   should one day receive recordings itself. */
+const DESKTOP_WRITES_LOG_MS = 5 * 60 * 1000;
+let desktopWrites = null; // the stretch being gathered
+function desktopWritesStretch(){
+  return desktopWrites || (desktopWrites = {since: Date.now(), last: 0, asked: 0, askedMs: 0, askedMsMax: 0, count: 0, bytes: 0, readCount: 0, readUs: 0, readUsMax: 0, writeUs: 0, writeUsMax: 0});
+}
+function desktopWriteAnswered(ms){
+  try{ if(!desktopShell || !desktopShell.watch) return; }catch(err){ return; }
+  const w = desktopWritesStretch();
+  w.asked++; w.askedMs += ms; w.askedMsMax = Math.max(w.askedMsMax, ms); w.last = Date.now();
+}
+function desktopWritesNote(s){
+  if(s && s.count){
+    const w = desktopWritesStretch();
+    w.count += s.count; w.bytes += s.bytes || 0; w.readCount += s.read_count || 0; w.readUs += s.read_us || 0; w.readUsMax = Math.max(w.readUsMax, s.read_us_max || 0);
+    w.writeUs += s.write_us || 0; w.writeUsMax = Math.max(w.writeUsMax, s.write_us_max || 0); w.last = Date.now();
+  }
+  const w = desktopWrites, now = Date.now();
+  if(!w || (now - w.last < DESKTOP_WATCH_MS && now - w.since < DESKTOP_WRITES_LOG_MS)) return;
+  desktopWrites = null;
+  if(w.bytes < BIG_MOVE_LOG && w.askedMsMax < 1000) return;
+  const ms = us=> (us / 1000).toFixed(1) + " ms", sec = v=> (v / 1000).toFixed(2) + " s", parts = [];
+  if(w.asked) parts.push("each answered in " + sec(w.askedMs / w.asked) + " on average, " + sec(w.askedMsMax) + " at most");
+  if(w.readCount) parts.push("their bytes read on the app's window thread in " + ms(w.readUs / w.readCount) + " on average, " + ms(w.readUsMax) + " at most");
+  if(w.count) parts.push("copied and written to disk in " + ms(w.writeUs / w.count) + " on average, " + ms(w.writeUsMax) + " at most");
+  playLog("writes through the app since " + new Date(w.since).toLocaleTimeString() + ": " + (w.count || w.asked) + (w.bytes ? " (" + Math.round(w.bytes / 1048576) + " MB)" : "") + "; " + parts.join("; "));
+}
 async function desktopWatchAsk(){
   try{
     const maySleep = desktopMaySleep();
@@ -56944,6 +56983,7 @@ async function desktopWatchAsk(){
     for(const s of (r && r.stalls) || []) playLog("the app's window didn't respond for " + Math.round(s.ms / 1000) + " s, from " + hm(s.at) + (s.focused ? "" : " (in the background)"));
     // The page's process ended and the window reloaded (shell 2.7.2; the audit's fix 8, J): WebKit's page process crashed, or macOS ended it for memory.
     for(const at of (r && r.page_ended) || []) playLog("the window's page stopped at " + hm(at) + " (its process crashed or the system ended it, perhaps for memory); the app reloaded it");
+    desktopWritesNote(r && r.writes); // how long the app's writes took (2.8.017, shell 2.8.1)
   }catch(err){ console.warn("p37_watch:", err); }
 }
 function closingWouldStop(){
