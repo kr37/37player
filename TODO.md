@@ -66,11 +66,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try, on test.37player.com (2.8.012–2.8.014): Help shows its topics
-  (help.json is no longer fetched); a track queued before its recording
+- To try (2.8.012–2.8.014): Help shows its topics (help.json is no
+  longer fetched); a track put back at a start before its recording
   arrived: Play fetches it, then plays it where it was; Library cleanup →
-  Check library has a sizes step and says how many it corrected; syncing
-  as before. [2.8 · 2.8.012–2.8.014]
+  Check library has a sizes step and says how many it corrected. (Syncing
+  as before, and Play fetching a track still arriving, seen 3 Dec.)
+  [2.8 · 2.8.012–2.8.014]
 - To try, the MacBook during a catch-up, build 97d (app 2.8.1, page
   2.8.017): Add audio files opens as a sheet on the window; choose some:
   they arrive; again, Cancel: the window takes clicks; the status bar says
