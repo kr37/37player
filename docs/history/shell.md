@@ -142,6 +142,11 @@ Topics: desktop-app · from "Open / later"
 
   - **Shell 2.8.0 and page 2.8.000: MP3s turned up as they're served** (branches `mp3-serve-gain` and `mp3-shell-gain`, 29 Nov 2026): `mp3gain.rs`, `files::fs_mp3_turnable`, `mp3_gain` in `p37_shell_info`; p37lib's `serve` and Linux's `fileserver::answer` take "/.p37gain.<n>.mp3" off (before "/.p37type.") and turn the frames of the stretch they serve. The whole account is the page's entry, "2.8.000 (shell 2.8.0)".
 
+### Shell 2.8.1 · 3 Dec 2026 · WebKit's file picker a sheet; fs_write's bodies read 1 MB at a time, and timed
+Topics: desktop-app · from TODO, "A file picker during a catch-up", fixes 3 and 4
+
+  - **Shell 2.8.1 and page 2.8.017 (build 97d): WebKit's file picker a sheet on the window; `fs_write`'s bodies read 1 MB at a time, to their end; how long the writes take** (conversation "Cleanup 9c", 3 Dec 2026; reports 2026-12-02-224444-927573, -224846-577645 and -225234-c74da6). The wry patch (`desktop/vendor/wry/PATCHED-FOR-37-PLAYER.md`): `run_file_upload_panel` begins the open panel as a sheet (`beginSheetModalForWindow`) instead of `runModal()`, and `OpenPanelAnswer` calls WebKit's completion handler exactly once, the window closing under the sheet included; `url_scheme_handler.rs` reads a streamed body 1 MB at a time until `read` says 0 (wry: 128 bytes while `hasBytesAvailable`), says how long it took (`p37-body-read-us`) and marks a body cut short by an error (`p37-body-incomplete`), which `fs_write` refuses. objc2-app-kit's `block2` and objc2-foundation's `NSNotification` features added. files.rs: `WriteTimes`, noted by each `fs_write`, handed over by `p37_watch` (`writes`). The shell's folder choosers were already sheets (rfd's async dialog), so unchanged, with a comment. Tests: `cargo test` (83, `write_times_add_up_and_start_again`); the Mac code type-checked here for aarch64-apple-darwin before the build. The whole account is the page's entry, "2.8.017" in docs/history/2.8.md on `dev`.
+
 ### Fixed (shell 2.2.1, page 2.2.003): the frozen window with big files. (as this branch had it: fuller than main's)
 Topics: desktop-app · from "Open / later"
 

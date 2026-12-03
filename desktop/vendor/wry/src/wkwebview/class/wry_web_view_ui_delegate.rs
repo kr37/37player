@@ -3,17 +3,28 @@
 // SPDX-License-Identifier: MIT
 
 #[cfg(target_os = "macos")]
-use std::{cell::RefCell, ptr::null_mut, rc::Rc};
+use std::{
+  cell::{Cell, RefCell},
+  ptr::{NonNull, null},
+  rc::Rc,
+};
 
 use block2::Block;
+#[cfg(target_os = "macos")]
+use block2::RcBlock;
+#[cfg(target_os = "macos")]
+use objc2::runtime::ProtocolObject;
 use objc2::{
   DefinedClass, MainThreadOnly, define_class, msg_send, rc::Retained, runtime::NSObject,
 };
 #[cfg(target_os = "macos")]
-use objc2_app_kit::{NSModalResponse, NSModalResponseOK, NSOpenPanel, NSWindowDelegate};
+use objc2_app_kit::{
+  NSModalResponse, NSModalResponseCancel, NSModalResponseOK, NSOpenPanel, NSWindow,
+  NSWindowDelegate, NSWindowWillCloseNotification,
+};
 use objc2_foundation::{MainThreadMarker, NSObjectProtocol};
 #[cfg(target_os = "macos")]
-use objc2_foundation::{NSArray, NSURL};
+use objc2_foundation::{NSArray, NSNotification, NSNotificationCenter, NSOperationQueue, NSURL};
 
 #[cfg(target_os = "macos")]
 use objc2_web_kit::WKOpenPanelParameters;
@@ -41,6 +52,38 @@ unsafe impl Send for NewWindow {}
 impl Drop for NewWindow {
   fn drop(&mut self) {
     self.webview.removeFromSuperview();
+  }
+}
+
+// 37 Player's patch (kr37/37player, shell 2.8.1): WebKit's answer for a file
+// picker, given exactly once. WebKit raises (NSInternalInconsistencyException,
+// which aborts the app from here) if its completion handler is let go without
+// being called, and ignores a second call; so every way out calls it once:
+// a choice, a cancel, the window closing under the sheet, and, failing all of
+// those, this being dropped.
+#[cfg(target_os = "macos")]
+struct OpenPanelAnswer {
+  handler: Cell<Option<RcBlock<dyn Fn(*const NSArray<NSURL>)>>>,
+  // The watch on the window closing, taken away once the answer is given.
+  closing: Cell<Option<Retained<ProtocolObject<dyn NSObjectProtocol>>>>,
+}
+
+#[cfg(target_os = "macos")]
+impl OpenPanelAnswer {
+  fn give(&self, urls: Option<&NSArray<NSURL>>) {
+    if let Some(watch) = self.closing.take() {
+      unsafe { NSNotificationCenter::defaultCenter().removeObserver(watch.as_ref()) };
+    }
+    if let Some(handler) = self.handler.take() {
+      handler.call((urls.map_or(null(), |u| u as *const NSArray<NSURL>),));
+    }
+  }
+}
+
+#[cfg(target_os = "macos")]
+impl Drop for OpenPanelAnswer {
+  fn drop(&mut self) {
+    self.give(None);
   }
 }
 
@@ -98,28 +141,79 @@ define_class!(
     #[unsafe(method(webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:))]
     fn run_file_upload_panel(
       &self,
-      _webview: &WryWebView,
+      webview: &WryWebView,
       open_panel_params: &WKOpenPanelParameters,
       _frame: &WKFrameInfo,
       handler: &block2::Block<dyn Fn(*const NSArray<NSURL>)>,
     ) {
-      unsafe {
-        if let Some(mtm) = MainThreadMarker::new() {
-          let open_panel = NSOpenPanel::openPanel(mtm);
-          open_panel.setCanChooseFiles(true);
-          let allow_multi = open_panel_params.allowsMultipleSelection();
-          open_panel.setAllowsMultipleSelection(allow_multi);
-          let allow_dir = open_panel_params.allowsDirectories();
-          open_panel.setCanChooseDirectories(allow_dir);
-          let ok: NSModalResponse = open_panel.runModal();
-          if ok == NSModalResponseOK {
-            let url = open_panel.URLs();
-            (*handler).call((Retained::as_ptr(&url),));
+      // 37 Player's patch (kr37/37player, shell 2.8.1): the picker is a sheet
+      // on the window (`beginSheetModalForWindow`), and this returns at once.
+      // wry showed it with `runModal()`, an app-wide modal loop run inside
+      // WebKit's own callback, until it closed: with recordings being
+      // received, a choice never reached the page, and once the window took
+      // no clicks after Cancel (kr37's MacBook, reports 2026-12-02-224444,
+      // -224846 and -225234). A sheet holds only this window, and the main
+      // thread goes on with everything else. Safari shows its picker the
+      // same way.
+      let answer = Rc::new(OpenPanelAnswer {
+        handler: Cell::new(Some(handler.copy())),
+        closing: Cell::new(None),
+      });
+      let Some(mtm) = MainThreadMarker::new() else {
+        answer.give(None);
+        return;
+      };
+      let open_panel = NSOpenPanel::openPanel(mtm);
+      open_panel.setCanChooseFiles(true);
+      let allow_multi = unsafe { open_panel_params.allowsMultipleSelection() };
+      open_panel.setAllowsMultipleSelection(allow_multi);
+      let allow_dir = unsafe { open_panel_params.allowsDirectories() };
+      open_panel.setCanChooseDirectories(allow_dir);
+
+      let Some(window) = webview.window() else {
+        // No window to hang a sheet on (not seen): as wry did.
+        let ok: NSModalResponse = open_panel.runModal();
+        answer.give((ok == NSModalResponseOK).then(|| open_panel.URLs()).as_deref());
+        return;
+      };
+
+      // The window closing with the sheet still open: WebKit is told Cancel
+      // and the sheet ends.
+      let on_close = {
+        let answer = answer.clone();
+        let open_panel = open_panel.clone();
+        let window = window.clone();
+        RcBlock::new(move |_: NonNull<NSNotification>| {
+          // Held here: giving the answer removes this watch, which may let
+          // go of this block while it runs.
+          let (answer, open_panel, window) = (answer.clone(), open_panel.clone(), window.clone());
+          answer.give(None);
+          let sheet: &NSWindow = &open_panel;
+          window.endSheet_returnCode(sheet, NSModalResponseCancel);
+        })
+      };
+      let watch = unsafe {
+        NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(
+          Some(NSWindowWillCloseNotification),
+          Some(&window),
+          Some(&NSOperationQueue::mainQueue()),
+          &on_close,
+        )
+      };
+      answer.closing.set(Some(watch));
+
+      let on_done = {
+        let answer = answer.clone();
+        let open_panel = open_panel.clone();
+        RcBlock::new(move |response: NSModalResponse| {
+          if response == NSModalResponseOK {
+            answer.give(Some(&open_panel.URLs()));
           } else {
-            (*handler).call((null_mut(),));
+            answer.give(None);
           }
-        }
-      }
+        })
+      };
+      open_panel.beginSheetModalForWindow_completionHandler(&window, &on_done);
     }
 
     // TODO: Remove in objc2 0.7.0, ref <https://github.com/madsmtm/objc2/issues/645>

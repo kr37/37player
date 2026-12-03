@@ -93,7 +93,9 @@ pub fn page_silent(last: u64, now: u64, focused: bool) -> bool {
 }
 
 #[derive(serde::Serialize, Clone, Default)]
-pub struct Report { pub stalls: Vec<Stall>, pub last_session: Option<Session>, pub page_ended: Vec<u64>, pub page_silences: Vec<Silence> }
+pub struct Report { pub stalls: Vec<Stall>, pub last_session: Option<Session>, pub page_ended: Vec<u64>, pub page_silences: Vec<Silence>,
+    /// How long the page's writes took since it last asked (shell 2.8.1; files::WriteTimes). Left out when there were none.
+    #[serde(skip_serializing_if = "Option::is_none")] pub writes: Option<crate::files::WriteTimes> }
 
 /// Page process ends kept for should_reload: those within RELOADS_WITHIN_MS.
 #[cfg_attr(not(any(target_os = "macos", target_os = "ios")), allow(dead_code))] // the Mac only
@@ -181,7 +183,7 @@ impl Watch {
     pub fn take(&self) -> Report {
         self.page_asks(now_ms());
         Report { stalls: std::mem::take(&mut *self.stalls.lock().unwrap()), last_session: self.last.lock().unwrap().take(), page_ended: std::mem::take(&mut *self.page_ended.lock().unwrap()),
-            page_silences: std::mem::take(&mut *self.page_silences.lock().unwrap()) }
+            page_silences: std::mem::take(&mut *self.page_silences.lock().unwrap()), writes: None }
     }
     /// The page asked (p37_watch) at `now`: a silence noted before it ends here.
     pub fn page_asks(&self, now: u64) {
@@ -291,10 +293,15 @@ pub fn start(app: &tauri::AppHandle) -> Arc<Watch> {
 }
 
 // What's new since the page last asked: stalls, and once, how the session
-// before ended (None when it closed normally).
+// before ended (None when it closed normally); and how long its writes took
+// (shell 2.8.1), which a page before 2.8.017 doesn't log.
 /// `may_sleep`: the page is hidden and playing nothing (a page before 2.7.016 doesn't say).
 #[tauri::command]
-pub fn p37_watch(may_sleep: Option<bool>) -> Report { get().map(|w| { w.page_says(may_sleep.unwrap_or(false)); w.take() }).unwrap_or_default() }
+pub fn p37_watch(may_sleep: Option<bool>) -> Report {
+    let mut r = get().map(|w| { w.page_says(may_sleep.unwrap_or(false)); w.take() }).unwrap_or_default();
+    r.writes = crate::files::take_write_times();
+    r
+}
 
 #[cfg(test)]
 mod tests {

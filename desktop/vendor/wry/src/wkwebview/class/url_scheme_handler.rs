@@ -107,19 +107,34 @@ extern "C" fn start_task(
     let mut sent_form_body = Vec::new();
     let body = request.HTTPBody();
     let body_stream = request.HTTPBodyStream();
+    // 37 Player's patch (kr37/37player, shell 2.8.1): how long the body took
+    // to read here, on the main thread, and whether all of it came.
+    let mut body_read: Option<(std::time::Duration, bool)> = None;
     if let Some(body) = body {
       sent_form_body = body.to_vec();
     } else if let Some(body_stream) = body_stream {
+      // 37 Player's patch (shell 2.8.1): read 1 MB at a time, to the
+      // stream's real end. wry read 128 bytes at a time while
+      // `hasBytesAvailable`: 65,536 reads for each 8 MB piece 37 Player
+      // writes (fs_write), all on the main thread, which also runs the
+      // window and its pickers (desktop/AUDIT-boundaries.md 1.1, its fix 17;
+      // TODO.md, "A file picker during a catch-up", 4). And "nothing
+      // available yet" isn't the end: `read` waits for bytes and says 0 only
+      // at the end, -1 on an error, which is marked for the shell to refuse.
+      const BODY_PIECE: usize = 1 << 20;
+      let began = std::time::Instant::now();
       body_stream.open();
-
-      let mut buf = [0u8; 128];
-      while body_stream.hasBytesAvailable() {
+      let mut buf = vec![0u8; BODY_PIECE];
+      let whole = loop {
         let count =
           unsafe { body_stream.read_maxLength(NonNull::new(buf.as_mut_ptr()).unwrap(), buf.len()) };
+        if count <= 0 {
+          break count == 0;
+        }
         sent_form_body.extend_from_slice(&buf[..count as usize]);
-      }
-
+      };
       body_stream.close();
+      body_read = Some((began.elapsed(), whole));
     }
 
     // Extract all headers fields
@@ -131,6 +146,15 @@ extern "C" fn start_task(
         let header_value = all_headers.valueForKey(&current_header).unwrap();
         // inject the header into the request
         http_request = http_request.header(current_header.to_string(), header_value.to_string());
+      }
+    }
+
+    // 37 Player's patch (shell 2.8.1): the body's reading, for the shell's
+    // log of each fs_write (files.rs, `WriteTimes`), and a body cut short.
+    if let Some((took, whole)) = body_read {
+      http_request = http_request.header("p37-body-read-us", took.as_micros().to_string());
+      if !whole {
+        http_request = http_request.header("p37-body-incomplete", "1");
       }
     }
 

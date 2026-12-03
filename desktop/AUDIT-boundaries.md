@@ -186,7 +186,7 @@ the rest:
   - `fs_append_range` does the same.
   - `fs_copy` and `fs_rename` are already safe to repeat in effect: same source and destination, same result.
   - Risk: low. An older page without the size is accepted as today.
-- **C. Copy bodies faster** (wry patch, small). Read request bodies in 64 KB pieces instead of 128 bytes. Measure first (fix 10). Risk: low; it's the loop's buffer size only. Worth sending upstream with the main-thread patch.
+- **C. Copy bodies faster** (wry patch, small). Read request bodies in 64 KB pieces instead of 128 bytes. Measure first (fix 10). Risk: low; it's the loop's buffer size only. Worth sending upstream with the main-thread patch. **Done in shell 2.8.1** (3 Dec 2026, with WebKit's picker made a sheet): 1 MB pieces, read to the stream's end, and how long each write takes in the playback log (page 2.8.017).
 
 ### 1.2 Commands that run on the shell's main thread
 

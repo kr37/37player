@@ -659,6 +659,11 @@ pub async fn fs_root_use_found(app: tauri::AppHandle, id: String, path: String) 
 // library's, it goes on the list as that library's. None if they cancel.
 // The folder choosers wait on a thread of their own for as long as the
 // dialog is open (shell 2.6.1): on the shared pool each held a thread.
+// On the Mac they're sheets on the window, not app-wide modal loops (looked
+// at in shell 2.8.1, when WebKit's picker stopped being one): the dialog
+// plugin hands rfd's async dialog to the main thread, and rfd begins it with
+// `beginSheetModalForWindow` on the app's main window (else its first) while
+// the app is running, `runModal()` only before that.
 #[tauri::command]
 pub async fn fs_root_choose_library(app: tauri::AppHandle, title: String) -> Result<Option<Found>, String> {
     crate::blocking(move || {
@@ -767,23 +772,60 @@ pub fn body_bytes(body: &tauri::ipc::InvokeBody) -> Result<(Vec<u8>, bool), Stri
     }
 }
 
+/// How long the writes took since the page last asked (shell 2.8.1; TODO.md,
+/// "A file picker during a catch-up", 4): handed to the page with the watch's
+/// report (`p37_watch`), which logs it. Times in µs. `read_*`: the body read
+/// on the main thread, which the Mac's wry patch measures (`p37-body-read-us`;
+/// Windows and Linux don't say, so `read_count` can be less than `count`).
+/// `write_*`: the rest of the command, here: the body copied for its thread,
+/// the wait for that thread, and the disk. Whether the main thread's copy is
+/// the cost decides whether the shell should one day receive recordings
+/// itself (that item's 3b).
+#[derive(serde::Serialize, Clone, Debug, Default, PartialEq)]
+pub struct WriteTimes { pub count: u32, pub bytes: u64, pub read_count: u32, pub read_us: u64, pub read_us_max: u64, pub write_us: u64, pub write_us_max: u64 }
+
+static WRITE_TIMES: Mutex<WriteTimes> = Mutex::new(WriteTimes { count: 0, bytes: 0, read_count: 0, read_us: 0, read_us_max: 0, write_us: 0, write_us_max: 0 });
+
+impl WriteTimes {
+    pub fn note(&mut self, bytes: u64, read_us: Option<u64>, write_us: u64) {
+        self.count += 1;
+        self.bytes += bytes;
+        if let Some(r) = read_us { self.read_count += 1; self.read_us += r; self.read_us_max = self.read_us_max.max(r); }
+        self.write_us += write_us;
+        self.write_us_max = self.write_us_max.max(write_us);
+    }
+}
+
+/// The writes since the last ask, if any (and they start again from none).
+pub fn take_write_times() -> Option<WriteTimes> {
+    let mut w = WRITE_TIMES.lock().unwrap_or_else(|e| e.into_inner());
+    (w.count > 0).then(|| std::mem::take(&mut *w))
+}
+
 // The body is copied for its thread (Tauri lends it only for the call): a
 // piece is at most 8 MB, a moment's copy. Answers "slow" when the bytes came
 // by Tauri's slower route (see body_bytes), so the page knows; else nothing,
-// as before.
+// as before. A body the Mac's wry couldn't read to its end
+// ("p37-body-incomplete", shell 2.8.1) is refused, not written short.
 #[tauri::command]
 pub async fn fs_write(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<Option<&'static str>, String> {
+    let began = std::time::Instant::now();
     let h = |k: &str| request.headers().get(k).and_then(|v| v.to_str().ok()).map(percent_decode).ok_or_else(|| format!("no {} header", k));
+    if h("p37-body-incomplete").is_ok() { return Err("the bytes didn't all arrive from the page".into()); }
+    let read_us = h("p37-body-read-us").ok().and_then(|v| v.parse::<u64>().ok());
     let (root, path) = (h("p37-root")?, h("p37-path")?);
     let adding = h("p37-append").map(|v| v == "1").unwrap_or(false);
     // "p37-at": the file's size before this piece (shell 2.7.5, append_at).
     let at = h("p37-at").ok().and_then(|v| v.parse::<u64>().ok());
     let (bytes, slow) = body_bytes(request.body())?;
-    crate::blocking(move || {
+    let r = crate::blocking(move || {
         let r = roots(&app).get(&root)?;
         if adding { append_at(&r, &path, &bytes, at) } else { write(&r, &path, &bytes) }?;
-        Ok(slow.then_some("slow"))
-    }).await
+        Ok((slow.then_some("slow"), bytes.len() as u64))
+    }).await;
+    let (answer, size) = r?;
+    WRITE_TIMES.lock().unwrap_or_else(|e| e.into_inner()).note(size, read_us, began.elapsed().as_micros() as u64);
+    Ok(answer)
 }
 
 #[tauri::command]
@@ -1108,6 +1150,17 @@ mod tests {
         assert!(super::body_bytes(&InvokeBody::Json(serde_json::json!([1, 256]))).is_err(), "not a byte");
         assert!(super::body_bytes(&InvokeBody::Json(serde_json::json!([1, -1]))).is_err());
         assert!(super::body_bytes(&InvokeBody::Json(serde_json::json!({"0": 1}))).is_err(), "not a list");
+    }
+    #[test]
+    fn write_times_add_up_and_start_again() {
+        let mut w = super::WriteTimes::default();
+        w.note(8 << 20, Some(1_500), 4_000);
+        w.note(1 << 20, None, 9_000); // Windows and Linux don't say how long the body's read took
+        assert_eq!(w, super::WriteTimes { count: 2, bytes: 9 << 20, read_count: 1, read_us: 1_500, read_us_max: 1_500, write_us: 13_000, write_us_max: 9_000 });
+        super::WRITE_TIMES.lock().unwrap().note(10, Some(5), 7);
+        let got = super::take_write_times().expect("one write");
+        assert_eq!((got.count, got.bytes, got.read_us, got.write_us), (1, 10, 5, 7));
+        assert_eq!(super::take_write_times(), None, "nothing since the last ask");
     }
 
     use super::*;
