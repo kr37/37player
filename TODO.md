@@ -67,8 +67,9 @@ Agreed work. kr37 orders and numbers these.
   arrived: Play fetches it, then plays it where it was; Library cleanup →
   Check library has a sizes step and says how many it corrected; syncing
   as before. [2.8 · 2.8.012–2.8.014]
-- To try, the MacBook during a catch-up (2.8.015, the page update in the
-  app; no new build needed): Add audio files, choose some: they arrive;
+- To try, the MacBook during a catch-up (2.8.015): in a d build (95d),
+  after About → Check for updates (`page-test` has it; an m build gets it
+  only once `dev` is merged into `main`). Add audio files, choose some: they arrive;
   again, Cancel: the window takes clicks; while the picker is open the
   status bar says "paused while you choose a file or folder", and
   receiving carries on after. If the window still stops taking clicks,
@@ -123,6 +124,10 @@ Agreed work. kr37 orders and numbers these.
   (desktop/AUDIT-boundaries.md 1.1); measure first how long each
   `fs_write` takes during a catch-up. [2.8 · 2.8.015; conversations "Choose audio
   files picker failures" and "Cleanup 9 - Timing audit again", 2 Dec]
+- pausesync.js's "Settings moves up above the bottom bar, and back" fails
+  (51 / 35 / 51 / 16: Settings doesn't move up while the bar shows), on
+  2.8.014 as on 2.8.015, so older than the picker work; not looked into.
+  Found 2 Dec. [2.8 · 2.8.015; docs/notes/screens.md]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
