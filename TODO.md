@@ -101,10 +101,16 @@ Agreed work. kr37 orders and numbers these.
   Cancel (scrolling still worked). With nothing being received it works.
   kr37, 2 Dec: "The page should be responsive to the user, and background
   processes of syncing should behave themselves." Found so far, none of
-  it built: (1) the page's file inputs are never put in the page, so
-  WebKit can throw one away with the picker open, more likely while
-  received pieces keep it busy collecting memory; (2) sending and
-  receiving don't pause while a picker is open (`sharedTransferHold`);
+  it built: (1) five file inputs are made in code and never put in the
+  page, so WebKit can throw one away with the picker open, more likely
+  while received pieces keep it busy collecting memory: Edit Playlists'
+  Choose files… and Choose a folder…, Playing's drop zone, Import → Files
+  (`pickAudioFilesForImport`) and Replace audio file (`pickAudioFile`,
+  whose promise also never settles on Cancel). The six inputs already in
+  the page's HTML, Chrome's `showDirectoryPicker` and the shell's folder
+  chooser (`fs_root_choose`) have nothing to throw away; (2) sending and
+  receiving don't pause while a picker is open (`sharedTransferHold`),
+  any of them;
   (3) the shell shows the picker with `runModal()` inside WebKit's own
   callback (vendor/wry, `run_file_upload_panel`), an app-wide modal loop,
   which fits a window that scrolls but takes no clicks; a sheet
