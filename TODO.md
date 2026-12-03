@@ -82,11 +82,9 @@ Agreed work. kr37 orders and numbers these.
   status bar says "paused while you choose a file or folder", and
   receiving carries on after. If the window still stops taking clicks,
   that's the shell's part (fixes 3 and 4 below). [2.8 · 2.8.015]
-- To try, Safari on test.37player.com (2.8.016): skipping to tracks that
-  are still arriving, each plays; if one doesn't at first, the playback
-  log says "wouldn't load … read again" with two sizes, and it plays a
-  moment later; Play on a track that failed plays it. Send feedback if
-  that line appears: its sizes say why. [2.8 · 2.8.016]
+- To try, Safari (2.8.016): skip to tracks still arriving; each plays.
+  If the log says "wouldn't load … read again", send feedback: its sizes
+  say why. [2.8 · 2.8.016]
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
