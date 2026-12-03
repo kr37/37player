@@ -38,7 +38,8 @@ when it finishes, and brings the rest up to date.
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
   2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
-  the app's writes take (3 Dec); no pull request opened yet.
+  the app's writes take (3 Dec); 2.8.018, the status bar's Stop at the
+  right (3 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
