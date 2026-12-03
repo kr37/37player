@@ -283,8 +283,15 @@ Comparing each with the base says who changed what.
 - **Recordings already here are used again:** a folder library first looks
   in its folder for each recording, by ID or by readable path, at exactly
   the size wanted, and links what it finds (`sharedLinkKeptRecordings`);
-  artwork too. The log says why each one not found wasn't.
-  [2.8 · 2.8.003, 2.8.004, 2.8.010]
+  artwork too. The log says why each one not found wasn't. A recording
+  still waiting that already has a file here is taken as "a new revision
+  is coming" and is downloaded, never compared with the file here: after
+  kr37's MacBook lost its per-track files in files/audio (29 Nov), about
+  2,170 recordings it had were received again over days, while Library
+  cleanup listed 3 waiting. Left as it is (kr37, 3 Dec 2026: "I don't want
+  to build anything for just this one circumstance"); comparing the first
+  and last 64 KB before downloading was the idea. [2.8 · 3 Dec, report
+  2026-12-03-225111-7135f0]
 - **In pieces** of 16 MB by Range requests (`sharedReceive`). In a browser
   each piece is a state record until the file is put together and checked
   (its length, and Safari's doubling unless the first piece already showed

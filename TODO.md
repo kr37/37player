@@ -31,10 +31,6 @@ when it finishes, and brings the rest up to date.
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page; 37player.com's home page offers 96m (kr37, 1 Dec).
-- **In progress:** report 2026-12-03-225111-7135f0, Library cleanup's
-  "Waiting to download (3)" against 1,224 being received; on `dev`.
-  Touches Check library (import-and-files.md) and what's waiting to be
-  received (sync.md). (3 Dec; 2026-12-03-224745-559cfb done in 2.8.016)
 - **In progress:** "A file picker during a catch-up", 3 and 4 (and the
   shell's folder chooser), in the wry patch and the shell; on `desktop`,
   then a d build. Touches the shell's main thread, `fs_write` and the
