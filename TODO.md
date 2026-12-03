@@ -31,18 +31,18 @@ when it finishes, and brings the rest up to date.
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page; 37player.com's home page offers 96m (kr37, 1 Dec).
-- **In progress:** report 2026-12-03-224745-559cfb, a track that had
-  just arrived wouldn't play for half a minute (Safari), then 2026-12-03-
-  225111-7135f0, Library cleanup's "Waiting to download (3)" against
-  1,224 being received; on `dev`. Touches starting a track (playback.md)
-  and Check library (import-and-files.md). (3 Dec)
+- **In progress:** report 2026-12-03-225111-7135f0, Library cleanup's
+  "Waiting to download (3)" against 1,224 being received; on `dev`.
+  Touches Check library (import-and-files.md) and what's waiting to be
+  received (sync.md). (3 Dec; 2026-12-03-224745-559cfb done in 2.8.016)
 - **In progress:** "A file picker during a catch-up", 3 and 4 (and the
   shell's folder chooser), in the wry patch and the shell; on `desktop`,
   then a d build. Touches the shell's main thread, `fs_write` and the
   pickers (desktop-app.md). (3 Dec, Cleanup 9c)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
-  fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec); no
-  pull request opened yet.
+  fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
+  2.8.016, a track that won't load read again (3 Dec); no pull request
+  opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -82,6 +82,11 @@ Agreed work. kr37 orders and numbers these.
   status bar says "paused while you choose a file or folder", and
   receiving carries on after. If the window still stops taking clicks,
   that's the shell's part (fixes 3 and 4 below). [2.8 · 2.8.015]
+- To try, Safari on test.37player.com (2.8.016): skipping to tracks that
+  are still arriving, each plays; if one doesn't at first, the playback
+  log says "wouldn't load … read again" with two sizes, and it plays a
+  moment later; Play on a track that failed plays it. Send feedback if
+  that line appears: its sizes say why. [2.8 · 2.8.016]
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]

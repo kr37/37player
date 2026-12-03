@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.015">
+<meta name="app-version" content="2.8.016">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -38128,7 +38128,7 @@ async function playerSourceFor(trackId, url){
       const t0 = performance.now();
       const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
       if(!mp3GainPatch(bytes, steps)) return null;
-      const made = {src: url, steps, url: URL.createObjectURL(new Blob([bytes], {type: "audio/mpeg"}))};
+      const made = {src: url, steps, bytes: bytes.length, url: URL.createObjectURL(new Blob([bytes], {type: "audio/mpeg"}))};
       const old = mp3GainCopies.get(trackId);
       mp3GainCopies.set(trackId, made);
       if(old){ if(mp3GainInUse(old.url)) retiredAudioUrls.push(old.url); else URL.revokeObjectURL(old.url); } // one still playing goes when it's let go
@@ -38180,6 +38180,7 @@ function mp3GainTidy(){
 // Gives a player its source, noting whether it's an MP3 this way covers.
 function loadPlayerSource(el, trackId, src){
   el._mp3Gain = src.mp3 ? {track: trackId, steps: src.steps, url: new URL(src.url, location.href).href} : null;
+  el._p37played = false; el._p37readAgain = false; // playerReadAgain
   el.src = src.url;
 }
 // The player's MP3 gain for this track, if what it holds is it.
@@ -40450,6 +40451,7 @@ async function activateItem(itemId, autoplay){
     updateMediaSessionPlaybackState();
   } else {
     loadPlayerSource(audioEl, item.refId, src);
+    audioEl._p37wantPlay = !!autoplay; // playerReadAgain plays it after a fresh read only if it was meant to play
     sessionAudioWaiting = null;
     mainTrackStartedAt = Date.now(); mainTrackResumed = false;
     applyLevel(audioEl, item.refId, true);
@@ -40479,6 +40481,61 @@ async function activateItem(itemId, autoplay){
 // and loads/plays the new item. This, and queueItem below, are the only
 // paths that ever touch audioEl or currentItemId; mere selection never does.
 async function playItem(itemId){ return activateItem(itemId, true); }
+/* A track that won't load, read again (2.8.016; report
+   2026-12-03-224745-559cfb, kr37's MacBook in Safari): a recording that
+   had just arrived (pressed before it had, fetched by the press) was
+   started in the same second, and Safari refused it ("not supported",
+   code 4); six presses of Play over the next 25 s were refused the same
+   way, since Play only asked the failed player to play again; stepping
+   away and back made a fresh address and copy from the same stored file,
+   and it played. Why the first read was bad isn't known (the stored file
+   was fine; WebKit wasn't run here), so the line says the sizes, for next
+   time. Now a track that fails before it has played (a decoding or source
+   error, codes 3 and 4) is read again once from this device's storage:
+   its address and its MP3 copy let go and made afresh, and played if it
+   was meant to play. A second failure says so (showAudioMissing), and
+   Play on a failed track reads it again too, from where it was. A track
+   used in place has its own way (placeAwarePlay, p37stuck); a failure
+   after the track has played (mid-track) isn't read again by itself, so a
+   session isn't restarted from the top. */
+async function playerReadAgain(trackId, opts){
+  const el = audioEl, name = (findLibraryTrack(trackId) || {}).name || "?";
+  const code = el.error ? el.error.code : 0, copy = mp3GainCopies.get(trackId), wasCopy = !!(el._mp3Gain && el._mp3Gain.track === trackId);
+  let stored = -1;
+  try{ const rec = await audioRecordForPlay(trackId); stored = rec && rec.blob ? rec.blob.size : 0; }catch(err){}
+  const mb = n=> (n / 1e6).toFixed(1) + " MB";
+  playLog("“" + name + "” wouldn't load" + (code ? " (code " + code + ")" : "") + ": " + (opts.why ? opts.why + ", " : "") + "read again from this device (the stored file " + (stored < 0 ? "unreadable" : mb(stored)) + (wasCopy && copy ? ", the copy turned " + (copy.steps > 0 ? "up" : "down") + " " + mb(copy.bytes || 0) : "") + ")");
+  // Its address and copy go (the player lets go of the old ones as it loads the new).
+  if(objectUrlCache[trackId]){ retiredAudioUrls.push(objectUrlCache[trackId]); delete objectUrlCache[trackId]; }
+  if(copy){ mp3GainCopies.delete(trackId); retiredAudioUrls.push(copy.url); }
+  if(nextReadyId === trackId){ nextReadyId = null; nextReadyUrl = null; }
+  const still = ()=>{ const c = findItemContext(currentItemId); return !!c && c.item.kind === "track" && c.item.refId === trackId; };
+  const url = await getPlayableAudioUrl(trackId);
+  if(!still()) return false; // moved on meanwhile
+  if(!url){ endPlayBridge("audio missing"); showAudioMissing(trackId); return false; }
+  const src = await playerSourceFor(trackId, url);
+  if(!still()) return false;
+  const at = opts.at || 0, want = !!opts.play;
+  loadPlayerSource(el, trackId, src);
+  el._p37readAgain = true; el._p37wantPlay = want;
+  if(at > 0.5) el.addEventListener("loadedmetadata", ()=>{ try{ el.currentTime = at; }catch(err){} }, {once: true});
+  applyLevel(el, trackId, true);
+  if(want) return el.play().then(()=> true, err=>{ playLog("play() refused: " + (err && err.name)); endPlayBridge("play refused"); return false; });
+  return true;
+}
+audioEl.addEventListener("playing", ()=>{ audioEl._p37played = true; });
+audioEl.addEventListener("error", ()=>{
+  const e = audioEl.error, ctx = findItemContext(currentItemId);
+  if(!e || (e.code !== 3 && e.code !== 4) || !audioEl.src || audioEl._p37played) return; // a network error (2) is the network's; mid-track: not by itself
+  if(!ctx || ctx.item.kind !== "track" || placeOfTrack(ctx.item.refId)) return;
+  const id = ctx.item.refId;
+  if(audioEl._p37readAgain){
+    playLog("“" + ((findLibraryTrack(id) || {}).name || "?") + "” still wouldn't load after reading it again (code " + e.code + ")");
+    if(audioEl._p37wantPlay){ endPlayBridge("audio unreadable"); showAudioMissing(id); }
+    return;
+  }
+  playerReadAgain(id, {play: audioEl._p37wantPlay, why: "as it started"});
+});
 // "Queuing" is deliberately a bigger deal than highlighting: it ends
 // whatever was queued or playing before — regardless of what that was —
 // and loads the new item fresh as current, waveform displayed, ready at
@@ -41146,6 +41203,8 @@ function togglePlay(){
       });
       return;
     }
+    // A track that failed to load: read again, from where it was (playerReadAgain).
+    if(audioEl.error && ctx && ctx.item.refId && !placeOfTrack(ctx.item.refId)){ playerReadAgain(ctx.item.refId, {play: true, at: audioEl.currentTime || 0, why: "Play pressed"}); return; }
     // (A track used in place: its drive may have gone, or come back.)
     if(audioEl.paused || audioEl.dataset.p37stuck === "1") placeAwarePlay(audioEl, ctx && ctx.item.refId); else pauseMain();
   }

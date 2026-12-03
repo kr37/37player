@@ -215,3 +215,9 @@ window.__brake = {held: ()=> sharedBrake ? {version: sharedBrake.version, in: sh
 window.__pick = {replace: (id)=> replaceLibraryTrackFile(findLibraryTrack(id)), holds: ()=> [...sharedHolds.keys()], open: ()=> pickersOpen.size,
   set: (n, ms, why)=> sharedHoldSet(n, ms, why), held: (ms)=> pickerHeld("a test chooser", ()=> new Promise(r=> setTimeout(()=> r("chosen"), ms))),
   wait: ()=> sharedWaitForTransfers(), status: ()=> sharedStatus.paused};
+// a source that won't load (readagain.js, 2.8.016): a track's next sources
+// are broken bytes, as many times as asked
+window.__badSource = new Map();
+{ const realSource = playerSourceFor; playerSourceFor = async function(id, url){ const r = await realSource(id, url); const n = window.__badSource.get(id) || 0;
+  if(!n) return r; window.__badSource.set(id, n - 1); return {url: URL.createObjectURL(new Blob([new Uint8Array(4000).fill(7)], {type: 'audio/mpeg'})), steps: r.steps, mp3: r.mp3}; }; }
+window.__queueItem = (id)=> activateItem(id, false);

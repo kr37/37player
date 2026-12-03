@@ -72,6 +72,17 @@ A change here can reach these; read the other file's part first.
   Only a track used in place there is ever marked "stuck"
   (`p37stuck`), and `playing` or `loadstart` clears it.
   [2.5 · 2.5.004; 2.0-2.4 · 2.3.001]
+- **A track that won't load is read again** (`playerReadAgain`): one that
+  fails before it has played (the player's error, code 3 or 4) is read
+  again once from this device's storage, its address and MP3 copy made
+  afresh, and played if it was meant to play; a second failure says so
+  (`showAudioMissing`). Play on a failed track reads it again too, from
+  where it was; before, Play only asked the failed player again, and was
+  refused for as long as anyone pressed (Safari, a recording just arrived:
+  report 2026-12-03-224745-559cfb). A failure mid-track isn't read again
+  by itself, so a session doesn't start over; a track used in place keeps
+  its own way. The log line gives the stored file's and the copy's sizes:
+  why that first read was bad isn't known yet. [2.8 · 2.8.016]
 
 ### Silences and stops
 
@@ -342,7 +353,7 @@ for it first whenever playback misbehaves on a device.
 Run the ones for what you changed (tests/README.md).
 
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
-  stuckpause, delplaying, deltidy.
+  stuckpause, delplaying, deltidy, readagain.
 - Silences: silclock (no animation frames or timeupdates from page load),
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,
