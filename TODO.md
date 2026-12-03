@@ -36,6 +36,10 @@ when it finishes, and brings the rest up to date.
   225111-7135f0, Library cleanup's "Waiting to download (3)" against
   1,224 being received; on `dev`. Touches starting a track (playback.md)
   and Check library (import-and-files.md). (3 Dec)
+- **In progress:** "A file picker during a catch-up", 3 and 4 (and the
+  shell's folder chooser), in the wry patch and the shell; on `desktop`,
+  then a d build. Touches the shell's main thread, `fs_write` and the
+  pickers (desktop-app.md). (3 Dec, Cleanup 9c)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec); no
   pull request opened yet.
