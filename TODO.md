@@ -94,6 +94,25 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **A file picker during a catch-up** (kr37's MacBook, reports
+  2026-12-02-224444-927573, -224846-577645, -225234-c74da6; 2026-11-29-145201-828c22
+  the same): with recordings being received, Add audio files' choice
+  never reaches the page, and once the window stayed unclickable after
+  Cancel (scrolling still worked). With nothing being received it works.
+  kr37, 2 Dec: "The page should be responsive to the user, and background
+  processes of syncing should behave themselves." Found so far, none of
+  it built: (1) the page's file inputs are never put in the page, so
+  WebKit can throw one away with the picker open, more likely while
+  received pieces keep it busy collecting memory; (2) sending and
+  receiving don't pause while a picker is open (`sharedTransferHold`);
+  (3) the shell shows the picker with `runModal()` inside WebKit's own
+  callback (vendor/wry, `run_file_upload_panel`), an app-wide modal loop,
+  which fits a window that scrolls but takes no clicks; a sheet
+  (`beginSheetModalForWindow`) would not be; (4) wry reads each
+  `fs_write` body 128 bytes at a time on the shell's main thread
+  (desktop/AUDIT-boundaries.md 1.1). Not in the timing audit, which
+  looked at the page's own thread in Chrome. [conversations "Choose audio
+  files picker failures" and "Cleanup 9 - Timing audit again", 2 Dec]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
