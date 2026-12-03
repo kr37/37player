@@ -31,7 +31,12 @@ when it finishes, and brings the rest up to date.
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page; 37player.com's home page offers 96m (kr37, 1 Dec).
-- **In progress:** nothing.
+- **In progress:** "A file picker during a catch-up", its fixes 1 and 2
+  (one helper for every file picker; sending and receiving held while a
+  picker is open, a named reason in `sharedTransferHold`), as one page
+  version on `dev`. Touches every file picker (Edit Playlists, Playing's
+  drop zone, Import, track details, artwork, backups) and the sync's
+  transfers. (2 Dec)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6 (2 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
