@@ -31,7 +31,11 @@ when it finishes, and brings the rest up to date.
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page; 37player.com's home page offers 96m (kr37, 1 Dec).
-- **In progress:** nothing.
+- **In progress:** report 2026-12-03-224745-559cfb, a track that had
+  just arrived wouldn't play for half a minute (Safari), then 2026-12-03-
+  225111-7135f0, Library cleanup's "Waiting to download (3)" against
+  1,224 being received; on `dev`. Touches starting a track (playback.md)
+  and Check library (import-and-files.md). (3 Dec)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec); no
   pull request opened yet.
