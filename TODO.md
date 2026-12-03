@@ -103,10 +103,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- pausesync.js's "Settings moves up above the bottom bar, and back" fails
-  (51 / 35 / 51 / 16: Settings doesn't move up while the bar shows), on
-  2.8.014 as on 2.8.015, so older than the picker work; not looked into.
-  Found 2 Dec. [2.8 · 2.8.015; docs/notes/screens.md]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the

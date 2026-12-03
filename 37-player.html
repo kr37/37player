@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.017">
+<meta name="app-version" content="2.8.018">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -372,9 +372,12 @@
   .library-header-banners{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .global-operation-bar{ position:fixed; left:0; right:0; bottom:0; z-index:500; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 16px; background:var(--bg-panel-raised); border-top:1px solid var(--line); font-size:13px; box-shadow:0 -2px 8px rgba(0,0,0,0.15); }
   .global-operation-bar button{ font-size:12px; padding:5px 10px; flex-shrink:0; }
-  .global-operation-bar{ flex-wrap:wrap; justify-content:flex-start; row-gap:4px; }
-  .global-operation-bar .op-part{ display:inline-flex; align-items:center; gap:8px; min-width:0; }
-  .global-operation-bar .op-sep{ color:var(--text-faint); }
+  /* One line for each job, its words cut short with "…" and its Stop at the
+     right edge, always in the same place (2.8.018; kr37, 3 Dec 2026: Stop
+     came after a track's name, so it moved with every name). */
+  .global-operation-bar{ flex-direction:column; align-items:stretch; row-gap:4px; }
+  .global-operation-bar .op-part{ display:flex; align-items:center; gap:8px; min-width:0; }
+  .global-operation-bar .op-text{ flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .global-operation-bar.reopens{ cursor:pointer; }
   .review-pl-choice > label{ display:block; margin:3px 0; font-size:14px; cursor:pointer; }
   .global-operation-bar.reopens:hover span{ text-decoration:underline; }
@@ -30980,15 +30983,15 @@ function renderOperationBar(){
   const anyDialog = [...activeOps.values()].some(o=> o.dialog);
   bar.classList.toggle("reopens", anyDialog);
   bar.title = anyDialog ? t("operationBarShowDialog") : "";
-  let first = true;
+  // Each job on a line of its own: its words, cut short where they don't
+  // fit (all of them on hover), then its buttons at the right edge.
   activeOps.forEach((op)=>{
-    if(!first){ const sep = document.createElement("span"); sep.className = "op-sep"; sep.textContent = "|"; sep.setAttribute("aria-hidden", "true"); bar.appendChild(sep); }
-    first = false;
-    const part = document.createElement("span"); part.className = "op-part";
-    const span = document.createElement("span");
+    const part = document.createElement("div"); part.className = "op-part";
+    const span = document.createElement("span"); span.className = "op-text";
     // Stop usually waits for the file in hand (a long recording can't be cut
     // off mid-decode), so say at once that it was heard.
     span.textContent = op.stopping ? t("operationStopping") + " " + op.text : op.text;
+    span.title = span.textContent;
     part.appendChild(span);
     if(op.stop && !op.stopping){
       const btn = document.createElement("button");

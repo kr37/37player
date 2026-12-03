@@ -339,10 +339,14 @@ A change here can reach these; read the other file's part first.
   and Undo, Redo, Update now and switching libraries wait
   (`afterDialogIdle`). [2.5 · 2.5.031]
 - **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
-- **The status bar** (`#globalOperationBar`) shows every job side by side
-  (`activeOps`, keyed; `setActiveOperationProgress`,
-  `clearActiveOperation(key)`), each with its own Stop and any links
-  (Converting's Settings and Help, `convertBarLinks`). Clicking it brings
+- **The status bar** (`#globalOperationBar`) shows every job on a line of
+  its own (`activeOps`, keyed; `setActiveOperationProgress`,
+  `clearActiveOperation(key)`): its words cut short with "…" (all of them
+  on hover), then its own Stop and any links (Converting's Settings and
+  Help, `convertBarLinks`) at the right edge, so Stop doesn't move with
+  the words and the bar keeps its height (kr37, 3 Dec 2026: during Check
+  library Stop moved with every track's name, and beside syncing the bar
+  flickered between one line and two). [2.8 · 2.8.018] Clicking it brings
   the job's dialog back (`reopenOperationDialog`,
   `rememberOperationDialog`). While it shows, `#app` is shorter by its
   height (`--opbar-h`, `trackOperationBarHeight`), so every screen ends
@@ -543,7 +547,7 @@ Run the ones for what you changed (tests/README.md).
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying.
 - Settings and Help: allsettings, helpabout.
-- Dialogs and the status bar: dialogq, dlgfast, feedback (a new dialog
+- Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
 - Redraws: redrawgate, keepplace, browsefill, thumbs; browsefill and
