@@ -29,7 +29,9 @@ A change here can reach these; read the other file's part first.
   waiting to be converted isn't sent (`convertSoon`); a damaged one is
   never sent (`audioLooksWrong`). Re-tagging a file gives it a new
   revision, so it goes to the shared library again. Check library's size
-  step rewrites `fileSize`, which sync compares.
+  step rewrites `fileSize`, which sync compares. Sending and receiving
+  wait while any file picker is open (`pickFiles`, `pickerHeld`: the
+  "picker" hold, `sharedHoldSet`).
 - **Libraries** (libraries.md): Use in place, Copy and Move are an import
   (`desktopImportFolder`, `placeIntoLibrary`); a recording's readable name
   follows its details and its extension its content (`recordingExtFor`); a
@@ -74,8 +76,8 @@ A change here can reach these; read the other file's part first.
   (`playlistsFromMusicLibraryXml`) become playlists; so, if chosen, does
   each folder (`folderPlaylistPlans`, ordered by track number).
 - **Artwork:** a folder's cover image; the artwork pickers
-  (`editArtworkFile`, `bulkArtworkFile`) take `image/*` and the extensions
-  by name, since some pickers hide a .gif otherwise. [1.x · 1.4.166]
+  (`ARTWORK_ACCEPT`) take `image/*` and the extensions by name, since some
+  pickers hide a .gif otherwise. [1.x · 1.4.166]
 - **A .zip:** each track is a slice of the .zip (`readZipEntriesFromFile`);
   on WebKit it gets bytes of its own before it's stored (below).
 
@@ -106,10 +108,29 @@ A change here can reach these; read the other file's part first.
   asks Play it now (`openFilePlayer`: a player of its own, the library
   untouched) / Import / Play and import (`playAfterImport`). Not on iOS,
   iPadOS, Safari or Firefox. [1.x · 1.4.023; 2.6-2.7 · 2.6.000]
+- **Every file picker goes through `pickFiles`** (2.8.015): an `<input>`
+  made in code is put in the page's body, hidden, and kept there until it
+  answers or is cancelled, since WebKit could collect one that was only
+  held by its open picker and the choice went nowhere (kr37's MacBook
+  during a catch-up, 2 Dec). The three inputs in the page's own markup
+  (`importFile`, `bulkFolderInput`, `restoreFolderInput`) are passed in
+  and keep their own change handlers; the artwork pickers and Settings →
+  Backups' Check my backup files use `pickFiles`' own input, since a
+  dialog or a section redrawn every 4 s can replace theirs under an open
+  picker. A picker counts as closed on its answer, a cancel, the window's
+  focus coming back after it was lost, or a press in the page; with no
+  answer `PICKER_LATE_MS` after that, it's taken as cancelled
+  (`onNothing`), and a later answer still goes on (older WebKit has no
+  cancel event). Chrome's folder chooser and the desktop app's own
+  (`fs_root_choose…`) go through `pickerHeld`. While any is open, sending
+  and receiving wait (sync.md, "Holds by name"). Replace audio file
+  (`replaceLibraryTrackFile`) settles on Cancel too. [2.8 · 2.8.015]
 - **The log:** every import picker writes "import: the picker for …
-  opened", then how many files were chosen or that nothing was
-  (`importPickerOpen`, `importPickLog`); drops and pastes log how many
-  arrived. Counts only, never names. [2.6-2.7 · 2.7.039]
+  opened", then how many files were chosen or that nothing was (and why,
+  if it was taken as cancelled); the other pickers the same with
+  "picker:" (`pickFiles`, `pickLog`, `importPickLog`); drops and pastes
+  log how many arrived. Counts only, never names. [2.6-2.7 · 2.7.039;
+  2.8 · 2.8.015]
 
 ### Looking through, and the review
 
@@ -589,8 +610,13 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   grouped by why** (his grouping: the ones waiting for a device are the
   ones he expects to delete). [2.5 · 2.5.053, 2.5.054]
 - **Import's pickers log what happened** (kr37, 29 Nov 2026: "being able
-  to log it is a help"). Not done: putting the Files picker in the page; it
-  guards only against something never seen. [2.6-2.7 · 2.7.039]
+  to log it is a help"). Putting the Files picker in the page was left
+  then, as a guard against something never seen [2.6-2.7 · 2.7.039]; it
+  was seen on 2 Dec (three reports from kr37's MacBook during a catch-up),
+  and every picker is in the page since 2.8.015, with sending and
+  receiving waiting while one is open (kr37, 2 Dec: "The page should be
+  responsive to the user, and background processes of syncing should
+  behave themselves"). [2.8 · 2.8.015]
 - **The looking-through has Stop and goes to the status bar** (kr37, 12
   Nov 2026). Not done (he wasn't sure it helps): Escape offering to go on
   with the files looked through so far. [2.0-2.4 · 2.2.037]
@@ -639,7 +665,7 @@ Run the ones for what you changed (tests/README.md). With the converter in
 `tests/www/ffmpeg` (made by `make-fixtures.sh`), imported WAVs are
 converted: a test that needs one kept sets `when: 'untouched'`.
 
-- Import: dropfolder, folderpl, analyzebar, importlog, stopimport, samefile,
+- Import: dropfolder, folderpl, analyzebar, importlog, pickerhold, stopimport, samefile,
   openwith, dialogq, plmiss.
 - Tags: id3read, tagdisk, webkitstore.
 - What a file is: extfix, typedpath, playablehere.

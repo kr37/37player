@@ -142,7 +142,7 @@ receiving pass (2.2). The timers are a small part of it.
 | Dialog queue | 150 to 300 ms | a dialog waits its turn behind another |
 | "Has the dialog closed?" | 700 ms | five places wait this way for a person to answer (2.14) |
 | "Has the sync round ended?" | 250 ms, up to 10 s | Review changes, Choose what to sync and History opening (2.6) |
-| Transfers held | 2 s | sending and receiving wait for playing to stop, for Review, or for receiving to go first |
+| Transfers held | 2 s | sending and receiving wait for playing to stop, for Review, for a file picker (2.18, since 2.8.015), or for receiving to go first |
 | Screen-off syncing | 5 s | a phone or tablet syncs with its screen off |
 | Sound interrupted | 2 s | a call or Siri has the sound |
 | Silence | every frame on screen; the silence clock and the silent loop off screen | a silence runs |
@@ -390,7 +390,8 @@ other two: the slow connection is the cause, not a queue for a connection.
   files pause while a report goes; (c) a limit of two minutes, after which
   the dialog says it wasn't sent, with the message still there and Send to
   try again (a failure already does this); (d) the dialog says from the
-  start that this can take a moment on a slow connection.
+  start that this can take a moment on a slow connection. (b) is a named
+  hold since 2.8.015: "feedback" beside "picker" (2.18).
 - **Risk of the fix:** small. (a) is on the server: kr37 deploys it.
 
 **2.8 Work that goes through the whole library, on the main thread (measured
@@ -567,6 +568,59 @@ lock each time.
   its next start that it ended unexpectedly), and its 5 seconds are part
   of how it tells a page that ended from one still open; writing it less
   often would mean changing that test, for a saving of 1 to 2 ms a minute.
+
+### Found since (2 Dec)
+
+**2.18 A file picker during a catch-up (from the reports; from the code;
+built in 2.8.015).** On kr37's MacBook, with recordings being received,
+Add audio files' choice never reached the page, and once the window took
+no clicks after Cancel (scrolling still worked); with nothing being
+received it worked (reports 2026-12-02-224444-927573, -224846-577645,
+-225234-c74da6; 2026-11-29-145201-828c22 the same). kr37, 2 Dec: "The
+page should be responsive to the user, and background processes of
+syncing should behave themselves." Not seen in this audit, which looked at
+the page's own thread in Chrome. Four causes were found; the page's two
+are built:
+- **Inputs nothing held (fixed).** Five pickers were `<input>`s made in
+  code and never put in the page: Edit Playlists' Choose files… and
+  Choose a folder…, Playing's drop zone, Import → Files and Replace audio
+  file. WebKit can collect such an input while its picker is open, more
+  likely while received pieces keep it busy, and the choice goes nowhere
+  (inferred from the code; WebKit wasn't run). Settings → Backups' Check
+  my backup files was the same in another way: its input is in a section
+  redrawn every 4 s while open (1.2, "Settings refresh"), so it was
+  replaced under its open picker. Replace audio file's promise also never
+  settled on Cancel (goal 3).
+- **Transfers didn't give way (fixed).** Sending and receiving paused only
+  for playing and Review changes, so the pieces kept coming with a picker
+  open, on the same main thread in the desktop app.
+- **Left for an app build:** the shell shows WebKit's picker with
+  `runModal()` inside WebKit's own callback (vendor/wry,
+  `run_file_upload_panel`), an app-wide modal loop that fits a window that
+  scrolls but takes no clicks, where a sheet would not be one; and wry
+  reads each `fs_write` body 128 bytes at a time on the shell's main
+  thread (AUDIT-boundaries.md 1.1). TODO.md's item keeps these as its
+  fixes 3 and 4, with a measurement first.
+- **Risk to the goals:** 2 (a choice lost, a window that takes no
+  clicks), 3.
+- **Fix (built, 2.8.015):** (1) every picker goes through one helper,
+  `pickFiles`, which puts its input in the page's body and keeps it there
+  until it answers or is cancelled; the artwork pickers and Check my
+  backup files use its input too; Replace audio file finishes on Cancel.
+  (2) Sending and receiving wait while any picker is open, Chrome's folder
+  chooser and the desktop app's own included (`pickerHeld`): a named
+  reason in `sharedTransferHold`, "picker" (`sharedHoldSet`). It's let go
+  on the answer, a cancel, the window's focus coming back or a press in
+  the page, and after 3 minutes whatever happens. The status bar says
+  "paused while you choose a file or folder". **Fix 4 (b) uses the same
+  shape:** "feedback" is one more name, with its words in
+  `SHARED_HOLD_WORDS`, set when a report starts going and cleared when its
+  answer comes, its limit the dialog's two minutes.
+- **Risk of the fix:** small. Older WebKit has no cancel event, so there a
+  picker cancelled without the window losing focus (an iPad before
+  iPadOS 16.4, inferred) holds transfers for the 3 minutes, or until the
+  next press. A piece already under way still finishes, so the shell's
+  main thread is busy for that piece (the build's fixes).
 
 ### What was looked at and found sound
 
@@ -760,6 +814,7 @@ are from that run.)
 | 1 The glow ends 24 hours after the first run | 2.8.012 | The run's glow rows are unchanged, as they should be: its library's first run is minutes old |
 | 5 a, b, c, e The start | 2.8.013 | The screen drawn at 0.6 s, against 0.8 s (2,800 tracks); e: the size check is Check library's sixth step, not removed, as agreed on 20 Nov |
 | 6 The sync document | 2.8.014 | Below |
+| Finding 2.18 (not one of the fifteen): every picker in the page; transfers held while one is open | 2.8.015 | Not measured by the run, which has no picker in it; tests/pickerhold.js checks it |
 
 | | Before | After |
 |---|---|---|
@@ -796,7 +851,7 @@ and reads only the revision in a library kept as files.
 Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
 those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
-above).
+above), and finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking).
 
 | # | Decision | Date |
 |---|---|---|

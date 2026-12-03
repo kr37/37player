@@ -301,9 +301,11 @@ said otherwise.
   Still saving. Never given up. [2.6-2.7 · 2.7.002]
 - **What this device can play,** at each start (`logPlayableFormats`, and
   the samples tried by `checkPlayableHere`). [2.5 · 2.5.058]
-- **Import's pickers** (`importPickerOpen`, `importPickLog`): "the picker
-  for … opened", then how many files were chosen, or nothing chosen.
-  Counts only, never file names. [2.6-2.7 · 2.7.039]
+- **The file pickers** (`pickFiles`, `pickLog`): "import: the picker for
+  … opened" (or "picker:" for one that isn't Import's), then how many
+  files were chosen, or nothing chosen, with ", taken as cancelled: …"
+  when no answer came after the window had focus again. Counts only,
+  never file names. [2.6-2.7 · 2.7.039; 2.8 · 2.8.015]
 - **Why a recording isn't found on disk,** in the sync log
   (`FolderLibraryStore.whyMissing`): a count per reason and two examples
   of each. [2.8 · 2.8.010]

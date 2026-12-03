@@ -31,14 +31,10 @@ when it finishes, and brings the rest up to date.
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
   page; 37player.com's home page offers 96m (kr37, 1 Dec).
-- **In progress:** "A file picker during a catch-up", its fixes 1 and 2
-  (one helper for every file picker; sending and receiving held while a
-  picker is open, a named reason in `sharedTransferHold`), as one page
-  version on `dev`. Touches every file picker (Edit Playlists, Playing's
-  drop zone, Import, track details, artwork, backups) and the sync's
-  transfers. (2 Dec)
+- **In progress:** nothing.
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
-  fixes 1, 5 and 6 (2 Dec); no pull request opened yet.
+  fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec); no
+  pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -55,7 +51,8 @@ Agreed work. kr37 orders and numbers these.
   (2.8.013), 6 (2.8.014), 2 Dec. **Still to build, in its order,** one
   version each: 2 the receiving pass stops asking every 30 s for ever; 3 a
   record of slow presses and a busy page; 4 Send feedback's wait shortened
-  behind the same dialog (and feedback.php, which kr37 deploys); 7 and 8;
+  behind the same dialog (and feedback.php, which kr37 deploys; its (b)
+  is a named hold like "picker", the audit's 2.18); 7 and 8;
   then the careful ones, 9 (a sync round ends early) and 10 (the start
   watchdog), after 3 has brought numbers from his devices; 11 to 15.
   `tests/timing/run.sh` before and after. The redraws came first and are
@@ -70,6 +67,12 @@ Agreed work. kr37 orders and numbers these.
   arrived: Play fetches it, then plays it where it was; Library cleanup →
   Check library has a sizes step and says how many it corrected; syncing
   as before. [2.8 · 2.8.012–2.8.014]
+- To try, the MacBook during a catch-up (2.8.015, the page update in the
+  app; no new build needed): Add audio files, choose some: they arrive;
+  again, Cancel: the window takes clicks; while the picker is open the
+  status bar says "paused while you choose a file or folder", and
+  receiving carries on after. If the window still stops taking clicks,
+  that's the shell's part (fixes 3 and 4 below). [2.8 · 2.8.015]
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
@@ -105,24 +108,20 @@ Agreed work. kr37 orders and numbers these.
   never reaches the page, and once the window stayed unclickable after
   Cancel (scrolling still worked). With nothing being received it works.
   kr37, 2 Dec: "The page should be responsive to the user, and background
-  processes of syncing should behave themselves." Found so far, none of
-  it built: (1) five file inputs are made in code and never put in the
-  page, so WebKit can throw one away with the picker open, more likely
-  while received pieces keep it busy collecting memory: Edit Playlists'
-  Choose files… and Choose a folder…, Playing's drop zone, Import → Files
-  (`pickAudioFilesForImport`) and Replace audio file (`pickAudioFile`,
-  whose promise also never settles on Cancel). The six inputs already in
-  the page's HTML, Chrome's `showDirectoryPicker` and the shell's folder
-  chooser (`fs_root_choose`) have nothing to throw away; (2) sending and
-  receiving don't pause while a picker is open (`sharedTransferHold`),
-  any of them;
+  processes of syncing should behave themselves." **Built in 2.8.015**
+  (desktop/AUDIT-timing.md, 2.18): (1) every picker goes through
+  `pickFiles`, its input kept in the page until it answers or is
+  cancelled (Check my backup files' input, redrawn every 4 s, was found
+  to have the same fault); (2) sending and receiving wait while any
+  picker is open (the "picker" hold). **Still to do, in the next app
+  build:**
   (3) the shell shows the picker with `runModal()` inside WebKit's own
   callback (vendor/wry, `run_file_upload_panel`), an app-wide modal loop,
   which fits a window that scrolls but takes no clicks; a sheet
   (`beginSheetModalForWindow`) would not be; (4) wry reads each
   `fs_write` body 128 bytes at a time on the shell's main thread
-  (desktop/AUDIT-boundaries.md 1.1). Not in the timing audit, which
-  looked at the page's own thread in Chrome. [conversations "Choose audio
+  (desktop/AUDIT-boundaries.md 1.1); measure first how long each
+  `fs_write` takes during a catch-up. [2.8 · 2.8.015; conversations "Choose audio
   files picker failures" and "Cleanup 9 - Timing audit again", 2 Dec]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]

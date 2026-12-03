@@ -307,6 +307,18 @@ Comparing each with the base says who changed what.
 - **While playing:** transfers wait between pieces (the "During playback"
   switch), but a track pressed is fetched at once, one download per file
   (`sharedEnsureAudioWithin`); only the latest press counts (playback.md).
+- **Holds by name** (2.8.015): `sharedTransferHold` says why sending and
+  receiving wait, before each file and each piece
+  (`sharedWaitForTransfers`): "playing", "review", then any hold set by
+  name (`sharedHoldSet`, `sharedHoldClear`, `sharedHoldNow`), each with a
+  time limit, so a missed end can't stop the sync for good; it's logged
+  when it starts and ends while files are moving, and when its limit runs
+  out. "picker": a file picker is open (`pickFiles`, `pickerHeld`;
+  import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
+  2 Dec: "background processes of syncing should behave themselves"). The
+  status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).
+  The timing audit's fix 4b adds "feedback" the same way. A piece already
+  under way finishes first. [2.8 · 2.8.015]
 
 ### Time limits
 
@@ -707,7 +719,7 @@ served and a new library, `new-library.sh`).
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent.
 - Transfers: pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
-  sendyield, relink, switchsend, bigfile.
+  sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.
 - What each version changed: changes, hist.

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.014">
+<meta name="app-version" content="2.8.015">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3477,7 +3477,7 @@ async function ensureLibraryFolder(){
     try{
       if(c === "perm") await problem.handle.requestPermission({mode: "readwrite"});
       else if(c === "find"){
-        const h = await window.showDirectoryPicker({id: "37player-library", mode: "readwrite"});
+        const h = await pickerHeld("a library folder", ()=> window.showDirectoryPicker({id: "37player-library", mode: "readwrite"}));
         let m = null;
         try{ m = JSON.parse(await (await (await h.getFileHandle(FOLDER_MARKER)).getFile()).text()); }catch(err){}
         if(!m || m.id !== LIBRARY_ID){ alert(t("folderLibWrong")); continue; }
@@ -3539,7 +3539,7 @@ async function moveLibraryToFolder(){
     [{label: t("folderLibChooseBtn"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
   if(go !== "go") return;
   let parent;
-  try{ parent = await window.showDirectoryPicker({id: "37player-library", mode: "readwrite", startIn: "music"}); }
+  try{ parent = await pickerHeld("a folder for the library", ()=> window.showDirectoryPicker({id: "37player-library", mode: "readwrite", startIn: "music"})); }
   catch(err){ if(err && err.name !== "AbortError") alert(t("folderLibFailed", {error: err.message || err.name})); return; }
   // A folder that already holds a library is used only if it's this
   // library's own copy, to carry on after a stop or a failure: the marker
@@ -3688,7 +3688,7 @@ async function openLibraryFolder(given){
   if(!canOpenLibraryFolder()) return null;
   let h = given;
   if(!h){
-    try{ h = await window.showDirectoryPicker({id: "37player-library", mode: "readwrite", startIn: "music"}); }
+    try{ h = await pickerHeld("a library folder", ()=> window.showDirectoryPicker({id: "37player-library", mode: "readwrite", startIn: "music"})); }
     catch(err){ if(err && err.name !== "AbortError") alert(t("desktopFindFailed", {error: err.message || err.name})); return null; }
   }
   const m = await folderLibraryMarker(h);
@@ -3751,7 +3751,7 @@ async function askDesktopPlace(){
       [{label: t("desktopPlaceUseBtn"), value: "use", kind: "primary"}, {label: t("desktopPlaceChooseBtn"), value: "choose"}]);
     try{
       if(c === "use"){ await desktopInvoke("fs_place_default"); return true; }
-      if(c === "choose"){ if(await desktopInvoke("fs_root_choose", {id: "place", title: t("desktopPlaceChooseTitle")})) return true; continue; }
+      if(c === "choose"){ if(await pickerHeld("the libraries' place", ()=> desktopInvoke("fs_root_choose", {id: "place", title: t("desktopPlaceChooseTitle")}))) return true; continue; }
     }catch(err){ alert(t("desktopFindFailed", {error: (err && err.message) || String(err)})); continue; }
     return false;
   }
@@ -3832,7 +3832,7 @@ async function showDesktopStartNote(){
 // or null.
 async function desktopFindLibraryFolder(){
   let f;
-  try{ f = await desktopInvoke("fs_root_choose_library", {title: t("desktopFindTitle")}); }
+  try{ f = await pickerHeld("a library folder", ()=> desktopInvoke("fs_root_choose_library", {title: t("desktopFindTitle")})); }
   catch(err){ alert(/not a library/i.test(String((err && err.message) || err)) ? t("desktopFindNotLibrary") : t("desktopFindFailed", {error: (err && err.message) || String(err)})); return null; }
   desktopRootsCache = null;
   if(!f) return null;
@@ -3971,7 +3971,7 @@ async function desktopImportFolderSteps(){
   const rid = "in-" + LIBRARY_ID + "-" + uid().slice(0, 8);
   let path;
   playLog("import: the app's folder chooser opened");
-  try{ path = await desktopInvoke("fs_root_choose", {id: rid, title: t("placeChooseTitle")}); }
+  try{ path = await pickerHeld("a folder to import", ()=> desktopInvoke("fs_root_choose", {id: rid, title: t("placeChooseTitle")})); }
   catch(err){ playLog("import: the app's folder chooser failed"); alert(t("desktopFindFailed", {error: (err && err.message) || String(err)})); return; }
   desktopRootsCache = null;
   playLog("import: " + (path ? "a folder chosen" : "nothing chosen") + " (the app's folder chooser)");
@@ -4239,7 +4239,7 @@ async function renderPlaceFolders(el){
       if(go === "go") await placeIntoLibrary(f.root, true);
     } else if(what === "find"){
       try{
-        const p = await desktopInvoke("fs_root_choose", {id: f.root, title: t("placeChooseTitle")});
+        const p = await pickerHeld("a folder used in place", ()=> desktopInvoke("fs_root_choose", {id: f.root, title: t("placeChooseTitle")}));
         if(p){ const all = await placeFolders(); const e = all.find(x=> x.root === f.root); if(e){ e.label = p; await savePlaceFolders(all); } placeOffline.delete(f.root); libStore.places = null; }
       }catch(err){ alert(t("desktopFindFailed", {error: (err && err.message) || String(err)})); }
       desktopRootsCache = null;
@@ -5544,6 +5544,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "The audio for “{name}” hasn’t reached the shared library yet: {device} still has to send it. It will arrive here by itself.",
     "sharedBarPausedReview": "Shared library: paused while you review changes",
     "sharedPausedReview": "Paused while you review changes.",
+    "sharedBarPausedPicker": "Shared library: paused while you choose a file or folder",
+    "sharedPausedPicker": "Paused while you choose a file or folder.",
     "rvSyncingNow": "Synchronizing…",
     "partialUsedRemoveNoteOne": "A playlist on this device uses it. To remove it from this device only, that playlist leaves this device too (the shared library keeps both).",
     "partialUsedRemoveNoteMany": "{n} playlists on this device use these tracks. To remove them from this device only, those playlists leave this device too (the shared library keeps them all).",
@@ -7754,6 +7756,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "El audio de «{name}» aún no ha llegado a la biblioteca compartida: {device} todavía tiene que enviarlo. Llegará aquí solo.",
     "sharedBarPausedReview": "Biblioteca compartida: en pausa mientras revisas los cambios",
     "sharedPausedReview": "En pausa mientras revisas los cambios.",
+    "sharedBarPausedPicker": "Biblioteca compartida: en pausa mientras eliges un archivo o una carpeta",
+    "sharedPausedPicker": "En pausa mientras eliges un archivo o una carpeta.",
     "rvSyncingNow": "Sincronizando…",
     "partialUsedRemoveNoteOne": "Una lista de este dispositivo la usa. Para quitarla solo de este dispositivo, esa lista también sale de este dispositivo (la biblioteca compartida conserva ambas).",
     "partialUsedRemoveNoteMany": "{n} listas de este dispositivo usan estas pistas. Para quitarlas solo de este dispositivo, esas listas también salen de este dispositivo (la biblioteca compartida lo conserva todo).",
@@ -9963,6 +9967,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "L’audio de « {name} » n’est pas encore arrivé dans la bibliothèque partagée : {device} doit encore l’envoyer. Il arrivera ici tout seul.",
     "sharedBarPausedReview": "Bibliothèque partagée : en pause pendant l’examen des modifications",
     "sharedPausedReview": "En pause pendant l’examen des modifications.",
+    "sharedBarPausedPicker": "Bibliothèque partagée : en pause pendant que vous choisissez un fichier ou un dossier",
+    "sharedPausedPicker": "En pause pendant que vous choisissez un fichier ou un dossier.",
     "rvSyncingNow": "Synchronisation…",
     "partialUsedRemoveNoteOne": "Une playlist de cet appareil l’utilise. Pour la retirer de cet appareil seulement, cette playlist quitte aussi cet appareil (la bibliothèque partagée garde les deux).",
     "partialUsedRemoveNoteMany": "{n} playlists de cet appareil utilisent ces pistes. Pour les retirer de cet appareil seulement, ces playlists quittent aussi cet appareil (la bibliothèque partagée garde tout).",
@@ -12172,6 +12178,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "O áudio de “{name}” ainda não chegou à biblioteca partilhada: {device} ainda tem de o enviar. Chegará aqui sozinho.",
     "sharedBarPausedReview": "Biblioteca compartilhada: em pausa enquanto você revisa as mudanças",
     "sharedPausedReview": "Em pausa enquanto você revisa as mudanças.",
+    "sharedBarPausedPicker": "Biblioteca compartilhada: em pausa enquanto você escolhe um arquivo ou uma pasta",
+    "sharedPausedPicker": "Em pausa enquanto você escolhe um arquivo ou uma pasta.",
     "rvSyncingNow": "Sincronizando…",
     "partialUsedRemoveNoteOne": "Uma playlist deste dispositivo usa esta faixa. Para tirá-la só deste dispositivo, essa playlist também sai deste dispositivo (a biblioteca compartilhada mantém as duas).",
     "partialUsedRemoveNoteMany": "{n} playlists deste dispositivo usam estas faixas. Para tirá-las só deste dispositivo, essas playlists também saem deste dispositivo (a biblioteca compartilhada mantém tudo).",
@@ -14381,6 +14389,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Der Ton von „{name}“ ist noch nicht in der gemeinsamen Bibliothek: {device} muss ihn noch senden. Er kommt von selbst hier an.",
     "sharedBarPausedReview": "Gemeinsame Bibliothek: pausiert, während Sie Änderungen prüfen",
     "sharedPausedReview": "Pausiert, während Sie Änderungen prüfen.",
+    "sharedBarPausedPicker": "Gemeinsame Bibliothek: pausiert, während Sie eine Datei oder einen Ordner auswählen",
+    "sharedPausedPicker": "Pausiert, während Sie eine Datei oder einen Ordner auswählen.",
     "rvSyncingNow": "Synchronisiere …",
     "partialUsedRemoveNoteOne": "Eine Playlist auf diesem Gerät nutzt ihn. Um ihn nur von diesem Gerät zu entfernen, verlässt auch diese Playlist das Gerät (die gemeinsame Bibliothek behält beides).",
     "partialUsedRemoveNoteMany": "{n} Playlists auf diesem Gerät nutzen diese Titel. Um sie nur von diesem Gerät zu entfernen, verlassen auch diese Playlists das Gerät (die gemeinsame Bibliothek behält alles).",
@@ -16590,6 +16600,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "“{name}”的音频尚未到达共享曲库：{device} 还需要发送它。它会自动到达这里。",
     "sharedBarPausedReview": "共享资料库：审阅更改期间暂停",
     "sharedPausedReview": "审阅更改期间暂停。",
+    "sharedBarPausedPicker": "共享资料库：选择文件或文件夹期间暂停",
+    "sharedPausedPicker": "选择文件或文件夹期间暂停。",
     "rvSyncingNow": "正在同步…",
     "partialUsedRemoveNoteOne": "此设备上有一个播放列表用到了它。若只从此设备移除，该播放列表也会一并离开此设备（共享资料库两者都保留）。",
     "partialUsedRemoveNoteMany": "此设备上有 {n} 个播放列表用到了这些曲目。若只从此设备移除，这些播放列表也会一并离开此设备（共享资料库全部保留）。",
@@ -18799,6 +18811,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Âm thanh của “{name}” chưa đến thư viện chung: {device} vẫn cần gửi nó. Nó sẽ tự đến đây.",
     "sharedBarPausedReview": "Thư viện dùng chung: tạm dừng khi bạn xem lại thay đổi",
     "sharedPausedReview": "Tạm dừng khi bạn xem lại thay đổi.",
+    "sharedBarPausedPicker": "Thư viện dùng chung: tạm dừng khi bạn chọn tệp hoặc thư mục",
+    "sharedPausedPicker": "Tạm dừng khi bạn chọn tệp hoặc thư mục.",
     "rvSyncingNow": "Đang đồng bộ…",
     "partialUsedRemoveNoteOne": "Một danh sách trên thiết bị này dùng bản này. Để chỉ bỏ nó khỏi thiết bị này, danh sách đó cũng rời thiết bị này (thư viện dùng chung giữ cả hai).",
     "partialUsedRemoveNoteMany": "{n} danh sách trên thiết bị này dùng các bản này. Để chỉ bỏ chúng khỏi thiết bị này, các danh sách đó cũng rời thiết bị này (thư viện dùng chung giữ tất cả).",
@@ -21008,6 +21022,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Ο ήχος του «{name}» δεν έχει φτάσει ακόμη στην κοινόχρηστη βιβλιοθήκη: η συσκευή {device} πρέπει ακόμη να τον στείλει. Θα φτάσει εδώ μόνος του.",
     "sharedBarPausedReview": "Κοινή βιβλιοθήκη: σε παύση όσο ελέγχετε τις αλλαγές",
     "sharedPausedReview": "Σε παύση όσο ελέγχετε τις αλλαγές.",
+    "sharedBarPausedPicker": "Κοινή βιβλιοθήκη: σε παύση όσο επιλέγετε αρχείο ή φάκελο",
+    "sharedPausedPicker": "Σε παύση όσο επιλέγετε αρχείο ή φάκελο.",
     "rvSyncingNow": "Συγχρονισμός…",
     "partialUsedRemoveNoteOne": "Μια λίστα σε αυτή τη συσκευή το χρησιμοποιεί. Για να αφαιρεθεί μόνο από αυτή τη συσκευή, φεύγει από τη συσκευή και αυτή η λίστα (η κοινή βιβλιοθήκη κρατά και τα δύο).",
     "partialUsedRemoveNoteMany": "{n} λίστες σε αυτή τη συσκευή χρησιμοποιούν αυτά τα κομμάτια. Για να αφαιρεθούν μόνο από αυτή τη συσκευή, φεύγουν και αυτές οι λίστες (η κοινή βιβλιοθήκη τα κρατά όλα).",
@@ -23217,6 +23233,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "L’audio di «{name}» non è ancora arrivato nella libreria condivisa: {device} deve ancora inviarlo. Arriverà qui da solo.",
     "sharedBarPausedReview": "Libreria condivisa: in pausa mentre esamini le modifiche",
     "sharedPausedReview": "In pausa mentre esamini le modifiche.",
+    "sharedBarPausedPicker": "Libreria condivisa: in pausa mentre scegli un file o una cartella",
+    "sharedPausedPicker": "In pausa mentre scegli un file o una cartella.",
     "rvSyncingNow": "Sincronizzazione…",
     "partialUsedRemoveNoteOne": "Una playlist su questo dispositivo lo usa. Per rimuoverlo solo da questo dispositivo, anche quella playlist lascia questo dispositivo (la libreria condivisa li tiene entrambi).",
     "partialUsedRemoveNoteMany": "{n} playlist su questo dispositivo usano questi brani. Per rimuoverli solo da questo dispositivo, anche quelle playlist lasciano questo dispositivo (la libreria condivisa tiene tutto).",
@@ -28256,22 +28274,15 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
       <a href="#" id="dzChooseFiles">Choose files…</a> &nbsp;·&nbsp; <a href="#" id="dzChooseFolder">Choose a folder…</a>`;
     dz.querySelector("#dzChooseFiles").addEventListener("click",(e)=>{
       e.preventDefault(); e.stopPropagation();
-      const inp = document.createElement("input");
-      inp.type="file"; inp.accept=IMPORT_ACCEPT; inp.multiple=true;
-      inp.addEventListener("change", ()=>{ importPickLog("files for a playlist", inp.files.length); importFiles(inp.files, pl); });
-      importPickerOpen(inp, "files for a playlist");
+      pickFiles({what: "files for a playlist", log: "import", accept: IMPORT_ACCEPT, multiple: true, onFiles: files=> importFiles(files, pl)});
     });
     dz.querySelector("#dzChooseFolder").addEventListener("click",(e)=>{
       e.preventDefault(); e.stopPropagation();
-      const inp = document.createElement("input");
-      inp.type="file"; inp.webkitdirectory = true; inp.directory = true; inp.multiple = true;
-      inp.addEventListener("change", ()=>{
-        importPickLog("a folder for a playlist", inp.files.length);
-        const candidates = Array.from(inp.files).filter(f=> isImportableAudioFile(f));
+      pickFiles({what: "a folder for a playlist", log: "import", folder: true, onFiles: files=>{
+        const candidates = files.filter(f=> isImportableAudioFile(f));
         if(!candidates.length){ alert(t("alertNoAudioFound")); return; }
-        confirmLargeImport(candidates.length, ()=> importFiles(inp.files, pl));
-      });
-      importPickerOpen(inp, "a folder for a playlist");
+        confirmLargeImport(candidates.length, ()=> importFiles(files, pl));
+      }});
     });
     dz.addEventListener("dragover",(e)=>{ if(!crossDragItems){ e.preventDefault(); dz.classList.add("over"); } });
     dz.addEventListener("dragleave",()=> dz.classList.remove("over"));
@@ -28743,10 +28754,7 @@ function renderPlayer(){
       dz.className = "dropzone";
       dz.textContent = "Drop new audio files here to add them to the library and this playlist, or click to choose files";
       dz.addEventListener("click", ()=>{
-        const inp = document.createElement("input");
-        inp.type="file"; inp.accept=IMPORT_ACCEPT; inp.multiple=true;
-        inp.addEventListener("change", ()=>{ importPickLog("files for a playlist", inp.files.length); importFiles(inp.files, browsedPl); });
-        importPickerOpen(inp, "files for a playlist");
+        pickFiles({what: "files for a playlist", log: "import", accept: IMPORT_ACCEPT, multiple: true, onFiles: files=> importFiles(files, browsedPl)});
       });
       dz.addEventListener("dragover",(e)=>{ e.preventDefault(); dz.classList.add("over"); });
       dz.addEventListener("dragleave",()=> dz.classList.remove("over"));
@@ -36693,7 +36701,6 @@ async function openEditLibraryTrack(track, ctx){
           <button class="btn ghost" id="editArtworkPaste" title="${t('pasteArtworkTooltip')}">${t("pasteArtworkBtn")}</button>
           <button class="btn ghost" id="editArtworkDownload" title="${t('downloadArtworkTooltip')}">${t("downloadArtworkBtn")}</button>
         </div>
-        <input type="file" id="editArtworkFile" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.bmp" style="display:none;">
       </div>
     </div>
     <p style="font-size:12.5px; color:var(--text-faint); margin:0 0 14px 0;">${t("pasteArtworkHint")}</p>
@@ -36798,11 +36805,10 @@ async function openEditLibraryTrack(track, ctx){
     document.getElementById("editArtworkRemove").style.display = url ? "" : "none";
     updateArtworkActionButtons(!!url);
   }
-  document.getElementById("editArtworkPick").addEventListener("click", ()=> document.getElementById("editArtworkFile").click());
-  document.getElementById("editArtworkFile").addEventListener("change", async (e)=>{
-    const file = e.target.files[0];
-    e.target.value = "";
-    if(!file) return;
+  // The picker's input is pickFiles' own, in the page's body: a dialog's
+  // markup can be replaced while its picker is open (2.8.015).
+  document.getElementById("editArtworkPick").addEventListener("click", ()=> pickFiles({what: "artwork", accept: ARTWORK_ACCEPT, onFiles: async files=>{
+    const file = files[0];
     try{
       stagedArtwork = await resizeImageToBlob(file, 800);
       refreshArtworkPreview(URL.createObjectURL(stagedArtwork));
@@ -36810,7 +36816,7 @@ async function openEditLibraryTrack(track, ctx){
       console.error(err);
       alert(t("artworkLoadError"));
     }
-  });
+  }}));
   document.getElementById("editArtworkRemove").addEventListener("click", ()=>{
     stagedArtwork = null;
     refreshArtworkPreview(null);
@@ -36899,13 +36905,14 @@ async function openEditLibraryTrack(track, ctx){
   });
   document.getElementById("editName").focus();
 }
-function pickAudioFile(){
-  return new Promise(resolve=>{
-    const inp = document.createElement("input");
-    inp.type = "file"; inp.accept = AUDIO_ACCEPT;
-    inp.addEventListener("change", ()=> resolve(inp.files[0] || null), {once:true});
-    inp.click();
-  });
+// Replace audio file: the picker first, at once (it needs the press). The
+// promise settles when the replacing is done, or when nothing was chosen
+// (it never settled on Cancel before 2.8.015). A choice that comes after
+// the picker was taken as cancelled (older WebKit, pickFiles) still
+// replaces.
+function replaceLibraryTrackFile(track){
+  return new Promise(resolve=> pickFiles({what: "a recording to replace one", accept: AUDIO_ACCEPT,
+    onFiles: files=> replaceLibraryTrackFileWith(track, files[0]).finally(resolve), onNothing: resolve}));
 }
 // Swaps a library track's underlying audio for a different file, in place —
 // every playlist referencing this track's id sees the new audio automatically,
@@ -36914,8 +36921,7 @@ function pickAudioFile(){
 // kept by default; the person can opt into the new file's own tags per field
 // where they actually differ, rather than either being silently overwritten
 // or forced into a blanket all-or-nothing choice.
-async function replaceLibraryTrackFile(track){
-  const file = await pickAudioFile();
+async function replaceLibraryTrackFileWith(track, file){
   if(!file) return;
 
   // Reading a long recording takes a while: the status bar says so (2.5.052,
@@ -39096,7 +39102,6 @@ function openBulkEditLibraryTracks(trackIds){
         <button class="btn ghost" id="bulkArtworkPick">${t("addArtworkBtn")}</button>
         <button class="btn ghost" id="bulkArtworkRemove">${t("removeArtworkBtn")}</button>
         <button class="btn ghost" id="bulkArtworkPaste" title="${t('pasteArtworkTooltip')}">${t("pasteArtworkBtn")}</button>
-        <input type="file" id="bulkArtworkFile" accept="image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.bmp" style="display:none;">
       </div>
     </div>
     <p style="font-size:12.5px; color:var(--text-faint); margin:0 0 14px 0;">${t("pasteArtworkHint")}</p>
@@ -39117,11 +39122,8 @@ function openBulkEditLibraryTracks(trackIds){
     wrap.innerHTML = url ? `<img src="${url}" style="width:100%; height:100%; object-fit:cover;">` : `<span id="bulkArtworkPlaceholder">♪</span>`;
     document.getElementById("bulkArtworkPaste").disabled = !copiedArtworkBlob;
   }
-  document.getElementById("bulkArtworkPick").addEventListener("click", ()=> document.getElementById("bulkArtworkFile").click());
-  document.getElementById("bulkArtworkFile").addEventListener("change", async (e)=>{
-    const file = e.target.files[0];
-    e.target.value = "";
-    if(!file) return;
+  document.getElementById("bulkArtworkPick").addEventListener("click", ()=> pickFiles({what: "artwork for several tracks", accept: ARTWORK_ACCEPT, onFiles: async files=>{
+    const file = files[0];
     try{
       bulkStagedArtwork = await resizeImageToBlob(file, 800);
       refreshBulkArtworkPreview(URL.createObjectURL(bulkStagedArtwork));
@@ -39129,7 +39131,7 @@ function openBulkEditLibraryTracks(trackIds){
       console.error(err);
       alert(t("artworkLoadError"));
     }
-  });
+  }}));
   document.getElementById("bulkArtworkRemove").addEventListener("click", ()=>{
     bulkStagedArtwork = null;
     refreshBulkArtworkPreview(null);
@@ -41493,7 +41495,7 @@ async function setupLocally(){
 async function setupLocallyWithDirectoryPicker(){
   let dirHandle;
   try{
-    dirHandle = await window.showDirectoryPicker({mode:"readwrite"});
+    dirHandle = await pickerHeld("a folder to set up in", ()=> window.showDirectoryPicker({mode:"readwrite"}));
   }catch(err){
     if(err.name==="AbortError") return; // the person cancelled the picker — not an error
     console.error(err);
@@ -43558,7 +43560,6 @@ async function renderSettingsSection(fromTimer){
       <div class="settings-row" style="flex-wrap:wrap;">
         <button class="btn ghost" id="bkCheckFilesBtn" type="button">${escapeHtmlText(t("checkBackupsFilesBtn"))}</button>
         ${checkBackupsFolderOk() ? `<button class="btn ghost" id="bkCheckFolderBtn" type="button">${escapeHtmlText(t("checkBackupsFolderBtn"))}</button>` : ""}
-        <input type="file" id="bkCheckInput" multiple accept=".37p,.zip,application/zip" style="display:none;">
       </div>
       <div id="bkCheckResult"></div>`;
     document.getElementById("bkStatus").textContent = status;
@@ -43571,17 +43572,14 @@ async function renderSettingsSection(fromTimer){
     renderAutoRestoreSetting(document.getElementById("autoRestoreHolder"));
     const bkh = document.getElementById("bkHistoryBtn");
     if(bkh) bkh.addEventListener("click", ()=> openSharedHistory());
-    const inp = document.getElementById("bkCheckInput");
-    if(setupEnvironment().ios) inp.removeAttribute("accept"); // see init: iOS may grey out .37p
-    const pick = folder=>{ inp.webkitdirectory = folder; inp.value = ""; inp.click(); };
+    // pickFiles' own input, not one in this section: the section is redrawn
+    // every 4 s while open, which threw the input away under an open picker
+    // (2.8.015). iOS may grey out .37p, so it gets no filter (see init).
+    const pick = folder=> pickFiles({what: folder ? "a backup folder to check" : "backups to check", folder, multiple: true,
+      accept: setupEnvironment().ios ? "" : ".37p,.zip,application/zip", onFiles: files=> showBackupCheck(files)});
     document.getElementById("bkCheckFilesBtn").addEventListener("click", ()=> pick(false));
     const fb = document.getElementById("bkCheckFolderBtn");
     if(fb) fb.addEventListener("click", ()=> pick(true));
-    inp.addEventListener("change", async ()=>{
-      const files = Array.from(inp.files || []); // copy before clearing (Chromium empties the list)
-      inp.value = "";
-      if(files.length) await showBackupCheck(files);
-    });
   }
 
 
@@ -44587,7 +44585,7 @@ function openExportDialog(){
     // The folder is chosen now, while the click still counts as the person's.
     let dir = null;
     if(saveAs === "folder"){
-      try{ dir = await window.showDirectoryPicker({mode: "readwrite", id: "37player-export"}); }catch(err){ return; } // cancelled: the dialog stays
+      try{ dir = await pickerHeld("a folder to export to", ()=> window.showDirectoryPicker({mode: "readwrite", id: "37player-export"})); }catch(err){ return; } // cancelled: the dialog stays
     }
     closeModal();
     if(format==="native"){
@@ -44629,7 +44627,7 @@ function openImportExportDialog(){
   document.getElementById("ieExport").addEventListener("click", ()=>{ closeModal(); openExportDialog(); });
   // An ordinary folder input, not the Chrome-only folder picker, so a backup
   // folder or an unzipped native archive can be restored in any browser.
-  document.getElementById("ieRestoreFolder").addEventListener("click", ()=>{ closeModal(); importPickerOpen(document.getElementById("restoreFolderInput"), "a backup folder"); });
+  document.getElementById("ieRestoreFolder").addEventListener("click", ()=>{ closeModal(); pickFiles({input: document.getElementById("restoreFolderInput"), what: "a backup folder", log: "import"}); });
   document.getElementById("ieShared").addEventListener("click", ()=>{ closeModal(); openSharedSettings(); });
 }
 // Import's file pickers write what happened to the playback log (2.7.039):
@@ -44641,22 +44639,132 @@ function openImportExportDialog(){
 // names. "Nothing chosen" needs the picker's cancel event (Safari 16.4,
 // Chrome 113, Firefox 91); without it, an "opened" line with nothing after
 // it is the sign. Drops and pastes are logged as they arrive.
-function importPickLog(what, n){
-  playLog("import: " + (n ? n.toLocaleString() + " file" + (n === 1 ? "" : "s") + " chosen" : "nothing chosen") + " (" + what + ")");
+function pickLog(log, what, n, after){
+  playLog(log + ": " + (n ? n.toLocaleString() + " file" + (n === 1 ? "" : "s") + " chosen" : "nothing chosen") + " (" + what + ")" + (after ? ", " + after : ""));
 }
-function importPickerOpen(inp, what){
-  playLog("import: the picker for " + what + " opened");
-  inp.dataset.what = what;
-  if(!inp.dataset.cancelLog){ inp.dataset.cancelLog = "1"; inp.addEventListener("cancel", ()=> importPickLog(inp.dataset.what, 0)); }
+function importPickLog(what, n){ pickLog("import", what, n); }
+/* ---- File pickers (2.8.015) ----
+   kr37's MacBook, 2 Dec 2026 (reports 2026-12-02-224444-927573,
+   -224846-577645, -225234-c74da6; 2026-11-29-145201-828c22 the same): with
+   recordings being received, Add audio files' choice never reached the
+   page, and once the window took no clicks after Cancel. kr37: "The page
+   should be responsive to the user, and background processes of syncing
+   should behave themselves." Two things, both here:
+   1. Five pickers were <input>s made in code and never put in the page, so
+      nothing held them but the picker itself: WebKit can collect one while
+      its picker is open, more likely while received pieces keep it busy,
+      and the choice goes nowhere. Every picker now goes through pickFiles,
+      which puts its input in the page (hidden) and keeps it there until it
+      answers (change) or is cancelled. Replace audio file finishes on Cancel
+      too (its promise never settled before).
+   2. Sending and receiving wait between pieces while any picker is open
+      (the "picker" hold, sharedHoldSet): these, the six inputs already in
+      the page, Chrome's folder chooser and the desktop app's own
+      (pickerHeld).
+   A picker counts as closed on its answer, on a cancel, when the window
+   has focus again after losing it, or at a press in the page; the hold
+   ends with it, or after PICKER_HOLD_MS whatever happens. Older WebKit
+   (Safari before 16.4, so a Mac on Catalina) has no cancel event: there
+   focus coming back is the sign, and after PICKER_LATE_MS with no answer
+   the picker is taken as cancelled. A choice that comes after that still
+   goes where it would have, since the input stays in the page with its
+   listeners until the next picker opens. */
+const PICKER_HOLD_MS = 3 * 60 * 1000;
+const ARTWORK_ACCEPT = "image/*,.jpg,.jpeg,.png,.gif,.webp,.avif,.bmp";
+const PICKER_LATE_MS = 2000;
+const pickersOpen = new Set(); // {what, gone(why), forget()}
+const pickersLeft = new Set(); // taken as closed, their input still waiting in the page for a late answer
+let pickerBlurred = false; // the window lost focus while a picker was open
+function pickerOpened(p){
+  // A new picker: any before it has closed, whatever it said.
+  for(const old of [...pickersOpen, ...pickersLeft]) if(old.forget) old.forget();
+  pickersOpen.clear(); pickersLeft.clear();
+  pickersOpen.add(p);
+  pickerBlurred = false;
+  sharedHoldSet("picker", PICKER_HOLD_MS, "a file picker is open");
+}
+function pickerClosed(p){
+  if(!pickersOpen.delete(p)) return;
+  if(!pickersOpen.size) sharedHoldClear("picker");
+}
+function pickersGone(why){
+  const all = [...pickersOpen];
+  pickersOpen.clear();
+  sharedHoldClear("picker");
+  for(const p of all) if(p.gone) p.gone(why);
+}
+window.addEventListener("blur", ()=>{ if(pickersOpen.size) pickerBlurred = true; });
+window.addEventListener("focus", ()=>{ if(pickersOpen.size && pickerBlurred) pickersGone("the window had focus again"); });
+document.addEventListener("pointerdown", ()=>{ if(pickersOpen.size) pickersGone("a press in the page"); }, true);
+// Opens a file picker. o: what (for the log), log ("import" or "picker",
+// the log line's start), and either input (one of the page's own, whose
+// change handler does the work) or accept / multiple / folder with
+// onFiles(files) and onNothing(). Call it in the press's own handler,
+// before any await: a picker needs the press.
+function pickFiles(o){
+  const own = !o.input, log = o.log || "picker";
+  let inp = o.input;
+  if(own){
+    inp = document.createElement("input");
+    inp.type = "file";
+    if(o.accept) inp.accept = o.accept;
+    if(o.multiple) inp.multiple = true;
+    if(o.folder){ inp.webkitdirectory = true; inp.directory = true; inp.multiple = true; }
+    inp.style.display = "none"; inp.tabIndex = -1; inp.setAttribute("aria-hidden", "true");
+    document.body.appendChild(inp); // in the page, so nothing collects it while its picker is open
+  }
+  inp.dataset.what = o.what;
+  let answered = false, late = null;
+  const p = {what: o.what};
+  const detach = ()=>{
+    clearTimeout(late); pickersLeft.delete(p);
+    inp.removeEventListener("change", onChange); inp.removeEventListener("cancel", onCancel);
+    if(own) inp.remove();
+  };
+  const nothing = (after)=>{
+    if(answered) return;
+    answered = true;
+    pickLog(log, o.what, 0, after);
+    if(o.onNothing) o.onNothing();
+  };
+  function onChange(){
+    const files = Array.from(inp.files || []); // copied first: some handlers clear the input
+    const wasAnswered = answered;
+    answered = true;
+    detach(); pickerClosed(p);
+    if(!o.onFiles) return; // the page's own input: its handler logs and does the work
+    pickLog(log, o.what, files.length, wasAnswered ? "after the picker was taken as cancelled" : "");
+    if(files.length) o.onFiles(files);
+    else if(!wasAnswered && o.onNothing) o.onNothing();
+  }
+  function onCancel(){ detach(); pickerClosed(p); nothing(); }
+  // Focus back, or a press: the picker has closed. Its answer may still be
+  // on its way (a big folder is listed first), so it's waited for a moment.
+  p.gone = (why)=>{ pickersLeft.add(p); clearTimeout(late); late = setTimeout(()=> nothing("taken as cancelled: " + why), PICKER_LATE_MS); };
+  // Another picker opened: this one is over.
+  p.forget = ()=>{ detach(); nothing("taken as cancelled: another picker opened"); };
+  inp.addEventListener("change", onChange);
+  inp.addEventListener("cancel", onCancel); // Safari 16.4, Chrome 113, Firefox 91
+  playLog(log + ": the picker for " + o.what + " opened");
+  pickerOpened(p);
   inp.click();
+  return inp;
+}
+// A picker that isn't an <input>: Chrome's folder chooser
+// (showDirectoryPicker) or the desktop app's own (fs_root_choose…). Held
+// the same way until its promise settles. fn is called at once, so the
+// press still counts.
+function pickerHeld(what, fn){
+  const p = {what};
+  pickerOpened(p);
+  let r;
+  try{ r = fn(); }catch(err){ pickerClosed(p); throw err; }
+  return Promise.resolve(r).finally(()=> pickerClosed(p));
 }
 // One or a few audio files, through the same review as a folder (files
 // already in the library found, same-name files to choose about…).
 function pickAudioFilesForImport(){
-  const inp = document.createElement("input");
-  inp.type = "file"; inp.multiple = true; inp.accept = IMPORT_ACCEPT;
-  inp.addEventListener("change", ()=>{ const files = Array.from(inp.files || []); importPickLog("files", files.length); if(files.length) bulkImportFolder(files); });
-  importPickerOpen(inp, "files");
+  pickFiles({what: "files", log: "import", accept: IMPORT_ACCEPT, multiple: true, onFiles: files=> bulkImportFolder(files)});
 }
 (function(){
   const lib = document.getElementById("libraryScreen");
@@ -44718,8 +44826,8 @@ async function openImportChoice(){
     {label: t("cancel"), value:null},
   ]);
   if(choice==="files") return pickAudioFilesForImport();
-  if(choice==="zip") importPickerOpen(document.getElementById("importFile"), "a zip file");
-  else if(choice==="folder"){ if(STORAGE_KIND === "desktop") desktopImportFolder(); else importPickerOpen(document.getElementById("bulkFolderInput"), "a folder"); }
+  if(choice==="zip") pickFiles({input: document.getElementById("importFile"), what: "a zip file", log: "import"});
+  else if(choice==="folder"){ if(STORAGE_KIND === "desktop") desktopImportFolder(); else pickFiles({input: document.getElementById("bulkFolderInput"), what: "a folder", log: "import"}); }
 }
 document.getElementById("btnImportExport").addEventListener("click", openImportExportDialog);
 
@@ -45519,7 +45627,7 @@ function askChoice(title, bodyHtml, buttons){
 // already holds a backup. Returns {handle, existingMeta} or null.
 async function pickBackupFolder(){
   let handle;
-  try{ handle = await window.showDirectoryPicker({mode:"readwrite", id:"37player-backup"}); }
+  try{ handle = await pickerHeld("a backup folder", ()=> window.showDirectoryPicker({mode:"readwrite", id:"37player-backup"})); }
   catch(err){ return null; } // cancelled
   try{
     await writeFileTo(handle, ".37player-write-test", new Blob(["ok"]));
@@ -45602,7 +45710,7 @@ async function openLibraryRecovery(){
       if(backupPermission!=="granted") await requestBackupPermission();
       if(backupPermission==="granted") await restoreFromBackupHandle(backupInfo.handle, null);
     } else if(choice==="pick"){
-      importPickerOpen(document.getElementById("restoreFolderInput"), "a backup folder");
+      pickFiles({input: document.getElementById("restoreFolderInput"), what: "a backup folder", log: "import"});
     } else if(choice==="rebuild"){
       libraryUnreadable = null; forceLibraryWrite = true;
       if(backupInfo.handle){ backupInfo.heldAfterRecovery = true; await saveBackupInfo(); }
@@ -46772,7 +46880,7 @@ async function restoreFromEntry(e){
       {label: t("cancel"), value: null},
     ]);
     if(c === "folder") return chooseBackupFolder();
-    if(c === "files") return importPickerOpen(document.getElementById("importFile"), "a backup's files");
+    if(c === "files") return pickFiles({input: document.getElementById("importFile"), what: "a backup's files", log: "import"});
   }
 }
 // Settings → Backups: the switch.
@@ -51538,7 +51646,7 @@ function sharedSetStatus(patch){
   updateBackupIndicator(); // "In the shared library" / "Sending…" follow the sync
   if(sharedStatus.transfer){
     const tr = sharedStatus.transfer;
-    setActiveOperationProgress(sharedStatus.paused ? t(sharedStatus.paused === "review" ? "sharedBarPausedReview" : "sharedBarPaused")
+    setActiveOperationProgress(sharedStatus.paused ? sharedHoldWords(sharedStatus.paused, "bar")
       : tr.kind === "up" ? t("sharedBarUploading", {done: workingOn(tr.done, tr.total), total: tr.total}) + (tr.part && tr.part.total ? " (" + fmtBytes(tr.part.have) + " / " + fmtBytes(tr.part.total) + ")" : "") + " " + t("sharedBarKeepOpen")
       : t("sharedBarDownloading", {done: workingOn(tr.done, tr.total), total: tr.total}) + (tr.name ? ": " + tr.name : ""), null, "shared");
   } else clearActiveOperation("shared");
@@ -51689,6 +51797,43 @@ function sharedTransferHold(){
   if(standardizeOnlyWhenIdle() && sharedPlaybackBusy()) return "playing";
   // Review changes: its own check and save get the connection to themselves.
   if(typeof sharedReviewState !== "undefined" && sharedReviewState) return "review";
+  // The rest, by name (sharedHoldSet).
+  return sharedHoldNow();
+}
+/* ---- Holds by name (2.8.015) ----
+   Something the person is doing right now, that sending and receiving give
+   way to: each set and cleared by name, each with a time limit, so a hold
+   whose end is missed can't stop the sync for good. "picker": a file
+   picker is open (pickFiles, pickerHeld). The timing audit's fix 4b adds
+   "feedback" (a report being sent) the same way: a line in
+   SHARED_HOLD_WORDS, then sharedHoldSet("feedback", …) and
+   sharedHoldClear("feedback") around the send. Transfers wait between
+   files and between pieces (sharedWaitForTransfers), not mid-piece. */
+const sharedHolds = new Map(); // name → {until, why}
+// What the status bar and Settings → Shared library say for each reason.
+const SHARED_HOLD_WORDS = {
+  playing: {bar: "sharedBarPaused", settings: "sharedPausedPlaying"},
+  review: {bar: "sharedBarPausedReview", settings: "sharedPausedReview"},
+  picker: {bar: "sharedBarPausedPicker", settings: "sharedPausedPicker"},
+};
+function sharedHoldWords(reason, where){ return t((SHARED_HOLD_WORDS[reason] || SHARED_HOLD_WORDS.playing)[where]); }
+function sharedHoldSet(name, ms, why){
+  const had = sharedHolds.has(name);
+  sharedHolds.set(name, {until: Date.now() + ms, why});
+  if(!had && sharedConfig() && (sharedUploading || sharedDownloading)) sharedLog("sending and receiving wait: " + why);
+}
+function sharedHoldClear(name){
+  const h = sharedHolds.get(name);
+  if(!h) return;
+  sharedHolds.delete(name);
+  if(sharedConfig() && (sharedUploading || sharedDownloading)) sharedLog("sending and receiving carry on (" + h.why + " no longer)");
+}
+function sharedHoldNow(){
+  for(const [name, h] of sharedHolds){
+    if(Date.now() < h.until) return name;
+    sharedHolds.delete(name);
+    sharedLog("sending and receiving carry on: held while " + h.why + " for as long as it may be");
+  }
   return null;
 }
 async function sharedWaitUntilFree(holdFn){
@@ -55537,7 +55682,7 @@ function renderSharedStatusInto(){
   else s = t("sharedNeverSynced");
   if(cfg.reviewMode && sharedStatus.reviewCount) s += " " + t(sharedStatus.reviewCount === 1 ? "rvWaitingOne" : "rvWaitingMany", {n: sharedStatus.reviewCount});
   if(sharedStatus.transfer) s += " " + t(sharedStatus.transfer.kind === "up" ? "sharedUploading" : "sharedDownloading", {done: workingOn(sharedStatus.transfer.done, sharedStatus.transfer.total), total: sharedStatus.transfer.total}) + (sharedStatus.transfer.kind === "up" && sharedStatus.transfer.part && sharedStatus.transfer.part.total ? " (" + fmtBytes(sharedStatus.transfer.part.have) + " / " + fmtBytes(sharedStatus.transfer.part.total) + ")" : "");
-  if(sharedStatus.paused) s += " " + t(sharedStatus.paused === "review" ? "sharedPausedReview" : "sharedPausedPlaying");
+  if(sharedStatus.paused) s += " " + sharedHoldWords(sharedStatus.paused, "settings");
   if(sharedTooBigNames.size) s += " " + t("sharedTooBigNote", {names: [...sharedTooBigNames].join(", ")});
   if(arriving && busy && !sharedStatus.storeFull) s += " " + t(arriving === 1 ? "sharedStillArrivingOne" : "sharedStillArriving", {n: arriving});
   status.textContent = s;
@@ -56408,7 +56553,7 @@ function openNewLibraryDialog(){
     const inFolder = (document.querySelector('input[name="libNewWhere"]:checked') || {}).value === "folder";
     let parent = null;
     if(inFolder){
-      try{ parent = await window.showDirectoryPicker({id: "37player-library", mode: "readwrite", startIn: "music"}); }
+      try{ parent = await pickerHeld("a folder for the library", ()=> window.showDirectoryPicker({id: "37player-library", mode: "readwrite", startIn: "music"})); }
       catch(err){ if(err && err.name !== "AbortError") alert(t("folderLibFailed", {error: err.message || err.name})); return; }
     }
     if(how === "join"){
