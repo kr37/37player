@@ -23,6 +23,7 @@ const isDownload = r=> r.method() === 'GET' && /[?&]op=file(&|$)/.test(r.url()) 
 async function device(b, name, net){
   const ctx = await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width:1300,height:900});
+  await p.evaluateOnNewDocument(()=>{ window.__pressWaitMs = 3000; }); // a press's wait for a track still coming, 10 s in the app (2.8.019)
   p.on('pageerror', e=>console.log(name,'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name,'ALERT:', d.message()); d.dismiss(); });
   await p.setRequestInterception(true);

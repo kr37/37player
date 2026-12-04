@@ -346,7 +346,11 @@ A change here can reach these; read the other file's part first.
   Help, `convertBarLinks`) at the right edge, so Stop doesn't move with
   the words and the bar keeps its height (kr37, 3 Dec 2026: during Check
   library Stop moved with every track's name, and beside syncing the bar
-  flickered between one line and two). [2.8 · 2.8.018] Clicking it brings
+  flickered between one line and two). [2.8 · 2.8.018] Each line is kept
+  between updates and only its words change (`opBarLines`): rebuilt at
+  every update, Stop was replaced between press and release when a job
+  counted fast, and the click never landed ("Couldn't click stop").
+  [2.8 · 2.8.019] Clicking it brings
   the job's dialog back (`reopenOperationDialog`,
   `rememberOperationDialog`). While it shows, `#app` is shorter by its
   height (`--opbar-h`, `trackOperationBarHeight`), so every screen ends

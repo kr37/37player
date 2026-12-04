@@ -4,7 +4,8 @@
 // of them on hover), its Stop at the bar's right edge, wherever the words
 // end; two jobs, two lines, each Stop at the right, the bar keeping its
 // height as names change (it flickered between one line and two); a job with links
-// (Settings, Help) keeps them after Stop; Stop still stops.
+// (Settings, Help) keeps them after Stop; Stop still stops, and a press
+// lands while the words change every 20 ms (2.8.019).
 //   node opbar.js     (needs only the page server)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -40,8 +41,16 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const heights = new Set();
   for(let n = 1; n <= 8; n++){ await p.evaluate((t)=> window.__opStop(t, 'chk'), name(n)); await p.evaluate((t)=> window.__opStop(t, 'conv', ['Settings', 'Help']), 'Shared library: downloading ' + n + ' of 1083: ' + (n % 3 ? 'short' : 'A long recording name, '.repeat(6))); heights.add(await p.evaluate(()=> Math.round(document.getElementById('globalOperationBar').getBoundingClientRect().height))); }
   ok(heights.size === 1, 'two jobs, names long and short: the bar keeps its height (' + [...heights].join(', ') + ' px)');
-  await p.evaluate(()=> [...document.querySelectorAll('#globalOperationBar .op-part')][0].querySelector('button').click()); await sleep(200);
-  ok(await p.evaluate(()=> window.__opStopped) === 'chk' && /Stopping/.test((await look())[0].text), 'Stop still stops, and says so');
+  // Pressed while the job counts fast (2.8.019; report 2026-12-04-000724-632f46: "Couldn't click stop"): the mouse goes down on Stop, the words change, the mouse comes up
+  const box = await p.evaluate(()=>{ const r = [...document.querySelectorAll('#globalOperationBar .op-part')][0].querySelector('button').getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2}; });
+  await p.mouse.move(box.x, box.y); await p.mouse.down();
+  for(let n = 20; n < 25; n++){ await p.evaluate((t)=> window.__opStop(t, 'chk'), name(n)); await sleep(20); }
+  await p.mouse.up(); await sleep(200);
+  ok(await p.evaluate(()=> window.__opStopped) === 'chk', 'Stop pressed while the words change every 20 ms: the click lands');
+  await p.evaluate(()=>{ window.__opStopped = null; });
+  await p.evaluate(()=> window.__op(null, 'chk')); await p.evaluate((t)=> window.__opStop(t, 'chk'), name(30)); await sleep(100); // a new run of the job
+  await p.evaluate(()=> [...document.querySelectorAll('#globalOperationBar .op-part')].find(x=> /Checking/.test(x.textContent)).querySelector('button').click()); await sleep(200);
+  ok(await p.evaluate(()=> window.__opStopped) === 'chk' && (await look()).some(x=> /^Stopping.*Checking/.test(x.text)), 'Stop still stops, and says so');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error('ERR', e); process.exit(1); });

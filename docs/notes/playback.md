@@ -50,6 +50,17 @@ A change here can reach these; read the other file's part first.
 - **Only the latest press counts.** If a track's audio must be fetched
   first, a press still waiting is dropped when another is made. Playing
   never starts by itself minutes later.
+- **A track still on its way, pressed** (`queueComing`, 2.8.019): a press
+  to play it, ⏭ to it or the end of the track before means "this one is
+  done": what plays stops, it becomes the one queued at 0:00 (or where a
+  session put back left it), and it's fetched first (sync.md). It starts
+  if it comes within 10 s (`PRESS_WAIT_MS`; kr37, 3 Dec 2026: "I like the
+  10 second grace period to play, even if slightly delayed"); if not,
+  "Not here yet", and it waits for Play. Queued without playing (⏭ while
+  paused), it's fetched first and waits. Before, nothing changed and the
+  track before played on (report 2026-12-04-000724-632f46). A track
+  waiting for another device, or failing, still changes nothing.
+  [2.8 · 2.8.019]
 - **The next track is ready ahead** (`prepareNextTrack`, 5 s after any
   item starts: `NEXT_READY_AFTER_MS`): the first track after this one, past
   silences but not past a stop; only one already on this device. Its
@@ -353,7 +364,7 @@ for it first whenever playback misbehaves on a device.
 Run the ones for what you changed (tests/README.md).
 
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
-  stuckpause, delplaying, deltidy, readagain.
+  stuckpause, delplaying, deltidy, readagain, presscoming.
 - Silences: silclock (no animation frames or timeupdates from page load),
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,

@@ -21,7 +21,9 @@ A change here can reach these; read the other file's part first.
   plays, by the switch that also holds converting and waveforms
   (`standardizeOnlyWhenIdle`, `sharedTransferHold`,
   `sharedWaitWhilePlaying`). A track pressed while its recording is still
-  in the shared library is fetched at once (`sharedEnsureAudioWithin`).
+  in the shared library is fetched first, past every hold
+  (`sharedEnsureAudioWithin`, `sharedFetchFile`'s now; ⏭ to one stops
+  what plays: playback.md, `queueComing`).
   "Keep syncing with the screen off" is the silent loop under the phone's
   rules (`sharedAwakeCheck`), and a sync after a pause must leave the
   paused track on the lock screen.
@@ -309,11 +311,22 @@ Comparing each with the base says who changed what.
   be stored for another reason is skipped till next time, and three in a
   row stop the pass. A download that closed the page is noted before it
   starts, named at the next start, and not fetched again by that version
-  until Sync now (`DOWNLOAD_CRASHED_KEY`). [1.x · 1.4.060, 1.4.066;
+  until Sync now (`DOWNLOAD_CRASHED_KEY`), unless someone presses for it.
+  A clean end (a reload, a page update, the desktop app's own Quit) takes
+  the note away (`sharedDownloadMarkClear`): before 2.8.019 every quit
+  during a catch-up marked the file in hand (four in a day on kr37's
+  MacBook, 3 Dec). [1.x · 1.4.060, 1.4.066; 2.8 · 2.8.019;
   2.6-2.7 · 2.7.024]
 - **While playing:** transfers wait between pieces (the "During playback"
-  switch), but a track pressed is fetched at once, one download per file
+  switch), but a track pressed is fetched first, one download per file
   (`sharedEnsureAudioWithin`); only the latest press counts (playback.md).
+- **A pressed track first** (2.8.019): a track someone pressed for (Play,
+  ⏭, Get them now: `sharedFetchFile`'s now, `sharedFetchUrgent`) doesn't
+  wait between its pieces for any hold, and while it comes everything else
+  waits as the "pressed" hold, for 10 minutes at most. kr37, 3 Dec 2026:
+  background work gives way to playback, and playback to the operator's
+  own press; a Center's devices are rarely catching up, so this matters
+  mostly for a new device's first sync. [2.8 · 2.8.019]
 - **Holds by name** (2.8.015): `sharedTransferHold` says why sending and
   receiving wait, before each file and each piece
   (`sharedWaitForTransfers`): "playing", "review", then any hold set by
@@ -324,7 +337,8 @@ Comparing each with the base says who changed what.
   import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
   2 Dec: "background processes of syncing should behave themselves"). The
   status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).
-  The timing audit's fix 4b adds "feedback" the same way. A piece already
+  "pressed": a track someone pressed for is being fetched (below). The
+  timing audit's fix 4b adds "feedback" the same way. A piece already
   under way finishes first. [2.8 · 2.8.015]
 
 ### Time limits
@@ -725,7 +739,7 @@ served and a new library, `new-library.sh`).
 - Partial and review: part, choose, rev.
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent.
-- Transfers: pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
+- Transfers: presscoming, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.

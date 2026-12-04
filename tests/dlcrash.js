@@ -3,7 +3,8 @@
 // being received is noted first; if the page is gone before it's stored, the
 // next start says so in the sync log and doesn't receive that file again,
 // until Sync now. Simulated by a download that never finishes, then a
-// reload in the middle of it.
+// reload in the middle of it that leaves the note behind (as a crash does:
+// no chance to tidy); a clean reload there marks nothing (2.8.019).
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const CODE = process.argv[2], URL_SYNC = 'http://127.0.0.1:8870/sync.php';
@@ -57,11 +58,19 @@ async function device(b, name){
   let marker = null;
   for(let i=0; i<60 && !marker; i++){ await sleep(250); marker = await B.evaluate(()=> localStorage.getItem('37player.downloading')); }
   ok(!!marker && /Spontaneous/.test(marker), 'the file being received is noted first: ' + marker);
-  // The page "crashes" mid-download: reloaded, downloads working again
+  // A clean reload mid-download (2.8.019): not a crash, nothing marked
+  await B.reload({waitUntil:'networkidle0'}); await sleep(3000);
+  let lb = await log(B);
+  ok(!/37 Player was closed while receiving/.test(lb) && !(await B.evaluate(()=> localStorage.getItem('37player.downloadCrashed'))), 'a clean reload in the middle of a download marks nothing');
+  marker = null;
+  for(let i=0; i<60 && !marker; i++){ await sleep(250); marker = await B.evaluate(()=> localStorage.getItem('37player.downloading')); }
+  ok(!!marker, 'receiving it again, noted first');
+  // The page dies mid-download: a reload that leaves the note behind, as a crash does, then a start, downloads working again
   await B.evaluate(()=> localStorage.removeItem('__hang'));
   B.audioGets = 0;
+  await B.evaluate(()=>{ const rm = Storage.prototype.removeItem; Storage.prototype.removeItem = function(k){ if(/downloading$/.test(k)) return; return rm.call(this, k); }; }); // the page gets no chance to tidy the note
   await B.reload({waitUntil:'networkidle0'}); await sleep(4000);
-  let lb = await log(B);
+  lb = await log(B);
   console.log('B log:\n' + lb);
   ok(/37 Player was closed while receiving “Spontaneous[^”]*”.*isn't received again on this device until Sync now/.test(lb), 'the next start says which file closed it');
   ok(!(await B.evaluate(()=> localStorage.getItem('37player.downloading'))), 'the note is taken back');

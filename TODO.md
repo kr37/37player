@@ -32,17 +32,12 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
   2.8.018; 3 Dec) are on the Releases page; 37player.com's home page
   offers 96m (kr37, 1 Dec).
-- **In progress:** 2.8.019 on `dev`: the status bar's Stop clickable
-  (updated in place); a quit or reload no longer blocks the file being
-  received; ⏭ to a track not here ends the one playing and fetches it
-  first, starting it if it comes within 10 s; a pressed track's fetch
-  doesn't wait for the playing hold (report 2026-12-04-000724-632f46).
-  Touches playback.md and sync.md. (3 Dec)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
   2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
   the app's writes take (3 Dec); 2.8.018, the status bar's Stop at the
-  right (3 Dec); no pull request opened yet.
+  right; 2.8.019, ⏭ to a track still on its way, a pressed track first,
+  a quit not a crash, Stop clickable (3 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -70,6 +65,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try, the MacBook during its catch-up (2.8.019): ⏭ to a track still
+  on its way: the one playing stops, and it starts within 10 s or says
+  "Not here yet"; Check library's Stop can be clicked. [2.8 · 2.8.019]
 - To try, Safari (2.8.016): skip to tracks still arriving; each plays.
   If the log says "wouldn't load … read again", send feedback: its sizes
   say why. [2.8 · 2.8.016]

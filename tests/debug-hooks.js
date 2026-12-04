@@ -222,3 +222,6 @@ window.__badSource = new Map();
   if(!n) return r; window.__badSource.set(id, n - 1); return {url: URL.createObjectURL(new Blob([new Uint8Array(4000).fill(7)], {type: 'audio/mpeg'})), steps: r.steps, mp3: r.mp3}; }; }
 window.__queueItem = (id)=> activateItem(id, false);
 window.__opStop = (text, key, links)=> setActiveOperationProgress(text, ()=>{ window.__opStopped = key; }, key, links ? {links: links.map(l=> ({label: l, fn: ()=>{}}))} : undefined); // opbar.js
+// a track made to be on its way again, and the pressed fetches (presscoming.js, 2.8.019)
+window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete objectUrlCache[id]; await idbDelete("audio", id); const p = await sharedLoadPending(); p.audio[id] = sharedRev(tr.audioRev); await sharedSavePending(); sharedNotOnServer.delete(id); sharedRefreshSoon(); },
+  urgent: ()=> [...sharedFetchUrgent], waiting: ()=> sessionAudioWaiting, current: ()=> currentItemId};

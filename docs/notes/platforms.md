@@ -342,7 +342,8 @@ the engine's.
   (`guardedAnalysis`, localStorage `37player.analyzing`) and that track
   skipped by that version (`analysisCrashed`). A received file that closed
   the page isn't received again until Sync now
-  (`sharedDownloadCrashed`), and big files arrive 16 MB at a time, stored
+  (`sharedDownloadCrashed`; a clean end isn't counted, and a press fetches
+  it anyway, 2.8.019), and big files arrive 16 MB at a time, stored
   piece by piece (`sharedReceive`). [1.x · 1.4.060]
 - **Long work gives way to the page** (`yieldToPage` in the decoding and
   loudness loops): a 90-minute track used to freeze it for 9 s.
