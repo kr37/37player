@@ -27,14 +27,11 @@ when it finishes, and brings the rest up to date.
 - **Released:** pull request #48, 2.8.000–2.8.011. Pull request #49 (the
   notes restructured, docs/PLAN-notes.md; no change to the page) merged
   30 Nov. `main` and `dev` were level until 2.8.012 (below); `desktop`
-  has `main` merged (shell 2.8.0), and the shell's own log is in
-  docs/history/shell.md there.
-- **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
-  page; 37player.com's home page offers 96m (kr37, 1 Dec).
-- **In progress:** "A file picker during a catch-up", 3 and 4 (and the
-  shell's folder chooser), in the wry patch and the shell; on `desktop`,
-  then a d build. Touches the shell's main thread, `fs_write` and the
-  pickers (desktop-app.md). (3 Dec, Cleanup 9c)
+  has `main` merged (shell 2.8.0) and shell 2.8.1 (3 Dec) of its own; the
+  shell's own log is in docs/history/shell.md there.
+- **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
+  2.8.018; 3 Dec) are on the Releases page; 37player.com's home page
+  offers 96m (kr37, 1 Dec).
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
   2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
@@ -68,7 +65,7 @@ Agreed work. kr37 orders and numbers these.
 ## For kr37: to do, to try, to decide
 
 - To try, the MacBook during a catch-up, build 97d (app 2.8.1, page
-  2.8.017): Add audio files opens as a sheet on the window; choose some:
+  2.8.018): Add audio files opens as a sheet on the window; choose some:
   they arrive; again, Cancel: the window takes clicks; the status bar says
   "paused while you choose a file or folder". Then send feedback: the
   playback log's "writes through the app" lines say whether the window's
