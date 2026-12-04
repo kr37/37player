@@ -45,7 +45,11 @@ when it finishes, and brings the rest up to date.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (kr37, 30 Nov).
+- **In progress:** "Cleanup 9d" (4 Dec): the timing audit's fixes 2,
+  3, 4, 7 and 8, one page version each, on `dev`. Touches receiving
+  (`sharedReceivePending`'s retry, the look on disk), the playback log,
+  Send feedback and `feedback.php`, the backup indicator, Review changes
+  and Choose what to sync.
 
 ## Next
 
