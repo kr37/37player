@@ -531,7 +531,9 @@ library…" every time.
   where libraries live"]
 - **Find a library folder… keeps refusing** a folder whose ID clashes with
   a browser library that has content (kr37, 12 Nov 2026: keep refusing;
-  he'll test it). Giving the folder a new ID would break its being found
+  tested 3 Dec 2026 in Chrome with an incognito window's library: Keep it
+  in a folder… offered "Open that library", which refused, nothing
+  changed; Import → Folder brings such a library's tracks in). Giving the folder a new ID would break its being found
   by anything that knows the old one. [as-of, "Opening a library folder
   that's already there"; TODO.md, "For kr37"]
 - **The desktop app: the place is the person's choice,**
