@@ -32,6 +32,9 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
   2.8.018; 3 Dec) are on the Releases page; 37player.com's home page
   offers 96m (kr37, 1 Dec).
+- **In progress:** 2.8.021 on `dev`: a Choose (or any sync) no longer
+  lists to fetch again a recording that arrived since the last round (20
+  received twice, report 2026-12-04-040740-93ce86). Touches sync.md. (3 Dec)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
   2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
