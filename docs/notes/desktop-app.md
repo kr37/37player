@@ -414,8 +414,12 @@ A change here can reach these; read the other file's part first.
   (`writes`). The page adds its own time from each write's ask to its answer
   and logs one line every five minutes while writes go on, and once they
   stop (`desktopWritesNote`), only for 16 MB or more or an answer of a
-  second or more. It decides whether the shell should one day receive
-  recordings itself (TODO.md). [2.8 · 2.8.017]
+  second or more. First measured on kr37's MacBook (3 Dec, report
+  2026-12-04-003849): 798 writes, 1.9 GB in five minutes of a catch-up,
+  each answered in 10 ms on average and 40 ms at most, its bodies all
+  whole (none read as a stream). So writes don't hold up the window, and
+  the shell receiving recordings itself isn't needed. [2.8 · 2.8.017,
+  "The writes' times, first measured"]
 - **The page's process ending** (WebKit's page process crashing, or the
   system ending it for memory) is logged and the window reloaded; a third
   time within two minutes, the system's dialog asks **"37 Player's window

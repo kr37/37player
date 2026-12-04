@@ -70,11 +70,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try, the MacBook, app 2.8.1 (build 97d): the picker during a
-  catch-up worked (report 2026-12-04-002832). Still: send feedback after
-  5 minutes or more of receiving. The playback log's "writes through the
-  app" lines say whether the window's thread is still slow; if so, the
-  shell receiving recordings itself is next to decide. [2.8 · 2.8.017]
 - To try, Safari (2.8.016): skip to tracks still arriving; each plays.
   If the log says "wouldn't load … read again", send feedback: its sizes
   say why. [2.8 · 2.8.016]
