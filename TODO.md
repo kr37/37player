@@ -128,9 +128,11 @@ Agreed work. kr37 orders and numbers these.
   4. Switching library (`switchLibrary`) waits on `saveState()` with no
      limit, so with storage stuck the library picker did nothing; with no
      library read there's nothing to save.
-  Not known: whether Rinzin's library survived (USB debugging from the
-  MacBook never got the phone's prompt). Ask kr37 what he found, or
-  whether he cleared the site's data.
+  kr37 then deleted 37player.com's site data and uninstalled the app
+  (11:54). Chrome's Site settings still showed 15 GB stored just before,
+  so nothing had been evicted; whether it could still be read is unknown
+  (USB debugging from the MacBook never got the phone's prompt). Chrome's
+  site permissions listed none for files or folders.
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
