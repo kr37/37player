@@ -134,7 +134,7 @@ const release = net=>{ net.mode = 'pass'; net.held.splice(0).forEach(r=>{ try{ r
   for(let k = 0; k < 50; k++){ if((await syncLines(/chose what's on this device/)).length) break; await sleep(200); }
   ok(await B.evaluate((id)=> window.__press.listed(id), pl.ref2), 'after Choose, it\'s on the list to fetch at once (shown as on its way)');
   const chose = (await syncLines(/chose what's on this device/)).pop() || '';
-  ok(/in [\d.]+ s: reading the shared library [\d.]+ s, working out what changes [\d.]+ s.*bringing it here [\d.]+ s, noting what's been seen [\d.]+ s\b/.test(chose), 'the log says how long each part took: ' + chose.replace(/^.*?(AM|PM)  /, ''));
+  ok(/in [\d.]+ s: reading the shared library [\d.]+ s, working out what changes [\d.]+ s.*bringing it here [\d.]+ s \(.*what's missing listed [\d.]+ s\), noting what's been seen [\d.]+ s\b/.test(chose), 'the log says how long each part took: ' + chose.replace(/^.*?(AM|PM)  /, ''));
   release(netB);
   await B.evaluate(()=> window.__dbg3.sync());
   for(let k = 0; k < 75; k++){ if((await B.evaluate(()=> window.__press.stored())).includes(pl.ref2) && !(await B.evaluate((id)=> window.__press.listed(id), pl.ref2))) break; await sleep(200); }

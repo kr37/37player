@@ -400,8 +400,10 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   ticked before kept its details, counted as here until the next round,
   30 s on, and a press said "can't be played": reports
   2026-12-04-033659-a09435, -034037-6233db, Safari). The log line says how
-  long each part of the save took (kr37 saw "Synchronizing…" for over a
-  minute). [2.8 · 2.8.020]
+  long each part of the save took, and the parts of bringing it here
+  (`sharedApplyDoc`'s parts: comparing, the waveforms fetched, Undo, the
+  library saved…), since kr37 saw "Synchronizing…" for over a minute,
+  40 s of it bringing it here, in Safari. [2.8 · 2.8.020, 2.8.022]
 - **New playlists from others** wait, marked New (bright green, beside the
   name); the top bar counts them and opens What's on this device, and
   looking clears the count (`sharedSeen`). With **New playlists from other

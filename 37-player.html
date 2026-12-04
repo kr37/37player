@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.021">
+<meta name="app-version" content="2.8.022">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52462,7 +52462,11 @@ async function sharedReconcileAudio(cfg, remoteDoc){
 // Uses the merged document here: keeps this device's own fields (waveforms,
 // Standardize's notes) where the audio hasn't changed, fetches waveforms for
 // audio that's new or replaced, and queues those files for download.
-async function sharedApplyDoc(doc, cfg){
+async function sharedApplyDoc(doc, cfg, opts){
+  // Each part's time, when asked (the Choose save's log line: 2.8.022;
+  // kr37, 3 Dec: "70+ seconds is a long time to wait").
+  const parts = opts && opts.parts;
+  let pt = Date.now(); const part = what=>{ if(!parts) return; const n = Date.now(); parts.push(what + " " + ((n - pt) / 1000).toFixed(1) + " s"); pt = n; };
   // What a sync brings in is an Undo step (2.8.004), not on a device that
   // chooses what it holds (what leaves it is still in the shared library)
   // or only receives (it never sends what it undoes). This device's own
@@ -52479,6 +52483,7 @@ async function sharedApplyDoc(doc, cfg){
   if(sharedAudioAbsent.size){
     try{ const have = new Set(await storedAudioIds()); for(const id of [...sharedAudioAbsent]) if(have.has(id)) sharedAudioAbsent.delete(id); }catch(err){}
   }
+  part("what's here");
   const localById = new Map(root.library.map(t=> [t.id, t]));
   const pending = await sharedLoadPending();
   const needPeaks = [];
@@ -52500,6 +52505,7 @@ async function sharedApplyDoc(doc, cfg){
   Object.keys(pending.audio).forEach(id=>{ if(!keep.has(id)) delete pending.audio[id]; });
   Object.keys(pending.art).forEach(id=>{ if(!keep.has(id)) delete pending.art[id]; });
   // Waveforms for the new audio, in batches.
+  part("comparing " + doc.tracks.length + " tracks");
   for(let i = 0; i < needPeaks.length; i += 200){
     const batch = needPeaks.slice(i, i + 200);
     try{
@@ -52508,8 +52514,10 @@ async function sharedApplyDoc(doc, cfg){
       batch.forEach(t=>{ const p = got[sharedAudioName(t)]; if(p) t.peaks = p; });
     }catch(err){ console.warn("Waveforms not fetched:", err); }
   }
+  part(needPeaks.length + " waveforms");
   tracks.forEach(t=>{ if(!t.peaks) t.peaks = []; });
   await sharedSavePending();
+  part("the list to fetch");
   // Tracks whose audio changed: forget the old file's address here.
   needPeaks.forEach(t=>{ if(objectUrlCache[t.id]){ URL.revokeObjectURL(objectUrlCache[t.id]); delete objectUrlCache[t.id]; } });
   Object.keys(pending.art).forEach(id=>{ if(artworkUrlCache[id]){ URL.revokeObjectURL(artworkUrlCache[id]); } delete artworkUrlCache[id]; });
@@ -52520,7 +52528,9 @@ async function sharedApplyDoc(doc, cfg){
   migrateLegacyItemKinds(root.tree);
   reconcilePlaybackAfterTreeChange();
   if(asStep) undoNoteReceived(); else undoRebase();
+  part("Undo");
   await saveState();
+  part("the library saved");
   // Tracks no longer in this library (deleted elsewhere): their recording,
   // artwork and waveform kept aside for Undo, as a delete's are (2.8.004;
   // until then deleted at once, so the loss of 29 Nov left nothing to bring
@@ -52534,6 +52544,7 @@ async function sharedApplyDoc(doc, cfg){
     }
     if(objectUrlCache[tr.id]){ URL.revokeObjectURL(objectUrlCache[tr.id]); delete objectUrlCache[tr.id]; }
   }
+  if(gone.length) part(gone.length + " tracks off this device");
   redrawSoon();
 }
 // Sends the audio, artwork and waveforms the server doesn't have yet.
@@ -55364,7 +55375,7 @@ async function sharedApplySelection(ticked){
   // well over a minute while the button said (Synchronizing...). What's it
   // doing during that time?").
   const t0 = Date.now(), took = [];
-  let tl = t0; const lap = what=>{ const n = Date.now(); took.push(what + " " + ((n - tl) / 1000).toFixed(1) + " s"); tl = n; };
+  let tl = t0; const lap = (what, detail)=>{ const n = Date.now(); took.push(what + " " + ((n - tl) / 1000).toFixed(1) + " s" + (detail ? " (" + detail + ")" : "")); tl = n; };
   try{
     for(let attempt = 0; attempt < 3; attempt++){
       const base = await sharedLoadBase();
@@ -55398,7 +55409,8 @@ async function sharedApplySelection(ticked){
         version = saved.version; savedId = saved.id || null;
         lap("saving to the shared library");
       }
-      if(!syncEq(res.local, local)) await sharedApplyDoc(res.local, cfg);
+      const parts = [];
+      if(!syncEq(res.local, local)) await sharedApplyDoc(res.local, cfg, {parts});
       // The tracks just chosen whose recordings aren't here go on the list
       // to fetch now, so they show as on their way and a press fetches them
       // (2.8.020; reports 2026-12-04-033659-a09435, -034037-6233db: a
@@ -55406,9 +55418,11 @@ async function sharedApplySelection(ticked){
       // recording" by the list of what's missing from the last round, and
       // nothing marked until the next round, 30 s on: "This track can't be
       // played"). sharedQueueAbsentAudio logs how many.
+      const q0 = Date.now();
       await sharedFindAbsentAudio();
       await sharedQueueAbsentAudio(res.local, true);
-      lap("bringing it here");
+      parts.push("what's missing listed " + ((Date.now() - q0) / 1000).toFixed(1) + " s");
+      lap("bringing it here", parts.join(", "));
       await sharedSaveBase(sharedBaseOwn({version, doc: res.base}, savedId));
       // Everything not chosen now counts as seen: only later additions are "new".
       const after = syncReviewRows(res.base, res.local, res.shared);
