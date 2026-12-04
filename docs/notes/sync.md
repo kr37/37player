@@ -297,7 +297,12 @@ Comparing each with the base says who changed what.
 - **Recordings already here are used again:** a folder library first looks
   in its folder for each recording, by ID or by readable path, at exactly
   the size wanted, and links what it finds (`sharedLinkKeptRecordings`);
-  artwork too. The log says why each one not found wasn't. A recording
+  artwork too. Each is looked for once: what wasn't there
+  (`sharedDiskMisses`, by ID, revision and size) is looked for again only
+  at Sync now or when the window comes back on screen
+  (`sharedDiskLookAgain`). The log says why each one not found wasn't,
+  once for the same ones (before 2.8.028, every pass, saying "so
+  downloaded" of recordings nobody had sent). A recording
   still waiting that already has a file here is taken as "a new revision
   is coming" and is downloaded, never compared with the file here: after
   kr37's MacBook lost its per-track files in files/audio (29 Nov), about
@@ -306,6 +311,19 @@ Comparing each with the base says who changed what.
   to build anything for just this one circumstance"); comparing the first
   and last 64 KB before downloading was the idea. [2.8 · 3 Dec, report
   2026-12-03-225111-7135f0]
+- **How often** (2.8.028; the timing audit's fix 2, finding 2.2): a pass
+  that ends with anything still on its way sets up the next, every 30 s
+  for ten minutes after something lively (a file arrived, a new version,
+  Sync now, a press, a Choose or Review, the start: `sharedReceiveBrisk`),
+  then every 3 minutes (`sharedReceiveDelay`), when the sync round runs
+  one too; the log says so once. Before, every 30 s for ever, playing or
+  not (kr37's MacBook, 403 waiting for a device that was away). Nothing a
+  person asks for waits on this: a press, Get them now and a Choose fetch
+  at once (2.8.019, 2.8.020; kr37, 1 Dec 2026: joining a big library
+  anywhere and playing a playlist within a minute must stay as it is). A
+  file that becomes available after ten quiet minutes comes up to 3
+  minutes later than it would have: the sender sends a recording after
+  the version naming it, so only asking finds it. [2.8 · 2.8.028]
 - **In pieces** of 16 MB by Range requests (`sharedReceive`). In a browser
   each piece is a state record until the file is put together and checked
   (its length, and Safari's doubling unless the first piece already showed
@@ -770,7 +788,7 @@ served and a new library, `new-library.sh`).
 - Partial and review: part, choose, rev.
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent.
-- Transfers: presscoming, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
+- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.

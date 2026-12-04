@@ -817,6 +817,7 @@ are from that run.)
 | 5 a, b, c, e The start | 2.8.013 | The screen drawn at 0.6 s, against 0.8 s (2,800 tracks); e: the size check is Check library's sixth step, not removed, as agreed on 20 Nov |
 | 6 The sync document | 2.8.014 | Below |
 | Finding 2.18 (not one of the fifteen): every picker in the page; transfers held while one is open | 2.8.015 | Not measured by the run, which has no picker in it; tests/pickerhold.js checks it |
+| 2 The receiving pass: looks on disk once, every 3 minutes after ten quiet minutes, one true log line | 2.8.028 | tests/receivepace.js and relink.js check it; a press, Get them now and a Choose still fetch at once (2.8.019, 2.8.020) |
 
 | | Before | After |
 |---|---|---|

@@ -232,3 +232,7 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   stored: ()=> storedAudioIds(),
   stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
   applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};
+// The receiving pass's pace and its look on disk (receivepace.js, relink.js; 2.8.028)
+window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
+  pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
+  round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};

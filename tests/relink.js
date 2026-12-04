@@ -127,8 +127,26 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   // (Which file is where after the first part varies a little by run: each
   // moved one is asked about only if it was moved.)
   const gMoved = moves.some(x=> /Gyalwa, renamed/.test(x)), mMoved = moves.some(x=> /Elsewhere/.test(x));
-  ok(moves.length >= 1 && /not found in this library's folder, so downloaded: \d+ recordings?\./.test(why)
+  ok(moves.length >= 1 && /not found in this library's folder: \d+ recordings?, fetched from the shared library when it has them/.test(why)
     && (!gMoved || /that size in its folder under another name \(for example “Gyalwa”.*Gyalwa, renamed\.mp3\)/.test(why))
     && (!mMoved || /(that name in its folder but another size|not in its folder) \(for example “Migtsema”/.test(why)), 'a recording not found: the log says why (' + why + '; moved: ' + moves.join(', ') + '; records at: ' + after.at.join(', ') + ')');
+  // Looked for once (2.8.028, the timing audit's fix 2 a): a track still
+  // on its way whose recording isn't in the folder is looked for at the
+  // first pass, and not again at the next two, which say nothing more;
+  // looking again (Sync now, the window back on screen) looks and says so.
+  const once = await p.evaluate(async()=>{
+    const r = window.__dbg.getRoot();
+    r.library.push({id: 'nf1', name: 'Not in the folder', filename: 'nf1.mp3', fileType: 'mp3', duration: 1, fileSize: 12345, audioRev: 'rnf1'});
+    const pend = await window.__rcv.loadPending(); pend.audio.nf1 = 'rnf1'; await window.__rcv.savePending();
+    const said = ()=> window.__sharedLog().filter(l=> /not found in this library's folder: 1 recording,/.test(l) && /Not in the folder/.test(l)).length;
+    const out = {};
+    await window.__rcv.pass(); out.first = said(); out.misses = window.__rcv.misses();
+    await window.__rcv.pass(); await window.__rcv.pass(); out.later = said(); out.misses2 = window.__rcv.misses();
+    window.__rcv.lookAgain(true); await window.__rcv.pass(); out.again = said();
+    delete pend.audio.nf1; await window.__rcv.savePending();
+    r.library = r.library.filter(t=> t.id !== 'nf1');
+    return out;
+  });
+  ok(once.first === 1 && once.later === 1 && once.misses2 === once.misses && once.again === 2, 'a recording not in the folder: looked for once, said once; looked for again when asked (' + JSON.stringify(once) + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

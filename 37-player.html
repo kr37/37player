@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.027">
+<meta name="app-version" content="2.8.028">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52002,7 +52002,7 @@ function sharedAwakeWanted(){
 }
 function sharedAwakeCheck(){ if(!sharedAwake && sharedAwakeWanted()) sharedAwakeStart(); }
 setInterval(sharedAwakeCheck, 5000);
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) sharedAwakeHeld = false; sharedAwakeCheck(); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ sharedAwakeHeld = false; sharedDiskLookAgain(); } sharedAwakeCheck(); });
 (function(){
   const a = document.getElementById("audioEl");
   a.addEventListener("play", ()=>{ sharedAwakeHeld = false; sharedAwakeStop(); }); // playing keeps the page going itself
@@ -52166,7 +52166,7 @@ async function runSharedSync(opts){
   if(newerVersionElsewhere) return; // a newer 37 Player in another window does the syncing (see below)
   // A copy on another device: not until it's named (askSharedDeviceCopy).
   if(sharedDeviceUnconfirmed()){ if(opts.force) askSharedDeviceCopy(); renderSharedStatusInto(); return; }
-  if(opts.force){ sharedDriveFullAt = 0; sharedHalted = false; sharedTooBig.clear(); sharedTooBigNames.clear(); sharedStoreBackoff = 0; sharedFetchErrorsSaid.clear(); try{ localStorage.removeItem(DOWNLOAD_CRASHED_KEY); }catch(err){} }
+  if(opts.force){ sharedDriveFullAt = 0; sharedHalted = false; sharedTooBig.clear(); sharedTooBigNames.clear(); sharedStoreBackoff = 0; sharedFetchErrorsSaid.clear(); sharedReceiveBrisk(); sharedDiskLookAgain(true); try{ localStorage.removeItem(DOWNLOAD_CRASHED_KEY); }catch(err){} }
   if(sharedHalted) return;
   // The review screen is comparing; nothing may change under it.
   if(sharedReviewState){ scheduleSharedSync(5000); return; }
@@ -52367,6 +52367,7 @@ async function sharedSyncOnce(opts){
       // No differences left that anyone has to decide: settled.
       if(!rows.length && (!base || base.version !== remote.version)) await sharedSaveBase({version: remote.version, doc: remote.doc});
       if(!rows.length) undoMarkSynced();
+      if(remote.version !== sharedStatus.version) sharedReceiveBrisk(); // a new version: what it brings may follow soon
       if(upper.length !== sharedStatus.reviewCount) sharedLog(upper.length + " changes to review");
       if(cfg.partial) await sharedUpdatePartialNew(base ? base.doc : null, here, remote.doc);
       sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version: remote.version, libraryName: remote.name || sharedStatus.libraryName, reviewCount: upper.length});
@@ -52471,6 +52472,7 @@ async function sharedSyncOnce(opts){
       opts.useShared = false;
       sharedWentBack = null;
       if(version === remote.version && syncEq(merged, local)) sharedLog("checked: nothing new (version " + version + ")");
+      if(version !== sharedStatus.version) sharedReceiveBrisk(); // a new version: its recordings may follow soon
       sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version, libraryName: remote.name || sharedStatus.libraryName,
         conflicts: conflicts.length ? conflicts : sharedStatus.conflicts});
       if(cfg.libraryName !== remote.name && remote.name){ cfg.libraryName = remote.name; saveState(); }
@@ -52991,10 +52993,21 @@ async function sharedQueueAbsentAudio(doc, sure){
 // (FolderLibraryStore.findRecording, findArtwork; a recording only of
 // exactly the size the track's details say). The log says how many, and
 // names a few recordings it couldn't place. Returns how many files.
+// A track's file is looked for in the folder once (2.8.028; the timing
+// audit's fix 2 a, finding 2.2: every receiving pass looked again for every
+// waiting track, though nothing had changed). What wasn't there is kept in
+// sharedDiskMisses by kind, ID, revision and size, for this library store,
+// and not looked for again until Sync now or the window coming back on
+// screen (sharedDiskLookAgain: files may have been copied in meanwhile).
+// Its log line comes when those not found aren't the ones last said, and
+// at Sync now (sharedDiskMissSaid: their IDs, as last said).
+let sharedDiskMisses = new Set(), sharedDiskMissesStore = null, sharedDiskMissSaid = "";
+function sharedDiskLookAgain(sayAgain){ sharedDiskMisses = new Set(); if(sayAgain) sharedDiskMissSaid = ""; }
 async function sharedLinkKeptRecordings(pending){
   const folder = libStore instanceof FolderLibraryStore && !!libStore.findRecording;
   const look = {}, t0 = Date.now(), misses = [], whyCount = {}, whyEg = {};
   let kept = null, nAudio = 0, nArt = 0;
+  if(sharedDiskMissesStore !== libStore){ sharedDiskLookAgain(true); sharedDiskMissesStore = libStore; }
   try{ kept = await undoKeptIds(); }catch(err){ kept = new Set(); }
   for(const kind of ["audio", "art"]){
     for(const id of Object.keys(kind === "audio" ? pending.audio : pending.art)){
@@ -53013,12 +53026,15 @@ async function sharedLinkKeptRecordings(pending){
           }
         }
         if(!folder) continue;
-        if(await idbGet(store, id)) continue; // it has one: a new revision is coming
+        const missKey = kind + ":" + id + ":" + rev + ":" + (kind === "audio" ? tr.fileSize : "");
+        if(sharedDiskMisses.has(missKey)) continue;
+        if(await idbGet(store, id)){ sharedDiskMisses.add(missKey); continue; } // it has one: a new revision is coming
         if(kind === "audio"){
           if(!(tr.fileSize > 0)) continue;
           const ext = "." + (trackExt(tr) || "mp3").toLowerCase();
           const found = await libStore.findRecording(id, tr.fileSize, ext, look);
           if(!found){
+            sharedDiskMisses.add(missKey);
             // Why not (2.8.010): counted by reason, two examples of each.
             const w = libStore.whyMissing ? await libStore.whyMissing(id, tr.fileSize, ext, look).catch(()=> ({why: "?", detail: ""})) : {why: "?", detail: ""};
             whyCount[w.why] = (whyCount[w.why] || 0) + 1;
@@ -53031,7 +53047,7 @@ async function sharedLinkKeptRecordings(pending){
           delete pending.audio[id]; nAudio++;
         } else {
           const found = await libStore.findArtwork(id, look);
-          if(!found) continue;
+          if(!found){ sharedDiskMisses.add(missKey); continue; }
           await libStore.linkRecording(id, found, found.type, found.size, "artwork");
           delete pending.art[id]; nArt++;
         }
@@ -53043,9 +53059,12 @@ async function sharedLinkKeptRecordings(pending){
     if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
     refreshCurrentView();
   }
-  if(misses.length){
+  // Said once for the same ones (2.8.028: the line came with every pass,
+  // and said "so downloaded" of recordings nobody had sent yet).
+  if(misses.length && misses.slice().sort().join(" ") !== sharedDiskMissSaid){
+    sharedDiskMissSaid = misses.slice().sort().join(" ");
     const said = {"audio-size": "in audio/ by its ID but another size", "no-path": "no readable name", "no-folder": "no such folder", "size": "that name in its folder but another size", "name": "that size in its folder under another name", "absent": "not in its folder", "?": "couldn't look"};
-    sharedLog("not found in this library's folder, so downloaded: " + misses.length + " recording" + (misses.length === 1 ? "" : "s") + ". "
+    sharedLog("not found in this library's folder: " + misses.length + " recording" + (misses.length === 1 ? "" : "s") + ", fetched from the shared library when it has them (or they wait for the device that has them). "
       + Object.keys(whyCount).map(k=> whyCount[k] + " " + said[k] + " (for example " + whyEg[k].join("; ") + ")").join(". "));
   }
   return nAudio + nArt;
@@ -53060,8 +53079,23 @@ function sharedSameAudio(localTrack, docTrack){
 // Asks the server once which files it has, fetches only those, and counts
 // the rest as still on their way (the library's details arrive before the
 // audio, which the device that has it sends in the background). Checks again
-// every 30 seconds until everything has arrived.
+// until everything has arrived: every 30 seconds for ten minutes after
+// something lively (a file arrived, a new version, Sync now, a press, a
+// Choose, the start: sharedReceiveBrisk), then every 3 minutes, beside the
+// sync round, which runs a pass too (2.8.028; the timing audit's fix 2 b,
+// finding 2.2: a device with tracks waiting for a sender that's away asked
+// every 30 s for ever, playing or not). A press, Get them now and a Choose
+// don't wait for either: each fetches at once (2.8.019, 2.8.020).
 let sharedRetryTimer = null;
+const SHARED_RECEIVE_RETRY_MS = 30000, SHARED_RECEIVE_BRISK_MS = 10 * 60000, SHARED_RECEIVE_SLOW_MS = 3 * 60000;
+let sharedReceiveLivelyAt = Date.now(), sharedReceiveSlowSaid = false;
+function sharedReceiveBrisk(){ sharedReceiveLivelyAt = Date.now(); sharedReceiveSlowSaid = false; }
+function sharedReceiveDelay(){
+  if(sharedStoreBackoff) return sharedStoreBackoff;
+  if(Date.now() - sharedReceiveLivelyAt < SHARED_RECEIVE_BRISK_MS) return SHARED_RECEIVE_RETRY_MS;
+  if(!sharedReceiveSlowSaid){ sharedReceiveSlowSaid = true; sharedLog("nothing has arrived for " + Math.round(SHARED_RECEIVE_BRISK_MS / 60000) + " minutes: what's still on its way is asked for every " + Math.round(SHARED_RECEIVE_SLOW_MS / 60000) + " minutes now, or at Sync now"); }
+  return SHARED_RECEIVE_SLOW_MS;
+}
 // Asked again while a pass is under way (it may have listed its files before
 // something new was taken): another pass follows straight after.
 let sharedDownloadAgain = false, sharedUploadAgain = false;
@@ -53170,7 +53204,7 @@ async function sharedDownloadPendingHere(cfg){
     if(sharedDownloadAgain){ sharedDownloadAgain = false; setTimeout(()=>{ if(sharedConfig()) sharedDownloadPending(sharedConfig()); }, 0); }
     sharedSetStatus({transfer: sharedStatus.transfer && sharedStatus.transfer.kind === "down" ? null : sharedStatus.transfer, arriving: waiting, storeFull: full && waiting > 0});
     clearTimeout(sharedRetryTimer);
-    if(waiting && sharedConfig()) sharedRetryTimer = setTimeout(()=> sharedDownloadPending(sharedConfig()), sharedStoreBackoff || 30000);
+    if(waiting && sharedConfig()) sharedRetryTimer = setTimeout(()=> sharedDownloadPending(sharedConfig()), sharedReceiveDelay());
   }
 }
 // After a file couldn't be stored, receiving waits 2, 4, 8 … up to 30
@@ -53208,6 +53242,7 @@ const sharedFetchUrgent = new Set(); // track ids
 const SHARED_PRESSED_HOLD_MS = 10 * 60000;
 function sharedFetchNowStart(id){
   sharedFetchUrgent.add(id);
+  sharedReceiveBrisk(); // someone is choosing: the passes come every 30 s again
   sharedHoldSet("pressed", SHARED_PRESSED_HOLD_MS, "a track that was chosen is fetched first");
 }
 function sharedFetchNowDone(id){
@@ -53452,6 +53487,7 @@ async function sharedFetchFileOnce(cfg, kind, id){
   const ft = findLibraryTrack(id);
   sharedLog("received " + (kind === "art" ? "artwork of " : "") + "“" + (ft && ft.name || id) + "” (#" + id.slice(0, 4) + ", " + (blob.size / 1e6).toFixed(1) + " MB)");
   sharedStoreBackoff = 0;
+  sharedReceiveBrisk(); // something arrived: the passes come every 30 s again
   delete map[id];
   await sharedSavePending();
   if(kind === "audio"){
@@ -55334,6 +55370,7 @@ async function applySharedReview(){
     sharedSetStatus({lastSyncAt: Date.now(), version, reviewCount: st.cfg.reviewMode ? left : 0});
     sharedReviewState = null;
     closeSharedReview();
+    sharedReceiveBrisk();
     sharedDownloadPending(st.cfg);
     if(!st.cfg.receiveOnly) sharedUploadInBackground(st.cfg);
   }catch(err){
@@ -55615,6 +55652,7 @@ async function sharedApplySelection(ticked){
       lap("noting what's been seen");
       sharedLog("chose what's on this device (version " + version + ") in " + ((Date.now() - t0) / 1000).toFixed(1) + " s: " + took.join(", "));
       sharedSetStatus({lastSyncAt: Date.now(), version});
+      sharedReceiveBrisk();
       sharedDownloadPending(cfg);
       if(!cfg.receiveOnly) sharedUploadInBackground(cfg);
       return true;
