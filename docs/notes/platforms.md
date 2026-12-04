@@ -66,7 +66,7 @@ under its engine.
 | The desktop app on a Mac | WebKit, the system's own | a folder, always | first-class; macOS 10.15.4 at least |
 | The desktop app on Windows | Chromium (WebView2) | a folder, always | first-class |
 | The desktop app on Linux | WebKitGTK, playing through GStreamer | a folder, always | since 2.3.000; not first-class |
-| Android tablets and phones | Chromium (Chrome) | browser storage | touch, as the iPad; no folders |
+| Android tablets and phones | Chromium (Chrome) | browser storage; a folder in recent Chrome | touch, as the iPad |
 
 Chrome on Linux runs as on any computer. Chrome on an iPad or iPhone is
 WebKit, as Safari is. [as-of, "Ways to run it"; 2.0-2.4 · 2.3.000]
@@ -233,8 +233,11 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 
 ### Chromium: Chrome, Edge, Brave, WebView2, Android
 
-- **Folders** (`showDirectoryPicker`) only in Chrome and Edge on a computer;
-  Brave after `brave://flags` → File System Access; not on Android.
+- **Folders** (`showDirectoryPicker`) in Chrome and Edge on a computer;
+  Brave after `brave://flags` → File System Access. Recent Chrome on
+  Android has them too: kr37's Pixel 6a (Chrome 158) kept a library in a
+  folder in Music, and on 4 Dec 2026 its start's folder check never
+  answered (TODO.md, "The Pixel's libraries out of reach").
 - **Copy a file input's files before clearing its value:** Chromium 141
   empties the input's FileList in place when its value is cleared
   (`Array.from()` first).

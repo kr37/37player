@@ -104,6 +104,33 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **The Pixel's libraries out of reach** (kr37's Pixel 6a, Chrome, page
+  2.8.011, 4 Dec; reports 2026-12-04-165938, -173120 and -174128). He
+  cleared everything in What's on this device (Rinzin's library, partial
+  sync, about 14 GB) while a teaching played and files went both ways;
+  "Synchronizing", then the server couldn't be reached; he applied it
+  twice. Then he switched to look at the Samudrabadra library, which is
+  kept in a folder on the phone ("skbc Library" in Music). From 10:22 on,
+  every start stopped at "waiting on permission for the library's folder
+  (8 s into the start)" and never read a library, so each showed 0 tracks.
+  Force stop of Chrome and renaming the folder changed nothing; storage
+  stayed at 14.8 GB. To fix:
+  1. What's on this device's Apply with a lot cleared: find out what it
+     does with about 2000 tracks' audio at once, and keep it from
+     swamping storage while something plays and files move. [docs/notes/sync.md]
+  2. The start's folder check has no time limit (`ensureLibraryFolder` →
+     `libraryFolderDir` → `folderHandleGet`). Since renaming the folder
+     changed nothing, the folder's handle in IndexedDB ("37player-folders")
+     or `queryPermission` never answered. [docs/notes/libraries.md]
+  3. "Storage isn't responding" (`openStorageNotResponding`) offers only
+     Try again, which reopens the same library: also offer another
+     library, and say which one won't open. [docs/notes/screens.md]
+  4. Switching library (`switchLibrary`) waits on `saveState()` with no
+     limit, so with storage stuck the library picker did nothing; with no
+     library read there's nothing to save.
+  Not known: whether Rinzin's library survived (USB debugging from the
+  MacBook never got the phone's prompt). Ask kr37 what he found, or
+  whether he cleared the site's data.
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
