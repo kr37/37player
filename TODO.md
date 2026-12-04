@@ -40,7 +40,7 @@ when it finishes, and brings the rest up to date.
   a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
   fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
   the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
-  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log (3 Dec); no pull
+  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec); no pull
   request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
@@ -69,6 +69,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try, Safari (2.8.027): Settings → Library cleanup → Check library.
+  Its summary says "Artwork read again from the recordings: 188" or so;
+  the next sync sends them, "sending 188 files" stops, and the MacBook's
+  Drive library gets the pictures. [2.8 · 2.8.026, 2.8.027]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
@@ -93,16 +97,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- Artwork marked but never sent: 188 tracks in kr37's shared library
-  (2.8.026's line in Safari, 3 Dec, 11:03 PM): marked with artwork with no
-  version, none of it in the shared library (63 artwork files there), all
-  recordings from "Rz HP", all here. Safari takes them for its own to send
-  and passes over them each round ("sending 188 files"); a device without
-  them waits for them forever (a test: "1 still on their way"). How Safari
-  came to hold their details as its own is the 2.8.020 question again: a
-  Choose lists their artwork to fetch (tried). To decide with kr37: is Rz
-  HP still there with them; or read the picture again from the recording's
-  tags, where an import took it from. [2.8 · 2.8.026]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the

@@ -261,7 +261,8 @@ Comparing each with the base says who changed what.
   nothing stored here, passed over each round, the set named once in the
   log (`sharedNoteArtNotHere`, 2.8.026: what's here, what versions the
   shared library has; kr37's Safari counted 188 of them in "sending 188
-  files" and sent none; logging only until a report says why). Drive full waits half an
+  files" and sent none: never sent by the device that imported them,
+  "Rz HP"; Check library's step 7 reads them from the recordings, 2.8.027). Drive full waits half an
   hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
   space.
 - **Sending gives way to receiving:** a small request (a sync, a download)

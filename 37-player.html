@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.026">
+<meta name="app-version" content="2.8.027">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -7068,6 +7068,7 @@ const STRINGS = {
     "chkStepSaving": "Checking the library: saving…",
     "chkStepPlayable": "Checking the library: what this device can play…",
     "chkStepSizes": "Checking the library: the recorded sizes, {done} of {total}…",
+    "chkStepArtwork": "Checking the library: artwork the library says is there, {done} of {total}…",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "37 Player closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -7077,6 +7078,9 @@ const STRINGS = {
     "endedElse": "Browsers don't say why a page ended: it may have crashed, or the device may have lost power.",
     "chkMistyped": "Files that are another kind than their names say (Table's Type now shows what they are): {n}.",
     "chkSized": "Tracks whose recorded size wasn't their file's, now corrected: {n}.",
+    "chkArtFound": "Artwork read again from the recordings: {n}. The library said these tracks had a picture, and it wasn't on this device or in the shared library.",
+    "chkArtNone": "Tracks marked as having artwork that isn't on this device, in the shared library or in their recordings: {n}.",
+    "chkArtChanged": "Tracks whose artwork was changed, and isn't on this device or in the shared library: {n}. Their recordings may hold the older picture, so it wasn't taken from them.",
     "chkWhyLong": "Too long to read whole on this device, and it couldn't be read a piece at a time (the converter, which can, may not be on this device yet).",
     "chkWhyDecode": "This browser plays it, but couldn't decode it to draw one.",
     "chkShowInLibrary": "Show them in the Library",
@@ -9281,6 +9285,7 @@ const STRINGS = {
     "chkStepSaving": "Revisando la biblioteca: guardando…",
     "chkStepPlayable": "Revisando la biblioteca: qué puede reproducir este dispositivo…",
     "chkStepSizes": "Revisando la biblioteca: los tamaños registrados, {done} de {total}…",
+    "chkStepArtwork": "Revisando la biblioteca: la carátula que la biblioteca dice tener, {done} de {total}…",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "37 Player se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -9290,6 +9295,9 @@ const STRINGS = {
     "endedElse": "Los navegadores no dicen por qué terminó una página: puede que fallara o que el dispositivo se quedara sin corriente.",
     "chkMistyped": "Archivos de otro tipo que el que dicen sus nombres (el Tipo de la Tabla ahora muestra lo que son): {n}.",
     "chkSized": "Pistas cuyo tamaño registrado no era el de su archivo, ahora corregido: {n}.",
+    "chkArtFound": "Carátulas leídas de nuevo de las grabaciones: {n}. La biblioteca decía que estas pistas tenían imagen, y no estaba en este dispositivo ni en la biblioteca compartida.",
+    "chkArtNone": "Pistas marcadas con carátula que no está en este dispositivo, ni en la biblioteca compartida, ni en sus grabaciones: {n}.",
+    "chkArtChanged": "Pistas cuya carátula se cambió y no está en este dispositivo ni en la biblioteca compartida: {n}. Sus grabaciones pueden tener la imagen anterior, así que no se tomó de ellas.",
     "chkWhyLong": "Demasiado larga para leerla entera en este dispositivo, y no se pudo leer por partes (el convertidor, que puede hacerlo, quizá aún no esté en este dispositivo).",
     "chkWhyDecode": "Este navegador la reproduce, pero no pudo decodificarla para dibujarla.",
     "chkShowInLibrary": "Mostrarlas en la biblioteca",
@@ -11494,6 +11502,7 @@ const STRINGS = {
     "chkStepSaving": "Vérification de la bibliothèque : enregistrement…",
     "chkStepPlayable": "Vérification de la bibliothèque : ce que cet appareil peut lire…",
     "chkStepSizes": "Vérification de la bibliothèque : les tailles enregistrées, {done} sur {total}…",
+    "chkStepArtwork": "Vérification de la bibliothèque : les pochettes que la bibliothèque dit avoir, {done} sur {total}…",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "37 Player s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -11503,6 +11512,9 @@ const STRINGS = {
     "endedElse": "Les navigateurs ne disent pas pourquoi une page s'est arrêtée : elle a pu planter, ou l'appareil a pu perdre son alimentation.",
     "chkMistyped": "Fichiers d'un autre type que ce que disent leurs noms (le Type du Tableau montre maintenant ce qu'ils sont) : {n}.",
     "chkSized": "Pistes dont la taille enregistrée n'était pas celle de leur fichier, maintenant corrigée : {n}.",
+    "chkArtFound": "Pochettes relues dans les enregistrements : {n}. La bibliothèque disait que ces pistes avaient une image, et elle n'était ni sur cet appareil ni dans la bibliothèque partagée.",
+    "chkArtNone": "Pistes marquées avec une pochette qui n'est ni sur cet appareil, ni dans la bibliothèque partagée, ni dans leurs enregistrements : {n}.",
+    "chkArtChanged": "Pistes dont la pochette a été changée et n'est ni sur cet appareil ni dans la bibliothèque partagée : {n}. Leurs enregistrements peuvent contenir l'ancienne image, elle n'y a donc pas été prise.",
     "chkWhyLong": "Trop longue pour être lue en entier sur cet appareil, et elle n'a pas pu être lue morceau par morceau (le convertisseur, qui le peut, n'est peut-être pas encore sur cet appareil).",
     "chkWhyDecode": "Ce navigateur la lit, mais n'a pas pu la décoder pour la dessiner.",
     "chkShowInLibrary": "Les montrer dans la bibliothèque",
@@ -13707,6 +13719,7 @@ const STRINGS = {
     "chkStepSaving": "Verificando a biblioteca: guardando…",
     "chkStepPlayable": "Verificando a biblioteca: o que este dispositivo consegue tocar…",
     "chkStepSizes": "Verificando a biblioteca: os tamanhos registrados, {done} de {total}…",
+    "chkStepArtwork": "Verificando a biblioteca: a capa que a biblioteca diz ter, {done} de {total}…",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O 37 Player fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -13716,6 +13729,9 @@ const STRINGS = {
     "endedElse": "Os navegadores não dizem porque é que uma página terminou: pode ter falhado, ou o dispositivo pode ter ficado sem energia.",
     "chkMistyped": "Arquivos de outro tipo do que dizem os seus nomes (o Tipo da Tabela agora mostra o que são): {n}.",
     "chkSized": "Faixas cujo tamanho registrado não era o do seu arquivo, agora corrigido: {n}.",
+    "chkArtFound": "Capas lidas de novo das gravações: {n}. A biblioteca dizia que essas faixas tinham imagem, e ela não estava neste dispositivo nem na biblioteca compartilhada.",
+    "chkArtNone": "Faixas marcadas com capa que não está neste dispositivo, na biblioteca compartilhada nem nas gravações: {n}.",
+    "chkArtChanged": "Faixas cuja capa foi trocada e não está neste dispositivo nem na biblioteca compartilhada: {n}. As gravações podem ter a imagem anterior, então ela não foi tirada delas.",
     "chkWhyLong": "Demasiado longa para ler inteira neste dispositivo, e não foi possível lê-la por partes (o conversor, que consegue, talvez ainda não esteja neste dispositivo).",
     "chkWhyDecode": "Este navegador reprodu-la, mas não a conseguiu descodificar para a desenhar.",
     "chkShowInLibrary": "Mostrá-las na biblioteca",
@@ -15920,6 +15936,7 @@ const STRINGS = {
     "chkStepSaving": "Bibliothek wird geprüft: wird gespeichert…",
     "chkStepPlayable": "Bibliothek wird geprüft: was dieses Gerät abspielen kann…",
     "chkStepSizes": "Bibliothek wird geprüft: die gespeicherten Größen, {done} von {total}…",
+    "chkStepArtwork": "Bibliothek wird geprüft: Cover, die die Bibliothek nennt, {done} von {total}…",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "37 Player wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -15929,6 +15946,9 @@ const STRINGS = {
     "endedElse": "Browser sagen nicht, warum eine Seite endete: Sie kann abgestürzt sein, oder das Gerät hatte keinen Strom mehr.",
     "chkMistyped": "Dateien, die eine andere Art sind, als ihre Namen sagen (der Typ in der Tabelle zeigt jetzt, was sie sind): {n}.",
     "chkSized": "Titel, deren gespeicherte Größe nicht die ihrer Datei war, jetzt korrigiert: {n}.",
+    "chkArtFound": "Cover erneut aus den Aufnahmen gelesen: {n}. Laut Bibliothek hatten diese Titel ein Bild, und es war weder auf diesem Gerät noch in der geteilten Bibliothek.",
+    "chkArtNone": "Titel mit einem Cover, das weder auf diesem Gerät, noch in der geteilten Bibliothek, noch in ihren Aufnahmen ist: {n}.",
+    "chkArtChanged": "Titel, deren Cover geändert wurde und weder auf diesem Gerät noch in der geteilten Bibliothek ist: {n}. Ihre Aufnahmen enthalten vielleicht das ältere Bild, daher wurde es nicht daraus genommen.",
     "chkWhyLong": "Zu lang, um auf diesem Gerät ganz gelesen zu werden, und stückweise ließ er sich nicht lesen (der Konverter, der das kann, ist vielleicht noch nicht auf diesem Gerät).",
     "chkWhyDecode": "Dieser Browser spielt ihn ab, konnte ihn aber nicht decodieren, um eine zu zeichnen.",
     "chkShowInLibrary": "In der Bibliothek zeigen",
@@ -18133,6 +18153,7 @@ const STRINGS = {
     "chkStepSaving": "正在检查资料库：正在保存…",
     "chkStepPlayable": "正在检查资料库：此设备能播放什么…",
     "chkStepSizes": "正在检查资料库：记录的大小，第 {done} 个，共 {total} 个…",
+    "chkStepArtwork": "正在检查资料库：资料库所说的封面，第 {done} 个，共 {total} 个…",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "37 Player 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -18142,6 +18163,9 @@ const STRINGS = {
     "endedElse": "浏览器不会说明页面为何结束：可能是崩溃了，也可能是设备断电了。",
     "chkMistyped": "实际类型与文件名不符的文件（表格的类型现在显示其真实类型）：{n}。",
     "chkSized": "记录的大小与文件不符的曲目，现已更正：{n}。",
+    "chkArtFound": "从录音中重新读取的封面：{n}。资料库说这些曲目有图片，但它既不在本设备上，也不在共享资料库中。",
+    "chkArtNone": "标记有封面、但封面不在本设备、共享资料库或录音中的曲目：{n}。",
+    "chkArtChanged": "封面曾被更改、且不在本设备或共享资料库中的曲目：{n}。它们的录音中可能是旧图片，所以没有从中读取。",
     "chkWhyLong": "太长，无法在此设备上一次读完，也无法分段读取（能做到的转换器可能还不在此设备上）。",
     "chkWhyDecode": "此浏览器能播放它，但无法解码以绘制波形。",
     "chkShowInLibrary": "在资料库中显示",
@@ -20346,6 +20370,7 @@ const STRINGS = {
     "chkStepSaving": "Đang kiểm tra thư viện: đang lưu…",
     "chkStepPlayable": "Đang kiểm tra thư viện: thiết bị này phát được gì…",
     "chkStepSizes": "Đang kiểm tra thư viện: kích thước đã ghi, {done} trên {total}…",
+    "chkStepArtwork": "Đang kiểm tra thư viện: ảnh bìa mà thư viện nói là có, {done} trên {total}…",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "37 Player đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -20355,6 +20380,9 @@ const STRINGS = {
     "endedElse": "Trình duyệt không cho biết vì sao một trang kết thúc: có thể nó bị lỗi, hoặc thiết bị bị mất điện.",
     "chkMistyped": "Tệp có loại khác với tên của chúng (cột Loại trong Bảng giờ cho thấy loại thật): {n}.",
     "chkSized": "Bản nhạc có kích thước đã ghi khác với tệp của nó, nay đã sửa: {n}.",
+    "chkArtFound": "Ảnh bìa đã đọc lại từ bản ghi âm: {n}. Thư viện nói các bản nhạc này có ảnh, nhưng ảnh không có trên thiết bị này hay trong thư viện chung.",
+    "chkArtNone": "Bản nhạc được đánh dấu có ảnh bìa nhưng ảnh không có trên thiết bị này, trong thư viện chung hay trong bản ghi âm: {n}.",
+    "chkArtChanged": "Bản nhạc có ảnh bìa đã đổi và không có trên thiết bị này hay trong thư viện chung: {n}. Bản ghi âm có thể chứa ảnh cũ, nên không lấy từ đó.",
     "chkWhyLong": "Quá dài để đọc một lần trên thiết bị này, và không đọc từng phần được (bộ chuyển đổi, vốn làm được, có thể chưa có trên thiết bị này).",
     "chkWhyDecode": "Trình duyệt này phát được, nhưng không giải mã được để vẽ.",
     "chkShowInLibrary": "Hiện trong thư viện",
@@ -22559,6 +22587,7 @@ const STRINGS = {
     "chkStepSaving": "Έλεγχος βιβλιοθήκης: αποθήκευση…",
     "chkStepPlayable": "Έλεγχος βιβλιοθήκης: τι μπορεί να παίξει αυτή η συσκευή…",
     "chkStepSizes": "Έλεγχος βιβλιοθήκης: τα καταγεγραμμένα μεγέθη, {done} από {total}…",
+    "chkStepArtwork": "Έλεγχος βιβλιοθήκης: εξώφυλλα που η βιβλιοθήκη λέει ότι υπάρχουν, {done} από {total}…",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το 37 Player έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -22568,6 +22597,9 @@ const STRINGS = {
     "endedElse": "Οι φυλλομετρητές δεν λένε γιατί τελείωσε μια σελίδα: μπορεί να κόλλησε ή η συσκευή να έμεινε χωρίς ρεύμα.",
     "chkMistyped": "Αρχεία άλλου είδους από αυτό που λένε τα ονόματά τους (ο Τύπος στον Πίνακα δείχνει τώρα τι είναι): {n}.",
     "chkSized": "Κομμάτια των οποίων το καταγεγραμμένο μέγεθος δεν ήταν του αρχείου τους, τώρα διορθωμένο: {n}.",
+    "chkArtFound": "Εξώφυλλα που διαβάστηκαν ξανά από τις ηχογραφήσεις: {n}. Η βιβλιοθήκη έλεγε ότι αυτά τα κομμάτια είχαν εικόνα, και δεν ήταν σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη.",
+    "chkArtNone": "Κομμάτια σημειωμένα με εξώφυλλο που δεν είναι σε αυτή τη συσκευή, στην κοινόχρηστη βιβλιοθήκη ή στις ηχογραφήσεις τους: {n}.",
+    "chkArtChanged": "Κομμάτια των οποίων το εξώφυλλο άλλαξε και δεν είναι σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη: {n}. Οι ηχογραφήσεις τους ίσως έχουν την παλιότερη εικόνα, γι' αυτό δεν πάρθηκε από εκεί.",
     "chkWhyLong": "Πολύ μεγάλο για να διαβαστεί ολόκληρο σε αυτή τη συσκευή, και δεν διαβάστηκε κομμάτι-κομμάτι (ο μετατροπέας, που μπορεί, ίσως δεν είναι ακόμη σε αυτή τη συσκευή).",
     "chkWhyDecode": "Αυτός ο browser το παίζει, αλλά δεν μπόρεσε να το αποκωδικοποιήσει για να τη σχεδιάσει.",
     "chkShowInLibrary": "Εμφάνιση στη βιβλιοθήκη",
@@ -24772,6 +24804,7 @@ const STRINGS = {
     "chkStepSaving": "Controllo della libreria: salvataggio…",
     "chkStepPlayable": "Controllo della libreria: cosa può riprodurre questo dispositivo…",
     "chkStepSizes": "Controllo della libreria: le dimensioni registrate, {done} di {total}…",
+    "chkStepArtwork": "Controllo della libreria: le copertine che la libreria dice di avere, {done} di {total}…",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "37 Player si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -24781,6 +24814,9 @@ const STRINGS = {
     "endedElse": "I browser non dicono perché una pagina è terminata: potrebbe essersi bloccata, o il dispositivo potrebbe essere rimasto senza corrente.",
     "chkMistyped": "File di un tipo diverso da quello che dicono i loro nomi (il Tipo della Tabella ora mostra cosa sono): {n}.",
     "chkSized": "Brani la cui dimensione registrata non era quella del loro file, ora corretta: {n}.",
+    "chkArtFound": "Copertine rilette dalle registrazioni: {n}. La libreria diceva che questi brani avevano un'immagine, e non era su questo dispositivo né nella libreria condivisa.",
+    "chkArtNone": "Brani segnati con una copertina che non è su questo dispositivo, nella libreria condivisa o nelle loro registrazioni: {n}.",
+    "chkArtChanged": "Brani la cui copertina è stata cambiata e non è su questo dispositivo né nella libreria condivisa: {n}. Le registrazioni potrebbero avere l'immagine precedente, quindi non è stata presa da lì.",
     "chkWhyLong": "Troppo lunga per leggerla intera su questo dispositivo, e non si è potuta leggere a pezzi (il convertitore, che può farlo, forse non è ancora su questo dispositivo).",
     "chkWhyDecode": "Questo browser la riproduce, ma non è riuscito a decodificarla per disegnarla.",
     "chkShowInLibrary": "Mostrale nella libreria",
@@ -43044,6 +43080,9 @@ async function whyNoWaveform(blob, a){
 //      agreed on 20 Nov 2026 (kr37: it "isn't sync-state aware"), and
 //      skips a track whose recording is still on its way, since the file
 //      here is then the old one (desktop/AUDIT-timing.md, 2.11 e).
+//   7. a track marked with artwork whose picture isn't here and isn't in
+//      the shared library has it read from its recording, if its artwork
+//      was never changed since its import (2.8.027).
 // Add new checks at the end. Progress in the status bar, with Stop. The
 // status names every stage, and the track and what's being done to it
 // (2.7.013; the audit's fix 22): "looking again at 3 of 40: Long Life
@@ -43057,7 +43096,7 @@ async function checkLibrary(){
   const stop = ()=>{ stopped = true; };
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress(text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0};
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
     step(t("chkStepDates"));
@@ -43103,6 +43142,42 @@ async function checkLibrary(){
       if(tr && size && tr.fileSize !== size && pend.audio[tr.id] === undefined){ tr.fileSize = size; out.sized++; }
     }
     if(out.sized) await saving();
+    // 7. Artwork the library says is there, with no picture here and none
+    // coming (2.8.027): read from the recording's tags, as an import took it.
+    // kr37's test library on Google Drive had 188 tracks marked with
+    // artwork that never reached the shared library (their importer, "Rz
+    // HP", most likely closed before sending it), so a device without them
+    // waited for them for ever, and his Safari logged "sending 188 files"
+    // every round (2.8.026's line, 3 Dec 2026). kr37 chose this narrow case
+    // over reading every track without artwork from its file, since Check
+    // library otherwise never reads artwork from the files (an edit may not
+    // be written into them): "Yes, go ahead". Only artwork never changed
+    // since its import (version 0) is taken; a changed one is counted, as
+    // its recording may hold the older picture. The picture saved here gets
+    // a new version (idbPut), so a shared library sends it to every device.
+    const artHere = new Set(await libStore.keys("artwork").catch(()=> []));
+    const audHere = new Set(await storedAudioIds().catch(()=> []));
+    let sharedArt = null;
+    if(sharedConfig()){
+      try{ const r = await sharedFetch(sharedConfig(), {op: "list"}); if(r.ok) sharedArt = new Set((await r.json()).artwork || []); }catch(err){}
+    }
+    const artIds = (!sharedConfig() || sharedArt) ? root.library.filter(tr=> tr.hasArtwork && !artHere.has(tr.id) && audHere.has(tr.id) && pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)
+      && !(sharedArt && sharedArt.has(sharedArtName(tr)))).map(tr=> tr.id) : [];
+    for(let i = 0; i < artIds.length; i++){
+      step(t("chkStepArtwork", {done: i + 1, total: artIds.length}));
+      const tr = findLibraryTrack(artIds[i]);
+      if(!tr || !tr.hasArtwork) continue;
+      if(sharedRev(tr.artRev) !== "0"){ out.artChanged++; continue; }
+      let rec = null; try{ rec = await idbGet("audio", tr.id); }catch(err){}
+      if(!rec || !rec.blob) continue;
+      let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
+      if(!(tags && tags.artwork)){ out.artNone++; continue; }
+      await idbPut("artwork", {id: tr.id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+      if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
+      out.artFound++;
+      if(out.artFound % 25 === 0) await saving();
+    }
+    if(out.artFound) await saving();
     await idbPut("state", {key: "checkLibrary", value: {at: Date.now(), version: 1}}).catch(()=>{});
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
@@ -43121,6 +43196,9 @@ async function checkLibrary(){
   if(out.mistyped) lines.push(t("chkMistyped", {n: out.mistyped}));
   if(out.cantHere) lines.push(t("chkCantPlayHere", {n: out.cantHere, kinds: out.cantHereKinds.join(", ")}));
   if(out.sized) lines.push(t("chkSized", {n: out.sized}));
+  if(out.artFound) lines.push(t("chkArtFound", {n: out.artFound}));
+  if(out.artNone) lines.push(t("chkArtNone", {n: out.artNone}));
+  if(out.artChanged) lines.push(t("chkArtChanged", {n: out.artChanged}));
   if(!lines.length) lines.push(t("chkNothing"));
   // The tracks still without a waveform, by name, with their format, length
   // and why (1.4.108), and a way to find them.

@@ -401,8 +401,13 @@ Settings → Library cleanup, in order:
   stand-in or failed loudness never replacing a real one; (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
-  Convert them now. It never touches names, artists, albums, artwork or
-  track numbers. The status names the stage, the track and the task;
+  Convert them now; (6) the size check (below); (7) a track marked with
+  artwork whose picture isn't here and isn't in the shared library gets
+  the one in its recording's tags, if its artwork was never changed since
+  its import (version 0; a changed one is counted, since the file may hold
+  the older picture), saved under a new version so a shared library sends
+  it (2.8.027). Otherwise it never touches names, artists, albums, artwork
+  or track numbers. The status names the stage, the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
   2.6-2.7 · 2.7.013]
@@ -587,7 +592,12 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   run them all the time"): a repair lives in Check library or Library
   cleanup, runs when asked, and says what it found. Check library never
   re-reads names or artwork from the files: edits are already written into
-  them, and re-reading would undo edits in formats with no writer.
+  them, and re-reading would undo edits in formats with no writer. One
+  exception (kr37, 3 Dec 2026, choosing it over reading every track
+  without artwork): artwork the library says is there, that no device can
+  supply and that was never changed since its import, is read from the
+  recording (step 7). kr37 sees Check library one day split into separate
+  checks, each with its own button.
   [2.5 · 20 Nov, "kr37's rule for repairs"; 1.x · 1.4.103]
 - **Edit Playlists' imports stay questionless** (kr37, 7 Nov 2026): every
   obstacle to making a playlist is removed there. [2.0-2.4 · 2.0.004]
