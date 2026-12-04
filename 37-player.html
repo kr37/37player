@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.023">
+<meta name="app-version" content="2.8.024">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -50981,6 +50981,7 @@ async function driveVersionFile(cfg, lib, v){
 function driveEarliest(a, b){ return (Date.parse(a.createdTime) - Date.parse(b.createdTime)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
 // Files by name in one of the library's file folders, as of the last list.
 const driveNames = new Map(); // folderId → Map(name → {id, size})
+const GDRIVE_PEAKS_AT_ONCE = 6; // waveforms asked of Drive at once (2.8.024)
 async function driveFindFile(cfg, folder, name){
   const known = driveNames.get(folder);
   if(known && known.has(name)) return known.get(name);
@@ -51260,14 +51261,25 @@ async function driveFetch(cfg, params, init){
     const range = init.headers && (init.headers.Range || init.headers.range);
     return driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(f.id) + "?alt=media", range ? {headers: {Range: range}} : {});
   }
+  // Each waveform is a file of its own here (found by name, then read), so
+  // several are asked for at once (2.8.024): one after another, 60 took
+  // 24.3 s in Safari (report 2026-12-04-044650-50a5d1). One that can't be
+  // had is left out, as a missing one is; it's made here when its
+  // recording arrives (sharedQueuePeaks).
   if(op === "peaks" && method === "POST"){
     const names = (JSON.parse(typeof init.body === "string" ? init.body : await new Blob([init.body]).text()).names || []);
     const out = {};
-    for(const n of names){
-      const f = await driveFindFile(cfg, lib.peaks, n);
-      if(!f) continue;
-      try{ out[n] = await (await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(f.id) + "?alt=media")).json(); }catch(err){}
-    }
+    let next = 0;
+    const worker = async ()=>{
+      while(next < names.length){
+        const n = names[next++];
+        try{
+          const f = await driveFindFile(cfg, lib.peaks, n);
+          if(f) out[n] = await (await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(f.id) + "?alt=media")).json();
+        }catch(err){}
+      }
+    };
+    await Promise.all(Array.from({length: Math.min(GDRIVE_PEAKS_AT_ONCE, names.length)}, worker));
     return driveResponse(out);
   }
   // Devices' logs (1.4.137), in a "logs" folder made the first time one is

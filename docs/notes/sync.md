@@ -404,8 +404,9 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   (`sharedApplyDoc`'s parts: comparing, the waveforms fetched, Undo, the
   library saved…), since kr37 saw "Synchronizing…" for over a minute,
   40 s of it bringing it here, in Safari. Nearly all of that was the new
-  tracks' waveforms (60 in 24.3 s of 24.8, during a catch-up), so a
-  Choose now closes once its playlists are here and they come just after
+  tracks' waveforms (60 in 24.3 s of 24.8, a Google Drive library, where
+  they came one file at a time: google-drive.md), so a Choose now closes
+  once its playlists are here and they come just after
   (`sharedPeaksLater`); an ordinary sync still fetches them in its round.
   A slow waveform answer is logged with the wait for the server and the
   answer's size (`sharedFetchPeaks`). [2.8 · 2.8.020, 2.8.022, 2.8.023]

@@ -79,7 +79,9 @@ A change here can reach these; read the other file's part first.
   (`<id>.<rev>`). Names are looked up once and remembered (`driveFindFile`,
   `driveNames`, filled by each `list`); of two files with one name, the
   earliest counts (`driveEarliest`). A stand-in waveform is found by its
-  size (3601 bytes) and then read.
+  size (3601 bytes) and then read. Each waveform is a file of its own, so
+  a request for many asks Drive for 6 at once (`GDRIVE_PEAKS_AT_ONCE`):
+  one after another, 60 took 24.3 s in Safari. [2.8 · 2.8.024]
 - **No "latest" file, on purpose:** the version is the highest-numbered
   file in `state` as Drive lists it (`driveLatest`). Drive can't make two
   writes one, so the listing is the truth. [2.5 · 2.5.043]
