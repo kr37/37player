@@ -46,7 +46,7 @@ when it finishes, and brings the rest up to date.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** ("Cleanup 9d" finished, 4 Dec).
+- **In progress:** a stuck start's way out ("The Pixel's libraries out of reach", fixes 2–4), on `dev`: the start's folder check, "Storage isn't responding", switching library (4 Dec).
 
 ## Next
 
