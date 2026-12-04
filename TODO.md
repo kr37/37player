@@ -32,10 +32,6 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
   2.8.018; 3 Dec) are on the Releases page; 37player.com's home page
   offers 96m (kr37, 1 Dec).
-- **In progress:** 2.8.025 on `dev`: a playlist brought by What's on
-  this device lands at the bottom there, and the next sync sends that as
-  a reorder, changing the shared library's order for every device (kr37's
-  Safari, 3 Dec). Touches sync.md. (3 Dec)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
   2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
@@ -44,7 +40,7 @@ when it finishes, and brings the rest up to date.
   a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
   fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
   the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
-  waveforms; 2.8.024, Drive's waveforms 6 at a time (3 Dec); no pull
+  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order (3 Dec); no pull
   request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
@@ -78,6 +74,9 @@ Agreed work. kr37 orders and numbers these.
   new tracks' waveforms appear a little later (on Drive, 6 at a time: the
   sync log's "N waveforms took N s" line, if over 3 s, says how long).
   [2.8 · 2.8.020, 2.8.023, 2.8.024]
+- To try, Safari (2.8.025): select a playlist in What's on this device:
+  it lands where the shared library has it, and the full devices' order
+  doesn't change. [2.8 · 2.8.025]
 - To try, Safari (2.8.016): skip to tracks still arriving; each plays.
   If the log says "wouldn't load … read again", send feedback: its sizes
   say why. [2.8 · 2.8.016]

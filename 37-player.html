@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.024">
+<meta name="app-version" content="2.8.025">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -50124,11 +50124,30 @@ function syncApplyReview(base, local, remote, choices){
   // Order inside each folder: from the side chosen for that folder's order
   // row, otherwise each document's own.
   const bo = syncChildOrders(bn), lo = syncChildOrders(ln), ro = syncChildOrders(rn);
+  // Here, a folder or playlist this device didn't have goes where the shared
+  // library has it among the ones it has here, after the nearest one before
+  // it there (2.8.025): taken from this device's own order, which doesn't
+  // list it, it went last; on a device holding only part of the library,
+  // the next sync then sent that as a reorder (syncMergePartial's shared
+  // numbering), and the shared library's order changed for every device
+  // (kr37's Safari, 3 Dec 2026: "they've been landing at the bottom of the
+  // organizer list, and so they've lost their correct order").
+  const withNew = (own, theirs)=>{
+    const out = own.slice(), have = new Set(own);
+    theirs.forEach((id, i)=>{
+      if(have.has(id)) return;
+      let at = 0;
+      for(let j = i - 1; j >= 0; j--){ const k = out.indexOf(theirs[j]); if(k >= 0){ at = k + 1; break; } }
+      out.splice(at, 0, id); have.add(id);
+    });
+    return out;
+  };
   const orderFor = (k, p)=>{
     const row = byKey.get("o:" + p), c = row ? choices[row.key] : null;
     if(c === "send") return lo.get(p) || [];
     if(c === "take") return ro.get(p) || [];
-    return (k === "s" ? ro : k === "l" ? lo : (row ? bo : ro)).get(p) || [];
+    if(k === "l") return withNew(lo.get(p) || [], ro.get(p) || []);
+    return (k === "s" ? ro : (row ? bo : ro)).get(p) || [];
   };
   ["s", "l", "b"].forEach(k=>{
     const groups = syncChildOrders(N[k]);

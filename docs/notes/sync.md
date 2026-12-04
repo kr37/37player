@@ -393,7 +393,11 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   comes with a selected playlist shows selected, "comes with a playlist".
   Apply (`sharedApplySelection`) runs the review's steps
   (`syncReviewRows`, `syncClassifyPartial`, `syncApplyDependencies`,
-  `syncApplyReview`), so the engine is the same. Clearing something on a
+  `syncApplyReview`), so the engine is the same. What comes is placed by
+  the shared library's order, after the nearest thing before it that's
+  here (`syncApplyReview`'s `withNew`; before 2.8.025 it went to the
+  bottom, and the next sync sent that as a reorder, changing the shared
+  library's order for every device: kr37's Safari, 3 Dec 2026). Clearing something on a
   device holding everything switches it to partial, after asking. The
   tracks chosen whose recordings aren't here are listed to fetch in the
   same save, so they show as on their way at once (before 2.8.020, one
