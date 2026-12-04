@@ -40,16 +40,13 @@ when it finishes, and brings the rest up to date.
   a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
   fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
   the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
-  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec); no pull
-  request opened yet.
+  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec);
+  2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec); no
+  pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** "Cleanup 9d" (4 Dec): the timing audit's fixes 2,
-  3, 4, 7 and 8, one page version each, on `dev`. Touches receiving
-  (`sharedReceivePending`'s retry, the look on disk), the playback log,
-  Send feedback and `feedback.php`, the backup indicator, Review changes
-  and Choose what to sync.
+- **No other conversation is working** ("Cleanup 9d" finished, 4 Dec).
 
 ## Next
 
@@ -59,19 +56,25 @@ Agreed work. kr37 orders and numbers these.
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
   desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
-  (2.8.013), 6 (2.8.014), 2 Dec. **Still to build, in its order,** one
-  version each: 2 the receiving pass stops asking every 30 s for ever; 3 a
-  record of slow presses and a busy page; 4 Send feedback's wait shortened
-  behind the same dialog (and feedback.php, which kr37 deploys; its (b)
-  is a named hold like "picker", the audit's 2.18); 7 and 8;
-  then the careful ones, 9 (a sync round ends early) and 10 (the start
-  watchdog), after 3 has brought numbers from his devices; 11 to 15.
+  (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
+  7 (2.8.031), 8 (2.8.032), 4 Dec. **Still to build, in its order,** one
+  version each: the careful ones, 9 (a sync round ends early) and 10 (the
+  start watchdog), after 3 has brought numbers from his devices (a few
+  days' use, then a report from the iPad and the MacBook); 11 to 15.
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
+
+- To do: deploy `feedback.php` (2.8.030: it answers once a report is
+  kept, then mails and files it). The page works with the old one too.
+  [2.8 · 2.8.030]
+- To try, after a few days of use (2.8.029): send feedback from the iPad
+  and the MacBook with the playback log; lines starting "a press of" or
+  "the page was busy" are the numbers the audit's fixes 9 and 10 wait
+  for. None at all is a result too. [2.8 · 2.8.029]
 
 - To try, Safari (2.8.027): Settings → Library cleanup → Check library.
   Its summary says "Artwork read again from the recordings: 188" or so;
@@ -128,6 +131,10 @@ Agreed work. kr37 orders and numbers these.
   the library is gone from Drive (or in its trash), and offer Leave. Report
   2026-10-31-223227; still so in 2.8.011. [1.x · 1.4.148;
   docs/notes/google-drive.md]
+- "Tick" wording still in two strings: What's on this device's
+  `chooseIntroAll` ("Untick anything you'd rather keep off it") and the
+  join's `joinPartialHint` ("Unticked, …"), against the rule in NOTES.md.
+  Found 4 Dec. [docs/notes/screens.md]
 - A stale comment above `GDRIVE_API`: "Sign-in is Google's code flow in a
   popup"; it has been a redirect through token.php since 1.4.009 (and in
   the person's browser in the desktop app). Found 30 Nov.

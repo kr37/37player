@@ -831,6 +831,23 @@ are from that run.)
 | The same, the library kept as files | 579 ms, 235 ms; ×4 2,692 ms, 1,147 ms | 434 ms, 143 ms; ×4 1,608 ms, 683 ms |
 | Left alone in a shared library, kept as files: busy each minute | 2.31 s | 1.81 s |
 
+Run again on 4 Dec after 2.8.032 (fixes 2, 3, 4, 7 and 8), the same
+computer:
+
+| | Before | After 2.8.032 |
+|---|---|---|
+| A receiving pass with nothing it can fetch, the library kept as files: took, the main thread busy | 1.3 s, 0.35 to 0.4 s (2.8.011, the audit's 2.2) | 153 ms, 47 ms; ×4 519 ms, 175 ms (each track looked for on disk once) |
+| `updateBackupIndicator()` in a shared library | 12 to 16 ms; ×4 50 to 95 ms (2.8.011, the audit's 2.5) | 1 ms; ×4 2 ms |
+| Left alone in a shared library, kept as files: busy each minute | 1.81 s (2.8.014, above) | 0.74 s |
+| The same, the library in IndexedDB | 0.5 to 0.6 s (2.8.011, the audit's 1.1) | 0.41 s |
+| The busy watch (fix 3), on its own | none | 60 runs a minute, 7 to 13 ms of work a minute |
+
+The run's idle stretches come within ten minutes of joining, so they show
+the receiving pass every 30 s (6 to 8 requests a minute); after ten quiet
+minutes it comes every 3 minutes (fix 2), which the run doesn't reach
+(tests/receivepace.js checks it). A sync round that finds nothing new is
+unchanged (fix 9's).
+
 The single call "the library record read again" in the run is the measuring
 script reading the record itself, so it doesn't change: what 5 a changed is
 that the start no longer makes that read (nothing needs it nearly always),
@@ -858,7 +875,8 @@ and reads only the revision in a library kept as files.
 Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
 those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
-above), and finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking).
+above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking), and
+2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec).
 
 | # | Decision | Date |
 |---|---|---|
