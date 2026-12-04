@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.020">
+<meta name="app-version" content="2.8.021">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52471,6 +52471,14 @@ async function sharedApplyDoc(doc, cfg){
   if(asStep) undoNoteSaved();
   if(doc.policy) root.formatPolicy = syncClone(doc.policy); // the shared library's format settings
   root.backupKeepers = doc.keepers ? syncClone(doc.keepers) : null; // which devices back it up
+  // The list of tracks with no recording here is the last round's: one that
+  // has arrived since isn't "a different recording", to be fetched again
+  // (2.8.021; report 2026-12-04-040740-93ce86, Safari: a Choose at 9:05:40
+  // listed 20 recordings received a minute before, and they came twice).
+  // Only arrivals are taken off, so an import's grace of a round stays.
+  if(sharedAudioAbsent.size){
+    try{ const have = new Set(await storedAudioIds()); for(const id of [...sharedAudioAbsent]) if(have.has(id)) sharedAudioAbsent.delete(id); }catch(err){}
+  }
   const localById = new Map(root.library.map(t=> [t.id, t]));
   const pending = await sharedLoadPending();
   const needPeaks = [];

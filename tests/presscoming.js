@@ -11,7 +11,8 @@
 //   when pressed for;
 // - a track with no recording here, not yet on the list to fetch: a press
 //   puts it there and fetches it, and Choose what's on this device puts it
-//   there at once, its log line timed (2.8.020).
+//   there at once, its log line timed (2.8.020); one that arrived after the
+//   last round's list isn't listed to fetch again (2.8.021).
 //   node presscoming.js "$(./new-library.sh)"   (needs ./serve.sh)
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -135,6 +136,14 @@ const release = net=>{ net.mode = 'pass'; net.held.splice(0).forEach(r=>{ try{ r
   const chose = (await syncLines(/chose what's on this device/)).pop() || '';
   ok(/in [\d.]+ s: reading the shared library [\d.]+ s, working out what changes [\d.]+ s.*bringing it here [\d.]+ s, noting what's been seen [\d.]+ s\b/.test(chose), 'the log says how long each part took: ' + chose.replace(/^.*?(AM|PM)  /, ''));
   release(netB);
+  await B.evaluate(()=> window.__dbg3.sync());
+  for(let k = 0; k < 75; k++){ if((await B.evaluate(()=> window.__press.stored())).includes(pl.ref2) && !(await B.evaluate((id)=> window.__press.listed(id), pl.ref2))) break; await sleep(200); }
+
+  // 7. A recording that arrived after the last round's list was made: a sync that brings changes doesn't list it to fetch again (2.8.021; report 2026-12-04-040740-93ce86: 20 received twice)
+  ok((await B.evaluate(()=> window.__press.stored())).includes(pl.ref2) && !(await B.evaluate((id)=> window.__press.listed(id), pl.ref2)), 'its recording is here, not listed');
+  await B.evaluate((id)=> window.__press.stale(id), pl.ref2);
+  await B.evaluate(()=> window.__press.applyHere());
+  ok(!(await B.evaluate((id)=> window.__press.listed(id), pl.ref2)), 'the last round\'s list said it had none, but it isn\'t listed to fetch again');
   console.log(fails ? fails+' FAILED' : 'ALL OK');
   await b.close();
 })().catch(e=>{ console.error('ERR', e); process.exit(1); });

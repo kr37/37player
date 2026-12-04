@@ -229,4 +229,6 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   drop: async (id)=>{ delete objectUrlCache[id]; await idbDelete("audio", id); const p = await sharedLoadPending(); delete p.audio[id]; await sharedSavePending(); sharedAudioAbsent.delete(id); },
   listed: async (id)=> (await sharedLoadPending()).audio[id] !== undefined,
   applyChoose: ()=> sharedApplySelection(chooseState.ticked), // Choose's Apply, unchanged (the button waits for a change)
-  stored: ()=> storedAudioIds()};
+  stored: ()=> storedAudioIds(),
+  stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
+  applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};

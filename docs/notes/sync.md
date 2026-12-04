@@ -284,7 +284,11 @@ Comparing each with the base says who changed what.
   running, since an import stores the recording a moment after the
   track). A press on a track with no recording here that isn't listed yet
   lists it and fetches it (`sharedTrackComing`), if the version last
-  synced has the same recording. [2.0-2.4 · 2.2.018; 2.8 · 2.8.020]
+  synced has the same recording. Bringing a version here
+  (`sharedApplyDoc`) first takes off that list whatever has arrived since
+  the round made it, or a recording received meanwhile counts as a
+  different one and is fetched again (20 twice in a Choose, report
+  2026-12-04-040740-93ce86). [2.0-2.4 · 2.2.018; 2.8 · 2.8.020, 2.8.021]
 - **Recordings already here are used again:** a folder library first looks
   in its folder for each recording, by ID or by readable path, at exactly
   the size wanted, and links what it finds (`sharedLinkKeptRecordings`);
