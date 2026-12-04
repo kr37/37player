@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.028">
+<meta name="app-version" content="2.8.029">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -28769,10 +28769,10 @@ function renderPlayer(){
       row.addEventListener("dblclick",(e)=>{
         if(rowClickTimer){ clearTimeout(rowClickTimer); rowClickTimer=null; }
         pendingRowSelect = null;
-        playItem(it.id);
+        pressTimed(e, "a row", "playing", ()=> playItem(it.id));
       });
       if(showPlayIcon){
-        row.querySelector(".row-play-icon").addEventListener("click",(e)=>{ e.stopPropagation(); activateSelectionOrToggle(); });
+        row.querySelector(".row-play-icon").addEventListener("click",(e)=>{ e.stopPropagation(); const on = silenceState.active || (!!currentItemId && !audioEl.paused); const other = selectedItemId && selectedItemId !== currentItemId; pressTimed(e, "a row's ▶", other || !on ? "playing" : "paused", activateSelectionOrToggle); });
       }
       addDrag(row, browsedPl.items, it.id);
       listWrap.appendChild(row);
@@ -28842,13 +28842,14 @@ function renderPlayer(){
     }
   }
 
-  document.getElementById("btnPrev")?.addEventListener("click", ()=> userSkip(-1));
-  document.getElementById("btnNext")?.addEventListener("click", ()=> userSkip(1));
+  const skipUntil = ()=> silenceState.active || (!audioEl.paused && !audioEl.ended) ? "playing" : "done";
+  document.getElementById("btnPrev")?.addEventListener("click", (e)=> pressTimed(e, "Previous", skipUntil(), ()=> userSkip(-1)));
+  document.getElementById("btnNext")?.addEventListener("click", (e)=> pressTimed(e, "Next", skipUntil(), ()=> userSkip(1)));
 
   if(isStopped){
     document.getElementById("btnContinue").addEventListener("click", continueAfterStop);
   } else if(curItem){
-    document.getElementById("btnPlay").addEventListener("click", togglePlay);
+    document.getElementById("btnPlay").addEventListener("click", (e)=>{ const on = silenceState.active || (!!currentItemId && !audioEl.paused); pressTimed(e, on ? "Pause" : "Play", on ? "paused" : "playing", togglePlay); });
     document.getElementById("volSlider").addEventListener("input",(e)=>{ setMainVolume(parseFloat(e.target.value)); });
     // The speaker icons at each end step the volume 10% at a time.
     const stepVolume = (delta)=>{
@@ -41446,6 +41447,110 @@ audioEl.addEventListener("pause", ()=>{
   audioEl.play().then(()=> playLog("resumed"), err=> { playLog("couldn't resume: " + (err && err.name)); endPlayBridge("resume refused"); });
 });
 audioEl.addEventListener("playing", ()=>{ if(playBridge) setTimeout(()=>{ if(!audioEl.paused) endPlayBridge("next track playing"); }, 1000); });
+
+/* The record of slow presses and a busy page (2.8.029; the timing audit's
+   fix 3, finding 2.9). The desktop app's shell notes when its window didn't
+   respond; a browser has nothing of the kind, so an iPad's or a phone's
+   report couldn't show that Play was pressed and took 20 seconds, or that
+   the page was busy. Two lines for the playback log, written only when
+   something was slow, so an ordinary day adds nothing:
+   - A press of Play, Pause, Next, Previous or a row (pressTimed): from the
+     press itself (the event's own time, so a page too busy to see it is
+     counted) until it takes effect: the player playing, or pausing, the
+     next item queued, or a dialog saying why not. Over PRESS_SLOW_MS, a
+     line: how long, how long before 37 Player saw it, and what was under
+     way (pageBusyWhat). One not done in PRESS_GIVE_UP_MS is logged as such
+     and dropped; a second press ends the first.
+   - The busy watch (busyWatchTick): once a second while the window is on
+     screen, a timer that notes how late it ran. Over BUSY_LATE_MS late, the
+     page's thread was held that long; a line says so, with what was under
+     way, at most one a minute (the others counted into it, the longest
+     named). Over BUSY_IGNORE_MS late is the computer asleep, not counted.
+   Neither changes what happens; they're there to bring numbers from kr37's
+   devices (WebKit) before the audit's careful fixes 9 and 10. */
+const PRESS_SLOW_MS = 1000, PRESS_GIVE_UP_MS = 30000;
+const BUSY_WATCH_MS = 1000, BUSY_LATE_MS = 1000, BUSY_IGNORE_MS = 120000, BUSY_LOG_EVERY_MS = 60000;
+let pressTiming = null;
+// What's under way, in a few words, for the log.
+function pageBusyWhat(){
+  const parts = [];
+  try{
+    if(saveAsked.length) parts.push("saving (" + saveWaitingOn() + ")");
+    if(sharedSyncRunning) parts.push("a sync round");
+    if(sharedDownloading) parts.push("a receiving pass");
+    const tr = sharedStatus.transfer;
+    if(tr) parts.push((tr.kind === "down" ? "receiving" : "sending") + " files" + (tr.total ? " (" + (tr.done || 0) + " of " + tr.total + ")" : ""));
+    for(const o of activeOps.values()) if(o && o.text) parts.push(String(o.text).replace(/\s+/g, " ").slice(0, 80));
+    if(currentItemId && !audioEl.paused) parts.push("playing");
+    if(document.hidden) parts.push("not on screen");
+  }catch(err){}
+  return parts.length ? [...new Set(parts)].join("; ") : "nothing named";
+}
+// The press's own time, as performance.now() counts (older WebKit gives the
+// clock's time instead).
+function pressEventAt(e){
+  const now = performance.now(), ts = e && e.timeStamp;
+  if(!(ts > 0)) return now;
+  return Math.min(now, ts > 1e12 ? now - (Date.now() - ts) : ts);
+}
+// until: "playing" (the player plays, or the item isn't a track), "paused",
+// or "done" (when fn's work has finished). A dialog shown ends it too.
+function pressTimed(e, what, until, fn){
+  const seen = performance.now(), pt = {what, until, at: pressEventAt(e), seen, busy: ""};
+  if(pressTiming) pressTimingEnd("another press came first");
+  pressTiming = pt;
+  if(seen - pt.at > PRESS_SLOW_MS) pt.busy = pageBusyWhat();
+  pt.timer = setTimeout(()=> pressTimingEnd("not done after " + Math.round(PRESS_GIVE_UP_MS / 1000) + " s"), PRESS_GIVE_UP_MS);
+  let r;
+  try{ r = fn(); }
+  finally{ Promise.resolve(r).then(()=> pressAfter(pt), ()=> pressAfter(pt)); }
+  return r;
+}
+function pressAfter(pt){
+  if(pressTiming !== pt) return;
+  const ctx = currentItemId ? findItemContext(currentItemId) : null;
+  if(pt.until === "done") return pressTimingEnd("done");
+  if(pt.until === "paused"){ if(audioEl.paused || !(ctx && ctx.item.kind === "track")) pressTimingEnd("paused"); return; }
+  if(!(ctx && ctx.item.kind === "track")) return pressTimingEnd(ctx ? ctx.item.kind + " started" : "nothing to play");
+  if(!audioEl.paused && audioEl.readyState >= 3) pressTimingEnd("playing");
+}
+function pressTimingEnd(how){
+  const pt = pressTiming;
+  if(!pt) return;
+  pressTiming = null;
+  clearTimeout(pt.timer);
+  const took = performance.now() - pt.at;
+  if(took <= PRESS_SLOW_MS) return;
+  const late = pt.seen - pt.at;
+  playLog("a press of " + pt.what + " took " + (took / 1000).toFixed(1) + " s (" + how + ")"
+    + (late > 100 ? "; 37 Player saw it " + (late / 1000).toFixed(1) + " s after the press" + (pt.busy ? ", under way: " + pt.busy : "") : "")
+    + "; under way now: " + pageBusyWhat());
+}
+audioEl.addEventListener("playing", ()=>{ if(pressTiming && pressTiming.until === "playing") pressTimingEnd("playing"); });
+audioEl.addEventListener("pause", ()=>{ if(pressTiming && pressTiming.until === "paused") pressTimingEnd("paused"); });
+const busyWatch = {timer: null, due: 0, at: 0, n: 0, worst: 0, worstWhat: ""};
+function busyWatchArm(){
+  clearTimeout(busyWatch.timer); busyWatch.timer = null;
+  if(document.hidden) return;
+  busyWatch.due = performance.now() + BUSY_WATCH_MS;
+  busyWatch.timer = setTimeout(busyWatchTick, BUSY_WATCH_MS);
+}
+function busyWatchTick(){
+  busyWatch.timer = null;
+  const late = performance.now() - busyWatch.due;
+  if(late > BUSY_LATE_MS && late < BUSY_IGNORE_MS){
+    busyWatch.n++;
+    if(late > busyWatch.worst){ busyWatch.worst = late; busyWatch.worstWhat = pageBusyWhat(); }
+  }
+  if(busyWatch.n && Date.now() - busyWatch.at > BUSY_LOG_EVERY_MS){
+    playLog("the page was busy for " + (busyWatch.worst / 1000).toFixed(1) + " s (a once-a-second watch ran that late; under way: " + busyWatch.worstWhat + ")"
+      + (busyWatch.n > 1 ? "; " + busyWatch.n + " times over " + (BUSY_LATE_MS / 1000) + " s since the last line" : ""));
+    busyWatch.at = Date.now(); busyWatch.n = 0; busyWatch.worst = 0; busyWatch.worstWhat = "";
+  }
+  busyWatchArm();
+}
+document.addEventListener("visibilitychange", busyWatchArm);
+busyWatchArm();
 function updateMediaSessionPosition(){
   if("mediaSession" in navigator && audioEl.duration && isFinite(audioEl.duration)){
     try{ navigator.mediaSession.setPositionState({ duration:audioEl.duration, playbackRate:audioEl.playbackRate||1, position:Math.min(audioEl.duration, audioEl.currentTime) }); }catch(e){}
@@ -42590,6 +42695,7 @@ function openModal(html, extraClass){
   if(fresh) modalBody.scrollTop = 0;
   backdrop.classList.add("show");
   modalBody.querySelectorAll("[data-close]").forEach(b=> b.addEventListener("click", closeModal));
+  try{ if(pressTiming) pressTimingEnd("a dialog"); }catch(err){} // (before the press record's own line has run, at the start)
 }
 // Phones: no address/card/password suggestions over the keyboard — nothing
 // typed in 37 Player is any of those (Chrome adds its bar of key, card and

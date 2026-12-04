@@ -42,9 +42,10 @@ A change here can reach these; read the other file's part first.
   lock screen and the sound engine are described there; the log itself is
   here.
 - **Screens** (screens.md): the playback log gets a line for a slow
-  background redraw (`REDRAW_SLOW_MS`), the start's timings ("started: the
-  page ran …") and the status bar's jobs at an unexpected end
-  (`endWatchNote`). The feedback form is a dialog like any other.
+  background redraw (`REDRAW_SLOW_MS`), a slow press and a busy page
+  (`pressTimed`, `busyWatchTick`: Play, Pause, Next, Previous and a row's
+  buttons are wrapped), the start's timings ("started: the page ran …")
+  and the status bar's jobs at an unexpected end (`endWatchNote`). The feedback form is a dialog like any other.
 - **Platforms** (platforms.md): the engines workflow's WebKit is Linux's,
   playing through GStreamer, not Apple's. An iPad, a Mac's Safari, the Mac
   app and the Linux app are tried by hand.
@@ -299,6 +300,22 @@ said otherwise.
   save is doing (`saveStep`) and, in the desktop app, the oldest call to
   the shell not yet answered (`desktopCallsUnderWay`); the top bar shows
   Still saving. Never given up. [2.6-2.7 · 2.7.002]
+- **A slow press and a busy page** (2.8.029; the timing audit's fix 3,
+  finding 2.9: a browser had nothing like the shell's "didn't respond", so
+  an iPad's report couldn't show Play taking 20 s). A press of Play,
+  Pause, Next, Previous, a row (double-click) or a row's ▶ is timed from
+  the event's own time to its taking effect (playing, paused, the next
+  item queued, or a dialog), and logged only over a second (`pressTimed`,
+  `pressTimingEnd`, `PRESS_SLOW_MS`): "a press of Next took 2.1 s
+  (playing); 37 Player saw it 1.6 s after the press, under way: …; under
+  way now: …". One not done in 30 s is logged so; a second press ends the
+  first. The busy watch (`busyWatchTick`), a 1 s timer only while on
+  screen, logs "the page was busy for N s" when it ran over a second late,
+  with what was under way (`pageBusyWhat`: a save and its step, a sync
+  round, a receiving pass, files moving, the status bar's jobs, playing),
+  at most a line a minute, counting the rest; over 2 minutes late is
+  taken for sleep. They're the numbers the audit's fixes 9 and 10 wait
+  for. The lock screen's buttons and keys aren't timed. [2.8 · 2.8.029]
 - **What this device can play,** at each start (`logPlayableFormats`, and
   the samples tried by `checkPlayableHere`). [2.5 · 2.5.058]
 - **The file pickers** (`pickFiles`, `pickLog`): "import: the picker for
@@ -492,6 +509,7 @@ names:
 - The notes: notes (sizes, the files named, every topic file's names still
   in the code, every history entry's Topics line). The page: names (no
   top-level name declared twice).
+- The record of slow presses and a busy page: presslog.
 - The logs: logs (Copy all, Share…, the header), sharedlogs (each device's
   logs in the shared library; Send feedback lists the others, none chosen),
   pageerrorlog, importlog.

@@ -236,3 +236,6 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
+// The record of slow presses and a busy page (presslog.js; 2.8.029)
+window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: performance.now() - ago}, what, until, fn), toggle: ()=> togglePlay(), skip: (d)=> userSkip(d),
+  pending: ()=> pressTiming && pressTiming.what, busyFlush: ()=>{ busyWatch.at = 0; }, busyWhat: ()=> pageBusyWhat(), watchOn: ()=> !!busyWatch.timer};
