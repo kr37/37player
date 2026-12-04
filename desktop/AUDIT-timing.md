@@ -821,6 +821,7 @@ are from that run.)
 | 3 The record: a slow press and a busy page, in the playback log | 2.8.029 | tests/presslog.js; the numbers come from kr37's devices |
 | 4 Send feedback: the server answers first; files wait as the "feedback" hold; a two-minute limit; "can take a minute" | 2.8.030 | tests/feedback.js: the answer in 0.1 s with mail taking 3 s; feedback.php waits for kr37 to deploy it |
 | 7 The indicator's fingerprint made once per change | 2.8.031 | tests/fpkept.js: ten updates with nothing changed make none |
+| 8 Review changes and What's on this device open at once | 2.8.032 | tests/rvopen.js: the page in about 150 ms with a round under way |
 
 | | Before | After |
 |---|---|---|

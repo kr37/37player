@@ -470,7 +470,10 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   (`syncReviewRows`, `syncDefaultChoice`, `syncApplyDependencies`,
   `syncApplyReview`). Automatic syncing waits while it's open. "Checking…"
   has Close at once and gives up after 90 s (`rvWithin`,
-  `RV_LOAD_LIMIT_MS`). [1.x · 1.4.145]
+  `RV_LOAD_LIMIT_MS`). Review changes and What's on this device show
+  their page at once, then wait up to 10 s for a sync round under way to
+  end (`rvAfterRound`; before 2.8.032 the wait came first, with nothing
+  shown: the timing audit's fix 8). [1.x · 1.4.145; 2.8 · 2.8.032]
 - Both switches, Keep syncing with the screen off, the sync log and the
   server's version are under a closed **More** in Settings → Shared
   library (`sharedMoreOpen`). On this device (Everything / Only what I
@@ -786,7 +789,7 @@ served and a new library, `new-library.sh`).
   doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
   rejoin, copied, carry.
-- Partial and review: part, choose, rev.
+- Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent.
 - Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,

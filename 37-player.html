@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.031">
+<meta name="app-version" content="2.8.032">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -55222,14 +55222,16 @@ async function sharedReviewLoad(keepChoices){
 async function openSharedReview(){
   if(!sharedConfig() || sharedReviewOpen()) return;
   closeSettingsPage(); closeHelpPage();
-  // Wait for a sync already under way, so the comparison is of settled states.
-  for(let i = 0; i < 40 && sharedSyncRunning; i++) await new Promise(r=> setTimeout(r, 250));
   const page = document.createElement("div");
   page.id = "reviewPage";
   page.className = "settings-page rv-page";
   placeOverlayPage(page, closeSharedReview);
   rvStartLoading(page, closeSharedReview);
   try{
+    // The page first, then the wait for a sync already under way, so the
+    // comparison is of settled states (2.8.032: the wait came first, up to
+    // 10 s with nothing shown; the timing audit's fix 8, finding 2.6).
+    if(!await rvAfterRound(page)) return;
     sharedReviewState = await rvWithin(sharedReviewLoad(null));
     if(document.getElementById("reviewPage") !== page) return; // closed while checking
     if(sharedReviewState.cfg.partial) sharedMarkSeen(sharedReviewState.rows);
@@ -55243,6 +55245,15 @@ async function openSharedReview(){
 // saying "Checking…" with no way out (iPad, 1.4.143, while 224 files were
 // coming: the page covered the whole screen and the check never finished).
 const RV_LOAD_LIMIT_MS = 90000;
+// Waits up to 10 s for a sync round under way to end; false if the page was
+// closed meanwhile.
+async function rvAfterRound(page){
+  for(let i = 0; i < 40 && sharedSyncRunning; i++){
+    await new Promise(r=> setTimeout(r, 250));
+    if(document.getElementById("reviewPage") !== page) return false;
+  }
+  return document.getElementById("reviewPage") === page;
+}
 function rvStartLoading(page, onClose){
   page.innerHTML = `<div class="rv-scroll" id="rvScroll"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div><div class="rv-foot" id="rvFoot"><button class="btn" type="button">${escapeHtmlText(t("closeBtn"))}</button></div>`;
   page.querySelector("#rvFoot button").addEventListener("click", onClose);
@@ -55562,13 +55573,13 @@ async function openSharedChoose(){
   const cfg = sharedConfig();
   if(!cfg || sharedReviewOpen()) return;
   closeSettingsPage(); closeHelpPage();
-  for(let i = 0; i < 40 && sharedSyncRunning; i++) await new Promise(r=> setTimeout(r, 250));
   const page = document.createElement("div");
   page.id = "reviewPage";
   page.className = "settings-page rv-page choose-page";
   placeOverlayPage(page, closeSharedChoose);
   rvStartLoading(page, closeSharedChoose);
   try{
+    if(!await rvAfterRound(page)) return; // the page first, then the wait (2.8.032)
     const remote = await rvWithin(sharedGetState(cfg));
     if(document.getElementById("reviewPage") !== page) return; // closed while checking
     const seen = await sharedLoadSeen();
