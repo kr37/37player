@@ -69,14 +69,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try, Safari (2.8.024): tick several more playlists in What's on this
-  device: it closes in a second or two, the playlists are there, and the
-  new tracks' waveforms appear a little later (on Drive, 6 at a time: the
-  sync log's "N waveforms took N s" line, if over 3 s, says how long).
-  [2.8 · 2.8.020, 2.8.023, 2.8.024]
-- To try, Safari (2.8.016): skip to tracks still arriving; each plays.
-  If the log says "wouldn't load … read again", send feedback: its sizes
-  say why. [2.8 · 2.8.016]
 - To try, Chrome: Find a library folder… on a folder whose library has the
   same ID as the browser's first library, when that one has tracks. It
   should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
@@ -104,6 +96,13 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- A device saying "sending 188 files" every round and sending none
+  (kr37's Safari, What's on this device, 3 Dec; report
+  2026-12-04-052822-f0b8a5, 66 at 8:35 PM, 188 from 9:04 PM): no
+  "sending “…”", no "can't send", then "everything here is in the shared
+  library". Most likely artwork marked as here that isn't stored here and
+  isn't in the shared library either (`sharedUploadFiles` passes over it
+  in silence). To find out. [2.8 · 2.8.025]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
