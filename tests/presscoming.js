@@ -8,7 +8,10 @@
 //   queued, and once here Play plays it;
 // - ⏭ while paused: queued and fetched first, no dialog, nothing plays;
 // - a download once marked as having closed 37 Player is fetched anyway
-//   when pressed for.
+//   when pressed for;
+// - a track with no recording here, not yet on the list to fetch: a press
+//   puts it there and fetches it, and Choose what's on this device puts it
+//   there at once, its log line timed (2.8.020).
 //   node presscoming.js "$(./new-library.sh)"   (needs ./serve.sh)
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -110,6 +113,28 @@ const release = net=>{ net.mode = 'pass'; net.held.splice(0).forEach(r=>{ try{ r
   await B.evaluate((id)=> window.__play(id), pl.second); await sleep(3000);
   s = await st();
   ok(!s.paused && s.cur === pl.second, 'a download once marked as having closed 37 Player is fetched when pressed for, and plays (' + JSON.stringify(s) + ')');
+  await B.evaluate(()=> window.__pause()); await sleep(400);
+
+  // 5. No recording here and not on the list (2.8.020; reports 2026-12-04-033659-a09435, -034037-6233db): a press puts it there and fetches it
+  await B.evaluate((id)=> window.__press.drop(id), pl.ref2); await sleep(300);
+  ok(!(await B.evaluate((id)=> window.__press.listed(id), pl.ref2)), 'a track with its details here, no recording, and not on the list');
+  await B.evaluate((id)=> window.__play(id), pl.second); await sleep(3000);
+  s = await st();
+  ok(!s.paused && s.cur === pl.second, 'a press fetches it and it plays (' + JSON.stringify(s) + ')');
+  const syncLines = re=> B.evaluate((src)=> window.__sharedLog().filter(l=> new RegExp(src).test(l)), re.source);
+  ok((await syncLines(/has no audio here and wasn't on the list yet: fetched for the press/)).length === 1, 'the sync log says so');
+  await B.evaluate(()=> window.__pause()); await sleep(400);
+
+  // 6. The same, then Choose what's on this device applied: it's on the list at once, and the log times the save
+  await B.evaluate((id)=> window.__press.drop(id), pl.ref2); await sleep(300);
+  netB.mode = 'hold';
+  await B.evaluate(()=> window.__choose.open()); await sleep(1500);
+  B.evaluate(()=> window.__press.applyChoose());
+  for(let k = 0; k < 50; k++){ if((await syncLines(/chose what's on this device/)).length) break; await sleep(200); }
+  ok(await B.evaluate((id)=> window.__press.listed(id), pl.ref2), 'after Choose, it\'s on the list to fetch at once (shown as on its way)');
+  const chose = (await syncLines(/chose what's on this device/)).pop() || '';
+  ok(/in [\d.]+ s: reading the shared library [\d.]+ s, working out what changes [\d.]+ s.*bringing it here [\d.]+ s, noting what's been seen [\d.]+ s\b/.test(chose), 'the log says how long each part took: ' + chose.replace(/^.*?(AM|PM)  /, ''));
+  release(netB);
   console.log(fails ? fails+' FAILED' : 'ALL OK');
   await b.close();
 })().catch(e=>{ console.error('ERR', e); process.exit(1); });

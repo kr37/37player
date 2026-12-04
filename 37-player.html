@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.019">
+<meta name="app-version" content="2.8.020">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -40556,7 +40556,26 @@ async function sharedTrackComing(id){
   const cfg = sharedConfig();
   if(!cfg) return false;
   const pending = await sharedLoadPending();
-  return pending.audio[id] !== undefined && !sharedNotOnServer.has(id);
+  if(pending.audio[id] !== undefined) return !sharedNotOnServer.has(id);
+  // Not on the list, and no recording here (2.8.020): the list hasn't
+  // caught up yet (the first round after a start, or a Choose just saved).
+  // If the shared library has the same recording (the version this device
+  // last synced), it's put on the list now and fetched; if the server hasn't
+  // the file yet, the fetch says so. Not a track used in place (its drive
+  // may only be away) or one of this device's own still to be sent.
+  const tr = findLibraryTrack(id);
+  if(!tr || sharedNotOnServer.has(id) || placeOfTrack(id)) return false;
+  let size = null;
+  try{ size = await storedAudioSize(id, true); }catch(err){ return false; }
+  if(size) return false;
+  const base = await sharedLoadBase();
+  const dt = base && base.doc && (base.doc.tracks || []).find(x=> x.id === id);
+  if(!dt || sharedRev(dt.audioRev) !== sharedRev(tr.audioRev)) return false;
+  pending.audio[id] = sharedRev(tr.audioRev);
+  await sharedSavePending();
+  sharedAudioAbsent.add(id);
+  sharedLog("“" + (tr.name || "?") + "” has no audio here and wasn't on the list yet: fetched for the press");
+  return true;
 }
 function queueComing(itemId, refId){
   stopPlayback();
@@ -55333,10 +55352,16 @@ function renderSettingsIfShared(){ if(settingsPageOpen() && settingsSection === 
 async function sharedApplySelection(ticked){
   const cfg = sharedConfig();
   if(!cfg) return false;
+  // How long each part took, for the log (2.8.020; kr37, 3 Dec: "It took
+  // well over a minute while the button said (Synchronizing...). What's it
+  // doing during that time?").
+  const t0 = Date.now(), took = [];
+  let tl = t0; const lap = what=>{ const n = Date.now(); took.push(what + " " + ((n - tl) / 1000).toFixed(1) + " s"); tl = n; };
   try{
     for(let attempt = 0; attempt < 3; attempt++){
       const base = await sharedLoadBase();
       const remote = await sharedGetState(cfg);
+      lap("reading the shared library");
       const local = sharedDocFromLibrary();
       const inShared = new Set(); (function w(a){ (a || []).forEach(n=>{ inShared.add(n.id); if(n.children) w(n.children); }); })(remote.doc.tree);
       const sharedTracks = new Set(remote.doc.tracks.map(x=> x.id));
@@ -55355,6 +55380,7 @@ async function sharedApplySelection(ticked){
       const pol = syncMergePolicy(base && base.doc ? base.doc.policy : undefined, local.policy, remote.doc ? remote.doc.policy : undefined);
       const keep = syncMergeKeepers(base && base.doc ? base.doc.keepers : undefined, local.keepers, remote.doc ? remote.doc.keepers : undefined);
       [res.shared, res.local, res.base].forEach(d=>{ if(d){ if(pol) d.policy = syncClone(pol); if(keep) d.keepers = keep; } });
+      lap("working out what changes");
       let version = remote.version, savedId = null;
       if(!cfg.receiveOnly && !syncEq(res.shared, remote.doc)){
         const r = await sharedPostState(cfg, remote.version, res.shared, remote.doc);
@@ -55362,14 +55388,26 @@ async function sharedApplySelection(ticked){
         if(!r.ok) throw new Error("save " + r.status);
         const saved = await r.json();
         version = saved.version; savedId = saved.id || null;
+        lap("saving to the shared library");
       }
       if(!syncEq(res.local, local)) await sharedApplyDoc(res.local, cfg);
+      // The tracks just chosen whose recordings aren't here go on the list
+      // to fetch now, so they show as on their way and a press fetches them
+      // (2.8.020; reports 2026-12-04-033659-a09435, -034037-6233db: a
+      // track ticked here before, its details kept, counted as "the same
+      // recording" by the list of what's missing from the last round, and
+      // nothing marked until the next round, 30 s on: "This track can't be
+      // played"). sharedQueueAbsentAudio logs how many.
+      await sharedFindAbsentAudio();
+      await sharedQueueAbsentAudio(res.local, true);
+      lap("bringing it here");
       await sharedSaveBase(sharedBaseOwn({version, doc: res.base}, savedId));
       // Everything not chosen now counts as seen: only later additions are "new".
       const after = syncReviewRows(res.base, res.local, res.shared);
       syncClassifyPartial(after.rows, after.maps, new Set(cfg.deleteEverywhere || []));
       await sharedMarkSeen(after.rows);
-      sharedLog("chose what's on this device (version " + version + ")");
+      lap("noting what's been seen");
+      sharedLog("chose what's on this device (version " + version + ") in " + ((Date.now() - t0) / 1000).toFixed(1) + " s: " + took.join(", "));
       sharedSetStatus({lastSyncAt: Date.now(), version});
       sharedDownloadPending(cfg);
       if(!cfg.receiveOnly) sharedUploadInBackground(cfg);

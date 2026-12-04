@@ -224,4 +224,8 @@ window.__queueItem = (id)=> activateItem(id, false);
 window.__opStop = (text, key, links)=> setActiveOperationProgress(text, ()=>{ window.__opStopped = key; }, key, links ? {links: links.map(l=> ({label: l, fn: ()=>{}}))} : undefined); // opbar.js
 // a track made to be on its way again, and the pressed fetches (presscoming.js, 2.8.019)
 window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete objectUrlCache[id]; await idbDelete("audio", id); const p = await sharedLoadPending(); p.audio[id] = sharedRev(tr.audioRev); await sharedSavePending(); sharedNotOnServer.delete(id); sharedRefreshSoon(); },
-  urgent: ()=> [...sharedFetchUrgent], waiting: ()=> sessionAudioWaiting, current: ()=> currentItemId};
+  urgent: ()=> [...sharedFetchUrgent], waiting: ()=> sessionAudioWaiting, current: ()=> currentItemId,
+  // its recording gone, its details kept, not on the list to fetch (2.8.020)
+  drop: async (id)=>{ delete objectUrlCache[id]; await idbDelete("audio", id); const p = await sharedLoadPending(); delete p.audio[id]; await sharedSavePending(); sharedAudioAbsent.delete(id); },
+  listed: async (id)=> (await sharedLoadPending()).audio[id] !== undefined,
+  applyChoose: ()=> sharedApplySelection(chooseState.ticked)}; // Choose's Apply, unchanged (the button waits for a change)

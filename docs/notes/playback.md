@@ -59,8 +59,10 @@ A change here can reach these; read the other file's part first.
   "Not here yet", and it waits for Play. Queued without playing (⏭ while
   paused), it's fetched first and waits. Before, nothing changed and the
   track before played on (report 2026-12-04-000724-632f46). A track
-  waiting for another device, or failing, still changes nothing.
-  [2.8 · 2.8.019]
+  waiting for another device, or failing, still changes nothing. One with
+  no recording here that the list to fetch hasn't caught up with yet is
+  listed there and fetched the same way (`sharedTrackComing`).
+  [2.8 · 2.8.019, 2.8.020]
 - **The next track is ready ahead** (`prepareNextTrack`, 5 s after any
   item starts: `NEXT_READY_AFTER_MS`): the first track after this one, past
   silences but not past a stop; only one already on this device. Its
