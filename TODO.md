@@ -65,9 +65,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.8.019): Check library's Stop can be clicked. (⏭ to a track
-  still on its way seen working, 3 Dec: came in 5.4 s and started.)
-  [2.8 · 2.8.019]
 - To try, Safari (2.8.016): skip to tracks still arriving; each plays.
   If the log says "wouldn't load … read again", send feedback: its sizes
   say why. [2.8 · 2.8.016]
