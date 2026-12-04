@@ -41,12 +41,13 @@ when it finishes, and brings the rest up to date.
   fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
   the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
   waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec);
-  2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec); no
+  2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec);
+  2.8.033, a start that can't get past a library has a way out (4 Dec); no
   pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** a stuck start's way out ("The Pixel's libraries out of reach", fixes 2–4), on `dev`: the start's folder check, "Storage isn't responding", switching library (4 Dec).
+- **No other conversation is working** (4 Dec).
 
 ## Next
 
@@ -108,16 +109,10 @@ Agreed work. kr37 orders and numbers these.
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a
   library kept in a folder on the phone, every start waited forever at
-  the folder check; Force stop and renaming the folder changed nothing.
-  15 GB still stored when kr37 deleted the site's data. To fix:
+  the folder check. Ways out built in 2.8.033 (fixes 2–4). Still to do:
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
-     swamping storage while playing and transferring. [docs/notes/sync.md]
-  2. The start's folder check has no time limit (`ensureLibraryFolder`,
-     `folderHandleGet` or `queryPermission`). [docs/notes/libraries.md]
-  3. `openStorageNotResponding` offers only Try again (same library):
-     also offer another library, naming the stuck one.
-  4. `switchLibrary` waits on `saveState()` with no limit, so the picker
-     did nothing.
+     swamping storage while playing and transferring. [docs/notes/sync.md;
+     2.8 · 2.8.033]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the

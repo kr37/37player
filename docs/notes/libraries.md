@@ -123,7 +123,9 @@ A change here can reach these; read the other file's part first.
   libraries open. Switching while something plays, while audio is being
   sent (1.4.087) or while a copy runs asks first, in words, and Switch
   anyway skips the browser's own "Leave this page?"
-  (`leavingOnPurpose`). [1.x · 1.4.087; 2.0-2.4 · 2.0.002]
+  (`leavingOnPurpose`). It saves first only a library that was read
+  (`libraryWasRead`), and waits on that save 8 s at most, then asks
+  (Cancel / Switch anyway). [1.x · 1.4.087; 2.0-2.4 · 2.0.002; 2.8 · 2.8.033]
 - **Per library:** everything in its storage (the library, view
   settings, session, backup record, `sharedBase` and the rest), and the
   channels, locks and localStorage keys about its contents, through
@@ -275,7 +277,10 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   permission → **Open it** (asks); folder gone or handle lost → **Find
   the folder…** (refusing a folder whose marker isn't this library's); or
   **Open another library**. An installed app keeps the permission; a tab
-  may ask after a restart.
+  may ask after a restart. The check has a time limit (`FOLDER_CHECK_MS`,
+  5 s, before the start's 8 s watch): no answer → **Try again**, Find the
+  folder…, Open another library; an answer while asked closes the question
+  (kr37's Pixel, 4 Dec 2026, where it never answered). [2.8 · 2.8.033]
 - **Backups:** a folder library is its own safe copy. The top button reads
   **In a folder** (its tooltip: back it up with the computer, or export a
   .37p; clicking still offers a manual backup).
@@ -481,7 +486,10 @@ library…" every time.
   name record is written the moment it's made (`createLibrary`).
   [1.x · 1.4.060, "Only storage that's really empty"]
 - **Storage that doesn't answer** for 8 seconds: "This device's storage
-  isn't responding", with Try again.
+  isn't responding", naming the library, with Try again and, when there
+  is one, Open another library (`chooseOtherLibrary`, `openLibraryInstead`,
+  which makes it the list's "last", so closing the app doesn't come back
+  to the stuck one). [2.8 · 2.8.033]
 
 ### Messages
 

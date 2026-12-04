@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.032">
+<meta name="app-version" content="2.8.033">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3461,22 +3461,49 @@ async function libraryFolderDir(id){
 function canKeepInFolder(){ return !!window.showDirectoryPicker && location.protocol !== "file:" && STORAGE_KIND === "idb" && !libraryFolderName(LIBRARY_ID); }
 // Before anything is read: a library kept in a folder needs the folder,
 // with permission. Asked until it's there, or another library is chosen.
+// The check has a time limit (FOLDER_CHECK_MS, 2.8.033): on kr37's Pixel
+// (Chrome 158, 4 Dec 2026; reports 2026-12-04-173120 and -174128) it never
+// answered, renaming the folder changed nothing (so it was the browser's
+// record of the folder, in IndexedDB, or its permission check), and every
+// start sat there until "Storage isn't responding", whose Try again opened
+// the same library. Now, after 5 s, the person is asked: Try again, Find the
+// folder, or Open another library. Said before the start's watch (8 s), so
+// its question comes first. If the check answers while the question is
+// open, the question closes and the start goes on.
+const FOLDER_CHECK_MS = 5000;
+let folderSlowSaid = false;
 async function ensureLibraryFolder(){
   const name = libraryFolderName(LIBRARY_ID);
   if(!name) return;
   for(;;){
-    let problem;
-    try{ await libraryFolderDir(LIBRARY_ID); return; }catch(err){ problem = err; }
-    const kind = problem.folderProblem || "error";
+    let problem, kind, answeredLate = false;
+    const check = libraryFolderDir(LIBRARY_ID).then(()=> null, err=> err || new Error("The library's folder didn't open"));
+    let timer;
+    const first = await Promise.race([check, new Promise(r=>{ timer = setTimeout(()=> r("slow"), FOLDER_CHECK_MS); })]);
+    clearTimeout(timer);
+    if(first === null) return;
+    if(first === "slow"){
+      kind = "slow";
+      if(!folderSlowSaid){ folderSlowSaid = true; playLog("starting: the library's folder didn't answer in " + (FOLDER_CHECK_MS / 1000) + " s"); }
+      check.then(r=>{
+        if(r !== null) return;
+        answeredLate = true;
+        playLog("starting: the library's folder answered");
+        if(document.getElementById("folderSlowAsk")) closeModal();
+      });
+    } else { problem = first; kind = problem.folderProblem || "error"; }
     const others = readLibraryList().list.filter(l=> l.id !== LIBRARY_ID);
     const body = kind === "permission" ? t("folderLibPermBody", {name})
+      : kind === "slow" ? t("folderLibSlowBody", {name})
       : kind === "error" ? t("folderLibErrorBody", {name, error: problem.message || String(problem)})
       : t("folderLibMissingBody", {name});
     const buttons = [];
     if(kind === "permission") buttons.push({label: t("folderLibOpenBtn"), value: "perm", kind: "primary"});
-    buttons.push({label: t("folderLibFindBtn"), value: "find", kind: kind === "permission" ? "ghost" : "primary"});
+    if(kind === "slow") buttons.push({label: t("notLoadedTryAgain"), value: "again", kind: "primary"});
+    buttons.push({label: t("folderLibFindBtn"), value: "find", kind: kind === "permission" || kind === "slow" ? "ghost" : "primary"});
     if(others.length) buttons.push({label: t("folderLibOtherBtn"), value: "other"});
-    const c = await askChoice(t("folderLibOpenTitle"), `<p>${escapeHtmlText(body)}</p>`, buttons);
+    const c = await askChoice(t("folderLibOpenTitle"), `<p${kind === "slow" ? ' id="folderSlowAsk"' : ""}>${escapeHtmlText(body)}</p>`, buttons);
+    if(answeredLate) return;
     try{
       if(c === "perm") await problem.handle.requestPermission({mode: "readwrite"});
       else if(c === "find"){
@@ -3488,11 +3515,30 @@ async function ensureLibraryFolder(){
         const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
         if(e){ e.folder = h.name; writeLibraryList(reg); }
       } else if(c === "other"){
-        const pick = await askChoice(t("folderLibWhichTitle"), "", others.map(l=> ({label: libraryDisplayName(l), value: l.id})));
-        if(pick){ try{ sessionStorage.setItem(LIBRARY_WINDOW_KEY, pick); }catch(err){} location.reload(); await new Promise(()=>{}); }
+        const pick = await chooseOtherLibrary();
+        if(pick) await openLibraryInstead(pick);
       }
     }catch(err){ if(!err || err.name !== "AbortError") console.warn("Opening the library's folder:", err); }
+    if(answeredLate) return;
   }
+}
+// "Open another library" while this one won't open: which one, or null.
+// Cancel is offered, so the question that asked comes back.
+function chooseOtherLibrary(){
+  const others = readLibraryList().list.filter(l=> l.id !== LIBRARY_ID);
+  return askChoice(t("folderLibWhichTitle"), "", others.map(l=> ({label: libraryDisplayName(l), value: l.id})).concat([{label: t("cancel"), value: null}]));
+}
+// Opens another library in this window, at once, without saving anything:
+// used only while this library hasn't opened. It also becomes the library a
+// new start opens (the list's "last"), so closing the app and opening it
+// again doesn't land on the stuck one (kr37's Pixel, 4 Dec 2026: swiping the
+// app away brought the same library back each time).
+async function openLibraryInstead(id){
+  try{ sessionStorage.setItem(LIBRARY_WINDOW_KEY, id); }catch(err){}
+  try{ const reg = readLibraryList(); if(reg.list.some(l=> l.id === id)){ reg.last = id; writeLibraryList(reg); } }catch(err){}
+  leavingOnPurpose = true;
+  location.reload();
+  await new Promise(()=>{});
 }
 // Whether a library folder holds a library record ("root"), in either
 // layout. The records are written last, so a copy into a folder that was
@@ -3880,8 +3926,8 @@ async function ensureDesktopFolder(){
       const f = await desktopFindLibraryFolder();
       if(f && f.id !== LIBRARY_ID) alert(t("desktopFindOther", {name: libraryDisplayName(f)}));
     } else if(c === "other"){
-      const pick = await askChoice(t("folderLibWhichTitle"), "", others.map(l=> ({label: libraryDisplayName(l), value: l.id})));
-      if(pick){ try{ sessionStorage.setItem(LIBRARY_WINDOW_KEY, pick); }catch(err){} leavingOnPurpose = true; location.reload(); await new Promise(()=>{}); }
+      const pick = await chooseOtherLibrary();
+      if(pick) await openLibraryInstead(pick);
     }
     desktopRootsCache = null;
   }
@@ -5129,6 +5175,7 @@ const STRINGS = {
     "folderLibOpenBtn": "Open it",
     "folderLibMissingBody": "This library is kept in a folder (“{name}”), and 37 Player can't find it. It may have been moved, renamed or deleted. Choose the folder where it is now.",
     "folderLibErrorBody": "This library is kept in the folder “{name}”, which couldn't be opened: {error}",
+    "folderLibSlowBody": "This library is kept in the folder “{name}”, and the browser hasn't answered when asked to open it. Try again, or open another library.",
     "folderLibFindBtn": "Find the folder…",
     "folderLibWrong": "That folder isn't this library's. Choose the folder that holds this library's “37 Player library.json”.",
     "folderLibOtherBtn": "Open another library",
@@ -6492,6 +6539,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Start empty",
     "storageStuckTitle": "This device's storage isn't responding",
     "storageStuckBody": "37 Player is waiting for this device's storage, where your library is kept. This usually means the device is full. Free up some space (on an iPad: Settings → General → iPad Storage), then tap Try again. Don't import or join a shared library until your library shows.",
+    "storageStuckWhich": "The library it's opening: “{name}”.",
     "startStuckAppTitle": "37 Player is taking long to start",
     "startStuckAppBody": "It's waiting for the desktop app: {step}. A drive that holds your library may be asleep, busy or disconnected. Try again restarts the window.",
     "startStepShell": "asking the app what it can do",
@@ -6794,6 +6842,8 @@ const STRINGS = {
     "libSwitchTitle": "Switch library?",
     "libSwitchPlaying": "Something is playing. Switching to “{name}” stops it.",
     "libSwitchAnywayBtn": "Switch anyway",
+    "libSwitchSaveSlowTitle": "Saving hasn't finished",
+    "libSwitchSaveSlowBody": "37 Player is still saving “{name}”. If you switch now, its latest changes may not be kept.",
     "libSwitchSendingTitle": "Still sending audio",
     "libSwitchSendingBody": "37 Player is still sending audio to the shared library. Switching to “{name}” now stops that; it carries on the next time this library is open, and until then the other devices wait for those tracks.",
     "libSwitchBusyTitle": "Still working on this library",
@@ -7359,6 +7409,7 @@ const STRINGS = {
     "folderLibOpenBtn": "Abrirla",
     "folderLibMissingBody": "Esta biblioteca está guardada en una carpeta (“{name}”) y 37 Player no la encuentra. Puede que se haya movido, renombrado o borrado. Elija la carpeta donde está ahora.",
     "folderLibErrorBody": "Esta biblioteca está guardada en la carpeta “{name}”, que no se pudo abrir: {error}",
+    "folderLibSlowBody": "Esta biblioteca está guardada en la carpeta “{name}”, y el navegador no ha respondido al pedirle que la abra. Inténtalo de nuevo o abre otra biblioteca.",
     "folderLibFindBtn": "Buscar la carpeta…",
     "folderLibWrong": "Esa carpeta no es de esta biblioteca. Elija la carpeta que contiene el “37 Player library.json” de esta biblioteca.",
     "folderLibOtherBtn": "Abrir otra biblioteca",
@@ -8713,6 +8764,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Empezar vacía",
     "storageStuckTitle": "El almacenamiento de este dispositivo no responde",
     "storageStuckBody": "37 Player está esperando al almacenamiento de este dispositivo, donde se guarda tu biblioteca. Normalmente significa que el dispositivo está lleno. Libera algo de espacio (en un iPad: Ajustes → General → Almacenamiento del iPad) y toca Intentar de nuevo. No importes ni te unas a una biblioteca compartida hasta que aparezca tu biblioteca.",
+    "storageStuckWhich": "La biblioteca que está abriendo: “{name}”.",
     "startStuckAppTitle": "37 Player está tardando en iniciarse",
     "startStuckAppBody": "Está esperando a la aplicación de escritorio: {step}. Puede que una unidad con su biblioteca esté en reposo, ocupada o desconectada. «Intentar de nuevo» reinicia la ventana.",
     "startStepShell": "preguntando a la aplicación qué puede hacer",
@@ -9015,6 +9067,8 @@ const STRINGS = {
     "libSwitchTitle": "¿Cambiar de biblioteca?",
     "libSwitchPlaying": "Algo se está reproduciendo. Cambiar a «{name}» lo detiene.",
     "libSwitchAnywayBtn": "Cambiar de todos modos",
+    "libSwitchSaveSlowTitle": "El guardado no ha terminado",
+    "libSwitchSaveSlowBody": "37 Player todavía está guardando “{name}”. Si cambias ahora, puede que sus últimos cambios no se conserven.",
     "libSwitchSendingTitle": "Todavía enviando audio",
     "libSwitchSendingBody": "37 Player todavía está enviando audio a la biblioteca compartida. Cambiar ahora a «{name}» lo detiene; seguirá la próxima vez que se abra esta biblioteca, y mientras tanto los demás dispositivos esperan esas pistas.",
     "libSwitchBusyTitle": "Aún trabajando en esta biblioteca",
@@ -9579,6 +9633,7 @@ const STRINGS = {
     "folderLibOpenBtn": "L'ouvrir",
     "folderLibMissingBody": "Cette bibliothèque est conservée dans un dossier (« {name} ») que 37 Player ne trouve pas. Il a peut-être été déplacé, renommé ou supprimé. Choisissez le dossier là où il se trouve maintenant.",
     "folderLibErrorBody": "Cette bibliothèque est conservée dans le dossier « {name} », qui n'a pas pu être ouvert : {error}",
+    "folderLibSlowBody": "Cette bibliothèque est conservée dans le dossier « {name} », et le navigateur n'a pas répondu quand on lui a demandé de l'ouvrir. Réessayez, ou ouvrez une autre bibliothèque.",
     "folderLibFindBtn": "Retrouver le dossier…",
     "folderLibWrong": "Ce dossier n'est pas celui de cette bibliothèque. Choisissez le dossier qui contient le « 37 Player library.json » de cette bibliothèque.",
     "folderLibOtherBtn": "Ouvrir une autre bibliothèque",
@@ -10933,6 +10988,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Commencer vide",
     "storageStuckTitle": "Le stockage de cet appareil ne répond pas",
     "storageStuckBody": "37 Player attend le stockage de cet appareil, où votre bibliothèque est conservée. Cela signifie généralement que l'appareil est plein. Libérez un peu d'espace (sur un iPad : Réglages → Général → Stockage iPad), puis touchez Réessayer. N'importez rien et ne rejoignez pas de bibliothèque partagée avant que votre bibliothèque apparaisse.",
+    "storageStuckWhich": "La bibliothèque qu'il ouvre : « {name} ».",
     "startStuckAppTitle": "37 Player met du temps à démarrer",
     "startStuckAppBody": "Il attend l'application de bureau : {step}. Un disque qui contient votre bibliothèque est peut-être en veille, occupé ou débranché. « Réessayer » redémarre la fenêtre.",
     "startStepShell": "demander à l'application ce qu'elle sait faire",
@@ -11235,6 +11291,8 @@ const STRINGS = {
     "libSwitchTitle": "Changer de bibliothèque ?",
     "libSwitchPlaying": "Une lecture est en cours. Passer à « {name} » l’arrête.",
     "libSwitchAnywayBtn": "Changer quand même",
+    "libSwitchSaveSlowTitle": "L'enregistrement n'est pas terminé",
+    "libSwitchSaveSlowBody": "37 Player enregistre encore « {name} ». Si vous changez maintenant, ses dernières modifications risquent de ne pas être conservées.",
     "libSwitchSendingTitle": "Envoi d'audio en cours",
     "libSwitchSendingBody": "37 Player envoie encore de l'audio à la bibliothèque partagée. Passer maintenant à « {name} » l'arrête ; l'envoi reprendra à la prochaine ouverture de cette bibliothèque, et d'ici là les autres appareils attendent ces pistes.",
     "libSwitchBusyTitle": "Travail en cours sur cette bibliothèque",
@@ -11799,6 +11857,7 @@ const STRINGS = {
     "folderLibOpenBtn": "Abrir",
     "folderLibMissingBody": "Esta biblioteca está guardada numa pasta (“{name}”) que o 37 Player não encontra. Pode ter sido movida, renomeada ou apagada. Escolha a pasta onde ela está agora.",
     "folderLibErrorBody": "Esta biblioteca está guardada na pasta “{name}”, que não pôde ser aberta: {error}",
+    "folderLibSlowBody": "Esta biblioteca está guardada na pasta “{name}”, e o navegador não respondeu ao pedido para abri-la. Tente de novo ou abra outra biblioteca.",
     "folderLibFindBtn": "Encontrar a pasta…",
     "folderLibWrong": "Essa pasta não é desta biblioteca. Escolha a pasta que contém o “37 Player library.json” desta biblioteca.",
     "folderLibOtherBtn": "Abrir outra biblioteca",
@@ -13153,6 +13212,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Começar vazia",
     "storageStuckTitle": "O armazenamento deste dispositivo não está respondendo",
     "storageStuckBody": "O 37 Player está esperando o armazenamento deste dispositivo, onde sua biblioteca fica guardada. Normalmente isso significa que o dispositivo está cheio. Libere algum espaço (no iPad: Ajustes → Geral → Armazenamento do iPad) e toque em Tentar de novo. Não importe nem entre em uma biblioteca compartilhada até sua biblioteca aparecer.",
+    "storageStuckWhich": "A biblioteca que está abrindo: “{name}”.",
     "startStuckAppTitle": "O 37 Player está a demorar a iniciar",
     "startStuckAppBody": "Está à espera da aplicação para computador: {step}. Uma unidade com a sua biblioteca pode estar em repouso, ocupada ou desligada. «Tentar de novo» reinicia a janela.",
     "startStepShell": "a perguntar à aplicação o que consegue fazer",
@@ -13455,6 +13515,8 @@ const STRINGS = {
     "libSwitchTitle": "Trocar de biblioteca?",
     "libSwitchPlaying": "Algo está tocando. Trocar para “{name}” interrompe.",
     "libSwitchAnywayBtn": "Mudar mesmo assim",
+    "libSwitchSaveSlowTitle": "O salvamento não terminou",
+    "libSwitchSaveSlowBody": "O 37 Player ainda está salvando “{name}”. Se você trocar agora, as alterações mais recentes podem não ser guardadas.",
     "libSwitchSendingTitle": "Ainda enviando áudio",
     "libSwitchSendingBody": "O 37 Player ainda está enviando áudio para a biblioteca compartilhada. Mudar agora para “{name}” interrompe isso; o envio continua na próxima vez que esta biblioteca for aberta, e até lá os outros dispositivos esperam essas faixas.",
     "libSwitchBusyTitle": "Ainda a trabalhar nesta biblioteca",
@@ -14019,6 +14081,7 @@ const STRINGS = {
     "folderLibOpenBtn": "Öffnen",
     "folderLibMissingBody": "Diese Bibliothek ist in einem Ordner („{name}“) gespeichert, den 37 Player nicht findet. Er wurde vielleicht verschoben, umbenannt oder gelöscht. Wählen Sie den Ordner dort, wo er jetzt ist.",
     "folderLibErrorBody": "Diese Bibliothek ist im Ordner „{name}“ gespeichert, der sich nicht öffnen ließ: {error}",
+    "folderLibSlowBody": "Diese Bibliothek ist im Ordner „{name}“ gespeichert, und der Browser hat auf die Bitte, ihn zu öffnen, nicht geantwortet. Versuch es erneut oder öffne eine andere Bibliothek.",
     "folderLibFindBtn": "Ordner suchen…",
     "folderLibWrong": "Dieser Ordner gehört nicht zu dieser Bibliothek. Wählen Sie den Ordner mit der „37 Player library.json“ dieser Bibliothek.",
     "folderLibOtherBtn": "Andere Bibliothek öffnen",
@@ -15373,6 +15436,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Leer beginnen",
     "storageStuckTitle": "Der Speicher dieses Geräts antwortet nicht",
     "storageStuckBody": "37 Player wartet auf den Speicher dieses Geräts, in dem deine Bibliothek liegt. Meist ist das Gerät dann voll. Gib etwas Speicherplatz frei (auf einem iPad: Einstellungen → Allgemein → iPad-Speicher) und tippe dann auf Erneut versuchen. Importiere nichts und tritt keiner gemeinsamen Bibliothek bei, bis deine Bibliothek erscheint.",
+    "storageStuckWhich": "Die Bibliothek, die geöffnet wird: „{name}“.",
     "startStuckAppTitle": "37 Player braucht lange zum Starten",
     "startStuckAppBody": "Es wartet auf die Desktop-App: {step}. Ein Laufwerk mit Ihrer Bibliothek schläft vielleicht, ist beschäftigt oder nicht verbunden. „Erneut versuchen“ startet das Fenster neu.",
     "startStepShell": "die App fragen, was sie kann",
@@ -15675,6 +15739,8 @@ const STRINGS = {
     "libSwitchTitle": "Bibliothek wechseln?",
     "libSwitchPlaying": "Es läuft gerade etwas. Der Wechsel zu „{name}“ beendet es.",
     "libSwitchAnywayBtn": "Trotzdem wechseln",
+    "libSwitchSaveSlowTitle": "Das Speichern ist noch nicht fertig",
+    "libSwitchSaveSlowBody": "37 Player speichert „{name}“ noch. Wenn du jetzt wechselst, bleiben die letzten Änderungen vielleicht nicht erhalten.",
     "libSwitchSendingTitle": "Audio wird noch gesendet",
     "libSwitchSendingBody": "37 Player sendet noch Audio an die gemeinsame Bibliothek. Ein Wechsel zu „{name}“ unterbricht das jetzt; es geht beim nächsten Öffnen dieser Bibliothek weiter, und bis dahin warten die anderen Geräte auf diese Titel.",
     "libSwitchBusyTitle": "Diese Bibliothek ist noch in Arbeit",
@@ -16239,6 +16305,7 @@ const STRINGS = {
     "folderLibOpenBtn": "打开",
     "folderLibMissingBody": "这个曲库保存在一个文件夹（“{name}”）中，但 37 Player 找不到它。它可能被移动、改名或删除了。请选择它现在所在的文件夹。",
     "folderLibErrorBody": "这个曲库保存在文件夹“{name}”中，但无法打开：{error}",
+    "folderLibSlowBody": "这个曲库保存在文件夹“{name}”中，请求打开它时浏览器没有响应。请重试，或打开另一个曲库。",
     "folderLibFindBtn": "查找文件夹…",
     "folderLibWrong": "那个文件夹不属于这个曲库。请选择存有本曲库“37 Player library.json”的文件夹。",
     "folderLibOtherBtn": "打开另一个曲库",
@@ -17593,6 +17660,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "从空曲库开始",
     "storageStuckTitle": "此设备的存储没有响应",
     "storageStuckBody": "37 Player 正在等待此设备的存储，你的曲库保存在那里。这通常表示设备已满。请释放一些空间（iPad 上：设置 → 通用 → iPad 储存空间），然后点按“重试”。在曲库出现之前，不要导入或加入共享曲库。",
+    "storageStuckWhich": "正在打开的曲库：“{name}”。",
     "startStuckAppTitle": "37 Player 启动所需时间较长",
     "startStuckAppBody": "它正在等待桌面应用：{step}。存放您曲库的磁盘可能处于休眠、繁忙或未连接状态。“重试”会重新启动窗口。",
     "startStepShell": "询问应用能做什么",
@@ -17895,6 +17963,8 @@ const STRINGS = {
     "libSwitchTitle": "切换曲库？",
     "libSwitchPlaying": "正在播放。切换到“{name}”会停止播放。",
     "libSwitchAnywayBtn": "仍然切换",
+    "libSwitchSaveSlowTitle": "保存尚未完成",
+    "libSwitchSaveSlowBody": "37 Player 仍在保存“{name}”。如果现在切换，最近的更改可能不会保留。",
     "libSwitchSendingTitle": "仍在发送音频",
     "libSwitchSendingBody": "37 Player 仍在向共享曲库发送音频。现在切换到“{name}”会中断发送；下次打开此曲库时会继续，在此之前其他设备需要等待这些曲目。",
     "libSwitchBusyTitle": "此资料库仍在处理中",
@@ -18459,6 +18529,7 @@ const STRINGS = {
     "folderLibOpenBtn": "Mở",
     "folderLibMissingBody": "Thư viện này được lưu trong một thư mục (“{name}”) mà 37 Player không tìm thấy. Có thể nó đã bị di chuyển, đổi tên hoặc xóa. Hãy chọn thư mục ở chỗ hiện nay của nó.",
     "folderLibErrorBody": "Thư viện này được lưu trong thư mục “{name}”, nhưng không mở được: {error}",
+    "folderLibSlowBody": "Thư viện này được lưu trong thư mục “{name}”, và trình duyệt không phản hồi khi được yêu cầu mở nó. Hãy thử lại, hoặc mở thư viện khác.",
     "folderLibFindBtn": "Tìm thư mục…",
     "folderLibWrong": "Thư mục đó không phải của thư viện này. Hãy chọn thư mục có tệp “37 Player library.json” của thư viện này.",
     "folderLibOtherBtn": "Mở thư viện khác",
@@ -19813,6 +19884,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Bắt đầu trống",
     "storageStuckTitle": "Bộ nhớ của thiết bị này không phản hồi",
     "storageStuckBody": "37 Player đang chờ bộ nhớ của thiết bị này, nơi lưu thư viện của bạn. Điều này thường có nghĩa là thiết bị đã đầy. Hãy giải phóng bớt dung lượng (trên iPad: Cài đặt → Cài đặt chung → Dung lượng iPad), rồi chạm Thử lại. Đừng nhập tệp hay tham gia thư viện dùng chung cho đến khi thư viện của bạn hiện ra.",
+    "storageStuckWhich": "Thư viện đang được mở: “{name}”.",
     "startStuckAppTitle": "37 Player đang khởi động lâu",
     "startStuckAppBody": "Nó đang chờ ứng dụng máy tính: {step}. Một ổ đĩa chứa thư viện của bạn có thể đang ngủ, đang bận hoặc bị ngắt kết nối. “Thử lại” sẽ khởi động lại cửa sổ.",
     "startStepShell": "hỏi ứng dụng xem nó làm được gì",
@@ -20115,6 +20187,8 @@ const STRINGS = {
     "libSwitchTitle": "Chuyển thư viện?",
     "libSwitchPlaying": "Đang phát. Chuyển sang “{name}” sẽ dừng phát.",
     "libSwitchAnywayBtn": "Vẫn chuyển",
+    "libSwitchSaveSlowTitle": "Chưa lưu xong",
+    "libSwitchSaveSlowBody": "37 Player vẫn đang lưu “{name}”. Nếu chuyển bây giờ, những thay đổi mới nhất có thể không được giữ lại.",
     "libSwitchSendingTitle": "Vẫn đang gửi âm thanh",
     "libSwitchSendingBody": "37 Player vẫn đang gửi âm thanh lên thư viện dùng chung. Chuyển sang “{name}” lúc này sẽ dừng việc đó; việc gửi sẽ tiếp tục vào lần tới mở thư viện này, và trong lúc đó các thiết bị khác phải chờ những bài ấy.",
     "libSwitchBusyTitle": "Thư viện này vẫn đang được xử lý",
@@ -20679,6 +20753,7 @@ const STRINGS = {
     "folderLibOpenBtn": "Άνοιγμα",
     "folderLibMissingBody": "Αυτή η βιβλιοθήκη φυλάσσεται σε φάκελο («{name}») που το 37 Player δεν βρίσκει. Ίσως μετακινήθηκε, μετονομάστηκε ή διαγράφηκε. Επιλέξτε τον φάκελο εκεί όπου βρίσκεται τώρα.",
     "folderLibErrorBody": "Αυτή η βιβλιοθήκη φυλάσσεται στον φάκελο «{name}», που δεν άνοιξε: {error}",
+    "folderLibSlowBody": "Αυτή η βιβλιοθήκη φυλάσσεται στον φάκελο «{name}», και το πρόγραμμα περιήγησης δεν απάντησε όταν του ζητήθηκε να τον ανοίξει. Δοκιμάστε ξανά ή ανοίξτε άλλη βιβλιοθήκη.",
     "folderLibFindBtn": "Εύρεση του φακέλου…",
     "folderLibWrong": "Αυτός ο φάκελος δεν είναι αυτής της βιβλιοθήκης. Επιλέξτε τον φάκελο που περιέχει το «37 Player library.json» αυτής της βιβλιοθήκης.",
     "folderLibOtherBtn": "Άνοιγμα άλλης βιβλιοθήκης",
@@ -22033,6 +22108,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Κενή έναρξη",
     "storageStuckTitle": "Ο αποθηκευτικός χώρος της συσκευής δεν αποκρίνεται",
     "storageStuckBody": "Το 37 Player περιμένει τον αποθηκευτικό χώρο αυτής της συσκευής, όπου φυλάσσεται η βιβλιοθήκη σας. Συνήθως αυτό σημαίνει ότι η συσκευή είναι γεμάτη. Ελευθερώστε λίγο χώρο (σε iPad: Ρυθμίσεις → Γενικά → Αποθηκευτικός χώρος iPad) και πατήστε Δοκιμή ξανά. Μην κάνετε εισαγωγή ούτε σύνδεση σε κοινόχρηστη βιβλιοθήκη μέχρι να εμφανιστεί η βιβλιοθήκη σας.",
+    "storageStuckWhich": "Η βιβλιοθήκη που ανοίγει: «{name}».",
     "startStuckAppTitle": "Το 37 Player αργεί να ξεκινήσει",
     "startStuckAppBody": "Περιμένει την εφαρμογή υπολογιστή: {step}. Ένας δίσκος με τη βιβλιοθήκη σας ίσως είναι σε αναστολή, απασχολημένος ή αποσυνδεδεμένος. Το «Δοκιμή ξανά» ξεκινά ξανά το παράθυρο.",
     "startStepShell": "ρωτά την εφαρμογή τι μπορεί να κάνει",
@@ -22335,6 +22411,8 @@ const STRINGS = {
     "libSwitchTitle": "Εναλλαγή βιβλιοθήκης;",
     "libSwitchPlaying": "Κάτι παίζει. Η εναλλαγή στη «{name}» το σταματά.",
     "libSwitchAnywayBtn": "Αλλαγή ούτως ή άλλως",
+    "libSwitchSaveSlowTitle": "Η αποθήκευση δεν έχει τελειώσει",
+    "libSwitchSaveSlowBody": "Το 37 Player αποθηκεύει ακόμη τη «{name}». Αν αλλάξετε τώρα, οι τελευταίες αλλαγές της ίσως να μη διατηρηθούν.",
     "libSwitchSendingTitle": "Αποστολή ήχου σε εξέλιξη",
     "libSwitchSendingBody": "Το 37 Player στέλνει ακόμη ήχο στην κοινόχρηστη βιβλιοθήκη. Η μετάβαση τώρα στο «{name}» τη σταματά· θα συνεχιστεί την επόμενη φορά που θα ανοίξει αυτή η βιβλιοθήκη, και ως τότε οι άλλες συσκευές περιμένουν αυτά τα κομμάτια.",
     "libSwitchBusyTitle": "Γίνεται ακόμη εργασία σε αυτή τη βιβλιοθήκη",
@@ -22899,6 +22977,7 @@ const STRINGS = {
     "folderLibOpenBtn": "Aprila",
     "folderLibMissingBody": "Questa libreria è conservata in una cartella (“{name}”) che 37 Player non trova. Forse è stata spostata, rinominata o eliminata. Scegli la cartella là dove si trova ora.",
     "folderLibErrorBody": "Questa libreria è conservata nella cartella “{name}”, che non si è potuta aprire: {error}",
+    "folderLibSlowBody": "Questa libreria è conservata nella cartella “{name}”, e il browser non ha risposto quando gli è stato chiesto di aprirla. Riprova, oppure apri un'altra libreria.",
     "folderLibFindBtn": "Trova la cartella…",
     "folderLibWrong": "Quella cartella non è di questa libreria. Scegli la cartella che contiene il “37 Player library.json” di questa libreria.",
     "folderLibOtherBtn": "Apri un'altra libreria",
@@ -24253,6 +24332,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Inizia vuota",
     "storageStuckTitle": "La memoria di questo dispositivo non risponde",
     "storageStuckBody": "37 Player sta aspettando la memoria di questo dispositivo, dove è conservata la tua libreria. Di solito significa che il dispositivo è pieno. Libera un po' di spazio (su un iPad: Impostazioni → Generali → Spazio iPad), poi tocca Riprova. Non importare e non unirti a una libreria condivisa finché la tua libreria non compare.",
+    "storageStuckWhich": "La libreria che sta aprendo: “{name}”.",
     "startStuckAppTitle": "37 Player ci mette molto ad avviarsi",
     "startStuckAppBody": "Sta aspettando l'app desktop: {step}. Un disco con la tua libreria potrebbe essere in stop, occupato o scollegato. «Riprova» riavvia la finestra.",
     "startStepShell": "chiedere all'app cosa sa fare",
@@ -24555,6 +24635,8 @@ const STRINGS = {
     "libSwitchTitle": "Cambiare libreria?",
     "libSwitchPlaying": "Qualcosa è in riproduzione. Passare a «{name}» la interrompe.",
     "libSwitchAnywayBtn": "Cambia comunque",
+    "libSwitchSaveSlowTitle": "Il salvataggio non è finito",
+    "libSwitchSaveSlowBody": "37 Player sta ancora salvando “{name}”. Se cambi ora, le ultime modifiche potrebbero non essere conservate.",
     "libSwitchSendingTitle": "Invio dell'audio in corso",
     "libSwitchSendingBody": "37 Player sta ancora inviando audio alla libreria condivisa. Passare ora a “{name}” lo interrompe; riprenderà la prossima volta che questa libreria viene aperta, e fino ad allora gli altri dispositivi aspettano quelle tracce.",
     "libSwitchBusyTitle": "Ancora al lavoro su questa libreria",
@@ -25089,6 +25171,9 @@ let libraryUnreadable = null;   // the read error, while waiting for a choice
    written at all (idbPut and friends refuse) until a reload loads it or the
    person chooses to start empty. */
 let libraryNotLoaded = false, dbJustCreated = false;
+// The start has read this library (whether or not it loaded): until then
+// nothing of it is in the page, so nothing is saved for it (switchLibrary).
+let libraryWasRead = false;
 const LIBRARY_ACCEPT_EMPTY_KEY = "37player.acceptEmpty";
 function notLoadedError(){ return new DOMException("The library didn't load; nothing is written until it does", "InvalidStateError"); }
 // Signs that this library had something in it before.
@@ -25171,10 +25256,22 @@ function openStorageNotResponding(){
   // (2.7.010): a new page that hangs there is what the shell's watch is for.
   if(!app) signalAppUp();
   backdrop.dataset.busy = "1";
+  // Another library, when there is one (2.8.033): Try again alone opened the
+  // same library, and on kr37's Pixel (4 Dec 2026) the library picker behind
+  // the dialog did nothing either (switchLibrary waited on a save), so there
+  // was no way out but clearing the site's data. The dialog names the
+  // library it's waiting on.
+  const others = readLibraryList().list.some(l=> l.id !== LIBRARY_ID);
   openModal(`<h3>${escapeHtmlText(t(app ? "startStuckAppTitle" : "storageStuckTitle"))}</h3>
     <p id="storageStuckBody">${escapeHtmlText(app ? t("startStuckAppBody", {step: t(START_STEP_KEYS[startStep])}) : t("storageStuckBody"))}</p>
-    <div class="modal-actions"><button class="btn primary" type="button" id="storageStuckTry">${escapeHtmlText(t("notLoadedTryAgain"))}</button></div>`);
+    ${others ? `<p>${escapeHtmlText(t("storageStuckWhich", {name: currentLibraryName()}))}</p>` : ""}
+    <div class="modal-actions">${others ? `<button class="btn ghost" type="button" id="storageStuckOther">${escapeHtmlText(t("folderLibOtherBtn"))}</button>` : ""}<button class="btn primary" type="button" id="storageStuckTry">${escapeHtmlText(t("notLoadedTryAgain"))}</button></div>`);
   document.getElementById("storageStuckTry").addEventListener("click", ()=> location.reload());
+  // The pick replaces this dialog; cancelled, the start's watch opens it again.
+  if(others) document.getElementById("storageStuckOther").addEventListener("click", async ()=>{
+    const pick = await chooseOtherLibrary();
+    if(pick) await openLibraryInstead(pick);
+  });
 }
 /* The start's watch (2.7.004; desktop/AUDIT-boundaries.md 1.16, the audit's
    fix 7, K). Before the library opens, the desktop app's page awaits the
@@ -56723,6 +56820,7 @@ function restorePlace(){
   if(p.mode === "editing" || p.mode === "library") requestAppMode(p.mode, open);
   else if(p.help) open();
 }
+const SWITCH_SAVE_WAIT_MS = 8000;
 async function switchLibrary(id){
   if(id === LIBRARY_ID) return;
   if(afterDialogPending) await afterDialogIdle(); // its writes go to this library (afterDialog)
@@ -56735,7 +56833,24 @@ async function switchLibrary(id){
       [{label: t("libSwitchBtn"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
     if(ok !== "go") return;
   }
-  try{ await saveState(); }catch(err){ console.warn(err); }
+  // Saved first, but only a library that was read (2.8.033): before that
+  // there's nothing of it in the page to save, and the save would write the
+  // page's empty settings over the library's own. And not waited on forever:
+  // on kr37's Pixel (4 Dec 2026) the storage didn't answer, the save never
+  // finished, and choosing another library did nothing at all. After
+  // SWITCH_SAVE_WAIT_MS the person is asked whether to switch anyway.
+  if(libraryWasRead){
+    const saved = saveState().then(()=> true, err=>{ console.warn(err); return true; });
+    let timer;
+    const done = await Promise.race([saved, new Promise(r=>{ timer = setTimeout(()=> r(false), SWITCH_SAVE_WAIT_MS); })]);
+    clearTimeout(timer);
+    if(!done){
+      playLog("switching library: saving hadn't finished after " + (SWITCH_SAVE_WAIT_MS / 1000) + " s (waiting on " + saveWaitingOn() + ")");
+      const go = await askChoice(t("libSwitchSaveSlowTitle"), `<p>${escapeHtmlText(t("libSwitchSaveSlowBody", {name: currentLibraryName()}))}</p>`,
+        [{label: t("cancel"), value: null, kind: "primary"}, {label: t("libSwitchAnywayBtn"), value: "go"}]);
+      if(go !== "go") return;
+    }
+  }
   // Still sending audio to the shared library: the reload would set off the
   // browser's own "Leave this page?", which can't say why (and cancelling it
   // left Firefox ignoring later reloads in that tab, 24 Oct 2026). Asked
@@ -57692,6 +57807,7 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   if(STORAGE_KIND === "desktop"){ const back = await libraryMirrorRestore(); if(back.length) setTimeout(()=> playLog("this library's own values came back from its folder (" + back.join(", ") + "): the app's browser storage had been emptied"), 2000); }
   startStepIs("read");
   await loadState();
+  libraryWasRead = true;
   startAt.read = performance.now();
   undoInit();
   startWatchEnd();
