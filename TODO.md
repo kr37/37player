@@ -74,9 +74,6 @@ Agreed work. kr37 orders and numbers these.
   new tracks' waveforms appear a little later (on Drive, 6 at a time: the
   sync log's "N waveforms took N s" line, if over 3 s, says how long).
   [2.8 · 2.8.020, 2.8.023, 2.8.024]
-- To try, Safari (2.8.025): select a playlist in What's on this device:
-  it lands where the shared library has it, and the full devices' order
-  doesn't change. [2.8 · 2.8.025]
 - To try, Safari (2.8.016): skip to tracks still arriving; each plays.
   If the log says "wouldn't load … read again", send feedback: its sizes
   say why. [2.8 · 2.8.016]
