@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.025">
+<meta name="app-version" content="2.8.026">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52619,6 +52619,43 @@ async function sharedPeaksLater(cfg, wants){
 // Not tried again at every sync — each try sent the whole file before being
 // refused — but only after "Sync now" (say, once the limit has been raised).
 const sharedTooBig = new Set(), sharedTooBigNames = new Set();
+// Artwork a send pass found nothing here to send for, said once in the sync
+// log each time the set changes (2.8.026, logging only). kr37's Safari, a
+// partial device, logged "sending 188 files" every round from 9:04 PM on
+// 3 Dec 2026 and sent none: tracks marked with artwork that the shared
+// library has no file for, yet that this device believes it holds (report
+// 2026-12-04-052822-f0b8a5). kr37: "I still don't understand how this device
+// could ever think that it has artwork which the shared library lacks?"
+// The lines say which of the possible glitches it is.
+let sharedNoArtSaid = "";
+async function sharedNoteArtNotHere(jobs, has, doc){
+  const key = jobs.map(j=> j.name).sort().join(",");
+  if(key === sharedNoArtSaid) return;
+  sharedNoArtSaid = key;
+  const byId = new Map(doc.tracks.map(t=> [t.id, t]));
+  let kept = new Set(); try{ kept = await undoKeptIds(); }catch(err){}
+  const audioHere = new Set(); try{ (await storedAudioIds()).forEach(id=> audioHere.add(id)); }catch(err){}
+  let elsewhere = 0, none = 0, recNoBlob = 0, inUndo = 0, noAudio = 0;
+  const eg = [];
+  for(const j of jobs){
+    const t = byId.get(j.id), lt = findLibraryTrack(j.id);
+    const others = [...has.artwork].filter(n=> n.startsWith(j.id + "."));
+    others.length ? elsewhere++ : none++;
+    let rec = null; try{ rec = await idbGet("artwork", j.id); }catch(err){}
+    if(rec) recNoBlob++;
+    if(kept.has(j.id)) inUndo++;
+    if(!audioHere.has(j.id)) noAudio++;
+    if(eg.length < 3) eg.push("“" + ((lt && lt.name) || (t && t.name) || j.id) + "” (#" + j.id.slice(0, 8) + ", artwork version " + j.name.slice(j.id.length + 1)
+      + (others.length ? "; the shared library has " + others.map(n=> n.slice(j.id.length + 1)).join(", ") : "; the shared library has no version")
+      + (rec ? "; a record here without its picture" : "; nothing stored here")
+      + (kept.has(j.id) ? "; kept aside by Undo" : "")
+      + (audioHere.has(j.id) ? "" : "; its recording isn't here either")
+      + (t && t.audioFrom ? "; recording from “" + t.audioFrom + "”" : "") + ")");
+  }
+  sharedLog(jobs.length + " artwork files to send aren't stored on this device, and the shared library has no file for that version: "
+    + elsewhere + " with another version there, " + none + " with none; " + recNoBlob + " with a record here but no picture; " + inUndo + " kept aside by Undo; "
+    + noAudio + " without their recording here either; the shared library has " + has.artwork.size + " artwork files. For example " + eg.join(", "));
+}
 async function sharedUploadFiles(cfg, doc){
   const res = await sharedFetch(cfg, {op: "list"});
   if(!res.ok) throw new Error("list " + res.status);
@@ -52642,6 +52679,7 @@ async function sharedUploadFiles(cfg, doc){
   });
   const fileJobs = jobs.filter(j=> j.kind !== "peaks").length;
   const unreadable = new Set(); // audio this pass couldn't read (see sendOne)
+  const artNotHere = []; // artwork with nothing here to send (2.8.026: said in the log)
   if(fileJobs && !jobs.every(j=> j.kind === "peaks" || sharedUnreadable.has(j.id))) sharedLog("sending " + fileJobs + " files"); // (not said again each round for files that can't be read)
   // A few at a time: each file costs a request or two of waiting (Google
   // Drive is slow to make each new file, a second or more), so one at a time
@@ -52674,7 +52712,7 @@ async function sharedUploadFiles(cfg, doc){
             const ut = findLibraryTrack(j.id);
             sharedLog("can't send “" + ((ut && ut.name) || j.id) + "”: its file can't be read on this device");
           }
-        }
+        } else artNotHere.push(j);
         done++;
         return;
       }
@@ -52739,6 +52777,7 @@ async function sharedUploadFiles(cfg, doc){
   };
   await Promise.all(Array.from({length: Math.min(SHARED_UPLOADS_AT_ONCE, jobs.length)}, worker));
   sharedUnreadable = unreadable;
+  if(artNotHere.length && !stop) await sharedNoteArtNotHere(artNotHere, has, doc).catch(err=> console.warn("Artwork not here:", err));
   if(failed) throw failed;
   if(sharedStatus.transfer && sharedStatus.transfer.kind === "up") sharedSetStatus({transfer: null});
 }

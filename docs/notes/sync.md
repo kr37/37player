@@ -257,7 +257,11 @@ Comparing each with the base says who changed what.
 - **Not sent:** a file the server refused as too big (413) until Sync now;
   a file this device can't read, said once in the log, and the library
   isn't counted as all in the shared library meanwhile (2.2.017); a
-  damaged recording, ever (`audioLooksWrong`). Drive full waits half an
+  damaged recording, ever (`audioLooksWrong`); artwork marked here with
+  nothing stored here, passed over each round, the set named once in the
+  log (`sharedNoteArtNotHere`, 2.8.026: what's here, what versions the
+  shared library has; kr37's Safari counted 188 of them in "sending 188
+  files" and sent none; logging only until a report says why). Drive full waits half an
   hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
   space.
 - **Sending gives way to receiving:** a small request (a sync, a download)

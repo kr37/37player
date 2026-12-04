@@ -32,9 +32,6 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
   2.8.018; 3 Dec) are on the Releases page; 37player.com's home page
   offers 96m (kr37, 1 Dec).
-- **In progress:** 2.8.026 on `dev`: the sync log names the artwork a
-  send pass finds nothing to send for (Safari's "sending 188 files").
-  Logging only. Touches sync.md. (3 Dec)
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
   2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
@@ -43,7 +40,7 @@ when it finishes, and brings the rest up to date.
   a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
   fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
   the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
-  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order (3 Dec); no pull
+  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log (3 Dec); no pull
   request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
@@ -105,7 +102,8 @@ Agreed work. kr37 orders and numbers these.
   "sending “…”", no "can't send", then "everything here is in the shared
   library". Most likely artwork marked as here that isn't stored here and
   isn't in the shared library either (`sharedUploadFiles` passes over it
-  in silence). To find out. [2.8 · 2.8.025]
+  in silence). 2.8.026 names them in the sync log; kr37 to send
+  feedback from Safari, then fix the cause. [2.8 · 2.8.025, 2.8.026]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
