@@ -367,8 +367,9 @@ Comparing each with the base says who changed what.
   import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
   2 Dec: "background processes of syncing should behave themselves"). The
   status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).
-  "pressed": a track someone pressed for is being fetched (below). The
-  timing audit's fix 4b adds "feedback" the same way. A piece already
+  "pressed": a track someone pressed for is being fetched (below).
+  "feedback": a Send feedback report is going, for its 2 minutes at most
+  (`FEEDBACK_LIMIT_MS`; testing.md, Send feedback; 2.8.030). A piece already
   under way finishes first. [2.8 · 2.8.015]
 
 ### Time limits

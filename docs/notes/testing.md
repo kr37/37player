@@ -355,7 +355,21 @@ said otherwise.
   Same origin only, plus the desktop app's own origins (`tauri://localhost`,
   `https://tauri.localhost`). Limits: 3 MB a message, 1 MB a log, 8 logs;
   6 an hour and 20 a day from one address, kept only as a hash. Setup:
-  SYNC-SETUP.md, Feedback. [1.x · 1.4.136, 1.4.187]
+  SYNC-SETUP.md, Feedback. It answers once the report is kept, then mails
+  and files it (2.8.030; filing on GitHub first had added 4 s in the
+  middle, 12 s at most, to every Send); what didn't work is noted in the
+  report's folder (`NOT-MAILED`, `NOT-FILED`). It takes effect when kr37
+  deploys it; the page works with either. [1.x · 1.4.136, 1.4.187;
+  2.8 · 2.8.030]
+- **While it goes** (2.8.030; the timing audit's fix 4, finding 2.7): the
+  dialog stays, saying it can take a minute on a slow connection, until
+  it's known whether the report was sent: an exception to "a dialog
+  closes first", kept so (kr37, 1 Dec 2026: "The present method makes it
+  very clear whether it got sent or not"). Sending and receiving files
+  wait as the "feedback" hold; after `FEEDBACK_LIMIT_MS` (2 minutes) with
+  no answer the request is given up and the dialog says it may not have
+  been sent, the message still there, Send to try again. The playback
+  log says how long it took ("feedback: sent in N s"). [2.8 · 2.8.030]
 - **After sending,** the form closes and a "Thank you" dialog opens at its
   top (2.5.034: WebKit had kept the tall form's scroll on the short
   dialog, which showed an empty box). [2.5 · 2.5.034]

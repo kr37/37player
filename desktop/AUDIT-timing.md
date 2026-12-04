@@ -819,6 +819,7 @@ are from that run.)
 | Finding 2.18 (not one of the fifteen): every picker in the page; transfers held while one is open | 2.8.015 | Not measured by the run, which has no picker in it; tests/pickerhold.js checks it |
 | 2 The receiving pass: looks on disk once, every 3 minutes after ten quiet minutes, one true log line | 2.8.028 | tests/receivepace.js and relink.js check it; a press, Get them now and a Choose still fetch at once (2.8.019, 2.8.020) |
 | 3 The record: a slow press and a busy page, in the playback log | 2.8.029 | tests/presslog.js; the numbers come from kr37's devices |
+| 4 Send feedback: the server answers first; files wait as the "feedback" hold; a two-minute limit; "can take a minute" | 2.8.030 | tests/feedback.js: the answer in 0.1 s with mail taking 3 s; feedback.php waits for kr37 to deploy it |
 
 | | Before | After |
 |---|---|---|

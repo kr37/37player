@@ -443,7 +443,10 @@ A change here can reach these; read the other file's part first.
   someone presses Save, can the dialog disappear before any of the
   background work starts? Then it would feel snappy"). Asked whether
   leaving it up has any benefit: no, since a failed save already shows in
-  the top bar and is retried. [2.5 · 2.5.031]
+  the top bar and is retried. [2.5 · 2.5.031] One exception: Send
+  feedback stays until it's known whether the report was sent, since
+  that is what the person waits for (kr37, 1 Dec 2026; its wait is
+  shortened instead: testing.md, Send feedback). [2.8 · 2.8.030]
 - **Dialogs that open by themselves wait** (kr37: "Import finished" made
   the dialogs he was working in disappear). Not a stack: bringing back a
   half-finished dialog with its work in flight would be fragile.

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.029">
+<meta name="app-version" content="2.8.030">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5549,6 +5549,8 @@ const STRINGS = {
     "sharedPausedReview": "Paused while you review changes.",
     "sharedBarPausedPicker": "Shared library: paused while you choose a file or folder",
     "sharedPausedPicker": "Paused while you choose a file or folder.",
+    "sharedBarPausedFeedback": "Shared library: paused while your feedback is sent",
+    "sharedPausedFeedback": "Paused while your feedback is sent.",
     "sharedBarPausedChosen": "Shared library: the track you chose comes first",
     "sharedPausedChosen": "The track you chose comes first.",
     "rvSyncingNow": "Synchronizing…",
@@ -6708,7 +6710,8 @@ const STRINGS = {
     "fbLogPlay": "This device's playback log ({n} lines)",
     "fbLogSync": "This device's sync log ({n} lines)",
     "fbSendBtn": "Send",
-    "fbSending": "Sending…",
+    "fbSending": "Sending… On a slow connection this can take a minute.",
+    "fbNoAnswer": "No answer in 2 minutes, so it may not have been sent. Your message is still here: press Send to try again.",
     "fbSentTitle": "Sent",
     "fbSentBody": "Thank you. Your message has been sent.",
     "fbFailed": "It couldn't be sent: {error}. Your message is still here: try again later.",
@@ -7767,6 +7770,8 @@ const STRINGS = {
     "sharedPausedReview": "En pausa mientras revisas los cambios.",
     "sharedBarPausedPicker": "Biblioteca compartida: en pausa mientras eliges un archivo o una carpeta",
     "sharedPausedPicker": "En pausa mientras eliges un archivo o una carpeta.",
+    "sharedBarPausedFeedback": "Biblioteca compartida: en pausa mientras se envían tus comentarios",
+    "sharedPausedFeedback": "En pausa mientras se envían tus comentarios.",
     "sharedBarPausedChosen": "Biblioteca compartida: la pista que elegiste va primero",
     "sharedPausedChosen": "La pista que elegiste va primero.",
     "rvSyncingNow": "Sincronizando…",
@@ -8926,7 +8931,8 @@ const STRINGS = {
     "fbLogPlay": "El registro de reproducción de este dispositivo ({n} líneas)",
     "fbLogSync": "El registro de sincronización de este dispositivo ({n} líneas)",
     "fbSendBtn": "Enviar",
-    "fbSending": "Enviando…",
+    "fbSending": "Enviando… Con una conexión lenta puede tardar un minuto.",
+    "fbNoAnswer": "No hubo respuesta en 2 minutos, así que puede que no se haya enviado. Tu mensaje sigue aquí: pulsa Enviar para intentarlo de nuevo.",
     "fbSentTitle": "Enviado",
     "fbSentBody": "Gracias. Tu mensaje se ha enviado.",
     "fbFailed": "No se pudo enviar: {error}. Tu mensaje sigue aquí: inténtalo más tarde.",
@@ -9984,6 +9990,8 @@ const STRINGS = {
     "sharedPausedReview": "En pause pendant l’examen des modifications.",
     "sharedBarPausedPicker": "Bibliothèque partagée : en pause pendant que vous choisissez un fichier ou un dossier",
     "sharedPausedPicker": "En pause pendant que vous choisissez un fichier ou un dossier.",
+    "sharedBarPausedFeedback": "Bibliothèque partagée : en pause pendant l'envoi de votre commentaire",
+    "sharedPausedFeedback": "En pause pendant l'envoi de votre commentaire.",
     "sharedBarPausedChosen": "Bibliothèque partagée : la piste que vous avez choisie passe en premier",
     "sharedPausedChosen": "La piste que vous avez choisie passe en premier.",
     "rvSyncingNow": "Synchronisation…",
@@ -11143,7 +11151,8 @@ const STRINGS = {
     "fbLogPlay": "Le journal de lecture de cet appareil ({n} lignes)",
     "fbLogSync": "Le journal de synchronisation de cet appareil ({n} lignes)",
     "fbSendBtn": "Envoyer",
-    "fbSending": "Envoi…",
+    "fbSending": "Envoi… Avec une connexion lente, cela peut prendre une minute.",
+    "fbNoAnswer": "Pas de réponse en 2 minutes : il n'a peut-être pas été envoyé. Votre message est toujours là : appuyez sur Envoyer pour réessayer.",
     "fbSentTitle": "Envoyé",
     "fbSentBody": "Merci. Votre message a été envoyé.",
     "fbFailed": "L'envoi a échoué : {error}. Votre message est toujours là : réessayez plus tard.",
@@ -12201,6 +12210,8 @@ const STRINGS = {
     "sharedPausedReview": "Em pausa enquanto você revisa as mudanças.",
     "sharedBarPausedPicker": "Biblioteca compartilhada: em pausa enquanto você escolhe um arquivo ou uma pasta",
     "sharedPausedPicker": "Em pausa enquanto você escolhe um arquivo ou uma pasta.",
+    "sharedBarPausedFeedback": "Biblioteca compartilhada: em pausa enquanto os seus comentários são enviados",
+    "sharedPausedFeedback": "Em pausa enquanto os seus comentários são enviados.",
     "sharedBarPausedChosen": "Biblioteca compartilhada: a faixa que você escolheu vem primeiro",
     "sharedPausedChosen": "A faixa que você escolheu vem primeiro.",
     "rvSyncingNow": "Sincronizando…",
@@ -13360,7 +13371,8 @@ const STRINGS = {
     "fbLogPlay": "O registo de reprodução deste dispositivo ({n} linhas)",
     "fbLogSync": "O registo de sincronização deste dispositivo ({n} linhas)",
     "fbSendBtn": "Enviar",
-    "fbSending": "Enviando…",
+    "fbSending": "Enviando… Numa ligação lenta, isto pode demorar um minuto.",
+    "fbNoAnswer": "Sem resposta em 2 minutos, por isso pode não ter sido enviado. A sua mensagem continua aqui: toque em Enviar para tentar de novo.",
     "fbSentTitle": "Enviado",
     "fbSentBody": "Obrigado. A sua mensagem foi enviada.",
     "fbFailed": "Não foi possível enviar: {error}. A sua mensagem continua aqui: tente mais tarde.",
@@ -14418,6 +14430,8 @@ const STRINGS = {
     "sharedPausedReview": "Pausiert, während Sie Änderungen prüfen.",
     "sharedBarPausedPicker": "Gemeinsame Bibliothek: pausiert, während Sie eine Datei oder einen Ordner auswählen",
     "sharedPausedPicker": "Pausiert, während Sie eine Datei oder einen Ordner auswählen.",
+    "sharedBarPausedFeedback": "Gemeinsame Bibliothek: pausiert, während Ihr Feedback gesendet wird",
+    "sharedPausedFeedback": "Pausiert, während Ihr Feedback gesendet wird.",
     "sharedBarPausedChosen": "Gemeinsame Bibliothek: der gewählte Titel kommt zuerst",
     "sharedPausedChosen": "Der gewählte Titel kommt zuerst.",
     "rvSyncingNow": "Synchronisiere …",
@@ -15577,7 +15591,8 @@ const STRINGS = {
     "fbLogPlay": "Das Wiedergabe-Protokoll dieses Geräts ({n} Zeilen)",
     "fbLogSync": "Das Sync-Protokoll dieses Geräts ({n} Zeilen)",
     "fbSendBtn": "Senden",
-    "fbSending": "Wird gesendet…",
+    "fbSending": "Wird gesendet… Bei einer langsamen Verbindung kann das eine Minute dauern.",
+    "fbNoAnswer": "Keine Antwort in 2 Minuten, es wurde also vielleicht nicht gesendet. Ihre Nachricht ist noch hier: Drücken Sie Senden, um es erneut zu versuchen.",
     "fbSentTitle": "Gesendet",
     "fbSentBody": "Danke. Ihre Nachricht wurde gesendet.",
     "fbFailed": "Senden fehlgeschlagen: {error}. Ihre Nachricht ist noch hier: versuchen Sie es später noch einmal.",
@@ -16635,6 +16650,8 @@ const STRINGS = {
     "sharedPausedReview": "审阅更改期间暂停。",
     "sharedBarPausedPicker": "共享资料库：选择文件或文件夹期间暂停",
     "sharedPausedPicker": "选择文件或文件夹期间暂停。",
+    "sharedBarPausedFeedback": "共享资料库：发送反馈期间暂停",
+    "sharedPausedFeedback": "发送反馈期间暂停。",
     "sharedBarPausedChosen": "共享资料库：先获取你选择的曲目",
     "sharedPausedChosen": "先获取你选择的曲目。",
     "rvSyncingNow": "正在同步…",
@@ -17794,7 +17811,8 @@ const STRINGS = {
     "fbLogPlay": "本设备的播放日志（{n} 行）",
     "fbLogSync": "本设备的同步日志（{n} 行）",
     "fbSendBtn": "发送",
-    "fbSending": "正在发送…",
+    "fbSending": "正在发送… 网络较慢时可能需要一分钟。",
+    "fbNoAnswer": "2 分钟内没有回应，所以可能没有发送成功。你的消息还在这里：按“发送”再试一次。",
     "fbSentTitle": "已发送",
     "fbSentBody": "谢谢，你的消息已发送。",
     "fbFailed": "无法发送：{error}。你的消息还在这里：请稍后再试。",
@@ -18852,6 +18870,8 @@ const STRINGS = {
     "sharedPausedReview": "Tạm dừng khi bạn xem lại thay đổi.",
     "sharedBarPausedPicker": "Thư viện dùng chung: tạm dừng khi bạn chọn tệp hoặc thư mục",
     "sharedPausedPicker": "Tạm dừng khi bạn chọn tệp hoặc thư mục.",
+    "sharedBarPausedFeedback": "Thư viện dùng chung: tạm dừng khi đang gửi góp ý của bạn",
+    "sharedPausedFeedback": "Tạm dừng khi đang gửi góp ý của bạn.",
     "sharedBarPausedChosen": "Thư viện dùng chung: bản nhạc bạn chọn được tải trước",
     "sharedPausedChosen": "Bản nhạc bạn chọn được tải trước.",
     "rvSyncingNow": "Đang đồng bộ…",
@@ -20011,7 +20031,8 @@ const STRINGS = {
     "fbLogPlay": "Nhật ký phát của thiết bị này ({n} dòng)",
     "fbLogSync": "Nhật ký đồng bộ của thiết bị này ({n} dòng)",
     "fbSendBtn": "Gửi",
-    "fbSending": "Đang gửi…",
+    "fbSending": "Đang gửi… Với kết nối chậm, việc này có thể mất một phút.",
+    "fbNoAnswer": "Không có phản hồi trong 2 phút, nên có thể chưa gửi được. Tin nhắn của bạn vẫn còn đây: nhấn Gửi để thử lại.",
     "fbSentTitle": "Đã gửi",
     "fbSentBody": "Cảm ơn. Tin nhắn của bạn đã được gửi.",
     "fbFailed": "Không gửi được: {error}. Tin nhắn của bạn vẫn còn đây: hãy thử lại sau.",
@@ -21069,6 +21090,8 @@ const STRINGS = {
     "sharedPausedReview": "Σε παύση όσο ελέγχετε τις αλλαγές.",
     "sharedBarPausedPicker": "Κοινή βιβλιοθήκη: σε παύση όσο επιλέγετε αρχείο ή φάκελο",
     "sharedPausedPicker": "Σε παύση όσο επιλέγετε αρχείο ή φάκελο.",
+    "sharedBarPausedFeedback": "Κοινή βιβλιοθήκη: σε παύση όσο στέλνονται τα σχόλιά σας",
+    "sharedPausedFeedback": "Σε παύση όσο στέλνονται τα σχόλιά σας.",
     "sharedBarPausedChosen": "Κοινή βιβλιοθήκη: το κομμάτι που επιλέξατε έρχεται πρώτο",
     "sharedPausedChosen": "Το κομμάτι που επιλέξατε έρχεται πρώτο.",
     "rvSyncingNow": "Συγχρονισμός…",
@@ -22228,7 +22251,8 @@ const STRINGS = {
     "fbLogPlay": "Το αρχείο αναπαραγωγής αυτής της συσκευής ({n} γραμμές)",
     "fbLogSync": "Το αρχείο συγχρονισμού αυτής της συσκευής ({n} γραμμές)",
     "fbSendBtn": "Αποστολή",
-    "fbSending": "Αποστολή…",
+    "fbSending": "Αποστολή… Σε αργή σύνδεση μπορεί να πάρει ένα λεπτό.",
+    "fbNoAnswer": "Καμία απάντηση σε 2 λεπτά, οπότε ίσως δεν στάλθηκε. Το μήνυμά σας είναι ακόμα εδώ: πατήστε Αποστολή για να δοκιμάσετε ξανά.",
     "fbSentTitle": "Στάλθηκε",
     "fbSentBody": "Ευχαριστούμε. Το μήνυμά σας στάλθηκε.",
     "fbFailed": "Δεν στάλθηκε: {error}. Το μήνυμά σας είναι ακόμα εδώ: δοκιμάστε αργότερα.",
@@ -23286,6 +23310,8 @@ const STRINGS = {
     "sharedPausedReview": "In pausa mentre esamini le modifiche.",
     "sharedBarPausedPicker": "Libreria condivisa: in pausa mentre scegli un file o una cartella",
     "sharedPausedPicker": "In pausa mentre scegli un file o una cartella.",
+    "sharedBarPausedFeedback": "Libreria condivisa: in pausa mentre il tuo commento viene inviato",
+    "sharedPausedFeedback": "In pausa mentre il tuo commento viene inviato.",
     "sharedBarPausedChosen": "Libreria condivisa: il brano che hai scelto arriva per primo",
     "sharedPausedChosen": "Il brano che hai scelto arriva per primo.",
     "rvSyncingNow": "Sincronizzazione…",
@@ -24445,7 +24471,8 @@ const STRINGS = {
     "fbLogPlay": "Il registro di riproduzione di questo dispositivo ({n} righe)",
     "fbLogSync": "Il registro di sincronizzazione di questo dispositivo ({n} righe)",
     "fbSendBtn": "Invia",
-    "fbSending": "Invio…",
+    "fbSending": "Invio… Con una connessione lenta può volerci un minuto.",
+    "fbNoAnswer": "Nessuna risposta in 2 minuti, quindi potrebbe non essere stato inviato. Il tuo messaggio è ancora qui: premi Invia per riprovare.",
     "fbSentTitle": "Inviato",
     "fbSentBody": "Grazie. Il tuo messaggio è stato inviato.",
     "fbFailed": "Non è stato possibile inviarlo: {error}. Il tuo messaggio è ancora qui: riprova più tardi.",
@@ -44644,6 +44671,16 @@ function closeHelpPage(){ const el = document.getElementById("helpPage"); if(el)
    from a file has no feedback.php beside it). What this device sent is
    listed under the form (localStorage FEEDBACK_SENT_KEY, the last 20). */
 const FEEDBACK_SENT_KEY = "37player.feedbackSent";
+/* While a report goes (2.8.030; the timing audit's fix 4, finding 2.7: a
+   Send that took a minute on kr37's MacBook, on the hotspot, while files
+   were moving). The dialog stays until it's known whether the report was
+   sent (kr37, 1 Dec 2026: "The present method makes it very clear whether
+   it got sent or not"), so what's shortened is the wait: feedback.php
+   answers once the report is stored, and mails and files it after; sending
+   and receiving files wait as the "feedback" hold (sharedHoldSet) while it
+   goes; and after FEEDBACK_LIMIT_MS with no answer the dialog says it may
+   not have been sent, the message still there, Send to try again. */
+const FEEDBACK_LIMIT_MS = window.__feedbackLimitMs || 2 * 60000; // (a test shortens it)
 // The desktop app's page isn't at a web address (tauri://localhost on the
 // Mac), so it sends to 37player.com, which lets the app's addresses in
 // (feedback.php, 1.4.187).
@@ -44695,6 +44732,9 @@ function openFeedbackDialog(){
     const message = msgEl.value.trim();
     if(!message){ note.textContent = t("fbEmpty"); msgEl.focus(); return; }
     go.disabled = true; note.textContent = t("fbSending");
+    const deadline = Date.now() + FEEDBACK_LIMIT_MS, t0 = Date.now();
+    sharedHoldSet("feedback", FEEDBACK_LIMIT_MS + 5000, "a feedback report is sent");
+    try{
     const env = setupEnvironment();
     const payload = {message, reply: replyEl.value.trim(), version: APP_VERSION, device: logDeviceName(), library: currentLibraryName(),
       browser: env.browser + (env.ios ? ", iOS/iPadOS" : env.android ? ", Android" : "") + (env.standalone ? ", installed" : ""), logs: []};
@@ -44702,19 +44742,23 @@ function openFeedbackDialog(){
       if(box.checked) payload.logs.push({name: logFileName(box.dataset.fbLog), text: await logExportText(box.dataset.fbLog)});
     }
     for(const box of document.querySelectorAll("[data-fb-other]")){
-      if(!box.checked || !box._log) continue;
+      if(!box.checked || !box._log || Date.now() > deadline - 30000) continue;
       try{ const r = await sharedFetch(sharedConfig(), {op: "log", name: box._log.name}); if(r.ok) payload.logs.push({name: "shared-" + box._log.name, text: await r.text()}); }catch(err){}
     }
     let err = null, res = null;
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const limit = setTimeout(()=>{ if(ctl) ctl.abort(); }, Math.max(5000, deadline - Date.now()));
     try{
-      const r = await fetch(feedbackUrl(), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload), cache: "no-store"});
+      const r = await fetch(feedbackUrl(), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload), cache: "no-store", signal: ctl ? ctl.signal : undefined});
       res = await r.json().catch(()=> null);
       if(r.status === 429) err = "too_many";
       else if(!r.ok || !res || !res.ok) err = (res && res.error) || ("HTTP " + r.status);
-    }catch(e){ err = e.message || String(e); }
+    }catch(e){ err = ctl && ctl.signal.aborted ? "no_answer" : e.message || String(e); }
+    finally{ clearTimeout(limit); }
+    playLog("feedback: " + (err ? "not sent (" + err + ")" : "sent") + " in " + ((Date.now() - t0) / 1000).toFixed(1) + " s");
     if(err){
       go.disabled = false;
-      note.textContent = err === "too_many" ? t("fbTooMany") : t("fbFailed", {error: err});
+      note.textContent = err === "too_many" ? t("fbTooMany") : err === "no_answer" ? t("fbNoAnswer") : t("fbFailed", {error: err});
       return;
     }
     const all = feedbackSentList(); all.push({at: Date.now(), first: message.split("\n")[0].slice(0, 80), id: res.id || ""});
@@ -44723,6 +44767,7 @@ function openFeedbackDialog(){
     feedbackDraft = {message: "", reply: ""};
     closeModal();
     askChoice(t("fbSentTitle"), `<p>${escapeHtmlText(t("fbSentBody"))}</p>`, [{label: t("ok"), value: "ok", kind: "primary"}]);
+    } finally { sharedHoldClear("feedback"); }
   });
 }
 function openHelpPage(){
@@ -52201,6 +52246,7 @@ const SHARED_HOLD_WORDS = {
   review: {bar: "sharedBarPausedReview", settings: "sharedPausedReview"},
   picker: {bar: "sharedBarPausedPicker", settings: "sharedPausedPicker"},
   pressed: {bar: "sharedBarPausedChosen", settings: "sharedPausedChosen"},
+  feedback: {bar: "sharedBarPausedFeedback", settings: "sharedPausedFeedback"},
 };
 function sharedHoldWords(reason, where){ return t((SHARED_HOLD_WORDS[reason] || SHARED_HOLD_WORDS.playing)[where]); }
 function sharedHoldSet(name, ms, why){
