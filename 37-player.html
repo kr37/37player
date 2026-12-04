@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.030">
+<meta name="app-version" content="2.8.031">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -45312,8 +45312,25 @@ function autoBackupActive(){
 // audio/artwork write — see idbPut). Deliberately leaves out playback
 // position and display settings, which never need backing up.
 // (r: another library's records, for the Trash question: libraryTrashFacts.)
+// This library's is made once for each change and kept (2.8.031; the
+// timing audit's fix 7, finding 2.5): the backup indicator asked for it up
+// to five times each time it was worked out, and it's worked out at every
+// change in the sync's status, each file and each piece of a big one, so a
+// first download of 2,000 files made it 10,000 times. Kept while the
+// library as saved (lastLibraryHash, the save's own test of a change), its
+// arrays and storageRev are the same; made afresh while a save is waiting
+// or failing, since an edit not saved yet isn't in lastLibraryHash.
+const libFpKept = {key: null, fp: "", made: 0};
 function libraryFingerprint(r){
-  r = r || root;
+  if(r && r !== root) return libraryFingerprintOf(r);
+  const key = [root, root.library, root.tree, root.storageRev || 0, lastLibraryHash];
+  const fresh = saveAsked.length || saveFailing;
+  if(!fresh && libFpKept.key && key.every((k, i)=> k === libFpKept.key[i])) return libFpKept.fp;
+  libFpKept.fp = libraryFingerprintOf(root); libFpKept.made++;
+  libFpKept.key = fresh ? null : key;
+  return libFpKept.fp;
+}
+function libraryFingerprintOf(r){
   const lib = r.library.map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, t.fileSize, t.hasArtwork, t.duration]);
   return hashString(JSON.stringify([lib, r.tree, r.storageRev||0]));
 }

@@ -71,7 +71,11 @@ browser's storage is wiped.
 What a backup has to capture is one fingerprint (`libraryFingerprint`):
 every track's details, the playlist tree, and `storageRev`, which every
 audio or artwork write bumps. Playing positions and display settings
-aren't in it. **A library needs a backup** (`libraryNeedsBackup`) when its
+aren't in it. It's made once for each change and kept (`libFpKept`,
+2.8.031: the backup indicator asked for it up to five times at every
+change in the sync's status), kept while the library as last saved
+(`lastLibraryHash`), its arrays and `storageRev` are the same, and made
+afresh while a save waits or fails. **A library needs a backup** (`libraryNeedsBackup`) when its
 fingerprint differs from the last backup's, unless it's empty, only the
 starter prayer (`libraryIsJustStarter`), kept as files, or all in its
 shared library.
@@ -562,7 +566,8 @@ Run the ones for what you changed (tests/README.md).
 - By hand: manualbk (the changes backup and its full one), bkcheck (Do you
   still have…, Check my backup files), p37 (.37p, opened with the app,
   merging keeps this library's details), starter.
-- The button and the prompts: share (In sync, keepers, restoring on a
+- The button and the prompts: fpkept (the fingerprint made once for each
+  change), share (In sync, keepers, restoring on a
   joined device), welcome (the Heads-up, the quick job, Sync isn't
   finishing).
 - Restoring: emptyshared, restore (automatic restore, its own `php -S`),

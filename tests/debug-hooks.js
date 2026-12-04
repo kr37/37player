@@ -239,3 +239,5 @@ window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk
 // The record of slow presses and a busy page (presslog.js; 2.8.029)
 window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: performance.now() - ago}, what, until, fn), toggle: ()=> togglePlay(), skip: (d)=> userSkip(d),
   pending: ()=> pressTiming && pressTiming.what, busyFlush: ()=>{ busyWatch.at = 0; }, busyWhat: ()=> pageBusyWhat(), watchOn: ()=> !!busyWatch.timer};
+// The library's fingerprint kept between changes (fpkept.js; 2.8.031)
+window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indicator: ()=> updateBackupIndicator(), needs: ()=> libraryNeedsBackup(), of: ()=> libraryFingerprintOf(root)};
