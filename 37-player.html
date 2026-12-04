@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.022">
+<meta name="app-version" content="2.8.023">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52504,17 +52504,20 @@ async function sharedApplyDoc(doc, cfg, opts){
   const keep = new Set(doc.tracks.map(t=> t.id));
   Object.keys(pending.audio).forEach(id=>{ if(!keep.has(id)) delete pending.audio[id]; });
   Object.keys(pending.art).forEach(id=>{ if(!keep.has(id)) delete pending.art[id]; });
-  // Waveforms for the new audio, in batches.
+  // Waveforms for the new audio, in batches; for a Choose, just after
+  // (opts.peaksLater, below).
   part("comparing " + doc.tracks.length + " tracks");
-  for(let i = 0; i < needPeaks.length; i += 200){
-    const batch = needPeaks.slice(i, i + 200);
-    try{
-      const res = await sharedFetch(cfg, {op: "peaks"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({names: batch.map(sharedAudioName)})});
-      const got = res.ok ? await res.json() : {};
-      batch.forEach(t=>{ const p = got[sharedAudioName(t)]; if(p) t.peaks = p; });
-    }catch(err){ console.warn("Waveforms not fetched:", err); }
-  }
-  part(needPeaks.length + " waveforms");
+  const peaksLater = !!(opts && opts.peaksLater) && needPeaks.length > 0;
+  if(!peaksLater){
+    for(let i = 0; i < needPeaks.length; i += 200){
+      const batch = needPeaks.slice(i, i + 200);
+      try{
+        const got = await sharedFetchPeaks(cfg, batch.map(sharedAudioName));
+        batch.forEach(t=>{ const p = got[sharedAudioName(t)]; if(p) t.peaks = p; });
+      }catch(err){ console.warn("Waveforms not fetched:", err); }
+    }
+    part(needPeaks.length + " waveforms");
+  } else if(parts) parts.push(needPeaks.length + " waveforms just after");
   tracks.forEach(t=>{ if(!t.peaks) t.peaks = []; });
   await sharedSavePending();
   part("the list to fetch");
@@ -52545,7 +52548,40 @@ async function sharedApplyDoc(doc, cfg, opts){
     if(objectUrlCache[tr.id]){ URL.revokeObjectURL(objectUrlCache[tr.id]); delete objectUrlCache[tr.id]; }
   }
   if(gone.length) part(gone.length + " tracks off this device");
+  if(peaksLater) sharedPeaksLater(cfg, needPeaks.map(t=> ({id: t.id, name: sharedAudioName(t)})));
   redrawSoon();
+}
+// The shared library's waveforms for these recordings ({name: peaks}). The
+// sync log says when one answer is slow, and whether it was the wait for the
+// server or the answer's size (2.8.023: 60 took 24.3 s in Safari during a
+// catch-up, report 2026-12-04-044650-50a5d1).
+async function sharedFetchPeaks(cfg, names){
+  const t0 = Date.now();
+  const res = await sharedFetch(cfg, {op: "peaks"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({names})});
+  const t1 = Date.now();
+  if(!res.ok) return {};
+  const text = await res.text(), t2 = Date.now();
+  if(t2 - t0 > 3000) sharedLog(names.length + " waveforms took " + ((t2 - t0) / 1000).toFixed(1) + " s: the server answered after " + ((t1 - t0) / 1000).toFixed(1) + " s, then " + Math.round(text.length / 1024) + " KB in " + ((t2 - t1) / 1000).toFixed(1) + " s");
+  try{ return JSON.parse(text) || {}; }catch(err){ return {}; }
+}
+// What's on this device, applied: the new tracks' waveforms come just after
+// it closes, not before (2.8.023; kr37, 3 Dec 2026: "70+ seconds is a long
+// time to wait"; the timed line said 24.3 of 24.8 s were 60 waveforms). A
+// track whose recording isn't here can't play yet anyway; each is drawn
+// when its waveform comes, unless it has one by then (made here, or a
+// newer recording).
+async function sharedPeaksLater(cfg, wants){
+  let n = 0;
+  for(let i = 0; i < wants.length; i += 200){
+    const batch = wants.slice(i, i + 200);
+    let got = {};
+    try{ got = await sharedFetchPeaks(cfg, batch.map(w=> w.name)); }catch(err){ console.warn("Waveforms not fetched:", err); continue; }
+    batch.forEach(w=>{
+      const t = findLibraryTrack(w.id), p = got[w.name];
+      if(p && t && sharedAudioName(t) === w.name && !(t.peaks && t.peaks.length)){ t.peaks = p; n++; }
+    });
+  }
+  if(n){ await saveState(); redrawSoon(); }
 }
 // Sends the audio, artwork and waveforms the server doesn't have yet.
 // Files the server refused as too big (413: its web server's upload limit).
@@ -55410,7 +55446,7 @@ async function sharedApplySelection(ticked){
         lap("saving to the shared library");
       }
       const parts = [];
-      if(!syncEq(res.local, local)) await sharedApplyDoc(res.local, cfg, {parts});
+      if(!syncEq(res.local, local)) await sharedApplyDoc(res.local, cfg, {parts, peaksLater: true});
       // The tracks just chosen whose recordings aren't here go on the list
       // to fetch now, so they show as on their way and a press fetches them
       // (2.8.020; reports 2026-12-04-033659-a09435, -034037-6233db: a

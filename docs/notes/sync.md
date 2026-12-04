@@ -403,7 +403,12 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   long each part of the save took, and the parts of bringing it here
   (`sharedApplyDoc`'s parts: comparing, the waveforms fetched, Undo, the
   library saved…), since kr37 saw "Synchronizing…" for over a minute,
-  40 s of it bringing it here, in Safari. [2.8 · 2.8.020, 2.8.022]
+  40 s of it bringing it here, in Safari. Nearly all of that was the new
+  tracks' waveforms (60 in 24.3 s of 24.8, during a catch-up), so a
+  Choose now closes once its playlists are here and they come just after
+  (`sharedPeaksLater`); an ordinary sync still fetches them in its round.
+  A slow waveform answer is logged with the wait for the server and the
+  answer's size (`sharedFetchPeaks`). [2.8 · 2.8.020, 2.8.022, 2.8.023]
 - **New playlists from others** wait, marked New (bright green, beside the
   name); the top bar counts them and opens What's on this device, and
   looking clears the count (`sharedSeen`). With **New playlists from other

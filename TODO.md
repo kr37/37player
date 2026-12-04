@@ -39,7 +39,8 @@ when it finishes, and brings the rest up to date.
   right; 2.8.019, ⏭ to a track still on its way, a pressed track first,
   a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
   fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
-  the Choose save's parts timed (3 Dec); no pull request opened yet.
+  the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
+  waveforms (3 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -67,11 +68,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try, Safari (2.8.022): tick several more playlists in What's on this
-  device and send feedback: the "chose what's on this device … in N s"
-  line says which part of the wait is slow, to decide how to get back to
-  work sooner (kr37, 3 Dec: "70+ seconds is a long time to wait").
-  [2.8 · 2.8.020, 2.8.022]
+- To try, Safari (2.8.023): tick several more playlists in What's on this
+  device: it closes in a second or two, the playlists are there, and the
+  new tracks' waveforms appear a little later. If the sync log says
+  "N waveforms took N s: the server answered after N s", the wait is the
+  droplet's (likely its PHP workers held by long downloads: worth a look
+  at php-fpm's pm.max_children). [2.8 · 2.8.020, 2.8.023]
 - To try, Safari (2.8.016): skip to tracks still arriving; each plays.
   If the log says "wouldn't load … read again", send feedback: its sizes
   say why. [2.8 · 2.8.016]
