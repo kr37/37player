@@ -30,7 +30,8 @@ when it finishes, and brings the rest up to date.
   has `main` merged (shell 2.8.0) and shell 2.8.1 (3 Dec) of its own; the
   shell's own log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
-  2.8.018; 3 Dec) are on the Releases page; 37player.com's home page
+  2.8.018; 3 Dec) and 98d (app 2.9.0, page 2.9.000; 5 Dec) are on the
+  Releases page; 37player.com's home page
   offers 96m (kr37, 1 Dec).
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
