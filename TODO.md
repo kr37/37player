@@ -113,6 +113,13 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
+- Print on Edit Playlists does nothing in the desktop app on the Mac; it
+  works in Safari on the same Mac (report 2026-12-05-172317-aa5b39, kr37,
+  5 Dec). `printPlaylistSheets` calls `print()` on a hidden frame, and the
+  Mac app's WebKit window needs the shell to print; the shell has no print
+  of its own, and wry's `print()` prints the whole window, so the sheet
+  would have to become the page's print view. Windows and Linux not tried.
+  [docs/notes/desktop-app.md]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
