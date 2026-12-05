@@ -101,7 +101,7 @@ Read the one or two your task touches. Each has five parts: what this touches (i
 
 ## The history (docs/history/)
 
-`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md` (the newest: new entries go at its end), and `as-of-2026-11-30.md` (NOTES.md's reference sections as they stood that day, word for word; nothing is added to it). On the `desktop` branch, `shell.md` is the shell's own log. Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
+`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md`, `2.9.md` (the newest: new entries go at its end), and `as-of-2026-11-30.md` (NOTES.md's reference sections as they stood that day, word for word; nothing is added to it). On the `desktop` branch, `shell.md` is the shell's own log. Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
 
     grep -n '^### 2.7.02' docs/history/*.md
     grep -n -A1 '^### ' docs/history/*.md | grep -B1 'Topics:.*playback'

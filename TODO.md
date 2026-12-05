@@ -42,14 +42,13 @@ when it finishes, and brings the rest up to date.
   the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
   waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec);
   2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec);
-  2.8.033, a start that can't get past a library has a way out (4 Dec); no
-  pull request opened yet.
+  2.8.033, a start that can't get past a library has a way out (4 Dec);
+  2.9.000, Print in the desktop app (5 Dec; with shell 2.9.0 on `desktop`);
+  no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** Print in the desktop app (report 2026-12-05-172317-aa5b39):
-  page 2.9.000 on `dev` and shell 2.9.0 on `desktop` (a d build); touches
-  `printPlaylistSheets` and the shell's permissions. 5 Dec.
+- **No other conversation is working** (5 Dec).
 
 ## Next
 
@@ -71,6 +70,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try, the MacBook (2.9.000, shell 2.9.0): Print on Edit Playlists in
+  the desktop app; the margins, and whether "Page 1 of 3" shows. Before
+  macOS 11 the app can't print. [2.9 · 2.9.000]
 - To do: deploy `feedback.php` (2.8.030: it answers once a report is
   kept, then mails and files it). The page works with the old one too.
   [2.8 · 2.8.030]
@@ -115,13 +117,6 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
-- Print on Edit Playlists does nothing in the desktop app on the Mac; it
-  works in Safari on the same Mac (report 2026-12-05-172317-aa5b39, kr37,
-  5 Dec). `printPlaylistSheets` calls `print()` on a hidden frame, and the
-  Mac app's WebKit window needs the shell to print; the shell has no print
-  of its own, and wry's `print()` prints the whole window, so the sheet
-  would have to become the page's print view. Windows and Linux not tried.
-  [docs/notes/desktop-app.md]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the

@@ -42,7 +42,9 @@ A change here can reach these; read the other file's part first.
 - **The desktop app** (desktop-app.md): the Size setting is the webview's
   zoom there (`p37_zoom`); the device's settings are kept by the shell too
   (`DEVICE_MIRROR_KEYS`); About names the channel; a drag must carry data
-  for the Linux app; the shell's watch logs a window that didn't respond.
+  for the Linux app; the shell's watch logs a window that didn't respond;
+  Print on Edit Playlists prints from the window there, not from a hidden
+  frame (`printSheetsInWindow`; desktop-app.md, "Printing").
 - **Platforms** (platforms.md): Safari before 15.4 and `dvh`, WebKit's late
   scroll event and kept dialog scroll, scrollbars only with a mouse, the
   iPad's touch, very small windows.

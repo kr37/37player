@@ -48,7 +48,8 @@ A change here can reach these; read the other file's part first.
 - **Screens** (screens.md): Size is the webview's zoom (`p37_zoom`); the
   page's height comes from the window (`fit-height`); About names the
   channel; the Install guide offers the app; the shell's own dialogs speak
-  in the page's words.
+  in the page's words; Print on Edit Playlists prints from the window
+  (`printSheetsInWindow`, below).
 - **Platforms** (platforms.md): the Mac app is the system's WebKit, as old
   as that Mac's Safari; Windows is WebView2; Linux is WebKitGTK with
   GStreamer. A quirk found in the app may be the engine's, not the shell's.
@@ -363,7 +364,8 @@ A change here can reach these; read the other file's part first.
   on something earlier shells don't have, the page's and the shell's go up
   together (x.y.000 and x.y.0): 2.3 (the app's update, the chosen copy),
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
-  calls), 2.8 (MP3s turned as served). A shell change the page doesn't call
+  calls), 2.8 (MP3s turned as served), 2.9 (printing the window). A shell
+  change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
   2.0 (libraries in folders). The page's `desktop-bridge` is what it can't
@@ -468,6 +470,18 @@ A change here can reach these; read the other file's part first.
   (`desktopAppOffered`, `desktopDownloadUrl`; the test site's from
   `desktop-latest-dev`); on Linux on ARM, or "I can't install apps on this
   computer", Chrome's way. [2.0-2.4 · 2.2.023, 2.3.000]
+- **Printing** (shell 2.9.0): the window may print
+  (`core:webview:allow-print` in capabilities/default.json). On the Mac,
+  WebKit leaves printing to the app, and Tauri answers only the window's
+  own `print()`, handing it to the print panel, which prints the whole
+  window; a frame's `print()` (how a browser prints the sheet) goes nowhere.
+  So in the app, Print puts the sheet into the window as a print-only view
+  (`printSheetsInWindow`: a host in a shadow root, shown only when
+  printing), on every system. A shell before 2.9.0 refuses and the page
+  says to update; before macOS 11 nothing can print the window (wry needs
+  `printOperationWithPrintInfo`), and the page says so first. wry sets the
+  panel's margins to 0, so the sheet's own `@page` margin is what keeps it
+  off the paper's edge. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
 - **Dragging a track out** of the Windows app to Explorer
   (`addTrackDragOut`) carries its p37lib address; the shell answers it
   whole. [2.6-2.7 · 2.7.014; shell · 2.7.11]

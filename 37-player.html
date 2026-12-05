@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.8.033">
+<meta name="app-version" content="2.9.000">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6899,6 +6899,9 @@ const STRINGS = {
     "printSummary": "Tracks: {tracks} · Stops: {stops}",
     "printPrinted": "Printed {date} from 37 Player",
     "printNothing": "There are no playlists in this folder.",
+    "printNeedsNewerApp": "Printing needs a newer version of the desktop app: Settings → About → Check for updates.",
+    "printNeedsNewerMac": "The desktop app can print only on macOS 11 or later.",
+    "printFailed": "Printing didn't start: {msg}",
     "infoWhere": "Where this library lives",
     "infoLibrary": "Library",
     "infoShared": "Shared",
@@ -9124,6 +9127,9 @@ const STRINGS = {
     "printSummary": "Pistas: {tracks} · Pausas: {stops}",
     "printPrinted": "Impreso el {date} desde 37 Player",
     "printNothing": "No hay listas en esta carpeta.",
+    "printNeedsNewerApp": "Para imprimir hace falta una versión más reciente de la aplicación de escritorio: Ajustes → Acerca de → Buscar actualizaciones.",
+    "printNeedsNewerMac": "La aplicación de escritorio solo puede imprimir en macOS 11 o posterior.",
+    "printFailed": "No se pudo empezar a imprimir: {msg}",
     "infoWhere": "Dónde está esta biblioteca",
     "infoLibrary": "Biblioteca",
     "infoShared": "Compartida",
@@ -11348,6 +11354,9 @@ const STRINGS = {
     "printSummary": "Pistes : {tracks} · Arrêts : {stops}",
     "printPrinted": "Imprimé le {date} depuis 37 Player",
     "printNothing": "Ce dossier ne contient aucune playlist.",
+    "printNeedsNewerApp": "Pour imprimer, il faut une version plus récente de l'application de bureau : Paramètres → À propos → Vérifier les mises à jour.",
+    "printNeedsNewerMac": "L'application de bureau ne peut imprimer que sous macOS 11 ou ultérieur.",
+    "printFailed": "L'impression n'a pas démarré : {msg}",
     "infoWhere": "Emplacement de cette bibliothèque",
     "infoLibrary": "Bibliothèque",
     "infoShared": "Partagée",
@@ -13572,6 +13581,9 @@ const STRINGS = {
     "printSummary": "Faixas: {tracks} · Paradas: {stops}",
     "printPrinted": "Impresso em {date} pelo 37 Player",
     "printNothing": "Não há playlists nesta pasta.",
+    "printNeedsNewerApp": "Para imprimir é preciso uma versão mais recente do aplicativo para computador: Configurações → Sobre → Verificar atualizações.",
+    "printNeedsNewerMac": "O aplicativo para computador só imprime no macOS 11 ou posterior.",
+    "printFailed": "A impressão não começou: {msg}",
     "infoWhere": "Onde está esta biblioteca",
     "infoLibrary": "Biblioteca",
     "infoShared": "Partilhada",
@@ -15796,6 +15808,9 @@ const STRINGS = {
     "printSummary": "Titel: {tracks} · Halte: {stops}",
     "printPrinted": "Gedruckt am {date} aus 37 Player",
     "printNothing": "In diesem Ordner gibt es keine Playlists.",
+    "printNeedsNewerApp": "Zum Drucken braucht es eine neuere Version der Desktop-App: Einstellungen → Über → Nach Updates suchen.",
+    "printNeedsNewerMac": "Die Desktop-App kann erst ab macOS 11 drucken.",
+    "printFailed": "Das Drucken hat nicht begonnen: {msg}",
     "infoWhere": "Wo diese Bibliothek liegt",
     "infoLibrary": "Bibliothek",
     "infoShared": "Geteilt",
@@ -18020,6 +18035,9 @@ const STRINGS = {
     "printSummary": "曲目：{tracks} · 暂停：{stops}",
     "printPrinted": "{date} 由 37 Player 打印",
     "printNothing": "此文件夹中没有播放列表。",
+    "printNeedsNewerApp": "打印需要更新版本的桌面应用：设置 → 关于 → 检查更新。",
+    "printNeedsNewerMac": "桌面应用只能在 macOS 11 或更高版本上打印。",
+    "printFailed": "未能开始打印：{msg}",
     "infoWhere": "此曲库所在位置",
     "infoLibrary": "曲库",
     "infoShared": "共享",
@@ -20244,6 +20262,9 @@ const STRINGS = {
     "printSummary": "Số bài: {tracks} · Điểm dừng: {stops}",
     "printPrinted": "In ngày {date} từ 37 Player",
     "printNothing": "Thư mục này không có danh sách phát nào.",
+    "printNeedsNewerApp": "Để in, cần phiên bản mới hơn của ứng dụng máy tính: Cài đặt → Giới thiệu → Kiểm tra cập nhật.",
+    "printNeedsNewerMac": "Ứng dụng máy tính chỉ in được trên macOS 11 trở lên.",
+    "printFailed": "Không bắt đầu in được: {msg}",
     "infoWhere": "Thư viện này nằm ở",
     "infoLibrary": "Thư viện",
     "infoShared": "Chia sẻ",
@@ -22468,6 +22489,9 @@ const STRINGS = {
     "printSummary": "Κομμάτια: {tracks} · Παύσεις: {stops}",
     "printPrinted": "Εκτυπώθηκε {date} από το 37 Player",
     "printNothing": "Δεν υπάρχουν λίστες σε αυτόν τον φάκελο.",
+    "printNeedsNewerApp": "Για εκτύπωση χρειάζεται νεότερη έκδοση της εφαρμογής υπολογιστή: Ρυθμίσεις → Σχετικά → Έλεγχος ενημερώσεων.",
+    "printNeedsNewerMac": "Η εφαρμογή υπολογιστή μπορεί να εκτυπώσει μόνο σε macOS 11 ή νεότερο.",
+    "printFailed": "Η εκτύπωση δεν ξεκίνησε: {msg}",
     "infoWhere": "Πού βρίσκεται αυτή η βιβλιοθήκη",
     "infoLibrary": "Βιβλιοθήκη",
     "infoShared": "Κοινόχρηστη",
@@ -24692,6 +24716,9 @@ const STRINGS = {
     "printSummary": "Tracce: {tracks} · Soste: {stops}",
     "printPrinted": "Stampato il {date} da 37 Player",
     "printNothing": "Non ci sono playlist in questa cartella.",
+    "printNeedsNewerApp": "Per stampare serve una versione più recente dell'app per computer: Impostazioni → Informazioni → Controlla aggiornamenti.",
+    "printNeedsNewerMac": "L'app per computer può stampare solo su macOS 11 o successivo.",
+    "printFailed": "La stampa non è partita: {msg}",
     "infoWhere": "Dove si trova questa libreria",
     "infoLibrary": "Libreria",
     "infoShared": "Condivisa",
@@ -28211,6 +28238,8 @@ function printSheetHtml(entries){
 function printPlaylistSheets(node){
   const entries = playlistsUnder(node, [], []);
   if(!entries.length){ alert(t("printNothing")); return; }
+  // The desktop app prints from the window itself (printSheetsInWindow).
+  if(IN_DESKTOP_APP){ printSheetsInWindow(printSheetHtml(entries)); return; }
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0; visibility:hidden;";
@@ -28223,6 +28252,71 @@ function printPlaylistSheets(node){
     w.print();
   };
   document.body.appendChild(frame);
+}
+/* Printing in the desktop app (2.9.000, shell 2.9.0; report
+   2026-12-05-172317-aa5b39: Print did nothing in the Mac app, while Safari
+   printed). A browser prints the sheet from a hidden frame (above), but in
+   the Mac app a frame's print() goes nowhere: WebKit there leaves printing
+   to the app, and the app (Tauri) answers only the window's own print(),
+   handing it to the Mac's print panel, which prints the whole window. So
+   here the sheet goes into the window as a print-only view: a host at the
+   end of <body>, the sheet inside it in a shadow root, so the app's styles
+   and the sheet's never touch; shown only when printing, with everything
+   else hidden then. The sheet's @page rule moves out to the window's own
+   style (it counts only there), and its body rule becomes that of the
+   view's own top element, the host itself reset to nothing inherited. The
+   same on Windows and Linux, where the window's print() is the browser
+   engine's own.
+   Shells before 2.9.0 don't let the window print (Tauri's permission
+   core:webview:allow-print): the refusal says to update the app. Before
+   macOS 11 a WebKit window can't be printed by the app at all (wry needs
+   printOperationWithPrintInfo), so that's said before trying.
+   The view stays, hidden, until the next print replaces it: the print panel
+   lays the pages out again when its settings change, so it mustn't go when
+   printing seems to have ended. */
+const PRINT_HOST_ID = "p37PrintHost", PRINT_STYLE_ID = "p37PrintStyle";
+function printSheetsInWindow(html){
+  const mac = desktopShell && desktopShell.system ? /macOS (\d+)/.exec(desktopShell.system) : null;
+  if(mac && Number(mac[1]) < 11){ alert(t("printNeedsNewerMac")); return; }
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  let css = Array.from(doc.querySelectorAll("style")).map(s=> s.textContent).join("\n"), pageCss = "";
+  const at = css.indexOf("@page");
+  if(at >= 0){
+    let depth = 0, end = -1;
+    for(let i = css.indexOf("{", at); i >= 0 && i < css.length; i++){
+      if(css[i] === "{") depth++;
+      else if(css[i] === "}" && --depth === 0){ end = i + 1; break; }
+    }
+    if(end > 0){ pageCss = css.slice(at, end); css = css.slice(0, at) + css.slice(end); }
+  }
+  css = css.replace(/(^|[\s}])body\s*\{/g, "$1.p37-sheet {");
+  const old = document.getElementById(PRINT_HOST_ID);
+  if(old) old.remove();
+  const host = document.createElement("div");
+  host.id = PRINT_HOST_ID;
+  host.setAttribute("aria-hidden", "true");
+  host.attachShadow({mode: "open"}).innerHTML = `<style>${css}</style><div class="p37-sheet">${doc.body.innerHTML}</div>`;
+  let style = document.getElementById(PRINT_STYLE_ID);
+  if(!style){ style = document.createElement("style"); style.id = PRINT_STYLE_ID; document.head.appendChild(style); }
+  style.textContent = `
+    @media screen { #${PRINT_HOST_ID} { display: none !important; } }
+    @media print {
+      html, body { background: #fff !important; color: #000 !important; color-scheme: light !important;
+        height: auto !important; min-height: 0 !important; max-height: none !important;
+        overflow: visible !important; margin: 0 !important; padding: 0 !important; transition: none !important; }
+      body > *:not(#${PRINT_HOST_ID}) { display: none !important; }
+      #${PRINT_HOST_ID} { all: initial; display: block !important; }
+    }
+    ${pageCss}`;
+  document.body.appendChild(host);
+  let asked;
+  try{ asked = window.print(); }catch(err){ asked = Promise.reject(err); }
+  // Tauri's print() on the Mac answers with a promise; elsewhere it's the engine's own.
+  if(asked && typeof asked.then === "function") asked.catch(err=>{
+    const msg = String((err && err.message) || err || "");
+    playLog("print: " + (msg || "refused"));
+    alert(/not allowed|permission/i.test(msg) ? t("printNeedsNewerApp") : t("printFailed", {msg}));
+  });
 }
 function renderEditorTreeInto(container, nodes, depth, opts){
   sortedChildren(nodes).forEach(node=>{

@@ -243,3 +243,5 @@ window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: perf
 window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indicator: ()=> updateBackupIndicator(), needs: ()=> libraryNeedsBackup(), of: ()=> libraryFingerprintOf(root)};
 // Review changes and What's on this device open at once (rvopen.js; 2.8.032)
 window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
+// Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
+window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
