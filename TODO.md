@@ -47,7 +47,9 @@ when it finishes, and brings the rest up to date.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (4 Dec).
+- **In progress:** Print in the desktop app (report 2026-12-05-172317-aa5b39):
+  page 2.9.000 on `dev` and shell 2.9.0 on `desktop` (a d build); touches
+  `printPlaylistSheets` and the shell's permissions. 5 Dec.
 
 ## Next
 
