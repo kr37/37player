@@ -1,6 +1,7 @@
 <?php
 /*
- * 37 Player — feedback to its developer (1.4.136; the desktop app, 1.4.187).
+ * 37 Player — feedback to its developer (1.4.136; the desktop app, 1.4.187;
+ * answering before it mails and files, 2.8.030).
  *
  * The app's Send feedback form posts here. Each message:
  *   - is mailed to FEEDBACK_TO only (rinzin@kr37.net), through this server's
