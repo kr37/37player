@@ -236,6 +236,9 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   // its recording gone, its details kept, not on the list to fetch (2.8.020)
   drop: async (id)=>{ delete objectUrlCache[id]; await idbDelete("audio", id); const p = await sharedLoadPending(); delete p.audio[id]; await sharedSavePending(); sharedAudioAbsent.delete(id); },
   listed: async (id)=> (await sharedLoadPending()).audio[id] !== undefined,
+  // Another version listed to fetch, this one's recording kept (a Copy from another library, say).
+  newer: async (id)=>{ const p = await sharedLoadPending(); p.audio[id] = 'another-rev'; await sharedSavePending(); sharedNotOnServer.delete(id); },
+  here: ()=> [...sharedPendingHere],
   applyChoose: ()=> sharedApplySelection(chooseState.ticked), // Choose's Apply, unchanged (the button waits for a change)
   stored: ()=> storedAudioIds(),
   stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)

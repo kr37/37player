@@ -396,6 +396,22 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   them (`renderMissingGroups`): missing with nothing on its way, waiting to
   download, waiting for each device. [1.x · 1.4.189; 2.5 · 2.5.033,
   2.5.053]
+- **Here, with another version on its way** (2.9.002): a recording listed
+  to fetch that's here all the same (the shared library has another
+  revision or size: after a Copy from another library, which brings that
+  library's revisions, or a change on another device) isn't "not on this
+  device". It's worked out from the stored files' names whenever the list
+  is saved or read (`sharedPendingHere`, `sharedPendingHereRefresh`);
+  `sharedTrackMissing` leaves it out, so it isn't bold, counted, filtered or
+  warned of before a session, and its row says plainly "Playable here; the
+  shared library's version is on its way" (`sharedNewerComing`,
+  `hereNewerComing`). A press plays what's here at once: `sharedTrackComing`,
+  `sharedEnsureAudio` and `sharedEnsureAudioWithin` look at the file itself
+  (`sharedRecordingHere`) and don't fetch first, and the shared library's
+  version comes in its turn (kr37, 5 Dec 2026: "make the notice more
+  precise and less bold, so people don't think they can't play it";
+  reports 2026-12-06-051449-97860f, -051533-253c0a). Before, playing waited
+  for the download, from the Library's preview as long as it took.
 - **Deleting one still to come** on a device holding everything
   (`confirmDeleteNotArrived`) names the sender and offers **Only on this
   device** (the device switches to Only what I choose), **Delete

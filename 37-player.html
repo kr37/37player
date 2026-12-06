@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.001">
+<meta name="app-version" content="2.9.002">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -610,6 +610,7 @@
   /* A track whose audio hasn't reached this device: bold, with why under it. */
   .item-row.not-here .tn, .lib-row.not-here .ln{ font-weight:700; white-space:normal; overflow:visible; overflow-wrap:anywhere; }
   .not-here-note{ display:block; font-weight:600; font-size:0.86em; color:var(--rust-bright); line-height:1.3; margin-top:1px; }
+  .newer-coming-note{ display:block; font-weight:400; font-size:0.86em; color:var(--text-dim); line-height:1.3; margin-top:1px; }
   .browsed-heading-row{ display:flex; align-items:baseline; gap:12px; margin:0.5em calc(34px * var(--hpad)) 0 calc(34px * var(--hpad)); }
   .browsed-playlist-heading{ font-family:var(--font-display); font-size:clamp(21px, 2.6vw, 29px); line-height:1.25; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .browsed-queue-btn{ flex-shrink:0; white-space:nowrap; font-size:13px; padding:5px 10px; }
@@ -5936,6 +5937,7 @@ const STRINGS = {
     "updateAvailPlaying": "Updating now stops what's playing.",
     "sharedBarKeepOpen": "Keep 37 Player open until it finishes.",
     "notHereArriving": "Not on this device yet: on its way from the shared library",
+    "hereNewerComing": "Playable here; the shared library's version is on its way",
     "notHereWaitingFrom": "Not on this device yet: waiting for {device} to send it",
     "notHereLostHere": "Not on this device: it was to send this copy, but no longer has it. Replace its audio (“{btn}”) or delete the track.",
     "notHereWaiting": "Not on this device yet: waiting for the device that has it to send it",
@@ -8165,6 +8167,7 @@ const STRINGS = {
     "updateAvailPlaying": "Actualizar ahora detiene lo que se está reproduciendo.",
     "sharedBarKeepOpen": "Mantén 37 Player abierto hasta que termine.",
     "notHereArriving": "Aún no está en este dispositivo: en camino desde la biblioteca compartida",
+    "hereNewerComing": "Se puede reproducir aquí; la versión de la biblioteca compartida está en camino",
     "notHereWaitingFrom": "Aún no está en este dispositivo: esperando a que {device} lo envíe",
     "notHereLostHere": "No está en este dispositivo: debía enviar esta copia, pero ya no la tiene. Reemplace su audio («{btn}») o elimine la pista.",
     "notHereWaiting": "Aún no está en este dispositivo: esperando a que el dispositivo que lo tiene lo envíe",
@@ -10393,6 +10396,7 @@ const STRINGS = {
     "updateAvailPlaying": "Mettre à jour maintenant arrête la lecture en cours.",
     "sharedBarKeepOpen": "Gardez 37 Player ouvert jusqu’à la fin.",
     "notHereArriving": "Pas encore sur cet appareil : en route depuis la bibliothèque partagée",
+    "hereNewerComing": "Lisible ici ; la version de la bibliothèque partagée est en route",
     "notHereWaitingFrom": "Pas encore sur cet appareil : en attente de l’envoi par {device}",
     "notHereLostHere": "Absente de cet appareil : il devait envoyer cette copie, mais ne l'a plus. Remplacez son audio (« {btn} ») ou supprimez la piste.",
     "notHereWaiting": "Pas encore sur cet appareil : en attente de l’envoi par l’appareil qui l’a",
@@ -12621,6 +12625,7 @@ const STRINGS = {
     "updateAvailPlaying": "Atualizar agora interrompe o que está tocando.",
     "sharedBarKeepOpen": "Mantenha o 37 Player aberto até terminar.",
     "notHereArriving": "Ainda não está neste dispositivo: a caminho, vindo da biblioteca compartilhada",
+    "hereNewerComing": "Pode ser reproduzida aqui; a versão da biblioteca compartilhada está a caminho",
     "notHereWaitingFrom": "Ainda não está neste dispositivo: aguardando {device} enviar",
     "notHereLostHere": "Não está neste dispositivo: ele ia enviar esta cópia, mas já não a tem. Substitua o áudio (“{btn}”) ou apague a faixa.",
     "notHereWaiting": "Ainda não está neste dispositivo: aguardando o dispositivo que a tem enviar",
@@ -14849,6 +14854,7 @@ const STRINGS = {
     "updateAvailPlaying": "Jetzt zu aktualisieren beendet die laufende Wiedergabe.",
     "sharedBarKeepOpen": "Lassen Sie 37 Player geöffnet, bis es fertig ist.",
     "notHereArriving": "Noch nicht auf diesem Gerät: unterwegs aus der gemeinsamen Bibliothek",
+    "hereNewerComing": "Hier abspielbar; die Version der gemeinsamen Bibliothek ist unterwegs",
     "notHereWaitingFrom": "Noch nicht auf diesem Gerät: wartet darauf, dass {device} ihn sendet",
     "notHereLostHere": "Nicht auf diesem Gerät: Es sollte diese Kopie senden, hat sie aber nicht mehr. Ersetzen Sie den Ton („{btn}“) oder löschen Sie den Titel.",
     "notHereWaiting": "Noch nicht auf diesem Gerät: wartet darauf, dass das Gerät, das ihn hat, ihn sendet",
@@ -17077,6 +17083,7 @@ const STRINGS = {
     "updateAvailPlaying": "现在更新会停止正在播放的内容。",
     "sharedBarKeepOpen": "请保持 37 Player 打开，直到完成。",
     "notHereArriving": "尚未在此设备上：正从共享曲库传来",
+    "hereNewerComing": "可在此播放；共享曲库的版本正在传来",
     "notHereWaitingFrom": "尚未在此设备上：等待 {device} 发送",
     "notHereLostHere": "不在这台设备上：本该由它发送这份副本，但它已不再有这份副本。请替换音频（“{btn}”）或删除这首曲目。",
     "notHereWaiting": "尚未在此设备上：等待拥有它的设备发送",
@@ -19305,6 +19312,7 @@ const STRINGS = {
     "updateAvailPlaying": "Cập nhật bây giờ sẽ dừng nội dung đang phát.",
     "sharedBarKeepOpen": "Hãy để 37 Player mở cho đến khi xong.",
     "notHereArriving": "Chưa có trên thiết bị này: đang được gửi tới từ thư viện chung",
+    "hereNewerComing": "Phát được ở đây; phiên bản của thư viện chung đang được gửi tới",
     "notHereWaitingFrom": "Chưa có trên thiết bị này: đang chờ {device} gửi",
     "notHereLostHere": "Không có trên thiết bị này: thiết bị này lẽ ra gửi bản này nhưng không còn nó nữa. Hãy thay âm thanh (“{btn}”) hoặc xóa bài.",
     "notHereWaiting": "Chưa có trên thiết bị này: đang chờ thiết bị có nó gửi",
@@ -21533,6 +21541,7 @@ const STRINGS = {
     "updateAvailPlaying": "Η ενημέρωση τώρα σταματά ό,τι παίζει.",
     "sharedBarKeepOpen": "Κρατήστε το 37 Player ανοιχτό μέχρι να τελειώσει.",
     "notHereArriving": "Δεν είναι ακόμη σε αυτή τη συσκευή: έρχεται από την κοινή βιβλιοθήκη",
+    "hereNewerComing": "Παίζει εδώ· η έκδοση της κοινής βιβλιοθήκης έρχεται",
     "notHereWaitingFrom": "Δεν είναι ακόμη σε αυτή τη συσκευή: αναμονή για αποστολή από {device}",
     "notHereLostHere": "Δεν είναι σε αυτή τη συσκευή: θα έστελνε αυτό το αντίγραφο, αλλά δεν το έχει πια. Αντικαταστήστε τον ήχο («{btn}») ή διαγράψτε το κομμάτι.",
     "notHereWaiting": "Δεν είναι ακόμη σε αυτή τη συσκευή: αναμονή για αποστολή από τη συσκευή που το έχει",
@@ -23761,6 +23770,7 @@ const STRINGS = {
     "updateAvailPlaying": "Aggiornare ora interrompe ciò che è in riproduzione.",
     "sharedBarKeepOpen": "Tieni aperto 37 Player finché non ha finito.",
     "notHereArriving": "Non ancora su questo dispositivo: in arrivo dalla libreria condivisa",
+    "hereNewerComing": "Riproducibile qui; la versione della libreria condivisa è in arrivo",
     "notHereWaitingFrom": "Non ancora su questo dispositivo: in attesa che {device} lo invii",
     "notHereLostHere": "Non è su questo dispositivo: doveva inviare questa copia, ma non ce l'ha più. Sostituisci l'audio («{btn}») o elimina il brano.",
     "notHereWaiting": "Non ancora su questo dispositivo: in attesa che il dispositivo che lo ha lo invii",
@@ -40829,7 +40839,7 @@ async function sharedTrackComing(id){
   const cfg = sharedConfig();
   if(!cfg) return false;
   const pending = await sharedLoadPending();
-  if(pending.audio[id] !== undefined) return !sharedNotOnServer.has(id);
+  if(pending.audio[id] !== undefined) return !sharedNotOnServer.has(id) && !(await sharedRecordingHere(id));
   // Not on the list, and no recording here (2.8.020): the list hasn't
   // caught up yet (the first round after a start, or a Choose just saved).
   // If the shared library has the same recording (the version this device
@@ -52272,9 +52282,37 @@ async function sharedLoadPending(){
   if(sharedPending) return sharedPending;
   try{ const r = await idbGet("state", "sharedPending"); sharedPending = r && r.value || null; }catch(err){}
   if(!sharedPending) sharedPending = {audio: {}, art: {}};
+  sharedPendingHereSoon();
   return sharedPending;
 }
-async function sharedSavePending(){ await idbPut("state", {key: "sharedPending", value: sharedPending}); }
+async function sharedSavePending(){ await idbPut("state", {key: "sharedPending", value: sharedPending}); sharedPendingHereSoon(); }
+// Recordings on the list to fetch that are here all the same: another
+// version is on its way (the shared library's, after a Copy from another
+// library, an import, or a change on another device), and this one plays
+// (kr37, 5 Dec 2026, reports 2026-12-06-051449-97860f, -051533-253c0a:
+// "Playable but reported as missing"). They aren't "not on this device":
+// a plain line says the shared library's version is coming, and playing
+// doesn't wait for it. Worked out from the stored files' names (cheap),
+// whenever the list is saved or read again.
+let sharedPendingHere = new Set(), sharedPendingHereTimer = null;
+function sharedPendingHereSoon(){
+  if(sharedPendingHereTimer) return;
+  sharedPendingHereTimer = setTimeout(()=>{ sharedPendingHereTimer = null; sharedPendingHereRefresh(); }, 300);
+}
+async function sharedPendingHereRefresh(){
+  let next = new Set();
+  try{
+    const ids = sharedPending ? Object.keys(sharedPending.audio || {}) : [];
+    if(ids.length){ const stored = new Set(await storedAudioIds()); next = new Set(ids.filter(id=> stored.has(id))); }
+  }catch(err){ return; }
+  const changed = next.size !== sharedPendingHere.size || [...next].some(id=> !sharedPendingHere.has(id));
+  sharedPendingHere = next;
+  if(changed) redrawSoon();
+}
+// For a press: whether a recording is really here, whatever the list says.
+async function sharedRecordingHere(id){
+  try{ return !!(await storedAudioSize(id)); }catch(err){ return false; }
+}
 // Another 37 Player window (or tab) may have fetched files meanwhile: bring
 // this window's list of files still to fetch up to date — in place, since
 // code already holding it must see the change.
@@ -52288,6 +52326,7 @@ async function sharedRefreshPending(){
     Object.keys(into).forEach(id=>{ if(!(id in from)) delete into[id]; });
     Object.keys(from).forEach(id=>{ into[id] = from[id]; });
   });
+  sharedPendingHereSoon();
 }
 // Files are sent and fetched by one window at a time.
 function sharedFilesLock(name, fn){
@@ -52315,6 +52354,7 @@ function sharedSetStatus(patch){
 let sharedNotOnServer = new Set(); // audio IDs the server didn't have at the last check
 function sharedTrackMissing(id){
   if(!sharedConfig() || !sharedPending || sharedPending.audio[id] === undefined) return null;
+  if(sharedPendingHere.has(id)) return null; // here, and plays: another version is coming (sharedNewerComing)
   const tr = findLibraryTrack(id);
   return {waiting: sharedNotOnServer.has(id), from: (tr && tr.audioFrom) || ""};
 }
@@ -52331,10 +52371,17 @@ function sharedMissingNote(m){
 // Bolds the row's name and adds the explanation under it.
 // Also for a track that can't be played at all (trackCantPlay): that's the
 // more lasting problem, so it's the one said when both apply.
+function sharedNewerComing(id){ return !!(sharedConfig() && sharedPending && sharedPending.audio[id] !== undefined && sharedPendingHere.has(id)); }
 function markRowNotHere(row, trackId, nameSel){
   const c = trackCantPlay(trackId);
   const m = c ? null : sharedTrackMissing(trackId);
-  if(!c && !m) return;
+  if(!c && !m){
+    // Here and playable, the shared library's version on its way: said
+    // plainly, not as a warning.
+    const el = sharedNewerComing(trackId) && row.querySelector(nameSel);
+    if(el){ const n = document.createElement("span"); n.className = "newer-coming-note"; n.textContent = t("hereNewerComing"); el.appendChild(n); }
+    return;
+  }
   row.classList.add("not-here");
   const el = row.querySelector(nameSel);
   if(!el) return;
@@ -53891,6 +53938,7 @@ async function sharedEnsureAudio(id){
   if(!cfg) return;
   const pending = await sharedLoadPending();
   if(pending.audio[id] === undefined) return;
+  if(await sharedRecordingHere(id)) return; // it plays what's here; the shared library's version comes in its turn
   try{ await sharedFetchFile(cfg, "audio", id); }catch(err){ console.warn("Couldn't fetch audio now:", err); }
 }
 // Before playing a track that hasn't arrived: fetch it, but wait only a few
@@ -53902,6 +53950,7 @@ async function sharedEnsureAudioWithin(id, ms){
   if(!cfg) return "here";
   const pending = await sharedLoadPending();
   if(pending.audio[id] === undefined) return "here";
+  if(await sharedRecordingHere(id)) return "here"; // another version is coming: this one plays
   const p = sharedFetchFile(cfg, "audio", id, {now: true}).then(
     // Fetched, yet still not here: "absent" only if the shared library didn't have it (2.5.033).
     ()=> pending.audio[id] === undefined ? "here" : sharedNotOnServer.has(id) ? "absent" : "fetching",

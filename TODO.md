@@ -47,7 +47,8 @@ when it finishes, and brings the rest up to date.
   2.9.000, Print in the desktop app (5 Dec; with shell 2.9.0 on `desktop`);
   2.9.001, Copy fills in recordings still to come, the Splitter asks in its
   own dialog (5 Dec; with shell 2.9.1 on `desktop`, `alert()` shows in the
-  app); no pull request opened yet.
+  app); 2.9.002, a recording that's here isn't "not on this device", and
+  plays at once (5 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -120,6 +121,13 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
+- Copy to another library into a joined library brings the other
+  library's revisions for tracks new there, so the shared library's
+  version is fetched again even when it's the same recording. Found 5 Dec.
+  [2.9 · 2.9.002]
+- tests/choose.js's "and they came just after" (waveforms after a Choose)
+  failed in the session of 5 Dec with and without 2.9.002. To look at.
+  [2.9 · 2.9.002]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the

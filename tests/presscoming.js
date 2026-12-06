@@ -82,7 +82,35 @@ const release = net=>{ net.mode = 'pass'; net.held.splice(0).forEach(r=>{ try{ r
   ok(!s.paused && s.cur === pl.second && s.urgent.length === 0 && s.hold === null, 'it came within the wait, and starts (' + JSON.stringify(s) + ')');
   ok((await logs(/came in [\d.]+ s/)).length === 1, 'the log says how long it took');
   ok(!/Not here yet/.test(await modalText(B)), 'no dialog');
+  // Its "not on this device" note goes once it's here (report
+  // 2026-12-06-051533-253c0a: playing, and still marked as on its way).
+  await sleep(2000);
+  const notes = await B.evaluate(async (id)=> ({listed: await window.__press.listed(id), rows: [...document.querySelectorAll('.not-here-note')].map(n=> n.textContent)}), pl.ref2);
+  ok(!notes.listed && !notes.rows.length, 'once here, it isn\'t listed and no row says it\'s on its way (' + JSON.stringify(notes) + ')');
+  await B.evaluate(()=> window.__dbg.setMode('library')); await sleep(1200);
+  const libNotes = await B.evaluate(()=> [...document.querySelectorAll('.not-here-note')].map(n=> n.textContent));
+  ok(!libNotes.length, 'nor in the Library (' + JSON.stringify(libNotes) + ')');
+  await B.evaluate(()=> window.__dbg.setMode('playing')); await sleep(400);
   await B.evaluate(()=> window.__pause()); await sleep(400);
+
+  // 1b. Its recording here, another version listed to fetch (2.9.002; reports
+  // 2026-12-06-051449-97860f, -051533-253c0a: "Playable but reported as
+  // missing", after a Copy from another library): a plain line, not "not on
+  // this device"; a press plays it at once, nothing fetched first.
+  await B.evaluate((id)=> window.__press.newer(id), pl.ref2);
+  netB.mode = 'hold';
+  await B.evaluate(()=> window.__dbg.setMode('library')); await sleep(1500);
+  const nb = await B.evaluate(async (id)=> ({here: window.__press.here(), warn: document.querySelectorAll('.not-here-note').length, plain: [...document.querySelectorAll('.newer-coming-note')].map(n=> n.textContent)}), pl.ref2);
+  ok(nb.here.includes(pl.ref2) && !nb.warn && nb.plain.length === 1 && /Playable here; the shared library's version is on its way/.test(nb.plain[0]), 'here, another version listed: a plain line, no warning (' + JSON.stringify(nb) + ')');
+  await B.evaluate(()=> window.__dbg.setMode('playing')); await sleep(600);
+  await B.evaluate((id)=> window.__play(id), pl.first); await sleep(1200);
+  const saidBefore = (await logs(/isn't here yet/)).length;
+  await B.evaluate(()=> window.__userSkip(1)); await sleep(1500);
+  s = await st();
+  ok(!s.paused && s.cur === pl.second && !s.urgent.length && s.hold === null, 'a press plays it at once, nothing fetched first (' + JSON.stringify(s) + ')');
+  ok((await logs(/isn't here yet/)).length === saidBefore, 'and the log doesn\'t say it isn\'t here');
+  await B.evaluate(()=> window.__pause()); await sleep(400);
+  release(netB); await sleep(1500);
 
   // 2. It doesn't come within the wait: said, nothing plays, queued; Play once here
   await B.evaluate((id)=> window.__play(id), pl.first); await sleep(1500);
