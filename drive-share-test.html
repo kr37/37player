@@ -26,8 +26,14 @@
   key after # (never sent to any server), to open on another device or send
   to someone: that's the receiving side of a share.
 
-  Nothing here signs in, and nothing is written to Drive. The key is kept in
-  this browser's localStorage. Not part of the app; not on dev.
+  Nothing here signs in, and nothing is written to Drive. Not part of the
+  app; not on dev.
+
+  The key below is the 37 Player project's (kr37, 5 Dec 2026), restricted in
+  Google Cloud to the Google Drive API and to https://37player.com/* and
+  https://test.37player.com/*. Meant to be public: it reads only what is
+  already shared by link. A key typed into the page (kept in localStorage)
+  or given after # as k= is used in its place.
 -->
 <style>
   :root{ --bg:#181A22; --panel:#20232C; --line:#343947; --text:#EDE9E0; --dim:#9A9689; --amber:#D9A441; --ok:#7FA98B; --bad:#D97A63; }
@@ -71,7 +77,7 @@
   <p class="dim">Can 37 Player read a library from a Google Drive folder shared "Anyone with the link", with nobody signed in? Nothing here signs in or writes to Drive.</p>
 
   <div class="card">
-    <label for="key">API key (Google Cloud → the 37 Player project → Credentials)</label>
+    <label for="key">API key (37 Player's own is filled in)</label>
     <input type="text" id="key" autocomplete="off" spellcheck="false" placeholder="AIza…">
     <label for="link">A Drive link to a folder or file shared "Anyone with the link"</label>
     <input type="text" id="link" autocomplete="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…">
@@ -101,6 +107,7 @@ const API = "https://www.googleapis.com";
 const FOLDER = "application/vnd.google-apps.folder";
 const $ = (id)=> document.getElementById(id);
 const KEY_STORE = "p37DriveShareTestKey";
+const DEFAULT_KEY = "AIzaSyCP6JoC-JuBAcXUqlMimGhcHL_6tYLtSYI";
 
 // ---- Small helpers ----
 function el(tag, attrs, ...kids){
@@ -209,6 +216,7 @@ async function readIt(){
   steps.clear(); $("steps").textContent = "";
   ["itemCard", "libCard", "plCard"].forEach(id=> $(id).hidden = true);
   resourceKeys.clear();
+  LIB = null;
   if(LINK.rk) resourceKeys.set(LINK.id, LINK.rk);
   $("share").disabled = false;
   log("\n== Reading " + LINK.id + (LINK.rk ? " (resource key given)" : "") + " ==");
@@ -262,7 +270,9 @@ async function showFolder(folder){
 }
 
 // ---- 3. A library: newest version, playlists ----
-let LIB = null; // {name, folders:{state,audio,artwork}, doc, tracks: Map, audioNames: Map|null, artNames: Map|null}
+// The library on screen. Each one opened is a new object, and every row and
+// button holds the one it was drawn for, so switching folders can't mix them.
+let LIB = null; // {name, folders:{state,audio,artwork}, doc, tracks: Map, names: {audio, artwork}, listedAt: {audio, artwork}}
 async function openLibrary(folder, children){
   log("\n== Library \"" + folder.name + "\" ==");
   $("plCard").hidden = true;
@@ -305,73 +315,92 @@ async function openLibrary(folder, children){
   const bytes = [...tracks.values()].reduce((s, t)=> s + (+t.fileSize || 0), 0);
   step("doc", "ok", "Read the library: " + tracks.size + " tracks (" + mb(bytes) + "), " + playlists + " playlists in " + folders + " folders", ms(t0) + " ms, " + mb(+newest.size || 0) + " gzipped");
 
-  LIB = {name: folder.name, folders: f, doc, tracks, audioNames: null, artNames: null};
+  const lib = LIB = {name: folder.name, folders: f, doc, tracks, names: {}, listedAt: {}};
   $("libCard").hidden = false;
   $("libTitle").textContent = folder.name.replace(/^37 Player\s*[–-]\s*/, "") + " · version " + parseInt(newest.name, 10);
   const body = $("libBody"); body.textContent = "";
   body.append(el("p", {class: "dim"}, "Choose a playlist:"));
-  body.append(treeList(doc.tree, true));
+  body.append(treeList(lib, doc.tree, true));
 }
-function treeList(nodes, top){
+function treeList(lib, nodes, top){
   const ul = el("ul", {class: "tree" + (top ? " top" : "")});
   (nodes || []).slice().sort((a, b)=> (a.order || 0) - (b.order || 0)).forEach(n=>{
     if(n.kind === "folder"){
-      const li = el("li", {}, el("details", {}, el("summary", {}, "📁 " + n.name), treeList(n.children)));
+      const li = el("li", {}, el("details", {}, el("summary", {}, "📁 " + n.name), treeList(lib, n.children)));
       ul.append(li);
     }else if(n.kind === "playlist"){
-      ul.append(el("li", {}, "♪ ", el("span", {class: "pl", onclick: ()=> showPlaylist(n)}, n.name), " ", el("span", {class: "dim"}, "(" + (n.items || []).length + ")")));
+      ul.append(el("li", {}, "♪ ", el("span", {class: "pl", onclick: ()=> showPlaylist(lib, n)}, n.name), " ", el("span", {class: "dim"}, "(" + (n.items || []).length + ")")));
     }
   });
   return ul;
 }
 
 // ---- 4. A playlist: its entries, play one ----
-function showPlaylist(pl){
+async function showPlaylist(lib, pl){
   $("plCard").hidden = false;
   $("plTitle").textContent = pl.name;
-  const body = $("plBody"); body.textContent = "";
+  const body = $("plBody"); body.textContent = "Listing the library's recordings…";
+  let names = null;
+  try{ names = await namesIn(lib, "audio"); }catch(err){ log("  audio/: " + err.message); }
+  if(lib !== LIB) return; // another library was opened meanwhile
+  body.textContent = "";
+  let missing = 0;
   const tbl = el("table");
   let total = 0, bytes = 0;
   (pl.items || []).slice().sort((a, b)=> (a.order || 0) - (b.order || 0)).forEach((it, i)=>{
     let what, dur = "", btns = [];
     if(it.kind === "track"){
-      const t = LIB.tracks.get(it.refId);
+      const t = lib.tracks.get(it.refId);
       if(t){
-        what = [t.name || t.filename || t.id, el("br"), el("span", {class: "dim"}, [t.artist, t.album].filter(Boolean).join(" · "))];
+        const there = !names || names.has(audioName(t));
+        if(!there) missing++;
+        what = [t.name || t.filename || t.id, el("br"), el("span", {class: "dim"}, [t.artist, t.album].filter(Boolean).join(" · ")),
+                there ? "" : el("span", {class: "bad"}, (t.artist || t.album ? " · " : "") + "not on Drive yet" + (t.audioFrom ? " (waiting for " + t.audioFrom + ")" : ""))];
         dur = mmss(t.duration); total += +t.duration || 0; bytes += +t.fileSize || 0;
-        btns = [el("button", {class: "small", onclick: ()=> playTrack(t)}, "▶"), " ",
-                el("button", {class: "small", title: "Download the whole file and time it", onclick: ()=> downloadTrack(t)}, "⤓")];
+        btns = [el("button", {class: "small", onclick: ()=> playTrack(lib, t)}, "▶"), " ",
+                el("button", {class: "small", title: "Download the whole file and time it", onclick: ()=> downloadTrack(lib, t)}, "⤓")];
       }else what = el("span", {class: "bad"}, "Track not in the library (" + it.refId + ")");
     }else if(it.kind === "silence"){ what = el("span", {class: "dim"}, "Silence" + (it.name ? ": " + it.name : "")); dur = mmss(it.seconds); total += +it.seconds || 0; }
     else what = el("span", {class: "dim"}, "Stop" + (it.name ? ": " + it.name : ""));
     tbl.append(el("tr", {}, el("td", {class: "n"}, String(i + 1)), el("td", {}, what), el("td", {class: "n"}, dur), el("td", {class: "n"}, btns)));
   });
-  body.append(el("p", {class: "dim"}, (pl.items || []).length + " entries · " + mmss(total) + " · " + mb(bytes) + " of audio"));
+  body.append(el("p", {class: "dim"}, (pl.items || []).length + " entries · " + mmss(total) + " · " + mb(bytes) + " of audio" + (missing ? " · " + missing + " recording" + (missing === 1 ? "" : "s") + " not on Drive yet" : "")));
   body.append(tbl);
 }
-async function namesIn(which){
-  const cacheKey = which === "audio" ? "audioNames" : "artNames";
-  if(LIB[cacheKey]) return LIB[cacheKey];
-  const folder = LIB.folders[which];
+function audioName(t){ return t.id + "." + (t.audioRev ? String(t.audioRev) : "0"); }
+function artName(t){ return t.id + "." + (t.artRev ? String(t.artRev) : "0"); }
+// A library's file folder by name, listed once and again when asked to (fresh).
+async function namesIn(lib, which, fresh){
+  if(lib.names[which] && !fresh) return lib.names[which];
+  const folder = lib.folders[which];
   if(!folder) throw new Error("the library has no " + which + " folder");
-  step("names-" + which, "run", "Listing " + which + "/ (once)");
+  step("names-" + which, "run", "Listing " + which + "/");
   const r = await listChildren("files.list (" + which + ")", folder);
-  LIB[cacheKey] = new Map(r.files.map(f=> [f.name, f]));
-  step("names-" + which, "ok", "Listed " + which + "/: " + r.files.length + " files in " + r.pages + " page" + (r.pages === 1 ? "" : "s"), r.ms + " ms");
-  return LIB[cacheKey];
+  lib.names[which] = new Map(r.files.map(f=> [f.name, f]));
+  lib.listedAt[which] = Date.now();
+  let extra = "";
+  if(which === "audio"){
+    // How much of the library is on Drive, and who still has to send the rest.
+    const waiting = new Map();
+    let have = 0;
+    lib.tracks.forEach(t=>{ if(lib.names.audio.has(audioName(t))) have++; else { const k = t.audioFrom || "no device named"; waiting.set(k, (waiting.get(k) || 0) + 1); } });
+    extra = "; recordings for " + have + " of " + lib.tracks.size + " tracks" + (waiting.size ? ", the rest waiting for " + [...waiting].map(([d, n])=> d + " (" + n + ")").join(", ") : "");
+  }
+  step("names-" + which, "ok", "Listed " + which + "/: " + r.files.length + " files in " + r.pages + " page" + (r.pages === 1 ? "" : "s") + extra, r.ms + " ms");
+  return lib.names[which];
 }
-async function findAudio(t){
-  const names = await namesIn("audio");
-  const f = names.get(t.id + "." + (t.audioRev ? String(t.audioRev) : "0"));
-  if(!f) throw new Error("its recording isn't in audio/ (" + t.id + "." + (t.audioRev || "0") + ")");
+async function findAudio(lib, t){
+  let f = (await namesIn(lib, "audio")).get(audioName(t));
+  if(!f && Date.now() - lib.listedAt.audio > 20000) f = (await namesIn(lib, "audio", true)).get(audioName(t)); // it may have arrived since
+  if(!f) throw new Error("its recording isn't on Drive yet (" + audioName(t) + (t.audioFrom ? ", to be sent by " + t.audioFrom : "") + ")");
   return f;
 }
-async function playTrack(t){
+async function playTrack(lib, t){
   const audio = $("audio");
   $("nowName").textContent = t.name || t.id;
   log("\n== Play \"" + (t.name || t.id) + "\" ==");
   let f;
-  try{ f = await findAudio(t); }catch(err){ step("play", "bad", "Can't play: " + err.message); return; }
+  try{ f = await findAudio(lib, t); }catch(err){ step("play", "bad", "Can't play \"" + (t.name || t.id) + "\": " + err.message); return; }
   // Range: what 37 Player's receiving uses (16 MB pieces) and what seeking needs.
   rangeCheck(f);
   step("play", "run", "Playing straight from Drive: \"" + (t.name || t.id) + "\"");
@@ -383,7 +412,7 @@ async function playTrack(t){
   audio.addEventListener("error", onError);
   audio.src = mediaUrl(f.id);
   audio.play().catch(err=> log("  play(): " + err.message));
-  showArt(t);
+  showArt(lib, t);
 }
 async function rangeCheck(f){
   try{
@@ -394,13 +423,12 @@ async function rangeCheck(f){
     step("range", res.status === 206 ? "ok" : "bad", "A Range read: HTTP " + res.status + ", " + len + " bytes, Content-Range " + (cr ? "readable (" + cr + ")" : "NOT readable by the page"), ms(t0) + " ms");
   }catch(err){ step("range", "bad", "A Range read failed: " + err.message); }
 }
-async function showArt(t){
+async function showArt(lib, t){
   const img = $("art");
   img.hidden = true;
   if(!t.hasArtwork) return;
   try{
-    const names = await namesIn("artwork");
-    const f = names.get(t.id + "." + (t.artRev ? String(t.artRev) : "0"));
+    const f = (await namesIn(lib, "artwork")).get(artName(t));
     if(!f){ log("  artwork " + t.id + " not in artwork/"); return; }
     const t0 = performance.now();
     img.onload = ()=>{ img.hidden = false; step("art", "ok", "Artwork shown straight from Drive in an <img>", ms(t0) + " ms"); };
@@ -408,11 +436,11 @@ async function showArt(t){
     img.src = mediaUrl(f.id);
   }catch(err){ log("  artwork: " + err.message); }
 }
-async function downloadTrack(t){
+async function downloadTrack(lib, t){
   log("\n== Download \"" + (t.name || t.id) + "\" ==");
   step("dl", "run", "Downloading the whole recording of \"" + (t.name || t.id) + "\"");
   try{
-    const f = await findAudio(t);
+    const f = await findAudio(lib, t);
     const t0 = performance.now();
     const res = await apiFetch("files.get alt=media (whole)", "/drive/v3/files/" + f.id, {alt: "media"});
     const reader = res.body.getReader();
@@ -464,16 +492,17 @@ async function withoutKey(){
 function shareLink(){
   const L = parseLink($("link").value);
   const k = $("key").value.trim();
-  if(!L || !k) return;
+  if(!L) return;
   const p = new URLSearchParams({f: L.id});
   if(L.rk) p.set("rk", L.rk);
-  p.set("k", k);
+  if(k && k !== DEFAULT_KEY) p.set("k", k);
   const url = location.origin + location.pathname + "#" + p.toString();
   navigator.clipboard.writeText(url).then(()=> log("Copied: " + url), ()=> log("Link (copy it by hand): " + url));
 }
 
 // ---- Start ----
 try{ $("key").value = localStorage.getItem(KEY_STORE) || ""; }catch(e){}
+if(!$("key").value) $("key").value = DEFAULT_KEY;
 const h = new URLSearchParams(location.hash.slice(1));
 if(h.get("k")) $("key").value = h.get("k");
 if(h.get("f")) $("link").value = "https://drive.google.com/drive/folders/" + h.get("f") + (h.get("rk") ? "?resourcekey=" + h.get("rk") : "");
