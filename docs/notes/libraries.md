@@ -398,11 +398,20 @@ library (`openCopyToLibraryDialog`, `copyToLibrary`, 1.4.126): what to
 copy as for Export, then a library list that starts at "Choose a
 library…" every time.
 
+- **Version marks stay behind** (2.9.003, `COPY_DROP_TRACK_FIELDS`):
+  `audioRev` and `artRev` are this library's shared library's own, and
+  mean nothing to another's; copied unmarked, a track never replaced
+  matches the other shared library's (unmarked, the same size) and isn't
+  fetched again. Before, every track copied into a joined library that the
+  shared library had was fetched once more (kr37: "version marks should be
+  dropped during the copy"; report 2026-12-06-051533-253c0a).
 - **Tracks keep their IDs:** one the other library already has is left as
   it is there, except that a recording or artwork it hasn't got yet (a
   shared library's details come before its files) is given this
-  library's, when it's the same revision (`audioRev`, `artRev`, and the
-  size); the dialog counts them (`copyLibFilled`). kr37, 5 Dec 2026
+  library's, when it's the same file: a recording by its size (the same
+  track to the byte), or by its version mark where a size is unknown;
+  artwork by its mark (`artRev`). The dialog counts them (`copyLibFilled`),
+  and the entry names them at the other library's own marks. kr37, 5 Dec 2026
   (report 2026-12-06-042753-82e043: 204 tracks "already there" with their
   recordings still to come from Google Drive). A playlist with the same ID is brought up to date; playlists
   go into the same folder path by name; a different playlist of the same

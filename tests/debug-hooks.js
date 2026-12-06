@@ -160,11 +160,12 @@ window.__copyLib.fakeDeadCopy = async (libId, id)=>{ const d = storageOpen(libId
 window.__copyLib.partialMark = async (libId)=>{ const d = storageOpen(libId); try{ return !!(await d.get("state", COPY_PARTIAL_KEY)); } finally { d.close(); } };
 // A track there whose recording hasn't come yet (its details have): its files
 // taken out, waiting in that library's list to fetch, at the revision given.
-window.__copyLib.awaiting = async (libId, id, rev)=>{ const d = storageOpen(libId); try{
+window.__copyLib.awaiting = async (libId, id, rev, size)=>{ const d = storageOpen(libId); try{
   await d.del("audio", id); try{ await d.del("artwork", id); }catch(e){}
-  await d.put("state", {key: "sharedPending", value: {audio: {[id]: "0", other: "0"}, art: {}}});
-  const r = await d.get("state", "root"); r.value.library.forEach(t=>{ if(t.id === id){ if(rev) t.audioRev = rev; else delete t.audioRev; } }); await d.put("state", r);
+  await d.put("state", {key: "sharedPending", value: {audio: {[id]: rev || "0", other: "0"}, art: {}}});
+  const r = await d.get("state", "root"); r.value.library.forEach(t=>{ if(t.id === id){ if(rev) t.audioRev = rev; else delete t.audioRev; if(size) t.fileSize = size; } }); await d.put("state", r);
 } finally { d.close(); } };
+window.__copyLib.forCopy = (tr)=> trackForCopy(tr);
 window.__copyLib.pendingIn = async (libId)=>{ const d = storageOpen(libId); try{ const r = await d.get("state", "sharedPending"); return r && r.value || null; } finally { d.close(); } };
 window.__splitter.mark = (t)=> splitAddMark(t); window.__splitter.playPiece = (k)=> splitPlayPiece(k);
 // devices' logs in the shared library (sharedlogs.js)

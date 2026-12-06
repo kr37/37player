@@ -110,18 +110,23 @@ async function copy(p, whatRe, toName){
   // details come first: report 2026-12-06-042753-82e043): copying again gives
   // it this library's, if it's the same revision, and Two stops waiting for it.
   await A2.close();
-  await B.evaluate((lib, id)=> window.__copyLib.awaiting(lib, id, 'other-rev'), idTwo, starter);
+  // (2.9.003: the same recording by its size, whatever the version marks,
+  // which are each shared library's own.)
+  await B.evaluate((lib, id)=> window.__copyLib.awaiting(lib, id, 'their-rev', 12345), idTwo, starter);
   const c3 = await copy(B, 'Entire library', 'Two');
-  ok(!/given their audio/.test(c3.body), 'another revision of the recording there: not given this one: ' + c3.body.replace(/\n/g, ' / '));
+  ok(!/given their audio/.test(c3.body), 'another recording there (another size): not given this one: ' + c3.body.replace(/\n/g, ' / '));
   ok(!(await B.evaluate((lib, id)=> window.__copyLib.audioIn(lib, id), idTwo, starter)), 'so Two still has no recording for it');
-  await B.evaluate((lib, id)=> window.__copyLib.awaiting(lib, id, null), idTwo, starter);
+  const size = await B.evaluate((id)=> window.__dbg.getRoot().library.find(t=> t.id === id).fileSize, starter);
+  await B.evaluate((lib, id, size)=> window.__copyLib.awaiting(lib, id, 'their-rev', size), idTwo, starter, size);
   const c4 = await copy(B, 'Entire library', 'Two');
-  ok(/Tracks already in that library, left as they are: 1\./.test(c4.body) && /Of those, given their audio or artwork from here, as it hadn't arrived there yet: 1\./.test(c4.body), 'the same revision: said, and given it: ' + c4.body.replace(/\n/g, ' / '));
+  ok(/Tracks already in that library, left as they are: 1\./.test(c4.body) && /Of those, given their audio or artwork from here, as it hadn't arrived there yet: 1\./.test(c4.body), 'the same size, another version mark: said, and given it: ' + c4.body.replace(/\n/g, ' / '));
   ok(await B.evaluate((lib, id)=> window.__copyLib.audioIn(lib, id), idTwo, starter), 'Two has the recording now');
   const A3 = await page(ctx, 'A3', idTwo);
   await A3.goto(APP, {waitUntil:'networkidle0'}); await sleep(1500); await settle(A3);
   const pend = await B.evaluate((lib)=> window.__copyLib.pendingIn(lib), idTwo);
   ok(pend && !(starter in pend.audio) && pend.audio.other === '0', 'opening Two takes it off the files to fetch, and leaves the rest: ' + JSON.stringify(pend));
+  const fc = await B.evaluate(()=> window.__copyLib.forCopy({id: 'x', name: 'n', audioRev: 'r1', artRev: 'r2', fileSize: 5}));
+  ok(!('audioRev' in fc) && !('artRev' in fc) && fc.fileSize === 5 && fc.name === 'n', 'a track copied goes without its version marks: ' + JSON.stringify(fc));
   ok((await R(A3)).lib.length === 1, 'still one track in Two');
   const c5 = await copy(B, 'Entire library', 'Two');
   ok(!/given their audio/.test(c5.body), 'once it has it, nothing more is given');

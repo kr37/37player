@@ -254,8 +254,12 @@ Comparing each with the base says who changed what.
   exactly the bytes before it, and answers how much it has, so a break
   carries on), to Drive by its resumable upload. A desktop recording is
   read from the disk a piece at a time as it goes, never held whole. The
-  status bar names the file and how much has gone.
-  [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001]
+  status bar names the file and how much has gone, and, at the end, how
+  much is left to send in all ("12.34 GB to go.", `sharedBarToGo`: the
+  recordings' sizes, each taken off when done with, the one going in
+  pieces counting down; artwork left out). kr37, 5 Dec 2026, sending many
+  GB of teachings. [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
   a file this device can't read, said once in the log, and the library
   isn't counted as all in the shared library meanwhile (2.2.017); a
@@ -398,7 +402,7 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   2.5.053]
 - **Here, with another version on its way** (2.9.002): a recording listed
   to fetch that's here all the same (the shared library has another
-  revision or size: after a Copy from another library, which brings that
+  revision or size: after a Copy from another library before 2.9.003, which brought that
   library's revisions, or a change on another device) isn't "not on this
   device". It's worked out from the stored files' names whenever the list
   is saved or read (`sharedPendingHere`, `sharedPendingHereRefresh`);
@@ -411,7 +415,9 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   version comes in its turn (kr37, 5 Dec 2026: "make the notice more
   precise and less bold, so people don't think they can't play it";
   reports 2026-12-06-051449-97860f, -051533-253c0a). Before, playing waited
-  for the download, from the Library's preview as long as it took.
+  for the download, from the Library's preview as long as it took. So a
+  recording replaced on another device plays here as it was until the new
+  one arrives: kr37's decision, 5 Dec 2026, "Temple first - play at once".
 - **Deleting one still to come** on a device holding everything
   (`confirmDeleteNotArrived`) names the sender and offers **Only on this
   device** (the device switches to Only what I choose), **Delete
