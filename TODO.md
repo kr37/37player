@@ -49,7 +49,10 @@ when it finishes, and brings the rest up to date.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (5 Dec).
+- **In progress** (5 Dec, report 2026-12-06-042753): `alert()` and `confirm()`
+  allowed in the desktop app (shell 2.9.1, `desktop`); Copy to another
+  library fills in recordings and artwork the other library lacks (`dev`,
+  `copyToLibraryNow`).
 
 ## Next
 
