@@ -33,8 +33,9 @@ when it finishes, and brings the rest up to date.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
-  offers 96m (kr37, 1 Dec). The next m build brings shell 2.9.1 (Print,
-  alerts) to friends' apps.
+  offers 96m (kr37, 1 Dec). 100m (app 2.9.1, page 2.9.003; 6 Dec, after
+  `main` was merged into `desktop`) is waiting for kr37's "Desktop app on
+  the home page".
 - **On `dev`, not yet in `main`:** nothing (5 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
