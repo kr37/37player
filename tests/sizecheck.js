@@ -1,11 +1,12 @@
 // The checks that look at every track don't read every recording (2.5.039).
 // In the desktop app, loading a stored recording of 32 MB or less reads it
-// whole, so the size check at each start (reconcileFileSizes) and the
-// missing-audio check in Library cleanup put the whole library through the
-// page. Now they ask the size from the disk, and read one byte to see a
-// file is readable. Through the stand-in shell:
-// - three tracks with wrong recorded sizes get their files' sizes, with
-//   almost nothing read;
+// whole, so the size check at each start and the missing-audio check in
+// Library cleanup put the whole library through the page. Now they ask the
+// size from the disk, and read one byte to see a file is readable. Since
+// 2.8.013 the size check is no longer at the start, only in Check library
+// (desktop/AUDIT-timing.md, 2.11 e). Through the stand-in shell:
+// - a start leaves the recorded sizes alone; Check library gives four
+//   tracks with wrong recorded sizes their files' sizes;
 // - the missing-audio check finds the one whose file is gone, reading next
 //   to nothing.
 //   node sizecheck.js
@@ -19,7 +20,6 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
-  p.on('console', m=>{ if(/Track sizes corrected/.test(m.text())) console.log('PAGE:', m.text()); });
   await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; window.__fakeShellNoPlace = true; (0, eval)(shell); }, SHELL);
   await p.goto(APP, {waitUntil: 'domcontentloaded'}); await sleep(1500);
   await clickText(p, '.modal button', '^Use this place$'); await sleep(1500);
@@ -35,13 +35,18 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     }
     await window.__dbg.saveState();
   }, MB);
-  // Its next start: the size check runs 8 s in.
+  // Its next start: no size check (until 2.8.013 it ran 8 s in).
   await p.reload({waitUntil: 'domcontentloaded'}); await sleep(3000);
   await p.evaluate(()=>{ window.__fakeShellReadBytes = 0; });
   await sleep(9000);
   const r = await p.evaluate(()=> ({sizes: window.__dbg.getRoot().library.map(t=> t.fileSize), read: window.__fakeShellReadBytes}));
-  ok(JSON.stringify(r.sizes) === JSON.stringify([MB, MB + 1, MB + 2, MB + 3]), 'the size check at the start gives each track its file\'s size (' + r.sizes.join(', ') + ')');
-  ok(r.read < 200000, 'without reading the recordings (' + r.read + ' bytes read; they hold ' + (4 * MB) + ')');
+  ok(JSON.stringify(r.sizes) === JSON.stringify([5, 5, 5, 5]), 'a start leaves the recorded sizes alone (' + r.sizes.join(', ') + ')');
+  ok(r.read < 200000, 'and reads no recordings (' + r.read + ' bytes read; they hold ' + (4 * MB) + ')');
+  // Check library: each track gets its file's size.
+  await p.evaluate(()=> window.__check.run()); await sleep(500);
+  await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
+  const c = await p.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.fileSize));
+  ok(JSON.stringify(c) === JSON.stringify([MB, MB + 1, MB + 2, MB + 3]), 'Check library gives each track its file\'s size (' + c.join(', ') + ')');
   // One file gone; the missing-audio check in Library cleanup.
   const gone = await p.evaluate(async()=>{
     const raw = await window.__disk.libStore().readRaw('audio', 'sz2'), ph = raw.blob;

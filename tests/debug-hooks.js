@@ -151,13 +151,22 @@ Object.assign(window.__pieces, {m4a: (b)=> analyzeM4aInPieces(b), whole: (b)=> a
   sameWay: async (b)=>{ const C = window.OfflineAudioContext; const buf = await new C(1, 1, 44100).decodeAudioData(await b.arrayBuffer()); const an = makePieceAnalyzer(buf.sampleRate, Math.min(2, buf.numberOfChannels)); const ch = [buf.getChannelData(0)]; if(buf.numberOfChannels > 1) ch.push(buf.getChannelData(1)); await an.push(ch); return an.finish(); }});
 window.__pieces.more = (b, k)=> analyzeInPieces(b, k);
 window.__idbDel = (store, id)=> idbDelete(store, id);
-window.__idbPut = (store, rec)=> idbPut(store, rec);
+window.__idbPut = (store, rec)=> idbPut(store, rec); window.__idbGet = (store, key)=> idbGet(store, key); // chkart.js
 window.__pieces.conv = (b)=> analyzeWithConverter(b); window.__pieces.getConverter = ()=> downloadConverter();
 // copying between libraries (copylib.js)
 window.__copyLib = {ie: openImportExportDialog, open: openCopyToLibraryDialog, apply: applyIncomingCopies,
   audioIn: async (libId, id)=>{ const d = storageOpen(libId); try{ return !!(await d.get("audio", id)); } finally { d.close(); } }};
 window.__copyLib.fakeDeadCopy = async (libId, id)=>{ const d = storageOpen(libId); try{ await d.put("audio", {id, blob: new Blob(["x"])}); await d.put("state", {key: COPY_PARTIAL_KEY, value: {ids: [id], at: Date.now()}}); } finally { d.close(); } };
 window.__copyLib.partialMark = async (libId)=>{ const d = storageOpen(libId); try{ return !!(await d.get("state", COPY_PARTIAL_KEY)); } finally { d.close(); } };
+// A track there whose recording hasn't come yet (its details have): its files
+// taken out, waiting in that library's list to fetch, at the revision given.
+window.__copyLib.awaiting = async (libId, id, rev, size)=>{ const d = storageOpen(libId); try{
+  await d.del("audio", id); try{ await d.del("artwork", id); }catch(e){}
+  await d.put("state", {key: "sharedPending", value: {audio: {[id]: rev || "0", other: "0"}, art: {}}});
+  const r = await d.get("state", "root"); r.value.library.forEach(t=>{ if(t.id === id){ if(rev) t.audioRev = rev; else delete t.audioRev; if(size) t.fileSize = size; } }); await d.put("state", r);
+} finally { d.close(); } };
+window.__copyLib.forCopy = (tr)=> trackForCopy(tr);
+window.__copyLib.pendingIn = async (libId)=>{ const d = storageOpen(libId); try{ const r = await d.get("state", "sharedPending"); return r && r.value || null; } finally { d.close(); } };
 window.__splitter.mark = (t)=> splitAddMark(t); window.__splitter.playPiece = (k)=> splitPlayPiece(k);
 // devices' logs in the shared library (sharedlogs.js)
 window.__logs = {send: (force)=> sharedSendLogs(force), others: sharedOtherLogs, stem: logFileStem, feedback: openFeedbackDialog};
@@ -211,3 +220,40 @@ window.__mp3g = {of: (el)=> el && el._mp3Gain, copies: ()=> [...mp3GainCopies.ke
 window.__sharedLog = ()=> sharedLogLines.slice(); window.__sharedBaseKnown = ()=> sharedBaseVersionKnown; // latestgone.js (2.8.002)
 window.__shr = {apply: (doc)=> sharedApplyDoc(doc, sharedConfig()), saveBase: (v)=> sharedSaveBase(v), loadBase: ()=> sharedLoadBase(), doc: ()=> sharedDocFromLibrary(), ledger: ()=> libStore.readLedger ? libStore.open().then(()=> libStore.readLedger()) : null, audio: (id)=> idbGet("audio", id), art: (id)=> idbGet("artwork", id), raw: (id)=> libStore.readRaw ? libStore.readRaw("audio", id) : null, tidy: ()=> libStore.tidy ? libStore.tidy() : null, kept: ()=> undoKeptIds().then(x=> [...x]), mark: (id)=> undoTrashMark(id), purge: ()=> undoTrashPurge(), prune: ()=>{ const r = undoPrune(); undoPersist(); updateUndoButtons(); return r; }, orphans: ()=> orphanAudioIds(), dropKept: async (ids)=>{ for(const k of await undoTrashKeys()){ if(ids.includes(String(k).split(":")[2])) await idbDelete("state", k); } for(const id of ids){ await idbDelete("audio", id).catch(()=>{}); await idbDelete("artwork", id).catch(()=>{}); } }}; // relink.js (2.8.003), undosync.js (2.8.004)
 window.__brake = {held: ()=> sharedBrake ? {version: sharedBrake.version, in: sharedBrake.in, by: sharedBrake.by, tracks: sharedBrake.tracks.length, playlists: sharedBrake.playlists.length, canKeep: sharedBrake.canKeep} : null, keep: ()=> !!sharedBrakeKeep, ok: ()=> sharedBrakeOk.size}; // brake.js (2.8.005)
+// file pickers and the "picker" hold (pickerhold.js, 2.8.015)
+window.__pick = {replace: (id)=> replaceLibraryTrackFile(findLibraryTrack(id)), holds: ()=> [...sharedHolds.keys()], open: ()=> pickersOpen.size,
+  set: (n, ms, why)=> sharedHoldSet(n, ms, why), held: (ms)=> pickerHeld("a test chooser", ()=> new Promise(r=> setTimeout(()=> r("chosen"), ms))),
+  wait: ()=> sharedWaitForTransfers(), status: ()=> sharedStatus.paused};
+// a source that won't load (readagain.js, 2.8.016): a track's next sources
+// are broken bytes, as many times as asked
+window.__badSource = new Map();
+{ const realSource = playerSourceFor; playerSourceFor = async function(id, url){ const r = await realSource(id, url); const n = window.__badSource.get(id) || 0;
+  if(!n) return r; window.__badSource.set(id, n - 1); return {url: URL.createObjectURL(new Blob([new Uint8Array(4000).fill(7)], {type: 'audio/mpeg'})), steps: r.steps, mp3: r.mp3}; }; }
+window.__queueItem = (id)=> activateItem(id, false);
+window.__opStop = (text, key, links)=> setActiveOperationProgress(text, ()=>{ window.__opStopped = key; }, key, links ? {links: links.map(l=> ({label: l, fn: ()=>{}}))} : undefined); // opbar.js
+// a track made to be on its way again, and the pressed fetches (presscoming.js, 2.8.019)
+window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete objectUrlCache[id]; await idbDelete("audio", id); const p = await sharedLoadPending(); p.audio[id] = sharedRev(tr.audioRev); await sharedSavePending(); sharedNotOnServer.delete(id); sharedRefreshSoon(); },
+  urgent: ()=> [...sharedFetchUrgent], waiting: ()=> sessionAudioWaiting, current: ()=> currentItemId,
+  // its recording gone, its details kept, not on the list to fetch (2.8.020)
+  drop: async (id)=>{ delete objectUrlCache[id]; await idbDelete("audio", id); const p = await sharedLoadPending(); delete p.audio[id]; await sharedSavePending(); sharedAudioAbsent.delete(id); },
+  listed: async (id)=> (await sharedLoadPending()).audio[id] !== undefined,
+  // Another version listed to fetch, this one's recording kept (a Copy from another library, say).
+  newer: async (id)=>{ const p = await sharedLoadPending(); p.audio[id] = 'another-rev'; await sharedSavePending(); sharedNotOnServer.delete(id); },
+  here: ()=> [...sharedPendingHere],
+  applyChoose: ()=> sharedApplySelection(chooseState.ticked), // Choose's Apply, unchanged (the button waits for a change)
+  stored: ()=> storedAudioIds(),
+  stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
+  applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};
+// The receiving pass's pace and its look on disk (receivepace.js, relink.js; 2.8.028)
+window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
+  pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
+  round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
+// The record of slow presses and a busy page (presslog.js; 2.8.029)
+window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: performance.now() - ago}, what, until, fn), toggle: ()=> togglePlay(), skip: (d)=> userSkip(d),
+  pending: ()=> pressTiming && pressTiming.what, busyFlush: ()=>{ busyWatch.at = 0; }, busyWhat: ()=> pageBusyWhat(), watchOn: ()=> !!busyWatch.timer};
+// The library's fingerprint kept between changes (fpkept.js; 2.8.031)
+window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indicator: ()=> updateBackupIndicator(), needs: ()=> libraryNeedsBackup(), of: ()=> libraryFingerprintOf(root)};
+// Review changes and What's on this device open at once (rvopen.js; 2.8.032)
+window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
+// Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
+window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};

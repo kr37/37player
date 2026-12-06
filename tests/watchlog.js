@@ -75,5 +75,18 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   ok(/37 Player was closed at .+ \(app 2\.7\.12\) while its page wasn't answering the app, since /.test(L), 'a close while the page wasn\'t answering is said at the next start');
   ok(/before that close, the app's window didn't respond for 12 s, from /.test(L), 'with the window\'s stalls nobody took');
   ok((L.match(/didn't close normally/g) || []).length === 1, 'and it isn\'t called "didn\'t close normally"');
+  // How long the app's writes took (2.8.017, shell 2.8.1): the shell's
+  // numbers at the next ask, with this page's own time for each answer, in
+  // one line once the writes have stopped for an ask.
+  ok(!/writes through the app/.test(L), 'ordinary saves aren\'t logged as writes');
+  await p.evaluate(async()=>{
+    const d = await window.__disk.storageOpen(window.__disk.id());
+    await d.put('audio', {id: 'big2', blob: new File([new Uint8Array(20 * 1048576)], 'big2.wav', {type: 'audio/wav'})});
+    window.__fakeWatch = {stalls: [], last_session: null, writes: {count: 3, bytes: 20 * 1048576, read_count: 3, read_us: 31500, read_us_max: 15200, write_us: 24600, write_us_max: 12100}};
+  });
+  await sleep(45000);
+  L = await log(p);
+  const wl = (L.match(/writes through the app since [^\n]*/g) || []);
+  ok(wl.length === 1 && /: 3 \(20 MB\); each answered in [\d.]+ s on average, [\d.]+ s at most; their bytes read on the app's window thread in 10\.5 ms on average, 15\.2 ms at most; copied and written to disk in 8\.2 ms on average, 12\.1 ms at most$/.test(wl[0]), 'the writes, once they stopped: ' + (wl[0] || L.slice(-300)));
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

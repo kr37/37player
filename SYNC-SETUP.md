@@ -175,7 +175,9 @@ logs the person leaves ticked, is posted to `feedback.php` beside
 `37-player.html`. It mails it to `rinzin@kr37.net` only (the person's own
 address, if given, goes in Reply-To), keeps a copy in
 `/var/lib/37player/feedback/<date>-<id>/`, and, once a token is set up,
-files it in a private GitHub repository.
+files it in a private GitHub repository. It answers the person as soon as
+the copy is kept, and mails and files it just after (so a slow mail or
+GitHub doesn't hold the person's dialog up).
 
 1. **Mail.** `feedback.php` uses PHP's `mail()`, which hands the message to
    Postfix's `sendmail`. Check it gets out:

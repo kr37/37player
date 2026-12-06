@@ -63,7 +63,7 @@ Each library has one record, `backup` in its `state` store (`backupInfo`,
 `loadBackupInfo`, `saveBackupInfo`): the folder (`handle`, `folderName`),
 the last backup (`lastBackupAt`, `lastFingerprint`), the last full manual
 backup (`manualBase`), the first run's flags (`setupDone`, `headsUpPending`,
-`glow`, `trial`, `quickJob`), and this copy of 37 Player's identity
+`glow` and `glowSince`, `trial`, `quickJob`), and this copy of 37 Player's identity
 (`copyId`, made once; a copy is one browser at one address). It's kept
 when a library is replaced, and lost with everything else when the
 browser's storage is wiped.
@@ -71,7 +71,11 @@ browser's storage is wiped.
 What a backup has to capture is one fingerprint (`libraryFingerprint`):
 every track's details, the playlist tree, and `storageRev`, which every
 audio or artwork write bumps. Playing positions and display settings
-aren't in it. **A library needs a backup** (`libraryNeedsBackup`) when its
+aren't in it. It's made once for each change and kept (`libFpKept`,
+2.8.031: the backup indicator asked for it up to five times at every
+change in the sync's status), kept while the library as last saved
+(`lastLibraryHash`), its arrays and `storageRev` are the same, and made
+afresh while a save waits or fails. **A library needs a backup** (`libraryNeedsBackup`) when its
 fingerprint differs from the last backup's, unless it's empty, only the
 starter prayer (`libraryIsJustStarter`), kept as files, or all in its
 shared library.
@@ -298,7 +302,8 @@ name only, or the last file's name, with the date) whenever that changes
     once and taken out of the address). An installed app goes straight to
     the guide. Closing it asks again at the next start.
 - **First run's end** (`firstRunDone`): the glow on ▶, Import / Export and
-  the display button until each is clicked, only for a device's first
+  the display button until each is clicked, and for 24 hours at most
+  (`applyFirstGlow`, `glowSince`), only for a device's first
   library; Even out loudness starts By album unless the library is shared
   (playback.md). [1.x · 1.4.092; 2.0-2.4 · 2.2.029]
 - **Try it out** (`startTrial`): quiet for two days or until the fifth
@@ -519,6 +524,11 @@ never touches the rest of the site.
   it; a real address (`manifest.php`, kr37's choice) rather than a
   `data:` manifest. [2.5 · 2.5.051]
 - **The glow only for a device's first library** (kr37, 2.2.029).
+- **The glow ends 24 hours after the first run, pressed or not** (kr37,
+  1 Dec 2026: "Yes stop after 24 hours"): on a dedicated iPad nobody may
+  ever press the display button, and the endless animation kept the page
+  busy about 2 s of every minute (desktop/AUDIT-timing.md, 2.1). A glow
+  from before 2.8.012 starts its 24 hours when it's first seen. [2.8 · 2.8.012]
 - **Old backup layouts and archives without artwork still restore**
   (kr37's review of one-time conversions). [2.5, "One-time conversions
   looked at the same day"]
@@ -556,7 +566,8 @@ Run the ones for what you changed (tests/README.md).
 - By hand: manualbk (the changes backup and its full one), bkcheck (Do you
   still have…, Check my backup files), p37 (.37p, opened with the app,
   merging keeps this library's details), starter.
-- The button and the prompts: share (In sync, keepers, restoring on a
+- The button and the prompts: fpkept (the fingerprint made once for each
+  change), share (In sync, keepers, restoring on a
   joined device), welcome (the Heads-up, the quick job, Sync isn't
   finishing).
 - Restoring: emptyshared, restore (automatic restore, its own `php -S`),

@@ -46,8 +46,13 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   await p.click('#folderImportGo').catch(()=>{});
   for(let i=0; i<120; i++){ await sleep(250); if(await p.evaluate(()=> window.__dbg.getRoot().library.length === 2 && !document.getElementById('bulkImportStatus'))) break; }
   await sleep(1200); await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+  // The status bar while sending, sampled (2.9.003: what's left to send).
+  await p.evaluate(()=>{ window.__barTexts = []; setInterval(()=>{ const el = document.getElementById('globalOperationBar'); const tx = el && el.innerText.replace(/\s+/g, ' ').trim(); if(tx && /sending/.test(tx) && window.__barTexts[window.__barTexts.length - 1] !== tx) window.__barTexts.push(tx); }, 50); });
   await p.evaluate((c, u)=> window.__dbg3.join(u, c, 'Mac mini'), CODE, URL_SYNC);
   await waitIdle(p); await sleep(1500); await waitIdle(p);
+  const bars = await p.evaluate(()=> window.__barTexts);
+  const toGo = bars.map(x=> (x.match(/(\d+) KB to go\./) || [])[1]).filter(Boolean).map(Number);
+  ok(toGo.length >= 3 && toGo[1] < toGo[0] && bars.some(x=> /until it finishes\. 1 MB to go\./.test(x)), 'the status bar says how much is left to send, counting down as pieces go (up again for the piece sent twice) (' + toGo.slice(0, 4).join(', ') + ' … ' + toGo.slice(-2).join(', ') + ' KB; e.g. "' + (bars.find(x=> /to go/.test(x)) || bars[0] || '') + '")');
   // What the page stored, and what the server now has.
   const tracks = await p.evaluate(async()=> Promise.all(window.__dbg.getRoot().library.map(async t=>{
     const blob = await window.__dmg.get(t.id);

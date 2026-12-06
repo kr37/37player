@@ -42,9 +42,10 @@ A change here can reach these; read the other file's part first.
   lock screen and the sound engine are described there; the log itself is
   here.
 - **Screens** (screens.md): the playback log gets a line for a slow
-  background redraw (`REDRAW_SLOW_MS`), the start's timings ("started: the
-  page ran …") and the status bar's jobs at an unexpected end
-  (`endWatchNote`). The feedback form is a dialog like any other.
+  background redraw (`REDRAW_SLOW_MS`), a slow press and a busy page
+  (`pressTimed`, `busyWatchTick`: Play, Pause, Next, Previous and a row's
+  buttons are wrapped), the start's timings ("started: the page ran …")
+  and the status bar's jobs at an unexpected end (`endWatchNote`). The feedback form is a dialog like any other.
 - **Platforms** (platforms.md): the engines workflow's WebKit is Linux's,
   playing through GStreamer, not Apple's. An iPad, a Mac's Safari, the Mac
   app and the Linux app are tried by hand.
@@ -107,9 +108,9 @@ A change here can reach these; read the other file's part first.
 
 - `CHROME=<Chrome or Chromium> LANG=C.UTF-8 ./run-all.sh name …` runs the
   named tests; with no names, the whole list (the full run). It builds
-  the test copy, starts both servers, runs the merge engine's six tests
+  the test copy, starts both servers, runs the merge engine's seven tests
   in plain Node (rev-test, part-test, part2, keepers-test, hist-test,
-  brake-test), then each browser test with two new join codes as
+  brake-test, doc-test), then each browser test with two new join codes as
   arguments and a limit of 10 minutes. One line per test: `ALL OK`, `N
   FAILED`, or no result (a crash). Each test's output and screenshots go
   to `tests/shots/<name>.out`.
@@ -124,6 +125,13 @@ A change here can reach these; read the other file's part first.
   converter test page, headless). Also not in it, with nothing said why:
   dlgfast, emptyplay, fullowned, libtrash and waveforms, so neither the
   full run nor the engines workflow runs them (a line in TODO.md).
+- **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
+  measures what the page does left alone (timers fired, the main thread's
+  time, requests) and how long its library-wide work takes, on a made-up
+  library of 2,800 tracks, alone and in a shared library, in IndexedDB and
+  as files. It passes or fails nothing; it's run again after a fix from
+  desktop/AUDIT-timing.md to see what changed. About 25 minutes; nothing is
+  written in the repo. [2.8 · 1 Dec, "The timing audit, done again"]
 - **One file, one name space:** every function in 37-player.html is in the
   same scope, so a new helper with an existing name silently replaces the
   old one. `names` fails if the page declares a top-level name twice
@@ -292,11 +300,29 @@ said otherwise.
   save is doing (`saveStep`) and, in the desktop app, the oldest call to
   the shell not yet answered (`desktopCallsUnderWay`); the top bar shows
   Still saving. Never given up. [2.6-2.7 · 2.7.002]
+- **A slow press and a busy page** (2.8.029; the timing audit's fix 3,
+  finding 2.9: a browser had nothing like the shell's "didn't respond", so
+  an iPad's report couldn't show Play taking 20 s). A press of Play,
+  Pause, Next, Previous, a row (double-click) or a row's ▶ is timed from
+  the event's own time to its taking effect (playing, paused, the next
+  item queued, or a dialog), and logged only over a second (`pressTimed`,
+  `pressTimingEnd`, `PRESS_SLOW_MS`): "a press of Next took 2.1 s
+  (playing); 37 Player saw it 1.6 s after the press, under way: …; under
+  way now: …". One not done in 30 s is logged so; a second press ends the
+  first. The busy watch (`busyWatchTick`), a 1 s timer only while on
+  screen, logs "the page was busy for N s" when it ran over a second late,
+  with what was under way (`pageBusyWhat`: a save and its step, a sync
+  round, a receiving pass, files moving, the status bar's jobs, playing),
+  at most a line a minute, counting the rest; over 2 minutes late is
+  taken for sleep. They're the numbers the audit's fixes 9 and 10 wait
+  for. The lock screen's buttons and keys aren't timed. [2.8 · 2.8.029]
 - **What this device can play,** at each start (`logPlayableFormats`, and
   the samples tried by `checkPlayableHere`). [2.5 · 2.5.058]
-- **Import's pickers** (`importPickerOpen`, `importPickLog`): "the picker
-  for … opened", then how many files were chosen, or nothing chosen.
-  Counts only, never file names. [2.6-2.7 · 2.7.039]
+- **The file pickers** (`pickFiles`, `pickLog`): "import: the picker for
+  … opened" (or "picker:" for one that isn't Import's), then how many
+  files were chosen, or nothing chosen, with ", taken as cancelled: …"
+  when no answer came after the window had focus again. Counts only,
+  never file names. [2.6-2.7 · 2.7.039; 2.8 · 2.8.015]
 - **Why a recording isn't found on disk,** in the sync log
   (`FolderLibraryStore.whyMissing`): a count per reason and two examples
   of each. [2.8 · 2.8.010]
@@ -329,7 +355,21 @@ said otherwise.
   Same origin only, plus the desktop app's own origins (`tauri://localhost`,
   `https://tauri.localhost`). Limits: 3 MB a message, 1 MB a log, 8 logs;
   6 an hour and 20 a day from one address, kept only as a hash. Setup:
-  SYNC-SETUP.md, Feedback. [1.x · 1.4.136, 1.4.187]
+  SYNC-SETUP.md, Feedback. It answers once the report is kept, then mails
+  and files it (2.8.030; filing on GitHub first had added 4 s in the
+  middle, 12 s at most, to every Send); what didn't work is noted in the
+  report's folder (`NOT-MAILED`, `NOT-FILED`). It takes effect when kr37
+  deploys it; the page works with either. [1.x · 1.4.136, 1.4.187;
+  2.8 · 2.8.030]
+- **While it goes** (2.8.030; the timing audit's fix 4, finding 2.7): the
+  dialog stays, saying it can take a minute on a slow connection, until
+  it's known whether the report was sent: an exception to "a dialog
+  closes first", kept so (kr37, 1 Dec 2026: "The present method makes it
+  very clear whether it got sent or not"). Sending and receiving files
+  wait as the "feedback" hold; after `FEEDBACK_LIMIT_MS` (2 minutes) with
+  no answer the request is given up and the dialog says it may not have
+  been sent, the message still there, Send to try again. The playback
+  log says how long it took ("feedback: sent in N s"). [2.8 · 2.8.030]
 - **After sending,** the form closes and a "Thank you" dialog opens at its
   top (2.5.034: WebKit had kept the tall form's scroll on the short
   dialog, which showed an empty box). [2.5 · 2.5.034]
@@ -369,6 +409,10 @@ of them touches a 37 Player library.
   page"; playback.md]
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
   was put aside. [1.x · 1 Nov, "pCloud"]
+- `drive-share-test.html` (branch `driveshare`, not merged; kr37 copies it
+  to test.37player.com): a Drive folder or file shared by link, read and
+  played with 37 Player's API key and nobody signed in (5 Dec 2026).
+  [2.9 · 5 Dec, "Sharing by link: the API key"; google-drive.md]
 
 ### What has been tried on real devices
 
@@ -483,6 +527,7 @@ names:
 - The notes: notes (sizes, the files named, every topic file's names still
   in the code, every history entry's Topics line). The page: names (no
   top-level name declared twice).
+- The record of slow presses and a busy page: presslog.
 - The logs: logs (Copy all, Share…, the header), sharedlogs (each device's
   logs in the shared library; Send feedback lists the others, none chosen),
   pageerrorlog, importlog.

@@ -9,6 +9,7 @@ let delayMs = 0, fileReqs = [];
 async function device(b, name, watch){
   const ctx = await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width:1300,height:900});
+  await p.evaluateOnNewDocument(()=>{ window.__pressWaitMs = 3000; }); // a press's wait for a track still coming, 10 s in the app (2.8.019)
   p.on('pageerror', e=>console.log(name,'PAGE ERROR:', e.message));
   await p.setRequestInterception(true);
   p.on('request', r=>{ const u=r.url(); if(!(u.startsWith('http://localhost')||u.startsWith('http://127.0.0.1'))) return r.abort();

@@ -72,9 +72,10 @@ async function importStarter(p){
   // Check my backup files
   fs.writeFileSync(path.join(A.dl, 'holiday-photos.zip'), Buffer.from('PK not really a zip'));
   await A.evaluate(()=>{ window.backupInfoForTest().manualBase.confirmedAt = 0; window.__dbg4.settings(); window.__dbg4.section('backups'); }); await sleep(500);
-  const input = await A.$('#bkCheckInput');
-  ok(!!input && await A.evaluate(()=> !!document.getElementById('bkCheckFilesBtn') && !!document.getElementById('bkCheckFolderBtn')), 'Settings → Backups offers Choose backup files… and Choose a folder…');
-  await input.uploadFile(path.join(A.dl, fullName), path.join(A.dl, chName), path.join(A.dl, 'holiday-photos.zip'));
+  ok(await A.evaluate(()=> !!document.getElementById('bkCheckFilesBtn') && !!document.getElementById('bkCheckFolderBtn')), 'Settings → Backups offers Choose backup files… and Choose a folder…');
+  // The picker's input is pickFiles' own (2.8.015), so the test answers the picker.
+  const pickBackups = async (...files)=>{ const [ch] = await Promise.all([A.waitForFileChooser({timeout: 5000}), A.click('#bkCheckFilesBtn')]); await ch.accept(files); };
+  await pickBackups(path.join(A.dl, fullName), path.join(A.dl, chName), path.join(A.dl, 'holiday-photos.zip'));
   for(let i=0;i<40;i++){ await sleep(200); if(await A.$('.bk-check-row')) break; }
   let rows = await A.evaluate(()=> [...document.querySelectorAll('.bk-check-row')].map(r=>({v: r.dataset.verdict, t: r.innerText})));
   const v = n=> (rows.find(r=> r.t.includes(n)) || {}).v;
@@ -84,7 +85,7 @@ async function importStarter(p){
 
   // Only the changes file: it can't be restored, and the full backup can be forgotten
   await A.evaluate(()=>{ window.__dbg4.section('backups'); }); await sleep(400);
-  await (await A.$('#bkCheckInput')).uploadFile(path.join(A.dl, chName));
+  await pickBackups(path.join(A.dl, chName));
   for(let i=0;i<40;i++){ await sleep(200); if(await A.$('.bk-check-row')) break; }
   rows = await A.evaluate(()=> [...document.querySelectorAll('.bk-check-row')].map(r=>({v: r.dataset.verdict, t: r.innerText})));
   ok(rows.length === 1 && rows[0].v === 'bkOrphan', 'a changes file without its full backup can\'t be restored');

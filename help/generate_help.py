@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
 """
-Compiles the markdown files in this "help" folder into help.json, which
-37 Player reads at startup to populate its Help tab — and ALSO writes the same
-topics into the app file itself — 37-player.html, or index.html under the
-older layout (between its HELP_TOPICS:BEGIN/END markers), so
-every copy of the app carries current help built in. That matters for a copy
-downloaded and opened as a local file: a file:// page can't fetch help.json at
-all, so the built-in topics are all it will ever show. Run this after editing
-any .md file here (or adding/removing one), then refresh the app to see the
-change — over a real http(s) origin, a plain refresh is enough; opening
-index.html directly as a file:// URL can't fetch help.json at all (a
-Chrome-specific restriction on file:// pages, unrelated to this app), so
-during development the app should be served through a local web server,
-e.g. from the folder above this one: `python3 -m http.server`.
+Writes the markdown files in this "help" folder into the app file itself,
+37-player.html, or index.html under the older layout (between its
+HELP_TOPICS:BEGIN/END markers), so every copy of the app carries current help
+built in, a copy opened as a local file included; and writes the same topics
+to help.json. Since 2.8.013 the page no longer fetches help.json (it waited
+for it before drawing its first screen): the topics built in are the help.
+help.json is still written for now. Run this after editing any .md file here
+(or adding/removing one), then reload the app to see the change.
 
 Each markdown file's name must start with a 3-digit number — its sort
 order on the Help tab's left-hand list. Leaving gaps (010, 020, 030 rather

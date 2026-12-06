@@ -36,6 +36,7 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = true; });
   // Settings sits above the bar at the bottom while it shows
   await p.evaluate(()=> window.__dbg4.settings()); await sleep(400);
+  await p.evaluate(()=> window.__opbar(false)); await sleep(400); // the sync's own job may be in the bar already: measured from none
   const gap0 = await p.evaluate(()=> parseFloat(getComputedStyle(document.querySelector('.settings-page')).bottom));
   await p.evaluate(()=> window.__opbar(true)); await sleep(400);
   const bar = await p.evaluate(()=> document.getElementById('globalOperationBar').getBoundingClientRect().height);

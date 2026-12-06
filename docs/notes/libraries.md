@@ -26,8 +26,10 @@ A change here can reach these; read the other file's part first.
   `askSharedDeviceCopy`). Receiving stops on a full device
   (`sharedStoreBackoff`, `sharedStillToComeHere`). A recording being sent
   isn't moved meanwhile (`trackFileReaders`). Anything that rewrites a
-  track's `fileSize` (`reconcileFileSizes`) can make other devices
-  download it again (`sharedSameAudio`).
+  track's `fileSize` (Check library's size step) can make other devices
+  download it again (`sharedSameAudio`). A copy into a joined library can
+  fill in files it's waiting for, which `applyIncomingCopies` takes off
+  its `sharedPending`.
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
   true), with the "ordinary files" notice (`maybeFilesNotice`); a
@@ -41,8 +43,8 @@ A change here can reach these; read the other file's part first.
   the converter's queue isn't moved (`canMove`); a track used in place is
   never re-tagged, and converting one keeps its original where it is; big
   files are `DiskBlob`s (`DISK_BLOB_MIN`, `BIG_FILE_BYTES`). Library
-  cleanup's "Audio not in the library" and the start's size check read
-  every stored recording.
+  cleanup's "Audio not in the library" and Check library's size step
+  read every stored recording's record.
 - **Playback** (playback.md): a track used in place whose drive is gone
   (`placeAwarePlay`, `watchPlaceDrive`, the `p37stuck` mark); a file a
   player holds is copied, not moved, when its name changes
@@ -123,7 +125,9 @@ A change here can reach these; read the other file's part first.
   libraries open. Switching while something plays, while audio is being
   sent (1.4.087) or while a copy runs asks first, in words, and Switch
   anyway skips the browser's own "Leave this page?"
-  (`leavingOnPurpose`). [1.x · 1.4.087; 2.0-2.4 · 2.0.002]
+  (`leavingOnPurpose`). It saves first only a library that was read
+  (`libraryWasRead`), and waits on that save 8 s at most, then asks
+  (Cancel / Switch anyway). [1.x · 1.4.087; 2.0-2.4 · 2.0.002; 2.8 · 2.8.033]
 - **Per library:** everything in its storage (the library, view
   settings, session, backup record, `sharedBase` and the rest), and the
   channels, locks and localStorage keys about its contents, through
@@ -275,7 +279,10 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   permission → **Open it** (asks); folder gone or handle lost → **Find
   the folder…** (refusing a folder whose marker isn't this library's); or
   **Open another library**. An installed app keeps the permission; a tab
-  may ask after a restart.
+  may ask after a restart. The check has a time limit (`FOLDER_CHECK_MS`,
+  5 s, before the start's 8 s watch): no answer → **Try again**, Find the
+  folder…, Open another library; an answer while asked closes the question
+  (kr37's Pixel, 4 Dec 2026, where it never answered). [2.8 · 2.8.033]
 - **Backups:** a folder library is its own safe copy. The top button reads
   **In a folder** (its tooltip: back it up with the computer, or export a
   .37p; clicking still offers a manual backup).
@@ -391,17 +398,34 @@ library (`openCopyToLibraryDialog`, `copyToLibrary`, 1.4.126): what to
 copy as for Export, then a library list that starts at "Choose a
 library…" every time.
 
+- **Version marks stay behind** (2.9.003, `COPY_DROP_TRACK_FIELDS`):
+  `audioRev` and `artRev` are this library's shared library's own, and
+  mean nothing to another's; copied unmarked, a track never replaced
+  matches the other shared library's (unmarked, the same size) and isn't
+  fetched again. Before, every track copied into a joined library that the
+  shared library had was fetched once more (kr37: "version marks should be
+  dropped during the copy"; report 2026-12-06-051533-253c0a).
 - **Tracks keep their IDs:** one the other library already has is left as
-  it is there; a playlist with the same ID is brought up to date; playlists
+  it is there, except that a recording or artwork it hasn't got yet (a
+  shared library's details come before its files) is given this
+  library's, when it's the same file: a recording by its size (the same
+  track to the byte), or by its version mark where a size is unknown;
+  artwork by its mark (`artRev`). The dialog counts them (`copyLibFilled`),
+  and the entry names them at the other library's own marks. kr37, 5 Dec 2026
+  (report 2026-12-06-042753-82e043: 204 tracks "already there" with their
+  recordings still to come from Google Drive). A playlist with the same ID is brought up to date; playlists
   go into the same folder path by name; a different playlist of the same
   name gets "(library)" added. Nothing stays linked.
 - **How:** the copying window writes only the new tracks' audio and
   artwork into the other library's store (`storageOpen`), noting first
   what it's about to write (`COPY_PARTIAL_KEY`), then adds an entry to its
-  state record `incomingCopies`; it never writes the other library's
-  library record. The other library applies it with its own code
+  state record `incomingCopies` (with `filled`: the files given to tracks
+  it had); it never writes the other library's library record or its list
+  of files to fetch. The other library applies it with its own code
   (`applyIncomingCopies`): at once in a window that has it open, else at
-  its next start, under a lock. So Undo (one step), sync and backups treat
+  its next start, under a lock; the files filled in come off its
+  `sharedPending` where it waits for that revision, so they aren't
+  downloaded. So Undo (one step), sync and backups treat
   it as anything added there.
 - **Interruptions** (1.4.129): while copying (`copyRunning`), closing or
   refreshing asks first, and switching lists the copy among what would
@@ -481,7 +505,10 @@ library…" every time.
   name record is written the moment it's made (`createLibrary`).
   [1.x · 1.4.060, "Only storage that's really empty"]
 - **Storage that doesn't answer** for 8 seconds: "This device's storage
-  isn't responding", with Try again.
+  isn't responding", naming the library, with Try again and, when there
+  is one, Open another library (`chooseOtherLibrary`, `openLibraryInstead`,
+  which makes it the list's "last", so closing the app doesn't come back
+  to the stuck one). [2.8 · 2.8.033]
 
 ### Messages
 
@@ -531,7 +558,9 @@ library…" every time.
   where libraries live"]
 - **Find a library folder… keeps refusing** a folder whose ID clashes with
   a browser library that has content (kr37, 12 Nov 2026: keep refusing;
-  he'll test it). Giving the folder a new ID would break its being found
+  tested 3 Dec 2026 in Chrome with an incognito window's library: Keep it
+  in a folder… offered "Open that library", which refused, nothing
+  changed; Import → Folder brings such a library's tracks in). Giving the folder a new ID would break its being found
   by anything that knows the old one. [as-of, "Opening a library folder
   that's already there"; TODO.md, "For kr37"]
 - **The desktop app: the place is the person's choice,**
@@ -605,9 +634,9 @@ library…" every time.
   Move** (kr37, 11 Nov 2026). [2.0-2.4 · 11 Nov; list 11 Nov]
 - **Each stored recording records what it is** (direction to explore, 20
   Nov 2026): the `audioRev` it was stored as, in the record beside it;
-  then the start's size check (`reconcileFileSizes`, 8 s after every start)
-  compares each file with its own record, and comes out of the start into
-  Check library. [2.5 · 20 Nov, "The 8-second size check"]
+  then Check library's size step (out of the start since 2.8.013)
+  compares each file with its own record. [2.5 · 20 Nov, "The 8-second
+  size check"]
 - Ideas not decided (other libraries' playlists on Playing, read-only;
   two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
