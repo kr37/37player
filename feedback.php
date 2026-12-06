@@ -1,6 +1,7 @@
 <?php
 /*
- * 37 Player — feedback to its developer (1.4.136; the desktop app, 1.4.187).
+ * 37 Player — feedback to its developer (1.4.136; the desktop app, 1.4.187;
+ * answering before it mails and files, 2.8.030).
  *
  * The app's Send feedback form posts here. Each message:
  *   - is mailed to FEEDBACK_TO only (rinzin@kr37.net), through this server's
@@ -16,7 +17,14 @@
  *
  *   GET  ?op=status   {"available": true}
  *   POST ?op=send     JSON {message, reply, version, device, library, browser,
- *                     logs: [{name, text}]} → {"ok": true, "id", "mailed", "filed"}
+ *                     logs: [{name, text}]} → {"ok": true, "id"}
+ *
+ * It answers as soon as the report is kept here, and mails and files it
+ * afterwards (2.8.030; the timing audit's fix 4 a, desktop/AUDIT-timing.md
+ * 2.7: filing each file on GitHub before answering took 4 s in the middle,
+ * 12 s at most, of every Send, with the person's dialog waiting). Whether
+ * mail and filing worked is in the report's folder (NOT-MAILED, NOT-FILED),
+ * as before.
  *
  * Limits: 3 MB a message, 1 MB a log, 8 logs; 6 messages an hour and 20 a day
  * from one address (kept only as a hash). Same origin only, as restore.php,
@@ -115,6 +123,23 @@ $text = $message . "\n\n----\n" . implode("\n", $about) . ($reply !== '' ? "\nRe
 file_put_contents("$dir/message.txt", $text);
 foreach ($logs as $l) file_put_contents("$dir/" . $l['name'], $l['text']);
 
+// ---- answered now: the report is kept. The rest happens after the person
+// has their answer (the connection closed: the length given, nothing
+// compressed or held back by PHP's own buffers).
+ignore_user_abort(true);
+@set_time_limit(300);
+$answer = json_encode(['ok' => true, 'id' => $id], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+if (function_exists('apache_setenv')) @apache_setenv('no-gzip', '1');
+@ini_set('zlib.output_compression', '0');
+while (ob_get_level() > 0) @ob_end_clean();
+http_response_code(200);
+header('Content-Type: application/json');
+header('Content-Length: ' . strlen($answer));
+header('Connection: close');
+echo $answer;
+@flush();
+if (function_exists('fastcgi_finish_request')) @fastcgi_finish_request();
+
 // ---- mail, only ever to FEEDBACK_TO
 $from = defined('FEEDBACK_FROM') ? FEEDBACK_FROM : 'feedback@' . preg_replace('/:\d+$/', '', $host ?: 'localhost');
 $subject = '=?UTF-8?B?' . base64_encode('37-Player: ' . mb_substr($first, 0, 70)) . '?=';
@@ -148,4 +173,4 @@ if ($token !== '') {
     }
 }
 
-out(200, ['ok' => true, 'id' => $id, 'mailed' => $mailed, 'filed' => $filed]);
+exit;
