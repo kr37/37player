@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive share test · 37 Player</title>
+<!--
+  Spike (kr37, 5 Dec 2026): can 37 Player read a library, or part of one,
+  from someone else's Google Drive with nobody signed in? The idea behind it:
+  a read-only link that opens a "Try out 37 Player" tab already filled with
+  what was shared, or that someone can bring into their own library.
+
+  How: a folder (or file) shared "Anyone with the link: Viewer" can be read
+  through Google's Drive API with an API key instead of a sign-in. The key
+  only identifies the 37 Player project to Google; it reaches nothing that
+  isn't already shared by link. Restricted in Google Cloud to the Drive API
+  and to 37 Player's websites, it's meant to sit in a public page.
+  (drive.google.com's own download links can't be read by a page: no CORS.)
+
+  This page takes a key and a Drive link, then: reads the link's item;
+  lists a folder; finds 37 Player libraries in it; reads the newest version
+  of one (state/NNNNNN.json.gz, as the app saves it); shows its playlists;
+  plays a track straight from Drive in an <audio> element; checks a Range
+  read and times a whole download. Each request is timed in the log.
+  "Copy a link to this" makes this page's address with the folder and the
+  key after # (never sent to any server), to open on another device or send
+  to someone: that's the receiving side of a share.
+
+  Nothing here signs in, and nothing is written to Drive. The key is kept in
+  this browser's localStorage. Not part of the app; not on dev.
+-->
+<style>
+  :root{ --bg:#181A22; --panel:#20232C; --line:#343947; --text:#EDE9E0; --dim:#9A9689; --amber:#D9A441; --ok:#7FA98B; --bad:#D97A63; }
+  @media (prefers-color-scheme: light){ :root{ --bg:#F6F3EC; --panel:#FFFFFF; --line:#DFD8C3; --text:#2A2620; --dim:#6E6858; --amber:#94591A; --ok:#3D6B4F; --bad:#8F3A26; } }
+  body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main{ max-width:820px; margin:0 auto; padding:24px 16px 120px; }
+  h1{ font-family:Georgia, serif; font-weight:normal; font-size:28px; margin:0 0 6px; }
+  h2{ font-size:17px; margin:0 0 8px; }
+  p.dim, .dim{ color:var(--dim); }
+  p.dim{ margin-top:0; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin:16px 0; }
+  label{ display:block; font-size:13px; color:var(--dim); margin:10px 0 4px; }
+  label:first-child{ margin-top:0; }
+  input[type=text]{ width:100%; box-sizing:border-box; padding:8px 10px; border-radius:7px; border:1px solid var(--line); background:var(--bg); color:var(--text); font-size:15px; }
+  button{ font:inherit; padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--text); cursor:pointer; }
+  button.primary{ background:var(--amber); border-color:var(--amber); color:#1d1a16; font-weight:600; }
+  button.small{ padding:2px 10px; font-size:13px; }
+  button:disabled{ opacity:.5; cursor:default; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  td{ padding:5px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.s{ width:24px; font-weight:700; }
+  td.n{ text-align:right; white-space:nowrap; color:var(--dim); }
+  .ok{ color:var(--ok); } .bad{ color:var(--bad); } .run{ color:var(--amber); }
+  code{ font-size:13px; }
+  pre{ white-space:pre-wrap; word-break:break-all; font-size:12px; background:var(--bg); padding:10px; border-radius:7px; border:1px solid var(--line); max-height:320px; overflow:auto; margin:0; }
+  ul.tree{ list-style:none; padding-left:18px; margin:2px 0; }
+  ul.tree.top{ padding-left:0; }
+  .pl{ cursor:pointer; color:var(--amber); }
+  .pl:hover{ text-decoration:underline; }
+  .chosen{ font-weight:700; }
+  #player{ position:fixed; left:0; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--line); padding:10px 16px; display:flex; gap:12px; align-items:center; }
+  #player img{ width:48px; height:48px; object-fit:cover; border-radius:5px; background:var(--bg); }
+  #player audio{ flex:1; min-width:0; }
+  #nowName{ font-size:13px; max-width:30%; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Drive share test</h1>
+  <p class="dim">Can 37 Player read a library from a Google Drive folder shared "Anyone with the link", with nobody signed in? Nothing here signs in or writes to Drive.</p>
+
+  <div class="card">
+    <label for="key">API key (Google Cloud → the 37 Player project → Credentials)</label>
+    <input type="text" id="key" autocomplete="off" spellcheck="false" placeholder="AIza…">
+    <label for="link">A Drive link to a folder or file shared "Anyone with the link"</label>
+    <input type="text" id="link" autocomplete="off" spellcheck="false" placeholder="https://drive.google.com/drive/folders/…">
+    <div class="row">
+      <button class="primary" id="go">Read it</button>
+      <button id="nokey">Also try without a key</button>
+      <button id="share" disabled>Copy a link to this</button>
+      <button id="copyLog">Copy the report</button>
+    </div>
+  </div>
+
+  <div class="card"><h2>Results</h2><table id="steps"></table></div>
+  <div class="card" id="itemCard" hidden><h2 id="itemTitle"></h2><div id="itemBody"></div></div>
+  <div class="card" id="libCard" hidden><h2 id="libTitle"></h2><div id="libBody"></div></div>
+  <div class="card" id="plCard" hidden><h2 id="plTitle"></h2><div id="plBody"></div></div>
+  <div class="card"><h2>Log</h2><pre id="log"></pre></div>
+</main>
+<div id="player">
+  <img id="art" alt="" hidden>
+  <span id="nowName" class="dim">Nothing playing</span>
+  <audio id="audio" controls preload="none"></audio>
+</div>
+<script>
+(function(){
+"use strict";
+const API = "https://www.googleapis.com";
+const FOLDER = "application/vnd.google-apps.folder";
+const $ = (id)=> document.getElementById(id);
+const KEY_STORE = "p37DriveShareTestKey";
+
+// ---- Small helpers ----
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  Object.entries(attrs || {}).forEach(([k, v])=>{ if(k === "class") e.className = v; else if(k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); });
+  kids.flat().forEach(k=> e.append(k instanceof Node ? k : document.createTextNode(String(k))));
+  return e;
+}
+function mb(n){ return (n / 1048576).toFixed(n < 10485760 ? 2 : 1) + " MB"; }
+function mmss(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function ms(t0){ return Math.round(performance.now() - t0); }
+const logLines = [];
+function log(line){ logLines.push(line); $("log").textContent = logLines.join("\n"); $("log").scrollTop = 1e9; }
+log("Page: " + location.origin + location.pathname + " · " + navigator.userAgent);
+
+// Results: one row per finding, updatable.
+const steps = new Map();
+function step(id, state, text, extra){
+  let r = steps.get(id);
+  if(!r){ r = el("tr", {}, el("td", {class: "s"}), el("td"), el("td", {class: "n"})); steps.set(id, r); $("steps").append(r); }
+  r.children[0].textContent = state === "ok" ? "✓" : state === "bad" ? "✗" : state === "run" ? "…" : "·";
+  r.children[0].className = "s " + (state || "");
+  r.children[1].textContent = text;
+  r.children[2].textContent = extra || "";
+  log((state === "ok" ? "OK   " : state === "bad" ? "FAIL " : state === "run" ? "...  " : "     ") + text + (extra ? "  (" + extra + ")" : ""));
+}
+
+// ---- The link: folder/file ID and an optional resource key ----
+function parseLink(s){
+  s = (s || "").trim();
+  if(!s) return null;
+  let id = "", rk = "";
+  try{
+    const u = new URL(s);
+    rk = u.searchParams.get("resourcekey") || "";
+    const m = u.pathname.match(/\/(?:folders|d)\/([\w-]{10,})/);
+    id = m ? m[1] : (u.searchParams.get("id") || "");
+  }catch(e){ id = s.match(/^[\w-]{10,}$/) ? s : ""; }
+  return id ? {id, rk} : null;
+}
+
+// ---- Drive API with a key ----
+let KEY = "", LINK = null;
+const resourceKeys = new Map(); // id → resource key, for files shared before 2021's change
+function headersFor(){
+  const ks = [...resourceKeys].filter(([, k])=> k).map(([id, k])=> id + "/" + k);
+  return ks.length ? {"X-Goog-Drive-Resource-Keys": ks.join(",")} : {};
+}
+function apiUrl(path, params, withKey){
+  const u = new URL(API + path);
+  Object.entries(params || {}).forEach(([k, v])=> u.searchParams.set(k, v));
+  u.searchParams.set("supportsAllDrives", "true");
+  if(withKey !== false) u.searchParams.set("key", KEY);
+  return u.toString();
+}
+async function apiFetch(label, path, params, opts){
+  opts = opts || {};
+  const t0 = performance.now();
+  let res;
+  try{
+    res = await fetch(apiUrl(path, params, opts.withKey), {headers: Object.assign(headersFor(), opts.headers || {}), referrerPolicy: "strict-origin-when-cross-origin"});
+  }catch(err){
+    log("  " + label + ": network/CORS error after " + ms(t0) + " ms: " + err.message);
+    throw new Error("network or CORS error (" + err.message + ")");
+  }
+  log("  " + label + ": HTTP " + res.status + " in " + ms(t0) + " ms");
+  if(!res.ok && res.status !== 206){
+    let why = "";
+    try{ const j = await res.json(); const e = j.error || {}; why = (e.errors && e.errors[0] && e.errors[0].reason ? e.errors[0].reason + ": " : "") + (e.message || ""); if(e.details) why += " " + JSON.stringify(e.details.map(d=> d.reason).filter(Boolean)); }catch(e){}
+    log("    " + why);
+    const err = new Error("HTTP " + res.status + (why ? " · " + why : ""));
+    err.status = res.status;
+    throw err;
+  }
+  return res;
+}
+async function apiJson(label, path, params, opts){ return (await apiFetch(label, path, params, opts)).json(); }
+async function listChildren(label, folderId, extraQ){
+  const out = [];
+  let token = "", pages = 0;
+  const t0 = performance.now();
+  do{
+    const p = {q: "'" + folderId + "' in parents and trashed=false" + (extraQ || ""), pageSize: "1000", includeItemsFromAllDrives: "true",
+      fields: "nextPageToken,files(id,name,mimeType,size,createdTime,modifiedTime,appProperties,resourceKey)"};
+    if(token) p.pageToken = token;
+    const j = await apiJson(label + (pages ? " (page " + (pages + 1) + ")" : ""), "/drive/v3/files", p);
+    (j.files || []).forEach(f=>{ out.push(f); if(f.resourceKey) resourceKeys.set(f.id, f.resourceKey); });
+    token = j.nextPageToken || "";
+    pages++;
+  }while(token);
+  return {files: out, ms: ms(t0), pages};
+}
+function mediaUrl(fileId){
+  // For <audio> and <img>: no custom headers possible, so a resource key
+  // can't be sent this way (only files shared by link before Sept 2021 need one).
+  return apiUrl("/drive/v3/files/" + encodeURIComponent(fileId), {alt: "media"});
+}
+
+// ---- 1. The link's item ----
+async function readIt(){
+  KEY = $("key").value.trim();
+  LINK = parseLink($("link").value);
+  try{ localStorage.setItem(KEY_STORE, KEY); }catch(e){}
+  if(!KEY){ step("key", "bad", "No API key given"); return; }
+  if(!LINK){ step("link", "bad", "Couldn't find a Drive file or folder ID in that link"); return; }
+  steps.clear(); $("steps").textContent = "";
+  ["itemCard", "libCard", "plCard"].forEach(id=> $(id).hidden = true);
+  resourceKeys.clear();
+  if(LINK.rk) resourceKeys.set(LINK.id, LINK.rk);
+  $("share").disabled = false;
+  log("\n== Reading " + LINK.id + (LINK.rk ? " (resource key given)" : "") + " ==");
+
+  step("item", "run", "Reading the shared item with the key");
+  let item;
+  const t0 = performance.now();
+  try{
+    item = await apiJson("files.get", "/drive/v3/files/" + LINK.id, {fields: "id,name,mimeType,size,appProperties,resourceKey,owners(displayName),capabilities(canDownload)"});
+  }catch(err){
+    step("item", "bad", "Couldn't read it: " + err.message, ms(t0) + " ms");
+    if(err.status === 403) log("  403: a key not allowed for this website or not for the Drive API, or the Drive API not enabled in the project. Its reason above says which.");
+    if(err.status === 404) log("  404: not shared by link, or the link needs its resourcekey, or a wrong ID.");
+    return;
+  }
+  step("item", "ok", "Read without signing in: " + (item.mimeType === FOLDER ? "folder" : "file") + " \"" + item.name + "\"" + (item.owners && item.owners[0] ? ", owner " + item.owners[0].displayName : ""), ms(t0) + " ms");
+  step("props", item.appProperties ? "ok" : "", item.appProperties ? "37 Player's own properties are visible to the key: " + JSON.stringify(item.appProperties) : "No app properties visible on it (they may be private to signed-in 37 Player, or there are none)");
+
+  if(item.mimeType !== FOLDER) return showFile(item);
+  if(item.appProperties && item.appProperties.p37 === "library") return openLibrary(item);
+  return showFolder(item);
+}
+
+// ---- 2. A folder: list it and find libraries ----
+async function showFolder(folder){
+  step("list", "run", "Listing the folder");
+  let r;
+  try{ r = await listChildren("files.list", folder.id); }
+  catch(err){ step("list", "bad", "Couldn't list the folder: " + err.message); return; }
+  step("list", "ok", "Listed the folder: " + r.files.length + " items", r.ms + " ms");
+  const names = r.files.map(f=> f.name);
+  if(names.includes("state") && names.includes("audio")) return openLibrary(folder, r.files);
+
+  const subs = r.files.filter(f=> f.mimeType === FOLDER);
+  const libs = subs.filter(f=> (f.appProperties && f.appProperties.p37 === "library") || /^37 Player\s*[–-]/.test(f.name));
+  const propsSeen = r.files.some(f=> f.appProperties);
+  step("props2", propsSeen ? "ok" : "", propsSeen ? "App properties come through in a listing too" : "No app properties in the listing: libraries found by their names instead");
+  $("itemCard").hidden = false;
+  $("itemTitle").textContent = folder.name;
+  const body = $("itemBody"); body.textContent = "";
+  body.append(el("p", {class: "dim"}, libs.length ? "37 Player libraries in this folder (choose one):" : "No 37 Player libraries found here. What's in it:"));
+  const list = el("ul", {class: "tree top"});
+  (libs.length ? libs : r.files).forEach(f=>{
+    const li = el("li", {}, f.mimeType === FOLDER ? "📁 " : "🎵 ");
+    if(f.mimeType === FOLDER) li.append(el("span", {class: "pl", onclick: ()=> (libs.includes(f) ? openLibrary(f) : showFolder(f))}, f.name));
+    else li.append(el("span", {class: "pl", onclick: ()=> showFile(f)}, f.name), " ", el("span", {class: "dim"}, f.size ? mb(+f.size) : ""));
+    list.append(li);
+  });
+  body.append(list);
+  step("libs", libs.length ? "ok" : "", libs.length + " librar" + (libs.length === 1 ? "y" : "ies") + " found in it");
+}
+
+// ---- 3. A library: newest version, playlists ----
+let LIB = null; // {name, folders:{state,audio,artwork}, doc, tracks: Map, audioNames: Map|null, artNames: Map|null}
+async function openLibrary(folder, children){
+  log("\n== Library \"" + folder.name + "\" ==");
+  $("plCard").hidden = true;
+  const ap = folder.appProperties || {};
+  let f = {state: ap.st, audio: ap.au, artwork: ap.ar};
+  if(!f.state || !f.audio){
+    try{
+      const kids = children || (await listChildren("files.list (the library's folders)", folder.id, " and mimeType='" + FOLDER + "'")).files;
+      kids.forEach(k=>{ if(["state", "audio", "artwork"].includes(k.name) && k.mimeType === FOLDER && !f[k.name]) f[k.name] = k.id; });
+    }catch(err){ step("lib", "bad", "Couldn't list the library's folders: " + err.message); return; }
+  }
+  if(!f.state){ step("lib", "bad", "\"" + folder.name + "\" has no state folder: not a 37 Player library?"); return; }
+
+  step("ver", "run", "Finding the newest version in state/");
+  let t0 = performance.now(), newest;
+  try{
+    const j = await apiJson("files.list (state, newest first)", "/drive/v3/files", {q: "'" + f.state + "' in parents and trashed=false", orderBy: "name desc", pageSize: "6", fields: "files(id,name,size,createdTime)", includeItemsFromAllDrives: "true"});
+    const files = (j.files || []).filter(x=> /^\d{6}\.json(\.gz)?$/.test(x.name));
+    if(!files.length){ step("ver", "bad", "No versions in state/"); return; }
+    const top = files[0].name.slice(0, 6);
+    newest = files.filter(x=> x.name.slice(0, 6) === top).sort((a, b)=> Date.parse(a.createdTime) - Date.parse(b.createdTime))[0];
+  }catch(err){ step("ver", "bad", "Couldn't list state/: " + err.message); return; }
+  step("ver", "ok", "Newest version: " + newest.name, ms(t0) + " ms");
+
+  step("doc", "run", "Downloading and reading it");
+  t0 = performance.now();
+  let doc;
+  try{
+    const res = await apiFetch("files.get alt=media (" + newest.name + ")", "/drive/v3/files/" + newest.id, {alt: "media"});
+    let text;
+    if(newest.name.endsWith(".gz")){
+      if(typeof DecompressionStream === "undefined") throw new Error("this browser has no DecompressionStream (37 Player itself has its own inflate for that)");
+      text = await new Response((await res.blob()).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    }else text = await res.text();
+    doc = JSON.parse(text);
+  }catch(err){ step("doc", "bad", "Couldn't read the version: " + err.message); return; }
+  const tracks = new Map((doc.tracks || []).map(t=> [t.id, t]));
+  let playlists = 0, folders = 0;
+  (function walk(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "playlist") playlists++; else if(n.kind === "folder"){ folders++; walk(n.children); } }); })(doc.tree);
+  const bytes = [...tracks.values()].reduce((s, t)=> s + (+t.fileSize || 0), 0);
+  step("doc", "ok", "Read the library: " + tracks.size + " tracks (" + mb(bytes) + "), " + playlists + " playlists in " + folders + " folders", ms(t0) + " ms, " + mb(+newest.size || 0) + " gzipped");
+
+  LIB = {name: folder.name, folders: f, doc, tracks, audioNames: null, artNames: null};
+  $("libCard").hidden = false;
+  $("libTitle").textContent = folder.name.replace(/^37 Player\s*[–-]\s*/, "") + " · version " + parseInt(newest.name, 10);
+  const body = $("libBody"); body.textContent = "";
+  body.append(el("p", {class: "dim"}, "Choose a playlist:"));
+  body.append(treeList(doc.tree, true));
+}
+function treeList(nodes, top){
+  const ul = el("ul", {class: "tree" + (top ? " top" : "")});
+  (nodes || []).slice().sort((a, b)=> (a.order || 0) - (b.order || 0)).forEach(n=>{
+    if(n.kind === "folder"){
+      const li = el("li", {}, el("details", {}, el("summary", {}, "📁 " + n.name), treeList(n.children)));
+      ul.append(li);
+    }else if(n.kind === "playlist"){
+      ul.append(el("li", {}, "♪ ", el("span", {class: "pl", onclick: ()=> showPlaylist(n)}, n.name), " ", el("span", {class: "dim"}, "(" + (n.items || []).length + ")")));
+    }
+  });
+  return ul;
+}
+
+// ---- 4. A playlist: its entries, play one ----
+function showPlaylist(pl){
+  $("plCard").hidden = false;
+  $("plTitle").textContent = pl.name;
+  const body = $("plBody"); body.textContent = "";
+  const tbl = el("table");
+  let total = 0, bytes = 0;
+  (pl.items || []).slice().sort((a, b)=> (a.order || 0) - (b.order || 0)).forEach((it, i)=>{
+    let what, dur = "", btns = [];
+    if(it.kind === "track"){
+      const t = LIB.tracks.get(it.refId);
+      if(t){
+        what = [t.name || t.filename || t.id, el("br"), el("span", {class: "dim"}, [t.artist, t.album].filter(Boolean).join(" · "))];
+        dur = mmss(t.duration); total += +t.duration || 0; bytes += +t.fileSize || 0;
+        btns = [el("button", {class: "small", onclick: ()=> playTrack(t)}, "▶"), " ",
+                el("button", {class: "small", title: "Download the whole file and time it", onclick: ()=> downloadTrack(t)}, "⤓")];
+      }else what = el("span", {class: "bad"}, "Track not in the library (" + it.refId + ")");
+    }else if(it.kind === "silence"){ what = el("span", {class: "dim"}, "Silence" + (it.name ? ": " + it.name : "")); dur = mmss(it.seconds); total += +it.seconds || 0; }
+    else what = el("span", {class: "dim"}, "Stop" + (it.name ? ": " + it.name : ""));
+    tbl.append(el("tr", {}, el("td", {class: "n"}, String(i + 1)), el("td", {}, what), el("td", {class: "n"}, dur), el("td", {class: "n"}, btns)));
+  });
+  body.append(el("p", {class: "dim"}, (pl.items || []).length + " entries · " + mmss(total) + " · " + mb(bytes) + " of audio"));
+  body.append(tbl);
+}
+async function namesIn(which){
+  const cacheKey = which === "audio" ? "audioNames" : "artNames";
+  if(LIB[cacheKey]) return LIB[cacheKey];
+  const folder = LIB.folders[which];
+  if(!folder) throw new Error("the library has no " + which + " folder");
+  step("names-" + which, "run", "Listing " + which + "/ (once)");
+  const r = await listChildren("files.list (" + which + ")", folder);
+  LIB[cacheKey] = new Map(r.files.map(f=> [f.name, f]));
+  step("names-" + which, "ok", "Listed " + which + "/: " + r.files.length + " files in " + r.pages + " page" + (r.pages === 1 ? "" : "s"), r.ms + " ms");
+  return LIB[cacheKey];
+}
+async function findAudio(t){
+  const names = await namesIn("audio");
+  const f = names.get(t.id + "." + (t.audioRev ? String(t.audioRev) : "0"));
+  if(!f) throw new Error("its recording isn't in audio/ (" + t.id + "." + (t.audioRev || "0") + ")");
+  return f;
+}
+async function playTrack(t){
+  const audio = $("audio");
+  $("nowName").textContent = t.name || t.id;
+  log("\n== Play \"" + (t.name || t.id) + "\" ==");
+  let f;
+  try{ f = await findAudio(t); }catch(err){ step("play", "bad", "Can't play: " + err.message); return; }
+  // Range: what 37 Player's receiving uses (16 MB pieces) and what seeking needs.
+  rangeCheck(f);
+  step("play", "run", "Playing straight from Drive: \"" + (t.name || t.id) + "\"");
+  const t0 = performance.now();
+  const onPlaying = ()=>{ step("play", "ok", "Played straight from Drive in an <audio> element: \"" + (t.name || t.id) + "\"", "first sound after " + ms(t0) + " ms"); cleanup(); };
+  const onError = ()=>{ const e = audio.error; step("play", "bad", "The <audio> element couldn't play it: code " + (e ? e.code + " " + (e.message || "") : "?")); cleanup(); };
+  function cleanup(){ audio.removeEventListener("playing", onPlaying); audio.removeEventListener("error", onError); }
+  audio.addEventListener("playing", onPlaying);
+  audio.addEventListener("error", onError);
+  audio.src = mediaUrl(f.id);
+  audio.play().catch(err=> log("  play(): " + err.message));
+  showArt(t);
+}
+async function rangeCheck(f){
+  try{
+    const t0 = performance.now();
+    const res = await apiFetch("Range bytes=0-65535", "/drive/v3/files/" + f.id, {alt: "media"}, {headers: {Range: "bytes=0-65535"}});
+    const cr = res.headers.get("Content-Range");
+    const len = (await res.arrayBuffer()).byteLength;
+    step("range", res.status === 206 ? "ok" : "bad", "A Range read: HTTP " + res.status + ", " + len + " bytes, Content-Range " + (cr ? "readable (" + cr + ")" : "NOT readable by the page"), ms(t0) + " ms");
+  }catch(err){ step("range", "bad", "A Range read failed: " + err.message); }
+}
+async function showArt(t){
+  const img = $("art");
+  img.hidden = true;
+  if(!t.hasArtwork) return;
+  try{
+    const names = await namesIn("artwork");
+    const f = names.get(t.id + "." + (t.artRev ? String(t.artRev) : "0"));
+    if(!f){ log("  artwork " + t.id + " not in artwork/"); return; }
+    const t0 = performance.now();
+    img.onload = ()=>{ img.hidden = false; step("art", "ok", "Artwork shown straight from Drive in an <img>", ms(t0) + " ms"); };
+    img.onerror = ()=> step("art", "bad", "The artwork wouldn't load in an <img>");
+    img.src = mediaUrl(f.id);
+  }catch(err){ log("  artwork: " + err.message); }
+}
+async function downloadTrack(t){
+  log("\n== Download \"" + (t.name || t.id) + "\" ==");
+  step("dl", "run", "Downloading the whole recording of \"" + (t.name || t.id) + "\"");
+  try{
+    const f = await findAudio(t);
+    const t0 = performance.now();
+    const res = await apiFetch("files.get alt=media (whole)", "/drive/v3/files/" + f.id, {alt: "media"});
+    const reader = res.body.getReader();
+    let got = 0, last = 0;
+    for(;;){
+      const {done, value} = await reader.read();
+      if(done) break;
+      got += value.byteLength;
+      if(performance.now() - last > 500){ last = performance.now(); step("dl", "run", "Downloading \"" + (t.name || t.id) + "\": " + mb(got)); }
+    }
+    const s = (performance.now() - t0) / 1000;
+    step("dl", "ok", "Downloaded the whole recording of \"" + (t.name || t.id) + "\": " + mb(got), s.toFixed(1) + " s, " + (got / 1048576 / s).toFixed(1) + " MB/s");
+  }catch(err){ step("dl", "bad", "Download failed: " + err.message); }
+}
+
+// ---- A single file shared on its own ----
+function showFile(f){
+  $("itemCard").hidden = false;
+  $("itemTitle").textContent = f.name;
+  const body = $("itemBody"); body.textContent = "";
+  body.append(el("p", {class: "dim"}, (f.mimeType || "") + (f.size ? " · " + mb(+f.size) : "")));
+  const row = el("div", {class: "row"});
+  if(/^audio\//.test(f.mimeType || "") || /\.(mp3|m4a|aac|wav|flac|ogg|opus)$/i.test(f.name))
+    row.append(el("button", {onclick: ()=>{ $("nowName").textContent = f.name; $("audio").src = mediaUrl(f.id); $("audio").play().catch(e=> log("  play(): " + e.message)); }}, "▶ Play it"));
+  row.append(el("button", {onclick: ()=> rangeCheck(f)}, "Range read"));
+  body.append(row);
+}
+
+// ---- Without a key: what a page can and can't reach ----
+async function withoutKey(){
+  const L = parseLink($("link").value);
+  if(!L){ step("nokey", "bad", "Give a Drive link first"); return; }
+  log("\n== Without a key ==");
+  try{
+    await apiFetch("files.get, no key", "/drive/v3/files/" + L.id, {fields: "id,name"}, {withKey: false});
+    step("nokey1", "ok", "The Drive API answered with no key at all (unexpected)");
+  }catch(err){ step("nokey1", "", "The Drive API with no key: " + err.message); }
+  for(const [label, url] of [["drive.google.com/uc", "https://drive.google.com/uc?export=download&id=" + L.id],
+                             ["drive.usercontent.google.com", "https://drive.usercontent.google.com/download?export=download&id=" + L.id]]){
+    const t0 = performance.now();
+    try{
+      const res = await fetch(url);
+      step("nokey-" + label, "ok", label + " readable by a page: HTTP " + res.status + " (unexpected)", ms(t0) + " ms");
+    }catch(err){ step("nokey-" + label, "", label + " (Drive's own download link): not readable by a page, as expected (" + err.message + ")", ms(t0) + " ms"); }
+  }
+}
+
+// ---- A link to this, for another device or another person ----
+function shareLink(){
+  const L = parseLink($("link").value);
+  const k = $("key").value.trim();
+  if(!L || !k) return;
+  const p = new URLSearchParams({f: L.id});
+  if(L.rk) p.set("rk", L.rk);
+  p.set("k", k);
+  const url = location.origin + location.pathname + "#" + p.toString();
+  navigator.clipboard.writeText(url).then(()=> log("Copied: " + url), ()=> log("Link (copy it by hand): " + url));
+}
+
+// ---- Start ----
+try{ $("key").value = localStorage.getItem(KEY_STORE) || ""; }catch(e){}
+const h = new URLSearchParams(location.hash.slice(1));
+if(h.get("k")) $("key").value = h.get("k");
+if(h.get("f")) $("link").value = "https://drive.google.com/drive/folders/" + h.get("f") + (h.get("rk") ? "?resourcekey=" + h.get("rk") : "");
+$("go").addEventListener("click", readIt);
+$("nokey").addEventListener("click", withoutKey);
+$("share").addEventListener("click", shareLink);
+$("copyLog").addEventListener("click", ()=> navigator.clipboard.writeText(logLines.join("\n")).then(()=> log("(report copied)")));
+$("link").addEventListener("keydown", e=>{ if(e.key === "Enter") readIt(); });
+if(h.get("f") && $("key").value) readIt();
+})();
+</script>
+</body>
+</html>
