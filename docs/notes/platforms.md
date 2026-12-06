@@ -228,6 +228,13 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   (`endWatchNote`, `endWatchSay`: on an iPad or iPhone it says the system
   usually ended it for memory, and that big imports go better in smaller
   batches). [2.6-2.7 · 2.7.015]
+- **Two Home Screen installs on one device** (Heruka KMC's iPad, iPadOS
+  16.6, 5 Dec 2026; reports 2026-12-06-003047-1a6ffa and -003338-3352ee):
+  with 37player.com's and test.37player.com's both installed, the keyboard
+  stopped coming up (pasting still worked), so nothing could be typed:
+  WebKit's bug with two Home Screen web apps (bugs.webkit.org 235243),
+  nothing in the page. A restart of the iPad brought it back. One install
+  per device.
 - **Not there:** folder access; Open with and Share to 37 Player; any web
   page's use of Bluetooth.
 
