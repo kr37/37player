@@ -31,7 +31,7 @@ when it finishes, and brings the rest up to date.
   shell's own log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
   2.8.018; 3 Dec) and 98d (app 2.9.0, page 2.9.000; 5 Dec) are on the
-  Releases page; 37player.com's home page
+  Releases page, and shell 2.9.1's d build was started 5 Dec; 37player.com's home page
   offers 96m (kr37, 1 Dec).
 - **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
   fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
@@ -45,14 +45,13 @@ when it finishes, and brings the rest up to date.
   2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec);
   2.8.033, a start that can't get past a library has a way out (4 Dec);
   2.9.000, Print in the desktop app (5 Dec; with shell 2.9.0 on `desktop`);
-  no pull request opened yet.
+  2.9.001, Copy fills in recordings still to come, the Splitter asks in its
+  own dialog (5 Dec; with shell 2.9.1 on `desktop`, `alert()` shows in the
+  app); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress** (5 Dec, report 2026-12-06-042753): `alert()` and `confirm()`
-  allowed in the desktop app (shell 2.9.1, `desktop`); Copy to another
-  library fills in recordings and artwork the other library lacks (`dev`,
-  `copyToLibraryNow`).
+- **No other conversation is working** (5 Dec).
 
 ## Next
 
@@ -73,6 +72,12 @@ Agreed work. kr37 orders and numbers these.
   timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
+
+- To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
+  A folder, choosing a library's folder, now says "That's a library's own
+  folder…". Then Copy to another library into the Drive library again: it
+  says how many were given their audio or artwork from here, and the Drive
+  library's sync log says they weren't downloaded. [2.9 · 2.9.001]
 
 - To try, after a few days of use (2.8.029): send feedback from the iPad
   and the MacBook with the playback log; lines starting "a press of" or

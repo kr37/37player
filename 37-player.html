@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.000">
+<meta name="app-version" content="2.9.001">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6607,12 +6607,13 @@ const STRINGS = {
     "copyLibWhat": "What to copy",
     "copyLibTo": "To library",
     "copyLibChoose": "Choose a library…",
-    "copyLibNote": "Playlists go into folders of the same names there, made if they aren't there yet. Tracks already in that library are left as they are, and a playlist copied before is brought up to date. Nothing is linked: later changes here stay here.",
+    "copyLibNote": "Playlists go into folders of the same names there, made if they aren't there yet. Tracks already in that library are left as they are, and a playlist copied before is brought up to date. Any of them still waiting there for its audio or artwork gets it from here. Nothing is linked: later changes here stay here.",
     "copyLibBtn": "Copy",
     "copyLibProgress": "Copying to “{name}”: {done} of {total}",
     "copyLibDoneTitle": "Copied",
     "copyLibDoneBody": "Copied to “{name}”. Tracks: {tracks}. Playlists: {playlists}. They'll be there when you open it.",
     "copyLibKnown": "Tracks already in that library, left as they are: {n}.",
+    "copyLibFilled": "Of those, given their audio or artwork from here, as it hadn't arrived there yet: {n}.",
     "copyLibNoAudio": "Tracks copied without their audio, which isn't on this device: {n}.",
     "copyLibOpenBtn": "Open “{name}”",
     "copyLibArrivedToast": "Copied in from “{name}”. Tracks: {tracks}. Playlists: {playlists}.",
@@ -8835,12 +8836,13 @@ const STRINGS = {
     "copyLibWhat": "Qué copiar",
     "copyLibTo": "A la biblioteca",
     "copyLibChoose": "Elige una biblioteca…",
-    "copyLibNote": "Las listas van a carpetas con los mismos nombres allí, que se crean si aún no existen. Las pistas que ya están en esa biblioteca se quedan como están, y una lista copiada antes se pone al día. Nada queda vinculado: los cambios posteriores aquí se quedan aquí.",
+    "copyLibNote": "Las listas van a carpetas con los mismos nombres allí, que se crean si aún no existen. Las pistas que ya están en esa biblioteca se quedan como están, y una lista copiada antes se pone al día. Si alguna todavía espera allí su audio o su carátula, lo recibe desde aquí. Nada queda vinculado: los cambios posteriores aquí se quedan aquí.",
     "copyLibBtn": "Copiar",
     "copyLibProgress": "Copiando a «{name}»: {done} de {total}",
     "copyLibDoneTitle": "Copiado",
     "copyLibDoneBody": "Copiado a «{name}». Pistas: {tracks}. Listas: {playlists}. Estarán allí cuando la abras.",
     "copyLibKnown": "Pistas que ya estaban en esa biblioteca, dejadas como estaban: {n}.",
+    "copyLibFilled": "De ellas, las que recibieron su audio o su carátula desde aquí, porque aún no había llegado allí: {n}.",
     "copyLibNoAudio": "Pistas copiadas sin su audio, que no está en este dispositivo: {n}.",
     "copyLibOpenBtn": "Abrir «{name}»",
     "copyLibArrivedToast": "Copiado desde «{name}». Pistas: {tracks}. Listas: {playlists}.",
@@ -11062,12 +11064,13 @@ const STRINGS = {
     "copyLibWhat": "Quoi copier",
     "copyLibTo": "Vers la bibliothèque",
     "copyLibChoose": "Choisissez une bibliothèque…",
-    "copyLibNote": "Les playlists vont dans des dossiers de mêmes noms là-bas, créés s'ils n'existent pas encore. Les pistes déjà dans cette bibliothèque restent telles quelles, et une playlist copiée auparavant est mise à jour. Rien n'est lié : les changements faits ici ensuite restent ici.",
+    "copyLibNote": "Les playlists vont dans des dossiers de mêmes noms là-bas, créés s'ils n'existent pas encore. Les pistes déjà dans cette bibliothèque restent telles quelles, et une playlist copiée auparavant est mise à jour. Si l'une d'elles attend encore là-bas son audio ou sa pochette, elle le reçoit d'ici. Rien n'est lié : les changements faits ici ensuite restent ici.",
     "copyLibBtn": "Copier",
     "copyLibProgress": "Copie vers « {name} » : {done} sur {total}",
     "copyLibDoneTitle": "Copié",
     "copyLibDoneBody": "Copié vers « {name} ». Pistes : {tracks}. Playlists : {playlists}. Elles y seront quand vous l'ouvrirez.",
     "copyLibKnown": "Pistes déjà dans cette bibliothèque, laissées telles quelles : {n}.",
+    "copyLibFilled": "Parmi elles, celles qui ont reçu d'ici leur audio ou leur pochette, pas encore arrivés là-bas : {n}.",
     "copyLibNoAudio": "Pistes copiées sans leur audio, qui n'est pas sur cet appareil : {n}.",
     "copyLibOpenBtn": "Ouvrir « {name} »",
     "copyLibArrivedToast": "Copié depuis « {name} ». Pistes : {tracks}. Playlists : {playlists}.",
@@ -13289,12 +13292,13 @@ const STRINGS = {
     "copyLibWhat": "O que copiar",
     "copyLibTo": "Para a biblioteca",
     "copyLibChoose": "Escolha uma biblioteca…",
-    "copyLibNote": "As playlists vão para pastas com os mesmos nomes lá, criadas se ainda não existirem. As faixas que já estão nessa biblioteca ficam como estão, e uma playlist copiada antes é atualizada. Nada fica ligado: mudanças feitas aqui depois ficam aqui.",
+    "copyLibNote": "As playlists vão para pastas com os mesmos nomes lá, criadas se ainda não existirem. As faixas que já estão nessa biblioteca ficam como estão, e uma playlist copiada antes é atualizada. Se alguma ainda espera lá o áudio ou a capa, recebe-o daqui. Nada fica ligado: mudanças feitas aqui depois ficam aqui.",
     "copyLibBtn": "Copiar",
     "copyLibProgress": "Copiando para “{name}”: {done} de {total}",
     "copyLibDoneTitle": "Copiado",
     "copyLibDoneBody": "Copiado para “{name}”. Faixas: {tracks}. Playlists: {playlists}. Estarão lá quando você a abrir.",
     "copyLibKnown": "Faixas que já estavam nessa biblioteca, deixadas como estavam: {n}.",
+    "copyLibFilled": "Dessas, as que receberam daqui o áudio ou a capa, que ainda não tinham chegado lá: {n}.",
     "copyLibNoAudio": "Faixas copiadas sem o áudio, que não está neste dispositivo: {n}.",
     "copyLibOpenBtn": "Abrir “{name}”",
     "copyLibArrivedToast": "Copiado de “{name}”. Faixas: {tracks}. Playlists: {playlists}.",
@@ -15516,12 +15520,13 @@ const STRINGS = {
     "copyLibWhat": "Was kopieren",
     "copyLibTo": "In die Bibliothek",
     "copyLibChoose": "Bibliothek wählen…",
-    "copyLibNote": "Playlists kommen dort in gleichnamige Ordner, die angelegt werden, falls es sie noch nicht gibt. Titel, die schon in dieser Bibliothek sind, bleiben wie sie sind, und eine früher kopierte Playlist wird aktualisiert. Nichts bleibt verknüpft: spätere Änderungen hier bleiben hier.",
+    "copyLibNote": "Playlists kommen dort in gleichnamige Ordner, die angelegt werden, falls es sie noch nicht gibt. Titel, die schon in dieser Bibliothek sind, bleiben wie sie sind, und eine früher kopierte Playlist wird aktualisiert. Wartet einer davon dort noch auf Audio oder Cover, bekommt er es von hier. Nichts bleibt verknüpft: spätere Änderungen hier bleiben hier.",
     "copyLibBtn": "Kopieren",
     "copyLibProgress": "Kopieren nach „{name}“: {done} von {total}",
     "copyLibDoneTitle": "Kopiert",
     "copyLibDoneBody": "Nach „{name}“ kopiert. Titel: {tracks}. Playlists: {playlists}. Sie sind da, wenn Sie sie öffnen.",
     "copyLibKnown": "Titel, die schon in dieser Bibliothek sind und unverändert bleiben: {n}.",
+    "copyLibFilled": "Davon bekamen Audio oder Cover von hier, weil es dort noch nicht angekommen war: {n}.",
     "copyLibNoAudio": "Titel, ohne Audio kopiert, weil es nicht auf diesem Gerät ist: {n}.",
     "copyLibOpenBtn": "„{name}“ öffnen",
     "copyLibArrivedToast": "Aus „{name}“ kopiert. Titel: {tracks}. Playlists: {playlists}.",
@@ -17743,12 +17748,13 @@ const STRINGS = {
     "copyLibWhat": "复制什么",
     "copyLibTo": "复制到曲库",
     "copyLibChoose": "选择一个曲库…",
-    "copyLibNote": "播放列表会放进那里同名的文件夹，没有的话会新建。那个曲库里已有的曲目保持不变，之前复制过的播放列表会更新。两者不会关联：之后在这里的修改只留在这里。",
+    "copyLibNote": "播放列表会放进那里同名的文件夹，没有的话会新建。那个曲库里已有的曲目保持不变，之前复制过的播放列表会更新。其中仍在那里等待音频或封面的，会从这里补上。两者不会关联：之后在这里的修改只留在这里。",
     "copyLibBtn": "复制",
     "copyLibProgress": "正在复制到“{name}”：{done} / {total}",
     "copyLibDoneTitle": "已复制",
     "copyLibDoneBody": "已复制到“{name}”。曲目：{tracks}。播放列表：{playlists}。打开它时就会看到。",
     "copyLibKnown": "已在那个曲库中、保持不变的曲目：{n}。",
+    "copyLibFilled": "其中音频或封面尚未到达那里、已从这里补上的：{n}。",
     "copyLibNoAudio": "因音频不在本设备上而未带音频复制的曲目：{n}。",
     "copyLibOpenBtn": "打开“{name}”",
     "copyLibArrivedToast": "已从“{name}”复制过来。曲目：{tracks}。播放列表：{playlists}。",
@@ -19970,12 +19976,13 @@ const STRINGS = {
     "copyLibWhat": "Sao chép gì",
     "copyLibTo": "Sang thư viện",
     "copyLibChoose": "Chọn một thư viện…",
-    "copyLibNote": "Danh sách phát được đặt vào các thư mục cùng tên ở đó, tạo mới nếu chưa có. Các bài đã có trong thư viện đó được giữ nguyên, và danh sách phát đã sao chép trước đây sẽ được cập nhật. Không có liên kết nào: thay đổi sau này ở đây vẫn chỉ ở đây.",
+    "copyLibNote": "Danh sách phát được đặt vào các thư mục cùng tên ở đó, tạo mới nếu chưa có. Các bài đã có trong thư viện đó được giữ nguyên, và danh sách phát đã sao chép trước đây sẽ được cập nhật. Bài nào ở đó còn đang chờ âm thanh hoặc ảnh bìa sẽ được nhận từ đây. Không có liên kết nào: thay đổi sau này ở đây vẫn chỉ ở đây.",
     "copyLibBtn": "Sao chép",
     "copyLibProgress": "Đang sao chép sang “{name}”: {done} / {total}",
     "copyLibDoneTitle": "Đã sao chép",
     "copyLibDoneBody": "Đã sao chép sang “{name}”. Bài: {tracks}. Danh sách phát: {playlists}. Chúng sẽ có ở đó khi bạn mở thư viện.",
     "copyLibKnown": "Bài đã có trong thư viện đó, được giữ nguyên: {n}.",
+    "copyLibFilled": "Trong số đó, bài được nhận âm thanh hoặc ảnh bìa từ đây, vì ở đó chưa có: {n}.",
     "copyLibNoAudio": "Bài được sao chép không kèm âm thanh, vì âm thanh không có trên thiết bị này: {n}.",
     "copyLibOpenBtn": "Mở “{name}”",
     "copyLibArrivedToast": "Đã sao chép từ “{name}”. Bài: {tracks}. Danh sách phát: {playlists}.",
@@ -22197,12 +22204,13 @@ const STRINGS = {
     "copyLibWhat": "Τι θα αντιγραφεί",
     "copyLibTo": "Στη βιβλιοθήκη",
     "copyLibChoose": "Επιλέξτε βιβλιοθήκη…",
-    "copyLibNote": "Οι λίστες μπαίνουν εκεί σε φακέλους με τα ίδια ονόματα, που δημιουργούνται αν δεν υπάρχουν. Τα κομμάτια που υπάρχουν ήδη σε εκείνη τη βιβλιοθήκη μένουν ως έχουν, και μια λίστα που αντιγράφηκε πριν ενημερώνεται. Τίποτα δεν συνδέεται: όσα αλλάξετε εδώ μετά μένουν εδώ.",
+    "copyLibNote": "Οι λίστες μπαίνουν εκεί σε φακέλους με τα ίδια ονόματα, που δημιουργούνται αν δεν υπάρχουν. Τα κομμάτια που υπάρχουν ήδη σε εκείνη τη βιβλιοθήκη μένουν ως έχουν, και μια λίστα που αντιγράφηκε πριν ενημερώνεται. Όποιο περιμένει ακόμα εκεί τον ήχο ή το εξώφυλλό του, το παίρνει από εδώ. Τίποτα δεν συνδέεται: όσα αλλάξετε εδώ μετά μένουν εδώ.",
     "copyLibBtn": "Αντιγραφή",
     "copyLibProgress": "Αντιγραφή στη «{name}»: {done} από {total}",
     "copyLibDoneTitle": "Αντιγράφηκε",
     "copyLibDoneBody": "Αντιγράφηκε στη «{name}». Κομμάτια: {tracks}. Λίστες: {playlists}. Θα είναι εκεί όταν την ανοίξετε.",
     "copyLibKnown": "Κομμάτια που ήδη υπάρχουν σε εκείνη τη βιβλιοθήκη και έμειναν ως είχαν: {n}.",
+    "copyLibFilled": "Από αυτά, όσα πήραν από εδώ τον ήχο ή το εξώφυλλό τους, που δεν είχε φτάσει ακόμα εκεί: {n}.",
     "copyLibNoAudio": "Κομμάτια που αντιγράφηκαν χωρίς ήχο, γιατί δεν βρίσκεται σε αυτή τη συσκευή: {n}.",
     "copyLibOpenBtn": "Άνοιγμα «{name}»",
     "copyLibArrivedToast": "Αντιγράφηκε από «{name}». Κομμάτια: {tracks}. Λίστες: {playlists}.",
@@ -24424,12 +24432,13 @@ const STRINGS = {
     "copyLibWhat": "Cosa copiare",
     "copyLibTo": "Nella libreria",
     "copyLibChoose": "Scegli una libreria…",
-    "copyLibNote": "Le playlist vanno lì in cartelle con gli stessi nomi, create se non ci sono ancora. I brani già presenti in quella libreria restano come sono, e una playlist copiata in precedenza viene aggiornata. Niente resta collegato: le modifiche fatte qui dopo restano qui.",
+    "copyLibNote": "Le playlist vanno lì in cartelle con gli stessi nomi, create se non ci sono ancora. I brani già presenti in quella libreria restano come sono, e una playlist copiata in precedenza viene aggiornata. Se uno di essi aspetta ancora lì l'audio o la copertina, lo riceve da qui. Niente resta collegato: le modifiche fatte qui dopo restano qui.",
     "copyLibBtn": "Copia",
     "copyLibProgress": "Copia in «{name}»: {done} di {total}",
     "copyLibDoneTitle": "Copiato",
     "copyLibDoneBody": "Copiato in «{name}». Brani: {tracks}. Playlist: {playlists}. Saranno lì quando la apri.",
     "copyLibKnown": "Brani già in quella libreria, lasciati come sono: {n}.",
+    "copyLibFilled": "Di questi, quelli che hanno ricevuto da qui l'audio o la copertina, non ancora arrivati lì: {n}.",
     "copyLibNoAudio": "Brani copiati senza audio, che non è su questo dispositivo: {n}.",
     "copyLibOpenBtn": "Apri «{name}»",
     "copyLibArrivedToast": "Copiato da «{name}». Brani: {tracks}. Playlist: {playlists}.",
@@ -33673,9 +33682,18 @@ async function openSplitter(track, opts){
   }
   setTimeout(()=>{ const z = document.getElementById("spZoom"); if(z) z.focus({preventScroll: true}); }, 50);
 }
-function closeSplitter(force){
+// Asks in 37 Player's own dialog, not confirm(): in the desktop app the
+// dialog plugin's confirm() returns a Promise, which reads as yes
+// (shell 2.9.1; report 2026-12-06-042753-82e043).
+async function closeSplitter(force){
   if(!spl) return;
-  if(!force && spl.marks.length && !confirm(t("splitLeaveConfirm"))) return;
+  if(!force && spl.marks.length){
+    const mine = spl;
+    const go = await askChoice(t("splitLeaveConfirm"), "", [
+      {label: t("discardBtn"), value: "leave", kind: "danger"},
+      {label: t("cancel"), value: null}]);
+    if(go !== "leave" || spl !== mine) return;
+  }
   spl.cancelled = true;
   cancelAnimationFrame(spl.raf);
   if(spl.themeWatch) spl.themeWatch.disconnect();
@@ -56699,17 +56717,30 @@ async function copyToLibraryNow(scope, target){
   const stop = ()=>{ cancelled = true; markOperationStopping("copyLib"); };
   if(copyRunning) copyRunning.stop = stop;
   const written = {audio: [], artwork: []};
-  let d = null, fresh = [], noAudio = 0;
+  let d = null, fresh = [], noAudio = 0, fill = [];
+  const filled = {audio: {}, art: {}};
   try{
     d = storageOpen(target.id);
     // Which tracks the other library has already (only read: its library
     // record is written by the other library itself).
-    const there = new Set();
+    const there = new Set(), theirs = new Map();
     const rec = await d.get("state", "root");
-    ((rec && rec.value && rec.value.library) || []).forEach(x=> there.add(x.id));
+    ((rec && rec.value && rec.value.library) || []).forEach(x=>{ there.add(x.id); theirs.set(x.id, x); });
     const pend = await d.get("state", INCOMING_KEY);
     ((pend && pend.value) || []).forEach(e=> (e.tracks || []).forEach(x=> there.add(x.id)));
     fresh = plan.tracks.filter(x=> !there.has(x.id));
+    // Tracks it has whose recording or artwork hasn't come yet (a shared
+    // library's details arrive before its files: kr37, 5 Dec 2026, report
+    // 2026-12-06-042753-82e043): given this library's, where it's the same
+    // revision, and named in the entry so it doesn't fetch them again.
+    const haveAudio = new Set(await d.keys("audio")), haveArt = new Set(await d.keys("artwork"));
+    plan.tracks.forEach(x=>{
+      const o = theirs.get(x.id);
+      if(!o) return;
+      const audio = !haveAudio.has(x.id) && sharedRev(o.audioRev) === sharedRev(x.audioRev) && (o.fileSize == null || x.fileSize == null || o.fileSize === x.fileSize);
+      const art = !!(x.hasArtwork && o.hasArtwork) && !haveArt.has(x.id) && sharedRev(o.artRev) === sharedRev(x.artRev);
+      if(audio || art) fill.push({tr: x, audio, art});
+    });
     // What's about to be written, noted first (see COPY_PARTIAL_KEY).
     if(fresh.length) await d.update("state", [COPY_PARTIAL_KEY], ([mark])=>{
       const ids = new Set(mark && mark.value && mark.value.ids || []); fresh.forEach(x=> ids.add(x.id));
@@ -56727,8 +56758,21 @@ async function copyToLibraryNow(scope, target){
         if(art){ await d.put("artwork", art); written.artwork.push(tr.id); }
       }
     }
+    for(let i = 0; i < fill.length; i++){
+      if(cancelled) break;
+      setActiveOperationProgress(t("copyLibProgress", {name, done: workingOn(fresh.length + i, fresh.length + fill.length), total: fresh.length + fill.length}), stop, "copyLib");
+      const f = fill[i];
+      if(f.audio){
+        const a = await idbGet("audio", f.tr.id);
+        if(a){ await d.put("audio", a); written.audio.push(f.tr.id); filled.audio[f.tr.id] = sharedRev(f.tr.audioRev); }
+      }
+      if(f.art){
+        const art = await idbGet("artwork", f.tr.id);
+        if(art){ await d.put("artwork", art); written.artwork.push(f.tr.id); filled.art[f.tr.id] = sharedRev(f.tr.artRev); }
+      }
+    }
     if(cancelled) throw Object.assign(new Error("cancelled"), {cancelled: true});
-    const entry = {from: currentLibraryName(), at: Date.now(), tracks: fresh.map(trackForCopy), places: JSON.parse(JSON.stringify(plan.places))};
+    const entry = {from: currentLibraryName(), at: Date.now(), tracks: fresh.map(trackForCopy), places: JSON.parse(JSON.stringify(plan.places)), filled};
     // Added to what's already waiting there, in one transaction.
     await d.update("state", [INCOMING_KEY], ([cur])=>({
       put: [{key: INCOMING_KEY, value: (cur && Array.isArray(cur.value) ? cur.value : []).concat([entry])}],
@@ -56752,6 +56796,8 @@ async function copyToLibraryNow(scope, target){
   const known = plan.tracks.length - fresh.length;
   let body = `<p>${escapeHtmlText(t("copyLibDoneBody", {name, tracks: fresh.length, playlists}))}</p>`;
   if(known) body += `<p>${escapeHtmlText(t("copyLibKnown", {n: known}))}</p>`;
+  const nFilled = new Set([...Object.keys(filled.audio), ...Object.keys(filled.art)]).size;
+  if(nFilled) body += `<p>${escapeHtmlText(t("copyLibFilled", {n: nFilled}))}</p>`;
   if(noAudio) body += `<p>${escapeHtmlText(t("copyLibNoAudio", {n: noAudio}))}</p>`;
   return body;
 }
@@ -56808,7 +56854,14 @@ async function applyIncomingCopies(){
     for(let i = 0; i < 200 && !undoLoaded; i++) await new Promise(r=> setTimeout(r, 50)); // so the copy is one Undo step
     const cfg = sharedConfig();
     const notes = [], arrived = [];
+    let nFilledAudio = 0, nFilledArt = 0, unqueued = 0;
+    const pending = list.some(e=> e.filled) ? await sharedLoadPending() : null;
     list.forEach(entry=>{
+      // Files given to tracks already here: no longer to fetch, if it's
+      // still the revision that's waiting.
+      const fl = entry.filled || {};
+      Object.keys(fl.audio || {}).forEach(id=>{ nFilledAudio++; if(pending.audio[id] === fl.audio[id]){ delete pending.audio[id]; unqueued++; } });
+      Object.keys(fl.art || {}).forEach(id=>{ nFilledArt++; if(pending.art[id] === fl.art[id]){ delete pending.art[id]; unqueued++; } });
       let tracks = 0;
       (entry.tracks || []).forEach(tr=>{
         if(findLibraryTrack(tr.id)) return;
@@ -56827,6 +56880,11 @@ async function applyIncomingCopies(){
       // Put them back to be tried again next time.
       try{ await idbPut("state", {key: INCOMING_KEY, value: list}); }catch(e){}
       return;
+    }
+    if(nFilledAudio || nFilledArt){
+      if(unqueued) try{ await sharedSavePending(); }catch(err){}
+      if(cfg) sharedLog((nFilledAudio ? nFilledAudio + " recording" + (nFilledAudio === 1 ? "" : "s") : "") + (nFilledAudio && nFilledArt ? " and " : "") + (nFilledArt ? nFilledArt + " artwork" : "") + " copied in from “" + list.map(e=> e.from || "").filter(Boolean).join("”, “") + "” for tracks already here: not downloaded");
+      try{ await sharedFindAbsentAudio(); }catch(err){}
     }
     redrawSoon();
     notes.forEach(n=> showToast(n));

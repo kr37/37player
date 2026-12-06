@@ -27,7 +27,9 @@ A change here can reach these; read the other file's part first.
   (`sharedStoreBackoff`, `sharedStillToComeHere`). A recording being sent
   isn't moved meanwhile (`trackFileReaders`). Anything that rewrites a
   track's `fileSize` (Check library's size step) can make other devices
-  download it again (`sharedSameAudio`).
+  download it again (`sharedSameAudio`). A copy into a joined library can
+  fill in files it's waiting for, which `applyIncomingCopies` takes off
+  its `sharedPending`.
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
   true), with the "ordinary files" notice (`maybeFilesNotice`); a
@@ -397,16 +399,24 @@ copy as for Export, then a library list that starts at "Choose a
 library…" every time.
 
 - **Tracks keep their IDs:** one the other library already has is left as
-  it is there; a playlist with the same ID is brought up to date; playlists
+  it is there, except that a recording or artwork it hasn't got yet (a
+  shared library's details come before its files) is given this
+  library's, when it's the same revision (`audioRev`, `artRev`, and the
+  size); the dialog counts them (`copyLibFilled`). kr37, 5 Dec 2026
+  (report 2026-12-06-042753-82e043: 204 tracks "already there" with their
+  recordings still to come from Google Drive). A playlist with the same ID is brought up to date; playlists
   go into the same folder path by name; a different playlist of the same
   name gets "(library)" added. Nothing stays linked.
 - **How:** the copying window writes only the new tracks' audio and
   artwork into the other library's store (`storageOpen`), noting first
   what it's about to write (`COPY_PARTIAL_KEY`), then adds an entry to its
-  state record `incomingCopies`; it never writes the other library's
-  library record. The other library applies it with its own code
+  state record `incomingCopies` (with `filled`: the files given to tracks
+  it had); it never writes the other library's library record or its list
+  of files to fetch. The other library applies it with its own code
   (`applyIncomingCopies`): at once in a window that has it open, else at
-  its next start, under a lock. So Undo (one step), sync and backups treat
+  its next start, under a lock; the files filled in come off its
+  `sharedPending` where it waits for that revision, so they aren't
+  downloaded. So Undo (one step), sync and backups treat
   it as anything added there.
 - **Interruptions** (1.4.129): while copying (`copyRunning`), closing or
   refreshing asks first, and switching lists the copy among what would

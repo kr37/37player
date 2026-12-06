@@ -483,6 +483,16 @@ A change here can reach these; read the other file's part first.
   panel's margins to 0, so the sheet's own `@page` margin is what keeps it
   off the paper's edge; on kr37's MacBook the margins came out right, and
   "Page 1 of 3" too. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
+- **The page's `alert()`** (shell 2.9.1): the dialog plugin, loaded for
+  the shell's own dialogs, replaces the window's `alert` and `confirm` with
+  `plugin:dialog|message`; the capability allows that (`dialog:allow-message`,
+  not open or save). From shell 1.4.175 to 2.9.0 it didn't, so every
+  `alert()` did nothing in the app, the log saying "Command
+  plugin:dialog|message not allowed by ACL" (Import → A folder choosing a
+  library's folder seemed to do nothing). Its `confirm()` returns a
+  Promise: the page doesn't use `confirm()` (screens.md). Older shells
+  keep the silent alerts until updated.
+  [shell · 2.9.1; 2.9 · 2.9.001; report 2026-12-06-042753-82e043]
 - **Dragging a track out** of the Windows app to Explorer
   (`addTrackDragOut`) carries its p37lib address; the shell answers it
   whole. [2.6-2.7 · 2.7.014; shell · 2.7.11]

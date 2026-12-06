@@ -106,6 +106,25 @@ async function copy(p, whatRe, toName){
   ok(!(await B.evaluate((lib)=> window.__copyLib.audioIn(lib, 'deadtrack'), idTwo)), 'opening Two takes the dead copy\'s file out');
   ok(!(await B.evaluate((lib)=> window.__copyLib.partialMark(lib), idTwo)), 'and its note');
   ok(await B.evaluate((lib)=> window.__copyLib.audioIn(lib, window.__dbg.getRoot().library[0].id), idTwo), 'the copied track\'s audio stays');
+  // Two has the track's details but not yet its recording (a shared library's
+  // details come first: report 2026-12-06-042753-82e043): copying again gives
+  // it this library's, if it's the same revision, and Two stops waiting for it.
+  await A2.close();
+  await B.evaluate((lib, id)=> window.__copyLib.awaiting(lib, id, 'other-rev'), idTwo, starter);
+  const c3 = await copy(B, 'Entire library', 'Two');
+  ok(!/given their audio/.test(c3.body), 'another revision of the recording there: not given this one: ' + c3.body.replace(/\n/g, ' / '));
+  ok(!(await B.evaluate((lib, id)=> window.__copyLib.audioIn(lib, id), idTwo, starter)), 'so Two still has no recording for it');
+  await B.evaluate((lib, id)=> window.__copyLib.awaiting(lib, id, null), idTwo, starter);
+  const c4 = await copy(B, 'Entire library', 'Two');
+  ok(/Tracks already in that library, left as they are: 1\./.test(c4.body) && /Of those, given their audio or artwork from here, as it hadn't arrived there yet: 1\./.test(c4.body), 'the same revision: said, and given it: ' + c4.body.replace(/\n/g, ' / '));
+  ok(await B.evaluate((lib, id)=> window.__copyLib.audioIn(lib, id), idTwo, starter), 'Two has the recording now');
+  const A3 = await page(ctx, 'A3', idTwo);
+  await A3.goto(APP, {waitUntil:'networkidle0'}); await sleep(1500); await settle(A3);
+  const pend = await B.evaluate((lib)=> window.__copyLib.pendingIn(lib), idTwo);
+  ok(pend && !(starter in pend.audio) && pend.audio.other === '0', 'opening Two takes it off the files to fetch, and leaves the rest: ' + JSON.stringify(pend));
+  ok((await R(A3)).lib.length === 1, 'still one track in Two');
+  const c5 = await copy(B, 'Entire library', 'Two');
+  ok(!/given their audio/.test(c5.body), 'once it has it, nothing more is given');
   console.log('alerts:', alerts.length ? alerts.join(' || ') : 'none');
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');

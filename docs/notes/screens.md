@@ -340,6 +340,12 @@ A change here can reach these; read the other file's part first.
   shows. Closing the window asks while a job waits (`closingWouldStop`),
   and Undo, Redo, Update now and switching libraries wait
   (`afterDialogIdle`). [2.5 · 2.5.031]
+- **The browser's `alert()`** still says many short things (about 77);
+  in the desktop app it's the system's message, on top of any dialog and
+  not waited for (shell 2.9.1; before, nothing showed: desktop-app.md).
+  **Never `confirm()`:** the app's returns a Promise, which reads as yes;
+  a question is `askChoice` (the Splitter's leave, 2.9.001).
+  [2.9 · 2.9.001; report 2026-12-06-042753-82e043]
 - **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
 - **The status bar** (`#globalOperationBar`) shows every job on a line of
   its own (`activeOps`, keyed; `setActiveOperationProgress`,
