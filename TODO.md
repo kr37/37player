@@ -18,39 +18,24 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (2 Dec 2026)
+## Right now (5 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #48, 2.8.000–2.8.011. Pull request #49 (the
-  notes restructured, docs/PLAN-notes.md; no change to the page) merged
-  30 Nov. `main` and `dev` were level until 2.8.012 (below); `desktop`
-  has `main` merged (shell 2.8.0) and shell 2.8.1 (3 Dec) of its own; the
-  shell's own log is in docs/history/shell.md there.
-- **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
-  2.8.018; 3 Dec) and 98d (app 2.9.0, page 2.9.000; 5 Dec) are on the
-  Releases page, and shell 2.9.1's d build was started 5 Dec; 37player.com's home page
-  offers 96m (kr37, 1 Dec).
-- **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
-  fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
-  2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
-  the app's writes take (3 Dec); 2.8.018, the status bar's Stop at the
-  right; 2.8.019, ⏭ to a track still on its way, a pressed track first,
-  a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
-  fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
-  the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
-  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec);
-  2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec);
-  2.8.033, a start that can't get past a library has a way out (4 Dec);
-  2.9.000, Print in the desktop app (5 Dec; with shell 2.9.0 on `desktop`);
-  2.9.001, Copy fills in recordings still to come, the Splitter asks in its
-  own dialog (5 Dec; with shell 2.9.1 on `desktop`, `alert()` shows in the
-  app); 2.9.002, a recording that's here isn't "not on this device", and
-  plays at once (5 Dec); 2.9.003, Copy leaves version marks behind, and the
-  status bar says how much is left to send (5 Dec); all in pull request
-  #50 (opened 5 Dec), waiting for kr37 to merge.
+- **Released:** pull request #50, 2.8.012–2.9.003 (the timing audit's
+  fixes 1–8, Print in the app, Copy and sending fixes), merged by kr37
+  5 Dec without a full test run (each version ran its own tests). `main`
+  and `dev` are level. `desktop` has shell 2.9.1 (5 Dec) of its own and
+  `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
+  there.
+- **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
+  2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
+  2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
+  offers 96m (kr37, 1 Dec). The next m build brings shell 2.9.1 (Print,
+  alerts) to friends' apps.
+- **On `dev`, not yet in `main`:** nothing (5 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
