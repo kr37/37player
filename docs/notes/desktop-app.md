@@ -481,7 +481,8 @@ A change here can reach these; read the other file's part first.
   says to update; before macOS 11 nothing can print the window (wry needs
   `printOperationWithPrintInfo`), and the page says so first. wry sets the
   panel's margins to 0, so the sheet's own `@page` margin is what keeps it
-  off the paper's edge. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
+  off the paper's edge; on kr37's MacBook the margins came out right, and
+  "Page 1 of 3" too. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
 - **Dragging a track out** of the Windows app to Explorer
   (`addTrackDragOut`) carries its p37lib address; the shell answers it
   whole. [2.6-2.7 · 2.7.014; shell · 2.7.11]

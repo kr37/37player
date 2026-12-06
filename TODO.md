@@ -71,9 +71,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try, the MacBook (2.9.000, shell 2.9.0): Print on Edit Playlists in
-  the desktop app; the margins, and whether "Page 1 of 3" shows. Before
-  macOS 11 the app can't print. [2.9 · 2.9.000]
 - To do: deploy `feedback.php` (2.8.030: it answers once a report is
   kept, then mails and files it). The page works with the old one too.
   [2.8 · 2.8.030]
