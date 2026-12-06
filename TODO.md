@@ -109,9 +109,11 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
-- tests/choose.js's "and they came just after" (waveforms after a Choose)
-  failed in the session of 5 Dec with and without 2.9.002. To look at.
-  [2.9 · 2.9.002]
+- tests/clocklead.js gives no result in the full run of 6 Dec (after #50):
+  the clock is never held, so it fails reading the samples (line 38). The
+  same with page 2.8.011, so not #50; likely the session's audio timing.
+  choose.js, which failed alone on 5 Dec, passed in that run; relink
+  failed once there and passed alone. To look at. [2.9 · 2.9.002]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
