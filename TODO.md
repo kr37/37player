@@ -49,8 +49,8 @@ when it finishes, and brings the rest up to date.
   own dialog (5 Dec; with shell 2.9.1 on `desktop`, `alert()` shows in the
   app); 2.9.002, a recording that's here isn't "not on this device", and
   plays at once (5 Dec); 2.9.003, Copy leaves version marks behind, and the
-  status bar says how much is left to send (5 Dec); no pull request opened
-  yet.
+  status bar says how much is left to send (5 Dec); all in pull request
+  #50 (opened 5 Dec), waiting for kr37 to merge.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
