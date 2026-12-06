@@ -88,6 +88,8 @@ const addPl = (p, name)=> p.evaluate(async(name)=>{ const r = window.__dbg.getRo
   ok(/Brings 1 tracks|Apply/.test(text), 'the footer says what Apply will do: ' + text.replace(/\n/g, ' '));
   await B.evaluate(()=> document.getElementById('chGo').click()); await sleep(2500); await waitIdle(B);
   ok(/Fresh/.test(await names(B)), 'ticked and applied: Fresh is on B');
+  const chose = (await B.evaluate(()=> window.__sharedLog())).filter(l=> /chose what's on this device/.test(l)).pop() || '';
+  ok(/bringing it here [\d.]+ s \(what's here [\d.]+ s, comparing \d+ tracks [\d.]+ s, \d+ waveforms( [\d.]+ s| just after), the list to fetch [\d.]+ s, Undo [\d.]+ s, the library saved [\d.]+ s, what's missing listed [\d.]+ s\)/.test(chose), 'the log gives each part of bringing it here (2.8.022): ' + chose.replace(/^.*?(AM|PM)  /, ''));
   // ---- an album: its tracks come here without its playlists
   // A adds a track to its library, in no playlist; B (Only what I choose) doesn't get it
   await A.evaluate(async()=>{ const blob = await (await fetch('/ten.mp3')).blob(); window.__dbg.bulkImportFolder([new File([blob], 'ten.mp3', {type: 'audio/mpeg'})]); });
@@ -110,6 +112,10 @@ const addPl = (p, name)=> p.evaluate(async(name)=>{ const r = window.__dbg.getRo
   await B.evaluate(()=> document.getElementById('chGo').click()); await sleep(2500); await waitIdle(B);
   const onB2 = await B.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.id));
   ok(missing.every(id=> onB2.includes(id)) && !/Two/.test(await names(B)), 'the album\'s tracks are on B, without bringing any playlist');
+  // Their waveforms came just after the save, not before it (2.8.023)
+  const chose2 = (await B.evaluate(()=> window.__sharedLog())).filter(l=> /chose what's on this device/.test(l)).pop() || '';
+  ok(/bringing it here [\d.]+ s \(.*\d+ waveforms just after/.test(chose2), 'the save didn\'t wait for the new tracks\' waveforms: ' + chose2.replace(/^.*?(AM|PM)  /, ''));
+  ok(await B.evaluate((ids)=> ids.every(id=>{ const t = window.__dbg.getRoot().library.find(x=> x.id === id); return t && t.peaks && t.peaks.length > 0; }), missing), 'and they came just after');
   await B.evaluate(()=> window.__dbg3.sync()); await waitIdle(B);
   ok(missing.every(id=> onB2.includes(id)) && (await B.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.id))).length === onB2.length, 'and they stay after the next sync');
   await B.evaluate(()=> window.__choose.open()); await sleep(1200);

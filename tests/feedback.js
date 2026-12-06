@@ -13,12 +13,16 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   fs.mkdirSync(www); fs.mkdirSync(data);
   fs.copyFileSync(path.join(__dirname, 'www', '37-player.html'), path.join(www, '37-player.html'));
   fs.copyFileSync(path.join(__dirname, '..', 'feedback.php'), path.join(www, 'feedback.php'));
-  const php = spawn('php', ['-d', 'sendmail_path=cat >> ' + mail, '-S', '127.0.0.1:8874', '-t', www], {env: Object.assign({}, process.env, {SYNC37_DATA_DIR: data}), stdio: 'ignore'});
+  // Mail takes 3 s here: the answer mustn't wait for it (2.8.030).
+  const slowMail = path.join(root, 'slowmail.sh');
+  fs.writeFileSync(slowMail, '#!/bin/sh\nsleep 3\ncat >> \'' + mail + '\'\n'); fs.chmodSync(slowMail, 0o755);
+  const php = spawn('php', ['-d', 'sendmail_path=' + slowMail, '-S', '127.0.0.1:8874', '-t', www], {env: Object.assign({}, process.env, {SYNC37_DATA_DIR: data}), stdio: 'ignore'});
   await sleep(800);
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
   try{
     const p = await b.newPage(); await p.setViewport({width: 1300, height: 900});
     p.on('pageerror', e=>{ console.log('PAGE ERROR:', e.message); fails++; });
+    await p.evaluateOnNewDocument(()=>{ window.__feedbackLimitMs = 4000; });
     await p.goto('http://127.0.0.1:8874/37-player.html', {waitUntil: 'networkidle0'}); await sleep(800);
     for(const x of ['^English$', '^No, just start$']){ await clickText(p, '.modal button', x); await sleep(300); }
     await p.evaluate(()=> document.getElementById('btnHelp').click()); await sleep(400);
@@ -30,9 +34,15 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     ok(/Write something first/.test(await p.evaluate(()=> document.getElementById('fbMsg').textContent)), 'an empty message isn\'t sent');
     // Scrolled down to the button, as on a short window (2.5.034: WebKit kept that scroll on the shorter "Thank you", an empty box).
     await p.evaluate(()=>{ const m = document.querySelector('.modal'); m.style.maxHeight = '200px'; m.scrollTop = m.scrollHeight; });
+    const sendAt = Date.now();
     await p.evaluate(()=>{ document.getElementById('fbMessage').value = 'The iPad stopped at a stop\nand then nothing'; document.getElementById('fbReply').value = 'someone@example.org'; document.getElementById('fbSend').click(); });
-    for(let i = 0; i < 40 && !/Thank you/.test(await p.evaluate(()=> document.querySelector('.modal')?.innerText || '')); i++) await sleep(200);
+    ok(/slow connection this can take a minute/.test(await p.evaluate(()=> document.getElementById('fbMsg')?.textContent || '')), 'while sending, the dialog says it can take a minute on a slow connection');
+    for(let i = 0; i < 40 && !/Thank you/.test(await p.evaluate(()=> document.querySelector('.modal')?.innerText || '')); i++) await sleep(100);
+    const sentIn = Date.now() - sendAt;
     ok(/Thank you/.test(await p.evaluate(()=> document.querySelector('.modal')?.innerText || '')), 'sent: "Thank you"');
+    ok(sentIn < 2500, 'answered before the mail went (' + sentIn + ' ms; mail takes 3 s here)');
+    for(let i = 0; i < 40 && !(fs.existsSync(mail) && /filename=/.test(fs.readFileSync(mail, 'utf8'))); i++) await sleep(200);
+    ok((await p.evaluate(()=> window.__log().filter(l=> /feedback: sent in \d+\.\d s/.test(l)).length)) === 1, 'the playback log says how long it took');
     ok(await p.evaluate(()=> document.querySelector('.modal').scrollTop) === 0, '"Thank you" starts at the top of its dialog');
     await p.evaluate(()=>{ document.querySelector('.modal').style.maxHeight = ''; });
     const dirs = fs.readdirSync(path.join(data, 'feedback')).filter(d=> d !== 'rate');
@@ -51,6 +61,23 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     await clickText(p, '.modal button', '^OK$'); await sleep(200);
     await p.evaluate(()=> document.getElementById('helpFeedback').click()); await sleep(300);
     ok(/Sent from this device \(1\)/.test(await p.evaluate(()=> document.querySelector('.modal')?.innerText || '')) && await p.evaluate(()=> document.getElementById('fbReply').value) === 'someone@example.org', 'the form lists what was sent, and remembers the reply address');
+    // No answer within the limit (2 minutes; 4 s here): said, the message
+    // kept, Send to try again; files held while it went, and let go after.
+    await clickText(p, '.modal button', '^Cancel$'); await sleep(200);
+    await p.setRequestInterception(true);
+    let hang = true;
+    p.on('request', req=>{ if(hang && req.method() === 'POST' && /feedback\.php/.test(req.url())) return; req.continue().catch(()=>{}); });
+    await p.evaluate(()=> document.getElementById('helpFeedback').click()); await sleep(300);
+    await p.evaluate(()=>{ document.getElementById('fbMessage').value = 'A report with no answer'; document.getElementById('fbSend').click(); });
+    await sleep(800);
+    const held = await p.evaluate(()=> window.__pick.holds());
+    ok(held.includes('feedback'), 'sending and receiving wait while a report goes (' + held.join(',') + ')');
+    for(let i = 0; i < 40 && !/No answer in 2 minutes/.test(await p.evaluate(()=> document.getElementById('fbMsg')?.textContent || '')); i++) await sleep(200);
+    const after = await p.evaluate(()=> ({note: document.getElementById('fbMsg')?.textContent || '', msg: document.getElementById('fbMessage')?.value, send: !document.getElementById('fbSend').disabled, held: window.__pick.holds()}));
+    ok(/No answer in 2 minutes, so it may not have been sent/.test(after.note) && after.msg === 'A report with no answer' && after.send, 'no answer in time: said, the message still there, Send ready (' + JSON.stringify(after) + ')');
+    ok(!after.held.includes('feedback'), 'and the files carry on');
+    hang = false; await p.setRequestInterception(false);
+    await clickText(p, '.modal button', '^Cancel$'); await sleep(200);
     // the rate limit: 6 an hour
     const codes = await p.evaluate(async()=>{ const out = []; for(let i = 0; i < 6; i++){ const r = await fetch('feedback.php?op=send', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({message: 'x' + i})}); out.push(r.status); } return out; });
     ok(codes.slice(0, 5).every(c=> c === 200) && codes[5] === 429, 'the seventh message in an hour is refused: ' + codes.join(','));

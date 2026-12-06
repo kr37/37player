@@ -42,7 +42,9 @@ A change here can reach these; read the other file's part first.
 - **The desktop app** (desktop-app.md): the Size setting is the webview's
   zoom there (`p37_zoom`); the device's settings are kept by the shell too
   (`DEVICE_MIRROR_KEYS`); About names the channel; a drag must carry data
-  for the Linux app; the shell's watch logs a window that didn't respond.
+  for the Linux app; the shell's watch logs a window that didn't respond;
+  Print on Edit Playlists prints from the window there, not from a hidden
+  frame (`printSheetsInWindow`; desktop-app.md, "Printing").
 - **Platforms** (platforms.md): Safari before 15.4 and `dvh`, WebKit's late
   scroll event and kept dialog scroll, scrollbars only with a mouse, the
   iPad's touch, very small windows.
@@ -303,10 +305,13 @@ A change here can reach these; read the other file's part first.
 ### Help
 
 - **Topics are Markdown** in `help/NNN Title.md` (the number is the
-  order). `help/generate_help.py` writes `help.json` and embeds the same
-  topics into `37-player.html` between `HELP_TOPICS:BEGIN` and `END`,
-  because a `file://` copy can't fetch help.json; served over http(s),
-  help.json, when present, replaces the built-in topics whole. A body's
+  order). `help/generate_help.py` embeds them into `37-player.html`
+  between `HELP_TOPICS:BEGIN` and `END`, and those are the help
+  (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
+  `help.json`, which the page no longer fetches: until 2.8.013 a page
+  served over http(s) waited for it before drawing its first screen, with
+  no time limit, and let it replace the topics (kr37, 1 Dec 2026, asked
+  why it was fetched at all; desktop/AUDIT-timing.md, 2.11 b). A body's
   `{{setup-locally}}` is filled in at render. English only, by design.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
@@ -335,11 +340,25 @@ A change here can reach these; read the other file's part first.
   shows. Closing the window asks while a job waits (`closingWouldStop`),
   and Undo, Redo, Update now and switching libraries wait
   (`afterDialogIdle`). [2.5 · 2.5.031]
+- **The browser's `alert()`** still says many short things (about 77);
+  in the desktop app it's the system's message, on top of any dialog and
+  not waited for (shell 2.9.1; before, nothing showed: desktop-app.md).
+  **Never `confirm()`:** the app's returns a Promise, which reads as yes;
+  a question is `askChoice` (the Splitter's leave, 2.9.001).
+  [2.9 · 2.9.001; report 2026-12-06-042753-82e043]
 - **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
-- **The status bar** (`#globalOperationBar`) shows every job side by side
-  (`activeOps`, keyed; `setActiveOperationProgress`,
-  `clearActiveOperation(key)`), each with its own Stop and any links
-  (Converting's Settings and Help, `convertBarLinks`). Clicking it brings
+- **The status bar** (`#globalOperationBar`) shows every job on a line of
+  its own (`activeOps`, keyed; `setActiveOperationProgress`,
+  `clearActiveOperation(key)`): its words cut short with "…" (all of them
+  on hover), then its own Stop and any links (Converting's Settings and
+  Help, `convertBarLinks`) at the right edge, so Stop doesn't move with
+  the words and the bar keeps its height (kr37, 3 Dec 2026: during Check
+  library Stop moved with every track's name, and beside syncing the bar
+  flickered between one line and two). [2.8 · 2.8.018] Each line is kept
+  between updates and only its words change (`opBarLines`): rebuilt at
+  every update, Stop was replaced between press and release when a job
+  counted fast, and the click never landed ("Couldn't click stop").
+  [2.8 · 2.8.019] Clicking it brings
   the job's dialog back (`reopenOperationDialog`,
   `rememberOperationDialog`). While it shows, `#app` is shorter by its
   height (`--opbar-h`, `trackOperationBarHeight`), so every screen ends
@@ -432,7 +451,10 @@ A change here can reach these; read the other file's part first.
   someone presses Save, can the dialog disappear before any of the
   background work starts? Then it would feel snappy"). Asked whether
   leaving it up has any benefit: no, since a failed save already shows in
-  the top bar and is retried. [2.5 · 2.5.031]
+  the top bar and is retried. [2.5 · 2.5.031] One exception: Send
+  feedback stays until it's known whether the report was sent, since
+  that is what the person waits for (kr37, 1 Dec 2026; its wait is
+  shortened instead: testing.md, Send feedback). [2.8 · 2.8.030]
 - **Dialogs that open by themselves wait** (kr37: "Import finished" made
   the dialogs he was working in disappear). Not a stack: bringing back a
   half-finished dialog with its work in flight would be fragile.
@@ -481,7 +503,8 @@ A change here can reach these; read the other file's part first.
   string goes into all nine (NOTES.md). The Playing controls were
   translated from the start, not left to fall back. [2.0-2.4 · 2.2.008]
 - **The glow, not a theme tour** (28 Oct 2026): ▶, Import / Export and ◐
-  glow until each is clicked once, only for a device's first library; a
+  glow until each is clicked once (or 24 hours have passed since the first
+  run, 2.8.012, backups.md), only for a device's first library; a
   drawn tour of the themes was thought too long for someone just looking.
   [1.x · 1.4.092; 2.0-2.4 · 2.2.029]
 - **On a phone each column line sizes one column:** trading width between
@@ -539,7 +562,7 @@ Run the ones for what you changed (tests/README.md).
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying.
 - Settings and Help: allsettings, helpabout.
-- Dialogs and the status bar: dialogq, dlgfast, feedback (a new dialog
+- Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
 - Redraws: redrawgate, keepplace, browsefill, thumbs; browsefill and

@@ -1,0 +1,890 @@
+# Audit: timing in the page, done again (background work, waits, presses)
+
+A report for kr37's review, 1 December 2026. **Nothing in the page was
+changed.** It replaces the report of 28 November, which is kept beside it
+as the record (`AUDIT-timing-first.md`). Fixes come after kr37's
+decisions, one small step at a time, as for the page–shell audit
+(`AUDIT-boundaries.md`).
+
+Read against `dev` at d749aa9 (page 2.8.011). The page was assessed first on
+its own, from the code and by measuring; only then was the first report read
+and compared ("Where this differs from the first report", near the end).
+
+kr37's answers and first decisions (1 Dec) are in "Decisions" at the end,
+and the findings they change say so.
+
+## The short version
+
+1. **The timers aren't the load.** The dozen that run all day fire about 185
+   times a minute and do 5 to 35 ms of work a minute between them. The
+   page's weight comes from a few jobs that go through the whole library, and
+   from one animation.
+2. **The biggest cost found while idle is the first-run glow.** It animates
+   until each of three buttons has been pressed once, which for the Display
+   button may be never. Measured: the page busy 2 s of every minute on
+   Playing and about 10 s on Library, against 0.02 s without it.
+3. **A device with tracks "still on their way" asks again every 30 seconds,
+   for as long as they wait.** Since 2.8.003 each of those passes also looks
+   through the library's folder for every waiting track, and writes a line
+   in the sync log that says they were downloaded (they weren't). kr37's
+   MacBook is in this state now, with 403 waiting.
+4. **A sync round that finds nothing new still does everything** (the first
+   report's 2.17, confirmed): about 0.7 s of the page's time here, over 2 s
+   with the processor slowed fourfold, one piece of it 1.3 to 1.4 s long,
+   every 3 minutes, playing or not. A quarter of that is copying every
+   track's waveform into the document and then deleting the copy.
+5. **Send feedback waits with its dialog open, with no time limit.** The
+   server takes 4 s for every report (it files it on GitHub before
+   answering); getting it to the server took 10 to 22 s on the hotspot while
+   files were being sent. The minute kr37 has seen is likely the same wait
+   on a worse moment (inferred).
+6. **The start waits on things nothing watches** before it draws the screen:
+   the library read a second time, a file from the network, and possibly a
+   download. A start that passes a minute for any such reason is taken for a
+   bad version, and the version before is opened instead.
+7. **Centralising:** not one scheduler for everything (the first report's
+   proposal). Three small homes instead, and most of the clocks removed
+   (Part 3). The page's own playback timing is sound and stays as it is.
+
+## The goals (kr37, 30 Nov 2026)
+
+1. **Playback is never interrupted.** "It really isn't now, except under
+   extreme conditions on poor hardware, but let's keep it this way."
+2. **A press is answered at once,** dialogs included.
+3. **Nothing waits forever.**
+4. **Quiet when idle:** no unnecessary background work that would push 37
+   Player toward being "a resource hog".
+5. **Internally simple and manageable.**
+
+Behind them all: very stable, at retreats and temples. No freezes, no hangs,
+no crashes.
+
+## How to read this
+
+- **The main thread.** The page runs its code one piece at a time. While a
+  piece runs, nothing else on the page runs: not a tap, not a timer, not the
+  move to the next track. A track already playing goes on, since the browser
+  plays it elsewhere. But in WebKit (the Mac app, Safari, iPads) every piece
+  of a playing recording passes the page's main thread on its way to the
+  player (docs/notes/desktop-app.md, "What differs on each system"), so a
+  very long piece can also run the player dry. That's why long pieces matter
+  for goal 1 and not only goal 2.
+- **From the code:** read in the source. **Measured here:** in Chrome in this
+  session's sandbox (below). **From the reports:** read out of the 94 reports
+  in `37player-reports`. **Inferred:** likely, not seen.
+
+### What was measured, and how
+
+- **Here:** Chrome 158 on a 2-core 2.1 GHz Xeon, on a made-up library of
+  2,800 tracks with waveforms and 144 playlists of 25, in a shared library on
+  a local `sync.php`. "×4" is Chrome slowing the page's processor fourfold: a
+  rough stand-in for a slow device, not a model of an iPad or an old Mac.
+  **Nothing here was measured on a Mac, an iPad or in WebKit.**
+- **The scripts are in `tests/timing/`** (`run.sh` runs them all, about 25
+  minutes; nothing is written in the repo). Run again after a fix, they show
+  what it changed.
+- **From the reports:** the playback logs' "started:" lines; and for Send
+  feedback, the time each report's logs were made on the device, the time the
+  server received it (its ID), and the time GitHub filed each of its files.
+
+## Part 1: what runs
+
+Counted in 2.8.011: 21 `setInterval`, 190 `setTimeout`, 12
+`requestAnimationFrame`, 18 `navigator.locks.request`, 18 `fetch`. Most of
+the 190 are small delays in the screens (a message fading, a click told from
+a double-click). What follows is the rest.
+
+### 1.1 Running all day
+
+The work each does was measured with the page left alone for a minute, in a
+library that isn't shared.
+
+| Job | Every | Work a minute | What it does |
+|---|---|---|---|
+| Level watch | 1 s | under 1 ms | Looks at the Web Audio engine; acts only if it stopped while a track plays through it |
+| "Library not loaded" check | 1.5 s | under 1 ms | One flag; puts its dialog back if needed |
+| `measureMissingLoudness` | 2.5 s | 0.2 ms on Playing (it returns at once), 20 to 26 ms elsewhere | Searches every track for one with no loudness or waveform |
+| `rescanNativeSampleRates` | 3 s | 0.2 ms, 2 to 4 ms elsewhere | Filters every track for one not yet looked at |
+| `sayPlaying` | 4 s | under 1 ms | Tells other windows whether this one plays |
+| The playing place, and the end watch | 5 s | 1 to 2 ms | While playing, writes the place to storage. In a browser, while on screen, also writes a small record to localStorage every time, playing or not |
+| `sharedAwakeCheck` | 5 s | under 1 ms | Whether to start screen-off syncing (phones and tablets) |
+| Desktop watch (`p37_watch`) | 20 s | one call | Desktop app: what the shell saw |
+| Backup indicator | 60 s | 3 to 4 ms; 12 ms in a shared library | Makes fingerprints of the whole library to choose a label (2.5) |
+| "Still playing" line | 60 s | none unless hidden and playing | One log line |
+| Sync round | 3 min | section 2.3 | Shared libraries |
+| The receiving pass | 30 s | section 2.2 | Shared libraries, while any track is still on its way |
+| "Still running" line | 10 min | one log line | Shared libraries |
+| Undo's old steps and kept files | 1 h | small | Lists the keys in `state`, deletes what's over 36 hours old |
+| Files tidy | 6 h | not measured | Folder libraries, the desktop app |
+
+**All of them together: about 185 a minute, 5 to 35 ms of work a minute.**
+In the desktop app the watch adds three calls a minute. What the whole page
+does, left alone on Playing with nothing playing:
+
+| | The main thread busy, each minute | Pieces over 50 ms | Requests a minute |
+|---|---|---|---|
+| Not in a shared library | 0.02 s (Library 0.12 s, Edit Playlists 0.04 s) | none | none |
+| The same, the first-run glow on (2.1) | 2 s (Library 10 s) | none | none |
+| In a shared library, 400 tracks still on their way, the library in the browser's storage | 0.5 to 0.6 s | 4 in 200 s, the longest 0.4 to 0.5 s | 6 to 7 |
+| The same, the library kept as files | 1.3 to 1.7 s | 1 to 5 in 130 s, the longest 0.5 to 0.6 s | 4 to 7 |
+
+So what makes the idle page busy is the glow, the sync round (2.3) and the
+receiving pass (2.2). The timers are a small part of it.
+
+### 1.2 Running while something goes on
+
+| Job | Every | While |
+|---|---|---|
+| Start watch | 500 ms | the start, up to the library being read |
+| `saveSlowCheck` | 5 s | a save is waiting or running |
+| Converter watch; conversion watch | up to 5 s; 1 s | the converter works; a conversion runs (it stops if playing starts) |
+| Settings refresh | 4 s | Settings is open on Backups or File conversion |
+| Dialog queue | 150 to 300 ms | a dialog waits its turn behind another |
+| "Has the dialog closed?" | 700 ms | five places wait this way for a person to answer (2.14) |
+| "Has the sync round ended?" | 250 ms, up to 10 s | Review changes, Choose what to sync and History opening (2.6) |
+| Transfers held | 2 s | sending and receiving wait for playing to stop, for Review, for a file picker (2.18, since 2.8.015), or for receiving to go first |
+| Screen-off syncing | 5 s | a phone or tablet syncs with its screen off |
+| Sound interrupted | 2 s | a call or Siri has the sound |
+| Silence | every frame on screen; the silence clock and the silent loop off screen | a silence runs |
+| Waveform and times | about 4 times a second | a track plays, on screen or not (2.16) |
+| Redraws | one frame, after a press is let go | something asked for one (2.7.036's gate) |
+| Splitter, drags, Library's table | every frame | while used |
+
+Each runs only while its reason lasts. The two "has it…?" rows ask by
+clock what an event could tell them; they're a matter of tidiness (Part 3),
+not load.
+
+### 1.3 At the start
+
+**Before the screen is drawn,** the start waits for each of these in turn
+(`init`). The start watch, which says "waiting on…" after 8 seconds, stops
+once the library has been read; nothing watches the rest.
+
+| Step | Waits for | Limit |
+|---|---|---|
+| The shell, the libraries, the folder, its name, places, permission | the desktop app; in Chrome, sometimes a person's answer | the start watch (8 s, then it says so) |
+| Opening storage, reading the library | storage | the start watch |
+| `loadBackupInfo` | storage | none |
+| `snapshotLegacyTagTracks` | **the library record read whole a second time,** to compare one number (2.11) | none |
+| `restoreSession` | the track that was playing: its record; **a download if it hasn't arrived** (2.11); in a browser, an MP3 that's turned up read whole and copied | none |
+| `loadHelpTopicsFromJson` | **`help.json` from the network** on the website (2.11) | the browser's own |
+
+**After it,** on their own timers, whatever the person is doing:
+
+| After | Job |
+|---|---|
+| at once | the backup check; the check for a newer page; the first-run questions |
+| 1.5 s | the offer to remove a browser's copy of a library the app now keeps |
+| 2.5 s | desktop app: `placeRefs` (a read of every track's record). In a browser: the Install guide carried on, if it was left part-way |
+| 3 s | the first sync round; the device's settings mirrored to the app |
+| 4 s | the M4A repair's flag looked at; the folders used in place |
+| 8 s | `reconcileFileSizes`: every track's stored size. Agreed on 20 Nov to come out; still here |
+| 15 s | what this device can play (once per device) |
+| 20 s | folder libraries: the tidy, the recordings' names, the playlist files. The spare copy of the library. The converter fetched, if the settings need it and it isn't here. Drive's account note |
+| 60 s | conversions left unfinished |
+| 90 s | desktop app: the check for a newer app |
+
+A dozen timers, each delay chosen by hand when its job was added.
+
+### 1.4 Set off by events
+
+| Event | What follows |
+|---|---|
+| A save that changes the library | A fingerprint of the library; the record written; Undo's copy and comparison; the indicator's fingerprints; then the backup check (4 s), a sync round (8 s), the recordings' names (2.5 s) and the spare copy (up to 3 min). Measured here: 0.2 s for a renamed playlist, 0.8 s at ×4 |
+| Any change in the sync's status (each file sent or received, each piece of a big one) | The backup indicator worked out again (2.5); the status bar's line |
+| The window shown | A sync round in 1.5 s; the wake lock asked for; a save tried again if saving was failing |
+| Back online | A sync round in 1.5 s |
+| A line in either log | The whole log written to localStorage; in the desktop app, also to a file a second or two later |
+
+### 1.5 Which waits have an end
+
+| Wait | Limit |
+|---|---|
+| A request to the shared library (`fetchWithLimits`) | 30 s for an answer, 60 s of silence in a body (2.7.009) |
+| Any other request: `help.json`, the update checks, Send feedback, the converter's version | **none** |
+| The converter | 2 minutes without a word (2.7.003) |
+| A save | none, but watched: said at 30 s and 2 minutes (2.7.002) |
+| Quitting behind a save | asks at 10 s (2.7.001) |
+| A backup folder's operations | 60 s, more for big files |
+| Storage (IndexedDB, the files, the shell's calls) | **none** |
+| A lock that waits (13 of the 18; the other five skip a turn when busy) | **none** |
+| Review changes and Choose what to sync, loading | 90 s |
+| Play's own read of the recording | **none** |
+| A track not here when Play is pressed | 3 s |
+| A press, before a redraw may replace what's under it | 10 s (a drag 60 s) |
+| The start, before the version counts as failed | a minute (2.11) |
+
+## Part 2: findings
+
+Each says what it is, how it's known, what it risks and a fix. The order of
+the fixes is at the end.
+
+### Quiet when idle
+
+**2.1 The first-run glow never stops by itself (measured here).** A new
+device's Play, Import / Export and Display buttons glow (`firstGlow`, an
+endless animation) until each has been pressed once (`applyFirstGlow`). Play
+and Import get pressed. Display may never be: on a dedicated iPad that
+someone else set up, nobody opens that menu.
+
+| Screen, left alone | Glow on | Glow off |
+|---|---|---|
+| Playing | the main thread busy about 2 s of each minute | 0.02 s |
+| Library | about 10 s of each minute | 0.12 s |
+
+The animation changes a shadow, which the browser repaints every frame, on
+the page's own thread. It is about a hundred times everything else the idle
+page does. None of kr37's devices still glows (1 Dec); a new device does
+until its three buttons have been pressed.
+- **Risk to the goals:** 4 (a device kept warm for nothing), and on a slow
+  device a little of 2.
+- **Fix (decided, kr37, 1 Dec: "stop after 24 hours"):** the glow ends for
+  good 24 hours after the first run, pressed or not.
+- **Risk of the fix:** none to behaviour.
+
+**2.2 Tracks still on their way are asked for every 30 seconds, for ever
+(from the code; measured here; from the reports).** When a receiving pass
+ends with anything still waiting (the device that has it hasn't sent it, or
+is away), it runs again 30 s later (`sharedRetryTimer`), with no slowing
+down. Each pass, playing or not:
+- asks the server for the list of every file the library holds (on Google
+  Drive, three complete listings of its folders: about nine requests for a
+  library this size);
+- reads each waiting track's record from storage (twice, in a library kept
+  as files);
+- **since 2.8.003,** in a library kept as files (the desktop app, a folder in
+  Chrome), looks through the library's folder for a recording of each waiting
+  track (`sharedLinkKeptRecordings`), every pass, though nothing has changed
+  since the last;
+- and writes a line in the sync log each time (2.8.003; in its present form
+  since 2.8.010): "not found in this library's folder, so downloaded: 400
+  recordings…". Nothing was downloaded. The sync log keeps 300 lines, so in
+  two and a half hours nothing else is left in it. In the desktop app each
+  line also rewrites the log's copy in the library's folder.
+
+Measured here with 400 waiting, the library kept as files: a pass took 1.3 s
+with the main thread busy 0.35 to 0.4 s; at ×4, 4.6 s and 1.2 to 1.3 s.
+That's the page busy 0.8 s of every idle minute here and 2.5 s at ×4, with
+one or two requests each half minute. (In a library kept in the browser's
+storage, without the look on disk: 0.1 s a pass, 0.3 s at ×4.) kr37's
+MacBook is in this state ("receiving 2144 files, 403 still on their way",
+report 2026-11-30-154625-2db49e). A Center's device is in it whenever
+another device has tracks it hasn't sent.
+- **Risk to the goals:** 4, and 1 and 2 on a slow device during a puja (the
+  pass doesn't wait for playing to stop; only the files do).
+- **Fix:** (a) a waiting track is looked for on disk once, and again only
+  when the library's folder has changed or Sync now is pressed; (b) passes
+  come every 30 s only for ten minutes after a file last arrived or a new
+  version came, and after that once with each sync round (every 3 minutes),
+  until something arrives or Sync now is pressed; (c) the log line is
+  written once, when its count changes, and says "not found in this
+  library's folder, so they wait for the device that has them".
+- **Risk of the fix:** after ten quiet minutes, a track that becomes
+  available is fetched up to 3 minutes later than now. (The sending device
+  saves the track's details first and sends its recording afterwards, so
+  no new version announces the recording: only asking finds it.) Touches
+  receiving (docs/notes/sync.md).
+- **Not touched** (kr37, 1 Dec, who values joining a big library anywhere,
+  choosing a playlist, pressing Get them now, and playing it within a
+  minute): Get them now fetches each of the playlist's files itself, at
+  once (`sharedFetchTracksNow`), and a first pass after joining fetches
+  whatever the shared library has. Only the passes that come back with
+  nothing they can fetch are slowed.
+
+**2.3 A sync round that finds nothing new does the whole round (measured
+here; the first report's 2.17, confirmed).** The server answers "not
+modified", and the round still reads the list of files still to come and the
+base from storage, lists every stored recording, builds this library's
+document, makes two fingerprints, merges three copies, compares them, and
+**writes the base back to storage, unchanged.**
+
+| | Took | Main thread busy | Longest single piece | Requests |
+|---|---|---|---|---|
+| Here | 0.45 to 0.55 s | 0.6 to 0.8 s | 0.3 s | 4 to 6 |
+| At ×4 | 1.8 to 2.1 s | 2.0 to 2.4 s | **1.3 to 1.4 s** | the same |
+
+Every 3 minutes, 8 s after a save and 1.5 s after the window is shown,
+while playing too. kr37's samples on his MacBook (26 Nov) had the same 0.7
+s.
+- **Risk to the goals:** 1 and 2 (a piece of over a second is a tap that
+  waits, or the next track starting late), 4.
+- **Fix:** when the server says "not modified" and this library's
+  fingerprint is the one the last finished round left (`sharedSyncedFp`
+  holds it), the round ends there: one request, one fingerprint. kr37 asked
+  on 26 Nov for this to be "a careful step of its own", since it touches how
+  libraries stay in step.
+- **Risk of the fix:** a round skipped that should have run. What a round
+  does besides merging has to be listed first and kept: files queued whose
+  audio isn't here, uploads started, Drive's settling of two saves, the
+  brake's state.
+
+**2.4 The sync document copies every waveform, then throws the copy away
+(measured here).** `syncTrackForDoc` copies a whole track, its 720-number
+waveform included, by turning it into text and back, and then deletes the
+waveform from the copy (waveforms aren't shared). For 2,800 tracks that's
+two million numbers written out and read back for nothing.
+
+| Building the document | Here | At ×4 |
+|---|---|---|
+| As now | 190 ms | 730 to 830 ms |
+| Leaving the waveform out before copying | 23 ms | 100 ms |
+
+Used by every sync round that does merge, by Review changes, History and
+joining.
+- **Fix:** leave the device's own fields out before the copy, not after.
+  One function; the engine's tests cover the result, which must be identical.
+- **Risk of the fix:** very small.
+
+**2.5 The backup indicator makes up to five fingerprints of the whole
+library each time it's worked out (from the code; measured here).**
+`updateBackupIndicator` asks `libraryNeedsBackup`, `sharedCoversLibrary` and
+`syncStuck` (twice), and each makes its own `libraryFingerprint`. In a
+shared library, that's 12 to 16 ms here and 50 to 95 ms at ×4. It runs
+every minute, at every save, and **at every change in the sync's status:
+each file received or sent, each piece of a big file.** During a first
+download of 2,000 files on an iPad, the heaviest hour that device will
+have, that's 2,000 times.
+- **Fix:** the fingerprint is made once when the library changes and kept
+  (a save already knows when), and everyone asks for the kept one.
+- **Risk of the fix:** small, if "the library changed" is taken from the same
+  place the save takes it.
+
+### A press is answered at once
+
+**2.6 Review changes and Choose what to sync show nothing for up to 10
+seconds (from the code).** A press closes Settings, then waits for a sync
+round under way to end (looking every 250 ms, for up to 10 s), and only then
+makes its page. History makes its page first, and waits behind it.
+- **Fix:** the page opens at once, saying "Looking…", as History does.
+- **Risk of the fix:** none.
+
+**2.7 Send feedback (from the code; from the reports).** After Send, the
+dialog stays up saying "Sending…" until the server has answered. Three
+things are waited for, none with a limit:
+
+| | From the 94 reports |
+|---|---|
+| Making the logs' text on the device | too short to see |
+| Getting the report to the server | 1 s in the middle. **17 to 22 s** for the three of 29 Nov from the MacBook on the hotspot while it was sending big files, 10 s for one of 30 Nov. (Four from the Surface show 10 to 11 s every time, which is likely its clock) |
+| The server: storing it, mailing it, then **filing each file on GitHub, one request each, before it answers** | 4 s in the middle, 12 s at most |
+
+So every Send takes about 5 seconds for a reason the person has no use for,
+and on a connection busy with sending files, most of a minute: kr37's
+minute was on the hotspot, the MacBook still sending and receiving after
+its library had been lost (1 Dec). The request isn't one of the sync's own,
+so "sending gives way to receiving" (2.8.011) doesn't make room for it.
+37player.com answers by HTTP/1.1 (kr37, 1 Dec), where a browser allows six
+connections to one server at a time. The page's own transfers use up to
+four (one file received, three sent), so a report normally gets one of the
+other two: the slow connection is the cause, not a queue for a connection.
+- **Risk to the goals:** 2.
+- **Fix (changed after kr37, 1 Dec, and agreed):** the dialog stays up
+  until the report is known to be sent or not, as now. kr37: "I value any feedback that
+  others would send… The present method makes it very clear whether it got
+  sent or not. If we make the dialogue disappear instantly, they may not
+  know that the feedback actually didn't send properly." So this is an
+  exception to "a dialog closes first, then does its work": here the
+  answer is what the person is waiting for. What changes is the wait:
+  (a) `feedback.php` answers as soon as the report is stored, and mails and
+  files it afterwards (about 4 s off every Send); (b) sending and receiving
+  files pause while a report goes; (c) a limit of two minutes, after which
+  the dialog says it wasn't sent, with the message still there and Send to
+  try again (a failure already does this); (d) the dialog says from the
+  start that this can take a moment on a slow connection. (b) is a named
+  hold since 2.8.015: "feedback" beside "picker" (2.18).
+- **Risk of the fix:** small. (a) is on the server: kr37 deploys it.
+
+**2.8 Work that goes through the whole library, on the main thread (measured
+here; the first report's 2.2).** What a press can find itself behind:
+
+| Piece | Here | At ×4 |
+|---|---|---|
+| A sync round, nothing new (2.3) | 0.3 s the longest | 1.3 to 1.4 s |
+| A save after one playlist was renamed | 0.2 s | 0.8 s |
+| The library's fingerprint for a save (`libraryHashOf`) | 7 ms | 25 ms |
+| Undo's copy of the library, as text | 13 to 18 ms | 70 ms |
+| The sync document (2.4) | 190 ms | 730 to 830 ms |
+| A merge of three equal documents | about 90 ms more | about 330 ms more |
+| The library record read (2.11) | 165 ms | 460 to 520 ms |
+
+Not measured: taking in another device's changes, which copies every track,
+makes an Undo step (since 2.8.004), saves and redraws. The Pixel's 26
+seconds of 27 Nov (report 2026-11-27-160847-a161b2) came just after one.
+- **Fix:** 2.3, 2.4 and 2.5 take the regular ones away. What's left happens
+  when something really changed, and the record (2.9) will say how long it
+  takes on real devices before anything more is built.
+
+**2.9 No record of a slow press or of a busy page, where it's needed most
+(from the code; the first report's 2.7).** The desktop app's shell notes
+when its window didn't respond for over 2 seconds. A browser has nothing of
+the kind, so an iPad's or a phone's report can't show that the page was
+busy, or that Play was pressed and took 20 seconds. 2.7.036 added a line for
+a slow background redraw; that's all.
+- **Fix:** two additions to the playback log, as the first report proposed.
+  A press of Play, Pause, Next, Previous or a row writes a line only when it
+  took over a second to take effect. And a watch, once a second while the
+  window is on screen, writes a line when it ran over a second late, with
+  what was under way (the save's step, the sync's, the status bar's jobs).
+- **Risk of the fix:** none to behaviour. It comes early, because the numbers
+  in this report are Chrome's on a server, and kr37's devices are WebKit.
+
+**2.10 Play reads storage at the moment of the press (from the code; the
+first report's 2.4, unchanged).** A row pressed, or Next, reads the
+recording's record and its first byte before the player gets it, with no
+limit. "Ready ahead" covers the move on at a track's end, not a press.
+- **Fix:** a limit on that read (2.13), after which it says the library's
+  storage isn't answering.
+
+### Nothing waits forever
+
+**2.11 The start (from the code; from the reports).** Four things about the
+first draw, and one after it:
+
+- **The library is read twice.** `snapshotLegacyTagTracks` reads the whole
+  library record again, waveforms and all, to compare its revision number
+  with the one just loaded. Measured here: 165 ms, about 500 ms at ×4, of a
+  start that draws its screen at 0.6 to 0.9 s. In the reports, kr37's
+  MacBook (2,791 tracks) has read the library by 1.5 to 2.3 s and draws the
+  screen at 2.6 to 4.0 s; his T470 has read it by 9.1 s and draws at 15.4
+  s. The files store already has a way to read just the number
+  (`rootRevQuick`).
+- **`help.json` is fetched from the network, with no time limit, before the
+  screen is drawn** (the website; the service worker passes it straight to
+  the network). With no connection it fails at once. On a connection that
+  accepts and doesn't answer, the screen waits for the browser to give up.
+  kr37 asked (1 Dec) why it's fetched at all, and he's right that it
+  needn't be: it dates from the earliest versions, when the help lived
+  only in that file ("a development-time override", the code still says).
+  Since then `help/generate_help.py` writes the same topics into the page
+  and into `help.json` in one run, so the page always carries the help
+  that goes with it, and a newer page brings newer help.
+- **The track that was playing is fetched, if it hasn't arrived, before the
+  screen is drawn,** whatever its size (`restoreSession`, through
+  `getAudioUrl`, which has no limit; pressing Play on the same track waits 3
+  seconds at most). kr37 asked (1 Dec) why a track that was already
+  playing would be downloaded. Nearly always it isn't: its recording is on
+  the device, and the start only hands it to the player. A download
+  happens only when the item last queued is one whose recording is "still
+  on its way": a playlist queued before its files arrived, or a library
+  whose recordings were lost and are being fetched again (kr37's MacBook
+  after 29 Nov).
+- **A slow start is taken for a bad version.** The page tells the service
+  worker (or the desktop app) "started" when the screen is drawn. Without
+  that within a minute, the version is put aside and the one before it
+  opens, when this was the new version's first start (the watchdog at the
+  top of the page; `pages.rs`, a minute without progress or ten in all).
+  Storage that doesn't answer counts as started
+  (`openStorageNotResponding`). A slow network, a download, or **a question
+  nobody answers for a minute** (the folder's permission in Chrome; in the
+  desktop app a library question, inferred) doesn't. Three starts in the
+  reports took 29, 38 and 52 seconds to draw (a friend's MacBook on 2.2.x
+  and his iPad mini on 2.4.003, 12 to 18 Nov, with 13 to 16 tracks; why
+  isn't known, and those versions are old). So a start near the minute
+  does happen.
+- **And after the draw,** the timers of section 1.3, with the 8-second size
+  check still among them.
+- **Risk to the goals:** 3, and stability: an update refused for a reason
+  that had nothing to do with it.
+- **Fix:** (a) the second read becomes a read of the number; (b) the page
+  stops fetching `help.json` (after kr37's question, 1 Dec; agreed; the
+  file can go on being written for now, and `sw.js` left as it is); (c) the
+  session's track is put back without waiting for a download: if its
+  recording isn't here, the item is still the one queued, and Play fetches
+  it as Play does anywhere (3 seconds, then "still coming"); (d) a question
+  open, or a fetch under way, during the start counts as progress, not as
+  a failed start; (e) the 8-second size check comes out, as agreed.
+- **Risk of the fix:** (a) to (c) and (e) small. (d) is the watchdog, which
+  exists to rescue a broken update: its change has to keep that, and its
+  test (`swfallback`) with it.
+
+**2.12 Requests with no time limit (from the code).** The sync's requests
+have had limits since 2.7.009. These don't: `help.json` (2.11), the three
+checks for a newer version, Send feedback (2.7), the converter's version
+file, the starter track.
+- **Fix:** they go through the same limits (`fetchWithLimits`, or a small
+  version of it for requests that aren't the sync's).
+
+**2.13 The first report's waits, still as they were (from the code).**
+Checked again in 2.8.011; each still stands:
+- **Storage has no limits** (its 2.8): after the start, a storage call that
+  never answers holds whatever waits on it. Saves are watched; Play's read
+  isn't.
+- **A sync round that never ends stops syncing until a reload** (its 2.9):
+  `sharedSyncRunning` stays set, and the next round is only set up when this
+  one ends.
+- **The desktop watch's chain ends if one call never answers** (its 2.10).
+- **Watches that count with the wall clock misfire after sleep** (its
+  2.11): the converter's "stopped answering" and "saving has taken 2
+  minutes".
+- **Locks that wait** (its 2.12): 13 of the 18. The library's own write lock
+  matters most: every write in a library kept as files goes through it.
+- **Edit Playlists' preview waits for the player with no limit** (its 2.13).
+- **Fix:** as the first report said, smallest first: Play's read gets a
+  limit; a sync round with no progress for 10 minutes is given up and the
+  next set up; a watch doesn't count time it slept through; a lock waited on
+  for over a minute is logged with its name.
+
+### Simple and manageable
+
+**2.14 One question, asked by clock in a dozen places (from the code).**
+"Has the dialog closed?" is asked every 700 ms in five places, every 300 ms
+in the dialog queue, and again by timers of 4 and 5 s that put their own
+work off. "Has the sync round ended?" every 250 ms as three screens open.
+"Is anything playing?" every 0.5 to 2 s in five. Each was written where it
+was needed.
+
+**2.15 Jobs that run by clock and needn't (from the code).** They cost
+nothing measurable (1.1). Each is still one more thing that runs, with a
+rule of its own:
+- the two scans look for work that only appears when a track arrives, is
+  converted or is replaced;
+- the "library not loaded" check runs every 1.5 s in every session, for a
+  flag that's set in almost none. (It's set when the library comes back
+  empty on a device that had one: a browser that cleared its storage. kr37,
+  1 Dec: it has happened on a full iPad, rarely. The check stays; it only
+  needs to run once the flag is set);
+- the level watch runs every second whether or not anything goes through
+  Web Audio, and since 2.7.040 MP3s don't;
+- `sharedAwakeCheck` runs every 5 s, and is also called on each event that
+  could change its answer;
+- the backup indicator's minute is only for "sync stuck for three days".
+
+**2.16 The waveform is drawn about four times a second while playing, also
+off screen (from the code; the first report's 2.16, unchanged).** And its
+canvas is asked for in a way that keeps it off the graphics chip in Chrome
+(`willReadFrequently`), though nothing reads it back.
+- **Fix:** not drawn while the window is hidden; drawn once when it's shown.
+
+**2.17 Small writes on a clock (from the code). No fix proposed.** In a
+browser the end watch writes its record every 5 seconds while on screen,
+playing or not. While playing, the place is written every 5 seconds, which
+in a library kept as files is a file replaced through the library's write
+lock each time.
+- **Left as it is (after kr37's question, 1 Dec, whether a fix would get in
+  the way of carrying on at once where it stopped):** it won't be touched.
+  The place written every 5 seconds is what lets 37 Player carry on from
+  where it was after it's closed for any reason, and that stays exactly as
+  it is. The end watch's record is a different thing (how the page knows at
+  its next start that it ended unexpectedly), and its 5 seconds are part
+  of how it tells a page that ended from one still open; writing it less
+  often would mean changing that test, for a saving of 1 to 2 ms a minute.
+
+### Found since (2 Dec)
+
+**2.18 A file picker during a catch-up (from the reports; from the code;
+built in 2.8.015).** On kr37's MacBook, with recordings being received,
+Add audio files' choice never reached the page, and once the window took
+no clicks after Cancel (scrolling still worked); with nothing being
+received it worked (reports 2026-12-02-224444-927573, -224846-577645,
+-225234-c74da6; 2026-11-29-145201-828c22 the same). kr37, 2 Dec: "The
+page should be responsive to the user, and background processes of
+syncing should behave themselves." Not seen in this audit, which looked at
+the page's own thread in Chrome. Four causes were found; the page's two
+are built:
+- **Inputs nothing held (fixed).** Five pickers were `<input>`s made in
+  code and never put in the page: Edit Playlists' Choose files… and
+  Choose a folder…, Playing's drop zone, Import → Files and Replace audio
+  file. WebKit can collect such an input while its picker is open, more
+  likely while received pieces keep it busy, and the choice goes nowhere
+  (inferred from the code; WebKit wasn't run). Settings → Backups' Check
+  my backup files was the same in another way: its input is in a section
+  redrawn every 4 s while open (1.2, "Settings refresh"), so it was
+  replaced under its open picker. Replace audio file's promise also never
+  settled on Cancel (goal 3).
+- **Transfers didn't give way (fixed).** Sending and receiving paused only
+  for playing and Review changes, so the pieces kept coming with a picker
+  open, on the same main thread in the desktop app.
+- **The app's part (built, shell 2.8.1, build 97d):** the shell showed
+  WebKit's picker with `runModal()` inside WebKit's own callback
+  (vendor/wry, `run_file_upload_panel`), an app-wide modal loop that fits
+  a window that scrolls but takes no clicks; now a sheet on the window. And
+  wry read each `fs_write` body 128 bytes at a time on the shell's main
+  thread (AUDIT-boundaries.md 1.1); now 1 MB at a time, and how long each
+  write takes goes into the playback log (2.8.017), to decide whether the
+  shell should receive recordings itself. The shell's folder chooser was
+  a sheet already.
+- **Risk to the goals:** 2 (a choice lost, a window that takes no
+  clicks), 3.
+- **Fix (built, 2.8.015):** (1) every picker goes through one helper,
+  `pickFiles`, which puts its input in the page's body and keeps it there
+  until it answers or is cancelled; the artwork pickers and Check my
+  backup files use its input too; Replace audio file finishes on Cancel.
+  (2) Sending and receiving wait while any picker is open, Chrome's folder
+  chooser and the desktop app's own included (`pickerHeld`): a named
+  reason in `sharedTransferHold`, "picker" (`sharedHoldSet`). It's let go
+  on the answer, a cancel, the window's focus coming back or a press in
+  the page, and after 3 minutes whatever happens. The status bar says
+  "paused while you choose a file or folder". **Fix 4 (b) uses the same
+  shape:** "feedback" is one more name, with its words in
+  `SHARED_HOLD_WORDS`, set when a report starts going and cleared when its
+  answer comes, its limit the dialog's two minutes.
+- **Risk of the fix:** small. Older WebKit has no cancel event, so there a
+  picker cancelled without the window losing focus (an iPad before
+  iPadOS 16.4, inferred) holds transfers for the 3 minutes, or until the
+  next press. A piece already under way still finishes, so the shell's
+  main thread is busy for that piece (the build's fixes).
+
+### What was looked at and found sound
+
+- **Playback's own timing:** the silence clock, the silent loop, the bridge
+  between items (15 s at most), "ready ahead", the pause hold (30 minutes),
+  the clock held for the sound. Each has an end, and none depends on a
+  background job.
+- **The redraw gate** (2.7.036): a press holds a redraw; a lost release can
+  only delay one.
+- **The sync's network limits** (2.7.009, 2.7.016, 2.8.011).
+- **Every repeating timer is either stopped when its reason ends or is one
+  of the fifteen in 1.1.** None is started twice; none grows in number as
+  the page stays open.
+- **The save path's watches** (2.7.002) and the converter's (2.7.003).
+
+## Part 3: centralising
+
+kr37 asked whether one place for the timers would help, and said a bigger
+refactor is acceptable "if there's a benefit and not too much risk".
+
+**The first report proposed one scheduler** that every background job goes
+through: a table of jobs, one at a time, presses first, sleeping until the
+next is due, with about twenty jobs moved into it one by one.
+
+**This report's judgement: build less.**
+- The measurements don't support it for load. The timers cost 5 to 35 ms a
+  minute. Nearly all of the page's idle weight is four things (2.1 to 2.4),
+  none of which a scheduler would have caught, and each of which has a small
+  fix of its own.
+- The five incidents the first report lists were each a job doing
+  library-wide work under a lock or on the main thread. A scheduler would
+  have started them at a better moment. It wouldn't have made them short.
+- Moving twenty working jobs is the kind of change that brings its own
+  faults, in a player whose first need is to be stable.
+- What a scheduler does give is real, though: one place that lists what
+  runs, and one set of rules. That can be had with much less.
+
+**Three small homes instead:**
+
+1. **After the start.** One list of the start's jobs, in order, run one
+   after another once the screen is drawn and the first press has been
+   answered (or 20 seconds have passed), each stepping aside while something
+   is pressed or a track is starting. It replaces the delays of 1.3.
+2. **Housekeeping.** One call, on one timer of a few minutes, for the work
+   that really is periodic and slow: Undo's old steps (hourly), the files
+   tidy (6 hours), the logs to the shared library (half an hour), the
+   keeper's note (12 hours), the "still running" line, "sync stuck". Each is
+   a line in a table (its name, how often, when it last ran), run one at a
+   time, never while playing or pressed, its error logged with its name.
+   This is the "one home for periodic work" kr37 decided on 31 Oct, and
+   where Drive's tidy and the shares' clean-up go when they're built.
+3. **"When it's free."** Whatever waits for something is told when it
+   happens, in place of looking every so often (the loops of 2.14 and the
+   "transfers held" row of 1.2). Three things are waited for: a dialog
+   closing, a sync round ending, and playing stopping. kr37 (1 Dec) asked
+   for exactly this for dialogs, and described it for playing: sending and
+   receiving say they want to go, wait without looking, and are told the
+   moment playing stops. It is simpler than checking, on two conditions:
+   - **One place announces each.** Dialogs already close in one place
+     (`closeModal`, which has a list of things to call). Playing starting
+     and stopping is already announced to other windows the moment it
+     happens (`sayPlaying`); the same call tells this window's waiters. A
+     sync round ends in one place.
+   - **A slow look stays as a safety net,** every 30 seconds or so while
+     anything waits. A missed announcement would otherwise be a wait with
+     no end (goal 3), and one case has no announcement at all: another
+     window that was playing and was closed mid-track simply stops being
+     heard from.
+
+   This is a notice board, not a scheduler: it doesn't run the jobs or
+   order them, it only wakes whoever is waiting.
+
+**And fewer clocks.** The jobs of 2.15 stop being timers: the scans run when
+a track arrives, is converted or is replaced, and once after the start; the
+flag checks run only while their flag is set; the level watch only while a
+track plays through Web Audio.
+
+**What stays as it is:** playback's own timing; the sync round's chain (with
+the watch of 2.13); the small delays in the screens; the limits on waits.
+
+After that, the list of what runs by clock is: the place while playing (5
+s), `sayPlaying` (4 s, and only while playing), the desktop watch (20 s),
+the sync round (3 minutes), the receiving pass while tracks wait (every 30
+s at first, then with the sync round), and housekeeping. Six, and one
+table.
+
+**If kr37 prefers the full scheduler,** homes 1 and 2 are its first two
+pieces, so nothing here would be thrown away.
+
+## Where this differs from the first report
+
+The first (28 Nov, Opus 5.5, page 2.7.033) and this one (Fable 5.2, page
+2.8.011) were made separately, the second without reading the first until
+its own assessment was done.
+
+**Both found:** the inventory of 1.1 and 1.2, nearly item for item; the
+sync round that finds nothing new (its 2.17, here 2.3, with the same 0.7
+s); library-wide work at each save (its 2.2); the crowded start and the
+8-second size check (its 2.5); the scans looking for finished work (its
+2.15); the waveform drawn while hidden (its 2.16); storage and locks with
+no limits (its 2.8, 2.12).
+
+**It found and this one didn't look for,** now checked and agreed: the chain
+that ends when one step hangs (its 2.9, 2.10); wall-clock watches after
+sleep (its 2.11); the preview's wait (its 2.13). They're in 2.13 here.
+
+**It missed:**
+
+| Finding | Why it matters |
+|---|---|
+| The glow (2.1) | The largest idle cost there is. It was in the page on 28 Nov; a count of timers doesn't see an animation |
+| The receiving pass (2.2) | It listed "retries, 30 to 60 s, after a failure" as fine. They aren't after a failure: they're whenever a track waits. 2.8.003 then made each pass heavier, and gave it a log line |
+| Send feedback (2.7) | kr37's own example. Needed the reports' times |
+| What the start waits for before it draws (2.11) | It looked at the timers after the start, not at the start |
+| A slow start taken for a bad version (2.11) | The same |
+| Review changes and Choose (2.6) | |
+| The waveform copies (2.4) | Why the document is slow to build |
+| The indicator at every status change (2.5) | It saw the fingerprint each minute, not each file |
+| Requests outside the sync with no limit (2.12) | |
+
+**Judged differently:**
+
+| The first report | This one | Why |
+|---|---|---|
+| The timers "wake the page several times a second all day… on an iPad each wake costs battery" (its 2.14) | Not a load | Measured: 185 a minute, 5 to 35 ms of work. An iPad wasn't measured, but the glow alone is a hundred times that |
+| One scheduler for every job (its Part 3; fixes 3 to 6, 10 and 14) | Three small homes and fewer clocks (Part 3) | Above |
+| The record first (its fix 1) | Third, after two fixes that need no measuring | Agreed that it comes early |
+| "Do less" and "break what's left into pieces" for library-wide work (its 2.2) | Do less; measure before breaking anything up | Pieces add ways for the library to change between them |
+| Jobs should ask "should I step aside?" between pieces (its 2.3) | Only the start's list and housekeeping need it | The jobs that are long enough to need it already watch (conversions), or wait for playing to stop (transfers, analysis) |
+
+**Out of date in it:**
+- **Its fix 2, the transport built once:** replaced by the redraw work
+  (2.7.034 to 2.7.038, `PLAN-redraws.md`): a redraw now waits for a press to
+  be let go (`pressHeld`).
+- **MP3s no longer go through Web Audio** (2.7.040, 2.8.000), so "the player
+  slow to start once routed through Web Audio" is rarer as a cause, and the
+  level watch has less to watch.
+- **2.8 added work:** what a sync brings in is an Undo step, which is one
+  more copy of the library per change received (2.8.004); a brake's check
+  before big removals (2.8.005); Drive's settling of two saves, one more
+  request a round for a minute after a save (2.8.007); the look on disk in
+  every receiving pass and its log line (2.8.003, 2.8.010); sending held
+  while receiving goes first, a 2-second wait for up to an hour (2.8.011).
+- **Its counts:** 181 `setTimeout` then, 190 now.
+
+## Questions for kr37, answered (1 Dec)
+
+1. **Is anything still glowing** on the devices in use? "No buttons are
+   still glowing."
+2. **Does 37player.com answer by HTTP/2?** No: `HTTP/1.1 200 OK`. What that
+   means for a report is in 2.7: the page's own transfers leave two of the
+   six connections free, so no change to the server is asked for.
+3. **When Send took a minute, was the device sending or receiving?** "I
+   believe there was syncing going on": the MacBook, on the hotspot, not
+   yet recovered from its library being lost.
+
+## The fixes, in order (agreed, 1 Dec)
+
+Cheapest and safest first; the careful ones once the record is in.
+
+| # | Fix | Finding | Goals | Size |
+|---|---|---|---|---|
+| 1 | The glow ends 24 hours after the first run | 2.1 | 4 | very small |
+| 2 | The receiving pass: looks on disk once, slows down while nothing arrives, one true log line | 2.2 | 4, 1 | small; touches receiving |
+| 3 | The record: slow presses and the busy-page watch | 2.9 | all, by showing them | small |
+| 4 | Send feedback: the dialog stays until it's known; `feedback.php` answers first; transfers pause for a report; a two-minute limit | 2.7 | 2, 3 | small, and one on the server |
+| 5 | The start: one read; `help.json` no longer fetched; no download before the draw; the 8-second size check out | 2.11 a, b, c, e | 3, 2 | small each |
+| 6 | The sync document without the waveform copies | 2.4 | 2, 4 | very small |
+| 7 | The indicator's fingerprint made once per change | 2.5 | 2, 4 | small |
+| 8 | Review changes and Choose open at once | 2.6 | 2 | very small |
+| 9 | A sync round ends early when nothing changed | 2.3 | 1, 2, 4 | careful, its own step |
+| 10 | A start that waits on a person or the network isn't a failed version | 2.11 d | 3 | careful (the watchdog) |
+| 11 | Limits: requests outside the sync; Play's read; a sync round's watch; watches that slept; waiting locks logged | 2.10, 2.12, 2.13 | 3 | small each |
+| 12 | Fewer clocks: the scans by events, the flag checks only while set, the level watch only while routed | 2.15 | 4, 5 | small each |
+| 13 | The three homes: after the start; housekeeping; "when it's free" (a dialog closing, a sync round ending, playing stopping) | 2.14, Part 3 | 5 | medium, in three steps |
+| 14 | The waveform not drawn while hidden | 2.16 | 4 | small |
+| 15 | The preview's wait | 2.13 | 3 | very small |
+
+After each, `tests/timing/run.sh` again; after 3, a few days of kr37's own
+use and a report from the iPad and the MacBook, before 9.
+
+### Built so far, and measured after
+
+`tests/timing/run.sh` here before (2.8.011) and after (2.8.014), the same
+computer, 2 Dec 2026. (Section 2 of the run after timed out once while
+joining, under load; run again on its own it went through, and its numbers
+are from that run.)
+
+| Fix | Version | |
+|---|---|---|
+| 1 The glow ends 24 hours after the first run | 2.8.012 | The run's glow rows are unchanged, as they should be: its library's first run is minutes old |
+| 5 a, b, c, e The start | 2.8.013 | The screen drawn at 0.6 s, against 0.8 s (2,800 tracks); e: the size check is Check library's sixth step, not removed, as agreed on 20 Nov |
+| 6 The sync document | 2.8.014 | Below |
+| Finding 2.18 (not one of the fifteen): every picker in the page; transfers held while one is open | 2.8.015 | Not measured by the run, which has no picker in it; tests/pickerhold.js checks it |
+| 2 The receiving pass: looks on disk once, every 3 minutes after ten quiet minutes, one true log line | 2.8.028 | tests/receivepace.js and relink.js check it; a press, Get them now and a Choose still fetch at once (2.8.019, 2.8.020) |
+| 3 The record: a slow press and a busy page, in the playback log | 2.8.029 | tests/presslog.js; the numbers come from kr37's devices |
+| 4 Send feedback: the server answers first; files wait as the "feedback" hold; a two-minute limit; "can take a minute" | 2.8.030 | tests/feedback.js: the answer in 0.1 s with mail taking 3 s; feedback.php waits for kr37 to deploy it |
+| 7 The indicator's fingerprint made once per change | 2.8.031 | tests/fpkept.js: ten updates with nothing changed make none |
+| 8 Review changes and What's on this device open at once | 2.8.032 | tests/rvopen.js: the page in about 150 ms with a round under way |
+
+| | Before | After |
+|---|---|---|
+| Building the sync document (`sharedDocFromLibrary`) | 177 ms; ×4 713 ms | 21 ms; ×4 128 ms |
+| A merge of three equal documents | 245 ms; ×4 1,183 ms | 95 ms; ×4 427 ms |
+| A sync round that finds nothing new, the library in IndexedDB: the main thread busy, its longest piece | 717 ms, 389 ms; ×4 2,051 ms, 1,221 ms | 500 ms, 179 ms; ×4 1,498 ms, 761 ms |
+| The same, the library kept as files | 579 ms, 235 ms; ×4 2,692 ms, 1,147 ms | 434 ms, 143 ms; ×4 1,608 ms, 683 ms |
+| Left alone in a shared library, kept as files: busy each minute | 2.31 s | 1.81 s |
+
+Run again on 4 Dec after 2.8.032 (fixes 2, 3, 4, 7 and 8), the same
+computer:
+
+| | Before | After 2.8.032 |
+|---|---|---|
+| A receiving pass with nothing it can fetch, the library kept as files: took, the main thread busy | 1.3 s, 0.35 to 0.4 s (2.8.011, the audit's 2.2) | 153 ms, 47 ms; ×4 519 ms, 175 ms (each track looked for on disk once) |
+| `updateBackupIndicator()` in a shared library | 12 to 16 ms; ×4 50 to 95 ms (2.8.011, the audit's 2.5) | 1 ms; ×4 2 ms |
+| Left alone in a shared library, kept as files: busy each minute | 1.81 s (2.8.014, above) | 0.74 s |
+| The same, the library in IndexedDB | 0.5 to 0.6 s (2.8.011, the audit's 1.1) | 0.41 s |
+| The busy watch (fix 3), on its own | none | 60 runs a minute, 7 to 13 ms of work a minute |
+
+The run's idle stretches come within ten minutes of joining, so they show
+the receiving pass every 30 s (6 to 8 requests a minute); after ten quiet
+minutes it comes every 3 minutes (fix 2), which the run doesn't reach
+(tests/receivepace.js checks it). A sync round that finds nothing new is
+unchanged (fix 9's).
+
+The single call "the library record read again" in the run is the measuring
+script reading the record itself, so it doesn't change: what 5 a changed is
+that the start no longer makes that read (nothing needs it nearly always),
+and reads only the revision in a library kept as files.
+
+## Still to check
+
+- **On real devices:** every number here. The record (fix 3) brings them.
+- **Taking in another device's changes** (2.8): not measured.
+- **Every dialog against "closes first, then does its work":** one was
+  found (2.6), and Send feedback is kept as an exception (2.7). The rest
+  weren't gone through one by one.
+- **Google Drive:** what a receiving pass and a sync round cost in requests
+  there (2.2 counts from the code), and Drive's limits on them.
+- **The shell's side of a start that waits on a question** (2.11 d): read in
+  `pages.rs`'s comments, not traced.
+- **The order locks are taken in,** in full (the first report's 2.12; the
+  obvious pairs are safe).
+- **Memory:** how much the copies of 2.3 and 2.4 churn. TODO.md has the
+  start's 783 MB.
+- **Windows and Linux:** nothing found that differs; nothing measured.
+
+## Decisions (kr37)
+
+Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
+those he didn't comment on: "I'm in agreement with every fix that I didn't
+mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
+above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking), and
+2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec).
+
+| # | Decision | Date |
+|---|---|---|
+| 1 | **Yes.** The glow stops 24 hours after the first run. ("Yes stop after 24 hours.") | 1 Dec |
+| 2 | **Yes.** ("Yes, great.") Joining a big library anywhere, choosing a playlist, Get them now and playing within a minute must stay as it is; it does (2.2) | 1 Dec |
+| 4 | **Yes, as changed.** Not as first proposed: the dialog must go on showing whether the report was sent. The changed fix in 2.7 (the dialog stays; `feedback.php` answers first; transfers pause for a report; a two-minute limit): yes | 1 Dec |
+| 5 b | **Yes.** He asked why `help.json` is fetched at all; the page stops fetching it | 1 Dec |
+| 5 c | **Yes.** He asked why a track already playing is downloaded (answered in 2.11); the start doesn't wait for a download | 1 Dec |
+| 13 | **Yes, to the three homes** ("I'm happy with what you propose"). The first report's one scheduler was his own idea; what he wanted from it (a waiter told the moment playing stops, a dialog closes) is home 3, widened to playing stopping | 1 Dec |
+| 14 | **The small writes (2.17) are left alone,** after his question about carrying on at once where it stopped. The waveform half stands | 1 Dec |
+| 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |

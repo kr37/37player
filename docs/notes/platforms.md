@@ -66,7 +66,7 @@ under its engine.
 | The desktop app on a Mac | WebKit, the system's own | a folder, always | first-class; macOS 10.15.4 at least |
 | The desktop app on Windows | Chromium (WebView2) | a folder, always | first-class |
 | The desktop app on Linux | WebKitGTK, playing through GStreamer | a folder, always | since 2.3.000; not first-class |
-| Android tablets and phones | Chromium (Chrome) | browser storage | touch, as the iPad; no folders |
+| Android tablets and phones | Chromium (Chrome) | browser storage; a folder in recent Chrome | touch, as the iPad |
 
 Chrome on Linux runs as on any computer. Chrome on an iPad or iPhone is
 WebKit, as Safari is. [as-of, "Ways to run it"; 2.0-2.4 · 2.3.000]
@@ -228,13 +228,23 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   (`endWatchNote`, `endWatchSay`: on an iPad or iPhone it says the system
   usually ended it for memory, and that big imports go better in smaller
   batches). [2.6-2.7 · 2.7.015]
+- **Two Home Screen installs on one device** (Heruka KMC's iPad, iPadOS
+  16.6, 5 Dec 2026; reports 2026-12-06-003047-1a6ffa and -003338-3352ee):
+  with 37player.com's and test.37player.com's both installed, the keyboard
+  stopped coming up (pasting still worked), so nothing could be typed:
+  WebKit's bug with two Home Screen web apps (bugs.webkit.org 235243),
+  nothing in the page. A restart of the iPad brought it back. One install
+  per device.
 - **Not there:** folder access; Open with and Share to 37 Player; any web
   page's use of Bluetooth.
 
 ### Chromium: Chrome, Edge, Brave, WebView2, Android
 
-- **Folders** (`showDirectoryPicker`) only in Chrome and Edge on a computer;
-  Brave after `brave://flags` → File System Access; not on Android.
+- **Folders** (`showDirectoryPicker`) in Chrome and Edge on a computer;
+  Brave after `brave://flags` → File System Access. Recent Chrome on
+  Android has them too: kr37's Pixel 6a (Chrome 158) kept a library in a
+  folder in Music, and on 4 Dec 2026 its start's folder check never
+  answered (TODO.md, "The Pixel's libraries out of reach").
 - **Copy a file input's files before clearing its value:** Chromium 141
   empties the input's FileList in place when its value is cleared
   (`Array.from()` first).
@@ -342,7 +352,8 @@ the engine's.
   (`guardedAnalysis`, localStorage `37player.analyzing`) and that track
   skipped by that version (`analysisCrashed`). A received file that closed
   the page isn't received again until Sync now
-  (`sharedDownloadCrashed`), and big files arrive 16 MB at a time, stored
+  (`sharedDownloadCrashed`; a clean end isn't counted, and a press fetches
+  it anyway, 2.8.019), and big files arrive 16 MB at a time, stored
   piece by piece (`sharedReceive`). [1.x · 1.4.060]
 - **Long work gives way to the page** (`yieldToPage` in the decoding and
   loudness loops): a 90-minute track used to freeze it for 9 s.

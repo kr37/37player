@@ -21,7 +21,9 @@ A change here can reach these; read the other file's part first.
   plays, by the switch that also holds converting and waveforms
   (`standardizeOnlyWhenIdle`, `sharedTransferHold`,
   `sharedWaitWhilePlaying`). A track pressed while its recording is still
-  in the shared library is fetched at once (`sharedEnsureAudioWithin`).
+  in the shared library is fetched first, past every hold
+  (`sharedEnsureAudioWithin`, `sharedFetchFile`'s now; ⏭ to one stops
+  what plays: playback.md, `queueComing`).
   "Keep syncing with the screen off" is the silent loop under the phone's
   rules (`sharedAwakeCheck`), and a sync after a pause must leave the
   paused track on the lock screen.
@@ -42,13 +44,15 @@ A change here can reach these; read the other file's part first.
   offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
-  (`askSharedDeviceCopy`); a full device.
+  (`askSharedDeviceCopy`); a full device. Copy to another library can give
+  a joined library recordings and artwork it's waiting for, and
+  `applyIncomingCopies` takes them off `sharedPending` (2.9.001).
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
   (`audioLooksWrong`). Sync knows a recording by its revision and size
   (`sharedSameAudio`), so anything that rewrites a track's `fileSize`
-  (`reconcileFileSizes`) can make other devices download it again.
+  (Check library's size step) can make other devices download it again.
   Loudness travels in the document, waveforms beside it.
 - **Backups** (backups.md): a shared library is a joined device's backup
   ("In sync", `sharedCoversLibrary`); restoring on a joined device
@@ -90,8 +94,10 @@ A change here can reach these; read the other file's part first.
   two documents never differ by order alone), the tree of folders and
   playlists, the library's format settings (`policy`) and who keeps
   backups (`keepers`). This device's own fields stay off
-  (`SYNC_LOCAL_TRACK_FIELDS`: waveforms, Standardize's notes), and are
-  stripped from what's received. A recording and its details travel as
+  (`SYNC_LOCAL_TRACK_FIELDS`: waveforms, Standardize's notes), left out
+  before each track is copied (`syncTrackForDoc`; copying the waveforms
+  and deleting them after was most of the document's time, 2.8.014), and
+  are stripped from what's received. A recording and its details travel as
   one field (`SYNC_AUDIO_FIELDS`: revision, sender, name, kind, size,
   length, loudness, tags), and so do the artwork and its flag
   (`SYNC_ART_FIELDS`).
@@ -248,12 +254,21 @@ Comparing each with the base says who changed what.
   exactly the bytes before it, and answers how much it has, so a break
   carries on), to Drive by its resumable upload. A desktop recording is
   read from the disk a piece at a time as it goes, never held whole. The
-  status bar names the file and how much has gone.
-  [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001]
+  status bar names the file and how much has gone, and, at the end, how
+  much is left to send in all ("12.34 GB to go.", `sharedBarToGo`: the
+  recordings' sizes, each taken off when done with, the one going in
+  pieces counting down; artwork left out). kr37, 5 Dec 2026, sending many
+  GB of teachings. [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
   a file this device can't read, said once in the log, and the library
   isn't counted as all in the shared library meanwhile (2.2.017); a
-  damaged recording, ever (`audioLooksWrong`). Drive full waits half an
+  damaged recording, ever (`audioLooksWrong`); artwork marked here with
+  nothing stored here, passed over each round, the set named once in the
+  log (`sharedNoteArtNotHere`, 2.8.026: what's here, what versions the
+  shared library has; kr37's Safari counted 188 of them in "sending 188
+  files" and sent none: never sent by the device that imported them,
+  "Rz HP"; Check library's step 7 reads them from the recordings, 2.8.027). Drive full waits half an
   hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
   space.
 - **Sending gives way to receiving:** a small request (a sync, a download)
@@ -275,14 +290,46 @@ Comparing each with the base says who changed what.
   `sharedDownloadPendingHere`, one window at a time): a recording or
   artwork here that isn't the revision the version names (`sharedSameAudio`:
   revision and size), and a track with no recording stored at all
-  (`sharedFindAbsentAudio`; queued at once when joining or at Sync now,
-  otherwise once absent two rounds running, since an import stores the
-  recording a moment after the track). [2.0-2.4 · 2.2.018]
+  (`sharedFindAbsentAudio`; queued at once when joining, at Sync now and
+  when What's on this device is applied, otherwise once absent two rounds
+  running, since an import stores the recording a moment after the
+  track). A press on a track with no recording here that isn't listed yet
+  lists it and fetches it (`sharedTrackComing`), if the version last
+  synced has the same recording. Bringing a version here
+  (`sharedApplyDoc`) first takes off that list whatever has arrived since
+  the round made it, or a recording received meanwhile counts as a
+  different one and is fetched again (20 twice in a Choose, report
+  2026-12-04-040740-93ce86). [2.0-2.4 · 2.2.018; 2.8 · 2.8.020, 2.8.021]
 - **Recordings already here are used again:** a folder library first looks
   in its folder for each recording, by ID or by readable path, at exactly
   the size wanted, and links what it finds (`sharedLinkKeptRecordings`);
-  artwork too. The log says why each one not found wasn't.
-  [2.8 · 2.8.003, 2.8.004, 2.8.010]
+  artwork too. Each is looked for once: what wasn't there
+  (`sharedDiskMisses`, by ID, revision and size) is looked for again only
+  at Sync now or when the window comes back on screen
+  (`sharedDiskLookAgain`). The log says why each one not found wasn't,
+  once for the same ones (before 2.8.028, every pass, saying "so
+  downloaded" of recordings nobody had sent). A recording
+  still waiting that already has a file here is taken as "a new revision
+  is coming" and is downloaded, never compared with the file here: after
+  kr37's MacBook lost its per-track files in files/audio (29 Nov), about
+  2,170 recordings it had were received again over days, while Library
+  cleanup listed 3 waiting. Left as it is (kr37, 3 Dec 2026: "I don't want
+  to build anything for just this one circumstance"); comparing the first
+  and last 64 KB before downloading was the idea. [2.8 · 3 Dec, report
+  2026-12-03-225111-7135f0]
+- **How often** (2.8.028; the timing audit's fix 2, finding 2.2): a pass
+  that ends with anything still on its way sets up the next, every 30 s
+  for ten minutes after something lively (a file arrived, a new version,
+  Sync now, a press, a Choose or Review, the start: `sharedReceiveBrisk`),
+  then every 3 minutes (`sharedReceiveDelay`), when the sync round runs
+  one too; the log says so once. Before, every 30 s for ever, playing or
+  not (kr37's MacBook, 403 waiting for a device that was away). Nothing a
+  person asks for waits on this: a press, Get them now and a Choose fetch
+  at once (2.8.019, 2.8.020; kr37, 1 Dec 2026: joining a big library
+  anywhere and playing a playlist within a minute must stay as it is). A
+  file that becomes available after ten quiet minutes comes up to 3
+  minutes later than it would have: the sender sends a recording after
+  the version naming it, so only asking finds it. [2.8 · 2.8.028]
 - **In pieces** of 16 MB by Range requests (`sharedReceive`). In a browser
   each piece is a state record until the file is put together and checked
   (its length, and Safari's doubling unless the first piece already showed
@@ -300,11 +347,36 @@ Comparing each with the base says who changed what.
   be stored for another reason is skipped till next time, and three in a
   row stop the pass. A download that closed the page is noted before it
   starts, named at the next start, and not fetched again by that version
-  until Sync now (`DOWNLOAD_CRASHED_KEY`). [1.x · 1.4.060, 1.4.066;
+  until Sync now (`DOWNLOAD_CRASHED_KEY`), unless someone presses for it.
+  A clean end (a reload, a page update, the desktop app's own Quit) takes
+  the note away (`sharedDownloadMarkClear`): before 2.8.019 every quit
+  during a catch-up marked the file in hand (four in a day on kr37's
+  MacBook, 3 Dec). [1.x · 1.4.060, 1.4.066; 2.8 · 2.8.019;
   2.6-2.7 · 2.7.024]
 - **While playing:** transfers wait between pieces (the "During playback"
-  switch), but a track pressed is fetched at once, one download per file
+  switch), but a track pressed is fetched first, one download per file
   (`sharedEnsureAudioWithin`); only the latest press counts (playback.md).
+- **A pressed track first** (2.8.019): a track someone pressed for (Play,
+  ⏭, Get them now: `sharedFetchFile`'s now, `sharedFetchUrgent`) doesn't
+  wait between its pieces for any hold, and while it comes everything else
+  waits as the "pressed" hold, for 10 minutes at most. kr37, 3 Dec 2026:
+  background work gives way to playback, and playback to the operator's
+  own press; a Center's devices are rarely catching up, so this matters
+  mostly for a new device's first sync. [2.8 · 2.8.019]
+- **Holds by name** (2.8.015): `sharedTransferHold` says why sending and
+  receiving wait, before each file and each piece
+  (`sharedWaitForTransfers`): "playing", "review", then any hold set by
+  name (`sharedHoldSet`, `sharedHoldClear`, `sharedHoldNow`), each with a
+  time limit, so a missed end can't stop the sync for good; it's logged
+  when it starts and ends while files are moving, and when its limit runs
+  out. "picker": a file picker is open (`pickFiles`, `pickerHeld`;
+  import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
+  2 Dec: "background processes of syncing should behave themselves"). The
+  status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).
+  "pressed": a track someone pressed for is being fetched (below).
+  "feedback": a Send feedback report is going, for its 2 minutes at most
+  (`FEEDBACK_LIMIT_MS`; testing.md, Send feedback; 2.8.030). A piece already
+  under way finishes first. [2.8 · 2.8.015]
 
 ### Time limits
 
@@ -328,6 +400,24 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   them (`renderMissingGroups`): missing with nothing on its way, waiting to
   download, waiting for each device. [1.x · 1.4.189; 2.5 · 2.5.033,
   2.5.053]
+- **Here, with another version on its way** (2.9.002): a recording listed
+  to fetch that's here all the same (the shared library has another
+  revision or size: after a Copy from another library before 2.9.003, which brought that
+  library's revisions, or a change on another device) isn't "not on this
+  device". It's worked out from the stored files' names whenever the list
+  is saved or read (`sharedPendingHere`, `sharedPendingHereRefresh`);
+  `sharedTrackMissing` leaves it out, so it isn't bold, counted, filtered or
+  warned of before a session, and its row says plainly "Playable here; the
+  shared library's version is on its way" (`sharedNewerComing`,
+  `hereNewerComing`). A press plays what's here at once: `sharedTrackComing`,
+  `sharedEnsureAudio` and `sharedEnsureAudioWithin` look at the file itself
+  (`sharedRecordingHere`) and don't fetch first, and the shared library's
+  version comes in its turn (kr37, 5 Dec 2026: "make the notice more
+  precise and less bold, so people don't think they can't play it";
+  reports 2026-12-06-051449-97860f, -051533-253c0a). Before, playing waited
+  for the download, from the Library's preview as long as it took. So a
+  recording replaced on another device plays here as it was until the new
+  one arrives: kr37's decision, 5 Dec 2026, "Temple first - play at once".
 - **Deleting one still to come** on a device holding everything
   (`confirmDeleteNotArrived`) names the sender and offers **Only on this
   device** (the device switches to Only what I choose), **Delete
@@ -351,8 +441,27 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   comes with a selected playlist shows selected, "comes with a playlist".
   Apply (`sharedApplySelection`) runs the review's steps
   (`syncReviewRows`, `syncClassifyPartial`, `syncApplyDependencies`,
-  `syncApplyReview`), so the engine is the same. Clearing something on a
-  device holding everything switches it to partial, after asking.
+  `syncApplyReview`), so the engine is the same. What comes is placed by
+  the shared library's order, after the nearest thing before it that's
+  here (`syncApplyReview`'s `withNew`; before 2.8.025 it went to the
+  bottom, and the next sync sent that as a reorder, changing the shared
+  library's order for every device: kr37's Safari, 3 Dec 2026). Clearing something on a
+  device holding everything switches it to partial, after asking. The
+  tracks chosen whose recordings aren't here are listed to fetch in the
+  same save, so they show as on their way at once (before 2.8.020, one
+  ticked before kept its details, counted as here until the next round,
+  30 s on, and a press said "can't be played": reports
+  2026-12-04-033659-a09435, -034037-6233db, Safari). The log line says how
+  long each part of the save took, and the parts of bringing it here
+  (`sharedApplyDoc`'s parts: comparing, the waveforms fetched, Undo, the
+  library saved…), since kr37 saw "Synchronizing…" for over a minute,
+  40 s of it bringing it here, in Safari. Nearly all of that was the new
+  tracks' waveforms (60 in 24.3 s of 24.8, a Google Drive library, where
+  they came one file at a time: google-drive.md), so a Choose now closes
+  once its playlists are here and they come just after
+  (`sharedPeaksLater`); an ordinary sync still fetches them in its round.
+  A slow waveform answer is logged with the wait for the server and the
+  answer's size (`sharedFetchPeaks`). [2.8 · 2.8.020, 2.8.022, 2.8.023]
 - **New playlists from others** wait, marked New (bright green, beside the
   name); the top bar counts them and opens What's on this device, and
   looking clears the count (`sharedSeen`). With **New playlists from other
@@ -385,7 +494,10 @@ Before 2.7.009 a silent server held the sync lock and sync simply stopped.
   (`syncReviewRows`, `syncDefaultChoice`, `syncApplyDependencies`,
   `syncApplyReview`). Automatic syncing waits while it's open. "Checking…"
   has Close at once and gives up after 90 s (`rvWithin`,
-  `RV_LOAD_LIMIT_MS`). [1.x · 1.4.145]
+  `RV_LOAD_LIMIT_MS`). Review changes and What's on this device show
+  their page at once, then wait up to 10 s for a sync round under way to
+  end (`rvAfterRound`; before 2.8.032 the wait came first, with nothing
+  shown: the timing audit's fix 8). [1.x · 1.4.145; 2.8 · 2.8.032]
 - Both switches, Keep syncing with the screen off, the sync log and the
   server's version are under a closed **More** in Settings → Shared
   library (`sharedMoreOpen`). On this device (Everything / Only what I
@@ -636,9 +748,12 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   never sent"]
 - **Joining fixes, Mirror, sharing by link, housekeeping** (talked through
   31 Oct 2026, nothing built). Order, when built: the first two, then
-  housekeeping, then an API key and a test page, then sharing by link on
+  housekeeping, then an API key and a test page (done 5 Dec 2026, out of
+  order: `drive-share-test.html` on `driveshare`; a link and the key read
+  and play a Drive library with nobody signed in), then sharing by link on
   Drive, then the droplet, then a Drive space overview.
-  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
+  "Sharing by link: the API key"]
   - **Joining:** from a library that's only the starter, remove it first;
     the chooser's first visit after joining gets a plain way out ("Nothing
     for now"); the join asks, before the first sync, *what comes here*
@@ -664,12 +779,13 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
     with the logs, backup keepers, and a daily Drive tidy by one device
     (tagged on the library's folder), other Drive libraries on the device
     included.
-- **The size check comes out of the start** and stays in Check library
-  (kr37, 20 Nov 2026: it "isn't sync-state aware"). `reconcileFileSizes`
-  set a Pixel's track sizes from the old files it still held while their
-  converted ones were coming, and the MacBook downloaded 23 recordings
-  again. Direction to explore: each stored recording records the revision
-  it is, in the record beside it, so "the same audio" is exact and the
+- **Each stored recording records the revision it is** (direction to
+  explore). The size check came out of the start in 2.8.013 and is only in
+  Check library, skipping tracks still on their way (kr37, 20 Nov 2026: it
+  "isn't sync-state aware"); at the start it had set a Pixel's track sizes
+  from the old files it still held while their converted ones were
+  coming, and the MacBook downloaded 23 recordings again. The direction:
+  each stored recording records the revision it is, in the record beside it, so "the same audio" is exact and the
   files still to fetch can't drift; old data with nothing recorded is
   taken as current when nothing is pending and the size agrees (no repair
   pass). [2.5 · 20 Nov, "The 8-second size check"]
@@ -696,14 +812,15 @@ Run the ones for what you changed (tests/README.md: most need sync.php
 served and a new library, `new-library.sh`).
 
 - The merge engine, in Node after `extract-engine.py`: tests/engine
-  (part-test, part2, rev-test, hist-test, keepers-test, brake-test).
+  (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
+  doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
   rejoin, copied, carry.
-- Partial and review: part, choose, rev.
+- Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent.
-- Transfers: pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
-  sendyield, relink, switchsend, bigfile.
+- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
+  sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.
 - What each version changed: changes, hist.

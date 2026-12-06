@@ -257,8 +257,16 @@ function makeSignal(){
   await p.screenshot({path: path.join(SHOTS, 'splitter-narrow.png')});
   dialogs.length = 0;
   await p.evaluate(()=> window.__splitter.cursor(5.5)); await p.focus('#spZoom'); await p.keyboard.press('m');
+  // Asked in 37 Player's own dialog (2.9.001): the desktop app's confirm()
+  // never waited for an answer (report 2026-12-06-042753-82e043).
   await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await sleep(300);
-  ok(dialogs.some(d=> /Leave the splitter/.test(d)) && !(await p.$('#splitPage')), 'Escape asks before leaving with marks, then closes');
+  const asked = await p.evaluate(()=> document.querySelector('.modal-backdrop.show .modal h3')?.textContent || '');
+  ok(/Leave the splitter/.test(asked) && !!(await p.$('#splitPage')), 'Escape asks before leaving with marks, in 37 Player\'s dialog: ' + asked);
+  await p.evaluate(()=> [...document.querySelectorAll('.modal button')].find(b=> b.textContent.trim() === 'Cancel').click()); await sleep(300);
+  ok(!!(await p.$('#splitPage')), 'Cancel keeps the splitter open');
+  await p.evaluate(()=> document.getElementById('spClose').click()); await sleep(300);
+  await p.evaluate(()=> [...document.querySelectorAll('.modal button')].find(b=> b.textContent.trim() === 'Discard').click()); await sleep(300);
+  ok(!(await p.$('#splitPage')) && !dialogs.length, 'Discard closes it, with no browser dialog');
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

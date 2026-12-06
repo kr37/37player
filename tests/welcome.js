@@ -1,6 +1,6 @@
 // The first run and the Heads-up (1.4.092). The first run asks only the
 // language (its Try it out / Install, 2.2.023, is setup.js's); ▶, Import / Export and the
-// display button glow until clicked. The first import brings the Heads-up,
+// display button glow until clicked, or for 24 hours at most (2.8.012). The first import brings the Heads-up,
 // with what applies on this device: Chrome (automatic backups, a shared
 // library), Firefox (Chrome or Edge, backing up by hand), Safari on an iPad
 // (the Home Screen first; "Are you sure?"; a quick job), Android (Install).
@@ -83,6 +83,22 @@ const libCount = p=> p.evaluate(()=> window.__dbg.getRoot().library.length);
   ok(big === 'firstGlow' || big === 'hidden', 'the big ▶ Play glows too, while ▶ does (' + big + ')');
   await p.evaluate(()=>{ window.__dbg.setMode('library'); }); await sleep(300);
   ok(await anim('tabLibrary') !== 'firstGlow' && await anim('btnImportExport') === 'firstGlow', 'in Library: the tab stops, Import / Export glows');
+  // 2.8.012: the glow ends 24 hours after the first run, pressed or not.
+  const since = await p.evaluate(()=> backupInfoForTest().glowSince || 0);
+  ok(since > Date.now() - 10 * 60000 && since <= Date.now(), 'the first run records when the glow started');
+  await p.evaluate(async()=>{ backupInfoForTest().glowSince = Date.now() - 23 * 3600000; await saveBackupInfoForTest(); });
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(800);
+  ok(await p.evaluate(()=> document.body.dataset.glow) === 'play import', 'after 23 hours: still glowing');
+  await p.evaluate(async()=>{ backupInfoForTest().glowSince = Date.now() - 25 * 3600000; await saveBackupInfoForTest(); });
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(800);
+  ok(!(await p.evaluate(()=> document.body.dataset.glow)) && (await p.evaluate(()=> backupInfoForTest().glow)).length === 0, 'after 24 hours: no glow, and none again: ' + await p.evaluate(()=> JSON.stringify(backupInfoForTest().glow)));
+  ok(await anim('btnImportExport') !== 'firstGlow', 'Import / Export no longer glows');
+  // A glow from before 2.8.012 (no start recorded): its 24 hours start now.
+  await p.evaluate(async()=>{ const b = backupInfoForTest(); b.glow = ['display']; delete b.glowSince; await saveBackupInfoForTest(); });
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(800);
+  ok(await p.evaluate(()=> document.body.dataset.glow) === 'display' && await p.evaluate(()=> Date.now() - backupInfoForTest().glowSince < 60000), 'an older glow without a start: glows on, its 24 hours starting now');
+  await p.evaluate(async()=>{ backupInfoForTest().glow = []; await saveBackupInfoForTest(); });
+  await p.reload({waitUntil: 'networkidle0'}); await sleep(800);
   // The first import: the Heads-up.
   await importOne(p); await sleep(800);
   m = await modal(p);

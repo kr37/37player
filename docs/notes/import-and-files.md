@@ -28,8 +28,10 @@ A change here can reach these; read the other file's part first.
   (`SYNC_MEANING_TRACK_SKIP`, and `meaning_track` in sync.php). A file
   waiting to be converted isn't sent (`convertSoon`); a damaged one is
   never sent (`audioLooksWrong`). Re-tagging a file gives it a new
-  revision, so it goes to the shared library again. The start's size check
-  (`reconcileFileSizes`) rewrites `fileSize`, which sync compares.
+  revision, so it goes to the shared library again. Check library's size
+  step rewrites `fileSize`, which sync compares. Sending and receiving
+  wait while any file picker is open (`pickFiles`, `pickerHeld`: the
+  "picker" hold, `sharedHoldSet`).
 - **Libraries** (libraries.md): Use in place, Copy and Move are an import
   (`desktopImportFolder`, `placeIntoLibrary`); a recording's readable name
   follows its details and its extension its content (`recordingExtFor`); a
@@ -74,8 +76,8 @@ A change here can reach these; read the other file's part first.
   (`playlistsFromMusicLibraryXml`) become playlists; so, if chosen, does
   each folder (`folderPlaylistPlans`, ordered by track number).
 - **Artwork:** a folder's cover image; the artwork pickers
-  (`editArtworkFile`, `bulkArtworkFile`) take `image/*` and the extensions
-  by name, since some pickers hide a .gif otherwise. [1.x · 1.4.166]
+  (`ARTWORK_ACCEPT`) take `image/*` and the extensions by name, since some
+  pickers hide a .gif otherwise. [1.x · 1.4.166]
 - **A .zip:** each track is a slice of the .zip (`readZipEntriesFromFile`);
   on WebKit it gets bytes of its own before it's stored (below).
 
@@ -106,10 +108,29 @@ A change here can reach these; read the other file's part first.
   asks Play it now (`openFilePlayer`: a player of its own, the library
   untouched) / Import / Play and import (`playAfterImport`). Not on iOS,
   iPadOS, Safari or Firefox. [1.x · 1.4.023; 2.6-2.7 · 2.6.000]
+- **Every file picker goes through `pickFiles`** (2.8.015): an `<input>`
+  made in code is put in the page's body, hidden, and kept there until it
+  answers or is cancelled, since WebKit could collect one that was only
+  held by its open picker and the choice went nowhere (kr37's MacBook
+  during a catch-up, 2 Dec). The three inputs in the page's own markup
+  (`importFile`, `bulkFolderInput`, `restoreFolderInput`) are passed in
+  and keep their own change handlers; the artwork pickers and Settings →
+  Backups' Check my backup files use `pickFiles`' own input, since a
+  dialog or a section redrawn every 4 s can replace theirs under an open
+  picker. A picker counts as closed on its answer, a cancel, the window's
+  focus coming back after it was lost, or a press in the page; with no
+  answer `PICKER_LATE_MS` after that, it's taken as cancelled
+  (`onNothing`), and a later answer still goes on (older WebKit has no
+  cancel event). Chrome's folder chooser and the desktop app's own
+  (`fs_root_choose…`) go through `pickerHeld`. While any is open, sending
+  and receiving wait (sync.md, "Holds by name"). Replace audio file
+  (`replaceLibraryTrackFile`) settles on Cancel too. [2.8 · 2.8.015]
 - **The log:** every import picker writes "import: the picker for …
-  opened", then how many files were chosen or that nothing was
-  (`importPickerOpen`, `importPickLog`); drops and pastes log how many
-  arrived. Counts only, never names. [2.6-2.7 · 2.7.039]
+  opened", then how many files were chosen or that nothing was (and why,
+  if it was taken as cancelled); the other pickers the same with
+  "picker:" (`pickFiles`, `pickLog`, `importPickLog`); drops and pastes
+  log how many arrived. Counts only, never names. [2.6-2.7 · 2.7.039;
+  2.8 · 2.8.015]
 
 ### Looking through, and the review
 
@@ -380,8 +401,13 @@ Settings → Library cleanup, in order:
   stand-in or failed loudness never replacing a real one; (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
-  Convert them now. It never touches names, artists, albums, artwork or
-  track numbers. The status names the stage, the track and the task;
+  Convert them now; (6) the size check (below); (7) a track marked with
+  artwork whose picture isn't here and isn't in the shared library gets
+  the one in its recording's tags, if its artwork was never changed since
+  its import (version 0; a changed one is counted, since the file may hold
+  the older picture), saved under a new version so a shared library sends
+  it (2.8.027). Otherwise it never touches names, artists, albums, artwork
+  or track numbers. The status names the stage, the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
   2.6-2.7 · 2.7.013]
@@ -408,11 +434,15 @@ Settings → Library cleanup, in order:
   they differ. It can be undone. A long file says it's being read
   (`replaceReadingFile`). Help 140, "Audio playback problems". [2.5 ·
   2.5.054]
-- **The start's size check** (`reconcileFileSizes`, 8 s after every start)
-  still overwrites each track's `fileSize` from the stored file; it's
-  agreed to come out of the start (below). Checks over every track ask the
-  store for a size (`storedAudioSize`) instead of reading the file.
-  [2.5 · 2.5.039]
+- **The size check** is Check library's sixth step: each track's
+  `fileSize` is set from its stored file where they differ, and the
+  summary says how many (`chkSized`). It skips a track whose recording is
+  still on its way, since the file here is then the old one. Until 2.8.013
+  it ran silently 8 s after every start (`reconcileFileSizes`); it came out
+  as agreed on 20 Nov 2026 (kr37's rule for repairs; desktop/AUDIT-timing.md,
+  2.11 e). Checks over every track ask the store for a size
+  (`storedAudioSize`) instead of reading the file. [2.5 · 2.5.039; 2.8 ·
+  2.8.013]
 
 ### The Splitter
 
@@ -562,7 +592,12 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   run them all the time"): a repair lives in Check library or Library
   cleanup, runs when asked, and says what it found. Check library never
   re-reads names or artwork from the files: edits are already written into
-  them, and re-reading would undo edits in formats with no writer.
+  them, and re-reading would undo edits in formats with no writer. One
+  exception (kr37, 3 Dec 2026, choosing it over reading every track
+  without artwork): artwork the library says is there, that no device can
+  supply and that was never changed since its import, is read from the
+  recording (step 7). kr37 sees Check library one day split into separate
+  checks, each with its own button.
   [2.5 · 20 Nov, "kr37's rule for repairs"; 1.x · 1.4.103]
 - **Edit Playlists' imports stay questionless** (kr37, 7 Nov 2026): every
   obstacle to making a playlist is removed there. [2.0-2.4 · 2.0.004]
@@ -585,8 +620,13 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   grouped by why** (his grouping: the ones waiting for a device are the
   ones he expects to delete). [2.5 · 2.5.053, 2.5.054]
 - **Import's pickers log what happened** (kr37, 29 Nov 2026: "being able
-  to log it is a help"). Not done: putting the Files picker in the page; it
-  guards only against something never seen. [2.6-2.7 · 2.7.039]
+  to log it is a help"). Putting the Files picker in the page was left
+  then, as a guard against something never seen [2.6-2.7 · 2.7.039]; it
+  was seen on 2 Dec (three reports from kr37's MacBook during a catch-up),
+  and every picker is in the page since 2.8.015, with sending and
+  receiving waiting while one is open (kr37, 2 Dec: "The page should be
+  responsive to the user, and background processes of syncing should
+  behave themselves"). [2.8 · 2.8.015]
 - **The looking-through has Stop and goes to the status bar** (kr37, 12
   Nov 2026). Not done (he wasn't sure it helps): Escape offering to go on
   with the files looked through so far. [2.0-2.4 · 2.2.037]
@@ -602,9 +642,8 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
 
 ## Agreed, not built
 
-- **The size check out of the start,** into Check library, skipping tracks
-  whose new file hasn't arrived (agreed 20 Nov 2026); and the direction
-  behind it, each stored recording recording the revision it is (sync.md,
+- **Each stored recording records the revision it is** (the direction
+  behind taking the size check out of the start, 20 Nov 2026; sync.md,
   libraries.md). [2.5 · 20 Nov, "The 8-second size check"]
 - **Deleting a track stops the work on it** (its upload, its conversion,
   its waveform; kr37, 17 Nov 2026): between pieces, check the track still
@@ -636,7 +675,7 @@ Run the ones for what you changed (tests/README.md). With the converter in
 `tests/www/ffmpeg` (made by `make-fixtures.sh`), imported WAVs are
 converted: a test that needs one kept sets `when: 'untouched'`.
 
-- Import: dropfolder, folderpl, analyzebar, importlog, stopimport, samefile,
+- Import: dropfolder, folderpl, analyzebar, importlog, pickerhold, stopimport, samefile,
   openwith, dialogq, plmiss.
 - Tags: id3read, tagdisk, webkitstore.
 - What a file is: extfix, typedpath, playablehere.

@@ -4,6 +4,9 @@ Everything that's open, in one place. A session reads this whole at its
 start, to see whether its task touches something already asked for. kr37
 edits it whenever he likes; a line he moves or numbers stays as he put it.
 
+**The current copy is the one on `dev`** (kr37, 2 Dec 2026: "dev is the
+only one that can be definitive"). `main`'s is as of the last merge.
+
 - One line each: what it is, who asked and when, and in brackets where the
   detail is. `[2.5 · 17 Nov]` means docs/history/2.5.md, the entry of that
   date (search for the words). `[list 11 Nov]` is desktop/TODO-2026-11-11.md.
@@ -15,7 +18,7 @@ edits it whenever he likes; a line he moves or numbers stays as he put it.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (30 Nov 2026, night)
+## Right now (2 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -23,43 +26,76 @@ when it finishes, and brings the rest up to date.
 
 - **Released:** pull request #48, 2.8.000–2.8.011. Pull request #49 (the
   notes restructured, docs/PLAN-notes.md; no change to the page) merged
-  30 Nov. `main` and `dev` are level; `desktop` has `main` merged (shell
-  2.8.0), and the shell's own log is in docs/history/shell.md there.
-- **Builds:** 96m (app 2.8.0, page 2.8.011) and 95d are on the Releases
-  page. The home page still offers 93m (2.7.033).
-- **In progress:** nothing.
-- **Branches not merged:** `timing-audit` (desktop/AUDIT-timing.md, the
-  report, for kr37's review; no code), `wifitest` (the Wi-Fi share test
-  page, and the design so far in that branch's NOTES.md), `chat` and
+  30 Nov. `main` and `dev` were level until 2.8.012 (below); `desktop`
+  has `main` merged (shell 2.8.0) and shell 2.8.1 (3 Dec) of its own; the
+  shell's own log is in docs/history/shell.md there.
+- **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
+  2.8.018; 3 Dec) and 98d (app 2.9.0, page 2.9.000; 5 Dec) are on the
+  Releases page, and shell 2.9.1's d build was started 5 Dec; 37player.com's home page
+  offers 96m (kr37, 1 Dec).
+- **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
+  fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
+  2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
+  the app's writes take (3 Dec); 2.8.018, the status bar's Stop at the
+  right; 2.8.019, ⏭ to a track still on its way, a pressed track first,
+  a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
+  fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
+  the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
+  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec);
+  2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec);
+  2.8.033, a start that can't get past a library has a way out (4 Dec);
+  2.9.000, Print in the desktop app (5 Dec; with shell 2.9.0 on `desktop`);
+  2.9.001, Copy fills in recordings still to come, the Splitter asks in its
+  own dialog (5 Dec; with shell 2.9.1 on `desktop`, `alert()` shows in the
+  app); 2.9.002, a recording that's here isn't "not on this device", and
+  plays at once (5 Dec); 2.9.003, Copy leaves version marks behind, and the
+  status bar says how much is left to send (5 Dec); all in pull request
+  #50 (opened 5 Dec), waiting for kr37 to merge.
+- **Branches not merged:** `wifitest` (the Wi-Fi share test
+  page, and the design so far in that branch's NOTES.md), `driveshare`
+  (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (kr37, 30 Nov).
+- **No other conversation is working** (5 Dec).
 
 ## Next
 
 Agreed work. kr37 orders and numbers these.
 
-- The page's background work, as a whole: about a dozen repeating timers
-  (kr37, 26 Nov, after the audit). The report is on `timing-audit`; the
-  redraws came first and are done (desktop/PLAN-redraws.md).
-  [2.6-2.7 · 26 Nov, "the page's background work"]
-- The size check 8 s after every start (`reconcileFileSizes`) comes out of
-  the start and stays in Check library (agreed 20 Nov, kr37's rule for
-  repairs). It still runs at the start in 2.8.011.
-  [2.5 · 20 Nov, "The 8-second size check"; docs/notes/sync.md]
+- The page's background work, as a whole (kr37, 26 Nov, after the audit;
+  audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
+  all agreed by kr37 on 1 Dec (its "Decisions"), is
+  desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
+  (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
+  7 (2.8.031), 8 (2.8.032), 4 Dec. **Still to build, in its order,** one
+  version each: the careful ones, 9 (a sync round ends early) and 10 (the
+  start watchdog), after 3 has brought numbers from his devices (a few
+  days' use, then a report from the iPad and the MacBook); 11 to 15.
+  `tests/timing/run.sh` before and after. The redraws came first and are
+  done (desktop/PLAN-redraws.md).
+  [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
+  timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
 
-- **Put build 96m on the home page:** Actions → "Desktop app on the home
-  page" → build 96m. Until then the main-channel app plays MP3s as before.
-- To try, Chrome: Find a library folder… on a folder whose library has the
-  same ID as the browser's first library, when that one has tracks. It
-  should refuse and change nothing. [list 11 Nov; docs/notes/libraries.md]
+- To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
+  A folder, choosing a library's folder, now says "That's a library's own
+  folder…". Then Copy to another library into the Drive library again: it
+  says how many were given their audio or artwork from here, and the Drive
+  library's sync log says they weren't downloaded. [2.9 · 2.9.001]
+
+- To try, after a few days of use (2.8.029): send feedback from the iPad
+  and the MacBook with the playback log; lines starting "a press of" or
+  "the page was busy" are the numbers the audit's fixes 9 and 10 wait
+  for. None at all is a result too. [2.8 · 2.8.029]
+
+- To try, Safari (2.8.027): Settings → Library cleanup → Check library.
+  Its summary says "Artwork read again from the recordings: 188" or so;
+  the next sync sends them, "sending 188 files" stops, and the MacBook's
+  Drive library gets the pictures. [2.8 · 2.8.026, 2.8.027]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
   [2.5 · 2.5.051]
-- To try, a Mac: after a start, the playback log says "Web Audio running"
-  before any click. [2.6-2.7 · 2.6.009]
 - To try, a Mac or iPad: a playlist with one track twice and a short
   silence between, played with the window hidden.
   [2.5 · 2.5.055, "WebKit and Firefox runs"]
@@ -80,6 +116,17 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
+  4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
+  cleared about 14 GB while playing and transferring, and a switch to a
+  library kept in a folder on the phone, every start waited forever at
+  the folder check. Ways out built in 2.8.033 (fixes 2–4). Still to do:
+  1. Apply with ~2000 tracks cleared: what it does, and keeping it from
+     swamping storage while playing and transferring. [docs/notes/sync.md;
+     2.8 · 2.8.033]
+- tests/choose.js's "and they came just after" (waveforms after a Choose)
+  failed in the session of 5 Dec with and without 2.9.002. To look at.
+  [2.9 · 2.9.002]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
@@ -107,6 +154,10 @@ Agreed work. kr37 orders and numbers these.
   the library is gone from Drive (or in its trash), and offer Leave. Report
   2026-10-31-223227; still so in 2.8.011. [1.x · 1.4.148;
   docs/notes/google-drive.md]
+- "Tick" wording still in two strings: What's on this device's
+  `chooseIntroAll` ("Untick anything you'd rather keep off it") and the
+  join's `joinPartialHint` ("Unticked, …"), against the rule in NOTES.md.
+  Found 4 Dec. [docs/notes/screens.md]
 - A stale comment above `GDRIVE_API`: "Sign-in is Google's code flow in a
   popup"; it has been a redirect through token.php since 1.4.009 (and in
   the person's browser in the desktop app). Found 30 Nov.
@@ -179,8 +230,9 @@ Agreed work. kr37 orders and numbers these.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
   [2.5 · 15 Nov; docs/notes/desktop-app.md]
-- wry: when a wry release has pull request #1856, `desktop/vendor/wry` and
-  the `[patch.crates-io]` entry go (kr37 commented on wry's issue #1822 on
+- wry: when a wry release has pull request #1856, the picker as a sheet
+  and big body reads (shell 2.8.1), `desktop/vendor/wry` and the
+  `[patch.crates-io]` entry go (kr37 commented on wry's issue #1822 on
   21 Nov). [2.5 · 20 Nov, "Upstream"; docs/notes/desktop-app.md]
 
 ## Big features
@@ -191,10 +243,12 @@ Agreed work. kr37 orders and numbers these.
   far are on `wifitest`. [2.5 · 20 Nov, "Idea: personal libraries without
   cloud storage"; desktop/PLAN-protections.md, "Later"]
 - **Sharing by link, Borrow, Mirror, and one home for periodic work.**
-  Designed 31 Oct, nothing built: two joining fixes, "Receive updates
-  only" renamed Mirror, static .37share links, the Shares screen,
-  housekeeping. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…";
-  docs/notes/sync.md]
+  Designed 31 Oct: two joining fixes, "Receive updates only" renamed
+  Mirror, static .37share links, the Shares screen, housekeeping. kr37,
+  5 Dec: a link opening a "Try out" tab filled with it, and/or brought
+  into the taker's library. Done: the API key and a test page
+  (`driveshare`). [1.x · 31 Oct, "Planned…"; 2.9 · 5 Dec, "Sharing by
+  link: the API key"; docs/notes/sync.md]
 - **Use in place in Chrome and Edge.** Agreed 14 Nov, not built; to check
   on real machines first. [2.5 · 14 Nov; docs/notes/libraries.md]
 - **Stitch,** the opposite of the Splitter. kr37, 17 Nov. [2.5 · 17 Nov]
