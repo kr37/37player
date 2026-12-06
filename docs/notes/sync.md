@@ -742,9 +742,12 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   never sent"]
 - **Joining fixes, Mirror, sharing by link, housekeeping** (talked through
   31 Oct 2026, nothing built). Order, when built: the first two, then
-  housekeeping, then an API key and a test page, then sharing by link on
+  housekeeping, then an API key and a test page (done 5 Dec 2026, out of
+  order: `drive-share-test.html` on `driveshare`; a link and the key read
+  and play a Drive library with nobody signed in), then sharing by link on
   Drive, then the droplet, then a Drive space overview.
-  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
+  "Sharing by link: the API key"]
   - **Joining:** from a library that's only the starter, remove it first;
     the chooser's first visit after joining gets a plain way out ("Nothing
     for now"); the join asks, before the first sync, *what comes here*

@@ -412,9 +412,14 @@ wrong"; 2.8 · 2.8.006]
   housekeeping, is in sync.md). Drive's parts: an **Offerings** folder in
   the library's folder holds the shares; each file a share uses gets
   "anyone with the link" one by one (never the folder), read with the
-  app's API key so a taker needs no Google account (needs the Picker API
-  enabled again and an API key restricted to 37player.com); Drive can't
-  expire such a permission, so housekeeping does. Free up space and the
+  app's API key so a taker needs no Google account; Drive can't expire
+  such a permission, so housekeeping does. The key exists (5 Dec 2026,
+  restricted to the Drive API and to 37player.com and test.37player.com;
+  in `drive-share-test.html` on `driveshare`), and the test page showed a
+  link and the key enough to read a library, play and show artwork in
+  Safari with nobody signed in. Found there: `appProperties` aren't
+  visible to the key (a share carries what it needs in its own file), and
+  Safari can't read `Content-Range` from Google's Range answers. Free up space and the
   tidy keep what a current share lists. Housekeeping's **Drive tidy**,
   daily, by one device that sends changes, marked by a tag on the
   library's folder, this device's other two-way Drive libraries included.
@@ -422,7 +427,8 @@ wrong"; 2.8 · 2.8.006]
   than one Drive library): each one's space, Free up space and Delete from
   Drive; "Google Drive is full" points there; deleting a device's last
   copy of a Drive library offers to delete it from Drive too.
-  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
+  "Sharing by link: the API key"]
 - **A full Drive keeps small changes flowing** when only big files can't
   go (the plan's part 3, after the tidy and the space line).
   [1.x · 30 Oct; 1.x · 1.4.140]

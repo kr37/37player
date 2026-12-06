@@ -50,7 +50,8 @@ when it finishes, and brings the rest up to date.
   app); 2.9.002, a recording that's here isn't "not on this device", and
   plays at once (5 Dec); no pull request opened yet.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
-  page, and the design so far in that branch's NOTES.md), `chat` and
+  page, and the design so far in that branch's NOTES.md), `driveshare`
+  (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
 - **No other conversation is working** (5 Dec).
 
@@ -244,10 +245,12 @@ Agreed work. kr37 orders and numbers these.
   far are on `wifitest`. [2.5 · 20 Nov, "Idea: personal libraries without
   cloud storage"; desktop/PLAN-protections.md, "Later"]
 - **Sharing by link, Borrow, Mirror, and one home for periodic work.**
-  Designed 31 Oct, nothing built: two joining fixes, "Receive updates
-  only" renamed Mirror, static .37share links, the Shares screen,
-  housekeeping. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…";
-  docs/notes/sync.md]
+  Designed 31 Oct: two joining fixes, "Receive updates only" renamed
+  Mirror, static .37share links, the Shares screen, housekeeping. kr37,
+  5 Dec: a link opening a "Try out" tab filled with it, and/or brought
+  into the taker's library. Done: the API key and a test page
+  (`driveshare`). [1.x · 31 Oct, "Planned…"; 2.9 · 5 Dec, "Sharing by
+  link: the API key"; docs/notes/sync.md]
 - **Use in place in Chrome and Edge.** Agreed 14 Nov, not built; to check
   on real machines first. [2.5 · 14 Nov; docs/notes/libraries.md]
 - **Stitch,** the opposite of the Splitter. kr37, 17 Nov. [2.5 · 17 Nov]

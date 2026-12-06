@@ -409,6 +409,10 @@ of them touches a 37 Player library.
   page"; playback.md]
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
   was put aside. [1.x · 1 Nov, "pCloud"]
+- `drive-share-test.html` (branch `driveshare`, not merged; kr37 copies it
+  to test.37player.com): a Drive folder or file shared by link, read and
+  played with 37 Player's API key and nobody signed in (5 Dec 2026).
+  [2.9 · 5 Dec, "Sharing by link: the API key"; google-drive.md]
 
 ### What has been tried on real devices
 
