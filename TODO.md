@@ -71,11 +71,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To do: `feedback.php` of 2.8.030 (it answers once a report is kept, then
-  mails and files it) on 37player.com, which comes with merging `dev` into
-  `main`: the desktop app always sends there. test.37player.com has it
-  already (the Heruka iPad's send there took 0.2 s, 5 Dec). The page works
-  with the old one too. [2.8 · 2.8.030]
 - To try, after a few days of use (2.8.029): send feedback from the iPad
   and the MacBook with the playback log; lines starting "a press of" or
   "the page was busy" are the numbers the audit's fixes 9 and 10 wait
