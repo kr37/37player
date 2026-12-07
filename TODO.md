@@ -107,6 +107,13 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
+- Editing the playing track cuts it short (Heruka KMC's iPad, 6 Dec,
+  report 2026-12-07-035308): a new picture (or name, artist, album,
+  track number) is written into the recording at once, and in WebKit's
+  browser storage the player's old file goes with it, so the track ended
+  3 s later at 0:42. Proposed: the details save at once; writing them
+  into the file waits until that track isn't playing. kr37: only if
+  simple. [2.9; docs/notes/import-and-files.md, "Tags"]
 - tests/clocklead.js gives no result in the full run of 6 Dec (after #50):
   the clock is never held, so it fails reading the samples (line 38). The
   same with page 2.8.011, so not #50; likely the session's audio timing.

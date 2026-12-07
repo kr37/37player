@@ -919,8 +919,12 @@ Chrome), covering 4 to 6 Dec:
 The MacBook's lines come while receiving (5 Dec) and with nothing under
 way just after waking (6 Dec). A flat band of 1.0 to 1.3 s with nothing
 under way looks more like macOS slowing the window's timer (behind
-another window, App Nap) than the page's work. Not settled: kr37 to try
-the app idle at the front, then covered, a report after each.
+another window, App Nap) than the page's work. kr37's two tests the
+same evening, while sending: covered by another window, the page counts
+as off screen and the watch stops (report 2026-12-07-032100); at the
+front for 25 minutes, one line of 1.0 s (2026-12-07-035548). So the
+page's own work hardly shows. Not yet tried: visible, with another app
+in front, which is likely where the earlier lines came from.
 
 So on these devices a sync round isn't holding up presses. Fix 9's case
 is now quiet when idle, and older hardware (IKRC's old MacBook); whether
