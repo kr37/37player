@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.009">
+<meta name="app-version" content="2.9.010">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52963,8 +52963,8 @@ async function sharedPutUp(cfg, wb){
    a file deleted from the folder, storage cleared, which doesn't change
    the library), Drive's settling of two saves; and at the end, the status
    ("Last synced"), "In sync" (sharedSyncedFp, as a full round with nothing
-   new left it), the "checked: nothing new" line, receiving and sending
-   (how a failed upload is tried again). */
+   new left it), the "checked: nothing new" line, receiving, and sending
+   when it's wanted (2.9.010, sharedSendWanted). */
 let sharedRoundLeft = null; // {key, version, how, hash}: what the last round that finished left
 function sharedHowKey(cfg){ return JSON.stringify([!!cfg.partial, !!cfg.receiveOnly, !!cfg.autoNew, cfg.deviceName || "", cfg.deleteEverywhere || [], cfg.purgeFromPlaylists || []]); }
 // The library's hash as the save takes it: the last saved one; made now
@@ -52990,9 +52990,35 @@ async function sharedEndEarly(cfg, remote){
   if(cfg.receiveOnly) sharedNoteCovered();
   if(cfg.libraryName !== remote.name && remote.name){ cfg.libraryName = remote.name; saveState(); }
   sharedDownloadPending(cfg); // in the background
-  if(!cfg.receiveOnly) sharedUploadInBackground(cfg);
+  if(!cfg.receiveOnly && sharedSendWanted()) sharedUploadInBackground(cfg); // (2.9.010, below)
 }
 let sharedEndedEarly = 0; // rounds that ended early this session (tests)
+/* ---- The sending pass, after a round that ends early, only when wanted
+   (2.9.010) ----
+   It read the base and asked for the shared library's whole list of files
+   at every round (on Google Drive a listing of each folder, several
+   requests for a big library), and compared every track, even when all
+   had gone up long before (kr37, 7 Dec 2026: "This seems just logical?
+   We're not leaving out some scenario?"). A full round still starts it.
+   After a round that ends early it runs when:
+   - this library isn't counted as all in the shared library ("In sync",
+     sharedCoversLibrary, kept in storage): anything here not sent yet, a
+     recording received (which moves storageRev), files that can't be read
+     here, too big or waiting to be converted all keep it so, and the pass
+     is what counts it again;
+   - the last pass failed or stopped (sharedSendLookedAt = 0);
+   - an hour has passed since a pass last went through the list to the
+     end (SHARED_SEND_LOOK_MS): what only the shared library's own list
+     can show, a file gone from it (deleted by hand on Drive, the droplet
+     restored from a backup), is sent again within the hour. A start and
+     Sync now are full rounds, so they look too.
+   Another window of the library goes by its own "In sync" and its own
+   passes, so it runs the pass whenever it hasn't counted the library
+   itself. New recordings, conversions, waveforms and artwork change the
+   library, so their round is a full one. */
+const SHARED_SEND_LOOK_MS = 60 * 60 * 1000;
+let sharedSendLookedAt = 0; // when a sending pass last went through the shared library's list to the end
+function sharedSendWanted(){ return !sharedCoversLibrary() || !sharedSendLookedAt || Date.now() - sharedSendLookedAt >= SHARED_SEND_LOOK_MS; }
 async function sharedSyncOnce(opts){
   const cfg = sharedConfig();
   if(!cfg || libraryUnreadable) return;
@@ -53541,6 +53567,7 @@ async function sharedUploadFiles(cfg, doc){
   sharedUnreadable = unreadable;
   if(artNotHere.length && !stop) await sharedNoteArtNotHere(artNotHere, has, doc).catch(err=> console.warn("Artwork not here:", err));
   if(failed) throw failed;
+  if(!stop) sharedSendLookedAt = Date.now(); // gone through to the end (2.9.010)
   if(sharedStatus.transfer && sharedStatus.transfer.kind === "up") sharedSetStatus({transfer: null});
 }
 // Sends, in the background, the audio and artwork of the last synced library
@@ -53624,6 +53651,7 @@ async function sharedUploadInBackgroundHere(cfg){
   }catch(err){
     console.warn("Shared library upload paused:", err);
     if(err && err.driveFull){ sharedDriveFullAt = Date.now(); sharedDriveFullSaid = false; sharedSetStatus({state: "error", message: sharedFailText(err)}); }
+    sharedSendLookedAt = 0; // (the next round sends again, even one that ends early: 2.9.010)
     sharedLog("sending stopped: " + (err && err.message || err));
   }
   finally{

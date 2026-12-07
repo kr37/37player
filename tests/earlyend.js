@@ -6,7 +6,8 @@
 // What never ends early: a change here (even one the backup's fingerprint
 // leaves out, such as loudness), a change there, Sync now, the base moved
 // (as Drive's settling does), the brake's "put them back", an edit saved
-// while a round was finishing.
+// while a round was finishing. The sending pass after a round that ends
+// early only when wanted (2.9.010).
 //   node earlyend.js <code>
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -21,6 +22,7 @@ async function device(b, name){
   p.on('dialog', d=> d.dismiss());
   p.reqs = [];
   p.on('response', r=>{ const u = r.url(); if(/sync\.php/.test(u) && /op=state/.test(u) && !/[?&]version=/.test(u) && r.request().method() !== 'OPTIONS') p.reqs.push(r.request().method() + ' ' + r.status()); });
+  p.lists = 0; p.on('request', r=>{ if(/sync\.php/.test(r.url()) && /op=list(&|$)/.test(r.url()) && r.method() === 'GET') p.lists++; });
   await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
   for(const x of ['^English$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
@@ -156,6 +158,30 @@ const findPl = (r, id)=>{ const f = a=>{ for(const n of a){ if(n.id === id) retu
   await round(B);
   const nm9 = await B.evaluate(()=> window.__dbg.getRoot().tree[0].name);
   ok(nm9 === 'Edited while it finished', 'and it arrives (' + nm9 + ')');
+
+  // 10. The sending pass after a round that ends early runs only when
+  // wanted (2.9.010): not In sync, the last pass failed, or an hour since
+  // the shared library's files were last looked at, which is how a file
+  // gone from it is sent again.
+  await settle(A);
+  for(let i = 0; i < 60 && !(await A.evaluate(()=> window.__share.covered())); i++) await sleep(250);
+  const listsIn = async (p)=>{ p.lists = 0; const rr = await round(p); await sleep(2000); await waitIdle(p); return {early: rr.early, lists: p.lists}; };
+  let L = await listsIn(A);
+  ok(await A.evaluate(()=> window.__share.covered()) && L.early && L.lists === 0, 'In sync, looked at within the hour: a round that ends early doesn\'t list the shared library\'s files (' + JSON.stringify(L) + ')');
+  const libDir = path.join(__dirname, 'syncdata', CODE.split(' ')[0], 'audio');
+  const gone = fs.readdirSync(libDir).find(f=> f.startsWith(ids.y + '.'));
+  fs.unlinkSync(path.join(libDir, gone));
+  L = await listsIn(A);
+  ok(L.lists === 0 && !fs.existsSync(path.join(libDir, gone)), 'a recording gone from the shared library: not looked for within the hour (' + JSON.stringify(L) + ')');
+  await A.evaluate(()=> window.__early.sendAgo(61 * 60 * 1000));
+  L = await listsIn(A);
+  let sentBack = false; for(let i = 0; i < 40 && !(sentBack = fs.existsSync(path.join(libDir, gone))); i++) await sleep(250);
+  ok(L.early && L.lists >= 1 && sentBack, 'an hour on, the round that ends early looks, and sends it again (' + JSON.stringify(L) + ', back ' + sentBack + ')');
+  L = await listsIn(A);
+  ok(L.lists === 0, 'then not again for the hour (' + JSON.stringify(L) + ')');
+  await A.evaluate(()=> window.__early.uncover());
+  L = await listsIn(A);
+  ok(L.early && L.lists >= 1, 'not counted as In sync: the pass runs (' + JSON.stringify(L) + ')');
 
   console.log(fails ? fails+' FAILED' : 'ALL OK'); await b.close();
 })().catch(e=>{ console.error(e); process.exit(1); });

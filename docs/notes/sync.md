@@ -161,7 +161,8 @@ A change here can reach these; read the other file's part first.
   round with nothing new did), the "checked: nothing new" line (counted on
   one line, 2.9.008), the repair of a recording gone from this device
   (`sharedQueueAbsentAudio`, reading the base only if one is still to be
-  listed), receiving and sending. What runs first runs whatever the answer
+  listed), receiving, and sending only when wanted (below). What runs
+  first runs whatever the answer
   (another window's fetches, the stored recordings, Drive's settling).
   Never early: Sync now, `useShared`, the brake held or its "put them
   back", no base (joining), Review changes mode (its own branch), and the
@@ -169,6 +170,14 @@ A change here can reach these; read the other file's part first.
   saved (`saveState`) to count: it's compared with the save's own hash
   (`sharedLibraryHashNow`: `lastLibraryHash`, made afresh while a save
   waits or fails).
+- **The sending pass after a round that ends early** (2.9.010,
+  `sharedSendWanted`): only when the library isn't counted as all in the
+  shared library ("In sync"), the last pass failed or stopped, or an hour
+  has passed since a pass last went through the shared library's list to
+  the end (`SHARED_SEND_LOOK_MS`, `sharedSendLookedAt`). The hour is for
+  what only that list shows: a file gone from the shared library (deleted
+  by hand on Drive, the droplet restored from a backup) is sent again
+  within it. A full round, so a start and Sync now, always sends.
 - **Details first, recordings after:** the version is saved before its
   recordings are sent, so every device sees the change at once and fetches
   each file as soon as it's there. A device that wants a file not sent yet
@@ -602,6 +611,8 @@ backup button reads **In sync** and nothing asks for a backup
 `sharedSyncedFp`, confirmed by `sharedNoteCovered` once the uploads finish;
 meanwhile "Syncing…", `sharedAboutToCover`). The upload pass says in the
 log why the library isn't counted yet, once each time the reason changes.
+Until it's counted, every round sends, early ones too (2.9.010): the pass
+is what counts it.
 Not covered for 3 days (`noteSyncPending`, `SYNC_STUCK_AFTER_MS`): **Sync
 isn't finishing** in red, and a dialog once a day (`openSyncStuckDialog`).
 [1.x · 1.4.004, 1.4.092; 2.0-2.4 · 2.2.009]

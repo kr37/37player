@@ -34,18 +34,19 @@ when it finishes, and brings the rest up to date.
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
   offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
   get Print and the page's messages.
-- **On `dev`, not yet in `main`:** "Cleanup 9g", the timing audit's
-  fixes 9 (2.9.005, a sync round that finds nothing new ends early) and
-  10 (2.9.006, the start's watchdog), 6 Dec, for kr37 to try; a full
-  test run suggested before the pull request.
+- **On `dev`, not yet in `main`:** "Cleanup 9g", for kr37 to try: the
+  timing audit's fixes 9 (2.9.005, a sync round that finds nothing new
+  ends early) and 10 (2.9.006, the start's watchdog), 6 Dec; then 7 Dec
+  2.9.007 (a recording received during a round isn't fetched twice),
+  2.9.008 (quiet rounds on one counted log line), 2.9.009 (Drive's
+  settling reads the base only when marked), 2.9.010 (sending after a
+  round that ends early only when wanted). A full test run suggested
+  before the pull request.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** "Cleanup 9g", after fix 9 (kr37, 7 Dec): recordings
-  listed twice, the "checked: nothing new" line counted, Drive's settling
-  marker, the sending pass only when needed; on `dev`, 2.9.007–2.9.010.
-  Touches sync (docs/notes/sync.md, google-drive.md).
+- **No other conversation is working** (7 Dec).
 
 ## Next
 
@@ -105,6 +106,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- The desktop app's start watch counts time its window is hidden: a new
+  page the system holds while hidden can say nothing, and is set aside
+  after a minute (`START_QUIET_MS`, `watch_page`, pages.rs on `desktop`).
+  The shell to pause both clocks while its window is hidden or minimized,
+  as the browser's watchdog does since 2.9.006; a shell change and a d
+  build. kr37, 7 Dec: go ahead, in a fresh conversation. [2.9 · 2.9.006]
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a
