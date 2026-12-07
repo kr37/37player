@@ -105,9 +105,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- The absent-recordings repair lists again recordings that arrived during
-  the round, and they're downloaded twice (about 0.8 GB on the MacBook,
-  5 Dec). Found 7 Dec. [2.9 · 7 Dec, "The absent-recordings repair"]
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a

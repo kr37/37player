@@ -317,7 +317,10 @@ Comparing each with the base says who changed what.
   (`sharedFindAbsentAudio`; queued at once when joining, at Sync now and
   when What's on this device is applied, otherwise once absent two rounds
   running, since an import stores the recording a moment after the
-  track). A press on a track with no recording here that isn't listed yet
+  track; the stored recordings are looked at again just before, so one
+  received during the round isn't listed again, 2.9.007). It sees the
+  recordings' records, not their files: a recording moved out of a
+  folder library's `music/` keeps its record and isn't noticed here. A press on a track with no recording here that isn't listed yet
   lists it and fetches it (`sharedTrackComing`), if the version last
   synced has the same recording. Bringing a version here
   (`sharedApplyDoc`) first takes off that list whatever has arrived since

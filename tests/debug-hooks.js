@@ -259,6 +259,7 @@ window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSh
 window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
 // A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
 window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
+  findAbsent: ()=> sharedFindAbsentAudio(), queueAbsent: (doc, sure)=> sharedQueueAbsentAudio(doc, sure), pend: ()=> sharedLoadPending(), savePend: ()=> sharedSavePending(), get: (st, k)=> idbGet(st, k),
   base: ()=> sharedLoadBase(), setBase: (v)=> sharedSaveBase(v), brakeKeep: (on)=>{ sharedBrakeKeep = on ? {tracks: new Set(), nodes: new Set()} : null; },
   log: ()=> sharedLogLines.slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
   // the base saved slowly at a round's end, so an edit can come meanwhile

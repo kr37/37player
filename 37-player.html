@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.006">
+<meta name="app-version" content="2.9.007">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -53601,18 +53601,30 @@ async function sharedFindAbsentAudio(){
 // once when joining or on Sync now (sure).
 // doc may be a function that gives it: a round that ends early (2.9.005)
 // reads the base only when a track here is still to be put on the list.
+// The absent list is the round's start's, and a round that saves a version
+// takes seconds, while the receiving pass stores recordings and takes them
+// off the list to fetch: such a one looked absent and unlisted, was listed
+// again and downloaded twice (2.9.007; the reports of 16 Nov to 6 Dec, the
+// MacBook's Drive library about 0.8 GB on 5 Dec; 2.8.021 closed the same
+// gap in sharedApplyDoc). So the ones to list are taken first, then the
+// stored recordings are looked at again: one taken off the list by its
+// arrival was stored before it was taken off, so it's found.
 async function sharedQueueAbsentAudio(doc, sure){
   if(!sharedAudioAbsent.size || !doc) return;
   const pending = await sharedLoadPending();
-  if(typeof doc === "function"){
-    if(![...sharedAudioAbsent].some(id=> pending.audio[id] === undefined && (sure || sharedAudioAbsentBefore.has(id)))) return;
-    doc = await doc();
-  }
+  const ids = [...sharedAudioAbsent].filter(id=> pending.audio[id] === undefined && (sure || sharedAudioAbsentBefore.has(id)));
+  if(!ids.length) return;
+  try{
+    const have = new Set(await storedAudioIds());
+    ids.forEach(id=>{ if(have.has(id)) sharedAudioAbsent.delete(id); });
+  }catch(err){ return; } // looked at again next round
+  const want = new Set(ids.filter(id=> sharedAudioAbsent.has(id)));
+  if(!want.size) return;
+  if(typeof doc === "function") doc = await doc();
   if(!doc || !doc.tracks) return;
   let n = 0;
   doc.tracks.forEach(dt=>{
-    if(!sharedAudioAbsent.has(dt.id) || pending.audio[dt.id] !== undefined) return;
-    if(!sure && !sharedAudioAbsentBefore.has(dt.id)) return;
+    if(!want.has(dt.id) || pending.audio[dt.id] !== undefined) return;
     const lt = findLibraryTrack(dt.id);
     if(!lt || sharedRev(lt.audioRev) !== sharedRev(dt.audioRev)) return;
     pending.audio[dt.id] = sharedRev(dt.audioRev); n++;
