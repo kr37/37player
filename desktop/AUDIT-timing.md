@@ -317,6 +317,41 @@ s.
   does besides merging has to be listed first and kept: files queued whose
   audio isn't here, uploads started, Drive's settling of two saves, the
   brake's state.
+- **Gone through again (6 Dec, "Cleanup 9f"), before it's built:**
+  - **"Nothing changed here" can't be `sharedSyncedFp`.** It is
+    `libraryFingerprint()`, made for the backup reminder: names, artists,
+    albums, track numbers, file name, size, artwork yes or no, length, the
+    tree. A sync carries more (`syncTrackForDoc`, the policy, the keepers):
+    a new picture for a track that had one, a replaced recording of the
+    same size (`audioRev`), loudness, `fileTags`, `formatPolicy`,
+    `backupKeepers`. With it, such a change would wait unsent until
+    something else changed. Use the save's own hash of the whole library
+    (`lastLibraryHash`, `libraryHashOf`), which costs nothing more; a
+    waveform made here then counts as a change, which only means a full
+    round.
+  - **The list of stored recordings is a repair, not a step of the
+    merge.** `sharedFindAbsentAudio` notes tracks with no recording here;
+    one still missing at the next round is put on the list to fetch
+    (`sharedQueueAbsentAudio`). That catches a recording gone from the
+    device itself (a file deleted from the folder, storage cleared), which
+    doesn't change the library. Keep it in a round that ends early, or run
+    it less often (at the start, on screen again, Sync now, every few
+    rounds).
+  - **Run first, whatever the answer:** `sharedRefreshPending` (another
+    window's fetches) and `sharedDriveSettleBase`. On Drive "not modified"
+    goes by the version's number, so two devices that saved the same
+    number get it, and only the settling notices; if it changes the base,
+    the round goes on in full.
+  - **Never ends early:** Sync now (`opts.force`), `opts.useShared`, the
+    brake's "put them back" (`sharedBrakeKeep`), no base yet (joining),
+    Review changes mode (its own branch, left as it is).
+  - **Still done at the end of one that does:** the status
+    (`lastSyncAt`, "Last synced"), `sharedDownloadPending` and
+    `sharedUploadInBackground` (how a failed upload is tried again), and
+    the "checked: nothing new" line.
+  - **When something did change,** here or there, the whole round stays:
+    the three copies (the last agreed version, this device's, the shared
+    library's) are how both sides' changes are kept.
 
 **2.4 The sync document copies every waveform, then throws the copy away
 (measured here).** `syncTrackForDoc` copies a whole track, its 720-number
@@ -496,6 +531,21 @@ first draw, and one after it:
 - **Risk of the fix:** (a) to (c) and (e) small. (d) is the watchdog, which
   exists to rescue a broken update: its change has to keep that, and its
   test (`swfallback`) with it.
+- **Found since (6 Dec, "Cleanup 9f"): time off screen.** The Pixel's
+  slow starts (report 2026-12-06-220451) were mostly time Chrome held the
+  page out of sight. On 4 Dec a reload began at 3:52:08 while 37 Player
+  was behind another app; "app back on screen" came at 3:52:32 and the
+  screen was drawn about 12 s later, "34.0 s" in all, of which kr37 saw
+  12. On 6 Dec (28.1 s, a fresh open, no line for the screen) neither the
+  start watch's 8 s line nor the busy watch wrote anything, so the page
+  wasn't running then either; kr37 doesn't remember waiting. The
+  watchdog at the top of the page is a 60 s `setTimeout`, and its time
+  goes on while the page is held: a new version's first start that
+  begins in the background (an update's reload while another app is in
+  front) and is held over a minute could be taken for a failed version
+  the moment it's shown. So (d) also: **time off screen doesn't count**
+  (the watchdog waits while `document.hidden`, and counts again from
+  zero, or from where it was, when shown).
 
 **2.12 Requests with no time limit (from the code).** The sync's requests
 have had limits since 2.7.009. These don't: `help.json` (2.11), the three
@@ -852,6 +902,29 @@ The single call "the library record read again" in the run is the measuring
 script reading the record itself, so it doesn't change: what 5 a changed is
 that the start no longer makes that read (nothing needs it nearly always),
 and reads only the revision in a library kept as files.
+
+### Fix 3's numbers from the devices (6 Dec)
+
+Reports 2026-12-07-021613 (Heruka KMC's iPad, iPadOS 16.6, page 2.9.003,
+418 tracks of a shared library), 2026-12-07-021327 (kr37's MacBook, the
+desktop app, 2,813 tracks) and 2026-12-06-220451 (kr37's Pixel 6a,
+Chrome), covering 4 to 6 Dec:
+
+| | iPad | MacBook (app) | Pixel |
+|---|---|---|---|
+| Slow presses | none, of about 45 (a sadhana with a silence and a stop, versions taken in while playing) | none, but nothing was played | none |
+| "The page was busy" | none | 25 lines (4 to 6 Dec), every one 1.0 to 1.3 s, up to 17 a minute; none names a sync round | none |
+| Starts, to drawn | 0.5 to 1.5 s | 0.1 to 0.5 s | 7.8 to 13.4 s; 31 and 37 s held off screen (2.11) |
+
+The MacBook's lines come while receiving (5 Dec) and with nothing under
+way just after waking (6 Dec). A flat band of 1.0 to 1.3 s with nothing
+under way looks more like macOS slowing the window's timer (behind
+another window, App Nap) than the page's work. Not settled: kr37 to try
+the app idle at the front, then covered, a report after each.
+
+So on these devices a sync round isn't holding up presses. Fix 9's case
+is now quiet when idle, and older hardware (IKRC's old MacBook); whether
+it's still wanted is kr37's to say.
 
 ## Still to check
 
