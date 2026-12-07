@@ -53,8 +53,11 @@ Agreed work. kr37 orders and numbers these.
   (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
   7 (2.8.031), 8 (2.8.032), 4 Dec. **Still to build, in its order,** one
   version each: the careful ones, 9 (a sync round ends early) and 10 (the
-  start watchdog), after 3 has brought numbers from his devices (a few
-  days' use, then a report from the iPad and the MacBook); 11 to 15.
+  start watchdog); 11 to 15. Fix 3's numbers are in (6 Dec: Heruka KMC's
+  iPad, the MacBook, the Pixel; reports 2026-12-07-021613, -021327,
+  2026-12-06-220451): no slow press, no busy line on the iPad or the
+  Pixel, the MacBook's all 1.0–1.2 s (maybe macOS slowing the timer).
+  Whether 9 is still wanted, kr37 to say ("Cleanup 9f").
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
@@ -67,11 +70,6 @@ Agreed work. kr37 orders and numbers these.
   folder…". Then Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive
   library's sync log says they weren't downloaded. [2.9 · 2.9.001]
-
-- To try, after a few days of use (2.8.029): send feedback from the iPad
-  and the MacBook with the playback log; lines starting "a press of" or
-  "the page was busy" are the numbers the audit's fixes 9 and 10 wait
-  for. None at all is a result too. [2.8 · 2.8.029]
 
 - To try, Safari (2.8.027): Settings → Library cleanup → Check library.
   Its summary says "Artwork read again from the recordings: 188" or so;
