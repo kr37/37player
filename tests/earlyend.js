@@ -2,7 +2,7 @@
 // audit's fix 9, finding 2.3): after a round that finished, the next one,
 // told "not modified", with the base and this library as they were, makes
 // one request and ends; nothing is posted. What still happens in it: the
-// status and its line, a recording gone from this device fetched again.
+// status and its line (quiet rounds share one, counted: 2.9.008), a recording gone from this device fetched again.
 // What never ends early: a change here (even one the backup's fingerprint
 // leaves out, such as loudness), a change there, Sync now, the base moved
 // (as Drive's settling does), the brake's "put them back", an edit saved
@@ -65,6 +65,17 @@ const findPl = (r, id)=>{ const f = a=>{ for(const n of a){ if(n.id === id) retu
   ok(/checked: nothing new/.test(r.log.join('\n')), 'its line in the sync log: "checked: nothing new"');
   const st = await A.evaluate(()=> ({at: window.__dbg3.status().lastSyncAt, state: window.__dbg3.status().state}));
   ok(st.state === 'idle' && Date.now() - st.at < 10000, 'and "Last synced" is now');
+
+  // 1b. Quiet rounds one after another share one line, counted (2.9.008);
+  // over 10 minutes since the last, a new line, so a gap shows.
+  { const n0 = await A.evaluate(()=> window.__early.logLen());
+    for(let i = 0; i < 3; i++) r = await round(A);
+    const n1 = await A.evaluate(()=> window.__early.logLen()), last = r.log.slice(-1)[0];
+    ok(r.early && n1 === n0 && /checked: nothing new \(version \d+\), \d+ times, the last at /.test(last), 'three more quiet rounds: no new line, the count goes up (' + last.slice(0, 110) + ')');
+    await A.evaluate(()=> window.__early.quietAgo(11 * 60 * 1000));
+    r = await round(A);
+    const n2 = await A.evaluate(()=> window.__early.logLen()), last2 = r.log.slice(-1)[0];
+    ok(n2 === n1 + 1 && /checked: nothing new \(version \d+\)( |$)/.test(last2) && !/times/.test(last2), 'over 10 minutes after the last count: a line of its own (' + last2.slice(0, 80) + ')'); }
 
   // 2. A second device joins and receives both recordings.
   const B = await device(b, 'B');

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.007">
+<meta name="app-version" content="2.9.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -51077,14 +51077,48 @@ function playLog(msg){
 // what was happening just before.
 const SHARED_LOG_KEY = libScoped("37player.sharedLog");
 const sharedLogLines = (()=>{ try{ return JSON.parse(localStorage.getItem(SHARED_LOG_KEY) || "[]"); }catch(err){ return []; } })();
+function sharedLogMem(){ return performance.memory ? "  [" + Math.round(performance.memory.usedJSHeapSize / 1e6) + " MB]" : ""; }
 function sharedLog(msg){
-  const mem = performance.memory ? "  [" + Math.round(performance.memory.usedJSHeapSize / 1e6) + " MB]" : "";
   const d = new Date();
-  sharedLogLines.push(d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + d.toLocaleTimeString() + "  " + msg + mem);
+  sharedLogLines.push(d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + d.toLocaleTimeString() + "  " + msg + sharedLogMem());
+  sharedLogSave();
+}
+function sharedLogSave(){
   while(sharedLogLines.length > 300) sharedLogLines.shift();
   try{ localStorage.setItem(SHARED_LOG_KEY, JSON.stringify(sharedLogLines)); }catch(err){}
   const el = document.getElementById("shLog");
   if(el) el.textContent = sharedLogLines.slice().reverse().join("\n");
+}
+/* ---- Quiet rounds on one line (2.9.008) ----
+   Every round with nothing new wrote "checked: nothing new", every 3
+   minutes: 480 lines a day in a log that keeps 300, so after 15 quiet
+   hours it held nothing else (kr37, 7 Dec 2026: "change a number after
+   that, without adding another line?"). Now the rounds that follow one
+   another with nothing new share its line, counted: "checked: nothing new
+   (version 1151), 40 times, the last at 11:00:12 PM". A new line starts
+   when anything else is written, the version changes, or the last count
+   is over 10 minutes old (SHARED_QUIET_GAP_MS), so a gap, the page stopped
+   or asleep, still shows. While the line is being counted, the plain
+   "still running" every 10 minutes isn't written: the line says it. */
+const SHARED_QUIET_GAP_MS = 10 * 60 * 1000;
+let sharedQuiet = null; // {version, n, first, at, line, head}: the line being counted
+function sharedQuietCounting(){
+  const q = sharedQuiet;
+  return !!q && sharedLogLines[sharedLogLines.length - 1] === q.line && Date.now() - q.at < SHARED_QUIET_GAP_MS;
+}
+function sharedLogNothingNew(version){
+  const q = sharedQuiet, now = Date.now();
+  if(q && q.version === version && sharedQuietCounting()){
+    q.n++; q.at = now;
+    const d = new Date(now), sameDay = d.toDateString() === new Date(q.first).toDateString();
+    q.line = q.head + "checked: nothing new (version " + version + "), " + q.n + " times, the last at " + (sameDay ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " ") + d.toLocaleTimeString() + sharedLogMem();
+    sharedLogLines[sharedLogLines.length - 1] = q.line;
+    sharedLogSave();
+    return;
+  }
+  sharedLog("checked: nothing new (version " + version + ")");
+  const line = sharedLogLines[sharedLogLines.length - 1];
+  sharedQuiet = {version, n: 1, first: now, at: now, line, head: line.slice(0, line.indexOf("  ") + 2)};
 }
 
 // ---- Getting a log off a device (1.4.077)
@@ -51107,9 +51141,9 @@ const LOG_KINDS = {
       "read whole into the page / written through the app: a big file passed between the page and the desktop app."]},
   sync: {title: "sync log", file: "sync-log", lines: ()=> sharedLogLines,
     glossary: [
-      "checked: nothing new / received changes / saved version N: one sync round with the shared library.",
+      "checked: nothing new / received changes / saved version N: one sync round with the shared library. Quiet rounds one after another share a line: \"…, 40 times, the last at …\".",
       "sending N files / receiving N files, then sent / received …: audio, artwork and waveforms moving.",
-      "still running: written every 10 minutes while 37 Player is open; a gap means it was closed or stopped.",
+      "still running: written every 10 minutes while 37 Player is open (not while quiet rounds are being counted, which say it); a gap means it was closed or stopped.",
       "[N MB] at the end of a line: memory the page was using (Chrome only).",
       "stopped: saved 30 times in 2 minutes: the brake; Sync now starts it again.",
       "37 Player was closed while receiving / analyzing …: the page died during that file; it isn't tried again until Sync now.",
@@ -52924,7 +52958,7 @@ async function sharedEndEarly(cfg, remote){
   await sharedQueueAbsentAudio(async ()=>{ const b = await sharedLoadBase(); return b && b.doc; }, false);
   undoMarkSynced();
   sharedWentBack = null;
-  sharedLog("checked: nothing new (version " + remote.version + ")");
+  sharedLogNothingNew(remote.version);
   // As a round that merged and found nothing new: the shared library holds
   // this library as it is now ("In sync" once the uploads say so). Its
   // fingerprint may have moved without a save meanwhile (storageRev, a
@@ -53083,7 +53117,7 @@ async function sharedSyncOnce(opts){
       if(cfg.partial) sharedUpdatePartialNew(agreed || merged, forHere, merged);
       opts.useShared = false;
       sharedWentBack = null;
-      if(version === remote.version && syncEq(merged, local)) sharedLog("checked: nothing new (version " + version + ")");
+      if(version === remote.version && syncEq(merged, local)) sharedLogNothingNew(version);
       if(version !== sharedStatus.version) sharedReceiveBrisk(); // a new version: its recordings may follow soon
       sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version, libraryName: remote.name || sharedStatus.libraryName,
         conflicts: conflicts.length ? conflicts : sharedStatus.conflicts});
@@ -54691,7 +54725,7 @@ function sharedSyncInit(){
   else if(sharedDeviceUnconfirmed()){ sharedLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); setTimeout(askSharedDeviceCopy, 2500); }
   sharedNoteDownloadCrash();
   // A line every 10 minutes, so a gap shows when the app stopped.
-  setInterval(()=>{ if(sharedConfig()) sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : "")); }, 10 * 60 * 1000);
+  setInterval(()=>{ if(sharedConfig() && !(sharedQuietCounting() && !sharedStatus.transfer)) sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : "")); }, 10 * 60 * 1000);
   sharedLoadBase().then(b=>{ if(b){ sharedStatus.version = b.version; } });
   sharedLoadCovered().then(updateBackupIndicator);
   sharedSetStatus({libraryName: sharedConfig().libraryName || ""});

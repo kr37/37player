@@ -158,7 +158,8 @@ A change here can reach these; read the other file's part first.
   (`sharedNothingChanged`), makes that one request and ends
   (`sharedEndEarly`): the status and "Last synced", the library counted as
   in the shared library again (`sharedSyncedFp`, for "In sync", as a full
-  round with nothing new did), the "checked: nothing new" line, the repair of a recording gone from this device
+  round with nothing new did), the "checked: nothing new" line (counted on
+  one line, 2.9.008), the repair of a recording gone from this device
   (`sharedQueueAbsentAudio`, reading the base only if one is still to be
   listed), receiving and sending. What runs first runs whatever the answer
   (another window's fetches, the stored recordings, Drive's settling).
@@ -626,7 +627,8 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   2.5 · 2.5.044]
 - **The sync log** (`sharedLog`, Settings → Shared library → More): each
   file sent or received, each save, errors, and a line every 10 minutes, so
-  a gap shows when 37 Player stopped. Kept through crashes; Copy all and
+  a gap shows when 37 Player stopped; quiet rounds share one line, counted
+  (testing.md). Kept through crashes; Copy all and
   Share… with a header (version, device, browser, storage, the shared
   library and its settings). The first thing to ask for. [1.x · 1.4.077]
 - **Logs in the shared library:** after a round, at most every half hour
