@@ -42,7 +42,10 @@ when it finishes, and brings the rest up to date.
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (6 Dec).
+- **In progress:** "Cleanup 9g", after fix 9 (kr37, 7 Dec): recordings
+  listed twice, the "checked: nothing new" line counted, Drive's settling
+  marker, the sending pass only when needed; on `dev`, 2.9.007–2.9.010.
+  Touches sync (docs/notes/sync.md, google-drive.md).
 
 ## Next
 
