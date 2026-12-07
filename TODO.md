@@ -46,10 +46,9 @@ when it finishes, and brings the rest up to date.
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** "Cleanup 9h" (7 Dec), on `desktop`: the shell's start
-  watch (`watch_page`, pages.rs) pauses both its clocks while the window
-  is hidden or minimized; then a d build. Touches the shell only
-  (docs/history/shell.md, docs/notes/desktop-app.md).
+- **In progress:** "Cleanup 9h" (7 Dec): shell 2.9.2 is on `desktop`
+  (the start watch's clocks count only time on screen); its d build,
+  102d, is being made.
 
 ## Next
 
@@ -109,12 +108,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- The desktop app's start watch counts time its window is hidden: a new
-  page the system holds while hidden can say nothing, and is set aside
-  after a minute (`START_QUIET_MS`, `watch_page`, pages.rs on `desktop`).
-  The shell to pause both clocks while its window is hidden or minimized,
-  as the browser's watchdog does since 2.9.006; a shell change and a d
-  build. kr37, 7 Dec: go ahead, in a fresh conversation. [2.9 · 2.9.006]
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a
