@@ -186,6 +186,15 @@ A change here can reach these; read the other file's part first.
     shell copies the sound on disk (`fs_append_range`) into a `.p37part`
     renamed onto the file. Ogg and WebM are read whole.
     [2.5 · 2.5.035, "New details are written"; 2.5 · 2.5.038]
+  - **Not while its track is in the player** (2.9.004): the track in
+    the main player (playing, or paused partway) or made ready ahead
+    while still next (`trackInThePlayer`) keeps its file. Its details are saved at once;
+    the file is written a few seconds after another item starts or the
+    track ends (`retagWaiting`, `retagWhenFreeSoon`). In memory only: if
+    37 Player closes first, the next edit or an export writes it. In
+    WebKit's browser storage, replacing the file took the player's copy
+    with it and the track ended early (report 2026-12-07-035308). The
+    previews and other windows aren't counted. [2.9 · 2.9.004]
   - **Not written:** a recording used in place (its details live in the
     library and go into exported copies); a desktop file over
     `BIG_FILE_BYTES` (500 MB); a recording over `BIG_REWRITE_BYTES`

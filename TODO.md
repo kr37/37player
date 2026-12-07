@@ -18,44 +18,30 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (2 Dec 2026)
+## Right now (6 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #48, 2.8.000–2.8.011. Pull request #49 (the
-  notes restructured, docs/PLAN-notes.md; no change to the page) merged
-  30 Nov. `main` and `dev` were level until 2.8.012 (below); `desktop`
-  has `main` merged (shell 2.8.0) and shell 2.8.1 (3 Dec) of its own; the
-  shell's own log is in docs/history/shell.md there.
-- **Builds:** 96m (app 2.8.0, page 2.8.011) and 97d (app 2.8.1, page
-  2.8.018; 3 Dec) and 98d (app 2.9.0, page 2.9.000; 5 Dec) are on the
-  Releases page, and shell 2.9.1's d build was started 5 Dec; 37player.com's home page
-  offers 96m (kr37, 1 Dec).
-- **On `dev`, not yet in `main`:** 2.8.012–2.8.014, the timing audit's
-  fixes 1, 5 and 6; 2.8.015, the file picker's fixes 1 and 2 (2 Dec);
-  2.8.016, a track that won't load read again (3 Dec); 2.8.017, how long
-  the app's writes take (3 Dec); 2.8.018, the status bar's Stop at the
-  right; 2.8.019, ⏭ to a track still on its way, a pressed track first,
-  a quit not a crash, Stop clickable; 2.8.020, what's chosen listed to
-  fetch at once; 2.8.021, nothing that has arrived fetched again; 2.8.022,
-  the Choose save's parts timed; 2.8.023, a Choose doesn't wait for
-  waveforms; 2.8.024, Drive's waveforms 6 at a time; 2.8.025, What's on this device keeps the shared library's order; 2.8.026, artwork with nothing to send named in the log; 2.8.027, Check library reads missing artwork from the recordings (3 Dec);
-  2.8.028–2.8.032, the timing audit's fixes 2, 3, 4, 7 and 8 (4 Dec);
-  2.8.033, a start that can't get past a library has a way out (4 Dec);
-  2.9.000, Print in the desktop app (5 Dec; with shell 2.9.0 on `desktop`);
-  2.9.001, Copy fills in recordings still to come, the Splitter asks in its
-  own dialog (5 Dec; with shell 2.9.1 on `desktop`, `alert()` shows in the
-  app); 2.9.002, a recording that's here isn't "not on this device", and
-  plays at once (5 Dec); 2.9.003, Copy leaves version marks behind, and the
-  status bar says how much is left to send (5 Dec); all in pull request
-  #50 (opened 5 Dec), waiting for kr37 to merge.
+- **Released:** pull request #50, 2.8.012–2.9.003 (the timing audit's
+  fixes 1–8, Print in the app, Copy and sending fixes), merged by kr37
+  5 Dec without a full test run (each version ran its own tests). `main`
+  and `dev` are level. `desktop` has shell 2.9.1 (5 Dec) of its own and
+  `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
+  there.
+- **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
+  2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
+  2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
+  offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
+  get Print and the page's messages.
+- **On `dev`, not yet in `main`:** 2.9.004 (editing the playing track no
+  longer cuts it short; 6 Dec), in pull request #51.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (5 Dec).
+- **No other conversation is working** (6 Dec).
 
 ## Next
 
@@ -68,8 +54,20 @@ Agreed work. kr37 orders and numbers these.
   (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
   7 (2.8.031), 8 (2.8.032), 4 Dec. **Still to build, in its order,** one
   version each: the careful ones, 9 (a sync round ends early) and 10 (the
-  start watchdog), after 3 has brought numbers from his devices (a few
-  days' use, then a report from the iPad and the MacBook); 11 to 15.
+  start watchdog); 11 to 15. Fix 3's numbers are in (6 Dec: Heruka KMC's
+  iPad, the MacBook, the Pixel; reports 2026-12-07-021613, -021327,
+  2026-12-06-220451): no slow press, no busy line on the iPad or the
+  Pixel; the MacBook's, 1.0–1.3 s, came with another app in front (at
+  the front, one in 25 minutes). **Next: 9, then 10** (kr37, 6 Dec,
+  "Cleanup 9f": a fresh conversation, Opus 5.5 on Extra). Build each as
+  its section in the audit now says, "Gone through again (6 Dec)" under
+  2.3 and "Found since (6 Dec)" under 2.11: 9 tests "nothing changed
+  here" by the save's hash, not `sharedSyncedFp`, and keeps the absent
+  recordings' repair, Drive's settling and the round's end; 10 also
+  doesn't count time off screen, and keeps 2.8.033's ways out of a stuck
+  start (`startWatchBegin`, the folder check's limit; tests stuckstart,
+  startwaits, startwatch, swfallback). Suggest a full run after 9
+  (clocklead's failure is known, below).
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
@@ -82,11 +80,6 @@ Agreed work. kr37 orders and numbers these.
   folder…". Then Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive
   library's sync log says they weren't downloaded. [2.9 · 2.9.001]
-
-- To try, after a few days of use (2.8.029): send feedback from the iPad
-  and the MacBook with the playback log; lines starting "a press of" or
-  "the page was busy" are the numbers the audit's fixes 9 and 10 wait
-  for. None at all is a result too. [2.8 · 2.8.029]
 
 - To try, Safari (2.8.027): Settings → Library cleanup → Check library.
   Its summary says "Artwork read again from the recordings: 188" or so;
@@ -124,9 +117,11 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
-- tests/choose.js's "and they came just after" (waveforms after a Choose)
-  failed in the session of 5 Dec with and without 2.9.002. To look at.
-  [2.9 · 2.9.002]
+- tests/clocklead.js gives no result in the full run of 6 Dec (after #50):
+  the clock is never held, so it fails reading the samples (line 38). The
+  same with page 2.8.011, so not #50; likely the session's audio timing.
+  choose.js, which failed alone on 5 Dec, passed in that run; relink
+  failed once there and passed alone. To look at. [2.9 · 2.9.002]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the

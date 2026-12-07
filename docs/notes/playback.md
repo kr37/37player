@@ -22,7 +22,10 @@ A change here can reach these; read the other file's part first.
   how it can be turned up (an MP3 by its frames, the rest through Web
   Audio); what a device can play is found once with samples (2.7.013), so
   a kind it can't decode gets the can't-be-played dialog and not silence.
-  The Splitter's pieces copy the original's loudness.
+  The Splitter's pieces copy the original's loudness. New details aren't
+  written into the file of the track in the player until it has left it
+  (`trackInThePlayer`, 2.9.004): in WebKit that file went from under the
+  player.
 - **The desktop app** (desktop-app.md): recordings, silences and turned-up
   MP3s all come from the shell's addresses (p37lib on the Mac and Windows,
   http://127.0.0.1 on Linux). A change to how the shell serves a file is a

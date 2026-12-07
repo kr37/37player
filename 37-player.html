@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.003">
+<meta name="app-version" content="2.9.004">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -31042,10 +31042,56 @@ async function putRewrittenAudio(id, newBlob, oldBlob){
   return whole;
 }
 const BIG_REWRITE_BYTES = window.__bigRewriteBytes || 256 * 1048576;
+/* The track in the player keeps its file until it has left the player
+   (2.9.004; kr37, 6 Dec 2026, report 2026-12-07-035308). Writing new
+   details into a recording stores a new file, and in WebKit's browser
+   storage the player's copy of the old one went with it: a new picture
+   for the playing track on Heruka KMC's iPad, and it ended 3 s later, at
+   0:42. So for the track in the main player (playing, or paused partway,
+   since Play goes on from the same copy) and the one made ready ahead,
+   the details are saved at once as always and only the file waits. It's
+   written a few seconds after another item starts, or after the track
+   ends. In memory only (kr37: no task at the start): if 37 Player closes
+   first, the file keeps its old details until the track's next edit or
+   an export, which write every field that differs from `fileTags`, as
+   for a recording too big to rewrite. A shared library has the new
+   details and the new picture (a file of its own) meanwhile, and the
+   recording's new revision is made only when its file is written, so
+   nothing is waited for. The previews (Library, Edit Playlists) and other
+   windows aren't counted: a preview cut short is only a preview. */
+const RETAG_LATER_MS = window.__retagLaterMs != null ? window.__retagLaterMs : 8000;
+const retagWaiting = new Set();
+let retagTimer = null;
+function trackInThePlayer(id){
+  const ctx = findPlayingContext();
+  if(ctx && ctx.item && ctx.item.kind === "track" && ctx.item.refId === id && !audioEl.ended) return true;
+  // Ready ahead only while it's still the next track: the mark stays after
+  // the playlist changes (prepareNextTrack replaces it only with another).
+  return id === nextReadyId && !!ctx && (nextTrackAfter(ctx.item.id) || {}).refId === id;
+}
+function retagWhenFreeSoon(){
+  if(!retagWaiting.size) return;
+  clearTimeout(retagTimer);
+  retagTimer = setTimeout(()=>{
+    retagTimer = null;
+    for(const id of [...retagWaiting]){
+      if(trackInThePlayer(id)) continue;
+      retagWaiting.delete(id);
+      const name = (findLibraryTrack(id) || {}).name;
+      if(name != null) rewriteFileTagsIfPossible(id).then(done=>{ if(done) playLog("“" + name + "”: its new details were written into its file, now it has left the player"); });
+    }
+  }, RETAG_LATER_MS);
+}
+audioEl.addEventListener("ended", retagWhenFreeSoon);
 async function rewriteFileTagsIfPossible(libraryId){
   try{
     const track = findLibraryTrack(libraryId);
     if(!track) return false;
+    if(trackInThePlayer(libraryId)){
+      if(!retagWaiting.has(libraryId)) playLog("“" + (track.name || "?") + "”: its new details go into its file once it has left the player");
+      retagWaiting.add(libraryId);
+      return false;
+    }
     const rec = await idbGet("audio", libraryId);
     if(!rec) return false;
     const blob = rec.blob;
@@ -31076,7 +31122,15 @@ async function rewriteFileTagsIfPossible(libraryId){
     track.fileTags = snapshot;
     track.fileSize = newBlob.size; // new tags usually change the size
     await saveState();
-    releaseUnusedAudioUrls(currentItemId ? (findItemContext(currentItemId)||{}).item?.refId : null); // drop any cached URL for the old bytes
+    // The track still current but ended (written after its end): Play again
+    // reads the new file, not the old address or its turned-up copy.
+    const inPlayer = currentItemId ? (findItemContext(currentItemId)||{}).item?.refId : null;
+    if(inPlayer === libraryId || nextReadyId === libraryId){ // (a ready-ahead mark left over: no longer the next track)
+      if(objectUrlCache[libraryId]){ retiredAudioUrls.push(objectUrlCache[libraryId]); delete objectUrlCache[libraryId]; }
+      const copy = mp3GainCopies.get(libraryId); if(copy){ mp3GainCopies.delete(libraryId); retiredAudioUrls.push(copy.url); }
+      if(nextReadyId === libraryId){ nextReadyId = null; nextReadyUrl = null; }
+    }
+    releaseUnusedAudioUrls(inPlayer === libraryId ? null : inPlayer); // drop any cached URL for the old bytes
     return true;
   }catch(err){
     console.warn("Could not rewrite tags in the file itself — the library entry is still updated correctly:", err);
@@ -40761,6 +40815,7 @@ async function activateItem(itemId, autoplay){
   if(autoplay) playLog("start " + (item.kind === "track" ? "“" + ((findLibraryTrack(item.refId) || {}).name || "?") + "”" + (IN_DESKTOP_APP ? reach : "") + ready : item.kind) + (document.hidden ? " (app not on screen)" : ""));
   stopPlayback();
   currentItemId = itemId;
+  retagWhenFreeSoon(); // a track edited while it was in the player (2.9.004)
   // Only clear the highlight if the highlighted track is the one actually
   // starting — auto-advance moving on to the next track in normal sequence
   // must never erase a highlight the operator deliberately placed further
@@ -40877,6 +40932,7 @@ function queueComing(itemId, refId){
   // arrived): it keeps its place, for Play to start it there.
   const pos = sessionAudioWaiting && sessionAudioWaiting.itemId === itemId ? sessionAudioWaiting.pos : 0;
   currentItemId = itemId;
+  retagWhenFreeSoon(); // (2.9.004)
   if(selectedItemId === itemId) selectedItemId = null;
   sessionAudioWaiting = {itemId, pos};
   root.session = root.session || {};
