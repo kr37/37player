@@ -46,7 +46,10 @@ when it finishes, and brings the rest up to date.
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (7 Dec).
+- **In progress:** "Cleanup 9h" (7 Dec), on `desktop`: the shell's start
+  watch (`watch_page`, pages.rs) pauses both its clocks while the window
+  is hidden or minimized; then a d build. Touches the shell only
+  (docs/history/shell.md, docs/notes/desktop-app.md).
 
 ## Next
 
