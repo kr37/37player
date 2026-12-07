@@ -18,7 +18,7 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (5 Dec 2026)
+## Right now (6 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -35,14 +35,13 @@ when it finishes, and brings the rest up to date.
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
   offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
   get Print and the page's messages.
-- **On `dev`, not yet in `main`:** nothing (5 Dec).
+- **On `dev`, not yet in `main`:** 2.9.004 (editing the playing track no
+  longer cuts it short; 6 Dec), in pull request #51.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** "Cleanup 9f" (6 Dec), on `dev`: editing the playing
-  track no longer cuts it short (the file's details written once it has
-  left the player). Touches `rewriteFileTagsIfPossible`, playback.
+- **No other conversation is working** (6 Dec).
 
 ## Next
 
@@ -109,13 +108,6 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
-- Editing the playing track cuts it short (Heruka KMC's iPad, 6 Dec,
-  report 2026-12-07-035308): a new picture (or name, artist, album,
-  track number) is written into the recording at once, and in WebKit's
-  browser storage the player's old file goes with it, so the track ended
-  3 s later at 0:42. Proposed: the details save at once; writing them
-  into the file waits until that track isn't playing. kr37: only if
-  simple. [2.9; docs/notes/import-and-files.md, "Tags"]
 - tests/clocklead.js gives no result in the full run of 6 Dec (after #50):
   the clock is never held, so it fails reading the samples (line 38). The
   same with page 2.8.011, so not #50; likely the session's audio timing.
