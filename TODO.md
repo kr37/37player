@@ -26,23 +26,23 @@ when it finishes, and brings the rest up to date.
 
 - **Released:** pull request #51, 2.9.004 (editing the playing track no
   longer cuts it short) and the timing audit's notes, merged by kr37
-  6 Dec. Before it, #50 (2.8.012–2.9.003), 5 Dec. `main` and `dev` are
-  level. `desktop` has shell 2.9.1 (5 Dec) of its own and `main` as of
-  shell 2.8.0; the shell's own log is in docs/history/shell.md there.
+  6 Dec. Before it, #50 (2.8.012–2.9.003), 5 Dec. `desktop` has shell
+  2.9.1 (5 Dec) of its own and `main` as of shell 2.8.0; the shell's own
+  log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
   offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
   get Print and the page's messages.
-- **On `dev`, not yet in `main`:** nothing (6 Dec).
+- **On `dev`, not yet in `main`:** "Cleanup 9g", the timing audit's
+  fixes 9 (2.9.005, a sync round that finds nothing new ends early) and
+  10 (2.9.006, the start's watchdog), 6 Dec, for kr37 to try; a full
+  test run suggested before the pull request.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** "Cleanup 9g", the timing audit's fixes 9 (a sync
-  round ends early when nothing changed) and 10 (the start watchdog), on
-  `dev`, one version each. Touches the sync round (docs/notes/sync.md)
-  and the start's watchdog (docs/notes/backups.md, desktop-app.md).
+- **No other conversation is working** (6 Dec).
 
 ## Next
 
@@ -54,17 +54,13 @@ Agreed work. kr37 orders and numbers these.
   desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
   (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
-  nothing new ends early), 6 Dec. **Still to build, in its order,** one
-  version each: 10 (the start watchdog, the careful one: as the audit's
-  2.11 d and "Found since (6 Dec)" say, it also doesn't count time off
-  screen, and keeps 2.8.033's ways out of a stuck start,
-  `startWatchBegin` and the folder check's limit; tests stuckstart,
-  startwaits, startwatch, swfallback); 11 to 15. Fix 3's numbers are in
-  (6 Dec: Heruka KMC's iPad, the MacBook, the Pixel; reports
-  2026-12-07-021613, -021327, 2026-12-06-220451): no slow press, no busy
-  line on the iPad or the Pixel; the MacBook's, 1.0–1.3 s, came with
-  another app in front (at the front, one in 25 minutes). A full run is
-  suggested after 9 (clocklead's failure is known, below).
+  nothing new ends early), 10 (2.9.006, a start off screen or waiting on
+  a person isn't a failed version), 6 Dec. **Still to build, in its
+  order,** one version each: 11 to 15. Fix 3's numbers are in (6 Dec:
+  Heruka KMC's iPad, the MacBook, the Pixel; reports 2026-12-07-021613,
+  -021327, 2026-12-06-220451): no slow press, no busy line on the iPad or
+  the Pixel; the MacBook's, 1.0–1.3 s, came with another app in front (at
+  the front, one in 25 minutes).
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The

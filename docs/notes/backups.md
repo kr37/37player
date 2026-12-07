@@ -47,6 +47,9 @@ A change here can reach these; read the other file's part first.
   for both.
 - **Screens** (screens.md): the backup button in the top bar, Settings →
   Backups, the Install button, the glow, the setup guide's step boxes.
+  The watchdog at the top of the page takes the dialogs' backdrop shown
+  (`#modalBackdrop.show`) for a question open for the person (2.9.006):
+  renamed, its minute would run on through every question again.
 - **Platforms** (platforms.md): only Chromium can write to a folder
   (`showDirectoryPicker`); Safari's 7-day erasure; an iPhone's or iPad's
   Home Screen app has storage of its own; Brave's flag.
@@ -378,11 +381,16 @@ never touches the rest of the site.
 - **"Up":** the page says it started (`signalAppUp`, once the screen is
   drawn; also from "storage isn't responding"), and that version becomes
   "good". **The watchdog**, a small script at the top of the page that
-  runs even when the main script can't, says "failed" after 60 s without
-  "up": a fresh version with a different good copy behind it is refused
-  (its hash kept, the last 10) and the page reloads into the good one,
-  with a toast (`swReverted`). A different file on the server is tried
-  afresh.
+  runs even when the main script can't, says "failed" after a minute
+  without "up", counting only time on screen with no question open (a
+  dialog's backdrop shown), or after ten minutes on screen in all,
+  questions included (2.9.006: a start held behind another app, or
+  waiting on a person, isn't a failed version; a question that can't be
+  answered is still no way for a broken one to stay). Each half-second
+  counts 2 s at most, so sleep isn't counted. A fresh version with a
+  different good copy behind it is refused (its hash kept, the last 10)
+  and the page reloads into the good one, with a toast (`swReverted`). A
+  different file on the server is tried afresh. [2.9 · 2.9.006]
 - **A hard reload** skips the worker; when that version starts and is
   what the server has, it becomes the good copy.
 - State: `__37player-sw-state` ({good, fresh, bad, reverted}); cache
@@ -516,6 +524,14 @@ never touches the rest of the site.
 - **The saved copy opens first** (1.4.104, row 6 of kr37's 28 Oct list):
   no wait for the server; an update shows as Update now or at the next
   start. [1.x · 1.4.104]
+- **A slow start isn't a failed version** (the timing audit's fix 10,
+  agreed by kr37 on 1 Dec 2026; time off screen added 6 Dec, after the
+  Pixel's starts held behind another app, report 2026-12-06-220451): the
+  watchdog's minute counts only time on screen with no question open. Ten
+  minutes on screen in all, as the desktop app's shell already had
+  (kr37, 23 Nov), keeps a broken version from staying behind a question
+  nobody can answer, which is what the watchdog is for. [2.9 · 2.9.006;
+  desktop/AUDIT-timing.md, 2.11]
 - **Choices carried into the Home Screen app** (kr37, 19 Nov 2026: he
   watched someone on an iPhone asked the language again there, and think
   something had gone wrong). Never a sign-in in the address: it stays in
@@ -577,6 +593,7 @@ Run the ones for what you changed (tests/README.md).
   Screen app, manifest.php), moved.
 - The saved copies: swfallback (404, 500, no answer, cut off, a version
   that doesn't start, Update now; it waits out a server that doesn't
-  answer, so it's slow).
+  answer, so it's slow); watchdog (the watchdog's minute: off screen, a
+  question open, ten minutes in all).
 - Not covered by a test: the spare and the recovery dialog, the rebuild,
   `writeAppCopyIfNeeded`, the copy in the folder updating itself.

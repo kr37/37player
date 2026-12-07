@@ -557,6 +557,18 @@ first draw, and one after it:
   the moment it's shown. So (d) also: **time off screen doesn't count**
   (the watchdog waits while `document.hidden`, and counts again from
   zero, or from where it was, when shown).
+- **(d) built in 2.9.006 (6 Dec, "Cleanup 9g").** The watchdog at the top
+  of the page counts its minute only while on screen with no question
+  open (the dialogs' backdrop shown), going on from where it was when
+  shown; ten minutes on screen in all, questions included, is still a
+  failed start, as the shell's `START_TOTAL_MS` is, so a broken version
+  can't stay behind a question nobody can answer; each half-second
+  counts 2 s at most (a computer asleep isn't counted). In the desktop
+  app a question open counts as progress for the shell
+  (`startWatchBegin`'s tick calls `desktopStartProgress`). "A fetch under
+  way" needed nothing: since 2.8.013 the start waits on no request from
+  the network, and the shell's calls were already progress. The ways out
+  of 2.8.033 are as they were. docs/history/2.9.md, 2.9.006.
 
 **2.12 Requests with no time limit (from the code).** The sync's requests
 have had limits since 2.7.009. These don't: `help.json` (2.11), the three
@@ -884,6 +896,7 @@ are from that run.)
 | 7 The indicator's fingerprint made once per change | 2.8.031 | tests/fpkept.js: ten updates with nothing changed make none |
 | 8 Review changes and What's on this device open at once | 2.8.032 | tests/rvopen.js: the page in about 150 ms with a round under way |
 | 9 A sync round with nothing new ends early | 2.9.005 | tests/earlyend.js; the run's numbers below |
+| 10 A start held off screen or waiting on a person isn't a failed version | 2.9.006 | tests/watchdog.js, pageprogress.js; nothing for the run to measure (the watchdog runs only until the start) |
 
 | | Before | After |
 |---|---|---|
@@ -963,7 +976,9 @@ it's still wanted is kr37's to say.
 - **Google Drive:** what a receiving pass and a sync round cost in requests
   there (2.2 counts from the code), and Drive's limits on them.
 - **The shell's side of a start that waits on a question** (2.11 d): read in
-  `pages.rs`'s comments, not traced.
+  `pages.rs`'s comments, not traced. Since 2.9.006 a question open counts
+  as progress; the shell's clock still runs while its window is hidden,
+  where a page the system holds can say nothing (not seen).
 - **The order locks are taken in,** in full (the first report's 2.12; the
   obvious pairs are safe).
 - **Memory:** how much the copies of 2.3 and 2.4 churn. TODO.md has the
@@ -976,7 +991,8 @@ Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
 those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
 above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
-2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), and 9 (2.9.005, 6 Dec).
+2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), and 9 and 10 (2.9.005,
+2.9.006, 6 Dec).
 
 | # | Decision | Date |
 |---|---|---|

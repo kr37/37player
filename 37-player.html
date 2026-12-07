@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.005">
+<meta name="app-version" content="2.9.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -35,16 +35,40 @@
 // device, it refuses this one and the page reloads into that (see sw.js).
 // Here, in its own small script at the top, so it runs even when the main
 // script can't (a broken update on the server).
+// Its minute counts only time on screen with no question open for the
+// person (2.9.006; the timing audit's fix 10, finding 2.11 d and "Found
+// since (6 Dec)"). A start held off screen isn't a version that failed:
+// the Pixel's update reloads while another app was in front (report
+// 2026-12-06-220451: "34.0 s", of which kr37 saw 12), held over a minute,
+// would have been refused the moment they were shown. Nor is one waiting
+// on a person (the library folder's permission in Chrome, its 5 s
+// question). Ten minutes on screen in all, questions included, still is,
+// as in the desktop app's shell (START_TOTAL_MS), so a question that can't
+// be answered is no way for a broken version to stay. Each half-second
+// counts 2 s at most, so time asleep doesn't count either. (Since 2.8.013
+// the start waits on no request from the network, so there's no fetch to
+// allow for.)
 (function(){
   try{
     if(!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
     const version = (document.querySelector('meta[name="app-version"]') || {}).content || "";
-    setTimeout(function(){
-      if(window.__37up) return;
+    const QUIET_MS = window.__37watchdogMs || 60000, TOTAL_MS = window.__37watchdogTotalMs || 600000;
+    let quiet = 0, shown = 0, last = performance.now();
+    document.addEventListener("visibilitychange", function(){ last = performance.now(); });
+    const tick = setInterval(function(){
+      const now = performance.now(), d = Math.min(now - last, 2000);
+      last = now;
+      if(window.__37up){ clearInterval(tick); return; }
+      if(document.hidden) return;
+      const bd = document.getElementById("modalBackdrop");
+      shown += d;
+      if(!(bd && bd.classList.contains("show"))) quiet += d;
+      if(quiet < QUIET_MS && shown < TOTAL_MS) return;
+      clearInterval(tick);
       const ch = new MessageChannel();
       ch.port1.onmessage = function(e){ if(e.data && e.data.reload) location.reload(); };
       navigator.serviceWorker.controller.postMessage({type: "37-failed", version: version}, [ch.port2]);
-    }, window.__37watchdogMs || 60000);
+    }, 500);
   }catch(err){}
 })();
 </script>
@@ -25350,7 +25374,11 @@ let startStep = "", startStepsSaid = new Set();
    all, where it had been a minute from its start. Progress is real
    progress: each step of the start, and each call to the shell that comes
    back meanwhile (desktopNoteRoute), at most every 2 s, until the library
-   has loaded (signalAppUp). A start stuck at one step says nothing. */
+   has loaded (signalAppUp). A start stuck at one step says nothing. A
+   question open for the person counts too (2.9.006, the timing audit's
+   fix 10: startWatchBegin's tick): a person deciding where the libraries
+   live, or finding a folder, isn't a page that failed. The shell's ten
+   minutes in all still hold, as the browser's watchdog's do. */
 let startProgressSaidAt = 0;
 function desktopStartProgress(){
   try{
@@ -25372,7 +25400,10 @@ function startWatchBegin(){
   const tick = setInterval(()=>{
     const ours = !!document.getElementById("storageStuckTry");
     if(!ours && backdrop.dataset.busy && !backdrop.classList.contains("show")) delete backdrop.dataset.busy;
-    if(backdrop.classList.contains("show") && !ours) return; // a question for the person: not counted
+    // A question for the person: not counted; and in the desktop app it's
+    // progress, so the shell's minute doesn't run out while a person
+    // decides (2.9.006; its ten minutes in all still do).
+    if(backdrop.classList.contains("show") && !ours){ desktopStartProgress(); return; }
     waited += 500;
     if(waited < START_STUCK_MS) return;
     if(!startStepsSaid.has(startStep)){

@@ -271,11 +271,15 @@ A change here can reach these; read the other file's part first.
 - **A page that doesn't start** is put aside and the one before it opens
   (`swReverted` says so): a new page says it started (`p37_page_ok`, from
   `signalAppUp`, once its library has loaded) and that its start is getting
-  on (`p37_page_progress` at each step, `desktopStartProgress`); the shell
-  gives up after a minute with no progress at all or ten minutes in all
-  (`START_QUIET_MS`, `START_TOTAL_MS`, `watch_page`), or after two starts
-  without word. About can set a page aside by hand.
-  [2.6-2.7 · 2.7.010; shell · 2.7.6]
+  on (`p37_page_progress` at each step, `desktopStartProgress`; and while
+  a question is open for the person, from the start watch's tick, since
+  2.9.006); the shell gives up after a minute with no progress at all or
+  ten minutes in all (`START_QUIET_MS`, `START_TOTAL_MS`, `watch_page`),
+  or after two starts without word. About can set a page aside by hand.
+  The shell counts the time its window is hidden too: a page the system
+  holds while hidden can say nothing (not traced; the browser's watchdog
+  doesn't count it, 2.9.006). [2.6-2.7 · 2.7.010; shell · 2.7.6; 2.9 ·
+  2.9.006]
 - **A build carries the newest page** of its channel's branch
   (`copy-app.mjs` with `P37_PAGE_BRANCH`), and refuses one that needs a
   newer bridge than the shell has. [shell · 13 Nov, "A build carries the newest page"]
