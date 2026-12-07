@@ -42,8 +42,8 @@ when it finishes, and brings the rest up to date.
   2.9.007 (a recording received during a round isn't fetched twice),
   2.9.008 (quiet rounds on one counted log line), 2.9.009 (Drive's
   settling reads the base only when marked), 2.9.010 (sending after a
-  round that ends early only when wanted). A full test run suggested
-  before the pull request.
+  round that ends early only when wanted). Full run 7 Dec: 205 pass,
+  clocklead's known no-result. Pull request open.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
