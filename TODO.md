@@ -39,7 +39,10 @@ when it finishes, and brings the rest up to date.
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (6 Dec).
+- **In progress:** "Cleanup 9g", the timing audit's fixes 9 (a sync
+  round ends early when nothing changed) and 10 (the start watchdog), on
+  `dev`, one version each. Touches the sync round (docs/notes/sync.md)
+  and the start's watchdog (docs/notes/backups.md, desktop-app.md).
 
 ## Next
 
