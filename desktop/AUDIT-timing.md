@@ -939,6 +939,21 @@ receiving and sending passes the round starts, as before:
 | Left alone in a shared library, in IndexedDB: busy each minute, pieces over 50 ms | 0.44 s, 4 (the longest 266 ms) | 0.32 s, 2 (97 ms) |
 | The same, kept as files | 1.16 s, 4 (1.3 s) | 0.80 s, 1 (0.97 s, not a round's) |
 
+And on 7 Dec after 2.9.010 (sending after a round that ends early only
+when wanted; 2.9.007–2.9.009 with it), the same computer:
+
+| A sync round that finds nothing new | After 2.9.005 | After 2.9.010 |
+|---|---|---|
+| In IndexedDB: busy, its longest piece, requests | 209 ms, 150 ms, 6; ×4 223 ms, none over 50 ms | 94 ms, none, 4; ×4 137 ms, none |
+| Kept as files | 193 ms, 73 ms, 6; ×4 374 ms, 98 ms | 108 ms, none, 4; ×4 303 ms, none |
+| Left alone, in IndexedDB: busy each minute, requests a minute, sync log lines | 0.32 s, 6.6, 1 | 0.33 s, 6.0, none |
+| The same, kept as files | 0.80 s, 8.3, 1 | 0.90 s, 3.7, none |
+
+What's left in a round's "busy" is mostly the receiving pass the run's 400
+waiting tracks start; the idle stretches come within ten minutes of
+joining, when that pass runs every 30 s (its own pace, fix 2), and the
+1.3 s piece in the files' stretch isn't a round's (it was there before).
+
 ### Fix 3's numbers from the devices (6 Dec)
 
 Reports 2026-12-07-021613 (Heruka KMC's iPad, iPadOS 16.6, page 2.9.003,
