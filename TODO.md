@@ -24,19 +24,17 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #50, 2.8.012–2.9.003 (the timing audit's
-  fixes 1–8, Print in the app, Copy and sending fixes), merged by kr37
-  5 Dec without a full test run (each version ran its own tests). `main`
-  and `dev` are level. `desktop` has shell 2.9.1 (5 Dec) of its own and
-  `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
-  there.
+- **Released:** pull request #51, 2.9.004 (editing the playing track no
+  longer cuts it short) and the timing audit's notes, merged by kr37
+  6 Dec. Before it, #50 (2.8.012–2.9.003), 5 Dec. `main` and `dev` are
+  level. `desktop` has shell 2.9.1 (5 Dec) of its own and `main` as of
+  shell 2.8.0; the shell's own log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
   offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
   get Print and the page's messages.
-- **On `dev`, not yet in `main`:** 2.9.004 (editing the playing track no
-  longer cuts it short; 6 Dec), in pull request #51.
+- **On `dev`, not yet in `main`:** nothing (6 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
