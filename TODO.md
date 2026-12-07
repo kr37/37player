@@ -40,7 +40,9 @@ when it finishes, and brings the rest up to date.
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (5 Dec).
+- **In progress:** "Cleanup 9f" (6 Dec), on `dev`: editing the playing
+  track no longer cuts it short (the file's details written once it has
+  left the player). Touches `rewriteFileTagsIfPossible`, playback.
 
 ## Next
 
