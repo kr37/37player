@@ -168,7 +168,7 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         silence: true,
         // append_at: appends refused when the file isn't the size they say ("p37-at", fs_append_range's at), and fs_tidy_leftovers (files::append_at, shell 2.7.5).
         append_at: true,
-        // page_progress: a downloaded page's start is given up after a minute with no progress (p37_page_progress) or ten in all, not a minute from its start (pages.rs, shell 2.7.6).
+        // page_progress: a downloaded page's start is given up after a minute with no progress (p37_page_progress) or ten in all, not a minute from its start (pages.rs, shell 2.7.6); both on screen only since shell 2.9.2.
         page_progress: true,
         // update_progress: the shell's update download tells its progress ("p37-shell-update-progress"), can be cancelled (p37_shell_update_cancel) and gives up when it stalls (updates.rs, shell 2.7.7).
         update_progress: true,
@@ -270,23 +270,60 @@ async fn p37_page_switch(app: tauri::AppHandle, pages: tauri::State<'_, Arc<page
     }).await
 }
 
-// A downloaded page has to say it started: given a minute with no progress
-// at all, or ten minutes in all (pages::start_given_up, shell 2.7.6), it's
-// put aside and the window reloads into the one before it. Looked at every
-// 5 s; the watch ends once the page has said it started, or another runs.
+// A downloaded page has to say it started: given a minute on screen with no
+// progress at all, or ten minutes on screen in all (pages::StartClock, shell
+// 2.7.6 and 2.9.2), it's put aside and the window reloads into the one before
+// it. Looked at every 5 s; the time the window is hidden or minimized isn't
+// counted (a page the system holds back there can say nothing), nor the
+// computer asleep, and the clocks go on from where they were when it's
+// shown again. The watch ends once the page has said it started, or another
+// runs.
 fn watch_page(app: &tauri::AppHandle, pages: Arc<pages::Pages>, version: String) {
     if !pages.running_is_downloaded() { return; }
-    let (app, started) = (app.clone(), pages::now_ms());
+    let app = app.clone();
+    let mut clock = pages::StartClock::new(pages::now_ms(), pages.progress_at());
+    // Whether the window is on screen, as last seen from the main thread.
+    let on_screen = Arc::new(AtomicBool::new(true));
     std::thread::spawn(move || loop {
+        look_on_screen(&app, &on_screen);
         std::thread::sleep(std::time::Duration::from_secs(5));
         if pages.running() != version || !pages.is_unconfirmed(&version) { return; }
-        if pages::start_given_up(started, pages.progress_at(), pages::now_ms()) {
+        if clock.look(pages::now_ms(), on_screen.load(Ordering::SeqCst), pages.progress_at()) {
             if pages.give_up_on(&version) {
                 if let Some(w) = app.get_webview_window("main") { let _ = w.eval("location.reload()"); }
             }
             return;
         }
     });
+}
+
+// Asks the main thread whether the window is on screen, and keeps the answer
+// in `into` (shell 2.9.2). Asked there, not waited for: Tauri's window
+// getters, called from another thread, wait on the main thread, and AppKit's
+// windows are read only there. A main thread held up leaves the last answer.
+fn look_on_screen(app: &tauri::AppHandle, into: &Arc<AtomicBool>) {
+    let (app2, into) = (app.clone(), into.clone());
+    let _ = app.run_on_main_thread(move || {
+        if let Some(w) = app2.get_webview_window("main") { into.store(window_on_screen(&w), Ordering::SeqCst); }
+    });
+}
+
+// Whether the window is on screen (shell 2.9.2), the shell's side of the
+// page's `document.hidden`. On a Mac, AppKit's occlusion state, which is what
+// WebKit goes by when it holds a page back: not minimized, the app not
+// hidden (Cmd-H), not wholly covered by other windows or on another Space,
+// the display awake. Elsewhere, not minimized and not hidden. On the main
+// thread.
+fn window_on_screen(w: &tauri::WebviewWindow) -> bool {
+    #[cfg(target_os = "macos")]
+    if let Ok(ns) = w.ns_window() {
+        // SAFETY: the window's own NSWindow, which Tauri keeps alive while `w`
+        // is; read on the main thread (look_on_screen), as AppKit requires.
+        if let Some(ns) = unsafe { (ns as *const objc2_app_kit::NSWindow).as_ref() } {
+            return ns.occlusionState().contains(objc2_app_kit::NSWindowOcclusionState::Visible);
+        }
+    }
+    !w.is_minimized().unwrap_or(false) && w.is_visible().unwrap_or(true)
 }
 
 // The page's start is getting on (shell 2.7.6): at each step until its

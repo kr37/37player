@@ -41,6 +41,11 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 
+# The window's occlusion state, for the start watch (shell 2.9.2): the same
+# version wry uses, with features wry already has.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSResponder", "NSWindow"] }
+
 # WebView2's ProcessFailed (shell 2.7.13): the same version wry uses.
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"

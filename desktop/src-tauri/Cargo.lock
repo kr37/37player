@@ -2689,6 +2689,7 @@ dependencies = [
  "base64 0.22.1",
  "minisign",
  "minisign-verify 0.2.5",
+ "objc2-app-kit",
  "serde",
  "serde_json",
  "tauri",

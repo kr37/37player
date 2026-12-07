@@ -271,11 +271,18 @@ A change here can reach these; read the other file's part first.
 - **A page that doesn't start** is put aside and the one before it opens
   (`swReverted` says so): a new page says it started (`p37_page_ok`, from
   `signalAppUp`, once its library has loaded) and that its start is getting
-  on (`p37_page_progress` at each step, `desktopStartProgress`); the shell
-  gives up after a minute with no progress at all or ten minutes in all
-  (`START_QUIET_MS`, `START_TOTAL_MS`, `watch_page`), or after two starts
-  without word. About can set a page aside by hand.
-  [2.6-2.7 · 2.7.010; shell · 2.7.6]
+  on (`p37_page_progress` at each step, `desktopStartProgress`; and while
+  a question is open for the person, from the start watch's tick, since
+  2.9.006); the shell gives up after a minute on screen with no progress
+  at all or ten minutes on screen in all (`START_QUIET_MS`,
+  `START_TOTAL_MS`, `watch_page`), or after two starts without word. About
+  can set a page aside by hand. As in the browser's watchdog (2.9.006),
+  both clocks stand still while the window is hidden or minimized (on a
+  Mac, also wholly covered or on another Space: AppKit's occlusion state,
+  which WebKit goes by) and while the computer sleeps, and go on from
+  where they were when it's shown (`StartClock`, shell 2.9.2): a page the
+  system holds back there can say nothing. [2.6-2.7 · 2.7.010; shell ·
+  2.7.6, 2.9.2; 2.9 · 2.9.006]
 - **A build carries the newest page** of its channel's branch
   (`copy-app.mjs` with `P37_PAGE_BRANCH`), and refuses one that needs a
   newer bridge than the shell has. [shell · 13 Nov, "A build carries the newest page"]
@@ -703,4 +710,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of -->
+<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of -->

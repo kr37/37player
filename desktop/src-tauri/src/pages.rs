@@ -21,7 +21,11 @@
 //    Mac mini a start of over a minute set a good page aside for good
 //    (11 Nov 2026). A giant library loading steadily is never set aside; a
 //    page stuck at one step still is. A page from before 2.7.010 sends no
-//    progress, so for it the minute still counts from its start.
+//    progress, so for it the minute still counts from its start. Both
+//    clocks count only time with the window on screen (StartClock, shell
+//    2.9.2), as the page's own watchdog has since page 2.9.006: a page the
+//    system holds back while its window is hidden or minimized can say
+//    nothing, and isn't a failed version for that.
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 use std::cmp::Ordering;
@@ -43,12 +47,50 @@ const MIN_PAGE_BYTES: usize = 200_000;
 const MAX_FILE_BYTES: u64 = 40 * 1024 * 1024;
 /// Checked by itself at most this often (seconds).
 pub const CHECK_EVERY: u64 = 20 * 3600;
-/// A downloaded page's start: set aside after this long with no progress, or this long in all (ms).
+/// A downloaded page's start: set aside after this long on screen with no progress, or this long on screen in all (ms).
 pub const START_QUIET_MS: u64 = 60_000;
 pub const START_TOTAL_MS: u64 = 600_000;
-/// Whether a page that started at `started`, whose last progress was at `progress`, is given up on at `now`.
-pub fn start_given_up(started: u64, progress: u64, now: u64) -> bool {
-    now.saturating_sub(progress.max(started)) >= START_QUIET_MS || now.saturating_sub(started) >= START_TOTAL_MS
+/// The most one look at a start counts (ms): a look that comes later than
+/// this means the computer was asleep (or this thread held up), and that
+/// isn't the page's time.
+pub const START_LOOK_MAX_MS: u64 = 10_000;
+
+/// A downloaded page's start, timed (shell 2.9.2). The watch looks every few
+/// seconds (lib.rs, `watch_page`) and says whether the window is on screen
+/// and when the page last said its start was getting on. Only time on screen
+/// counts, towards both the quiet minute and the ten minutes in all; while
+/// the window is hidden or minimized both clocks stand still, and they go on
+/// from where they were when it's shown again. This is what the page's own
+/// watchdog does since page 2.9.006 (its tick counts only with
+/// `document.hidden` false). Before, both counted from the start by the
+/// wall clock, so a new page held back by the system while the window was
+/// hidden was set aside a minute after it began, though nothing was wrong
+/// with it.
+pub struct StartClock {
+    /// The last look, by the wall clock (ms).
+    looked: u64,
+    /// The page's progress as of the last look (`Pages::progress_at`).
+    progress: u64,
+    /// Time on screen since the start, and since the last progress (ms).
+    shown: u64,
+    quiet: u64,
+}
+impl StartClock {
+    pub fn new(now: u64, progress_at: u64) -> StartClock { StartClock { looked: now, progress: progress_at, shown: 0, quiet: 0 } }
+    /// A look at `now`: whether the window was on screen since the last
+    /// look, and the page's last progress. True when the start is given up:
+    /// a minute on screen without progress, or ten minutes on screen in all.
+    pub fn look(&mut self, now: u64, on_screen: bool, progress_at: u64) -> bool {
+        let d = now.saturating_sub(self.looked).min(START_LOOK_MAX_MS);
+        self.looked = now;
+        if on_screen { self.shown += d; }
+        if progress_at != self.progress {
+            // Progress since the last look: quiet from then, as far as it was on screen.
+            self.progress = progress_at;
+            self.quiet = if on_screen { now.saturating_sub(progress_at).min(d) } else { 0 };
+        } else if on_screen { self.quiet += d; }
+        self.quiet >= START_QUIET_MS || self.shown >= START_TOTAL_MS
+    }
 }
 pub fn now_ms() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0) }
 
@@ -684,14 +726,71 @@ mod tests {
         assert_eq!(pages(&d, &k, "1.4.181", 1).choose(), "1.4.190", "a good page, kept");
     }
 
+    /// The watch's looks, every 5 s for `ms`, the window on screen or not, the
+    /// page's last progress `progress`: true if the start was given up on the way.
+    fn looks(c: &mut StartClock, t: &mut u64, ms: u64, on_screen: bool, progress: u64) -> bool {
+        let end = *t + ms;
+        while *t < end { *t += 5_000; if c.look(*t, on_screen, progress) { return true; } }
+        false
+    }
     #[test]
     fn a_start_is_given_up_after_a_quiet_minute_or_ten_minutes_in_all() {
         let t0 = 1_000_000;
-        assert!(!start_given_up(t0, 0, t0 + START_QUIET_MS - 1), "no progress said yet: a minute from its start (a page before 2.7.010)");
-        assert!(start_given_up(t0, 0, t0 + START_QUIET_MS));
-        assert!(!start_given_up(t0, t0 + 300_000, t0 + 330_000), "five minutes in, still getting on: kept");
-        assert!(start_given_up(t0, t0 + 300_000, t0 + 300_000 + START_QUIET_MS), "then a quiet minute: given up");
-        assert!(start_given_up(t0, t0 + START_TOTAL_MS - 1000, t0 + START_TOTAL_MS), "ten minutes in all, however it's getting on");
+        // No progress said yet (a page before 2.7.010): a minute from its start.
+        let (mut c, mut t) = (StartClock::new(t0, 0), t0);
+        assert!(!looks(&mut c, &mut t, 55_000, true, 0), "55 s: kept");
+        assert!(looks(&mut c, &mut t, 5_000, true, 0), "a minute: given up");
+        // Getting on every half minute for five minutes: kept; then a quiet minute: given up.
+        let (mut c, mut t) = (StartClock::new(t0, t0), t0);
+        for _ in 0..10 { let p = t; assert!(!looks(&mut c, &mut t, 30_000, true, p), "still getting on: kept"); }
+        let p = t;
+        assert!(!looks(&mut c, &mut t, 55_000, true, p), "55 s quiet: kept");
+        assert!(looks(&mut c, &mut t, 5_000, true, p), "then a quiet minute: given up");
+        // Ten minutes in all, however it's getting on.
+        let (mut c, mut t) = (StartClock::new(t0, t0), t0);
+        for _ in 0..19 { let p = t; assert!(!looks(&mut c, &mut t, 30_000, true, p)); }
+        let p = t;
+        assert!(!looks(&mut c, &mut t, 25_000, true, p), "9 min 55 s: kept");
+        assert!(looks(&mut c, &mut t, 5_000, true, p), "ten minutes: given up");
+    }
+    #[test]
+    fn a_start_with_its_window_hidden_waits_and_goes_on_from_where_it_was() {
+        let t0 = 1_000_000;
+        // 20 s on screen with no word, then three hours hidden or minimized: kept.
+        let (mut c, mut t) = (StartClock::new(t0, t0), t0);
+        assert!(!looks(&mut c, &mut t, 20_000, true, t0));
+        assert!(!looks(&mut c, &mut t, 3 * 3_600_000, false, t0), "hidden: neither clock runs");
+        // Shown again: the rest of the minute, not a new one, and not given up at once.
+        assert!(!looks(&mut c, &mut t, 35_000, true, t0), "20 s + 35 s on screen: kept");
+        assert!(looks(&mut c, &mut t, 5_000, true, t0), "20 s + 40 s on screen: given up");
+        // A step said while hidden: the quiet minute starts again from it.
+        let (mut c, mut t) = (StartClock::new(t0, t0), t0);
+        assert!(!looks(&mut c, &mut t, 50_000, true, t0), "50 s quiet");
+        assert!(!looks(&mut c, &mut t, 30_000, false, t0));
+        t += 5_000;
+        let p = t - 2_000;
+        assert!(!c.look(t, false, p), "a step while hidden");
+        assert!(!looks(&mut c, &mut t, 55_000, true, p), "55 s on screen since: kept");
+        assert!(looks(&mut c, &mut t, 5_000, true, p), "a minute on screen since: given up");
+        // The ten minutes count only on screen: nine, an hour hidden, then one more.
+        let (mut c, mut t) = (StartClock::new(t0, t0), t0);
+        for _ in 0..18 { let p = t; assert!(!looks(&mut c, &mut t, 30_000, true, p)); }
+        let p = t;
+        assert!(!looks(&mut c, &mut t, 3_600_000, false, p), "an hour hidden: kept");
+        let p = t;
+        assert!(!looks(&mut c, &mut t, 30_000, true, p), "9 min 30 s on screen: kept");
+        let p = t;
+        assert!(looks(&mut c, &mut t, 30_000, true, p), "ten minutes on screen: given up");
+    }
+    #[test]
+    fn a_start_doesnt_count_the_computer_asleep() {
+        let t0 = 1_000_000;
+        let (mut c, mut t) = (StartClock::new(t0, t0), t0);
+        assert!(!looks(&mut c, &mut t, 30_000, true, t0));
+        t += 8 * 3_600_000; // a night asleep: the next look comes eight hours on
+        assert!(!c.look(t, true, t0), "counted as START_LOOK_MAX_MS at most");
+        assert!(!looks(&mut c, &mut t, 15_000, true, t0), "30 + 10 + 15 s: kept");
+        assert!(looks(&mut c, &mut t, 5_000, true, t0), "a minute: given up");
     }
     #[test]
     fn progress_is_noted_when_a_page_is_chosen() {
