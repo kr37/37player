@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.008">
+<meta name="app-version" content="2.9.009">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52390,12 +52390,29 @@ async function sharedLoadBase(){ try{ const r = await idbGet("state", "sharedBas
    its part), no base at all: merged as when joining, which takes nothing
    away. sync.php has no such case (it saves under a lock). */
 const DRIVE_BASE_SETTLE_MS = 60 * 1000;
+/* The settling's marker as a record of its own (2.9.009). Each round on
+   Drive read the whole base (every track and playlist as last agreed) only
+   to see whether it was this device's save still to settle, which it is
+   for about a minute after a save and then never again; every 3 minutes,
+   as long as 37 Player was open (kr37, 7 Dec 2026: "go ahead"). Now a save
+   of a base that's this device's own writes a small record beside it
+   (SHARED_BASE_MARK_KEY: version and file ID), any other save of the base
+   removes it, and a round reads the base only when the record is there, a
+   record rather than memory so another window of the library sees it too.
+   Once a session the base itself is looked at, since one saved by a page
+   before 2.9.009 has no record: given one then. */
+const SHARED_BASE_MARK_KEY = "sharedBaseMark";
+let sharedBaseLookedAt = false;
 function sharedBaseOwn(value, savedId){ return savedId ? Object.assign(value, {versionId: savedId, own: true, savedAt: Date.now()}) : value; }
 async function sharedDriveSettleBase(cfg){
   if(!cfg || cfg.kind !== "gdrive") return;
   try{
+    const first = !sharedBaseLookedAt;
+    if(!first && !(await idbGet("state", SHARED_BASE_MARK_KEY).catch(()=> null))) return;
+    sharedBaseLookedAt = true;
     const base = await sharedLoadBase();
-    if(!base || !base.own || !base.versionId) return;
+    if(!base || !base.own || !base.versionId){ await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); return; }
+    if(first) await idbPut("state", {key: SHARED_BASE_MARK_KEY, version: base.version, versionId: base.versionId});
     const res = await sharedFetch(cfg, {op: "stateid", version: base.version});
     if(!res.ok) return;
     const id = (await res.json()).id;
@@ -52414,7 +52431,12 @@ async function sharedDriveSettleBase(cfg){
     await sharedSaveBase(doc ? {version: base.version - 1, doc} : null);
   }catch(err){}
 }
-async function sharedSaveBase(value){ await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0; }
+async function sharedSaveBase(value){
+  await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0;
+  // Drive's settling marker beside it (2.9.009, above): only while it's this device's own save.
+  if(value && value.own && value.versionId) await idbPut("state", {key: SHARED_BASE_MARK_KEY, version: value.version, versionId: value.versionId});
+  else if((sharedConfig() || {}).kind === "gdrive") await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{});
+}
 async function sharedLoadPending(){
   if(sharedPending) return sharedPending;
   try{ const r = await idbGet("state", "sharedPending"); sharedPending = r && r.value || null; }catch(err){}
@@ -54511,7 +54533,7 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   if(useShared) root.backupKeepers = null; // the shared library's own come with it
   root.settings.sharedLibrary = cfg;
   libraryAdoptSharedName(remote.name);
-  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
+  await idbDelete("state", "sharedBase").catch(()=>{}); await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   await saveState();
@@ -54527,7 +54549,7 @@ async function leaveSharedLibrary(){
   root.backupKeepers = null;
   sharedCoveredFp = null; sharedSyncedFp = null;
   await idbDelete("state", "sharedCovered").catch(()=>{});
-  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
+  await idbDelete("state", "sharedBase").catch(()=>{}); await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   clearTimeout(sharedSyncTimer);

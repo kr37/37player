@@ -260,6 +260,9 @@ window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
 // A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
 window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
   quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length,
+  // Drive's settling: how many times the base is read, and its marker (drive.js; 2.9.009)
+  settle: async ()=>{ let n = 0; const was = sharedLoadBase; sharedLoadBase = async function(){ n++; return was.apply(this, arguments); }; try{ await sharedDriveSettleBase(sharedConfig()); } finally { sharedLoadBase = was; } return n; },
+  mark: ()=> idbGet("state", SHARED_BASE_MARK_KEY),
   findAbsent: ()=> sharedFindAbsentAudio(), queueAbsent: (doc, sure)=> sharedQueueAbsentAudio(doc, sure), pend: ()=> sharedLoadPending(), savePend: ()=> sharedSavePending(), get: (st, k)=> idbGet(st, k),
   base: ()=> sharedLoadBase(), setBase: (v)=> sharedSaveBase(v), brakeKeep: (on)=>{ sharedBrakeKeep = on ? {tracks: new Set(), nodes: new Set()} : null; },
   log: ()=> sharedLogLines.slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
