@@ -257,3 +257,9 @@ window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indica
 window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
 // Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
 window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
+// A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
+window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
+  base: ()=> sharedLoadBase(), setBase: (v)=> sharedSaveBase(v), brakeKeep: (on)=>{ sharedBrakeKeep = on ? {tracks: new Set(), nodes: new Set()} : null; },
+  log: ()=> sharedLogLines.slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
+  // the base saved slowly at a round's end, so an edit can come meanwhile
+  slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};

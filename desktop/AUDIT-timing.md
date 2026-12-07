@@ -352,6 +352,17 @@ s.
   - **When something did change,** here or there, the whole round stays:
     the three copies (the last agreed version, this device's, the shared
     library's) are how both sides' changes are kept.
+- **Built in 2.9.005 (6 Dec, "Cleanup 9g"),** as gone through again:
+  `sharedRoundLeft` (the version, the save's hash, the merge's choices),
+  `sharedNothingChanged`, `sharedEndEarly`; the repair kept in every
+  round, its base read only when a track is still to be listed. Two more
+  things, found while testing: an early end also takes the library's
+  fingerprint as synced again (`sharedSyncedFp`), as a full round with
+  nothing new did, or a recording received (which moves `storageRev`
+  without a save) kept "In sync" from coming; and the hash a round leaves
+  is the library as it merged it (or as `sharedApplyDoc` brought the
+  result), not as it is at the end, or an edit saved while the round
+  finished counted as sent. docs/history/2.9.md, 2.9.005.
 
 **2.4 The sync document copies every waveform, then throws the copy away
 (measured here).** `syncTrackForDoc` copies a whole track, its 720-number
@@ -872,6 +883,7 @@ are from that run.)
 | 4 Send feedback: the server answers first; files wait as the "feedback" hold; a two-minute limit; "can take a minute" | 2.8.030 | tests/feedback.js: the answer in 0.1 s with mail taking 3 s; feedback.php waits for kr37 to deploy it |
 | 7 The indicator's fingerprint made once per change | 2.8.031 | tests/fpkept.js: ten updates with nothing changed make none |
 | 8 Review changes and What's on this device open at once | 2.8.032 | tests/rvopen.js: the page in about 150 ms with a round under way |
+| 9 A sync round with nothing new ends early | 2.9.005 | tests/earlyend.js; the run's numbers below |
 
 | | Before | After |
 |---|---|---|
@@ -896,12 +908,23 @@ The run's idle stretches come within ten minutes of joining, so they show
 the receiving pass every 30 s (6 to 8 requests a minute); after ten quiet
 minutes it comes every 3 minutes (fix 2), which the run doesn't reach
 (tests/receivepace.js checks it). A sync round that finds nothing new is
-unchanged (fix 9's).
+unchanged (fix 9's; built since, below).
 
 The single call "the library record read again" in the run is the measuring
 script reading the record itself, so it doesn't change: what 5 a changed is
 that the start no longer makes that read (nothing needs it nearly always),
 and reads only the revision in a library kept as files.
+
+Run again on 6 Dec after 2.9.005 (fix 9), the same computer. "Busy" is the
+main thread over the round and the 200 ms after it, which also holds the
+receiving and sending passes the round starts, as before:
+
+| A sync round that finds nothing new | Before (2.9.004) | After 2.9.005 |
+|---|---|---|
+| The library in IndexedDB: took, busy, its longest piece | 296 ms, 445 ms, 188 ms; ×4 1,191 ms, 1,378 ms, 807 ms | 17 ms, 209 ms, 150 ms; ×4 42 ms, 223 ms, none over 50 ms |
+| Kept as files | 421 ms, 506 ms, 168 ms; ×4 1,286 ms, 1,418 ms, 722 ms | 73 ms, 193 ms, 73 ms; ×4 213 ms, 374 ms, 98 ms |
+| Left alone in a shared library, in IndexedDB: busy each minute, pieces over 50 ms | 0.44 s, 4 (the longest 266 ms) | 0.32 s, 2 (97 ms) |
+| The same, kept as files | 1.16 s, 4 (1.3 s) | 0.80 s, 1 (0.97 s, not a round's) |
 
 ### Fix 3's numbers from the devices (6 Dec)
 
@@ -952,8 +975,8 @@ it's still wanted is kr37's to say.
 Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
 those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
-above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking), and
-2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec).
+above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
+2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), and 9 (2.9.005, 6 Dec).
 
 | # | Decision | Date |
 |---|---|---|

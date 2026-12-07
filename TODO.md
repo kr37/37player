@@ -53,22 +53,18 @@ Agreed work. kr37 orders and numbers these.
   all agreed by kr37 on 1 Dec (its "Decisions"), is
   desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
   (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
-  7 (2.8.031), 8 (2.8.032), 4 Dec. **Still to build, in its order,** one
-  version each: the careful ones, 9 (a sync round ends early) and 10 (the
-  start watchdog); 11 to 15. Fix 3's numbers are in (6 Dec: Heruka KMC's
-  iPad, the MacBook, the Pixel; reports 2026-12-07-021613, -021327,
-  2026-12-06-220451): no slow press, no busy line on the iPad or the
-  Pixel; the MacBook's, 1.0–1.3 s, came with another app in front (at
-  the front, one in 25 minutes). **Next: 9, then 10** (kr37, 6 Dec,
-  "Cleanup 9f": a fresh conversation, Opus 5.5 on Extra). Build each as
-  its section in the audit now says, "Gone through again (6 Dec)" under
-  2.3 and "Found since (6 Dec)" under 2.11: 9 tests "nothing changed
-  here" by the save's hash, not `sharedSyncedFp`, and keeps the absent
-  recordings' repair, Drive's settling and the round's end; 10 also
-  doesn't count time off screen, and keeps 2.8.033's ways out of a stuck
-  start (`startWatchBegin`, the folder check's limit; tests stuckstart,
-  startwaits, startwatch, swfallback). Suggest a full run after 9
-  (clocklead's failure is known, below).
+  7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
+  nothing new ends early), 6 Dec. **Still to build, in its order,** one
+  version each: 10 (the start watchdog, the careful one: as the audit's
+  2.11 d and "Found since (6 Dec)" say, it also doesn't count time off
+  screen, and keeps 2.8.033's ways out of a stuck start,
+  `startWatchBegin` and the folder check's limit; tests stuckstart,
+  startwaits, startwatch, swfallback); 11 to 15. Fix 3's numbers are in
+  (6 Dec: Heruka KMC's iPad, the MacBook, the Pixel; reports
+  2026-12-07-021613, -021327, 2026-12-06-220451): no slow press, no busy
+  line on the iPad or the Pixel; the MacBook's, 1.0–1.3 s, came with
+  another app in front (at the front, one in 25 minutes). A full run is
+  suggested after 9 (clocklead's failure is known, below).
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The

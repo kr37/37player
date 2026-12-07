@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.004">
+<meta name="app-version" content="2.9.005">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52160,9 +52160,11 @@ async function sharedGetState(cfg, o){
     e.wentBack = {from: known, to: version};
     throw e;
   }
+  // (o.lookOnly: "not modified" comes back without a copy of the list, which
+  // only a round that goes on needs: sharedStateCopy. 2.9.005.)
   if(notModified){
     sharedNotModified++;
-    return {version, doc: syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+    return {version, notModified: true, doc: o && o.lookOnly ? null : syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
   }
   sharedServerGzip = res.headers.get("X-Accepts-Gzip") === "1";
   const name = decodeURIComponent(res.headers.get("X-Library-Name") || "");
@@ -52175,6 +52177,11 @@ async function sharedGetState(cfg, o){
   (doc.tracks || []).forEach(t=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete t[k]));
   sharedStateCache = version > 0 ? {key, version, doc: syncClone(doc), name} : null;
   return {version, doc, name};
+}
+// A copy of the list last received, if it's still that version (null if not).
+function sharedStateCopy(cfg, version){
+  const c = sharedStateCache;
+  return c && c.key === sharedStateKey(cfg) && c.version === version ? syncClone(c.doc) : null;
 }
 /* ---- Joining a Google Drive library while Drive lists no versions (2.8.009) ----
    NOTES, "Google Drive: what can go wrong"; kr37, 30 Nov 2026: "Yes,
@@ -52836,9 +52843,74 @@ async function sharedPutUp(cfg, wb){
   sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version: saved.version, libraryName: remote.name || sharedStatus.libraryName});
   sharedUploadInBackground(cfg);
 }
+/* ---- A round that finds nothing new ends early (2.9.005) ----
+   The timing audit's fix 9 (desktop/AUDIT-timing.md, finding 2.3; kr37,
+   26 Nov 2026: "a careful step of its own", since it touches how libraries
+   stay in step). The server answered "not modified" and every round still
+   read the base, built this library's document, merged three copies and
+   saved the base back unchanged: 0.5 to 0.7 s of the page's time here
+   every 3 minutes, a piece of over a second with the processor slowed
+   fourfold, playing or not.
+   Now a round that finishes notes what it left (sharedRoundLeft): the
+   shared library's version, which is also its base's; the library's hash
+   (libraryHashOf: everything in the library, so a new picture, a replaced
+   recording of the same size, loudness, fileTags, the format settings or
+   the keepers count, which the backup's fingerprint, sharedSyncedFp,
+   leaves out), as the round merged it or as the merge's result brought it
+   (so an edit saved while the round finishes goes in the next round); and
+   this device's choices that shape a merge (sharedHowKey). It's compared
+   with the save's own hash (sharedLibraryHashNow: lastLibraryHash, made
+   afresh while a save waits or fails). The next round, if the server
+   says "not modified" to that version, the base is still that version
+   (Drive's settling may have moved it), and the library and the choices
+   are as they were, ends after the one request: nothing here or there can
+   have changed. A waveform made here counts as a change: that only means
+   a full round. Never early: Sync now (force), the shared library's copy
+   taken as it is (useShared), the brake held or its "put them back", no
+   base yet (joining), and a round after one that didn't finish (any
+   other way out of a round leaves sharedRoundLeft empty). Review changes
+   mode keeps its own branch, as it was.
+   What still runs, whatever the answer: another window's fetches
+   (sharedRefreshPending), the list of stored recordings and the repair of
+   one gone from this device (sharedFindAbsentAudio, sharedQueueAbsentAudio:
+   a file deleted from the folder, storage cleared, which doesn't change
+   the library), Drive's settling of two saves; and at the end, the status
+   ("Last synced"), "In sync" (sharedSyncedFp, as a full round with nothing
+   new left it), the "checked: nothing new" line, receiving and sending
+   (how a failed upload is tried again). */
+let sharedRoundLeft = null; // {key, version, how, hash}: what the last round that finished left
+function sharedHowKey(cfg){ return JSON.stringify([!!cfg.partial, !!cfg.receiveOnly, !!cfg.autoNew, cfg.deviceName || "", cfg.deleteEverywhere || [], cfg.purgeFromPlaylists || []]); }
+// The library's hash as the save takes it: the last saved one; made now
+// while a save is waiting or failing (an edit not saved yet isn't in it).
+function sharedLibraryHashNow(){ return saveAsked.length || saveFailing || !lastLibraryHash ? libraryHashOf(root) : lastLibraryHash; }
+function sharedNoteRoundLeft(cfg, version, hash){ sharedRoundLeft = {key: sharedStateKey(cfg), version, how: sharedHowKey(cfg), hash}; }
+function sharedNothingChanged(cfg, left, remote){
+  return !!(left && remote && remote.notModified && remote.version === left.version
+    && sharedBaseVersionKnown === left.version && !sharedBrake && !sharedBrakeKeep
+    && left.key === sharedStateKey(cfg) && left.how === sharedHowKey(cfg) && left.hash === sharedLibraryHashNow());
+}
+async function sharedEndEarly(cfg, remote){
+  await sharedQueueAbsentAudio(async ()=>{ const b = await sharedLoadBase(); return b && b.doc; }, false);
+  undoMarkSynced();
+  sharedWentBack = null;
+  sharedLog("checked: nothing new (version " + remote.version + ")");
+  // As a round that merged and found nothing new: the shared library holds
+  // this library as it is now ("In sync" once the uploads say so). Its
+  // fingerprint may have moved without a save meanwhile (storageRev, a
+  // recording received), which a full round took in the same way.
+  sharedSyncedFp = libraryFingerprint();
+  sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version: remote.version, libraryName: remote.name || sharedStatus.libraryName});
+  if(cfg.receiveOnly) sharedNoteCovered();
+  if(cfg.libraryName !== remote.name && remote.name){ cfg.libraryName = remote.name; saveState(); }
+  sharedDownloadPending(cfg); // in the background
+  if(!cfg.receiveOnly) sharedUploadInBackground(cfg);
+}
+let sharedEndedEarly = 0; // rounds that ended early this session (tests)
 async function sharedSyncOnce(opts){
   const cfg = sharedConfig();
   if(!cfg || libraryUnreadable) return;
+  // Only a round that finishes leaves this again (see above).
+  const left = sharedRoundLeft; sharedRoundLeft = null;
   sharedSetStatus({state: "syncing", message: ""});
   await sharedRefreshPending();
   await sharedFindAbsentAudio();
@@ -52872,10 +52944,23 @@ async function sharedSyncOnce(opts){
     return;
   }
   try{
+    // Nothing new here or there since the last round finished: ends here.
+    let first = null;
+    if(left && !opts.force && !opts.useShared){
+      first = await sharedGetState(cfg, {lookOnly: true});
+      if(sharedNothingChanged(cfg, left, first)){
+        sharedRoundLeft = left; sharedEndedEarly++;
+        await sharedEndEarly(cfg, first);
+        return;
+      }
+    }
     if(!opts.useShared && !cfg.receiveOnly && await sharedBringNewOnes(cfg)) return;
+    // The answer just had is the loop's first (its list, if it was "not modified").
+    if(first && !first.doc){ const d = sharedStateCopy(cfg, first.version); first = d ? Object.assign(first, {doc: d}) : null; }
     for(let attempt = 0; attempt < 5; attempt++){
       const base = await sharedLoadBase();
-      const remote = await sharedGetState(cfg);
+      const remote = first || await sharedGetState(cfg);
+      first = null;
       // Joining with tracks already here, or rejoining: no history in common,
       // so where both have a track with different recordings, which to keep
       // is worked out first (sharedReconcileAudio).
@@ -52910,7 +52995,12 @@ async function sharedSyncOnce(opts){
       const forHere = mine || merged;
       // Many tracks or playlists about to go from here: ask first (the brake).
       if(base && !opts.useShared && await sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts)) return;
-      if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); await sharedApplyDoc(forHere, cfg); }
+      // The library as this round leaves it (sharedNoteRoundLeft): as it was
+      // merged, or as the merge's result brought it. Taken here, not at the
+      // end, so an edit saved while the round finishes (its version or its
+      // base being saved) isn't counted as sent.
+      let leftHash = localHash;
+      if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); leftHash = await sharedApplyDoc(forHere, cfg); }
       let version = remote.version, savedId = null;
       // The library's details go first, so the shared library is complete and
       // usable at once; the audio follows in the background (sharedUploadInBackground).
@@ -52967,6 +53057,7 @@ async function sharedSyncOnce(opts){
       sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version, libraryName: remote.name || sharedStatus.libraryName,
         conflicts: conflicts.length ? conflicts : sharedStatus.conflicts});
       if(cfg.libraryName !== remote.name && remote.name){ cfg.libraryName = remote.name; saveState(); }
+      sharedNoteRoundLeft(cfg, version, leftHash); // (the next round may end early: see sharedRoundLeft)
       sharedDownloadPending(cfg); // in the background
       if(!cfg.receiveOnly) sharedUploadInBackground(cfg);
       return;
@@ -53134,6 +53225,10 @@ async function sharedApplyDoc(doc, cfg, opts){
   reconcilePlaybackAfterTreeChange();
   if(asStep) undoNoteReceived(); else undoRebase();
   part("Undo");
+  // The library as this brings it, before anything else can change it: a
+  // sync round notes it as what it left (sharedNoteRoundLeft, 2.9.005), so
+  // an edit made from here on goes in the next round.
+  const appliedHash = libraryHashOf(root);
   await saveState();
   part("the library saved");
   // Tracks no longer in this library (deleted elsewhere): their recording,
@@ -53152,6 +53247,7 @@ async function sharedApplyDoc(doc, cfg, opts){
   if(gone.length) part(gone.length + " tracks off this device");
   if(peaksLater) sharedPeaksLater(cfg, needPeaks.map(t=> ({id: t.id, name: sharedAudioName(t)})));
   redrawSoon();
+  return appliedHash;
 }
 // The shared library's waveforms for these recordings ({name: peaks}). The
 // sync log says when one answer is slow, and whether it was the wait for the
@@ -53472,9 +53568,16 @@ async function sharedFindAbsentAudio(){
 // same recording. In an ordinary round only ones already absent the round
 // before (an import stores a track's audio a moment after the track); at
 // once when joining or on Sync now (sure).
+// doc may be a function that gives it: a round that ends early (2.9.005)
+// reads the base only when a track here is still to be put on the list.
 async function sharedQueueAbsentAudio(doc, sure){
-  if(!sharedAudioAbsent.size || !doc || !doc.tracks) return;
+  if(!sharedAudioAbsent.size || !doc) return;
   const pending = await sharedLoadPending();
+  if(typeof doc === "function"){
+    if(![...sharedAudioAbsent].some(id=> pending.audio[id] === undefined && (sure || sharedAudioAbsentBefore.has(id)))) return;
+    doc = await doc();
+  }
+  if(!doc || !doc.tracks) return;
   let n = 0;
   doc.tracks.forEach(dt=>{
     if(!sharedAudioAbsent.has(dt.id) || pending.audio[dt.id] !== undefined) return;
