@@ -105,6 +105,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- An update's reload in the middle of a track's analysis is taken for a
+  crash (`skipTrackThatCrashed`), so the version it reloaded into never
+  makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
 - A recording still going up is taken for one that "never came"
   (2.4.002): no wait, and matched by size only, so after a tag rewrite
   another device's same-size copy replaced it (2026-12-08-062229-0da819).
@@ -296,6 +299,12 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
+
+### Cleanup 9i (8 Dec)
+- The Pixel on screen overnight with no network: a round failed every
+  3 minutes for 8 hours, one log line each (report 2026-12-08-212838).
+  Wait longer after failures in a row, and count them on one line as
+  quiet rounds are? For kr37 to say; near fixes 11 and 12.
 
 ## Still open? (for kr37 to say)
 
