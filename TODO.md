@@ -39,7 +39,7 @@ when it finishes, and brings the rest up to date.
 - **On `dev`, not yet in `main`:** 2.9.012 (album loudness gathered once
   per drawing; figures unchanged), 8 Dec. playloud passes. 2.9.013
   (Settings → Backups → Stop automatic backups, for Rak-ma), 8 Dec;
-  stopbk, bkkeep, manualbk, allsettings pass.
+  stopbk, bkkeep, manualbk, allsettings pass. Both in pull request #53.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
