@@ -128,9 +128,12 @@ A change here can reach these; read the other file's part first.
   (`albumLoudness`, `ALBUM_RELATIVE_GATE_LU`): a sadhana's silence tracks,
   whose soft bell measures about −48 LUFS, would otherwise make the album
   look quieter and its chanting play louder; they still take the album's
-  gain, so their bells stay soft. Silence inside a track still counts its
-  full length (TODO.md). A track's own Volume (✎, `volumeDb`) is added on
-  top in either mode, and with evening out off. [2.9 · 2.9.011]
+  gain, so their bells stay soft. Silence inside a track doesn't lower an
+  album (a track's level is measured without it); its length only weighs
+  that level against the album's other tracks. Albums are gathered once
+  per task (`albumTracksByKey`). A track's own Volume (✎, `volumeDb`) is
+  added on top in either mode, and with evening out off. [2.9 · 2.9.011,
+  2.9.012]
 - **No limit at the peak** (`trackLevel`, `over`): evening out and a
   track's own boost go past the peak if that's what it takes; the details
   say how far, and loud moments clip.

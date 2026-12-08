@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.011">
+<meta name="app-version" content="2.9.013">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6605,6 +6605,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Backup folder name: {name}\nMode: paused until you click Resume backups at the top",
     "changeFolderBtn": "Choose folder…",
     "runSetupAgainBtn": "Run setup again",
+    "stopAutoBackupBtn": "Stop automatic backups",
+    "stopAutoBackupTitle": "Stop automatic backups?",
+    "stopAutoBackupBody": "37 Player will stop writing to “{name}”. The folder and the backup in it stay as they are. From now on backups are manual: Back up now saves a backup file, and 37 Player reminds you when your changes haven't been backed up for a day. You can choose a folder again at any time.",
     "backupIndicatorPausedOther": "Backup paused",
     "backupForeignOwnerTooltip": "The backup folder now belongs to another copy of 37 Player — click to choose what to do",
     "foreignOwnerTitle": "This backup folder is in use by another copy",
@@ -8836,6 +8839,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nombre de la carpeta de copias: {name}\nModo: en pausa hasta que pulses Reanudar copias arriba",
     "changeFolderBtn": "Elegir carpeta…",
     "runSetupAgainBtn": "Volver a ejecutar la configuración",
+    "stopAutoBackupBtn": "Detener las copias automáticas",
+    "stopAutoBackupTitle": "¿Detener las copias automáticas?",
+    "stopAutoBackupBody": "37 Player dejará de escribir en «{name}». La carpeta y la copia que contiene se quedan como están. A partir de ahora las copias son manuales: Hacer copia ahora guarda un archivo de copia, y 37 Player te lo recuerda cuando tus cambios llevan un día sin copia. Puedes volver a elegir una carpeta cuando quieras.",
     "backupIndicatorPausedOther": "Copia en pausa",
     "backupForeignOwnerTooltip": "La carpeta de copias ahora pertenece a otra copia de 37 Player; haz clic para decidir qué hacer",
     "foreignOwnerTitle": "Otra copia usa esta carpeta de copias",
@@ -11066,6 +11072,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nom du dossier de sauvegarde : {name}\nMode : en pause jusqu'à ce que vous cliquiez sur Reprendre les sauvegardes en haut",
     "changeFolderBtn": "Choisir un dossier…",
     "runSetupAgainBtn": "Relancer la configuration",
+    "stopAutoBackupBtn": "Arrêter les sauvegardes automatiques",
+    "stopAutoBackupTitle": "Arrêter les sauvegardes automatiques ?",
+    "stopAutoBackupBody": "37 Player n'écrira plus dans « {name} ». Le dossier et la sauvegarde qu'il contient restent tels quels. Désormais les sauvegardes sont manuelles : Sauvegarder maintenant enregistre un fichier de sauvegarde, et 37 Player vous le rappelle quand vos modifications ne sont pas sauvegardées depuis un jour. Vous pouvez choisir à nouveau un dossier à tout moment.",
     "backupIndicatorPausedOther": "Sauvegarde en pause",
     "backupForeignOwnerTooltip": "Le dossier de sauvegarde appartient maintenant à une autre copie de 37 Player — cliquez pour choisir",
     "foreignOwnerTitle": "Une autre copie utilise ce dossier de sauvegarde",
@@ -13296,6 +13305,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nome da pasta de backup: {name}\nModo: pausado até você clicar em Retomar backups no topo",
     "changeFolderBtn": "Escolher pasta…",
     "runSetupAgainBtn": "Executar a configuração novamente",
+    "stopAutoBackupBtn": "Parar os backups automáticos",
+    "stopAutoBackupTitle": "Parar os backups automáticos?",
+    "stopAutoBackupBody": "O 37 Player deixará de gravar em “{name}”. A pasta e o backup que ela contém ficam como estão. A partir de agora os backups são manuais: Fazer backup agora salva um arquivo de backup, e o 37 Player lembra você quando suas alterações estão há um dia sem backup. Você pode escolher uma pasta de novo a qualquer momento.",
     "backupIndicatorPausedOther": "Backup pausado",
     "backupForeignOwnerTooltip": "A pasta de backup agora pertence a outra cópia do 37 Player — clique para escolher o que fazer",
     "foreignOwnerTitle": "Outra cópia está usando esta pasta de backup",
@@ -15526,6 +15538,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Name des Sicherungsordners: {name}\nModus: pausiert, bis Sie oben auf Sicherungen fortsetzen klicken",
     "changeFolderBtn": "Ordner wählen…",
     "runSetupAgainBtn": "Einrichtung erneut ausführen",
+    "stopAutoBackupBtn": "Automatische Sicherung beenden",
+    "stopAutoBackupTitle": "Automatische Sicherung beenden?",
+    "stopAutoBackupBody": "37 Player schreibt nicht mehr in „{name}“. Der Ordner und die Sicherung darin bleiben, wie sie sind. Ab jetzt wird von Hand gesichert: „Jetzt sichern“ speichert eine Sicherungsdatei, und 37 Player erinnert dich, wenn deine Änderungen seit einem Tag nicht gesichert sind. Du kannst jederzeit wieder einen Ordner wählen.",
     "backupIndicatorPausedOther": "Sicherung pausiert",
     "backupForeignOwnerTooltip": "Der Sicherungsordner gehört jetzt einer anderen 37-Player-Kopie – klicken, um zu entscheiden",
     "foreignOwnerTitle": "Eine andere Kopie nutzt diesen Sicherungsordner",
@@ -17756,6 +17771,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "备份文件夹名称：{name}\n模式：已暂停，直到你点击顶部的“恢复自动备份”",
     "changeFolderBtn": "选择文件夹…",
     "runSetupAgainBtn": "重新运行设置",
+    "stopAutoBackupBtn": "停止自动备份",
+    "stopAutoBackupTitle": "停止自动备份？",
+    "stopAutoBackupBody": "37 Player 将不再写入“{name}”。该文件夹及其中的备份保持不变。从现在起改为手动备份：“立即备份”会保存一个备份文件；如果你的更改已有一天没有备份，37 Player 会提醒你。你随时可以重新选择文件夹。",
     "backupIndicatorPausedOther": "备份已暂停",
     "backupForeignOwnerTooltip": "备份文件夹现在属于另一个 37 Player 副本——点击选择处理方式",
     "foreignOwnerTitle": "另一个副本正在使用此备份文件夹",
@@ -19986,6 +20004,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Tên thư mục sao lưu: {name}\nChế độ: tạm dừng cho đến khi bạn bấm Tiếp tục sao lưu ở trên cùng",
     "changeFolderBtn": "Chọn thư mục…",
     "runSetupAgainBtn": "Chạy lại thiết lập",
+    "stopAutoBackupBtn": "Dừng sao lưu tự động",
+    "stopAutoBackupTitle": "Dừng sao lưu tự động?",
+    "stopAutoBackupBody": "37 Player sẽ ngừng ghi vào “{name}”. Thư mục và bản sao lưu trong đó vẫn giữ nguyên. Từ giờ việc sao lưu là thủ công: Sao lưu ngay sẽ lưu một tệp sao lưu, và 37 Player sẽ nhắc bạn khi các thay đổi đã một ngày chưa được sao lưu. Bạn có thể chọn lại thư mục bất cứ lúc nào.",
     "backupIndicatorPausedOther": "Sao lưu tạm dừng",
     "backupForeignOwnerTooltip": "Thư mục sao lưu giờ thuộc về một bản 37 Player khác — nhấp để chọn cách xử lý",
     "foreignOwnerTitle": "Một bản khác đang dùng thư mục sao lưu này",
@@ -22216,6 +22237,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Όνομα φακέλου αντιγράφων: {name}\nΛειτουργία: σε παύση μέχρι να πατήσετε Συνέχιση αντιγράφων επάνω",
     "changeFolderBtn": "Επιλογή φακέλου…",
     "runSetupAgainBtn": "Επανάληψη ρύθμισης",
+    "stopAutoBackupBtn": "Διακοπή αυτόματων αντιγράφων",
+    "stopAutoBackupTitle": "Διακοπή αυτόματων αντιγράφων;",
+    "stopAutoBackupBody": "Το 37 Player θα σταματήσει να γράφει στο «{name}». Ο φάκελος και το αντίγραφο μέσα του μένουν όπως είναι. Από τώρα τα αντίγραφα γίνονται χειροκίνητα: το «Αντίγραφο τώρα» αποθηκεύει ένα αρχείο αντιγράφου, και το 37 Player σας το θυμίζει όταν οι αλλαγές σας μένουν μια μέρα χωρίς αντίγραφο. Μπορείτε να επιλέξετε ξανά φάκελο οποιαδήποτε στιγμή.",
     "backupIndicatorPausedOther": "Αντίγραφα σε παύση",
     "backupForeignOwnerTooltip": "Ο φάκελος αντιγράφων ανήκει πλέον σε άλλο αντίγραφο του 37 Player — κάντε κλικ για να επιλέξετε",
     "foreignOwnerTitle": "Άλλο αντίγραφο χρησιμοποιεί αυτόν τον φάκελο",
@@ -24446,6 +24470,9 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nome della cartella di backup: {name}\nModalità: in pausa finché non fai clic su Riprendi i backup in alto",
     "changeFolderBtn": "Scegli cartella…",
     "runSetupAgainBtn": "Riesegui la configurazione",
+    "stopAutoBackupBtn": "Interrompi i backup automatici",
+    "stopAutoBackupTitle": "Interrompere i backup automatici?",
+    "stopAutoBackupBody": "37 Player smetterà di scrivere in «{name}». La cartella e il backup che contiene restano come sono. D'ora in poi i backup sono manuali: «Fai il backup ora» salva un file di backup, e 37 Player te lo ricorda quando le tue modifiche sono senza backup da un giorno. Puoi scegliere di nuovo una cartella in qualsiasi momento.",
     "backupIndicatorPausedOther": "Backup in pausa",
     "backupForeignOwnerTooltip": "La cartella di backup ora appartiene a un'altra copia di 37 Player: fai clic per scegliere",
     "foreignOwnerTitle": "Un'altra copia usa questa cartella di backup",
@@ -38174,15 +38201,18 @@ function albumLevelKey(tr){ const a = (tr.album || "").trim().toLowerCase(); ret
 // than its chanting and By album turned the chanting up by as much (kr37,
 // Vajrasattva retreat at Heruka KMC, 7 Dec 2026: about 3 dB). Left out
 // here, they still take the album's gain, so their bells stay as soft as
-// recorded. Silence inside a track (older recordings: chanting and a long
-// pause in one file) still counts its full length; that needs the gated
-// time from each track's own measurement (TODO.md).
+// recorded. Silence inside a track doesn't lower the album: the track's
+// level is measured without it, and its length only weighs that level
+// against the album's other tracks (a long file with pauses counts a bit
+// more than it should, a fraction of a dB unless the tracks differ a lot).
+// Weighing by each track's loud-enough time was built and dropped (kr37,
+// 8 Dec 2026: not worth two ways of weighing tracks, new and older).
+// Albums are gathered once per task (albumTracksByKey, 2.9.012): drawing
+// Library's albums asks for hundreds of them in one go, and going through
+// the whole library for each took 40-70 ms for 300 albums of 2,800 tracks
+// (2-4 ms gathered), more on an older iPad or Mac.
 function albumLoudness(key){
-  const tracks = [];
-  for(const tr of root.library){
-    if(albumLevelKey(tr) !== key || !tr.loudness || tr.loudness.i == null || !(tr.duration > 0)) continue;
-    tracks.push(tr);
-  }
+  const tracks = albumTracksByKey().get(key) || [];
   const average = list=>{
     let e = 0, d = 0;
     for(const tr of list){ e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration; }
@@ -38194,6 +38224,25 @@ function albumLoudness(key){
   return gated.length ? average(gated) : all;
 }
 const ALBUM_RELATIVE_GATE_LU = 10;
+// The library's measured tracks by album (albumLevelKey), gathered at most
+// once per task and dropped when it ends, so an edit, a measurement or a
+// sync is always seen by the next one; a track added within the same task
+// (the length changes) or a library replaced gathers them again.
+let albumTracksCache = null;
+function albumTracksByKey(){
+  const lib = root.library;
+  if(albumTracksCache && albumTracksCache.lib === lib && albumTracksCache.n === lib.length) return albumTracksCache.map;
+  const map = new Map();
+  for(const tr of lib){
+    if(!tr.loudness || tr.loudness.i == null || !(tr.duration > 0)) continue;
+    const key = albumLevelKey(tr); if(!key) continue;
+    let list = map.get(key); if(!list) map.set(key, list = []);
+    list.push(tr);
+  }
+  albumTracksCache = {lib, n: lib.length, map};
+  setTimeout(()=>{ albumTracksCache = null; }, 0);
+  return map;
+}
 // {db: what's applied, wanted: the same (there's no limit any more),
 //  limited: false, over: dB the loudest peak goes past full scale (0 if it
 //  doesn't)}. Evening out and the track's own boost both go past the peak if
@@ -44270,6 +44319,7 @@ async function renderSettingsSection(fromTimer){
         ${backupFolderSupported() ? `<button class="btn ghost" id="setBackupFolderBtn" type="button">${t("changeFolderBtn")}</button>` : ""}
         <button class="btn primary" id="setBackupNowBtn" type="button">${t("backupNowBtn")}</button>
         <button class="btn ghost" id="setRunSetupBtn" type="button">${t("runSetupAgainBtn")}</button>
+        ${backupInfo.handle && !backupInfo.heldAfterRecovery ? `<button class="btn ghost" id="setStopAutoBackupBtn" type="button">${escapeHtmlText(t("stopAutoBackupBtn"))}</button>` : ""}
       </div>
       <div id="autoRestoreHolder"></div>
       <p class="settings-note" style="margin-top:22px;">${escapeHtmlText(t("checkBackupsNote"))}</p>
@@ -44285,6 +44335,8 @@ async function renderSettingsSection(fromTimer){
     if(sbf) sbf.addEventListener("click", async ()=>{ await chooseBackupFolder(); renderSettingsSection(); });
     document.getElementById("setBackupNowBtn").addEventListener("click", async ()=>{ await performUserBackup(); renderSettingsSection(); });
     document.getElementById("setRunSetupBtn").addEventListener("click", ()=>{ closeSettingsPage(); openSetupWizard(); });
+    const ssa = document.getElementById("setStopAutoBackupBtn");
+    if(ssa) ssa.addEventListener("click", async ()=>{ await stopAutoBackup(); renderSettingsSection(); });
     renderAutoRestoreSetting(document.getElementById("autoRestoreHolder"));
     const bkh = document.getElementById("bkHistoryBtn");
     if(bkh) bkh.addEventListener("click", ()=> openSharedHistory());
@@ -46417,6 +46469,38 @@ async function chooseBackupFolder(){
   await writeAppCopyIfNeeded(picked.handle); // right away, even before there's a library to back up
   if(root.library.length) await runFolderBackup();
   return "adopted";
+}
+// Settings → Backups → Stop automatic backups (2.9.013; Rak-ma, 8 Dec
+// 2026: "Is there any way to change the mode from 'backing up
+// automatically' to 'manual'?"). Until then a folder, once chosen, could
+// only be swapped for another. This forgets the folder: nothing in it is
+// touched, the library's backups become manual (Back up now asks for a
+// folder or saves a file, the daily prompt reminds), and Choose folder…
+// takes one up again. Under the backup lock, so a backup under way
+// finishes first; the other windows of the library read the record again
+// ("backup" on the sync channel). Not offered while backups are held after
+// a rebuilt library: that folder is the good copy, and its question comes
+// first (resolveHeldBackup).
+async function stopAutoBackup(){
+  if(!backupInfo.handle) return false;
+  const c = await askChoice(t("stopAutoBackupTitle"), `<p>${escapeHtmlText(t("stopAutoBackupBody", {name: backupInfo.folderName || ""}))}</p>`,
+    [{label: t("stopAutoBackupBtn"), value: "stop", kind: "primary"}, {label: t("cancel"), value: null}]);
+  if(c !== "stop") return false;
+  const forget = async ()=>{
+    backupInfo.handle = null;
+    backupInfo.folderName = "";
+    backupInfo.lastError = null;
+    backupInfo.foreignOwner = false;
+    backupInfo.pendingClaim = false;
+    backupPermission = null;
+    await saveBackupInfo();
+  };
+  if(navigator.locks) await navigator.locks.request(libScoped("37player-backup"), forget);
+  else await forget();
+  clearTimeout(backupCheckTimer);
+  broadcastSync({type: "backup"});
+  updateBackupIndicator();
+  return true;
 }
 async function adoptBackupFolder(handle, claim){
   backupInfo.handle = handle;
