@@ -37,7 +37,9 @@ when it finishes, and brings the rest up to date.
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
 - **On `dev`, not yet in `main`:** 2.9.012 (album loudness gathered once
-  per drawing; figures unchanged), 8 Dec. playloud passes.
+  per drawing; figures unchanged), 8 Dec. playloud passes. 2.9.013
+  (Settings → Backups → Stop automatic backups, for Rak-ma), 8 Dec;
+  stopbk, bkkeep, manualbk, allsettings pass.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -101,6 +103,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- Rak-ma: 37 Player "randomly crashing a bit" in Chrome on her MacBook
+  Pro, she thinks since she chose automatic backups on 7 Dec (WhatsApp,
+  via kr37, 8 Dec). Not looked into: her report 2026-12-08-220512 has no
+  logs. Wanted: a report sent right after a crash. 2.9.013 lets her stop
+  automatic backups.
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).

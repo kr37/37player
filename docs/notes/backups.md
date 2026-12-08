@@ -124,6 +124,15 @@ runs.
   it asks (`requestBackupPermission`, which needs the click). A failed
   backup says **Backup failed** with the error, and the next one looks at
   everything.
+- **Stopping** (2.9.013): Settings → Backups → **Stop automatic backups**
+  (`stopAutoBackup`), offered while there's a folder and backups aren't
+  held after a rebuilt library. It asks first, then forgets the folder
+  under the backup lock (a backup under way finishes first) and tells the
+  library's other windows ("backup" on the sync channel). Nothing in the
+  folder is touched. The library's backups are then manual, as before a
+  folder was chosen: Back up now asks for a folder or saves a file, and the
+  daily prompt reminds. Choose folder… takes one up again. Before, a folder
+  once chosen could only be swapped for another (Rak-ma, 8 Dec 2026).
 - A folder in an older layout (meta.json at the top, or `app/index.html`)
   is rewritten into this one and the old pieces removed.
 
