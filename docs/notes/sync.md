@@ -57,7 +57,9 @@ A change here can reach these; read the other file's part first.
 - **Backups** (backups.md): a shared library is a joined device's backup
   ("In sync", `sharedCoversLibrary`); restoring on a joined device
   (`rejoinSharedLibraryFresh`); the devices that keep backups travel in the
-  document (`syncMergeKeepers`).
+  document (`syncMergeKeepers`); a round that finds nothing new
+  goes by the save's own hash of the library (`lastLibraryHash`), not the
+  backup's fingerprint, which leaves out much a sync carries (2.9.005).
 - **Screens** (screens.md): what a sync changes is redrawn through the gate
   (`redrawSoon`, `sharedRefreshSoon`); a round doesn't start while a dialog
   is open, and the questions a sync asks wait for the open dialog; the top
@@ -145,6 +147,37 @@ A change here can reach these; read the other file's part first.
   library changes here while the shared one is on its way, the round
   starts over. After a round the device's logs go up, at most every half
   hour (`sharedSendLogs`).
+- **A round that finds nothing new ends early** (2.9.005): a round that
+  finishes notes what it left (`sharedRoundLeft`: the version, which is
+  also the base's; the library's hash as the round merged it, or as
+  `sharedApplyDoc` brought the result, so an edit saved while the round
+  finishes goes in the next round; the choices that shape
+  a merge, `sharedHowKey`).
+  The next round, told "not modified" to that version, with the base still
+  that version and the library and choices as they were
+  (`sharedNothingChanged`), makes that one request and ends
+  (`sharedEndEarly`): the status and "Last synced", the library counted as
+  in the shared library again (`sharedSyncedFp`, for "In sync", as a full
+  round with nothing new did), the "checked: nothing new" line (counted on
+  one line, 2.9.008), the repair of a recording gone from this device
+  (`sharedQueueAbsentAudio`, reading the base only if one is still to be
+  listed), receiving, and sending only when wanted (below). What runs
+  first runs whatever the answer
+  (another window's fetches, the stored recordings, Drive's settling).
+  Never early: Sync now, `useShared`, the brake held or its "put them
+  back", no base (joining), Review changes mode (its own branch), and the
+  round after any that didn't finish. So a change to the library has to be
+  saved (`saveState`) to count: it's compared with the save's own hash
+  (`sharedLibraryHashNow`: `lastLibraryHash`, made afresh while a save
+  waits or fails).
+- **The sending pass after a round that ends early** (2.9.010,
+  `sharedSendWanted`): only when the library isn't counted as all in the
+  shared library ("In sync"), the last pass failed or stopped, or an hour
+  has passed since a pass last went through the shared library's list to
+  the end (`SHARED_SEND_LOOK_MS`, `sharedSendLookedAt`). The hour is for
+  what only that list shows: a file gone from the shared library (deleted
+  by hand on Drive, the droplet restored from a backup) is sent again
+  within it. A full round, so a start and Sync now, always sends.
 - **Details first, recordings after:** the version is saved before its
   recordings are sent, so every device sees the change at once and fetches
   each file as soon as it's there. A device that wants a file not sent yet
@@ -153,7 +186,8 @@ A change here can reach these; read the other file's part first.
   last received (`sharedStateCache`) and asks with `?have=N`; sync.php
   answers 304 with no body, and Drive's backend answers the same when the
   newest file listed is that version. A save still posts the whole list.
-  [2.5 · 2.5.043]
+  Since 2.9.005 a round told so, with nothing changed here, ends there
+  (above). [2.5 · 2.5.043]
 - **Each save says who and what** for History: `X-Saved-By` and
   `X-Change` (`syncChangeSummary`: tracks, playlists and folders added,
   deleted and changed, with a name each). sync.php works out the ids that
@@ -293,7 +327,10 @@ Comparing each with the base says who changed what.
   (`sharedFindAbsentAudio`; queued at once when joining, at Sync now and
   when What's on this device is applied, otherwise once absent two rounds
   running, since an import stores the recording a moment after the
-  track). A press on a track with no recording here that isn't listed yet
+  track; the stored recordings are looked at again just before, so one
+  received during the round isn't listed again, 2.9.007). It sees the
+  recordings' records, not their files: a recording moved out of a
+  folder library's `music/` keeps its record and isn't noticed here. A press on a track with no recording here that isn't listed yet
   lists it and fetches it (`sharedTrackComing`), if the version last
   synced has the same recording. Bringing a version here
   (`sharedApplyDoc`) first takes off that list whatever has arrived since
@@ -574,6 +611,8 @@ backup button reads **In sync** and nothing asks for a backup
 `sharedSyncedFp`, confirmed by `sharedNoteCovered` once the uploads finish;
 meanwhile "Syncing…", `sharedAboutToCover`). The upload pass says in the
 log why the library isn't counted yet, once each time the reason changes.
+Until it's counted, every round sends, early ones too (2.9.010): the pass
+is what counts it.
 Not covered for 3 days (`noteSyncPending`, `SYNC_STUCK_AFTER_MS`): **Sync
 isn't finishing** in red, and a dialog once a day (`openSyncStuckDialog`).
 [1.x · 1.4.004, 1.4.092; 2.0-2.4 · 2.2.009]
@@ -599,7 +638,8 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   2.5 · 2.5.044]
 - **The sync log** (`sharedLog`, Settings → Shared library → More): each
   file sent or received, each save, errors, and a line every 10 minutes, so
-  a gap shows when 37 Player stopped. Kept through crashes; Copy all and
+  a gap shows when 37 Player stopped; quiet rounds share one line, counted
+  (testing.md). Kept through crashes; Copy all and
   Share… with a header (version, device, browser, storage, the shared
   library and its settings). The first thing to ask for. [1.x · 1.4.077]
 - **Logs in the shared library:** after a round, at most every half hour
@@ -695,6 +735,18 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   (merging on the server, every device agreeing). Drive has no "latest"
   file on purpose: it can't make two writes one, so the listing is the
   truth. [2.5 · 2.5.043]
+- **A round with nothing new ends after its one request** (kr37, 26 Nov
+  2026: "a careful step of its own"; agreed 1 Dec; built 6 Dec, 2.9.005):
+  it read the base, built the document, merged three equal copies and
+  saved the base back, 0.5 to 0.7 s every 3 minutes, a piece of over a
+  second on a slow device, playing or not. "Nothing changed here" is the
+  save's hash of the whole library, not the backup's fingerprint
+  (`sharedSyncedFp`), which leaves out what a sync carries (a new picture
+  for a track that had one, a recording replaced at the same size,
+  loudness, `fileTags`, the format settings, the keepers): with it such a
+  change would have waited unsent. The repair of a recording gone from
+  the device stays in every round, since it doesn't change the library.
+  [2.9 · 2.9.005; desktop/AUDIT-timing.md, 2.3]
 - **A shared library holds only what plays everywhere** (kr37, 20 Nov
   2026): the importing device converts, where the person knows the files.
   Receiving devices aren't asked: they can't tell what they can play,
@@ -789,10 +841,6 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   files still to fetch can't drift; old data with nothing recorded is
   taken as current when nothing is pending and the size agrees (no repair
   pass). [2.5 · 20 Nov, "The 8-second size check"]
-- **The round that finds nothing new** still seemed to read and write the
-  2,800-track document (about 0.7 s, every 3 minutes): part of the page's
-  background work, as its own careful step (kr37, 26 Nov 2026).
-  [2.6-2.7 · 26 Nov, "the page's background work"]
 - **A shared library's storage filling up** (kr37, 30 Oct 2026): on the
   droplet, a quota per library and a warning before a library outgrows its
   share; small changes kept flowing when only big files can't go. Drive's
@@ -823,6 +871,7 @@ served and a new library, `new-library.sh`).
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.
+- A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs.
 - Google Drive (the fake Google): drive.

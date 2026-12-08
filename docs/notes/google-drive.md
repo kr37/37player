@@ -273,8 +273,17 @@ wrong"; 2.8 · 2.8.006]
   counts; the other device's base then names a document that isn't the
   shared one, and its next merge would take its own changes for removed
   elsewhere. Each sync first asks which file counts for this device's
-  base (`sharedDriveSettleBase`, "stateid"). The same file, a minute
-  (`DRIVE_BASE_SETTLE_MS`) after the save: settled, no more asking.
+  base (`sharedDriveSettleBase`, "stateid"), while a small record beside
+  the base says it's this device's own save still to settle
+  (`SHARED_BASE_MARK_KEY`, written and removed by `sharedSaveBase`;
+  2.9.009: before, every round read the whole base to see). The base
+  itself is looked at once a session, for a base marked without its
+  record: by a page before 2.9.009, or because the two are saved one
+  after the other and the second didn't happen (37 Player stopped between
+  them, a full device). Kept for that, not to be taken out later (kr37,
+  7 Dec 2026). The same
+  file, a minute (`DRIVE_BASE_SETTLE_MS`) after the save: settled, no
+  more asking.
   Another: the base goes back to the version before, which both saves came
   from, so the merge keeps both devices' changes; if that version is no
   longer kept, or the device holds part (its base is its part), no base:

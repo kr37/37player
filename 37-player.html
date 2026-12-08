@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.004">
+<meta name="app-version" content="2.9.011">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -35,16 +35,40 @@
 // device, it refuses this one and the page reloads into that (see sw.js).
 // Here, in its own small script at the top, so it runs even when the main
 // script can't (a broken update on the server).
+// Its minute counts only time on screen with no question open for the
+// person (2.9.006; the timing audit's fix 10, finding 2.11 d and "Found
+// since (6 Dec)"). A start held off screen isn't a version that failed:
+// the Pixel's update reloads while another app was in front (report
+// 2026-12-06-220451: "34.0 s", of which kr37 saw 12), held over a minute,
+// would have been refused the moment they were shown. Nor is one waiting
+// on a person (the library folder's permission in Chrome, its 5 s
+// question). Ten minutes on screen in all, questions included, still is,
+// as in the desktop app's shell (START_TOTAL_MS), so a question that can't
+// be answered is no way for a broken version to stay. Each half-second
+// counts 2 s at most, so time asleep doesn't count either. (Since 2.8.013
+// the start waits on no request from the network, so there's no fetch to
+// allow for.)
 (function(){
   try{
     if(!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
     const version = (document.querySelector('meta[name="app-version"]') || {}).content || "";
-    setTimeout(function(){
-      if(window.__37up) return;
+    const QUIET_MS = window.__37watchdogMs || 60000, TOTAL_MS = window.__37watchdogTotalMs || 600000;
+    let quiet = 0, shown = 0, last = performance.now();
+    document.addEventListener("visibilitychange", function(){ last = performance.now(); });
+    const tick = setInterval(function(){
+      const now = performance.now(), d = Math.min(now - last, 2000);
+      last = now;
+      if(window.__37up){ clearInterval(tick); return; }
+      if(document.hidden) return;
+      const bd = document.getElementById("modalBackdrop");
+      shown += d;
+      if(!(bd && bd.classList.contains("show"))) quiet += d;
+      if(quiet < QUIET_MS && shown < TOTAL_MS) return;
+      clearInterval(tick);
       const ch = new MessageChannel();
       ch.port1.onmessage = function(e){ if(e.data && e.data.reload) location.reload(); };
       navigator.serviceWorker.controller.postMessage({type: "37-failed", version: version}, [ch.port2]);
-    }, window.__37watchdogMs || 60000);
+    }, 500);
   }catch(err){}
 })();
 </script>
@@ -25350,7 +25374,11 @@ let startStep = "", startStepsSaid = new Set();
    all, where it had been a minute from its start. Progress is real
    progress: each step of the start, and each call to the shell that comes
    back meanwhile (desktopNoteRoute), at most every 2 s, until the library
-   has loaded (signalAppUp). A start stuck at one step says nothing. */
+   has loaded (signalAppUp). A start stuck at one step says nothing. A
+   question open for the person counts too (2.9.006, the timing audit's
+   fix 10: startWatchBegin's tick): a person deciding where the libraries
+   live, or finding a folder, isn't a page that failed. The shell's ten
+   minutes in all still hold, as the browser's watchdog's do. */
 let startProgressSaidAt = 0;
 function desktopStartProgress(){
   try{
@@ -25372,7 +25400,10 @@ function startWatchBegin(){
   const tick = setInterval(()=>{
     const ours = !!document.getElementById("storageStuckTry");
     if(!ours && backdrop.dataset.busy && !backdrop.classList.contains("show")) delete backdrop.dataset.busy;
-    if(backdrop.classList.contains("show") && !ours) return; // a question for the person: not counted
+    // A question for the person: not counted; and in the desktop app it's
+    // progress, so the shell's minute doesn't run out while a person
+    // decides (2.9.006; its ten minutes in all still do).
+    if(backdrop.classList.contains("show") && !ours){ desktopStartProgress(); return; }
     waited += 500;
     if(waited < START_STUCK_MS) return;
     if(!startStepsSaid.has(startStep)){
@@ -38134,15 +38165,35 @@ function albumLevelText(tracks){
 // name: no album (each such track is evened out by itself).
 function albumLevelKey(tr){ const a = (tr.album || "").trim().toLowerCase(); return a ? a + "\u0001" + (tr.artist || "").trim().toLowerCase() : ""; }
 // Combined loudness of an album: the tracks' loudness averaged by energy,
-// weighted by length — close to measuring the album as one long file.
+// weighted by length, then the same relative gate a track's own measurement
+// uses (EBU R128), applied to whole tracks: a track more than 10 LU below
+// that first average is left out, and the average taken again without it.
+// Without the gate (until 2.9.011), a sadhana's silence tracks, minutes
+// long and measured at about -48 LUFS for their soft bell, added almost no
+// energy but all of their length, so the album looked several dB quieter
+// than its chanting and By album turned the chanting up by as much (kr37,
+// Vajrasattva retreat at Heruka KMC, 7 Dec 2026: about 3 dB). Left out
+// here, they still take the album's gain, so their bells stay as soft as
+// recorded. Silence inside a track (older recordings: chanting and a long
+// pause in one file) still counts its full length; that needs the gated
+// time from each track's own measurement (TODO.md).
 function albumLoudness(key){
-  let e = 0, d = 0;
+  const tracks = [];
   for(const tr of root.library){
     if(albumLevelKey(tr) !== key || !tr.loudness || tr.loudness.i == null || !(tr.duration > 0)) continue;
-    e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration;
+    tracks.push(tr);
   }
-  return d ? 10 * Math.log10(e / d) : null;
+  const average = list=>{
+    let e = 0, d = 0;
+    for(const tr of list){ e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration; }
+    return d ? 10 * Math.log10(e / d) : null;
+  };
+  const all = average(tracks);
+  if(all == null) return null;
+  const gated = tracks.filter(tr=> tr.loudness.i >= all - ALBUM_RELATIVE_GATE_LU);
+  return gated.length ? average(gated) : all;
 }
+const ALBUM_RELATIVE_GATE_LU = 10;
 // {db: what's applied, wanted: the same (there's no limit any more),
 //  limited: false, over: dB the loudest peak goes past full scale (0 if it
 //  doesn't)}. Evening out and the track's own boost both go past the peak if
@@ -51046,14 +51097,48 @@ function playLog(msg){
 // what was happening just before.
 const SHARED_LOG_KEY = libScoped("37player.sharedLog");
 const sharedLogLines = (()=>{ try{ return JSON.parse(localStorage.getItem(SHARED_LOG_KEY) || "[]"); }catch(err){ return []; } })();
+function sharedLogMem(){ return performance.memory ? "  [" + Math.round(performance.memory.usedJSHeapSize / 1e6) + " MB]" : ""; }
 function sharedLog(msg){
-  const mem = performance.memory ? "  [" + Math.round(performance.memory.usedJSHeapSize / 1e6) + " MB]" : "";
   const d = new Date();
-  sharedLogLines.push(d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + d.toLocaleTimeString() + "  " + msg + mem);
+  sharedLogLines.push(d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + d.toLocaleTimeString() + "  " + msg + sharedLogMem());
+  sharedLogSave();
+}
+function sharedLogSave(){
   while(sharedLogLines.length > 300) sharedLogLines.shift();
   try{ localStorage.setItem(SHARED_LOG_KEY, JSON.stringify(sharedLogLines)); }catch(err){}
   const el = document.getElementById("shLog");
   if(el) el.textContent = sharedLogLines.slice().reverse().join("\n");
+}
+/* ---- Quiet rounds on one line (2.9.008) ----
+   Every round with nothing new wrote "checked: nothing new", every 3
+   minutes: 480 lines a day in a log that keeps 300, so after 15 quiet
+   hours it held nothing else (kr37, 7 Dec 2026: "change a number after
+   that, without adding another line?"). Now the rounds that follow one
+   another with nothing new share its line, counted: "checked: nothing new
+   (version 1151), 40 times, the last at 11:00:12 PM". A new line starts
+   when anything else is written, the version changes, or the last count
+   is over 10 minutes old (SHARED_QUIET_GAP_MS), so a gap, the page stopped
+   or asleep, still shows. While the line is being counted, the plain
+   "still running" every 10 minutes isn't written: the line says it. */
+const SHARED_QUIET_GAP_MS = 10 * 60 * 1000;
+let sharedQuiet = null; // {version, n, first, at, line, head}: the line being counted
+function sharedQuietCounting(){
+  const q = sharedQuiet;
+  return !!q && sharedLogLines[sharedLogLines.length - 1] === q.line && Date.now() - q.at < SHARED_QUIET_GAP_MS;
+}
+function sharedLogNothingNew(version){
+  const q = sharedQuiet, now = Date.now();
+  if(q && q.version === version && sharedQuietCounting()){
+    q.n++; q.at = now;
+    const d = new Date(now), sameDay = d.toDateString() === new Date(q.first).toDateString();
+    q.line = q.head + "checked: nothing new (version " + version + "), " + q.n + " times, the last at " + (sameDay ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " ") + d.toLocaleTimeString() + sharedLogMem();
+    sharedLogLines[sharedLogLines.length - 1] = q.line;
+    sharedLogSave();
+    return;
+  }
+  sharedLog("checked: nothing new (version " + version + ")");
+  const line = sharedLogLines[sharedLogLines.length - 1];
+  sharedQuiet = {version, n: 1, first: now, at: now, line, head: line.slice(0, line.indexOf("  ") + 2)};
 }
 
 // ---- Getting a log off a device (1.4.077)
@@ -51076,9 +51161,9 @@ const LOG_KINDS = {
       "read whole into the page / written through the app: a big file passed between the page and the desktop app."]},
   sync: {title: "sync log", file: "sync-log", lines: ()=> sharedLogLines,
     glossary: [
-      "checked: nothing new / received changes / saved version N: one sync round with the shared library.",
+      "checked: nothing new / received changes / saved version N: one sync round with the shared library. Quiet rounds one after another share a line: \"…, 40 times, the last at …\".",
       "sending N files / receiving N files, then sent / received …: audio, artwork and waveforms moving.",
-      "still running: written every 10 minutes while 37 Player is open; a gap means it was closed or stopped.",
+      "still running: written every 10 minutes while 37 Player is open (not while quiet rounds are being counted, which say it); a gap means it was closed or stopped.",
       "[N MB] at the end of a line: memory the page was using (Chrome only).",
       "stopped: saved 30 times in 2 minutes: the brake; Sync now starts it again.",
       "37 Player was closed while receiving / analyzing …: the page died during that file; it isn't tried again until Sync now.",
@@ -52160,9 +52245,11 @@ async function sharedGetState(cfg, o){
     e.wentBack = {from: known, to: version};
     throw e;
   }
+  // (o.lookOnly: "not modified" comes back without a copy of the list, which
+  // only a round that goes on needs: sharedStateCopy. 2.9.005.)
   if(notModified){
     sharedNotModified++;
-    return {version, doc: syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+    return {version, notModified: true, doc: o && o.lookOnly ? null : syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
   }
   sharedServerGzip = res.headers.get("X-Accepts-Gzip") === "1";
   const name = decodeURIComponent(res.headers.get("X-Library-Name") || "");
@@ -52175,6 +52262,11 @@ async function sharedGetState(cfg, o){
   (doc.tracks || []).forEach(t=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete t[k]));
   sharedStateCache = version > 0 ? {key, version, doc: syncClone(doc), name} : null;
   return {version, doc, name};
+}
+// A copy of the list last received, if it's still that version (null if not).
+function sharedStateCopy(cfg, version){
+  const c = sharedStateCache;
+  return c && c.key === sharedStateKey(cfg) && c.version === version ? syncClone(c.doc) : null;
 }
 /* ---- Joining a Google Drive library while Drive lists no versions (2.8.009) ----
    NOTES, "Google Drive: what can go wrong"; kr37, 30 Nov 2026: "Yes,
@@ -52318,12 +52410,29 @@ async function sharedLoadBase(){ try{ const r = await idbGet("state", "sharedBas
    its part), no base at all: merged as when joining, which takes nothing
    away. sync.php has no such case (it saves under a lock). */
 const DRIVE_BASE_SETTLE_MS = 60 * 1000;
+/* The settling's marker as a record of its own (2.9.009). Each round on
+   Drive read the whole base (every track and playlist as last agreed) only
+   to see whether it was this device's save still to settle, which it is
+   for about a minute after a save and then never again; every 3 minutes,
+   as long as 37 Player was open (kr37, 7 Dec 2026: "go ahead"). Now a save
+   of a base that's this device's own writes a small record beside it
+   (SHARED_BASE_MARK_KEY: version and file ID), any other save of the base
+   removes it, and a round reads the base only when the record is there, a
+   record rather than memory so another window of the library sees it too.
+   Once a session the base itself is looked at, since one saved by a page
+   before 2.9.009 has no record: given one then. */
+const SHARED_BASE_MARK_KEY = "sharedBaseMark";
+let sharedBaseLookedAt = false;
 function sharedBaseOwn(value, savedId){ return savedId ? Object.assign(value, {versionId: savedId, own: true, savedAt: Date.now()}) : value; }
 async function sharedDriveSettleBase(cfg){
   if(!cfg || cfg.kind !== "gdrive") return;
   try{
+    const first = !sharedBaseLookedAt;
+    if(!first && !(await idbGet("state", SHARED_BASE_MARK_KEY).catch(()=> null))) return;
+    sharedBaseLookedAt = true;
     const base = await sharedLoadBase();
-    if(!base || !base.own || !base.versionId) return;
+    if(!base || !base.own || !base.versionId){ await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); return; }
+    if(first) await idbPut("state", {key: SHARED_BASE_MARK_KEY, version: base.version, versionId: base.versionId});
     const res = await sharedFetch(cfg, {op: "stateid", version: base.version});
     if(!res.ok) return;
     const id = (await res.json()).id;
@@ -52342,7 +52451,12 @@ async function sharedDriveSettleBase(cfg){
     await sharedSaveBase(doc ? {version: base.version - 1, doc} : null);
   }catch(err){}
 }
-async function sharedSaveBase(value){ await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0; }
+async function sharedSaveBase(value){
+  await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0;
+  // Drive's settling marker beside it (2.9.009, above): only while it's this device's own save.
+  if(value && value.own && value.versionId) await idbPut("state", {key: SHARED_BASE_MARK_KEY, version: value.version, versionId: value.versionId});
+  else if((sharedConfig() || {}).kind === "gdrive") await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{});
+}
 async function sharedLoadPending(){
   if(sharedPending) return sharedPending;
   try{ const r = await idbGet("state", "sharedPending"); sharedPending = r && r.value || null; }catch(err){}
@@ -52836,9 +52950,100 @@ async function sharedPutUp(cfg, wb){
   sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version: saved.version, libraryName: remote.name || sharedStatus.libraryName});
   sharedUploadInBackground(cfg);
 }
+/* ---- A round that finds nothing new ends early (2.9.005) ----
+   The timing audit's fix 9 (desktop/AUDIT-timing.md, finding 2.3; kr37,
+   26 Nov 2026: "a careful step of its own", since it touches how libraries
+   stay in step). The server answered "not modified" and every round still
+   read the base, built this library's document, merged three copies and
+   saved the base back unchanged: 0.5 to 0.7 s of the page's time here
+   every 3 minutes, a piece of over a second with the processor slowed
+   fourfold, playing or not.
+   Now a round that finishes notes what it left (sharedRoundLeft): the
+   shared library's version, which is also its base's; the library's hash
+   (libraryHashOf: everything in the library, so a new picture, a replaced
+   recording of the same size, loudness, fileTags, the format settings or
+   the keepers count, which the backup's fingerprint, sharedSyncedFp,
+   leaves out), as the round merged it or as the merge's result brought it
+   (so an edit saved while the round finishes goes in the next round); and
+   this device's choices that shape a merge (sharedHowKey). It's compared
+   with the save's own hash (sharedLibraryHashNow: lastLibraryHash, made
+   afresh while a save waits or fails). The next round, if the server
+   says "not modified" to that version, the base is still that version
+   (Drive's settling may have moved it), and the library and the choices
+   are as they were, ends after the one request: nothing here or there can
+   have changed. A waveform made here counts as a change: that only means
+   a full round. Never early: Sync now (force), the shared library's copy
+   taken as it is (useShared), the brake held or its "put them back", no
+   base yet (joining), and a round after one that didn't finish (any
+   other way out of a round leaves sharedRoundLeft empty). Review changes
+   mode keeps its own branch, as it was.
+   What still runs, whatever the answer: another window's fetches
+   (sharedRefreshPending), the list of stored recordings and the repair of
+   one gone from this device (sharedFindAbsentAudio, sharedQueueAbsentAudio:
+   a file deleted from the folder, storage cleared, which doesn't change
+   the library), Drive's settling of two saves; and at the end, the status
+   ("Last synced"), "In sync" (sharedSyncedFp, as a full round with nothing
+   new left it), the "checked: nothing new" line, receiving, and sending
+   when it's wanted (2.9.010, sharedSendWanted). */
+let sharedRoundLeft = null; // {key, version, how, hash}: what the last round that finished left
+function sharedHowKey(cfg){ return JSON.stringify([!!cfg.partial, !!cfg.receiveOnly, !!cfg.autoNew, cfg.deviceName || "", cfg.deleteEverywhere || [], cfg.purgeFromPlaylists || []]); }
+// The library's hash as the save takes it: the last saved one; made now
+// while a save is waiting or failing (an edit not saved yet isn't in it).
+function sharedLibraryHashNow(){ return saveAsked.length || saveFailing || !lastLibraryHash ? libraryHashOf(root) : lastLibraryHash; }
+function sharedNoteRoundLeft(cfg, version, hash){ sharedRoundLeft = {key: sharedStateKey(cfg), version, how: sharedHowKey(cfg), hash}; }
+function sharedNothingChanged(cfg, left, remote){
+  return !!(left && remote && remote.notModified && remote.version === left.version
+    && sharedBaseVersionKnown === left.version && !sharedBrake && !sharedBrakeKeep
+    && left.key === sharedStateKey(cfg) && left.how === sharedHowKey(cfg) && left.hash === sharedLibraryHashNow());
+}
+async function sharedEndEarly(cfg, remote){
+  await sharedQueueAbsentAudio(async ()=>{ const b = await sharedLoadBase(); return b && b.doc; }, false);
+  undoMarkSynced();
+  sharedWentBack = null;
+  sharedLogNothingNew(remote.version);
+  // As a round that merged and found nothing new: the shared library holds
+  // this library as it is now ("In sync" once the uploads say so). Its
+  // fingerprint may have moved without a save meanwhile (storageRev, a
+  // recording received), which a full round took in the same way.
+  sharedSyncedFp = libraryFingerprint();
+  sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version: remote.version, libraryName: remote.name || sharedStatus.libraryName});
+  if(cfg.receiveOnly) sharedNoteCovered();
+  if(cfg.libraryName !== remote.name && remote.name){ cfg.libraryName = remote.name; saveState(); }
+  sharedDownloadPending(cfg); // in the background
+  if(!cfg.receiveOnly && sharedSendWanted()) sharedUploadInBackground(cfg); // (2.9.010, below)
+}
+let sharedEndedEarly = 0; // rounds that ended early this session (tests)
+/* ---- The sending pass, after a round that ends early, only when wanted
+   (2.9.010) ----
+   It read the base and asked for the shared library's whole list of files
+   at every round (on Google Drive a listing of each folder, several
+   requests for a big library), and compared every track, even when all
+   had gone up long before (kr37, 7 Dec 2026: "This seems just logical?
+   We're not leaving out some scenario?"). A full round still starts it.
+   After a round that ends early it runs when:
+   - this library isn't counted as all in the shared library ("In sync",
+     sharedCoversLibrary, kept in storage): anything here not sent yet, a
+     recording received (which moves storageRev), files that can't be read
+     here, too big or waiting to be converted all keep it so, and the pass
+     is what counts it again;
+   - the last pass failed or stopped (sharedSendLookedAt = 0);
+   - an hour has passed since a pass last went through the list to the
+     end (SHARED_SEND_LOOK_MS): what only the shared library's own list
+     can show, a file gone from it (deleted by hand on Drive, the droplet
+     restored from a backup), is sent again within the hour. A start and
+     Sync now are full rounds, so they look too.
+   Another window of the library goes by its own "In sync" and its own
+   passes, so it runs the pass whenever it hasn't counted the library
+   itself. New recordings, conversions, waveforms and artwork change the
+   library, so their round is a full one. */
+const SHARED_SEND_LOOK_MS = 60 * 60 * 1000;
+let sharedSendLookedAt = 0; // when a sending pass last went through the shared library's list to the end
+function sharedSendWanted(){ return !sharedCoversLibrary() || !sharedSendLookedAt || Date.now() - sharedSendLookedAt >= SHARED_SEND_LOOK_MS; }
 async function sharedSyncOnce(opts){
   const cfg = sharedConfig();
   if(!cfg || libraryUnreadable) return;
+  // Only a round that finishes leaves this again (see above).
+  const left = sharedRoundLeft; sharedRoundLeft = null;
   sharedSetStatus({state: "syncing", message: ""});
   await sharedRefreshPending();
   await sharedFindAbsentAudio();
@@ -52872,10 +53077,23 @@ async function sharedSyncOnce(opts){
     return;
   }
   try{
+    // Nothing new here or there since the last round finished: ends here.
+    let first = null;
+    if(left && !opts.force && !opts.useShared){
+      first = await sharedGetState(cfg, {lookOnly: true});
+      if(sharedNothingChanged(cfg, left, first)){
+        sharedRoundLeft = left; sharedEndedEarly++;
+        await sharedEndEarly(cfg, first);
+        return;
+      }
+    }
     if(!opts.useShared && !cfg.receiveOnly && await sharedBringNewOnes(cfg)) return;
+    // The answer just had is the loop's first (its list, if it was "not modified").
+    if(first && !first.doc){ const d = sharedStateCopy(cfg, first.version); first = d ? Object.assign(first, {doc: d}) : null; }
     for(let attempt = 0; attempt < 5; attempt++){
       const base = await sharedLoadBase();
-      const remote = await sharedGetState(cfg);
+      const remote = first || await sharedGetState(cfg);
+      first = null;
       // Joining with tracks already here, or rejoining: no history in common,
       // so where both have a track with different recordings, which to keep
       // is worked out first (sharedReconcileAudio).
@@ -52910,7 +53128,12 @@ async function sharedSyncOnce(opts){
       const forHere = mine || merged;
       // Many tracks or playlists about to go from here: ask first (the brake).
       if(base && !opts.useShared && await sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts)) return;
-      if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); await sharedApplyDoc(forHere, cfg); }
+      // The library as this round leaves it (sharedNoteRoundLeft): as it was
+      // merged, or as the merge's result brought it. Taken here, not at the
+      // end, so an edit saved while the round finishes (its version or its
+      // base being saved) isn't counted as sent.
+      let leftHash = localHash;
+      if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); leftHash = await sharedApplyDoc(forHere, cfg); }
       let version = remote.version, savedId = null;
       // The library's details go first, so the shared library is complete and
       // usable at once; the audio follows in the background (sharedUploadInBackground).
@@ -52962,11 +53185,12 @@ async function sharedSyncOnce(opts){
       if(cfg.partial) sharedUpdatePartialNew(agreed || merged, forHere, merged);
       opts.useShared = false;
       sharedWentBack = null;
-      if(version === remote.version && syncEq(merged, local)) sharedLog("checked: nothing new (version " + version + ")");
+      if(version === remote.version && syncEq(merged, local)) sharedLogNothingNew(version);
       if(version !== sharedStatus.version) sharedReceiveBrisk(); // a new version: its recordings may follow soon
       sharedSetStatus({state: "idle", message: "", lastSyncAt: Date.now(), version, libraryName: remote.name || sharedStatus.libraryName,
         conflicts: conflicts.length ? conflicts : sharedStatus.conflicts});
       if(cfg.libraryName !== remote.name && remote.name){ cfg.libraryName = remote.name; saveState(); }
+      sharedNoteRoundLeft(cfg, version, leftHash); // (the next round may end early: see sharedRoundLeft)
       sharedDownloadPending(cfg); // in the background
       if(!cfg.receiveOnly) sharedUploadInBackground(cfg);
       return;
@@ -53134,6 +53358,10 @@ async function sharedApplyDoc(doc, cfg, opts){
   reconcilePlaybackAfterTreeChange();
   if(asStep) undoNoteReceived(); else undoRebase();
   part("Undo");
+  // The library as this brings it, before anything else can change it: a
+  // sync round notes it as what it left (sharedNoteRoundLeft, 2.9.005), so
+  // an edit made from here on goes in the next round.
+  const appliedHash = libraryHashOf(root);
   await saveState();
   part("the library saved");
   // Tracks no longer in this library (deleted elsewhere): their recording,
@@ -53152,6 +53380,7 @@ async function sharedApplyDoc(doc, cfg, opts){
   if(gone.length) part(gone.length + " tracks off this device");
   if(peaksLater) sharedPeaksLater(cfg, needPeaks.map(t=> ({id: t.id, name: sharedAudioName(t)})));
   redrawSoon();
+  return appliedHash;
 }
 // The shared library's waveforms for these recordings ({name: peaks}). The
 // sync log says when one answer is slow, and whether it was the wait for the
@@ -53358,6 +53587,7 @@ async function sharedUploadFiles(cfg, doc){
   sharedUnreadable = unreadable;
   if(artNotHere.length && !stop) await sharedNoteArtNotHere(artNotHere, has, doc).catch(err=> console.warn("Artwork not here:", err));
   if(failed) throw failed;
+  if(!stop) sharedSendLookedAt = Date.now(); // gone through to the end (2.9.010)
   if(sharedStatus.transfer && sharedStatus.transfer.kind === "up") sharedSetStatus({transfer: null});
 }
 // Sends, in the background, the audio and artwork of the last synced library
@@ -53441,6 +53671,7 @@ async function sharedUploadInBackgroundHere(cfg){
   }catch(err){
     console.warn("Shared library upload paused:", err);
     if(err && err.driveFull){ sharedDriveFullAt = Date.now(); sharedDriveFullSaid = false; sharedSetStatus({state: "error", message: sharedFailText(err)}); }
+    sharedSendLookedAt = 0; // (the next round sends again, even one that ends early: 2.9.010)
     sharedLog("sending stopped: " + (err && err.message || err));
   }
   finally{
@@ -53472,13 +53703,32 @@ async function sharedFindAbsentAudio(){
 // same recording. In an ordinary round only ones already absent the round
 // before (an import stores a track's audio a moment after the track); at
 // once when joining or on Sync now (sure).
+// doc may be a function that gives it: a round that ends early (2.9.005)
+// reads the base only when a track here is still to be put on the list.
+// The absent list is the round's start's, and a round that saves a version
+// takes seconds, while the receiving pass stores recordings and takes them
+// off the list to fetch: such a one looked absent and unlisted, was listed
+// again and downloaded twice (2.9.007; the reports of 16 Nov to 6 Dec, the
+// MacBook's Drive library about 0.8 GB on 5 Dec; 2.8.021 closed the same
+// gap in sharedApplyDoc). So the ones to list are taken first, then the
+// stored recordings are looked at again: one taken off the list by its
+// arrival was stored before it was taken off, so it's found.
 async function sharedQueueAbsentAudio(doc, sure){
-  if(!sharedAudioAbsent.size || !doc || !doc.tracks) return;
+  if(!sharedAudioAbsent.size || !doc) return;
   const pending = await sharedLoadPending();
+  const ids = [...sharedAudioAbsent].filter(id=> pending.audio[id] === undefined && (sure || sharedAudioAbsentBefore.has(id)));
+  if(!ids.length) return;
+  try{
+    const have = new Set(await storedAudioIds());
+    ids.forEach(id=>{ if(have.has(id)) sharedAudioAbsent.delete(id); });
+  }catch(err){ return; } // looked at again next round
+  const want = new Set(ids.filter(id=> sharedAudioAbsent.has(id)));
+  if(!want.size) return;
+  if(typeof doc === "function") doc = await doc();
+  if(!doc || !doc.tracks) return;
   let n = 0;
   doc.tracks.forEach(dt=>{
-    if(!sharedAudioAbsent.has(dt.id) || pending.audio[dt.id] !== undefined) return;
-    if(!sure && !sharedAudioAbsentBefore.has(dt.id)) return;
+    if(!want.has(dt.id) || pending.audio[dt.id] !== undefined) return;
     const lt = findLibraryTrack(dt.id);
     if(!lt || sharedRev(lt.audioRev) !== sharedRev(dt.audioRev)) return;
     pending.audio[dt.id] = sharedRev(dt.audioRev); n++;
@@ -54331,7 +54581,7 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   if(useShared) root.backupKeepers = null; // the shared library's own come with it
   root.settings.sharedLibrary = cfg;
   libraryAdoptSharedName(remote.name);
-  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
+  await idbDelete("state", "sharedBase").catch(()=>{}); await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   await saveState();
@@ -54347,7 +54597,7 @@ async function leaveSharedLibrary(){
   root.backupKeepers = null;
   sharedCoveredFp = null; sharedSyncedFp = null;
   await idbDelete("state", "sharedCovered").catch(()=>{});
-  await idbDelete("state", "sharedBase").catch(()=>{}); sharedBaseVersionKnown = 0;
+  await idbDelete("state", "sharedBase").catch(()=>{}); await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); sharedBaseVersionKnown = 0;
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   clearTimeout(sharedSyncTimer);
@@ -54545,7 +54795,7 @@ function sharedSyncInit(){
   else if(sharedDeviceUnconfirmed()){ sharedLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); setTimeout(askSharedDeviceCopy, 2500); }
   sharedNoteDownloadCrash();
   // A line every 10 minutes, so a gap shows when the app stopped.
-  setInterval(()=>{ if(sharedConfig()) sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : "")); }, 10 * 60 * 1000);
+  setInterval(()=>{ if(sharedConfig() && !(sharedQuietCounting() && !sharedStatus.transfer)) sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : "")); }, 10 * 60 * 1000);
   sharedLoadBase().then(b=>{ if(b){ sharedStatus.version = b.version; } });
   sharedLoadCovered().then(updateBackupIndicator);
   sharedSetStatus({libraryName: sharedConfig().libraryName || ""});

@@ -329,6 +329,17 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     ok(parseInt(newest.name, 10) === own.version + 1, 'and sent up as version ' + (own.version + 1) + ' (' + newest.name + ')');
     const settled = await C.evaluate(async()=>{ const b = await window.__shr.loadBase(); b.savedAt = 0; await window.__shr.saveBase(b); await window.__dbg3.sync(); await new Promise(r=> setTimeout(r, 1500)); const a = await window.__shr.loadBase(); return {own: !!a.own, version: a.version}; });
     ok(!settled.own, 'a version that counts is settled once Drive has had a minute: ' + JSON.stringify(settled));
+    // The marker beside the base (2.9.009): gone once settled, and a round reads the base only while it's there.
+    const marks = await C.evaluate(async()=>{
+      const out = {after: !!(await window.__early.mark()), reads: [await window.__early.settle(), await window.__early.settle()]};
+      const b = await window.__shr.loadBase(); b.own = true; b.versionId = 'fsomething'; b.savedAt = Date.now(); await window.__shr.saveBase(b);
+      out.marked = (await window.__early.mark() || {}).versionId; out.readsMarked = await window.__early.settle();
+      delete b.own; delete b.versionId; delete b.savedAt; await window.__shr.saveBase(b);
+      out.cleared = !(await window.__early.mark());
+      return out;
+    });
+    ok(!marks.after && marks.reads.join() === '0,0', 'settled: no marker, and a round doesn\'t read the base (' + JSON.stringify(marks) + ')');
+    ok(marks.marked === 'fsomething' && marks.readsMarked === 1 && marks.cleared, 'a save of its own marks it, and the round reads the base; another save takes the marker away');
     // Its two newest versions deleted for good from Drive (2.8.008): this
     // device stops, explains, and puts its library up, numbered after the
     // version it had.

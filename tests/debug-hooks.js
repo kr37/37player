@@ -14,6 +14,8 @@ window.__dbg3 = {put: (s,v)=>idbPut(s,v),
 window.__dbg4 = {settings: openSettingsPage, help: openHelpPage, section: goToSettingsSection};
 window.__rv = {rows: syncReviewRows, classify: (r,m)=>syncClassifyPartial(r,m,new Set()), def: syncDefaultChoice, set: (st)=>{ const page=document.createElement("div"); page.id="reviewPage"; page.className="settings-page rv-page"; placeOverlayPage(page, closeSharedReview); page.innerHTML='<div class="rv-scroll" id="rvScroll"></div><div class="rv-foot" id="rvFoot"></div>'; document.body.appendChild(page); sharedReviewState=st; renderSharedReview(); }};
 window.__aa = {analyze: analyzeAudio};
+// album loudness (playloud.js, 2.9.011)
+window.__albumLvl = {album: albumLoudness, key: albumLevelKey, track: trackLevel};
 // files this browser can't play (conv.js)
 window.__conv = {importFiles, recheck: recheckStoredAudio, cantPlay: trackCantPlay, describe: describeFormatProblem, isAlac: isAppleLosslessFile,
   convert: (ids)=>convertTracks(ids), state: ()=>({queue: convertQueue.slice(), running: convertRunning, worker: !!converterWorker, bar: activeOperation && activeOperation.text}), stored: ()=>converterStored().then(r=>!!r), libPreview: (id)=>playLibraryPreview(id), overlay: (id)=>openPlaylistOverlay(id), put: (js, wasm, version)=> mainStatePut({key: "converter", version, js, wasm, size: js.size + wasm.size, at: Date.now()}).then(()=>{ converterRecCache = undefined; converterRefetched = false; }), version: ()=> converterStored().then(r=> r && r.version), stop: ()=> converterStop(), garbleProbes: (n)=>{ const real = window.__realConverterAsk || (window.__realConverterAsk = converterAsk); let left = n; converterAsk = (msg)=>{ if(left > 0 && msg && msg.file && !msg.outName){ left--; msg = Object.assign({}, msg, {file: new File([new Uint8Array(msg.file.size).fill(0x5a)], msg.file.name)}); } return real(msg); }; },
@@ -257,3 +259,15 @@ window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indica
 window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
 // Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
 window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
+// A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
+window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
+  quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length,
+  // Drive's settling: how many times the base is read, and its marker (drive.js; 2.9.009)
+  settle: async ()=>{ let n = 0; const was = sharedLoadBase; sharedLoadBase = async function(){ n++; return was.apply(this, arguments); }; try{ await sharedDriveSettleBase(sharedConfig()); } finally { sharedLoadBase = was; } return n; },
+  mark: ()=> idbGet("state", SHARED_BASE_MARK_KEY),
+  sendAgo: (ms)=>{ sharedSendLookedAt -= ms; }, uncover: ()=>{ sharedCoveredFp = null; }, // (2.9.010)
+  findAbsent: ()=> sharedFindAbsentAudio(), queueAbsent: (doc, sure)=> sharedQueueAbsentAudio(doc, sure), pend: ()=> sharedLoadPending(), savePend: ()=> sharedSavePending(), get: (st, k)=> idbGet(st, k),
+  base: ()=> sharedLoadBase(), setBase: (v)=> sharedSaveBase(v), brakeKeep: (on)=>{ sharedBrakeKeep = on ? {tracks: new Set(), nodes: new Set()} : null; },
+  log: ()=> sharedLogLines.slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
+  // the base saved slowly at a round's end, so an edit can come meanwhile
+  slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};

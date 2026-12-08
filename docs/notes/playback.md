@@ -123,8 +123,14 @@ A change here can reach these; read the other file's part first.
 - **Even out loudness:** By album (the default, "recommended"), Off, or By
   track (`levelKind`, `setLevelMode`), to a reference of −18 LUFS
   (`LEVEL_REFERENCE_LUFS`). By album is one gain for the album (its name
-  and artist). A track's own Volume (✎, `volumeDb`) is added on top in
-  either mode, and with evening out off.
+  and artist), from its tracks' loudness averaged by energy and length,
+  leaving out any track more than 10 LU below that average
+  (`albumLoudness`, `ALBUM_RELATIVE_GATE_LU`): a sadhana's silence tracks,
+  whose soft bell measures about −48 LUFS, would otherwise make the album
+  look quieter and its chanting play louder; they still take the album's
+  gain, so their bells stay soft. Silence inside a track still counts its
+  full length (TODO.md). A track's own Volume (✎, `volumeDb`) is added on
+  top in either mode, and with evening out off. [2.9 · 2.9.011]
 - **No limit at the peak** (`trackLevel`, `over`): evening out and a
   track's own boost go past the peak if that's what it takes; the details
   say how far, and loud moments clip.

@@ -18,30 +18,38 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (6 Dec 2026)
+## Right now (7 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #50, 2.8.012–2.9.003 (the timing audit's
-  fixes 1–8, Print in the app, Copy and sending fixes), merged by kr37
-  5 Dec without a full test run (each version ran its own tests). `main`
-  and `dev` are level. `desktop` has shell 2.9.1 (5 Dec) of its own and
-  `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
-  there.
+- **Released:** pull request #51, 2.9.004 (editing the playing track no
+  longer cuts it short) and the timing audit's notes, merged by kr37
+  6 Dec. Before it, #50 (2.8.012–2.9.003), 5 Dec. `desktop` has shell
+  2.9.2 (7 Dec) of its own and `main` as of shell 2.8.0; the shell's own
+  log is in docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
   offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
-  get Print and the page's messages.
-- **On `dev`, not yet in `main`:** 2.9.004 (editing the playing track no
-  longer cuts it short; 6 Dec), in pull request #51.
+  get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
+  6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
+  start watch's clocks count only time on screen).
+- **On `dev`, not yet in `main`:** "Cleanup 9g", for kr37 to try: the
+  timing audit's fixes 9 (2.9.005, a sync round that finds nothing new
+  ends early) and 10 (2.9.006, the start's watchdog), 6 Dec; then 7 Dec
+  2.9.007 (a recording received during a round isn't fetched twice),
+  2.9.008 (quiet rounds on one counted log line), 2.9.009 (Drive's
+  settling reads the base only when marked), 2.9.010 (sending after a
+  round that ends early only when wanted). Full run 7 Dec: 205 pass,
+  clocklead's known no-result. Pull request open.
+  Then 2.9.011 (By album's silence tracks), playloud passes.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (6 Dec).
+- **No other conversation is working** (7 Dec).
 
 ## Next
 
@@ -52,22 +60,14 @@ Agreed work. kr37 orders and numbers these.
   all agreed by kr37 on 1 Dec (its "Decisions"), is
   desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
   (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
-  7 (2.8.031), 8 (2.8.032), 4 Dec. **Still to build, in its order,** one
-  version each: the careful ones, 9 (a sync round ends early) and 10 (the
-  start watchdog); 11 to 15. Fix 3's numbers are in (6 Dec: Heruka KMC's
-  iPad, the MacBook, the Pixel; reports 2026-12-07-021613, -021327,
-  2026-12-06-220451): no slow press, no busy line on the iPad or the
-  Pixel; the MacBook's, 1.0–1.3 s, came with another app in front (at
-  the front, one in 25 minutes). **Next: 9, then 10** (kr37, 6 Dec,
-  "Cleanup 9f": a fresh conversation, Opus 5.5 on Extra). Build each as
-  its section in the audit now says, "Gone through again (6 Dec)" under
-  2.3 and "Found since (6 Dec)" under 2.11: 9 tests "nothing changed
-  here" by the save's hash, not `sharedSyncedFp`, and keeps the absent
-  recordings' repair, Drive's settling and the round's end; 10 also
-  doesn't count time off screen, and keeps 2.8.033's ways out of a stuck
-  start (`startWatchBegin`, the folder check's limit; tests stuckstart,
-  startwaits, startwatch, swfallback). Suggest a full run after 9
-  (clocklead's failure is known, below).
+  7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
+  nothing new ends early), 10 (2.9.006, a start off screen or waiting on
+  a person isn't a failed version), 6 Dec. **Still to build, in its
+  order,** one version each: 11 to 15. Fix 3's numbers are in (6 Dec:
+  Heruka KMC's iPad, the MacBook, the Pixel; reports 2026-12-07-021613,
+  -021327, 2026-12-06-220451): no slow press, no busy line on the iPad or
+  the Pixel; the MacBook's, 1.0–1.3 s, came with another app in front (at
+  the front, one in 25 minutes).
   `tests/timing/run.sh` before and after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
@@ -75,6 +75,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try, the Mac app 102d (shell 2.9.2): Update now (or a start with a
+  new page waiting), then at once Cmd-H or minimize for two minutes;
+  shown again, the new page runs and About doesn't say it went back to the
+  one before. A quick start shows only that nothing broke. [shell · 2.9.2]
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
   folder…". Then Copy to another library into the Drive library again: it
@@ -109,6 +113,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- A recording still going up is taken for one that "never came"
+  (2.4.002): no wait, and matched by size only, so after a tag rewrite
+  another device's same-size copy replaced it (2026-12-08-062229-0da819).
+- By album: silence inside a track still counts in full (kr37, 7 Dec).
+  Gated time per track, measured again in the background. [2.9 · 2.9.011]
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a

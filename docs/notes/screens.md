@@ -39,6 +39,8 @@ A change here can reach these; read the other file's part first.
 - **Backups** (backups.md): the first run's language step, the glow on ▶,
   Import / Export and ◐, the top bar's backup button and its colours, the
   Heads-up and daily prompts (`maybeDailyPrompt` runs from `applyAppMode`).
+  The watchdog at the top of the page reads the dialogs' backdrop
+  (`modalBackdrop`, its `show`) as "a question is open" (2.9.006).
 - **The desktop app** (desktop-app.md): the Size setting is the webview's
   zoom there (`p37_zoom`); the device's settings are kept by the shell too
   (`DEVICE_MIRROR_KEYS`); About names the channel; a drag must carry data
