@@ -44,6 +44,7 @@ when it finishes, and brings the rest up to date.
   settling reads the base only when marked), 2.9.010 (sending after a
   round that ends early only when wanted). Full run 7 Dec: 205 pass,
   clocklead's known no-result. Pull request open.
+  Then 2.9.011 (By album's silence tracks), playloud passes.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -112,6 +113,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- By album: silence inside a track still counts in full (kr37, 7 Dec).
+  Gated time per track, measured again in the background. [2.9 · 2.9.011]
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a

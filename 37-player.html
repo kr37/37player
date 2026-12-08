@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.010">
+<meta name="app-version" content="2.9.011">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -38165,15 +38165,35 @@ function albumLevelText(tracks){
 // name: no album (each such track is evened out by itself).
 function albumLevelKey(tr){ const a = (tr.album || "").trim().toLowerCase(); return a ? a + "\u0001" + (tr.artist || "").trim().toLowerCase() : ""; }
 // Combined loudness of an album: the tracks' loudness averaged by energy,
-// weighted by length — close to measuring the album as one long file.
+// weighted by length, then the same relative gate a track's own measurement
+// uses (EBU R128), applied to whole tracks: a track more than 10 LU below
+// that first average is left out, and the average taken again without it.
+// Without the gate (until 2.9.011), a sadhana's silence tracks, minutes
+// long and measured at about -48 LUFS for their soft bell, added almost no
+// energy but all of their length, so the album looked several dB quieter
+// than its chanting and By album turned the chanting up by as much (kr37,
+// Vajrasattva retreat at Heruka KMC, 7 Dec 2026: about 3 dB). Left out
+// here, they still take the album's gain, so their bells stay as soft as
+// recorded. Silence inside a track (older recordings: chanting and a long
+// pause in one file) still counts its full length; that needs the gated
+// time from each track's own measurement (TODO.md).
 function albumLoudness(key){
-  let e = 0, d = 0;
+  const tracks = [];
   for(const tr of root.library){
     if(albumLevelKey(tr) !== key || !tr.loudness || tr.loudness.i == null || !(tr.duration > 0)) continue;
-    e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration;
+    tracks.push(tr);
   }
-  return d ? 10 * Math.log10(e / d) : null;
+  const average = list=>{
+    let e = 0, d = 0;
+    for(const tr of list){ e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration; }
+    return d ? 10 * Math.log10(e / d) : null;
+  };
+  const all = average(tracks);
+  if(all == null) return null;
+  const gated = tracks.filter(tr=> tr.loudness.i >= all - ALBUM_RELATIVE_GATE_LU);
+  return gated.length ? average(gated) : all;
 }
+const ALBUM_RELATIVE_GATE_LU = 10;
 // {db: what's applied, wanted: the same (there's no limit any more),
 //  limited: false, over: dB the loudest peak goes past full scale (0 if it
 //  doesn't)}. Evening out and the track's own boost both go past the peak if

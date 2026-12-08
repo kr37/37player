@@ -62,6 +62,31 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const alb = await p.evaluate(()=> document.querySelector('#libColAlbums .lib-row-album .lloud')?.textContent);
   ok(alb === wantTxt + ' dB', 'Library\'s albums show the By album change with Loudness on: ' + alb);
   await p.screenshot({path: 'shots/playloud-lib.png'});
+
+  // By album leaves out tracks more than 10 LU below the album (2.9.011): the
+  // Vajrasattva retreat's tracks (7 Dec 2026), chanting and long silence
+  // tracks whose soft bell measures -48 LUFS. Without the gate the album
+  // read -17.0 (turned down 1 dB); gated, -14.4 (down 3.6 dB).
+  const g = await p.evaluate(()=>{
+    const r = window.__dbg.getRoot(), add = [];
+    const rows = [[126,-15.9],[226,-14.7],[120,-48],[36,-13.2],[74,-13.2],[37,-13.2],[20,-14.8],[120,-48],[20,-13.1],[20,-13.1],[7,-48],[240,-48],[27,-14.9]];
+    rows.forEach(([d, i], n)=> add.push({id: 'vj' + n, name: 'Vajrasattva ' + n, album: 'Solitary Vajrasattva', artist: 'NKT', duration: d, loudness: {i, peak: 0.5}}));
+    r.library.push(...add);
+    const key = window.__albumLvl.key(add[0]);
+    const out = {album: window.__albumLvl.album(key), chant: window.__albumLvl.track(add[1], 'album').db, bell: window.__albumLvl.track(add[2], 'album').db};
+    // an album of one silence track: nothing to leave out, measured as it is
+    const lone = {id: 'vjs', name: 'Bell', album: 'Only a bell', artist: 'NKT', duration: 120, loudness: {i: -48, peak: 0.1}};
+    r.library.push(lone); out.lone = window.__albumLvl.album(window.__albumLvl.key(lone));
+    // a quieter track within 10 LU of the album still counts
+    const q = [{id: 'q1', album: 'Mixed', artist: 'A', duration: 100, loudness: {i: -14}}, {id: 'q2', album: 'Mixed', artist: 'A', duration: 100, loudness: {i: -20}}];
+    r.library.push(...q); out.mixed = window.__albumLvl.album(window.__albumLvl.key(q[0]));
+    r.library = r.library.filter(t=> !/^(vj|q\d)/.test(t.id));
+    return out;
+  });
+  ok(Math.abs(g.album - -14.37) < 0.05, 'the silence tracks leave the album\'s loudness alone: ' + g.album.toFixed(2) + ' (ungated it was -16.99)');
+  ok(Math.abs(g.chant - -3.63) < 0.05 && Math.abs(g.bell - -3.63) < 0.05, 'chanting and bells alike take the album\'s gain, so the bells stay soft: ' + g.chant.toFixed(2) + ', ' + g.bell.toFixed(2));
+  ok(g.lone === -48, 'an album of only a silence track: its own loudness, ' + g.lone);
+  ok(Math.abs(g.mixed - 10 * Math.log10((Math.pow(10, -1.4) + Math.pow(10, -2)) / 2)) < 0.01, 'a track within 10 LU still counts: ' + g.mixed.toFixed(2));
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);
