@@ -24,9 +24,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #52, 2.9.005–2.9.011 ("Cleanup 9g" and By
-  album's silence tracks), merged by kr37 8 Dec; `dev` level with `main`.
-  Before it, #51 (2.9.004), 6 Dec. `desktop` has shell 2.9.2 (7 Dec) of
+- **Released:** pull request #53, 2.9.012 (album loudness gathered once)
+  and 2.9.013 (Settings → Backups → Stop automatic backups, for Rak-ma),
+  merged by kr37 8 Dec; `dev` level with `main`. Before it, #52
+  (2.9.005–2.9.011), 8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -36,10 +37,6 @@ when it finishes, and brings the rest up to date.
   get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
-- **On `dev`, not yet in `main`:** 2.9.012 (album loudness gathered once
-  per drawing; figures unchanged), 8 Dec. playloud passes. 2.9.013
-  (Settings → Backups → Stop automatic backups, for Rak-ma), 8 Dec;
-  stopbk, bkkeep, manualbk, allsettings pass. Both in pull request #53.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
