@@ -18,17 +18,17 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (7 Dec 2026)
+## Right now (8 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #51, 2.9.004 (editing the playing track no
-  longer cuts it short) and the timing audit's notes, merged by kr37
-  6 Dec. Before it, #50 (2.8.012–2.9.003), 5 Dec. `desktop` has shell
-  2.9.2 (7 Dec) of its own and `main` as of shell 2.8.0; the shell's own
-  log is in docs/history/shell.md there.
+- **Released:** pull request #52, 2.9.005–2.9.011 ("Cleanup 9g" and By
+  album's silence tracks), merged by kr37 8 Dec; `dev` level with `main`.
+  Before it, #51 (2.9.004), 6 Dec. `desktop` has shell 2.9.2 (7 Dec) of
+  its own and `main` as of shell 2.8.0; the shell's own log is in
+  docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -36,20 +36,14 @@ when it finishes, and brings the rest up to date.
   get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
-- **On `dev`, not yet in `main`:** "Cleanup 9g", for kr37 to try: the
-  timing audit's fixes 9 (2.9.005, a sync round that finds nothing new
-  ends early) and 10 (2.9.006, the start's watchdog), 6 Dec; then 7 Dec
-  2.9.007 (a recording received during a round isn't fetched twice),
-  2.9.008 (quiet rounds on one counted log line), 2.9.009 (Drive's
-  settling reads the base only when marked), 2.9.010 (sending after a
-  round that ends early only when wanted). Full run 7 Dec: 205 pass,
-  clocklead's known no-result. Pull request open.
-  Then 2.9.011 (By album's silence tracks), playloud passes.
+- **In progress:** By album weighted by each track's loud-enough time
+  (exact from new measurements, else from its waveform), and album
+  figures kept in memory; on `dev`; touches `albumLoudness`,
+  `makeLoudnessMeter`, playback.md (8 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **No other conversation is working** (7 Dec).
 
 ## Next
 
