@@ -67,10 +67,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try, the Mac app 102d (shell 2.9.2): Update now (or a start with a
-  new page waiting), then at once Cmd-H or minimize for two minutes;
-  shown again, the new page runs and About doesn't say it went back to the
-  one before. A quick start shows only that nothing broke. [shell · 2.9.2]
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
   folder…". Then Copy to another library into the Drive library again: it
