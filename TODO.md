@@ -260,6 +260,9 @@ Agreed work. kr37 orders and numbers these.
   a playback speed control. [list 11 Nov]
 - **A magnifier on Playing's waveform seekbar.** [list 11 Nov]
 - **Bringing back a replaced recording.** [list 11 Nov]
+- **In-playlist loudness:** set the loudness of any track in a playlist,
+  applying only within that playlist (its other playlists keep the
+  track's own). kr37, 8 Dec: "though it might not be so big".
 
 ## Ideas, not decided
 
@@ -330,12 +333,8 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   the abort's own message were asked for. Since shell 2.7.14 the window
   reloads and the log says so. [docs/history/shell.md on `desktop-notes`,
   "Shell 2.7.14"]
-- Partial sync: new items shown highlighted in Review changes.
-  [1.x · "Partial sync"]
 - The not-loaded guard and the storage watchdog, on a full iPad.
   [1.x · 23 Oct, "Next conversation"]
-- Many "Unable to decode audio data" lines in an incognito import (22 Oct).
-  [1.x · "Undecoded audio"]
 - A sync in airplane mode tried each remaining file in turn, quickly.
   [list 11 Nov]
 - Gen Palden's Google sign-in trouble on his iPhone. [list 11 Nov]
