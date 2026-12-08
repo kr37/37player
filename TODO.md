@@ -36,10 +36,8 @@ when it finishes, and brings the rest up to date.
   get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
-- **In progress:** By album weighted by each track's loud-enough time
-  (exact from new measurements, else from its waveform), and album
-  figures kept in memory; on `dev`; touches `albumLoudness`,
-  `makeLoudnessMeter`, playback.md (8 Dec).
+- **On `dev`, not yet in `main`:** 2.9.012 (album loudness gathered once
+  per drawing; figures unchanged), 8 Dec. playloud passes.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -110,8 +108,6 @@ Agreed work. kr37 orders and numbers these.
 - A recording still going up is taken for one that "never came"
   (2.4.002): no wait, and matched by size only, so after a tag rewrite
   another device's same-size copy replaced it (2026-12-08-062229-0da819).
-- By album: silence inside a track still counts in full (kr37, 7 Dec).
-  Gated time per track, measured again in the background. [2.9 · 2.9.011]
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a

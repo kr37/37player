@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.011">
+<meta name="app-version" content="2.9.012">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -38174,15 +38174,18 @@ function albumLevelKey(tr){ const a = (tr.album || "").trim().toLowerCase(); ret
 // than its chanting and By album turned the chanting up by as much (kr37,
 // Vajrasattva retreat at Heruka KMC, 7 Dec 2026: about 3 dB). Left out
 // here, they still take the album's gain, so their bells stay as soft as
-// recorded. Silence inside a track (older recordings: chanting and a long
-// pause in one file) still counts its full length; that needs the gated
-// time from each track's own measurement (TODO.md).
+// recorded. Silence inside a track doesn't lower the album: the track's
+// level is measured without it, and its length only weighs that level
+// against the album's other tracks (a long file with pauses counts a bit
+// more than it should, a fraction of a dB unless the tracks differ a lot).
+// Weighing by each track's loud-enough time was built and dropped (kr37,
+// 8 Dec 2026: not worth two ways of weighing tracks, new and older).
+// Albums are gathered once per task (albumTracksByKey, 2.9.012): drawing
+// Library's albums asks for hundreds of them in one go, and going through
+// the whole library for each took 40-70 ms for 300 albums of 2,800 tracks
+// (2-4 ms gathered), more on an older iPad or Mac.
 function albumLoudness(key){
-  const tracks = [];
-  for(const tr of root.library){
-    if(albumLevelKey(tr) !== key || !tr.loudness || tr.loudness.i == null || !(tr.duration > 0)) continue;
-    tracks.push(tr);
-  }
+  const tracks = albumTracksByKey().get(key) || [];
   const average = list=>{
     let e = 0, d = 0;
     for(const tr of list){ e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration; }
@@ -38194,6 +38197,25 @@ function albumLoudness(key){
   return gated.length ? average(gated) : all;
 }
 const ALBUM_RELATIVE_GATE_LU = 10;
+// The library's measured tracks by album (albumLevelKey), gathered at most
+// once per task and dropped when it ends, so an edit, a measurement or a
+// sync is always seen by the next one; a track added within the same task
+// (the length changes) or a library replaced gathers them again.
+let albumTracksCache = null;
+function albumTracksByKey(){
+  const lib = root.library;
+  if(albumTracksCache && albumTracksCache.lib === lib && albumTracksCache.n === lib.length) return albumTracksCache.map;
+  const map = new Map();
+  for(const tr of lib){
+    if(!tr.loudness || tr.loudness.i == null || !(tr.duration > 0)) continue;
+    const key = albumLevelKey(tr); if(!key) continue;
+    let list = map.get(key); if(!list) map.set(key, list = []);
+    list.push(tr);
+  }
+  albumTracksCache = {lib, n: lib.length, map};
+  setTimeout(()=>{ albumTracksCache = null; }, 0);
+  return map;
+}
 // {db: what's applied, wanted: the same (there's no limit any more),
 //  limited: false, over: dB the loudest peak goes past full scale (0 if it
 //  doesn't)}. Evening out and the track's own boost both go past the peak if
