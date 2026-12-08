@@ -113,6 +113,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- A recording still going up is taken for one that "never came"
+  (2.4.002): no wait, and matched by size only, so after a tag rewrite
+  another device's same-size copy replaced it (2026-12-08-062229-0da819).
 - By album: silence inside a track still counts in full (kr37, 7 Dec).
   Gated time per track, measured again in the background. [2.9 · 2.9.011]
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
