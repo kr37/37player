@@ -123,12 +123,13 @@ A change here can reach these; read the other file's part first.
 - **Arguments:** every test gets two join codes, so a test that picks
   things by `process.argv` must not; morepieces and convpieces take `ONLY=`
   instead. [as-of]
-- **The list:** run-all.sh names 179 browser tests. Not in it: `mp3gain`
+- **The list:** run-all.sh names 203 browser tests. Not in it: `mp3gain`
   and `opusgain` (test pages, not the app; opusgain runs in the engines),
   `notes` (the notes' sizes and names, plain Node), `convert-page` (the
   converter test page, headless). Also not in it, with nothing said why:
-  dlgfast, emptyplay, fullowned, libtrash and waveforms, so neither the
-  full run nor the engines workflow runs them (a line in TODO.md).
+  dlgfast, emptyplay, fullowned and libtrash, so neither the full run nor
+  the engines workflow runs them (a line in TODO.md). waveforms passed
+  alone and went in with 2.9.015.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up
@@ -237,8 +238,11 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   and address, across libraries. The audio element's own events with the
   position; the app leaving and returning to the screen; the browser
   freezing the page; "37 Player opened (version)" and whether that start
-  was a reload, or a tab the browser had discarded to save memory
-  (`document.wasDiscarded`, 2.9.014); "still playing" each minute while playing off screen (a
+  was a reload, came by Back or Forward, or was a tab the browser had
+  discarded to save memory (`document.wasDiscarded`, 2.9.014); "the page
+  was left" on `pagehide`, saved at once (`playLogFlush`: the usual 0.3 s
+  wait is lost when the page goes), and a return from the back/forward
+  cache (2.9.016); "still playing" each minute while playing off screen (a
   gap means the page was stopped). The other areas add their own lines
   (playback.md lists playing's).
 - **The sync log** (Settings → Shared library, `sharedLog()`): the last 300
@@ -327,7 +331,7 @@ said otherwise.
   at most a line a minute, counting the rest; over 2 minutes late is
   taken for sleep. They're the numbers the audit's fixes 9 and 10 wait
   for. The lock screen's buttons and keys aren't timed. [2.8 · 2.8.029]
-- **A folder backup and printing** (2.9.014; Rak-ma's MacBook, report
+- **A folder backup and printing** (2.9.014; kr62's MacBook, report
   2026-12-08-222218: six restarts in 45 minutes and "busy for 27.6 s,
   nothing named", with no way to tell a backup or the print dialog).
   `runFolderBackupHere` says "backup: looking through N tracks" on a

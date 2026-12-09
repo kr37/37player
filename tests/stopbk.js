@@ -1,4 +1,4 @@
-// Settings → Backups → Stop automatic backups (2.9.013; Rak-ma, 8 Dec 2026:
+// Settings → Backups → Stop automatic backups (2.9.013; kr62, 8 Dec 2026:
 // "Is there any way to change the mode from 'backing up automatically' to
 // 'manual'?"). A folder, once chosen, could only be swapped for another.
 // Stopping forgets the folder without touching it: no more writes there,

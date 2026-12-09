@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.014">
+<meta name="app-version" content="2.9.017">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -158,6 +158,14 @@
   body.more-contrast .lib-row.selected, body.more-contrast .item-row.selected{ outline:2px solid var(--amber); outline-offset:-2px; }
   *{ box-sizing:border-box; }
   html,body{ height:100%; }
+  /* A sideways two-finger swipe on a Mac's trackpad is the browser's Back
+     (or Forward) once nothing under the pointer can scroll that way, and
+     Back from 37 Player in a tab leaves it: kr62's "crashes" in Chrome on
+     her MacBook Pro, 8 Dec, each landing on Chrome's home page. "none" on
+     the page stops that in Chrome, Edge and Firefox (and a touch swipe in
+     Windows' WebView2); Safari doesn't honour it. Nothing on the page
+     scrolls sideways as a whole, so it changes nothing else (2.9.016). */
+  html,body{ overscroll-behavior-x:none; }
   body{
     margin:0;
     background:var(--bg-deep);
@@ -2089,7 +2097,7 @@ const ICON_PRINT = `<svg class="icon" viewBox="0 0 20 20" fill="none" xmlns="htt
 const ICON_PLAYLIST = `<svg class="icon" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 5.5h10M3 10h10M3 14.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="16" cy="14.5" r="1.6" fill="currentColor"/><path d="M16.5 8.5v6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
 
 /* ===================== Libraries on this device =====================
-   A device can hold several libraries ("IKRC" and "Rak-ma's own"), each in
+   A device can hold several libraries ("IKRC" and "kr62's own"), each in
    its own IndexedDB database with its own tracks, playlists, backups, PIN and
    sharing. The first is the original database, "temple-sound-library", so
    nobody's library moves; the others are "temple-sound-library~<id>". A
@@ -28342,7 +28350,7 @@ function printPlaylistSheets(node){
   };
   document.body.appendChild(frame);
 }
-/* Printing in the playback log (2.9.014; Rak-ma's MacBook, report
+/* Printing in the playback log (2.9.014; kr62's MacBook, report
    2026-12-08-222218): in Chrome a frame's print() holds the whole page
    until its dialog closes, so the busy watch logged "busy for 27.6 s,
    nothing named", and a page that ended there left no sign it had been
@@ -29240,7 +29248,7 @@ function renderPlayer(){
 // then any field still empty from ID3v1 at the end. Before 2.2.034 the import
 // had its own reader that knew only v2.3/v2.4 plain frames, so a file tagged
 // any other way came in with no title, artist, album or picture (kr37,
-// 12 Nov 2026: Rak-ma's album, where only the first track got them).
+// 12 Nov 2026: kr62's album, where only the first track got them).
 async function parseId3Tags(blob){
   const result = {title:"", artist:"", album:"", artwork:null, trackNo:null};
   try{
@@ -40455,7 +40463,14 @@ function drawEditorPreviewWave(){
     ctx.fillRect(i*3, (h-bh)/2, 2, bh);
   }
 }
-// Loads the audio only when it's actually wanted (play or seek).
+// Loads the audio only when it's actually wanted (play or seek), then waits
+// for the player to know the track's length, at most
+// ED_PREVIEW_WAIT_MS (the timing audit's 2.13, fix 15, 2.9.017: the wait
+// had no limit, so a player that never answered held the press for good).
+// Past the limit, or on the player's error, the press goes on: a seek waits
+// for the length (below) and play() says for itself if it can't. Returns
+// null if another track was chosen meanwhile.
+const ED_PREVIEW_WAIT_MS = 5000;
 async function ensureEditorPreviewSource(){
   const a = edPreviewEl();
   if(a.dataset.trackId===edPreviewTrackId && a.getAttribute("src")) return a;
@@ -40464,10 +40479,21 @@ async function ensureEditorPreviewSource(){
   if(cant){ showCantPlay(id, cant); throw new Error("can't be played"); }
   const url = await getPlayableAudioUrl(id);
   if(!url){ showAudioMissing(id); throw new Error("audio missing"); }
+  if(edPreviewTrackId !== id) return null;
   loadPlayerSource(a, id, await playerSourceFor(id, url));
+  if(edPreviewTrackId !== id) return null;
   a.dataset.trackId = id;
   applyLevel(a, id, true);
-  await new Promise(res=>{ if(a.readyState>=1) res(); else a.addEventListener("loadedmetadata", res, {once:true}); });
+  const how = await new Promise(res=>{
+    if(a.readyState>=1) return res("ready");
+    let timer = null;
+    const onMeta = ()=> done("ready"), onErr = ()=> done("error");
+    const done = (why)=>{ clearTimeout(timer); a.removeEventListener("loadedmetadata", onMeta); a.removeEventListener("error", onErr); res(why); };
+    a.addEventListener("loadedmetadata", onMeta); a.addEventListener("error", onErr);
+    timer = setTimeout(()=> done("timeout"), ED_PREVIEW_WAIT_MS);
+  });
+  if(how === "timeout") playLog("Edit Playlists' preview: the player didn't have the track after " + ED_PREVIEW_WAIT_MS/1000 + " s; going on");
+  if(edPreviewTrackId !== id || a.dataset.trackId !== id) return null;
   return a;
 }
 (function(){
@@ -40475,6 +40501,7 @@ async function ensureEditorPreviewSource(){
   document.getElementById("edPreviewPlay").addEventListener("click", async ()=>{
     if(!edPreviewTrackId) return;
     const el = await ensureEditorPreviewSource();
+    if(!el) return;
     if(el.paused || el.dataset.p37stuck === "1") placeAwarePlay(el, edPreviewTrackId); else el.pause();
   });
   document.getElementById("edPreviewWave").addEventListener("click", async (e)=>{
@@ -40482,7 +40509,16 @@ async function ensureEditorPreviewSource(){
     const r = e.currentTarget.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     const el = await ensureEditorPreviewSource();
-    el.currentTime = ratio * (el.duration || 0);
+    if(!el) return;
+    // The length not known yet (the wait above ran out): seek once it is,
+    // if it's still this track (another chosen meanwhile empties the player).
+    if(el.duration) el.currentTime = ratio * el.duration;
+    else {
+      const id = el.dataset.trackId;
+      const seek = ()=>{ off(); if(el.dataset.trackId === id && edPreviewTrackId === id){ try{ el.currentTime = ratio * el.duration; }catch(err){} } };
+      const off = ()=>{ el.removeEventListener("loadedmetadata", seek); el.removeEventListener("emptied", off); };
+      el.addEventListener("loadedmetadata", seek); el.addEventListener("emptied", off);
+    }
     if(el.paused) el.play().catch(()=>{});
   });
   // The same floating time as the other waveforms, while hovering.
@@ -42012,10 +42048,18 @@ function updateTimeLabels(){
   }
 }
 
+// Playing's waveform, from every timeupdate (about four times a second) and
+// each step of a silence. Not drawn while the window is hidden, where
+// nobody sees it: the screen off, another tab, minimised (the timing
+// audit's 2.16, fix 14, 2.9.015); the times and the lock screen's position
+// still update. It's drawn once when the window is shown again (below).
+// Nothing reads the canvas back, so it isn't asked for willReadFrequently,
+// which kept it off the graphics chip in Chrome.
 function drawWaveform(){
+  if(document.hidden) return;
   const canvas = document.getElementById("waveform");
   if(!canvas) return;
-  const ctx = canvas.getContext("2d", {willReadFrequently: true});
+  const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0,0,w,h);
   const mid = h/2;
@@ -42042,6 +42086,7 @@ function drawWaveform(){
     ctx.fillRect(x, mid-barH/2, Math.max(1,barW-1.2), barH);
   });
 }
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) drawWaveform(); });
 
 /* ===================== Mode switching (3-tab: Playing / Edit Playlists / Library) ===================== */
 const editOnlyActions = document.getElementById("editOnlyActions");
@@ -45932,7 +45977,7 @@ async function runFolderBackupHere(){
       if(tr.hasArtwork){ wantArt.add(prevNames.art[tr.id]); names.art[tr.id] = prevNames.art[tr.id]; }
     }
     backupProgress = {done: 0, total: toCheck.length};
-    // In the playback log (2.9.014; Rak-ma's MacBook, report
+    // In the playback log (2.9.014; kr62's MacBook, report
     // 2026-12-08-222218: whether a backup was running when the page ended
     // couldn't be told). The first run in a window, or one after a failure,
     // says it started, so one that never ends shows; the end is said when
@@ -46510,7 +46555,7 @@ async function chooseBackupFolder(){
   if(root.library.length) await runFolderBackup();
   return "adopted";
 }
-// Settings → Backups → Stop automatic backups (2.9.013; Rak-ma, 8 Dec
+// Settings → Backups → Stop automatic backups (2.9.013; kr62, 8 Dec
 // 2026: "Is there any way to change the mode from 'backing up
 // automatically' to 'manual'?"). Until then a folder, once chosen, could
 // only be swapped for another. This forgets the folder: nothing in it is
@@ -51217,7 +51262,14 @@ function playLogFlush(){
   playLog("— 37 Player opened (" + (document.querySelector('meta[name="app-version"]') || {}).content + ") —");
   // A reload of the window (Update now, switching libraries, or the page's
   // process having stopped) or a fresh start (2.5.035).
-  try{ const nav = performance.getEntriesByType("navigation")[0]; if(nav && nav.type === "reload") playLog("this start was a reload of the window"); }catch(err){}
+  try{ const nav = performance.getEntriesByType("navigation")[0]; if(nav && nav.type === "reload") playLog("this start was a reload of the window"); else if(nav && nav.type === "back_forward") playLog("this start came by the browser's Back or Forward"); }catch(err){}
+  // The page being left: closed, reloaded, or the browser gone to another
+  // page (Back, a typed address). Saved at once, since the page is going;
+  // before 2.9.016 the 0.3 s wait lost even "app left the screen", so a
+  // session just stopped (kr62, 8 Dec). A page the browser keeps to come
+  // back to (its back/forward cache) says so, and its return is logged.
+  window.addEventListener("pagehide", e=>{ playLog("the page was left: closed, reloaded, or the browser went to another page" + (e.persisted ? " (kept to come back to)" : "")); playLogFlush(); });
+  window.addEventListener("pageshow", e=>{ if(e.persisted) playLog("the page came back as it was, by the browser's Back or Forward"); });
   // Chrome's Memory Saver throws away a tab left in the background and loads
   // it again when it's chosen: to the person, much like a crash (2.9.014).
   if(document.wasDiscarded) playLog("the browser had discarded this tab to save memory; it was loaded again when chosen");
@@ -51289,7 +51341,8 @@ const LOG_KINDS = {
       "app left the screen / app back on screen: the screen locked or another app came in front, and back.",
       "still playing: written every minute while playing off screen; a gap means the page was stopped.",
       "page frozen / unfrozen: the browser suspended the page to save power.",
-      "— 37 Player opened (version) —: the start of a session; \"a reload of the window\" when it was one; \"discarded this tab\" when the browser had thrown it away to save memory.",
+      "— 37 Player opened (version) —: the start of a session; \"a reload of the window\" when it was one; \"by the browser's Back or Forward\" when it came that way; \"discarded this tab\" when the browser had thrown it away to save memory.",
+      "the page was left: the window or tab closed or reloaded, or the browser went to another page (Back, which a sideways two-finger swipe on a trackpad also does).",
       "print: the browser's print dialog opened / closed after N s: printing playlists; the page waits while the dialog is open.",
       "backup: looking through N tracks / done in N s / failed: automatic backups to a folder (Chrome, Edge).",
       "the app's window didn't respond for N s / didn't close normally last time: the desktop app's own watch (shell 2.5.3).",

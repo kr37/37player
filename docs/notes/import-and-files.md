@@ -541,7 +541,7 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   marked; a file needs converting once, anywhere, and the result syncs.
   Phones and iPads turned out as capable converters as computers (MP3 at
   40–79× real time). [1.x · 1.3.048, "File formats and converting"]
-- **Every file playable everywhere** (kr37, 20 Nov 2026, from Rak-ma's
+- **Every file playable everywhere** (kr37, 20 Nov 2026, from kr62's
   WebMs reaching the breezeway Mac and the temple's iPad; 37 Player is
   first a player for Centers): only MP3 and AAC in M4A, by an allow-list,
   so a kind never met before is converted too (his idea). **The importing

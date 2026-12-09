@@ -244,6 +244,12 @@ A change here can reach these; read the other file's part first.
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
   [1.x · 1.4.095]
+- **The preview** (Player in the bar): its own player for the track last
+  selected in B or D, paused when the main one starts. It loads only on
+  Play or a click in its waveform (`ensureEditorPreviewSource`), and waits
+  for the track's length at most 5 s (`ED_PREVIEW_WAIT_MS`), then goes on
+  and logs it; a click made meanwhile seeks once the length is known
+  (2.9.017, the timing audit's fix 15).
 - **Every drag carries data:** column A's carries the playlist's or
   folder's name, an item drag the item's name; without it the Linux app
   (WebKitGTK) offered the drag to no one. [2.6-2.7 · 2.7.033]
@@ -381,7 +387,10 @@ A change here can reach these; read the other file's part first.
 - **Each screen redraws whole:** Playing (`renderRail`, `renderPlayer`),
   Edit Playlists (`renderEditorScreen`), Library (`renderLibraryScreen`).
   The top bar is never rebuilt; Play/Pause, the times, the waveform and
-  the volume update in place. A language change redraws what's showing
+  the volume update in place. Playing's waveform (`drawWaveform`, at each
+  timeupdate and each step of a silence) isn't drawn while the window is
+  hidden, and is drawn once when it's shown (2.9.015, the timing audit's
+  fix 14); the times and the lock screen's position go on. A language change redraws what's showing
   (`refreshCurrentView`), with no reload. Measured on 2,800 tracks in
   Chrome: Playing 20–35 ms, Edit Playlists 55 ms, Table 25 ms, Browse
   38 ms (it was 350 ms before its rows were filled as they're seen).
@@ -567,7 +576,9 @@ Run the ones for what you changed (tests/README.md).
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
-- Redraws: redrawgate, keepplace, browsefill, thumbs; browsefill and
+- Redraws: redrawgate, keepplace, browsefill, thumbs, hiddenwave (the
+  waveform while hidden), previewwait (Edit Playlists' preview's wait);
+  browsefill and
   redrawgate also run in WebKit and Firefox through the engines workflow.
 - One name space: names.
 - Headless Chrome hides scrollbars and can't simulate a WebKitGTK drag:

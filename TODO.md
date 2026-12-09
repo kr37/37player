@@ -25,8 +25,9 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **Released:** pull request #54, 2.9.014 (backups and printing in the
-  playback log, for Rak-ma's crashes), merged by kr37 8 Dec; `dev` level
-  with `main`. Before it, #53 (2.9.012–2.9.013, Stop automatic backups)
+  playback log, for kr62's crashes), merged by kr37 8 Dec. **Open:**
+  #56, `dev` into `main`: 2.9.015 and 2.9.017 (timing fixes 14, 15),
+  2.9.016 (the trackpad swipe, from #55). Before #54, #53 (2.9.012–2.9.013, Stop automatic backups)
   and #52 (2.9.005–2.9.011), 8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
@@ -53,9 +54,11 @@ Agreed work. kr37 orders and numbers these.
   (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
-  a person isn't a failed version), 6 Dec. **Still to build, in its
-  order,** one version each: 11 to 15. Fix 3's numbers from the
-  devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
+  a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
+  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec.
+  **Still to build, in its order,** one version each: 11, 12, 13. 11 and 12 each gained an item on 8 Dec (the report's Decisions:
+  failed rounds counted on one line; the busy watch out). Fix 3's numbers
+  from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
@@ -97,13 +100,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- Rak-ma: 37 Player "randomly crashing a bit" in Chrome on her MacBook
-  Pro, she thinks since she chose automatic backups on 7 Dec (WhatsApp,
-  via kr37, 8 Dec). Her report 2026-12-08-222218 looked into: the folder
-  backup doesn't look like the cause, the busy lines fit the print
-  dialog, and no session ended while on screen. To ask her: was she
-  printing, and what did she see each time? Her next report, on 2.9.014,
-  will show backups, printing and a discarded tab. [2.9 · 2.9.014]
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
   out another's. Found 8 Dec. [2.9 · 2.9.014]
@@ -169,10 +165,10 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
-- Five browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
-  emptyplay, fullowned, libtrash, waveforms; 2.5.031–2.5.044), with
-  nothing saying why, so neither a full run nor the engines workflow runs
-  them. Run each once, then add them. Found 30 Nov.
+- Four browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
+  emptyplay, fullowned, libtrash; 2.5.031–2.5.044), with nothing saying
+  why, so neither a full run nor the engines workflow runs them. Run each
+  once, then add them. Found 30 Nov; waveforms went in with 2.9.015.
   [docs/notes/testing.md, "Running them"]
 - `tests/README.md`'s table has no line for 68 of the tests (each test's
   opening comment says what it checks). Found 30 Nov.
@@ -301,12 +297,6 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
-
-### Cleanup 9i (8 Dec)
-- Failed rounds back to back (the Pixel, 8 hours offline, a line every
-  3 min; report 2026-12-08-212838): wait longer, one counted line?
-- The busy watch counts macOS slowing a Mac window not in front as busy
-  (1.0–1.2 s; 2026-12-08-220600): leave out, or say so? Both near fix 11.
 
 ## Still open? (for kr37 to say)
 
