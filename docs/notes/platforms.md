@@ -264,6 +264,12 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   sign of earlier use only in WebKit (1.4.181). [1.x · 1.4.060]
 - **Pickers:** Brave's hid a .gif under `image/*`, so the artwork pickers
   name the extensions too. [1.x · 1.4.166, "Artwork pickers"]
+- **A sideways two-finger swipe is Back** on a Mac's trackpad (and a
+  touch swipe in WebView2) once nothing under the pointer scrolls that
+  way, and Back leaves 37 Player in a tab. `overscroll-behavior-x: none`
+  on `html` and `body` stops it in Chromium and Firefox; Safari ignores
+  it, and the Mac app's WebKit view has no swipe. kr62's "crashes" in
+  Chrome, 8 Dec 2026, each landing on Chrome's home page. [2.9 · 2.9.016]
 - **WebView2** played everything like Chrome in the Windows spike:
   minimised, covered, asleep, media keys, a 1.2 GB WAV. [1.x · 4 Nov,
   "v2.0: Tauri 2 for storage"]
@@ -481,6 +487,8 @@ Run the ones for what you changed (tests/README.md).
 - Older WebKit: drive, in its run without DecompressionStream. The Blob
   fill-in, `dvh` under `@supports` and the Web Audio refusal before Safari
   15 have no test: they were tried on the Mac mini.
+- The swipe that goes Back (the style only; no trackpad headless):
+  swipeback.
 - Firefox's reload: switchsend. The Splitter seeking: splreplay. A passing
   error: stuckpause. An unexpected end: endwatch.
 - **In WebKit and Firefox:** the engines workflow runs these same tests

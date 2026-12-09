@@ -136,7 +136,7 @@ runs.
   folder is touched. The library's backups are then manual, as before a
   folder was chosen: Back up now asks for a folder or saves a file, and the
   daily prompt reminds. Choose folder… takes one up again. Before, a folder
-  once chosen could only be swapped for another (Rak-ma, 8 Dec 2026).
+  once chosen could only be swapped for another (kr62, 8 Dec 2026).
 - A folder in an older layout (meta.json at the top, or `app/index.html`)
   is rewritten into this one and the old pieces removed.
 
