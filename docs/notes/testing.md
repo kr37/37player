@@ -123,12 +123,13 @@ A change here can reach these; read the other file's part first.
 - **Arguments:** every test gets two join codes, so a test that picks
   things by `process.argv` must not; morepieces and convpieces take `ONLY=`
   instead. [as-of]
-- **The list:** run-all.sh names 179 browser tests. Not in it: `mp3gain`
+- **The list:** run-all.sh names 201 browser tests. Not in it: `mp3gain`
   and `opusgain` (test pages, not the app; opusgain runs in the engines),
   `notes` (the notes' sizes and names, plain Node), `convert-page` (the
   converter test page, headless). Also not in it, with nothing said why:
-  dlgfast, emptyplay, fullowned, libtrash and waveforms, so neither the
-  full run nor the engines workflow runs them (a line in TODO.md).
+  dlgfast, emptyplay, fullowned and libtrash, so neither the full run nor
+  the engines workflow runs them (a line in TODO.md). waveforms passed
+  alone and went in with 2.9.015.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up

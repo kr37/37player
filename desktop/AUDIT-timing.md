@@ -897,6 +897,7 @@ are from that run.)
 | 8 Review changes and What's on this device open at once | 2.8.032 | tests/rvopen.js: the page in about 150 ms with a round under way |
 | 9 A sync round with nothing new ends early | 2.9.005 | tests/earlyend.js; the run's numbers below |
 | 10 A start held off screen or waiting on a person isn't a failed version | 2.9.006 | tests/watchdog.js, pageprogress.js; nothing for the run to measure (the watchdog runs only until the start) |
+| 14 Playing's waveform not drawn while hidden; drawn once when shown; no `willReadFrequently` | 2.9.015 | tests/hiddenwave.js; nothing for the run to measure (it plays nothing) |
 
 | | Before | After |
 |---|---|---|
@@ -1012,8 +1013,8 @@ Of 1 Dec 2026, from his reading of the report. **Every fix is agreed.** For
 those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
 above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
-2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), and 9 and 10 (2.9.005,
-2.9.006, 6 Dec).
+2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), 9 and 10 (2.9.005,
+2.9.006, 6 Dec), and 14 (2.9.015, 8 Dec).
 
 | # | Decision | Date |
 |---|---|---|

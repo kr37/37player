@@ -31,9 +31,8 @@ when it finishes, and brings the rest up to date.
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **In progress:** "Cleanup 9j" (8 Dec), on `dev`: the timing audit's
-  fixes 14 (the waveform not drawn while hidden) and 15 (Edit Playlists'
-  preview waits with a limit); waveforms.js into run-all.sh. Touches
-  Playing's waveform and the preview.
+  fixes 14 (Playing's waveform while hidden) and 15 (Edit Playlists'
+  preview's wait).
 - **In progress:** "Rak-ma's app closing" (8 Dec), branch `swipeback`,
   not `dev`: a Mac trackpad swipe going Back; the playback log's start.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -59,9 +58,9 @@ Agreed work. kr37 orders and numbers these.
   (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
-  a person isn't a failed version), 6 Dec. **Still to build, in its
-  order,** one version each (Cleanup 9g's grouping: 14 and 15
-  together, then 11, 12, 13). 11 and 12 each gained an item on 8 Dec (the report's Decisions:
+  a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
+  not drawn while hidden), 8 Dec. **Still to build, in its order,** one
+  version each (Cleanup 9g's grouping: 15, then 11, 12, 13). 11 and 12 each gained an item on 8 Dec (the report's Decisions:
   failed rounds counted on one line; the busy watch out). Fix 3's numbers
   from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are
@@ -173,10 +172,10 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
-- Five browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
-  emptyplay, fullowned, libtrash, waveforms; 2.5.031–2.5.044), with
-  nothing saying why, so neither a full run nor the engines workflow runs
-  them. Run each once, then add them. Found 30 Nov.
+- Four browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
+  emptyplay, fullowned, libtrash; 2.5.031–2.5.044), with nothing saying
+  why, so neither a full run nor the engines workflow runs them. Run each
+  once, then add them. Found 30 Nov; waveforms went in with 2.9.015.
   [docs/notes/testing.md, "Running them"]
 - `tests/README.md`'s table has no line for 68 of the tests (each test's
   opening comment says what it checks). Found 30 Nov.

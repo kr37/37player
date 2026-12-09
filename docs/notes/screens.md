@@ -381,7 +381,10 @@ A change here can reach these; read the other file's part first.
 - **Each screen redraws whole:** Playing (`renderRail`, `renderPlayer`),
   Edit Playlists (`renderEditorScreen`), Library (`renderLibraryScreen`).
   The top bar is never rebuilt; Play/Pause, the times, the waveform and
-  the volume update in place. A language change redraws what's showing
+  the volume update in place. Playing's waveform (`drawWaveform`, at each
+  timeupdate and each step of a silence) isn't drawn while the window is
+  hidden, and is drawn once when it's shown (2.9.015, the timing audit's
+  fix 14); the times and the lock screen's position go on. A language change redraws what's showing
   (`refreshCurrentView`), with no reload. Measured on 2,800 tracks in
   Chrome: Playing 20–35 ms, Edit Playlists 55 ms, Table 25 ms, Browse
   38 ms (it was 350 ms before its rows were filled as they're seen).
@@ -567,7 +570,8 @@ Run the ones for what you changed (tests/README.md).
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
-- Redraws: redrawgate, keepplace, browsefill, thumbs; browsefill and
+- Redraws: redrawgate, keepplace, browsefill, thumbs, hiddenwave (the
+  waveform while hidden); browsefill and
   redrawgate also run in WebKit and Firefox through the engines workflow.
 - One name space: names.
 - Headless Chrome hides scrollbars and can't simulate a WebKitGTK drag:

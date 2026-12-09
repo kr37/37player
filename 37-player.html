@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.014">
+<meta name="app-version" content="2.9.015">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -42012,10 +42012,18 @@ function updateTimeLabels(){
   }
 }
 
+// Playing's waveform, from every timeupdate (about four times a second) and
+// each step of a silence. Not drawn while the window is hidden, where
+// nobody sees it: the screen off, another tab, minimised (the timing
+// audit's 2.16, fix 14, 2.9.015); the times and the lock screen's position
+// still update. It's drawn once when the window is shown again (below).
+// Nothing reads the canvas back, so it isn't asked for willReadFrequently,
+// which kept it off the graphics chip in Chrome.
 function drawWaveform(){
+  if(document.hidden) return;
   const canvas = document.getElementById("waveform");
   if(!canvas) return;
-  const ctx = canvas.getContext("2d", {willReadFrequently: true});
+  const ctx = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
   ctx.clearRect(0,0,w,h);
   const mid = h/2;
@@ -42042,6 +42050,7 @@ function drawWaveform(){
     ctx.fillRect(x, mid-barH/2, Math.max(1,barW-1.2), barH);
   });
 }
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) drawWaveform(); });
 
 /* ===================== Mode switching (3-tab: Playing / Edit Playlists / Library) ===================== */
 const editOnlyActions = document.getElementById("editOnlyActions");
