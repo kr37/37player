@@ -45,7 +45,11 @@ A change here can reach these; read the other file's part first.
   background redraw (`REDRAW_SLOW_MS`), a slow press and a busy page
   (`pressTimed`, `busyWatchTick`: Play, Pause, Next, Previous and a row's
   buttons are wrapped), the start's timings ("started: the page ran …")
-  and the status bar's jobs at an unexpected end (`endWatchNote`). The feedback form is a dialog like any other.
+  and the status bar's jobs at an unexpected end (`endWatchNote`), and
+  printing from a browser (`printDialogOpened`, 2.9.014). The feedback
+  form is a dialog like any other.
+- **Backups** (backups.md): a folder backup writes its own lines into the
+  playback log (`runFolderBackupHere`, 2.9.014).
 - **Platforms** (platforms.md): the engines workflow's WebKit is Linux's,
   playing through GStreamer, not Apple's. An iPad, a Mac's Safari, the Mac
   app and the Linux app are tried by hand.
@@ -233,7 +237,8 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   and address, across libraries. The audio element's own events with the
   position; the app leaving and returning to the screen; the browser
   freezing the page; "37 Player opened (version)" and whether that start
-  was a reload; "still playing" each minute while playing off screen (a
+  was a reload, or a tab the browser had discarded to save memory
+  (`document.wasDiscarded`, 2.9.014); "still playing" each minute while playing off screen (a
   gap means the page was stopped). The other areas add their own lines
   (playback.md lists playing's).
 - **The sync log** (Settings → Shared library, `sharedLog()`): the last 300
@@ -317,10 +322,26 @@ said otherwise.
   first. The busy watch (`busyWatchTick`), a 1 s timer only while on
   screen, logs "the page was busy for N s" when it ran over a second late,
   with what was under way (`pageBusyWhat`: a save and its step, a sync
-  round, a receiving pass, files moving, the status bar's jobs, playing),
+  round, a receiving pass, files moving, the status bar's jobs, a folder
+  backup and how far it's got, the print dialog, playing),
   at most a line a minute, counting the rest; over 2 minutes late is
   taken for sleep. They're the numbers the audit's fixes 9 and 10 wait
   for. The lock screen's buttons and keys aren't timed. [2.8 · 2.8.029]
+- **A folder backup and printing** (2.9.014; Rak-ma's MacBook, report
+  2026-12-08-222218: six restarts in 45 minutes and "busy for 27.6 s,
+  nothing named", with no way to tell a backup or the print dialog).
+  `runFolderBackupHere` says "backup: looking through N tracks" on a
+  window's first run or the first after a failure, saved at once
+  (`playLogFlush`), so one that never ends shows; "done in N s: N files
+  written (size), N removed, N of N tracks looked at" when that was said,
+  something was written or it took over 5 s; "backup failed after N s"
+  always; "backup paused" for a folder another copy owns. A run with
+  nothing to do writes nothing. Printing from a browser
+  (`printDialogOpened`, `printDialogEnded`): "print: the browser's print
+  dialog opened for N playlists (N rows)", saved at once, since in Chrome
+  the frame's print() holds the whole page until the dialog closes; then
+  "the dialog closed after N s". The desktop app's printing isn't logged.
+  [2.9 · 2.9.014]
 - **What this device can play,** at each start (`logPlayableFormats`, and
   the samples tried by `checkPlayableHere`). [2.5 · 2.5.058]
 - **The file pickers** (`pickFiles`, `pickLog`): "import: the picker for

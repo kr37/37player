@@ -109,6 +109,10 @@ runs.
   (`buildBackupReadme`), `contents.csv` (every track, its playlists and its
   file, with a byte-order mark so spreadsheets read Tibetan or Greek:
   `buildBackupContentsCsv`), and 37-player.html (below).
+- **In the playback log** (2.9.014): a window's first run says it started
+  and how it ended (files written, how long); a failure always; any run
+  that wrote something or took over 5 s. One with nothing to do writes
+  nothing (testing.md, "What the watches write").
 - **A track still in the library keeps its file** even when this browser
   has lost the audio (`backupFileFor`): only a track leaving the library
   frees its file. The playback log says how many were kept.
