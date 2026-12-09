@@ -638,8 +638,11 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   2.5 · 2.5.044]
 - **The sync log** (`sharedLog`, Settings → Shared library → More): each
   file sent or received, each save, errors, and a line every 10 minutes, so
-  a gap shows when 37 Player stopped; quiet rounds share one line, counted
-  (testing.md). Kept through crashes; Copy all and
+  a gap shows when 37 Player stopped; quiet rounds share one line, counted,
+  and so do failed rounds in a row with the same words (testing.md). A
+  failed round is tried again at the usual 3 minutes, no longer (kr37,
+  8 Dec 2026: a round already runs when the device is back online or on
+  screen). [2.9 · 2.9.020] Kept through crashes; Copy all and
   Share… with a header (version, device, browser, storage, the shared
   library and its settings). The first thing to ask for. [1.x · 1.4.077]
 - **Logs in the shared library:** after a round, at most every half hour
@@ -881,5 +884,5 @@ served and a new library, `new-library.sh`).
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.
 - A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
-- The screen off: pausesync. Logs: logs, sharedlogs.
+- The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.

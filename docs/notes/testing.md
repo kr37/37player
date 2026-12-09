@@ -251,8 +251,10 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   "still running" every 10 minutes while a library is joined, with the
   transfer under way. Sync rounds with nothing new one after another share
   one line, counted ("checked: nothing new (version 1151), 40 times, the
-  last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008); a new one starts
-  after anything else, another version, or 10 minutes without a count, and
+  last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008), and so do failed
+  rounds in a row with the same words ("sync failed: token.php unreachable,
+  12 times, …", 2.9.020; both through `sharedLogCounted`); a new one starts
+  after anything else, other words, or 10 minutes without a count, and
   the plain "still running" isn't written while it's being counted. Kept
   between sessions, so after a crash it still shows what was happening
   just before.

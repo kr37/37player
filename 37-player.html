@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.019">
+<meta name="app-version" content="2.9.020">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -51334,27 +51334,37 @@ function sharedLogSave(){
    when anything else is written, the version changes, or the last count
    is over 10 minutes old (SHARED_QUIET_GAP_MS), so a gap, the page stopped
    or asleep, still shows. While the line is being counted, the plain
-   "still running" every 10 minutes isn't written: the line says it. */
+   "still running" every 10 minutes isn't written: the line says it.
+   Failed rounds in a row share a line in the same way (2.9.020; the timing
+   audit's fix 11, kr37, 8 Dec 2026): kr37's Pixel, on screen 8 hours with
+   no way to reach Drive, wrote "sync failed: token.php unreachable" every 3
+   minutes (report 2026-12-08-212838). The same words count on one line;
+   other words (another error, a quiet round once it's reachable again)
+   start a new one. The 3 minutes between rounds stays as it is, with no
+   longer waits after failures: a round already runs when the device comes
+   back online or on screen. */
 const SHARED_QUIET_GAP_MS = 10 * 60 * 1000;
-let sharedQuiet = null; // {version, n, first, at, line, head}: the line being counted
+let sharedQuiet = null; // {text, n, first, at, line, head}: the line being counted
 function sharedQuietCounting(){
   const q = sharedQuiet;
   return !!q && sharedLogLines[sharedLogLines.length - 1] === q.line && Date.now() - q.at < SHARED_QUIET_GAP_MS;
 }
-function sharedLogNothingNew(version){
+// A line that the same line next to it counts: "text, N times, the last at …".
+function sharedLogCounted(text){
   const q = sharedQuiet, now = Date.now();
-  if(q && q.version === version && sharedQuietCounting()){
+  if(q && q.text === text && sharedQuietCounting()){
     q.n++; q.at = now;
     const d = new Date(now), sameDay = d.toDateString() === new Date(q.first).toDateString();
-    q.line = q.head + "checked: nothing new (version " + version + "), " + q.n + " times, the last at " + (sameDay ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " ") + d.toLocaleTimeString() + sharedLogMem();
+    q.line = q.head + text + ", " + q.n + " times, the last at " + (sameDay ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " ") + d.toLocaleTimeString() + sharedLogMem();
     sharedLogLines[sharedLogLines.length - 1] = q.line;
     sharedLogSave();
     return;
   }
-  sharedLog("checked: nothing new (version " + version + ")");
+  sharedLog(text);
   const line = sharedLogLines[sharedLogLines.length - 1];
-  sharedQuiet = {version, n: 1, first: now, at: now, line, head: line.slice(0, line.indexOf("  ") + 2)};
+  sharedQuiet = {text, n: 1, first: now, at: now, line, head: line.slice(0, line.indexOf("  ") + 2)};
 }
+function sharedLogNothingNew(version){ sharedLogCounted("checked: nothing new (version " + version + ")"); }
 
 // ---- Getting a log off a device (1.4.077)
 // Selecting hundreds of lines on an iPad is hard, and pasting from the
@@ -51379,9 +51389,9 @@ const LOG_KINDS = {
       "read whole into the page / written through the app: a big file passed between the page and the desktop app."]},
   sync: {title: "sync log", file: "sync-log", lines: ()=> sharedLogLines,
     glossary: [
-      "checked: nothing new / received changes / saved version N: one sync round with the shared library. Quiet rounds one after another share a line: \"…, 40 times, the last at …\".",
+      "checked: nothing new / received changes / saved version N: one sync round with the shared library. Quiet rounds one after another share a line: \"…, 40 times, the last at …\"; so do failed rounds in a row with the same words (\"sync failed: …, 12 times, …\").",
       "sending N files / receiving N files, then sent / received …: audio, artwork and waveforms moving.",
-      "still running: written every 10 minutes while 37 Player is open (not while quiet rounds are being counted, which say it); a gap means it was closed or stopped.",
+      "still running: written every 10 minutes while 37 Player is open (not while quiet or failed rounds are being counted on one line, which says it); a gap means it was closed or stopped.",
       "[N MB] at the end of a line: memory the page was using (Chrome only).",
       "stopped: saved 30 times in 2 minutes: the brake; Sync now starts it again.",
       "37 Player was closed while receiving / analyzing …: the page died during that file; it isn't tried again until Sync now.",
@@ -53289,7 +53299,7 @@ async function sharedSyncOnce(opts){
       sharedUploadInBackground(cfg);
     }catch(err){
       console.warn("Shared library check:", err);
-      sharedLog("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
+      sharedLogCounted("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
       sharedSetStatus({state: "error", message: sharedFailText(err)});
     }
     return;
@@ -53418,7 +53428,7 @@ async function sharedSyncOnce(opts){
   }catch(err){
     console.warn("Shared library sync:", err);
     if(err && err.driveFull) sharedDriveFullAt = Date.now();
-    sharedLog("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : ""));
+    sharedLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
     sharedSetStatus({state: "error", message: sharedFailText(err)});
     if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
   }
