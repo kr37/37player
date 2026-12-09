@@ -961,6 +961,15 @@ waiting tracks start; the idle stretches come within ten minutes of
 joining, when that pass runs every 30 s (its own pace, fix 2), and the
 1.3 s piece in the files' stretch isn't a round's (it was there before).
 
+And on 9 Dec, before fix 11 (2.9.019) and after it (2.9.024), the same
+computer: nothing changed beyond the run's own spread, as expected, since
+its limits act only when something never answers. A sync round that finds
+nothing new took 16 and 21 ms (IndexedDB; ×4 50 and 49 ms) and 97 and 83
+ms (files; ×4 166 and 158 ms); left alone in a shared library, the main
+thread was busy 0.30 and 0.30 s a minute (IndexedDB) and 0.77 and 0.64 s
+(files); 6.0 requests a minute both times. The round's watch is a timer
+only while a round runs, and didn't show among the run's timers.
+
 ### Fix 3's numbers from the devices (6 Dec)
 
 Reports 2026-12-07-021613 (Heruka KMC's iPad, iPadOS 16.6, page 2.9.003,

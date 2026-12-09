@@ -24,16 +24,15 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **Waiting for kr37:** 2.9.020–2.9.024 on `dev` ("Cleanup 9k": the
+  timing audit's fix 11, the limits), in a pull request to `main`.
 - **Released:** pull request #57, 2.9.018–2.9.019 (a recording still
   going up isn't taken over; a tag rewrite that changes nothing isn't
-  made; desktop/PLAN-sync-cleanup.md), merged by kr37 9 Dec; `dev` has only
-  notes since. Before it, #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
+  made; desktop/PLAN-sync-cleanup.md), merged by kr37 9 Dec. Before it, #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
   the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),
   8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress:** "Cleanup 9k" (9 Dec), on `dev`: the timing audit's
-  fix 11, one version each from 2.9.020. Touches playback, sync, requests.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
