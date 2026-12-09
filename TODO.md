@@ -40,8 +40,8 @@ when it finishes, and brings the rest up to date.
   get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
-- **Branches not merged:** `swipeback` (2.9.015, from `dev` of 8 Dec:
-  Rak-ma's app closing; renumber if `dev` takes 2.9.015 first), `wifitest` (the Wi-Fi share test
+- **Branches not merged:** `swipeback` (Rak-ma's app closing, 8 Dec;
+  numbered 2.9.015, which `dev` has since taken: renumber when merged), `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
