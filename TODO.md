@@ -18,19 +18,16 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (8 Dec 2026)
+## Right now (9 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **On `dev`, not yet in `main`:** 2.9.018 (9 Dec, "Cleanup 9k": a
-  recording still going up isn't taken over by another device's copy),
-  2.9.019 (a tag rewrite that would change nothing isn't made), kp
-  for a friend's name, desktop/PLAN-sync-cleanup.md; pull request #57.
-- **Released:** pull request #56, 2.9.015–2.9.017 (timing fixes 14
-  and 15; the trackpad swipe, from #55), merged by kr37 8 Dec; `dev`
-  level with `main`. Before it, #54 (2.9.014, backups and printing in
+- **Released:** pull request #57, 2.9.018–2.9.019 (a recording still
+  going up isn't taken over; a tag rewrite that changes nothing isn't
+  made; desktop/PLAN-sync-cleanup.md), merged by kr37 9 Dec; `dev` has only
+  notes since. Before it, #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
   the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),
   8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
@@ -103,8 +100,8 @@ Agreed work. kr37 orders and numbers these.
   device would write the details into its own copy, and a recording would
   be sent only when its sound changes; the files on disk stay current
   everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
-  meta change seems wasteful too. I'm not sure what's best." Its parts
-  and costs: [2.9 · 2.9.019]; "Cleanup 9k".
+  meta change seems wasteful too. I'm not sure what's best." The plan,
+  with questions at its end: desktop/PLAN-details-alone.md.
 - To talk over: how the audit's questions get asked of future work, once
   its fixes are done (kr37, 23 Nov; the Wi-Fi share is a new kind of
   crossing). [desktop/AUDIT-boundaries.md, "Afterwards";
