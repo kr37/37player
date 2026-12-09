@@ -34,11 +34,8 @@ when it finishes, and brings the rest up to date.
   fixes 14 (the waveform not drawn while hidden) and 15 (Edit Playlists'
   preview waits with a limit); waveforms.js into run-all.sh. Touches
   Playing's waveform and the preview.
-- **In progress:** "Rak-ma's app closing" (8 Dec), on `dev`: a
-  two-finger swipe in Chrome on a Mac goes Back, out of 37 Player
-  (overscroll-behavior-x on the page), and the playback log says when
-  the page is left and when a start came by Back or Forward. Touches the
-  page's CSS and the playback log's start lines.
+- **In progress:** "Rak-ma's app closing" (8 Dec), branch `swipeback`,
+  not `dev`: a Mac trackpad swipe going Back; the playback log's start.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -108,13 +105,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- Rak-ma: 37 Player "randomly crashing a bit" in Chrome on her MacBook
-  Pro, she thinks since she chose automatic backups on 7 Dec (WhatsApp,
-  via kr37, 8 Dec). Her report 2026-12-08-222218 looked into: the folder
-  backup doesn't look like the cause, the busy lines fit the print
-  dialog, and no session ended while on screen. To ask her: was she
-  printing, and what did she see each time? Her next report, on 2.9.014,
-  will show backups, printing and a discarded tab. [2.9 · 2.9.014]
+- Rak-ma's "crashes" (Chrome, MacBook Pro, report 2026-12-08-222218):
+  not printing; in Edit Playlists, the tab goes to Chrome's home page.
+  Likely a trackpad swipe going Back; branch `swipeback`. [2.9 · 2.9.014]
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
   out another's. Found 8 Dec. [2.9 · 2.9.014]
