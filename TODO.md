@@ -24,6 +24,8 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **On `dev`, not merged:** 2.9.014, backups and printing in the
+  playback log (Rak-ma's crashes; kr37, 8 Dec), pull request #54.
 - **Released:** pull request #53, 2.9.012 (album loudness gathered once)
   and 2.9.013 (Settings → Backups → Stop automatic backups, for Rak-ma),
   merged by kr37 8 Dec; `dev` level with `main`. Before it, #52
@@ -102,9 +104,14 @@ Agreed work. kr37 orders and numbers these.
 
 - Rak-ma: 37 Player "randomly crashing a bit" in Chrome on her MacBook
   Pro, she thinks since she chose automatic backups on 7 Dec (WhatsApp,
-  via kr37, 8 Dec). Not looked into: her report 2026-12-08-220512 has no
-  logs. Wanted: a report sent right after a crash. 2.9.013 lets her stop
-  automatic backups.
+  via kr37, 8 Dec). Her report 2026-12-08-222218 looked into: the folder
+  backup doesn't look like the cause, the busy lines fit the print
+  dialog, and no session ended while on screen. To ask her: was she
+  printing, and what did she see each time? Her next report, on 2.9.014,
+  will show backups, printing and a discarded tab. [2.9 · 2.9.014]
+- Two windows of 37 Player each keep their own copy of the playback log
+  and write the whole of it (`playLog`), so one window's lines can wipe
+  out another's. Found 8 Dec. [2.9 · 2.9.014]
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
@@ -305,6 +312,11 @@ section above, or deletes it.
   3 minutes for 8 hours, one log line each (report 2026-12-08-212838).
   Wait longer after failures in a row, and count them on one line as
   quiet rounds are? For kr37 to say; near fixes 11 and 12.
+- The busy watch on a Mac counts macOS slowing a window that isn't in
+  front as "the page was busy" (1.0–1.2 s, up to 20 times a minute;
+  reports 2026-12-08-220600, 2026-12-09-042313). With fix 11's watches
+  that slept: leave those out, or say the window wasn't in front? For
+  kr37 to say.
 
 ## Still open? (for kr37 to say)
 

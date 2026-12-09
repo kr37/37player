@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.013">
+<meta name="app-version" content="2.9.014">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -28330,14 +28330,36 @@ function printPlaylistSheets(node){
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0; visibility:hidden;";
   frame.srcdoc = printSheetHtml(entries);
+  const rows = entries.reduce((n, e)=> n + sortedItems(e.playlist).length, 0);
   frame.onload = ()=>{
     const w = frame.contentWindow;
-    w.addEventListener("afterprint", ()=> setTimeout(()=> frame.remove(), 500));
+    w.addEventListener("afterprint", ()=>{ printDialogEnded(); setTimeout(()=> frame.remove(), 500); });
     setTimeout(()=> frame.remove(), 10*60*1000); // in case afterprint never comes
     w.focus();
+    printDialogOpened(entries.length, rows);
     w.print();
+    printDialogEnded(); // Chrome's print() returns only once its dialog has closed
   };
   document.body.appendChild(frame);
+}
+/* Printing in the playback log (2.9.014; Rak-ma's MacBook, report
+   2026-12-08-222218): in Chrome a frame's print() holds the whole page
+   until its dialog closes, so the busy watch logged "busy for 27.6 s,
+   nothing named", and a page that ended there left no sign it had been
+   printing. The line goes to storage at once (playLogFlush), before
+   print() holds the page; the end says how long the dialog was open, and
+   the busy watch names it (pageBusyWhat). */
+const printDialog = {openAt: 0, endedAt: 0};
+function printDialogOpened(playlists, rows){
+  printDialog.openAt = Date.now(); printDialog.endedAt = 0;
+  playLog("print: the browser's print dialog opened for " + playlists + " playlist" + (playlists === 1 ? "" : "s") + " (" + rows + " rows)");
+  playLogFlush();
+}
+function printDialogEnded(){
+  if(!printDialog.openAt) return; // afterprint and print() returning: said once
+  printDialog.endedAt = Date.now();
+  playLog("print: the dialog closed after " + ((printDialog.endedAt - printDialog.openAt) / 1000).toFixed(1) + " s");
+  printDialog.openAt = 0;
 }
 /* Printing in the desktop app (2.9.000, shell 2.9.0; report
    2026-12-05-172317-aa5b39: Print did nothing in the Mac app, while Safari
@@ -41892,6 +41914,9 @@ function pageBusyWhat(){
     const tr = sharedStatus.transfer;
     if(tr) parts.push((tr.kind === "down" ? "receiving" : "sending") + " files" + (tr.total ? " (" + (tr.done || 0) + " of " + tr.total + ")" : ""));
     for(const o of activeOps.values()) if(o && o.text) parts.push(String(o.text).replace(/\s+/g, " ").slice(0, 80));
+    // A folder backup and the print dialog (2.9.014; report 2026-12-08-222218).
+    if(backupRunning) parts.push("a backup to its folder" + (backupProgress ? " (" + backupProgress.done + " of " + backupProgress.total + ")" : ""));
+    if(printDialog.openAt || Date.now() - printDialog.endedAt < 3000) parts.push("the print dialog");
     if(currentItemId && !audioEl.paused) parts.push("playing");
     if(document.hidden) parts.push("not on screen");
   }catch(err){}
@@ -45644,6 +45669,7 @@ document.getElementById("btnImportExport").addEventListener("click", openImportE
 let backupInfo = {key:"backup"};
 let backupPermission = null;      // "granted" | "prompt" | "denied" | null (no folder)
 let backupRunning = false, backupQueued = false, backupCheckTimer = null;
+const backupRunLog = {afterFailure: false}; // the playback log's lines for a backup (runFolderBackupHere, 2.9.014)
 let backupProgress = null; // {done, total} while a folder backup is going through the library
 const BACKUP_DEBOUNCE_MS = 4000;
 const BACKUP_LIB_DIR = "Library - do not touch";
@@ -45857,6 +45883,7 @@ async function runFolderBackupHere(){
   backupRunning = true;
   updateBackupIndicator();
   const fpAtStart = libraryFingerprint();
+  const runLog = {at: Date.now(), said: false, files: 0, bytes: 0, removed: 0, afterFailure: backupRunLog.afterFailure};
   try{
     const dir = backupInfo.handle;
     const existing = await withFolderTimeout(readFolderBackupMeta(dir), FOLDER_OP_MS, "meta.json");
@@ -45868,6 +45895,7 @@ async function runFolderBackupHere(){
     // sets pendingClaim.
     const owner = existing && existing.meta.ownerCopyId;
     if(owner && owner!==backupInfo.copyId && !backupInfo.pendingClaim){
+      playLog("backup paused: the folder's backup belongs to another copy of 37 Player");
       backupInfo.foreignOwner = true;
       await saveBackupInfo();
       backupRunning = false;
@@ -45904,6 +45932,12 @@ async function runFolderBackupHere(){
       if(tr.hasArtwork){ wantArt.add(prevNames.art[tr.id]); names.art[tr.id] = prevNames.art[tr.id]; }
     }
     backupProgress = {done: 0, total: toCheck.length};
+    // In the playback log (2.9.014; Rak-ma's MacBook, report
+    // 2026-12-08-222218: whether a backup was running when the page ended
+    // couldn't be told). The first run in a window, or one after a failure,
+    // says it started, so one that never ends shows; the end is said when
+    // the start was, or anything was written, or it took over 5 s.
+    if(full && (!lastBackedUpNames || runLog.afterFailure)){ runLog.said = true; playLog("backup: looking through " + toCheck.length + " track" + (toCheck.length === 1 ? "" : "s") + " in the backup folder" + (lastBackedUpNames ? " after a failure" : "")); playLogFlush(); }
     // A track still in the library whose audio (or artwork) isn't in this
     // browser's storage right now keeps the folder's copy (1.4.150). Before,
     // its file simply wasn't "wanted", and the clean-up below deleted it:
@@ -45920,7 +45954,7 @@ async function runFolderBackupHere(){
       if(rec && rec.blob){
         const name = tr.id + extensionFor(rec.blob);
         wantAudio.add(name); audioNameById[tr.id] = name; names.audio[tr.id] = name;
-        if(audioChangedSinceBackup(rec, haveAudio.get(name), existing && existing.meta.audioRevs, tr.id)) await writeFileTo(audioDir, name, rec.blob);
+        if(audioChangedSinceBackup(rec, haveAudio.get(name), existing && existing.meta.audioRevs, tr.id)){ await writeFileTo(audioDir, name, rec.blob); runLog.files++; runLog.bytes += rec.blob.size; }
         if(rec.rev) audioRevs[tr.id] = rec.rev;
       } else {
         const name = backupFileFor(haveAudio, tr.id, prevNames.audio[tr.id]);
@@ -45935,7 +45969,7 @@ async function runFolderBackupHere(){
         if(art && art.blob){
           const name = tr.id + imageExtensionFor(art.blob);
           wantArt.add(name); names.art[tr.id] = name;
-          if(haveArt.get(name)!==art.blob.size) await writeFileTo(artDir, name, art.blob);
+          if(haveArt.get(name)!==art.blob.size){ await writeFileTo(artDir, name, art.blob); runLog.files++; runLog.bytes += art.blob.size; }
         } else {
           const name = backupFileFor(haveArt, tr.id, prevNames.art[tr.id]);
           if(name){ wantArt.add(name); names.art[tr.id] = name; }
@@ -45952,8 +45986,8 @@ async function runFolderBackupHere(){
     meta.appVersion = APP_VERSION;
     meta.backedUpAt = Date.now();
     await writeFileTo(libDir, "meta.json", new Blob([JSON.stringify(meta)], {type:"application/json"}));
-    for(const name of haveAudio.keys()) if(!wantAudio.has(name)) await audioDir.removeEntry(name);
-    for(const name of haveArt.keys()) if(!wantArt.has(name)) await artDir.removeEntry(name);
+    for(const name of haveAudio.keys()) if(!wantAudio.has(name)){ await audioDir.removeEntry(name); runLog.removed++; }
+    for(const name of haveArt.keys()) if(!wantArt.has(name)){ await artDir.removeEntry(name); runLog.removed++; }
     // An original-layout backup (from before the "do not touch" folder)
     // has now been fully rewritten into the new layout — remove the old copy.
     if(existing && existing.layout==="original"){
@@ -45972,8 +46006,14 @@ async function runFolderBackupHere(){
     backupInfo.pendingClaim = false;
     backupInfo.foreignOwner = false;
     backupInfo.dirtySince = libraryFingerprint()===fpAtStart ? null : Date.now();
+    const took = (Date.now() - runLog.at) / 1000;
+    if(runLog.said || runLog.files || runLog.removed || took > 5)
+      playLog("backup: done in " + took.toFixed(1) + " s: " + runLog.files + " file" + (runLog.files === 1 ? "" : "s") + " written (" + fmtBytes(runLog.bytes) + ")" + (runLog.removed ? ", " + runLog.removed + " removed" : "") + ", " + (backupProgress ? backupProgress.total : 0) + " of " + root.library.length + " tracks looked at");
+    backupRunLog.afterFailure = false;
   }catch(err){
     console.error("Backup failed:", err);
+    playLog("backup failed after " + ((Date.now() - runLog.at) / 1000).toFixed(1) + " s" + (backupProgress ? " (" + backupProgress.done + " of " + backupProgress.total + " tracks)" : "") + ", " + runLog.files + " file" + (runLog.files === 1 ? "" : "s") + " written: " + (err && err.message || String(err)));
+    backupRunLog.afterFailure = true;
     backupFullScanNeeded = true; // this window can no longer vouch for what's in the folder
     backupInfo.lastError = err.message || String(err);
     await refreshBackupPermission(); // a revoked permission shows up here as a failure
@@ -51135,6 +51175,12 @@ function playLog(msg){
   const el = document.getElementById("playLog");
   if(el) el.textContent = playLogLines.slice().reverse().join("\n");
 }
+// Saved now rather than 300 ms later: for a line written just before
+// something that may hold or end the page (the print dialog).
+function playLogFlush(){
+  clearTimeout(playLogSaveTimer); playLogSaveTimer = null;
+  try{ localStorage.setItem(PLAY_LOG_KEY, JSON.stringify(playLogLines)); }catch(err){}
+}
 // The page's own errors go into the playback log too (2.7.024): on kr37's
 // parents' Mac mini (the desktop app on Catalina) Feedback, Import/export and
 // joining didn't open, saving failed, and only the console said why, which
@@ -51172,6 +51218,9 @@ function playLog(msg){
   // A reload of the window (Update now, switching libraries, or the page's
   // process having stopped) or a fresh start (2.5.035).
   try{ const nav = performance.getEntriesByType("navigation")[0]; if(nav && nav.type === "reload") playLog("this start was a reload of the window"); }catch(err){}
+  // Chrome's Memory Saver throws away a tab left in the background and loads
+  // it again when it's chosen: to the person, much like a crash (2.9.014).
+  if(document.wasDiscarded) playLog("the browser had discarded this tab to save memory; it was loaded again when chosen");
   // While playing off screen, a line every minute: shows whether the
   // player's clock kept moving and whether anything changed meanwhile.
   setInterval(()=>{ if(document.hidden && !a.paused) playLog("still playing" + at()); }, 60000);
@@ -51240,7 +51289,9 @@ const LOG_KINDS = {
       "app left the screen / app back on screen: the screen locked or another app came in front, and back.",
       "still playing: written every minute while playing off screen; a gap means the page was stopped.",
       "page frozen / unfrozen: the browser suspended the page to save power.",
-      "— 37 Player opened (version) —: the start of a session; \"a reload of the window\" when it was one.",
+      "— 37 Player opened (version) —: the start of a session; \"a reload of the window\" when it was one; \"discarded this tab\" when the browser had thrown it away to save memory.",
+      "print: the browser's print dialog opened / closed after N s: printing playlists; the page waits while the dialog is open.",
+      "backup: looking through N tracks / done in N s / failed: automatic backups to a folder (Chrome, Edge).",
       "the app's window didn't respond for N s / didn't close normally last time: the desktop app's own watch (shell 2.5.3).",
       "read whole into the page / written through the app: a big file passed between the page and the desktop app."]},
   sync: {title: "sync log", file: "sync-log", lines: ()=> sharedLogLines,
