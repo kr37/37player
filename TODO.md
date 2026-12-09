@@ -24,6 +24,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** "Playlist printout enhancements" (9 Dec): a Print
+  dialog (text size, fit to one page, row numbers, waveforms, album) and
+  the playlist's name as the PDF's name. On `dev`; touches
+  `printPlaylistSheets`, `printSheetHtml` (screens).
 - **Waiting for kr37:** 2.9.020–2.9.024 on `dev` ("Cleanup 9k": the
   timing audit's fix 11, the limits), pull request #58.
 - **Released:** pull request #57, 2.9.018–2.9.019 (a recording still
