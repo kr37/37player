@@ -54,7 +54,7 @@ window.__levelRouteMain = ()=> levelGains.set(audioEl, levelGains.get(audioEl) |
 window.__userSkip = (d)=> userSkip(d); // lockguard.js
 window.__op = (text, key)=> text ? setActiveOperationProgress(text, null, key || 'endwatch') : clearActiveOperation(key || 'endwatch'); // endwatch.js
 window.__net = {fetchWithLimits}; // netlimits.js
-window.__dbgSaveAged = (ms)=>{ if(saveAsked.length){ saveAsked[0] -= ms; if(saveSlow) saveSlow.since -= ms; } saveSlowCheck(); }; // saveslow.js: the oldest save made older
+window.__dbgSaveAged = (ms)=>{ if(saveAsked.length){ saveAsked[0] -= ms; saveAskedAwake[0] -= ms; if(saveSlow) saveSlow.since -= ms; } saveSlowCheck(); }; // saveslow.js: the oldest save made older
 window.__dbgIpcAskSoon = ()=>{ if(desktopIpcSwitch) desktopIpcSwitch.askedAt = 0; }; // slowroute.js: the 10 minutes before asking again, cut short
 window.__editStop = (it)=> openEditStopItem(it);
 // screen-off syncing
@@ -275,3 +275,11 @@ window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, l
 // Requests outside the sync with the sync's limits (outlimits.js; 2.9.021)
 window.__outl = {drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
   progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> sharedLogLines.slice(), plog: ()=> playLogLines.slice()};
+// Watches that count time awake, and locks waited on (sleptwatch.js; 2.9.022)
+window.__slept = {
+  fakeSave: ()=>{ saveAsked.push(Date.now()); saveAskedAwake.push(awakeNow()); }, endFakeSave: ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); },
+  saveCheck: ()=> saveSlowCheck(), saveSlow: ()=> saveSlow && saveSlow.level,
+  fakeConvert: ()=>{ window.__convOut = null; converterPending = {watched: true, resolve: ()=>{ window.__convOut = "answered"; }, reject: (e)=>{ window.__convOut = e && e.stalled ? "stalled" : "failed"; }}; converterHeardAt = awakeNow(); },
+  convCheck: ()=>{ converterWatch(); return window.__convOut; }, convClear: ()=>{ converterPending = null; },
+  hold: (name, ms, what)=> lockWait(name, ()=> new Promise(r=> setTimeout(r, ms)), what), wait: (name, what)=> lockWait(name, ()=> "got", what),
+  log: ()=> playLogLines.slice(-12)};

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.021">
+<meta name="app-version" content="2.9.022">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2194,6 +2194,77 @@ function pickWindowLibrary(){
 const LIBRARY_LIST_WAS_EMPTY = (()=>{ try{ return localStorage.getItem(LIBRARY_LIST_KEY) === null; }catch(err){ return true; } })();
 const LIBRARY_ID = pickWindowLibrary();
 function libScoped(name){ return LIBRARY_ID === MAIN_LIBRARY_ID ? name : name + "~" + LIBRARY_ID; }
+/* ---- Time awake (2.9.022; the timing audit's fix 11, the first report's
+   2.11) ----
+   Watches that compared the clock with when they began misfired after a
+   computer slept: the first check on waking saw hours, so a conversion was
+   given up as "stopped answering", or "saving has taken 2 minutes" was
+   logged for a save that took a second either side of the sleep. They now
+   count time awake: awakeNow() is the clock less every gap over
+   AWAKE_GAP_MS between two of its calls, which is sleep (or a page the
+   browser held), not time anyone waited (the busy watch's rule, 2.8.029).
+   Its callers ask it often while they watch (every 5 to 15 s), so a gap
+   that long only ever comes from sleep; a long gap when nothing watched
+   moves it on harmlessly, since only differences within a watch are used.
+   performance.now() alone wouldn't do: whether it moves on during sleep
+   differs between browsers. */
+const AWAKE_GAP_MS = 120000;
+let awakeSlept = 0, awakeSeen = Date.now();
+function awakeNow(){
+  const now = Date.now(), gap = now - awakeSeen;
+  if(gap > AWAKE_GAP_MS) awakeSlept += gap;
+  awakeSeen = now;
+  return now - awakeSlept;
+}
+/* ---- Locks waited on (2.9.022; the timing audit's fix 11, the first
+   report's 2.12) ----
+   Most of the page's Web Locks wait their turn with no limit: the library's
+   own write lock (every write in a library kept as files or in the desktop
+   app), converting, the converter's download, tag snapshots, M4A repairs,
+   copies into another library, taking in tracks, Drive's tidy, the backup
+   record, the six a move into a folder takes. A holder that never finished
+   held everyone behind it, and nothing said so but the save watch. Now a
+   wait of a minute (awake) writes "waiting 60 s so far for the lock “…”"
+   to the playback log, with who holds it if it's this window and what
+   for, and a second line when it comes. Nothing waits differently: what to
+   do about any one is decided case by case, from what the lines show.
+   (The locks that skip a turn when busy, ifAvailable, don't wait.) */
+const LOCK_SLOW_MS = window.__lockSlowMs || 60000;
+const locksHeldHere = new Map(); // a lock's name → {what, since}, while this window holds it
+function lockLabel(name){ return String(name).replace(/~.*$/, ""); }
+function lockWait(name, fn, what){
+  if(!navigator.locks || !navigator.locks.request) return fn();
+  const asked = awakeNow(), askedAt = Date.now();
+  let got = false, said = false, timer = null;
+  const look = ()=>{
+    timer = null;
+    if(got) return;
+    if(awakeNow() - asked >= LOCK_SLOW_MS){
+      said = true;
+      const h = locksHeldHere.get(name);
+      const holder = h ? "held in this window for " + Math.round((Date.now() - h.since) / 1000) + " s" + (h.what ? ", " + h.what : "") : "held by another window or tab";
+      try{ playLog("waiting " + Math.round(LOCK_SLOW_MS / 1000) + " s so far for the lock “" + lockLabel(name) + "” (" + holder + ")" + (what ? ", for " + what : "")); }catch(err){}
+      return;
+    }
+    timer = setTimeout(look, Math.min(15000, LOCK_SLOW_MS));
+  };
+  timer = setTimeout(look, Math.min(15000, LOCK_SLOW_MS));
+  return navigator.locks.request(name, async lock=>{
+    got = true;
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(said) try{ playLog("the lock “" + lockLabel(name) + "” came after " + Math.round((Date.now() - askedAt) / 1000) + " s" + (what ? ", for " + what : "")); }catch(err){}
+    return lockHeld(name, what, ()=> fn(lock));
+  });
+}
+// Notes that this window holds a lock while fn runs (for the line above;
+// the locks that skip a turn when busy call it too, so a wait behind one of
+// them names it).
+async function lockHeld(name, what, fn){
+  const mine = {what: what || "", since: Date.now()};
+  locksHeldHere.set(name, mine);
+  try{ return await fn(); }
+  finally{ if(locksHeldHere.get(name) === mine) locksHeldHere.delete(name); }
+}
 /* A library's own small values in localStorage (its shared library's sync
    log, its reminders and answers) are kept in its folder too in the desktop
    app (2.0: desktop/FILES-DESIGN.md, the inventory), as
@@ -2806,7 +2877,7 @@ class FolderLibraryStore {
     await this.open();
     return fn();
   }
-  locked(fn){ this.lockedCalls = (this.lockedCalls || 0) + 1; return this.run(()=> navigator.locks ? navigator.locks.request(this.lockName, fn) : fn()); }
+  locked(fn){ this.lockedCalls = (this.lockedCalls || 0) + 1; return this.run(()=> lockWait(this.lockName, fn, "the library's files")); }
   // The stored form of one record, or undefined. A .json that can't be
   // parsed throws, as IndexedDB does for a damaged record.
   async readRaw(store, key){
@@ -3679,7 +3750,7 @@ async function moveLibraryToFolder(){
     // Nothing else writes meanwhile: syncing, sending and receiving,
     // backups, conversions and copies into this library wait (or skip a turn).
     const hold = ["37player-sharedsync", "37player-shared-down", "37player-shared-up", "37player-backup", "37player-standardize", "37player-incoming"].map(libScoped);
-    const holding = (names, fn)=> !navigator.locks || !names.length ? fn() : navigator.locks.request(names[0], ()=> holding(names.slice(1), fn));
+    const holding = (names, fn)=> !names.length ? fn() : lockWait(names[0], ()=> holding(names.slice(1), fn), "moving the library into a folder");
     await holding(hold, async ()=>{
       for(const store of ["audio", "artwork"]){
         const keys = await libStore.keys(store);
@@ -25575,12 +25646,12 @@ async function loadState(){
   else setTimeout(()=>{ if(!lastSpareWriteAt && !libraryUnreadable) writeSpareLibrary({...libraryPartOf(root), modifiedAt: root.modifiedAt}, libraryRev); }, 20000);
 }
 function saveState(){
-  saveAsked.push(Date.now());
   if(!saveSlowTimer) saveSlowTimer = setInterval(saveSlowCheck, 5000);
+  saveAsked.push(Date.now()); saveAskedAwake.push(awakeNow());
   const run = ()=> doSaveState().finally(()=>{ saveStep = ""; });
   const p = saveChain.then(run, run);
   p.then(noteSaveWorked, noteSaveFailed);
-  const done = ()=>{ saveAsked.shift(); saveSlowCheck(); };
+  const done = ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); };
   p.then(done, done);
   saveChain = p.catch(err=> console.error("Save failed:", err));
   return p;
@@ -25596,8 +25667,11 @@ function saveState(){
    "saving has taken 30 s so far (waiting on …)" and the top bar shows
    "Still saving" in amber, red at 2 minutes. It isn't given up: a write that
    may still land is never treated as failed. Closing asks first meanwhile
-   (closingWouldStop, beforeunload). When it's done the log says how long. */
+   (closingWouldStop, beforeunload). When it's done the log says how long.
+   Its 30 s and 2 minutes are time awake (awakeNow, 2.9.022): a save just
+   before a Mac slept wasn't 2 minutes old on waking. */
 const saveAsked = [];   // when each save not yet finished was asked for, oldest first
+const saveAskedAwake = []; // the same, as awakeNow() had it
 let saveStep = "";      // what the running save is doing (saveWaitingOn)
 let saveSlow = null;    // {since, level: 1 amber (30 s), 2 red (2 minutes)} while saving runs long
 let saveSlowTimer = null;
@@ -25613,7 +25687,7 @@ function saveWaitingOn(){
 }
 function saveSlowCheck(){
   if(!saveAsked.length){ clearInterval(saveSlowTimer); saveSlowTimer = null; }
-  const age = saveAsked.length ? Date.now() - saveAsked[0] : 0;
+  const age = saveAsked.length ? awakeNow() - saveAskedAwake[0] : 0;
   const level = age >= SAVE_VERY_SLOW_MS ? 2 : age >= SAVE_SLOW_MS ? 1 : 0;
   if(!level){
     if(saveSlow){ playLog("saving caught up, " + Math.round((Date.now() - saveSlow.since) / 1000) + " s after the save that ran long was asked for"); saveSlow = null; updateNotSavingIndicator(); }
@@ -30947,7 +31021,7 @@ async function snapshotLegacyTagTracks(){
     }
     if(changed) await saveState();
   };
-  try{ if(navigator.locks) await navigator.locks.request(libScoped("37player-tagsnapshot"), run); else await run(); }
+  try{ await lockWait(libScoped("37player-tagsnapshot"), run, "a snapshot of tags"); }
   catch(err){ console.warn("Couldn't record the library's tag values:", err); }
 }
 // The same file with its tags brought in line with the library (see the
@@ -31391,7 +31465,7 @@ async function repairDamagedMp4Library(){
 function scheduleMp4Repair(){
   setTimeout(()=>{
     const run = ()=> repairDamagedMp4Library().catch(err=> console.warn("M4A repair pass failed:", err));
-    if(navigator.locks) navigator.locks.request(libScoped("37player-mp4repair"), run); else run();
+    lockWait(libScoped("37player-mp4repair"), run, "repairing an M4A");
   }, 4000);
 }
 
@@ -32228,12 +32302,14 @@ let converterWorker = null, converterUrls = [], converterPending = null, convert
    (its progress included) counts, and a question other than loading it that
    hears nothing for CONVERTER_SILENT_MS is given up: the worker is stopped
    and the question fails with `stalled`. A very slow machine converting a
-   huge file still reports progress, so it isn't cut off. */
+   huge file still reports progress, so it isn't cut off. Its silence is
+   time awake (awakeNow, 2.9.022): a Mac asleep in the middle of a
+   conversion no longer finds it "stopped answering" on waking. */
 const CONVERTER_SILENT_MS = window.__converterSilentMs || 120000;
 let converterHeardAt = 0, converterWatchTimer = null;
 function converterWatch(){
   const p = converterPending;
-  if(!p || !p.watched || Date.now() - converterHeardAt < CONVERTER_SILENT_MS) return;
+  if(!p || !p.watched || awakeNow() - converterHeardAt < CONVERTER_SILENT_MS) return;
   converterPending = null;
   converterStop();
   const e = new Error("the converter stopped answering (" + Math.round(CONVERTER_SILENT_MS / 1000) + " s without a word)"); e.stalled = true;
@@ -32248,7 +32324,7 @@ async function converterStart(){
   converterUrls = [workerUrl, jsUrl, wasmUrl];
   converterWorker = new Worker(workerUrl);
   converterWorker.onmessage = ({data})=>{
-    converterHeardAt = Date.now();
+    converterHeardAt = awakeNow();
     if(data.type === "progress"){ if(converterOnTime) converterOnTime(data.time / 1e6); return; }
     const p = converterPending; converterPending = null;
     if(!p) return;
@@ -32273,7 +32349,7 @@ let converterRefetched = false;
 function converterAsk(msg){
   return new Promise((resolve, reject)=>{
     converterPending = {resolve, reject, watched: msg.type !== "load"};
-    converterHeardAt = Date.now();
+    converterHeardAt = awakeNow();
     if(!converterWatchTimer) converterWatchTimer = setInterval(converterWatch, Math.min(5000, CONVERTER_SILENT_MS / 4));
     converterWorker.postMessage(msg);
   });
@@ -32447,7 +32523,7 @@ async function extractAudioFromVideo(file){
     if(file.webkitRelativePath) Object.defineProperty(out, "webkitRelativePath", {value: file.webkitRelativePath.replace(/[^\/]*$/, out.name)});
     return out;
   };
-  return navigator.locks ? navigator.locks.request("37player-convert", run) : run();
+  return lockWait("37player-convert", run, "converting a file being imported");
 }
 // "N video files found: take their audio as tracks?" — then each one's sound
 // is imported like an audio file (into the playlist, when there is one).
@@ -32701,7 +32777,7 @@ async function runConvertQueue(){
       renderCleanupConvert(); // just that section: the rest of Library cleanup isn't redrawn
     }
   };
-  try{ if(navigator.locks) await navigator.locks.request("37player-convert", run); else await run(); }
+  try{ await lockWait("37player-convert", run, "converting tracks"); }
   finally{
     convertRunning = false;
     converterStop(); // frees its memory; it starts again in about a second when next needed
@@ -32783,7 +32859,7 @@ function ensureConverter(){
         if(typeof WebAssembly === "undefined") return null; // a browser too old to run it
         return await downloadConverter();
       };
-      return navigator.locks ? await navigator.locks.request("37player-converter-fetch", run) : await run();
+      return await lockWait("37player-converter-fetch", run, "fetching the converter");
     }catch(err){ console.warn("Couldn't fetch the converter:", err); return null; }
     finally{ converterFetching = null; }
   })();
@@ -33434,7 +33510,7 @@ async function splitViaConverter(sourceTrack, blob, fmt, segs, ids, mode, step, 
     }
     return made;
   };
-  try{ return navigator.locks ? await navigator.locks.request("37player-convert", run) : await run(); }
+  try{ return await lockWait("37player-convert", run, "the converter"); }
   finally{ if(!convertRunning) converterStop(); }
 }
 // Decoded whole and written as WAV: the last resort (no converter here,
@@ -36680,7 +36756,7 @@ async function analyzeWithConverter(blob){
   };
   const began = performance.now();
   try{
-    const r = navigator.locks ? await navigator.locks.request("37player-convert", run) : await run();
+    const r = await lockWait("37player-convert", run, "the converter");
     if(typeof sharedLog === "function") sharedLog("waveform and loudness of a " + fmtTime(r.duration) + " recording, through the converter, took " + ((performance.now() - began) / 1000).toFixed(0) + " s");
     return r;
   }catch(err){ console.warn("The converter couldn't measure it:", err); return null; }
@@ -37930,7 +38006,7 @@ function convertShouldWait(){ return standardizeOnlyWhenIdle() && anyWindowPlayi
 // whichever window asks first; the others simply skip that round.
 async function runStandardizeStep(){
   if(!navigator.locks) return runStandardizeStepHere();
-  return navigator.locks.request(libScoped("37player-standardize"), {ifAvailable:true}, async (lock)=>{ if(lock) await runStandardizeStepHere(); });
+  return navigator.locks.request(libScoped("37player-standardize"), {ifAvailable:true}, async (lock)=>{ if(lock) await lockHeld(libScoped("37player-standardize"), "a track's waveform or loudness", runStandardizeStepHere); });
 }
 async function runStandardizeStepHere(){
   // Never run in a background/hidden tab — standardization isn't time-critical,
@@ -45943,7 +46019,7 @@ async function readFolderBackupMeta(dir){
 async function runFolderBackup(){
   if(!navigator.locks) return runFolderBackupHere();
   return navigator.locks.request(libScoped("37player-backup"), {ifAvailable:true}, async (lock)=>{
-    if(lock) await runFolderBackupHere();
+    if(lock) await lockHeld(libScoped("37player-backup"), "a backup to its folder", runFolderBackupHere);
     else setTimeout(scheduleBackupCheck, BACKUP_DEBOUNCE_MS);
   });
 }
@@ -46610,8 +46686,7 @@ async function stopAutoBackup(){
     backupPermission = null;
     await saveBackupInfo();
   };
-  if(navigator.locks) await navigator.locks.request(libScoped("37player-backup"), forget);
-  else await forget();
+  await lockWait(libScoped("37player-backup"), forget, "stopping automatic backups");
   clearTimeout(backupCheckTimer);
   broadcastSync({type: "backup"});
   updateBackupIndicator();
@@ -49028,7 +49103,7 @@ function exportNeedsConvert(track, srcName, target){
 // with the conversion queue (lock "37player-convert").
 async function convertForExport(blob, name, target){
   const run = ()=> converterConvert(blob, name, null, target);
-  return navigator.locks ? navigator.locks.request("37player-convert", run) : run();
+  return lockWait("37player-convert", run, "converting for an export");
 }
 async function buildMusicEntries(usedIds, onProgress, opts){
   opts = opts || {};
@@ -52753,7 +52828,7 @@ async function sharedRefreshPending(){
 // Files are sent and fetched by one window at a time.
 function sharedFilesLock(name, fn){
   if(!navigator.locks) return fn();
-  return navigator.locks.request(libScoped("37player-shared-" + name), {ifAvailable: true}, lock=> lock ? fn() : null);
+  return navigator.locks.request(libScoped("37player-shared-" + name), {ifAvailable: true}, lock=> lock ? lockHeld(libScoped("37player-shared-" + name), name === "down" ? "receiving files" : name === "up" ? "sending files" : name, fn) : null);
 }
 function sharedSetStatus(patch){
   Object.assign(sharedStatus, patch);
@@ -53024,7 +53099,7 @@ async function runSharedSync(opts){
   const work = ()=> sharedSyncOnce(opts);
   sharedSyncRunning = true;
   try{
-    if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), {ifAvailable: true}, async lock=>{ if(lock) await work(); });
+    if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), {ifAvailable: true}, async lock=>{ if(lock) await lockHeld(libScoped("37player-sharedsync"), "a sync round", work); });
     else await work();
     sharedSendLogs().catch(()=>{}); // at most every half hour (see sharedSendLogs)
   } finally {
@@ -56958,7 +57033,7 @@ async function openDriveTidy(){
     };
     try{
       // Not while this device is syncing with the same library.
-      if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), run); else await run();
+      await lockWait(libScoped("37player-sharedsync"), run, "Google Drive's tidy");
     }catch(err){ failed = err; }
     tidyRunning = false;
     clearActiveOperation("tidy");
@@ -57317,7 +57392,7 @@ async function copyToLibrary(scope, target){
   copyRunning = {targetId: target.id, name: libraryDisplayName(target), stop: ()=>{}, done};
   let releaseLock = null, body = null;
   try{
-    if(navigator.locks && navigator.locks.request) await new Promise(res=> navigator.locks.request(copyLockName(target.id), ()=> new Promise(rel=>{ releaseLock = rel; res(); })));
+    if(navigator.locks && navigator.locks.request) await new Promise(res=> lockWait(copyLockName(target.id), ()=> new Promise(rel=>{ releaseLock = rel; res(); }), "a copy into another library"));
     body = await copyToLibraryNow(scope, target);
   } finally {
     if(releaseLock) releaseLock();
@@ -57522,8 +57597,7 @@ async function applyIncomingCopies(){
     // (in a shared library, any kind not every device plays).
     if(arrived.length) convertAfterImport([], arrived);
   };
-  if(navigator.locks && navigator.locks.request) await navigator.locks.request(libScoped("37player-incoming"), run);
-  else await run();
+  await lockWait(libScoped("37player-incoming"), run, "taking in tracks");
   await cleanUpDeadCopy();
 }
 // Files a copy into this library wrote before it died (see COPY_PARTIAL_KEY).

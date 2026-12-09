@@ -318,7 +318,8 @@ shared as `doc.policy`):
   way when playing starts is dropped and done again. The converter starts
   afresh every 8 files (`CONVERTER_FRESH_EVERY`) and after each big one; a
   file it crashes on is tried once more with a fresh one. A question that
-  hears nothing for 2 minutes (`CONVERTER_SILENT_MS`, `converterWatch`) is
+  hears nothing for 2 minutes awake (`CONVERTER_SILENT_MS`, `converterWatch`,
+  `awakeNow`: a computer asleep isn't counted, 2.9.022) is
   given up: the file is passed over, kept for the next start
   (`CONVERT_RETRY_KEY`), and only if it stalls again is it said it
   couldn't be converted. [1.x · 1.4.024; 2.6-2.7 · 2.7.003]

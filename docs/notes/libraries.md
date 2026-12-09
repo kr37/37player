@@ -186,8 +186,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   the desktop app the same run removes `.p37part` and `.p37tmp-` files
   more than a day old (`desktopTidyLeftovers`, `fs_tidy_leftovers`).
   [2.6-2.7 · 2.7.026, 2.7.008; 2.5 · 2.5.032]
-- **One writer at a time per library,** across windows (Web Locks);
-  reads unlocked, since each .json is swapped in whole.
+- **One writer at a time per library,** across windows (Web Locks,
+  through `lockWait`: a wait of a minute is logged, testing.md); reads
+  unlocked, since each .json is swapped in whole.
 - **Files kept apart from records** (2.5.021): the store keeps each
   recording's file details in memory (`recordingList`, read once;
   `noteRecording` from its own writes, `rekey` and moves), so a save

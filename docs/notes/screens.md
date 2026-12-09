@@ -373,8 +373,8 @@ A change here can reach these; read the other file's part first.
   at its top. [1.x · 1.4.102, "The bar at the bottom"; 2.0-2.4 · 2.2.037]
 - **Saving shows in the top bar:** a failing save turns the backup button
   red, Not saving (`noteSaveFailed`); one that hasn't finished after 30 s
-  reads **Still saving** in amber, red at 2 minutes (`saveSlowCheck`).
-  [2.6-2.7 · 2.7.002]
+  reads **Still saving** in amber, red at 2 minutes (`saveSlowCheck`),
+  counted in time awake (2.9.022). [2.6-2.7 · 2.7.002]
 - **An unexpected end is said at the next start** in a browser: while on
   screen the page keeps a record of what it was doing (`endWatchNote`, the
   status bar's jobs and the track playing), and a record left behind is
