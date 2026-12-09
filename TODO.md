@@ -56,12 +56,9 @@ Agreed work. kr37 orders and numbers these.
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
   a person isn't a failed version), 6 Dec. **Still to build, in its
-  order,** one version each: 11 to 15. Fix 3's numbers are in (6 Dec:
-  Heruka KMC's iPad, the MacBook, the Pixel; reports 2026-12-07-021613,
-  -021327, 2026-12-06-220451): no slow press, no busy line on the iPad or
-  the Pixel; the MacBook's, 1.0–1.3 s, came with another app in front (at
-  the front, one in 25 minutes).
-  `tests/timing/run.sh` before and after. The redraws came first and are
+  order,** one version each: 11 to 15. Fix 3's numbers from the
+  devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
+  after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
@@ -308,15 +305,10 @@ section above, or deletes it.
     - …
 
 ### Cleanup 9i (8 Dec)
-- The Pixel on screen overnight with no network: a round failed every
-  3 minutes for 8 hours, one log line each (report 2026-12-08-212838).
-  Wait longer after failures in a row, and count them on one line as
-  quiet rounds are? For kr37 to say; near fixes 11 and 12.
-- The busy watch on a Mac counts macOS slowing a window that isn't in
-  front as "the page was busy" (1.0–1.2 s, up to 20 times a minute;
-  reports 2026-12-08-220600, 2026-12-09-042313). With fix 11's watches
-  that slept: leave those out, or say the window wasn't in front? For
-  kr37 to say.
+- Failed rounds back to back (the Pixel, 8 hours offline, a line every
+  3 min; report 2026-12-08-212838): wait longer, one counted line?
+- The busy watch counts macOS slowing a Mac window not in front as busy
+  (1.0–1.2 s; 2026-12-08-220600): leave out, or say so? Both near fix 11.
 
 ## Still open? (for kr37 to say)
 
