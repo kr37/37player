@@ -868,8 +868,8 @@ Cheapest and safest first; the careful ones once the record is in.
 | 8 | Review changes and Choose open at once | 2.6 | 2 | very small |
 | 9 | A sync round ends early when nothing changed | 2.3 | 1, 2, 4 | careful, its own step |
 | 10 | A start that waits on a person or the network isn't a failed version | 2.11 d | 3 | careful (the watchdog) |
-| 11 | Limits: requests outside the sync; Play's read; a sync round's watch; watches that slept; waiting locks logged | 2.10, 2.12, 2.13 | 3 | small each |
-| 12 | Fewer clocks: the scans by events, the flag checks only while set, the level watch only while routed | 2.15 | 4, 5 | small each |
+| 11 | Limits: requests outside the sync; Play's read; a sync round's watch; watches that slept; waiting locks logged; failed rounds in a row on one counted line (8 Dec) | 2.10, 2.12, 2.13 | 3 | small each |
+| 12 | Fewer clocks: the scans by events, the flag checks only while set, the level watch only while routed; fix 3's busy watch out, its slow presses kept (8 Dec) | 2.15 | 4, 5 | small each |
 | 13 | The three homes: after the start; housekeeping; "when it's free" (a dialog closing, a sync round ending, playing stopping) | 2.14, Part 3 | 5 | medium, in three steps |
 | 14 | The waveform not drawn while hidden | 2.16 | 4 | small |
 | 15 | The preview's wait | 2.13 | 3 | very small |
@@ -1024,4 +1024,6 @@ above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
 | 5 c | **Yes.** He asked why a track already playing is downloaded (answered in 2.11); the start doesn't wait for a download | 1 Dec |
 | 13 | **Yes, to the three homes** ("I'm happy with what you propose"). The first report's one scheduler was his own idea; what he wanted from it (a waiter told the moment playing stops, a dialog closes) is home 3, widened to playing stopping | 1 Dec |
 | 14 | **The small writes (2.17) are left alone,** after his question about carrying on at once where it stopped. The waveform half stands | 1 Dec |
+| 3, after | **The busy watch comes out; slow presses stay.** Its job, numbers before 9 and 10, is done (above); since then its lines are mostly a Mac window behind another app (macOS slowing its timers) or a phone dozing, and it's a clock running every second. The slow-press lines cost nothing until a press and show a Center's "I pressed Play and nothing happened". With fix 12 | 8 Dec |
+| 11, added | **Failed rounds in a row share one counted line,** as quiet rounds do (2.9.008): the Pixel, on screen 8 hours without Drive, wrote a line every 3 minutes (report 2026-12-08-212838). **The 3 minutes stays,** with no longer waits after failures, since a round already runs when the device is back online or on screen. With fix 11 | 8 Dec |
 | 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |

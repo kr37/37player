@@ -54,8 +54,10 @@ Agreed work. kr37 orders and numbers these.
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
   a person isn't a failed version), 6 Dec. **Still to build, in its
-  order,** one version each: 11 to 15. Fix 3's numbers from the
-  devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
+  order,** one version each (Cleanup 9g's grouping: 14 and 15
+  together, then 11, 12, 13). 11 and 12 each gained an item on 8 Dec (the report's Decisions:
+  failed rounds counted on one line; the busy watch out). Fix 3's numbers
+  from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
@@ -301,12 +303,6 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
-
-### Cleanup 9i (8 Dec)
-- Failed rounds back to back (the Pixel, 8 hours offline, a line every
-  3 min; report 2026-12-08-212838): wait longer, one counted line?
-- The busy watch counts macOS slowing a Mac window not in front as busy
-  (1.0–1.2 s; 2026-12-08-220600): leave out, or say so? Both near fix 11.
 
 ## Still open? (for kr37 to say)
 
