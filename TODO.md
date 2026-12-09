@@ -24,11 +24,11 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #54, 2.9.014 (backups and printing in the
-  playback log, for kr62's crashes), merged by kr37 8 Dec. **Open:**
-  #56, `dev` into `main`: 2.9.015 and 2.9.017 (timing fixes 14, 15),
-  2.9.016 (the trackpad swipe, from #55). Before #54, #53 (2.9.012–2.9.013, Stop automatic backups)
-  and #52 (2.9.005–2.9.011), 8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
+- **Released:** pull request #56, 2.9.015–2.9.017 (timing fixes 14
+  and 15; the trackpad swipe, from #55), merged by kr37 8 Dec; `dev`
+  level with `main`. Before it, #54 (2.9.014, backups and printing in
+  the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),
+  8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
