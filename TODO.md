@@ -33,8 +33,6 @@ when it finishes, and brings the rest up to date.
 - **In progress:** "Cleanup 9j" (8 Dec), on `dev`: the timing audit's
   fixes 14 (Playing's waveform while hidden) and 15 (Edit Playlists'
   preview's wait).
-- **In progress:** "Rak-ma's app closing" (8 Dec), branch `swipeback`,
-  not `dev`: a Mac trackpad swipe going Back; the playback log's start.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -42,7 +40,8 @@ when it finishes, and brings the rest up to date.
   get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
-- **Branches not merged:** `wifitest` (the Wi-Fi share test
+- **Branches not merged:** `swipeback` (2.9.015, from `dev` of 8 Dec:
+  Rak-ma's app closing; renumber if `dev` takes 2.9.015 first), `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
@@ -104,9 +103,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- Rak-ma's "crashes" (Chrome, MacBook Pro, report 2026-12-08-222218):
-  not printing; in Edit Playlists, the tab goes to Chrome's home page.
-  Likely a trackpad swipe going Back; branch `swipeback`. [2.9 · 2.9.014]
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
   out another's. Found 8 Dec. [2.9 · 2.9.014]
