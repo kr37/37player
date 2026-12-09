@@ -4637,7 +4637,7 @@ async function realBlob(b, type){
 }
 // A big file passed whole between the page and the desktop app (2.5.035):
 // every piece goes through the app's main thread on a Mac, so a playback log
-// line says when, how big, how long (for the spinning wheel on Gen Palden's
+// line says when, how big, how long (for the spinning wheel on kp's
 // MacBook, report 2026-11-16-073224). 16 MB and over.
 const BIG_MOVE_LOG = 16 * 1048576;
 function bigMoveLog(how, bytes, path, t0){
@@ -30969,7 +30969,7 @@ async function blobWithCurrentTags(track, blob, opts){
   // a stretch of the old one, which the app copies on disk (joinedFile).
   // Before, a 60 MB recording renamed in a shared library was read whole
   // into the page, written back through it and read again (putRewrittenAudio)
-  // on Gen Palden's MacBook, every piece through the window's main thread
+  // on kp's MacBook, every piece through the window's main thread
   // (report 2026-11-16-073224). Anything else, and exports: read whole.
   // FLAC, WAV and AIFF too (2.5.038): their details are blocks or chunks
   // of their own, and the sound one stretch, copied as it lies.
@@ -31108,7 +31108,7 @@ async function putRewrittenAudio(id, newBlob, oldBlob){
   // check below is of WebKit's browser storage, which the app's folders
   // aren't. Reading the new file whole to store it, and again to check it,
   // was two of the three times a renamed recording passed through the page
-  // on Gen Palden's MacBook. Its size as stored, from the disk, is enough.
+  // on kp's MacBook. Its size as stored, from the disk, is enough.
   if(desktopFolderStore()){
     await idbPut("audio", {id, blob: newBlob, rev: uid()});
     const back = await idbGet("audio", id);
@@ -53697,7 +53697,7 @@ async function sharedUploadFiles(cfg, doc){
       // A file this device should hold but can't read (a folder used in
       // place that the system won't let the app into, a drive unplugged):
       // said in the log, once, and the library isn't counted as all in the
-      // shared library. It used to be passed over in silence: Gen Palden's
+      // shared library. It used to be passed over in silence: kp's
       // MacBook logged "sending 15 files" 117 times in two days and sent
       // none (2.2.002, 10–11 Nov 2026).
       if(!rec || !rec.blob){
