@@ -25,7 +25,8 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **On `dev`, not yet in `main`:** 2.9.018 (9 Dec, "Cleanup 9k": a
-  recording still going up isn't taken over by another device's copy), kp
+  recording still going up isn't taken over by another device's copy),
+  2.9.019 (a tag rewrite that would change nothing isn't made), kp
   for a friend's name, desktop/PLAN-sync-cleanup.md; pull request #57.
 - **Released:** pull request #56, 2.9.015–2.9.017 (timing fixes 14
   and 15; the trackpad swipe, from #55), merged by kr37 8 Dec; `dev`
@@ -96,6 +97,14 @@ Agreed work. kr37 orders and numbers these.
 - To decide: after "Undo it" for a change over 2 hours old, no more asking
   for that run of undos? Proposed 14 Nov, not confirmed.
   [2.5 · 14 Nov, "History and Undo, the next piece"]
+- To decide: should details travel alone? Today a change to a track's
+  title, artist, album, number or picture is written into its recording,
+  a new revision sent whole (129 MB for a title, 9 Dec). Instead each
+  device would write the details into its own copy, and a recording would
+  be sent only when its sound changes; the files on disk stay current
+  everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
+  meta change seems wasteful too. I'm not sure what's best." Its parts
+  and costs: [2.9 · 2.9.019]; "Cleanup 9k".
 - To talk over: how the audit's questions get asked of future work, once
   its fixes are done (kr37, 23 Nov; the Wi-Fi share is a new kind of
   crossing). [desktop/AUDIT-boundaries.md, "Afterwards";
