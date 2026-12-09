@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.020">
+<meta name="app-version" content="2.9.021">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -32081,7 +32081,7 @@ async function converterStored(){
 }
 // Fetches with progress (onProgress(bytesSoFar, total or 0)).
 async function fetchWithProgress(url, onProgress){
-  const r = await fetch(url, {cache: "no-cache"});
+  const r = await fetchLimited(url, {cache: "no-cache"});
   if(!r.ok) throw new Error(url.split("/").pop() + ": " + r.status);
   const total = +(r.headers.get("content-length") || 0);
   if(!r.body || !r.body.getReader){ const b = await r.blob(); if(onProgress) onProgress(b.size, total); return b; }
@@ -32102,7 +32102,7 @@ async function downloadConverter(onProgress){
   const magic = new Uint8Array(await wasm.slice(0, 4).arrayBuffer());
   if(!(magic[0] === 0 && magic[1] === 0x61 && magic[2] === 0x73 && magic[3] === 0x6D)) throw new Error("ffmpeg-core.wasm isn't a WebAssembly file");
   let version = "";
-  try{ const r = await fetch(base + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
+  try{ const r = await fetchLimited(base + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
   const rec = {key: "converter", version, js: new Blob([js], {type: "text/javascript"}), wasm: new Blob([wasm], {type: "application/wasm"}), size: js.size + wasm.size, at: Date.now()};
   await mainStatePut(rec);
   converterRecCache = rec;
@@ -42329,7 +42329,7 @@ async function setupLocallyWithDirectoryPicker(){
   try{
     // Just the app file: a local copy needs nothing else (a service worker
     // can't run from a file, so sw.js would only be clutter).
-    const htmlRes = await fetch(ownAppUrl(), {cache:"no-store"});
+    const htmlRes = await fetchLimited(ownAppUrl(), {cache:"no-store"});
     if(!htmlRes.ok) throw new Error("Could not fetch the app's own file");
     await writeFileTo(dirHandle, APP_FILE_NAME, await htmlRes.blob());
 
@@ -42368,7 +42368,7 @@ async function setupLocallyWithDirectoryPicker(){
 }
 async function setupLocallyWithDownloads(){
   try{
-    const htmlRes = await fetch(ownAppUrl(), {cache:"no-store"});
+    const htmlRes = await fetchLimited(ownAppUrl(), {cache:"no-store"});
     if(!htmlRes.ok) throw new Error("Could not fetch the app's own file");
     downloadBlob(await htmlRes.blob(), APP_FILE_NAME);
   }catch(err){
@@ -42545,7 +42545,7 @@ async function updateSiteNow(){
       ch.port1.onmessage = ()=>{ clearTimeout(timer); resolve(); };
       try{ c.postMessage({type: "37-fetch-now"}, [ch.port2]); }catch(err){ clearTimeout(timer); resolve(); }
     });
-  } else { try{ await fetch(ownAppUrl(), {cache: "reload"}); }catch(err){} }
+  } else { try{ await fetchLimited(ownAppUrl(), {cache: "reload"}); }catch(err){} }
   location.reload();
 }
 function applyStaticTranslations(){
@@ -44504,7 +44504,7 @@ async function aboutConverterLine(el){
   const rec = await converterStored();
   let version = rec && rec.version;
   if(!version){
-    try{ const r = await fetch(converterBaseUrl() + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
+    try{ const r = await fetchLimited(converterBaseUrl() + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
   }
   if(!el.isConnected) return;
   el.textContent = t("aboutConverter", {version: version || "?"}) + (rec ? "" : " (" + t("aboutConverterNotHere") + ")");
@@ -46123,11 +46123,11 @@ async function writeAppCopyIfNeeded(dir){
     let text = null;
     if(location.protocol==="http:" || location.protocol==="https:"){
       if(!presentVersion || compareVersions(APP_VERSION, presentVersion) > 0){
-        const res = await fetch(ownAppUrl(), {cache:"no-store"});
+        const res = await fetchLimited(ownAppUrl(), {cache:"no-store"});
         if(res.ok) text = await res.text();
       }
     } else if(!presentVersion && navigator.onLine){
-      const res = await fetch(updateAppUrl(), {cache:"no-store"});
+      const res = await fetchLimited(updateAppUrl(), {cache:"no-store"});
       if(res.ok) text = await res.text();
     }
     // Only ever a complete 37 Player — never an error page or a partial download.
@@ -47977,7 +47977,7 @@ function versionFromHtml(text){
 async function checkForAppUpdate(){
   if(location.protocol!=="file:" || !navigator.onLine) return;
   try{
-    const res = await fetch(updateAppUrl(), {cache:"no-store", headers:{Range:"bytes=0-4095"}});
+    const res = await fetchLimited(updateAppUrl(), {cache:"no-store", headers:{Range:"bytes=0-4095"}});
     if(!res.ok) return; // 206 (just the start) or 200 (whole file, if the server ignores Range) both work
     const v = versionFromHtml(await res.text());
     if(v && compareVersions(v, APP_VERSION)>0){ availableUpdateVersion = v; updateUpdateButton(); }
@@ -48038,7 +48038,7 @@ async function performAppUpdate(){
     return;
   }
   try{
-    const res = await fetch(updateAppUrl(), {cache:"no-store"});
+    const res = await fetchLimited(updateAppUrl(), {cache:"no-store"});
     if(!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
     const got = versionFromHtml(text);
@@ -48161,7 +48161,7 @@ async function checkForUpdatesNow(){
     else console.warn("Checking for a newer page:", r);
   } else try{
     const url = location.protocol === "file:" ? updateAppUrl() : ownAppUrl();
-    const res = await fetch(url, {cache: "no-store", headers: {Range: "bytes=0-4095"}});
+    const res = await fetchLimited(url, {cache: "no-store", headers: {Range: "bytes=0-4095"}});
     if(res.ok) latest = versionFromHtml(await res.text());
   }catch(err){}
   renderVersionButton();
@@ -50461,7 +50461,7 @@ async function fetchStarterTrack(){
   let blob = null, file = "";
   for(const name of STARTER_TRACK_FILES){
     try{
-      const res = await fetch(librariesBaseUrl() + name);
+      const res = await fetchLimited(librariesBaseUrl() + name);
       if(!res.ok) continue;
       const b = await res.blob();
       if(b.size < 1000) continue;
@@ -51620,19 +51620,34 @@ async function sharedWaitForSending(){
   await sharedWaitForTransfers();
   while(sharedSendYielding() && sharedConfig()) await new Promise(r=> setTimeout(r, 2000));
 }
-async function fetchWithLimits(url, init){
+/* Requests outside the sync (2.9.021; the timing audit's fix 11, finding
+   2.12): the checks for a newer version (Check for updates, a copy opened
+   from a file, its download), the converter's download and its VERSION,
+   the starter track, the page's own file for Set up locally, Update now and
+   the backup folder's copy, and token.php's "is Google Drive set up" had no
+   limit, so a connection that accepted and never answered held them, and
+   whatever waited on them, until the browser gave up (minutes, or never).
+   They now have the sync's limits (fetchLimited): no answer in 30 s, or
+   nothing more of the body for 60 s, and the request is given up, with a
+   line in the playback log rather than the sync log. Send feedback and
+   restore.php keep the limits they already had (2.8.030, 1.4.120). */
+function fetchLimited(url, init){ return fetchWithLimits(url, init, {outside: true}); }
+async function fetchWithLimits(url, init, how){
   init = Object.assign({}, init || {});
+  const outside = !!(how && how.outside);
   const b = init.body;
   const size = b == null ? 0 : typeof b === "string" ? b.length : (b.size != null ? b.size : (b.byteLength || 0));
   const ctl = new AbortController();
   let given = null;
-  const said = (why)=>{ try{ sharedLog("a request was given up (" + why + "): " + String(url).replace(/[?#].*$/, "")); }catch(err){} };
+  const said = (why)=>{ try{ (outside ? playLog : sharedLog)("a request was given up (" + why + "): " + String(url).replace(/[?#].*$/, "")); }catch(err){} };
   // A request that sends nothing much given up while files are being sent:
-  // sending gives way (sharedNoteStarved, 2.8.011).
-  const giveUp = (why)=>{ given = netGivenUp(why); said(why); try{ ctl.abort(given); }catch(err){ ctl.abort(); } if(!sending) try{ sharedNoteStarved(why); }catch(err){} };
+  // sending gives way (sharedNoteStarved, 2.8.011). Not for a request
+  // outside the sync.
+  const starved = (why)=>{ if(!outside) try{ sharedNoteStarved(why); }catch(err){} };
+  const giveUp = (why)=>{ given = netGivenUp(why); said(why); try{ ctl.abort(given); }catch(err){ ctl.abort(); } if(!sending) starved(why); };
   init.signal = ctl.signal;
   // (Files only: sync.php's op=file, Google Drive's uploads; not a saved version.)
-  const sending = size > NET_UPLOAD_FROM && /[?&]op=file(&|$)|\/upload\/drive\//.test(String(url));
+  const sending = !outside && size > NET_UPLOAD_FROM && /[?&]op=file(&|$)|\/upload\/drive\//.test(String(url));
   if(sending) netUploads.add(ctl);
   const firstMs = size > NET_UPLOAD_FROM ? NET_QUIET_MS + Math.ceil(size / NET_UPLOAD_CRAWL) * 1000 : NET_SMALL_MS;
   const timer = setTimeout(()=> giveUp("no answer in " + Math.round(firstMs / 1000) + " s"), firstMs);
@@ -51656,7 +51671,7 @@ async function fetchWithLimits(url, init){
       quiet = setTimeout(()=>{
         const why = "nothing more for " + Math.round(NET_QUIET_MS / 1000) + " s", e = netGivenUp(why);
         said(why); given = e;
-        try{ sharedNoteStarved(why); }catch(err){}
+        starved(why);
         try{ c.error(e); }catch(err){}
         try{ ctl.abort(e); }catch(err){ ctl.abort(); }
       }, NET_QUIET_MS);
@@ -52246,7 +52261,7 @@ function driveCanSignInHere(){ return window.__TAURI_INTERNALS__ ? (window.__p37
 // Is Google Drive set up on the server? (token.php says.)
 async function driveAvailable(){
   if(!driveCanSignInHere()) return false;
-  try{ const r = await fetch(GDRIVE_TOKEN_URL + "?op=status", {cache: "no-store"}); return r.ok && (await r.json()).configured === true; }catch(err){ return false; }
+  try{ const r = await fetchLimited(GDRIVE_TOKEN_URL + "?op=status", {cache: "no-store"}); return r.ok && (await r.json()).configured === true; }catch(err){ return false; }
 }
 // The "Use Google Drive" buttons: say why not, or go and sign in.
 async function driveStartFrom(msgEl, intent){

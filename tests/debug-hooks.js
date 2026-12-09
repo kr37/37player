@@ -272,3 +272,6 @@ window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, l
   log: ()=> sharedLogLines.slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
   // the base saved slowly at a round's end, so an edit can come meanwhile
   slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};
+// Requests outside the sync with the sync's limits (outlimits.js; 2.9.021)
+window.__outl = {drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
+  progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> sharedLogLines.slice(), plog: ()=> playLogLines.slice()};

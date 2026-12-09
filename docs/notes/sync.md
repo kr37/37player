@@ -423,7 +423,13 @@ plus its time at 32 KB/s, and a download given up only after 60 s with
 nothing more arriving (`NET_QUIET_MS`), never for its length. Given up, it
 fails as a network failure does, is tried again, and the log says why.
 Before 2.7.009 a silent server held the sync lock and sync simply stopped.
-[2.6-2.7 · 2.7.009]
+[2.6-2.7 · 2.7.009] The page's other requests have the same limits
+through `fetchLimited` (`fetchWithLimits` with `outside`), logged in the
+playback log, and never make sending give way: the checks for a newer
+version, the converter's download and VERSION, the starter track, the
+page's own file (Set up locally, Update now, the backup folder's copy) and
+token.php's status. Send feedback and restore.php keep their own limits.
+[2.9 · 2.9.021]
 
 ### Tracks that haven't arrived
 
@@ -878,7 +884,7 @@ served and a new library, `new-library.sh`).
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent.
-- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
+- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.
