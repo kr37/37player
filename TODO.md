@@ -69,10 +69,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.020–2.9.024, on test.37player.com): a joined device
-  offline for half an hour, its sync log one counted "sync failed" line;
-  a Mac asleep mid-conversion, not "stopped answering" on waking. [2.9 ·
-  2.9.020, 2.9.022]
+- To try (#58): a joined device offline half an hour: one counted
+  "sync failed" line. [2.9 · 2.9.020]
 
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
