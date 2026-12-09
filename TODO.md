@@ -24,12 +24,8 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** "Playlist printout enhancements" (9 Dec): a Print
-  dialog (text size, fit to one page, row numbers, waveforms, album) and
-  the playlist's name as the PDF's name. On `dev`; touches
-  `printPlaylistSheets`, `printSheetHtml` (screens).
 - **Waiting for kr37:** 2.9.020–2.9.024 on `dev` ("Cleanup 9k": the
-  timing audit's fix 11, the limits), pull request #58.
+  timing audit's fix 11) and 2.9.025 (Print's dialog), pull request #58.
 - **Released:** pull request #57, 2.9.018–2.9.019 (a recording still
   going up isn't taken over; a tag rewrite that changes nothing isn't
   made; desktop/PLAN-sync-cleanup.md), merged by kr37 9 Dec. Before it, #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
@@ -75,6 +71,8 @@ Agreed work. kr37 orders and numbers these.
 
 - To try (#58): a joined device offline half an hour: one counted
   "sync failed" line. [2.9 · 2.9.020]
+- To try (#58): Print's dialog and the PDF's name, browser and Mac app.
+  [2.9 · 2.9.025]
 
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own

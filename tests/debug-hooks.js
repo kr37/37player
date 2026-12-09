@@ -259,7 +259,11 @@ window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indica
 // Review changes and What's on this device open at once (rvopen.js; 2.8.032)
 window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
 // Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
-window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
+window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node),
+  // The Print dialog and the sheet it makes (printopts.js; 2.9.025).
+  dlg: (id)=> openPrintDialog(findNode(id).node), opts: ()=> printOptions(),
+  html: (id, opts, sizes)=> printSheetHtml(playlistsUnder(findNode(id).node, [], []), opts, sizes),
+  measure: (id, opts)=> printMeasure(playlistsUnder(findNode(id).node, [], []), opts), box: ()=> ({w: PRINT_BOX_W, h: PRINT_BOX_H})};
 // A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
 window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force: true}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
   quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length, counting: ()=> sharedQuietCounting(), // (failline.js; 2.9.020)

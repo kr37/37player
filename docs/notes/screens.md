@@ -257,6 +257,17 @@ A change here can reach these; read the other file's part first.
   copied in. [2.0-2.4 · 2.0.004]
 - Playlist details: the notes box is six lines, can be dragged taller;
   Enter in the name saves. [2.0-2.4 · 2.2.038]
+- **Print** (a playlist's or a folder's icon in A) opens 37 Player's own
+  dialog first (`openPrintDialog`): text size (8–24 pt; the titles' and
+  lengths', the rest a fixed fraction of it, `--fs`), fit each playlist on
+  one page, number the rows, waveforms, albums, kept for the device
+  (`printOptions`, `root.settings.printSheet`) when Print is pressed, with
+  a preview of the first page and a page count. Fit only ever makes text
+  smaller, to no less than 7 pt, laid out for the space both Letter and A4
+  leave (`printFitSizesIn`, `PRINT_BOX_W`). Row numbers are each item's
+  place, stops and silences included (kr62: something to say aloud). While
+  printing, the page's title is the playlist's or folder's, so a PDF is
+  named after it (`printUseTitle`). [2.9 · 2.9.025]
 
 ### Library
 
@@ -571,7 +582,7 @@ Run the ones for what you changed (tests/README.md).
 - The frame and display: shellzoom, phonecols, emptyplay, restoreview,
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
-  pldetails, delplaying.
+  pldetails, delplaying, printopts and printapp (Print).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
