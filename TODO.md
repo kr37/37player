@@ -34,6 +34,11 @@ when it finishes, and brings the rest up to date.
   fixes 14 (the waveform not drawn while hidden) and 15 (Edit Playlists'
   preview waits with a limit); waveforms.js into run-all.sh. Touches
   Playing's waveform and the preview.
+- **In progress:** "Rak-ma's app closing" (8 Dec), on `dev`: a
+  two-finger swipe in Chrome on a Mac goes Back, out of 37 Player
+  (overscroll-behavior-x on the page), and the playback log says when
+  the page is left and when a start came by Back or Forward. Touches the
+  page's CSS and the playback log's start lines.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
