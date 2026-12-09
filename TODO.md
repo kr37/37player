@@ -303,9 +303,6 @@ section above, or deletes it.
 Found in older notes with nothing later that settles them. Not checked on
 a device since. Delete what's done or no longer wanted; the rest moves up.
 
-- An iPad's lock screen after a pause shows the silent loop's time
-  (17 Nov). The lock-screen work of 26–28 Nov may have ended it.
-  [2.5 · 17 Nov]
 - "One heavy job at a time": a big file converting and a big file sending
   wait for each other (11 Nov). The converter reads from the disk since
   2.2.039, which may be enough. [2.0-2.4 · 11 Nov, "Converting the three
@@ -317,18 +314,6 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   [desktop/PLAN-library-backups-sync.md, section 6, item 6]
 - A warning on every device when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Left from 24 Oct 2026"]
-- In WebKit, Undo of a deleted track brought it back without its audio.
-  Deleted recordings are put aside since then, which may have ended it.
-  [docs/notes/testing.md, "In WebKit and Firefox too"]
-- From the reports of 31 Oct – 1 Nov: a white screen during a big import;
-  "Your library didn't load" with no way out; the message when the home
-  partition is full.
-  [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
-- Converting at import: "reading the file: HTTP 404" for a 299 MB WAV in
-  the desktop app (17 Nov). Very likely what 2.6.001 fixed (the file moved
-  to its readable name while the converter read it, the cause guessed on
-  17 Nov). [2.5 · 17 Nov, "From kr37's tests"; 2.6-2.7 · 2.6.001]
-- "1 tracks", "receiving 1 files". [1.x · 23 Oct, "Next conversation"]
 - The Linux app's page process aborting inside GStreamer (the T470,
   28 Nov): not reproduced here; his WebKitGTK and GStreamer versions and
   the abort's own message were asked for. Since shell 2.7.14 the window
@@ -338,7 +323,6 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   [1.x · 23 Oct, "Next conversation"]
 - A sync in airplane mode tried each remaining file in turn, quickly.
   [list 11 Nov]
-- Gen Palden's Google sign-in trouble on his iPhone. [list 11 Nov]
 - The rest of desktop/TODO-2026-11-11.md: its lines without a "Done" or
   "Fixed" have been brought in above; the long accounts under "New library
   joining process" and "Making a good plan" led to
