@@ -98,7 +98,8 @@ the newest one a session has read.
   report by its ID.
 - **No people's names in this public repository** (kr37, 8 Dec 2026): not
   in code, notes, tests, commit messages or pull requests. Write kr37 for
-  kr37, kr62 for the person who runs IKRC's playlists, and otherwise a
+  kr37, kr62 for the person who runs IKRC's playlists, kp for a friend
+  who uses the desktop app and a Drive library (kr37, 9 Dec), and otherwise a
   report's ID or a plain description ("a Mac at a Center"). Old commits
   keep what they said.
 

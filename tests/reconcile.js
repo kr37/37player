@@ -84,5 +84,23 @@ const tracks = p=> p.evaluate(()=> Object.fromEntries(window.__dbg.getRoot().lib
   const L2 = await log(B), r1 = await B.evaluate((id)=> ({rev: window.__dbg.getRoot().library.find(x=> x.id === id).audioRev, pend: window.__dbg3.pending().audio[id]}), id1);
   ok(/was waiting for this device to send a copy that never came; this device's own copy is used and sent instead/.test(L2), 'waiting for itself: it uses its own copy, and says so');
   ok(r1.rev !== 'mw0000000ghost' && r1.pend === undefined && fs.existsSync(path.join(DATA, 'audio', id1 + '.' + r1.rev)), '   as a new revision, sent to the server (' + r1.rev + ')');
+  // Waiting for another device (2.9.018; report 2026-12-08-062229-0da819):
+  // a newer revision from "Laptop", not on the server yet (still going up),
+  // the very size of B's own older copy, as after a tag edit. B waits for
+  // it, and doesn't send its own copy in its place.
+  const id3 = tB['t3.mp3'].id, rev3 = 'mw0000001newer';
+  const size3 = await B.evaluate(async(id, rev)=>{ const b = await window.__dmg.get(id); const t = window.__dbg.getRoot().library.find(x=> x.id === id); t.audioRev = rev; t.audioFrom = 'Laptop'; t.fileSize = b.size; window.__dbg3.pending().audio[id] = rev; await window.__dbg3.put('state', {key: 'sharedPending', value: window.__dbg3.pending()}); await window.__dbg.saveState(); await window.__dbg3.downloadPass(); return b.size; }, id3, rev3);
+  await sleep(2500);
+  const L3 = await log(B), r3 = await B.evaluate((id)=> ({rev: window.__dbg.getRoot().library.find(x=> x.id === id).audioRev, pend: window.__dbg3.pending().audio[id]}), id3);
+  ok(!/was waiting for “Laptop” to send a copy that never came/.test(L3) && r3.rev === rev3 && r3.pend === rev3, 'waiting for another device: B keeps waiting, and doesn\'t send its own same-size copy instead');
+  // Laptop's copy arrives on the server: B receives it.
+  const theirs = Buffer.concat([FILES.t3, Buffer.alloc(9000)]); // B's copy of t3 is A's (above)
+  ok(crypto.createHash('sha256').update(theirs).digest('hex') === await sha(B, id3), '   (B\'s copy is A\'s t3, as before)');
+  for(let i = 4000; i < 4100; i++) theirs[i] ^= 0x55; // other bytes, the same size
+  ok(theirs.length === size3, '   (Laptop\'s copy is the same size as B\'s)');
+  fs.writeFileSync(path.join(DATA, 'audio', id3 + '.' + rev3), theirs);
+  await B.evaluate(()=> window.__dbg3.downloadPass()); await sleep(2500); await waitIdle(B);
+  const want3 = crypto.createHash('sha256').update(theirs).digest('hex');
+  ok(await sha(B, id3) === want3 && await B.evaluate((id)=> window.__dbg3.pending().audio[id] === undefined, id3), '   and once it\'s on the server, B receives Laptop\'s copy');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

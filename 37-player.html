@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.017">
+<meta name="app-version" content="2.9.019">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4637,7 +4637,7 @@ async function realBlob(b, type){
 }
 // A big file passed whole between the page and the desktop app (2.5.035):
 // every piece goes through the app's main thread on a Mac, so a playback log
-// line says when, how big, how long (for the spinning wheel on Gen Palden's
+// line says when, how big, how long (for the spinning wheel on kp's
 // MacBook, report 2026-11-16-073224). 16 MB and over.
 const BIG_MOVE_LOG = 16 * 1048576;
 function bigMoveLog(how, bytes, path, t0){
@@ -30956,6 +30956,20 @@ async function snapshotLegacyTagTracks(){
 // with no writer come back unchanged. Used for the stored file after an
 // edit, for portable exports, and — with opts.carry, the tag set of the
 // file it was made from — for Standardize's re-encoded files.
+// Whether a file's own details are already these (blobWithCurrentTags'
+// skipIfSame): title, artist, album, track number and picture, the ones
+// the writers set.
+function tagMetaInFile(meta, fileSet){
+  const norm = v=> (v == null || v === "") ? "" : String(v);
+  const num = v=>{ const n = parseInt(v, 10); return isNaN(n) ? "" : String(n); };
+  if(norm(meta.name) !== norm(tagSetGet(fileSet, "TITLE")) || norm(meta.artist) !== norm(tagSetGet(fileSet, "ARTIST")) || norm(meta.album) !== norm(tagSetGet(fileSet, "ALBUM"))) return false;
+  if(num(meta.trackNo) !== num(tagSetGet(fileSet, "TRACKNUMBER"))) return false;
+  const pic = tagSetFrontPicture(fileSet), a = meta.artworkBytes, f = pic && pic.bytes;
+  if(!(a && a.length) || !(f && f.length)) return !(a && a.length) && !(f && f.length);
+  if(a.length !== f.length) return false;
+  for(let i = 0; i < a.length; i++) if(a[i] !== f[i]) return false;
+  return true;
+}
 async function blobWithCurrentTags(track, blob, opts){
   opts = opts || {};
   // The format first, from the file's first bytes: a file with no writer,
@@ -30969,7 +30983,7 @@ async function blobWithCurrentTags(track, blob, opts){
   // a stretch of the old one, which the app copies on disk (joinedFile).
   // Before, a 60 MB recording renamed in a shared library was read whole
   // into the page, written back through it and read again (putRewrittenAudio)
-  // on Gen Palden's MacBook, every piece through the window's main thread
+  // on kp's MacBook, every piece through the window's main thread
   // (report 2026-11-16-073224). Anything else, and exports: read whole.
   // FLAC, WAV and AIFF too (2.5.038): their details are blocks or chunks
   // of their own, and the sound one stretch, copied as it lies.
@@ -30978,9 +30992,19 @@ async function blobWithCurrentTags(track, blob, opts){
   let typed = blob.type ? blob : isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : new Blob([blob], {type: fmt.mime});
   // A file damaged by the pre-1.1.089 writer is repaired first — rewriting
   // its tags would erase the sign that identifies the damage (see repairDamagedMp4).
+  const unrepaired = typed;
   if(fmt.kind==="mp4") typed = (await repairDamagedMp4(typed).catch(()=> null)) || typed;
   const fileSet = opts.fileSet || await readTagSet(typed, fmt.kind);
   const {meta, snapshot} = await effectiveTagMeta(track, fileSet, opts.kindForRule || fmt.kind);
+  // opts.skipIfSame (2.9.019): a file that already holds these details is
+  // left as it is (rewriteFileTagsIfPossible). Every rewrite is a new
+  // revision of the recording, sent whole to a shared library: after the
+  // same title was chosen on two devices at once (reports
+  // 2026-12-09-162534-b63fc3, -162551-f09a6e), the one whose rewrite
+  // waited for its player would have rewritten the other's recording,
+  // received meanwhile with that very title, and sent 129 MB again for
+  // nothing.
+  if(opts.skipIfSame && typed === unrepaired && tagMetaInFile(meta, fileSet)) return {blob, fmt, written: false, same: true, snapshot};
   const out = await writeTagsForKind(fmt.kind, typed, meta, opts.carry || null);
   return {blob: out, fmt, written: true, snapshot};
 }
@@ -31108,7 +31132,7 @@ async function putRewrittenAudio(id, newBlob, oldBlob){
   // check below is of WebKit's browser storage, which the app's folders
   // aren't. Reading the new file whole to store it, and again to check it,
   // was two of the three times a renamed recording passed through the page
-  // on Gen Palden's MacBook. Its size as stored, from the disk, is enough.
+  // on kp's MacBook. Its size as stored, from the disk, is enough.
   if(desktopFolderStore()){
     await idbPut("audio", {id, blob: newBlob, rev: uid()});
     const back = await idbGet("audio", id);
@@ -31204,7 +31228,13 @@ async function rewriteFileTagsIfPossible(libraryId){
     // or it'd be lost for good on a track that's never had its tooltip
     // hovered yet (the only other place this gets backfilled).
     if(!track.filename && blob.name) track.filename = blob.name;
-    const {blob: newBlob, written, snapshot} = await blobWithCurrentTags(track, blob, {onDisk: isDiskBlob(blob)});
+    const {blob: newBlob, written, same, snapshot} = await blobWithCurrentTags(track, blob, {onDisk: isDiskBlob(blob), skipIfSame: true});
+    if(same){
+      // Its file says this already (2.9.019): no new revision, nothing sent.
+      if(JSON.stringify(track.fileTags || null) !== JSON.stringify(snapshot)){ track.fileTags = snapshot; await saveState(); }
+      playLog("“" + (track.name || "?") + "”: its file already has these details; not written again");
+      return false;
+    }
     if(!written) return false; // a format with no tag writer (raw AAC, FLAC-in-Ogg…)
     await putRewrittenAudio(libraryId, newBlob, blob); // a new rev: see audioChangedSinceBackup
     track.fileTags = snapshot;
@@ -53697,7 +53727,7 @@ async function sharedUploadFiles(cfg, doc){
       // A file this device should hold but can't read (a folder used in
       // place that the system won't let the app into, a drive unplugged):
       // said in the log, once, and the library isn't counted as all in the
-      // shared library. It used to be passed over in silence: Gen Palden's
+      // shared library. It used to be passed over in silence: kp's
       // MacBook logged "sending 15 files" 117 times in two days and sent
       // none (2.2.002, 10–11 Nov 2026).
       if(!rec || !rec.blob){
@@ -54064,22 +54094,25 @@ async function sharedDownloadPendingHere(cfg){
     // Waiting for this very device to send a copy it no longer has (1.4.190):
     // if it has a good copy of the track, that one is used, as a new
     // revision, and sent; nobody else can send the old one.
+    // Only the named sender (2.9.018). 2.4.002 let any device whose copy
+    // was the size listed do the same, but a device that holds the very
+    // revision is never waiting for it (every recording stored here has its
+    // own revision, idbPut), and already sends it (sharedUploadFiles); so
+    // that only ever took another copy: an older one, or a rival edit, the
+    // same size after a tag rewrite. With no wait, it took recordings still
+    // going up: a title edited on two devices at once, report
+    // 2026-12-08-062229-0da819: a phone's copy in place of a MacBook's,
+    // 9 s into its sending. A sender that's gone for good is for a person to
+    // settle (TODO.md: the sync cleanup page).
     let recovered = false;
     for(const id of [...notOn]){
       const tr = findLibraryTrack(id);
-      if(!tr) continue;
-      // Named as the sender, or (2.4.002) any device that holds the very
-      // recording waited for, to the byte: the sender may have left, been
-      // renamed, or be a copy of this library elsewhere (kr37, 13 Nov
-      // 2026: tracks waited for from a name no device answers to any more).
-      const mine = !!cfg.deviceName && tr.audioFrom === cfg.deviceName;
+      if(!tr || !cfg.deviceName || tr.audioFrom !== cfg.deviceName) continue;
       const rec = await idbGet("audio", id).catch(()=> null);
       if(!rec || !rec.blob || !rec.blob.size || await audioLooksWrong(rec.blob)) continue;
-      if(!mine && !(tr.fileSize > 0 && rec.blob.size === tr.fileSize)) continue;
       delete pending.audio[id]; notOn.delete(id);
-      const waitedFor = tr.audioFrom || "?";
-      tr.audioRev = newFileRev(); tr.fileSize = rec.blob.size; tr.audioFrom = cfg.deviceName || "";
-      sharedLog("“" + (tr.name || id) + "”: the shared library was waiting for " + (mine ? "this device" : "“" + waitedFor + "”") + " to send a copy that never came; this device's own copy is used and sent instead");
+      tr.audioRev = newFileRev(); tr.fileSize = rec.blob.size; tr.audioFrom = cfg.deviceName;
+      sharedLog("“" + (tr.name || id) + "”: the shared library was waiting for this device to send a copy that never came; this device's own copy is used and sent instead");
       recovered = true;
     }
     if(recovered){ await sharedSavePending(); await saveState(); scheduleSharedSync(1500); }

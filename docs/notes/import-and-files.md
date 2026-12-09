@@ -202,6 +202,13 @@ A change here can reach these; read the other file's part first.
     folder's file names and exports are current; other players reading the
     file see its old details. [1.x · 1.4.187, "Very big recordings";
     1.x · 1.4.199]
+  - **Nor when the file already holds these details** (2.9.019,
+    `tagMetaInFile`): title, artist, album, track number and picture
+    compared with the file's own, and if nothing differs it's left as it
+    is, with no new revision. In a shared library every rewrite is a new
+    revision sent whole, so a recording received with the details already
+    in it (the same title chosen on another device) isn't rewritten and
+    sent back. Exports and converting still write. [2.9 · 2.9.019]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
     back if it's wrong (platforms.md). An M4A damaged by the writer before

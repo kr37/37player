@@ -24,11 +24,15 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** pull request #54, 2.9.014 (backups and printing in the
-  playback log, for kr62's crashes), merged by kr37 8 Dec. **Open:**
-  #56, `dev` into `main`: 2.9.015 and 2.9.017 (timing fixes 14, 15),
-  2.9.016 (the trackpad swipe, from #55). Before #54, #53 (2.9.012–2.9.013, Stop automatic backups)
-  and #52 (2.9.005–2.9.011), 8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
+- **On `dev`, not yet in `main`:** 2.9.018 (9 Dec, "Cleanup 9k": a
+  recording still going up isn't taken over by another device's copy),
+  2.9.019 (a tag rewrite that would change nothing isn't made), kp
+  for a friend's name, desktop/PLAN-sync-cleanup.md; pull request #57.
+- **Released:** pull request #56, 2.9.015–2.9.017 (timing fixes 14
+  and 15; the trackpad swipe, from #55), merged by kr37 8 Dec; `dev`
+  level with `main`. Before it, #54 (2.9.014, backups and printing in
+  the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),
+  8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -93,6 +97,14 @@ Agreed work. kr37 orders and numbers these.
 - To decide: after "Undo it" for a change over 2 hours old, no more asking
   for that run of undos? Proposed 14 Nov, not confirmed.
   [2.5 · 14 Nov, "History and Undo, the next piece"]
+- To decide: should details travel alone? Today a change to a track's
+  title, artist, album, number or picture is written into its recording,
+  a new revision sent whole (129 MB for a title, 9 Dec). Instead each
+  device would write the details into its own copy, and a recording would
+  be sent only when its sound changes; the files on disk stay current
+  everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
+  meta change seems wasteful too. I'm not sure what's best." Its parts
+  and costs: [2.9 · 2.9.019]; "Cleanup 9k".
 - To talk over: how the audit's questions get asked of future work, once
   its fixes are done (kr37, 23 Nov; the Wi-Fi share is a new kind of
   crossing). [desktop/AUDIT-boundaries.md, "Afterwards";
@@ -106,9 +118,6 @@ Agreed work. kr37 orders and numbers these.
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
-- A recording still going up is taken for one that "never came"
-  (2.4.002): no wait, and matched by size only, so after a tag rewrite
-  another device's same-size copy replaced it (2026-12-08-062229-0da819).
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a
@@ -136,10 +145,15 @@ Agreed work. kr37 orders and numbers these.
   whether to fetch its tracks from the shared library. Agreed 11 Nov.
   [desktop/PLAN-library-backups-sync.md, section 10, item 4;
   docs/notes/libraries.md]
-- "Stop waiting" for a device that vanished without leaving: in Library
-  cleanup; a sender that comes back must not lose its tracks; their places
-  in playlists become Stops. kr37, 13 Nov. Not built.
-  [2.0-2.4 · 13 Nov, "Files promised and never sent"; docs/notes/sync.md]
+- Joining's "the shared library's copy never reached the server; this
+  device's is kept and sent" (`sharedReconcileAudio`, case 2) guesses with
+  no wait, as 2.4.002 did: keep the shared library's, and list this
+  device's copy on the sync cleanup page. Found 9 Dec.
+  [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
+- A folder library takes a file it finds of the size listed for the
+  revision wanted (`sharedLinkKeptRecordings`): link it only when the
+  shared library's copy matches (first and last 64 KB). Found 9 Dec.
+  [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
 - A Drive library whose folder was deleted (or trashed) while joined:
@@ -232,6 +246,15 @@ Agreed work. kr37 orders and numbers these.
 
 ## Big features
 
+- **A sync cleanup page** (kr37, 9 Dec: "only the user really knows (or
+  might know)"): a section of Settings, reached by a Fix… link on each red
+  sync notice, that says what's known (who saved it, when that device was
+  last heard from, this device's copy) and offers choices: Send my copy,
+  Find or replace, Stop waiting (13 Nov's design, folded in), Delete
+  everywhere. With it: the earlier recording played meanwhile,
+  automatically, on a device with no copy (kr37, 9 Dec); telling devices
+  with one name apart. Questions for kr37 at its end.
+  [desktop/PLAN-sync-cleanup.md]
 - **A library without the cloud ("Wi-Fi share", "Nearby").** kr37, 20–21
   Nov: IKRC's devices kept alike with no cloud library; part of a big
   library copied to a phone before a trip. The test page and the design so
@@ -303,9 +326,6 @@ section above, or deletes it.
 Found in older notes with nothing later that settles them. Not checked on
 a device since. Delete what's done or no longer wanted; the rest moves up.
 
-- An iPad's lock screen after a pause shows the silent loop's time
-  (17 Nov). The lock-screen work of 26–28 Nov may have ended it.
-  [2.5 · 17 Nov]
 - "One heavy job at a time": a big file converting and a big file sending
   wait for each other (11 Nov). The converter reads from the disk since
   2.2.039, which may be enough. [2.0-2.4 · 11 Nov, "Converting the three
@@ -317,18 +337,6 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   [desktop/PLAN-library-backups-sync.md, section 6, item 6]
 - A warning on every device when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Left from 24 Oct 2026"]
-- In WebKit, Undo of a deleted track brought it back without its audio.
-  Deleted recordings are put aside since then, which may have ended it.
-  [docs/notes/testing.md, "In WebKit and Firefox too"]
-- From the reports of 31 Oct – 1 Nov: a white screen during a big import;
-  "Your library didn't load" with no way out; the message when the home
-  partition is full.
-  [1.x · 1.4.148, "Feedback of 31 Oct – 1 Nov"]
-- Converting at import: "reading the file: HTTP 404" for a 299 MB WAV in
-  the desktop app (17 Nov). Very likely what 2.6.001 fixed (the file moved
-  to its readable name while the converter read it, the cause guessed on
-  17 Nov). [2.5 · 17 Nov, "From kr37's tests"; 2.6-2.7 · 2.6.001]
-- "1 tracks", "receiving 1 files". [1.x · 23 Oct, "Next conversation"]
 - The Linux app's page process aborting inside GStreamer (the T470,
   28 Nov): not reproduced here; his WebKitGTK and GStreamer versions and
   the abort's own message were asked for. Since shell 2.7.14 the window
@@ -338,7 +346,6 @@ a device since. Delete what's done or no longer wanted; the rest moves up.
   [1.x · 23 Oct, "Next conversation"]
 - A sync in airplane mode tried each remaining file in turn, quickly.
   [list 11 Nov]
-- Gen Palden's Google sign-in trouble on his iPhone. [list 11 Nov]
 - The rest of desktop/TODO-2026-11-11.md: its lines without a "Done" or
   "Fixed" have been brought in above; the long accounts under "New library
   joining process" and "Making a good plan" led to
