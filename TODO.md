@@ -32,6 +32,12 @@ when it finishes, and brings the rest up to date.
   8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
+- **In progress:** "Cleanup 9k - Timing audit fix 11" (9 Dec), on `dev`:
+  the timing audit's fix 11, the limits (requests outside the sync, Play's
+  read, a sync round with no progress, watches that slept, locks waited
+  on, failed rounds on one counted line), one version each from 2.9.020.
+  Touches playback (Play's read), sync (the round's watch, the log) and the
+  page's requests.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
