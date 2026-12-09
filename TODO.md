@@ -110,9 +110,6 @@ Agreed work. kr37 orders and numbers these.
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
-- A recording still going up is taken for one that "never came"
-  (2.4.002): no wait, and matched by size only, so after a tag rewrite
-  another device's same-size copy replaced it (2026-12-08-062229-0da819).
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.017">
+<meta name="app-version" content="2.9.018">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -54064,22 +54064,25 @@ async function sharedDownloadPendingHere(cfg){
     // Waiting for this very device to send a copy it no longer has (1.4.190):
     // if it has a good copy of the track, that one is used, as a new
     // revision, and sent; nobody else can send the old one.
+    // Only the named sender (2.9.018). 2.4.002 let any device whose copy
+    // was the size listed do the same, but a device that holds the very
+    // revision is never waiting for it (every recording stored here has its
+    // own revision, idbPut), and already sends it (sharedUploadFiles); so
+    // that only ever took another copy: an older one, or a rival edit, the
+    // same size after a tag rewrite. With no wait, it took recordings still
+    // going up: a title edited on two devices at once, report
+    // 2026-12-08-062229-0da819: a phone's copy in place of a MacBook's,
+    // 9 s into its sending. A sender that's gone for good is for a person to
+    // settle (TODO.md: the sync cleanup page).
     let recovered = false;
     for(const id of [...notOn]){
       const tr = findLibraryTrack(id);
-      if(!tr) continue;
-      // Named as the sender, or (2.4.002) any device that holds the very
-      // recording waited for, to the byte: the sender may have left, been
-      // renamed, or be a copy of this library elsewhere (kr37, 13 Nov
-      // 2026: tracks waited for from a name no device answers to any more).
-      const mine = !!cfg.deviceName && tr.audioFrom === cfg.deviceName;
+      if(!tr || !cfg.deviceName || tr.audioFrom !== cfg.deviceName) continue;
       const rec = await idbGet("audio", id).catch(()=> null);
       if(!rec || !rec.blob || !rec.blob.size || await audioLooksWrong(rec.blob)) continue;
-      if(!mine && !(tr.fileSize > 0 && rec.blob.size === tr.fileSize)) continue;
       delete pending.audio[id]; notOn.delete(id);
-      const waitedFor = tr.audioFrom || "?";
-      tr.audioRev = newFileRev(); tr.fileSize = rec.blob.size; tr.audioFrom = cfg.deviceName || "";
-      sharedLog("“" + (tr.name || id) + "”: the shared library was waiting for " + (mine ? "this device" : "“" + waitedFor + "”") + " to send a copy that never came; this device's own copy is used and sent instead");
+      tr.audioRev = newFileRev(); tr.fileSize = rec.blob.size; tr.audioFrom = cfg.deviceName;
+      sharedLog("“" + (tr.name || id) + "”: the shared library was waiting for this device to send a copy that never came; this device's own copy is used and sent instead");
       recovered = true;
     }
     if(recovered){ await sharedSavePending(); await saveState(); scheduleSharedSync(1500); }
