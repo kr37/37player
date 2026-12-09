@@ -25,7 +25,7 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **Waiting for kr37:** 2.9.020–2.9.024 on `dev` ("Cleanup 9k": the
-  timing audit's fix 11, the limits), in a pull request to `main`.
+  timing audit's fix 11, the limits), pull request #58.
 - **Released:** pull request #57, 2.9.018–2.9.019 (a recording still
   going up isn't taken over; a tag rewrite that changes nothing isn't
   made; desktop/PLAN-sync-cleanup.md), merged by kr37 9 Dec. Before it, #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
@@ -68,6 +68,11 @@ Agreed work. kr37 orders and numbers these.
   timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
+
+- To try (2.9.020–2.9.024, on test.37player.com): a joined device
+  offline for half an hour, its sync log one counted "sync failed" line;
+  a Mac asleep mid-conversion, not "stopped answering" on waking. [2.9 ·
+  2.9.020, 2.9.022]
 
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
