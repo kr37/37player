@@ -803,8 +803,9 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   accident), linked from the tracks; marked as given up on, not deleted, so
   a sender that comes back keeps its tracks and sends them; their places
   in playlists become Stops named for the track, and a returning track
-  goes back in place of its Stop. [2.0-2.4 · 13 Nov, "Files promised and
-  never sent"]
+  goes back in place of its Stop. Now part of a sync cleanup page, where
+  a person settles what sync can't (desktop/PLAN-sync-cleanup.md, 9 Dec).
+  [2.0-2.4 · 13 Nov, "Files promised and never sent"]
 - **Joining fixes, Mirror, sharing by link, housekeeping** (talked through
   31 Oct 2026, nothing built). Order, when built: the first two, then
   housekeeping, then an API key and a test page (done 5 Dec 2026, out of

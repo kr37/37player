@@ -24,6 +24,9 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **On `dev`, not yet in `main`:** 2.9.018 (9 Dec, "Cleanup 9k": a
+  recording still going up isn't taken over by another device's copy), kp
+  for a friend's name, desktop/PLAN-sync-cleanup.md; pull request #57.
 - **Released:** pull request #56, 2.9.015–2.9.017 (timing fixes 14
   and 15; the trackpad swipe, from #55), merged by kr37 8 Dec; `dev`
   level with `main`. Before it, #54 (2.9.014, backups and printing in
@@ -42,10 +45,6 @@ when it finishes, and brings the rest up to date.
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
-- **In progress:** "Cleanup 9k", on `dev`: 2.9.018, a recording still
-  going up is no longer taken over by another device's same-size copy
-  (sync: `sharedDownloadPendingHere`); then a plan for a sync cleanup
-  page (desktop/PLAN-sync-cleanup.md).
 
 ## Next
 
@@ -137,10 +136,15 @@ Agreed work. kr37 orders and numbers these.
   whether to fetch its tracks from the shared library. Agreed 11 Nov.
   [desktop/PLAN-library-backups-sync.md, section 10, item 4;
   docs/notes/libraries.md]
-- "Stop waiting" for a device that vanished without leaving: in Library
-  cleanup; a sender that comes back must not lose its tracks; their places
-  in playlists become Stops. kr37, 13 Nov. Not built.
-  [2.0-2.4 · 13 Nov, "Files promised and never sent"; docs/notes/sync.md]
+- Joining's "the shared library's copy never reached the server; this
+  device's is kept and sent" (`sharedReconcileAudio`, case 2) guesses with
+  no wait, as 2.4.002 did: keep the shared library's, and list this
+  device's copy on the sync cleanup page. Found 9 Dec.
+  [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
+- A folder library takes a file it finds of the size listed for the
+  revision wanted (`sharedLinkKeptRecordings`): link it only when the
+  shared library's copy matches (first and last 64 KB). Found 9 Dec.
+  [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
 - A Drive library whose folder was deleted (or trashed) while joined:
@@ -233,6 +237,15 @@ Agreed work. kr37 orders and numbers these.
 
 ## Big features
 
+- **A sync cleanup page** (kr37, 9 Dec: "only the user really knows (or
+  might know)"): a section of Settings, reached by a Fix… link on each red
+  sync notice, that says what's known (who saved it, when that device was
+  last heard from, this device's copy) and offers choices: Send my copy,
+  Find or replace, Stop waiting (13 Nov's design, folded in), Delete
+  everywhere. With it: the earlier recording played meanwhile,
+  automatically, on a device with no copy (kr37, 9 Dec); telling devices
+  with one name apart. Questions for kr37 at its end.
+  [desktop/PLAN-sync-cleanup.md]
 - **A library without the cloud ("Wi-Fi share", "Nearby").** kr37, 20–21
   Nov: IKRC's devices kept alike with no cloud library; part of a big
   library copied to a phone before a trip. The test page and the design so
