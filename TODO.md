@@ -24,6 +24,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** logging prints and backups in the playback log, and a
+  backup named when the page is busy (Rak-ma's crashes, report
+  2026-12-08-222218; kr37, 8 Dec). Branch `dev`; touches the playback
+  log, printing (`printPlaylistSheets`) and folder backups.
 - **Released:** pull request #53, 2.9.012 (album loudness gathered once)
   and 2.9.013 (Settings → Backups → Stop automatic backups, for Rak-ma),
   merged by kr37 8 Dec; `dev` level with `main`. Before it, #52
