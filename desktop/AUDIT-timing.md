@@ -974,8 +974,14 @@ another window, App Nap) than the page's work. kr37's two tests the
 same evening, while sending: covered by another window, the page counts
 as off screen and the watch stops (report 2026-12-07-032100); at the
 front for 25 minutes, one line of 1.0 s (2026-12-07-035548). So the
-page's own work hardly shows. Not yet tried: visible, with another app
-in front, which is likely where the earlier lines came from.
+page's own work hardly shows. Visible with another app in front, tried
+8 Dec (reports 2026-12-08-220600, 2026-12-09-042313; page 2.9.012,
+nothing playing): a busy line nearly every minute for over an hour,
+every one 1.0 to 1.2 s with nothing under way, 13 to 20 times a minute
+at first, then 0 to 4. That is the same flat band, so it's macOS
+slowing the timers of a window that isn't in front, not the page's
+work. Silences don't depend on those timers on a computer
+(docs/notes/playback.md, `runSilenceClock`).
 
 So on these devices a sync round isn't holding up presses. Fix 9's case
 is now quiet when idle, and older hardware (IKRC's old MacBook); whether

@@ -312,6 +312,11 @@ section above, or deletes it.
   3 minutes for 8 hours, one log line each (report 2026-12-08-212838).
   Wait longer after failures in a row, and count them on one line as
   quiet rounds are? For kr37 to say; near fixes 11 and 12.
+- The busy watch on a Mac counts macOS slowing a window that isn't in
+  front as "the page was busy" (1.0–1.2 s, up to 20 times a minute;
+  reports 2026-12-08-220600, 2026-12-09-042313). With fix 11's watches
+  that slept: leave those out, or say the window wasn't in front? For
+  kr37 to say.
 
 ## Still open? (for kr37 to say)
 
