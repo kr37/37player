@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.019">
+<meta name="app-version" content="2.9.025">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1321,6 +1321,19 @@
   .modal.wide{ width:680px; }
   .modal.xwide{ width:min(1200px, 94vw); }
   .modal.wide{ width:min(560px, 94vw); }
+  /* The Print dialog (openPrintDialog, 2.9.025): its choices beside a
+     preview of the first page, white paper whatever the theme. */
+  .print-dlg-body{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; margin-bottom:14px; }
+  .print-dlg-opts{ flex:1 1 220px; min-width:0; }
+  .print-dlg-opts .lang-select{ width:auto; min-width:110px; margin-bottom:6px; }
+  .print-opt{ display:flex; align-items:center; gap:10px; margin:12px 0 0; }
+  .print-opt label.switch{ margin:0; }
+  .print-opt > label:not(.switch){ margin:0; font-size:14px; color:var(--text); cursor:pointer; line-height:1.25; }
+  .modal .print-fit-note{ margin:4px 0 0 48px; font-size:13px; }
+  .print-dlg-preview{ flex:0 0 auto; margin:0 auto; }
+  .print-paper{ position:relative; background:#fff; overflow:hidden; border-radius:2px; box-shadow:0 1px 6px rgba(0,0,0,0.45); }
+  .print-paper iframe{ position:absolute; border:0; background:#fff; transform-origin:0 0; pointer-events:none; }
+  .print-pages{ margin-top:8px; white-space:pre-line; max-width:250px; }
   .modal h3{ margin:0 0 6px 0; font-family:var(--font-display); font-weight:normal; font-size:19px; }
   .modal p{ font-size:14px; color:var(--text-dim); line-height:1.5; margin:0 0 16px 0; }
   /* Explanatory dialogs (setup wizard, backup choices): these are read, not
@@ -2194,6 +2207,77 @@ function pickWindowLibrary(){
 const LIBRARY_LIST_WAS_EMPTY = (()=>{ try{ return localStorage.getItem(LIBRARY_LIST_KEY) === null; }catch(err){ return true; } })();
 const LIBRARY_ID = pickWindowLibrary();
 function libScoped(name){ return LIBRARY_ID === MAIN_LIBRARY_ID ? name : name + "~" + LIBRARY_ID; }
+/* ---- Time awake (2.9.022; the timing audit's fix 11, the first report's
+   2.11) ----
+   Watches that compared the clock with when they began misfired after a
+   computer slept: the first check on waking saw hours, so a conversion was
+   given up as "stopped answering", or "saving has taken 2 minutes" was
+   logged for a save that took a second either side of the sleep. They now
+   count time awake: awakeNow() is the clock less every gap over
+   AWAKE_GAP_MS between two of its calls, which is sleep (or a page the
+   browser held), not time anyone waited (the busy watch's rule, 2.8.029).
+   Its callers ask it often while they watch (every 5 to 15 s), so a gap
+   that long only ever comes from sleep; a long gap when nothing watched
+   moves it on harmlessly, since only differences within a watch are used.
+   performance.now() alone wouldn't do: whether it moves on during sleep
+   differs between browsers. */
+const AWAKE_GAP_MS = 120000;
+let awakeSlept = 0, awakeSeen = Date.now();
+function awakeNow(){
+  const now = Date.now(), gap = now - awakeSeen;
+  if(gap > AWAKE_GAP_MS) awakeSlept += gap;
+  awakeSeen = now;
+  return now - awakeSlept;
+}
+/* ---- Locks waited on (2.9.022; the timing audit's fix 11, the first
+   report's 2.12) ----
+   Most of the page's Web Locks wait their turn with no limit: the library's
+   own write lock (every write in a library kept as files or in the desktop
+   app), converting, the converter's download, tag snapshots, M4A repairs,
+   copies into another library, taking in tracks, Drive's tidy, the backup
+   record, the six a move into a folder takes. A holder that never finished
+   held everyone behind it, and nothing said so but the save watch. Now a
+   wait of a minute (awake) writes "waiting 60 s so far for the lock “…”"
+   to the playback log, with who holds it if it's this window and what
+   for, and a second line when it comes. Nothing waits differently: what to
+   do about any one is decided case by case, from what the lines show.
+   (The locks that skip a turn when busy, ifAvailable, don't wait.) */
+const LOCK_SLOW_MS = window.__lockSlowMs || 60000;
+const locksHeldHere = new Map(); // a lock's name → {what, since}, while this window holds it
+function lockLabel(name){ return String(name).replace(/~.*$/, ""); }
+function lockWait(name, fn, what){
+  if(!navigator.locks || !navigator.locks.request) return fn();
+  const asked = awakeNow(), askedAt = Date.now();
+  let got = false, said = false, timer = null;
+  const look = ()=>{
+    timer = null;
+    if(got) return;
+    if(awakeNow() - asked >= LOCK_SLOW_MS){
+      said = true;
+      const h = locksHeldHere.get(name);
+      const holder = h ? "held in this window for " + Math.round((Date.now() - h.since) / 1000) + " s" + (h.what ? ", " + h.what : "") : "held by another window or tab";
+      try{ playLog("waiting " + Math.round(LOCK_SLOW_MS / 1000) + " s so far for the lock “" + lockLabel(name) + "” (" + holder + ")" + (what ? ", for " + what : "")); }catch(err){}
+      return;
+    }
+    timer = setTimeout(look, Math.min(15000, LOCK_SLOW_MS));
+  };
+  timer = setTimeout(look, Math.min(15000, LOCK_SLOW_MS));
+  return navigator.locks.request(name, async lock=>{
+    got = true;
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(said) try{ playLog("the lock “" + lockLabel(name) + "” came after " + Math.round((Date.now() - askedAt) / 1000) + " s" + (what ? ", for " + what : "")); }catch(err){}
+    return lockHeld(name, what, ()=> fn(lock));
+  });
+}
+// Notes that this window holds a lock while fn runs (for the line above;
+// the locks that skip a turn when busy call it too, so a wait behind one of
+// them names it).
+async function lockHeld(name, what, fn){
+  const mine = {what: what || "", since: Date.now()};
+  locksHeldHere.set(name, mine);
+  try{ return await fn(); }
+  finally{ if(locksHeldHere.get(name) === mine) locksHeldHere.delete(name); }
+}
 /* A library's own small values in localStorage (its shared library's sync
    log, its reminders and answers) are kept in its folder too in the desktop
    app (2.0: desktop/FILES-DESIGN.md, the inventory), as
@@ -2806,7 +2890,7 @@ class FolderLibraryStore {
     await this.open();
     return fn();
   }
-  locked(fn){ this.lockedCalls = (this.lockedCalls || 0) + 1; return this.run(()=> navigator.locks ? navigator.locks.request(this.lockName, fn) : fn()); }
+  locked(fn){ this.lockedCalls = (this.lockedCalls || 0) + 1; return this.run(()=> lockWait(this.lockName, fn, "the library's files")); }
   // The stored form of one record, or undefined. A .json that can't be
   // parsed throws, as IndexedDB does for a damaged record.
   async readRaw(store, key){
@@ -3679,7 +3763,7 @@ async function moveLibraryToFolder(){
     // Nothing else writes meanwhile: syncing, sending and receiving,
     // backups, conversions and copies into this library wait (or skip a turn).
     const hold = ["37player-sharedsync", "37player-shared-down", "37player-shared-up", "37player-backup", "37player-standardize", "37player-incoming"].map(libScoped);
-    const holding = (names, fn)=> !navigator.locks || !names.length ? fn() : navigator.locks.request(names[0], ()=> holding(names.slice(1), fn));
+    const holding = (names, fn)=> !names.length ? fn() : lockWait(names[0], ()=> holding(names.slice(1), fn), "moving the library into a folder");
     await holding(hold, async ()=>{
       for(const store of ["audio", "artwork"]){
         const keys = await libStore.keys(store);
@@ -6574,6 +6658,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Start empty",
     "storageStuckTitle": "This device's storage isn't responding",
     "storageStuckBody": "37 Player is waiting for this device's storage, where your library is kept. This usually means the device is full. Free up some space (on an iPad: Settings → General → iPad Storage), then tap Try again. Don't import or join a shared library until your library shows.",
+    "playReadStuckBody": "“{name}” couldn't be read: the library's storage didn't answer within {s} seconds. Nothing has changed, and anything playing carries on. Try again in a moment. If it keeps happening, the device may be full; reloading 37 Player when nothing is playing can help.",
     "storageStuckWhich": "The library it's opening: “{name}”.",
     "startStuckAppTitle": "37 Player is taking long to start",
     "startStuckAppBody": "It's waiting for the desktop app: {step}. A drive that holds your library may be asleep, busy or disconnected. Try again restarts the window.",
@@ -6941,6 +7026,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Printing needs a newer version of the desktop app: Settings → About → Check for updates.",
     "printNeedsNewerMac": "The desktop app can print only on macOS 11 or later.",
     "printFailed": "Printing didn't start: {msg}",
+    "printDlgTitleOne": "Print “{name}”",
+    "printDlgTitleMany": "Print {n} playlists in “{name}”",
+    "printTextSize": "Text size",
+    "printTextSizeMax": "Largest text size",
+    "printFit": "Fit each playlist on one page",
+    "printFitNote": "Makes the text smaller where needed, never larger, to fit Letter or A4 paper.",
+    "printNumbers": "Number the rows",
+    "printWaves": "Show waveforms",
+    "printAlbum": "Show albums",
+    "printPagesOne": "Fits on one page",
+    "printPagesMany": "About {n} pages",
+    "printPlaylistsPages": "{n} playlists, about {pages} pages",
+    "printFitShrunk": "Text made {size} pt to fit",
+    "printFitShrunkRange": "Text made {min}–{max} pt to fit",
+    "printFitTooLong": "Too long for one page, even at {size} pt",
+    "printFitTooLongSome": "Some are too long for one page, even at {size} pt",
+    "printGo": "Print…",
     "infoWhere": "Where this library lives",
     "infoLibrary": "Library",
     "infoShared": "Shared",
@@ -8808,6 +8910,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Empezar vacía",
     "storageStuckTitle": "El almacenamiento de este dispositivo no responde",
     "storageStuckBody": "37 Player está esperando al almacenamiento de este dispositivo, donde se guarda tu biblioteca. Normalmente significa que el dispositivo está lleno. Libera algo de espacio (en un iPad: Ajustes → General → Almacenamiento del iPad) y toca Intentar de nuevo. No importes ni te unas a una biblioteca compartida hasta que aparezca tu biblioteca.",
+    "playReadStuckBody": "No se pudo leer «{name}»: el almacenamiento de la biblioteca no respondió en {s} segundos. No ha cambiado nada y lo que se está reproduciendo continúa. Vuelve a intentarlo en un momento. Si sigue pasando, puede que el dispositivo esté lleno; recargar 37 Player cuando no se esté reproduciendo nada puede ayudar.",
     "storageStuckWhich": "La biblioteca que está abriendo: “{name}”.",
     "startStuckAppTitle": "37 Player está tardando en iniciarse",
     "startStuckAppBody": "Está esperando a la aplicación de escritorio: {step}. Puede que una unidad con su biblioteca esté en reposo, ocupada o desconectada. «Intentar de nuevo» reinicia la ventana.",
@@ -9175,6 +9278,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Para imprimir hace falta una versión más reciente de la aplicación de escritorio: Ajustes → Acerca de → Buscar actualizaciones.",
     "printNeedsNewerMac": "La aplicación de escritorio solo puede imprimir en macOS 11 o posterior.",
     "printFailed": "No se pudo empezar a imprimir: {msg}",
+    "printDlgTitleOne": "Imprimir «{name}»",
+    "printDlgTitleMany": "Imprimir {n} listas de «{name}»",
+    "printTextSize": "Tamaño del texto",
+    "printTextSizeMax": "Tamaño máximo del texto",
+    "printFit": "Ajustar cada lista a una página",
+    "printFitNote": "Reduce el texto donde haga falta, nunca lo agranda, para que quepa en papel Carta o A4.",
+    "printNumbers": "Numerar las filas",
+    "printWaves": "Mostrar formas de onda",
+    "printAlbum": "Mostrar álbumes",
+    "printPagesOne": "Cabe en una página",
+    "printPagesMany": "Unas {n} páginas",
+    "printPlaylistsPages": "{n} listas, unas {pages} páginas",
+    "printFitShrunk": "Texto reducido a {size} pt para que quepa",
+    "printFitShrunkRange": "Texto reducido a {min}–{max} pt para que quepa",
+    "printFitTooLong": "Demasiado larga para una página, incluso a {size} pt",
+    "printFitTooLongSome": "Algunas son demasiado largas para una página, incluso a {size} pt",
+    "printGo": "Imprimir…",
     "infoWhere": "Dónde está esta biblioteca",
     "infoLibrary": "Biblioteca",
     "infoShared": "Compartida",
@@ -11041,6 +11161,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Commencer vide",
     "storageStuckTitle": "Le stockage de cet appareil ne répond pas",
     "storageStuckBody": "37 Player attend le stockage de cet appareil, où votre bibliothèque est conservée. Cela signifie généralement que l'appareil est plein. Libérez un peu d'espace (sur un iPad : Réglages → Général → Stockage iPad), puis touchez Réessayer. N'importez rien et ne rejoignez pas de bibliothèque partagée avant que votre bibliothèque apparaisse.",
+    "playReadStuckBody": "Impossible de lire « {name} » : le stockage de la bibliothèque n’a pas répondu en {s} secondes. Rien n’a changé, et ce qui joue continue. Réessayez dans un instant. Si cela se reproduit, l’appareil est peut-être plein ; recharger 37 Player quand rien ne joue peut aider.",
     "storageStuckWhich": "La bibliothèque qu'il ouvre : « {name} ».",
     "startStuckAppTitle": "37 Player met du temps à démarrer",
     "startStuckAppBody": "Il attend l'application de bureau : {step}. Un disque qui contient votre bibliothèque est peut-être en veille, occupé ou débranché. « Réessayer » redémarre la fenêtre.",
@@ -11408,6 +11529,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Pour imprimer, il faut une version plus récente de l'application de bureau : Paramètres → À propos → Vérifier les mises à jour.",
     "printNeedsNewerMac": "L'application de bureau ne peut imprimer que sous macOS 11 ou ultérieur.",
     "printFailed": "L'impression n'a pas démarré : {msg}",
+    "printDlgTitleOne": "Imprimer « {name} »",
+    "printDlgTitleMany": "Imprimer {n} playlists de « {name} »",
+    "printTextSize": "Taille du texte",
+    "printTextSizeMax": "Taille maximale du texte",
+    "printFit": "Faire tenir chaque playlist sur une page",
+    "printFitNote": "Réduit le texte si nécessaire, sans jamais l'agrandir, pour tenir sur du papier Letter ou A4.",
+    "printNumbers": "Numéroter les lignes",
+    "printWaves": "Afficher les formes d'onde",
+    "printAlbum": "Afficher les albums",
+    "printPagesOne": "Tient sur une page",
+    "printPagesMany": "Environ {n} pages",
+    "printPlaylistsPages": "{n} playlists, environ {pages} pages",
+    "printFitShrunk": "Texte réduit à {size} pt pour tenir",
+    "printFitShrunkRange": "Texte réduit à {min}–{max} pt pour tenir",
+    "printFitTooLong": "Trop longue pour une page, même à {size} pt",
+    "printFitTooLongSome": "Certaines sont trop longues pour une page, même à {size} pt",
+    "printGo": "Imprimer…",
     "infoWhere": "Emplacement de cette bibliothèque",
     "infoLibrary": "Bibliothèque",
     "infoShared": "Partagée",
@@ -13274,6 +13412,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Começar vazia",
     "storageStuckTitle": "O armazenamento deste dispositivo não está respondendo",
     "storageStuckBody": "O 37 Player está esperando o armazenamento deste dispositivo, onde sua biblioteca fica guardada. Normalmente isso significa que o dispositivo está cheio. Libere algum espaço (no iPad: Ajustes → Geral → Armazenamento do iPad) e toque em Tentar de novo. Não importe nem entre em uma biblioteca compartilhada até sua biblioteca aparecer.",
+    "playReadStuckBody": "Não foi possível ler “{name}”: o armazenamento da biblioteca não respondeu em {s} segundos. Nada mudou, e o que está tocando continua. Tente de novo daqui a pouco. Se continuar acontecendo, o dispositivo pode estar cheio; recarregar o 37 Player quando nada estiver tocando pode ajudar.",
     "storageStuckWhich": "A biblioteca que está abrindo: “{name}”.",
     "startStuckAppTitle": "O 37 Player está a demorar a iniciar",
     "startStuckAppBody": "Está à espera da aplicação para computador: {step}. Uma unidade com a sua biblioteca pode estar em repouso, ocupada ou desligada. «Tentar de novo» reinicia a janela.",
@@ -13641,6 +13780,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Para imprimir é preciso uma versão mais recente do aplicativo para computador: Configurações → Sobre → Verificar atualizações.",
     "printNeedsNewerMac": "O aplicativo para computador só imprime no macOS 11 ou posterior.",
     "printFailed": "A impressão não começou: {msg}",
+    "printDlgTitleOne": "Imprimir “{name}”",
+    "printDlgTitleMany": "Imprimir {n} playlists de “{name}”",
+    "printTextSize": "Tamanho do texto",
+    "printTextSizeMax": "Tamanho máximo do texto",
+    "printFit": "Encaixar cada playlist numa página",
+    "printFitNote": "Diminui o texto onde for preciso, nunca o aumenta, para caber em papel Carta ou A4.",
+    "printNumbers": "Numerar as linhas",
+    "printWaves": "Mostrar formas de onda",
+    "printAlbum": "Mostrar álbuns",
+    "printPagesOne": "Cabe numa página",
+    "printPagesMany": "Cerca de {n} páginas",
+    "printPlaylistsPages": "{n} playlists, cerca de {pages} páginas",
+    "printFitShrunk": "Texto reduzido a {size} pt para caber",
+    "printFitShrunkRange": "Texto reduzido a {min}–{max} pt para caber",
+    "printFitTooLong": "Longa demais para uma página, mesmo a {size} pt",
+    "printFitTooLongSome": "Algumas são longas demais para uma página, mesmo a {size} pt",
+    "printGo": "Imprimir…",
     "infoWhere": "Onde está esta biblioteca",
     "infoLibrary": "Biblioteca",
     "infoShared": "Partilhada",
@@ -15507,6 +15663,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Leer beginnen",
     "storageStuckTitle": "Der Speicher dieses Geräts antwortet nicht",
     "storageStuckBody": "37 Player wartet auf den Speicher dieses Geräts, in dem deine Bibliothek liegt. Meist ist das Gerät dann voll. Gib etwas Speicherplatz frei (auf einem iPad: Einstellungen → Allgemein → iPad-Speicher) und tippe dann auf Erneut versuchen. Importiere nichts und tritt keiner gemeinsamen Bibliothek bei, bis deine Bibliothek erscheint.",
+    "playReadStuckBody": "„{name}“ konnte nicht gelesen werden: Der Speicher der Bibliothek hat nicht innerhalb von {s} Sekunden geantwortet. Nichts wurde geändert, und was gerade spielt, läuft weiter. Versuche es gleich noch einmal. Passiert das öfter, ist das Gerät vielleicht voll; 37 Player neu zu laden, wenn nichts spielt, kann helfen.",
     "storageStuckWhich": "Die Bibliothek, die geöffnet wird: „{name}“.",
     "startStuckAppTitle": "37 Player braucht lange zum Starten",
     "startStuckAppBody": "Es wartet auf die Desktop-App: {step}. Ein Laufwerk mit Ihrer Bibliothek schläft vielleicht, ist beschäftigt oder nicht verbunden. „Erneut versuchen“ startet das Fenster neu.",
@@ -15874,6 +16031,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Zum Drucken braucht es eine neuere Version der Desktop-App: Einstellungen → Über → Nach Updates suchen.",
     "printNeedsNewerMac": "Die Desktop-App kann erst ab macOS 11 drucken.",
     "printFailed": "Das Drucken hat nicht begonnen: {msg}",
+    "printDlgTitleOne": "„{name}“ drucken",
+    "printDlgTitleMany": "{n} Playlists in „{name}“ drucken",
+    "printTextSize": "Schriftgröße",
+    "printTextSizeMax": "Größte Schriftgröße",
+    "printFit": "Jede Playlist auf eine Seite bringen",
+    "printFitNote": "Verkleinert die Schrift wo nötig, vergrößert sie nie, passend für Letter- oder A4-Papier.",
+    "printNumbers": "Zeilen nummerieren",
+    "printWaves": "Wellenformen anzeigen",
+    "printAlbum": "Alben anzeigen",
+    "printPagesOne": "Passt auf eine Seite",
+    "printPagesMany": "Etwa {n} Seiten",
+    "printPlaylistsPages": "{n} Playlists, etwa {pages} Seiten",
+    "printFitShrunk": "Schrift auf {size} pt verkleinert, damit es passt",
+    "printFitShrunkRange": "Schrift auf {min}–{max} pt verkleinert, damit es passt",
+    "printFitTooLong": "Auch bei {size} pt zu lang für eine Seite",
+    "printFitTooLongSome": "Einige sind auch bei {size} pt zu lang für eine Seite",
+    "printGo": "Drucken…",
     "infoWhere": "Wo diese Bibliothek liegt",
     "infoLibrary": "Bibliothek",
     "infoShared": "Geteilt",
@@ -17740,6 +17914,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "从空曲库开始",
     "storageStuckTitle": "此设备的存储没有响应",
     "storageStuckBody": "37 Player 正在等待此设备的存储，你的曲库保存在那里。这通常表示设备已满。请释放一些空间（iPad 上：设置 → 通用 → iPad 储存空间），然后点按“重试”。在曲库出现之前，不要导入或加入共享曲库。",
+    "playReadStuckBody": "无法读取“{name}”：曲库的存储在 {s} 秒内没有响应。没有任何改动，正在播放的内容会继续。请稍后再试。如果一再发生，设备可能已满；在没有播放时重新加载 37 Player 可能有帮助。",
     "storageStuckWhich": "正在打开的曲库：“{name}”。",
     "startStuckAppTitle": "37 Player 启动所需时间较长",
     "startStuckAppBody": "它正在等待桌面应用：{step}。存放您曲库的磁盘可能处于休眠、繁忙或未连接状态。“重试”会重新启动窗口。",
@@ -18107,6 +18282,23 @@ const STRINGS = {
     "printNeedsNewerApp": "打印需要更新版本的桌面应用：设置 → 关于 → 检查更新。",
     "printNeedsNewerMac": "桌面应用只能在 macOS 11 或更高版本上打印。",
     "printFailed": "未能开始打印：{msg}",
+    "printDlgTitleOne": "打印“{name}”",
+    "printDlgTitleMany": "打印“{name}”中的 {n} 个播放列表",
+    "printTextSize": "文字大小",
+    "printTextSizeMax": "最大文字大小",
+    "printFit": "每个播放列表缩到一页",
+    "printFitNote": "需要时缩小文字（从不放大），以适合 Letter 或 A4 纸。",
+    "printNumbers": "给各行编号",
+    "printWaves": "显示波形",
+    "printAlbum": "显示专辑",
+    "printPagesOne": "一页即可容纳",
+    "printPagesMany": "约 {n} 页",
+    "printPlaylistsPages": "{n} 个播放列表，约 {pages} 页",
+    "printFitShrunk": "文字已缩至 {size} pt 以容纳",
+    "printFitShrunkRange": "文字已缩至 {min}–{max} pt 以容纳",
+    "printFitTooLong": "即使 {size} pt 也无法容纳在一页内",
+    "printFitTooLongSome": "有些即使 {size} pt 也无法容纳在一页内",
+    "printGo": "打印…",
     "infoWhere": "此曲库所在位置",
     "infoLibrary": "曲库",
     "infoShared": "共享",
@@ -19973,6 +20165,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Bắt đầu trống",
     "storageStuckTitle": "Bộ nhớ của thiết bị này không phản hồi",
     "storageStuckBody": "37 Player đang chờ bộ nhớ của thiết bị này, nơi lưu thư viện của bạn. Điều này thường có nghĩa là thiết bị đã đầy. Hãy giải phóng bớt dung lượng (trên iPad: Cài đặt → Cài đặt chung → Dung lượng iPad), rồi chạm Thử lại. Đừng nhập tệp hay tham gia thư viện dùng chung cho đến khi thư viện của bạn hiện ra.",
+    "playReadStuckBody": "Không thể đọc “{name}”: bộ nhớ của thư viện không phản hồi trong {s} giây. Không có gì thay đổi, và những gì đang phát vẫn tiếp tục. Hãy thử lại sau giây lát. Nếu việc này cứ lặp lại, có thể thiết bị đã đầy; tải lại 37 Player khi không có gì đang phát có thể giúp ích.",
     "storageStuckWhich": "Thư viện đang được mở: “{name}”.",
     "startStuckAppTitle": "37 Player đang khởi động lâu",
     "startStuckAppBody": "Nó đang chờ ứng dụng máy tính: {step}. Một ổ đĩa chứa thư viện của bạn có thể đang ngủ, đang bận hoặc bị ngắt kết nối. “Thử lại” sẽ khởi động lại cửa sổ.",
@@ -20340,6 +20533,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Để in, cần phiên bản mới hơn của ứng dụng máy tính: Cài đặt → Giới thiệu → Kiểm tra cập nhật.",
     "printNeedsNewerMac": "Ứng dụng máy tính chỉ in được trên macOS 11 trở lên.",
     "printFailed": "Không bắt đầu in được: {msg}",
+    "printDlgTitleOne": "In “{name}”",
+    "printDlgTitleMany": "In {n} danh sách phát trong “{name}”",
+    "printTextSize": "Cỡ chữ",
+    "printTextSizeMax": "Cỡ chữ lớn nhất",
+    "printFit": "Thu mỗi danh sách phát vào một trang",
+    "printFitNote": "Thu nhỏ chữ khi cần, không bao giờ phóng to, để vừa giấy Letter hoặc A4.",
+    "printNumbers": "Đánh số các dòng",
+    "printWaves": "Hiện dạng sóng",
+    "printAlbum": "Hiện album",
+    "printPagesOne": "Vừa một trang",
+    "printPagesMany": "Khoảng {n} trang",
+    "printPlaylistsPages": "{n} danh sách phát, khoảng {pages} trang",
+    "printFitShrunk": "Chữ đã thu còn {size} pt cho vừa",
+    "printFitShrunkRange": "Chữ đã thu còn {min}–{max} pt cho vừa",
+    "printFitTooLong": "Quá dài cho một trang, kể cả ở {size} pt",
+    "printFitTooLongSome": "Một số quá dài cho một trang, kể cả ở {size} pt",
+    "printGo": "In…",
     "infoWhere": "Thư viện này nằm ở",
     "infoLibrary": "Thư viện",
     "infoShared": "Chia sẻ",
@@ -22206,6 +22416,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Κενή έναρξη",
     "storageStuckTitle": "Ο αποθηκευτικός χώρος της συσκευής δεν αποκρίνεται",
     "storageStuckBody": "Το 37 Player περιμένει τον αποθηκευτικό χώρο αυτής της συσκευής, όπου φυλάσσεται η βιβλιοθήκη σας. Συνήθως αυτό σημαίνει ότι η συσκευή είναι γεμάτη. Ελευθερώστε λίγο χώρο (σε iPad: Ρυθμίσεις → Γενικά → Αποθηκευτικός χώρος iPad) και πατήστε Δοκιμή ξανά. Μην κάνετε εισαγωγή ούτε σύνδεση σε κοινόχρηστη βιβλιοθήκη μέχρι να εμφανιστεί η βιβλιοθήκη σας.",
+    "playReadStuckBody": "Δεν ήταν δυνατή η ανάγνωση του «{name}»: ο αποθηκευτικός χώρος της βιβλιοθήκης δεν απάντησε μέσα σε {s} δευτερόλεπτα. Δεν άλλαξε τίποτα, και ό,τι παίζει συνεχίζει. Δοκιμάστε ξανά σε λίγο. Αν συνεχίσει να συμβαίνει, η συσκευή ίσως είναι γεμάτη· η επαναφόρτωση του 37 Player όταν δεν παίζει τίποτα μπορεί να βοηθήσει.",
     "storageStuckWhich": "Η βιβλιοθήκη που ανοίγει: «{name}».",
     "startStuckAppTitle": "Το 37 Player αργεί να ξεκινήσει",
     "startStuckAppBody": "Περιμένει την εφαρμογή υπολογιστή: {step}. Ένας δίσκος με τη βιβλιοθήκη σας ίσως είναι σε αναστολή, απασχολημένος ή αποσυνδεδεμένος. Το «Δοκιμή ξανά» ξεκινά ξανά το παράθυρο.",
@@ -22573,6 +22784,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Για εκτύπωση χρειάζεται νεότερη έκδοση της εφαρμογής υπολογιστή: Ρυθμίσεις → Σχετικά → Έλεγχος ενημερώσεων.",
     "printNeedsNewerMac": "Η εφαρμογή υπολογιστή μπορεί να εκτυπώσει μόνο σε macOS 11 ή νεότερο.",
     "printFailed": "Η εκτύπωση δεν ξεκίνησε: {msg}",
+    "printDlgTitleOne": "Εκτύπωση «{name}»",
+    "printDlgTitleMany": "Εκτύπωση {n} λιστών του «{name}»",
+    "printTextSize": "Μέγεθος κειμένου",
+    "printTextSizeMax": "Μέγιστο μέγεθος κειμένου",
+    "printFit": "Κάθε λίστα σε μία σελίδα",
+    "printFitNote": "Μικραίνει το κείμενο όπου χρειάζεται, ποτέ δεν το μεγαλώνει, ώστε να χωρά σε χαρτί Letter ή A4.",
+    "printNumbers": "Αρίθμηση γραμμών",
+    "printWaves": "Εμφάνιση κυματομορφών",
+    "printAlbum": "Εμφάνιση άλμπουμ",
+    "printPagesOne": "Χωρά σε μία σελίδα",
+    "printPagesMany": "Περίπου {n} σελίδες",
+    "printPlaylistsPages": "{n} λίστες, περίπου {pages} σελίδες",
+    "printFitShrunk": "Το κείμενο μίκρυνε στα {size} pt για να χωρέσει",
+    "printFitShrunkRange": "Το κείμενο μίκρυνε στα {min}–{max} pt για να χωρέσει",
+    "printFitTooLong": "Πολύ μεγάλη για μία σελίδα, ακόμη και στα {size} pt",
+    "printFitTooLongSome": "Κάποιες είναι πολύ μεγάλες για μία σελίδα, ακόμη και στα {size} pt",
+    "printGo": "Εκτύπωση…",
     "infoWhere": "Πού βρίσκεται αυτή η βιβλιοθήκη",
     "infoLibrary": "Βιβλιοθήκη",
     "infoShared": "Κοινόχρηστη",
@@ -24439,6 +24667,7 @@ const STRINGS = {
     "notLoadedEmptyYes": "Inizia vuota",
     "storageStuckTitle": "La memoria di questo dispositivo non risponde",
     "storageStuckBody": "37 Player sta aspettando la memoria di questo dispositivo, dove è conservata la tua libreria. Di solito significa che il dispositivo è pieno. Libera un po' di spazio (su un iPad: Impostazioni → Generali → Spazio iPad), poi tocca Riprova. Non importare e non unirti a una libreria condivisa finché la tua libreria non compare.",
+    "playReadStuckBody": "Impossibile leggere «{name}»: la memoria della libreria non ha risposto entro {s} secondi. Non è cambiato nulla, e ciò che sta suonando continua. Riprova tra un momento. Se continua a succedere, il dispositivo potrebbe essere pieno; ricaricare 37 Player quando non suona nulla può aiutare.",
     "storageStuckWhich": "La libreria che sta aprendo: “{name}”.",
     "startStuckAppTitle": "37 Player ci mette molto ad avviarsi",
     "startStuckAppBody": "Sta aspettando l'app desktop: {step}. Un disco con la tua libreria potrebbe essere in stop, occupato o scollegato. «Riprova» riavvia la finestra.",
@@ -24806,6 +25035,23 @@ const STRINGS = {
     "printNeedsNewerApp": "Per stampare serve una versione più recente dell'app per computer: Impostazioni → Informazioni → Controlla aggiornamenti.",
     "printNeedsNewerMac": "L'app per computer può stampare solo su macOS 11 o successivo.",
     "printFailed": "La stampa non è partita: {msg}",
+    "printDlgTitleOne": "Stampa «{name}»",
+    "printDlgTitleMany": "Stampa {n} playlist di «{name}»",
+    "printTextSize": "Dimensione del testo",
+    "printTextSizeMax": "Dimensione massima del testo",
+    "printFit": "Ogni playlist in una pagina",
+    "printFitNote": "Rimpicciolisce il testo dove serve, senza mai ingrandirlo, per stare su carta Letter o A4.",
+    "printNumbers": "Numera le righe",
+    "printWaves": "Mostra le forme d'onda",
+    "printAlbum": "Mostra gli album",
+    "printPagesOne": "Sta in una pagina",
+    "printPagesMany": "Circa {n} pagine",
+    "printPlaylistsPages": "{n} playlist, circa {pages} pagine",
+    "printFitShrunk": "Testo ridotto a {size} pt per starci",
+    "printFitShrunkRange": "Testo ridotto a {min}–{max} pt per starci",
+    "printFitTooLong": "Troppo lunga per una pagina, anche a {size} pt",
+    "printFitTooLongSome": "Alcune sono troppo lunghe per una pagina, anche a {size} pt",
+    "printGo": "Stampa…",
     "infoWhere": "Dove si trova questa libreria",
     "infoLibrary": "Libreria",
     "infoShared": "Condivisa",
@@ -25575,12 +25821,12 @@ async function loadState(){
   else setTimeout(()=>{ if(!lastSpareWriteAt && !libraryUnreadable) writeSpareLibrary({...libraryPartOf(root), modifiedAt: root.modifiedAt}, libraryRev); }, 20000);
 }
 function saveState(){
-  saveAsked.push(Date.now());
   if(!saveSlowTimer) saveSlowTimer = setInterval(saveSlowCheck, 5000);
+  saveAsked.push(Date.now()); saveAskedAwake.push(awakeNow());
   const run = ()=> doSaveState().finally(()=>{ saveStep = ""; });
   const p = saveChain.then(run, run);
   p.then(noteSaveWorked, noteSaveFailed);
-  const done = ()=>{ saveAsked.shift(); saveSlowCheck(); };
+  const done = ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); sharedRoundProgress(); };
   p.then(done, done);
   saveChain = p.catch(err=> console.error("Save failed:", err));
   return p;
@@ -25596,8 +25842,11 @@ function saveState(){
    "saving has taken 30 s so far (waiting on …)" and the top bar shows
    "Still saving" in amber, red at 2 minutes. It isn't given up: a write that
    may still land is never treated as failed. Closing asks first meanwhile
-   (closingWouldStop, beforeunload). When it's done the log says how long. */
+   (closingWouldStop, beforeunload). When it's done the log says how long.
+   Its 30 s and 2 minutes are time awake (awakeNow, 2.9.022): a save just
+   before a Mac slept wasn't 2 minutes old on waking. */
 const saveAsked = [];   // when each save not yet finished was asked for, oldest first
+const saveAskedAwake = []; // the same, as awakeNow() had it
 let saveStep = "";      // what the running save is doing (saveWaitingOn)
 let saveSlow = null;    // {since, level: 1 amber (30 s), 2 red (2 minutes)} while saving runs long
 let saveSlowTimer = null;
@@ -25613,7 +25862,7 @@ function saveWaitingOn(){
 }
 function saveSlowCheck(){
   if(!saveAsked.length){ clearInterval(saveSlowTimer); saveSlowTimer = null; }
-  const age = saveAsked.length ? Date.now() - saveAsked[0] : 0;
+  const age = saveAsked.length ? awakeNow() - saveAskedAwake[0] : 0;
   const level = age >= SAVE_VERY_SLOW_MS ? 2 : age >= SAVE_SLOW_MS ? 1 : 0;
   if(!level){
     if(saveSlow){ playLog("saving caught up, " + Math.round((Date.now() - saveSlow.since) / 1000) + " s after the save that ran long was asked for"); saveSlow = null; updateNotSavingIndicator(); }
@@ -28231,7 +28480,11 @@ function renderEditorFolderTree(containerEl, opts){
    — with the time still to come on the line after it. Silences count, as
    they have a set length. Printing a folder prints every playlist inside
    it, each on its own page. The browser's Print dialog prints it or saves
-   it as a PDF, on the paper size the printer is set to. */
+   it as a PDF, on the paper size the printer is set to.
+   The Print button opens 37 Player's own dialog first (openPrintDialog,
+   2.9.025; kr37 and kr62, 9 Dec 2026): the text size, fitting each
+   playlist on one page, row numbers, waveforms and albums, with a preview
+   of the first page. */
 function playlistsUnder(node, path, out){
   out = out || [];
   if(node.kind === "playlist") out.push({playlist: node, path});
@@ -28255,20 +28508,53 @@ function printPageCounterCss(){
   return t("printPageOf").split(/(\{page\}|\{pages\})/).filter(Boolean)
     .map(part=> part === "{page}" ? "counter(page)" : part === "{pages}" ? "counter(pages)" : q(part)).join(" ");
 }
-function printSheetHtml(entries){
+/* The Print dialog's choices, kept for the device (root.settings.printSheet,
+   saved when Print is pressed). The text size is the titles' and lengths';
+   everything else on the sheet is a fixed fraction of it (the sheet's
+   --fs), with a floor so small print stays readable. 15 pt is the size the
+   sheet always had. Waveforms follow the display setting until chosen here.
+   Row numbers are each item's place in the playlist, stops and silences
+   included: something to say aloud ("go to 12"), not the track's number in
+   its album (kr62, 9 Dec 2026). */
+const PRINT_SIZES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
+const PRINT_DEFAULT_SIZE = 15, PRINT_MIN_FIT_SIZE = 7;
+// The space a page leaves for the sheet, in CSS px: the smaller of Letter
+// and A4 (210 mm wide, 279.4 mm tall) less the sheet's @page margins (14 mm
+// at each side and the top, 16 mm at the bottom), so a sheet fitted to it
+// fits either paper. A fitted page is filled to 97% of it, for the
+// difference between laying out on screen and on paper.
+const PRINT_PX_PER_MM = 96 / 25.4;
+const PRINT_BOX_W = Math.floor((210 - 28) * PRINT_PX_PER_MM), PRINT_BOX_H = Math.floor((279.4 - 30) * PRINT_PX_PER_MM);
+const PRINT_FIT_SLACK = 0.97;
+const PRINT_MEASURE_MS = 5000; // a layout that never comes: print without fitting rather than wait
+function printOptions(){
+  const s = (root.settings && root.settings.printSheet) || {};
+  return {
+    size: PRINT_SIZES.includes(s.size) ? s.size : PRINT_DEFAULT_SIZE,
+    fit: s.fit === true,
+    numbers: s.numbers !== false,
+    waves: typeof s.waves === "boolean" ? s.waves : !!(root.settings && root.settings.showTrackWaveforms),
+    album: s.album !== false,
+  };
+}
+// The sheet as a page of its own. `sizes` (one per playlist, from
+// printFitSizesIn) gives each playlist the size that fits it on one page;
+// without it every playlist has the chosen size.
+function printSheetHtml(entries, opts, sizes){
   const esc = escapeHtmlText;
-  const withWaves = !!root.settings.showTrackWaveforms;
+  opts = opts || printOptions();
+  const num = n=> opts.numbers ? `<td class="num"><span>${n}</span></td>` : "";
   const sections = entries.map(({playlist, path}, idx)=>{
     const items = sortedItems(playlist);
     const lengthOf = it=> it.kind === "track" ? ((findLibraryTrack(it.refId) || {}).duration || 0) : it.kind === "silence" ? (it.seconds || 0) : 0;
     const total = items.reduce((n, it)=> n + lengthOf(it), 0);
     let elapsed = 0, toGoPending = false, rows = "";
     const nTracks = items.filter(it=> it.kind === "track").length, nStops = items.filter(it=> it.kind === "stop").length;
-    for(const it of items){
+    items.forEach((it, i)=>{
       if(it.kind === "stop"){
-        rows += `<tr class="stop"><td class="len write">____ ${esc(t("printMinutes"))}</td><td class="title"><span class="tag">${esc(t("printStop"))}</span> ${esc(it.name || "")}</td><td class="extra">${esc(t("printElapsed", {time: fmtTimeLong(elapsed)}))}</td></tr>`;
+        rows += `<tr class="stop">${num(i + 1)}<td class="len write">____ ${esc(t("printMinutes"))}</td><td class="title"><span class="tag">${esc(t("printStop"))}</span> ${esc(it.name || "")}</td><td class="extra">${esc(t("printElapsed", {time: fmtTimeLong(elapsed)}))}</td></tr>`;
         toGoPending = true;
-        continue;
+        return;
       }
       // Right after a stop: the time still to come, in bold. Elsewhere: time
       // played so far and still to come, small and gray, for reference.
@@ -28277,72 +28563,229 @@ function printSheetHtml(entries){
       toGoPending = false;
       if(it.kind === "silence"){
         const name = it.name || ""; // an unnamed silence is described by its length alone
-        rows += `<tr class="silence"><td class="len">${fmtTime(it.seconds || 0)}</td><td class="title"><span class="tag">${esc(t("printSilence"))}</span> ${esc(name)}</td><td class="extra">${extra}</td></tr>`;
+        rows += `<tr class="silence">${num(i + 1)}<td class="len">${fmtTime(it.seconds || 0)}</td><td class="title"><span class="tag">${esc(t("printSilence"))}</span> ${esc(name)}</td><td class="extra">${extra}</td></tr>`;
       } else {
         const tr = findLibraryTrack(it.refId);
         const title = tr ? tr.name : t("printMissingTrack");
-        const album = tr ? (tr.album || "") : "";
-        const wave = (tr && withWaves) ? printWaveformUrl(tr) : null;
-        rows += `<tr><td class="len">${tr ? fmtTime(tr.duration || 0) : ""}</td><td class="title">${wave ? `<img class="wave" src="${wave}" alt="">` : ""}<div class="txt">${esc(title)}${album ? `<div class="album">${esc(album)}</div>` : ""}</div></td><td class="extra">${extra}</td></tr>`;
+        const album = tr && opts.album ? (tr.album || "") : "";
+        const wave = (tr && opts.waves) ? printWaveformUrl(tr) : null;
+        rows += `<tr>${num(i + 1)}<td class="len">${tr ? fmtTime(tr.duration || 0) : ""}</td><td class="title">${wave ? `<img class="wave" src="${wave}" alt="">` : ""}<div class="txt">${esc(title)}${album ? `<div class="album">${esc(album)}</div>` : ""}</div></td><td class="extra">${extra}</td></tr>`;
       }
       elapsed += lengthOf(it);
-    }
-    return `<section${idx ? ' class="newpage"' : ""}>
+    });
+    const fs = sizes && sizes[idx] ? sizes[idx] : opts.size;
+    return `<section class="sheet${idx ? " newpage" : ""}" style="--fs: ${fs}pt">
       ${path.length ? `<div class="path">${esc(path.join(" › "))}</div>` : ""}
       <h1>${esc(playlist.name)}</h1>
       <div class="summary">${esc(t("printSummary", {tracks: nTracks, stops: nStops}))}</div>
       <table>
-        <thead><tr><th class="len">${esc(t("printLength"))}</th><th></th><th></th></tr></thead>
-        <tbody>${rows}<tr class="totalrow"><td class="len">${fmtTimeLong(total)}</td><td class="title">${esc(t("printTotal"))}</td><td></td></tr></tbody>
+        <thead><tr>${opts.numbers ? '<th></th>' : ""}<th class="len">${esc(t("printLength"))}</th><th></th><th></th></tr></thead>
+        <tbody>${rows}<tr class="totalrow">${num("")}<td class="len">${fmtTimeLong(total)}</td><td class="title">${esc(t("printTotal"))}</td><td></td></tr></tbody>
       </table>
       <div class="printed">${esc(t("printPrinted", {date: new Date().toLocaleDateString()}))}</div>
     </section>`;
   }).join("");
+  // A size on the sheet: k fifteenths of the text size (15 pt being the
+  // size these were first set at), and never below `min` points.
+  const z = (k, min)=> min ? `max(${min}pt, calc(var(--fs) * ${k} / 15))` : `calc(var(--fs) * ${k} / 15)`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(entries.length === 1 ? entries[0].playlist.name : "37 Player")}</title><style>
     @page { margin: 14mm 14mm 16mm;
       @bottom-center { content: ${printPageCounterCss()}; font-family: system-ui, sans-serif; font-size: 9pt; color: #555; } }
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: #000; margin: 0; }
+    section.sheet { --fs: ${PRINT_DEFAULT_SIZE}pt; }
     section.newpage { break-before: page; }
-    .path { font-size: 10pt; color: #555; }
-    h1 { font-size: 20pt; margin: 2pt 0 2pt; }
-    .summary { font-size: 10pt; color: #444; margin-bottom: 10pt; }
+    .path { font-size: ${z(10, 6)}; color: #555; }
+    h1 { font-size: ${z(20)}; margin: 2pt 0 2pt; }
+    .summary { font-size: ${z(10, 6)}; color: #444; margin-bottom: ${z(10)}; }
     table { width: 100%; border-collapse: collapse; }
-    th { font-size: 9pt; font-weight: 600; color: #555; text-align: left; border-bottom: 1.5pt solid #000; padding: 2pt 4pt; }
-    td { padding: 5pt 4pt; border-bottom: 0.5pt solid #bbb; vertical-align: top; }
+    th { font-size: ${z(9, 6)}; font-weight: 600; color: #555; text-align: left; border-bottom: 1.5pt solid #000; padding: 2pt 4pt; }
+    td { padding: ${z(5)} 4pt; border-bottom: 0.5pt solid #bbb; vertical-align: top; }
     tr { break-inside: avoid; }
-    td.title { font-size: 15pt; line-height: 1.2; position: relative; }
+    td.title { font-size: var(--fs); line-height: 1.2; position: relative; }
     td.title .wave { position: absolute; left: 4pt; right: 4pt; bottom: 2pt; width: calc(100% - 8pt); height: 70%; object-fit: fill; z-index: 0; }
     td.title .txt { position: relative; z-index: 1; }
-    .album { font-size: 9pt; color: #555; margin-top: 1pt; }
-    .len { font-size: 15pt; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; padding-right: 14pt; }
-    th.len { font-size: 9pt; text-align: right; }
-    td.extra { font-size: 11pt; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; padding-left: 14pt; font-weight: 600; }
-    td.extra .faint { font-size: 8.5pt; font-weight: 400; color: #8a8a8a; }
+    .album { font-size: ${z(9, 5)}; color: #555; margin-top: 1pt; }
+    .len { font-size: var(--fs); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; padding-right: ${z(14)}; }
+    th.len { font-size: ${z(9, 6)}; text-align: right; }
+    /* The row's place in the playlist: small, blue (gray on a black and
+       white printer), at the far left (kr62, 9 Dec 2026).
+       The cell has the title's size and line height, the number a smaller
+       span in it, so the number sits on the title's baseline (a cell
+       aligned by baseline did on screen, not in Chrome's PDF). */
+    td.num { font-size: var(--fs); line-height: 1.2; text-align: right; white-space: nowrap; width: 1%; padding-right: 0; }
+    td.num span { font-size: ${z(9, 5)}; color: #2f62a8; font-variant-numeric: tabular-nums; font-weight: 400; font-style: normal; }
+    td.extra { font-size: ${z(11, 5)}; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; padding-left: ${z(14)}; font-weight: 600; }
+    td.extra .faint { font-size: ${z(8.5, 5)}; font-weight: 400; color: #8a8a8a; }
     tr.stop td { border-top: 2pt solid #000; border-bottom: 2pt solid #000; font-weight: 700; }
-    tr.stop td.write { font-size: 12pt; font-weight: 400; color: #444; }
+    tr.stop td.write { font-size: ${z(12)}; font-weight: 400; color: #444; }
     tr.silence td { font-style: italic; color: #333; border-bottom-style: dotted; }
-    .tag { font-size: 9pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-style: normal; margin-right: 4pt; }
+    .tag { font-size: ${z(9, 6)}; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-style: normal; margin-right: 4pt; }
     /* An ordinary last row, not a table footer — browsers repeat a footer
        at the bottom of every page, which looks like the playlist ends there. */
     tr.totalrow td { border-top: 1.5pt solid #000; border-bottom: none; font-weight: 700; }
     tr.totalrow { break-before: avoid; page-break-before: avoid; }
-    .printed { font-size: 8pt; color: #777; margin-top: 8pt; }
+    .printed { font-size: ${z(8, 6)}; color: #777; margin-top: 8pt; }
   </style></head><body>${sections}</body></html>`;
 }
-function printPlaylistSheets(node){
+/* Fitting each playlist on one page: in a page as wide as the space the
+   paper leaves (PRINT_BOX_W), each playlist's text is made smaller, never
+   larger than the size chosen, until its height fits (PRINT_BOX_H); none
+   goes below PRINT_MIN_FIT_SIZE, so a long playlist still runs on. The
+   same layout gives the dialog its page count. */
+function printFitSizesIn(doc, opts){
+  const st = doc.createElement("style");
+  st.textContent = "html, body { overflow: hidden !important; }"; // no scroll bar taking width
+  doc.head.appendChild(st);
+  const target = PRINT_BOX_H * PRINT_FIT_SLACK;
+  const secs = [...doc.querySelectorAll("section.sheet")];
+  const used = secs.map(sec=>{
+    const at = fs=>{ sec.style.setProperty("--fs", fs + "pt"); return sec.getBoundingClientRect().height; };
+    if(!opts.fit || at(opts.size) <= target){ at(opts.size); return opts.size; }
+    let lo = PRINT_MIN_FIT_SIZE, hi = opts.size;
+    if(at(lo) > target) return lo;
+    for(let i = 0; i < 10; i++){ const mid = (lo + hi) / 2; if(at(mid) <= target) lo = mid; else hi = mid; }
+    const fs = Math.floor(lo * 4) / 4; // a quarter point: a size that's easy to read off
+    at(fs);
+    return fs;
+  });
+  const heights = secs.map(sec=> sec.getBoundingClientRect().height);
+  return {sizes: opts.fit ? used : null, used, pages: heights.map(h=> Math.max(1, Math.ceil(h / target)))};
+}
+// Lays the sheet out in `frame` (the dialog's preview) or a hidden frame of
+// its own, and fits it (above). Answers null figures if the layout never
+// comes (PRINT_MEASURE_MS): then the sheet prints at the chosen size.
+function printMeasure(entries, opts, frame){
+  return new Promise(resolve=>{
+    const own = !frame;
+    if(own){
+      frame = document.createElement("iframe");
+      frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
+      frame.style.cssText = `position:fixed; left:-20000px; top:0; width:${PRINT_BOX_W}px; height:${PRINT_BOX_H}px; border:0; visibility:hidden;`;
+      document.body.appendChild(frame);
+    }
+    let done = false;
+    const finish = r=>{
+      if(done) return; done = true;
+      clearTimeout(timer); frame.removeEventListener("load", loaded);
+      if(own) frame.remove();
+      resolve(r);
+    };
+    const loaded = ()=>{ try{ finish(printFitSizesIn(frame.contentDocument, opts)); }catch(err){ console.error(err); finish({sizes: null, used: null, pages: null}); } };
+    const timer = setTimeout(()=> finish({sizes: null, used: null, pages: null}), PRINT_MEASURE_MS);
+    frame.addEventListener("load", loaded);
+    frame.srcdoc = printSheetHtml(entries, opts, null);
+  });
+}
+// What the dialog says under the preview: how many pages, and with Fit on,
+// the size it came to.
+function printPagesText(entries, opts, m){
+  if(!m || !m.pages) return "";
+  const total = m.pages.reduce((a, b)=> a + b, 0);
+  const lines = [entries.length > 1 ? t("printPlaylistsPages", {n: entries.length, pages: total})
+    : total === 1 ? t("printPagesOne") : t("printPagesMany", {n: total})];
+  if(opts.fit && m.used){
+    const shrunk = m.used.filter(fs=> fs < opts.size);
+    const tooLong = m.pages.some(p=> p > 1);
+    if(tooLong) lines.push(entries.length > 1 ? t("printFitTooLongSome", {size: PRINT_MIN_FIT_SIZE}) : t("printFitTooLong", {size: PRINT_MIN_FIT_SIZE}));
+    else if(shrunk.length){
+      const lo = Math.min(...m.used), hi = Math.max(...m.used);
+      lines.push(lo === hi ? t("printFitShrunk", {size: lo}) : t("printFitShrunkRange", {min: lo, max: hi}));
+    }
+  }
+  return lines.join("\n");
+}
+// The name a PDF is offered under: the playlist's (or the folder's) rather
+// than the window's "Library · 37 Player" (kr37, 9 Dec 2026). Browsers
+// name the PDF after the page's title, the top page's even when a frame
+// prints, so the title is the playlist's while printing, and back
+// afterwards (unless something else has set it meanwhile).
+function printUseTitle(name){
+  const before = document.title;
+  if(!name) return ()=>{};
+  document.title = name;
+  let back = false;
+  return ()=>{ if(back) return; back = true; if(document.title === name) document.title = before; };
+}
+const PRINT_PREVIEW_W = 250; // px: the paper's width in the dialog
+function openPrintDialog(node){
   const entries = playlistsUnder(node, [], []);
   if(!entries.length){ alert(t("printNothing")); return; }
+  const esc = escapeHtmlText, o = printOptions();
+  const scale = PRINT_PREVIEW_W / (210 * PRINT_PX_PER_MM);
+  const paperH = Math.round(279.4 * PRINT_PX_PER_MM * scale), inset = Math.round(14 * PRINT_PX_PER_MM * scale);
+  const sw = (id, key, on)=> `<div class="print-opt"><label class="switch"><input type="checkbox" id="${id}"${on ? " checked" : ""}><span class="track"></span></label><label for="${id}">${esc(t(key))}</label></div>`;
+  openModal(`
+    <h3>${esc(entries.length === 1 ? t("printDlgTitleOne", {name: entries[0].playlist.name}) : t("printDlgTitleMany", {n: entries.length, name: node.name}))}</h3>
+    <div class="print-dlg-body">
+      <div class="print-dlg-opts">
+        <label for="printSize" id="printSizeLabel"></label>
+        <select id="printSize" class="lang-select">${PRINT_SIZES.map(n=> `<option value="${n}"${n === o.size ? " selected" : ""}>${n} pt</option>`).join("")}</select>
+        ${sw("printFit", "printFit", o.fit)}
+        <p class="settings-note print-fit-note">${esc(t("printFitNote"))}</p>
+        ${sw("printNumbers", "printNumbers", o.numbers)}
+        ${sw("printWaves", "printWaves", o.waves)}
+        ${sw("printAlbum", "printAlbum", o.album)}
+      </div>
+      <div class="print-dlg-preview">
+        <div class="print-paper" style="width:${PRINT_PREVIEW_W}px; height:${paperH}px;">
+          <iframe id="printPreview" tabindex="-1" aria-hidden="true" style="left:${inset}px; top:${inset}px; width:${PRINT_BOX_W}px; height:${PRINT_BOX_H}px; transform:scale(${scale});"></iframe>
+        </div>
+        <div class="settings-note print-pages" id="printPages"></div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" data-close>${t("cancel")}</button>
+      <button class="btn primary" id="printGo">${esc(t("printGo"))}</button>
+    </div>`, "wide print-dlg");
+  const $ = id=> document.getElementById(id);
+  const frame = $("printPreview");
+  const read = ()=> ({size: Number($("printSize").value) || PRINT_DEFAULT_SIZE, fit: $("printFit").checked,
+    numbers: $("printNumbers").checked, waves: $("printWaves").checked, album: $("printAlbum").checked});
+  // Each change lays the preview out again; only the latest layout's sizes
+  // are used, and Print pressed before it comes fits the sheet itself.
+  let asked = 0, measured = 0, sizes = null;
+  const refresh = async ()=>{
+    const opts = read(), mine = ++asked;
+    $("printSizeLabel").textContent = t(opts.fit ? "printTextSizeMax" : "printTextSize");
+    const m = await printMeasure(entries, opts, frame);
+    if(mine !== asked || !$("printPreview")) return;
+    sizes = m.sizes; measured = mine;
+    $("printPages").textContent = printPagesText(entries, opts, m);
+  };
+  ["printSize", "printFit", "printNumbers", "printWaves", "printAlbum"].forEach(id=> $(id).addEventListener("change", refresh));
+  $("printGo").addEventListener("click", ()=>{
+    const opts = read();
+    root.settings.printSheet = opts;
+    saveState();
+    const fitted = measured === asked ? sizes : null;
+    closeModal(); // the dialog closes first, then the work
+    printPlaylistSheets(node, {opts, sizes: fitted});
+  });
+  refresh();
+}
+// Prints with the choices given (the dialog's), else the ones kept.
+async function printPlaylistSheets(node, given){
+  const entries = playlistsUnder(node, [], []);
+  if(!entries.length){ alert(t("printNothing")); return; }
+  const opts = (given && given.opts) || printOptions();
+  let sizes = given && given.sizes;
+  if(opts.fit && !sizes) sizes = (await printMeasure(entries, opts)).sizes;
+  const html = printSheetHtml(entries, opts, sizes);
+  const titleBack = printUseTitle(entries.length === 1 ? entries[0].playlist.name : node.name);
   // The desktop app prints from the window itself (printSheetsInWindow).
-  if(IN_DESKTOP_APP){ printSheetsInWindow(printSheetHtml(entries)); return; }
+  if(IN_DESKTOP_APP){ printSheetsInWindow(html, titleBack); return; }
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.style.cssText = "position:fixed; right:0; bottom:0; width:0; height:0; border:0; visibility:hidden;";
-  frame.srcdoc = printSheetHtml(entries);
+  frame.srcdoc = html;
   const rows = entries.reduce((n, e)=> n + sortedItems(e.playlist).length, 0);
   frame.onload = ()=>{
     const w = frame.contentWindow;
-    w.addEventListener("afterprint", ()=>{ printDialogEnded(); setTimeout(()=> frame.remove(), 500); });
-    setTimeout(()=> frame.remove(), 10*60*1000); // in case afterprint never comes
+    // The title goes back when the dialog is done with it: afterprint
+    // (Safari's print() returns at once, its dialog reading the title
+    // later), or with the frame, at the latest.
+    w.addEventListener("afterprint", ()=>{ printDialogEnded(); titleBack(); setTimeout(()=> frame.remove(), 500); });
+    setTimeout(()=>{ titleBack(); frame.remove(); }, 10*60*1000); // in case afterprint never comes
     w.focus();
     printDialogOpened(entries.length, rows);
     w.print();
@@ -28391,9 +28834,10 @@ function printDialogEnded(){
    lays the pages out again when its settings change, so it mustn't go when
    printing seems to have ended. */
 const PRINT_HOST_ID = "p37PrintHost", PRINT_STYLE_ID = "p37PrintStyle";
-function printSheetsInWindow(html){
+function printSheetsInWindow(html, titleBack){
+  titleBack = titleBack || (()=>{});
   const mac = desktopShell && desktopShell.system ? /macOS (\d+)/.exec(desktopShell.system) : null;
-  if(mac && Number(mac[1]) < 11){ alert(t("printNeedsNewerMac")); return; }
+  if(mac && Number(mac[1]) < 11){ titleBack(); alert(t("printNeedsNewerMac")); return; }
   const doc = new DOMParser().parseFromString(html, "text/html");
   let css = Array.from(doc.querySelectorAll("style")).map(s=> s.textContent).join("\n"), pageCss = "";
   const at = css.indexOf("@page");
@@ -28427,8 +28871,14 @@ function printSheetsInWindow(html){
   document.body.appendChild(host);
   let asked;
   try{ asked = window.print(); }catch(err){ asked = Promise.reject(err); }
+  // The window's title (the PDF's name) goes back after printing, or at the
+  // latest in 10 minutes: whether the print panel reads it, and when, is
+  // the system's business.
+  window.addEventListener("afterprint", titleBack, {once: true});
+  setTimeout(titleBack, 10*60*1000);
   // Tauri's print() on the Mac answers with a promise; elsewhere it's the engine's own.
   if(asked && typeof asked.then === "function") asked.catch(err=>{
+    titleBack();
     const msg = String((err && err.message) || err || "");
     playLog("print: " + (msg || "refused"));
     alert(/not allowed|permission/i.test(msg) ? t("printNeedsNewerApp") : t("printFailed", {msg}));
@@ -28460,7 +28910,7 @@ function renderEditorFolderNode(folder, siblings, depth, opts){
       <button class="row-icon-btn danger" data-act="delete">✕</button>
     </span>`;
   head.querySelector(".fname").textContent = folder.name;
-  head.querySelector('[data-act="print"]').addEventListener("click",(e)=>{ e.stopPropagation(); printPlaylistSheets(folder); });
+  head.querySelector('[data-act="print"]').addEventListener("click",(e)=>{ e.stopPropagation(); openPrintDialog(folder); });
   head.addEventListener("click",(e)=>{
     if(e.target.closest("[data-act]")) return;
     if(isOpen) opts.openSet.delete(folder.id); else opts.openSet.add(folder.id);
@@ -28526,7 +28976,7 @@ function renderEditorPlaylistNode(pl, siblings, depth, opts){
   row.querySelector('[data-act="rename"]').addEventListener("click",(e)=>{
     e.stopPropagation(); openPlaylistDetails(pl);
   });
-  row.querySelector('[data-act="print"]').addEventListener("click",(e)=>{ e.stopPropagation(); printPlaylistSheets(pl); });
+  row.querySelector('[data-act="print"]').addEventListener("click",(e)=>{ e.stopPropagation(); openPrintDialog(pl); });
   row.querySelector('[data-act="dup"]').addEventListener("click",(e)=>{
     e.stopPropagation();
     const clone = { id:uid(), kind:"playlist", name: pl.name+" copy", order: pl.order + 0.5, // just below the original; renumbered below
@@ -30947,7 +31397,7 @@ async function snapshotLegacyTagTracks(){
     }
     if(changed) await saveState();
   };
-  try{ if(navigator.locks) await navigator.locks.request(libScoped("37player-tagsnapshot"), run); else await run(); }
+  try{ await lockWait(libScoped("37player-tagsnapshot"), run, "a snapshot of tags"); }
   catch(err){ console.warn("Couldn't record the library's tag values:", err); }
 }
 // The same file with its tags brought in line with the library (see the
@@ -31391,7 +31841,7 @@ async function repairDamagedMp4Library(){
 function scheduleMp4Repair(){
   setTimeout(()=>{
     const run = ()=> repairDamagedMp4Library().catch(err=> console.warn("M4A repair pass failed:", err));
-    if(navigator.locks) navigator.locks.request(libScoped("37player-mp4repair"), run); else run();
+    lockWait(libScoped("37player-mp4repair"), run, "repairing an M4A");
   }, 4000);
 }
 
@@ -32081,7 +32531,7 @@ async function converterStored(){
 }
 // Fetches with progress (onProgress(bytesSoFar, total or 0)).
 async function fetchWithProgress(url, onProgress){
-  const r = await fetch(url, {cache: "no-cache"});
+  const r = await fetchLimited(url, {cache: "no-cache"});
   if(!r.ok) throw new Error(url.split("/").pop() + ": " + r.status);
   const total = +(r.headers.get("content-length") || 0);
   if(!r.body || !r.body.getReader){ const b = await r.blob(); if(onProgress) onProgress(b.size, total); return b; }
@@ -32102,7 +32552,7 @@ async function downloadConverter(onProgress){
   const magic = new Uint8Array(await wasm.slice(0, 4).arrayBuffer());
   if(!(magic[0] === 0 && magic[1] === 0x61 && magic[2] === 0x73 && magic[3] === 0x6D)) throw new Error("ffmpeg-core.wasm isn't a WebAssembly file");
   let version = "";
-  try{ const r = await fetch(base + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
+  try{ const r = await fetchLimited(base + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
   const rec = {key: "converter", version, js: new Blob([js], {type: "text/javascript"}), wasm: new Blob([wasm], {type: "application/wasm"}), size: js.size + wasm.size, at: Date.now()};
   await mainStatePut(rec);
   converterRecCache = rec;
@@ -32228,12 +32678,14 @@ let converterWorker = null, converterUrls = [], converterPending = null, convert
    (its progress included) counts, and a question other than loading it that
    hears nothing for CONVERTER_SILENT_MS is given up: the worker is stopped
    and the question fails with `stalled`. A very slow machine converting a
-   huge file still reports progress, so it isn't cut off. */
+   huge file still reports progress, so it isn't cut off. Its silence is
+   time awake (awakeNow, 2.9.022): a Mac asleep in the middle of a
+   conversion no longer finds it "stopped answering" on waking. */
 const CONVERTER_SILENT_MS = window.__converterSilentMs || 120000;
 let converterHeardAt = 0, converterWatchTimer = null;
 function converterWatch(){
   const p = converterPending;
-  if(!p || !p.watched || Date.now() - converterHeardAt < CONVERTER_SILENT_MS) return;
+  if(!p || !p.watched || awakeNow() - converterHeardAt < CONVERTER_SILENT_MS) return;
   converterPending = null;
   converterStop();
   const e = new Error("the converter stopped answering (" + Math.round(CONVERTER_SILENT_MS / 1000) + " s without a word)"); e.stalled = true;
@@ -32248,7 +32700,7 @@ async function converterStart(){
   converterUrls = [workerUrl, jsUrl, wasmUrl];
   converterWorker = new Worker(workerUrl);
   converterWorker.onmessage = ({data})=>{
-    converterHeardAt = Date.now();
+    converterHeardAt = awakeNow();
     if(data.type === "progress"){ if(converterOnTime) converterOnTime(data.time / 1e6); return; }
     const p = converterPending; converterPending = null;
     if(!p) return;
@@ -32273,7 +32725,7 @@ let converterRefetched = false;
 function converterAsk(msg){
   return new Promise((resolve, reject)=>{
     converterPending = {resolve, reject, watched: msg.type !== "load"};
-    converterHeardAt = Date.now();
+    converterHeardAt = awakeNow();
     if(!converterWatchTimer) converterWatchTimer = setInterval(converterWatch, Math.min(5000, CONVERTER_SILENT_MS / 4));
     converterWorker.postMessage(msg);
   });
@@ -32447,7 +32899,7 @@ async function extractAudioFromVideo(file){
     if(file.webkitRelativePath) Object.defineProperty(out, "webkitRelativePath", {value: file.webkitRelativePath.replace(/[^\/]*$/, out.name)});
     return out;
   };
-  return navigator.locks ? navigator.locks.request("37player-convert", run) : run();
+  return lockWait("37player-convert", run, "converting a file being imported");
 }
 // "N video files found: take their audio as tracks?" — then each one's sound
 // is imported like an audio file (into the playlist, when there is one).
@@ -32701,7 +33153,7 @@ async function runConvertQueue(){
       renderCleanupConvert(); // just that section: the rest of Library cleanup isn't redrawn
     }
   };
-  try{ if(navigator.locks) await navigator.locks.request("37player-convert", run); else await run(); }
+  try{ await lockWait("37player-convert", run, "converting tracks"); }
   finally{
     convertRunning = false;
     converterStop(); // frees its memory; it starts again in about a second when next needed
@@ -32783,7 +33235,7 @@ function ensureConverter(){
         if(typeof WebAssembly === "undefined") return null; // a browser too old to run it
         return await downloadConverter();
       };
-      return navigator.locks ? await navigator.locks.request("37player-converter-fetch", run) : await run();
+      return await lockWait("37player-converter-fetch", run, "fetching the converter");
     }catch(err){ console.warn("Couldn't fetch the converter:", err); return null; }
     finally{ converterFetching = null; }
   })();
@@ -33434,7 +33886,7 @@ async function splitViaConverter(sourceTrack, blob, fmt, segs, ids, mode, step, 
     }
     return made;
   };
-  try{ return navigator.locks ? await navigator.locks.request("37player-convert", run) : await run(); }
+  try{ return await lockWait("37player-convert", run, "the converter"); }
   finally{ if(!convertRunning) converterStop(); }
 }
 // Decoded whole and written as WAV: the last resort (no converter here,
@@ -36680,7 +37132,7 @@ async function analyzeWithConverter(blob){
   };
   const began = performance.now();
   try{
-    const r = navigator.locks ? await navigator.locks.request("37player-convert", run) : await run();
+    const r = await lockWait("37player-convert", run, "the converter");
     if(typeof sharedLog === "function") sharedLog("waveform and loudness of a " + fmtTime(r.duration) + " recording, through the converter, took " + ((performance.now() - began) / 1000).toFixed(0) + " s");
     return r;
   }catch(err){ console.warn("The converter couldn't measure it:", err); return null; }
@@ -37930,7 +38382,7 @@ function convertShouldWait(){ return standardizeOnlyWhenIdle() && anyWindowPlayi
 // whichever window asks first; the others simply skip that round.
 async function runStandardizeStep(){
   if(!navigator.locks) return runStandardizeStepHere();
-  return navigator.locks.request(libScoped("37player-standardize"), {ifAvailable:true}, async (lock)=>{ if(lock) await runStandardizeStepHere(); });
+  return navigator.locks.request(libScoped("37player-standardize"), {ifAvailable:true}, async (lock)=>{ if(lock) await lockHeld(libScoped("37player-standardize"), "a track's waveform or loudness", runStandardizeStepHere); });
 }
 async function runStandardizeStepHere(){
   // Never run in a background/hidden tab — standardization isn't time-critical,
@@ -40947,6 +41399,32 @@ function drawStartWave(canvas, peaks, ratio){
   ctx.globalAlpha = 1; ctx.fillStyle = amber;
   ctx.fillRect(Math.max(0, Math.round(ratio * w) - 1.5 * dpr), 0, 3 * dpr, h);
 }
+/* ---- Play's read has a limit (2.9.023; the timing audit's fix 11,
+   finding 2.10) ----
+   A row pressed, Next, or a track's end reads the recording's record and
+   its first byte (and an MP3's turned-up copy) before the player gets it,
+   with no limit: storage that never answered held the press for good, with
+   nothing said ("ready ahead" covers a track's end, not a press). Now that
+   read has PLAY_READ_MS (10 s); past it nothing changes (whatever plays
+   carries on: the read comes before anything is stopped), the playback log
+   says so, and a dialog says the library's storage didn't answer. A read
+   that answers later is dropped: it can't start the track minutes on. Only
+   the main player (kr37, 9 Dec 2026: "only the player on Playing deserves
+   the highest respect"); the previews are as they were. */
+const PLAY_READ_MS = window.__playReadMs || 10000;
+const PLAY_READ_LATE = {late: true};
+function playReadWithin(p, ms){
+  let timer = null;
+  return Promise.race([p, new Promise(r=>{ timer = setTimeout(()=> r(PLAY_READ_LATE), ms); })]).finally(()=> clearTimeout(timer));
+}
+function playReadLate(id){
+  const tr = findLibraryTrack(id), name = tr ? tr.name : "?";
+  endPlayBridge("storage not answering");
+  playLog("“" + name + "”: the library's storage didn't answer within " + Math.round(PLAY_READ_MS / 1000) + " s; not started" + (currentItemId && !audioEl.paused ? " (what plays carries on)" : "") + "; under way: " + pageBusyWhat());
+  if(document.getElementById("audioMissingBody")) closeModal(); // one dialog, however many presses
+  openModal(`<h3>${escapeHtmlText(t("storageStuckTitle"))}</h3><p id="audioMissingBody"></p><div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`);
+  document.getElementById("audioMissingBody").textContent = t("playReadStuckBody", {name, s: Math.round(PLAY_READ_MS / 1000)});
+}
 // Shared by playItem and queueItem below — stops whatever was going on and
 // loads the new item as current (waveform displayed, ready at 0:00),
 // optionally also starting it. Silences and stops always fully activate
@@ -40976,26 +41454,36 @@ async function activateItem(itemId, autoplay){
     const cant = trackCantPlay(item.refId);
     if(cant){ endPlayBridge("can't be played"); showCantPlay(item.refId, cant); return; }
     // On its way from the shared library (2.8.019): see queueComing.
-    if(await sharedTrackComing(item.refId)){
-      if(seq !== activateSeq) return;
+    const coming = await playReadWithin(sharedTrackComing(item.refId), PLAY_READ_MS);
+    if(seq !== activateSeq) return;
+    if(coming === PLAY_READ_LATE){ playReadLate(item.refId); return; }
+    if(coming){
       queueComing(itemId, item.refId);
       if(!autoplay){ sharedFetchFile(sharedConfig(), "audio", item.refId, {now: true}).catch(()=>{}); renderPlayer(); return; } // queued: Play waits for it
       const name = (findLibraryTrack(item.refId) || {}).name || "?", t0 = Date.now();
       playLog("“" + name + "” isn't here yet: fetched first, and it starts if it comes within " + Math.round(PRESS_WAIT_MS / 1000) + " s");
       renderPlayer();
-      const came = await sharedEnsureAudioWithin(item.refId, PRESS_WAIT_MS);
+      const came = await playReadWithin(sharedEnsureAudioWithin(item.refId, PRESS_WAIT_MS), PRESS_WAIT_MS + PLAY_READ_MS);
       if(seq !== activateSeq) return;
+      if(came === PLAY_READ_LATE){ playReadLate(item.refId); return; }
       if(came !== "here"){ endPlayBridge("audio not here"); showAudioMissing(item.refId, came); return; }
       playLog("“" + name + "” came in " + ((Date.now() - t0) / 1000).toFixed(1) + " s");
     }
-    const got = await sharedEnsureAudioWithin(item.refId, 3000);
+    // The recording read (its record, its first byte, an MP3's turned-up
+    // copy): within PLAY_READ_MS in all (2.9.023, below).
+    const read = await playReadWithin((async ()=>{
+      const got = await sharedEnsureAudioWithin(item.refId, 3000);
+      if(got !== "here" || seq !== activateSeq) return {got};
+      const u = await getPlayableAudioUrl(item.refId);
+      if(!u || seq !== activateSeq) return {got, url: u};
+      return {got, url: u, src: await playerSourceFor(item.refId, u)}; // an MP3 turned up in a copy (2.7.040)
+    })(), PLAY_READ_MS);
     if(seq !== activateSeq) return;
-    if(got !== "here"){ endPlayBridge("audio not here"); showAudioMissing(item.refId, got); return; }
-    url = await getPlayableAudioUrl(item.refId);
-    if(seq !== activateSeq) return;
+    if(read === PLAY_READ_LATE){ playReadLate(item.refId); return; }
+    if(read.got !== "here"){ endPlayBridge("audio not here"); showAudioMissing(item.refId, read.got); return; }
+    url = read.url;
     if(!url){ endPlayBridge("audio missing"); showAudioMissing(item.refId); return; }
-    src = await playerSourceFor(item.refId, url); // an MP3 turned up in a copy (2.7.040)
-    if(seq !== activateSeq) return;
+    src = read.src;
   }
   // (How the recording reaches the player, for the Linux app's troubles: never the address itself, which holds a secret.)
   const reach = !url ? "" : isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""; // (Windows: http://p37lib.localhost/, 2.7.014)
@@ -42329,7 +42817,7 @@ async function setupLocallyWithDirectoryPicker(){
   try{
     // Just the app file: a local copy needs nothing else (a service worker
     // can't run from a file, so sw.js would only be clutter).
-    const htmlRes = await fetch(ownAppUrl(), {cache:"no-store"});
+    const htmlRes = await fetchLimited(ownAppUrl(), {cache:"no-store"});
     if(!htmlRes.ok) throw new Error("Could not fetch the app's own file");
     await writeFileTo(dirHandle, APP_FILE_NAME, await htmlRes.blob());
 
@@ -42368,7 +42856,7 @@ async function setupLocallyWithDirectoryPicker(){
 }
 async function setupLocallyWithDownloads(){
   try{
-    const htmlRes = await fetch(ownAppUrl(), {cache:"no-store"});
+    const htmlRes = await fetchLimited(ownAppUrl(), {cache:"no-store"});
     if(!htmlRes.ok) throw new Error("Could not fetch the app's own file");
     downloadBlob(await htmlRes.blob(), APP_FILE_NAME);
   }catch(err){
@@ -42545,7 +43033,7 @@ async function updateSiteNow(){
       ch.port1.onmessage = ()=>{ clearTimeout(timer); resolve(); };
       try{ c.postMessage({type: "37-fetch-now"}, [ch.port2]); }catch(err){ clearTimeout(timer); resolve(); }
     });
-  } else { try{ await fetch(ownAppUrl(), {cache: "reload"}); }catch(err){} }
+  } else { try{ await fetchLimited(ownAppUrl(), {cache: "reload"}); }catch(err){} }
   location.reload();
 }
 function applyStaticTranslations(){
@@ -44504,7 +44992,7 @@ async function aboutConverterLine(el){
   const rec = await converterStored();
   let version = rec && rec.version;
   if(!version){
-    try{ const r = await fetch(converterBaseUrl() + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
+    try{ const r = await fetchLimited(converterBaseUrl() + "VERSION", {cache: "no-cache"}); if(r.ok) version = (await r.text()).trim().slice(0, 20); }catch(err){}
   }
   if(!el.isConnected) return;
   el.textContent = t("aboutConverter", {version: version || "?"}) + (rec ? "" : " (" + t("aboutConverterNotHere") + ")");
@@ -45943,7 +46431,7 @@ async function readFolderBackupMeta(dir){
 async function runFolderBackup(){
   if(!navigator.locks) return runFolderBackupHere();
   return navigator.locks.request(libScoped("37player-backup"), {ifAvailable:true}, async (lock)=>{
-    if(lock) await runFolderBackupHere();
+    if(lock) await lockHeld(libScoped("37player-backup"), "a backup to its folder", runFolderBackupHere);
     else setTimeout(scheduleBackupCheck, BACKUP_DEBOUNCE_MS);
   });
 }
@@ -46123,11 +46611,11 @@ async function writeAppCopyIfNeeded(dir){
     let text = null;
     if(location.protocol==="http:" || location.protocol==="https:"){
       if(!presentVersion || compareVersions(APP_VERSION, presentVersion) > 0){
-        const res = await fetch(ownAppUrl(), {cache:"no-store"});
+        const res = await fetchLimited(ownAppUrl(), {cache:"no-store"});
         if(res.ok) text = await res.text();
       }
     } else if(!presentVersion && navigator.onLine){
-      const res = await fetch(updateAppUrl(), {cache:"no-store"});
+      const res = await fetchLimited(updateAppUrl(), {cache:"no-store"});
       if(res.ok) text = await res.text();
     }
     // Only ever a complete 37 Player — never an error page or a partial download.
@@ -46610,8 +47098,7 @@ async function stopAutoBackup(){
     backupPermission = null;
     await saveBackupInfo();
   };
-  if(navigator.locks) await navigator.locks.request(libScoped("37player-backup"), forget);
-  else await forget();
+  await lockWait(libScoped("37player-backup"), forget, "stopping automatic backups");
   clearTimeout(backupCheckTimer);
   broadcastSync({type: "backup"});
   updateBackupIndicator();
@@ -47977,7 +48464,7 @@ function versionFromHtml(text){
 async function checkForAppUpdate(){
   if(location.protocol!=="file:" || !navigator.onLine) return;
   try{
-    const res = await fetch(updateAppUrl(), {cache:"no-store", headers:{Range:"bytes=0-4095"}});
+    const res = await fetchLimited(updateAppUrl(), {cache:"no-store", headers:{Range:"bytes=0-4095"}});
     if(!res.ok) return; // 206 (just the start) or 200 (whole file, if the server ignores Range) both work
     const v = versionFromHtml(await res.text());
     if(v && compareVersions(v, APP_VERSION)>0){ availableUpdateVersion = v; updateUpdateButton(); }
@@ -48038,7 +48525,7 @@ async function performAppUpdate(){
     return;
   }
   try{
-    const res = await fetch(updateAppUrl(), {cache:"no-store"});
+    const res = await fetchLimited(updateAppUrl(), {cache:"no-store"});
     if(!res.ok) throw new Error("HTTP " + res.status);
     const text = await res.text();
     const got = versionFromHtml(text);
@@ -48161,7 +48648,7 @@ async function checkForUpdatesNow(){
     else console.warn("Checking for a newer page:", r);
   } else try{
     const url = location.protocol === "file:" ? updateAppUrl() : ownAppUrl();
-    const res = await fetch(url, {cache: "no-store", headers: {Range: "bytes=0-4095"}});
+    const res = await fetchLimited(url, {cache: "no-store", headers: {Range: "bytes=0-4095"}});
     if(res.ok) latest = versionFromHtml(await res.text());
   }catch(err){}
   renderVersionButton();
@@ -49028,7 +49515,7 @@ function exportNeedsConvert(track, srcName, target){
 // with the conversion queue (lock "37player-convert").
 async function convertForExport(blob, name, target){
   const run = ()=> converterConvert(blob, name, null, target);
-  return navigator.locks ? navigator.locks.request("37player-convert", run) : run();
+  return lockWait("37player-convert", run, "converting for an export");
 }
 async function buildMusicEntries(usedIds, onProgress, opts){
   opts = opts || {};
@@ -50461,7 +50948,7 @@ async function fetchStarterTrack(){
   let blob = null, file = "";
   for(const name of STARTER_TRACK_FILES){
     try{
-      const res = await fetch(librariesBaseUrl() + name);
+      const res = await fetchLimited(librariesBaseUrl() + name);
       if(!res.ok) continue;
       const b = await res.blob();
       if(b.size < 1000) continue;
@@ -51334,27 +51821,37 @@ function sharedLogSave(){
    when anything else is written, the version changes, or the last count
    is over 10 minutes old (SHARED_QUIET_GAP_MS), so a gap, the page stopped
    or asleep, still shows. While the line is being counted, the plain
-   "still running" every 10 minutes isn't written: the line says it. */
+   "still running" every 10 minutes isn't written: the line says it.
+   Failed rounds in a row share a line in the same way (2.9.020; the timing
+   audit's fix 11, kr37, 8 Dec 2026): kr37's Pixel, on screen 8 hours with
+   no way to reach Drive, wrote "sync failed: token.php unreachable" every 3
+   minutes (report 2026-12-08-212838). The same words count on one line;
+   other words (another error, a quiet round once it's reachable again)
+   start a new one. The 3 minutes between rounds stays as it is, with no
+   longer waits after failures: a round already runs when the device comes
+   back online or on screen. */
 const SHARED_QUIET_GAP_MS = 10 * 60 * 1000;
-let sharedQuiet = null; // {version, n, first, at, line, head}: the line being counted
+let sharedQuiet = null; // {text, n, first, at, line, head}: the line being counted
 function sharedQuietCounting(){
   const q = sharedQuiet;
   return !!q && sharedLogLines[sharedLogLines.length - 1] === q.line && Date.now() - q.at < SHARED_QUIET_GAP_MS;
 }
-function sharedLogNothingNew(version){
+// A line that the same line next to it counts: "text, N times, the last at …".
+function sharedLogCounted(text){
   const q = sharedQuiet, now = Date.now();
-  if(q && q.version === version && sharedQuietCounting()){
+  if(q && q.text === text && sharedQuietCounting()){
     q.n++; q.at = now;
     const d = new Date(now), sameDay = d.toDateString() === new Date(q.first).toDateString();
-    q.line = q.head + "checked: nothing new (version " + version + "), " + q.n + " times, the last at " + (sameDay ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " ") + d.toLocaleTimeString() + sharedLogMem();
+    q.line = q.head + text + ", " + q.n + " times, the last at " + (sameDay ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " ") + d.toLocaleTimeString() + sharedLogMem();
     sharedLogLines[sharedLogLines.length - 1] = q.line;
     sharedLogSave();
     return;
   }
-  sharedLog("checked: nothing new (version " + version + ")");
+  sharedLog(text);
   const line = sharedLogLines[sharedLogLines.length - 1];
-  sharedQuiet = {version, n: 1, first: now, at: now, line, head: line.slice(0, line.indexOf("  ") + 2)};
+  sharedQuiet = {text, n: 1, first: now, at: now, line, head: line.slice(0, line.indexOf("  ") + 2)};
 }
+function sharedLogNothingNew(version){ sharedLogCounted("checked: nothing new (version " + version + ")"); }
 
 // ---- Getting a log off a device (1.4.077)
 // Selecting hundreds of lines on an iPad is hard, and pasting from the
@@ -51379,9 +51876,9 @@ const LOG_KINDS = {
       "read whole into the page / written through the app: a big file passed between the page and the desktop app."]},
   sync: {title: "sync log", file: "sync-log", lines: ()=> sharedLogLines,
     glossary: [
-      "checked: nothing new / received changes / saved version N: one sync round with the shared library. Quiet rounds one after another share a line: \"…, 40 times, the last at …\".",
+      "checked: nothing new / received changes / saved version N: one sync round with the shared library. Quiet rounds one after another share a line: \"…, 40 times, the last at …\"; so do failed rounds in a row with the same words (\"sync failed: …, 12 times, …\").",
       "sending N files / receiving N files, then sent / received …: audio, artwork and waveforms moving.",
-      "still running: written every 10 minutes while 37 Player is open (not while quiet rounds are being counted, which say it); a gap means it was closed or stopped.",
+      "still running: written every 10 minutes while 37 Player is open (not while quiet or failed rounds are being counted on one line, which says it); a gap means it was closed or stopped.",
       "[N MB] at the end of a line: memory the page was using (Chrome only).",
       "stopped: saved 30 times in 2 minutes: the brake; Sync now starts it again.",
       "37 Player was closed while receiving / analyzing …: the page died during that file; it isn't tried again until Sync now.",
@@ -51610,19 +52107,34 @@ async function sharedWaitForSending(){
   await sharedWaitForTransfers();
   while(sharedSendYielding() && sharedConfig()) await new Promise(r=> setTimeout(r, 2000));
 }
-async function fetchWithLimits(url, init){
+/* Requests outside the sync (2.9.021; the timing audit's fix 11, finding
+   2.12): the checks for a newer version (Check for updates, a copy opened
+   from a file, its download), the converter's download and its VERSION,
+   the starter track, the page's own file for Set up locally, Update now and
+   the backup folder's copy, and token.php's "is Google Drive set up" had no
+   limit, so a connection that accepted and never answered held them, and
+   whatever waited on them, until the browser gave up (minutes, or never).
+   They now have the sync's limits (fetchLimited): no answer in 30 s, or
+   nothing more of the body for 60 s, and the request is given up, with a
+   line in the playback log rather than the sync log. Send feedback and
+   restore.php keep the limits they already had (2.8.030, 1.4.120). */
+function fetchLimited(url, init){ return fetchWithLimits(url, init, {outside: true}); }
+async function fetchWithLimits(url, init, how){
   init = Object.assign({}, init || {});
+  const outside = !!(how && how.outside);
   const b = init.body;
   const size = b == null ? 0 : typeof b === "string" ? b.length : (b.size != null ? b.size : (b.byteLength || 0));
   const ctl = new AbortController();
   let given = null;
-  const said = (why)=>{ try{ sharedLog("a request was given up (" + why + "): " + String(url).replace(/[?#].*$/, "")); }catch(err){} };
+  const said = (why)=>{ try{ (outside ? playLog : sharedLog)("a request was given up (" + why + "): " + String(url).replace(/[?#].*$/, "")); }catch(err){} };
   // A request that sends nothing much given up while files are being sent:
-  // sending gives way (sharedNoteStarved, 2.8.011).
-  const giveUp = (why)=>{ given = netGivenUp(why); said(why); try{ ctl.abort(given); }catch(err){ ctl.abort(); } if(!sending) try{ sharedNoteStarved(why); }catch(err){} };
+  // sending gives way (sharedNoteStarved, 2.8.011). Not for a request
+  // outside the sync.
+  const starved = (why)=>{ if(!outside) try{ sharedNoteStarved(why); }catch(err){} };
+  const giveUp = (why)=>{ given = netGivenUp(why); said(why); try{ ctl.abort(given); }catch(err){ ctl.abort(); } if(!sending) starved(why); };
   init.signal = ctl.signal;
   // (Files only: sync.php's op=file, Google Drive's uploads; not a saved version.)
-  const sending = size > NET_UPLOAD_FROM && /[?&]op=file(&|$)|\/upload\/drive\//.test(String(url));
+  const sending = !outside && size > NET_UPLOAD_FROM && /[?&]op=file(&|$)|\/upload\/drive\//.test(String(url));
   if(sending) netUploads.add(ctl);
   const firstMs = size > NET_UPLOAD_FROM ? NET_QUIET_MS + Math.ceil(size / NET_UPLOAD_CRAWL) * 1000 : NET_SMALL_MS;
   const timer = setTimeout(()=> giveUp("no answer in " + Math.round(firstMs / 1000) + " s"), firstMs);
@@ -51631,6 +52143,7 @@ async function fetchWithLimits(url, init){
   catch(err){ clearTimeout(timer); if(sending) netUploads.delete(ctl); throw given || (ctl.signal.reason && ctl.signal.reason.heldBack ? ctl.signal.reason : err); }
   clearTimeout(timer);
   if(sending) netUploads.delete(ctl);
+  if(!outside) sharedRoundProgress(); // (a round's progress, 2.9.024)
   if(!res.body || typeof TransformStream !== "function" || [101, 103, 204, 205, 304].includes(res.status)) return res; // (no body to watch)
   // The quiet limit runs only while a read is waiting for the next piece
   // (2.7.016): an answer nobody reads (many callers look only at the status)
@@ -51646,7 +52159,7 @@ async function fetchWithLimits(url, init){
       quiet = setTimeout(()=>{
         const why = "nothing more for " + Math.round(NET_QUIET_MS / 1000) + " s", e = netGivenUp(why);
         said(why); given = e;
-        try{ sharedNoteStarved(why); }catch(err){}
+        starved(why);
         try{ c.error(e); }catch(err){}
         try{ ctl.abort(e); }catch(err){ ctl.abort(); }
       }, NET_QUIET_MS);
@@ -51655,6 +52168,7 @@ async function fetchWithLimits(url, init){
       catch(err){ clearTimeout(quiet); if(given) return; throw err; }
       clearTimeout(quiet);
       if(given) return;
+      if(!outside) sharedRoundProgress();
       if(r.done) c.close(); else c.enqueue(r.value);
     },
     cancel(reason){ clearTimeout(quiet); return reader.cancel(reason).catch(()=>{}); },
@@ -52236,7 +52750,7 @@ function driveCanSignInHere(){ return window.__TAURI_INTERNALS__ ? (window.__p37
 // Is Google Drive set up on the server? (token.php says.)
 async function driveAvailable(){
   if(!driveCanSignInHere()) return false;
-  try{ const r = await fetch(GDRIVE_TOKEN_URL + "?op=status", {cache: "no-store"}); return r.ok && (await r.json()).configured === true; }catch(err){ return false; }
+  try{ const r = await fetchLimited(GDRIVE_TOKEN_URL + "?op=status", {cache: "no-store"}); return r.ok && (await r.json()).configured === true; }catch(err){ return false; }
 }
 // The "Use Google Drive" buttons: say why not, or go and sign in.
 async function driveStartFrom(msgEl, intent){
@@ -52728,7 +53242,7 @@ async function sharedRefreshPending(){
 // Files are sent and fetched by one window at a time.
 function sharedFilesLock(name, fn){
   if(!navigator.locks) return fn();
-  return navigator.locks.request(libScoped("37player-shared-" + name), {ifAvailable: true}, lock=> lock ? fn() : null);
+  return navigator.locks.request(libScoped("37player-shared-" + name), {ifAvailable: true}, lock=> lock ? lockHeld(libScoped("37player-shared-" + name), name === "down" ? "receiving files" : name === "up" ? "sending files" : name, fn) : null);
 }
 function sharedSetStatus(patch){
   Object.assign(sharedStatus, patch);
@@ -52996,18 +53510,69 @@ async function runSharedSync(opts){
   if(sharedSyncRunning){ sharedSyncAgain = true; return; }
   // A dialog may be editing a track or playlist that a sync would replace.
   if(backdrop.classList.contains("show") && !opts.force){ scheduleSharedSync(5000); return; }
-  const work = ()=> sharedSyncOnce(opts);
+  const round = sharedRoundBegin(opts);
+  // Given up (sharedRoundBegin), the round's lock is let go at once; what
+  // it was waiting on may still answer later, and then it stops at its next
+  // step (sharedRoundLive) and anything it throws is only noted.
+  const work = ()=> Promise.race([sharedSyncOnce(opts).catch(err=>{ if(!opts.givenUp) throw err; if(!err || !err.roundGivenUp) sharedLog("the sync round given up earlier ended with: " + errText(err)); }), round.givenUp]);
   sharedSyncRunning = true;
   try{
-    if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), {ifAvailable: true}, async lock=>{ if(lock) await work(); });
+    if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), {ifAvailable: true}, async lock=>{ if(lock) await lockHeld(libScoped("37player-sharedsync"), "a sync round", work); });
     else await work();
-    sharedSendLogs().catch(()=>{}); // at most every half hour (see sharedSendLogs)
+    if(!opts.givenUp) sharedSendLogs().catch(()=>{}); // at most every half hour (see sharedSendLogs)
   } finally {
+    clearInterval(round.watch);
+    if(sharedRound === round) sharedRound = null;
     sharedSyncRunning = false;
     clearTimeout(sharedSyncTimer);
-    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain ? 1000 : SHARED_SYNC_EVERY_MS);
+    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS);
     sharedSyncAgain = false;
   }
+}
+/* ---- A sync round with no progress for 10 minutes is given up (2.9.024;
+   the timing audit's fix 11, the first report's 2.9) ----
+   A round that never ended (a storage call, a call to the desktop app or a
+   lock that never answered; the requests have had limits since 2.7.009)
+   kept sharedSyncRunning set, and the next round is only set up when one
+   ends: no syncing until a reload, and only "still running" in the log.
+   Now a round that makes no progress for SHARED_ROUND_STUCK_MS (10
+   minutes awake, awakeNow) is given up: the log names the step it was at
+   and what was under way, its status says it failed, its lock is let go,
+   and the next is set up in the usual 3 minutes. Progress is a step begun
+   (sharedRoundLive), a request answered or a piece of one arriving
+   (fetchWithLimits), or a save done: so a long round that keeps moving
+   (joining with thousands of tracks to compare) is never cut off. The
+   round given up can't do anything more if what it waited on answers
+   later: at its next step it stops (`roundGivenUp`), before any write of
+   its own. A save it had asked for may still finish; that's a save like any
+   other. A watch that runs only while a round does (every 15 s). */
+const SHARED_ROUND_STUCK_MS = window.__roundStuckMs || 10 * 60 * 1000;
+let sharedRound = null; // the round under way: {opts, quietFrom (awakeNow at its last progress), step, watch, givenUp}
+function sharedRoundBegin(opts){
+  let giveUp = null;
+  const round = {opts, quietFrom: awakeNow(), step: "starting", givenUp: new Promise(r=> giveUp = r)};
+  round.watch = setInterval(()=>{
+    if(awakeNow() - round.quietFrom < SHARED_ROUND_STUCK_MS) return;
+    clearInterval(round.watch);
+    opts.givenUp = true;
+    const long = SHARED_ROUND_STUCK_MS >= 60000 ? Math.round(SHARED_ROUND_STUCK_MS / 60000) + " minutes" : Math.round(SHARED_ROUND_STUCK_MS / 1000) + " s";
+    sharedLog("a sync round made no progress for " + long + " (at: " + round.step + "; under way: " + pageBusyWhat() + "): given up, the next one in " + Math.round(SHARED_SYNC_EVERY_MS / 60000) + " minutes");
+    sharedSetStatus({state: "error", message: sharedFailText(new Error("a sync round made no progress for " + long))});
+    giveUp();
+  }, Math.min(15000, SHARED_ROUND_STUCK_MS / 4));
+  sharedRound = round;
+  return round;
+}
+function sharedRoundProgress(step){
+  const r = sharedRound;
+  if(!r) return;
+  r.quietFrom = awakeNow();
+  if(step) r.step = step;
+}
+// At each step of a round: stops a round that was given up; counts as progress.
+function sharedRoundLive(opts, step){
+  if(opts && opts.givenUp) throw Object.assign(new Error("given up"), {roundGivenUp: true});
+  if(sharedRound && sharedRound.opts === opts) sharedRoundProgress(step);
 }
 /* ---- A brake on big removals (2.8.005) ----
    The loss of 29 Nov 2026 (report 2026-11-29-211719-bc7517): one sync took
@@ -53214,8 +53779,9 @@ function sharedNothingChanged(cfg, left, remote){
     && sharedBaseVersionKnown === left.version && !sharedBrake && !sharedBrakeKeep
     && left.key === sharedStateKey(cfg) && left.how === sharedHowKey(cfg) && left.hash === sharedLibraryHashNow());
 }
-async function sharedEndEarly(cfg, remote){
+async function sharedEndEarly(cfg, remote, opts){
   await sharedQueueAbsentAudio(async ()=>{ const b = await sharedLoadBase(); return b && b.doc; }, false);
+  sharedRoundLive(opts, "finishing");
   undoMarkSynced();
   sharedWentBack = null;
   sharedLogNothingNew(remote.version);
@@ -53262,24 +53828,33 @@ async function sharedSyncOnce(opts){
   if(!cfg || libraryUnreadable) return;
   // Only a round that finishes leaves this again (see above).
   const left = sharedRoundLeft; sharedRoundLeft = null;
+  // Each step (2.9.024): a round given up stops here; a step begun is progress.
+  const live = (step)=> sharedRoundLive(opts, step);
   sharedSetStatus({state: "syncing", message: ""});
+  live("the list of recordings to fetch");
   await sharedRefreshPending();
+  live("looking for recordings gone from here");
   await sharedFindAbsentAudio();
+  live("Drive's base");
   await sharedDriveSettleBase(cfg);
+  live("");
   if(sharedPutUpWanted){ const wb = sharedPutUpWanted; sharedPutUpWanted = null; try{ await sharedPutUp(cfg, wb); }catch(err){ sharedLog("putting this device's library up failed: " + errText(err)); sharedSetStatus({state: "error", message: sharedFailText(err)}); } return; }
   // "Review changes before syncing": only look. Nothing changes here or in
   // the shared library until the review's Synchronize. Files already agreed
   // on still travel.
   if(cfg.reviewMode && !cfg.receiveOnly && !opts.useShared){
     try{
+      live("reading the base");
       const base = await sharedLoadBase();
+      live("asking for the shared library");
       const remote = await sharedGetState(cfg);
+      live("comparing for review");
       const here = sharedDocFromLibrary();
       const {rows, maps} = syncReviewRows(base ? base.doc : null, here, remote.doc);
       if(cfg.partial) syncClassifyPartial(rows, maps, new Set(cfg.deleteEverywhere || []));
       const upper = rows.filter(r=> !r.lower);
       // No differences left that anyone has to decide: settled.
-      if(!rows.length && (!base || base.version !== remote.version)) await sharedSaveBase({version: remote.version, doc: remote.doc});
+      if(!rows.length && (!base || base.version !== remote.version)){ live("saving the base"); await sharedSaveBase({version: remote.version, doc: remote.doc}); live(""); }
       if(!rows.length) undoMarkSynced();
       if(remote.version !== sharedStatus.version) sharedReceiveBrisk(); // a new version: what it brings may follow soon
       if(upper.length !== sharedStatus.reviewCount) sharedLog(upper.length + " changes to review");
@@ -53288,8 +53863,9 @@ async function sharedSyncOnce(opts){
       sharedDownloadPending(cfg);
       sharedUploadInBackground(cfg);
     }catch(err){
+      if(err && err.roundGivenUp) throw err;
       console.warn("Shared library check:", err);
-      sharedLog("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
+      sharedLogCounted("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
       sharedSetStatus({state: "error", message: sharedFailText(err)});
     }
     return;
@@ -53298,26 +53874,34 @@ async function sharedSyncOnce(opts){
     // Nothing new here or there since the last round finished: ends here.
     let first = null;
     if(left && !opts.force && !opts.useShared){
+      live("asking whether anything changed");
       first = await sharedGetState(cfg, {lookOnly: true});
+      live("ending early");
       if(sharedNothingChanged(cfg, left, first)){
         sharedRoundLeft = left; sharedEndedEarly++;
-        await sharedEndEarly(cfg, first);
+        await sharedEndEarly(cfg, first, opts);
         return;
       }
     }
+    live("bringing new ones");
     if(!opts.useShared && !cfg.receiveOnly && await sharedBringNewOnes(cfg)) return;
+    live("");
     // The answer just had is the loop's first (its list, if it was "not modified").
     if(first && !first.doc){ const d = sharedStateCopy(cfg, first.version); first = d ? Object.assign(first, {doc: d}) : null; }
     for(let attempt = 0; attempt < 5; attempt++){
+      live("reading the base");
       const base = await sharedLoadBase();
+      live("asking for the shared library");
       const remote = first || await sharedGetState(cfg);
       first = null;
+      live("merging");
       // Joining with tracks already here, or rejoining: no history in common,
       // so where both have a track with different recordings, which to keep
       // is worked out first (sharedReconcileAudio).
       // (Only what's merged: remote.doc stays what the server has, so the
       // result is saved when it differs from that.)
       const remoteForMerge = (!base && !(cfg.receiveOnly || opts.useShared)) ? await sharedReconcileAudio(cfg, remote.doc) : remote.doc;
+      live("merging");
       const local = sharedDocFromLibrary();
       const localHash = libraryHashOf(root);
       // "Keep them, and put them back in the shared library" (the brake):
@@ -53346,18 +53930,21 @@ async function sharedSyncOnce(opts){
       const forHere = mine || merged;
       // Many tracks or playlists about to go from here: ask first (the brake).
       if(base && !opts.useShared && await sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts)) return;
+      live("taking in the changes");
       // The library as this round leaves it (sharedNoteRoundLeft): as it was
       // merged, or as the merge's result brought it. Taken here, not at the
       // end, so an edit saved while the round finishes (its version or its
       // base being saved) isn't counted as sent.
       let leftHash = localHash;
       if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); leftHash = await sharedApplyDoc(forHere, cfg); }
+      live("saving a version");
       let version = remote.version, savedId = null;
       // The library's details go first, so the shared library is complete and
       // usable at once; the audio follows in the background (sharedUploadInBackground).
       // A device that wants a file not sent yet just waits for it.
       if(!cfg.receiveOnly && !syncEq(merged, remote.doc)){
         const res = await sharedPostState(cfg, remote.version, merged, remote.doc);
+        live("the version's answer");
         if(res.status === 409){ await sharedSaveBase({version: remote.version, doc: remote.doc}); continue; }
         if(!res.ok) throw new Error("save " + res.status);
         const saved = await res.json();
@@ -53372,11 +53959,14 @@ async function sharedSyncOnce(opts){
           return;
         }
       }
+      live("saving the base");
       await sharedSaveBase(sharedBaseOwn({version, doc: agreed || merged}, savedId));
+      live("finishing");
       undoMarkSynced();
       if(keepBack){ sharedLog("put back in the shared library: " + keepBack.tracks.size + " tracks and " + keepBack.nodes.size + " folders or playlists (version " + version + ")"); sharedBrakeKeep = null; }
       sharedBrakeOk.clear();
       await sharedQueueAbsentAudio(agreed || merged, !!(opts.force || opts.useShared));
+      live("finishing");
       // What the shared library now holds is this library, as it is now
       // (once its audio has gone up too: see sharedNoteCovered). A device
       // that only receives is in step only if it has changed nothing.
@@ -53416,9 +54006,10 @@ async function sharedSyncOnce(opts){
     sharedSetStatus({state: "idle"});
     scheduleSharedSync(2000); // others kept saving; try again shortly
   }catch(err){
+    if(err && err.roundGivenUp) throw err; // (given up: runSharedSync has said so)
     console.warn("Shared library sync:", err);
     if(err && err.driveFull) sharedDriveFullAt = Date.now();
-    sharedLog("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : ""));
+    sharedLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
     sharedSetStatus({state: "error", message: sharedFailText(err)});
     if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
   }
@@ -56933,7 +57524,7 @@ async function openDriveTidy(){
     };
     try{
       // Not while this device is syncing with the same library.
-      if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), run); else await run();
+      await lockWait(libScoped("37player-sharedsync"), run, "Google Drive's tidy");
     }catch(err){ failed = err; }
     tidyRunning = false;
     clearActiveOperation("tidy");
@@ -57292,7 +57883,7 @@ async function copyToLibrary(scope, target){
   copyRunning = {targetId: target.id, name: libraryDisplayName(target), stop: ()=>{}, done};
   let releaseLock = null, body = null;
   try{
-    if(navigator.locks && navigator.locks.request) await new Promise(res=> navigator.locks.request(copyLockName(target.id), ()=> new Promise(rel=>{ releaseLock = rel; res(); })));
+    if(navigator.locks && navigator.locks.request) await new Promise(res=> lockWait(copyLockName(target.id), ()=> new Promise(rel=>{ releaseLock = rel; res(); }), "a copy into another library"));
     body = await copyToLibraryNow(scope, target);
   } finally {
     if(releaseLock) releaseLock();
@@ -57497,8 +58088,7 @@ async function applyIncomingCopies(){
     // (in a shared library, any kind not every device plays).
     if(arrived.length) convertAfterImport([], arrived);
   };
-  if(navigator.locks && navigator.locks.request) await navigator.locks.request(libScoped("37player-incoming"), run);
-  else await run();
+  await lockWait(libScoped("37player-incoming"), run, "taking in tracks");
   await cleanUpDeadCopy();
 }
 // Files a copy into this library wrote before it died (see COPY_PARTIAL_KEY).

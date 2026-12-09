@@ -147,6 +147,18 @@ A change here can reach these; read the other file's part first.
   library changes here while the shared one is on its way, the round
   starts over. After a round the device's logs go up, at most every half
   hour (`sharedSendLogs`).
+- **A round with no progress for 10 minutes is given up** (2.9.024; the
+  timing audit's fix 11): `sharedRoundBegin` watches it every 15 s while
+  it runs; progress is a step begun (`sharedRoundLive`, which names the
+  step), any request to the shared library answered or a piece of one
+  arriving, or a save done (`sharedRoundProgress`), counted in time awake.
+  Given up, the log names the step and what was under way, the status is
+  an error, the round's lock is let go and the next comes in 3 minutes.
+  If what it waited on answers later, it stops at its next step, before
+  any write of its own (`roundGivenUp`). Before, a round that never ended
+  stopped syncing until a reload. A request of a receiving or sending pass
+  counts as progress too, so a round stuck while files move isn't given
+  up until they stop. [2.9 · 2.9.024]
 - **A round that finds nothing new ends early** (2.9.005): a round that
   finishes notes what it left (`sharedRoundLeft`: the version, which is
   also the base's; the library's hash as the round merged it, or as
@@ -423,7 +435,13 @@ plus its time at 32 KB/s, and a download given up only after 60 s with
 nothing more arriving (`NET_QUIET_MS`), never for its length. Given up, it
 fails as a network failure does, is tried again, and the log says why.
 Before 2.7.009 a silent server held the sync lock and sync simply stopped.
-[2.6-2.7 · 2.7.009]
+[2.6-2.7 · 2.7.009] The page's other requests have the same limits
+through `fetchLimited` (`fetchWithLimits` with `outside`), logged in the
+playback log, and never make sending give way: the checks for a newer
+version, the converter's download and VERSION, the starter track, the
+page's own file (Set up locally, Update now, the backup folder's copy) and
+token.php's status. Send feedback and restore.php keep their own limits.
+[2.9 · 2.9.021]
 
 ### Tracks that haven't arrived
 
@@ -638,8 +656,11 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   2.5 · 2.5.044]
 - **The sync log** (`sharedLog`, Settings → Shared library → More): each
   file sent or received, each save, errors, and a line every 10 minutes, so
-  a gap shows when 37 Player stopped; quiet rounds share one line, counted
-  (testing.md). Kept through crashes; Copy all and
+  a gap shows when 37 Player stopped; quiet rounds share one line, counted,
+  and so do failed rounds in a row with the same words (testing.md). A
+  failed round is tried again at the usual 3 minutes, no longer (kr37,
+  8 Dec 2026: a round already runs when the device is back online or on
+  screen). [2.9 · 2.9.020] Kept through crashes; Copy all and
   Share… with a header (version, device, browser, storage, the shared
   library and its settings). The first thing to ask for. [1.x · 1.4.077]
 - **Logs in the shared library:** after a round, at most every half hour
@@ -875,11 +896,11 @@ served and a new library, `new-library.sh`).
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent.
-- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits,
+- Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, notmod, twowin.
 - A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
-- The screen off: pausesync. Logs: logs, sharedlogs.
+- The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.

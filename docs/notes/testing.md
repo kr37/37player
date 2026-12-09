@@ -251,8 +251,10 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   "still running" every 10 minutes while a library is joined, with the
   transfer under way. Sync rounds with nothing new one after another share
   one line, counted ("checked: nothing new (version 1151), 40 times, the
-  last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008); a new one starts
-  after anything else, another version, or 10 minutes without a count, and
+  last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008), and so do failed
+  rounds in a row with the same words ("sync failed: token.php unreachable,
+  12 times, …", 2.9.020; both through `sharedLogCounted`); a new one starts
+  after anything else, other words, or 10 minutes without a count, and
   the plain "still running" isn't written while it's being counted. Kept
   between sessions, so after a crash it still shows what was happening
   just before.
@@ -313,7 +315,17 @@ said otherwise.
 - **A save that runs long** (`saveSlowCheck`): at 30 s, what the running
   save is doing (`saveStep`) and, in the desktop app, the oldest call to
   the shell not yet answered (`desktopCallsUnderWay`); the top bar shows
-  Still saving. Never given up. [2.6-2.7 · 2.7.002]
+  Still saving. Never given up. Its 30 s and 2 minutes are time awake
+  (`awakeNow`: the clock less any gap over 2 minutes between its checks,
+  which is sleep; the converter's 2 minutes of silence are counted the
+  same way). [2.6-2.7 · 2.7.002; 2.9 · 2.9.022]
+- **A lock waited on** (`lockWait`, every Web Lock that waits its turn):
+  after a minute awake, "waiting 60 s so far for the lock “…” (held in this
+  window for N s, what for; or held by another window or tab), for …",
+  then "the lock “…” came after N s". The window's own holders are noted
+  as they hold one (`lockHeld`, the skip-a-turn locks too). Nothing waits
+  differently; what to do about a lock that shows up is decided from the
+  lines. [2.9 · 2.9.022]
 - **A slow press and a busy page** (2.8.029; the timing audit's fix 3,
   finding 2.9: a browser had nothing like the shell's "didn't respond", so
   an iPad's report couldn't show Play taking 20 s). A press of Play,
@@ -565,7 +577,7 @@ names:
   caught: kept, mailed only to kr37, Reply-To, the list on the device, the
   rate limit; the "Thank you" dialog at its top).
 - The watches: endwatch, startwatch, saveslow, watchlog, closeseen,
-  netlimits.
+  netlimits, sleptwatch (time awake; locks waited on).
 - Not named elsewhere: pk2 (waveforms on the server: flat ones never sent),
   retry2 (flat stand-in waveforms repaired; Check for updates), af
   (autofill off; the viewport and the keyboard), big413 (a file the server

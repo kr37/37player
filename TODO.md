@@ -18,19 +18,17 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (8 Dec 2026)
+## Right now (9 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **On `dev`, not yet in `main`:** 2.9.018 (9 Dec, "Cleanup 9k": a
-  recording still going up isn't taken over by another device's copy),
-  2.9.019 (a tag rewrite that would change nothing isn't made), kp
-  for a friend's name, desktop/PLAN-sync-cleanup.md; pull request #57.
-- **Released:** pull request #56, 2.9.015–2.9.017 (timing fixes 14
-  and 15; the trackpad swipe, from #55), merged by kr37 8 Dec; `dev`
-  level with `main`. Before it, #54 (2.9.014, backups and printing in
+- **Waiting for kr37:** 2.9.020–2.9.024 on `dev` ("Cleanup 9k": the
+  timing audit's fix 11) and 2.9.025 (Print's dialog), pull request #58.
+- **Released:** pull request #57, 2.9.018–2.9.019 (a recording still
+  going up isn't taken over; a tag rewrite that changes nothing isn't
+  made; desktop/PLAN-sync-cleanup.md), merged by kr37 9 Dec. Before it, #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
   the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),
   8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
@@ -59,9 +57,10 @@ Agreed work. kr37 orders and numbers these.
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
   a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
-  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec.
-  **Still to build, in its order,** one version each: 11, 12, 13. 11 and 12 each gained an item on 8 Dec (the report's Decisions:
-  failed rounds counted on one line; the busy watch out). Fix 3's numbers
+  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec;
+  11 (2.9.020–2.9.024, the limits), 9 Dec.
+  **Still to build, in its order,** one version each: 12, 13. 12 gained
+  an item on 8 Dec (the report's Decisions: the busy watch out). Fix 3's numbers
   from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
@@ -69,6 +68,11 @@ Agreed work. kr37 orders and numbers these.
   timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
+
+- To try (#58): a joined device offline half an hour: one counted
+  "sync failed" line. [2.9 · 2.9.020]
+- To try (#58): Print's dialog and the PDF's name, browser and Mac app.
+  [2.9 · 2.9.025]
 
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
@@ -103,8 +107,8 @@ Agreed work. kr37 orders and numbers these.
   device would write the details into its own copy, and a recording would
   be sent only when its sound changes; the files on disk stay current
   everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
-  meta change seems wasteful too. I'm not sure what's best." Its parts
-  and costs: [2.9 · 2.9.019]; "Cleanup 9k".
+  meta change seems wasteful too. I'm not sure what's best." The plan,
+  with questions at its end: desktop/PLAN-details-alone.md.
 - To talk over: how the audit's questions get asked of future work, once
   its fixes are done (kr37, 23 Nov; the Wi-Fi share is a new kind of
   crossing). [desktop/AUDIT-boundaries.md, "Afterwards";

@@ -90,6 +90,6 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(await p.evaluate(async()=>{ const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('bk'); let n = 0; for await (const _ of d.entries()) n++; return n > 0; }), 'the folder and its backup are left as they were');
 
   await b.close();
-  console.log(fails ? `\n${fails} FAILED` : '\nall passed');
+  console.log(fails ? `\n${fails} FAILED` : '\nALL OK');
   process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -54,7 +54,7 @@ window.__levelRouteMain = ()=> levelGains.set(audioEl, levelGains.get(audioEl) |
 window.__userSkip = (d)=> userSkip(d); // lockguard.js
 window.__op = (text, key)=> text ? setActiveOperationProgress(text, null, key || 'endwatch') : clearActiveOperation(key || 'endwatch'); // endwatch.js
 window.__net = {fetchWithLimits}; // netlimits.js
-window.__dbgSaveAged = (ms)=>{ if(saveAsked.length){ saveAsked[0] -= ms; if(saveSlow) saveSlow.since -= ms; } saveSlowCheck(); }; // saveslow.js: the oldest save made older
+window.__dbgSaveAged = (ms)=>{ if(saveAsked.length){ saveAsked[0] -= ms; saveAskedAwake[0] -= ms; if(saveSlow) saveSlow.since -= ms; } saveSlowCheck(); }; // saveslow.js: the oldest save made older
 window.__dbgIpcAskSoon = ()=>{ if(desktopIpcSwitch) desktopIpcSwitch.askedAt = 0; }; // slowroute.js: the 10 minutes before asking again, cut short
 window.__editStop = (it)=> openEditStopItem(it);
 // screen-off syncing
@@ -259,10 +259,14 @@ window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indica
 // Review changes and What's on this device open at once (rvopen.js; 2.8.032)
 window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
 // Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
-window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
+window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node),
+  // The Print dialog and the sheet it makes (printopts.js; 2.9.025).
+  dlg: (id)=> openPrintDialog(findNode(id).node), opts: ()=> printOptions(),
+  html: (id, opts, sizes)=> printSheetHtml(playlistsUnder(findNode(id).node, [], []), opts, sizes),
+  measure: (id, opts)=> printMeasure(playlistsUnder(findNode(id).node, [], []), opts), box: ()=> ({w: PRINT_BOX_W, h: PRINT_BOX_H})};
 // A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
-window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
-  quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length,
+window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force: true}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
+  quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length, counting: ()=> sharedQuietCounting(), // (failline.js; 2.9.020)
   // Drive's settling: how many times the base is read, and its marker (drive.js; 2.9.009)
   settle: async ()=>{ let n = 0; const was = sharedLoadBase; sharedLoadBase = async function(){ n++; return was.apply(this, arguments); }; try{ await sharedDriveSettleBase(sharedConfig()); } finally { sharedLoadBase = was; } return n; },
   mark: ()=> idbGet("state", SHARED_BASE_MARK_KEY),
@@ -272,3 +276,23 @@ window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, l
   log: ()=> sharedLogLines.slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
   // the base saved slowly at a round's end, so an edit can come meanwhile
   slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};
+// Requests outside the sync with the sync's limits (outlimits.js; 2.9.021)
+window.__outl = {drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
+  progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> sharedLogLines.slice(), plog: ()=> playLogLines.slice()};
+// Watches that count time awake, and locks waited on (sleptwatch.js; 2.9.022)
+window.__slept = {
+  fakeSave: ()=>{ saveAsked.push(Date.now()); saveAskedAwake.push(awakeNow()); }, endFakeSave: ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); },
+  saveCheck: ()=> saveSlowCheck(), saveSlow: ()=> saveSlow && saveSlow.level,
+  fakeConvert: ()=>{ window.__convOut = null; converterPending = {watched: true, resolve: ()=>{ window.__convOut = "answered"; }, reject: (e)=>{ window.__convOut = e && e.stalled ? "stalled" : "failed"; }}; converterHeardAt = awakeNow(); },
+  convCheck: ()=>{ converterWatch(); return window.__convOut; }, convClear: ()=>{ converterPending = null; },
+  hold: (name, ms, what)=> lockWait(name, ()=> new Promise(r=> setTimeout(r, ms)), what), wait: (name, what)=> lockWait(name, ()=> "got", what),
+  log: ()=> playLogLines.slice(-12)};
+// Play's read held (playread.js; 2.9.023): the recording's read never answers until let go.
+window.__pread = {hold: ()=>{ const was = getPlayableAudioUrl; let let_; const gate = new Promise(r=> let_ = r); window.__preadGo = ()=>{ getPlayableAudioUrl = was; let_(); }; getPlayableAudioUrl = async function(){ await gate; return was.apply(this, arguments); }; }, go: ()=> window.__preadGo && window.__preadGo()};
+// A sync round with no progress given up (rounddead.js; 2.9.024): the base's read held, or slowed.
+window.__rdead = {hold: ()=>{ const was = sharedLoadBase; let let_; const gate = new Promise(r=> let_ = r); window.__rdeadGo = ()=>{ sharedLoadBase = was; let_(); }; sharedLoadBase = async function(){ await gate; return was.apply(this, arguments); }; },
+  go: ()=> window.__rdeadGo && window.__rdeadGo(),
+  slow: (ms)=>{ const wb = sharedLoadBase, ws = sharedGetState; sharedLoadBase = async function(){ await new Promise(r=> setTimeout(r, ms)); return wb.apply(this, arguments); }; sharedGetState = async function(){ await new Promise(r=> setTimeout(r, ms)); return ws.apply(this, arguments); }; window.__rdeadFast = ()=>{ sharedLoadBase = wb; sharedGetState = ws; }; },
+  fast: ()=> window.__rdeadFast && window.__rdeadFast(),
+  running: ()=> sharedSyncRunning, timer: ()=> !!sharedSyncTimer, round: ()=> !!sharedRound,
+  locks: async ()=> (await navigator.locks.query()).held.map(l=> l.name)};
