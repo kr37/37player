@@ -42,6 +42,10 @@ when it finishes, and brings the rest up to date.
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).
+- **In progress:** "Cleanup 9k", on `dev`: 2.9.018, a recording still
+  going up is no longer taken over by another device's same-size copy
+  (sync: `sharedDownloadPendingHere`); then a plan for a sync cleanup
+  page (desktop/PLAN-sync-cleanup.md).
 
 ## Next
 
