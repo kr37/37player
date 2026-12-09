@@ -25,7 +25,7 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **Released:** pull request #54, 2.9.014 (backups and printing in the
-  playback log, for Rak-ma's crashes), merged by kr37 8 Dec; `dev` level
+  playback log, for kr62's crashes), merged by kr37 8 Dec; `dev` level
   with `main`. Before it, #53 (2.9.012–2.9.013, Stop automatic backups)
   and #52 (2.9.005–2.9.011), 8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
@@ -40,8 +40,7 @@ when it finishes, and brings the rest up to date.
   get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
-- **Branches not merged:** `swipeback` (Rak-ma's app closing, 8 Dec;
-  numbered 2.9.015, which `dev` has since taken: renumber when merged), `wifitest` (the Wi-Fi share test
+- **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing known to be waiting on them).

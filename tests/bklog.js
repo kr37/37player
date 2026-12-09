@@ -1,5 +1,5 @@
 // The playback log's lines for folder backups and for printing (2.9.014;
-// Rak-ma's MacBook, report 2026-12-08-222218: the page restarted six times
+// kr62's MacBook, report 2026-12-08-222218: the page restarted six times
 // in 45 minutes, with "busy for 27.6 s, nothing named" before one, and the
 // log couldn't say whether a backup or the print dialog was under way).
 // The backup folder is a stand-in in the browser's private file system

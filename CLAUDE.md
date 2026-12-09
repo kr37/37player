@@ -96,6 +96,11 @@ the newest one a session has read.
 - Reports hold personal details (reply addresses, names, device and library
   names). Keep those out of this public repository; the notes can name a
   report by its ID.
+- **No people's names in this public repository** (kr37, 8 Dec 2026): not
+  in code, notes, tests, commit messages or pull requests. Write kr37 for
+  kr37, kr62 for the person who runs IKRC's playlists, and otherwise a
+  report's ID or a plain description ("a Mac at a Center"). Old commits
+  keep what they said.
 
 ## The droplet is off limits
 
