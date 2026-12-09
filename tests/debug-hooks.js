@@ -261,7 +261,7 @@ window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSh
 // Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
 window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
 // A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
-window.__early = {round: ()=> runSharedSync({}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
+window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force: true}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
   quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length, counting: ()=> sharedQuietCounting(), // (failline.js; 2.9.020)
   // Drive's settling: how many times the base is read, and its marker (drive.js; 2.9.009)
   settle: async ()=>{ let n = 0; const was = sharedLoadBase; sharedLoadBase = async function(){ n++; return was.apply(this, arguments); }; try{ await sharedDriveSettleBase(sharedConfig()); } finally { sharedLoadBase = was; } return n; },
@@ -285,3 +285,10 @@ window.__slept = {
   log: ()=> playLogLines.slice(-12)};
 // Play's read held (playread.js; 2.9.023): the recording's read never answers until let go.
 window.__pread = {hold: ()=>{ const was = getPlayableAudioUrl; let let_; const gate = new Promise(r=> let_ = r); window.__preadGo = ()=>{ getPlayableAudioUrl = was; let_(); }; getPlayableAudioUrl = async function(){ await gate; return was.apply(this, arguments); }; }, go: ()=> window.__preadGo && window.__preadGo()};
+// A sync round with no progress given up (rounddead.js; 2.9.024): the base's read held, or slowed.
+window.__rdead = {hold: ()=>{ const was = sharedLoadBase; let let_; const gate = new Promise(r=> let_ = r); window.__rdeadGo = ()=>{ sharedLoadBase = was; let_(); }; sharedLoadBase = async function(){ await gate; return was.apply(this, arguments); }; },
+  go: ()=> window.__rdeadGo && window.__rdeadGo(),
+  slow: (ms)=>{ const wb = sharedLoadBase, ws = sharedGetState; sharedLoadBase = async function(){ await new Promise(r=> setTimeout(r, ms)); return wb.apply(this, arguments); }; sharedGetState = async function(){ await new Promise(r=> setTimeout(r, ms)); return ws.apply(this, arguments); }; window.__rdeadFast = ()=>{ sharedLoadBase = wb; sharedGetState = ws; }; },
+  fast: ()=> window.__rdeadFast && window.__rdeadFast(),
+  running: ()=> sharedSyncRunning, timer: ()=> !!sharedSyncTimer, round: ()=> !!sharedRound,
+  locks: async ()=> (await navigator.locks.query()).held.map(l=> l.name)};

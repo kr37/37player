@@ -899,6 +899,11 @@ are from that run.)
 | 10 A start held off screen or waiting on a person isn't a failed version | 2.9.006 | tests/watchdog.js, pageprogress.js; nothing for the run to measure (the watchdog runs only until the start) |
 | 14 Playing's waveform not drawn while hidden; drawn once when shown; no `willReadFrequently` | 2.9.015 | tests/hiddenwave.js; nothing for the run to measure (it plays nothing) |
 | 15 Edit Playlists' preview waits for its player at most 5 s, then goes on and logs it | 2.9.017 | tests/previewwait.js; nothing for the run to measure |
+| 11, its added item: failed rounds in a row on one counted line | 2.9.020 | tests/failline.js |
+| 11 Requests outside the sync have its limits (`fetchLimited`) | 2.9.021 | tests/outlimits.js |
+| 11 The save and converter watches count time awake (`awakeNow`); locks waited on a minute are logged (`lockWait`) | 2.9.022 | tests/sleptwatch.js |
+| 11 Play's read has 10 s (`playReadWithin`); past it nothing changes and a dialog says so | 2.9.023 | tests/playread.js |
+| 11 A sync round with no progress for 10 minutes is given up (`sharedRoundBegin`) | 2.9.024 | tests/rounddead.js; the run's numbers below |
 
 | | Before | After |
 |---|---|---|
@@ -1015,7 +1020,8 @@ those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
 above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
 2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), 9 and 10 (2.9.005,
-2.9.006, 6 Dec), and 14 and 15 (2.9.015, 2.9.017, 8 Dec).
+2.9.006, 6 Dec), 14 and 15 (2.9.015, 2.9.017, 8 Dec), and 11, in five
+versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k").
 
 | # | Decision | Date |
 |---|---|---|

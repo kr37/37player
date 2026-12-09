@@ -147,6 +147,18 @@ A change here can reach these; read the other file's part first.
   library changes here while the shared one is on its way, the round
   starts over. After a round the device's logs go up, at most every half
   hour (`sharedSendLogs`).
+- **A round with no progress for 10 minutes is given up** (2.9.024; the
+  timing audit's fix 11): `sharedRoundBegin` watches it every 15 s while
+  it runs; progress is a step begun (`sharedRoundLive`, which names the
+  step), any request to the shared library answered or a piece of one
+  arriving, or a save done (`sharedRoundProgress`), counted in time awake.
+  Given up, the log names the step and what was under way, the status is
+  an error, the round's lock is let go and the next comes in 3 minutes.
+  If what it waited on answers later, it stops at its next step, before
+  any write of its own (`roundGivenUp`). Before, a round that never ended
+  stopped syncing until a reload. A request of a receiving or sending pass
+  counts as progress too, so a round stuck while files move isn't given
+  up until they stop. [2.9 · 2.9.024]
 - **A round that finds nothing new ends early** (2.9.005): a round that
   finishes notes what it left (`sharedRoundLeft`: the version, which is
   also the base's; the library's hash as the round merged it, or as

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.023">
+<meta name="app-version" content="2.9.024">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -25660,7 +25660,7 @@ function saveState(){
   const run = ()=> doSaveState().finally(()=>{ saveStep = ""; });
   const p = saveChain.then(run, run);
   p.then(noteSaveWorked, noteSaveFailed);
-  const done = ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); };
+  const done = ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); sharedRoundProgress(); };
   p.then(done, done);
   saveChain = p.catch(err=> console.error("Save failed:", err));
   return p;
@@ -51776,6 +51776,7 @@ async function fetchWithLimits(url, init, how){
   catch(err){ clearTimeout(timer); if(sending) netUploads.delete(ctl); throw given || (ctl.signal.reason && ctl.signal.reason.heldBack ? ctl.signal.reason : err); }
   clearTimeout(timer);
   if(sending) netUploads.delete(ctl);
+  if(!outside) sharedRoundProgress(); // (a round's progress, 2.9.024)
   if(!res.body || typeof TransformStream !== "function" || [101, 103, 204, 205, 304].includes(res.status)) return res; // (no body to watch)
   // The quiet limit runs only while a read is waiting for the next piece
   // (2.7.016): an answer nobody reads (many callers look only at the status)
@@ -51800,6 +51801,7 @@ async function fetchWithLimits(url, init, how){
       catch(err){ clearTimeout(quiet); if(given) return; throw err; }
       clearTimeout(quiet);
       if(given) return;
+      if(!outside) sharedRoundProgress();
       if(r.done) c.close(); else c.enqueue(r.value);
     },
     cancel(reason){ clearTimeout(quiet); return reader.cancel(reason).catch(()=>{}); },
@@ -53141,18 +53143,69 @@ async function runSharedSync(opts){
   if(sharedSyncRunning){ sharedSyncAgain = true; return; }
   // A dialog may be editing a track or playlist that a sync would replace.
   if(backdrop.classList.contains("show") && !opts.force){ scheduleSharedSync(5000); return; }
-  const work = ()=> sharedSyncOnce(opts);
+  const round = sharedRoundBegin(opts);
+  // Given up (sharedRoundBegin), the round's lock is let go at once; what
+  // it was waiting on may still answer later, and then it stops at its next
+  // step (sharedRoundLive) and anything it throws is only noted.
+  const work = ()=> Promise.race([sharedSyncOnce(opts).catch(err=>{ if(!opts.givenUp) throw err; if(!err || !err.roundGivenUp) sharedLog("the sync round given up earlier ended with: " + errText(err)); }), round.givenUp]);
   sharedSyncRunning = true;
   try{
     if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), {ifAvailable: true}, async lock=>{ if(lock) await lockHeld(libScoped("37player-sharedsync"), "a sync round", work); });
     else await work();
-    sharedSendLogs().catch(()=>{}); // at most every half hour (see sharedSendLogs)
+    if(!opts.givenUp) sharedSendLogs().catch(()=>{}); // at most every half hour (see sharedSendLogs)
   } finally {
+    clearInterval(round.watch);
+    if(sharedRound === round) sharedRound = null;
     sharedSyncRunning = false;
     clearTimeout(sharedSyncTimer);
-    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain ? 1000 : SHARED_SYNC_EVERY_MS);
+    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS);
     sharedSyncAgain = false;
   }
+}
+/* ---- A sync round with no progress for 10 minutes is given up (2.9.024;
+   the timing audit's fix 11, the first report's 2.9) ----
+   A round that never ended (a storage call, a call to the desktop app or a
+   lock that never answered; the requests have had limits since 2.7.009)
+   kept sharedSyncRunning set, and the next round is only set up when one
+   ends: no syncing until a reload, and only "still running" in the log.
+   Now a round that makes no progress for SHARED_ROUND_STUCK_MS (10
+   minutes awake, awakeNow) is given up: the log names the step it was at
+   and what was under way, its status says it failed, its lock is let go,
+   and the next is set up in the usual 3 minutes. Progress is a step begun
+   (sharedRoundLive), a request answered or a piece of one arriving
+   (fetchWithLimits), or a save done: so a long round that keeps moving
+   (joining with thousands of tracks to compare) is never cut off. The
+   round given up can't do anything more if what it waited on answers
+   later: at its next step it stops (`roundGivenUp`), before any write of
+   its own. A save it had asked for may still finish; that's a save like any
+   other. A watch that runs only while a round does (every 15 s). */
+const SHARED_ROUND_STUCK_MS = window.__roundStuckMs || 10 * 60 * 1000;
+let sharedRound = null; // the round under way: {opts, quietFrom (awakeNow at its last progress), step, watch, givenUp}
+function sharedRoundBegin(opts){
+  let giveUp = null;
+  const round = {opts, quietFrom: awakeNow(), step: "starting", givenUp: new Promise(r=> giveUp = r)};
+  round.watch = setInterval(()=>{
+    if(awakeNow() - round.quietFrom < SHARED_ROUND_STUCK_MS) return;
+    clearInterval(round.watch);
+    opts.givenUp = true;
+    const long = SHARED_ROUND_STUCK_MS >= 60000 ? Math.round(SHARED_ROUND_STUCK_MS / 60000) + " minutes" : Math.round(SHARED_ROUND_STUCK_MS / 1000) + " s";
+    sharedLog("a sync round made no progress for " + long + " (at: " + round.step + "; under way: " + pageBusyWhat() + "): given up, the next one in " + Math.round(SHARED_SYNC_EVERY_MS / 60000) + " minutes");
+    sharedSetStatus({state: "error", message: sharedFailText(new Error("a sync round made no progress for " + long))});
+    giveUp();
+  }, Math.min(15000, SHARED_ROUND_STUCK_MS / 4));
+  sharedRound = round;
+  return round;
+}
+function sharedRoundProgress(step){
+  const r = sharedRound;
+  if(!r) return;
+  r.quietFrom = awakeNow();
+  if(step) r.step = step;
+}
+// At each step of a round: stops a round that was given up; counts as progress.
+function sharedRoundLive(opts, step){
+  if(opts && opts.givenUp) throw Object.assign(new Error("given up"), {roundGivenUp: true});
+  if(sharedRound && sharedRound.opts === opts) sharedRoundProgress(step);
 }
 /* ---- A brake on big removals (2.8.005) ----
    The loss of 29 Nov 2026 (report 2026-11-29-211719-bc7517): one sync took
@@ -53359,8 +53412,9 @@ function sharedNothingChanged(cfg, left, remote){
     && sharedBaseVersionKnown === left.version && !sharedBrake && !sharedBrakeKeep
     && left.key === sharedStateKey(cfg) && left.how === sharedHowKey(cfg) && left.hash === sharedLibraryHashNow());
 }
-async function sharedEndEarly(cfg, remote){
+async function sharedEndEarly(cfg, remote, opts){
   await sharedQueueAbsentAudio(async ()=>{ const b = await sharedLoadBase(); return b && b.doc; }, false);
+  sharedRoundLive(opts, "finishing");
   undoMarkSynced();
   sharedWentBack = null;
   sharedLogNothingNew(remote.version);
@@ -53407,24 +53461,33 @@ async function sharedSyncOnce(opts){
   if(!cfg || libraryUnreadable) return;
   // Only a round that finishes leaves this again (see above).
   const left = sharedRoundLeft; sharedRoundLeft = null;
+  // Each step (2.9.024): a round given up stops here; a step begun is progress.
+  const live = (step)=> sharedRoundLive(opts, step);
   sharedSetStatus({state: "syncing", message: ""});
+  live("the list of recordings to fetch");
   await sharedRefreshPending();
+  live("looking for recordings gone from here");
   await sharedFindAbsentAudio();
+  live("Drive's base");
   await sharedDriveSettleBase(cfg);
+  live("");
   if(sharedPutUpWanted){ const wb = sharedPutUpWanted; sharedPutUpWanted = null; try{ await sharedPutUp(cfg, wb); }catch(err){ sharedLog("putting this device's library up failed: " + errText(err)); sharedSetStatus({state: "error", message: sharedFailText(err)}); } return; }
   // "Review changes before syncing": only look. Nothing changes here or in
   // the shared library until the review's Synchronize. Files already agreed
   // on still travel.
   if(cfg.reviewMode && !cfg.receiveOnly && !opts.useShared){
     try{
+      live("reading the base");
       const base = await sharedLoadBase();
+      live("asking for the shared library");
       const remote = await sharedGetState(cfg);
+      live("comparing for review");
       const here = sharedDocFromLibrary();
       const {rows, maps} = syncReviewRows(base ? base.doc : null, here, remote.doc);
       if(cfg.partial) syncClassifyPartial(rows, maps, new Set(cfg.deleteEverywhere || []));
       const upper = rows.filter(r=> !r.lower);
       // No differences left that anyone has to decide: settled.
-      if(!rows.length && (!base || base.version !== remote.version)) await sharedSaveBase({version: remote.version, doc: remote.doc});
+      if(!rows.length && (!base || base.version !== remote.version)){ live("saving the base"); await sharedSaveBase({version: remote.version, doc: remote.doc}); live(""); }
       if(!rows.length) undoMarkSynced();
       if(remote.version !== sharedStatus.version) sharedReceiveBrisk(); // a new version: what it brings may follow soon
       if(upper.length !== sharedStatus.reviewCount) sharedLog(upper.length + " changes to review");
@@ -53433,6 +53496,7 @@ async function sharedSyncOnce(opts){
       sharedDownloadPending(cfg);
       sharedUploadInBackground(cfg);
     }catch(err){
+      if(err && err.roundGivenUp) throw err;
       console.warn("Shared library check:", err);
       sharedLogCounted("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
       sharedSetStatus({state: "error", message: sharedFailText(err)});
@@ -53443,26 +53507,34 @@ async function sharedSyncOnce(opts){
     // Nothing new here or there since the last round finished: ends here.
     let first = null;
     if(left && !opts.force && !opts.useShared){
+      live("asking whether anything changed");
       first = await sharedGetState(cfg, {lookOnly: true});
+      live("ending early");
       if(sharedNothingChanged(cfg, left, first)){
         sharedRoundLeft = left; sharedEndedEarly++;
-        await sharedEndEarly(cfg, first);
+        await sharedEndEarly(cfg, first, opts);
         return;
       }
     }
+    live("bringing new ones");
     if(!opts.useShared && !cfg.receiveOnly && await sharedBringNewOnes(cfg)) return;
+    live("");
     // The answer just had is the loop's first (its list, if it was "not modified").
     if(first && !first.doc){ const d = sharedStateCopy(cfg, first.version); first = d ? Object.assign(first, {doc: d}) : null; }
     for(let attempt = 0; attempt < 5; attempt++){
+      live("reading the base");
       const base = await sharedLoadBase();
+      live("asking for the shared library");
       const remote = first || await sharedGetState(cfg);
       first = null;
+      live("merging");
       // Joining with tracks already here, or rejoining: no history in common,
       // so where both have a track with different recordings, which to keep
       // is worked out first (sharedReconcileAudio).
       // (Only what's merged: remote.doc stays what the server has, so the
       // result is saved when it differs from that.)
       const remoteForMerge = (!base && !(cfg.receiveOnly || opts.useShared)) ? await sharedReconcileAudio(cfg, remote.doc) : remote.doc;
+      live("merging");
       const local = sharedDocFromLibrary();
       const localHash = libraryHashOf(root);
       // "Keep them, and put them back in the shared library" (the brake):
@@ -53491,18 +53563,21 @@ async function sharedSyncOnce(opts){
       const forHere = mine || merged;
       // Many tracks or playlists about to go from here: ask first (the brake).
       if(base && !opts.useShared && await sharedBrakeCheck(cfg, base, remote, local, forHere, merged, opts)) return;
+      live("taking in the changes");
       // The library as this round leaves it (sharedNoteRoundLeft): as it was
       // merged, or as the merge's result brought it. Taken here, not at the
       // end, so an edit saved while the round finishes (its version or its
       // base being saved) isn't counted as sent.
       let leftHash = localHash;
       if(!syncEq(forHere, local)){ sharedLog("received changes (version " + remote.version + ")"); leftHash = await sharedApplyDoc(forHere, cfg); }
+      live("saving a version");
       let version = remote.version, savedId = null;
       // The library's details go first, so the shared library is complete and
       // usable at once; the audio follows in the background (sharedUploadInBackground).
       // A device that wants a file not sent yet just waits for it.
       if(!cfg.receiveOnly && !syncEq(merged, remote.doc)){
         const res = await sharedPostState(cfg, remote.version, merged, remote.doc);
+        live("the version's answer");
         if(res.status === 409){ await sharedSaveBase({version: remote.version, doc: remote.doc}); continue; }
         if(!res.ok) throw new Error("save " + res.status);
         const saved = await res.json();
@@ -53517,11 +53592,14 @@ async function sharedSyncOnce(opts){
           return;
         }
       }
+      live("saving the base");
       await sharedSaveBase(sharedBaseOwn({version, doc: agreed || merged}, savedId));
+      live("finishing");
       undoMarkSynced();
       if(keepBack){ sharedLog("put back in the shared library: " + keepBack.tracks.size + " tracks and " + keepBack.nodes.size + " folders or playlists (version " + version + ")"); sharedBrakeKeep = null; }
       sharedBrakeOk.clear();
       await sharedQueueAbsentAudio(agreed || merged, !!(opts.force || opts.useShared));
+      live("finishing");
       // What the shared library now holds is this library, as it is now
       // (once its audio has gone up too: see sharedNoteCovered). A device
       // that only receives is in step only if it has changed nothing.
@@ -53561,6 +53639,7 @@ async function sharedSyncOnce(opts){
     sharedSetStatus({state: "idle"});
     scheduleSharedSync(2000); // others kept saving; try again shortly
   }catch(err){
+    if(err && err.roundGivenUp) throw err; // (given up: runSharedSync has said so)
     console.warn("Shared library sync:", err);
     if(err && err.driveFull) sharedDriveFullAt = Date.now();
     sharedLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)

@@ -58,9 +58,10 @@ Agreed work. kr37 orders and numbers these.
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
   a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
-  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec.
-  **Still to build, in its order,** one version each: 11, 12, 13. 11 and 12 each gained an item on 8 Dec (the report's Decisions:
-  failed rounds counted on one line; the busy watch out). Fix 3's numbers
+  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec;
+  11 (2.9.020–2.9.024, the limits), 9 Dec.
+  **Still to build, in its order,** one version each: 12, 13. 12 gained
+  an item on 8 Dec (the report's Decisions: the busy watch out). Fix 3's numbers
   from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
