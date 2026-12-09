@@ -123,7 +123,7 @@ A change here can reach these; read the other file's part first.
 - **Arguments:** every test gets two join codes, so a test that picks
   things by `process.argv` must not; morepieces and convpieces take `ONLY=`
   instead. [as-of]
-- **The list:** run-all.sh names 201 browser tests. Not in it: `mp3gain`
+- **The list:** run-all.sh names 203 browser tests. Not in it: `mp3gain`
   and `opusgain` (test pages, not the app; opusgain runs in the engines),
   `notes` (the notes' sizes and names, plain Node), `convert-page` (the
   converter test page, headless). Also not in it, with nothing said why:

@@ -30,9 +30,6 @@ when it finishes, and brings the rest up to date.
   and #52 (2.9.005–2.9.011), 8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress:** "Cleanup 9j" (8 Dec), on `dev`: the timing audit's
-  fixes 14 (Playing's waveform while hidden) and 15 (Edit Playlists'
-  preview's wait).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -57,8 +54,8 @@ Agreed work. kr37 orders and numbers these.
   7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
   a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
-  not drawn while hidden), 8 Dec. **Still to build, in its order,** one
-  version each (Cleanup 9g's grouping: 15, then 11, 12, 13). 11 and 12 each gained an item on 8 Dec (the report's Decisions:
+  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec.
+  **Still to build, in its order,** one version each: 11, 12, 13. 11 and 12 each gained an item on 8 Dec (the report's Decisions:
   failed rounds counted on one line; the busy watch out). Fix 3's numbers
   from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are

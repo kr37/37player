@@ -244,6 +244,12 @@ A change here can reach these; read the other file's part first.
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
   [1.x · 1.4.095]
+- **The preview** (Player in the bar): its own player for the track last
+  selected in B or D, paused when the main one starts. It loads only on
+  Play or a click in its waveform (`ensureEditorPreviewSource`), and waits
+  for the track's length at most 5 s (`ED_PREVIEW_WAIT_MS`), then goes on
+  and logs it; a click made meanwhile seeks once the length is known
+  (2.9.017, the timing audit's fix 15).
 - **Every drag carries data:** column A's carries the playlist's or
   folder's name, an item drag the item's name; without it the Linux app
   (WebKitGTK) offered the drag to no one. [2.6-2.7 · 2.7.033]
@@ -571,7 +577,8 @@ Run the ones for what you changed (tests/README.md).
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
 - Redraws: redrawgate, keepplace, browsefill, thumbs, hiddenwave (the
-  waveform while hidden); browsefill and
+  waveform while hidden), previewwait (Edit Playlists' preview's wait);
+  browsefill and
   redrawgate also run in WebKit and Firefox through the engines workflow.
 - One name space: names.
 - Headless Chrome hides scrollbars and can't simulate a WebKitGTK drag:

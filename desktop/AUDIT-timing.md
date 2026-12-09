@@ -898,6 +898,7 @@ are from that run.)
 | 9 A sync round with nothing new ends early | 2.9.005 | tests/earlyend.js; the run's numbers below |
 | 10 A start held off screen or waiting on a person isn't a failed version | 2.9.006 | tests/watchdog.js, pageprogress.js; nothing for the run to measure (the watchdog runs only until the start) |
 | 14 Playing's waveform not drawn while hidden; drawn once when shown; no `willReadFrequently` | 2.9.015 | tests/hiddenwave.js; nothing for the run to measure (it plays nothing) |
+| 15 Edit Playlists' preview waits for its player at most 5 s, then goes on and logs it | 2.9.017 | tests/previewwait.js; nothing for the run to measure |
 
 | | Before | After |
 |---|---|---|
@@ -1014,7 +1015,7 @@ those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
 above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
 2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), 9 and 10 (2.9.005,
-2.9.006, 6 Dec), and 14 (2.9.015, 8 Dec).
+2.9.006, 6 Dec), and 14 and 15 (2.9.015, 2.9.017, 8 Dec).
 
 | # | Decision | Date |
 |---|---|---|
