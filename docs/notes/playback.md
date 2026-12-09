@@ -53,6 +53,16 @@ A change here can reach these; read the other file's part first.
 - **Only the latest press counts.** If a track's audio must be fetched
   first, a press still waiting is dropped when another is made. Playing
   never starts by itself minutes later.
+- **The read before playing has a limit** (`PLAY_READ_MS`, 10 s;
+  `playReadWithin`, `playReadLate`; the timing audit's fix 11, 2.9.023): a
+  press, Next or a track's end reads the recording's record, its first
+  byte and an MP3's turned-up copy before anything is stopped. Storage
+  that doesn't answer in 10 s changes nothing (what plays carries on), the
+  log says so, and a dialog says the storage didn't answer
+  (`playReadStuckBody`); a read that answers later is dropped. A track
+  still on its way gets its 10 s to arrive and 10 s more for the reads.
+  Only Playing's player: the previews are as they were (kr37, 9 Dec 2026).
+  [2.9 · 2.9.023]
 - **A track still on its way, pressed** (`queueComing`, 2.8.019): a press
   to play it, ⏭ to it or the end of the track before means "this one is
   done": what plays stops, it becomes the one queued at 0:00 (or where a
@@ -378,7 +388,7 @@ for it first whenever playback misbehaves on a device.
 Run the ones for what you changed (tests/README.md).
 
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
-  stuckpause, delplaying, deltidy, readagain, presscoming.
+  stuckpause, delplaying, deltidy, readagain, presscoming, playread.
 - Silences: silclock (no animation frames or timeupdates from page load),
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,

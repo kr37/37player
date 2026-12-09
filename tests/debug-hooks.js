@@ -283,3 +283,5 @@ window.__slept = {
   convCheck: ()=>{ converterWatch(); return window.__convOut; }, convClear: ()=>{ converterPending = null; },
   hold: (name, ms, what)=> lockWait(name, ()=> new Promise(r=> setTimeout(r, ms)), what), wait: (name, what)=> lockWait(name, ()=> "got", what),
   log: ()=> playLogLines.slice(-12)};
+// Play's read held (playread.js; 2.9.023): the recording's read never answers until let go.
+window.__pread = {hold: ()=>{ const was = getPlayableAudioUrl; let let_; const gate = new Promise(r=> let_ = r); window.__preadGo = ()=>{ getPlayableAudioUrl = was; let_(); }; getPlayableAudioUrl = async function(){ await gate; return was.apply(this, arguments); }; }, go: ()=> window.__preadGo && window.__preadGo()};
