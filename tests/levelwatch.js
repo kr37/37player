@@ -2,7 +2,10 @@
 // mini, importing a 1.2 GB WAV left the playing track silent (the time went
 // on) until the next track's play started the audio context again. Here the
 // context is suspended by hand while a turned-up track plays: within a
-// couple of seconds it runs again, and the playback log says so.
+// couple of seconds it runs again, and the playback log says so. The watch
+// runs only while such a track plays (2.9.037, the timing audit's fix 12):
+// none before, one while it plays, none a moment after it's paused, and
+// one again when it plays on.
 //   node levelwatch.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -29,11 +32,13 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   // no Web Audio, and this is about a track turned up through Web Audio.
   await p.evaluate(async()=>{ const t = window.__dbg.getRoot().library[0]; t.volumeDb = 6; t.fileType = 'm4a'; await window.__dbg.saveState(); });
   await p.mouse.click(5, 5); await sleep(300);
+  ok(!await p.evaluate(()=> window.__levelWatchOn()), 'nothing playing: no level watch');
   await p.evaluate(()=>{ window.__dbg.setMode('playing'); const f = ns=>{ for(const n of ns){ if(n.kind==='playlist' && n.items.length) return n; if(n.children){ const x=f(n.children); if(x) return x; } } }; window.__play(f(window.__dbg.getRoot().tree).items[0].id); });
   for(let i=0; i<40 && await p.evaluate(()=> window.__aud().paused || window.__aud().t < 0.2); i++) await sleep(250);
   for(let i=0; i<20 && !(await p.evaluate(()=> window.__lvl().routed)); i++) await sleep(250);
   const before = await p.evaluate(()=> ({routed: window.__lvl().routed, state: window.__lvl().ctx && window.__lvl().ctx.state, paused: window.__aud().paused}));
   ok(before.routed && before.state === 'running' && !before.paused, 'a turned-up track plays through Web Audio (' + JSON.stringify(before) + ')');
+  ok(await p.evaluate(()=> window.__levelWatchOn()), 'the level watch runs while it plays through Web Audio');
   // Suspended, and the first attempt to start it again does nothing (as
   // WebKit's "interrupted" went unanswered): only the watch can bring it back.
   // (Its state read as the suspend ends: 300 ms later the page's watch, once a second, may have started it again already.)
@@ -43,5 +48,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const after = await p.evaluate(()=> ({state: window.__lvl().ctx.state, paused: window.__aud().paused, log: window.__log().join('\n')}));
   ok(after.state === 'running' && !after.paused, 'within a couple of seconds it runs again (' + after.state + ')');
   ok(/Web Audio was suspended while a track played: started again/.test(after.log), 'and the playback log says so');
+  await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(1600);
+  ok(!await p.evaluate(()=> window.__levelWatchOn()), 'paused: the watch has stopped');
+  await p.evaluate(()=> document.getElementById('audioEl').play()); await sleep(600);
+  ok(await p.evaluate(()=> window.__levelWatchOn()), 'playing on: it runs again');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

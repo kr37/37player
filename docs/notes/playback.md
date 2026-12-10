@@ -188,8 +188,11 @@ A change here can reach these; read the other file's part first.
     `crossOrigin = "anonymous"` before routing (`isP37libUrl`,
     `isDesktopHttpUrl`), or Web Audio may give silence. [2.5 · 2.5.057]
   - While a routed track plays, the engine is looked at every second and
-    restarted from any state but running (`levelRoutedPlaying`).
-    [1.x · 1.4.188]
+    restarted from any state but running (`levelRoutedPlaying`,
+    `levelWatchTick`). The watch runs only then: a routed player's "play"
+    starts it (`levelWatchArm`) and it stops at the first look that finds
+    none playing (2.9.037, the timing audit's fix 12). [1.x · 1.4.188;
+    2.9 · 2.9.037]
   - No routing at all in Safari before 15, or a web view as old
     (`LEVEL_ROUTE_ALLOWED`): tracks play at their own level there.
     [2.6-2.7 · 2.7.022]

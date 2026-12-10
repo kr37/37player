@@ -906,6 +906,7 @@ are from that run.)
 | 11 A sync round with no progress for 10 minutes is given up (`sharedRoundBegin`) | 2.9.024 | tests/rounddead.js; the run's numbers below |
 | 12 Fix 3's busy watch out; its slow presses kept | 2.9.035 | tests/presslog.js: a hold with no press logs nothing; the run's numbers below |
 | 12 The "library not loaded" look only once its flag is set (`libraryNotLoadedHold`) | 2.9.036 | tests/notloaded.js |
+| 12 The level watch only while a track plays through Web Audio (`levelWatchArm`) | 2.9.037 | tests/levelwatch.js; soundinterrupt and hookin pass |
 
 | | Before | After |
 |---|---|---|

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.036">
+<meta name="app-version" content="2.9.037">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -39124,7 +39124,12 @@ function ensureLevelCtx(){
 // 1.2 GB WAV left it silent: the time went on, nothing came out, until the
 // next track's play started it again. WebKit can also put a context in
 // "interrupted", which the handler above didn't answer. So while such a
-// track plays, the context is checked every second and started again.
+// track plays, the context is checked every second and started again
+// (levelWatchTick). The watch runs only then: started when a player hooked
+// into the engine starts playing (levelWatchArm, from its "play"), and
+// stopping itself at the first look that finds none playing (2.9.037; the
+// timing audit's fix 12, finding 2.15: it ran every second in every
+// session, and since 2.7.040 MP3s don't go through Web Audio).
 function levelRoutedPlaying(){ return [audioEl, ...levelPreviewEls()].some(el=> el && levelGains.has(el) && !el.paused); }
 /* An audio interruption: a call, Siri, an alarm (2.7.012;
    desktop/AUDIT-boundaries.md 2.2, the audit's fix 16, O). WebKit puts the
@@ -39181,14 +39186,17 @@ function levelInterruptionEnded(){
   togglePlay();
   setTimeout(()=>{ if(!levelPlayingMain() && currentItemId === s.item) playLog("it couldn't carry on by itself: paused, its place kept (play resumes it)"); }, 1500);
 }
-let levelWatchSaid = false;
-setInterval(()=>{
-  if(!levelCtx || levelCtx.state === "running" || levelCtx.state === "closed"){ levelWatchSaid = false; return; }
+let levelWatchSaid = false, levelWatchTimer = null;
+function levelWatchArm(){ if(!levelWatchTimer && levelRoutedPlaying()) levelWatchTimer = setInterval(levelWatchTick, 1000); }
+function levelWatchTick(){
+  const fine = !levelCtx || levelCtx.state === "running" || levelCtx.state === "closed";
+  if(fine) levelWatchSaid = false;
+  if(!levelRoutedPlaying()){ clearInterval(levelWatchTimer); levelWatchTimer = null; return; }
+  if(fine) return;
   if(levelCtx.state === "interrupted"){ levelInterruptionBegan(); return; }
-  if(!levelRoutedPlaying()) return;
   if(!levelWatchSaid){ levelWatchSaid = true; playLog("Web Audio was " + levelCtx.state + " while a track played: started again"); }
   levelCtx.resume().catch(()=>{});
-}, 1000);
+}
 // The engine starts at a click or key press, and a player already holding
 // a track that needs turning up is hooked in there and then (2.6.005), not
 // only when its next track loads. kr37's Mac mini, 20 Nov 2026: after a
@@ -39525,7 +39533,8 @@ function applyLevel(el, trackId, atStart, gesture){
       // nothing near it said which).
       if(el === audioEl){ const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase(); playLog("player now turns tracks up through Web Audio (until reloaded), for “" + (tr.name || "?") + "”" + (ext === "MP3" ? " (an MP3 too big for a copy)" : ext ? " (" + ext + ", not an MP3)" : "")); }
       if(desktopFilesHttp() || window.__clockLeadTest) holdClockForSound(el);
-      el.addEventListener("play", ()=>{ if(levelCtx.state !== "running") levelCtx.resume().catch(()=>{}); });
+      el.addEventListener("play", ()=>{ if(levelCtx.state !== "running") levelCtx.resume().catch(()=>{}); levelWatchArm(); });
+      levelWatchArm(); // hooked in while it plays
     }catch(err){ console.warn("Couldn't route through Web Audio:", err); gain = null; }
   }
   if(gain){

@@ -251,6 +251,8 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
+// The level watch runs only while a routed track plays (levelwatch.js; 2.9.037)
+window.__levelWatchOn = ()=> !!levelWatchTimer;
 // The not-loaded look runs only once its flag is set (notloaded.js; 2.9.036)
 window.__notLoadedLook = ()=> !!libraryNotLoadedWatch;
 // The record of slow presses (presslog.js; 2.8.029; the busy watch went in 2.9.035)
