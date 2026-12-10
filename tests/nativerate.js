@@ -9,6 +9,8 @@
 //   tracks without a rate their files' rates, and they're counted as fixed,
 //   with no "still lack a detail" line (a track read again that still has
 //   no rate, length or loudness goes on that line, not among the fixed).
+// - while Check library runs, the status bar starts with its stage, "3 of 8 – "
+//   (2.9.042).
 //   node nativerate.js     (www/rate/ from make-fixtures.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -45,8 +47,12 @@ const FILES = [['opus', 'rate/opus.webm', 48000], ['vorbis', 'rate/vorbis.webm',
     await window.__dbg.saveState();
   }, FILES);
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
+  // What the status bar says while it runs (2.9.042: which of the 8 stages).
+  await p.evaluate(()=>{ window.__said = new Set(); new MutationObserver(()=>{ const m = document.body.innerText.match(/(\d) of 8 – Checking the library/g); if(m) m.forEach(x=> window.__said.add(x[0])); }).observe(document.body, {subtree: true, childList: true, characterData: true}); });
   await p.evaluate(()=> window.__check.run());
   for(let k = 0; k < 80; k++){ if(await p.$('.modal h3')) break; await sleep(250); }
+  const said = await p.evaluate(()=> [...window.__said].sort().join(','));
+  ok(['2', '3', '8'].every(n=> said.split(',').includes(n)), 'the status bar says which of the 8 stages is under way (seen: ' + said + ')');
   const after = await p.evaluate(()=> ({rates: Object.fromEntries(window.__dbg.getRoot().library.map(t=> [t.id, t.sampleRate || null])), text: document.querySelector('.modal') ? document.querySelector('.modal').innerText : ''}));
   ok(after.rates.opus === 48000 && after.rates.vorbis === 44100 && after.rates.aac === 22050, 'Check library, reading in pieces, gives them their files\' rates (' + JSON.stringify(after.rates) + ')');
   ok(/Tracks fixed: 3\b/.test(after.text) && !/still lack a detail/.test(after.text), 'all three counted as fixed, and no "still lack a detail" line (' + after.text.replace(/\s+/g, ' ').slice(0, 300) + ')');

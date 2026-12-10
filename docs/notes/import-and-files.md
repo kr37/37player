@@ -459,7 +459,9 @@ Settings → Library cleanup, in order:
   did (8), 40 at a time, reading each file whole in the desktop app; kr37,
   10 Dec: the old tracks' fixes belong in Check library, "likely, there is
   nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
-  or track numbers. The status names the stage, the track and the task;
+  or track numbers. The status names the stage, starting with which of
+  the 8 it is, "3 of 8 – " (2.9.042, kr37; `STAGES` counts them, so a new
+  check goes up the count), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
   2.6-2.7 · 2.7.013]

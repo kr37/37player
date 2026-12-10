@@ -26,7 +26,7 @@ when it finishes, and brings the rest up to date.
 
 - **Released:** #61, 2.9.031–2.9.034 (Settings → Backups in steps; a
   library in a folder), and #60, 2.9.030 (folder backups only when
-  pressed; kr62), 9 Dec. Open: #62, 2.9.035–2.9.041 (fix 12), for
+  pressed; kr62), 9 Dec. Open: #62, 2.9.035–2.9.042 (fix 12), for
   kr37 to try. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.

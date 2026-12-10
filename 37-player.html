@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.041">
+<meta name="app-version" content="2.9.042">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -7283,6 +7283,7 @@ const STRINGS = {
     "chkIncomplete": "Tracks read again that still lack a detail their files don't give (length, sample rate or loudness): {n}.",
     "chkStepTypes": "Checking the library: what kind of file each track is, {done} of {total}",
     "chkStepRates": "Checking the library: each track's sample rate, {done} of {total}",
+    "chkStageOf": "{n} of {total} – ",
     "cantPlayHere": "Can't be played on this device: {format} files don't play here (converting makes it play everywhere)",
     "chkStepFilesNamed": "Checking the library: stored files {done} of {total}: {name}",
     "chkStepTrack": "Checking the library: looking again at {done} of {total}: {name}, {task}",
@@ -9555,6 +9556,7 @@ const STRINGS = {
     "chkIncomplete": "Pistas revisadas que siguen sin un dato que su archivo no da (duración, frecuencia de muestreo o sonoridad): {n}.",
     "chkStepTypes": "Revisando la biblioteca: qué tipo de archivo es cada pista, {done} de {total}",
     "chkStepRates": "Revisando la biblioteca: la frecuencia de muestreo de cada pista, {done} de {total}",
+    "chkStageOf": "{n} de {total} – ",
     "cantPlayHere": "No se puede reproducir en este dispositivo: los archivos {format} no suenan aquí (convertirlo hace que suene en todas partes)",
     "chkStepFilesNamed": "Revisando la biblioteca: archivos guardados {done} de {total}: {name}",
     "chkStepTrack": "Revisando la biblioteca: volviendo a mirar {done} de {total}: {name}, {task}",
@@ -11827,6 +11829,7 @@ const STRINGS = {
     "chkIncomplete": "Pistes relues à qui il manque encore une donnée que leur fichier ne donne pas (durée, fréquence d'échantillonnage ou volume) : {n}.",
     "chkStepTypes": "Vérification de la bibliothèque : le type de fichier de chaque piste, {done} sur {total}",
     "chkStepRates": "Vérification de la bibliothèque : la fréquence d'échantillonnage de chaque piste, {done} sur {total}",
+    "chkStageOf": "{n} sur {total} – ",
     "cantPlayHere": "Ne peut pas être lu sur cet appareil : les fichiers {format} ne se lisent pas ici (le convertir le rend lisible partout)",
     "chkStepFilesNamed": "Vérification de la bibliothèque : fichiers enregistrés {done} sur {total} : {name}",
     "chkStepTrack": "Vérification de la bibliothèque : nouvel examen {done} sur {total} : {name}, {task}",
@@ -14099,6 +14102,7 @@ const STRINGS = {
     "chkIncomplete": "Faixas lidas de novo que ainda não têm um dado que o arquivo não dá (duração, taxa de amostragem ou volume): {n}.",
     "chkStepTypes": "Verificando a biblioteca: que tipo de arquivo é cada faixa, {done} de {total}",
     "chkStepRates": "Verificando a biblioteca: a taxa de amostragem de cada faixa, {done} de {total}",
+    "chkStageOf": "{n} de {total} – ",
     "cantPlayHere": "Não pode ser reproduzida neste dispositivo: ficheiros {format} não tocam aqui (convertê-la faz com que toque em todo o lado)",
     "chkStepFilesNamed": "Verificando a biblioteca: arquivos guardados {done} de {total}: {name}",
     "chkStepTrack": "Verificando a biblioteca: olhando de novo {done} de {total}: {name}, {task}",
@@ -16371,6 +16375,7 @@ const STRINGS = {
     "chkIncomplete": "Erneut gelesene Titel, denen noch eine Angabe fehlt, die ihre Datei nicht hergibt (Länge, Abtastrate oder Lautheit): {n}.",
     "chkStepTypes": "Bibliothek wird geprüft: welche Art Datei jeder Titel ist, {done} von {total}",
     "chkStepRates": "Bibliothek wird geprüft: die Abtastrate jedes Titels, {done} von {total}",
+    "chkStageOf": "{n} von {total} – ",
     "cantPlayHere": "Kann auf diesem Gerät nicht abgespielt werden: {format}-Dateien spielen hier nicht (Umwandeln macht ihn überall abspielbar)",
     "chkStepFilesNamed": "Bibliothek wird geprüft: gespeicherte Dateien {done} von {total}: {name}",
     "chkStepTrack": "Bibliothek wird geprüft: erneuter Blick auf {done} von {total}: {name}, {task}",
@@ -18643,6 +18648,7 @@ const STRINGS = {
     "chkIncomplete": "重新读取后仍缺少文件未提供的信息（时长、采样率或响度）的曲目：{n}。",
     "chkStepTypes": "正在检查资料库：每首曲目是哪种文件，{done} / {total}",
     "chkStepRates": "正在检查资料库：每首曲目的采样率，{done} / {total}",
+    "chkStageOf": "{n} / {total} – ",
     "cantPlayHere": "无法在此设备上播放：{format} 文件在这里无法播放（转换后到处都能播放）",
     "chkStepFilesNamed": "正在检查资料库：已存文件 {done} / {total}：{name}",
     "chkStepTrack": "正在检查资料库：重新查看 {done} / {total}：{name}，{task}",
@@ -20915,6 +20921,7 @@ const STRINGS = {
     "chkIncomplete": "Số bài đã đọc lại nhưng vẫn thiếu một thông tin mà tệp không cho biết (độ dài, tần số lấy mẫu hoặc độ lớn): {n}.",
     "chkStepTypes": "Đang kiểm tra thư viện: mỗi bài là loại tệp gì, {done} trên {total}",
     "chkStepRates": "Đang kiểm tra thư viện: tần số lấy mẫu của mỗi bài, {done} trên {total}",
+    "chkStageOf": "{n} trên {total} – ",
     "cantPlayHere": "Không phát được trên thiết bị này: tệp {format} không phát ở đây (chuyển đổi sẽ phát được ở mọi nơi)",
     "chkStepFilesNamed": "Đang kiểm tra thư viện: tệp đã lưu {done} trên {total}: {name}",
     "chkStepTrack": "Đang kiểm tra thư viện: xem lại {done} trên {total}: {name}, {task}",
@@ -23187,6 +23194,7 @@ const STRINGS = {
     "chkIncomplete": "Κομμάτια που διαβάστηκαν ξανά και τους λείπει ακόμη ένα στοιχείο που δεν δίνει το αρχείο τους (διάρκεια, ρυθμός δειγματοληψίας ή ένταση): {n}.",
     "chkStepTypes": "Έλεγχος βιβλιοθήκης: τι είδους αρχείο είναι κάθε κομμάτι, {done} από {total}",
     "chkStepRates": "Έλεγχος βιβλιοθήκης: ο ρυθμός δειγματοληψίας κάθε κομματιού, {done} από {total}",
+    "chkStageOf": "{n} από {total} – ",
     "cantPlayHere": "Δεν παίζει σε αυτή τη συσκευή: τα αρχεία {format} δεν παίζουν εδώ (η μετατροπή το κάνει να παίζει παντού)",
     "chkStepFilesNamed": "Έλεγχος βιβλιοθήκης: αποθηκευμένα αρχεία {done} από {total}: {name}",
     "chkStepTrack": "Έλεγχος βιβλιοθήκης: νέα ματιά σε {done} από {total}: {name}, {task}",
@@ -25459,6 +25467,7 @@ const STRINGS = {
     "chkIncomplete": "Tracce rilette a cui manca ancora un dato che il loro file non dà (durata, frequenza di campionamento o volume): {n}.",
     "chkStepTypes": "Controllo della libreria: che tipo di file è ogni traccia, {done} di {total}",
     "chkStepRates": "Controllo della libreria: la frequenza di campionamento di ogni traccia, {done} di {total}",
+    "chkStageOf": "{n} di {total} – ",
     "cantPlayHere": "Non si può riprodurre su questo dispositivo: i file {format} qui non suonano (convertirlo lo fa suonare ovunque)",
     "chkStepFilesNamed": "Controllo della libreria: file salvati {done} di {total}: {name}",
     "chkStepTrack": "Controllo della libreria: nuovo sguardo a {done} di {total}: {name}, {task}",
@@ -44580,7 +44589,9 @@ async function whyNoWaveform(blob, a){
 //      before 1.2.018 had the sound card's), and conversion attempts used
 //      up by an old browser's missing AAC encoder are given back (2.9.040;
 //      a background scan until then).
-// Add new checks at the end. Progress in the status bar, with Stop. The
+// Add new checks at the end, and count them in STAGES: the status starts
+// with which stage is under way, "3 of 8 – " (2.9.042). Progress in the
+// status bar, with Stop. The
 // status names every stage, and the track and what's being done to it
 // (2.7.013; the audit's fix 22): "looking again at 3 of 40: Long Life
 // Prayer, reading its sound", and "saving…" between steps, where one long
@@ -44591,17 +44602,22 @@ async function checkLibrary(){
   checkLibraryRunning = true;
   let stopped = false;
   const stop = ()=>{ stopped = true; };
-  const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress(text, stop); };
+  // Which of the stages below is under way, at the very left of the status
+  // (2.9.042, kr37: "1 of 8 - ").
+  const STAGES = 8; let stage = 0;
+  const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
   const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0};
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
-    step(t("chkStepDates"));
+    stage = 1; step(t("chkStepDates"));
     const now = Date.now();
     root.library.forEach(tr=>{ if(!tr.addedAt){ tr.addedAt = now; out.dated++; } });
     if(out.dated) await saving();
+    stage = 2;
     const damaged = await checkStoredFiles((i, n, name)=> step(t(name ? "chkStepFilesNamed" : "chkStepFiles", {done: i + 1, total: n, name})));
     out.damaged = damaged.length;
+    stage = 3;
     const look = root.library.filter(tr=> !damagedAudio.ids.has(tr.id) && !(typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)) &&
       (!(tr.duration > 0) || !tr.loudness || !tr.sampleRate || tr.needsConvert ||
        // the flat stand-in waveform too (a file that plays but couldn't be
@@ -44612,6 +44628,7 @@ async function checkLibrary(){
       out.fixed = r.fixed; out.left = r.left; out.noWave = r.noWave; out.noWaveList = r.noWaveList; out.incomplete = r.incomplete;
     }
     const kindOf = e=> EXT_AUDIO_KIND[e] || e;
+    stage = 4;
     const unkinded = root.library.filter(tr=> !tr.fileType && !damagedAudio.ids.has(tr.id) && !(typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)));
     for(let i = 0; i < unkinded.length; i++){
       step(t("chkStepTypes", {done: i + 1, total: unkinded.length}));
@@ -44623,12 +44640,13 @@ async function checkLibrary(){
     }
     if(out.typed) await saving();
     // 5. What this device can play, tried again; the tracks it can't, counted.
-    step(t("chkStepPlayable"));
+    stage = 5; step(t("chkStepPlayable"));
     await checkPlayableHere(true);
     const kinds = new Set();
     for(const tr of root.library){ const k = trackKindCantPlayHere(tr); if(k && !tr.needsConvert){ out.cantHere++; out.cantHereIds.push(tr.id); kinds.add(playableKindLabel(k)); } }
     out.cantHereKinds = [...kinds];
     // 6. The recorded sizes.
+    stage = 6;
     const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}};
     const sizeIds = root.library.filter(tr=> pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)).map(tr=> tr.id);
     for(let i = 0; i < sizeIds.length; i++){
@@ -44652,6 +44670,7 @@ async function checkLibrary(){
     // since its import (version 0) is taken; a changed one is counted, as
     // its recording may hold the older picture. The picture saved here gets
     // a new version (idbPut), so a shared library sends it to every device.
+    stage = 7;
     const artHere = new Set(await libStore.keys("artwork").catch(()=> []));
     const audHere = new Set(await storedAudioIds().catch(()=> []));
     let sharedArt = null;
@@ -44677,6 +44696,7 @@ async function checkLibrary(){
     if(out.artFound) await saving();
     // 8. Old tracks' sample rates, read again from their files (2.9.040; it
     // was a background scan from 1.2.018 until then).
+    stage = 8;
     if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
       tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
     await idbPut("state", {key: "checkLibrary", value: {at: Date.now(), version: 1}}).catch(()=>{});
