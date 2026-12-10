@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.025">
+<meta name="app-version" content="2.9.029">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1330,6 +1330,9 @@
   .print-opt label.switch{ margin:0; }
   .print-opt > label:not(.switch){ margin:0; font-size:14px; color:var(--text); cursor:pointer; line-height:1.25; }
   .modal .print-fit-note{ margin:4px 0 0 48px; font-size:13px; }
+  .print-paper-pick{ display:flex; align-items:center; gap:16px; margin:10px 0 2px; font-size:14px; }
+  .print-paper-pick > span{ color:var(--text-dim); font-size:13px; }
+  .print-paper-pick label{ display:inline-flex; align-items:center; gap:6px; margin:0; font-size:14px; color:var(--text); cursor:pointer; }
   .print-dlg-preview{ flex:0 0 auto; margin:0 auto; }
   .print-paper{ position:relative; background:#fff; overflow:hidden; border-radius:2px; box-shadow:0 1px 6px rgba(0,0,0,0.45); }
   .print-paper iframe{ position:absolute; border:0; background:#fff; transform-origin:0 0; pointer-events:none; }
@@ -7031,7 +7034,9 @@ const STRINGS = {
     "printTextSize": "Text size",
     "printTextSizeMax": "Largest text size",
     "printFit": "Fit each playlist on one page",
-    "printFitNote": "Makes the text smaller where needed, never larger, to fit Letter or A4 paper.",
+    "printFitNote": "Makes the text smaller where needed, never larger.",
+    "printPaper": "Paper",
+    "printLetter": "Letter",
     "printNumbers": "Number the rows",
     "printWaves": "Show waveforms",
     "printAlbum": "Show albums",
@@ -9283,7 +9288,9 @@ const STRINGS = {
     "printTextSize": "Tamaño del texto",
     "printTextSizeMax": "Tamaño máximo del texto",
     "printFit": "Ajustar cada lista a una página",
-    "printFitNote": "Reduce el texto donde haga falta, nunca lo agranda, para que quepa en papel Carta o A4.",
+    "printFitNote": "Reduce el texto donde haga falta, nunca lo agranda.",
+    "printPaper": "Papel",
+    "printLetter": "Carta",
     "printNumbers": "Numerar las filas",
     "printWaves": "Mostrar formas de onda",
     "printAlbum": "Mostrar álbumes",
@@ -11534,7 +11541,9 @@ const STRINGS = {
     "printTextSize": "Taille du texte",
     "printTextSizeMax": "Taille maximale du texte",
     "printFit": "Faire tenir chaque playlist sur une page",
-    "printFitNote": "Réduit le texte si nécessaire, sans jamais l'agrandir, pour tenir sur du papier Letter ou A4.",
+    "printFitNote": "Réduit le texte si nécessaire, sans jamais l'agrandir.",
+    "printPaper": "Papier",
+    "printLetter": "Lettre US",
     "printNumbers": "Numéroter les lignes",
     "printWaves": "Afficher les formes d'onde",
     "printAlbum": "Afficher les albums",
@@ -13785,7 +13794,9 @@ const STRINGS = {
     "printTextSize": "Tamanho do texto",
     "printTextSizeMax": "Tamanho máximo do texto",
     "printFit": "Encaixar cada playlist numa página",
-    "printFitNote": "Diminui o texto onde for preciso, nunca o aumenta, para caber em papel Carta ou A4.",
+    "printFitNote": "Diminui o texto onde for preciso, nunca o aumenta.",
+    "printPaper": "Papel",
+    "printLetter": "Carta",
     "printNumbers": "Numerar as linhas",
     "printWaves": "Mostrar formas de onda",
     "printAlbum": "Mostrar álbuns",
@@ -16036,7 +16047,9 @@ const STRINGS = {
     "printTextSize": "Schriftgröße",
     "printTextSizeMax": "Größte Schriftgröße",
     "printFit": "Jede Playlist auf eine Seite bringen",
-    "printFitNote": "Verkleinert die Schrift wo nötig, vergrößert sie nie, passend für Letter- oder A4-Papier.",
+    "printFitNote": "Verkleinert die Schrift wo nötig, vergrößert sie nie.",
+    "printPaper": "Papier",
+    "printLetter": "Letter",
     "printNumbers": "Zeilen nummerieren",
     "printWaves": "Wellenformen anzeigen",
     "printAlbum": "Alben anzeigen",
@@ -18287,7 +18300,9 @@ const STRINGS = {
     "printTextSize": "文字大小",
     "printTextSizeMax": "最大文字大小",
     "printFit": "每个播放列表缩到一页",
-    "printFitNote": "需要时缩小文字（从不放大），以适合 Letter 或 A4 纸。",
+    "printFitNote": "需要时缩小文字，从不放大。",
+    "printPaper": "纸张",
+    "printLetter": "Letter",
     "printNumbers": "给各行编号",
     "printWaves": "显示波形",
     "printAlbum": "显示专辑",
@@ -20538,7 +20553,9 @@ const STRINGS = {
     "printTextSize": "Cỡ chữ",
     "printTextSizeMax": "Cỡ chữ lớn nhất",
     "printFit": "Thu mỗi danh sách phát vào một trang",
-    "printFitNote": "Thu nhỏ chữ khi cần, không bao giờ phóng to, để vừa giấy Letter hoặc A4.",
+    "printFitNote": "Thu nhỏ chữ khi cần, không bao giờ phóng to.",
+    "printPaper": "Giấy",
+    "printLetter": "Letter",
     "printNumbers": "Đánh số các dòng",
     "printWaves": "Hiện dạng sóng",
     "printAlbum": "Hiện album",
@@ -22789,7 +22806,9 @@ const STRINGS = {
     "printTextSize": "Μέγεθος κειμένου",
     "printTextSizeMax": "Μέγιστο μέγεθος κειμένου",
     "printFit": "Κάθε λίστα σε μία σελίδα",
-    "printFitNote": "Μικραίνει το κείμενο όπου χρειάζεται, ποτέ δεν το μεγαλώνει, ώστε να χωρά σε χαρτί Letter ή A4.",
+    "printFitNote": "Μικραίνει το κείμενο όπου χρειάζεται, ποτέ δεν το μεγαλώνει.",
+    "printPaper": "Χαρτί",
+    "printLetter": "Letter",
     "printNumbers": "Αρίθμηση γραμμών",
     "printWaves": "Εμφάνιση κυματομορφών",
     "printAlbum": "Εμφάνιση άλμπουμ",
@@ -25040,7 +25059,9 @@ const STRINGS = {
     "printTextSize": "Dimensione del testo",
     "printTextSizeMax": "Dimensione massima del testo",
     "printFit": "Ogni playlist in una pagina",
-    "printFitNote": "Rimpicciolisce il testo dove serve, senza mai ingrandirlo, per stare su carta Letter o A4.",
+    "printFitNote": "Rimpicciolisce il testo dove serve, senza mai ingrandirlo.",
+    "printPaper": "Carta",
+    "printLetter": "Lettera",
     "printNumbers": "Numera le righe",
     "printWaves": "Mostra le forme d'onda",
     "printAlbum": "Mostra gli album",
@@ -28518,14 +28539,31 @@ function printPageCounterCss(){
    its album (kr62, 9 Dec 2026). */
 const PRINT_SIZES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24];
 const PRINT_DEFAULT_SIZE = 15, PRINT_MIN_FIT_SIZE = 7;
-// The space a page leaves for the sheet, in CSS px: the smaller of Letter
-// and A4 (210 mm wide, 279.4 mm tall) less the sheet's @page margins (14 mm
-// at each side and the top, 16 mm at the bottom), so a sheet fitted to it
-// fits either paper. A fitted page is filled to 97% of it, for the
-// difference between laying out on screen and on paper.
+// The papers the dialog offers, in mm (2.9.026; kr37, 9 Dec 2026: laid
+// out for the smaller of the two, Fit still put a line or two onto a second
+// Letter page). The sheet asks for the paper chosen (@page size), so the
+// page it's laid out for is the page it's printed on.
+const PRINT_PAPERS = {letter: {w: 215.9, h: 279.4, css: "letter"}, a4: {w: 210, h: 297, css: "A4"}};
+// Where Letter is the usual paper; elsewhere A4. The first guess, from the
+// browser's language, until the dialog's choice is kept.
+const PRINT_LETTER_REGIONS = ["US", "CA", "MX", "PH", "PR", "CL", "CO", "VE", "CR", "GT", "DO", "PA", "NI", "SV", "HN", "BZ"];
+function printGuessPaper(){
+  const tag = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+  const m = /[-_]([A-Za-z]{2})\b/.exec(tag);
+  if(m) return PRINT_LETTER_REGIONS.includes(m[1].toUpperCase()) ? "letter" : "a4";
+  return /^en\b/i.test(tag) ? "letter" : "a4";
+}
 const PRINT_PX_PER_MM = 96 / 25.4;
-const PRINT_BOX_W = Math.floor((210 - 28) * PRINT_PX_PER_MM), PRINT_BOX_H = Math.floor((279.4 - 30) * PRINT_PX_PER_MM);
-const PRINT_FIT_SLACK = 0.97;
+// The space the paper leaves for the sheet, in CSS px: less the sheet's
+// @page margins (14 mm at the sides and the top, 16 mm at the bottom). A
+// fitted playlist fills at most 95% of its height, for what laying out on
+// screen and on paper don't share (97% still spilled a line on kr37's
+// Letter page).
+function printBox(paper){
+  const p = PRINT_PAPERS[paper] || PRINT_PAPERS.letter;
+  return {w: Math.floor((p.w - 28) * PRINT_PX_PER_MM), h: Math.floor((p.h - 30) * PRINT_PX_PER_MM)};
+}
+const PRINT_FIT_SLACK = 0.95;
 const PRINT_MEASURE_MS = 5000; // a layout that never comes: print without fitting rather than wait
 function printOptions(){
   const s = (root.settings && root.settings.printSheet) || {};
@@ -28535,6 +28573,7 @@ function printOptions(){
     numbers: s.numbers !== false,
     waves: typeof s.waves === "boolean" ? s.waves : !!(root.settings && root.settings.showTrackWaveforms),
     album: s.album !== false,
+    paper: PRINT_PAPERS[s.paper] ? s.paper : printGuessPaper(),
   };
 }
 // The sheet as a page of its own. `sizes` (one per playlist, from
@@ -28589,10 +28628,13 @@ function printSheetHtml(entries, opts, sizes){
   // size these were first set at), and never below `min` points.
   const z = (k, min)=> min ? `max(${min}pt, calc(var(--fs) * ${k} / 15))` : `calc(var(--fs) * ${k} / 15)`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(entries.length === 1 ? entries[0].playlist.name : "37 Player")}</title><style>
-    @page { margin: 14mm 14mm 16mm;
+    @page { size: ${(PRINT_PAPERS[opts.paper] || PRINT_PAPERS.letter).css}; margin: 14mm 14mm 16mm;
       @bottom-center { content: ${printPageCounterCss()}; font-family: system-ui, sans-serif; font-size: 9pt; color: #555; } }
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: #000; margin: 0; }
-    section.sheet { --fs: ${PRINT_DEFAULT_SIZE}pt; }
+    /* Line heights set, not the font's "normal" (which screen and paper
+       can round differently), and nothing's margin escaping the section,
+       so the height measured for Fit is the height printed. */
+    section.sheet { --fs: ${PRINT_DEFAULT_SIZE}pt; line-height: 1.2; display: flow-root; }
     section.newpage { break-before: page; }
     .path { font-size: ${z(10, 6)}; color: #555; }
     h1 { font-size: ${z(20)}; margin: 2pt 0 2pt; }
@@ -28628,15 +28670,15 @@ function printSheetHtml(entries, opts, sizes){
   </style></head><body>${sections}</body></html>`;
 }
 /* Fitting each playlist on one page: in a page as wide as the space the
-   paper leaves (PRINT_BOX_W), each playlist's text is made smaller, never
-   larger than the size chosen, until its height fits (PRINT_BOX_H); none
+   paper leaves (printBox), each playlist's text is made smaller, never
+   larger than the size chosen, until its height fits; none
    goes below PRINT_MIN_FIT_SIZE, so a long playlist still runs on. The
    same layout gives the dialog its page count. */
 function printFitSizesIn(doc, opts){
   const st = doc.createElement("style");
   st.textContent = "html, body { overflow: hidden !important; }"; // no scroll bar taking width
   doc.head.appendChild(st);
-  const target = PRINT_BOX_H * PRINT_FIT_SLACK;
+  const target = printBox(opts.paper).h * PRINT_FIT_SLACK;
   const secs = [...doc.querySelectorAll("section.sheet")];
   const used = secs.map(sec=>{
     const at = fs=>{ sec.style.setProperty("--fs", fs + "pt"); return sec.getBoundingClientRect().height; };
@@ -28660,7 +28702,8 @@ function printMeasure(entries, opts, frame){
     if(own){
       frame = document.createElement("iframe");
       frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
-      frame.style.cssText = `position:fixed; left:-20000px; top:0; width:${PRINT_BOX_W}px; height:${PRINT_BOX_H}px; border:0; visibility:hidden;`;
+      const box = printBox(opts.paper);
+      frame.style.cssText = `position:fixed; left:-20000px; top:0; width:${box.w}px; height:${box.h}px; border:0; visibility:hidden;`;
       document.body.appendChild(frame);
     }
     let done = false;
@@ -28694,25 +28737,60 @@ function printPagesText(entries, opts, m){
   }
   return lines.join("\n");
 }
-// The name a PDF is offered under: the playlist's (or the folder's) rather
-// than the window's "Library · 37 Player" (kr37, 9 Dec 2026). Browsers
-// name the PDF after the page's title, the top page's even when a frame
-// prints, so the title is the playlist's while printing, and back
-// afterwards (unless something else has set it meanwhile).
+/* The name a PDF is offered under: the playlist's (or the folder's) rather
+   than the window's "Library · 37 Player" (kr37, 9 Dec 2026). Browsers
+   name the PDF after the page's title, the top page's even when a frame
+   prints, and read it when Save is pressed. So the title is the
+   playlist's from Print until the person is back on the page
+   (printWhenBack), and updateLibrarySwitch, which sets the window's title
+   on every redraw, keeps it (printTitleNow) meanwhile. 2.9.025 put the
+   title back on afterprint: Chrome on a Mac sends that as soon as its
+   preview is drawn, the dialog still open, so every PDF was named after
+   the library (2.9.026; kr37's Letter test, and "the dialog closed after
+   0.0 s" in kr62's log, report 2026-12-09-232347-03e5ab). */
+let printTitleNow = null;
+// A name a file can have: the title is offered as the PDF's file name, and a
+// slash there reads as folders ("HJ / WFJ / MD / OSG" became nested folders
+// with spaces at their ends in the Mac's Save dialog; kr37, 9 Dec 2026). So
+// / \ : become " - ", and what Windows refuses in a name (* ? " < > |)
+// is left out (2.9.029).
+function printFileTitle(name){
+  return String(name || "").replace(/\s*[\/\\:]+\s*/g, " - ").replace(/[*?"<>|]/g, "").replace(/\s+/g, " ").replace(/^[\s.-]+|[\s.-]+$/g, "");
+}
 function printUseTitle(name){
-  const before = document.title;
   if(!name) return ()=>{};
+  printTitleNow = name;
   document.title = name;
   let back = false;
-  return ()=>{ if(back) return; back = true; if(document.title === name) document.title = before; };
+  return ()=>{ if(back) return; back = true; if(printTitleNow === name){ printTitleNow = null; updateLibrarySwitch(); } };
+}
+/* When printing is over, as far as the page can tell. Chrome on Linux and
+   Windows holds the page in print() until its dialog closes; Chrome on a
+   Mac, Safari and the desktop app return at once, and afterprint can come
+   before the dialog closes (above). So: if print() held the page (over a
+   second), it's over when print() returns; otherwise when the person is
+   back, the first press or key on the page, or after 10 minutes. */
+const PRINT_HELD_MS = 1000, PRINT_GIVE_UP_MS = 10*60*1000;
+function printWhenBack(startedAt, done){
+  let over = false;
+  const end = ()=>{
+    if(over) return; over = true;
+    clearTimeout(timer);
+    document.removeEventListener("pointerdown", end, true);
+    document.removeEventListener("keydown", end, true);
+    done();
+  };
+  if(performance.now() - startedAt > PRINT_HELD_MS){ over = true; done(); return; }
+  const timer = setTimeout(end, PRINT_GIVE_UP_MS);
+  document.addEventListener("pointerdown", end, true);
+  document.addEventListener("keydown", end, true);
 }
 const PRINT_PREVIEW_W = 250; // px: the paper's width in the dialog
 function openPrintDialog(node){
   const entries = playlistsUnder(node, [], []);
   if(!entries.length){ alert(t("printNothing")); return; }
   const esc = escapeHtmlText, o = printOptions();
-  const scale = PRINT_PREVIEW_W / (210 * PRINT_PX_PER_MM);
-  const paperH = Math.round(279.4 * PRINT_PX_PER_MM * scale), inset = Math.round(14 * PRINT_PX_PER_MM * scale);
+  const paperRadio = (v, label)=> `<label><input type="radio" name="printPaper" value="${v}"${v === o.paper ? " checked" : ""}> ${esc(label)}</label>`;
   const sw = (id, key, on)=> `<div class="print-opt"><label class="switch"><input type="checkbox" id="${id}"${on ? " checked" : ""}><span class="track"></span></label><label for="${id}">${esc(t(key))}</label></div>`;
   openModal(`
     <h3>${esc(entries.length === 1 ? t("printDlgTitleOne", {name: entries[0].playlist.name}) : t("printDlgTitleMany", {n: entries.length, name: node.name}))}</h3>
@@ -28720,6 +28798,7 @@ function openPrintDialog(node){
       <div class="print-dlg-opts">
         <label for="printSize" id="printSizeLabel"></label>
         <select id="printSize" class="lang-select">${PRINT_SIZES.map(n=> `<option value="${n}"${n === o.size ? " selected" : ""}>${n} pt</option>`).join("")}</select>
+        <div class="print-paper-pick" role="radiogroup" aria-label="${esc(t("printPaper"))}"><span>${esc(t("printPaper"))}</span>${paperRadio("letter", t("printLetter"))}${paperRadio("a4", "A4")}</div>
         ${sw("printFit", "printFit", o.fit)}
         <p class="settings-note print-fit-note">${esc(t("printFitNote"))}</p>
         ${sw("printNumbers", "printNumbers", o.numbers)}
@@ -28727,8 +28806,8 @@ function openPrintDialog(node){
         ${sw("printAlbum", "printAlbum", o.album)}
       </div>
       <div class="print-dlg-preview">
-        <div class="print-paper" style="width:${PRINT_PREVIEW_W}px; height:${paperH}px;">
-          <iframe id="printPreview" tabindex="-1" aria-hidden="true" style="left:${inset}px; top:${inset}px; width:${PRINT_BOX_W}px; height:${PRINT_BOX_H}px; transform:scale(${scale});"></iframe>
+        <div class="print-paper" id="printPaperBox">
+          <iframe id="printPreview" tabindex="-1" aria-hidden="true"></iframe>
         </div>
         <div class="settings-note print-pages" id="printPages"></div>
       </div>
@@ -28740,19 +28819,30 @@ function openPrintDialog(node){
   const $ = id=> document.getElementById(id);
   const frame = $("printPreview");
   const read = ()=> ({size: Number($("printSize").value) || PRINT_DEFAULT_SIZE, fit: $("printFit").checked,
-    numbers: $("printNumbers").checked, waves: $("printWaves").checked, album: $("printAlbum").checked});
+    numbers: $("printNumbers").checked, waves: $("printWaves").checked, album: $("printAlbum").checked,
+    paper: (document.querySelector('input[name="printPaper"]:checked') || {}).value || o.paper});
+  // The preview's paper, to scale: the sheet laid out at full size in the
+  // space the paper leaves, then shrunk to fit PRINT_PREVIEW_W.
+  const showPaper = paper=>{
+    const p = PRINT_PAPERS[paper], box = printBox(paper), scale = PRINT_PREVIEW_W / (p.w * PRINT_PX_PER_MM);
+    $("printPaperBox").style.cssText = `width:${PRINT_PREVIEW_W}px; height:${Math.round(p.h * PRINT_PX_PER_MM * scale)}px;`;
+    const inset = Math.round(14 * PRINT_PX_PER_MM * scale);
+    frame.style.cssText = `left:${inset}px; top:${inset}px; width:${box.w}px; height:${box.h}px; transform:scale(${scale});`;
+  };
   // Each change lays the preview out again; only the latest layout's sizes
   // are used, and Print pressed before it comes fits the sheet itself.
   let asked = 0, measured = 0, sizes = null;
   const refresh = async ()=>{
     const opts = read(), mine = ++asked;
     $("printSizeLabel").textContent = t(opts.fit ? "printTextSizeMax" : "printTextSize");
+    showPaper(opts.paper);
     const m = await printMeasure(entries, opts, frame);
     if(mine !== asked || !$("printPreview")) return;
     sizes = m.sizes; measured = mine;
     $("printPages").textContent = printPagesText(entries, opts, m);
   };
   ["printSize", "printFit", "printNumbers", "printWaves", "printAlbum"].forEach(id=> $(id).addEventListener("change", refresh));
+  document.querySelectorAll('input[name="printPaper"]').forEach(r=> r.addEventListener("change", refresh));
   $("printGo").addEventListener("click", ()=>{
     const opts = read();
     root.settings.printSheet = opts;
@@ -28771,7 +28861,7 @@ async function printPlaylistSheets(node, given){
   let sizes = given && given.sizes;
   if(opts.fit && !sizes) sizes = (await printMeasure(entries, opts)).sizes;
   const html = printSheetHtml(entries, opts, sizes);
-  const titleBack = printUseTitle(entries.length === 1 ? entries[0].playlist.name : node.name);
+  const titleBack = printUseTitle(printFileTitle(entries.length === 1 ? entries[0].playlist.name : node.name));
   // The desktop app prints from the window itself (printSheetsInWindow).
   if(IN_DESKTOP_APP){ printSheetsInWindow(html, titleBack); return; }
   const frame = document.createElement("iframe");
@@ -28781,15 +28871,13 @@ async function printPlaylistSheets(node, given){
   const rows = entries.reduce((n, e)=> n + sortedItems(e.playlist).length, 0);
   frame.onload = ()=>{
     const w = frame.contentWindow;
-    // The title goes back when the dialog is done with it: afterprint
-    // (Safari's print() returns at once, its dialog reading the title
-    // later), or with the frame, at the latest.
-    w.addEventListener("afterprint", ()=>{ printDialogEnded(); titleBack(); setTimeout(()=> frame.remove(), 500); });
-    setTimeout(()=>{ titleBack(); frame.remove(); }, 10*60*1000); // in case afterprint never comes
     w.focus();
     printDialogOpened(entries.length, rows);
+    const startedAt = performance.now();
     w.print();
-    printDialogEnded(); // Chrome's print() returns only once its dialog has closed
+    // Over when the page can tell (printWhenBack): the log's line, the
+    // title back, the frame gone.
+    printWhenBack(startedAt, ()=>{ printDialogEnded(); titleBack(); setTimeout(()=> frame.remove(), 500); });
   };
   document.body.appendChild(frame);
 }
@@ -28838,6 +28926,10 @@ function printSheetsInWindow(html, titleBack){
   titleBack = titleBack || (()=>{});
   const mac = desktopShell && desktopShell.system ? /macOS (\d+)/.exec(desktopShell.system) : null;
   if(mac && Number(mac[1]) < 11){ titleBack(); alert(t("printNeedsNewerMac")); return; }
+  // What the sheet is printed at, in the playback log (2.9.028: a wrong
+  // zoom here went unseen until kr37 measured a print).
+  const printZoom = printWindowZoom(mac);
+  playLog("print: in the app" + (mac ? " (a Mac)" : "") + ", the window's zoom " + printPageZoom() + ", the sheet's " + printZoom);
   const doc = new DOMParser().parseFromString(html, "text/html");
   let css = Array.from(doc.querySelectorAll("style")).map(s=> s.textContent).join("\n"), pageCss = "";
   const at = css.indexOf("@page");
@@ -28865,25 +28957,52 @@ function printSheetsInWindow(html, titleBack){
         height: auto !important; min-height: 0 !important; max-height: none !important;
         overflow: visible !important; margin: 0 !important; padding: 0 !important; transition: none !important; }
       body > *:not(#${PRINT_HOST_ID}) { display: none !important; }
-      #${PRINT_HOST_ID} { all: initial; display: block !important; }
+      #${PRINT_HOST_ID} { all: initial; display: block !important; zoom: ${printZoom}; }
     }
     ${pageCss}`;
   document.body.appendChild(host);
-  let asked;
-  try{ asked = window.print(); }catch(err){ asked = Promise.reject(err); }
-  // The window's title (the PDF's name) goes back after printing, or at the
-  // latest in 10 minutes: whether the print panel reads it, and when, is
-  // the system's business.
-  window.addEventListener("afterprint", titleBack, {once: true});
-  setTimeout(titleBack, 10*60*1000);
-  // Tauri's print() on the Mac answers with a promise; elsewhere it's the engine's own.
-  if(asked && typeof asked.then === "function") asked.catch(err=>{
-    titleBack();
-    const msg = String((err && err.message) || err || "");
-    playLog("print: " + (msg || "refused"));
-    alert(/not allowed|permission/i.test(msg) ? t("printNeedsNewerApp") : t("printFailed", {msg}));
-  });
+  // A moment for the title (the PDF's name, printUseTitle) to reach the
+  // app: WebKit hands the print request over ahead of the title's change,
+  // so printing at once named the PDF after the library (kr37's Mac app,
+  // 2.9.026).
+  setTimeout(()=>{
+    let asked;
+    const startedAt = performance.now();
+    try{ asked = window.print(); }catch(err){ asked = Promise.reject(err); }
+    // The window's title (the PDF's name) goes back once printing is over,
+    // as far as the page can tell (printWhenBack).
+    printWhenBack(startedAt, titleBack);
+    // Tauri's print() on the Mac answers with a promise; elsewhere it's the engine's own.
+    if(asked && typeof asked.then === "function") asked.catch(err=>{
+      titleBack();
+      const msg = String((err && err.message) || err || "");
+      playLog("print: " + (msg || "refused"));
+      alert(/not allowed|permission/i.test(msg) ? t("printNeedsNewerApp") : t("printFailed", {msg}));
+    });
+  }, PRINT_TITLE_SETTLE_MS);
 }
+const PRINT_TITLE_SETTLE_MS = 300;
+/* The sheet's size on paper in the Mac app (2.9.028). WebKit there prints
+   it larger than it's laid out, more so the larger the app's Size (its
+   zoom, p37_zoom). Measured on kr37's Mac (9 Dec 2026, tests/mac/printpdf.swift,
+   a 26-row sheet fitted to Letter): 1.071 at 100%, 1.096 at 115%, 1.120 at
+   130%, 1.147 at 145% (about 4/3 × 0.8 at 100%: a CSS pixel printed as a
+   point, then shrunk by 1.25); zoomed by 1 over those, it still printed
+   about 1% larger, so the factors that print it at its own size are 1.080,
+   1.109, 1.136, 1.166, all within 0.2% of 1.08 + 0.192 × (Size − 1). So
+   the print view is zoomed by 1 over that, and the sheet prints at the
+   sizes the dialog chose and Fit measured: on one page each, 32–34 mm to
+   spare. (2.9.027 zoomed it by 1.25 over the Size, a guess from WebKit's
+   source that went the wrong way: 25% larger at 100%.) Windows (WebView2,
+   Chromium) prints at 100% whatever its zoom. */
+const PRINT_MAC_SCALE_AT_100 = 1.08, PRINT_MAC_SCALE_PER_ZOOM = 0.192;
+function printWindowZoom(mac){
+  if(!mac) return 1;
+  const pageZoom = printPageZoom();
+  return Math.round(10000 / (PRINT_MAC_SCALE_AT_100 + PRINT_MAC_SCALE_PER_ZOOM * (pageZoom - 1))) / 10000;
+}
+// The window's zoom (the app's Size) if the app zooms it, else 1.
+function printPageZoom(){ return desktopShellZooms() ? (desktopZoomSet || root.settings.uiScale || 1) : 1; }
 function renderEditorTreeInto(container, nodes, depth, opts){
   sortedChildren(nodes).forEach(node=>{
     if(node.kind==="folder") container.appendChild(renderEditorFolderNode(node, nodes, depth, opts));
@@ -58490,7 +58609,8 @@ function updateLibrarySwitch(){
   btn.style.display = many ? "" : "none";
   btn.textContent = currentLibraryName();
   btn.title = t("libSwitchTooltip");
-  document.title = many ? currentLibraryName() + " · " + t("appTitle") : t("appTitle");
+  // While printing, the playlist's name: a PDF is named after it (printUseTitle).
+  document.title = printTitleNow || (many ? currentLibraryName() + " · " + t("appTitle") : t("appTitle"));
 }
 function closeLibraryPopover(){ const el = document.getElementById("libraryPopover"); if(el) el.remove(); }
 function openLibraryPopover(){

@@ -263,7 +263,8 @@ window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node),
   // The Print dialog and the sheet it makes (printopts.js; 2.9.025).
   dlg: (id)=> openPrintDialog(findNode(id).node), opts: ()=> printOptions(),
   html: (id, opts, sizes)=> printSheetHtml(playlistsUnder(findNode(id).node, [], []), opts, sizes),
-  measure: (id, opts)=> printMeasure(playlistsUnder(findNode(id).node, [], []), opts), box: ()=> ({w: PRINT_BOX_W, h: PRINT_BOX_H})};
+  measure: (id, opts)=> printMeasure(playlistsUnder(findNode(id).node, [], []), opts), box: (paper)=> printBox(paper),
+  libSwitch: ()=> updateLibrarySwitch(), guessPaper: ()=> printGuessPaper()};
 // A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
 window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force: true}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
   quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length, counting: ()=> sharedQuietCounting(), // (failline.js; 2.9.020)

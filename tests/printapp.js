@@ -8,6 +8,10 @@
 // adding one; an older shell's refusal says to update the app; another
 // failure says so with its words; a Mac before macOS 11 is told before
 // anything is tried. In a browser, Print still uses the hidden frame.
+// 2.9.027: the window's title is the playlist's by the time print() is
+// called (a PDF's name). 2.9.028: on a Mac the print view is zoomed by 1
+// over the scale WebKit prints at (measured on kr37's Mac: 1.08 + 0.192 ×
+// (the window's zoom − 1)), elsewhere 1, and the playback log says which.
 //   node printapp.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -24,26 +28,27 @@ const addPlaylist = (p)=> p.evaluate(()=>{
     {id: 'i2', kind: 'stop', name: 'Talk', order: 2},
     {id: 'i3', kind: 'silence', name: '', seconds: 30, order: 3}]});
 });
-async function launch(withShell, system){
+async function launch(withShell, system, zoom){
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
   const alerts = []; p.on('dialog', async d=>{ alerts.push(d.message()); await d.accept(); });
-  await p.evaluateOnNewDocument((shell, withShell, system)=>{
+  await p.evaluateOnNewDocument((shell, withShell, system, zoom)=>{
     window.__noAutoConverter = true;
     if(system) window.__fakeShellSystem = system;
+    if(zoom) window.__fakeShellZoom = true;
     if(withShell) (0, eval)(shell);
     // The window's print(): Tauri's on the Mac answers with a promise.
     window.__printCalls = []; window.__printMode = 'ok';
     window.print = function(){
       const host = document.getElementById('p37PrintHost');
-      window.__printCalls.push({host: !!host, hosts: document.querySelectorAll('#p37PrintHost').length,
+      window.__printCalls.push({title: document.title, host: !!host, hosts: document.querySelectorAll('#p37PrintHost').length,
         shadow: host && host.shadowRoot ? host.shadowRoot.innerHTML : '', screenDisplay: host ? getComputedStyle(host).display : ''});
       if(window.__printMode === 'refuse') return Promise.reject(new Error('webview.print not allowed. Permissions associated with this command: core:webview:allow-print'));
       if(window.__printMode === 'fail') return Promise.reject(new Error('the panel would not open'));
       return Promise.resolve();
     };
-  }, SHELL, withShell, system || null);
+  }, SHELL, withShell, system || null, !!zoom);
   await p.goto(APP, {waitUntil: 'networkidle0'}); await sleep(700);
   if(withShell) for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
@@ -53,10 +58,12 @@ async function launch(withShell, system){
 (async()=>{
   // The desktop app.
   let {b, p, alerts} = await launch(true);
-  await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(300);
+  await p.evaluate(()=> window.__print.pl("plPrint")); await sleep(600);
   let calls = await p.evaluate(()=> window.__printCalls);
   ok(calls.length === 1, 'Print asks the window to print, once');
   const c = calls[0] || {};
+  ok(c.title === 'Morning Puja', 'the window\'s title is the playlist\'s when it prints: "' + c.title + '"');
+  ok(/#p37PrintHost \{ all: initial; display: block !important; zoom: 1; \}/.test(await p.evaluate(()=> document.getElementById('p37PrintStyle').textContent)), 'not a Mac: the print view isn\'t zoomed');
   ok(c.host && /Morning Puja/.test(c.shadow) && /Liberating Prayer/.test(c.shadow) && /Talk/.test(c.shadow), 'the sheet is in the window when it prints (playlist, track, stop)');
   ok(c.screenDisplay === 'none', 'on screen the print view is hidden');
   ok(!(await p.evaluate(()=> !!document.querySelector('iframe[srcdoc]'))), 'no hidden frame in the app');
@@ -74,21 +81,29 @@ async function launch(withShell, system){
   ok(printed.bg === 'rgb(255, 255, 255)' && printed.color === 'rgb(0, 0, 0)', 'when printing: black on white, whatever the theme (' + printed.bg + ', ' + printed.color + ')');
   ok(printed.h1 === '26.6667px' && /system-ui/.test(printed.font) && printed.margin === '0px', "the sheet's own styles apply in the view (" + printed.h1 + ', ' + printed.font.slice(0, 20) + ')');
   await p.emulateMediaType('screen');
-  await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(300);
+  await p.evaluate(()=> window.__print.pl("plPrint")); await sleep(600);
   calls = await p.evaluate(()=> window.__printCalls);
   ok(calls.length === 2 && calls[1].hosts === 1, 'a second Print replaces the view rather than adding one');
   // An older shell refuses (Tauri's permission).
   await p.evaluate(()=>{ window.__printMode = 'refuse'; });
-  await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(400);
+  await p.evaluate(()=> window.__print.pl("plPrint")); await sleep(700);
   ok(alerts.some(a=> /newer version of the desktop app/.test(a)), 'an older shell: "Printing needs a newer version of the desktop app"');
   await p.evaluate(()=>{ window.__printMode = 'fail'; });
-  await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(400);
+  await p.evaluate(()=> window.__print.pl("plPrint")); await sleep(700);
   ok(alerts.some(a=> /Printing didn't start: the panel would not open/.test(a)), 'another failure is shown with its words');
   await b.close();
   // A Mac before macOS 11.
   ({b, p, alerts} = await launch(true, 'macOS 10.15.7'));
-  await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(300);
+  await p.evaluate(()=> window.__print.pl("plPrint")); await sleep(600);
   ok(alerts.some(a=> /only on macOS 11 or later/.test(a)) && (await p.evaluate(()=> window.__printCalls.length)) === 0, 'macOS 10.15: told before trying, nothing printed');
+  await b.close();
+  // A Mac, the app at 130%: the print view zoomed by 1 / (1.08 + 0.192 × 0.3).
+  ({b, p, alerts} = await launch(true, 'macOS 14.5', true));
+  await p.evaluate(()=> window.__dbg.getRoot().settings.uiScale = 1.3);
+  await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(600);
+  const macZoom = await p.evaluate(()=> (/#p37PrintHost \{[^}]*zoom: ([\d.]+)/.exec(document.getElementById('p37PrintStyle').textContent) || [])[1]);
+  ok(macZoom === '0.879' && (await p.evaluate(()=> window.__printCalls.length)) === 1, 'a Mac at 130%: the print view zoomed by ' + macZoom);
+  ok(await p.evaluate(()=> window.__log().some(l=> /print: in the app \(a Mac\), the window's zoom 1\.3, the sheet's 0\.879/.test(l))), 'and the playback log says so');
   await b.close();
   // A browser: the hidden frame, as before.
   ({b, p, alerts} = await launch(false));

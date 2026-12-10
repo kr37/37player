@@ -490,10 +490,20 @@ A change here can reach these; read the other file's part first.
   panel's margins to 0, so the sheet's own `@page` margin is what keeps it
   off the paper's edge; on kr37's MacBook the margins came out right, and
   "Page 1 of 3" too. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
-  The page sets its title to the playlist's while printing (2.9.025), for
-  a PDF's name; whether the Mac's print panel takes it, or only the
-  window's own title, isn't known yet (the shell could set the job's
-  title, if not).
+  The page sets its title to the playlist's while printing (2.9.025; kept
+  until the person is back on the page, 2.9.026, `printWhenBack`), for a
+  PDF's name. The Mac's print panel takes the page's title (its Save as
+  PDF shows it as the PDF's name and Title), but WebKit hands the print
+  request over ahead of a title just changed, so print() waits
+  `PRINT_TITLE_SETTLE_MS` (300 ms) first (2.9.027). On a Mac, WebKit
+  prints the sheet larger than it's laid out, more so at a larger Size
+  (the window's zoom, `p37_zoom`); measured on kr37's Mac with
+  `tests/mac/printpdf.swift` (9 Dec 2026): 1.071 at 100% up to 1.147 at
+  145%. The print view is zoomed by 1 over 1.08 + 0.192 × (zoom − 1)
+  (`printWindowZoom`, `printPageZoom`), so the sheet prints at the sizes
+  the dialog's Fit measured (2.9.028; 2.9.027's guess, 1.25 over the zoom,
+  made it 25% larger). The playback log says the zoom used at each print.
+  The paper is the panel's, whatever the sheet asks for.
 - **The page's `alert()`** (shell 2.9.1): the dialog plugin, loaded for
   the shell's own dialogs, replaces the window's `alert` and `confirm` with
   `plugin:dialog|message`; the capability allows that (`dialog:allow-message`,
