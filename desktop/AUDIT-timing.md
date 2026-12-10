@@ -909,6 +909,7 @@ are from that run.)
 | 12 The level watch only while a track plays through Web Audio (`levelWatchArm`) | 2.9.037 | tests/levelwatch.js; soundinterrupt and hookin pass |
 | 12 The loudness and sample-rate scans by events (a recording written or found here, another window's change, once after the start), never on a clock (`scansSoon`) | 2.9.038 | tests/scanevents.js; crash, checkwave, analyzebar, waveforms, conv pass; the run's numbers below |
 | 12, after: the scans on Playing too while nothing plays (kr37, 10 Dec), woken when playing stops | 2.9.039 | tests/scanevents.js; crash, checkwave |
+| 12, after: old tracks' sample rates read by Check library, not the background scans (kr37, 10 Dec) | 2.9.040 | tests/scanevents.js, sizecheck.js |
 
 | | Before | After |
 |---|---|---|

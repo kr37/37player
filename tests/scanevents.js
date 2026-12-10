@@ -8,7 +8,10 @@
 // - while the Library's preview plays: wanted, a slow look only (30 s);
 //   the preview stopped, it's woken within seconds and measures it;
 // - a recording written while off screen: wanted, no timer at all; back on
-//   screen, measured.
+//   screen, measured;
+// - an old track's sample rate isn't read again in the background any more,
+//   but by Check library (2.9.040), which also gives back conversion
+//   attempts an old browser's missing AAC encoder used up.
 //   node scanevents.js     (needs only the page server; www/ten.mp3 from make-fixtures.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -58,5 +61,15 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.evaluate(()=>{ Object.defineProperty(document, 'hidden', {configurable: true, get: ()=> false}); Object.defineProperty(document, 'visibilityState', {configurable: true, get: ()=> 'visible'}); document.dispatchEvent(new Event('visibilitychange')); });
   ok(await measured('b', 30000), 'back on screen: measured');
   ok(await idle(15000), 'and idle again');
+  // Old tracks' sample rates: Check library's now, not the background's.
+  await p.evaluate(async()=>{ window.__dbg.getRoot().library.push({id: 'r', name: 'r', duration: 600, peaks: new Array(720).fill(0.5), loudness: {i: -20}, sampleRate: 12345, nativeRateChecked: undefined, standardizeAttempts: 3, standardizeLastError: "This browser can't encode AAC"}); await window.__dbg.saveState(); });
+  await write('r'); await sleep(6000);
+  const rate = ()=> p.evaluate(()=>{ const t = window.__dbg.getRoot().library.find(t=> t.id === 'r'); return {rate: t.sampleRate, checked: t.nativeRateChecked, attempts: t.standardizeAttempts, err: t.standardizeLastError || null}; });
+  let r = await rate();
+  ok(r.rate === 12345 && !r.checked && await idle(1000), 'a recording written: its old sample rate isn\'t read again in the background (' + JSON.stringify(r) + ')');
+  await p.evaluate(()=> window.__check.run());
+  r = await rate();
+  ok(r.rate !== 12345 && r.rate > 0 && r.checked === 1, 'Check library reads it from the file (' + JSON.stringify(r) + ')');
+  ok(r.attempts === 0 && !r.err, 'and gives back the attempts an old missing AAC encoder used up');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

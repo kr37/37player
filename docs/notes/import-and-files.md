@@ -377,9 +377,11 @@ shared as `doc.policy`):
 - **Tracks without a loudness** are measured in the background, one at a
   time, while nothing plays (`measureMissingLoudness`); a file that can't
   be decoded is marked so it isn't tried again. A track with only the
-  stand-in waveform gets one made, once (`repairStandInPeaks`), and the
-  sample rates of older tracks are read again from their files, 40 at a
-  time (`rescanNativeSampleRates`).
+  stand-in waveform gets the shared library's, or one made here, once
+  (`repairStandInPeaks`). Not only old imports: a measurement can fail
+  today, and a recording too long for one device is tried on one that can
+  take more. Old tracks' sample rates are Check library's (step 8) since
+  2.9.040.
 - **These background scans run by events, not on a clock** (2.9.038; the
   timing audit's fix 12): when a recording is written (`idbPut`'s
   "audio": imported, received, converted, replaced, brought back, split),
@@ -442,7 +444,13 @@ Settings → Library cleanup, in order:
   the one in its recording's tags, if its artwork was never changed since
   its import (version 0; a changed one is counted, since the file may hold
   the older picture), saved under a new version so a shared library sends
-  it (2.8.027). Otherwise it never touches names, artists, albums, artwork
+  it (2.8.027); (8) each track's sample rate read from the start of its
+  file, once on each device (`rescanNativeSampleRates`; tracks added before
+  1.2.018 had the sound card's), and conversion attempts an old browser's
+  missing AAC encoder used up given back. Until 2.9.040 a background scan
+  did (8), 40 at a time, reading each file whole in the desktop app; kr37,
+  10 Dec: the old tracks' fixes belong in Check library, "likely, there is
+  nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
   or track numbers. The status names the stage, the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
