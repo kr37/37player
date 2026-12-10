@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.034">
+<meta name="app-version" content="2.9.035">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -42710,28 +42710,23 @@ audioEl.addEventListener("pause", ()=>{
 });
 audioEl.addEventListener("playing", ()=>{ if(playBridge) setTimeout(()=>{ if(!audioEl.paused) endPlayBridge("next track playing"); }, 1000); });
 
-/* The record of slow presses and a busy page (2.8.029; the timing audit's
-   fix 3, finding 2.9). The desktop app's shell notes when its window didn't
-   respond; a browser has nothing of the kind, so an iPad's or a phone's
-   report couldn't show that Play was pressed and took 20 seconds, or that
-   the page was busy. Two lines for the playback log, written only when
-   something was slow, so an ordinary day adds nothing:
-   - A press of Play, Pause, Next, Previous or a row (pressTimed): from the
-     press itself (the event's own time, so a page too busy to see it is
-     counted) until it takes effect: the player playing, or pausing, the
-     next item queued, or a dialog saying why not. Over PRESS_SLOW_MS, a
-     line: how long, how long before 37 Player saw it, and what was under
-     way (pageBusyWhat). One not done in PRESS_GIVE_UP_MS is logged as such
-     and dropped; a second press ends the first.
-   - The busy watch (busyWatchTick): once a second while the window is on
-     screen, a timer that notes how late it ran. Over BUSY_LATE_MS late, the
-     page's thread was held that long; a line says so, with what was under
-     way, at most one a minute (the others counted into it, the longest
-     named). Over BUSY_IGNORE_MS late is the computer asleep, not counted.
-   Neither changes what happens; they're there to bring numbers from kr37's
-   devices (WebKit) before the audit's careful fixes 9 and 10. */
+/* The record of slow presses (2.8.029; the timing audit's fix 3, finding
+   2.9). The desktop app's shell notes when its window didn't respond; a
+   browser has nothing of the kind, so an iPad's or a phone's report couldn't
+   show that Play was pressed and took 20 seconds. A line for the playback
+   log, written only when a press was slow, so an ordinary day adds nothing:
+   a press of Play, Pause, Next, Previous or a row (pressTimed), from the
+   press itself (the event's own time, so a page too busy to see it is
+   counted) until it takes effect: the player playing, or pausing, the next
+   item queued, or a dialog saying why not. Over PRESS_SLOW_MS, a line: how
+   long, how long before 37 Player saw it, and what was under way
+   (pageBusyWhat). One not done in PRESS_GIVE_UP_MS is logged as such and
+   dropped; a second press ends the first. It costs nothing until a press.
+   Fix 3 also had a busy watch, a timer once a second that logged how late
+   it ran: taken out in 2.9.035 (kr37, 8 Dec, with fix 12). Its numbers for
+   fixes 9 and 10 were in, and since then its lines were mostly a Mac window
+   behind another app (macOS slowing its timers) or a phone dozing. */
 const PRESS_SLOW_MS = 1000, PRESS_GIVE_UP_MS = 30000;
-const BUSY_WATCH_MS = 1000, BUSY_LATE_MS = 1000, BUSY_IGNORE_MS = 120000, BUSY_LOG_EVERY_MS = 60000;
 let pressTiming = null;
 // What's under way, in a few words, for the log.
 function pageBusyWhat(){
@@ -42793,29 +42788,6 @@ function pressTimingEnd(how){
 }
 audioEl.addEventListener("playing", ()=>{ if(pressTiming && pressTiming.until === "playing") pressTimingEnd("playing"); });
 audioEl.addEventListener("pause", ()=>{ if(pressTiming && pressTiming.until === "paused") pressTimingEnd("paused"); });
-const busyWatch = {timer: null, due: 0, at: 0, n: 0, worst: 0, worstWhat: ""};
-function busyWatchArm(){
-  clearTimeout(busyWatch.timer); busyWatch.timer = null;
-  if(document.hidden) return;
-  busyWatch.due = performance.now() + BUSY_WATCH_MS;
-  busyWatch.timer = setTimeout(busyWatchTick, BUSY_WATCH_MS);
-}
-function busyWatchTick(){
-  busyWatch.timer = null;
-  const late = performance.now() - busyWatch.due;
-  if(late > BUSY_LATE_MS && late < BUSY_IGNORE_MS){
-    busyWatch.n++;
-    if(late > busyWatch.worst){ busyWatch.worst = late; busyWatch.worstWhat = pageBusyWhat(); }
-  }
-  if(busyWatch.n && Date.now() - busyWatch.at > BUSY_LOG_EVERY_MS){
-    playLog("the page was busy for " + (busyWatch.worst / 1000).toFixed(1) + " s (a once-a-second watch ran that late; under way: " + busyWatch.worstWhat + ")"
-      + (busyWatch.n > 1 ? "; " + busyWatch.n + " times over " + (BUSY_LATE_MS / 1000) + " s since the last line" : ""));
-    busyWatch.at = Date.now(); busyWatch.n = 0; busyWatch.worst = 0; busyWatch.worstWhat = "";
-  }
-  busyWatchArm();
-}
-document.addEventListener("visibilitychange", busyWatchArm);
-busyWatchArm();
 function updateMediaSessionPosition(){
   if("mediaSession" in navigator && audioEl.duration && isFinite(audioEl.duration)){
     try{ navigator.mediaSession.setPositionState({ duration:audioEl.duration, playbackRate:audioEl.playbackRate||1, position:Math.min(audioEl.duration, audioEl.currentTime) }); }catch(e){}

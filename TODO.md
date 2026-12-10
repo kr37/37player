@@ -24,16 +24,11 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** "Cleanup 9m", the timing audit's fix 12 (fewer
-  clocks: the loudness and sample-rate scans by events, the not-loaded
-  check only while its flag is set, the level watch only while routed,
-  the busy watch out), on `dev`. Touches playback (loudness, the level
-  watch), import (the scans) and the playback log.
+- **In progress:** "Cleanup 9m", the audit's fix 12 (fewer clocks), on
+  `dev`: the scans, the level watch, the not-loaded check, the busy watch.
 - **Released:** #61, 2.9.031–2.9.034 (Settings → Backups in steps; a
   library in a folder), and #60, 2.9.030 (folder backups only when
-  pressed; kr62), 9 Dec; `dev` level with `main`. Before them, #59
-  (Print), #58 (fix 11 and Print's dialog), #57, 9 Dec; #52–#56, 8 Dec.
-  `desktop` has shell 2.9.2 (7 Dec) of
+  pressed; kr62), 9 Dec; `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -62,8 +57,8 @@ Agreed work. kr37 orders and numbers these.
   a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
   not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec;
   11 (2.9.020–2.9.024, the limits), 9 Dec.
-  **Still to build, in its order,** one version each: 12, 13. 12 gained
-  an item on 8 Dec (the report's Decisions: the busy watch out). Fix 3's numbers
+  **Still to build, in its order,** one version each: 12 (under way),
+  13. Fix 3's numbers
   from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
