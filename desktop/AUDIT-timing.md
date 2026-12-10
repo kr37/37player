@@ -974,6 +974,31 @@ thread was busy 0.30 and 0.30 s a minute (IndexedDB) and 0.77 and 0.64 s
 (files); 6.0 requests a minute both times. The round's watch is a timer
 only while a round runs, and didn't show among the run's timers.
 
+And on 10 Dec, before fix 12 (2.9.034) and after it (2.9.038), the same
+computer. The timers and animation frames that fired, and the work in them,
+each minute with nothing happening, the library in IndexedDB (2,800
+tracks):
+
+| Left alone for a minute | Before (2.9.034) | After 2.9.038 |
+|---|---|---|
+| Playing, nothing playing | 245 fired, 15 ms | 41, 4 ms |
+| Library | 245, 51 ms (38 of them the loudness scan looking through the library) | 41, 3 ms |
+| Edit Playlists | 245, 41 ms (27 the loudness scan) | 41, 2 ms |
+| Playing, in a shared library, kept as files | 248, 17 ms | 46, 6 ms |
+
+What's gone from the list: the busy watch (60 a minute), the level watch
+(60), the not-loaded look (40), the two scans (24 and 20). Left, with
+nothing happening: the place and the end watch's record (5 s, 2.17, left
+alone), `sayPlaying` (4 s), `sharedAwakeCheck` (5 s), the backup
+indicator's minute, and in a shared library the sync round and receiving
+pass. A first run after 2.9.038 showed the scans' 30 s look running all
+day on Playing (the start's run can't happen there); 2.9.038 waits there
+with no timer, as off screen, and the run above is with that. The main
+thread's busy time with nothing happening was 0.02 s a minute after, 0.04
+to 0.17 before. Section 2 of the run before timed out while joining, under
+load (as once on 2 Dec); after, in IndexedDB in a shared library: 46 fired,
+40 ms a minute, 0.32 s busy.
+
 ### Fix 3's numbers from the devices (6 Dec)
 
 Reports 2026-12-07-021613 (Heruka KMC's iPad, iPadOS 16.6, page 2.9.003,
@@ -1033,8 +1058,9 @@ those he didn't comment on: "I'm in agreement with every fix that I didn't
 mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
 above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
 2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), 9 and 10 (2.9.005,
-2.9.006, 6 Dec), 14 and 15 (2.9.015, 2.9.017, 8 Dec), and 11, in five
-versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k").
+2.9.006, 6 Dec), 14 and 15 (2.9.015, 2.9.017, 8 Dec), 11, in five
+versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), and 12, in four
+(2.9.035–2.9.038, 10 Dec, "Cleanup 9m").
 
 | # | Decision | Date |
 |---|---|---|
