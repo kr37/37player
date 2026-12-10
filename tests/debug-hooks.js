@@ -251,6 +251,8 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
+// A file's own sample rate from its header (nativerate.js; 2.9.041)
+window.__nativeRate = (blob)=> readNativeAudioParams(blob);
 // The background scans run by events, not on a clock (scanevents.js; 2.9.038)
 window.__scans = ()=> ({wanted: scans.wanted, running: scans.running, timer: !!scans.timer, free: scansFree()});
 // The level watch runs only while a routed track plays (levelwatch.js; 2.9.037)

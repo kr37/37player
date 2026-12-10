@@ -436,7 +436,11 @@ Settings → Library cleanup, in order:
   `addedAt`; (2) every stored file checked for damage; (3) tracks that look
   wrong (no length, loudness or sample rate, a stand-in waveform, marked
   unplayable) read again (`recheckStoredAudio`), a reading that gives a
-  stand-in or failed loudness never replacing a real one; (4) what each
+  stand-in or failed loudness never replacing a real one, and counted as
+  fixed only when what it was picked for is there; one still without a
+  length, sample rate or loudness is counted on its own line
+  (`chkIncomplete`, 2.9.041; a WebM with no sample rate had been "fixed"
+  at every run, kr37's M6, 10 Dec); (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
   Convert them now; (6) the size check (below); (7) a track marked with
@@ -446,7 +450,11 @@ Settings → Library cleanup, in order:
   the older picture), saved under a new version so a shared library sends
   it (2.8.027); (8) each track's sample rate read from the start of its
   file, once on each device (`rescanNativeSampleRates`; tracks added before
-  1.2.018 had the sound card's), and conversion attempts an old browser's
+  1.2.018 had the sound card's; the header reader, `readNativeAudioParams`,
+  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, and since 2.9.041 WebM and plain
+  AAC: a reading a piece at a time, as in the desktop app, takes the rate
+  from the header only, since the pieces are decoded at a fixed rate), and
+  conversion attempts an old browser's
   missing AAC encoder used up given back. Until 2.9.040 a background scan
   did (8), 40 at a time, reading each file whole in the desktop app; kr37,
   10 Dec: the old tracks' fixes belong in Check library, "likely, there is
