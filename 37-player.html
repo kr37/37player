@@ -38948,11 +38948,12 @@ async function measureMissingLoudness(){
      of 40 sample rates, one track's loudness or waveform), as before.
      Nothing left: it stops until the next scansSoon().
    - Only while it's free (scansFree): on screen, not on Playing, nothing
-     playing in any window, Standardize not running. Waiting, it's woken by
-     the window coming on screen and by the tab changing (scansWake), and
-     looks again every SCANS_WAIT_MS for playing stopping, which has no one
-     place to say so (fix 13's "when it's free" can take that over). Off
-     screen, no look at all. */
+     playing in any window, Standardize not running. Off screen or on
+     Playing, it waits with no timer at all: the window coming on screen
+     and the tab changing wake it (scansWake). Held only by something
+     playing (a preview, another window) or Standardize, it looks again
+     every SCANS_WAIT_MS, since playing stopping has no one place to say
+     so (fix 13's "when it's free" can take that over). */
 const SCANS_PACE_MS = 2500, SCANS_WAIT_MS = 30000;
 const scans = {wanted: false, running: false, timer: null, due: 0};
 function scansFree(){ return document.visibilityState === "visible" && appMode !== "playing" && !anyWindowPlaying() && !standardizeRunning; }
@@ -38971,7 +38972,7 @@ function scansWake(){ if(scans.wanted && !scans.running && scansFree()) scansAt(
 async function scansRun(){
   scans.timer = null;
   if(scans.running || !scans.wanted) return;
-  if(!scansFree()){ if(!document.hidden) scansAt(SCANS_WAIT_MS); return; }
+  if(!scansFree()){ if(!document.hidden && appMode !== "playing") scansAt(SCANS_WAIT_MS); return; }
   scans.running = true; scans.wanted = false;
   let more = false;
   try{

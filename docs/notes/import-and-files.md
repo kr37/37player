@@ -387,10 +387,11 @@ shared as `doc.policy`):
   (`sharedLinkKeptRecordings`), when another window's change is taken in,
   and once after the start (`scansSoon`). While there's work, one step
   every 2.5 s, as before; with none left, nothing runs. Only on screen,
-  off Playing, with nothing playing in any window (`scansFree`): waiting,
-  they're woken by the window coming on screen or the tab changing
-  (`scansWake`), and look again every 30 s for playing stopping; off
-  screen, not at all. [2.9 · 2.9.038]
+  off Playing, with nothing playing in any window (`scansFree`). Off
+  screen or on Playing they wait with no timer, woken by the window coming
+  on screen or the tab changing (`scansWake`); held only by something
+  playing elsewhere (a preview, another window), they look again every
+  30 s. [2.9 · 2.9.038]
 - **Waveforms are kept in a record of their own** (`waveforms`, beside
   `root`; `splitLibraryWaveforms`, `mergeLibraryWaveforms` in the two
   stores), written only when one is a new array. In `root`, a track whose

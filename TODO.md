@@ -18,24 +18,22 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (9 Dec 2026)
+## Right now (10 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** "Cleanup 9m", the audit's fix 12 (fewer clocks), on
-  `dev`: the scans, the level watch, the not-loaded check, the busy watch.
 - **Released:** #61, 2.9.031–2.9.034 (Settings → Backups in steps; a
   library in a folder), and #60, 2.9.030 (folder backups only when
-  pressed; kr62), 9 Dec; `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
+  pressed; kr62), 9 Dec. `dev` has 2.9.035–2.9.038 (fix 12), for kr37
+  to try. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
-  offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
-  get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
+  offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
@@ -56,9 +54,8 @@ Agreed work. kr37 orders and numbers these.
   nothing new ends early), 10 (2.9.006, a start off screen or waiting on
   a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
   not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec;
-  11 (2.9.020–2.9.024, the limits), 9 Dec.
-  **Still to build, in its order,** one version each: 12 (under way),
-  13. Fix 3's numbers
+  11 (2.9.020–2.9.024, the limits), 9 Dec; 12 (2.9.035–2.9.038, fewer
+  clocks), 10 Dec. **Still to build:** 13. Fix 3's numbers
   from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
   after. The redraws came first and are
   done (desktop/PLAN-redraws.md).
@@ -115,6 +112,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- tests/relink.js fails about 1 run in 3 (Dedication's recording not
+  found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
 - welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
