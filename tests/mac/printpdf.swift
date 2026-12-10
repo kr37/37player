@@ -51,9 +51,12 @@ let ways = [
   Way(name: "as 2.9.027", slack: 0.92, printZoom: webkitShrink / appZoom),
 ]
 
-guard let html = try? String(contentsOf: input, encoding: .utf8) else {
-  print("Can't read \(input.path)"); exit(1)
-}
+// A plain top-level let (a global), which the class below can use; a
+// guard-let here would be local to the script's top level.
+let html: String = {
+  guard let text = try? String(contentsOf: input, encoding: .utf8) else { print("Can't read \(input.path)"); exit(1) }
+  return text
+}()
 print("Sheet: \(input.lastPathComponent); paper \(paper), the app's zoom \(appZoom), largest size \(largest) pt, panel margins \(panelMargin) pt")
 
 // Fit, as printFitSizesIn: each sheet's --fs searched down from the largest
