@@ -24,6 +24,11 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** "Cleanup 9m", the timing audit's fix 12 (fewer
+  clocks: the loudness and sample-rate scans by events, the not-loaded
+  check only while its flag is set, the level watch only while routed,
+  the busy watch out), on `dev`. Touches playback (loudness, the level
+  watch), import (the scans) and the playback log.
 - **Released:** #61, 2.9.031–2.9.034 (Settings → Backups in steps; a
   library in a folder), and #60, 2.9.030 (folder backups only when
   pressed; kr62), 9 Dec; `dev` level with `main`. Before them, #59
