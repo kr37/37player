@@ -24,10 +24,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #61, 2.9.031–2.9.034 (Settings → Backups in steps; a
-  library in a folder), and #60, 2.9.030 (folder backups only when
-  pressed; kr62), 9 Dec. Open: #62, 2.9.035–2.9.042 (fix 12), for
-  kr37 to try. `desktop` has shell 2.9.2 (7 Dec) of
+- **Released:** #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer
+  clocks; Check library's sample rates and stages), 10 Dec; #61,
+  2.9.031–2.9.034 (Settings → Backups in steps; a library in a folder),
+  9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
