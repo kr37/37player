@@ -354,10 +354,14 @@ said otherwise.
   always; "backup paused" for a folder another copy owns. A run with
   nothing to do writes nothing. Printing from a browser
   (`printDialogOpened`, `printDialogEnded`): "print: the browser's print
-  dialog opened for N playlists (N rows)", saved at once, since in Chrome
-  the frame's print() holds the whole page until the dialog closes; then
-  "the dialog closed after N s". The desktop app's printing isn't logged.
-  [2.9 · 2.9.014]
+  dialog opened for N playlists (N rows)", saved at once, since Chrome on
+  Linux and Windows holds the whole page in print() until the dialog
+  closes; then "the dialog closed after N s": when print() returns if it
+  held the page, otherwise at the person's first press or key on the page
+  (`printWhenBack`; Chrome on a Mac returns at once and sends afterprint
+  with the dialog still open, which 2.9.025 logged as "0.0 s", report
+  2026-12-09-232347-03e5ab). The desktop app's printing isn't logged.
+  [2.9 · 2.9.014, 2.9.026]
 - **What this device can play,** at each start (`logPlayableFormats`, and
   the samples tried by `checkPlayableHere`). [2.5 · 2.5.058]
 - **The file pickers** (`pickFiles`, `pickLog`): "import: the picker for

@@ -259,15 +259,20 @@ A change here can reach these; read the other file's part first.
   Enter in the name saves. [2.0-2.4 · 2.2.038]
 - **Print** (a playlist's or a folder's icon in A) opens 37 Player's own
   dialog first (`openPrintDialog`): text size (8–24 pt; the titles' and
-  lengths', the rest a fixed fraction of it, `--fs`), fit each playlist on
-  one page, number the rows, waveforms, albums, kept for the device
-  (`printOptions`, `root.settings.printSheet`) when Print is pressed, with
-  a preview of the first page and a page count. Fit only ever makes text
-  smaller, to no less than 7 pt, laid out for the space both Letter and A4
-  leave (`printFitSizesIn`, `PRINT_BOX_W`). Row numbers are each item's
-  place, stops and silences included (kr62: something to say aloud). While
-  printing, the page's title is the playlist's or folder's, so a PDF is
-  named after it (`printUseTitle`). [2.9 · 2.9.025]
+  lengths', the rest a fixed fraction of it, `--fs`), paper (Letter or A4,
+  first guessed from the language, `printGuessPaper`; the sheet asks the
+  browser for it with @page size), fit each playlist on one page, number
+  the rows, waveforms, albums, kept for the device (`printOptions`,
+  `root.settings.printSheet`) when Print is pressed, with a preview of the
+  first page and a page count. Fit only ever makes text smaller, to no
+  less than 7 pt, to 95% of the height the paper leaves (`printFitSizesIn`,
+  `printBox`; 97% laid out for the smaller of both papers still spilled a
+  line on kr37's Letter page). Row numbers are each item's place, stops
+  and silences included (kr62: something to say aloud). From Print until
+  the person is back on the page (`printWhenBack`), the window's title is
+  the playlist's or folder's (`printUseTitle`, `printTitleNow`, kept by
+  `updateLibrarySwitch`), so a PDF is named after it. [2.9 · 2.9.025,
+  2.9.026]
 
 ### Library
 

@@ -490,10 +490,12 @@ A change here can reach these; read the other file's part first.
   panel's margins to 0, so the sheet's own `@page` margin is what keeps it
   off the paper's edge; on kr37's MacBook the margins came out right, and
   "Page 1 of 3" too. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
-  The page sets its title to the playlist's while printing (2.9.025), for
-  a PDF's name; whether the Mac's print panel takes it, or only the
-  window's own title, isn't known yet (the shell could set the job's
-  title, if not).
+  The page sets its title to the playlist's while printing (2.9.025; kept
+  until the person is back on the page, 2.9.026, `printWhenBack`), for a
+  PDF's name; whether the Mac's print panel takes it, or only the window's
+  own title, isn't known yet (the shell could set the job's title, if
+  not). The sheet asks for the dialog's paper (@page size), which WebKit
+  may leave to the print panel.
 - **The page's `alert()`** (shell 2.9.1): the dialog plugin, loaded for
   the shell's own dialogs, replaces the window's `alert` and `confirm` with
   `plugin:dialog|message`; the capability allows that (`dialog:allow-message`,
