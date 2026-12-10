@@ -387,11 +387,15 @@ shared as `doc.policy`):
   (`sharedLinkKeptRecordings`), when another window's change is taken in,
   and once after the start (`scansSoon`). While there's work, one step
   every 2.5 s, as before; with none left, nothing runs. Only on screen,
-  off Playing, with nothing playing in any window (`scansFree`). Off
-  screen or on Playing they wait with no timer, woken by the window coming
-  on screen or the tab changing (`scansWake`); held only by something
-  playing elsewhere (a preview, another window), they look again every
-  30 s. [2.9 · 2.9.038]
+  with nothing playing in any window (`scansFree`; a silence counts as
+  playing, a stop doesn't), on Playing too since 2.9.039 (kr37, 10 Dec:
+  "let's allow our functions to work on a device that is more of a drone
+  device just accepting changes from elsewhere"; the work comes from a
+  change someone made, most likely for the event at hand, and he's never
+  heard the scratchiness since the first tests). Off screen they wait with
+  no timer, woken by the window coming on screen; held by something
+  playing, they're woken when it stops (`sayPlaying`, the channel) and
+  look again every 30 s. [2.9 · 2.9.038, 2.9.039]
 - **Waveforms are kept in a record of their own** (`waveforms`, beside
   `root`; `splitLibraryWaveforms`, `mergeLibraryWaveforms` in the two
   stores), written only when one is a new array. In `root`, a track whose

@@ -3,10 +3,10 @@
 // (2.9.038; the timing audit's fix 12, finding 2.15):
 // - after the start, with nothing to do, nothing is left waiting or timed;
 // - a track entry with no loudness but no new recording: nothing happens;
-// - a recording written while on Playing: wanted, but it waits with no
-//   timer, and the Library tab lets it go on: measured, then idle again;
+// - a recording written while on Playing, nothing playing: measured there
+//   (2.9.039, kr37), then idle again;
 // - while the Library's preview plays: wanted, a slow look only (30 s);
-//   the preview stopped, the next look measures it;
+//   the preview stopped, it's woken within seconds and measures it;
 // - a recording written while off screen: wanted, no timer at all; back on
 //   screen, measured.
 //   node scanevents.js     (needs only the page server; www/ten.mp3 from make-fixtures.sh)
@@ -34,12 +34,11 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(!(await track('a')) && await idle(500), 'a track entry with no loudness and no recording written: nothing runs');
 
   await p.evaluate(()=> window.__dbg.setMode('playing'));
-  await write('a'); await sleep(4000);
-  let s = await scans();
-  ok(!(await track('a')) && s.wanted && !s.timer && !s.running, 'a recording written on Playing: wanted, waiting with no timer (' + JSON.stringify(s) + ')');
-  await p.evaluate(()=> window.__dbg.setMode('library'));
-  ok(await measured('a', 30000), 'the Library tab: it goes on, and the track is measured');
+  await write('a');
+  ok(await measured('a', 30000), 'a recording written on Playing, nothing playing: measured there (2.9.039)');
   ok(await idle(15000), 'then nothing is left waiting or timed');
+  await p.evaluate(()=> window.__dbg.setMode('library'));
+  let s;
 
   // Held by something playing (the Library's preview): a slow look only.
   await add('c');
@@ -48,7 +47,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   s = await scans();
   ok(!(await track('c')) && s.wanted && s.timer && !s.running, 'held by the preview playing: wanted, a slow look (' + JSON.stringify(s) + ')');
   await p.evaluate(()=> document.getElementById('libPreviewAudio').pause());
-  ok(await measured('c', 45000), 'the preview stopped: the next look measures it');
+  ok(await measured('c', 20000), 'the preview stopped: woken within seconds (not the 30 s look), and measured');
   ok(await idle(15000), 'and idle again');
 
   await add('b');

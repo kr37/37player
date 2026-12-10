@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.038">
+<meta name="app-version" content="2.9.039">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -38646,11 +38646,12 @@ let playingChannel = null, playingWindowId = uid(), playingSaid = false;
 function sayPlaying(){
   const now = playingHere();
   if(playingChannel && (now || playingSaid)) try{ playingChannel.postMessage({id: playingWindowId, playing: now}); }catch(err){}
+  if(playingSaid && !now) scansWake(); // stopped here: the background scans may go on
   playingSaid = now;
 }
 if("BroadcastChannel" in window){
   playingChannel = new BroadcastChannel("37player-playing");
-  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else playingElsewhere.delete(m.id); };
+  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else { playingElsewhere.delete(m.id); scansWake(); } };
   setInterval(sayPlaying, 4000);
   window.addEventListener("pagehide", ()=>{ try{ playingChannel.postMessage({id: playingWindowId, playing: false}); }catch(err){} });
 }
@@ -38803,7 +38804,7 @@ async function rescanNativeSampleRates(){
 
 // Tracks imported before loudness was measured are measured once, one at a
 // time in the background (scansRun, below) — only while nothing is playing
-// and the app isn't on 'Playing', since each needs a full decode. A file
+// (on Playing too since 2.9.039), since each needs a full decode. A file
 // that can't be decoded is marked so it isn't tried again.
 let loudnessBusy = false, loudnessUnsaved = 0;
 async function measureTrackLoudness(track){
@@ -38947,16 +38948,21 @@ async function measureMissingLoudness(){
    - While there's work, a run every SCANS_PACE_MS, one step each (a batch
      of 40 sample rates, one track's loudness or waveform), as before.
      Nothing left: it stops until the next scansSoon().
-   - Only while it's free (scansFree): on screen, not on Playing, nothing
-     playing in any window, Standardize not running. Off screen or on
-     Playing, it waits with no timer at all: the window coming on screen
-     and the tab changing wake it (scansWake). Held only by something
-     playing (a preview, another window) or Standardize, it looks again
-     every SCANS_WAIT_MS, since playing stopping has no one place to say
-     so (fix 13's "when it's free" can take that over). */
+   - Only while it's free (scansFree): on screen, nothing playing in any
+     window (a silence under way counts as playing; a stop doesn't),
+     Standardize not running. On Playing too, since 2.9.039 (kr37, 10 Dec:
+     the work comes from a change someone made, most likely for the event
+     at hand, and a few moments' scratchiness if Play is pressed during a
+     decode is worth it; a temple's iPad may rarely leave Playing). Off
+     screen it waits with no timer at all; the window coming on screen
+     wakes it (scansWake). Held by something playing, it's woken when this
+     window or another says it has stopped (sayPlaying, the channel), and
+     looks again every SCANS_WAIT_MS in case neither says so (a browser
+     with no BroadcastChannel; fix 13's "when it's free" can take that
+     over). */
 const SCANS_PACE_MS = 2500, SCANS_WAIT_MS = 30000;
 const scans = {wanted: false, running: false, timer: null, due: 0};
-function scansFree(){ return document.visibilityState === "visible" && appMode !== "playing" && !anyWindowPlaying() && !standardizeRunning; }
+function scansFree(){ return document.visibilityState === "visible" && !anyWindowPlaying() && !standardizeRunning; }
 function scansAt(ms){
   const due = Date.now() + ms;
   if(scans.timer && scans.due <= due) return;
@@ -38972,7 +38978,7 @@ function scansWake(){ if(scans.wanted && !scans.running && scansFree()) scansAt(
 async function scansRun(){
   scans.timer = null;
   if(scans.running || !scans.wanted) return;
-  if(!scansFree()){ if(!document.hidden && appMode !== "playing") scansAt(SCANS_WAIT_MS); return; }
+  if(!scansFree()){ if(!document.hidden) scansAt(SCANS_WAIT_MS); return; }
   scans.running = true; scans.wanted = false;
   let more = false;
   try{
@@ -43212,7 +43218,7 @@ function applyAppMode(){
   else { renderRail(); renderPlayer(); }
   resetEditInactivityTimer();
   if(editMode) maybeDailyPrompt();
-  scansWake(); // off Playing: the background scans may go on
+  scansWake(); // a tab changed: the background scans may go on
 }
 // Once the PIN is entered it stays unlocked for 21 minutes, so going back
 // and forth between tabs doesn't mean re-typing it each time. The idle
