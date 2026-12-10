@@ -30,13 +30,10 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress** on `dev`: "Cleanup 9n" (10 Dec): the timing audit's fix
-  13, the three homes, one version each, as listed and agreed in
-  desktop/AUDIT-timing.md ("Fix 13: what moves into each home"); and
-  Chrome ending the page after a join (Next). Nothing of either is built
-  yet. Touches the start (`init`) and its delayed jobs, the dialog queue,
-  every place that waits for a dialog, a sync round or playing by looking
-  again, and the periodic jobs. **Open:** #63.
+- **Open:** #63 (2.9.043, and "Cleanup 9n"'s notes: fix 13's list as
+  agreed, the join probe). **Not started:** Chrome ending the page after
+  a join, and fix 13's three homes, each for a conversation of its own
+  (kr37, 10 Dec); "Cleanup 9n" built none of them.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
