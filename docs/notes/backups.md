@@ -221,7 +221,10 @@ files** (.37p files) under its own heading. History's note is shown only
 for a shared library. A library kept in a folder (`libraryIsFolder`) gets
 instead `backupsFolderLibIntro` (the folder is the library; back it up with
 the computer, or Back up now for a .37p), "Library folder:" in Status, no
-Where or When, and no "No backup yet"; its Back up now
+Where or When, and "Last backup file:" only (`lastFileBackupAt`, set by
+`downloadManualBackup` with `lastFileKind`; before 2.9.034 the last full
+file's `manualBase.at` stands in), never a backup folder's time from
+before the move, nor "No backup yet"; its Back up now
 (`performUserBackup`) goes straight to a backup file, never offering a
 backup folder (2.9.033).
 

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.033">
+<meta name="app-version" content="2.9.034">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6682,6 +6682,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Try anyway",
     "backupResumeTooltip": "Click to let 37 Player keep backing up to your folder",
     "backupLastTooltip": "Last backup: {time}",
+    "backupLastFileLabel": "Last backup file: {time}",
     "backupNeverTooltip": "No backup yet",
     "backupNowBtn": "Back up now",
     "notNowBtn": "Not now",
@@ -8952,6 +8953,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Intentarlo igualmente",
     "backupResumeTooltip": "Haz clic para que 37 Player siga copiando a tu carpeta",
     "backupLastTooltip": "Última copia: {time}",
+    "backupLastFileLabel": "Último archivo de copia: {time}",
     "backupNeverTooltip": "Aún no hay copia",
     "backupNowBtn": "Hacer copia ahora",
     "notNowBtn": "Ahora no",
@@ -11221,6 +11223,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Essayer quand même",
     "backupResumeTooltip": "Cliquez pour que 37 Player continue de sauvegarder dans votre dossier",
     "backupLastTooltip": "Dernière sauvegarde : {time}",
+    "backupLastFileLabel": "Dernier fichier de sauvegarde : {time}",
     "backupNeverTooltip": "Pas encore de sauvegarde",
     "backupNowBtn": "Sauvegarder maintenant",
     "notNowBtn": "Pas maintenant",
@@ -13490,6 +13493,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Tentar mesmo assim",
     "backupResumeTooltip": "Clique para o 37 Player continuar fazendo backup na sua pasta",
     "backupLastTooltip": "Último backup: {time}",
+    "backupLastFileLabel": "Último arquivo de backup: {time}",
     "backupNeverTooltip": "Nenhum backup ainda",
     "backupNowBtn": "Fazer backup agora",
     "notNowBtn": "Agora não",
@@ -15759,6 +15763,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Trotzdem versuchen",
     "backupResumeTooltip": "Klicken, damit 37 Player weiter in Ihren Ordner sichert",
     "backupLastTooltip": "Letzte Sicherung: {time}",
+    "backupLastFileLabel": "Letzte Sicherungsdatei: {time}",
     "backupNeverTooltip": "Noch keine Sicherung",
     "backupNowBtn": "Jetzt sichern",
     "notNowBtn": "Nicht jetzt",
@@ -18028,6 +18033,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "仍然尝试",
     "backupResumeTooltip": "点击以让 37 Player 继续备份到你的文件夹",
     "backupLastTooltip": "上次备份：{time}",
+    "backupLastFileLabel": "最近的备份文件：{time}",
     "backupNeverTooltip": "尚未备份",
     "backupNowBtn": "立即备份",
     "notNowBtn": "稍后",
@@ -20297,6 +20303,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Vẫn thử",
     "backupResumeTooltip": "Nhấp để 37 Player tiếp tục sao lưu vào thư mục của bạn",
     "backupLastTooltip": "Lần sao lưu gần nhất: {time}",
+    "backupLastFileLabel": "Tệp sao lưu gần nhất: {time}",
     "backupNeverTooltip": "Chưa có bản sao lưu",
     "backupNowBtn": "Sao lưu ngay",
     "notNowBtn": "Để sau",
@@ -22566,6 +22573,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Δοκιμή παρ' όλα αυτά",
     "backupResumeTooltip": "Κάντε κλικ για να συνεχίσει το 37 Player τα αντίγραφα στον φάκελό σας",
     "backupLastTooltip": "Τελευταίο αντίγραφο: {time}",
+    "backupLastFileLabel": "Τελευταίο αρχείο αντιγράφου: {time}",
     "backupNeverTooltip": "Κανένα αντίγραφο ακόμη",
     "backupNowBtn": "Αντίγραφο τώρα",
     "notNowBtn": "Όχι τώρα",
@@ -24835,6 +24843,7 @@ const STRINGS = {
     "exportWhileFullAnyway": "Prova comunque",
     "backupResumeTooltip": "Fai clic perché 37 Player continui il backup nella tua cartella",
     "backupLastTooltip": "Ultimo backup: {time}",
+    "backupLastFileLabel": "Ultimo file di backup: {time}",
     "backupNeverTooltip": "Ancora nessun backup",
     "backupNowBtn": "Fai il backup ora",
     "notNowBtn": "Non ora",
@@ -45171,7 +45180,15 @@ async function renderSettingsSection(fromTimer){
     const inFolder = libraryIsFolder();
     const folderOk = backupFolderSupported() && !inFolder, hasFolder = !inFolder && !!backupInfo.handle && !backupInfo.heldAfterRecovery;
     if(inFolder) status = t("backupsFolderLibStatus", {name: libraryFolderLabel()});
-    const lastShown = inFolder && !backupInfo.lastBackupAt ? "" : last; // a folder library needs no backup: not "No backup yet"
+    // A library kept in a folder shows only its backup files (2.9.034; kr37,
+    // 9 Dec 2026, asking whether "Last backup" meant the last write to the
+    // folder): lastBackupAt may be a backup folder's, from before the
+    // library moved into its folder. Files made before 2.9.034 have no
+    // lastFileBackupAt: their last full one (manualBase) stands in. Nothing
+    // at all says no "No backup yet": such a library needs none.
+    const fileAt = backupInfo.lastFileBackupAt || (backupInfo.manualBase && backupInfo.manualBase.at) || 0;
+    const lastShown = inFolder ? (fileAt ? t("backupLastFileLabel", {time: new Date(fileAt).toLocaleString()}) : "") : last;
+    const fullShown = inFolder && backupInfo.lastFileKind !== "changes" ? "" : fullLine; // the last file is the full one: said once
     const sharedNote = sharedConfig() ? `<p class="settings-note" style="white-space:pre-line;">${escapeHtmlText((sharedCoversLibrary() ? t("sharedCoveredTooltip") + "\n" : "") + (keeperLines().join("\n") || t("keeperNone")))}</p>` : "";
     const histNote = sharedConfig() ? `<p class="settings-note">${escapeHtmlText(t(sharedConfig().kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>` : "";
     // Where comes first (kr37, 9 Dec 2026: "When really follows where"),
@@ -45217,7 +45234,7 @@ async function renderSettingsSection(fromTimer){
     if(where) where.textContent = hasFolder ? t("backupWhereFolder", {name: backupInfo.folderName || ""}) : t("backupWhereNone");
     document.getElementById("bkStatus").textContent = status;
     document.getElementById("bkLast").textContent = lastShown;
-    document.getElementById("bkFull").textContent = fullLine;
+    document.getElementById("bkFull").textContent = fullShown;
     const sbf = document.getElementById("setBackupFolderBtn");
     if(sbf) sbf.addEventListener("click", async ()=>{ await chooseBackupFolder(); renderSettingsSection(); });
     document.getElementById("setBackupNowBtn").addEventListener("click", async ()=>{ await performUserBackup(); renderSettingsSection(); });
@@ -47184,6 +47201,11 @@ async function downloadManualBackup(){
     if(kind==="full") backupInfo.manualBase = {id: baseId, at: baseAt, audio: plan.audioSizes, audioRevs: plan.audioRevs, artwork: plan.artSizes, fileName, size: plan.full};
     backupInfo.lastFingerprint = fp;
     backupInfo.lastBackupAt = Date.now();
+    // A backup file's own time and kind, apart from lastBackupAt (which a
+    // backup folder sets too): what Settings → Backups shows for a library
+    // kept in a folder (2.9.034).
+    backupInfo.lastFileBackupAt = backupInfo.lastBackupAt;
+    backupInfo.lastFileKind = kind;
     backupInfo.dirtySince = libraryFingerprint()===fp ? null : Date.now();
     await saveBackupInfo();
   }

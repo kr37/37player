@@ -93,6 +93,19 @@ const waitModal = async (p, re, ms)=>{ for(let i=0; i<(ms||15000)/200; i++){ con
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('backups'); }); await sleep(600);
   const bk = await p.evaluate(()=> ({text: document.querySelector('.settings-main')?.textContent || '', where: !!document.getElementById('setBackupFolderBtn'), when: !!document.querySelector('input[name="bkWhen"]')}));
   ok(/the folder is the library/.test(bk.text) && /Library folder: /.test(bk.text) && !bk.where && !bk.when && !/No backup yet/.test(bk.text), 'Settings → Backups: kept as files in its folder, no Where or When (' + JSON.stringify({where: bk.where, when: bk.when}) + ')');
+  // "Last backup" there is only a backup file's (2.9.034): a backup folder's
+  // time from before the move isn't shown.
+  const lastLine = async (set)=>{ await p.evaluate(async(set)=>{ Object.assign(window.__bk.info(), set); window.__dbg4.section('about'); window.__dbg4.section('backups'); }, set); await sleep(500); return p.evaluate(()=> document.getElementById('bkLast').textContent + ' | ' + document.getElementById('bkFull').textContent); };
+  const bt1 = Date.UTC(2026, 10, 1, 12), bt2 = Date.UTC(2026, 11, 5, 12);
+  let ll = await lastLine({lastBackupAt: bt1, lastFileBackupAt: null, manualBase: null, lastFileKind: null});
+  ok(ll === ' | ', 'a backup folder\'s time from before the move isn\'t shown (' + ll + ')');
+  ll = await lastLine({lastBackupAt: bt2, lastFileBackupAt: bt2, lastFileKind: 'full', manualBase: {id: 'x', at: bt2}});
+  ok(/^Last backup file: /.test(ll) && / \| $/.test(ll), 'a backup file: "Last backup file", once (' + ll + ')');
+  ll = await lastLine({lastBackupAt: bt2, lastFileBackupAt: bt2, lastFileKind: 'changes', manualBase: {id: 'x', at: bt1}});
+  ok(/^Last backup file: /.test(ll) && /Last full backup: /.test(ll), 'a changes file: its time and the full one\'s (' + ll + ')');
+  ll = await lastLine({lastBackupAt: bt2, lastFileBackupAt: null, lastFileKind: null, manualBase: {id: 'x', at: bt1}});
+  ok(ll === 'Last backup file: ' + new Date(bt1).toLocaleString() + ' | ', 'files from before 2.9.034: the last full one stands in (' + ll + ')');
+  await p.evaluate(()=>{ Object.assign(window.__bk.info(), {lastFileBackupAt: undefined, lastFileKind: undefined, manualBase: undefined}); window.__dbg4.section('backups'); }); await sleep(400);
   await p.evaluate(()=> document.getElementById('setBackupNowBtn').click()); await sleep(1500);
   const bkAsk = await modalText(p);
   ok(!/Choose a backup folder/.test(bkAsk), 'Back up now there offers no backup folder (' + bkAsk.slice(0, 90).replace(/\n/g, ' | ') + ')');
