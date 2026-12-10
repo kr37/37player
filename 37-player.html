@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.032">
+<meta name="app-version" content="2.9.033">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6710,6 +6710,8 @@ const STRINGS = {
     "stopBackupFolderBody": "37 Player will stop backing up to “{name}”. The folder and the backup in it stay as they are. Back up now will save a backup file instead, and 37 Player reminds you when your changes haven't been backed up for a day. Choosing this folder again later picks up where it left off.",
     "backupWhenLabel": "When to back up",
     "backupsIntro": "A backup is a copy of your library kept outside the browser, made in one of two ways. With a backup folder (Chrome and Edge on a computer), 37 Player keeps the folder up to date as ordinary files: audio, artwork and a list of the library. Without one, Back up now downloads a backup file ending in .37p (Export makes them too).",
+    "backupsFolderLibIntro": "This library is kept as files in its own folder, not in the browser, so nothing the browser does can erase it, and it needs no backup folder: the folder is the library. Back it up along with the rest of your computer, or press Back up now for a backup file (.37p) now and then.",
+    "backupsFolderLibStatus": "Library folder: {name}",
     "backupStatusLabel": "Status",
     "backupWhereLabel": "Where to back up",
     "backupWhereFolder": "Backup folder: {name}",
@@ -8978,6 +8980,8 @@ const STRINGS = {
     "stopBackupFolderBody": "37 Player dejará de hacer copias en «{name}». La carpeta y la copia que contiene se quedan como están. Hacer copia ahora guardará en su lugar un archivo de copia, y 37 Player te lo recuerda cuando tus cambios llevan un día sin copia. Si más adelante vuelves a elegir esta carpeta, sigue donde lo dejó.",
     "backupWhenLabel": "Cuándo hacer copia",
     "backupsIntro": "Una copia es un duplicado de tu biblioteca guardado fuera del navegador, hecho de una de dos maneras. Con una carpeta de copias (Chrome y Edge en un ordenador), 37 Player mantiene la carpeta al día como archivos normales: audio, carátulas y una lista de la biblioteca. Sin ella, Hacer copia ahora descarga un archivo de copia terminado en .37p (Exportar también los crea).",
+    "backupsFolderLibIntro": "Esta biblioteca se guarda como archivos en su propia carpeta, no en el navegador, así que nada de lo que haga el navegador puede borrarla, y no necesita carpeta de copias: la carpeta es la biblioteca. Haz copia de ella junto con el resto de tu ordenador, o pulsa Hacer copia ahora de vez en cuando para un archivo de copia (.37p).",
+    "backupsFolderLibStatus": "Carpeta de la biblioteca: {name}",
     "backupStatusLabel": "Estado",
     "backupWhereLabel": "Dónde hacer las copias",
     "backupWhereFolder": "Carpeta de copias: {name}",
@@ -11245,6 +11249,8 @@ const STRINGS = {
     "stopBackupFolderBody": "37 Player ne sauvegardera plus dans « {name} ». Le dossier et la sauvegarde qu'il contient restent tels quels. Sauvegarder maintenant enregistrera plutôt un fichier de sauvegarde, et 37 Player vous le rappelle quand vos modifications ne sont pas sauvegardées depuis un jour. Si vous choisissez à nouveau ce dossier plus tard, il reprend là où il s'était arrêté.",
     "backupWhenLabel": "Quand sauvegarder",
     "backupsIntro": "Une sauvegarde est une copie de votre bibliothèque gardée hors du navigateur, faite de l'une de deux façons. Avec un dossier de sauvegarde (Chrome et Edge sur un ordinateur), 37 Player tient le dossier à jour sous forme de fichiers ordinaires : audio, pochettes et une liste de la bibliothèque. Sans dossier, Sauvegarder maintenant télécharge un fichier de sauvegarde se terminant par .37p (Exporter en crée aussi).",
+    "backupsFolderLibIntro": "Cette bibliothèque est gardée sous forme de fichiers dans son propre dossier, pas dans le navigateur : rien de ce que fait le navigateur ne peut l'effacer, et elle n'a pas besoin de dossier de sauvegarde, puisque le dossier est la bibliothèque. Sauvegardez-la avec le reste de votre ordinateur, ou appuyez de temps en temps sur Sauvegarder maintenant pour un fichier de sauvegarde (.37p).",
+    "backupsFolderLibStatus": "Dossier de la bibliothèque : {name}",
     "backupStatusLabel": "État",
     "backupWhereLabel": "Où sauvegarder",
     "backupWhereFolder": "Dossier de sauvegarde : {name}",
@@ -13512,6 +13518,8 @@ const STRINGS = {
     "stopBackupFolderBody": "O 37 Player deixará de fazer backup em “{name}”. A pasta e o backup que ela contém ficam como estão. Fazer backup agora salvará um arquivo de backup em vez disso, e o 37 Player lembra você quando suas alterações estão há um dia sem backup. Se escolher esta pasta de novo mais tarde, ele continua de onde parou.",
     "backupWhenLabel": "Quando fazer backup",
     "backupsIntro": "Um backup é uma cópia da sua biblioteca guardada fora do navegador, feita de uma de duas maneiras. Com uma pasta de backup (Chrome e Edge num computador), o 37 Player mantém a pasta atualizada como arquivos comuns: áudio, capas e uma lista da biblioteca. Sem ela, Fazer backup agora baixa um arquivo de backup terminado em .37p (Exportar também os cria).",
+    "backupsFolderLibIntro": "Esta biblioteca é guardada como arquivos na sua própria pasta, não no navegador, então nada do que o navegador fizer pode apagá-la, e ela não precisa de pasta de backup: a pasta é a biblioteca. Faça backup dela junto com o resto do computador, ou toque em Fazer backup agora de vez em quando para um arquivo de backup (.37p).",
+    "backupsFolderLibStatus": "Pasta da biblioteca: {name}",
     "backupStatusLabel": "Estado",
     "backupWhereLabel": "Onde fazer backup",
     "backupWhereFolder": "Pasta de backup: {name}",
@@ -15779,6 +15787,8 @@ const STRINGS = {
     "stopBackupFolderBody": "37 Player sichert nicht mehr in „{name}“. Der Ordner und die Sicherung darin bleiben, wie sie sind. „Jetzt sichern“ speichert stattdessen eine Sicherungsdatei, und 37 Player erinnert Sie, wenn Ihre Änderungen seit einem Tag nicht gesichert sind. Wählen Sie diesen Ordner später wieder, macht er dort weiter, wo er aufgehört hat.",
     "backupWhenLabel": "Wann sichern",
     "backupsIntro": "Eine Sicherung ist eine Kopie Ihrer Mediathek außerhalb des Browsers, auf eine von zwei Arten. Mit einem Sicherungsordner (Chrome und Edge auf einem Computer) hält 37 Player den Ordner als gewöhnliche Dateien aktuell: Audio, Cover und eine Liste der Mediathek. Ohne Ordner lädt „Jetzt sichern“ eine Sicherungsdatei mit der Endung .37p herunter (Exportieren erstellt sie ebenfalls).",
+    "backupsFolderLibIntro": "Diese Mediathek liegt als Dateien in ihrem eigenen Ordner, nicht im Browser. Nichts, was der Browser tut, kann sie löschen, und sie braucht keinen Sicherungsordner: Der Ordner ist die Mediathek. Sichern Sie ihn zusammen mit dem Rest Ihres Computers, oder drücken Sie ab und zu „Jetzt sichern“ für eine Sicherungsdatei (.37p).",
+    "backupsFolderLibStatus": "Ordner der Mediathek: {name}",
     "backupStatusLabel": "Status",
     "backupWhereLabel": "Wohin sichern",
     "backupWhereFolder": "Sicherungsordner: {name}",
@@ -18046,6 +18056,8 @@ const STRINGS = {
     "stopBackupFolderBody": "37 Player 将不再备份到“{name}”。该文件夹及其中的备份保持不变。“立即备份”将改为保存一个备份文件；如果你的更改已有一天没有备份，37 Player 会提醒你。以后再次选择此文件夹时，会从上次停下的地方继续。",
     "backupWhenLabel": "何时备份",
     "backupsIntro": "备份是保存在浏览器之外的资料库副本，有两种方式。有备份文件夹时（电脑上的 Chrome 和 Edge），37 Player 会以普通文件的形式保持该文件夹最新：音频、封面和资料库清单。没有文件夹时，“立即备份”会下载一个以 .37p 结尾的备份文件（“导出”也会生成这种文件）。",
+    "backupsFolderLibIntro": "这个资料库以文件形式保存在它自己的文件夹中，而不是在浏览器里，所以浏览器做什么都无法清除它；它也不需要备份文件夹：这个文件夹就是资料库。请把它和电脑上的其他内容一起备份，或不时按“立即备份”生成一个备份文件（.37p）。",
+    "backupsFolderLibStatus": "资料库文件夹：{name}",
     "backupStatusLabel": "状态",
     "backupWhereLabel": "备份到哪里",
     "backupWhereFolder": "备份文件夹：{name}",
@@ -20313,6 +20325,8 @@ const STRINGS = {
     "stopBackupFolderBody": "37 Player sẽ ngừng sao lưu vào “{name}”. Thư mục và bản sao lưu trong đó vẫn giữ nguyên. Sao lưu ngay sẽ lưu một tệp sao lưu thay vào đó, và 37 Player sẽ nhắc bạn khi các thay đổi đã một ngày chưa được sao lưu. Nếu sau này bạn chọn lại thư mục này, việc sao lưu sẽ tiếp tục từ chỗ đã dừng.",
     "backupWhenLabel": "Khi nào sao lưu",
     "backupsIntro": "Bản sao lưu là một bản sao thư viện của bạn được giữ bên ngoài trình duyệt, theo một trong hai cách. Có thư mục sao lưu (Chrome và Edge trên máy tính), 37 Player giữ thư mục luôn cập nhật dưới dạng các tệp thông thường: âm thanh, ảnh bìa và danh sách thư viện. Không có thư mục, Sao lưu ngay sẽ tải về một tệp sao lưu có đuôi .37p (Xuất cũng tạo ra loại tệp này).",
+    "backupsFolderLibIntro": "Thư viện này được giữ dưới dạng các tệp trong thư mục riêng của nó, không nằm trong trình duyệt, nên trình duyệt không thể xóa nó, và nó không cần thư mục sao lưu: chính thư mục đó là thư viện. Hãy sao lưu nó cùng với phần còn lại của máy tính, hoặc thỉnh thoảng bấm Sao lưu ngay để có một tệp sao lưu (.37p).",
+    "backupsFolderLibStatus": "Thư mục thư viện: {name}",
     "backupStatusLabel": "Trạng thái",
     "backupWhereLabel": "Sao lưu vào đâu",
     "backupWhereFolder": "Thư mục sao lưu: {name}",
@@ -22580,6 +22594,8 @@ const STRINGS = {
     "stopBackupFolderBody": "Το 37 Player θα σταματήσει να κρατά αντίγραφα στο «{name}». Ο φάκελος και το αντίγραφο μέσα του μένουν όπως είναι. Το «Αντίγραφο τώρα» θα αποθηκεύει αντί γι' αυτό ένα αρχείο αντιγράφου, και το 37 Player σας το θυμίζει όταν οι αλλαγές σας μένουν μια μέρα χωρίς αντίγραφο. Αν επιλέξετε ξανά αυτόν τον φάκελο αργότερα, συνεχίζει από εκεί που σταμάτησε.",
     "backupWhenLabel": "Πότε να γίνεται αντίγραφο",
     "backupsIntro": "Αντίγραφο ασφαλείας είναι ένα αντίγραφο της βιβλιοθήκης σας έξω από το πρόγραμμα περιήγησης, με έναν από δύο τρόπους. Με φάκελο αντιγράφων (Chrome και Edge σε υπολογιστή), το 37 Player κρατά τον φάκελο ενημερωμένο ως συνηθισμένα αρχεία: ήχο, εξώφυλλα και μια λίστα της βιβλιοθήκης. Χωρίς φάκελο, το «Αντίγραφο τώρα» κατεβάζει ένα αρχείο αντιγράφου με κατάληξη .37p (και η Εξαγωγή φτιάχνει τέτοια).",
+    "backupsFolderLibIntro": "Αυτή η βιβλιοθήκη φυλάσσεται ως αρχεία στον δικό της φάκελο, όχι στο πρόγραμμα περιήγησης, οπότε τίποτα από όσα κάνει το πρόγραμμα περιήγησης δεν μπορεί να τη σβήσει, και δεν χρειάζεται φάκελο αντιγράφων: ο φάκελος είναι η βιβλιοθήκη. Κρατήστε αντίγραφό του μαζί με τον υπόλοιπο υπολογιστή σας, ή πατάτε πότε πότε «Αντίγραφο τώρα» για ένα αρχείο αντιγράφου (.37p).",
+    "backupsFolderLibStatus": "Φάκελος βιβλιοθήκης: {name}",
     "backupStatusLabel": "Κατάσταση",
     "backupWhereLabel": "Πού να γίνονται τα αντίγραφα",
     "backupWhereFolder": "Φάκελος αντιγράφων: {name}",
@@ -24847,6 +24863,8 @@ const STRINGS = {
     "stopBackupFolderBody": "37 Player smetterà di fare il backup in «{name}». La cartella e il backup che contiene restano come sono. «Fai il backup ora» salverà invece un file di backup, e 37 Player te lo ricorda quando le tue modifiche sono senza backup da un giorno. Se in seguito scegli di nuovo questa cartella, riprende da dove si era fermato.",
     "backupWhenLabel": "Quando fare il backup",
     "backupsIntro": "Un backup è una copia della tua libreria tenuta fuori dal browser, fatta in uno di due modi. Con una cartella di backup (Chrome ed Edge su un computer), 37 Player tiene la cartella aggiornata come normali file: audio, copertine e un elenco della libreria. Senza cartella, «Fai il backup ora» scarica un file di backup che termina in .37p (anche Esporta li crea).",
+    "backupsFolderLibIntro": "Questa libreria è conservata come file nella sua cartella, non nel browser, quindi nulla di ciò che fa il browser può cancellarla, e non le serve una cartella di backup: la cartella è la libreria. Fanne il backup insieme al resto del computer, oppure premi ogni tanto «Fai il backup ora» per un file di backup (.37p).",
+    "backupsFolderLibStatus": "Cartella della libreria: {name}",
     "backupStatusLabel": "Stato",
     "backupWhereLabel": "Dove fare il backup",
     "backupWhereFolder": "Cartella di backup: {name}",
@@ -45143,10 +45161,17 @@ async function renderSettingsSection(fromTimer){
     const fullLine = (!backupInfo.handle && backupInfo.manualBase) ? t("lastFullBackupLabel",{date: new Date(backupInfo.manualBase.at).toLocaleString()}) : "";
     // Laid out as kr37 asked (9 Dec 2026: "at first I totally overlooked
     // 'When to back up'"): the buttons first (History…, Back up now, Run
-    // setup again), then Status in a box, then the folder's two questions
-    // as numbered steps (When to back up, Where to back up), then Automatic
-    // restore and Check my backup files under their own headings.
-    const folderOk = backupFolderSupported(), hasFolder = !!backupInfo.handle && !backupInfo.heldAfterRecovery;
+    // setup again), a short explanation, then Status in a box, then
+    // numbered steps (Where to back up, When to back up, Automatic restore),
+    // then Check my backup files under its own heading.
+    // A library kept as files in a folder is its own copy and makes no backup
+    // folder beside it (rule 2, maybeFilesNotice), so it gets neither Where
+    // nor When, and says so (2.9.033; kr37, 9 Dec 2026, on the 2.9.032
+    // layout, which made the backup folder look like a choice there).
+    const inFolder = libraryIsFolder();
+    const folderOk = backupFolderSupported() && !inFolder, hasFolder = !inFolder && !!backupInfo.handle && !backupInfo.heldAfterRecovery;
+    if(inFolder) status = t("backupsFolderLibStatus", {name: libraryFolderLabel()});
+    const lastShown = inFolder && !backupInfo.lastBackupAt ? "" : last; // a folder library needs no backup: not "No backup yet"
     const sharedNote = sharedConfig() ? `<p class="settings-note" style="white-space:pre-line;">${escapeHtmlText((sharedCoversLibrary() ? t("sharedCoveredTooltip") + "\n" : "") + (keeperLines().join("\n") || t("keeperNone")))}</p>` : "";
     const histNote = sharedConfig() ? `<p class="settings-note">${escapeHtmlText(t(sharedConfig().kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>` : "";
     // Where comes first (kr37, 9 Dec 2026: "When really follows where"),
@@ -45171,7 +45196,7 @@ async function renderSettingsSection(fromTimer){
         <button class="btn ghost" id="setRunSetupBtn" type="button">${t("runSetupAgainBtn")}</button>
       </div>
       ${histNote}
-      <p class="settings-note" style="margin:10px 0 0;">${escapeHtmlText(t("backupsIntro"))}</p>
+      <p class="settings-note" style="margin:10px 0 0;">${escapeHtmlText(t(inFolder ? "backupsFolderLibIntro" : "backupsIntro"))}</p>
       <div class="bk-status">
         <strong>${escapeHtmlText(t("backupStatusLabel"))}</strong>
         <p id="bkStatus" style="white-space:pre-line; margin:4px 0 0;"></p>
@@ -45191,7 +45216,7 @@ async function renderSettingsSection(fromTimer){
     const where = document.getElementById("bkWhere");
     if(where) where.textContent = hasFolder ? t("backupWhereFolder", {name: backupInfo.folderName || ""}) : t("backupWhereNone");
     document.getElementById("bkStatus").textContent = status;
-    document.getElementById("bkLast").textContent = last;
+    document.getElementById("bkLast").textContent = lastShown;
     document.getElementById("bkFull").textContent = fullLine;
     const sbf = document.getElementById("setBackupFolderBtn");
     if(sbf) sbf.addEventListener("click", async ()=>{ await chooseBackupFolder(); renderSettingsSection(); });
@@ -47670,7 +47695,9 @@ async function performUserBackup(){
       return !backupInfo.lastError;
     }
   }
-  if(backupFolderSupported() && !backupInfo.handle){
+  // A library kept in a folder makes no backup folder (rule 2): its Back up
+  // now (Settings → Backups) makes a backup file, never offering a folder.
+  if(backupFolderSupported() && !backupInfo.handle && !libraryIsFolder()){
     const choice = await backupAskChoice(t("backupChooseTitle"), `<p>${t("backupChooseBody")}</p>`, [
       {label: t("backupChooseFolderBtn"), value:"folder", kind:"primary"},
       {label: t("backupDownloadOnceBtn"), value:"download"},

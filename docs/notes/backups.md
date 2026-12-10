@@ -218,7 +218,12 @@ kr37, 9 Dec 2026), and **Automatic restore** in its own box, numbered on
 (`renderAutoRestoreSetting(holder, n)`: its note, the switch labelled "Set
 a cookie to enable this", the cookie's note); then **Check my backup
 files** (.37p files) under its own heading. History's note is shown only
-for a shared library.
+for a shared library. A library kept in a folder (`libraryIsFolder`) gets
+instead `backupsFolderLibIntro` (the folder is the library; back it up with
+the computer, or Back up now for a .37p), "Library folder:" in Status, no
+Where or When, and no "No backup yet"; its Back up now
+(`performUserBackup`) goes straight to a backup file, never offering a
+backup folder (2.9.033).
 
 **Check my backup files** (Settings → Backups; a folder too, on
 computers, `checkBackupsFolderOk`). Choose backup files… opens, where the
