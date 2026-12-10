@@ -43,7 +43,7 @@ One job per file, and a rule for how each one grows.
 |---|---|---|---|
 | `CLAUDE.md` | The rules, and a map: which file for which task | every conversation (loaded by itself) | about 5 KB |
 | `NOTES.md` | The big picture **now**, and kr37's standing decisions | every conversation, whole | 30 KB; a test fails over 40 |
-| `TODO.md` | Everything open: next, waiting, later, loose ends | every conversation, whole; kr37, any time | 15 KB; fails over 20 |
+| `TODO.md` | Everything open: next, waiting, later, loose ends | every conversation, whole; kr37, any time | 15 KB; fails over 30 (20 until 10 Dec 2026, kr37) |
 | `docs/notes/<topic>.md` | One area: how it works now, each decision and why | only the one or two a task touches | 30–50 KB each; fails over 60 |
 | `docs/history/<era>.md` | The record: every release entry, device finding and design talk, word for word, by date | never read whole; searched by version, report ID, function name or date | no limit |
 | `desktop/PLAN-*.md` and the like | A plan or report for one piece of work | when that work is under way | as now |

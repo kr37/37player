@@ -30,7 +30,13 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress** on `dev`: "Cleanup 9n" (timing fix 13). **Open:** #63.
+- **In progress** on `dev`: "Cleanup 9n" (10 Dec): the timing audit's fix
+  13, the three homes, one version each, as listed and agreed in
+  desktop/AUDIT-timing.md ("Fix 13: what moves into each home"); and
+  Chrome ending the page after a join (Next). Nothing of either is built
+  yet. Touches the start (`init`) and its delayed jobs, the dialog queue,
+  every place that waits for a dialog, a sync round or playing by looking
+  again, and the periodic jobs. **Open:** #63.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -51,9 +57,20 @@ Agreed work. kr37 orders and numbers these.
   all agreed by kr37 on 1 Dec (its "Decisions"), is
   desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec (its "Built so
   far"). **Still to build:** 13, with `tests/timing/run.sh` before and
-  after. The redraws came first (desktop/PLAN-redraws.md).
+  after. The redraws came first (desktop/PLAN-redraws.md). What moves
+  into each of 13's three homes, and kr37's four answers of 10 Dec, are
+  in the report ("Fix 13: what moves into each home").
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
+- **Chrome ends the page a few seconds after a join** (kr37, 10 Dec: "it
+  seems we need to fix it"). A library in the browser's storage, 2,800
+  tracks, 2,400 small recordings to send: Chrome says "Bad blob
+  references in BlobRegistry::Register" and the tab is gone. 9 of 10
+  tries on 2.9.042, 1 of 3 on 2.9.043, none of 6 on 2.9.038–2.9.040;
+  never with the library kept as files. The cause isn't known, nor
+  whether it happens with real recordings. `tests/timing/joinprobe.sh`
+  shows it. Until it's fixed the timing run's section 2 has no numbers.
+  [2.9 · 10 Dec, "Chrome ends the page after a join"]
 
 ## For kr37: to do, to try, to decide
 
@@ -318,8 +335,6 @@ section above, or deletes it.
     - …
 
 ### Cleanup 9m (10 Dec 2026)
-- `sharedAwakeCheck` (5 s) and the backup indicator's minute: in 2.15,
-  not in fix 12 or 13, and not in Part 3's list. For kr37 to say.
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:
   long on a big folder library. Could it read less?
 - `chkIncomplete` has no test (no file found that needs it).

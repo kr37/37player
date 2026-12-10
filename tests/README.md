@@ -214,6 +214,7 @@ left alone and how long its library-wide work takes, for the timing audit
 ```
 cd tests/timing
 CHROME=/usr/bin/google-chrome ./run.sh     # all of it, about 25 minutes
+CHROME=/usr/bin/google-chrome ./joinprobe.sh 5   # does Chrome end the page after a join? 5 tries
 ```
 
 - `build.py` makes a measuring copy of the app (the tests' hooks, plus a

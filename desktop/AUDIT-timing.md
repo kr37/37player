@@ -1034,6 +1034,121 @@ So on these devices a sync round isn't holding up presses. Fix 9's case
 is now quiet when idle, and older hardware (IKRC's old MacBook); whether
 it's still wanted is kr37's to say.
 
+### Fix 13: what moves into each home (agreed, 10 Dec)
+
+Listed from the code at 2.9.042 before anything was built ("Cleanup 9n"),
+and agreed by kr37 the same day with four answers ("Decisions"). One
+version for each home, in this order. `tests/timing/run.sh` before and
+after each, and the single tests near each change.
+
+**Home 1, after the start.** One list beside `init`, in place of the
+delays of 1.3.
+
+- *The start's questions* are asked at once, each in its turn in the dialog
+  queue (`showWhenFree`), never one over another: a restore or rejoin that
+  was interrupted (`interruptedReplace`, 0.8 s today, opened straight over
+  whatever is there); the libraries the app found (`showDesktopStartNote`,
+  1.2 s and a 700 ms loop); the browser's copy of a library now kept in a
+  folder (`offerRemoveBrowserCopy`, 1.5 s); the Install guide carried on or
+  the trial's end (`setupOnStart`, 2.5 s); "Is this another device?"
+  (`askSharedDeviceCopy`, 2.5 s and a loop).
+- *The start's jobs* run one after another once the first press has been
+  answered, or 20 seconds have passed with no press (a temple's iPad that
+  nobody touches starts them at 20 s). Each steps aside while something is
+  pressed (`pressHeld`) or a track is starting (`pressTiming`); an error is
+  logged with the job's name. In order, with today's delay:
+  1. the folders used in place read ahead of the first Play (`placeRefs`,
+     2.5 s): at once, not waiting for a press, since the first press may
+     be Play;
+  2. the device's settings mirrored to the app (`deviceMirrorSoon`, 3 s);
+  3. the background scans' one run (`scansSoon`);
+  4. the folders used in place tidied (`tidyPlaces`, 4 s);
+  5. the M4A repair's flag (`scheduleMp4Repair`, 4 s);
+  6. the library's files tidied, the recordings' names, the app's
+     leftovers, the playlist files (set when the files store opens, 20 s);
+  7. the spare copy of the library (in `loadState`, 20 s);
+  8. Drive's account note (`driveNoteAccount`, 20 s);
+  9. what this device can play, once per device (`schedulePlayableCheck`,
+     15 s);
+  10. the converter fetched if the settings need it
+      (`fetchConverterWhenIdle`, 20 s);
+  11. conversions left unfinished (`scheduleConvertResume`): still not
+      before a minute after opening (kr37, 2.2.010: nothing heavy right at
+      the start, so Settings can be reached first);
+  12. the check for a newer app (`shellUpdateLater`): still not before 90 s,
+      since it ends in a question.
+- *Stays:* **the first sync round keeps its own 3 seconds** (kr37, 10 Dec:
+  "Yes, I'd keep the 3s"; it's the sync round's chain, and a device opened
+  to fetch changes gets them soonest); what the start does at once with no
+  timer (the backup check, the starter track, what another library copied
+  here, the welcome, a copy's check for a newer page); the start watch;
+  the two log lines said a moment late.
+
+**Home 2, housekeeping.** One call, `housekeeping()`, on one timer every 5
+minutes, and a table: each line's name, how often, when it last ran. One
+line at a time, its error logged with its name. A heavy line never runs
+while anything plays in any window or is pressed; it waits for the next
+turn. A light line (a line in a log, a label) runs whenever it's due.
+
+| Line | Today | In the table |
+|---|---|---|
+| Undo's old steps and kept files (`undoPrune`, `undoTrashPurge`) | an hourly timer set in `undoInit` | hourly, heavy |
+| The files tidy (`tidy`, `desktopTidyLeftovers`) | a 6-hour timer set when the files store opens | 6 hours, heavy |
+| The logs to the shared library (`sharedSendLogs`) | at the end of each sync round, at most half-hourly | half-hourly; also while playing, as today (two small requests); the time it last went stays in localStorage, so a reload doesn't send again |
+| "still running" in the sync log | a 10-minute timer in `sharedSyncInit` | 10 minutes, light |
+| "Sync stuck" on the backup button (`updateBackupIndicator`) | every minute | hourly, light (kr37, 10 Dec: yes; `syncStuck` is three days) |
+
+*Stays:* the keeper's note (`noteBackupKept` is set off by a backup being
+written, at most twice a day; on a clock it would claim backups that
+didn't run, so Part 3's listing of it isn't followed); the spare copy
+after a save; the glow's end (it stops itself after 24 hours). Drive's
+tidy and the shares' clean-up become lines here when they're built.
+
+**Home 3, "when it's free".** A notice board: it wakes whoever waits and
+runs nothing itself.
+
+- *A dialog closing* is announced from `closeModal`. *A sync round ending*
+  from the end of `runSharedSync`. *Playing starting and stopping* from
+  `sayPlaying`, which hears this window's three players and the other
+  windows' channel, and is also called where a silence starts and ends
+  (today only its 4 s clock notices a silence that begins the playing).
+- *"Stopped" counts once nothing has played in any window for 2 seconds,*
+  so the gap between two tracks isn't taken for a stop (a waiter woken in
+  the gap would start a file or a conversion and drop it a moment later).
+- *The safety net:* one look every 30 seconds, only while something waits.
+- `sayPlaying`'s own 4 s clock and the "still playing" minute run only
+  while this window plays.
+
+| Waits for | Who | Today |
+|---|---|---|
+| A dialog | The dialog queue (`pumpModalQueue`); it keeps its 0.6 s pause, so a flow's next dialog keeps its place, as one timeout | every 150 to 300 ms |
+| A dialog | `showDesktopStartNote`, `askSharedBrake`, `askSharedWentBack`, `askSharedDeviceCopy`, `takeOpenedFiles`: each takes its turn in the queue | 700 ms loops |
+| A dialog | The "ordinary files" notice (`maybeFilesNotice`); the net covers an import still running | 4 s |
+| A dialog, Review closing | A sync round put off (`runSharedSync`) | 5 s at a time |
+| A dialog, playing | The restart offer after Tauri's slower route (`desktopIpcOfferRestart`) | a 5 s clock once noticed |
+| A round | Review changes and What's on this device (`rvAfterRound`), History opening (twice); the same 10 s limit | every 250 ms |
+| A round, a transfer starting, playing, the window hidden or shown | Screen-off syncing's start (`sharedAwakeCheck`; kr37, 10 Dec: yes) | a 5 s clock |
+| Playing | Sending and receiving held (`sharedWaitUntilFree`); Review closing (`closeSharedReview`) and a named hold ending (`sharedHoldClear`) call the same wake; a hold's time limit is the net's | 2 s |
+| Receiving going first | Sending (`sharedWaitForSending`), told by `sharedSendYieldDone` | 2 s |
+| Playing | Conversions waiting (`convertShouldWait`); a conversion under way is dropped when playing is announced | 1.5 s; a 1 s watch |
+| Playing | The scans (`SCANS_WAIT_MS`), what this device can play, the converter's fetch, the newer-app offer | 30 to 60 s each |
+
+*Stays:* playback's own timing; the place and the end watch's record (5
+s, 2.17); the sync round's chain and its watch; the receiving pass; the
+save and converter watches; the limits on waits; Settings' refresh while
+it's open; screen-off syncing's own clock while it runs; "sound
+interrupted"; the desktop watch; the small delays in the screens.
+`applyPendingSync` is already called by `closeModal`.
+
+*Found on the way:* Standardize's own step (`runStandardizeStep`, and the
+recorder under it with its 500 ms watch) has no caller left. Not touched
+here.
+
+**After all three,** with nothing happening: the place and the end
+watch's record (5 s), the desktop watch (20 s, in the app), the sync
+round (3 minutes) and the receiving pass (in a shared library), and
+housekeeping (5 minutes).
+
 ## Still to check
 
 - **On real devices:** every number here. The record (fix 3) brings them.
@@ -1075,4 +1190,5 @@ versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), and 12, in four
 | 14 | **The small writes (2.17) are left alone,** after his question about carrying on at once where it stopped. The waveform half stands | 1 Dec |
 | 3, after | **The busy watch comes out; slow presses stay.** Its job, numbers before 9 and 10, is done (above); since then its lines are mostly a Mac window behind another app (macOS slowing its timers) or a phone dozing, and it's a clock running every second. The slow-press lines cost nothing until a press and show a Center's "I pressed Play and nothing happened". With fix 12 | 8 Dec |
 | 11, added | **Failed rounds in a row share one counted line,** as quiet rounds do (2.9.008): the Pixel, on screen 8 hours without Drive, wrote a line every 3 minutes (report 2026-12-08-212838). **The 3 minutes stays,** with no longer waits after failures, since a round already runs when the device is back online or on screen. With fix 11 | 8 Dec |
+| 13, the list | **Go ahead,** with the list above ("Fix 13: what moves into each home"). The first sync round at the start: "Yes, I'd keep the 3s". `sharedAwakeCheck`'s clock into home 3: "Yes". The backup indicator's minute as housekeeping's hourly "sync stuck": "yes". The numbers (20 s, 5 minutes, 2 s, 30 s): "yes". He asked whether "first press" means something waits until a person has touched something: it does, or 20 seconds, whichever comes first | 10 Dec |
 | 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |
