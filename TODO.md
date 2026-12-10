@@ -30,12 +30,7 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress:** "Cleanup 9n" (10 Dec): the timing audit's fix 13, the
-  three homes (after the start; housekeeping; "when it's free"), on `dev`,
-  one version each. Touches the start (`init`) and its delayed jobs, the
-  dialog queue and the places that wait for a dialog, a sync round or
-  playing by looking again, and the periodic jobs. The list of what moves
-  is with kr37 first; nothing is built before his go-ahead.
+- **In progress:** "Cleanup 9n": the timing audit's fix 13, on `dev`.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
