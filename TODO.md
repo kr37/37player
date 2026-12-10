@@ -26,11 +26,9 @@ when it finishes, and brings the rest up to date.
 
 - **Released:** #61, 2.9.031–2.9.034 (Settings → Backups in steps; a
   library in a folder), and #60, 2.9.030 (folder backups only when
-  pressed; kr62), 9 Dec; `dev` level with `main`. Before them, #59 (2.9.026–2.9.029, Print), #58 (2.9.020–2.9.025, fix 11 and
-  Print's dialog), #57 (2.9.018–2.9.019, a recording still going up isn't taken over), 9
-  Dec; #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
-  the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),
-  8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
+  pressed; kr62), 9 Dec; `dev` level with `main`. Before them, #59
+  (Print), #58 (fix 11 and Print's dialog), #57, 9 Dec; #52–#56, 8 Dec.
+  `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -69,8 +67,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (#58): a joined device offline half an hour: one counted
-  "sync failed" line. [2.9 · 2.9.020]
+- To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a
+  browser is sent to the shared library as it is (1.35 GB on Safari),
+  since automatic conversion leaves big files alone there and only a file
+  *waiting* to be converted is held back (`convertSoon`). Hold big ones
+  back too until converted or chosen, or ask at import? [2.9]
 
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
