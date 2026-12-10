@@ -30,6 +30,9 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
+- **In progress:** "Cleanup 9o", on `dev`: why Chrome ends the page after
+  a join (finding the cause first; no page change until kr37 agrees).
+  Touches tests/timing, perhaps sending and the background scans.
 - **Open:** #63 (2.9.043, and "Cleanup 9n"'s notes: fix 13's list as
   agreed, the join probe). **Not started:** Chrome ending the page after
   a join, and fix 13's three homes, each for a conversation of its own
