@@ -145,6 +145,14 @@ A change here can reach these; read the other file's part first.
   bar ("Checking what to import: n of N…", `analyzingBar`), and clicking
   the bar brings the dialog back. Stop ends it with nothing imported.
   [2.0-2.4 · 2.2.037]
+- **The 10-minute revert waits for it** (report 2026-12-10-204037: 18
+  long teachings took about ten minutes to look through): no return to
+  Playing while a folder is looked through, a full 10 minutes for the
+  review once it opens, and if those run out, the review is put aside and
+  comes back on Library or Edit Playlists (screens.md, "The 10-minute
+  revert"). Its commit looks the tracks and playlists it found up again
+  by their IDs, since the library may have been read again meanwhile.
+  [2.9 · 2.9.043]
 - **The review:** what will come in, the playlists (all / only complete /
   none when some lack audio). Stop during the import offers to carry on,
   or to finish with complete, all or no playlists. Stop takes effect only
@@ -730,7 +738,7 @@ Run the ones for what you changed (tests/README.md). With the converter in
 converted: a test that needs one kept sets `when: 'untouched'`.
 
 - Import: dropfolder, folderpl, analyzebar, importlog, pickerhold, stopimport, samefile,
-  openwith, dialogq, plmiss.
+  openwith, dialogq, plmiss, idleimport.
 - Tags: id3read, tagdisk, webkitstore.
 - What a file is: extfix, typedpath, playablehere.
 - Converting: conv, conv2 to conv6, convask, convkeep, convbroken,

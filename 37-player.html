@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.042">
+<meta name="app-version" content="2.9.043">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6582,6 +6582,7 @@ const STRINGS = {
     "importFailedUnexpected": "The import stopped because of an error: {msg}",
     "operationStopping": "Stopping…",
     "dialogWaitingNote": "{what}: waiting until the open dialog is closed",
+    "importReviewWaiting": "{what}: waiting for you",
     "importStoppingAfterFile": "Stopping once this file is done…",
     "importStoppedTitle": "Import stopped",
     "importStoppedAfter": "Stopped after {done} of {total} files.",
@@ -8856,6 +8857,7 @@ const STRINGS = {
     "importFailedUnexpected": "La importación se detuvo por un error: {msg}",
     "operationStopping": "Deteniendo…",
     "dialogWaitingNote": "{what}: esperando a que se cierre el diálogo abierto",
+    "importReviewWaiting": "{what}: te está esperando",
     "importStoppingAfterFile": "Se detendrá al terminar este archivo…",
     "importStoppedTitle": "Importación detenida",
     "importStoppedAfter": "Detenida tras {done} de {total} archivos.",
@@ -11129,6 +11131,7 @@ const STRINGS = {
     "importFailedUnexpected": "L'importation s'est arrêtée à cause d'une erreur : {msg}",
     "operationStopping": "Arrêt…",
     "dialogWaitingNote": "{what} : en attente de la fermeture de la fenêtre ouverte",
+    "importReviewWaiting": "{what} : vous attend",
     "importStoppingAfterFile": "Arrêt dès que ce fichier est terminé…",
     "importStoppedTitle": "Importation arrêtée",
     "importStoppedAfter": "Arrêtée après {done} fichiers sur {total}.",
@@ -13402,6 +13405,7 @@ const STRINGS = {
     "importFailedUnexpected": "A importação parou por causa de um erro: {msg}",
     "operationStopping": "Parando…",
     "dialogWaitingNote": "{what}: à espera que a janela aberta seja fechada",
+    "importReviewWaiting": "{what}: à sua espera",
     "importStoppingAfterFile": "Vai parar quando este arquivo terminar…",
     "importStoppedTitle": "Importação parada",
     "importStoppedAfter": "Parada após {done} de {total} arquivos.",
@@ -15675,6 +15679,7 @@ const STRINGS = {
     "importFailedUnexpected": "Der Import wurde wegen eines Fehlers angehalten: {msg}",
     "operationStopping": "Wird angehalten…",
     "dialogWaitingNote": "{what}: wartet, bis das offene Fenster geschlossen ist",
+    "importReviewWaiting": "{what}: wartet auf Sie",
     "importStoppingAfterFile": "Hält an, sobald diese Datei fertig ist…",
     "importStoppedTitle": "Import angehalten",
     "importStoppedAfter": "Angehalten nach {done} von {total} Dateien.",
@@ -17948,6 +17953,7 @@ const STRINGS = {
     "importFailedUnexpected": "导入因出错而停止：{msg}",
     "operationStopping": "正在停止…",
     "dialogWaitingNote": "{what}：等待当前打开的对话框关闭",
+    "importReviewWaiting": "{what}：等你处理",
     "importStoppingAfterFile": "这个文件完成后停止…",
     "importStoppedTitle": "导入已停止",
     "importStoppedAfter": "在 {total} 个文件中的第 {done} 个后停止。",
@@ -20221,6 +20227,7 @@ const STRINGS = {
     "importFailedUnexpected": "Việc nhập đã dừng vì một lỗi: {msg}",
     "operationStopping": "Đang dừng…",
     "dialogWaitingNote": "{what}: đang chờ đóng hộp thoại đang mở",
+    "importReviewWaiting": "{what}: đang chờ bạn",
     "importStoppingAfterFile": "Sẽ dừng khi xong tệp này…",
     "importStoppedTitle": "Đã dừng nhập",
     "importStoppedAfter": "Đã dừng sau {done} trên {total} tệp.",
@@ -22494,6 +22501,7 @@ const STRINGS = {
     "importFailedUnexpected": "Η εισαγωγή σταμάτησε λόγω σφάλματος: {msg}",
     "operationStopping": "Διακοπή…",
     "dialogWaitingNote": "{what}: αναμονή να κλείσει το ανοιχτό παράθυρο",
+    "importReviewWaiting": "{what}: σας περιμένει",
     "importStoppingAfterFile": "Θα σταματήσει μόλις τελειώσει αυτό το αρχείο…",
     "importStoppedTitle": "Η εισαγωγή σταμάτησε",
     "importStoppedAfter": "Σταμάτησε μετά από {done} από {total} αρχεία.",
@@ -24767,6 +24775,7 @@ const STRINGS = {
     "importFailedUnexpected": "L'importazione si è fermata per un errore: {msg}",
     "operationStopping": "Interruzione…",
     "dialogWaitingNote": "{what}: in attesa che si chiuda la finestra aperta",
+    "importReviewWaiting": "{what}: ti aspetta",
     "importStoppingAfterFile": "Si ferma appena finito questo file…",
     "importStoppedTitle": "Importazione interrotta",
     "importStoppedAfter": "Interrotta dopo {done} file su {total}.",
@@ -35676,9 +35685,12 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
   document.getElementById("analyzingFolderStop").addEventListener("click", analyzeStop);
   rememberOperationDialog();
   setActiveOperationProgress(t("analyzingBar", {done: 0, total: audioFiles.length}), analyzeStop, analyzeKey);
+  folderImportLooking++; // the 10-minute return to Playing waits (resetEditInactivityTimer)
   try{
     return await analyzeFolderImportSteps();
   } finally {
+    folderImportLooking--;
+    resetEditInactivityTimer(); // a full 10 minutes from here
     clearActiveOperation(analyzeKey);
     closeOwnModal("#analyzingFolderFile");
   }
@@ -36155,6 +36167,10 @@ async function showFolderImportReview(analysis){
     closeModal();
     commitFolderImport(analysis);
   });
+  resetEditInactivityTimer(); // a full 10 minutes from when it opens (report 2026-12-10-204037)
+  // Its turn came on Playing after the 10 minutes (it was waiting behind
+  // another dialog then): put aside too, rather than over Playing.
+  if(editRevertedIdle && appMode==="playing") setImportReviewAside();
 }
 // Tracks a playlist wants that a stopped import hadn't reached yet.
 function importNotYetCount(pl, audioPlan, nextIdx, idsByPath){
@@ -36233,6 +36249,11 @@ async function commitFolderImport(analysis){
 }
 async function commitFolderImportSteps(analysis){
   const {audioPlan, playlistPlans} = analysis;
+  // The review may have waited a long while (put aside by the 10-minute
+  // return to Playing), and the library may have been read again meanwhile:
+  // the tracks and playlists it found are looked up again by their IDs.
+  for(const plan of audioPlan) if(plan.existingTrack){ const now = findLibraryTrack(plan.existingTrack.id); if(now) plan.existingTrack = now; }
+  for(const pl of playlistPlans.concat(analysis.folderPlans || [])) if(pl.existingPlaylist){ const f = findNode(pl.existingPlaylist.id); if(f) pl.existingPlaylist = f.node; }
   let outOfSpace = false;
   // A save that hits full storage ends the import as "out of space" rather
   // than throwing out of it mid-way.
@@ -43007,17 +43028,67 @@ const editOnlyActions = document.getElementById("editOnlyActions");
 // play and never touches this screen otherwise. No warning/countdown by
 // design: the whole point is a silent safety net that needs nobody present
 // to act on it.
+// An import is the exception (report 2026-12-10-204037; kr37, 10 Dec 2026:
+// 18 long teachings took about ten minutes to look through, and he came
+// back to no review and nothing imported). While a folder is being looked
+// through, the clock doesn't run: work is under way and nobody is asked
+// anything. It starts again, a full 10 minutes, when the looking-through
+// ends and when the review opens. If it still runs out with the review
+// open, the review is put aside, not closed (setImportReviewAside), and
+// comes back the next time Library or Edit Playlists opens, after the PIN.
 const EDIT_INACTIVITY_TIMEOUT_MS = 10*60*1000;
 let editInactivityTimer = null;
+let folderImportLooking = 0; // folder imports being looked through (analyzeFolderImport)
+let editRevertedIdle = false; // on Playing because of the 10 minutes, until an editing tab opens again
 function resetEditInactivityTimer(){
   if(editInactivityTimer){ clearTimeout(editInactivityTimer); editInactivityTimer = null; }
   if(appMode==="playing") return; // nothing to time out — already on the safe screen
   editInactivityTimer = setTimeout(()=>{
+    editInactivityTimer = null;
+    if(folderImportLooking) return; // started again when the looking-through ends
     pinUnlockedUntil = 0; // left unattended: the next person needs the PIN again
-    closeModal(); // don't leave an editing dialog floating over the Playing screen underneath it
+    editRevertedIdle = true;
+    if(!setImportReviewAside()) closeModal(); // don't leave an editing dialog floating over the Playing screen underneath it
     closeHelpPage();
     requestAppMode("playing", null, {skipBackupPrompt:true}); // nobody's there to answer a "Save?" dialog — the top-bar indicator stays red instead
-  }, EDIT_INACTIVITY_TIMEOUT_MS);
+  }, window.__p37IdleMs || EDIT_INACTIVITY_TIMEOUT_MS); // (__p37IdleMs: tests, idleimport.js)
+}
+// The import's review, put aside by the 10 minutes: its dialog as it was
+// (its nodes keep their handlers and choices, as a clicked-away progress
+// dialog's do: rememberOperationDialog), with a line in the status bar.
+// Only the review: it has no work in flight, only a person's choice to wait
+// for, which is what 2.2.028 found fragile to bring back.
+const IMPORT_REVIEW_ASIDE_KEY = "importReviewAside";
+let importReviewAside = null;
+function setImportReviewAside(){
+  if(importReviewAside || !backdrop.classList.contains("show") || !modalBody.querySelector("#folderImportGo")) return false;
+  importReviewAside = {className: modalBody.className, nodes: Array.from(modalBody.childNodes), scrollTop: modalBody.scrollTop, callbacks: modalCloseCallbacks};
+  modalCloseCallbacks = []; // the review's, kept for when it does close
+  backdrop.classList.remove("show");
+  modalBody.replaceChildren();
+  modalBody.scrollTop = 0;
+  if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0); // as closeModal does: another window's changes needn't wait
+  setActiveOperationProgress(t("importReviewWaiting", {what: t("folderImportReviewTitle")}), null, IMPORT_REVIEW_ASIDE_KEY, {waiting: true, links: [{label: t("openBtn"), fn: bringBackImportReview}]});
+  playLog("import: its review put aside by the 10-minute return to Playing");
+  return true;
+}
+// Back on Library or Edit Playlists (applyAppMode), or Open in the status
+// bar: from Playing, Open goes to Library first, so the PIN is asked.
+function bringBackImportReview(){
+  if(!importReviewAside) return;
+  if(!editMode){ requestAppMode("library"); return; } // applyAppMode brings it back once there
+  whenNoModal(()=>{
+    const a = importReviewAside;
+    if(!a || !editMode) return;
+    importReviewAside = null;
+    clearActiveOperation(IMPORT_REVIEW_ASIDE_KEY);
+    modalBody.className = a.className;
+    modalBody.replaceChildren(...a.nodes);
+    modalCloseCallbacks = modalCloseCallbacks.concat(a.callbacks);
+    backdrop.classList.add("show");
+    modalBody.scrollTop = a.scrollTop;
+    playLog("import: its review brought back");
+  });
 }
 ["mousedown","keydown","touchstart"].forEach(evt=>{
   document.addEventListener(evt, resetEditInactivityTimer, {passive:true});
@@ -43039,7 +43110,7 @@ const HELP_TOPICS = [
   {
     "id": "cool-stuff",
     "title": "Cool stuff",
-    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening 37 Player; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. Mark each copy Keep, Delete or Ignore; take a better name or artwork from a copy before it goes; and playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers); it also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album from the Albums list into the playlist to add all its tracks in order. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into 37 Player. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in 37 Player — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
+    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening 37 Player; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. Mark each copy Keep, Delete or Ignore; take a better name or artwork from a copy before it goes; and playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers); it also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album from the Albums list into the playlist to add all its tracks in order. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into 37 Player. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in 37 Player — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
   },
   {
     "id": "runs-in-a-browser",
@@ -43285,6 +43356,7 @@ function applyAppMode(){
   else if(appMode==="library"){ renderLibraryScreen(); }
   else { renderRail(); renderPlayer(); }
   resetEditInactivityTimer();
+  if(editMode){ editRevertedIdle = false; bringBackImportReview(); } // (bringBackImportReview: an import's review the 10 minutes put aside)
   if(editMode) maybeDailyPrompt();
   scansWake(); // a tab changed: the background scans may go on
 }
