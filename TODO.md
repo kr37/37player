@@ -24,11 +24,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **On `dev`:** 2.9.030 (folder backups only when pressed; own folder
-  taken back unasked; kr62). welcome's 3 daily-prompt checks fail anyway.
-- **Released:** pull request #59, 2.9.026–2.9.029 (Print: paper, Fit,
-  the PDF's name, the Mac app's scale; tried by kr37 in the Mac app),
-  merged by kr37 9 Dec. Before it, #58 (2.9.020–2.9.025, fix 11 and
+- **On `dev`:** 2.9.031–2.9.034 (Settings → Backups in steps), #61.
+  welcome's 3 daily-prompt checks fail anyway.
+- **Released:** #60, 2.9.030 (folder backups only when pressed; kr62),
+  9 Dec. Before it, #59 (2.9.026–2.9.029, Print), #58 (2.9.020–2.9.025, fix 11 and
   Print's dialog), #57 (2.9.018–2.9.019, a recording still going up isn't taken over), 9
   Dec; #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
   the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),

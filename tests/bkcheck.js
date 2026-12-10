@@ -21,6 +21,10 @@ const waitFile = async (dir, re, not)=>{ for(let i=0;i<200;i++){ const f = fs.re
 async function open(b, ua){
   const ctx = await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width:1100,height:900});
+  // The plain file picker, which the test can answer (2.9.031: in Chrome, Choose
+  // backup files… uses showOpenFilePicker to start in the backup folder or
+  // Downloads; bkmanual checks that).
+  await p.evaluateOnNewDocument(()=>{ try{ delete window.showOpenFilePicker; }catch(e){} });
   if(ua){ await p.setUserAgent(ua); await p.evaluateOnNewDocument(()=> Object.defineProperty(navigator, 'maxTouchPoints', {get: ()=> 5})); }
   p.on('pageerror', e=>console.log('PAGE ERROR:', e.message));
   p.dl = fs.mkdtempSync(path.join(os.tmpdir(), 'p37bk-'));
