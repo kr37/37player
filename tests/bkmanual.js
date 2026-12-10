@@ -109,6 +109,17 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   for(let i=0; i<40; i++){ await sleep(250); const m = await meta(); if(m && m.m.library.length === 1) break; }
   ok((await meta()).m.library.length === 1 && await p.evaluate(()=> !!window.__bk.info().handle), 'Update the folder takes it back and brings it level');
 
+  // Choose backup files… starts in the backup folder (2.9.031), or in
+  // Downloads without one; the picker stands in, answering Cancel.
+  const startIn = ()=> p.evaluate(async()=>{
+    let got = null;
+    window.showOpenFilePicker = async (o)=>{ got = o.startIn; throw new DOMException('cancelled', 'AbortError'); };
+    document.getElementById('bkCheckFilesBtn').click();
+    for(let i=0; i<20 && got === null; i++) await new Promise(r=> setTimeout(r, 100));
+    return got && typeof got === 'object' ? 'folder:' + got.name : String(got);
+  });
+  ok(await startIn() === 'folder:bk', 'Choose backup files… starts in the backup folder');
+
   // Another copy's folder: still the Restore/Replace question.
   await p.evaluate(()=> document.getElementById('setStopBackupFolderBtn').click()); await sleep(400);
   await clickText(p, '.modal button', '^Stop using this folder$'); await sleep(800);
@@ -122,6 +133,14 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(/Restore this backup/.test(await p.evaluate(()=> document.querySelector('.modal')?.textContent || '')), "another copy's folder still asks Restore or Replace");
   await clickText(p, '.modal button', '^Cancel$'); await sleep(400);
   ok(await p.evaluate(()=> !window.__bk.info().handle), 'Cancel leaves it unchosen');
+  ok(await startIn() === 'downloads', 'without a folder, Choose backup files… starts in Downloads');
+
+  // The layout (2.9.031): buttons, Status in a box, the two steps, the headings.
+  const order = await p.evaluate(()=>{
+    const body = document.getElementById('bkStatus').closest('.bk-status').parentElement;
+    return [...body.querySelectorAll('#bkHistoryBtn, #setBackupNowBtn, #setRunSetupBtn, .bk-status, .bk-step strong, #autoRestoreHolder, strong')].map(e=> e.id || e.className || e.textContent).filter((x, i, a)=> a.indexOf(x) === i).join(' > ');
+  });
+  ok(/^bkHistoryBtn > setBackupNowBtn > setRunSetupBtn > bk-status > Status > Where to back up > autoRestoreHolder > Check my backup files$/.test(order), 'Backups without a folder: ' + order);
 
   await b.close();
   console.log(fails ? `\n${fails} FAILED` : '\nall passed');

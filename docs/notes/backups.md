@@ -205,8 +205,22 @@ library asks: a folder, or one file now; `performUserBackup`).
   device"]
 - Anyone can back up, without the PIN: a backup never changes the library.
 
+**Settings → Backups** (laid out in 2.9.031; kr37, 9 Dec 2026: "at
+first I totally overlooked 'When to back up'"): History…, Back up now and
+Run setup again in one row; **Status** in a box (`.bk-status`: the folder
+and mode, the last backup, the last full one); then, where folders work,
+the numbered steps (`stepBox`, as in the Heads-up) **When to back up**
+(only with a folder) and **Where to back up** (the folder, Choose folder…,
+Stop using this folder); then **Automatic restore** (its note, the switch
+labelled "Set a cookie to enable this", and the cookie's note under it)
+and **Check my backup files** under their own headings. History's note is
+shown only for a shared library.
+
 **Check my backup files** (Settings → Backups; a folder too, on
-computers, `checkBackupsFolderOk`) reads only each picked file's table of
+computers, `checkBackupsFolderOk`). Choose backup files… opens, where the
+browser has `showOpenFilePicker` (Chrome, Edge), in the backup folder, or
+in Downloads without one, where backup files land; elsewhere the plain
+picker, which the page can't point anywhere. It reads only each picked file's table of
 contents and meta.json (`readBackupMetas`) and judges them
 (`judgeBackupFiles`, `showBackupCheck`): the pair a restore would use is
 kept; older fulls and changes can be deleted (the total shown); a changes

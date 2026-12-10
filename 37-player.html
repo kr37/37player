@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.030">
+<meta name="app-version" content="2.9.031">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1175,6 +1175,9 @@
   /* A done step's ✓: as dark and bold as the text, a little larger (2.2.030, kr37: the green ✓ was hard to see). */
   .heads-up-step.done .heads-up-num .step-n{ color:var(--text); font-weight:800; font-size:20px; line-height:1; }
   .heads-up-text{ flex:1; min-width:0; }
+  /* Settings → Backups: Status in a box, the folder's questions as numbered steps (2.9.031) */
+  .bk-status{ margin:12px 0; padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:var(--bg-panel-raised); }
+  .heads-up-step.bk-step{ margin:0 0 12px; }
   .modal .heads-up-text p{ margin:0 0 8px; color:var(--text); font-size:15px; line-height:1.5; }
   .heads-up-text .setup-steps{ margin:4px 0 0; padding-left:20px; font-size:14px; }
   .heads-up-btns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
@@ -5388,7 +5391,9 @@ const STRINGS = {
     "autoRestoreFileBody": "Its last backup was on {date}, as a file ending in .37p (or .zip), probably in Downloads. Search for “37 Player backup” or “lib-native-backup”, then choose it.",
     "autoRestoreFilesBtn": "Choose backup files",
     "autoRestoreLabel": "Automatic restore",
-    "autoRestoreNote": "If this browser ever erases 37 Player (Safari does after 7 days unused; a full disk can too), {site} remembers how to bring each library on this device back: its shared library, or where its backups are. Kept in this browser's cookies for {site}, sealed; nothing is stored on the server.",
+    "autoRestoreNote": "If this browser ever erases 37 Player (Safari does after 7 days unused; a full disk can too), {site} remembers how to bring each library on this device back: its shared library, or where its backups are.",
+    "autoRestoreCookieNote": "Kept in this browser's cookies for {site}, sealed; nothing is stored on the server.",
+    "autoRestoreSwitch": "Set a cookie to enable this",
     "setupJoinQuestion": "Do you want to join (or create) a shared library at this time?",
     "setupJoinNoBtn": "No, just start",
     "setupJoinYesBtn": "Yes, join or create one",
@@ -5929,7 +5934,6 @@ const STRINGS = {
     "undoOldGo": "Undo it",
     "undoOldHistory": "View detailed history",
     "undoHoldHint": "Hold, or right-click, for the history",
-    "histBtnNoteLocal": "The last changes made on this device, to undo back to any of them.",
     "histRbRestPlaylists": "The other {n} playlists are the same on both sides.",
     "histRbRestPlaylistOne": "The other playlist is the same on both sides.",
     "histRbRestTracks": "The other {n} tracks are the same on both sides.",
@@ -6705,6 +6709,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "Stop using this backup folder?",
     "stopBackupFolderBody": "37 Player will stop backing up to “{name}”. The folder and the backup in it stay as they are. Back up now will save a backup file instead, and 37 Player reminds you when your changes haven't been backed up for a day. Choosing this folder again later picks up where it left off.",
     "backupWhenLabel": "When to back up",
+    "backupStatusLabel": "Status",
+    "backupWhereLabel": "Where to back up",
+    "backupWhereFolder": "Backup folder: {name}",
+    "backupWhereNone": "No backup folder: Back up now saves a backup file.",
     "backupWhenAuto": "Automatically, a few seconds after each change",
     "backupWhenManual": "Only when I press Back up now",
     "backupFolderManual": "Backup folder name: {name}\nMode: only when you press Back up now",
@@ -6812,7 +6820,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "37 Player made a full backup of this library on {date}. A changes backup only restores together with that file, and 37 Player can't see your files to check.",
     "stillHaveYesBtn": "Yes: back up the changes ({size})",
     "stillHaveNoBtn": "No, or not sure: new full backup ({size})",
-    "checkBackupsNote": "Check my backup files: choose your 37 Player backup files, or the folder they're in. 37 Player reads only their lists of contents and says which to keep and which can be deleted. It can't delete them itself.",
+    "checkBackupsHeading": "Check my backup files",
+    "checkBackupsNote": "Choose your 37 Player backup files, or the folder they're in. 37 Player reads only their lists of contents and says which to keep and which can be deleted. It can't delete them itself.",
     "checkBackupsFilesBtn": "Choose backup files…",
     "checkBackupsFolderBtn": "Choose a folder…",
     "checkBackupsTitle": "Your backup files",
@@ -7649,7 +7658,9 @@ const STRINGS = {
     "autoRestoreFileBody": "Su última copia fue el {date}, como un archivo terminado en .37p (o .zip), seguramente en Descargas. Busca «37 Player backup» o «lib-native-backup» y elígelo.",
     "autoRestoreFilesBtn": "Elegir archivos de copia",
     "autoRestoreLabel": "Restauración automática",
-    "autoRestoreNote": "Si este navegador llega a borrar 37 Player (Safari lo hace tras 7 días sin usarlo; un disco lleno también puede), {site} recuerda cómo recuperar cada biblioteca de este dispositivo: su biblioteca compartida, o dónde están sus copias. Se guarda sellado en las cookies de este navegador para {site}; nada se guarda en el servidor.",
+    "autoRestoreNote": "Si este navegador llega a borrar 37 Player (Safari lo hace tras 7 días sin usarlo; un disco lleno también puede), {site} recuerda cómo recuperar cada biblioteca de este dispositivo: su biblioteca compartida, o dónde están sus copias.",
+    "autoRestoreCookieNote": "Se guarda sellado en las cookies de este navegador para {site}; nada se guarda en el servidor.",
+    "autoRestoreSwitch": "Guardar una cookie para activarlo",
     "setupJoinQuestion": "¿Quieres unirte a una biblioteca compartida (o crear una) en este momento?",
     "setupJoinNoBtn": "No, simplemente empezar",
     "setupJoinYesBtn": "Sí, unirme o crear una",
@@ -8190,7 +8201,6 @@ const STRINGS = {
     "undoOldGo": "Deshacerlo",
     "undoOldHistory": "Ver el historial detallado",
     "undoHoldHint": "Mantén pulsado, o clic derecho, para ver el historial",
-    "histBtnNoteLocal": "Los últimos cambios hechos en este dispositivo, para deshacer hasta cualquiera de ellos.",
     "histRbRestPlaylists": "Las otras {n} listas son iguales en ambos lados.",
     "histRbRestPlaylistOne": "La otra lista es igual en ambos lados.",
     "histRbRestTracks": "Las otras {n} pistas son iguales en ambos lados.",
@@ -8966,6 +8976,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "¿Dejar de usar esta carpeta de copias?",
     "stopBackupFolderBody": "37 Player dejará de hacer copias en «{name}». La carpeta y la copia que contiene se quedan como están. Hacer copia ahora guardará en su lugar un archivo de copia, y 37 Player te lo recuerda cuando tus cambios llevan un día sin copia. Si más adelante vuelves a elegir esta carpeta, sigue donde lo dejó.",
     "backupWhenLabel": "Cuándo hacer copia",
+    "backupStatusLabel": "Estado",
+    "backupWhereLabel": "Dónde hacer las copias",
+    "backupWhereFolder": "Carpeta de copias: {name}",
+    "backupWhereNone": "Sin carpeta de copias: Hacer copia ahora guarda un archivo de copia.",
     "backupWhenAuto": "Automáticamente, unos segundos después de cada cambio",
     "backupWhenManual": "Solo cuando pulso Hacer copia ahora",
     "backupFolderManual": "Nombre de la carpeta de copias: {name}\nModo: solo cuando pulsas Hacer copia ahora",
@@ -9073,7 +9087,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "37 Player hizo una copia completa de esta biblioteca el {date}. Una copia de cambios solo se restaura junto con ese archivo, y 37 Player no puede ver tus archivos para comprobarlo.",
     "stillHaveYesBtn": "Sí: copiar los cambios ({size})",
     "stillHaveNoBtn": "No, o no estoy seguro: nueva copia completa ({size})",
-    "checkBackupsNote": "Revisar mis archivos de copia: elige tus archivos de copia de 37 Player, o la carpeta donde están. 37 Player solo lee su lista de contenido y dice cuáles conservar y cuáles se pueden borrar. No puede borrarlos él mismo.",
+    "checkBackupsHeading": "Revisar mis archivos de copia",
+    "checkBackupsNote": "Elige tus archivos de copia de 37 Player, o la carpeta donde están. 37 Player solo lee su lista de contenido y dice cuáles conservar y cuáles se pueden borrar. No puede borrarlos él mismo.",
     "checkBackupsFilesBtn": "Elegir archivos de copia…",
     "checkBackupsFolderBtn": "Elegir una carpeta…",
     "checkBackupsTitle": "Tus archivos de copia",
@@ -9909,7 +9924,9 @@ const STRINGS = {
     "autoRestoreFileBody": "Sa dernière sauvegarde date du {date}, un fichier finissant par .37p (ou .zip), sans doute dans Téléchargements. Cherchez « 37 Player backup » ou « lib-native-backup », puis choisissez-le.",
     "autoRestoreFilesBtn": "Choisir des fichiers de sauvegarde",
     "autoRestoreLabel": "Restauration automatique",
-    "autoRestoreNote": "Si ce navigateur efface un jour 37 Player (Safari le fait après 7 jours sans utilisation ; un disque plein aussi), {site} se souvient de la façon de récupérer chaque bibliothèque de cet appareil : sa bibliothèque partagée, ou l'endroit de ses sauvegardes. Gardé scellé dans les cookies de ce navigateur pour {site} ; rien n'est stocké sur le serveur.",
+    "autoRestoreNote": "Si ce navigateur efface un jour 37 Player (Safari le fait après 7 jours sans utilisation ; un disque plein aussi), {site} se souvient de la façon de récupérer chaque bibliothèque de cet appareil : sa bibliothèque partagée, ou l'endroit de ses sauvegardes.",
+    "autoRestoreCookieNote": "Gardé scellé dans les cookies de ce navigateur pour {site} ; rien n'est stocké sur le serveur.",
+    "autoRestoreSwitch": "Enregistrer un cookie pour l'activer",
     "setupJoinQuestion": "Voulez-vous rejoindre (ou créer) une bibliothèque partagée maintenant ?",
     "setupJoinNoBtn": "Non, commencer simplement",
     "setupJoinYesBtn": "Oui, en rejoindre ou en créer une",
@@ -10450,7 +10467,6 @@ const STRINGS = {
     "undoOldGo": "L'annuler",
     "undoOldHistory": "Voir l'historique détaillé",
     "undoHoldHint": "Appui long, ou clic droit, pour l'historique",
-    "histBtnNoteLocal": "Les dernières modifications faites sur cet appareil, pour annuler jusqu'à n'importe laquelle.",
     "histRbRestPlaylists": "Les {n} autres playlists sont identiques des deux côtés.",
     "histRbRestPlaylistOne": "L'autre playlist est identique des deux côtés.",
     "histRbRestTracks": "Les {n} autres pistes sont identiques des deux côtés.",
@@ -11226,6 +11242,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "Ne plus utiliser ce dossier de sauvegarde ?",
     "stopBackupFolderBody": "37 Player ne sauvegardera plus dans « {name} ». Le dossier et la sauvegarde qu'il contient restent tels quels. Sauvegarder maintenant enregistrera plutôt un fichier de sauvegarde, et 37 Player vous le rappelle quand vos modifications ne sont pas sauvegardées depuis un jour. Si vous choisissez à nouveau ce dossier plus tard, il reprend là où il s'était arrêté.",
     "backupWhenLabel": "Quand sauvegarder",
+    "backupStatusLabel": "État",
+    "backupWhereLabel": "Où sauvegarder",
+    "backupWhereFolder": "Dossier de sauvegarde : {name}",
+    "backupWhereNone": "Pas de dossier de sauvegarde : Sauvegarder maintenant enregistre un fichier de sauvegarde.",
     "backupWhenAuto": "Automatiquement, quelques secondes après chaque modification",
     "backupWhenManual": "Seulement quand j'appuie sur Sauvegarder maintenant",
     "backupFolderManual": "Nom du dossier de sauvegarde : {name}\nMode : seulement quand vous appuyez sur Sauvegarder maintenant",
@@ -11333,7 +11353,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "37 Player a fait une sauvegarde complète de cette bibliothèque le {date}. Une sauvegarde des modifications ne se restaure qu'avec ce fichier, et 37 Player ne peut pas voir vos fichiers pour le vérifier.",
     "stillHaveYesBtn": "Oui : sauvegarder les modifications ({size})",
     "stillHaveNoBtn": "Non, ou pas sûr : nouvelle sauvegarde complète ({size})",
-    "checkBackupsNote": "Vérifier mes fichiers de sauvegarde : choisissez vos fichiers de sauvegarde 37 Player, ou le dossier où ils sont. 37 Player lit seulement leur liste de contenu et indique lesquels garder et lesquels peuvent être supprimés. Il ne peut pas les supprimer lui-même.",
+    "checkBackupsHeading": "Vérifier mes fichiers de sauvegarde",
+    "checkBackupsNote": "Choisissez vos fichiers de sauvegarde 37 Player, ou le dossier où ils sont. 37 Player lit seulement leur liste de contenu et indique lesquels garder et lesquels peuvent être supprimés. Il ne peut pas les supprimer lui-même.",
     "checkBackupsFilesBtn": "Choisir des fichiers de sauvegarde…",
     "checkBackupsFolderBtn": "Choisir un dossier…",
     "checkBackupsTitle": "Vos fichiers de sauvegarde",
@@ -12169,7 +12190,9 @@ const STRINGS = {
     "autoRestoreFileBody": "O último backup foi em {date}, num arquivo terminado em .37p (ou .zip), provavelmente em Downloads. Procure “37 Player backup” ou “lib-native-backup” e escolha-o.",
     "autoRestoreFilesBtn": "Escolher arquivos de backup",
     "autoRestoreLabel": "Restauração automática",
-    "autoRestoreNote": "Se este navegador um dia apagar o 37 Player (o Safari apaga após 7 dias sem uso; um disco cheio também pode), {site} lembra como recuperar cada biblioteca deste dispositivo: sua biblioteca compartilhada, ou onde estão seus backups. Guardado lacrado nos cookies deste navegador para {site}; nada fica armazenado no servidor.",
+    "autoRestoreNote": "Se este navegador um dia apagar o 37 Player (o Safari apaga após 7 dias sem uso; um disco cheio também pode), {site} lembra como recuperar cada biblioteca deste dispositivo: sua biblioteca compartilhada, ou onde estão seus backups.",
+    "autoRestoreCookieNote": "Guardado lacrado nos cookies deste navegador para {site}; nada fica armazenado no servidor.",
+    "autoRestoreSwitch": "Gravar um cookie para ativar isto",
     "setupJoinQuestion": "Quer entrar numa biblioteca compartilhada (ou criar uma) agora?",
     "setupJoinNoBtn": "Não, só começar",
     "setupJoinYesBtn": "Sim, entrar ou criar uma",
@@ -12710,7 +12733,6 @@ const STRINGS = {
     "undoOldGo": "Desfazer",
     "undoOldHistory": "Ver o histórico detalhado",
     "undoHoldHint": "Segure, ou clique com o botão direito, para ver o histórico",
-    "histBtnNoteLocal": "As últimas alterações feitas neste dispositivo, para desfazer até qualquer uma delas.",
     "histRbRestPlaylists": "As outras {n} playlists são iguais nos dois lados.",
     "histRbRestPlaylistOne": "A outra playlist é igual nos dois lados.",
     "histRbRestTracks": "As outras {n} faixas são iguais nos dois lados.",
@@ -13486,6 +13508,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "Deixar de usar esta pasta de backup?",
     "stopBackupFolderBody": "O 37 Player deixará de fazer backup em “{name}”. A pasta e o backup que ela contém ficam como estão. Fazer backup agora salvará um arquivo de backup em vez disso, e o 37 Player lembra você quando suas alterações estão há um dia sem backup. Se escolher esta pasta de novo mais tarde, ele continua de onde parou.",
     "backupWhenLabel": "Quando fazer backup",
+    "backupStatusLabel": "Estado",
+    "backupWhereLabel": "Onde fazer backup",
+    "backupWhereFolder": "Pasta de backup: {name}",
+    "backupWhereNone": "Sem pasta de backup: Fazer backup agora salva um arquivo de backup.",
     "backupWhenAuto": "Automaticamente, alguns segundos após cada alteração",
     "backupWhenManual": "Só quando eu tocar em Fazer backup agora",
     "backupFolderManual": "Nome da pasta de backup: {name}\nModo: só quando você toca em Fazer backup agora",
@@ -13593,7 +13619,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "O 37 Player fez um backup completo desta biblioteca em {date}. Um backup das alterações só é restaurado junto com esse arquivo, e o 37 Player não consegue ver seus arquivos para conferir.",
     "stillHaveYesBtn": "Sim: fazer backup das alterações ({size})",
     "stillHaveNoBtn": "Não, ou não tenho certeza: novo backup completo ({size})",
-    "checkBackupsNote": "Verificar meus arquivos de backup: escolha seus arquivos de backup do 37 Player, ou a pasta onde estão. O 37 Player lê só a lista de conteúdo e diz quais manter e quais podem ser apagados. Ele não pode apagá-los sozinho.",
+    "checkBackupsHeading": "Verificar meus arquivos de backup",
+    "checkBackupsNote": "Escolha seus arquivos de backup do 37 Player, ou a pasta onde estão. O 37 Player lê só a lista de conteúdo e diz quais manter e quais podem ser apagados. Ele não pode apagá-los sozinho.",
     "checkBackupsFilesBtn": "Escolher arquivos de backup…",
     "checkBackupsFolderBtn": "Escolher uma pasta…",
     "checkBackupsTitle": "Seus arquivos de backup",
@@ -14429,7 +14456,9 @@ const STRINGS = {
     "autoRestoreFileBody": "Die letzte Sicherung war am {date}, eine Datei mit der Endung .37p (oder .zip), wahrscheinlich in Downloads. Suche nach „37 Player backup“ oder „lib-native-backup“ und wähle sie.",
     "autoRestoreFilesBtn": "Sicherungsdateien wählen",
     "autoRestoreLabel": "Automatische Wiederherstellung",
-    "autoRestoreNote": "Falls dieser Browser 37 Player je löscht (Safari tut es nach 7 Tagen ohne Nutzung; eine volle Festplatte kann es auch), merkt sich {site}, wie jede Bibliothek auf diesem Gerät zurückzuholen ist: ihre gemeinsame Bibliothek oder wo ihre Sicherungen liegen. Versiegelt in den Cookies dieses Browsers für {site} gespeichert; auf dem Server wird nichts gespeichert.",
+    "autoRestoreNote": "Falls dieser Browser 37 Player je löscht (Safari tut es nach 7 Tagen ohne Nutzung; eine volle Festplatte kann es auch), merkt sich {site}, wie jede Bibliothek auf diesem Gerät zurückzuholen ist: ihre gemeinsame Bibliothek oder wo ihre Sicherungen liegen.",
+    "autoRestoreCookieNote": "Versiegelt in den Cookies dieses Browsers für {site} gespeichert; auf dem Server wird nichts gespeichert.",
+    "autoRestoreSwitch": "Dafür ein Cookie setzen",
     "setupJoinQuestion": "Möchtest du jetzt einer gemeinsamen Bibliothek beitreten (oder eine erstellen)?",
     "setupJoinNoBtn": "Nein, einfach anfangen",
     "setupJoinYesBtn": "Ja, beitreten oder erstellen",
@@ -14970,7 +14999,6 @@ const STRINGS = {
     "undoOldGo": "Rückgängig machen",
     "undoOldHistory": "Ausführlichen Verlauf ansehen",
     "undoHoldHint": "Gedrückt halten oder Rechtsklick für den Verlauf",
-    "histBtnNoteLocal": "Die letzten Änderungen auf diesem Gerät, um bis zu einer beliebigen davon rückgängig zu machen.",
     "histRbRestPlaylists": "Die anderen {n} Playlists sind auf beiden Seiten gleich.",
     "histRbRestPlaylistOne": "Die andere Playlist ist auf beiden Seiten gleich.",
     "histRbRestTracks": "Die anderen {n} Titel sind auf beiden Seiten gleich.",
@@ -15746,6 +15774,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "Diesen Sicherungsordner nicht mehr verwenden?",
     "stopBackupFolderBody": "37 Player sichert nicht mehr in „{name}“. Der Ordner und die Sicherung darin bleiben, wie sie sind. „Jetzt sichern“ speichert stattdessen eine Sicherungsdatei, und 37 Player erinnert Sie, wenn Ihre Änderungen seit einem Tag nicht gesichert sind. Wählen Sie diesen Ordner später wieder, macht er dort weiter, wo er aufgehört hat.",
     "backupWhenLabel": "Wann sichern",
+    "backupStatusLabel": "Status",
+    "backupWhereLabel": "Wohin sichern",
+    "backupWhereFolder": "Sicherungsordner: {name}",
+    "backupWhereNone": "Kein Sicherungsordner: „Jetzt sichern“ speichert eine Sicherungsdatei.",
     "backupWhenAuto": "Automatisch, wenige Sekunden nach jeder Änderung",
     "backupWhenManual": "Nur wenn ich „Jetzt sichern“ drücke",
     "backupFolderManual": "Name des Sicherungsordners: {name}\nModus: nur wenn Sie „Jetzt sichern“ drücken",
@@ -15853,7 +15885,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "37 Player hat am {date} eine vollständige Sicherung dieser Bibliothek erstellt. Eine Sicherung der Änderungen lässt sich nur zusammen mit dieser Datei wiederherstellen, und 37 Player kann deine Dateien nicht einsehen, um das zu prüfen.",
     "stillHaveYesBtn": "Ja: die Änderungen sichern ({size})",
     "stillHaveNoBtn": "Nein oder unsicher: neue vollständige Sicherung ({size})",
-    "checkBackupsNote": "Meine Sicherungsdateien prüfen: Wähle deine 37-Player-Sicherungsdateien oder den Ordner, in dem sie liegen. 37 Player liest nur ihr Inhaltsverzeichnis und sagt, welche du behalten solltest und welche gelöscht werden können. Selbst löschen kann es sie nicht.",
+    "checkBackupsHeading": "Meine Sicherungsdateien prüfen",
+    "checkBackupsNote": "Wähle deine 37-Player-Sicherungsdateien oder den Ordner, in dem sie liegen. 37 Player liest nur ihr Inhaltsverzeichnis und sagt, welche du behalten solltest und welche gelöscht werden können. Selbst löschen kann es sie nicht.",
     "checkBackupsFilesBtn": "Sicherungsdateien wählen…",
     "checkBackupsFolderBtn": "Ordner wählen…",
     "checkBackupsTitle": "Deine Sicherungsdateien",
@@ -16689,7 +16722,9 @@ const STRINGS = {
     "autoRestoreFileBody": "它的最近一次备份在 {date}，是一个以 .37p（或 .zip）结尾的文件，可能在“下载”中。搜索“37 Player backup”或“lib-native-backup”，然后选择它。",
     "autoRestoreFilesBtn": "选择备份文件",
     "autoRestoreLabel": "自动恢复",
-    "autoRestoreNote": "如果这个浏览器某天清除了 37 Player（Safari 在 7 天未使用后会这样做；磁盘满时也可能），{site} 会记住如何恢复这台设备上的每个曲库：它的共享曲库，或它的备份在哪里。以加密方式保存在此浏览器针对 {site} 的 Cookie 中；服务器上不保存任何内容。",
+    "autoRestoreNote": "如果这个浏览器某天清除了 37 Player（Safari 在 7 天未使用后会这样做；磁盘满时也可能），{site} 会记住如何恢复这台设备上的每个曲库：它的共享曲库，或它的备份在哪里。",
+    "autoRestoreCookieNote": "以加密方式保存在此浏览器针对 {site} 的 Cookie 中；服务器上不保存任何内容。",
+    "autoRestoreSwitch": "设置 Cookie 以启用此功能",
     "setupJoinQuestion": "您现在要加入（或创建）共享曲库吗？",
     "setupJoinNoBtn": "没有，直接开始",
     "setupJoinYesBtn": "是，加入或创建",
@@ -17230,7 +17265,6 @@ const STRINGS = {
     "undoOldGo": "撤销",
     "undoOldHistory": "查看详细历史记录",
     "undoHoldHint": "长按或右键点击可查看历史记录",
-    "histBtnNoteLocal": "在此设备上最近所做的更改，可撤销到其中任何一次。",
     "histRbRestPlaylists": "其余 {n} 个播放列表两边相同。",
     "histRbRestPlaylistOne": "另一个播放列表两边相同。",
     "histRbRestTracks": "其余 {n} 首曲目两边相同。",
@@ -18006,6 +18040,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "停止使用此备份文件夹？",
     "stopBackupFolderBody": "37 Player 将不再备份到“{name}”。该文件夹及其中的备份保持不变。“立即备份”将改为保存一个备份文件；如果你的更改已有一天没有备份，37 Player 会提醒你。以后再次选择此文件夹时，会从上次停下的地方继续。",
     "backupWhenLabel": "何时备份",
+    "backupStatusLabel": "状态",
+    "backupWhereLabel": "备份到哪里",
+    "backupWhereFolder": "备份文件夹：{name}",
+    "backupWhereNone": "没有备份文件夹：“立即备份”会保存一个备份文件。",
     "backupWhenAuto": "自动：每次更改后几秒钟",
     "backupWhenManual": "仅在我按“立即备份”时",
     "backupFolderManual": "备份文件夹名称：{name}\n模式：仅在你按“立即备份”时",
@@ -18113,7 +18151,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "37 Player 在 {date} 为这个曲库做过完整备份。更改备份只能和那个文件一起恢复，而 37 Player 无法查看你的文件来确认。",
     "stillHaveYesBtn": "是：备份更改（{size}）",
     "stillHaveNoBtn": "没有或不确定：新建完整备份（{size}）",
-    "checkBackupsNote": "检查我的备份文件：选择你的 37 Player 备份文件或它们所在的文件夹。37 Player 只读取它们的内容列表，告诉你哪些该保留、哪些可以删除。它自己无法删除文件。",
+    "checkBackupsHeading": "检查我的备份文件",
+    "checkBackupsNote": "选择你的 37 Player 备份文件或它们所在的文件夹。37 Player 只读取它们的内容列表，告诉你哪些该保留、哪些可以删除。它自己无法删除文件。",
     "checkBackupsFilesBtn": "选择备份文件…",
     "checkBackupsFolderBtn": "选择文件夹…",
     "checkBackupsTitle": "你的备份文件",
@@ -18949,7 +18988,9 @@ const STRINGS = {
     "autoRestoreFileBody": "Bản sao lưu gần nhất là ngày {date}, một tệp có đuôi .37p (hoặc .zip), có lẽ trong Tải về. Hãy tìm “37 Player backup” hoặc “lib-native-backup”, rồi chọn nó.",
     "autoRestoreFilesBtn": "Chọn tệp sao lưu",
     "autoRestoreLabel": "Tự động khôi phục",
-    "autoRestoreNote": "Nếu trình duyệt này có lúc xóa 37 Player (Safari làm vậy sau 7 ngày không dùng; ổ đĩa đầy cũng có thể), {site} sẽ nhớ cách lấy lại từng thư viện trên thiết bị này: thư viện dùng chung của nó, hoặc nơi có các bản sao lưu. Được lưu niêm phong trong cookie của trình duyệt này cho {site}; không có gì được lưu trên máy chủ.",
+    "autoRestoreNote": "Nếu trình duyệt này có lúc xóa 37 Player (Safari làm vậy sau 7 ngày không dùng; ổ đĩa đầy cũng có thể), {site} sẽ nhớ cách lấy lại từng thư viện trên thiết bị này: thư viện dùng chung của nó, hoặc nơi có các bản sao lưu.",
+    "autoRestoreCookieNote": "Được lưu niêm phong trong cookie của trình duyệt này cho {site}; không có gì được lưu trên máy chủ.",
+    "autoRestoreSwitch": "Đặt cookie để bật tính năng này",
     "setupJoinQuestion": "Bạn có muốn tham gia (hoặc tạo) một thư viện dùng chung ngay bây giờ không?",
     "setupJoinNoBtn": "Không, cứ bắt đầu",
     "setupJoinYesBtn": "Có, tham gia hoặc tạo mới",
@@ -19490,7 +19531,6 @@ const STRINGS = {
     "undoOldGo": "Hoàn tác",
     "undoOldHistory": "Xem lịch sử chi tiết",
     "undoHoldHint": "Nhấn giữ hoặc nhấp chuột phải để xem lịch sử",
-    "histBtnNoteLocal": "Những thay đổi gần nhất trên thiết bị này, để hoàn tác về bất kỳ thay đổi nào.",
     "histRbRestPlaylists": "{n} danh sách phát còn lại giống nhau ở cả hai bên.",
     "histRbRestPlaylistOne": "Danh sách phát còn lại giống nhau ở cả hai bên.",
     "histRbRestTracks": "{n} bài còn lại giống nhau ở cả hai bên.",
@@ -20266,6 +20306,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "Ngừng dùng thư mục sao lưu này?",
     "stopBackupFolderBody": "37 Player sẽ ngừng sao lưu vào “{name}”. Thư mục và bản sao lưu trong đó vẫn giữ nguyên. Sao lưu ngay sẽ lưu một tệp sao lưu thay vào đó, và 37 Player sẽ nhắc bạn khi các thay đổi đã một ngày chưa được sao lưu. Nếu sau này bạn chọn lại thư mục này, việc sao lưu sẽ tiếp tục từ chỗ đã dừng.",
     "backupWhenLabel": "Khi nào sao lưu",
+    "backupStatusLabel": "Trạng thái",
+    "backupWhereLabel": "Sao lưu vào đâu",
+    "backupWhereFolder": "Thư mục sao lưu: {name}",
+    "backupWhereNone": "Chưa có thư mục sao lưu: Sao lưu ngay sẽ lưu một tệp sao lưu.",
     "backupWhenAuto": "Tự động, vài giây sau mỗi thay đổi",
     "backupWhenManual": "Chỉ khi tôi bấm Sao lưu ngay",
     "backupFolderManual": "Tên thư mục sao lưu: {name}\nChế độ: chỉ khi bạn bấm Sao lưu ngay",
@@ -20373,7 +20417,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "37 Player đã tạo bản sao lưu đầy đủ của thư viện này ngày {date}. Bản sao lưu thay đổi chỉ khôi phục được cùng với tệp đó, và 37 Player không thể xem tệp của bạn để kiểm tra.",
     "stillHaveYesBtn": "Có: sao lưu các thay đổi ({size})",
     "stillHaveNoBtn": "Không, hoặc không chắc: bản sao lưu đầy đủ mới ({size})",
-    "checkBackupsNote": "Kiểm tra tệp sao lưu của tôi: chọn các tệp sao lưu 37 Player, hoặc thư mục chứa chúng. 37 Player chỉ đọc danh sách nội dung và cho biết tệp nào nên giữ, tệp nào có thể xóa. Nó không tự xóa được.",
+    "checkBackupsHeading": "Kiểm tra tệp sao lưu của tôi",
+    "checkBackupsNote": "Chọn các tệp sao lưu 37 Player, hoặc thư mục chứa chúng. 37 Player chỉ đọc danh sách nội dung và cho biết tệp nào nên giữ, tệp nào có thể xóa. Nó không tự xóa được.",
     "checkBackupsFilesBtn": "Chọn tệp sao lưu…",
     "checkBackupsFolderBtn": "Chọn thư mục…",
     "checkBackupsTitle": "Các tệp sao lưu của bạn",
@@ -21209,7 +21254,9 @@ const STRINGS = {
     "autoRestoreFileBody": "Το τελευταίο αντίγραφο έγινε στις {date}, ένα αρχείο που τελειώνει σε .37p (ή .zip), μάλλον στις Λήψεις. Αναζητήστε «37 Player backup» ή «lib-native-backup» και επιλέξτε το.",
     "autoRestoreFilesBtn": "Επιλογή αρχείων αντιγράφου",
     "autoRestoreLabel": "Αυτόματη επαναφορά",
-    "autoRestoreNote": "Αν αυτό το πρόγραμμα περιήγησης σβήσει ποτέ το 37 Player (το Safari το κάνει μετά από 7 ημέρες χωρίς χρήση· και ένας γεμάτος δίσκος μπορεί), το {site} θυμάται πώς να επαναφέρει κάθε βιβλιοθήκη αυτής της συσκευής: την κοινόχρηστη βιβλιοθήκη της, ή πού είναι τα αντίγραφά της. Φυλάσσεται σφραγισμένο στα cookies αυτού του προγράμματος περιήγησης για το {site}· τίποτα δεν αποθηκεύεται στον διακομιστή.",
+    "autoRestoreNote": "Αν αυτό το πρόγραμμα περιήγησης σβήσει ποτέ το 37 Player (το Safari το κάνει μετά από 7 ημέρες χωρίς χρήση· και ένας γεμάτος δίσκος μπορεί), το {site} θυμάται πώς να επαναφέρει κάθε βιβλιοθήκη αυτής της συσκευής: την κοινόχρηστη βιβλιοθήκη της, ή πού είναι τα αντίγραφά της.",
+    "autoRestoreCookieNote": "Φυλάσσεται σφραγισμένο στα cookies αυτού του προγράμματος περιήγησης για το {site}· τίποτα δεν αποθηκεύεται στον διακομιστή.",
+    "autoRestoreSwitch": "Ορισμός cookie για ενεργοποίηση",
     "setupJoinQuestion": "Θέλετε να συμμετάσχετε σε κοινόχρηστη βιβλιοθήκη (ή να δημιουργήσετε μία) τώρα;",
     "setupJoinNoBtn": "Όχι, απλώς ξεκίνα",
     "setupJoinYesBtn": "Ναι, συμμετοχή ή δημιουργία",
@@ -21750,7 +21797,6 @@ const STRINGS = {
     "undoOldGo": "Αναίρεση",
     "undoOldHistory": "Προβολή αναλυτικού ιστορικού",
     "undoHoldHint": "Κρατήστε πατημένο, ή δεξί κλικ, για το ιστορικό",
-    "histBtnNoteLocal": "Οι τελευταίες αλλαγές σε αυτή τη συσκευή, για αναίρεση έως οποιαδήποτε από αυτές.",
     "histRbRestPlaylists": "Οι άλλες {n} λίστες είναι ίδιες και στις δύο πλευρές.",
     "histRbRestPlaylistOne": "Η άλλη λίστα είναι ίδια και στις δύο πλευρές.",
     "histRbRestTracks": "Τα άλλα {n} κομμάτια είναι ίδια και στις δύο πλευρές.",
@@ -22526,6 +22572,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "Διακοπή χρήσης αυτού του φακέλου αντιγράφων;",
     "stopBackupFolderBody": "Το 37 Player θα σταματήσει να κρατά αντίγραφα στο «{name}». Ο φάκελος και το αντίγραφο μέσα του μένουν όπως είναι. Το «Αντίγραφο τώρα» θα αποθηκεύει αντί γι' αυτό ένα αρχείο αντιγράφου, και το 37 Player σας το θυμίζει όταν οι αλλαγές σας μένουν μια μέρα χωρίς αντίγραφο. Αν επιλέξετε ξανά αυτόν τον φάκελο αργότερα, συνεχίζει από εκεί που σταμάτησε.",
     "backupWhenLabel": "Πότε να γίνεται αντίγραφο",
+    "backupStatusLabel": "Κατάσταση",
+    "backupWhereLabel": "Πού να γίνονται τα αντίγραφα",
+    "backupWhereFolder": "Φάκελος αντιγράφων: {name}",
+    "backupWhereNone": "Χωρίς φάκελο αντιγράφων: το «Αντίγραφο τώρα» αποθηκεύει ένα αρχείο αντιγράφου.",
     "backupWhenAuto": "Αυτόματα, λίγα δευτερόλεπτα μετά από κάθε αλλαγή",
     "backupWhenManual": "Μόνο όταν πατάω «Αντίγραφο τώρα»",
     "backupFolderManual": "Όνομα φακέλου αντιγράφων: {name}\nΛειτουργία: μόνο όταν πατάτε «Αντίγραφο τώρα»",
@@ -22633,7 +22683,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "Το 37 Player έκανε πλήρες αντίγραφο αυτής της βιβλιοθήκης στις {date}. Ένα αντίγραφο αλλαγών επαναφέρεται μόνο μαζί με εκείνο το αρχείο, και το 37 Player δεν μπορεί να δει τα αρχεία σας για να το ελέγξει.",
     "stillHaveYesBtn": "Ναι: αντίγραφο των αλλαγών ({size})",
     "stillHaveNoBtn": "Όχι ή δεν είμαι σίγουρος: νέο πλήρες αντίγραφο ({size})",
-    "checkBackupsNote": "Έλεγχος των αρχείων αντιγράφων μου: επιλέξτε τα αρχεία αντιγράφων του 37 Player ή τον φάκελο όπου βρίσκονται. Το 37 Player διαβάζει μόνο τη λίστα περιεχομένων τους και λέει ποια να κρατήσετε και ποια μπορούν να διαγραφούν. Δεν μπορεί να τα διαγράψει μόνο του.",
+    "checkBackupsHeading": "Έλεγχος των αρχείων αντιγράφων μου",
+    "checkBackupsNote": "Επιλέξτε τα αρχεία αντιγράφων του 37 Player ή τον φάκελο όπου βρίσκονται. Το 37 Player διαβάζει μόνο τη λίστα περιεχομένων τους και λέει ποια να κρατήσετε και ποια μπορούν να διαγραφούν. Δεν μπορεί να τα διαγράψει μόνο του.",
     "checkBackupsFilesBtn": "Επιλογή αρχείων αντιγράφων…",
     "checkBackupsFolderBtn": "Επιλογή φακέλου…",
     "checkBackupsTitle": "Τα αρχεία αντιγράφων σας",
@@ -23469,7 +23520,9 @@ const STRINGS = {
     "autoRestoreFileBody": "L'ultimo backup risale al {date}, un file che finisce in .37p (o .zip), probabilmente in Download. Cerca “37 Player backup” o “lib-native-backup”, poi sceglilo.",
     "autoRestoreFilesBtn": "Scegli i file di backup",
     "autoRestoreLabel": "Ripristino automatico",
-    "autoRestoreNote": "Se questo browser dovesse cancellare 37 Player (Safari lo fa dopo 7 giorni senza uso; può farlo anche un disco pieno), {site} ricorda come recuperare ogni libreria di questo dispositivo: la sua libreria condivisa, o dove sono i suoi backup. Conservato sigillato nei cookie di questo browser per {site}; sul server non viene salvato nulla.",
+    "autoRestoreNote": "Se questo browser dovesse cancellare 37 Player (Safari lo fa dopo 7 giorni senza uso; può farlo anche un disco pieno), {site} ricorda come recuperare ogni libreria di questo dispositivo: la sua libreria condivisa, o dove sono i suoi backup.",
+    "autoRestoreCookieNote": "Conservato sigillato nei cookie di questo browser per {site}; sul server non viene salvato nulla.",
+    "autoRestoreSwitch": "Imposta un cookie per attivarlo",
     "setupJoinQuestion": "Vuoi unirti a una libreria condivisa (o crearne una) adesso?",
     "setupJoinNoBtn": "No, inizia e basta",
     "setupJoinYesBtn": "Sì, unisciti o creane una",
@@ -24010,7 +24063,6 @@ const STRINGS = {
     "undoOldGo": "Annullala",
     "undoOldHistory": "Vedi la cronologia dettagliata",
     "undoHoldHint": "Tieni premuto, o clic destro, per la cronologia",
-    "histBtnNoteLocal": "Le ultime modifiche fatte su questo dispositivo, per annullare fino a una qualsiasi di esse.",
     "histRbRestPlaylists": "Le altre {n} playlist sono uguali da entrambi i lati.",
     "histRbRestPlaylistOne": "L'altra playlist è uguale da entrambi i lati.",
     "histRbRestTracks": "Gli altri {n} brani sono uguali da entrambi i lati.",
@@ -24786,6 +24838,10 @@ const STRINGS = {
     "stopBackupFolderTitle": "Smettere di usare questa cartella di backup?",
     "stopBackupFolderBody": "37 Player smetterà di fare il backup in «{name}». La cartella e il backup che contiene restano come sono. «Fai il backup ora» salverà invece un file di backup, e 37 Player te lo ricorda quando le tue modifiche sono senza backup da un giorno. Se in seguito scegli di nuovo questa cartella, riprende da dove si era fermato.",
     "backupWhenLabel": "Quando fare il backup",
+    "backupStatusLabel": "Stato",
+    "backupWhereLabel": "Dove fare il backup",
+    "backupWhereFolder": "Cartella di backup: {name}",
+    "backupWhereNone": "Nessuna cartella di backup: «Fai il backup ora» salva un file di backup.",
     "backupWhenAuto": "Automaticamente, pochi secondi dopo ogni modifica",
     "backupWhenManual": "Solo quando premo «Fai il backup ora»",
     "backupFolderManual": "Nome della cartella di backup: {name}\nModalità: solo quando premi «Fai il backup ora»",
@@ -24893,7 +24949,8 @@ const STRINGS = {
     "stillHaveFullBodyNoName": "37 Player ha fatto un backup completo di questa libreria il {date}. Un backup delle modifiche si ripristina solo insieme a quel file, e 37 Player non può vedere i tuoi file per controllare.",
     "stillHaveYesBtn": "Sì: salva le modifiche ({size})",
     "stillHaveNoBtn": "No, o non sono sicuro: nuovo backup completo ({size})",
-    "checkBackupsNote": "Controlla i miei file di backup: scegli i file di backup di 37 Player, o la cartella in cui si trovano. 37 Player legge solo il loro elenco dei contenuti e dice quali tenere e quali si possono eliminare. Non può eliminarli da solo.",
+    "checkBackupsHeading": "Controlla i miei file di backup",
+    "checkBackupsNote": "Scegli i file di backup di 37 Player, o la cartella in cui si trovano. 37 Player legge solo il loro elenco dei contenuti e dice quali tenere e quali si possono eliminare. Non può eliminarli da solo.",
     "checkBackupsFilesBtn": "Scegli file di backup…",
     "checkBackupsFolderBtn": "Scegli una cartella…",
     "checkBackupsTitle": "I tuoi file di backup",
@@ -45075,32 +45132,49 @@ async function renderSettingsSection(fromTimer){
     else status = t(backupInfo.manualOnly ? "backupFolderManual" : backupPermission==="granted" ? "backupFolderSet" : "backupFolderNeedsPermission", {name: backupInfo.folderName||""});
     const last = backupInfo.lastBackupAt ? t("backupLastTooltip",{time: new Date(backupInfo.lastBackupAt).toLocaleString()}) : t("backupNeverTooltip");
     const fullLine = (!backupInfo.handle && backupInfo.manualBase) ? t("lastFullBackupLabel",{date: new Date(backupInfo.manualBase.at).toLocaleString()}) : "";
-    const sharedNote = sharedConfig() ? `<p class="settings-note" style="white-space:pre-line;">${escapeHtmlText((sharedCoversLibrary() ? t("sharedCoveredTooltip") + "\n" : "") + (keeperLines().join("\n") || t("keeperNone")))}</p>
-      <div class="settings-row"><button class="btn" id="bkHistoryBtn" type="button">${escapeHtmlText(t("histBtn"))}</button></div>
-      <p class="settings-note">${escapeHtmlText(t(sharedConfig().kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>`
-      : `<div class="settings-row"><button class="btn" id="bkHistoryBtn" type="button">${escapeHtmlText(t("histBtn"))}</button></div>
-      <p class="settings-note">${escapeHtmlText(t("histBtnNoteLocal"))}</p>`;
+    // Laid out as kr37 asked (9 Dec 2026: "at first I totally overlooked
+    // 'When to back up'"): the buttons first (History…, Back up now, Run
+    // setup again), then Status in a box, then the folder's two questions
+    // as numbered steps (When to back up, Where to back up), then Automatic
+    // restore and Check my backup files under their own headings.
+    const folderOk = backupFolderSupported(), hasFolder = !!backupInfo.handle && !backupInfo.heldAfterRecovery;
+    const sharedNote = sharedConfig() ? `<p class="settings-note" style="white-space:pre-line;">${escapeHtmlText((sharedCoversLibrary() ? t("sharedCoveredTooltip") + "\n" : "") + (keeperLines().join("\n") || t("keeperNone")))}</p>` : "";
+    const histNote = sharedConfig() ? `<p class="settings-note">${escapeHtmlText(t(sharedConfig().kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>` : "";
+    const whenStep = hasFolder ? `<div class="heads-up-step bk-step">${stepBox(1)}<div class="heads-up-text"><strong>${escapeHtmlText(t("backupWhenLabel"))}</strong>
+        <label class="join-partial" style="font-weight:normal;"><input type="radio" name="bkWhen" value="auto"${backupInfo.manualOnly ? "" : " checked"}> ${escapeHtmlText(t("backupWhenAuto"))}</label>
+        <label class="join-partial" style="font-weight:normal;"><input type="radio" name="bkWhen" value="manual"${backupInfo.manualOnly ? " checked" : ""}> ${escapeHtmlText(t("backupWhenManual"))}</label></div></div>` : "";
+    const whereStep = folderOk ? `<div class="heads-up-step bk-step">${hasFolder ? stepBox(2) : ""}<div class="heads-up-text"><strong>${escapeHtmlText(t("backupWhereLabel"))}</strong>
+        <p class="settings-note" id="bkWhere" style="margin:4px 0 8px;"></p>
+        <div class="settings-row" style="flex-wrap:wrap; margin:0;">
+          <button class="btn ghost" id="setBackupFolderBtn" type="button">${t("changeFolderBtn")}</button>
+          ${hasFolder ? `<button class="btn ghost" id="setStopBackupFolderBtn" type="button">${escapeHtmlText(t("stopBackupFolderBtn"))}</button>` : ""}
+        </div></div></div>` : "";
     body.innerHTML = `
       ${sharedNote}
-      <p id="bkStatus" style="white-space:pre-line;"></p>
-      <p class="settings-note" id="bkLast"></p>
-      <p class="settings-note" id="bkFull"></p>
       <div class="settings-row" style="flex-wrap:wrap;">
-        ${backupFolderSupported() ? `<button class="btn ghost" id="setBackupFolderBtn" type="button">${t("changeFolderBtn")}</button>` : ""}
+        <button class="btn" id="bkHistoryBtn" type="button">${escapeHtmlText(t("histBtn"))}</button>
         <button class="btn primary" id="setBackupNowBtn" type="button">${t("backupNowBtn")}</button>
         <button class="btn ghost" id="setRunSetupBtn" type="button">${t("runSetupAgainBtn")}</button>
-        ${backupInfo.handle && !backupInfo.heldAfterRecovery ? `<button class="btn ghost" id="setStopBackupFolderBtn" type="button">${escapeHtmlText(t("stopBackupFolderBtn"))}</button>` : ""}
       </div>
-      ${backupInfo.handle && !backupInfo.heldAfterRecovery ? `<div style="margin-top:14px;"><strong>${escapeHtmlText(t("backupWhenLabel"))}</strong>
-        <label class="join-partial" style="font-weight:normal;"><input type="radio" name="bkWhen" value="auto"${backupInfo.manualOnly ? "" : " checked"}> ${escapeHtmlText(t("backupWhenAuto"))}</label>
-        <label class="join-partial" style="font-weight:normal;"><input type="radio" name="bkWhen" value="manual"${backupInfo.manualOnly ? " checked" : ""}> ${escapeHtmlText(t("backupWhenManual"))}</label></div>` : ""}
+      ${histNote}
+      <div class="bk-status">
+        <strong>${escapeHtmlText(t("backupStatusLabel"))}</strong>
+        <p id="bkStatus" style="white-space:pre-line; margin:4px 0 0;"></p>
+        <p id="bkLast" style="margin:2px 0 0;"></p>
+        <p id="bkFull" style="margin:2px 0 0;"></p>
+      </div>
+      ${whenStep}
+      ${whereStep}
       <div id="autoRestoreHolder"></div>
-      <p class="settings-note" style="margin-top:22px;">${escapeHtmlText(t("checkBackupsNote"))}</p>
-      <div class="settings-row" style="flex-wrap:wrap;">
+      <div style="margin-top:22px;"><strong>${escapeHtmlText(t("checkBackupsHeading"))}</strong>
+        <p class="settings-note" style="margin:4px 0 8px;">${escapeHtmlText(t("checkBackupsNote"))}</p></div>
+      <div class="settings-row" style="flex-wrap:wrap; margin-top:0;">
         <button class="btn ghost" id="bkCheckFilesBtn" type="button">${escapeHtmlText(t("checkBackupsFilesBtn"))}</button>
         ${checkBackupsFolderOk() ? `<button class="btn ghost" id="bkCheckFolderBtn" type="button">${escapeHtmlText(t("checkBackupsFolderBtn"))}</button>` : ""}
       </div>
       <div id="bkCheckResult"></div>`;
+    const where = document.getElementById("bkWhere");
+    if(where) where.textContent = hasFolder ? t("backupWhereFolder", {name: backupInfo.folderName || ""}) : t("backupWhereNone");
     document.getElementById("bkStatus").textContent = status;
     document.getElementById("bkLast").textContent = last;
     document.getElementById("bkFull").textContent = fullLine;
@@ -45119,7 +45193,26 @@ async function renderSettingsSection(fromTimer){
     // (2.8.015). iOS may grey out .37p, so it gets no filter (see init).
     const pick = folder=> pickFiles({what: folder ? "a backup folder to check" : "backups to check", folder, multiple: true,
       accept: setupEnvironment().ios ? "" : ".37p,.zip,application/zip", onFiles: files=> showBackupCheck(files)});
-    document.getElementById("bkCheckFilesBtn").addEventListener("click", ()=> pick(false));
+    // Choose backup files…: where the browser allows it (Chrome, Edge), the
+    // picker opens in the backup folder, else in Downloads, where backup
+    // files land (kr37, 9 Dec 2026: "is it possible to have its picker start
+    // in the chosen backup folder?"). Elsewhere the page can't say.
+    const pickBackupFilesHere = async ()=>{
+      if(typeof window.showOpenFilePicker !== "function") return pick(false);
+      let handles;
+      try{
+        handles = await pickerHeld("backups to check", ()=> window.showOpenFilePicker({multiple: true, startIn: backupInfo.handle || "downloads",
+          types: [{description: "37 Player backups", accept: {"application/zip": [".37p", ".zip"]}}]}));
+      }catch(err){
+        if(err && err.name === "AbortError"){ pickLog("picker", "backups to check", 0, ""); return; }
+        return pick(false); // e.g. a folder it won't start in: the plain picker
+      }
+      const files = [];
+      for(const h of handles){ try{ files.push(await h.getFile()); }catch(err){} }
+      pickLog("picker", "backups to check", files.length, "");
+      if(files.length) showBackupCheck(files);
+    };
+    document.getElementById("bkCheckFilesBtn").addEventListener("click", pickBackupFilesHere);
     const fb = document.getElementById("bkCheckFolderBtn");
     if(fb) fb.addEventListener("click", ()=> pick(true));
   }
@@ -48568,9 +48661,10 @@ async function restoreFromEntry(e){
 async function renderAutoRestoreSetting(holder){
   if(!holder || !autoRestoreUrl()) return;
   if(!(await autoRestoreAvailable())) return;
-  holder.innerHTML = `<div class="settings-row" style="justify-content:space-between; gap:14px; margin-top:22px;">
-      <div><strong>${escapeHtmlText(t("autoRestoreLabel"))}</strong><p class="settings-note" style="margin:4px 0 0;">${escapeHtmlText(t("autoRestoreNote", {site: location.host}))}</p></div>
-      <label class="switch"><input type="checkbox" id="autoRestoreToggle"${autoRestoreOn() ? " checked" : ""}><span class="track"></span></label>
+  holder.innerHTML = `<div style="margin-top:22px;"><strong>${escapeHtmlText(t("autoRestoreLabel"))}</strong>
+      <p class="settings-note" style="margin:4px 0 8px;">${escapeHtmlText(t("autoRestoreNote", {site: location.host}))}</p>
+      <div class="switch-with-state"><label class="switch"><input type="checkbox" id="autoRestoreToggle"${autoRestoreOn() ? " checked" : ""}><span class="track"></span></label><label for="autoRestoreToggle" style="cursor:pointer; margin:0; font-weight:normal;">${escapeHtmlText(t("autoRestoreSwitch"))}</label></div>
+      <p class="settings-note" style="margin:6px 0 0;">${escapeHtmlText(t("autoRestoreCookieNote", {site: location.host}))}</p>
     </div>`;
   document.getElementById("autoRestoreToggle").addEventListener("change", async (e)=>{
     if(e.target.checked) await turnOnAutoRestore(); else await turnOffAutoRestore();
