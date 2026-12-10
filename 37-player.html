@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.026">
+<meta name="app-version" content="2.9.027">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -28564,6 +28564,11 @@ function printBox(paper){
   return {w: Math.floor((p.w - 28) * PRINT_PX_PER_MM), h: Math.floor((p.h - 30) * PRINT_PX_PER_MM)};
 }
 const PRINT_FIT_SLACK = 0.95;
+// The Mac app's print panel left a little less height than that (its first
+// page ran from about 30 mm to 274 mm on kr37's Letter page, 2.9.026), so
+// there a fitted playlist fills at most 92%.
+const PRINT_FIT_SLACK_APP = 0.92;
+function printFitSlack(){ return IN_DESKTOP_APP ? PRINT_FIT_SLACK_APP : PRINT_FIT_SLACK; }
 const PRINT_MEASURE_MS = 5000; // a layout that never comes: print without fitting rather than wait
 function printOptions(){
   const s = (root.settings && root.settings.printSheet) || {};
@@ -28678,7 +28683,7 @@ function printFitSizesIn(doc, opts){
   const st = doc.createElement("style");
   st.textContent = "html, body { overflow: hidden !important; }"; // no scroll bar taking width
   doc.head.appendChild(st);
-  const target = printBox(opts.paper).h * PRINT_FIT_SLACK;
+  const target = printBox(opts.paper).h * printFitSlack();
   const secs = [...doc.querySelectorAll("section.sheet")];
   const used = secs.map(sec=>{
     const at = fs=>{ sec.style.setProperty("--fs", fs + "pt"); return sec.getBoundingClientRect().height; };
@@ -28945,23 +28950,45 @@ function printSheetsInWindow(html, titleBack){
         height: auto !important; min-height: 0 !important; max-height: none !important;
         overflow: visible !important; margin: 0 !important; padding: 0 !important; transition: none !important; }
       body > *:not(#${PRINT_HOST_ID}) { display: none !important; }
-      #${PRINT_HOST_ID} { all: initial; display: block !important; }
+      #${PRINT_HOST_ID} { all: initial; display: block !important; zoom: ${printWindowZoom(mac)}; }
     }
     ${pageCss}`;
   document.body.appendChild(host);
-  let asked;
-  const startedAt = performance.now();
-  try{ asked = window.print(); }catch(err){ asked = Promise.reject(err); }
-  // The window's title (the PDF's name) goes back once printing is over,
-  // as far as the page can tell (printWhenBack).
-  printWhenBack(startedAt, titleBack);
-  // Tauri's print() on the Mac answers with a promise; elsewhere it's the engine's own.
-  if(asked && typeof asked.then === "function") asked.catch(err=>{
-    titleBack();
-    const msg = String((err && err.message) || err || "");
-    playLog("print: " + (msg || "refused"));
-    alert(/not allowed|permission/i.test(msg) ? t("printNeedsNewerApp") : t("printFailed", {msg}));
-  });
+  // A moment for the title (the PDF's name, printUseTitle) to reach the
+  // app: WebKit hands the print request over ahead of the title's change,
+  // so printing at once named the PDF after the library (kr37's Mac app,
+  // 2.9.026).
+  setTimeout(()=>{
+    let asked;
+    const startedAt = performance.now();
+    try{ asked = window.print(); }catch(err){ asked = Promise.reject(err); }
+    // The window's title (the PDF's name) goes back once printing is over,
+    // as far as the page can tell (printWhenBack).
+    printWhenBack(startedAt, titleBack);
+    // Tauri's print() on the Mac answers with a promise; elsewhere it's the engine's own.
+    if(asked && typeof asked.then === "function") asked.catch(err=>{
+      titleBack();
+      const msg = String((err && err.message) || err || "");
+      playLog("print: " + (msg || "refused"));
+      alert(/not allowed|permission/i.test(msg) ? t("printNeedsNewerApp") : t("printFailed", {msg}));
+    });
+  }, PRINT_TITLE_SETTLE_MS);
+}
+const PRINT_TITLE_SETTLE_MS = 300;
+/* The sheet's size on paper in the Mac app (2.9.027). WebKit prints the
+   window at its zoom (the app's Size, p37_zoom: 130% unless changed) and
+   lays a printout out 25% wider than the paper, then shrinks it to fit
+   (WebCore's PrintContext, "a little wider than the available pixels").
+   Together they printed kr37's sheet about 4–7% larger than the layout Fit
+   measured, its rows taller and a title wrapping a word sooner, so a
+   fitted playlist spilled onto a second page. Zooming the print view by
+   1.25 over the window's zoom undoes both: the sheet prints at the sizes
+   chosen. Windows (WebView2, Chromium) prints at 100% whatever its zoom. */
+const PRINT_WEBKIT_SHRINK = 1.25;
+function printWindowZoom(mac){
+  if(!mac) return 1;
+  const pageZoom = desktopShellZooms() ? (desktopZoomSet || root.settings.uiScale || 1) : 1;
+  return Math.round(PRINT_WEBKIT_SHRINK / pageZoom * 10000) / 10000;
 }
 function renderEditorTreeInto(container, nodes, depth, opts){
   sortedChildren(nodes).forEach(node=>{
