@@ -361,7 +361,8 @@ said otherwise.
   (`printWhenBack`; Chrome on a Mac returns at once and sends afterprint
   with the dialog still open, which 2.9.025 logged as "0.0 s", report
   2026-12-09-232347-03e5ab). The desktop app's printing isn't logged.
-  [2.9 · 2.9.014, 2.9.026]
+  How WebKit prints a sheet in the Mac app can only be tried on a Mac:
+  `tests/mac/printpdf.swift` (2.9.027). [2.9 · 2.9.014, 2.9.026]
 - **What this device can play,** at each start (`logPlayableFormats`, and
   the samples tried by `checkPlayableHere`). [2.5 · 2.5.058]
 - **The file pickers** (`pickFiles`, `pickLog`): "import: the picker for
