@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.037">
+<meta name="app-version" content="2.9.038">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5045,6 +5045,7 @@ function idbPut(store, value){
   }
   if(store==="audio" || store==="artwork") markBackupDirty(value && value.id);
   const p = libStore.put(store, value);
+  if(store==="audio") p.then(()=> scansSoon(), ()=>{}); // a recording arrived, converted or replaced: its loudness and waveform, if missing
   return undo ? p.catch(err=>{ undo(); throw err; }) : p;
 }
 // Which audio and artwork records changed since this window's last backup,
@@ -26713,6 +26714,7 @@ async function reloadLibraryFromStorage(){
   reconcilePlaybackAfterTreeChange();
   redrawSoon();
   updateBackupIndicator();
+  scansSoon(); // another window's tracks may need their loudness or waveform
 }
 const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(libScoped("37player-sync")) : null;
 const pendingSync = {library:false, settings:false};
@@ -38771,40 +38773,38 @@ async function runStandardizeStepHere(){
 // once, a batch at a time, so the counts become true. It also gives back
 // the attempts used up by failures that were never the files' fault: a
 // browser with no AAC encoder, or that old false rate check.
-let nativeRateScanBusy = false, staleAttemptsCleared = false;
+// One batch of 40 each time the background scans run (scansRun); true if
+// more are left.
+let staleAttemptsCleared = false;
 async function rescanNativeSampleRates(){
-  if(nativeRateScanBusy || document.visibilityState!=="visible" || appMode==="playing" || anyWindowPlaying()) return;
-  nativeRateScanBusy = true;
-  try{
-    let changed = false;
-    if(!staleAttemptsCleared){
-      staleAttemptsCleared = true;
-      root.library.forEach(t=>{
-        if(t.standardizeLastError && /can't encode AAC|claimed AAC support|^Encoded output was/.test(t.standardizeLastError)){
-          t.standardizeAttempts = 0; delete t.standardizeLastError; changed = true;
-        }
-      });
-    }
-    const batch = root.library.filter(t=> !t.nativeRateChecked).slice(0, 40);
-    for(const t of batch){
-      try{
-        const rec = await idbGet("audio", t.id);
-        const n = rec && rec.blob ? await readNativeAudioParams(rec.blob) : null;
-        if(n && n.sampleRate) t.sampleRate = n.sampleRate;
-        if(n && n.channels && t.channels==null) t.channels = n.channels;
-      }catch(err){}
-      t.nativeRateChecked = 1; changed = true;
-    }
-    if(changed) await saveState();
-  }finally{ nativeRateScanBusy = false; }
+  let changed = false;
+  if(!staleAttemptsCleared){
+    staleAttemptsCleared = true;
+    root.library.forEach(t=>{
+      if(t.standardizeLastError && /can't encode AAC|claimed AAC support|^Encoded output was/.test(t.standardizeLastError)){
+        t.standardizeAttempts = 0; delete t.standardizeLastError; changed = true;
+      }
+    });
+  }
+  const batch = root.library.filter(t=> !t.nativeRateChecked).slice(0, 40);
+  for(const t of batch){
+    try{
+      const rec = await idbGet("audio", t.id);
+      const n = rec && rec.blob ? await readNativeAudioParams(rec.blob) : null;
+      if(n && n.sampleRate) t.sampleRate = n.sampleRate;
+      if(n && n.channels && t.channels==null) t.channels = n.channels;
+    }catch(err){}
+    t.nativeRateChecked = 1; changed = true;
+  }
+  if(changed) await saveState();
+  return root.library.some(t=> !t.nativeRateChecked);
 }
-setInterval(rescanNativeSampleRates, 3000);
 
 
 // Tracks imported before loudness was measured are measured once, one at a
-// time in the background — only while nothing is playing and the app isn't
-// on 'Playing', since each needs a full decode. A file that can't be decoded
-// is marked so it isn't tried again.
+// time in the background (scansRun, below) — only while nothing is playing
+// and the app isn't on 'Playing', since each needs a full decode. A file
+// that can't be decoded is marked so it isn't tried again.
 let loudnessBusy = false, loudnessUnsaved = 0;
 async function measureTrackLoudness(track){
   const rec = await idbGet("audio", track.id);
@@ -38896,8 +38896,10 @@ async function repairStandInPeaks(track){
   }catch(err){ console.warn("Waveform repair failed:", err); }
   if(isStandInPeaks(track.peaks)) track.peaksTried = APP_VERSION;
 }
+// One track each time the background scans run; true if it found one (there
+// may be more), false once none is left.
 async function measureMissingLoudness(){
-  if(loudnessBusy || document.visibilityState !== "visible" || appMode === "playing" || anyWindowPlaying() || standardizeRunning) return;
+  if(loudnessBusy) return true; // Duplicates is measuring: next time
   // Also tried once more: a track whose analysis failed, leaving a flat
   // stand-in waveform (long recordings did, before they were analyzed a
   // piece at a time).
@@ -38916,10 +38918,10 @@ async function measureMissingLoudness(){
       loudnessBusy = true;
       try{ await guardedAnalysis(pk, ()=> repairStandInPeaks(pk)); await saveState(); }
       finally{ loudnessBusy = false; }
-      return;
+      return true;
     }
     if(loudnessUnsaved){ loudnessUnsaved = 0; await saveState(); }
-    return;
+    return false;
   }
   loudnessBusy = true;
   try{
@@ -38928,8 +38930,59 @@ async function measureMissingLoudness(){
     if(retry && track.loudness && track.loudness.failed) track.loudness.retried = 1;
     if(retry || ++loudnessUnsaved >= 20){ loudnessUnsaved = 0; await saveState(); }
   }finally{ loudnessBusy = false; }
+  return true;
 }
-setInterval(measureMissingLoudness, 2500);
+/* The background scans: the sample rates read again (above) and the
+   loudness and waveforms made (measureMissingLoudness). Their work appears
+   only when a recording arrives, is converted or is replaced, so they run
+   then, and once after the start, never on a clock (2.9.038; the timing
+   audit's fix 12, finding 2.15: they ran every 2.5 and 3 s in every
+   session, for work that's almost never there).
+   - scansSoon(): there may be work. Called when a recording is written
+     (idbPut's "audio", which also covers what's received, converted,
+     replaced, brought back or split), when a shared library's recording
+     is found on this device instead (sharedLinkKeptRecordings), when
+     another window's change is taken in (reloadLibraryFromStorage), and at
+     the start.
+   - While there's work, a run every SCANS_PACE_MS, one step each (a batch
+     of 40 sample rates, one track's loudness or waveform), as before.
+     Nothing left: it stops until the next scansSoon().
+   - Only while it's free (scansFree): on screen, not on Playing, nothing
+     playing in any window, Standardize not running. Waiting, it's woken by
+     the window coming on screen and by the tab changing (scansWake), and
+     looks again every SCANS_WAIT_MS for playing stopping, which has no one
+     place to say so (fix 13's "when it's free" can take that over). Off
+     screen, no look at all. */
+const SCANS_PACE_MS = 2500, SCANS_WAIT_MS = 30000;
+const scans = {wanted: false, running: false, timer: null, due: 0};
+function scansFree(){ return document.visibilityState === "visible" && appMode !== "playing" && !anyWindowPlaying() && !standardizeRunning; }
+function scansAt(ms){
+  const due = Date.now() + ms;
+  if(scans.timer && scans.due <= due) return;
+  clearTimeout(scans.timer);
+  scans.due = due;
+  scans.timer = setTimeout(scansRun, ms);
+}
+function scansSoon(){
+  scans.wanted = true;
+  if(!scans.running) scansAt(SCANS_PACE_MS);
+}
+function scansWake(){ if(scans.wanted && !scans.running && scansFree()) scansAt(SCANS_PACE_MS); }
+async function scansRun(){
+  scans.timer = null;
+  if(scans.running || !scans.wanted) return;
+  if(!scansFree()){ if(!document.hidden) scansAt(SCANS_WAIT_MS); return; }
+  scans.running = true; scans.wanted = false;
+  let more = false;
+  try{
+    if(await rescanNativeSampleRates()) more = true;
+    if(await measureMissingLoudness()) more = true;
+  }catch(err){ console.warn("The background scans:", err); }
+  finally{ scans.running = false; }
+  if(more) scans.wanted = true;
+  if(scans.wanted) scansAt(SCANS_PACE_MS);
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) scansWake(); });
 function fmtLufs(v){ return (v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1); }
 function fmtDb(v){ return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + (Math.round(Math.abs(v) * 10) / 10) + " dB"; }
 
@@ -43158,6 +43211,7 @@ function applyAppMode(){
   else { renderRail(); renderPlayer(); }
   resetEditInactivityTimer();
   if(editMode) maybeDailyPrompt();
+  scansWake(); // off Playing: the background scans may go on
 }
 // Once the PIN is entered it stays unlocked for 21 minutes, so going back
 // and forth between tabs doesn't mean re-typing it each time. The idle
@@ -55008,6 +55062,7 @@ async function sharedLinkKeptRecordings(pending){
     }
   }
   if(nAudio || nArt){
+    if(nAudio) scansSoon(); // recordings here now: their waveforms, if missing
     sharedLog((nAudio ? nAudio + " recording" + (nAudio === 1 ? "" : "s") : "") + (nAudio && nArt ? " and " : "") + (nArt ? nArt + " artwork" : "") + " already on this device: used again, not downloaded (" + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
     if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
     refreshCurrentView();
@@ -59604,6 +59659,7 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   { const sec = v=> (v / 1000).toFixed(1); playLog("started: the page ran " + sec(startAt.began) + " s after it began to load, the library's storage opened at " + sec(startAt.open) + " s, the library was read at " + sec(startAt.read) + " s (" + root.library.length + " tracks" + (libStore.wavesReadMs != null ? ", " + sec(libStore.wavesReadMs) + " s of it the waveforms" : "") + "), the screen drawn at " + sec(performance.now()) + " s"); }
   logPlayableFormats();
   if(libraryNotLoaded){ openLibraryNotLoaded(); checkForAppUpdate(); return; } // nothing else: no welcome, no files opened with it, no syncing
+  scansSoon(); // the background scans, once after the start
   if(libraryUnreadable) openLibraryRecovery();
   else if(recoveredFromSpareAt) showSpareRecoveryNotice();
   else if(driveSignInResult) driveHandleSignIn(driveSignInResult);

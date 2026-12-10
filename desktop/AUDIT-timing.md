@@ -907,6 +907,7 @@ are from that run.)
 | 12 Fix 3's busy watch out; its slow presses kept | 2.9.035 | tests/presslog.js: a hold with no press logs nothing; the run's numbers below |
 | 12 The "library not loaded" look only once its flag is set (`libraryNotLoadedHold`) | 2.9.036 | tests/notloaded.js |
 | 12 The level watch only while a track plays through Web Audio (`levelWatchArm`) | 2.9.037 | tests/levelwatch.js; soundinterrupt and hookin pass |
+| 12 The loudness and sample-rate scans by events (a recording written or found here, another window's change, once after the start), never on a clock (`scansSoon`) | 2.9.038 | tests/scanevents.js; crash, checkwave, analyzebar, waveforms, conv pass; the run's numbers below |
 
 | | Before | After |
 |---|---|---|

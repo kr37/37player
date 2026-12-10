@@ -376,7 +376,21 @@ shared as `doc.policy`):
   [2.5 · 2.5.035, "Less of a recording in memory"]
 - **Tracks without a loudness** are measured in the background, one at a
   time, while nothing plays (`measureMissingLoudness`); a file that can't
-  be decoded is marked so it isn't tried again.
+  be decoded is marked so it isn't tried again. A track with only the
+  stand-in waveform gets one made, once (`repairStandInPeaks`), and the
+  sample rates of older tracks are read again from their files, 40 at a
+  time (`rescanNativeSampleRates`).
+- **These background scans run by events, not on a clock** (2.9.038; the
+  timing audit's fix 12): when a recording is written (`idbPut`'s
+  "audio": imported, received, converted, replaced, brought back, split),
+  when a shared library's recording is found on this device
+  (`sharedLinkKeptRecordings`), when another window's change is taken in,
+  and once after the start (`scansSoon`). While there's work, one step
+  every 2.5 s, as before; with none left, nothing runs. Only on screen,
+  off Playing, with nothing playing in any window (`scansFree`): waiting,
+  they're woken by the window coming on screen or the tab changing
+  (`scansWake`), and look again every 30 s for playing stopping; off
+  screen, not at all. [2.9 · 2.9.038]
 - **Waveforms are kept in a record of their own** (`waveforms`, beside
   `root`; `splitLibraryWaveforms`, `mergeLibraryWaveforms` in the two
   stores), written only when one is a new array. In `root`, a track whose
