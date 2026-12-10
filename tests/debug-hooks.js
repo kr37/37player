@@ -251,6 +251,8 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
+// The not-loaded look runs only once its flag is set (notloaded.js; 2.9.036)
+window.__notLoadedLook = ()=> !!libraryNotLoadedWatch;
 // The record of slow presses (presslog.js; 2.8.029; the busy watch went in 2.9.035)
 window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: performance.now() - ago}, what, until, fn), toggle: ()=> togglePlay(), skip: (d)=> userSkip(d),
   pending: ()=> pressTiming && pressTiming.what, busyWhat: ()=> pageBusyWhat()};

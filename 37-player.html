@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.035">
+<meta name="app-version" content="2.9.036">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -25762,8 +25762,15 @@ function openLibraryNotLoaded(){
   document.getElementById("notLoadedEmptyNo").addEventListener("click", ()=>{ document.getElementById("notLoadedEmptyAsk").style.display = "none"; document.getElementById("notLoadedMain").style.display = ""; });
   document.getElementById("notLoadedEmptyYes").addEventListener("click", ()=>{ try{ sessionStorage.setItem(LIBRARY_ACCEPT_EMPTY_KEY, LIBRARY_ID); }catch(err){} location.reload(); });
 }
-// Whatever else closes or replaces dialogs, this one comes back.
-setInterval(()=>{ if(libraryNotLoaded) openLibraryNotLoaded(); }, 1500);
+// Whatever else closes or replaces dialogs, this one comes back: looked at
+// every 1.5 s once the flag is set, and not before (2.9.036; the timing
+// audit's fix 12, finding 2.15: the look ran in every session, for a flag
+// set in almost none). The flag is set in one place (loadState) and only a
+// reload clears it, so the look, once started, never needs stopping.
+let libraryNotLoadedWatch = null;
+function libraryNotLoadedHold(){
+  if(!libraryNotLoadedWatch) libraryNotLoadedWatch = setInterval(()=>{ if(libraryNotLoaded) openLibraryNotLoaded(); }, 1500);
+}
 // Storage that doesn't answer at all: the page used to sit on an empty,
 // dark Playing screen. Said after 8 seconds; gone by itself if it answers.
 // "Up": 37 Player started here (see the watchdog at the top of the page,
@@ -25964,6 +25971,7 @@ async function loadState(){
   else if(await replaceWasCutOff()){ interruptedReplace = replaceWasCutOff.what; replacingMarked = true; await saveState(); return; }
   else if(await storageLooksUsedBefore()){
     libraryNotLoaded = true;
+    libraryNotLoadedHold();
     console.warn("The library came back empty, but this device had one: treated as not loaded");
     root.session = {};
     lastLibraryHash = libraryHashOf(root);
