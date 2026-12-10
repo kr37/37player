@@ -265,10 +265,9 @@ A change here can reach these; read the other file's part first.
   the rows, waveforms, albums, kept for the device (`printOptions`,
   `root.settings.printSheet`) when Print is pressed, with a preview of the
   first page and a page count. Fit only ever makes text smaller, to no
-  less than 7 pt, to 95% of the height the paper leaves (92% in the
-  desktop app, `printFitSlack`; `printFitSizesIn`, `printBox`; 97% laid
-  out for the smaller of both papers still spilled a line on kr37's
-  Letter page). Row numbers are each item's place, stops
+  less than 7 pt, to 95% of the height the paper leaves (`printFitSizesIn`,
+  `printBox`; 97% laid out for the smaller of both papers still spilled a
+  line on kr37's Letter page). Row numbers are each item's place, stops
   and silences included (kr62: something to say aloud). From Print until
   the person is back on the page (`printWhenBack`), the window's title is
   the playlist's or folder's (`printUseTitle`, `printTitleNow`, kept by

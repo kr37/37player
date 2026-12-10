@@ -496,14 +496,14 @@ A change here can reach these; read the other file's part first.
   PDF shows it as the PDF's name and Title), but WebKit hands the print
   request over ahead of a title just changed, so print() waits
   `PRINT_TITLE_SETTLE_MS` (300 ms) first (2.9.027). On a Mac, WebKit
-  prints the window at its zoom (Size, `p37_zoom`) and lays a printout
-  out 25% wider than the paper, then shrinks it; the print view is zoomed
-  by 1.25 over the window's zoom (`printWindowZoom`) so the sheet prints
-  at the sizes the dialog's Fit measured (2.9.027: kr37's Letter page
-  printed 4–7% larger, a fitted playlist spilling a line). The panel kept
-  the sheet's 14 mm side margins but left less height (from about 30 mm
-  to 274 mm), hence Fit's 92% there; the paper is the panel's, whatever
-  the sheet asks for.
+  prints the sheet larger than it's laid out, more so at a larger Size
+  (the window's zoom, `p37_zoom`); measured on kr37's Mac with
+  `tests/mac/printpdf.swift` (9 Dec 2026): 1.071 at 100% up to 1.147 at
+  145%. The print view is zoomed by 1 over 1.08 + 0.192 × (zoom − 1)
+  (`printWindowZoom`, `printPageZoom`), so the sheet prints at the sizes
+  the dialog's Fit measured (2.9.028; 2.9.027's guess, 1.25 over the zoom,
+  made it 25% larger). The playback log says the zoom used at each print.
+  The paper is the panel's, whatever the sheet asks for.
 - **The page's `alert()`** (shell 2.9.1): the dialog plugin, loaded for
   the shell's own dialogs, replaces the window's `alert` and `confirm` with
   `plugin:dialog|message`; the capability allows that (`dialog:allow-message`,

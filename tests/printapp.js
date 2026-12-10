@@ -9,8 +9,9 @@
 // failure says so with its words; a Mac before macOS 11 is told before
 // anything is tried. In a browser, Print still uses the hidden frame.
 // 2.9.027: the window's title is the playlist's by the time print() is
-// called (a PDF's name); on a Mac the print view is zoomed by 1.25 over the
-// window's zoom (WebKit prints at the zoom and shrinks by 1.25), elsewhere 1.
+// called (a PDF's name). 2.9.028: on a Mac the print view is zoomed by 1
+// over the scale WebKit prints at (measured on kr37's Mac: 1.08 + 0.192 ×
+// (the window's zoom − 1)), elsewhere 1, and the playback log says which.
 //   node printapp.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -96,12 +97,13 @@ async function launch(withShell, system, zoom){
   await p.evaluate(()=> window.__print.pl("plPrint")); await sleep(600);
   ok(alerts.some(a=> /only on macOS 11 or later/.test(a)) && (await p.evaluate(()=> window.__printCalls.length)) === 0, 'macOS 10.15: told before trying, nothing printed');
   await b.close();
-  // A Mac, the app at 130%: the print view zoomed by 1.25 / 1.3.
+  // A Mac, the app at 130%: the print view zoomed by 1 / (1.08 + 0.192 × 0.3).
   ({b, p, alerts} = await launch(true, 'macOS 14.5', true));
   await p.evaluate(()=> window.__dbg.getRoot().settings.uiScale = 1.3);
   await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(600);
   const macZoom = await p.evaluate(()=> (/#p37PrintHost \{[^}]*zoom: ([\d.]+)/.exec(document.getElementById('p37PrintStyle').textContent) || [])[1]);
-  ok(macZoom === String(Math.round(1.25 / 1.3 * 10000) / 10000) && (await p.evaluate(()=> window.__printCalls.length)) === 1, 'a Mac at 130%: the print view zoomed by ' + macZoom);
+  ok(macZoom === '0.879' && (await p.evaluate(()=> window.__printCalls.length)) === 1, 'a Mac at 130%: the print view zoomed by ' + macZoom);
+  ok(await p.evaluate(()=> window.__log().some(l=> /print: in the app \(a Mac\), the window's zoom 1\.3, the sheet's 0\.879/.test(l))), 'and the playback log says so');
   await b.close();
   // A browser: the hidden frame, as before.
   ({b, p, alerts} = await launch(false));

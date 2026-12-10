@@ -20,9 +20,10 @@
 // sits on page 1, and the scale it printed at (the first title, its
 // width in the PDF against its width in the layout). Then the
 // same again with the print view zoomed by 1 over that scale.
-// 2.9.026 and 2.9.027 on kr37's Mac (9 Dec): at 100% it printed at about
-// 1.067 (4/3 × 0.8: a CSS pixel printed as a point, then shrunk by 1.25),
-// at 130% about 4.6% more.
+// kr37's run (9 Dec, macOS, Letter): not corrected, 1.0709 at 100%,
+// 1.0956 at 115%, 1.1197 at 130%, 1.1468 at 145%, all 2 pages; corrected,
+// 1.0084 to 1.0169, all 1 page. 37-player.html's printWindowZoom uses the
+// two together (1.08 + 0.192 × (Size − 1)), 2.9.028.
 // Send kr37's session the lines it prints (and the PDFs, if asked).
 import Cocoa
 import WebKit
