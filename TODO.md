@@ -24,8 +24,8 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** Print, round two (9 Dec): Paper (Letter/A4) in the
-  dialog, Fit spilling on Letter, the PDF's name. `dev`; screens.
+- **Waiting for kr37:** 2.9.026 on `dev` (Print: paper, Fit, the PDF's
+  name), pull request #59.
 - **Released:** pull request #58, 2.9.020–2.9.025 (the timing audit's
   fix 11, the limits; Print's dialog), merged by kr37 9 Dec. Before it,
   #57 (2.9.018–2.9.019, a recording still going up isn't taken over), 9
@@ -72,8 +72,8 @@ Agreed work. kr37 orders and numbers these.
 
 - To try (#58): a joined device offline half an hour: one counted
   "sync failed" line. [2.9 · 2.9.020]
-- To try (#58): Print's dialog and the PDF's name, browser and Mac app.
-  [2.9 · 2.9.025]
+- To try (#59): Print on Letter with Fit; the PDF's name, browser and
+  Mac app. [2.9 · 2.9.026]
 
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
