@@ -10,7 +10,8 @@
 // chosen, and says so; a short one keeps its size; Print keeps the choices
 // for next time, closes the dialog, and the browser prints the sheet with
 // them; while it prints, the page's title (a PDF's name) is the
-// playlist's, and it goes back afterwards; a folder is titled by the folder.
+// playlist's, and it goes back afterwards; a folder is titled by the folder,
+// its slashes made " - " so the name isn't read as folders (2.9.029).
 //   node printopts.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const APP = process.env.APP || 'http://localhost:8861/37-player.html';
@@ -53,7 +54,7 @@ const pdfPages = data=> Math.max(0, ...(Buffer.from(data).toString('latin1').mat
       if(i === 5) long.push({id: 'iS', kind: 'stop', name: 'Talk', order: long.length + 1});
       if(i === 2) long.push({id: 'iQ', kind: 'silence', name: '', seconds: 60, order: long.length + 1});
     }
-    r.tree.push({kind: 'folder', id: 'fPrint', name: 'Weekend', order: 9998, children: [
+    r.tree.push({kind: 'folder', id: 'fPrint', name: 'Weekend / Retreat', order: 9998, children: [
       {kind: 'playlist', id: 'plLong', name: 'Saturday Puja', order: 1, items: long},
       {kind: 'playlist', id: 'plShort', name: 'Short', order: 2, items: long.slice(0, 4).map((x, n)=> Object.assign({}, x, {id: 'iX' + n}))}]});
     r.settings.showTrackWaveforms = false;
@@ -139,10 +140,10 @@ const pdfPages = data=> Math.max(0, ...(Buffer.from(data).toString('latin1').mat
   // The next time: the kept choices; a folder is named by the folder.
   await p.evaluate(()=> window.__print.dlg('fPrint')); await sleep(900);
   const d1 = await p.evaluate(()=> ({h: document.querySelector('.modal h3').textContent, fit: document.getElementById('printFit').checked, pages: document.getElementById('printPages').textContent}));
-  ok(d1.fit && /Print 2 playlists in “Weekend”/.test(d1.h) && /^2 playlists, about 2 pages/.test(d1.pages), 'the next dialog has the kept choices; a folder: "' + d1.h + '", "' + d1.pages.replace('\n', ' / ') + '"');
+  ok(d1.fit && /Print 2 playlists in “Weekend \/ Retreat”/.test(d1.h) && /^2 playlists, about 2 pages/.test(d1.pages), 'the next dialog has the kept choices; a folder: "' + d1.h + '", "' + d1.pages.replace('\n', ' / ') + '"');
   await p.evaluate(()=> document.getElementById('printGo').click()); await sleep(1500);
   printed = await p.evaluate(()=> window.__printed || []);
-  ok(printed.length === 2 && printed[1].title === 'Weekend' && (printed[1].html.match(/<section class="sheet/g) || []).length === 2, 'a folder prints each playlist, titled "' + (printed[1] || {}).title + '"');
+  ok(printed.length === 2 && printed[1].title === 'Weekend - Retreat' && (printed[1].html.match(/<section class="sheet/g) || []).length === 2, 'a folder prints each playlist, titled for a file: "Weekend / Retreat" as "' + (printed[1] || {}).title + '"');
   await p.evaluate(()=> document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})));
   // Print without the dialog (Print as before, with the kept choices) still
   // fits; a print() that holds the page (Chrome on Linux) is over when it returns.

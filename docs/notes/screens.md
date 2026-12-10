@@ -271,7 +271,9 @@ A change here can reach these; read the other file's part first.
   and silences included (kr62: something to say aloud). From Print until
   the person is back on the page (`printWhenBack`), the window's title is
   the playlist's or folder's (`printUseTitle`, `printTitleNow`, kept by
-  `updateLibrarySwitch`), so a PDF is named after it. [2.9 · 2.9.025,
+  `updateLibrarySwitch`), so a PDF is named after it; made a name a file
+  can have (`printFileTitle`: / \ : as " - ", * ? " < > | left out), since
+  the Mac's Save dialog read "HJ / WFJ / MD / OSG" as folders. [2.9 · 2.9.025,
   2.9.026]
 
 ### Library

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.028">
+<meta name="app-version" content="2.9.029">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -28749,6 +28749,14 @@ function printPagesText(entries, opts, m){
    the library (2.9.026; kr37's Letter test, and "the dialog closed after
    0.0 s" in kr62's log, report 2026-12-09-232347-03e5ab). */
 let printTitleNow = null;
+// A name a file can have: the title is offered as the PDF's file name, and a
+// slash there reads as folders ("HJ / WFJ / MD / OSG" became nested folders
+// with spaces at their ends in the Mac's Save dialog; kr37, 9 Dec 2026). So
+// / \ : become " - ", and what Windows refuses in a name (* ? " < > |)
+// is left out (2.9.029).
+function printFileTitle(name){
+  return String(name || "").replace(/\s*[\/\\:]+\s*/g, " - ").replace(/[*?"<>|]/g, "").replace(/\s+/g, " ").replace(/^[\s.-]+|[\s.-]+$/g, "");
+}
 function printUseTitle(name){
   if(!name) return ()=>{};
   printTitleNow = name;
@@ -28853,7 +28861,7 @@ async function printPlaylistSheets(node, given){
   let sizes = given && given.sizes;
   if(opts.fit && !sizes) sizes = (await printMeasure(entries, opts)).sizes;
   const html = printSheetHtml(entries, opts, sizes);
-  const titleBack = printUseTitle(entries.length === 1 ? entries[0].playlist.name : node.name);
+  const titleBack = printUseTitle(printFileTitle(entries.length === 1 ? entries[0].playlist.name : node.name));
   // The desktop app prints from the window itself (printSheetsInWindow).
   if(IN_DESKTOP_APP){ printSheetsInWindow(html, titleBack); return; }
   const frame = document.createElement("iframe");
