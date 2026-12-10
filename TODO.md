@@ -24,8 +24,8 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress** (on `dev`): backups to a folder only when pressed;
-  own folder taken back unasked (kr62). Backups, top-bar button, help 120.
+- **On `dev`:** 2.9.030 (folder backups only when pressed; own folder
+  taken back unasked; kr62). welcome's 3 daily-prompt checks fail anyway.
 - **Released:** pull request #59, 2.9.026–2.9.029 (Print: paper, Fit,
   the PDF's name, the Mac app's scale; tried by kr37 in the Mac app),
   merged by kr37 9 Dec. Before it, #58 (2.9.020–2.9.025, fix 11 and

@@ -89,14 +89,27 @@ Chrome and Edge on a computer (`backupFolderSupported`), for a library in
 the browser's storage. Settings → Backups → Choose folder…
 (`chooseBackupFolder` → `pickBackupFolder`, which writes and deletes a test
 file first). A folder that holds a backup already asks **Restore this
-backup** or **Replace that backup**; otherwise it's adopted
-(`adoptBackupFolder`), 37-player.html is written at once, and a backup
-runs.
+backup** or **Replace that backup**, unless it's this library's own (its
+`ownerCopyId` is this library's `copyId`): that one is taken back unasked,
+or, if it still holds tracks the library no longer has, after **Update
+this backup folder?** (Update the folder / Restore this backup / Cancel;
+2.9.030). Otherwise it's adopted (`adoptBackupFolder`), 37-player.html is
+written at once, and a backup runs.
 
 - **When:** 4 s after any change (`scheduleBackupCheck`,
   `BACKUP_DEBOUNCE_MS` → `checkBackupState` → `runFolderBackup`, under the
   lock `37player-backup`, per library). While converting swaps tracks in,
   at most every two minutes.
+- **Or only when pressed** (2.9.030; kr62, 9 Dec 2026): Settings → Backups
+  → When to back up, Automatically / Only when I press Back up now
+  (`setBackupWhen`, `backupInfo.manualOnly`, `backupFolderManual`).
+  `autoBackupActive` is then false, so `checkBackupState` never writes and
+  the library counts as unprotected: the top-bar button turns red with
+  changes (never "Resume backups"; permission is asked when pressed), the
+  daily prompt reminds (without offering automatic backups), and either
+  writes to the folder (`performUserBackup`). A pressed backup that meets
+  another window's backup tries again itself. Back to Automatically
+  catches up at once.
 - **What it writes** (`runFolderBackupHere`): under "Library - do not
   touch" (`BACKUP_LIB_DIR`), `audio/` and `artwork/` named by track ID, then
   `meta.json` (the native archive's, `buildNativeMeta`, with
@@ -128,15 +141,20 @@ runs.
   it asks (`requestBackupPermission`, which needs the click). A failed
   backup says **Backup failed** with the error, and the next one looks at
   everything.
-- **Stopping** (2.9.013): Settings → Backups → **Stop automatic backups**
-  (`stopAutoBackup`), offered while there's a folder and backups aren't
-  held after a rebuilt library. It asks first, then forgets the folder
-  under the backup lock (a backup under way finishes first) and tells the
-  library's other windows ("backup" on the sync channel). Nothing in the
-  folder is touched. The library's backups are then manual, as before a
-  folder was chosen: Back up now asks for a folder or saves a file, and the
-  daily prompt reminds. Choose folder… takes one up again. Before, a folder
-  once chosen could only be swapped for another (kr62, 8 Dec 2026).
+- **Stopping** (2.9.013; renamed 2.9.030): Settings → Backups → **Stop
+  using this folder** (`stopBackupFolder`), offered while there's a folder
+  and backups aren't held after a rebuilt library. It asks first, then
+  forgets the folder, and Only when pressed with it, under the backup lock
+  (a backup under way finishes first), and tells the library's other
+  windows ("backup" on the sync channel). Nothing in the folder is
+  touched. The library's backups are then by hand, as before a folder was
+  chosen: Back up now asks for a folder or saves a file, and the daily
+  prompt reminds. Choose folder… on the same folder takes it back, unasked
+  (above). It was "Stop automatic backups" until kr62 took that to mean
+  "still to the folder, but by hand" and her next backup went to Downloads
+  (9 Dec 2026).
+- **In the playback log:** stopping, a change of When to back up, and
+  taking back the library's own folder (2.9.030).
 - A folder in an older layout (meta.json at the top, or `app/index.html`)
   is rewritten into this one and the old pieces removed.
 
