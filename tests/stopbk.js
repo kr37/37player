@@ -1,4 +1,4 @@
-// Settings → Backups → Stop automatic backups (2.9.013; kr62, 8 Dec 2026:
+// Settings → Backups → Stop using this folder (2.9.013 as "Stop automatic backups"; kr62, 8 Dec 2026:
 // "Is there any way to change the mode from 'backing up automatically' to
 // 'manual'?"). A folder, once chosen, could only be swapped for another.
 // Stopping forgets the folder without touching it: no more writes there,
@@ -62,20 +62,20 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('backups'); }); await sleep(600);
   const status = ()=> p.evaluate(()=> document.getElementById('bkStatus')?.textContent || '');
   ok(/backing up automatically/.test(await status()), 'the status says "backing up automatically"');
-  ok(await p.$('#setStopAutoBackupBtn') !== null, 'Stop automatic backups is offered');
+  ok(await p.$('#setStopBackupFolderBtn') !== null, 'Stop using this folder is offered');
 
   // Cancel changes nothing.
-  await p.evaluate(()=> document.getElementById('setStopAutoBackupBtn').click()); await sleep(400);
-  ok(await p.evaluate(()=> /Stop automatic backups\?/.test(document.querySelector('.modal')?.textContent || '') && /“bk”/.test(document.querySelector('.modal')?.textContent || '')), 'it asks first, naming the folder');
+  await p.evaluate(()=> document.getElementById('setStopBackupFolderBtn').click()); await sleep(400);
+  ok(await p.evaluate(()=> /Stop using this backup folder\?/.test(document.querySelector('.modal')?.textContent || '') && /“bk”/.test(document.querySelector('.modal')?.textContent || '')), 'it asks first, naming the folder');
   await clickText(p, '.modal button', '^Cancel$'); await sleep(500);
   ok(await p.evaluate(()=> !!window.__bk.info().handle), 'Cancel keeps the folder');
 
   // Stop.
-  await p.evaluate(()=> document.getElementById('setStopAutoBackupBtn').click()); await sleep(400);
-  await clickText(p, '.modal button', '^Stop automatic backups$'); await sleep(800);
+  await p.evaluate(()=> document.getElementById('setStopBackupFolderBtn').click()); await sleep(400);
+  await clickText(p, '.modal button', '^Stop using this folder$'); await sleep(800);
   ok(await p.evaluate(()=> !window.__bk.info().handle && !window.__bk.info().folderName), 'the folder is forgotten');
   ok(/manual/.test(await status()), 'the status says backups are manual (' + (await status()).replace(/\n/g, ' / ') + ')');
-  ok(await p.$('#setStopAutoBackupBtn') === null, 'Stop automatic backups is gone');
+  ok(await p.$('#setStopBackupFolderBtn') === null, 'Stop using this folder is gone');
   ok(await p.$('#setBackupFolderBtn') !== null, 'Choose folder… is still there');
   const stored = await p.evaluate(async()=>{ const r = await window.__idbGet('state', 'backup'); return r ? !!r.handle : 'none'; });
   ok(stored === false, 'the stored record has no folder (' + stored + ')');

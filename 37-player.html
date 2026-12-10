@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.029">
+<meta name="app-version" content="2.9.030">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6701,9 +6701,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Backup folder name: {name}\nMode: paused until you click Resume backups at the top",
     "changeFolderBtn": "Choose folder…",
     "runSetupAgainBtn": "Run setup again",
-    "stopAutoBackupBtn": "Stop automatic backups",
-    "stopAutoBackupTitle": "Stop automatic backups?",
-    "stopAutoBackupBody": "37 Player will stop writing to “{name}”. The folder and the backup in it stay as they are. From now on backups are manual: Back up now saves a backup file, and 37 Player reminds you when your changes haven't been backed up for a day. You can choose a folder again at any time.",
+    "stopBackupFolderBtn": "Stop using this folder",
+    "stopBackupFolderTitle": "Stop using this backup folder?",
+    "stopBackupFolderBody": "37 Player will stop backing up to “{name}”. The folder and the backup in it stay as they are. Back up now will save a backup file instead, and 37 Player reminds you when your changes haven't been backed up for a day. Choosing this folder again later picks up where it left off.",
+    "backupWhenLabel": "When to back up",
+    "backupWhenAuto": "Automatically, a few seconds after each change",
+    "backupWhenManual": "Only when I press Back up now",
+    "backupFolderManual": "Backup folder name: {name}\nMode: only when you press Back up now",
+    "ownFolderRemovesTitle": "Update this backup folder?",
+    "ownFolderRemovesBody": "This is your library's own backup folder. It still holds {n} track(s) that are no longer in your library: updating the folder removes them from it.",
+    "ownFolderUpdateBtn": "Update the folder",
     "backupIndicatorPausedOther": "Backup paused",
     "backupForeignOwnerTooltip": "The backup folder now belongs to another copy of 37 Player — click to choose what to do",
     "foreignOwnerTitle": "This backup folder is in use by another copy",
@@ -8955,9 +8962,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nombre de la carpeta de copias: {name}\nModo: en pausa hasta que pulses Reanudar copias arriba",
     "changeFolderBtn": "Elegir carpeta…",
     "runSetupAgainBtn": "Volver a ejecutar la configuración",
-    "stopAutoBackupBtn": "Detener las copias automáticas",
-    "stopAutoBackupTitle": "¿Detener las copias automáticas?",
-    "stopAutoBackupBody": "37 Player dejará de escribir en «{name}». La carpeta y la copia que contiene se quedan como están. A partir de ahora las copias son manuales: Hacer copia ahora guarda un archivo de copia, y 37 Player te lo recuerda cuando tus cambios llevan un día sin copia. Puedes volver a elegir una carpeta cuando quieras.",
+    "stopBackupFolderBtn": "Dejar de usar esta carpeta",
+    "stopBackupFolderTitle": "¿Dejar de usar esta carpeta de copias?",
+    "stopBackupFolderBody": "37 Player dejará de hacer copias en «{name}». La carpeta y la copia que contiene se quedan como están. Hacer copia ahora guardará en su lugar un archivo de copia, y 37 Player te lo recuerda cuando tus cambios llevan un día sin copia. Si más adelante vuelves a elegir esta carpeta, sigue donde lo dejó.",
+    "backupWhenLabel": "Cuándo hacer copia",
+    "backupWhenAuto": "Automáticamente, unos segundos después de cada cambio",
+    "backupWhenManual": "Solo cuando pulso Hacer copia ahora",
+    "backupFolderManual": "Nombre de la carpeta de copias: {name}\nModo: solo cuando pulsas Hacer copia ahora",
+    "ownFolderRemovesTitle": "¿Actualizar esta carpeta de copias?",
+    "ownFolderRemovesBody": "Es la carpeta de copias de tu propia biblioteca. Aún tiene {n} pista(s) que ya no están en tu biblioteca: al actualizar la carpeta se quitan de ella.",
+    "ownFolderUpdateBtn": "Actualizar la carpeta",
     "backupIndicatorPausedOther": "Copia en pausa",
     "backupForeignOwnerTooltip": "La carpeta de copias ahora pertenece a otra copia de 37 Player; haz clic para decidir qué hacer",
     "foreignOwnerTitle": "Otra copia usa esta carpeta de copias",
@@ -11208,9 +11222,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nom du dossier de sauvegarde : {name}\nMode : en pause jusqu'à ce que vous cliquiez sur Reprendre les sauvegardes en haut",
     "changeFolderBtn": "Choisir un dossier…",
     "runSetupAgainBtn": "Relancer la configuration",
-    "stopAutoBackupBtn": "Arrêter les sauvegardes automatiques",
-    "stopAutoBackupTitle": "Arrêter les sauvegardes automatiques ?",
-    "stopAutoBackupBody": "37 Player n'écrira plus dans « {name} ». Le dossier et la sauvegarde qu'il contient restent tels quels. Désormais les sauvegardes sont manuelles : Sauvegarder maintenant enregistre un fichier de sauvegarde, et 37 Player vous le rappelle quand vos modifications ne sont pas sauvegardées depuis un jour. Vous pouvez choisir à nouveau un dossier à tout moment.",
+    "stopBackupFolderBtn": "Ne plus utiliser ce dossier",
+    "stopBackupFolderTitle": "Ne plus utiliser ce dossier de sauvegarde ?",
+    "stopBackupFolderBody": "37 Player ne sauvegardera plus dans « {name} ». Le dossier et la sauvegarde qu'il contient restent tels quels. Sauvegarder maintenant enregistrera plutôt un fichier de sauvegarde, et 37 Player vous le rappelle quand vos modifications ne sont pas sauvegardées depuis un jour. Si vous choisissez à nouveau ce dossier plus tard, il reprend là où il s'était arrêté.",
+    "backupWhenLabel": "Quand sauvegarder",
+    "backupWhenAuto": "Automatiquement, quelques secondes après chaque modification",
+    "backupWhenManual": "Seulement quand j'appuie sur Sauvegarder maintenant",
+    "backupFolderManual": "Nom du dossier de sauvegarde : {name}\nMode : seulement quand vous appuyez sur Sauvegarder maintenant",
+    "ownFolderRemovesTitle": "Mettre à jour ce dossier de sauvegarde ?",
+    "ownFolderRemovesBody": "C'est le dossier de sauvegarde de votre propre bibliothèque. Il contient encore {n} piste(s) qui ne sont plus dans votre bibliothèque : la mise à jour du dossier les en retire.",
+    "ownFolderUpdateBtn": "Mettre à jour le dossier",
     "backupIndicatorPausedOther": "Sauvegarde en pause",
     "backupForeignOwnerTooltip": "Le dossier de sauvegarde appartient maintenant à une autre copie de 37 Player — cliquez pour choisir",
     "foreignOwnerTitle": "Une autre copie utilise ce dossier de sauvegarde",
@@ -13461,9 +13482,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nome da pasta de backup: {name}\nModo: pausado até você clicar em Retomar backups no topo",
     "changeFolderBtn": "Escolher pasta…",
     "runSetupAgainBtn": "Executar a configuração novamente",
-    "stopAutoBackupBtn": "Parar os backups automáticos",
-    "stopAutoBackupTitle": "Parar os backups automáticos?",
-    "stopAutoBackupBody": "O 37 Player deixará de gravar em “{name}”. A pasta e o backup que ela contém ficam como estão. A partir de agora os backups são manuais: Fazer backup agora salva um arquivo de backup, e o 37 Player lembra você quando suas alterações estão há um dia sem backup. Você pode escolher uma pasta de novo a qualquer momento.",
+    "stopBackupFolderBtn": "Deixar de usar esta pasta",
+    "stopBackupFolderTitle": "Deixar de usar esta pasta de backup?",
+    "stopBackupFolderBody": "O 37 Player deixará de fazer backup em “{name}”. A pasta e o backup que ela contém ficam como estão. Fazer backup agora salvará um arquivo de backup em vez disso, e o 37 Player lembra você quando suas alterações estão há um dia sem backup. Se escolher esta pasta de novo mais tarde, ele continua de onde parou.",
+    "backupWhenLabel": "Quando fazer backup",
+    "backupWhenAuto": "Automaticamente, alguns segundos após cada alteração",
+    "backupWhenManual": "Só quando eu tocar em Fazer backup agora",
+    "backupFolderManual": "Nome da pasta de backup: {name}\nModo: só quando você toca em Fazer backup agora",
+    "ownFolderRemovesTitle": "Atualizar esta pasta de backup?",
+    "ownFolderRemovesBody": "Esta é a pasta de backup da sua própria biblioteca. Ela ainda tem {n} faixa(s) que não estão mais na sua biblioteca: atualizar a pasta as remove dela.",
+    "ownFolderUpdateBtn": "Atualizar a pasta",
     "backupIndicatorPausedOther": "Backup pausado",
     "backupForeignOwnerTooltip": "A pasta de backup agora pertence a outra cópia do 37 Player — clique para escolher o que fazer",
     "foreignOwnerTitle": "Outra cópia está usando esta pasta de backup",
@@ -15714,9 +15742,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Name des Sicherungsordners: {name}\nModus: pausiert, bis Sie oben auf Sicherungen fortsetzen klicken",
     "changeFolderBtn": "Ordner wählen…",
     "runSetupAgainBtn": "Einrichtung erneut ausführen",
-    "stopAutoBackupBtn": "Automatische Sicherung beenden",
-    "stopAutoBackupTitle": "Automatische Sicherung beenden?",
-    "stopAutoBackupBody": "37 Player schreibt nicht mehr in „{name}“. Der Ordner und die Sicherung darin bleiben, wie sie sind. Ab jetzt wird von Hand gesichert: „Jetzt sichern“ speichert eine Sicherungsdatei, und 37 Player erinnert dich, wenn deine Änderungen seit einem Tag nicht gesichert sind. Du kannst jederzeit wieder einen Ordner wählen.",
+    "stopBackupFolderBtn": "Diesen Ordner nicht mehr verwenden",
+    "stopBackupFolderTitle": "Diesen Sicherungsordner nicht mehr verwenden?",
+    "stopBackupFolderBody": "37 Player sichert nicht mehr in „{name}“. Der Ordner und die Sicherung darin bleiben, wie sie sind. „Jetzt sichern“ speichert stattdessen eine Sicherungsdatei, und 37 Player erinnert Sie, wenn Ihre Änderungen seit einem Tag nicht gesichert sind. Wählen Sie diesen Ordner später wieder, macht er dort weiter, wo er aufgehört hat.",
+    "backupWhenLabel": "Wann sichern",
+    "backupWhenAuto": "Automatisch, wenige Sekunden nach jeder Änderung",
+    "backupWhenManual": "Nur wenn ich „Jetzt sichern“ drücke",
+    "backupFolderManual": "Name des Sicherungsordners: {name}\nModus: nur wenn Sie „Jetzt sichern“ drücken",
+    "ownFolderRemovesTitle": "Diesen Sicherungsordner aktualisieren?",
+    "ownFolderRemovesBody": "Das ist der Sicherungsordner Ihrer eigenen Mediathek. Er enthält noch {n} Titel, die nicht mehr in Ihrer Mediathek sind: Beim Aktualisieren werden sie aus dem Ordner entfernt.",
+    "ownFolderUpdateBtn": "Ordner aktualisieren",
     "backupIndicatorPausedOther": "Sicherung pausiert",
     "backupForeignOwnerTooltip": "Der Sicherungsordner gehört jetzt einer anderen 37-Player-Kopie – klicken, um zu entscheiden",
     "foreignOwnerTitle": "Eine andere Kopie nutzt diesen Sicherungsordner",
@@ -17967,9 +18002,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "备份文件夹名称：{name}\n模式：已暂停，直到你点击顶部的“恢复自动备份”",
     "changeFolderBtn": "选择文件夹…",
     "runSetupAgainBtn": "重新运行设置",
-    "stopAutoBackupBtn": "停止自动备份",
-    "stopAutoBackupTitle": "停止自动备份？",
-    "stopAutoBackupBody": "37 Player 将不再写入“{name}”。该文件夹及其中的备份保持不变。从现在起改为手动备份：“立即备份”会保存一个备份文件；如果你的更改已有一天没有备份，37 Player 会提醒你。你随时可以重新选择文件夹。",
+    "stopBackupFolderBtn": "停止使用此文件夹",
+    "stopBackupFolderTitle": "停止使用此备份文件夹？",
+    "stopBackupFolderBody": "37 Player 将不再备份到“{name}”。该文件夹及其中的备份保持不变。“立即备份”将改为保存一个备份文件；如果你的更改已有一天没有备份，37 Player 会提醒你。以后再次选择此文件夹时，会从上次停下的地方继续。",
+    "backupWhenLabel": "何时备份",
+    "backupWhenAuto": "自动：每次更改后几秒钟",
+    "backupWhenManual": "仅在我按“立即备份”时",
+    "backupFolderManual": "备份文件夹名称：{name}\n模式：仅在你按“立即备份”时",
+    "ownFolderRemovesTitle": "更新此备份文件夹？",
+    "ownFolderRemovesBody": "这是你自己资料库的备份文件夹。其中仍有 {n} 个已不在你资料库中的曲目：更新文件夹会将它们从中移除。",
+    "ownFolderUpdateBtn": "更新文件夹",
     "backupIndicatorPausedOther": "备份已暂停",
     "backupForeignOwnerTooltip": "备份文件夹现在属于另一个 37 Player 副本——点击选择处理方式",
     "foreignOwnerTitle": "另一个副本正在使用此备份文件夹",
@@ -20220,9 +20262,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Tên thư mục sao lưu: {name}\nChế độ: tạm dừng cho đến khi bạn bấm Tiếp tục sao lưu ở trên cùng",
     "changeFolderBtn": "Chọn thư mục…",
     "runSetupAgainBtn": "Chạy lại thiết lập",
-    "stopAutoBackupBtn": "Dừng sao lưu tự động",
-    "stopAutoBackupTitle": "Dừng sao lưu tự động?",
-    "stopAutoBackupBody": "37 Player sẽ ngừng ghi vào “{name}”. Thư mục và bản sao lưu trong đó vẫn giữ nguyên. Từ giờ việc sao lưu là thủ công: Sao lưu ngay sẽ lưu một tệp sao lưu, và 37 Player sẽ nhắc bạn khi các thay đổi đã một ngày chưa được sao lưu. Bạn có thể chọn lại thư mục bất cứ lúc nào.",
+    "stopBackupFolderBtn": "Ngừng dùng thư mục này",
+    "stopBackupFolderTitle": "Ngừng dùng thư mục sao lưu này?",
+    "stopBackupFolderBody": "37 Player sẽ ngừng sao lưu vào “{name}”. Thư mục và bản sao lưu trong đó vẫn giữ nguyên. Sao lưu ngay sẽ lưu một tệp sao lưu thay vào đó, và 37 Player sẽ nhắc bạn khi các thay đổi đã một ngày chưa được sao lưu. Nếu sau này bạn chọn lại thư mục này, việc sao lưu sẽ tiếp tục từ chỗ đã dừng.",
+    "backupWhenLabel": "Khi nào sao lưu",
+    "backupWhenAuto": "Tự động, vài giây sau mỗi thay đổi",
+    "backupWhenManual": "Chỉ khi tôi bấm Sao lưu ngay",
+    "backupFolderManual": "Tên thư mục sao lưu: {name}\nChế độ: chỉ khi bạn bấm Sao lưu ngay",
+    "ownFolderRemovesTitle": "Cập nhật thư mục sao lưu này?",
+    "ownFolderRemovesBody": "Đây là thư mục sao lưu của chính thư viện của bạn. Nó vẫn chứa {n} bản nhạc không còn trong thư viện: cập nhật thư mục sẽ xóa chúng khỏi đó.",
+    "ownFolderUpdateBtn": "Cập nhật thư mục",
     "backupIndicatorPausedOther": "Sao lưu tạm dừng",
     "backupForeignOwnerTooltip": "Thư mục sao lưu giờ thuộc về một bản 37 Player khác — nhấp để chọn cách xử lý",
     "foreignOwnerTitle": "Một bản khác đang dùng thư mục sao lưu này",
@@ -22473,9 +22522,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Όνομα φακέλου αντιγράφων: {name}\nΛειτουργία: σε παύση μέχρι να πατήσετε Συνέχιση αντιγράφων επάνω",
     "changeFolderBtn": "Επιλογή φακέλου…",
     "runSetupAgainBtn": "Επανάληψη ρύθμισης",
-    "stopAutoBackupBtn": "Διακοπή αυτόματων αντιγράφων",
-    "stopAutoBackupTitle": "Διακοπή αυτόματων αντιγράφων;",
-    "stopAutoBackupBody": "Το 37 Player θα σταματήσει να γράφει στο «{name}». Ο φάκελος και το αντίγραφο μέσα του μένουν όπως είναι. Από τώρα τα αντίγραφα γίνονται χειροκίνητα: το «Αντίγραφο τώρα» αποθηκεύει ένα αρχείο αντιγράφου, και το 37 Player σας το θυμίζει όταν οι αλλαγές σας μένουν μια μέρα χωρίς αντίγραφο. Μπορείτε να επιλέξετε ξανά φάκελο οποιαδήποτε στιγμή.",
+    "stopBackupFolderBtn": "Διακοπή χρήσης αυτού του φακέλου",
+    "stopBackupFolderTitle": "Διακοπή χρήσης αυτού του φακέλου αντιγράφων;",
+    "stopBackupFolderBody": "Το 37 Player θα σταματήσει να κρατά αντίγραφα στο «{name}». Ο φάκελος και το αντίγραφο μέσα του μένουν όπως είναι. Το «Αντίγραφο τώρα» θα αποθηκεύει αντί γι' αυτό ένα αρχείο αντιγράφου, και το 37 Player σας το θυμίζει όταν οι αλλαγές σας μένουν μια μέρα χωρίς αντίγραφο. Αν επιλέξετε ξανά αυτόν τον φάκελο αργότερα, συνεχίζει από εκεί που σταμάτησε.",
+    "backupWhenLabel": "Πότε να γίνεται αντίγραφο",
+    "backupWhenAuto": "Αυτόματα, λίγα δευτερόλεπτα μετά από κάθε αλλαγή",
+    "backupWhenManual": "Μόνο όταν πατάω «Αντίγραφο τώρα»",
+    "backupFolderManual": "Όνομα φακέλου αντιγράφων: {name}\nΛειτουργία: μόνο όταν πατάτε «Αντίγραφο τώρα»",
+    "ownFolderRemovesTitle": "Ενημέρωση αυτού του φακέλου αντιγράφων;",
+    "ownFolderRemovesBody": "Αυτός είναι ο φάκελος αντιγράφων της δικής σας βιβλιοθήκης. Περιέχει ακόμη {n} κομμάτι(α) που δεν υπάρχουν πια στη βιβλιοθήκη σας: η ενημέρωση του φακέλου τα αφαιρεί από αυτόν.",
+    "ownFolderUpdateBtn": "Ενημέρωση του φακέλου",
     "backupIndicatorPausedOther": "Αντίγραφα σε παύση",
     "backupForeignOwnerTooltip": "Ο φάκελος αντιγράφων ανήκει πλέον σε άλλο αντίγραφο του 37 Player — κάντε κλικ για να επιλέξετε",
     "foreignOwnerTitle": "Άλλο αντίγραφο χρησιμοποιεί αυτόν τον φάκελο",
@@ -24726,9 +24782,16 @@ const STRINGS = {
     "backupFolderNeedsPermission": "Nome della cartella di backup: {name}\nModalità: in pausa finché non fai clic su Riprendi i backup in alto",
     "changeFolderBtn": "Scegli cartella…",
     "runSetupAgainBtn": "Riesegui la configurazione",
-    "stopAutoBackupBtn": "Interrompi i backup automatici",
-    "stopAutoBackupTitle": "Interrompere i backup automatici?",
-    "stopAutoBackupBody": "37 Player smetterà di scrivere in «{name}». La cartella e il backup che contiene restano come sono. D'ora in poi i backup sono manuali: «Fai il backup ora» salva un file di backup, e 37 Player te lo ricorda quando le tue modifiche sono senza backup da un giorno. Puoi scegliere di nuovo una cartella in qualsiasi momento.",
+    "stopBackupFolderBtn": "Smetti di usare questa cartella",
+    "stopBackupFolderTitle": "Smettere di usare questa cartella di backup?",
+    "stopBackupFolderBody": "37 Player smetterà di fare il backup in «{name}». La cartella e il backup che contiene restano come sono. «Fai il backup ora» salverà invece un file di backup, e 37 Player te lo ricorda quando le tue modifiche sono senza backup da un giorno. Se in seguito scegli di nuovo questa cartella, riprende da dove si era fermato.",
+    "backupWhenLabel": "Quando fare il backup",
+    "backupWhenAuto": "Automaticamente, pochi secondi dopo ogni modifica",
+    "backupWhenManual": "Solo quando premo «Fai il backup ora»",
+    "backupFolderManual": "Nome della cartella di backup: {name}\nModalità: solo quando premi «Fai il backup ora»",
+    "ownFolderRemovesTitle": "Aggiornare questa cartella di backup?",
+    "ownFolderRemovesBody": "Questa è la cartella di backup della tua libreria. Contiene ancora {n} brano/i che non sono più nella tua libreria: aggiornando la cartella vengono rimossi.",
+    "ownFolderUpdateBtn": "Aggiorna la cartella",
     "backupIndicatorPausedOther": "Backup in pausa",
     "backupForeignOwnerTooltip": "La cartella di backup ora appartiene a un'altra copia di 37 Player: fai clic per scegliere",
     "foreignOwnerTitle": "Un'altra copia usa questa cartella di backup",
@@ -42801,7 +42864,7 @@ const HELP_TOPICS = [
   {
     "id": "backing-up",
     "title": "Backing up",
-    "bodyHtml": "\u003cp>37 Player keeps your whole library inside the browser, and several everyday things can erase it there — clearing the browser's data above all (see 'Reliability'). The only real protection is a copy outside the browser, as ordinary files: a backup.\u003c/p>\n\u003ch3>Automatic backups (Chrome, Edge, and similar browsers on a computer)\u003c/h3>\n\u003cp>In Chrome or Edge on a computer (Windows, Mac, Linux, or Chromebook), 37 Player can keep a backup folder up to date by itself, a few seconds after every change. Most other browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Setting it up:\u003c/strong> Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder. Create a new, empty folder and choose it — not your existing music folder. You can change it later in Settings. If Chrome asks whether 37 Player may keep access to the folder, choose \u003cstrong>Allow on every visit\u003c/strong>; otherwise it will ask again each time you open 37 Player (the button at the top will say \u003cstrong>Resume backups\u003c/strong> — click it to continue).\u003c/li>\n\u003cli>\u003cstrong>A synced folder\u003c/strong> (Dropbox, Google Drive, Syncthing, or similar) also gives you a copy off this computer.\u003c/li>\n\u003cli>\u003cstrong>The button at the top\u003c/strong> shows how things stand, on every tab: \u003cstrong>✓ Backed up\u003c/strong> when all is well, \u003cstrong>Backing up…\u003c/strong> while it catches up.\u003c/li>\n\u003c/ul>\n\u003ch3>A library kept in a folder\u003c/h3>\n\u003cp>A library kept in a folder (Chrome or Edge on a computer; see 'Libraries') isn't in the browser at all, so nothing the browser does can erase it, and it needs no backup folder: the folder is the library. The button at the top says \u003cstrong>In a folder\u003c/strong>. Back that folder up as you back up the rest of the computer, or make a manual backup (.37p) now and then.\u003c/p>\n\u003ch3>Manual backups (other browsers, phones, and tablets)\u003c/h3>\n\u003cp>Firefox, Safari, and browsers on phones and tablets can't write to a folder, so backups there are manual — at your own risk. When the library has changes that haven't been backed up, a \u003cstrong>Back up library\u003c/strong> button appears at the top, red straight away. Clicking it downloads a backup file, ending in \u003cstrong>.37p\u003c/strong> (a zip inside; before version 1.4.092 backups ended in .zip, and still restore). Keep it somewhere safe; installed as an app on a computer, double-clicking a .37p file opens 37 Player and offers to restore it. The first one is a full backup of everything. After that you can choose between backing up just the changes since the full backup — usually tiny and quick — or a new full backup; 37 Player shows the size of each, and recommends a new full backup once the changes grow past half its size, or the full backup is more than two weeks old. A changes backup is no use without the full backup it builds on, and 37 Player can't see your files: if you've deleted that full backup, or aren't sure you still have it, choose \u003cstrong>New full backup\u003c/strong>. When a changes backup would be the usual choice, 37 Player asks first whether you still have that full backup (at most once a week), naming its file.\u003c/p>\n\u003cp>\u003cstrong>Check my backup files\u003c/strong> (Settings → Backups) looks at the backup files you choose, or the folder they're in, and says which to keep (the latest full backup and the latest changes made on it) and which can be deleted, with the total. It reads only each file's list of contents, so even a large backup takes a moment. It can't delete files itself: delete them in Files or your file manager. If the full backup that 37 Player's next changes backup would build on isn't among them, \u003cstrong>Make the next backup a full one\u003c/strong> starts afresh.\u003c/p>\n\u003cp>\u003cstrong>On an iPad or iPhone,\u003c/strong> a backup file of a large library takes many minutes: 37 Player builds it, and then Safari copies it, needing that much free space meanwhile. When it's ready, choose \u003cstrong>Save to Files…\u003c/strong> and where to keep it. Where that isn't offered, Safari shows a page with the file: tap \u003cstrong>Open in…\u003c/strong> or the share button, then \u003cstrong>Save to Files\u003c/strong>, since until then the file isn't kept. A phone or tablet in a shared library doesn't need backup files at all: the shared library is its backup, and \u003cstrong>Back up library\u003c/strong> says so first. A mistake that reached every device is undone with \u003cstrong>History…\u003c/strong> (Settings → Shared library or Backups), which keeps the shared library's earlier versions. Keep your backup files together in one folder — for example \u003cstrong>37 Player backups\u003c/strong> in your Music folder: to restore, use 'Import / Export' → Restore backup from folder and choose that folder, and 37 Player puts the newest full backup and its latest changes together for you.\u003c/p>\n\u003cp>Browsers save downloads to their Downloads folder unless told otherwise, and 37 Player can't choose the folder for them. So set your browser to ask where to save — in Firefox, Settings → General → \u003cstrong>Always ask you where to save files\u003c/strong>; in Safari, Settings → General → File download location → \u003cstrong>Ask for each download\u003c/strong> — then choose your backups folder once, and the browser remembers it next time.\u003c/p>\n\u003cp>It's also worth keeping a copy of 37 Player itself in that folder, so your backups never depend on the website: download \u003cstrong>37-player.html\u003c/strong> from 37player.com (37 Player offers it during setup, too). Opened from the file, it keeps a library of its own — restore into it from your backups.\u003c/p>\n\u003cp>If the library isn't protected (no shared library, no automatic backups), has changes that aren't backed up, and hasn't been backed up for over a day, 37 Player asks once a day, the first time you open 'Edit Playlists' or 'Library': \u003cstrong>Time for a backup\u003c/strong>, with the ways to stop needing it. Nothing asks when you leave those screens: the red button says it instead.\u003c/p>\n\u003cp>Anyone can back up, even without the PIN — a backup never changes the library.\u003c/p>\n\u003ch3>What's in the backup folder\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Library - do not touch\u003c/strong> — the library itself. Please don't edit, rename, or rearrange anything in it; 37 Player relies on it exactly as it is. Its files are named by internal ID, not by title.\u003c/li>\n\u003cli>\u003cstrong>contents.csv\u003c/strong> — a list of every track, with its artist, album, name, and playlists. Open it in any spreadsheet program to find a particular recording.\u003c/li>\n\u003cli>\u003cstrong>37-player.html\u003c/strong> — 37 Player itself, for running without the website (see below).\u003c/li>\n\u003cli>\u003cstrong>README.txt\u003c/strong> — a short explanation, for anyone who comes across the folder.\u003c/li>\n\u003c/ul>\n\u003cp>The backup is a mirror, not a history: something deleted in 37 Player is removed from the backup too. For a snapshot you can go back to, use 'Import / Export' → Export now and then, and keep that file somewhere else.\u003c/p>\n\u003ch3>Devices in a shared library\u003c/h3>\n\u003cp>A device in a shared library doesn't need backups of its own: the shared library keeps everything, and 37 Player stops asking once everything on the device has reached it. One computer that keeps a backup folder is still worth having, for mistakes that reach everyone. See 'Shared library'.\u003c/p>\n\u003ch3>Restoring\u003c/h3>\n\u003cp>If the browser's data is ever cleared, 37 Player starts as if new. Choose the same backup folder (Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder) and pick \u003cstrong>Restore this backup\u003c/strong> — everything comes back, and backups carry on in that folder.\u003c/p>\n\u003cp>You can also restore at any time, in any browser, from 'Import / Export' → \u003cstrong>Restore backup from folder\u003c/strong>.\u003c/p>\n\u003ch3>Automatic restore (on 37player.com)\u003c/h3>\n\u003cp>Turn on \u003cstrong>Automatic restore\u003c/strong> in Settings → Backups, and 37 Player keeps a note, with the website, of how each library on this device could be brought back: its shared library (the join code, or which Google Drive library) and where its backups went (the folder's name — browsers never tell a website a folder's full location — or the last backup file's, with the date). The note is sealed so only 37player.com can read it, and kept in a cookie the browser holds apart from the library, so it survives what usually erases a library: Safari's one-week rule and the browser making room. Clearing the browser's data on purpose removes it too.\u003c/p>\n\u003cp>If 37 Player then opens with nothing in it, it asks \u003cstrong>Bring your library back?\u003c/strong>, naming what it found. \u003cstrong>Bring it back\u003c/strong> joins the shared library again in one tap; for a Google Drive library it asks you to sign in to Google again; for backups, it says where they were and opens the folder or file picker. \u003cstrong>Start fresh\u003c/strong> carries on with an empty library and doesn't ask again there. Turning the switch off forgets the note. It's only on the website, not in a copy opened from a file.\u003c/p>\n\u003ch3>One folder, one copy of 37 Player\u003c/h3>\n\u003cp>Each copy of 37 Player — in a particular browser, on a particular computer — has its own library. If two copies back up to the same folder (for example, two computers sharing a synced folder), each would keep replacing the other's library. So when 37 Player finds that another copy has taken over its backup folder, it stops and shows \u003cstrong>Backup paused\u003c/strong>; click it to choose what to do. Restoring from a folder hands it over to the copy that restored it.\u003c/p>\n\u003ch3>Running without the website\u003c/h3>\n\u003cp>As soon as you choose a backup folder, 37 Player puts a copy of itself there: 37-player.html. Open it in Chrome or Edge to run 37 Player without the website or an internet connection. If your backup was made from the website, the copy may start with an empty library of its own — restore from the same folder as described above.\u003c/p>\n\u003cp>That copy keeps itself up to date: when a newer version is published and there's an internet connection, it shows an Update button at the top. Updating keeps your library exactly as it is. Keep the file in its backup folder — that's what lets it update itself. Chrome or Edge on a computer only.\u003c/p>"
+    "bodyHtml": "\u003cp>37 Player keeps your whole library inside the browser, and several everyday things can erase it there — clearing the browser's data above all (see 'Reliability'). The only real protection is a copy outside the browser, as ordinary files: a backup.\u003c/p>\n\u003ch3>Automatic backups (Chrome, Edge, and similar browsers on a computer)\u003c/h3>\n\u003cp>In Chrome or Edge on a computer (Windows, Mac, Linux, or Chromebook), 37 Player can keep a backup folder up to date by itself, a few seconds after every change. Most other browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Setting it up:\u003c/strong> Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder. Create a new, empty folder and choose it — not your existing music folder. You can change it later in Settings. If Chrome asks whether 37 Player may keep access to the folder, choose \u003cstrong>Allow on every visit\u003c/strong>; otherwise it will ask again each time you open 37 Player (the button at the top will say \u003cstrong>Resume backups\u003c/strong> — click it to continue).\u003c/li>\n\u003cli>\u003cstrong>A synced folder\u003c/strong> (Dropbox, Google Drive, Syncthing, or similar) also gives you a copy off this computer.\u003c/li>\n\u003cli>\u003cstrong>The button at the top\u003c/strong> shows how things stand, on every tab: \u003cstrong>✓ Backed up\u003c/strong> when all is well, \u003cstrong>Backing up…\u003c/strong> while it catches up.\u003c/li>\n\u003cli>\u003cstrong>Only when you say so:\u003c/strong> under Settings → Backups → \u003cstrong>When to back up\u003c/strong>, choose \u003cstrong>Only when I press Back up now\u003c/strong> to keep your backups in the folder but write them only when you ask. The button at the top then turns red when there are changes, and pressing it brings the folder up to date.\u003c/li>\n\u003cli>\u003cstrong>Stop using this folder\u003c/strong> (Settings → Backups) lets the folder go, leaving everything in it as it is; backups are then made by hand, as files (below). Choosing the same folder again later picks up where it left off, without asking, unless it would remove tracks from the folder that are no longer in your library.\u003c/li>\n\u003c/ul>\n\u003ch3>A library kept in a folder\u003c/h3>\n\u003cp>A library kept in a folder (Chrome or Edge on a computer; see 'Libraries') isn't in the browser at all, so nothing the browser does can erase it, and it needs no backup folder: the folder is the library. The button at the top says \u003cstrong>In a folder\u003c/strong>. Back that folder up as you back up the rest of the computer, or make a manual backup (.37p) now and then.\u003c/p>\n\u003ch3>Manual backups (other browsers, phones, and tablets)\u003c/h3>\n\u003cp>Firefox, Safari, and browsers on phones and tablets can't write to a folder, so backups there are manual — at your own risk. When the library has changes that haven't been backed up, a \u003cstrong>Back up library\u003c/strong> button appears at the top, red straight away. Clicking it downloads a backup file, ending in \u003cstrong>.37p\u003c/strong> (a zip inside; before version 1.4.092 backups ended in .zip, and still restore). Keep it somewhere safe; installed as an app on a computer, double-clicking a .37p file opens 37 Player and offers to restore it. The first one is a full backup of everything. After that you can choose between backing up just the changes since the full backup — usually tiny and quick — or a new full backup; 37 Player shows the size of each, and recommends a new full backup once the changes grow past half its size, or the full backup is more than two weeks old. A changes backup is no use without the full backup it builds on, and 37 Player can't see your files: if you've deleted that full backup, or aren't sure you still have it, choose \u003cstrong>New full backup\u003c/strong>. When a changes backup would be the usual choice, 37 Player asks first whether you still have that full backup (at most once a week), naming its file.\u003c/p>\n\u003cp>\u003cstrong>Check my backup files\u003c/strong> (Settings → Backups) looks at the backup files you choose, or the folder they're in, and says which to keep (the latest full backup and the latest changes made on it) and which can be deleted, with the total. It reads only each file's list of contents, so even a large backup takes a moment. It can't delete files itself: delete them in Files or your file manager. If the full backup that 37 Player's next changes backup would build on isn't among them, \u003cstrong>Make the next backup a full one\u003c/strong> starts afresh.\u003c/p>\n\u003cp>\u003cstrong>On an iPad or iPhone,\u003c/strong> a backup file of a large library takes many minutes: 37 Player builds it, and then Safari copies it, needing that much free space meanwhile. When it's ready, choose \u003cstrong>Save to Files…\u003c/strong> and where to keep it. Where that isn't offered, Safari shows a page with the file: tap \u003cstrong>Open in…\u003c/strong> or the share button, then \u003cstrong>Save to Files\u003c/strong>, since until then the file isn't kept. A phone or tablet in a shared library doesn't need backup files at all: the shared library is its backup, and \u003cstrong>Back up library\u003c/strong> says so first. A mistake that reached every device is undone with \u003cstrong>History…\u003c/strong> (Settings → Shared library or Backups), which keeps the shared library's earlier versions. Keep your backup files together in one folder — for example \u003cstrong>37 Player backups\u003c/strong> in your Music folder: to restore, use 'Import / Export' → Restore backup from folder and choose that folder, and 37 Player puts the newest full backup and its latest changes together for you.\u003c/p>\n\u003cp>Browsers save downloads to their Downloads folder unless told otherwise, and 37 Player can't choose the folder for them. So set your browser to ask where to save — in Firefox, Settings → General → \u003cstrong>Always ask you where to save files\u003c/strong>; in Safari, Settings → General → File download location → \u003cstrong>Ask for each download\u003c/strong> — then choose your backups folder once, and the browser remembers it next time.\u003c/p>\n\u003cp>It's also worth keeping a copy of 37 Player itself in that folder, so your backups never depend on the website: download \u003cstrong>37-player.html\u003c/strong> from 37player.com (37 Player offers it during setup, too). Opened from the file, it keeps a library of its own — restore into it from your backups.\u003c/p>\n\u003cp>If the library isn't protected (no shared library, no automatic backups), has changes that aren't backed up, and hasn't been backed up for over a day, 37 Player asks once a day, the first time you open 'Edit Playlists' or 'Library': \u003cstrong>Time for a backup\u003c/strong>, with the ways to stop needing it. Nothing asks when you leave those screens: the red button says it instead.\u003c/p>\n\u003cp>Anyone can back up, even without the PIN — a backup never changes the library.\u003c/p>\n\u003ch3>What's in the backup folder\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Library - do not touch\u003c/strong> — the library itself. Please don't edit, rename, or rearrange anything in it; 37 Player relies on it exactly as it is. Its files are named by internal ID, not by title.\u003c/li>\n\u003cli>\u003cstrong>contents.csv\u003c/strong> — a list of every track, with its artist, album, name, and playlists. Open it in any spreadsheet program to find a particular recording.\u003c/li>\n\u003cli>\u003cstrong>37-player.html\u003c/strong> — 37 Player itself, for running without the website (see below).\u003c/li>\n\u003cli>\u003cstrong>README.txt\u003c/strong> — a short explanation, for anyone who comes across the folder.\u003c/li>\n\u003c/ul>\n\u003cp>The backup is a mirror, not a history: something deleted in 37 Player is removed from the backup too. For a snapshot you can go back to, use 'Import / Export' → Export now and then, and keep that file somewhere else.\u003c/p>\n\u003ch3>Devices in a shared library\u003c/h3>\n\u003cp>A device in a shared library doesn't need backups of its own: the shared library keeps everything, and 37 Player stops asking once everything on the device has reached it. One computer that keeps a backup folder is still worth having, for mistakes that reach everyone. See 'Shared library'.\u003c/p>\n\u003ch3>Restoring\u003c/h3>\n\u003cp>If the browser's data is ever cleared, 37 Player starts as if new. Choose the same backup folder (Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder) and pick \u003cstrong>Restore this backup\u003c/strong> — everything comes back, and backups carry on in that folder.\u003c/p>\n\u003cp>You can also restore at any time, in any browser, from 'Import / Export' → \u003cstrong>Restore backup from folder\u003c/strong>.\u003c/p>\n\u003ch3>Automatic restore (on 37player.com)\u003c/h3>\n\u003cp>Turn on \u003cstrong>Automatic restore\u003c/strong> in Settings → Backups, and 37 Player keeps a note, with the website, of how each library on this device could be brought back: its shared library (the join code, or which Google Drive library) and where its backups went (the folder's name — browsers never tell a website a folder's full location — or the last backup file's, with the date). The note is sealed so only 37player.com can read it, and kept in a cookie the browser holds apart from the library, so it survives what usually erases a library: Safari's one-week rule and the browser making room. Clearing the browser's data on purpose removes it too.\u003c/p>\n\u003cp>If 37 Player then opens with nothing in it, it asks \u003cstrong>Bring your library back?\u003c/strong>, naming what it found. \u003cstrong>Bring it back\u003c/strong> joins the shared library again in one tap; for a Google Drive library it asks you to sign in to Google again; for backups, it says where they were and opens the folder or file picker. \u003cstrong>Start fresh\u003c/strong> carries on with an empty library and doesn't ask again there. Turning the switch off forgets the note. It's only on the website, not in a copy opened from a file.\u003c/p>\n\u003ch3>One folder, one copy of 37 Player\u003c/h3>\n\u003cp>Each copy of 37 Player — in a particular browser, on a particular computer — has its own library. If two copies back up to the same folder (for example, two computers sharing a synced folder), each would keep replacing the other's library. So when 37 Player finds that another copy has taken over its backup folder, it stops and shows \u003cstrong>Backup paused\u003c/strong>; click it to choose what to do. Restoring from a folder hands it over to the copy that restored it.\u003c/p>\n\u003ch3>Running without the website\u003c/h3>\n\u003cp>As soon as you choose a backup folder, 37 Player puts a copy of itself there: 37-player.html. Open it in Chrome or Edge to run 37 Player without the website or an internet connection. If your backup was made from the website, the copy may start with an empty library of its own — restore from the same folder as described above.\u003c/p>\n\u003cp>That copy keeps itself up to date: when a newer version is published and there's an internet connection, it shows an Update button at the top. Updating keeps your library exactly as it is. Keep the file in its backup folder — that's what lets it update itself. Chrome or Edge on a computer only.\u003c/p>"
   },
   {
     "id": "shared-library",
@@ -44606,7 +44669,7 @@ async function renderSettingsSection(fromTimer){
     ? JSON.stringify([root.formatPolicy, root.library.length])
     : sec.id==="cleanup" ? JSON.stringify([zeroLengthTracks().map(x=> x.id), root.formatPolicy])
     : sec.id==="playback" ? JSON.stringify([levelMode(), loudnessMeasuredCounts()])
-    : JSON.stringify([backupInfo.lastBackupAt, backupInfo.lastError, backupPermission, backupInfo.folderName, backupRunning]));
+    : JSON.stringify([backupInfo.lastBackupAt, backupInfo.lastError, backupPermission, backupInfo.folderName, backupRunning, !!backupInfo.manualOnly]));
   if(fromTimer && sig===settingsLiveSig) return;
   settingsLiveSig = sig;
   box.style.maxWidth = (sec.id==="standardization" || sec.id==="cleanup") ? "1180px" : "";
@@ -45009,7 +45072,7 @@ async function renderSettingsSection(fromTimer){
     let status;
     if(!backupFolderSupported()) status = t("backupFolderUnsupported");
     else if(!backupInfo.handle) status = t("backupFolderNotSet");
-    else status = t(backupPermission==="granted" ? "backupFolderSet" : "backupFolderNeedsPermission", {name: backupInfo.folderName||""});
+    else status = t(backupInfo.manualOnly ? "backupFolderManual" : backupPermission==="granted" ? "backupFolderSet" : "backupFolderNeedsPermission", {name: backupInfo.folderName||""});
     const last = backupInfo.lastBackupAt ? t("backupLastTooltip",{time: new Date(backupInfo.lastBackupAt).toLocaleString()}) : t("backupNeverTooltip");
     const fullLine = (!backupInfo.handle && backupInfo.manualBase) ? t("lastFullBackupLabel",{date: new Date(backupInfo.manualBase.at).toLocaleString()}) : "";
     const sharedNote = sharedConfig() ? `<p class="settings-note" style="white-space:pre-line;">${escapeHtmlText((sharedCoversLibrary() ? t("sharedCoveredTooltip") + "\n" : "") + (keeperLines().join("\n") || t("keeperNone")))}</p>
@@ -45026,8 +45089,11 @@ async function renderSettingsSection(fromTimer){
         ${backupFolderSupported() ? `<button class="btn ghost" id="setBackupFolderBtn" type="button">${t("changeFolderBtn")}</button>` : ""}
         <button class="btn primary" id="setBackupNowBtn" type="button">${t("backupNowBtn")}</button>
         <button class="btn ghost" id="setRunSetupBtn" type="button">${t("runSetupAgainBtn")}</button>
-        ${backupInfo.handle && !backupInfo.heldAfterRecovery ? `<button class="btn ghost" id="setStopAutoBackupBtn" type="button">${escapeHtmlText(t("stopAutoBackupBtn"))}</button>` : ""}
+        ${backupInfo.handle && !backupInfo.heldAfterRecovery ? `<button class="btn ghost" id="setStopBackupFolderBtn" type="button">${escapeHtmlText(t("stopBackupFolderBtn"))}</button>` : ""}
       </div>
+      ${backupInfo.handle && !backupInfo.heldAfterRecovery ? `<div style="margin-top:14px;"><strong>${escapeHtmlText(t("backupWhenLabel"))}</strong>
+        <label class="join-partial" style="font-weight:normal;"><input type="radio" name="bkWhen" value="auto"${backupInfo.manualOnly ? "" : " checked"}> ${escapeHtmlText(t("backupWhenAuto"))}</label>
+        <label class="join-partial" style="font-weight:normal;"><input type="radio" name="bkWhen" value="manual"${backupInfo.manualOnly ? " checked" : ""}> ${escapeHtmlText(t("backupWhenManual"))}</label></div>` : ""}
       <div id="autoRestoreHolder"></div>
       <p class="settings-note" style="margin-top:22px;">${escapeHtmlText(t("checkBackupsNote"))}</p>
       <div class="settings-row" style="flex-wrap:wrap;">
@@ -45042,8 +45108,9 @@ async function renderSettingsSection(fromTimer){
     if(sbf) sbf.addEventListener("click", async ()=>{ await chooseBackupFolder(); renderSettingsSection(); });
     document.getElementById("setBackupNowBtn").addEventListener("click", async ()=>{ await performUserBackup(); renderSettingsSection(); });
     document.getElementById("setRunSetupBtn").addEventListener("click", ()=>{ closeSettingsPage(); openSetupWizard(); });
-    const ssa = document.getElementById("setStopAutoBackupBtn");
-    if(ssa) ssa.addEventListener("click", async ()=>{ await stopAutoBackup(); renderSettingsSection(); });
+    const ssa = document.getElementById("setStopBackupFolderBtn");
+    if(ssa) ssa.addEventListener("click", async ()=>{ await stopBackupFolder(); renderSettingsSection(); });
+    body.querySelectorAll('input[name="bkWhen"]').forEach(r=> r.addEventListener("change", async ()=>{ if(r.checked){ await setBackupWhen(r.value === "manual"); renderSettingsSection(); } }));
     renderAutoRestoreSetting(document.getElementById("autoRestoreHolder"));
     const bkh = document.getElementById("bkHistoryBtn");
     if(bkh) bkh.addEventListener("click", ()=> openSharedHistory());
@@ -46399,8 +46466,15 @@ function libraryFolderLabel(){
 }
 function autoBackupActive(){
   if(libraryIsFolder()) return false; // the folder is the library (1.4.153)
-  return !!backupInfo.handle && backupPermission==="granted" && !backupInfo.lastError && !backupInfo.foreignOwner && !backupInfo.heldAfterRecovery;
+  return !!backupInfo.handle && !backupInfo.manualOnly && backupPermission==="granted" && !backupInfo.lastError && !backupInfo.foreignOwner && !backupInfo.heldAfterRecovery;
 }
+// A backup folder that's written only when Back up now is pressed (2.9.030;
+// kr62, 9 Dec 2026: backups in her folder, but not automatic). Settings →
+// Backups → When to back up. The library then counts as unprotected, like
+// one backed up by hand: the top-bar button turns red with changes, the
+// daily prompt reminds, and pressing either writes the changes to the folder
+// (performUserBackup, asking Chrome's permission then if it has lapsed).
+function backupFolderManual(){ return !!backupInfo.handle && !!backupInfo.manualOnly; }
 
 // A short fingerprint of everything a backup needs to capture: every
 // track's details, the whole playlist tree, and storageRev (bumped by every
@@ -46551,7 +46625,10 @@ async function runFolderBackup(){
   if(!navigator.locks) return runFolderBackupHere();
   return navigator.locks.request(libScoped("37player-backup"), {ifAvailable:true}, async (lock)=>{
     if(lock) await lockHeld(libScoped("37player-backup"), "a backup to its folder", runFolderBackupHere);
-    else setTimeout(scheduleBackupCheck, BACKUP_DEBOUNCE_MS);
+    // Another window is backing up: try again shortly. A folder backed up only
+    // when pressed (backupFolderManual) retries the pressed backup itself,
+    // since the usual check never writes to it (2.9.030).
+    else setTimeout(backupInfo.manualOnly ? runFolderBackup : scheduleBackupCheck, BACKUP_DEBOUNCE_MS);
   });
 }
 // Brings the backup folder up to date with the library:
@@ -47171,7 +47248,35 @@ async function pickBackupFolder(){
 async function chooseBackupFolder(){
   const picked = await pickBackupFolder();
   if(!picked) return false;
-  if(picked.existingMeta){
+  // This library's own backup folder, picked again (after Stop using this
+  // folder, or to make sure): taken back without the Restore/Replace
+  // question, as if it had never been let go (2.9.030; kr62 pressed the
+  // highlighted button, which there is Restore). The folder's owner ID is
+  // this library's in this browser (copyId, kept by stopBackupFolder), so
+  // another library's, browser's or device's folder, or one from before
+  // this browser's storage was erased, is still asked about. Asked only if
+  // taking it back would remove tracks the folder still has and the
+  // library no longer does: the folder may have been kept as a snapshot.
+  const own = picked.existingMeta && backupInfo.copyId && picked.existingMeta.ownerCopyId === backupInfo.copyId;
+  if(own && root.library.length){
+    const have = new Set(root.library.map(tr=> tr.id));
+    const gone = (picked.existingMeta.library || []).filter(tr=> tr && !have.has(tr.id)).length;
+    if(gone){
+      const choice = await askChoice(t("ownFolderRemovesTitle"), `<p>${escapeHtmlText(t("ownFolderRemovesBody", {n: gone}))}</p>`, [
+        {label: t("ownFolderUpdateBtn"), value: "update", kind: "primary"},
+        {label: t("restoreThisBackupBtn"), value: "restore"},
+        {label: t("cancel"), value: null},
+      ]);
+      if(!choice) return false;
+      if(choice === "restore"){
+        await adoptBackupFolder(picked.handle, false);
+        await restoreFromBackupHandle(picked.handle, async ()=>{ backupInfo.pendingClaim = true; await saveBackupInfo(); scheduleBackupCheck(); });
+        return "restore";
+      }
+    }
+    playLog("backup: took back this library's own folder “" + picked.handle.name + "”" + (gone ? " (" + gone + " track" + (gone === 1 ? "" : "s") + " in it no longer in the library)" : ""));
+  }
+  else if(picked.existingMeta){
     const n = (picked.existingMeta.library||[]).length;
     const choice = await askChoice(t("backupFolderHasBackupTitle"), `<p>${t("backupFolderHasBackupBody",{n})}</p>`, [
       {label: t("restoreThisBackupBtn"), value:"restore", kind:"primary"},
@@ -47192,36 +47297,56 @@ async function chooseBackupFolder(){
   if(root.library.length) await runFolderBackup();
   return "adopted";
 }
-// Settings → Backups → Stop automatic backups (2.9.013; kr62, 8 Dec
-// 2026: "Is there any way to change the mode from 'backing up
-// automatically' to 'manual'?"). Until then a folder, once chosen, could
-// only be swapped for another. This forgets the folder: nothing in it is
-// touched, the library's backups become manual (Back up now asks for a
-// folder or saves a file, the daily prompt reminds), and Choose folder…
-// takes one up again. Under the backup lock, so a backup under way
-// finishes first; the other windows of the library read the record again
-// ("backup" on the sync channel). Not offered while backups are held after
-// a rebuilt library: that folder is the good copy, and its question comes
-// first (resolveHeldBackup).
-async function stopAutoBackup(){
+// Settings → Backups → Stop using this folder (2.9.013 as "Stop automatic
+// backups"; kr62, 8 Dec 2026: "Is there any way to change the mode from
+// 'backing up automatically' to 'manual'?"). Until then a folder, once
+// chosen, could only be swapped for another. This forgets the folder:
+// nothing in it is touched, the library's backups become manual (Back up
+// now asks for a folder or saves a file, the daily prompt reminds), and
+// Choose folder… takes one up again (the same folder, unasked:
+// chooseBackupFolder). It also ends "only when I press" (setBackupWhen), so
+// "Choose a backup folder (automatic from now on)" says true. Renamed in
+// 2.9.030: kr62 took "Stop automatic backups" to mean "still to the folder,
+// but by hand" and her next backup went to Downloads. Under the backup
+// lock, so a backup under way finishes first; the other windows of the
+// library read the record again ("backup" on the sync channel). Not
+// offered while backups are held after a rebuilt library: that folder is
+// the good copy, and its question comes first (resolveHeldBackup).
+async function stopBackupFolder(){
   if(!backupInfo.handle) return false;
-  const c = await askChoice(t("stopAutoBackupTitle"), `<p>${escapeHtmlText(t("stopAutoBackupBody", {name: backupInfo.folderName || ""}))}</p>`,
-    [{label: t("stopAutoBackupBtn"), value: "stop", kind: "primary"}, {label: t("cancel"), value: null}]);
+  const c = await askChoice(t("stopBackupFolderTitle"), `<p>${escapeHtmlText(t("stopBackupFolderBody", {name: backupInfo.folderName || ""}))}</p>`,
+    [{label: t("stopBackupFolderBtn"), value: "stop", kind: "primary"}, {label: t("cancel"), value: null}]);
   if(c !== "stop") return false;
+  const name = backupInfo.folderName || "";
   const forget = async ()=>{
     backupInfo.handle = null;
     backupInfo.folderName = "";
     backupInfo.lastError = null;
     backupInfo.foreignOwner = false;
     backupInfo.pendingClaim = false;
+    backupInfo.manualOnly = false;
     backupPermission = null;
     await saveBackupInfo();
   };
-  await lockWait(libScoped("37player-backup"), forget, "stopping automatic backups");
+  await lockWait(libScoped("37player-backup"), forget, "stopping backups to a folder");
   clearTimeout(backupCheckTimer);
+  playLog("backup: stopped using the folder “" + name + "”");
   broadcastSync({type: "backup"});
   updateBackupIndicator();
   return true;
+}
+// Settings → Backups → When to back up (2.9.030): automatically, or only
+// when Back up now is pressed (backupFolderManual). Switching back to
+// automatic catches up at once, as a change would.
+async function setBackupWhen(manual){
+  if(!backupInfo.handle || !!backupInfo.manualOnly === !!manual) return;
+  backupInfo.manualOnly = !!manual;
+  await saveBackupInfo();
+  playLog("backup: to the folder " + (manual ? "only when Back up now is pressed" : "automatically"));
+  broadcastSync({type: "backup"});
+  if(manual) clearTimeout(backupCheckTimer);
+  else { await refreshBackupPermission(); scheduleBackupCheck(); }
+  updateBackupIndicator();
 }
 async function adoptBackupFolder(handle, claim){
   backupInfo.handle = handle;
@@ -47639,7 +47764,7 @@ function updateBackupIndicator(){
   else if(backupInfo.handle && backupInfo.heldAfterRecovery){ label = t("backupIndicatorPausedOther"); cls = "warn"; title = t("backupHeldTooltip"); }
   else if(backupInfo.handle && backupInfo.foreignOwner){ label = t("backupIndicatorPausedOther"); cls = needs ? (urgent ? "urgent" : "warn") : "ok"; title = t("backupForeignOwnerTooltip"); }
   else if(backupInfo.handle && backupInfo.lastError && backupPermission==="granted"){ label = t("backupIndicatorFailed"); cls = "urgent"; title = backupInfo.lastError; }
-  else if(backupInfo.handle && backupPermission!=="granted"){ label = t("backupIndicatorResume"); cls = needs ? (urgent ? "urgent" : "warn") : "ok"; title = t("backupResumeTooltip"); }
+  else if(backupInfo.handle && backupPermission!=="granted" && !backupInfo.manualOnly){ label = t("backupIndicatorResume"); cls = needs ? (urgent ? "urgent" : "warn") : "ok"; title = t("backupResumeTooltip"); }
   else if(needs && autoBackupActive()){ label = t("backupIndicatorRunning"); cls = "busy"; title = lastTip; }
   else if(!backupInfo.handle && syncStuck()){ label = t("syncStuckShort"); cls = "urgent"; title = t("syncStuckTitle"); }
   // Joined, no backup folder here: the shared library is the backup.
@@ -47860,7 +47985,7 @@ let headsUpWaiting = null;
 async function headsUpBeforeImport(){
   if(await trialCountImport()) return true;
   if(window.__noHeadsUp || !backupInfo.headsUpPending) return true;
-  if(sharedConfig() || autoBackupActive() || quickJobActive() || libraryIsFolder()){ backupInfo.headsUpPending = false; await saveBackupInfo(); return true; }
+  if(sharedConfig() || autoBackupActive() || backupFolderManual() || quickJobActive() || libraryIsFolder()){ backupInfo.headsUpPending = false; await saveBackupInfo(); return true; }
   if(!headsUpWaiting) headsUpWaiting = openHeadsUp("import").finally(()=>{ headsUpWaiting = null; });
   return headsUpWaiting;
 }
@@ -48515,11 +48640,12 @@ function maybeDailyPrompt(){
     if(last && Date.now() - last < DAILY_BACKUP_AFTER_MS) return;
     try{ localStorage.setItem(dailyAskKey(), today); }catch(err){}
     const env = setupEnvironment();
-    const body = `<p>${last ? t("dailyBackupLast", {date: new Date(last).toLocaleDateString()}) : t("dailyBackupNever")}</p>
-      <p>${t(env.folder ? "dailyBackupWaysFolder" : env.mobile ? "dailyBackupWaysMobile" : "dailyBackupWaysOther", {browser: env.browser})}</p>`;
+    const manualFolder = backupFolderManual(); // backups to a folder only when pressed: chosen, so not offered again
+    const body = `<p>${last ? t("dailyBackupLast", {date: new Date(last).toLocaleDateString()}) : t("dailyBackupNever")}</p>`
+      + (manualFolder ? "" : `<p>${t(env.folder ? "dailyBackupWaysFolder" : env.mobile ? "dailyBackupWaysMobile" : "dailyBackupWaysOther", {browser: env.browser})}</p>`);
     const c = await askChoice(t("dailyBackupTitle"), body, [
       {label: t("backupNowBtn"), value: "backup", kind: "primary"},
-      ...(env.folder ? [{label: t("dailyAutoBtn"), value: "folder"}] : []),
+      ...(env.folder && !manualFolder ? [{label: t("dailyAutoBtn"), value: "folder"}] : []),
       {label: t("setupJoinBtn"), value: "join"},
       {label: t("dailyNotTodayBtn"), value: null},
     ]);

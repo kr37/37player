@@ -9,6 +9,8 @@ In Chrome or Edge on a computer (Windows, Mac, Linux, or Chromebook), 37 Player 
 - **Setting it up:** Settings → **Backups** → Choose backup folder. Create a new, empty folder and choose it — not your existing music folder. You can change it later in Settings. If Chrome asks whether 37 Player may keep access to the folder, choose **Allow on every visit**; otherwise it will ask again each time you open 37 Player (the button at the top will say **Resume backups** — click it to continue).
 - **A synced folder** (Dropbox, Google Drive, Syncthing, or similar) also gives you a copy off this computer.
 - **The button at the top** shows how things stand, on every tab: **✓ Backed up** when all is well, **Backing up…** while it catches up.
+- **Only when you say so:** under Settings → Backups → **When to back up**, choose **Only when I press Back up now** to keep your backups in the folder but write them only when you ask. The button at the top then turns red when there are changes, and pressing it brings the folder up to date.
+- **Stop using this folder** (Settings → Backups) lets the folder go, leaving everything in it as it is; backups are then made by hand, as files (below). Choosing the same folder again later picks up where it left off, without asking, unless it would remove tracks from the folder that are no longer in your library.
 
 ### A library kept in a folder
 
