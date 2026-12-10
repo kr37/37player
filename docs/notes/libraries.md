@@ -494,7 +494,10 @@ library…" every time.
   for persistence every time it opens, and a browser drops it only when it
   clears the site). One dialog that can't be dismissed: "Your library
   didn't load …" with **Try again** and **Start with an empty library
-  anyway** (asks once more). Meanwhile nothing is written (`idbPut`,
+  anyway** (asks once more). Closed by anything else, it comes back
+  within 1.5 s: a look that starts only once the flag is set
+  (`libraryNotLoadedHold`, 2.9.036; before, it ran in every session).
+  Meanwhile nothing is written (`idbPut`,
   `idbDelete`, `idbWriteLibraryIfCurrent` refuse), and there's no starter
   track, welcome or sync. A library meant to be new (New library, a
   pending join) is never warned about. [1.x · 1.4.060, "Storage that

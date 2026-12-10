@@ -6,7 +6,8 @@
 // 2.8.013 the size check is no longer at the start, only in Check library
 // (desktop/AUDIT-timing.md, 2.11 e). Through the stand-in shell:
 // - a start leaves the recorded sizes alone; Check library gives four
-//   tracks with wrong recorded sizes their files' sizes;
+//   tracks with wrong recorded sizes their files' sizes, and reads their
+//   sample rates from the start of each file only (2.9.040);
 // - the missing-audio check finds the one whose file is gone, reading next
 //   to nothing.
 //   node sizecheck.js
@@ -30,7 +31,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     const D = window.__disk, R = window.__dbg.getRoot(); R.tree = []; R.library = []; delete R.settings.starterPlaylistId;
     for(let i = 0; i < 4; i++){
       const bytes = new Uint8Array(MB + i); bytes.set([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]); // "ID3": an MP3 as far as anyone looks
-      R.library.push({id: 'sz' + i, name: 'Size ' + i, filename: 's' + i + '.mp3', fileSize: 5, duration: 60, peaks: new Array(100).fill(0.3), addedAt: Date.now()});
+      R.library.push({id: 'sz' + i, name: 'Size ' + i, filename: 's' + i + '.mp3', fileSize: 5, duration: 60, peaks: new Array(100).fill(0.3), loudness: {i: -20}, sampleRate: 44100, fileType: 'mp3', addedAt: Date.now()}); // (measured, with a rate and a kind: since 2.9.039 the background scans also run on Playing and would read a track with no loudness, and Check library reads one with no rate or kind whole)
       await D.idbPut('audio', {id: 'sz' + i, blob: new File([bytes], 's' + i + '.mp3', {type: 'audio/mpeg'})});
     }
     await window.__dbg.saveState();
@@ -43,10 +44,14 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(JSON.stringify(r.sizes) === JSON.stringify([5, 5, 5, 5]), 'a start leaves the recorded sizes alone (' + r.sizes.join(', ') + ')');
   ok(r.read < 200000, 'and reads no recordings (' + r.read + ' bytes read; they hold ' + (4 * MB) + ')');
   // Check library: each track gets its file's size.
+  await p.evaluate(()=>{ window.__fakeShellReadBytes = 0; });
   await p.evaluate(()=> window.__check.run()); await sleep(500);
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
-  const c = await p.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.fileSize));
-  ok(JSON.stringify(c) === JSON.stringify([MB, MB + 1, MB + 2, MB + 3]), 'Check library gives each track its file\'s size (' + c.join(', ') + ')');
+  const c = await p.evaluate(()=> ({sizes: window.__dbg.getRoot().library.map(t=> t.fileSize), rated: window.__dbg.getRoot().library.filter(t=> t.nativeRateChecked).length, read: window.__fakeShellReadBytes}));
+  ok(JSON.stringify(c.sizes) === JSON.stringify([MB, MB + 1, MB + 2, MB + 3]), 'Check library gives each track its file\'s size (' + c.sizes.join(', ') + ')');
+  // Its damage check (step 2) reads each file whole; the sample rates
+  // (step 8) only the start of each, about 64 KB, not another 4 MB.
+  ok(c.rated === 4 && c.read < 4 * MB + 600000, 'and reads their sample rates from the start of each file, not the whole of it (2.9.040; ' + c.read + ' bytes read, the damage check\'s ' + (4 * MB + 10) + ' among them)');
   // One file gone; the missing-audio check in Library cleanup.
   const gone = await p.evaluate(async()=>{
     const raw = await window.__disk.libStore().readRaw('audio', 'sz2'), ph = raw.blob;

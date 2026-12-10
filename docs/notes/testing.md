@@ -42,9 +42,8 @@ A change here can reach these; read the other file's part first.
   lock screen and the sound engine are described there; the log itself is
   here.
 - **Screens** (screens.md): the playback log gets a line for a slow
-  background redraw (`REDRAW_SLOW_MS`), a slow press and a busy page
-  (`pressTimed`, `busyWatchTick`: Play, Pause, Next, Previous and a row's
-  buttons are wrapped), the start's timings ("started: the page ran …")
+  background redraw (`REDRAW_SLOW_MS`), a slow press (`pressTimed`:
+  Play, Pause, Next, Previous and a row's buttons are wrapped), the start's timings ("started: the page ran …")
   and the status bar's jobs at an unexpected end (`endWatchNote`), and
   printing from a browser (`printDialogOpened`, 2.9.014). The feedback
   form is a dialog like any other.
@@ -326,23 +325,27 @@ said otherwise.
   as they hold one (`lockHeld`, the skip-a-turn locks too). Nothing waits
   differently; what to do about a lock that shows up is decided from the
   lines. [2.9 · 2.9.022]
-- **A slow press and a busy page** (2.8.029; the timing audit's fix 3,
-  finding 2.9: a browser had nothing like the shell's "didn't respond", so
-  an iPad's report couldn't show Play taking 20 s). A press of Play,
-  Pause, Next, Previous, a row (double-click) or a row's ▶ is timed from
-  the event's own time to its taking effect (playing, paused, the next
-  item queued, or a dialog), and logged only over a second (`pressTimed`,
-  `pressTimingEnd`, `PRESS_SLOW_MS`): "a press of Next took 2.1 s
-  (playing); 37 Player saw it 1.6 s after the press, under way: …; under
-  way now: …". One not done in 30 s is logged so; a second press ends the
-  first. The busy watch (`busyWatchTick`), a 1 s timer only while on
-  screen, logs "the page was busy for N s" when it ran over a second late,
-  with what was under way (`pageBusyWhat`: a save and its step, a sync
-  round, a receiving pass, files moving, the status bar's jobs, a folder
-  backup and how far it's got, the print dialog, playing),
-  at most a line a minute, counting the rest; over 2 minutes late is
-  taken for sleep. They're the numbers the audit's fixes 9 and 10 wait
-  for. The lock screen's buttons and keys aren't timed. [2.8 · 2.8.029]
+- **A slow press** (2.8.029; the timing audit's fix 3, finding 2.9: a
+  browser had nothing like the shell's "didn't respond", so an iPad's
+  report couldn't show Play taking 20 s). A press of Play, Pause, Next,
+  Previous, a row (double-click) or a row's ▶ is timed from the event's own
+  time to its taking effect (playing, paused, the next item queued, or a
+  dialog), and logged only over a second (`pressTimed`, `pressTimingEnd`,
+  `PRESS_SLOW_MS`): "a press of Next took 2.1 s (playing); 37 Player saw it
+  1.6 s after the press, under way: …; under way now: …", with what was
+  under way (`pageBusyWhat`: a save and its step, a sync round, a receiving
+  pass, files moving, the status bar's jobs, a folder backup and how far
+  it's got, the print dialog, playing). One not done in 30 s is logged so;
+  a second press ends the first. It costs nothing until a press. The lock
+  screen's buttons and keys aren't timed. [2.8 · 2.8.029]
+  - **No busy watch since 2.9.035** (kr37, 8 Dec, with the audit's fix
+    12). Fix 3 also had a 1 s timer, while on screen, that logged "the page
+    was busy for N s" when it ran over a second late. Its job, numbers for
+    fixes 9 and 10, was done; after that its lines were mostly a Mac window
+    behind another app (macOS slowing its timers) or a phone dozing, and it
+    was a clock running every second. The slow-press line shows what
+    matters at a Center: "I pressed Play and nothing happened". [2.9 ·
+    2.9.035]
 - **A folder backup and printing** (2.9.014; kr62's MacBook, report
   2026-12-08-222218: six restarts in 45 minutes and "busy for 27.6 s,
   nothing named", with no way to tell a backup or the print dialog).
@@ -574,7 +577,7 @@ names:
 - The notes: notes (sizes, the files named, every topic file's names still
   in the code, every history entry's Topics line). The page: names (no
   top-level name declared twice).
-- The record of slow presses and a busy page: presslog.
+- The record of slow presses: presslog.
 - The logs: logs (Copy all, Share…, the header), sharedlogs (each device's
   logs in the shared library; Send feedback lists the others, none chosen),
   pageerrorlog, importlog.

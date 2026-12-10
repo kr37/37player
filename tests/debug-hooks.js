@@ -251,9 +251,17 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
-// The record of slow presses and a busy page (presslog.js; 2.8.029)
+// A file's own sample rate from its header (nativerate.js; 2.9.041)
+window.__nativeRate = (blob)=> readNativeAudioParams(blob);
+// The background scans run by events, not on a clock (scanevents.js; 2.9.038)
+window.__scans = ()=> ({wanted: scans.wanted, running: scans.running, timer: !!scans.timer, free: scansFree()});
+// The level watch runs only while a routed track plays (levelwatch.js; 2.9.037)
+window.__levelWatchOn = ()=> !!levelWatchTimer;
+// The not-loaded look runs only once its flag is set (notloaded.js; 2.9.036)
+window.__notLoadedLook = ()=> !!libraryNotLoadedWatch;
+// The record of slow presses (presslog.js; 2.8.029; the busy watch went in 2.9.035)
 window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: performance.now() - ago}, what, until, fn), toggle: ()=> togglePlay(), skip: (d)=> userSkip(d),
-  pending: ()=> pressTiming && pressTiming.what, busyFlush: ()=>{ busyWatch.at = 0; }, busyWhat: ()=> pageBusyWhat(), watchOn: ()=> !!busyWatch.timer};
+  pending: ()=> pressTiming && pressTiming.what, busyWhat: ()=> pageBusyWhat()};
 // The library's fingerprint kept between changes (fpkept.js; 2.8.031)
 window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indicator: ()=> updateBackupIndicator(), needs: ()=> libraryNeedsBackup(), of: ()=> libraryFingerprintOf(root)};
 // Review changes and What's on this device open at once (rvopen.js; 2.8.032)

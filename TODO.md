@@ -18,7 +18,7 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (9 Dec 2026)
+## Right now (10 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -26,18 +26,14 @@ when it finishes, and brings the rest up to date.
 
 - **Released:** #61, 2.9.031–2.9.034 (Settings → Backups in steps; a
   library in a folder), and #60, 2.9.030 (folder backups only when
-  pressed; kr62), 9 Dec; `dev` level with `main`. Before them, #59 (2.9.026–2.9.029, Print), #58 (2.9.020–2.9.025, fix 11 and
-  Print's dialog), #57 (2.9.018–2.9.019, a recording still going up isn't taken over), 9
-  Dec; #56 (2.9.015–2.9.017), 8 Dec; #54 (2.9.014, backups and printing in
-  the playback log), #53 (2.9.012–2.9.013) and #52 (2.9.005–2.9.011),
-  8 Dec. `desktop` has shell 2.9.2 (7 Dec) of
+  pressed; kr62), 9 Dec. Open: #62, 2.9.035–2.9.042 (fix 12), for
+  kr37 to try. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
-  offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec), so friends' apps
-  get Print and the page's messages. Since: 101d (app 2.9.1, page 2.9.003;
+  offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
   start watch's clocks count only time on screen).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
@@ -52,25 +48,19 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
-  (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
-  7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
-  nothing new ends early), 10 (2.9.006, a start off screen or waiting on
-  a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
-  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec;
-  11 (2.9.020–2.9.024, the limits), 9 Dec.
-  **Still to build, in its order,** one version each: 12, 13. 12 gained
-  an item on 8 Dec (the report's Decisions: the busy watch out). Fix 3's numbers
-  from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
-  after. The redraws came first and are
-  done (desktop/PLAN-redraws.md).
+  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec (its "Built so
+  far"). **Still to build:** 13, with `tests/timing/run.sh` before and
+  after. The redraws came first (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
 
-- To try (#58): a joined device offline half an hour: one counted
-  "sync failed" line. [2.9 · 2.9.020]
+- To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a
+  browser is sent to the shared library as it is (1.35 GB on Safari),
+  since automatic conversion leaves big files alone there and only a file
+  *waiting* to be converted is held back (`convertSoon`). Hold big ones
+  back too until converted or chosen, or ask at import? [2.9]
 
 - To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
   A folder, choosing a library's folder, now says "That's a library's own
@@ -114,6 +104,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- tests/relink.js fails about 1 run in 3 (Dedication's recording not
+  found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
 - welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
@@ -323,6 +315,14 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
+
+### Cleanup 9m (10 Dec 2026)
+- `sharedAwakeCheck` (5 s) and the backup indicator's minute: in 2.15,
+  not in fix 12 or 13, and not in Part 3's list. For kr37 to say.
+- Check library's stage 2 (`checkStoredFiles`) reads every file whole:
+  long on a big folder library. Could it read less?
+- `chkIncomplete` has no test (no file found that needs it).
+- The M6's 2,813 newly dated tracks: do the Pixel and HKBC get the dates?
 
 ## Still open? (for kr37 to say)
 

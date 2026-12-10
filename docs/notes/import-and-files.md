@@ -376,7 +376,28 @@ shared as `doc.policy`):
   [2.5 · 2.5.035, "Less of a recording in memory"]
 - **Tracks without a loudness** are measured in the background, one at a
   time, while nothing plays (`measureMissingLoudness`); a file that can't
-  be decoded is marked so it isn't tried again.
+  be decoded is marked so it isn't tried again. A track with only the
+  stand-in waveform gets the shared library's, or one made here, once
+  (`repairStandInPeaks`). Not only old imports: a measurement can fail
+  today, and a recording too long for one device is tried on one that can
+  take more. Old tracks' sample rates are Check library's (step 8) since
+  2.9.040.
+- **These background scans run by events, not on a clock** (2.9.038; the
+  timing audit's fix 12): when a recording is written (`idbPut`'s
+  "audio": imported, received, converted, replaced, brought back, split),
+  when a shared library's recording is found on this device
+  (`sharedLinkKeptRecordings`), when another window's change is taken in,
+  and once after the start (`scansSoon`). While there's work, one step
+  every 2.5 s, as before; with none left, nothing runs. Only on screen,
+  with nothing playing in any window (`scansFree`; a silence counts as
+  playing, a stop doesn't), on Playing too since 2.9.039 (kr37, 10 Dec:
+  "let's allow our functions to work on a device that is more of a drone
+  device just accepting changes from elsewhere"; the work comes from a
+  change someone made, most likely for the event at hand, and he's never
+  heard the scratchiness since the first tests). Off screen they wait with
+  no timer, woken by the window coming on screen; held by something
+  playing, they're woken when it stops (`sayPlaying`, the channel) and
+  look again every 30 s. [2.9 · 2.9.038, 2.9.039]
 - **Waveforms are kept in a record of their own** (`waveforms`, beside
   `root`; `splitLibraryWaveforms`, `mergeLibraryWaveforms` in the two
   stores), written only when one is a new array. In `root`, a track whose
@@ -415,7 +436,11 @@ Settings → Library cleanup, in order:
   `addedAt`; (2) every stored file checked for damage; (3) tracks that look
   wrong (no length, loudness or sample rate, a stand-in waveform, marked
   unplayable) read again (`recheckStoredAudio`), a reading that gives a
-  stand-in or failed loudness never replacing a real one; (4) what each
+  stand-in or failed loudness never replacing a real one, and counted as
+  fixed only when what it was picked for is there; one still without a
+  length, sample rate or loudness is counted on its own line
+  (`chkIncomplete`, 2.9.041; a WebM with no sample rate had been "fixed"
+  at every run, kr37's M6, 10 Dec); (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
   Convert them now; (6) the size check (below); (7) a track marked with
@@ -423,8 +448,20 @@ Settings → Library cleanup, in order:
   the one in its recording's tags, if its artwork was never changed since
   its import (version 0; a changed one is counted, since the file may hold
   the older picture), saved under a new version so a shared library sends
-  it (2.8.027). Otherwise it never touches names, artists, albums, artwork
-  or track numbers. The status names the stage, the track and the task;
+  it (2.8.027); (8) each track's sample rate read from the start of its
+  file, once on each device (`rescanNativeSampleRates`; tracks added before
+  1.2.018 had the sound card's; the header reader, `readNativeAudioParams`,
+  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, and since 2.9.041 WebM and plain
+  AAC: a reading a piece at a time, as in the desktop app, takes the rate
+  from the header only, since the pieces are decoded at a fixed rate), and
+  conversion attempts an old browser's
+  missing AAC encoder used up given back. Until 2.9.040 a background scan
+  did (8), 40 at a time, reading each file whole in the desktop app; kr37,
+  10 Dec: the old tracks' fixes belong in Check library, "likely, there is
+  nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
+  or track numbers. The status names the stage, starting with which of
+  the 8 it is, "3 of 8 – " (2.9.042, kr37; `STAGES` counts them, so a new
+  check goes up the count), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
   2.6-2.7 · 2.7.013]

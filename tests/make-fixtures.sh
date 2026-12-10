@@ -100,3 +100,9 @@ src2="sine=f=250:d=300,volume='0.08+0.3*abs(sin(2*PI*t/41))':eval=frame"
 ffmpeg -loglevel error -y -f lavfi -i "$src2" -ac 2 -ar 44100 -c:a flac longfmt/flac.oga
 ffmpeg -loglevel error -y -f lavfi -i "$src2" -ac 2 -ar 44100 -c:a mp2 -b:a 192k longfmt/x.mp2
 ffmpeg -loglevel error -y -i longfmt/x.mp2 -c:a pcm_s16le longfmt/x.mp2.wav
+# Sample rates read from the files' own headers (nativerate.js, 2.9.041):
+# WebM with Opus (48 kHz always) and with Vorbis at 44.1 kHz, ADTS AAC at 22.05 kHz.
+mkdir -p rate
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=6" -ac 2 -c:a libopus -b:a 64k rate/opus.webm
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=6" -ac 2 -ar 44100 -c:a libvorbis -q:a 3 rate/vorbis.webm
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=6" -ac 1 -ar 22050 -c:a aac -b:a 64k -f adts rate/mono.aac

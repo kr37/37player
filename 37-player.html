@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.034">
+<meta name="app-version" content="2.9.042">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5045,6 +5045,7 @@ function idbPut(store, value){
   }
   if(store==="audio" || store==="artwork") markBackupDirty(value && value.id);
   const p = libStore.put(store, value);
+  if(store==="audio") p.then(()=> scansSoon(), ()=>{}); // a recording arrived, converted or replaced: its loudness and waveform, if missing
   return undo ? p.catch(err=>{ undo(); throw err; }) : p;
 }
 // Which audio and artwork records changed since this window's last backup,
@@ -7279,7 +7280,10 @@ const STRINGS = {
     "chkFixed": "Tracks fixed: {fixed}. Still can't be played: {left}.",
     "chkNothing": "Nothing needed fixing.",
     "chkNoWave": "Tracks that play but still have no waveform: {n}.",
+    "chkIncomplete": "Tracks read again that still lack a detail their files don't give (length, sample rate or loudness): {n}.",
     "chkStepTypes": "Checking the library: what kind of file each track is, {done} of {total}",
+    "chkStepRates": "Checking the library: each track's sample rate, {done} of {total}",
+    "chkStageOf": "{n} of {total} – ",
     "cantPlayHere": "Can't be played on this device: {format} files don't play here (converting makes it play everywhere)",
     "chkStepFilesNamed": "Checking the library: stored files {done} of {total}: {name}",
     "chkStepTrack": "Checking the library: looking again at {done} of {total}: {name}, {task}",
@@ -9549,7 +9553,10 @@ const STRINGS = {
     "chkFixed": "Pistas arregladas: {fixed}. Aún no se pueden reproducir: {left}.",
     "chkNothing": "No había nada que arreglar.",
     "chkNoWave": "Pistas que se reproducen pero siguen sin forma de onda: {n}.",
+    "chkIncomplete": "Pistas revisadas que siguen sin un dato que su archivo no da (duración, frecuencia de muestreo o sonoridad): {n}.",
     "chkStepTypes": "Revisando la biblioteca: qué tipo de archivo es cada pista, {done} de {total}",
+    "chkStepRates": "Revisando la biblioteca: la frecuencia de muestreo de cada pista, {done} de {total}",
+    "chkStageOf": "{n} de {total} – ",
     "cantPlayHere": "No se puede reproducir en este dispositivo: los archivos {format} no suenan aquí (convertirlo hace que suene en todas partes)",
     "chkStepFilesNamed": "Revisando la biblioteca: archivos guardados {done} de {total}: {name}",
     "chkStepTrack": "Revisando la biblioteca: volviendo a mirar {done} de {total}: {name}, {task}",
@@ -11819,7 +11826,10 @@ const STRINGS = {
     "chkFixed": "Pistes réparées : {fixed}. Toujours illisibles : {left}.",
     "chkNothing": "Rien n'avait besoin d'être réparé.",
     "chkNoWave": "Pistes qui se lisent mais n'ont toujours pas de forme d'onde : {n}.",
+    "chkIncomplete": "Pistes relues à qui il manque encore une donnée que leur fichier ne donne pas (durée, fréquence d'échantillonnage ou volume) : {n}.",
     "chkStepTypes": "Vérification de la bibliothèque : le type de fichier de chaque piste, {done} sur {total}",
+    "chkStepRates": "Vérification de la bibliothèque : la fréquence d'échantillonnage de chaque piste, {done} sur {total}",
+    "chkStageOf": "{n} sur {total} – ",
     "cantPlayHere": "Ne peut pas être lu sur cet appareil : les fichiers {format} ne se lisent pas ici (le convertir le rend lisible partout)",
     "chkStepFilesNamed": "Vérification de la bibliothèque : fichiers enregistrés {done} sur {total} : {name}",
     "chkStepTrack": "Vérification de la bibliothèque : nouvel examen {done} sur {total} : {name}, {task}",
@@ -14089,7 +14099,10 @@ const STRINGS = {
     "chkFixed": "Faixas corrigidas: {fixed}. Ainda não reproduzíveis: {left}.",
     "chkNothing": "Não havia nada a corrigir.",
     "chkNoWave": "Faixas que tocam mas continuam sem forma de onda: {n}.",
+    "chkIncomplete": "Faixas lidas de novo que ainda não têm um dado que o arquivo não dá (duração, taxa de amostragem ou volume): {n}.",
     "chkStepTypes": "Verificando a biblioteca: que tipo de arquivo é cada faixa, {done} de {total}",
+    "chkStepRates": "Verificando a biblioteca: a taxa de amostragem de cada faixa, {done} de {total}",
+    "chkStageOf": "{n} de {total} – ",
     "cantPlayHere": "Não pode ser reproduzida neste dispositivo: ficheiros {format} não tocam aqui (convertê-la faz com que toque em todo o lado)",
     "chkStepFilesNamed": "Verificando a biblioteca: arquivos guardados {done} de {total}: {name}",
     "chkStepTrack": "Verificando a biblioteca: olhando de novo {done} de {total}: {name}, {task}",
@@ -16359,7 +16372,10 @@ const STRINGS = {
     "chkFixed": "Behobene Titel: {fixed}. Weiterhin nicht abspielbar: {left}.",
     "chkNothing": "Es gab nichts zu beheben.",
     "chkNoWave": "Titel, die spielen, aber weiterhin keine Wellenform haben: {n}.",
+    "chkIncomplete": "Erneut gelesene Titel, denen noch eine Angabe fehlt, die ihre Datei nicht hergibt (Länge, Abtastrate oder Lautheit): {n}.",
     "chkStepTypes": "Bibliothek wird geprüft: welche Art Datei jeder Titel ist, {done} von {total}",
+    "chkStepRates": "Bibliothek wird geprüft: die Abtastrate jedes Titels, {done} von {total}",
+    "chkStageOf": "{n} von {total} – ",
     "cantPlayHere": "Kann auf diesem Gerät nicht abgespielt werden: {format}-Dateien spielen hier nicht (Umwandeln macht ihn überall abspielbar)",
     "chkStepFilesNamed": "Bibliothek wird geprüft: gespeicherte Dateien {done} von {total}: {name}",
     "chkStepTrack": "Bibliothek wird geprüft: erneuter Blick auf {done} von {total}: {name}, {task}",
@@ -18629,7 +18645,10 @@ const STRINGS = {
     "chkFixed": "已修复的曲目：{fixed}。仍无法播放：{left}。",
     "chkNothing": "没有需要修复的内容。",
     "chkNoWave": "可以播放但仍没有波形的曲目：{n}。",
+    "chkIncomplete": "重新读取后仍缺少文件未提供的信息（时长、采样率或响度）的曲目：{n}。",
     "chkStepTypes": "正在检查资料库：每首曲目是哪种文件，{done} / {total}",
+    "chkStepRates": "正在检查资料库：每首曲目的采样率，{done} / {total}",
+    "chkStageOf": "{n} / {total} – ",
     "cantPlayHere": "无法在此设备上播放：{format} 文件在这里无法播放（转换后到处都能播放）",
     "chkStepFilesNamed": "正在检查资料库：已存文件 {done} / {total}：{name}",
     "chkStepTrack": "正在检查资料库：重新查看 {done} / {total}：{name}，{task}",
@@ -20899,7 +20918,10 @@ const STRINGS = {
     "chkFixed": "Bài đã sửa: {fixed}. Vẫn chưa phát được: {left}.",
     "chkNothing": "Không có gì cần sửa.",
     "chkNoWave": "Số bài phát được nhưng vẫn chưa có dạng sóng: {n}.",
+    "chkIncomplete": "Số bài đã đọc lại nhưng vẫn thiếu một thông tin mà tệp không cho biết (độ dài, tần số lấy mẫu hoặc độ lớn): {n}.",
     "chkStepTypes": "Đang kiểm tra thư viện: mỗi bài là loại tệp gì, {done} trên {total}",
+    "chkStepRates": "Đang kiểm tra thư viện: tần số lấy mẫu của mỗi bài, {done} trên {total}",
+    "chkStageOf": "{n} trên {total} – ",
     "cantPlayHere": "Không phát được trên thiết bị này: tệp {format} không phát ở đây (chuyển đổi sẽ phát được ở mọi nơi)",
     "chkStepFilesNamed": "Đang kiểm tra thư viện: tệp đã lưu {done} trên {total}: {name}",
     "chkStepTrack": "Đang kiểm tra thư viện: xem lại {done} trên {total}: {name}, {task}",
@@ -23169,7 +23191,10 @@ const STRINGS = {
     "chkFixed": "Κομμάτια που διορθώθηκαν: {fixed}. Ακόμη δεν παίζουν: {left}.",
     "chkNothing": "Δεν χρειαζόταν διόρθωση τίποτα.",
     "chkNoWave": "Κομμάτια που παίζουν αλλά ακόμη δεν έχουν κυματομορφή: {n}.",
+    "chkIncomplete": "Κομμάτια που διαβάστηκαν ξανά και τους λείπει ακόμη ένα στοιχείο που δεν δίνει το αρχείο τους (διάρκεια, ρυθμός δειγματοληψίας ή ένταση): {n}.",
     "chkStepTypes": "Έλεγχος βιβλιοθήκης: τι είδους αρχείο είναι κάθε κομμάτι, {done} από {total}",
+    "chkStepRates": "Έλεγχος βιβλιοθήκης: ο ρυθμός δειγματοληψίας κάθε κομματιού, {done} από {total}",
+    "chkStageOf": "{n} από {total} – ",
     "cantPlayHere": "Δεν παίζει σε αυτή τη συσκευή: τα αρχεία {format} δεν παίζουν εδώ (η μετατροπή το κάνει να παίζει παντού)",
     "chkStepFilesNamed": "Έλεγχος βιβλιοθήκης: αποθηκευμένα αρχεία {done} από {total}: {name}",
     "chkStepTrack": "Έλεγχος βιβλιοθήκης: νέα ματιά σε {done} από {total}: {name}, {task}",
@@ -25439,7 +25464,10 @@ const STRINGS = {
     "chkFixed": "Tracce corrette: {fixed}. Ancora non riproducibili: {left}.",
     "chkNothing": "Non c'era niente da correggere.",
     "chkNoWave": "Tracce che si riproducono ma non hanno ancora la forma d'onda: {n}.",
+    "chkIncomplete": "Tracce rilette a cui manca ancora un dato che il loro file non dà (durata, frequenza di campionamento o volume): {n}.",
     "chkStepTypes": "Controllo della libreria: che tipo di file è ogni traccia, {done} di {total}",
+    "chkStepRates": "Controllo della libreria: la frequenza di campionamento di ogni traccia, {done} di {total}",
+    "chkStageOf": "{n} di {total} – ",
     "cantPlayHere": "Non si può riprodurre su questo dispositivo: i file {format} qui non suonano (convertirlo lo fa suonare ovunque)",
     "chkStepFilesNamed": "Controllo della libreria: file salvati {done} di {total}: {name}",
     "chkStepTrack": "Controllo della libreria: nuovo sguardo a {done} di {total}: {name}, {task}",
@@ -25762,8 +25790,15 @@ function openLibraryNotLoaded(){
   document.getElementById("notLoadedEmptyNo").addEventListener("click", ()=>{ document.getElementById("notLoadedEmptyAsk").style.display = "none"; document.getElementById("notLoadedMain").style.display = ""; });
   document.getElementById("notLoadedEmptyYes").addEventListener("click", ()=>{ try{ sessionStorage.setItem(LIBRARY_ACCEPT_EMPTY_KEY, LIBRARY_ID); }catch(err){} location.reload(); });
 }
-// Whatever else closes or replaces dialogs, this one comes back.
-setInterval(()=>{ if(libraryNotLoaded) openLibraryNotLoaded(); }, 1500);
+// Whatever else closes or replaces dialogs, this one comes back: looked at
+// every 1.5 s once the flag is set, and not before (2.9.036; the timing
+// audit's fix 12, finding 2.15: the look ran in every session, for a flag
+// set in almost none). The flag is set in one place (loadState) and only a
+// reload clears it, so the look, once started, never needs stopping.
+let libraryNotLoadedWatch = null;
+function libraryNotLoadedHold(){
+  if(!libraryNotLoadedWatch) libraryNotLoadedWatch = setInterval(()=>{ if(libraryNotLoaded) openLibraryNotLoaded(); }, 1500);
+}
 // Storage that doesn't answer at all: the page used to sit on an empty,
 // dark Playing screen. Said after 8 seconds; gone by itself if it answers.
 // "Up": 37 Player started here (see the watchdog at the top of the page,
@@ -25964,6 +25999,7 @@ async function loadState(){
   else if(await replaceWasCutOff()){ interruptedReplace = replaceWasCutOff.what; replacingMarked = true; await saveState(); return; }
   else if(await storageLooksUsedBefore()){
     libraryNotLoaded = true;
+    libraryNotLoadedHold();
     console.warn("The library came back empty, but this device had one: treated as not loaded");
     root.session = {};
     lastLibraryHash = libraryHashOf(root);
@@ -26705,6 +26741,7 @@ async function reloadLibraryFromStorage(){
   reconcilePlaybackAfterTreeChange();
   redrawSoon();
   updateBackupIndicator();
+  scansSoon(); // another window's tracks may need their loudness or waveform
 }
 const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(libScoped("37player-sync")) : null;
 const pendingSync = {library:false, settings:false};
@@ -36693,6 +36730,43 @@ async function readNativeAudioParams(blob){
     if(ascii(b, p + 1, 6) === "vorbis") return {sampleRate: new DataView(b.buffer).getUint32(p + 12, true), channels: b[p+11]};
     return null;
   }
+  // WebM / Matroska (2.9.041): the audio track's SamplingFrequency, a float
+  // (Opus is played back at 48 kHz whatever it says, as in Ogg). Until
+  // then a WebM had no sample rate, so Check library read it again at every
+  // run and called it fixed (kr37's M6, 10 Dec 2026).
+  if(fmt.kind === "webm"){
+    const L = await webmLayout(blob); if(!L) return null;
+    const tracks = await webmReadElement(blob, L, 0x1654AE6B); if(!tracks) return null;
+    const num = (b, e)=> ebmlReadUint(b.subarray(e.dataStart, e.end));
+    const flt = (b, e)=>{ const n = e.end - e.dataStart, dv = new DataView(b.buffer, b.byteOffset + e.dataStart, n); return n === 4 ? dv.getFloat32(0, false) : n === 8 ? dv.getFloat64(0, false) : 0; };
+    for(const te of ebmlChildren(tracks, 0, tracks.length).filter(k=> k.id === 0xAE)){ // TrackEntry
+      const kids = ebmlChildren(tracks, te.dataStart, te.end);
+      const type = kids.find(k=> k.id === 0x83), audio = kids.find(k=> k.id === 0xE1), codec = kids.find(k=> k.id === 0x86);
+      if(!audio || (type && num(tracks, type) !== 2)) continue;
+      const ak = ebmlChildren(tracks, audio.dataStart, audio.end);
+      const fq = ak.find(k=> k.id === 0xB5), ch = ak.find(k=> k.id === 0x9F);
+      const opus = codec && ascii(tracks, codec.dataStart, codec.end - codec.dataStart) === "A_OPUS";
+      const rate = opus ? 48000 : Math.round(fq ? flt(tracks, fq) : 8000); // 8000: Matroska's own default
+      return {sampleRate: rate || null, channels: ch ? num(tracks, ch) : 1};
+    }
+    return null;
+  }
+  // Plain AAC (ADTS, 2.9.041): the first frame's header, once the next one
+  // agrees.
+  if(fmt.kind === "aac"){
+    const head = await bytesAt(0, 10);
+    const start = ascii(head, 0, 3) === "ID3" ? id3TotalSize(head) : 0;
+    const b = await bytesAt(start, 65536);
+    const RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+    for(let i = 0; i + 7 <= b.length; i++){
+      if(b[i] !== 0xFF || (b[i+1] & 0xF6) !== 0xF0) continue;
+      const len = ((b[i+3] & 3) << 11) | (b[i+4] << 3) | (b[i+5] >> 5);
+      if(len < 7 || (i + len + 2 <= b.length && !(b[i+len] === 0xFF && (b[i+len+1] & 0xF6) === 0xF0))) continue;
+      const rate = RATES[(b[i+2] >> 2) & 15], ch = ((b[i+2] & 1) << 2) | (b[i+3] >> 6);
+      return rate ? {sampleRate: rate, channels: ch || null} : null;
+    }
+    return null;
+  }
   if(fmt.kind === "mp4"){
     const moovA = (await readAtomHeaders(blob, 0, blob.size)).find(a=> a.type === "moov");
     if(!moovA) return null;
@@ -38636,11 +38710,12 @@ let playingChannel = null, playingWindowId = uid(), playingSaid = false;
 function sayPlaying(){
   const now = playingHere();
   if(playingChannel && (now || playingSaid)) try{ playingChannel.postMessage({id: playingWindowId, playing: now}); }catch(err){}
+  if(playingSaid && !now) scansWake(); // stopped here: the background scans may go on
   playingSaid = now;
 }
 if("BroadcastChannel" in window){
   playingChannel = new BroadcastChannel("37player-playing");
-  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else playingElsewhere.delete(m.id); };
+  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else { playingElsewhere.delete(m.id); scansWake(); } };
   setInterval(sayPlaying, 4000);
   window.addEventListener("pagehide", ()=>{ try{ playingChannel.postMessage({id: playingWindowId, playing: false}); }catch(err){} });
 }
@@ -38760,43 +38835,44 @@ async function runStandardizeStepHere(){
 
 // Tracks added before 1.2.018 had the sound card's rate recorded instead of
 // their own (see readNativeAudioParams). This re-reads each file's header
-// once, a batch at a time, so the counts become true. It also gives back
-// the attempts used up by failures that were never the files' fault: a
-// browser with no AAC encoder, or that old false rate check.
-let nativeRateScanBusy = false, staleAttemptsCleared = false;
-async function rescanNativeSampleRates(){
-  if(nativeRateScanBusy || document.visibilityState!=="visible" || appMode==="playing" || anyWindowPlaying()) return;
-  nativeRateScanBusy = true;
-  try{
-    let changed = false;
-    if(!staleAttemptsCleared){
-      staleAttemptsCleared = true;
-      root.library.forEach(t=>{
-        if(t.standardizeLastError && /can't encode AAC|claimed AAC support|^Encoded output was/.test(t.standardizeLastError)){
-          t.standardizeAttempts = 0; delete t.standardizeLastError; changed = true;
-        }
-      });
+// once, so the counts become true. It also gives back the attempts used up
+// by failures that were never the files' fault: a browser with no AAC
+// encoder, or that old false rate check. Check library's step 8 since
+// 2.9.040 (kr37, 10 Dec: the old tracks' fixes belong there, "likely,
+// there is nobody in the world with that now"); before, the background
+// scans did it, 40 at a time. nativeRateChecked is kept on each device, so
+// a track received from a shared library is read once more here too.
+async function rescanNativeSampleRates(onStep, skip){
+  let changed = false;
+  root.library.forEach(t=>{
+    if(t.standardizeLastError && /can't encode AAC|claimed AAC support|^Encoded output was/.test(t.standardizeLastError)){
+      t.standardizeAttempts = 0; delete t.standardizeLastError; changed = true;
     }
-    const batch = root.library.filter(t=> !t.nativeRateChecked).slice(0, 40);
-    for(const t of batch){
-      try{
-        const rec = await idbGet("audio", t.id);
-        const n = rec && rec.blob ? await readNativeAudioParams(rec.blob) : null;
-        if(n && n.sampleRate) t.sampleRate = n.sampleRate;
-        if(n && n.channels && t.channels==null) t.channels = n.channels;
-      }catch(err){}
-      t.nativeRateChecked = 1; changed = true;
-    }
-    if(changed) await saveState();
-  }finally{ nativeRateScanBusy = false; }
+  });
+  const ids = root.library.filter(t=> !t.nativeRateChecked && !skip(t)).map(t=> t.id);
+  for(let i = 0; i < ids.length; i++){
+    if(onStep) onStep(i, ids.length);
+    const t = findLibraryTrack(ids[i]); // (looked up again: a sync may have replaced the library meanwhile)
+    if(!t) continue;
+    try{
+      // Only the header is read: in the desktop app the recording comes as
+      // where it lies (a browser's own stored files are read only as far as
+      // asked anyway), so a folder library's files aren't read whole.
+      const rec = IN_DESKTOP_APP ? await libStore.get("audio", t.id, {whereItLies: true}) : await idbGet("audio", t.id);
+      const n = rec && rec.blob ? await readNativeAudioParams(rec.blob) : null;
+      if(n && n.sampleRate) t.sampleRate = n.sampleRate;
+      if(n && n.channels && t.channels==null) t.channels = n.channels;
+    }catch(err){}
+    t.nativeRateChecked = 1; changed = true;
+  }
+  return changed;
 }
-setInterval(rescanNativeSampleRates, 3000);
 
 
 // Tracks imported before loudness was measured are measured once, one at a
-// time in the background — only while nothing is playing and the app isn't
-// on 'Playing', since each needs a full decode. A file that can't be decoded
-// is marked so it isn't tried again.
+// time in the background (scansRun, below) — only while nothing is playing
+// (on Playing too since 2.9.039), since each needs a full decode. A file
+// that can't be decoded is marked so it isn't tried again.
 let loudnessBusy = false, loudnessUnsaved = 0;
 async function measureTrackLoudness(track){
   const rec = await idbGet("audio", track.id);
@@ -38888,8 +38964,10 @@ async function repairStandInPeaks(track){
   }catch(err){ console.warn("Waveform repair failed:", err); }
   if(isStandInPeaks(track.peaks)) track.peaksTried = APP_VERSION;
 }
+// One track each time the background scans run; true if it found one (there
+// may be more), false once none is left.
 async function measureMissingLoudness(){
-  if(loudnessBusy || document.visibilityState !== "visible" || appMode === "playing" || anyWindowPlaying() || standardizeRunning) return;
+  if(loudnessBusy) return true; // Duplicates is measuring: next time
   // Also tried once more: a track whose analysis failed, leaving a flat
   // stand-in waveform (long recordings did, before they were analyzed a
   // piece at a time).
@@ -38900,18 +38978,19 @@ async function measureMissingLoudness(){
   const track = root.library.find(t=> t.duration > 0 && t.analysisCrashed !== APP_VERSION && (!t.loudness || (t.loudness.failed && isStandInPeaks(t.peaks) &&
     (t.loudness.tooLong ? budgetMB > t.loudness.tooLong : !t.loudness.retried))));
   if(!track){
-    // Waveforms aren't shared (each device makes its own), so a track whose
-    // loudness arrived from another device can still have the flat stand-in
-    // here: make its waveform, once.
+    // A track can still have the flat stand-in here: its waveform never
+    // reached the shared library (since 1.3.040 they're sent), or this
+    // device couldn't make it before. Asked of the shared library first,
+    // else made here, once (repairStandInPeaks).
     const pk = root.library.find(t=> t.duration > 0 && isStandInPeaks(t.peaks) && !t.peaksTried && t.analysisCrashed !== APP_VERSION && !(typeof sharedPending !== "undefined" && sharedPending && sharedPending.audio[t.id] !== undefined));
     if(pk){
       loudnessBusy = true;
       try{ await guardedAnalysis(pk, ()=> repairStandInPeaks(pk)); await saveState(); }
       finally{ loudnessBusy = false; }
-      return;
+      return true;
     }
     if(loudnessUnsaved){ loudnessUnsaved = 0; await saveState(); }
-    return;
+    return false;
   }
   loudnessBusy = true;
   try{
@@ -38920,8 +38999,65 @@ async function measureMissingLoudness(){
     if(retry && track.loudness && track.loudness.failed) track.loudness.retried = 1;
     if(retry || ++loudnessUnsaved >= 20){ loudnessUnsaved = 0; await saveState(); }
   }finally{ loudnessBusy = false; }
+  return true;
 }
-setInterval(measureMissingLoudness, 2500);
+/* The background scans: the loudness and waveforms made for tracks
+   without them (measureMissingLoudness). (Until 2.9.040 they also read old
+   tracks' sample rates again: Check library does that now.) Their work appears
+   only when a recording arrives, is converted or is replaced, so they run
+   then, and once after the start, never on a clock (2.9.038; the timing
+   audit's fix 12, finding 2.15: they ran every 2.5 and 3 s in every
+   session, for work that's almost never there).
+   - scansSoon(): there may be work. Called when a recording is written
+     (idbPut's "audio", which also covers what's received, converted,
+     replaced, brought back or split), when a shared library's recording
+     is found on this device instead (sharedLinkKeptRecordings), when
+     another window's change is taken in (reloadLibraryFromStorage), and at
+     the start.
+   - While there's work, a run every SCANS_PACE_MS, one step each (one
+     track's loudness or waveform), as before.
+     Nothing left: it stops until the next scansSoon().
+   - Only while it's free (scansFree): on screen, nothing playing in any
+     window (a silence under way counts as playing; a stop doesn't),
+     Standardize not running. On Playing too, since 2.9.039 (kr37, 10 Dec:
+     the work comes from a change someone made, most likely for the event
+     at hand, and a few moments' scratchiness if Play is pressed during a
+     decode is worth it; a temple's iPad may rarely leave Playing). Off
+     screen it waits with no timer at all; the window coming on screen
+     wakes it (scansWake). Held by something playing, it's woken when this
+     window or another says it has stopped (sayPlaying, the channel), and
+     looks again every SCANS_WAIT_MS in case neither says so (a browser
+     with no BroadcastChannel; fix 13's "when it's free" can take that
+     over). */
+const SCANS_PACE_MS = 2500, SCANS_WAIT_MS = 30000;
+const scans = {wanted: false, running: false, timer: null, due: 0};
+function scansFree(){ return document.visibilityState === "visible" && !anyWindowPlaying() && !standardizeRunning; }
+function scansAt(ms){
+  const due = Date.now() + ms;
+  if(scans.timer && scans.due <= due) return;
+  clearTimeout(scans.timer);
+  scans.due = due;
+  scans.timer = setTimeout(scansRun, ms);
+}
+function scansSoon(){
+  scans.wanted = true;
+  if(!scans.running) scansAt(SCANS_PACE_MS);
+}
+function scansWake(){ if(scans.wanted && !scans.running && scansFree()) scansAt(SCANS_PACE_MS); }
+async function scansRun(){
+  scans.timer = null;
+  if(scans.running || !scans.wanted) return;
+  if(!scansFree()){ if(!document.hidden) scansAt(SCANS_WAIT_MS); return; }
+  scans.running = true; scans.wanted = false;
+  let more = false;
+  try{
+    more = await measureMissingLoudness();
+  }catch(err){ console.warn("The background scans:", err); }
+  finally{ scans.running = false; }
+  if(more) scans.wanted = true;
+  if(scans.wanted) scansAt(SCANS_PACE_MS);
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) scansWake(); });
 function fmtLufs(v){ return (v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1); }
 function fmtDb(v){ return (v > 0 ? "+" : v < 0 ? "\u2212" : "") + (Math.round(Math.abs(v) * 10) / 10) + " dB"; }
 
@@ -39116,7 +39252,12 @@ function ensureLevelCtx(){
 // 1.2 GB WAV left it silent: the time went on, nothing came out, until the
 // next track's play started it again. WebKit can also put a context in
 // "interrupted", which the handler above didn't answer. So while such a
-// track plays, the context is checked every second and started again.
+// track plays, the context is checked every second and started again
+// (levelWatchTick). The watch runs only then: started when a player hooked
+// into the engine starts playing (levelWatchArm, from its "play"), and
+// stopping itself at the first look that finds none playing (2.9.037; the
+// timing audit's fix 12, finding 2.15: it ran every second in every
+// session, and since 2.7.040 MP3s don't go through Web Audio).
 function levelRoutedPlaying(){ return [audioEl, ...levelPreviewEls()].some(el=> el && levelGains.has(el) && !el.paused); }
 /* An audio interruption: a call, Siri, an alarm (2.7.012;
    desktop/AUDIT-boundaries.md 2.2, the audit's fix 16, O). WebKit puts the
@@ -39173,14 +39314,17 @@ function levelInterruptionEnded(){
   togglePlay();
   setTimeout(()=>{ if(!levelPlayingMain() && currentItemId === s.item) playLog("it couldn't carry on by itself: paused, its place kept (play resumes it)"); }, 1500);
 }
-let levelWatchSaid = false;
-setInterval(()=>{
-  if(!levelCtx || levelCtx.state === "running" || levelCtx.state === "closed"){ levelWatchSaid = false; return; }
+let levelWatchSaid = false, levelWatchTimer = null;
+function levelWatchArm(){ if(!levelWatchTimer && levelRoutedPlaying()) levelWatchTimer = setInterval(levelWatchTick, 1000); }
+function levelWatchTick(){
+  const fine = !levelCtx || levelCtx.state === "running" || levelCtx.state === "closed";
+  if(fine) levelWatchSaid = false;
+  if(!levelRoutedPlaying()){ clearInterval(levelWatchTimer); levelWatchTimer = null; return; }
+  if(fine) return;
   if(levelCtx.state === "interrupted"){ levelInterruptionBegan(); return; }
-  if(!levelRoutedPlaying()) return;
   if(!levelWatchSaid){ levelWatchSaid = true; playLog("Web Audio was " + levelCtx.state + " while a track played: started again"); }
   levelCtx.resume().catch(()=>{});
-}, 1000);
+}
 // The engine starts at a click or key press, and a player already holding
 // a track that needs turning up is hooked in there and then (2.6.005), not
 // only when its next track loads. kr37's Mac mini, 20 Nov 2026: after a
@@ -39517,7 +39661,8 @@ function applyLevel(el, trackId, atStart, gesture){
       // nothing near it said which).
       if(el === audioEl){ const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase(); playLog("player now turns tracks up through Web Audio (until reloaded), for “" + (tr.name || "?") + "”" + (ext === "MP3" ? " (an MP3 too big for a copy)" : ext ? " (" + ext + ", not an MP3)" : "")); }
       if(desktopFilesHttp() || window.__clockLeadTest) holdClockForSound(el);
-      el.addEventListener("play", ()=>{ if(levelCtx.state !== "running") levelCtx.resume().catch(()=>{}); });
+      el.addEventListener("play", ()=>{ if(levelCtx.state !== "running") levelCtx.resume().catch(()=>{}); levelWatchArm(); });
+      levelWatchArm(); // hooked in while it plays
     }catch(err){ console.warn("Couldn't route through Web Audio:", err); gain = null; }
   }
   if(gain){
@@ -42710,28 +42855,23 @@ audioEl.addEventListener("pause", ()=>{
 });
 audioEl.addEventListener("playing", ()=>{ if(playBridge) setTimeout(()=>{ if(!audioEl.paused) endPlayBridge("next track playing"); }, 1000); });
 
-/* The record of slow presses and a busy page (2.8.029; the timing audit's
-   fix 3, finding 2.9). The desktop app's shell notes when its window didn't
-   respond; a browser has nothing of the kind, so an iPad's or a phone's
-   report couldn't show that Play was pressed and took 20 seconds, or that
-   the page was busy. Two lines for the playback log, written only when
-   something was slow, so an ordinary day adds nothing:
-   - A press of Play, Pause, Next, Previous or a row (pressTimed): from the
-     press itself (the event's own time, so a page too busy to see it is
-     counted) until it takes effect: the player playing, or pausing, the
-     next item queued, or a dialog saying why not. Over PRESS_SLOW_MS, a
-     line: how long, how long before 37 Player saw it, and what was under
-     way (pageBusyWhat). One not done in PRESS_GIVE_UP_MS is logged as such
-     and dropped; a second press ends the first.
-   - The busy watch (busyWatchTick): once a second while the window is on
-     screen, a timer that notes how late it ran. Over BUSY_LATE_MS late, the
-     page's thread was held that long; a line says so, with what was under
-     way, at most one a minute (the others counted into it, the longest
-     named). Over BUSY_IGNORE_MS late is the computer asleep, not counted.
-   Neither changes what happens; they're there to bring numbers from kr37's
-   devices (WebKit) before the audit's careful fixes 9 and 10. */
+/* The record of slow presses (2.8.029; the timing audit's fix 3, finding
+   2.9). The desktop app's shell notes when its window didn't respond; a
+   browser has nothing of the kind, so an iPad's or a phone's report couldn't
+   show that Play was pressed and took 20 seconds. A line for the playback
+   log, written only when a press was slow, so an ordinary day adds nothing:
+   a press of Play, Pause, Next, Previous or a row (pressTimed), from the
+   press itself (the event's own time, so a page too busy to see it is
+   counted) until it takes effect: the player playing, or pausing, the next
+   item queued, or a dialog saying why not. Over PRESS_SLOW_MS, a line: how
+   long, how long before 37 Player saw it, and what was under way
+   (pageBusyWhat). One not done in PRESS_GIVE_UP_MS is logged as such and
+   dropped; a second press ends the first. It costs nothing until a press.
+   Fix 3 also had a busy watch, a timer once a second that logged how late
+   it ran: taken out in 2.9.035 (kr37, 8 Dec, with fix 12). Its numbers for
+   fixes 9 and 10 were in, and since then its lines were mostly a Mac window
+   behind another app (macOS slowing its timers) or a phone dozing. */
 const PRESS_SLOW_MS = 1000, PRESS_GIVE_UP_MS = 30000;
-const BUSY_WATCH_MS = 1000, BUSY_LATE_MS = 1000, BUSY_IGNORE_MS = 120000, BUSY_LOG_EVERY_MS = 60000;
 let pressTiming = null;
 // What's under way, in a few words, for the log.
 function pageBusyWhat(){
@@ -42793,29 +42933,6 @@ function pressTimingEnd(how){
 }
 audioEl.addEventListener("playing", ()=>{ if(pressTiming && pressTiming.until === "playing") pressTimingEnd("playing"); });
 audioEl.addEventListener("pause", ()=>{ if(pressTiming && pressTiming.until === "paused") pressTimingEnd("paused"); });
-const busyWatch = {timer: null, due: 0, at: 0, n: 0, worst: 0, worstWhat: ""};
-function busyWatchArm(){
-  clearTimeout(busyWatch.timer); busyWatch.timer = null;
-  if(document.hidden) return;
-  busyWatch.due = performance.now() + BUSY_WATCH_MS;
-  busyWatch.timer = setTimeout(busyWatchTick, BUSY_WATCH_MS);
-}
-function busyWatchTick(){
-  busyWatch.timer = null;
-  const late = performance.now() - busyWatch.due;
-  if(late > BUSY_LATE_MS && late < BUSY_IGNORE_MS){
-    busyWatch.n++;
-    if(late > busyWatch.worst){ busyWatch.worst = late; busyWatch.worstWhat = pageBusyWhat(); }
-  }
-  if(busyWatch.n && Date.now() - busyWatch.at > BUSY_LOG_EVERY_MS){
-    playLog("the page was busy for " + (busyWatch.worst / 1000).toFixed(1) + " s (a once-a-second watch ran that late; under way: " + busyWatch.worstWhat + ")"
-      + (busyWatch.n > 1 ? "; " + busyWatch.n + " times over " + (BUSY_LATE_MS / 1000) + " s since the last line" : ""));
-    busyWatch.at = Date.now(); busyWatch.n = 0; busyWatch.worst = 0; busyWatch.worstWhat = "";
-  }
-  busyWatchArm();
-}
-document.addEventListener("visibilitychange", busyWatchArm);
-busyWatchArm();
 function updateMediaSessionPosition(){
   if("mediaSession" in navigator && audioEl.duration && isFinite(audioEl.duration)){
     try{ navigator.mediaSession.setPositionState({ duration:audioEl.duration, playbackRate:audioEl.playbackRate||1, position:Math.min(audioEl.duration, audioEl.currentTime) }); }catch(e){}
@@ -43169,6 +43286,7 @@ function applyAppMode(){
   else { renderRail(); renderPlayer(); }
   resetEditInactivityTimer();
   if(editMode) maybeDailyPrompt();
+  scansWake(); // a tab changed: the background scans may go on
 }
 // Once the PIN is entered it stays unlocked for 21 minutes, so going back
 // and forth between tabs doesn't mean re-typing it each time. The idle
@@ -44366,7 +44484,7 @@ function zeroLengthTracks(){ return root.library.filter(tr=> !(tr.duration > 0) 
 // devices that can't play it still say so.
 // onStep(done, total) reports progress. Returns {fixed, left, noFile}.
 async function recheckStoredAudio(ids, onStep){
-  let fixed = 0, left = 0, noFile = 0, noWave = 0, done = 0;
+  let fixed = 0, left = 0, noFile = 0, noWave = 0, incomplete = 0, done = 0;
   const noWaveList = []; // {id, kind, label, why}: which, and why, for the summary
   for(const id of ids){
     const tr = findLibraryTrack(id);
@@ -44414,6 +44532,9 @@ async function recheckStoredAudio(ids, onStep){
       else {
         delete tr.needsConvert;
         if(isStandInPeaks(tr.peaks)){ noWave++; noWaveList.push(await whyNoWaveform(blob, a)); noWaveList[noWaveList.length - 1].id = id; }
+        // Fixed only if what it was looked at for is there now (2.9.041: a
+        // WebM with no sample rate was "fixed" at every run).
+        else if(!(tr.duration > 0) || !tr.loudness || !tr.sampleRate) incomplete++;
         else fixed++;
       }
       if(convertedFromAiff) setTimeout(()=> rewriteFileTagsIfPossible(id), 0);
@@ -44425,7 +44546,7 @@ async function recheckStoredAudio(ids, onStep){
   }
   if(onStep) onStep(ids.length, ids.length, "", "chkTaskSaving");
   await saveState();
-  return {fixed, left, noFile, noWave, noWaveList};
+  return {fixed, left, noFile, noWave, noWaveList, incomplete};
 }
 // For Check library's summary: what kind of file a track without a
 // waveform is, and why it couldn't be drawn, so the format can be named.
@@ -44463,7 +44584,14 @@ async function whyNoWaveform(blob, a){
 //   7. a track marked with artwork whose picture isn't here and isn't in
 //      the shared library has it read from its recording, if its artwork
 //      was never changed since its import (2.8.027).
-// Add new checks at the end. Progress in the status bar, with Stop. The
+//   8. tracks whose sample rate hasn't been read from their own files on
+//      this device have it read (rescanNativeSampleRates; tracks added
+//      before 1.2.018 had the sound card's), and conversion attempts used
+//      up by an old browser's missing AAC encoder are given back (2.9.040;
+//      a background scan until then).
+// Add new checks at the end, and count them in STAGES: the status starts
+// with which stage is under way, "3 of 8 – " (2.9.042). Progress in the
+// status bar, with Stop. The
 // status names every stage, and the track and what's being done to it
 // (2.7.013; the audit's fix 22): "looking again at 3 of 40: Long Life
 // Prayer, reading its sound", and "saving…" between steps, where one long
@@ -44474,17 +44602,22 @@ async function checkLibrary(){
   checkLibraryRunning = true;
   let stopped = false;
   const stop = ()=>{ stopped = true; };
-  const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress(text, stop); };
+  // Which of the stages below is under way, at the very left of the status
+  // (2.9.042, kr37: "1 of 8 - ").
+  const STAGES = 8; let stage = 0;
+  const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0};
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
-    step(t("chkStepDates"));
+    stage = 1; step(t("chkStepDates"));
     const now = Date.now();
     root.library.forEach(tr=>{ if(!tr.addedAt){ tr.addedAt = now; out.dated++; } });
     if(out.dated) await saving();
+    stage = 2;
     const damaged = await checkStoredFiles((i, n, name)=> step(t(name ? "chkStepFilesNamed" : "chkStepFiles", {done: i + 1, total: n, name})));
     out.damaged = damaged.length;
+    stage = 3;
     const look = root.library.filter(tr=> !damagedAudio.ids.has(tr.id) && !(typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)) &&
       (!(tr.duration > 0) || !tr.loudness || !tr.sampleRate || tr.needsConvert ||
        // the flat stand-in waveform too (a file that plays but couldn't be
@@ -44492,9 +44625,10 @@ async function checkLibrary(){
        (isStandInPeaks(tr.peaks) && tr.analysisCrashed !== APP_VERSION))).map(tr=> tr.id);
     if(look.length){
       const r = await recheckStoredAudio(look, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})));
-      out.fixed = r.fixed; out.left = r.left; out.noWave = r.noWave; out.noWaveList = r.noWaveList;
+      out.fixed = r.fixed; out.left = r.left; out.noWave = r.noWave; out.noWaveList = r.noWaveList; out.incomplete = r.incomplete;
     }
     const kindOf = e=> EXT_AUDIO_KIND[e] || e;
+    stage = 4;
     const unkinded = root.library.filter(tr=> !tr.fileType && !damagedAudio.ids.has(tr.id) && !(typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)));
     for(let i = 0; i < unkinded.length; i++){
       step(t("chkStepTypes", {done: i + 1, total: unkinded.length}));
@@ -44506,12 +44640,13 @@ async function checkLibrary(){
     }
     if(out.typed) await saving();
     // 5. What this device can play, tried again; the tracks it can't, counted.
-    step(t("chkStepPlayable"));
+    stage = 5; step(t("chkStepPlayable"));
     await checkPlayableHere(true);
     const kinds = new Set();
     for(const tr of root.library){ const k = trackKindCantPlayHere(tr); if(k && !tr.needsConvert){ out.cantHere++; out.cantHereIds.push(tr.id); kinds.add(playableKindLabel(k)); } }
     out.cantHereKinds = [...kinds];
     // 6. The recorded sizes.
+    stage = 6;
     const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}};
     const sizeIds = root.library.filter(tr=> pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)).map(tr=> tr.id);
     for(let i = 0; i < sizeIds.length; i++){
@@ -44535,6 +44670,7 @@ async function checkLibrary(){
     // since its import (version 0) is taken; a changed one is counted, as
     // its recording may hold the older picture. The picture saved here gets
     // a new version (idbPut), so a shared library sends it to every device.
+    stage = 7;
     const artHere = new Set(await libStore.keys("artwork").catch(()=> []));
     const audHere = new Set(await storedAudioIds().catch(()=> []));
     let sharedArt = null;
@@ -44558,6 +44694,11 @@ async function checkLibrary(){
       if(out.artFound % 25 === 0) await saving();
     }
     if(out.artFound) await saving();
+    // 8. Old tracks' sample rates, read again from their files (2.9.040; it
+    // was a background scan from 1.2.018 until then).
+    stage = 8;
+    if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
+      tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
     await idbPut("state", {key: "checkLibrary", value: {at: Date.now(), version: 1}}).catch(()=>{});
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
@@ -44573,6 +44714,7 @@ async function checkLibrary(){
   if(out.damaged) lines.push(t("chkDamaged", {n: out.damaged}));
   if(out.fixed || out.left) lines.push(t("chkFixed", {fixed: out.fixed, left: out.left}));
   if(out.noWave) lines.push(t("chkNoWave", {n: out.noWave}));
+  if(out.incomplete) lines.push(t("chkIncomplete", {n: out.incomplete}));
   if(out.mistyped) lines.push(t("chkMistyped", {n: out.mistyped}));
   if(out.cantHere) lines.push(t("chkCantPlayHere", {n: out.cantHere, kinds: out.cantHereKinds.join(", ")}));
   if(out.sized) lines.push(t("chkSized", {n: out.sized}));
@@ -55019,6 +55161,7 @@ async function sharedLinkKeptRecordings(pending){
     }
   }
   if(nAudio || nArt){
+    if(nAudio) scansSoon(); // recordings here now: their waveforms, if missing
     sharedLog((nAudio ? nAudio + " recording" + (nAudio === 1 ? "" : "s") : "") + (nAudio && nArt ? " and " : "") + (nArt ? nArt + " artwork" : "") + " already on this device: used again, not downloaded (" + ((Date.now() - t0) / 1000).toFixed(1) + " s)");
     if(typeof sharedFindAbsentAudio === "function") await sharedFindAbsentAudio();
     refreshCurrentView();
@@ -59615,6 +59758,7 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   { const sec = v=> (v / 1000).toFixed(1); playLog("started: the page ran " + sec(startAt.began) + " s after it began to load, the library's storage opened at " + sec(startAt.open) + " s, the library was read at " + sec(startAt.read) + " s (" + root.library.length + " tracks" + (libStore.wavesReadMs != null ? ", " + sec(libStore.wavesReadMs) + " s of it the waveforms" : "") + "), the screen drawn at " + sec(performance.now()) + " s"); }
   logPlayableFormats();
   if(libraryNotLoaded){ openLibraryNotLoaded(); checkForAppUpdate(); return; } // nothing else: no welcome, no files opened with it, no syncing
+  scansSoon(); // the background scans, once after the start
   if(libraryUnreadable) openLibraryRecovery();
   else if(recoveredFromSpareAt) showSpareRecoveryNotice();
   else if(driveSignInResult) driveHandleSignIn(driveSignInResult);
