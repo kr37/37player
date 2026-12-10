@@ -8,19 +8,21 @@
 // With no file it prints wishfulfilling-sheet.html, beside this script: a
 // 26-row playlist with two stops and a silence, as kr37 printed it on
 // 9 Dec (24 pt largest, rows numbered, no albums or waveforms, Letter).
-// Settings, if wanted: ZOOM=1.3 (the app's Size; 1, 1.15, 1.3 or 1.45),
+// Settings, if wanted: ZOOMS=1,1.15,1.3,1.45 (the app's Sizes to try),
 // PAPER=letter or a4, SIZE=24 (the largest text size), MARGIN=0 (the print
 // panel's own margins, in points, around the sheet's).
 //
-// What it does, for each way of printing below: lays the sheet out in a
-// WebKit view as wide as the paper leaves (the dialog's preview), fits
-// each playlist as Fit does (printFitSizesIn in 37-player.html, same
-// numbers), then sets the view's zoom to the app's and prints to a PDF in
-// /tmp, as the app's print panel would with Save as PDF. Then it reads the
-// PDF back: pages, and where the printing sits on the first page.
-//   as 2.9.026: Fit to 95% of the height, the print view not zoomed.
-//   zoom only:  95%, the print view zoomed by 1.25 over the window's zoom.
-//   as 2.9.027: 92%, zoomed (what the app does now).
+// What it does, for each Size: lays the sheet out in a WebKit view as wide
+// as the paper leaves (the dialog's preview), fits it as Fit does (95%;
+// printFitSizesIn in 37-player.html, same numbers), sets the view's zoom
+// to the Size and prints to a PDF in /tmp, as the app's print panel would
+// with Save as PDF. Then it reads the PDF back: pages, where the printing
+// sits on page 1, and the scale it printed at (the first title, its
+// width in the PDF against its width in the layout). Then the
+// same again with the print view zoomed by 1 over that scale.
+// 2.9.026 and 2.9.027 on kr37's Mac (9 Dec): at 100% it printed at about
+// 1.067 (4/3 × 0.8: a CSS pixel printed as a point, then shrunk by 1.25),
+// at 130% about 4.6% more.
 // Send kr37's session the lines it prints (and the PDFs, if asked).
 import Cocoa
 import WebKit
@@ -32,7 +34,6 @@ let scriptDir = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathC
 let input = CommandLine.arguments.count > 1
   ? URL(fileURLWithPath: CommandLine.arguments[1])
   : scriptDir.appendingPathComponent("wishfulfilling-sheet.html")
-let appZoom = Double(env["ZOOM"] ?? "") ?? 1.3
 let paper = (env["PAPER"] ?? "letter").lowercased() == "a4" ? "a4" : "letter"
 let largest = Double(env["SIZE"] ?? "") ?? 24
 let panelMargin = Double(env["MARGIN"] ?? "") ?? 0
@@ -44,12 +45,17 @@ let boxW = floor((paperMM.w - 28) * pxPerMM), boxH = floor((paperMM.h - 30) * px
 let minFit = 7.0
 let webkitShrink = 1.25
 
-struct Way { let name: String; let slack: Double; let printZoom: Double }
-let ways = [
-  Way(name: "as 2.9.026", slack: 0.95, printZoom: 1),
-  Way(name: "zoom only ", slack: 0.95, printZoom: webkitShrink / appZoom),
-  Way(name: "as 2.9.027", slack: 0.92, printZoom: webkitShrink / appZoom),
-]
+// For each of the app's Sizes: print as 2.9.026 did (the print view not
+// zoomed), measure the scale the sheet printed at (a word's width in the
+// PDF against its width in the layout), then print again with the print
+// view zoomed by 1 over that scale, which should come out at the layout's
+// own size, on one page (2.9.028).
+let zooms: [Double] = (env["ZOOMS"] ?? "1,1.15,1.3,1.45").split(separator: ",").compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+struct Way { let name: String; let zoom: Double; var printZoom: Double? }
+var ways: [Way] = zooms.flatMap { z in [Way(name: "Size \(Int(z * 100))%, not corrected", zoom: z, printZoom: 1),
+                                        Way(name: "Size \(Int(z * 100))%, corrected    ", zoom: z, printZoom: nil)] }
+let slack = 0.95
+var measuredScale: [Double: Double] = [:]
 
 // A plain top-level let (a global), which the class below can use; a
 // guard-let here would be local to the script's top level.
@@ -57,7 +63,7 @@ let html: String = {
   guard let text = try? String(contentsOf: input, encoding: .utf8) else { print("Can't read \(input.path)"); exit(1) }
   return text
 }()
-print("Sheet: \(input.lastPathComponent); paper \(paper), the app's zoom \(appZoom), largest size \(largest) pt, panel margins \(panelMargin) pt")
+print("Sheet: \(input.lastPathComponent); paper \(paper), Sizes \(zooms), largest size \(largest) pt, panel margins \(panelMargin) pt")
 
 // Fit, as printFitSizesIn: each sheet's --fs searched down from the largest
 // size until its height fits target px.
@@ -75,10 +81,14 @@ func fitScript(target: Double) -> String {
         else { for(let i = 0; i < 10; i++){ const mid = (lo + hi) / 2; if(at(mid) <= target) lo = mid; else hi = mid; } fs = Math.floor(lo * 4) / 4; }
         at(fs);
       }
-      out.push(fs + ' pt, ' + Math.round(sec.getBoundingClientRect().height) + ' of ' + Math.round(\(boxH)) + ' px');
+      out.push(fs + ' pt');
     });
     document.documentElement.style.overflow = '';
-    return out.join('; ');
+    // The first title (one line), its width in the layout (CSS px).
+    const txt = document.querySelector('td.title .txt'), node = txt && txt.firstChild;
+    let w = 0, word = '';
+    if(node && node.nodeType === 3){ word = node.textContent.trim(); const r = document.createRange(); const at = node.textContent.indexOf(word); r.setStart(node, at); r.setEnd(node, at + word.length); w = r.getBoundingClientRect().width; }
+    return out.join('; ') + '|' + word + '|' + w;
   })()
   """
 }
@@ -89,11 +99,17 @@ final class Runner: NSObject, WKNavigationDelegate {
   var web: WKWebView!
   var index = 0
   var fitted = ""
+  var word = ""
+  var wordPx = 0.0
 
   func start(){ next() }
 
   func next(){
-    guard index < ways.count else { print("Done. The PDFs are in /tmp (37player-print-*.pdf)."); exit(0) }
+    guard index < ways.count else {
+      print("Done. The PDFs are in /tmp (37player-print-*.pdf).")
+      print("Scale printed at, not corrected: " + zooms.map { "\(Int($0 * 100))% \(String(format: "%.4f", measuredScale[$0] ?? 0))" }.joined(separator: ", "))
+      exit(0)
+    }
     web = WKWebView(frame: NSRect(x: 0, y: 0, width: boxW, height: boxH), configuration: WKWebViewConfiguration())
     web.navigationDelegate = self
     window.contentView = web
@@ -103,19 +119,23 @@ final class Runner: NSObject, WKNavigationDelegate {
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!){
     let way = ways[index]
-    webView.evaluateJavaScript(fitScript(target: boxH * way.slack)) { result, error in
-      self.fitted = (result as? String) ?? "fit failed: \(String(describing: error))"
-      // The print view's zoom, as printSheetsInWindow sets it on its host.
-      let css = "@media print { body { zoom: \(way.printZoom); } }"
+    webView.evaluateJavaScript(fitScript(target: boxH * slack)) { result, error in
+      let parts = ((result as? String) ?? "fit failed: \(String(describing: error))||0").components(separatedBy: "|")
+      self.fitted = parts[0]; self.word = parts.count > 1 ? parts[1] : ""; self.wordPx = parts.count > 2 ? (Double(parts[2]) ?? 0) : 0
+      // The print view's zoom, as printSheetsInWindow sets it on its host:
+      // 1, or 1 over the scale this Size printed at (measured just before).
+      let printZoom = way.printZoom ?? (1 / (measuredScale[way.zoom] ?? 1))
+      ways[self.index].printZoom = printZoom
+      let css = "@media print { body { zoom: \(printZoom); } }"
       webView.evaluateJavaScript("(function(){ const s = document.createElement('style'); s.textContent = '\(css)'; document.head.appendChild(s); })()") { _, _ in
-        if #available(macOS 11.0, *) { webView.pageZoom = CGFloat(appZoom) }
+        if #available(macOS 11.0, *) { webView.pageZoom = CGFloat(way.zoom) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){ self.printNow(way) }
       }
     }
   }
 
   func printNow(_ way: Way){
-    let out = URL(fileURLWithPath: "/tmp/37player-print-\(index + 1)-\(way.name.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "-")).pdf")
+    let out = URL(fileURLWithPath: "/tmp/37player-print-\(index + 1)-size\(Int(way.zoom * 100))-\(way.printZoom == 1 ? "as-before" : "corrected").pdf")
     try? FileManager.default.removeItem(at: out)
     let info = NSPrintInfo.shared.copy() as! NSPrintInfo
     info.paperSize = paper == "a4" ? NSSize(width: 595.28, height: 841.89) : NSSize(width: 612, height: 792)
@@ -135,9 +155,16 @@ final class Runner: NSObject, WKNavigationDelegate {
   @objc func printed(_ op: NSPrintOperation, success: Bool, contextInfo: UnsafeMutableRawPointer?){
     let way = ways[index]
     let out = contextInfo.map { Unmanaged<NSURL>.fromOpaque($0).takeRetainedValue() as URL }
-    var line = "\(way.name): fitted \(fitted) -> "
+    var line = "\(way.name) (print zoom \(String(format: "%.4f", way.printZoom ?? 0))): fitted \(fitted) -> "
     if success, let out = out, let doc = PDFDocument(url: out) {
       line += "\(doc.pageCount) page\(doc.pageCount == 1 ? "" : "s")"
+      // The scale it printed at: the title's width in the PDF (pt) over its
+      // width in the layout (px, 0.75 pt each).
+      if !word.isEmpty, wordPx > 0, let found = doc.findString(word, withOptions: []).first, let pg = found.pages.first {
+        let scale = Double(found.bounds(for: pg).width) / (wordPx * 0.75)
+        line += String(format: ", printed at %.4f of its size", scale)
+        if way.printZoom == 1 { measuredScale[way.zoom] = scale }
+      }
       if let page = doc.page(at: 0) {
         let media = page.bounds(for: .mediaBox)
         if let sel = page.selection(for: media) {
