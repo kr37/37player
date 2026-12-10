@@ -207,14 +207,18 @@ library asks: a folder, or one file now; `performUserBackup`).
 
 **Settings → Backups** (laid out in 2.9.031; kr37, 9 Dec 2026: "at
 first I totally overlooked 'When to back up'"): History…, Back up now and
-Run setup again in one row; **Status** in a box (`.bk-status`: the folder
-and mode, the last backup, the last full one); then, where folders work,
-the numbered steps (`stepBox`, as in the Heads-up) **When to back up**
-(only with a folder) and **Where to back up** (the folder, Choose folder…,
-Stop using this folder); then **Automatic restore** (its note, the switch
-labelled "Set a cookie to enable this", and the cookie's note under it)
-and **Check my backup files** under their own headings. History's note is
-shown only for a shared library.
+Run setup again in one row; a short explanation (`backupsIntro`: a
+backup folder kept up to date as ordinary files, or without one a .37p
+file from Back up now; Export makes .37p files too); **Status** in a box
+(`.bk-status`: the folder and mode, the last backup, the last full one);
+then numbered steps (`stepBox`, as in the Heads-up): **Where to back up**
+(the folder, Choose folder…, Stop using this folder; where folders work),
+**When to back up** (only with a folder; "When really follows where",
+kr37, 9 Dec 2026), and **Automatic restore** in its own box, numbered on
+(`renderAutoRestoreSetting(holder, n)`: its note, the switch labelled "Set
+a cookie to enable this", the cookie's note); then **Check my backup
+files** (.37p files) under its own heading. History's note is shown only
+for a shared library.
 
 **Check my backup files** (Settings → Backups; a folder too, on
 computers, `checkBackupsFolderOk`). Choose backup files… opens, where the

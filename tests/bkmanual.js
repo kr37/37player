@@ -119,6 +119,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
     return got && typeof got === 'object' ? 'folder:' + got.name : String(got);
   });
   ok(await startIn() === 'folder:bk', 'Choose backup files… starts in the backup folder');
+  ok(await p.evaluate(()=>{ const t = [...document.querySelectorAll('.bk-step strong')].map(e=> e.textContent); return t.indexOf('Where to back up') === 0 && t.indexOf('When to back up') === 1; }), 'with a folder: [1] Where to back up, then [2] When to back up');
 
   // Another copy's folder: still the Restore/Replace question.
   await p.evaluate(()=> document.getElementById('setStopBackupFolderBtn').click()); await sleep(400);

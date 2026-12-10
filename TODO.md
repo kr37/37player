@@ -24,7 +24,7 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **On `dev`:** 2.9.031 (Settings → Backups laid out in steps).
+- **On `dev`:** 2.9.031–2.9.032 (Settings → Backups in steps), #61.
   welcome's 3 daily-prompt checks fail anyway.
 - **Released:** #60, 2.9.030 (folder backups only when pressed; kr62),
   9 Dec. Before it, #59 (2.9.026–2.9.029, Print), #58 (2.9.020–2.9.025, fix 11 and
