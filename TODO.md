@@ -48,17 +48,9 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **Built:** 1 (2.8.012), 5 a, b, c, e
-  (2.8.013), 6 (2.8.014), 2 Dec; 2 (2.8.028), 3 (2.8.029), 4 (2.8.030),
-  7 (2.8.031), 8 (2.8.032), 4 Dec; 9 (2.9.005, a sync round that finds
-  nothing new ends early), 10 (2.9.006, a start off screen or waiting on
-  a person isn't a failed version), 6 Dec; 14 (2.9.015, the waveform
-  not drawn while hidden), 15 (2.9.017, the preview's wait), 8 Dec;
-  11 (2.9.020–2.9.024, the limits), 9 Dec; 12 (2.9.035–2.9.040, fewer
-  clocks), 10 Dec. **Still to build:** 13. Fix 3's numbers
-  from the devices (6–8 Dec) are in the report. `tests/timing/run.sh` before and
-  after. The redraws came first and are
-  done (desktop/PLAN-redraws.md).
+  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec (its "Built so
+  far"). **Still to build:** 13, with `tests/timing/run.sh` before and
+  after. The redraws came first (desktop/PLAN-redraws.md).
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
 
@@ -323,6 +315,14 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
+
+### Cleanup 9m (10 Dec 2026)
+- `sharedAwakeCheck` (5 s) and the backup indicator's minute: in 2.15,
+  not in fix 12 or 13, and not in Part 3's list. For kr37 to say.
+- Check library's stage 2 (`checkStoredFiles`) reads every file whole:
+  long on a big folder library. Could it read less?
+- `chkIncomplete` has no test (no file found that needs it).
+- The M6's 2,813 newly dated tracks: do the Pixel and HKBC get the dates?
 
 ## Still open? (for kr37 to say)
 
