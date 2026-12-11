@@ -32,6 +32,9 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
+- **In progress:** "Cleanup 9p", 2.9.049 on `dev`: Safari's own copy of a
+  big file made 32 MB at a time without holding it all (an iPad receiving
+  a 637 MB WAV). Touches WebKit's storage (`webkitOwnBytes`), receiving.
 - **Open:** #64 (2.9.046–2.9.048, "Cleanup 9p": fix 13's home 1, the
   start's jobs in one list and its questions in the dialog queue; then the
   list in order of what matters, a wait for each job, the M4A repair
