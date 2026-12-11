@@ -18,7 +18,7 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'], protocolTimeout: 180000});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); p.on('dialog', d=> d.dismiss());
-  await p.evaluateOnNewDocument(()=>{ window.__playableCheckMs = 1000; window.__noAutoConverter = true; });
+  await p.evaluateOnNewDocument(()=>{ window.__playableCheckMs = 1000; window.__noAutoConverter = true; window.__startJobsMs = 2000; });
   await p.goto('http://localhost:8861/37-player.html', {waitUntil: 'networkidle0'}); await sleep(800);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
@@ -66,7 +66,7 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   // The desktop app: the system's version is part of it.
   const q = await (await b.createBrowserContext()).newPage(); await q.setViewport({width: 1300, height: 900});
   q.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); q.on('dialog', d=> d.accept());
-  await q.evaluateOnNewDocument((shell)=>{ window.__playableCheckMs = 1000; window.__noAutoConverter = true; window.__fakeShellNoPlace = true; window.__fakeShellSystem = sessionStorage.getItem('sys') || 'macOS 12.7.6'; (0, eval)(shell); }, SHELL);
+  await q.evaluateOnNewDocument((shell)=>{ window.__playableCheckMs = 1000; window.__noAutoConverter = true; window.__startJobsMs = 2000; window.__fakeShellNoPlace = true; window.__fakeShellSystem = sessionStorage.getItem('sys') || 'macOS 12.7.6'; (0, eval)(shell); }, SHELL);
   await q.goto('http://localhost:8861/37-player.html', {waitUntil: 'domcontentloaded'});
   ok(await waitFor(q, ()=> /Where should your libraries live/.test(document.querySelector('.modal')?.innerText || ''), 20000), 'the stand-in desktop app started');
   await clickText(q, '.modal button', '^Use this place$'); await sleep(1500);

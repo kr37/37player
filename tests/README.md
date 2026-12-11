@@ -70,6 +70,7 @@ By hand: `./serve.sh` in one terminal (servers on ports 8861 and 8870), then
 | dropfolder | A folder dropped from the file manager (1.4.155): every file, sub-folders too, in path order; on the Library tab the import review, on a playlist straight in |
 | folderpl | Folder import making a playlist of each folder: names, nesting, track-number order, re-importing, unticked |
 | samename | Files named like tracks here: nothing decoded before the review (tags and the header's length only), the review's two lengths, Replace and a very different length measured once each after Import |
+| startjobs | The start's jobs in one list (2.9.046, fix 13 home 1): only the first at once, the rest at 20 s or a press, in the agreed order; a press held holds them; a job that fails or runs past 30 s is logged by name; the start's questions take turns |
 | plmiss | Playlists whose audio isn't all there: import all, only complete ones, or none |
 | stopimport | Stopping a folder import part-way: complete / all / no playlists, and Carry on |
 | quota | Storage filling up during a folder import: stops at once, says why, never hangs |

@@ -316,6 +316,10 @@ said otherwise.
   the start that waited on the shell or storage, by name; after 8 s a
   dialog says which ("37 Player is taking long to start"). Time with a
   question open for the person isn't counted. [2.6-2.7 · 2.7.004]
+- **After the start** (`startJobsRun`, 2.9.046): one line when the start's
+  jobs began, how long after the screen was drawn and why ("a press", or
+  "20 s with no press"); a job that failed, by name; one still going after
+  30 s, and when it ended. [2.9 · 2.9.046; screens.md, "Redraws"]
 - **A save that runs long** (`saveSlowCheck`): at 30 s, what the running
   save is doing (`saveStep`) and, in the desktop app, the oldest call to
   the shell not yet answered (`desktopCallsUnderWay`); the top bar shows

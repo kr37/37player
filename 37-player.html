@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.045">
+<meta name="app-version" content="2.9.046">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2175,7 +2175,8 @@ if(window.__TAURI_INTERNALS__){
   const mirrored = (k)=>{ if(DEVICE_MIRROR_KEYS.includes(k)) deviceMirrorSoon(); else { try{ if(libraryMirrorKeys().includes(k)) libraryMirrorSoon(); }catch(err){} } };
   Storage.prototype.setItem = function(k, v){ set.call(this, k, v); if(this === window.localStorage) mirrored(k); };
   Storage.prototype.removeItem = function(k){ remove.call(this, k); if(this === window.localStorage) mirrored(k); };
-  setTimeout(deviceMirrorSoon, 3000); // an app that had none yet gets the current values
+  // An app that had none yet gets the current values: the start's list
+  // (startJobsList), once the start's first press is answered or 20 s.
 }
 const LIBRARY_WINDOW_KEY = "37player.library";
 const LIBRARY_PENDING_JOIN_KEY = "37player.pendingJoin";
@@ -2843,7 +2844,9 @@ class FolderLibraryStore {
       // 2026, report 2026-11-19-184915-2a6a08). It tidies itself when opened.
       if(!this.tidied && this.opts.tidies){
         this.tidied = true;
-        setTimeout(()=> this.tidy().then(()=> this.renameRecordings()).then(()=>{ if(this === libStore){ desktopTidyLeftovers(); return syncPlaylistFiles(); } }).catch(err=> console.warn("Tidying the library's files:", err)), 20000);
+        // Run once by the start's list (startJobsList), not 20 s after
+        // opening on a timer of its own (2.9.046).
+        this.tidyAtStart = ()=>{ this.tidyAtStart = null; return this.tidy().then(()=> this.renameRecordings()).then(()=>{ if(this === libStore){ desktopTidyLeftovers(); return syncPlaylistFiles(); } }); };
         // And every few hours while it stays open: a window open for days
         // otherwise kept every file on the waiting list (2.2.033).
         const again = setInterval(()=>{ if(this !== libStore){ clearInterval(again); return; } this.tidy().catch(err=> console.warn("Tidying the library's files:", err)); desktopTidyLeftovers(); }, FILES_TIDY_EVERY_MS);
@@ -3994,8 +3997,7 @@ async function showDesktopStartNote(){
   if(!note) return;
   let n = null; try{ n = JSON.parse(note); }catch(err){ setTimeout(()=> showToast(note), 1200); return; }
   if(!n || !Array.isArray(n.names) || !n.names.length) return;
-  await new Promise(r=> setTimeout(r, 1200));
-  while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+  await myModalTurn(""); // in its turn in the dialog queue, after the start's other questions
   const body = n.names.length === 1 ? t("desktopFoundBodyOne", {path: n.path}) : t("desktopFoundBody", {count: n.names.length, path: n.path});
   await askChoice(t("desktopFoundTitle"), `<p>${escapeHtmlText(body)}</p><ul>${n.names.map(x=> `<li>${escapeHtmlText(x)}</li>`).join("")}</ul><p class="settings-note">${escapeHtmlText(t("desktopFoundAfter"))}</p>`,
     [{label: t("ok"), value: "ok", kind: "primary"}]);
@@ -26040,7 +26042,16 @@ async function loadState(){
   lastLibraryHash = libraryHashOf(root);
   lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
   if(recoveredFromSpareAt){ lastLibraryHash = null; await saveState(); }
-  else setTimeout(()=>{ if(!lastSpareWriteAt && !libraryUnreadable) writeSpareLibrary({...libraryPartOf(root), modifiedAt: root.modifiedAt}, libraryRev); }, 20000);
+  else spareAtStartWanted = true; // written by the start's list (spareAtStart)
+}
+// The spare copy, once after a start that didn't recover from it, unless a
+// save has written one already: from the start's list (startJobsList), 20 s
+// after opening on a timer until 2.9.046.
+let spareAtStartWanted = false;
+function spareAtStart(){
+  if(!spareAtStartWanted) return;
+  spareAtStartWanted = false;
+  if(!lastSpareWriteAt && !libraryUnreadable) return writeSpareLibrary({...libraryPartOf(root), modifiedAt: root.modifiedAt}, libraryRev);
 }
 function saveState(){
   if(!saveSlowTimer) saveSlowTimer = setInterval(saveSlowCheck, 5000);
@@ -32192,11 +32203,9 @@ async function repairDamagedMp4Library(){
   };
   showWhenFree(t("mp4RepairedTitle"), show); // never over a dialog in use (2.2.028's queue)
 }
-function scheduleMp4Repair(){
-  setTimeout(()=>{
-    const run = ()=> repairDamagedMp4Library().catch(err=> console.warn("M4A repair pass failed:", err));
-    lockWait(libScoped("37player-mp4repair"), run, "repairing an M4A");
-  }, 4000);
+// From the start's list (startJobsList; 4 s after the start until 2.9.046).
+function mp4RepairAtStart(){
+  return lockWait(libScoped("37player-mp4repair"), ()=> repairDamagedMp4Library(), "repairing an M4A");
 }
 
 // Shared across import AND export (playlist-target file/folder picks, the
@@ -32660,16 +32669,15 @@ async function checkPlayableHere(force){
   })();
   try{ return await playableChecking; } finally{ playableChecking = null; }
 }
-// Once on a device (or after its browser or app changed): a little after the
-// library opens, when nothing plays.
-function schedulePlayableCheck(){
+// Once on a device (or after its browser or app changed): from the start's
+// list (startJobsList; 15 s after the library opened until 2.9.046), when
+// nothing plays; while something does, looked at again every 30 s.
+function playableCheckAtStart(){
   if(playableHere()) return;
-  setTimeout(function again(){
-    if(playableHere()) return;
-    let busy = false; try{ busy = playingHere(); }catch(err){}
-    if(busy){ setTimeout(again, 30000); return; }
-    checkPlayableHere(false).then(()=> redrawSoon()).catch(err=> console.warn("What this device can play:", err));
-  }, window.__playableCheckMs || 15000);
+  let busy = false; try{ busy = playingHere(); }catch(err){}
+  // (Tried again later, outside the list: an error there is only noted, as before.)
+  if(busy){ setTimeout(()=> Promise.resolve(playableCheckAtStart()).catch(err=> console.warn("What this device can play:", err)), 30000); return; }
+  return checkPlayableHere(false).then(()=> redrawSoon());
 }
 let cantPlayIndex = null, cantPlayIndexOf = null, cantPlayIndexLen = -1;
 function trackCantPlay(id){
@@ -33375,31 +33383,30 @@ const CONVERT_RESUME_AFTER_MS = window.__convertResumeMs || 60000;
 // answering again is it said it couldn't be converted (convertStalledBefore).
 const CONVERT_RETRY_KEY = "convertRetry";
 const convertStalledNow = new Set(), convertStalledBefore = new Set();
-function scheduleConvertResume(){
-  setTimeout(async ()=>{
-    let rec = null, retry = null;
-    try{ rec = await idbGet("state", "convertQueue"); }catch(err){}
-    try{ retry = await idbGet("state", CONVERT_RETRY_KEY); }catch(err){}
-    if(retry){ idbDelete("state", CONVERT_RETRY_KEY).catch(()=>{}); }
-    const again = (retry && retry.value && Array.isArray(retry.value.ids)) ? retry.value.ids : [];
-    let v = rec && rec.value;
-    if(again.length){
-      again.forEach(id=> convertStalledBefore.add(id));
-      v = v && Array.isArray(v.ids) ? {...v, ids: v.ids.concat(again.filter(id=> !v.ids.includes(id))), total: (v.total || v.ids.length) + again.length} : {ids: again.slice(), total: again.length};
-      playLog("converting again " + again.length + " file" + (again.length === 1 ? "" : "s") + " that stopped answering last time");
-    }
-    if(!v || !Array.isArray(v.ids) || convertRunning) return;
-    // Never a big file by itself: one that was being converted when the app
-    // had to be force-quit would start again at every opening (the Mac
-    // mini, 8 Nov 2026). It's still listed in Library cleanup, to ask again.
-    (Array.isArray(v.asked) ? v.asked : []).forEach(id=> convertAsked.add(id));
-    const ids = v.ids.filter(id=> trackConvertWanted(findLibraryTrack(id)) && !trackIsBigFile(findLibraryTrack(id)) && !convertQueue.includes(id));
-    if(!ids.length){ idbDelete("state", "convertQueue").catch(()=>{}); return; }
-    if(!(await converterStored()) && !(await ensureConverter())) return; // try again next start
-    convertQueue.push(...ids);
-    convertDone = Math.max(0, (v.total || ids.length) - ids.length); convertTotal = convertDone + ids.length;
-    runConvertQueue();
-  }, CONVERT_RESUME_AFTER_MS);
+// From the start's list (startJobsList), not before CONVERT_RESUME_AFTER_MS.
+async function convertResumeAtStart(){
+  let rec = null, retry = null;
+  try{ rec = await idbGet("state", "convertQueue"); }catch(err){}
+  try{ retry = await idbGet("state", CONVERT_RETRY_KEY); }catch(err){}
+  if(retry){ idbDelete("state", CONVERT_RETRY_KEY).catch(()=>{}); }
+  const again = (retry && retry.value && Array.isArray(retry.value.ids)) ? retry.value.ids : [];
+  let v = rec && rec.value;
+  if(again.length){
+    again.forEach(id=> convertStalledBefore.add(id));
+    v = v && Array.isArray(v.ids) ? {...v, ids: v.ids.concat(again.filter(id=> !v.ids.includes(id))), total: (v.total || v.ids.length) + again.length} : {ids: again.slice(), total: again.length};
+    playLog("converting again " + again.length + " file" + (again.length === 1 ? "" : "s") + " that stopped answering last time");
+  }
+  if(!v || !Array.isArray(v.ids) || convertRunning) return;
+  // Never a big file by itself: one that was being converted when the app
+  // had to be force-quit would start again at every opening (the Mac
+  // mini, 8 Nov 2026). It's still listed in Library cleanup, to ask again.
+  (Array.isArray(v.asked) ? v.asked : []).forEach(id=> convertAsked.add(id));
+  const ids = v.ids.filter(id=> trackConvertWanted(findLibraryTrack(id)) && !trackIsBigFile(findLibraryTrack(id)) && !convertQueue.includes(id));
+  if(!ids.length){ idbDelete("state", "convertQueue").catch(()=>{}); return; }
+  if(!(await converterStored()) && !(await ensureConverter())) return; // try again next start
+  convertQueue.push(...ids);
+  convertDone = Math.max(0, (v.total || ids.length) - ids.length); convertTotal = convertDone + ids.length;
+  runConvertQueue();
 }
 function askToDownloadConverter(){
   return new Promise(resolve=>{
@@ -33603,7 +33610,7 @@ function fetchConverterWhenIdle(delayMs){
     ensureConverter();
   }, delayMs);
 }
-fetchConverterWhenIdle(20000);
+// (Fetched first by the start's list, startJobsList; until 2.9.046 20 s after the page loaded.)
 // After an import: files this browser can't play are converted straight
 // away, without asking (the files picked for import are untouched where
 // they came from). Only when the converter can't be had does the old
@@ -49260,20 +49267,26 @@ async function offerShellUpdate(u){
     else { playLog("the desktop app couldn't update itself: " + msg); alert(t("shellUpdateFailed", {error: msg})); }
   }finally{ try{ unlisten && unlisten(); }catch(err){} }
 }
+// Not before 90 s after a start, since it ends in a question: from the
+// start's list (startJobsList), or on its own timer at a start whose library
+// isn't loaded (shellUpdateLater; kr37, 11 Dec 2026: a newer app may be the
+// way out).
+const SHELL_UPDATE_AFTER_MS = 90000;
 function shellUpdateLater(){
   if(!desktopShellUpdates()) return;
-  setTimeout(async ()=>{
+  setTimeout(shellUpdateAtStart, window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS);
+}
+async function shellUpdateAtStart(){
+  if(shellUpdateAsked) return;
+  const u = await shellUpdateCheck();
+  if(!u) return;
+  const ask = ()=>{
     if(shellUpdateAsked) return;
-    const u = await shellUpdateCheck();
-    if(!u) return;
-    const ask = ()=>{
-      if(shellUpdateAsked) return;
-      if(closingWouldStop().length){ setTimeout(ask, 60000); return; }
-      shellUpdateAsked = true;
-      showWhenFree("", ()=> offerShellUpdate(u));
-    };
-    ask();
-  }, window.__shellUpdateDelay || 90000);
+    if(closingWouldStop().length){ setTimeout(ask, 60000); return; }
+    shellUpdateAsked = true;
+    showWhenFree("", ()=> offerShellUpdate(u));
+  };
+  ask();
 }
 async function checkForUpdatesNow(){
   // A newer desktop app first (it brings its own page with it).
@@ -56215,8 +56228,9 @@ async function askSharedDeviceCopy(){
   if(sharedDeviceAsking || !sharedDeviceUnconfirmed()) return;
   sharedDeviceAsking = true;
   try{
-    // After whatever is being asked already (the start's own questions).
-    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    // In its turn in the dialog queue, after whatever is being asked already
+    // (the start's own questions; a 700 ms look until 2.9.046).
+    await myModalTurn("");
     if(!sharedDeviceUnconfirmed()) return;
     const old = (sharedConfig().deviceName || "").trim();
     const last = ((root.settings && root.settings.sharedLastDevice) || "").trim();
@@ -56259,7 +56273,7 @@ function sharedSyncInit(){
   sharedLog("— 37 Player opened (" + (document.querySelector('meta[name="app-version"]') || {}).content + ") —");
   const c0 = sharedConfig();
   if(!Array.isArray(c0.installs) || !c0.installs.length){ c0.installs = [installId()]; saveState(); }
-  else if(sharedDeviceUnconfirmed()){ sharedLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); setTimeout(askSharedDeviceCopy, 2500); }
+  else if(sharedDeviceUnconfirmed()){ sharedLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); askSharedDeviceCopy(); }
   sharedNoteDownloadCrash();
   // A line every 10 minutes, so a gap shows when the app stopped.
   setInterval(()=>{ if(sharedConfig() && !(sharedQuietCounting() && !sharedStatus.transfer)) sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : "")); }, 10 * 60 * 1000);
@@ -56267,7 +56281,7 @@ function sharedSyncInit(){
   sharedLoadCovered().then(updateBackupIndicator);
   sharedSetStatus({libraryName: sharedConfig().libraryName || ""});
   scheduleSharedSync(3000);
-  setTimeout(driveNoteAccount, 20000); // a Drive library joined before 1.4.124 learns its account
+  // (A Drive library joined before 1.4.124 learns its account from the start's list: startJobsList.)
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && sharedConfig()) scheduleSharedSync(1500); });
   window.addEventListener("online", ()=>{ if(sharedConfig()) scheduleSharedSync(1500); });
 }
@@ -59592,8 +59606,8 @@ async function desktopShellCheck(){
   if(desktopShell.watch) desktopWatchPoll();
   if(desktopShell.opened) desktopOpenedFilesStart();
   desktopCloseSeen(); // this page answers closes (shell 2.7.1)
-  // Which tracks are used in place, read ahead of the first Play (placeAwarePlay).
-  setTimeout(()=>{ try{ if(STORAGE_KIND === "desktop" && libStore && libStore.placeRefs) libStore.placeRefs().catch(()=>{}); }catch(err){} }, 2500);
+  // (Which tracks are used in place is read ahead of the first Play by the
+  // start's list, its first job: startJobsList.)
   if((desktopShell.bridge || 0) < DESKTOP_BRIDGE_NEEDED)
     askChoice(t("desktopShellOldTitle"), `<p>${escapeHtmlText(t("desktopShellOldBody", {shell: desktopShell.version}))}</p>`, [{label: t("ok"), value: null, kind: "primary"}]);
 }
@@ -59778,13 +59792,119 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   });
 }
 
+/* ---- After the start: one list (2.9.046; the timing audit's fix 13, home 1) ----
+   desktop/AUDIT-timing.md, "Fix 13: what moves into each home" (agreed by
+   kr37, 10 Dec 2026). The start used to set off a dozen jobs on timers of
+   their own (2.5 s, 3 s, 4 s, 15 s, 20 s, 60 s, 90 s), each delay chosen by
+   hand when its job was added, all running whatever the person was doing.
+   Now they're one list, run one after another once the screen is drawn and
+   the first press has been answered, or START_JOBS_AFTER_MS with no press (a
+   temple's iPad nobody touches starts them at 20 s). Before each, the list
+   steps aside while something is pressed (pressHeld) or a press is still
+   taking effect (pressTiming: Play until it plays). A job's error goes into
+   the playback log with its name. A job may run long (the files tidy read
+   for two minutes on a Surface with 2,791 tracks; it holds no save up since
+   2.7.026): the list waits for it START_JOB_WAIT_MS, then goes on and logs
+   it, and the job carries on (kr37, 11 Dec: "We can do the 30s rule").
+   Not here, on purpose: the first sync round keeps its own 3 s
+   (sharedSyncInit; kr37, 10 Dec: "Yes, I'd keep the 3s"); what the start
+   does at once (the backup check, the starter track, the welcome); and the
+   start's questions, which take their turn in the dialog queue
+   (showWhenFree), never one over another (startQuestions). A start whose
+   library isn't loaded runs none of this, but still offers a newer app
+   (shellUpdateLater, kr37, 11 Dec) and mirrors the device's settings. */
+const START_JOBS_AFTER_MS = window.__startJobsMs || 20000;
+const START_JOB_WAIT_MS = window.__startJobWaitMs || 30000;
+const START_STEP_ASIDE_MS = 250;
+let startDrawnAt = 0;      // performance.now() when the screen was drawn
+const startJobsRan = [];   // [name, ms after the draw, how it ended]: for tests
+function startJobsList(){
+  return [
+    // 1. At once, not after a press, since the first press may be Play (placeAwarePlay).
+    {name: "the folders used in place read ahead", atOnce: true, run: ()=>{ if(STORAGE_KIND === "desktop" && libStore && libStore.placeRefs) return libStore.placeRefs(); }},
+    {name: "the device's settings mirrored to the app", run: ()=>{ if(window.__TAURI_INTERNALS__) deviceMirrorSoon(); }},
+    {name: "the background scans", run: ()=> scansSoon()},
+    {name: "the folders used in place tidied", run: ()=>{ if(STORAGE_KIND === "desktop") return tidyPlaces(); }},
+    {name: "the M4A repair", run: ()=> mp4RepairAtStart()},
+    {name: "the library's files tidied", run: ()=>{ if(libStore.tidyAtStart) return libStore.tidyAtStart(); }},
+    {name: "the spare copy of the library", run: ()=> spareAtStart()},
+    {name: "Drive's account note", run: ()=> driveNoteAccount()},
+    {name: "what this device can play", notBefore: window.__playableCheckMs, run: ()=> playableCheckAtStart()},
+    {name: "the converter fetched", run: ()=> fetchConverterWhenIdle(0)},
+    // Not before a minute (kr37, 2.2.010: nothing heavy right at the start,
+    // so Settings can be reached first), and 90 s for the newer app, since it
+    // ends in a question.
+    {name: "conversions left unfinished", notBefore: CONVERT_RESUME_AFTER_MS, run: ()=> convertResumeAtStart()},
+    {name: "the check for a newer app", notBefore: window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS, run: ()=>{ if(desktopShellUpdates()) return shellUpdateAtStart(); }}
+  ];
+}
+// Waits while something is pressed, or a press is still taking effect.
+async function startStepAside(){
+  while(pressHeld() || pressTiming) await new Promise(r=> setTimeout(r, START_STEP_ASIDE_MS));
+}
+// Resolves at the first press (pointer or key) after the draw, or at
+// START_JOBS_AFTER_MS; startStepAside then waits for it to be answered.
+function startJobsGate(){
+  return new Promise(resolve=>{
+    let timer = null;
+    const go = (why)=>{
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("keydown", press, true);
+      resolve(why);
+    };
+    // After the press's own handlers (capture runs first): a turn later.
+    const press = ()=> setTimeout(()=> go("a press"), 0);
+    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("keydown", press, true);
+    timer = setTimeout(()=> go(Math.round(START_JOBS_AFTER_MS / 1000) + " s with no press"), START_JOBS_AFTER_MS);
+  });
+}
+async function startJob(job){
+  const at = performance.now();
+  let p;
+  // (window.__startJobsTest: startjobs.js makes a job fail, or run long.)
+  try{ p = Promise.resolve(window.__startJobsTest ? window.__startJobsTest(job.name) : null).then(()=> job.run()); }catch(err){ p = Promise.reject(err); }
+  const failed = (err)=>{ playLog("after the start: " + job.name + " failed: " + errText(err)); return "failed"; };
+  const ended = p.then(()=> "done", failed);
+  let longTimer = null;
+  const how = await Promise.race([ended, new Promise(r=>{ longTimer = setTimeout(()=> r("long"), START_JOB_WAIT_MS); })]);
+  clearTimeout(longTimer); // no timer left behind for a job that ended
+  if(how === "long"){
+    playLog("after the start: " + job.name + " still going after " + Math.round(START_JOB_WAIT_MS / 1000) + " s; the rest go on");
+    ended.then(h=>{ if(h === "done") playLog("after the start: " + job.name + " done, after " + Math.round((performance.now() - at) / 1000) + " s"); });
+  }
+  startJobsRan.push([job.name, Math.round(at - startDrawnAt), how]);
+}
+async function startJobsRun(){
+  const jobs = startJobsList();
+  for(const job of jobs.filter(j=> j.atOnce)) await startJob(job);
+  const why = await startJobsGate();
+  await startStepAside();
+  playLog("after the start: its jobs began " + ((performance.now() - startDrawnAt) / 1000).toFixed(1) + " s after the screen was drawn (" + why + ")");
+  for(const job of jobs.filter(j=> !j.atOnce)){
+    const wait = (job.notBefore || 0) - (performance.now() - startDrawnAt);
+    if(wait > 0) await new Promise(r=> setTimeout(r, wait));
+    await startStepAside();
+    await startJob(job);
+  }
+}
+// The start's questions, each in its turn in the dialog queue (showWhenFree),
+// never one over another, after whatever the start opens itself (the
+// welcome, a recovery, a join carried on). The libraries the app found
+// (showDesktopStartNote) come last, from the end of init, after "Is this
+// another device?" (askSharedDeviceCopy, from sharedSyncInit).
+function startQuestions(){
+  if(interruptedReplace) showWhenFree(t("interruptedTitle"), ()=> askChoice(t("interruptedTitle"), `<p>${escapeHtmlText(t(interruptedReplace === "rejoin" ? "interruptedRejoinBody" : "interruptedRestoreBody"))}</p>`, [{label: t("ok"), value: true, kind: "primary"}]));
+  whenNoModal(()=> offerRemoveBrowserCopy().catch(err=> console.warn(err)));
+}
+
 (async function init(){
   const driveSignInResult = driveTakeSignInResult(); // first, so the tokens leave the address at once
   if(MOVED_TO && !driveSignInResult && await neverUsedHere()){ location.replace(movedUrl() + location.hash); return; }
   const startWatchEnd = startWatchBegin(); // before the first wait (2.7.004)
   startStepIs("shell");
   await desktopShellCheck();
-  shellUpdateLater();
   // The desktop app (2.0): libraries found, moved out of browser storage,
   // and this one's folder there, before it opens.
   startStepIs("libraries");
@@ -59797,7 +59917,6 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   // app's data folder lost them (the shell reads the library's own record).
   startStepIs("places");
   if(STORAGE_KIND === "desktop"){ try{ if(await desktopInvoke("fs_places_restore", {id: desktopRootOf(LIBRARY_ID)})) desktopRootsCache = null; }catch(err){} }
-  showDesktopStartNote();
   startStepIs("permission");
   await ensureLibraryFolder(); // a library kept in a folder: the folder first, with permission
   // How long starting took, and where (2.2.011): the Mac mini's window stayed
@@ -59806,7 +59925,6 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   startStepIs("open");
   await libStore.open();
   startAt.open = performance.now();
-  if(STORAGE_KIND === "desktop") setTimeout(()=> tidyPlaces().catch(err=> console.warn("Tidying the folders used in place:", err)), 4000);
   if(STORAGE_KIND === "desktop"){ const back = await libraryMirrorRestore(); if(back.length) setTimeout(()=> playLog("this library's own values came back from its folder (" + back.join(", ") + "): the app's browser storage had been emptied"), 2000); }
   startStepIs("read");
   await loadState();
@@ -59814,15 +59932,12 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   startAt.read = performance.now();
   undoInit();
   startWatchEnd();
-  schedulePlayableCheck(); // what this device can play, once (2.7.013)
   endWatchStart(); // an unexpected end last time, said; this one watched (2.7.015)
   if(document.getElementById("storageStuckTry")){ delete backdrop.dataset.busy; closeModal(); }
   writeLibraryInfo();
   noteLibraryStats();
   updateLibrarySwitch();
   rediscoverLibraries().then(updateLibrarySwitch);
-  setTimeout(()=> offerRemoveBrowserCopy().catch(err=> console.warn(err)), 1500);
-  if(interruptedReplace) setTimeout(()=> askChoice(t("interruptedTitle"), `<p>${escapeHtmlText(t(interruptedReplace === "rejoin" ? "interruptedRejoinBody" : "interruptedRestoreBody"))}</p>`, [{label: t("ok"), value: true, kind: "primary"}]), 800);
   skipTrackThatCrashed();
   await loadBackupInfo();
   applyFirstGlow();
@@ -59861,10 +59976,19 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   updateBackupIndicator();
   updateMovedIndicator();
   signalAppUp();
-  { const sec = v=> (v / 1000).toFixed(1); playLog("started: the page ran " + sec(startAt.began) + " s after it began to load, the library's storage opened at " + sec(startAt.open) + " s, the library was read at " + sec(startAt.read) + " s (" + root.library.length + " tracks" + (libStore.wavesReadMs != null ? ", " + sec(libStore.wavesReadMs) + " s of it the waveforms" : "") + "), the screen drawn at " + sec(performance.now()) + " s"); }
+  startDrawnAt = performance.now();
+  { const sec = v=> (v / 1000).toFixed(1); playLog("started: the page ran " + sec(startAt.began) + " s after it began to load, the library's storage opened at " + sec(startAt.open) + " s, the library was read at " + sec(startAt.read) + " s (" + root.library.length + " tracks" + (libStore.wavesReadMs != null ? ", " + sec(libStore.wavesReadMs) + " s of it the waveforms" : "") + "), the screen drawn at " + sec(startDrawnAt) + " s"); }
   logPlayableFormats();
-  if(libraryNotLoaded){ openLibraryNotLoaded(); checkForAppUpdate(); return; } // nothing else: no welcome, no files opened with it, no syncing
-  scansSoon(); // the background scans, once after the start
+  startQuestions(); // each in its turn in the dialog queue
+  if(libraryNotLoaded){
+    openLibraryNotLoaded(); checkForAppUpdate();
+    // Nothing else: no welcome, no files opened with it, no syncing, none of
+    // the start's list. But a newer app may be the way out (kr37, 11 Dec),
+    // and the device's settings aren't the library's.
+    shellUpdateLater(); deviceMirrorSoon(); showDesktopStartNote();
+    return;
+  }
+  startJobsRun().catch(err=> playLog("after the start: the list stopped: " + errText(err))); // the start's jobs, one after another (fix 13, home 1)
   if(libraryUnreadable) openLibraryRecovery();
   else if(recoveredFromSpareAt) showSpareRecoveryNotice();
   else if(driveSignInResult) driveHandleSignIn(driveSignInResult);
@@ -59875,13 +59999,12 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
     if(await restorePendingForThisLibrary() || await offerAutoRestore()) return;
     openSetupWizard();
   })();
-  else { checkBackupState(); whenNoModal(restorePlace); setTimeout(()=> whenNoModal(setupOnStart), 2500); }
+  else { checkBackupState(); whenNoModal(restorePlace); whenNoModal(setupOnStart); }
   updateInstallButton();
   applyIncomingCopies(); // what another library copied here (see copyToLibrary)
   checkForAppUpdate();
-  scheduleMp4Repair();
-  scheduleConvertResume();
   sharedSyncInit();
+  showDesktopStartNote(); // the libraries the app found: the start's last question
   openedFilesNowReady();
   takeSharedFiles();
 })();

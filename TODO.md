@@ -24,10 +24,6 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** "Cleanup 9p", the timing audit's fix 13, home 1 (after
-  the start): the start's questions in the dialog queue, its twelve jobs in
-  one list (`init`'s delays). On `dev`; touches the start, the dialog
-  queue, the folders used in place, the files tidy, the converter's start.
 - **Released:** #63, 2.9.043–2.9.045 (the review put aside; Chrome no
   longer ends the page after a join; an import's review without decoding),
   11 Dec. #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer
@@ -36,8 +32,9 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **Open:** nothing. **Not started:** fix 13's homes 2 and 3, each a
-  conversation of its own (kr37, 10 Dec).
+- **Open:** #64 (2.9.046, "Cleanup 9p": fix 13's home 1, the start's jobs
+  in one list and its questions in the dialog queue). **Not started:** fix
+  13's homes 2 and 3, each a conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -56,9 +53,10 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec (its "Built so
-  far"). **Still to build:** 13, with `tests/timing/run.sh` before and
-  after. The redraws came first (desktop/PLAN-redraws.md). What moves
+  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's home 1,
+  11 Dec (2.9.046; its "Built so far"). **Still to build:** 13's homes 2
+  (housekeeping) and 3 ("when it's free"), with `tests/timing/run.sh`
+  before and after. The redraws came first (desktop/PLAN-redraws.md). What moves
   into each of 13's three homes, and kr37's four answers of 10 Dec, are
   in the report ("Fix 13: what moves into each home").
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
@@ -66,6 +64,13 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.046, test.37player.com and the d app's page): open 37
+  Player and touch nothing for half a minute, then Send feedback: the
+  playback log says "after the start: its jobs began 20.x s after the
+  screen was drawn (20 s with no press)". Open it again and press
+  something at once: "(a press)". On the MacBook's app, Play pressed right
+  after opening still plays a track from a folder used in place at once.
+  Nothing else should look different. [2.9 · 2.9.046]
 - To try (2.9.045, the T470's app on a d build or test.37player.com):
   import a folder of long teachings the library already lists. The review
   should come within seconds; the waveforms are made after Import.
@@ -131,6 +136,7 @@ Agreed work. kr37 orders and numbers these.
 - tests/relink.js fails about 1 run in 3 (Dedication's recording not
   found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
 - welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
+  It passed on 2.9.046 (11 Dec, "Cleanup 9p"), once: to see again.
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
   out another's. Found 8 Dec. [2.9 · 2.9.014]
@@ -346,10 +352,6 @@ section above, or deletes it.
 - `chkIncomplete` has no test (no file found that needs it).
 - The M6's 2,813 newly dated tracks: do the Pixel and HKBC get the dates?
 
-### Cleanup 9o (10 Dec 2026)
-
-- The timing run (`tests/timing/run.sh`, about 25 minutes) again: its
-  section 2 can get past the join now. Ask kr37 first.
 
 ## Still open? (for kr37 to say)
 

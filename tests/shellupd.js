@@ -15,7 +15,7 @@ const modal = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.show .
 async function open(b, update){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
-  await p.evaluateOnNewDocument((shell, update)=>{ window.__noAutoConverter = true; window.__shellUpdateDelay = 2500; window.__fakeShellUpdates = update; (0, eval)(shell); }, SHELL, update);
+  await p.evaluateOnNewDocument((shell, update)=>{ window.__noAutoConverter = true; window.__startJobsMs = 2000; window.__shellUpdateDelay = 2500; window.__fakeShellUpdates = update; (0, eval)(shell); }, SHELL, update);
   await p.goto(APP, {waitUntil: 'networkidle0'}); await sleep(700);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());

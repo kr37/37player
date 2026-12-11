@@ -198,7 +198,7 @@ window.__dbg3.trashKeys = ()=> undoTrashKeys(); // reconcile.js
 window.__dbg3.downloadPass = ()=> sharedDownloadPending(sharedConfig()); // reconcile.js
 window.__disk = {kind: ()=> STORAGE_KIND, idbPut, idbGet, DiskBlob, JoinedBlob, audioObjectUrl, writeFileTo, storageOpen, readLibraryList, writeLibraryList, libraryDbName, renameLibrary, id: ()=> LIBRARY_ID, openImportChoice, desktopImportFolder, placeFolders, placeIntoLibrary, placeLookForNew, placePathFrom, libStore: ()=> libStore, rewriteFileTagsIfPossible, tracksWithMissingAudio, showAudioMissing, confirmDeleteTracksFromLibrary, syncPlaylistFiles, placeOffline, switchLibrary, togglePlay, shell: ()=> desktopShell, idbDeleteMany, stateKeys: prefix=> libStore.keys("state", prefix), analyzeAudio}; // diskblob.js, desktoplibs.js, inplace.js, switchplaying.js
 window.__sil = {mp3: buildSilentMp3Bytes, entries: buildPlaceholderEntries, recognize: recognizePlaceholder, tags: parseAudioTags}; // silencemp3.js
-window.__big = {realBlob, sharedFetch, blobWithCurrentTags, convertTracks, trackIsBigFile, scheduleConvertResume, bigBytes: ()=> BIG_FILE_BYTES, fromDisk: ()=> bigFilesConvertFromDisk(), queue: ()=> convertQueue.slice()}; // bigfile.js
+window.__big = {realBlob, sharedFetch, blobWithCurrentTags, convertTracks, trackIsBigFile, scheduleConvertResume: convertResumeAtStart, bigBytes: ()=> BIG_FILE_BYTES, fromDisk: ()=> bigFilesConvertFromDisk(), queue: ()=> convertQueue.slice()}; // bigfile.js
 window.__rejoin = {idbDelete, storedAudioIds, absent: ()=> [...sharedAudioAbsent], revs: ()=> root.library.map(t=> [t.id.slice(0,6), t.audioRev, t.fileSize])}; // rejoin.js
 // the Playing volume (volume.js)
 window.__vol = {set: (v)=> setMainVolume(v), get: ()=> mainVolume, gain: ()=> mainVolumeGain()};
@@ -307,3 +307,6 @@ window.__rdead = {hold: ()=>{ const was = sharedLoadBase; let let_; const gate =
   fast: ()=> window.__rdeadFast && window.__rdeadFast(),
   running: ()=> sharedSyncRunning, timer: ()=> !!sharedSyncTimer, round: ()=> !!sharedRound,
   locks: async ()=> (await navigator.locks.query()).held.map(l=> l.name)};
+// The start's list (2.9.046, fix 13's home 1; startjobs.js): what ran, when
+// after the draw, and how it ended; and the queue's waiting dialogs.
+window.__startJobs = {ran: ()=> startJobsRan.slice(), drawnAt: ()=> startDrawnAt, waiting: ()=> modalWaiting.length};

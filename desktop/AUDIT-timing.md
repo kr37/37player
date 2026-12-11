@@ -910,6 +910,7 @@ are from that run.)
 | 12 The loudness and sample-rate scans by events (a recording written or found here, another window's change, once after the start), never on a clock (`scansSoon`) | 2.9.038 | tests/scanevents.js; crash, checkwave, analyzebar, waveforms, conv pass; the run's numbers below |
 | 12, after: the scans on Playing too while nothing plays (kr37, 10 Dec), woken when playing stops | 2.9.039 | tests/scanevents.js; crash, checkwave |
 | 12, after: old tracks' sample rates read by Check library, not the background scans (kr37, 10 Dec) | 2.9.040 | tests/scanevents.js, sizecheck.js |
+| 13, home 1: the start's twelve jobs in one list (`startJobsRun`), after the first press or 20 s; its questions in the dialog queue | 2.9.046 | tests/startjobs.js; the run's numbers below |
 
 | | Before | After |
 |---|---|---|
@@ -1001,6 +1002,26 @@ to 0.17 before. Section 2 of the run before timed out while joining, under
 load (as once on 2 Dec); after, in IndexedDB in a shared library: 46 fired,
 40 ms a minute, 0.32 s busy.
 
+And on 11 Dec, before home 1 (2.9.045) and after it (2.9.046), the same
+computer. Both runs got through section 2's join. Home 1 changes when the
+start's jobs run, not how much they do, so the run (which measures from 30
+s after a start, its jobs done by then either way) should show no change,
+and doesn't:
+
+| Left alone | Before (2.9.045) | After 2.9.046 |
+|---|---|---|
+| Playing, Library, Edit Playlists, not shared: fired a minute, busy | 41; 0.01, 0.02, 0.01 s | 41; 0.02, 0.02, 0.01 s |
+| Playing with the first-run glow on; Library with it: fired, busy | 42, 1.87 s; 41, 8.20 s | 43, 1.69 s; 41, 8.10 s |
+| In a shared library, in IndexedDB (200 s): fired, work in them, busy, longest piece, requests | 45, 29 ms, 0.22 s, 87 ms, 5.4 | 46, 34 ms, 0.23 s, 100 ms, 5.4 |
+| The same, kept as files (130 s) | 45, 3 ms, 0.42 s, 461 ms, 3.7 | 45, 3 ms, 0.55 s, 811 ms, 3.7 |
+| The screen drawn | 0.4 s | 0.4 s |
+
+The longest piece in the files' stretch is in no timer (each timer's work
+is under 4 ms there), like the 1.3 s piece of 7 Dec: not the list's. A
+first run after 2.9.046 had 53 timers firing in the glow's minute, not 42:
+each job had left a 30 s "still going?" timer behind it, cleared since
+(the run above is with that).
+
 ### Fix 3's numbers from the devices (6 Dec)
 
 Reports 2026-12-07-021613 (Heruka KMC's iPad, iPadOS 16.6, page 2.9.003,
@@ -1038,7 +1059,8 @@ it's still wanted is kr37's to say.
 
 Listed from the code at 2.9.042 before anything was built ("Cleanup 9n"),
 and agreed by kr37 the same day with four answers ("Decisions"). One
-version for each home, in this order. `tests/timing/run.sh` before and
+version for each home, in this order. **Home 1 is built** (2.9.046, with
+three answers of 11 Dec in "Decisions"); homes 2 and 3 are still to do. `tests/timing/run.sh` before and
 after each, and the single tests near each change.
 
 **Home 1, after the start.** One list beside `init`, in place of the
@@ -1176,8 +1198,9 @@ mention." Built since: 1, 5 and 6 (2.8.012–2.8.014, 2 Dec; "Built so far"
 above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
 2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), 9 and 10 (2.9.005,
 2.9.006, 6 Dec), 14 and 15 (2.9.015, 2.9.017, 8 Dec), 11, in five
-versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), and 12, in four
-(2.9.035–2.9.038, 10 Dec, "Cleanup 9m").
+versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), 12, in four
+(2.9.035–2.9.038, 10 Dec, "Cleanup 9m"), and 13's home 1 (2.9.046, 11 Dec,
+"Cleanup 9p").
 
 | # | Decision | Date |
 |---|---|---|
@@ -1191,4 +1214,5 @@ versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), and 12, in four
 | 3, after | **The busy watch comes out; slow presses stay.** Its job, numbers before 9 and 10, is done (above); since then its lines are mostly a Mac window behind another app (macOS slowing its timers) or a phone dozing, and it's a clock running every second. The slow-press lines cost nothing until a press and show a Center's "I pressed Play and nothing happened". With fix 12 | 8 Dec |
 | 11, added | **Failed rounds in a row share one counted line,** as quiet rounds do (2.9.008): the Pixel, on screen 8 hours without Drive, wrote a line every 3 minutes (report 2026-12-08-212838). **The 3 minutes stays,** with no longer waits after failures, since a round already runs when the device is back online or on screen. With fix 11 | 8 Dec |
 | 13, the list | **Go ahead,** with the list above ("Fix 13: what moves into each home"). The first sync round at the start: "Yes, I'd keep the 3s". `sharedAwakeCheck`'s clock into home 3: "Yes". The backup indicator's minute as housekeeping's hourly "sync stuck": "yes". The numbers (20 s, 5 minutes, 2 s, 30 s): "yes". He asked whether "first press" means something waits until a person has touched something: it does, or 20 seconds, whichever comes first | 10 Dec |
+| 13, home 1 | **Where the code differed from the list,** asked before building (2.9.046): a start whose library didn't load still offers a newer app, on its own timer, as before ("Keep it there"); the libraries the app found come **last** of the start's questions, as their comment meant ("Last"); the list waits for a job **at most 30 s**, then goes on and logs it ("Hopefully, with the wait up to 30s method, we won't get too many tasks stacked up and running simultaneously. But I guess they do OK now. We can do the 30s rule"; a save isn't held up by the files tidy, since 2.7.026) | 11 Dec |
 | 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |

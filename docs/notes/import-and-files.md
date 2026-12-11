@@ -58,6 +58,9 @@ A change here can reach these; read the other file's part first.
   Settings → File conversion and Library cleanup, the Splitter's page.
 - **Backups** (backups.md): the Native export is a .37p; a re-tagged file
   is noticed by its size.
+- **The start** (screens.md, "Redraws"): what this device can play, the
+  converter's fetch and conversions left unfinished run from the start's
+  list (`startJobsRun`), after the first press or 20 s (2.9.046).
 
 ## How it works now
 
@@ -251,8 +254,8 @@ A change here can reach these; read the other file's part first.
 `PLAYABLE_SAMPLES` holds a tiny sample of each kind not every device plays
 (WAV, AIFF, FLAC, Ogg Opus, Ogg Vorbis, WebM Opus; about 17 KB).
 `checkPlayableHere` loads each from memory in a hidden, muted player:
-once on a device, 15 s after the library opens while nothing plays
-(`schedulePlayableCheck`), again only when `playableHereKey` changes (the
+once on a device, from the start's list while nothing plays
+(`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
 user agent, the shell's version, and the Mac's system version from shell
 2.7.8), or from Check library. The answers are kept per device (localStorage
 `37player.playable`) and logged. A track of a kind this device can't play
@@ -337,9 +340,10 @@ shared as `doc.policy`):
   (`CONVERT_RETRY_KEY`), and only if it stalls again is it said it
   couldn't be converted. [1.x · 1.4.024; 2.6-2.7 · 2.7.003]
 - **The queue carries on** after a reload, a switch of library or a crash
-  (state record `convertQueue`), a minute after the library opens
-  (`CONVERT_RESUME_AFTER_MS`, `scheduleConvertResume`); Stop ends it.
-  [1.x · 1.4.099; 2.0-2.4 · 2.2.010]
+  (state record `convertQueue`), from the start's list, not before a
+  minute after the screen is drawn (`CONVERT_RESUME_AFTER_MS`,
+  `convertResumeAtStart`); Stop ends it.
+  [1.x · 1.4.099; 2.0-2.4 · 2.2.010; 2.9 · 2.9.046]
 - **The result** (`converterConvert`, `applyConvertedAudio`): tags and
   picture carried over (`-map_metadata`), the library's details written
   in, `fileType` set, a new revision. A lossy preset leans the file to
