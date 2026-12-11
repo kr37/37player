@@ -34,6 +34,11 @@ when it finishes, and brings the rest up to date.
   the page after a join; and "Cleanup 9n"'s notes: fix 13's list as
   agreed, the join probe). **Not started:** fix 13's three homes, a
   conversation of its own (kr37, 10 Dec).
+- **In progress:** "Import: what happens before the review" (10 Dec, on
+  `dev`, into #63): the looking-through no longer decodes a file named
+  like a track here; its waveform and loudness wait for Import (report
+  2026-12-10-231334). Touches `analyzeFolderImport`,
+  `showFolderImportReview`, `commitFolderImportSteps`.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
