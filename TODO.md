@@ -69,7 +69,8 @@ Agreed work. kr37 orders and numbers these.
   references in BlobRegistry::Register"). In the join probe about 1 try in
   5, every version from 2.9.038 to 2.9.043, real MP3s too; never with the
   library kept as files. The exact sequence inside Chrome isn't pinned,
-  and there's no reliable case. Waiting for kr37's choice of what to do.
+  and there's no reliable case. Reading the first bytes as a stream in
+  place of slices: 0 of 40 in the probe (measuring copy). Waiting for kr37.
   `tests/timing/joinprobe.sh` shows it. Until then the timing run's
   section 2 has no numbers. [2.9 · 10 Dec, "Chrome ends the page after a
   join" (both entries)]
