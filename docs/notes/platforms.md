@@ -34,7 +34,9 @@ A change here can reach these; read the other file's part first.
   iPad (`handOverFileOnIos`).
 - **Sync** (sync.md): received files typed by their content
   (`typedAudioBlob`); files received in pieces, and a file that closed the
-  page not received again (`sharedDownloadCrashed`).
+  page not received again (`sharedDownloadCrashed`); sending's check of a
+  recording's first bytes read as a stream in Chromium (`recordingBytes`,
+  below).
 - **Google Drive** (google-drive.md): WebKit before Safari 16.4 has no
   DecompressionStream, so a Drive library's state is unpacked by the
   page's own code (`driveGunzip`, `inflateRawBytes`).
@@ -248,6 +250,20 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 - **Copy a file input's files before clearing its value:** Chromium 141
   empties the input's FileList in place when its value is cleared
   (`Array.from()` first).
+- **A slice of a blob read from IndexedDB can end the page** ("Bad blob
+  references in BlobRegistry::Register", Chrome 158, Dec 2026), now and
+  then, when many stored recordings are sliced while other reads of them
+  come and go: a join sending 2,400 small recordings did it about 1 try in
+  5. Chrome's own fault: a page with no 37 Player code does it
+  (`tests/timing/idbslice.js`). So in Chromium with a library in browser
+  storage (`storedSlicesEndPage`), the first bytes of a recording, up to
+  4 MB in (`STREAMED_HEAD_MAX`), are read as a stream from the start and
+  never sliced (`recordingBytes`): `sniffAudioFormat`, `looksLikeZipStart`,
+  `audioLooksWrong` (sending), `looksDoubled` (Check library) and the
+  header reader (`readNativeAudioParams`). Reads further in (tags at the
+  end, an M4A's index, splitting, the scans) and sending in pieces still
+  slice: they go one recording at a time, and pieces held up at 200
+  slices a second. [2.9 · 2.9.044]
 - **Installing:** Chrome and Edge offer it (`beforeinstallprompt`,
   `promptInstall`), and move the open tab into the app's window without
   reloading it, so the top bar follows the display mode

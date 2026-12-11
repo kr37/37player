@@ -30,13 +30,10 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress:** "Cleanup 9o", on `dev`: why Chrome ends the page after
-  a join. Found to be Chrome's, triggered by slicing blobs read from
-  IndexedDB; waiting for kr37's choice. No page change yet.
-- **Open:** #63 (2.9.043, and "Cleanup 9n"'s notes: fix 13's list as
-  agreed, the join probe). **Not started:** Chrome ending the page after
-  a join, and fix 13's three homes, each for a conversation of its own
-  (kr37, 10 Dec); "Cleanup 9n" built none of them.
+- **Open:** #63 (2.9.043; 2.9.044, "Cleanup 9o": Chrome no longer ends
+  the page after a join; and "Cleanup 9n"'s notes: fix 13's list as
+  agreed, the join probe). **Not started:** fix 13's three homes, a
+  conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -62,21 +59,14 @@ Agreed work. kr37 orders and numbers these.
   in the report ("Fix 13: what moves into each home").
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
-- **Chrome ends the page a few seconds after a join** (kr37, 10 Dec: "it
-  seems we need to fix it"). Chrome's own fault, seen with a page with no
-  37 Player code (`tests/timing/idbslice.js`): slicing blobs read from
-  IndexedDB, many in quick succession, sometimes ends the page ("Bad blob
-  references in BlobRegistry::Register"). In the join probe about 1 try in
-  5, every version from 2.9.038 to 2.9.043, real MP3s too; never with the
-  library kept as files. The exact sequence inside Chrome isn't pinned,
-  and there's no reliable case. Reading the first bytes as a stream in
-  place of slices: 0 of 40 in the probe (measuring copy). Waiting for kr37.
-  `tests/timing/joinprobe.sh` shows it. Until then the timing run's
-  section 2 has no numbers. [2.9 · 10 Dec, "Chrome ends the page after a
-  join" (both entries)]
 
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.044, on test.37player.com): join a shared library in Chrome
+  or Edge from a device with many recordings to send, and in Chrome on the
+  Pixel; Check library there. Nothing should look different.
+- To decide: report Chrome's fault to Chromium (crbug.com), with
+  `tests/timing/idbslice.js` as the case? [2.9 · 2.9.044]
 - To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a
   browser is sent to the shared library as it is (1.35 GB on Safari),
   since automatic conversion leaves big files alone there and only a file
@@ -342,6 +332,11 @@ section above, or deletes it.
   long on a big folder library. Could it read less?
 - `chkIncomplete` has no test (no file found that needs it).
 - The M6's 2,813 newly dated tracks: do the Pixel and HKBC get the dates?
+
+### Cleanup 9o (10 Dec 2026)
+
+- The timing run (`tests/timing/run.sh`, about 25 minutes) again: its
+  section 2 can get past the join now. Ask kr37 first.
 
 ## Still open? (for kr37 to say)
 
