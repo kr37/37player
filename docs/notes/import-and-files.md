@@ -358,25 +358,30 @@ shared as `doc.policy`):
   place keeps its original where it is. A Portable export can take a kept
   original; Library cleanup can discard them. [1.x · 1.3.053;
   2.5 · 2.5.060 (8)]
-- **Big files** (`trackIsBigFile`, `bigConvertBytes`: over 1.1 GB on a
-  computer, whatever its length, over `BIG_FILE_BYTES`, 500 MB, on a phone
-  or tablet; kr37, 11 Dec 2026, 2.9.048, so a 100-minute CD-quality WAV
-  teaching converts by itself; an 8 GB Mac converted a 1 GB WAV alone at
-  about 1.6 GB, 2.2.015, while iPadOS closes a page that uses too much; yet
-  in a browser the converter reads its input in place, holding only the
-  result, and on kr37's iPad, iPadOS 26, a 637.7 MB WAV and a 255:47
-  recording, imported from Files, converted without trouble, report
-  2026-12-11-193853-433c16): in
-  a browser, a conversion 37 Player starts itself (`convertTracks(ids,
-  {auto: true})`) leaves them as they are; asked for by a person, they get a warning first
-  (`convertBigBody`: the device may stop responding or restart; one at a
-  time; not during a session) with Convert anyway / Convert only the
-  smaller ones / Cancel, remembered for the session (`convertBigOk`). A
-  carried-over queue never takes one up by itself. In the desktop app,
-  where the converter reads from the disk (`bigFilesConvertFromDisk`), big
-  files convert like any other, without the warning; if this webview
-  can't read that way, one nobody was asked about is left alone
-  (`converterBigUnasked`). [2.0-2.4 · 2.2.010; 2.5 · 2.5.001]
+- **Long recordings** (`trackIsBigFile`, `convertByLength`; kr37, 11 Dec
+  2026, 2.9.050: "I'd go with 4 hours all around"): in a browser, on any
+  device, a recording over 4 hours (`BIG_CONVERT_SECONDS`), or one whose
+  length isn't known yet and is over 2 GB, isn't converted by a conversion
+  37 Player starts itself (`convertTracks(ids, {auto: true})`). It goes by
+  length because the converter reads its input in place (WORKERFS, since
+  1.3.049) and holds only the converted file until it's stored: a 192k MP3
+  is about 1.4 MB a minute, 4 hours about 350 MB. kr37's iPad (iPadOS 26)
+  converted a 637.7 MB WAV and a 1.35 GB, 255:47 one from Library cleanup
+  without trouble (report 2026-12-11-193853-433c16). The 500 MB of 2.2.010
+  (`BIG_FILE_BYTES`) came from the desktop app reading its input whole,
+  before 2.2.039; 2.9.048's 1.1 GB for a computer's browser went by size on
+  the same mistaken idea. Asked for by a person, they get a warning first
+  (`convertLongBody`: the converted file held in memory, the device may
+  stop responding or 37 Player close, "just open it again"; one at a time;
+  not during a session) with Convert anyway / Convert only the shorter ones
+  / Cancel, remembered for the session (`convertBigOk`). A carried-over
+  queue never takes one up by itself. In the desktop app, where the
+  converter reads from the disk (`bigFilesConvertFromDisk`), files of any
+  size or length convert like any other, without the warning; if its
+  webview can't read that way, it reads the file whole, so there a file
+  over `BIG_FILE_BYTES` that nobody was asked about is left alone
+  (`converterBigUnasked`, the warning `convertBigBody`).
+  [2.0-2.4 · 2.2.010; 2.5 · 2.5.001; 2.9 · 2.9.048, 2.9.050]
 - **Meanwhile:** a file waiting to be converted isn't sent to a shared
   library, only its result (`convertSoon`); a file being converted isn't
   moved to its readable name (`canMove`, `trackFileReaders`), which once

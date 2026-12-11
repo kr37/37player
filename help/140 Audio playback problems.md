@@ -18,7 +18,7 @@ Converting makes the recording into the library's preferred format (Settings →
 3. Select the tracks that have trouble: click one, then Shift+click another to select everything between them.
 4. Click **Convert** on the toolbar.
 
-Converting needs 37 Player's converter, which it fetches the first time (about 26 MB) and then keeps, so it works offline afterwards. It waits while anything is playing, and shows how far it has got at the bottom of the window, with **Stop**. A track that is already in the preferred format is left as it is. Afterwards 37 Player asks whether to keep the originals too, for a later export (with **Don't touch my files** they are simply kept). In a browser, a file over 1.1 GB on a computer (500 MB on a phone or tablet) gets a warning first, since converting there needs about as much memory as the file's size.
+Converting needs 37 Player's converter, which it fetches the first time (about 26 MB) and then keeps, so it works offline afterwards. It waits while anything is playing, and shows how far it has got at the bottom of the window, with **Stop**. A track that is already in the preferred format is left as it is. Afterwards 37 Player asks whether to keep the originals too, for a later export (with **Don't touch my files** they are simply kept). In a browser, a recording over 4 hours long gets a warning first, since the converted file is held in memory until it's stored.
 
 Convert goes by your choice, whatever the settings on the File conversion page say. With the recommended setting there (**Make every file playable everywhere**), 37 Player converts such files by itself as they come in, and a shared library always does.
 

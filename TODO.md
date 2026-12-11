@@ -32,15 +32,13 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress:** "Cleanup 9p", 2.9.050 on `dev`: a browser converts by
-  itself up to 4 hours long, on every device (by length, not size). Touches
-  converting, Library cleanup's big-file note and warning, Help 110 and 140.
 - **Open:** #64 (2.9.046–2.9.049, "Cleanup 9p": fix 13's home 1, the
   start's jobs in one list and its questions in the dialog queue; then the
   list in order of what matters, a wait for each job, the M4A repair
   removed; the list's 20 s counted from the draw; a computer's browser
   converts files up to 1.1 GB by itself; Safari's copy of a big file 32 MB
-  at a time, for an iPad receiving one). **Not started:** fix
+  at a time, for an iPad receiving one; then a browser converts by itself
+  up to 4 hours long on every device, by length, not size: 2.9.050). **Not started:** fix
   13's homes 2 and 3, each a conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
@@ -71,16 +69,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try on the iPad (2.9.049, test.37player.com): receive the 637.7 MB
-  "A 440Hz 2 hours" from the "For testing" Drive library (Sync now, since
-  the iPad stopped trying after the page ended). Until 2.9.049 the page
-  ended each time the pieces were put together (reports
-  2026-12-11-183407-1cb23e, -183556-d8694b); now Safari's copy holds 32 MB
-  at a time. Where Safari keeps the copy's bytes meanwhile (its networking
-  process on a Mac) is the one thing only an iPad can show. Converting
-  big files there already works: imported from Files on 2.9.045, a 637.7
-  MB WAV and a 255:47 recording converted without trouble (report
-  2026-12-11-193853-433c16). [platforms.md; 2.9 · 2.9.049]
+- To try on Heruka's iPad (iPadOS 16.6; kr37 will): converting a long
+  recording, 3–4 hours, from Library cleanup, since 2.9.050 lets every
+  browser convert up to 4 hours by itself, on the strength of kr37's newer
+  iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
+  recordings"; 2.9 · 2.9.050]
 - To try (2.9.046–2.9.048, test.37player.com and the d app's page): open 37
   Player and touch nothing for half a minute, then Send feedback: the
   playback log says "after the start: its jobs began 20.x s after the
@@ -89,9 +82,11 @@ Agreed work. kr37 orders and numbers these.
   after opening still plays a track from a folder used in place at once.
   A library with conversions left unfinished carries on with them within
   a few seconds of the jobs beginning, not a minute after opening.
-  On the MacBook it should now say about 20.0 s, not 25.8. In a computer's
-  browser (the Surface's Edge), a WAV under 1.1 GB, such as the 637.7 MB
-  "A 440Hz 2 hours", converts by itself after an import.
+  On the MacBook it should now say about 20.0 s, not 25.8. In any browser
+  (the Surface's Edge, an iPad), a recording up to 4 hours long, such as
+  the 637.7 MB "A 440Hz 2 hours", converts by itself after an import
+  (2.9.050); a longer one is left for Library cleanup, whose warning now
+  speaks of its length.
   Nothing else should look different. [2.9 · 2.9.046, 2.9.047, 2.9.048]
 - To try (2.9.045, the T470's app on a d build or test.37player.com):
   import a folder of long teachings the library already lists. The review
