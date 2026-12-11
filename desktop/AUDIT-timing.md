@@ -912,6 +912,7 @@ are from that run.)
 | 12, after: old tracks' sample rates read by Check library, not the background scans (kr37, 10 Dec) | 2.9.040 | tests/scanevents.js, sizecheck.js |
 | 13, home 1: the start's twelve jobs in one list (`startJobsRun`), after the first press or 20 s; its questions in the dialog queue | 2.9.046 | tests/startjobs.js; the run's numbers below |
 | 13, home 1, after: the list in order of what matters, a wait for each job, conversions with no minute's wait; the M4A repair removed (eleven jobs) | 2.9.047 | tests/startjobs.js |
+| 13, home 1, after: the 20 s and the press counted from the draw, not after the first job (it began at 25.8 s on kr37's MacBook, reports 2026-12-11-151010-a6e6cf, -154846-c47136, -155356-e24bb4) | 2.9.048 | tests/startjobs.js |
 
 | | Before | After |
 |---|---|---|

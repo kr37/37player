@@ -454,7 +454,8 @@ A change here can reach these; read the other file's part first.
   timing audit's fix 13, home 1): once the screen is drawn, the folders
   used in place are read ahead of the first Play at once; the other ten run
   one after another once the first press has been answered, or 20 s with
-  no press (`START_JOBS_AFTER_MS`), each after nothing is pressed
+  no press (`START_JOBS_AFTER_MS`), both counted from the draw while the
+  first job runs (2.9.048), each after nothing is pressed
   (`pressHeld`) or taking effect (`pressTiming`). **The order is what
   matters most first** (`startJobsList`, 2.9.047, kr37, 11 Dec): what this
   device can play (it decides what needs converting), the converter,

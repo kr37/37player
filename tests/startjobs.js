@@ -12,7 +12,9 @@
 //   logged as still going, the next starts meanwhile, and its end is logged;
 // - the start's questions take turns: a restore that didn't finish and the
 //   Install guide (#setup) both come, one after the other, never one over
-//   the other.
+//   the other;
+// - a first job that takes a while doesn't hold the count back: the 20 s
+//   and a press count from the draw (2.9.048).
 //   node startjobs.js     (needs only the page server; about 1.5 minutes)
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -35,6 +37,7 @@ const withSettings = async (p, o)=>{ await p.evaluate((o)=> sessionStorage.setIt
     window.__noAutoConverter = true;
     let o = {}; try{ o = JSON.parse(sessionStorage.getItem('sj') || '{}'); }catch(err){} // (about:blank has none)
     for(const [k, v] of Object.entries(o)) if(k !== 'hook') window[k] = v;
+    if(o.slowFirst) window.__startJobsTest = (name)=>{ if(name === "the folders used in place read ahead") return new Promise(r=> setTimeout(r, o.slowFirst)); };
     if(o.hook) window.__startJobsTest = (name)=>{
       if(name === "the spare copy of the library") throw new Error("a test failure");
       if(name === "Drive's account note") return new Promise(r=> setTimeout(r, 4000));
@@ -89,7 +92,20 @@ const withSettings = async (p, o)=>{ await p.evaluate((o)=> sessionStorage.setIt
   ok(drive[2] === 'long' && next[1] >= drive[1] + 1900 && next[1] < drive[1] + 3000, 'a job past the wait: the next begins after 2 s, not after its 4 s (' + drive[1] + ' and ' + next[1] + ' ms)');
   ok((await logLines(p, /^after the start: Drive's account note still going after 2 s; the rest go on$/)).length === 1 && (await logLines(p, /^after the start: Drive's account note done, after 4 s$/)).length === 1, 'logged as still going, and its end too');
 
-  // 5. The start's questions take turns: a restore that didn't finish, and
+  // 5. A slow first job (the folders used in place took 5.8 s on kr37's
+  // MacBook): the 20 s and a press still count from the draw (2.9.048).
+  await withSettings(p, {__startJobsMs: 2000, slowFirst: 4000});
+  await sleep(6000);
+  r = await ran(p);
+  ok(r.length > 2 && r[1][1] >= 3900 && r[1][1] < 4800, 'the first job taking 4 s: the rest begin as it ends, not 2 s after it (the second at ' + (r[1] && r[1][1]) + ' ms)');
+  ok((await logLines(p, /^after the start: its jobs began 4\.\d s after the screen was drawn \(2 s with no press\)$/)).length === 1, 'and the log says the 2 s with no press were up');
+  await withSettings(p, {__startJobsMs: 600000, slowFirst: 4000});
+  await sleep(1000);
+  await p.mouse.click(700, 600); await sleep(4500);
+  r = await ran(p);
+  ok(r.length > 2 && r[1][1] < 5000, 'a press during the first job counts: the rest begin as it ends (the second at ' + (r[1] && r[1][1]) + ' ms)');
+
+  // 6. The start's questions take turns: a restore that didn't finish, and
   // the Install guide asked for by #setup.
   await withSettings(p, {});
   await p.evaluate((b64)=>{ const f = new File([Uint8Array.from(atob(b64), c=>c.charCodeAt(0))], 'starter.mp3', {type:'audio/mpeg'}); Object.defineProperty(f,'webkitRelativePath',{value: 'Set/starter.mp3'}); window.__dbg.bulkImportFolder([f]); }, STARTER);

@@ -32,10 +32,11 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **Open:** #64 (2.9.046–2.9.047, "Cleanup 9p": fix 13's home 1, the
+- **Open:** #64 (2.9.046–2.9.048, "Cleanup 9p": fix 13's home 1, the
   start's jobs in one list and its questions in the dialog queue; then the
   list in order of what matters, a wait for each job, the M4A repair
-  removed). **Not started:** fix
+  removed; the list's 20 s counted from the draw; a computer's browser
+  converts files up to 1.1 GB by itself). **Not started:** fix
   13's homes 2 and 3, each a conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
@@ -56,7 +57,7 @@ Agreed work. kr37 orders and numbers these.
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
   desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's home 1,
-  11 Dec (2.9.046–2.9.047; its "Built so far"). **Still to build:** 13's homes 2
+  11 Dec (2.9.046–2.9.048; its "Built so far"). **Still to build:** 13's homes 2
   (housekeeping) and 3 ("when it's free"), with `tests/timing/run.sh`
   before and after. The redraws came first (desktop/PLAN-redraws.md). What moves
   into each of 13's three homes, and kr37's four answers of 10 Dec, are
@@ -66,7 +67,7 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.046–2.9.047, test.37player.com and the d app's page): open 37
+- To try (2.9.046–2.9.048, test.37player.com and the d app's page): open 37
   Player and touch nothing for half a minute, then Send feedback: the
   playback log says "after the start: its jobs began 20.x s after the
   screen was drawn (20 s with no press)". Open it again and press
@@ -74,7 +75,10 @@ Agreed work. kr37 orders and numbers these.
   after opening still plays a track from a folder used in place at once.
   A library with conversions left unfinished carries on with them within
   a few seconds of the jobs beginning, not a minute after opening.
-  Nothing else should look different. [2.9 · 2.9.046, 2.9.047]
+  On the MacBook it should now say about 20.0 s, not 25.8. In a computer's
+  browser (the Surface's Edge), a WAV under 1.1 GB, such as the 637.7 MB
+  "A 440Hz 2 hours", converts by itself after an import.
+  Nothing else should look different. [2.9 · 2.9.046, 2.9.047, 2.9.048]
 - To try (2.9.045, the T470's app on a d build or test.37player.com):
   import a folder of long teachings the library already lists. The review
   should come within seconds; the waveforms are made after Import.

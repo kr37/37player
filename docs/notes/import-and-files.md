@@ -358,9 +358,13 @@ shared as `doc.policy`):
   place keeps its original where it is. A Portable export can take a kept
   original; Library cleanup can discard them. [1.x · 1.3.053;
   2.5 · 2.5.060 (8)]
-- **Big files** (over `BIG_FILE_BYTES`, 500 MB): in a browser, a conversion
-  37 Player starts itself (`convertTracks(ids, {auto: true})`) leaves them
-  as they are; asked for by a person, they get a warning first
+- **Big files** (`trackIsBigFile`, `bigConvertBytes`: over 1.1 GB on a
+  computer, whatever its length, over `BIG_FILE_BYTES`, 500 MB, on a phone
+  or tablet; kr37, 11 Dec 2026, 2.9.048, so a 100-minute CD-quality WAV
+  teaching converts by itself; an 8 GB Mac converted a 1 GB WAV alone at
+  about 1.6 GB, 2.2.015, while iPadOS closes a page that uses too much): in
+  a browser, a conversion 37 Player starts itself (`convertTracks(ids,
+  {auto: true})`) leaves them as they are; asked for by a person, they get a warning first
   (`convertBigBody`: the device may stop responding or restart; one at a
   time; not during a session) with Convert anyway / Convert only the
   smaller ones / Cancel, remembered for the session (`convertBigOk`). A
