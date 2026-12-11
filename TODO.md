@@ -32,7 +32,7 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **Open:** #64 (2.9.046–2.9.049, "Cleanup 9p": fix 13's home 1, the
+- **Open:** #64 (2.9.046–2.9.050, "Cleanup 9p": fix 13's home 1, the
   start's jobs in one list and its questions in the dialog queue; then the
   list in order of what matters, a wait for each job, the M4A repair
   removed; the list's 20 s counted from the draw; a computer's browser
@@ -307,8 +307,8 @@ Agreed work. kr37 orders and numbers these.
   converting would each send a version, and they're often unwatched
   playback machines), which a claim by one computer answers. Open: how a
   claim is made and given up (a computer that goes away mid-way), what
-  phones and tablets do with the big file meanwhile (not receive it: see
-  "An iPad can't receive a big file"), and what the person is told.
+  phones and tablets do with the big file meanwhile (an iPad can receive
+  one since 2.9.049, report 2026-12-11-195503-208624), and what the person is told.
   [sync.md, import-and-files.md]
 - **A sync cleanup page** (kr37, 9 Dec: "only the user really knows (or
   might know)"): a section of Settings, reached by a Fix… link on each red
