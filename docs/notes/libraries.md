@@ -178,7 +178,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   a minute later instead, once no player here holds it (`noteSuperseded`,
   `dropSuperseded`); a deleted track's still waits its day.
   [2.0-2.4 · 2.2.033]
-- **The tidy** runs 20 s after opening and every 6 hours while open
+- **The tidy** runs once from the start's list (screens.md, "Redraws";
+  20 s after opening until 2.9.046) and every 6 hours while open
   (`FILES_TIDY_EVERY_MS`): it removes what has waited its day and finds
   leftovers of an interrupted write. It reads every record without the
   library's lock and takes the lock only to weigh and remove; if anything

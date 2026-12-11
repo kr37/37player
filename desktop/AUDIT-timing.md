@@ -911,6 +911,7 @@ are from that run.)
 | 12, after: the scans on Playing too while nothing plays (kr37, 10 Dec), woken when playing stops | 2.9.039 | tests/scanevents.js; crash, checkwave |
 | 12, after: old tracks' sample rates read by Check library, not the background scans (kr37, 10 Dec) | 2.9.040 | tests/scanevents.js, sizecheck.js |
 | 13, home 1: the start's twelve jobs in one list (`startJobsRun`), after the first press or 20 s; its questions in the dialog queue | 2.9.046 | tests/startjobs.js; the run's numbers below |
+| 13, home 1, after: the list in order of what matters, a wait for each job, conversions with no minute's wait; the M4A repair removed (eleven jobs) | 2.9.047 | tests/startjobs.js |
 
 | | Before | After |
 |---|---|---|
@@ -1060,7 +1061,9 @@ it's still wanted is kr37's to say.
 Listed from the code at 2.9.042 before anything was built ("Cleanup 9n"),
 and agreed by kr37 the same day with four answers ("Decisions"). One
 version for each home, in this order. **Home 1 is built** (2.9.046, with
-three answers of 11 Dec in "Decisions"); homes 2 and 3 are still to do. `tests/timing/run.sh` before and
+three answers of 11 Dec in "Decisions"), and reordered in 2.9.047 (the
+order and waits below are 2.9.046's; "Decisions", 11 Dec, has 2.9.047's,
+and the M4A repair is gone); homes 2 and 3 are still to do. `tests/timing/run.sh` before and
 after each, and the single tests near each change.
 
 **Home 1, after the start.** One list beside `init`, in place of the
@@ -1215,4 +1218,5 @@ versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), 12, in four
 | 11, added | **Failed rounds in a row share one counted line,** as quiet rounds do (2.9.008): the Pixel, on screen 8 hours without Drive, wrote a line every 3 minutes (report 2026-12-08-212838). **The 3 minutes stays,** with no longer waits after failures, since a round already runs when the device is back online or on screen. With fix 11 | 8 Dec |
 | 13, the list | **Go ahead,** with the list above ("Fix 13: what moves into each home"). The first sync round at the start: "Yes, I'd keep the 3s". `sharedAwakeCheck`'s clock into home 3: "Yes". The backup indicator's minute as housekeeping's hourly "sync stuck": "yes". The numbers (20 s, 5 minutes, 2 s, 30 s): "yes". He asked whether "first press" means something waits until a person has touched something: it does, or 20 seconds, whichever comes first | 10 Dec |
 | 13, home 1 | **Where the code differed from the list,** asked before building (2.9.046): a start whose library didn't load still offers a newer app, on its own timer, as before ("Keep it there"); the libraries the app found come **last** of the start's questions, as their comment meant ("Last"); the list waits for a job **at most 30 s**, then goes on and logs it ("Hopefully, with the wait up to 30s method, we won't get too many tasks stacked up and running simultaneously. But I guess they do OK now. We can do the 30s rule"; a save isn't held up by the files tidy, since 2.7.026) | 11 Dec |
+| 13, home 1, after | **The order: what matters most first** (2.9.047): what this device can play, the converter, then conversions left unfinished with **no minute's wait** ("I think the conversions at 60s is just arbitrary to not overlap and pile too many things at the beginning, and I think it's actually more important to do if there are conversions waiting"); the spare copy, the scans, the small ones, the two tidies last of the work; the newer app last, still not before 90 s ("I do kind of like that the check for a newer app doesn't just pop in your face the first instant"). **Each job its own wait** in place of one 30 s ("how about if the timers are appropriate - trying to allow tasks to complete without overlapping?"). **The M4A repair removed** entirely, not moved to Check library ("Every file that was damaged by that has been fixed"): only 37 Player's own writer before 1.1.089 made such files | 11 Dec |
 | 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |

@@ -227,9 +227,11 @@ A change here can reach these; read the other file's part first.
     sent back. Exports and converting still write. [2.9 · 2.9.019]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
-    back if it's wrong (platforms.md). An M4A damaged by the writer before
-    1.1.089 is repaired before it's re-tagged (`repairDamagedMp4`; once per
-    library, `repairDamagedMp4Library`). [1.x · 1.4.016]
+    back if it's wrong (platforms.md). [1.x · 1.4.016]
+  - **No repair of M4As damaged by the writer before 1.1.089** since
+    2.9.047: every such file had been repaired, and only 37 Player's own
+    writer of September 2026 made them (kr37, 11 Dec 2026: "Every file that
+    was damaged by that has been fixed"). [2.9 · 2.9.047]
   - The new file is a new revision: a shared library gets it again.
 
 ### What a track's file is
@@ -340,10 +342,10 @@ shared as `doc.policy`):
   (`CONVERT_RETRY_KEY`), and only if it stalls again is it said it
   couldn't be converted. [1.x · 1.4.024; 2.6-2.7 · 2.7.003]
 - **The queue carries on** after a reload, a switch of library or a crash
-  (state record `convertQueue`), from the start's list, not before a
-  minute after the screen is drawn (`CONVERT_RESUME_AFTER_MS`,
-  `convertResumeAtStart`); Stop ends it.
-  [1.x · 1.4.099; 2.0-2.4 · 2.2.010; 2.9 · 2.9.046]
+  (state record `convertQueue`), from the start's list, right after
+  the converter (`convertResumeAtStart`; a minute's wait until 2.9.047:
+  kr37, "more important to do if there are conversions waiting"); Stop
+  ends it. [1.x · 1.4.099; 2.0-2.4 · 2.2.010; 2.9 · 2.9.046, 2.9.047]
 - **The result** (`converterConvert`, `applyConvertedAudio`): tags and
   picture carried over (`-map_metadata`), the library's details written
   in, `fileType` set, a new revision. A lossy preset leans the file to

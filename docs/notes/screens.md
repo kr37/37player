@@ -452,21 +452,29 @@ A change here can reach these; read the other file's part first.
   [2.6-2.7 · 2.7.036]
 - **The start's jobs wait for a press too** (`startJobsRun`, 2.9.046; the
   timing audit's fix 13, home 1): once the screen is drawn, the folders
-  used in place are read ahead of the first Play at once; the other eleven
-  (the device's settings to the app, the background scans, the folders
-  used in place tidied, the M4A repair, the library's files tidied, the
-  spare copy, Drive's account note, what this device can play, the
-  converter, conversions left unfinished, the newer app) run one after
-  another in that order once the first press has been answered, or 20 s
-  with no press (`START_JOBS_AFTER_MS`), each after nothing is pressed
-  (`pressHeld`) or taking effect (`pressTiming`). The list waits for a job
-  at most 30 s (`START_JOB_WAIT_MS`; kr37, 11 Dec), then goes on and logs
-  it; a job's error is logged with its name. Conversions left unfinished
-  keep their minute and the newer app its 90 s (`notBefore`). The first
-  sync round keeps its own 3 s (kr37, 10 Dec). Before, each had a timer
-  of its own (2.5 to 90 s). A start whose library didn't load runs none of
-  it, but offers a newer app and mirrors the device's settings.
-  [2.9 · 2.9.046]
+  used in place are read ahead of the first Play at once; the other ten run
+  one after another once the first press has been answered, or 20 s with
+  no press (`START_JOBS_AFTER_MS`), each after nothing is pressed
+  (`pressHeld`) or taking effect (`pressTiming`). **The order is what
+  matters most first** (`startJobsList`, 2.9.047, kr37, 11 Dec): what this
+  device can play (it decides what needs converting), the converter,
+  conversions left unfinished (no minute's wait), the spare copy, the
+  scans, the device's settings to the app, Drive's account note, the
+  folders used in place tidied, the library's files tidied, and the newer
+  app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
+  pop in your face the first instant"). **Each job has its own wait**
+  (`wait`: 10 s for the quick ones, 20 s what this device can play, 30 s
+  the spare copy and the newer app, 1 minute the folders used in place, 2
+  minutes conversions, for the converter's download, 3 minutes the files
+  tidy, two minutes on a Surface): past it the list goes on and logs it, so
+  nothing waits forever; a job's error is logged with its name. Only a
+  job's own part is waited for: the scans, the converter's download and
+  the conversions go on at their own pace once started, and a files tidy
+  while converting removes nothing that time (`lockedCalls`), as before.
+  The first sync round keeps its own 3 s (kr37, 10 Dec). Before 2.9.046,
+  each had a timer of its own (2.5 to 90 s). A start whose library didn't
+  load runs none of it, but offers a newer app and mirrors the device's
+  settings. [2.9 · 2.9.046, 2.9.047]
 - **A redraw keeps the list's place:** `listAnchor` notes the first row in
   view and its offset, `listAnchorRestore` puts the same row back in the
   same place, in Browse, Playing and the overlay (`overlaySavePlace`;
