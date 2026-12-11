@@ -32,6 +32,9 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
+- **In progress:** "Cleanup 9p", 2.9.050 on `dev`: a browser converts by
+  itself up to 4 hours long, on every device (by length, not size). Touches
+  converting, Library cleanup's big-file note and warning, Help 110 and 140.
 - **Open:** #64 (2.9.046–2.9.049, "Cleanup 9p": fix 13's home 1, the
   start's jobs in one list and its questions in the dialog queue; then the
   list in order of what matters, a wait for each job, the M4A repair
