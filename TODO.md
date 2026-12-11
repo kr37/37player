@@ -74,9 +74,10 @@ Agreed work. kr37 orders and numbers these.
   ended each time the pieces were put together (reports
   2026-12-11-183407-1cb23e, -183556-d8694b); now Safari's copy holds 32 MB
   at a time. Where Safari keeps the copy's bytes meanwhile (its networking
-  process on a Mac) is the one thing only an iPad can show. Then the
-  conversion there, for kr37's 11 Dec plan for big files on phones and
-  tablets. [platforms.md; 2.9 · 2.9.049]
+  process on a Mac) is the one thing only an iPad can show. Converting
+  big files there already works: imported from Files on 2.9.045, a 637.7
+  MB WAV and a 255:47 recording converted without trouble (report
+  2026-12-11-193853-433c16). [platforms.md; 2.9 · 2.9.049]
 - To try (2.9.046–2.9.048, test.37player.com and the d app's page): open 37
   Player and touch nothing for half a minute, then Send feedback: the
   playback log says "after the start: its jobs began 20.x s after the

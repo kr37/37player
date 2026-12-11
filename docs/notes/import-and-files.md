@@ -362,7 +362,11 @@ shared as `doc.policy`):
   computer, whatever its length, over `BIG_FILE_BYTES`, 500 MB, on a phone
   or tablet; kr37, 11 Dec 2026, 2.9.048, so a 100-minute CD-quality WAV
   teaching converts by itself; an 8 GB Mac converted a 1 GB WAV alone at
-  about 1.6 GB, 2.2.015, while iPadOS closes a page that uses too much): in
+  about 1.6 GB, 2.2.015, while iPadOS closes a page that uses too much; yet
+  in a browser the converter reads its input in place, holding only the
+  result, and on kr37's iPad, iPadOS 26, a 637.7 MB WAV and a 255:47
+  recording, imported from Files, converted without trouble, report
+  2026-12-11-193853-433c16): in
   a browser, a conversion 37 Player starts itself (`convertTracks(ids,
   {auto: true})`) leaves them as they are; asked for by a person, they get a warning first
   (`convertBigBody`: the device may stop responding or restart; one at a
