@@ -133,6 +133,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **History doesn't show every kind of change** (report
+  2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
+  library updating the dates on all files, and audio arriving for tracks
+  that had never received it from the shared library (another device
+  hadn't sent it), are in Undo's history but the History page has no way
+  to show them. [history-and-undo.md]
 - Rejoining a shared library with only some tracks on the device: when
   nothing on the device should change, OK can't be pressed unless a choice
   is changed (or Cancel). kr37 calls it a quirk he still sees (report
