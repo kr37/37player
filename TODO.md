@@ -32,6 +32,9 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
+- **In progress:** "Cleanup 9p", 2.9.047 on `dev`: the start's list
+  reordered (conversions early, no minute's wait), a wait fitted to each
+  job, the M4A repair removed. Touches the start, converting, re-tagging.
 - **Open:** #64 (2.9.046, "Cleanup 9p": fix 13's home 1, the start's jobs
   in one list and its questions in the dialog queue). **Not started:** fix
   13's homes 2 and 3, each a conversation of its own (kr37, 10 Dec).
