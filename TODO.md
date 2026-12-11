@@ -63,9 +63,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.044, on test.37player.com): join a shared library in Chrome
-  or Edge from a device with many recordings to send, and in Chrome on the
-  Pixel; Check library there. Nothing should look different.
 - To try (2.9.045, the T470's app on a d build or test.37player.com):
   import a folder of long teachings the library already lists. The review
   should come within seconds; the waveforms are made after Import.
@@ -124,6 +121,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- Rejoining a shared library with only some tracks on the device: when
+  nothing on the device should change, OK can't be pressed unless a choice
+  is changed (or Cancel). kr37 calls it a quirk he still sees (report
+  2026-12-11-071535, the Pixel, 2.9.044).
 - tests/relink.js fails about 1 run in 3 (Dedication's recording not
   found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
 - welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
