@@ -385,6 +385,33 @@ section above, or deletes it.
     ### <the conversation's name> (date)
     - …
 
+### Cleanup 9p (11 Dec 2026)
+- **Big files on a phone or tablet, the import's side** (agreed with kr37,
+  not built; converting big files on an iPad works, report
+  2026-12-11-193853-433c16, so the wording can be calm): a warning in the
+  import's review before anything is stored, naming the big files, that
+  they might be better converted on another device (or imported and
+  converted on another device, in a shared library); if imported anyway, a
+  dialog at the end: imported, now converting them to smaller files to save
+  space on this device, so the library isn't put at risk if it runs short;
+  if 37 Player closes meanwhile, just open it again (OK / Cancel; "right
+  then" means as soon as nothing plays). The next start, after a
+  conversion that ended 37 Player, says so and that the file was left as
+  it is (Library cleanup can try again). On a phone or tablet, after such
+  a conversion, the original isn't kept and "Keep the originals?" isn't
+  asked. On a computer's browser, one quiet line in the review, without
+  "with a warning" (kr37: "why scare them twice?"). With 2.9.050's 4
+  hours, "big" means long. kr37 rejected a backup as the protection: on a
+  full device it only takes more space.
+- **A big file that couldn't be converted, or was cancelled, on a phone
+  or tablet in a shared library:** send it up as it is, to protect the
+  track, or hold it back? Leaning to send (kr37: "if it can handle the
+  WAV, why wouldn't it send some version of that audio track up?"), and
+  with the "Bigger option" (Big features) a computer converts it.
+- `tests/timing/run.sh` wasn't run again after 2.9.047–2.9.050 (the
+  start's list reordered, its waits, its 20 s from the draw); the run
+  measures from 30 s after a start, so little should show. Ask first.
+
 ### Cleanup 9m (10 Dec 2026)
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:
   long on a big folder library. Could it read less?
