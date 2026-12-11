@@ -263,7 +263,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   header reader (`readNativeAudioParams`). Reads further in (tags at the
   end, an M4A's index, splitting, the scans) and sending in pieces still
   slice: they go one recording at a time, and pieces held up at 200
-  slices a second. [2.9 · 2.9.044]
+  slices a second. The loudness and waveform scans stay slices too (kr37,
+  10 Dec: "reasonable enough to leave alone"): a few slices of 1–4 MB a
+  second, each followed by decoding, against the join's hundreds of tiny
+  ones; the probe hasn't run them. [2.9 · 2.9.044]
 - **Installing:** Chrome and Edge offer it (`beforeinstallprompt`,
   `promptInstall`), and move the open tab into the app's window without
   reloading it, so the top bar follows the display mode
