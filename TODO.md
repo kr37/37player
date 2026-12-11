@@ -31,8 +31,8 @@ when it finishes, and brings the rest up to date.
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **In progress:** "Cleanup 9o", on `dev`: why Chrome ends the page after
-  a join (finding the cause first; no page change until kr37 agrees).
-  Touches tests/timing, perhaps sending and the background scans.
+  a join. Found to be Chrome's, triggered by slicing blobs read from
+  IndexedDB; waiting for kr37's choice. No page change yet.
 - **Open:** #63 (2.9.043, and "Cleanup 9n"'s notes: fix 13's list as
   agreed, the join probe). **Not started:** Chrome ending the page after
   a join, and fix 13's three homes, each for a conversation of its own
@@ -63,14 +63,16 @@ Agreed work. kr37 orders and numbers these.
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
 - **Chrome ends the page a few seconds after a join** (kr37, 10 Dec: "it
-  seems we need to fix it"). A library in the browser's storage, 2,800
-  tracks, 2,400 small recordings to send: Chrome says "Bad blob
-  references in BlobRegistry::Register" and the tab is gone. 9 of 10
-  tries on 2.9.042, 1 of 3 on 2.9.043, none of 6 on 2.9.038–2.9.040;
-  never with the library kept as files. The cause isn't known, nor
-  whether it happens with real recordings. `tests/timing/joinprobe.sh`
-  shows it. Until it's fixed the timing run's section 2 has no numbers.
-  [2.9 · 10 Dec, "Chrome ends the page after a join"]
+  seems we need to fix it"). Chrome's own fault, seen with a page with no
+  37 Player code (`tests/timing/idbslice.js`): slicing blobs read from
+  IndexedDB, many in quick succession, sometimes ends the page ("Bad blob
+  references in BlobRegistry::Register"). In the join probe about 1 try in
+  5, every version from 2.9.038 to 2.9.043, real MP3s too; never with the
+  library kept as files. The exact sequence inside Chrome isn't pinned,
+  and there's no reliable case. Waiting for kr37's choice of what to do.
+  `tests/timing/joinprobe.sh` shows it. Until then the timing run's
+  section 2 has no numbers. [2.9 · 10 Dec, "Chrome ends the page after a
+  join" (both entries)]
 
 ## For kr37: to do, to try, to decide
 
