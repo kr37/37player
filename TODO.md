@@ -31,14 +31,10 @@ when it finishes, and brings the rest up to date.
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
 - **Open:** #63 (2.9.043; 2.9.044, "Cleanup 9o": Chrome no longer ends
-  the page after a join; and "Cleanup 9n"'s notes: fix 13's list as
-  agreed, the join probe). **Not started:** fix 13's three homes, a
+  the page after a join; 2.9.045: an import reaches its review without
+  decoding files named like tracks here; and "Cleanup 9n"'s notes: fix
+  13's list as agreed, the join probe). **Not started:** fix 13's three homes, a
   conversation of its own (kr37, 10 Dec).
-- **In progress:** "Import: what happens before the review" (10 Dec, on
-  `dev`, into #63): the looking-through no longer decodes a file named
-  like a track here; its waveform and loudness wait for Import (report
-  2026-12-10-231334). Touches `analyzeFolderImport`,
-  `showFolderImportReview`, `commitFolderImportSteps`.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -70,6 +66,14 @@ Agreed work. kr37 orders and numbers these.
 - To try (2.9.044, on test.37player.com): join a shared library in Chrome
   or Edge from a device with many recordings to send, and in Chrome on the
   Pixel; Check library there. Nothing should look different.
+- To try (2.9.045, the T470's app on a d build or test.37player.com):
+  import a folder of long teachings the library already lists. The review
+  should come within seconds; the waveforms are made after Import.
+- To decide (report 2026-12-10-234248): when a same-name file's library
+  track has no audio here, say so in the review and choose Replace for it?
+- To look at (report 2026-12-11-055454): two big imports at once froze the
+  app; the first review's same-name list never filled in, and OK and
+  Cancel were out of reach. Not looked into yet.
 - To decide: report Chrome's fault to Chromium (crbug.com), with
   `tests/timing/idbslice.js` as the case? [2.9 · 2.9.044]
 - To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a

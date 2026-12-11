@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.044">
+<meta name="app-version" content="2.9.045">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -35786,16 +35786,17 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
     const nameCollision = root.library.find(tr=> tr.filename===file.name);
     if(nameCollision){
       analyzeFileEl.textContent = analyzeFileEl.title = t("checkingSameNameLine", {name: file.name});
-      // Read the new file's own tags and decode its audio now (only ever
-      // done for the small subset of files that actually collide, not the
-      // whole import) so the review dialog can show a real, accurate
-      // preview of what this file would actually become — the exact same
-      // derivation importOneAudioFile itself uses, not a separate guess —
-      // and so a wildly different duration can be caught below. Both are
-      // cached on the plan and reused at commit time rather than
-      // re-decoding the same file a second time.
+      // Read the new file's own tags now, so the review shows what this file
+      // would become (the same derivation importOneAudioFile uses), and its
+      // length as the player reads it from the file's header, so a wildly
+      // different duration can be caught below. Its sound isn't decoded
+      // here (2.9.045, report 2026-12-10-231334): a long teaching took
+      // 25-50 s on a laptop, and filling in audio for tracks a library
+      // already lists matches every file by name, so a folder of them sat
+      // 20-30 minutes before the review. The waveform and loudness are
+      // measured after Import, only for the files that come in.
       const newTags = await parseAudioTags(file);
-      const newAnalysis = await analyzeAudio(file);
+      const newDuration = await getDurationViaAudioElement(file);
       const pathGuess = deriveArtistAlbumFromPath(file.webkitRelativePath||file.name);
       const newName = (newTags && newTags.title) || file.name.replace(/\.[^.]+$/,"");
       const newArtist = (newTags && newTags.artist) || pathGuess.artist || "";
@@ -35811,16 +35812,16 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
       // many entirely unrelated practice texts. Not worth interrupting the
       // import to ask about at all in that case; it's imported as its own
       // new track automatically, same as any other genuinely new file.
-      const oldDur = nameCollision.duration||0, newDur = newAnalysis.duration||0;
+      const oldDur = nameCollision.duration||0, newDur = newDuration||0;
       const durationWayOff = oldDur>0 && newDur>0 && (newDur > oldDur*2 || newDur < oldDur*0.5);
       if(durationWayOff){
-        audioPlan.push({file, action:"import", precomputedAnalysis:newAnalysis, precomputedTags:newTags});
+        audioPlan.push({file, action:"import", precomputedTags:newTags});
         bumpAnalyzeProgress();
         continue;
       }
 
       audioPlan.push({file, action:"name-collision", existingTrack:nameCollision, choice:"import-new",
-        newName, newArtist, newAlbum, newTrackNo, newFolderPath, newAnalysis, newTagsCache:newTags});
+        newName, newArtist, newAlbum, newTrackNo, newFolderPath, newDuration, newTagsCache:newTags});
       bumpAnalyzeProgress();
       continue;
     }
@@ -36164,7 +36165,7 @@ async function showFolderImportReview(analysis){
       // Length side by side (the quickest tell of a different recording);
       // where the library's is used, and which folder the new one is in.
       row.querySelector(".cmp-len-old").textContent = t("reviewLengthLine", {time: fmtTime(c.existingTrack.duration || 0)});
-      row.querySelector(".cmp-len-new").textContent = t("reviewLengthLine", {time: fmtTime((c.newAnalysis && c.newAnalysis.duration) || 0)});
+      row.querySelector(".cmp-len-new").textContent = t("reviewLengthLine", {time: c.newDuration > 0 ? fmtTime(c.newDuration) : "—"}); // the header's length; 0 when the player couldn't read one
       const nPl = (playlistUse.get(c.existingTrack.id) || []).length;
       row.querySelector(".cmp-folder-old").textContent = nPl === 0 ? t("inPlaylistsNone") : nPl === 1 ? t("inPlaylistsOne") : t("inPlaylistsMany", {n: nPl});
       row.querySelector(".cmp-folder-new").textContent = c.newFolderPath ? t("reviewFolderLine", {folder: c.newFolderPath}) : "";
@@ -36352,7 +36353,7 @@ async function commitFolderImportSteps(analysis){
         // (or its folder) has one; otherwise the library's artwork stays.
         // Same track, so it keeps its place in every playlist.
         const tr = plan.existingTrack;
-        const {likelyUnplayable} = await overwriteLibraryTrackAudio(tr, plan.file, plan.newAnalysis);
+        const {likelyUnplayable} = await overwriteLibraryTrackAudio(tr, plan.file); // measured now: the looking-through doesn't decode (2.9.045)
         if(plan.newName) tr.name = plan.newName;
         tr.artist = plan.newArtist || "";
         tr.album = plan.newAlbum || "";
@@ -36373,7 +36374,7 @@ async function commitFolderImportSteps(analysis){
         // Genuinely a different track that just happens to share a
         // filename — imported as its own new library entry, the existing
         // one left completely untouched.
-        const {track, likelyUnplayable} = await importOneAudioFile(plan.file, plan.newAnalysis, plan.newTagsCache);
+        const {track, likelyUnplayable} = await importOneAudioFile(plan.file, null, plan.newTagsCache);
         const kept = !likelyUnplayable || await keepUnplayableImport(track, plan.file, unplayableNames);
         if(kept){
           await applyFolderCover(track, plan.file, analysis.folderCovers);

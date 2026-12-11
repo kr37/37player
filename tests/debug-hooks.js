@@ -14,6 +14,8 @@ window.__dbg3 = {put: (s,v)=>idbPut(s,v),
 window.__dbg4 = {settings: openSettingsPage, help: openHelpPage, section: goToSettingsSection};
 window.__rv = {rows: syncReviewRows, classify: (r,m)=>syncClassifyPartial(r,m,new Set()), def: syncDefaultChoice, set: (st)=>{ const page=document.createElement("div"); page.id="reviewPage"; page.className="settings-page rv-page"; placeOverlayPage(page, closeSharedReview); page.innerHTML='<div class="rv-scroll" id="rvScroll"></div><div class="rv-foot" id="rvFoot"></div>'; document.body.appendChild(page); sharedReviewState=st; renderSharedReview(); }};
 window.__aa = {analyze: analyzeAudio};
+// every waveform and loudness made, counted (samename.js: none while a folder is looked through)
+{ const _aa = analyzeAudio; analyzeAudio = function(){ window.__aaCalls = (window.__aaCalls || 0) + 1; return _aa.apply(this, arguments); }; }
 // album loudness (playloud.js, 2.9.011)
 window.__albumLvl = {album: albumLoudness, key: albumLevelKey, track: trackLevel};
 // files this browser can't play (conv.js)

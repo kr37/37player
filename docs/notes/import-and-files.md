@@ -138,9 +138,14 @@ A change here can reach these; read the other file's part first.
   piece at a time (`sameFileBytes`, 4 MB of each, stopping at the first
   difference). The very same file is left out; if that track has no
   artwork, the picture this one brings can be added. A file named like a
-  track here but different has its tags read and its sound decoded then,
-  so the review shows what it would become; a very different length marks
-  it as another track. [2.5 · 2.5.037]
+  track here but different has its tags read and its length taken from
+  its header (`getDurationViaAudioElement`), so the review shows what it
+  would become; a very different length (over twice, or under half)
+  marks it as another track, imported without asking. **Nothing is
+  decoded before the review:** the waveform and loudness of a file that
+  comes in are made after Import (report 2026-12-10-231334: a folder of
+  long teachings, all named like tracks a library listed, took 20-30
+  minutes to reach the review, 25-50 s each). [2.5 · 2.5.037; 2.9 · 2.9.045]
 - **The looking-through can be clicked away:** it goes on in the status
   bar ("Checking what to import: n of N…", `analyzingBar`), and clicking
   the bar brings the dialog back. Stop ends it with nothing imported.

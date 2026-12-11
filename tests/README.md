@@ -69,6 +69,7 @@ By hand: `./serve.sh` in one terminal (servers on ports 8861 and 8870), then
 | splitter | The splitter (1.4.086): three cuts in WAV, MP3, M4A and FLAC with a piece left out, the format each comes out in (and a WAV the settings would convert), clicks landing where they're heard (the MP3 gapless offset), loudness and volume kept, own waveforms, the keyboard, column B's entry becoming the pieces and one Undo taking it back, phone width |
 | dropfolder | A folder dropped from the file manager (1.4.155): every file, sub-folders too, in path order; on the Library tab the import review, on a playlist straight in |
 | folderpl | Folder import making a playlist of each folder: names, nesting, track-number order, re-importing, unticked |
+| samename | Files named like tracks here: nothing decoded before the review (tags and the header's length only), the review's two lengths, Replace and a very different length measured once each after Import |
 | plmiss | Playlists whose audio isn't all there: import all, only complete ones, or none |
 | stopimport | Stopping a folder import part-way: complete / all / no playlists, and Carry on |
 | quota | Storage filling up during a folder import: stops at once, says why, never hangs |
