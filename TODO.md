@@ -137,6 +137,14 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **An iPad can't receive a big file** (reports 2026-12-11-183407-1cb23e
+  and -183556-d8694b, kr37's iPad, a 637.7 MB WAV from a Drive library):
+  the page ends as the received pieces are put together, since Safari's
+  storage copies any file up to 1.5 GB not picked as it is into the page's
+  memory first (`webkitOwnBytes`, `webkitNeedsOwnBytes`). It isn't tried
+  again until Sync now, so no loop, but the file never arrives. Bears on
+  kr37's 11 Dec plan for big files on phones and tablets ("Cleanup 9p").
+  [sync.md, platforms.md]
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
   library updating the dates on all files, and audio arriving for tracks
