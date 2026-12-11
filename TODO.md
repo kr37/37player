@@ -18,22 +18,25 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (10 Dec 2026)
+## Right now (11 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer
+- **In progress:** "Cleanup 9p", the timing audit's fix 13, home 1 (after
+  the start): the start's questions in the dialog queue, its twelve jobs in
+  one list (`init`'s delays). On `dev`; touches the start, the dialog
+  queue, the folders used in place, the files tidy, the converter's start.
+- **Released:** #63, 2.9.043–2.9.045 (the review put aside; Chrome no
+  longer ends the page after a join; an import's review without decoding),
+  11 Dec. #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer
   clocks; Check library's sample rates and stages), 10 Dec; #61,
   2.9.031–2.9.034 (Settings → Backups in steps; a library in a folder),
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **Open:** #63 (2.9.043; 2.9.044, "Cleanup 9o": Chrome no longer ends
-  the page after a join; 2.9.045: an import reaches its review without
-  decoding files named like tracks here; and "Cleanup 9n"'s notes: fix
-  13's list as agreed, the join probe). **Not started:** fix 13's three homes, a
+- **Open:** nothing. **Not started:** fix 13's homes 2 and 3, each a
   conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
