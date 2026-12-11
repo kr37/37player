@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.048">
+<meta name="app-version" content="2.9.049">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2395,9 +2395,31 @@ function webkitNeedsOwnBytes(blob){
   if(blob.size > 1536 * 1048576){ console.warn("Stored as it is (too big to copy first):", blob.size, "bytes"); return false; }
   return true;
 }
+// Read as a stream into one 32 MB buffer, used again and again: each time
+// it's full, a Blob of its own is made from it (the bytes copied out of the
+// page), so the page holds that one buffer, whatever the file's size
+// (2.9.049). Until then each 32 MB read was kept until the end: a 637 MB
+// WAV received on kr37's iPad was all in the page at once, and iPadOS
+// closed it each time the pieces were put together (reports
+// 2026-12-11-183407-1cb23e, -183556-d8694b). Making each read a Blob at
+// once wasn't enough: the reads waited for the garbage collector (286 MB
+// for a 400 MB file in tests/webkitbig.js). The copy is still bytes of its
+// own, never a slice of a stored file, which is what Safari stores wrongly;
+// and a received file is read back and checked after.
 async function webkitOwnBytes(blob){
-  const parts = [], CHUNK = 32 * 1048576;
-  for(let at = 0; at < blob.size; at += CHUNK) parts.push(await blob.slice(at, Math.min(blob.size, at + CHUNK)).arrayBuffer());
+  const parts = [], CHUNK = 32 * 1048576, buf = new Uint8Array(Math.max(1, Math.min(CHUNK, blob.size)));
+  const reader = blob.stream().getReader();
+  let fill = 0;
+  for(;;){
+    const {done, value} = await reader.read();
+    if(done) break;
+    for(let off = 0; off < value.length; ){
+      const n = Math.min(value.length - off, buf.length - fill);
+      buf.set(value.subarray(off, off + n), fill); fill += n; off += n;
+      if(fill === buf.length){ parts.push(new Blob([buf])); fill = 0; }
+    }
+  }
+  if(fill) parts.push(new Blob([buf.subarray(0, fill)]));
   const own = new Blob(parts, {type: blob.type || ""});
   if(own.size !== blob.size) throw new Error("a copy came out " + own.size + " bytes instead of " + blob.size);
   webkitOwnedBlobs.add(own);

@@ -32,14 +32,12 @@ when it finishes, and brings the rest up to date.
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **In progress:** "Cleanup 9p", 2.9.049 on `dev`: Safari's own copy of a
-  big file made 32 MB at a time without holding it all (an iPad receiving
-  a 637 MB WAV). Touches WebKit's storage (`webkitOwnBytes`), receiving.
-- **Open:** #64 (2.9.046–2.9.048, "Cleanup 9p": fix 13's home 1, the
+- **Open:** #64 (2.9.046–2.9.049, "Cleanup 9p": fix 13's home 1, the
   start's jobs in one list and its questions in the dialog queue; then the
   list in order of what matters, a wait for each job, the M4A repair
   removed; the list's 20 s counted from the draw; a computer's browser
-  converts files up to 1.1 GB by itself). **Not started:** fix
+  converts files up to 1.1 GB by itself; Safari's copy of a big file 32 MB
+  at a time, for an iPad receiving one). **Not started:** fix
   13's homes 2 and 3, each a conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
@@ -70,6 +68,15 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try on the iPad (2.9.049, test.37player.com): receive the 637.7 MB
+  "A 440Hz 2 hours" from the "For testing" Drive library (Sync now, since
+  the iPad stopped trying after the page ended). Until 2.9.049 the page
+  ended each time the pieces were put together (reports
+  2026-12-11-183407-1cb23e, -183556-d8694b); now Safari's copy holds 32 MB
+  at a time. Where Safari keeps the copy's bytes meanwhile (its networking
+  process on a Mac) is the one thing only an iPad can show. Then the
+  conversion there, for kr37's 11 Dec plan for big files on phones and
+  tablets. [platforms.md; 2.9 · 2.9.049]
 - To try (2.9.046–2.9.048, test.37player.com and the d app's page): open 37
   Player and touch nothing for half a minute, then Send feedback: the
   playback log says "after the start: its jobs began 20.x s after the
@@ -140,14 +147,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- **An iPad can't receive a big file** (reports 2026-12-11-183407-1cb23e
-  and -183556-d8694b, kr37's iPad, a 637.7 MB WAV from a Drive library):
-  the page ends as the received pieces are put together, since Safari's
-  storage copies any file up to 1.5 GB not picked as it is into the page's
-  memory first (`webkitOwnBytes`, `webkitNeedsOwnBytes`). It isn't tried
-  again until Sync now, so no loop, but the file never arrives. Bears on
-  kr37's 11 Dec plan for big files on phones and tablets ("Cleanup 9p").
-  [sync.md, platforms.md]
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
   library updating the dates on all files, and audio arriving for tracks

@@ -381,7 +381,8 @@ Comparing each with the base says who changed what.
   minutes later than it would have: the sender sends a recording after
   the version naming it, so only asking finds it. [2.8 · 2.8.028]
 - **In pieces** of 16 MB by Range requests (`sharedReceive`). In a browser
-  each piece is a state record until the file is put together and checked
+  each piece is a state record until the file is put together (on WebKit
+  copied 32 MB at a time, platforms.md, 2.9.049) and checked
   (its length, and Safari's doubling unless the first piece already showed
   it, `doubledAlready`). In the desktop app's folder libraries each piece
   is appended to `receiving/<id>.<rev>.part` and the finished file copied
