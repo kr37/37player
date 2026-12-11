@@ -293,6 +293,22 @@ Agreed work. kr37 orders and numbers these.
 
 ## Big features
 
+- **A big file converted by a computer in the library** (kr37, 11 Dec,
+  "Cleanup 9p": "I do like the Bigger option"). When the device that
+  imports a big file can't or shouldn't convert it (a phone or tablet; one
+  where converting failed or stopped 37 Player), it goes up to the shared
+  library marked as waiting to be converted, and one computer in the
+  library (a desktop app, or a computer's browser within its 1.1 GB)
+  claims it and converts it, so only one new version is ever sent. An
+  exception to the 20 Nov rule (sync.md, "A shared library holds only what
+  plays everywhere": the importing device converts; receiving devices
+  aren't asked, since they can't tell what others can play, several
+  converting would each send a version, and they're often unwatched
+  playback machines), which a claim by one computer answers. Open: how a
+  claim is made and given up (a computer that goes away mid-way), what
+  phones and tablets do with the big file meanwhile (not receive it: see
+  "An iPad can't receive a big file"), and what the person is told.
+  [sync.md, import-and-files.md]
 - **A sync cleanup page** (kr37, 9 Dec: "only the user really knows (or
   might know)"): a section of Settings, reached by a Fix… link on each red
   sync notice, that says what's known (who saved it, when that device was
