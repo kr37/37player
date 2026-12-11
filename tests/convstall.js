@@ -15,7 +15,7 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=>console.log('PAGE ERROR:', e.message)); p.on('dialog', d=> d.dismiss());
   await p.evaluateOnNewDocument(()=>{
-    window.__converterSilentMs = 4000; window.__convertResumeMs = 3000;
+    window.__converterSilentMs = 4000; window.__startJobsMs = 2000;
     window.__swallowConvert = sessionStorage.getItem('swallow') !== 'no';
     const W = window.Worker;
     window.Worker = function(url, opts){

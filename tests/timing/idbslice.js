@@ -4,7 +4,7 @@
 // record each, then reads each back, slices its first 4 and 24 bytes (as
 // sending's looksLikeZipStart and audioLooksWrong do) and PUTs it, AT_ONCE
 // at a time. SCAN=1 also reads each record as soon as it's written and
-// slices its first 40 bytes (as the start's repairDamagedMp4Library does).
+// slices its first 40 bytes (as the start's repairDamagedMp4Library did, until 2.9.047).
 // On Chrome for Testing 158 (Linux) it ended about 1 try in 15 with SCAN=1:
 // "Bad blob references in BlobRegistry::Register" in Chrome's own log.
 //   node idbslice.js [tries]    env: N, SCAN, SLICE=0, MODE=read|none, PORT

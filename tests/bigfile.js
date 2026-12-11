@@ -32,7 +32,7 @@ const modal = p=> p.evaluate(()=> document.getElementById('modalBackdrop')?.clas
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
   await p.evaluateOnNewDocument((shell, drive, token)=>{
-    window.__noAutoConverter = true; window.__diskBlobMin = 1048576; window.__bigFileBytes = 8 * 1048576; window.__convertResumeMs = 400;
+    window.__noAutoConverter = true; window.__diskBlobMin = 1048576; window.__bigFileBytes = 8 * 1048576;
     window.__p37DriveApi = drive; window.__p37TokenUrl = token; window.__p37DriveChunk = 1048576; window.__p37DriveSimpleMax = 1048576;
     const realFetch = window.fetch.bind(window);
     window.fetch = (u, init)=> String(u).startsWith(token) ? Promise.resolve(new Response(JSON.stringify({access_token: 'bigacc', expires_in: 3600}), {status: 200, headers: {'Content-Type': 'application/json'}})) : realFetch(u, init);

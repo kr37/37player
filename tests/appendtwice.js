@@ -19,7 +19,7 @@ async function start(b, appendAt){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
   p.on('dialog', async d=> d.accept());
-  await p.evaluateOnNewDocument((shell, appendAt)=>{ window.__noAutoConverter = true; window.__fakeShellNoPlace = true; window.__diskBlobMin = 1048576; window.__fakeShellAppendAt = appendAt; (0, eval)(shell); }, SHELL, appendAt);
+  await p.evaluateOnNewDocument((shell, appendAt)=>{ window.__noAutoConverter = true; window.__startJobsMs = 2000; window.__fakeShellNoPlace = true; window.__diskBlobMin = 1048576; window.__fakeShellAppendAt = appendAt; (0, eval)(shell); }, SHELL, appendAt);
   await p.goto(APP, {waitUntil: 'domcontentloaded'});
   await waitModal(p, /Where should your libraries live/);
   await clickText(p, '.modal button', '^Use this place$'); await sleep(1500);
@@ -48,7 +48,7 @@ const roundTrip = (p, id)=> p.evaluate(async(id)=>{
   ok(r.same && r.size === 20 * 1048576, 'a piece that came twice: refused, the file still right (' + JSON.stringify(r) + ')');
   ok(/a piece came twice; the first was kept/.test(await log(p)), 'and the log says so');
   ok(!/written again from the start/.test(await log(p)), 'without writing it all again');
-  // The shell's leftovers tidy, with the library's own (20 s after opening).
+  // The shell's leftovers tidy, with the library's own (from the start's list, 2.9.046).
   await sleep(21000);
   ok((await p.evaluate(()=> window.__fakeTidied || 0)) >= 1, 'the leftovers tidy runs with the library\'s');
   // An older shell takes a piece twice: the size check before the rename catches it.

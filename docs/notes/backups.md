@@ -57,6 +57,8 @@ A change here can reach these; read the other file's part first.
   (`restore.key`). What 37 Player keeps or sends anywhere is in
   `privacy.html`, which changes in the same commit. [1.x · 1.4.010,
   "The privacy page"]
+- **The start** (screens.md, "Redraws"): the spare copy after a start
+  (`spareAtStart`) runs from the start's list (2.9.046).
 
 ## How it works now
 

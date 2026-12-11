@@ -18,23 +18,28 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (10 Dec 2026)
+## Right now (11 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer
+- **Released:** #63, 2.9.043–2.9.045 (the review put aside; Chrome no
+  longer ends the page after a join; an import's review without decoding),
+  11 Dec. #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer
   clocks; Check library's sample rates and stages), 10 Dec; #61,
   2.9.031–2.9.034 (Settings → Backups in steps; a library in a folder),
   9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
   its own and `main` as of shell 2.8.0; the shell's own log is in
   docs/history/shell.md there.
-- **Open:** #63 (2.9.043; 2.9.044, "Cleanup 9o": Chrome no longer ends
-  the page after a join; 2.9.045: an import reaches its review without
-  decoding files named like tracks here; and "Cleanup 9n"'s notes: fix
-  13's list as agreed, the join probe). **Not started:** fix 13's three homes, a
-  conversation of its own (kr37, 10 Dec).
+- **Open:** #64 (2.9.046–2.9.050, "Cleanup 9p": fix 13's home 1, the
+  start's jobs in one list and its questions in the dialog queue; then the
+  list in order of what matters, a wait for each job, the M4A repair
+  removed; the list's 20 s counted from the draw; a computer's browser
+  converts files up to 1.1 GB by itself; Safari's copy of a big file 32 MB
+  at a time, for an iPad receiving one; then a browser converts by itself
+  up to 4 hours long on every device, by length, not size: 2.9.050). **Not started:** fix
+  13's homes 2 and 3, each a conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -53,9 +58,10 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec (its "Built so
-  far"). **Still to build:** 13, with `tests/timing/run.sh` before and
-  after. The redraws came first (desktop/PLAN-redraws.md). What moves
+  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's home 1,
+  11 Dec (2.9.046–2.9.048; its "Built so far"). **Still to build:** 13's homes 2
+  (housekeeping) and 3 ("when it's free"), with `tests/timing/run.sh`
+  before and after. The redraws came first (desktop/PLAN-redraws.md). What moves
   into each of 13's three homes, and kr37's four answers of 10 Dec, are
   in the report ("Fix 13: what moves into each home").
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
@@ -63,6 +69,25 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try on Heruka's iPad (iPadOS 16.6; kr37 will): converting a long
+  recording, 3–4 hours, from Library cleanup, since 2.9.050 lets every
+  browser convert up to 4 hours by itself, on the strength of kr37's newer
+  iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
+  recordings"; 2.9 · 2.9.050]
+- To try (2.9.046–2.9.048, test.37player.com and the d app's page): open 37
+  Player and touch nothing for half a minute, then Send feedback: the
+  playback log says "after the start: its jobs began 20.x s after the
+  screen was drawn (20 s with no press)". Open it again and press
+  something at once: "(a press)". On the MacBook's app, Play pressed right
+  after opening still plays a track from a folder used in place at once.
+  A library with conversions left unfinished carries on with them within
+  a few seconds of the jobs beginning, not a minute after opening.
+  On the MacBook it should now say about 20.0 s, not 25.8. In any browser
+  (the Surface's Edge, an iPad), a recording up to 4 hours long, such as
+  the 637.7 MB "A 440Hz 2 hours", converts by itself after an import
+  (2.9.050); a longer one is left for Library cleanup, whose warning now
+  speaks of its length.
+  Nothing else should look different. [2.9 · 2.9.046, 2.9.047, 2.9.048]
 - To try (2.9.045, the T470's app on a d build or test.37player.com):
   import a folder of long teachings the library already lists. The review
   should come within seconds; the waveforms are made after Import.
@@ -121,6 +146,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **History doesn't show every kind of change** (report
+  2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
+  library updating the dates on all files, and audio arriving for tracks
+  that had never received it from the shared library (another device
+  hadn't sent it), are in Undo's history but the History page has no way
+  to show them. [history-and-undo.md]
 - Rejoining a shared library with only some tracks on the device: when
   nothing on the device should change, OK can't be pressed unless a choice
   is changed (or Cancel). kr37 calls it a quirk he still sees (report
@@ -128,6 +159,7 @@ Agreed work. kr37 orders and numbers these.
 - tests/relink.js fails about 1 run in 3 (Dedication's recording not
   found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
 - welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
+  It passed on 2.9.046 (11 Dec, "Cleanup 9p"), once: to see again.
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
   out another's. Found 8 Dec. [2.9 · 2.9.014]
@@ -262,6 +294,22 @@ Agreed work. kr37 orders and numbers these.
 
 ## Big features
 
+- **A big file converted by a computer in the library** (kr37, 11 Dec,
+  "Cleanup 9p": "I do like the Bigger option"). When the device that
+  imports a big file can't or shouldn't convert it (a phone or tablet; one
+  where converting failed or stopped 37 Player), it goes up to the shared
+  library marked as waiting to be converted, and one computer in the
+  library (a desktop app, or a computer's browser within its 1.1 GB)
+  claims it and converts it, so only one new version is ever sent. An
+  exception to the 20 Nov rule (sync.md, "A shared library holds only what
+  plays everywhere": the importing device converts; receiving devices
+  aren't asked, since they can't tell what others can play, several
+  converting would each send a version, and they're often unwatched
+  playback machines), which a claim by one computer answers. Open: how a
+  claim is made and given up (a computer that goes away mid-way), what
+  phones and tablets do with the big file meanwhile (an iPad can receive
+  one since 2.9.049, report 2026-12-11-195503-208624), and what the person is told.
+  [sync.md, import-and-files.md]
 - **A sync cleanup page** (kr37, 9 Dec: "only the user really knows (or
   might know)"): a section of Settings, reached by a Fix… link on each red
   sync notice, that says what's known (who saved it, when that device was
@@ -337,16 +385,39 @@ section above, or deletes it.
     ### <the conversation's name> (date)
     - …
 
+### Cleanup 9p (11 Dec 2026)
+- **Big files on a phone or tablet, the import's side** (agreed with kr37,
+  not built; converting big files on an iPad works, report
+  2026-12-11-193853-433c16, so the wording can be calm): a warning in the
+  import's review before anything is stored, naming the big files, that
+  they might be better converted on another device (or imported and
+  converted on another device, in a shared library); if imported anyway, a
+  dialog at the end: imported, now converting them to smaller files to save
+  space on this device, so the library isn't put at risk if it runs short;
+  if 37 Player closes meanwhile, just open it again (OK / Cancel; "right
+  then" means as soon as nothing plays). The next start, after a
+  conversion that ended 37 Player, says so and that the file was left as
+  it is (Library cleanup can try again). On a phone or tablet, after such
+  a conversion, the original isn't kept and "Keep the originals?" isn't
+  asked. On a computer's browser, one quiet line in the review, without
+  "with a warning" (kr37: "why scare them twice?"). With 2.9.050's 4
+  hours, "big" means long. kr37 rejected a backup as the protection: on a
+  full device it only takes more space.
+- **A big file that couldn't be converted, or was cancelled, on a phone
+  or tablet in a shared library:** send it up as it is, to protect the
+  track, or hold it back? Leaning to send (kr37: "if it can handle the
+  WAV, why wouldn't it send some version of that audio track up?"), and
+  with the "Bigger option" (Big features) a computer converts it.
+- `tests/timing/run.sh` wasn't run again after 2.9.047–2.9.050 (the
+  start's list reordered, its waits, its 20 s from the draw); the run
+  measures from 30 s after a start, so little should show. Ask first.
+
 ### Cleanup 9m (10 Dec 2026)
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:
   long on a big folder library. Could it read less?
 - `chkIncomplete` has no test (no file found that needs it).
 - The M6's 2,813 newly dated tracks: do the Pixel and HKBC get the dates?
 
-### Cleanup 9o (10 Dec 2026)
-
-- The timing run (`tests/timing/run.sh`, about 25 minutes) again: its
-  section 2 can get past the join now. Ask kr37 first.
 
 ## Still open? (for kr37 to say)
 

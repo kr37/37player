@@ -58,6 +58,9 @@ A change here can reach these; read the other file's part first.
   Settings → File conversion and Library cleanup, the Splitter's page.
 - **Backups** (backups.md): the Native export is a .37p; a re-tagged file
   is noticed by its size.
+- **The start** (screens.md, "Redraws"): what this device can play, the
+  converter's fetch and conversions left unfinished run from the start's
+  list (`startJobsRun`), after the first press or 20 s (2.9.046).
 
 ## How it works now
 
@@ -224,9 +227,11 @@ A change here can reach these; read the other file's part first.
     sent back. Exports and converting still write. [2.9 · 2.9.019]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
-    back if it's wrong (platforms.md). An M4A damaged by the writer before
-    1.1.089 is repaired before it's re-tagged (`repairDamagedMp4`; once per
-    library, `repairDamagedMp4Library`). [1.x · 1.4.016]
+    back if it's wrong (platforms.md). [1.x · 1.4.016]
+  - **No repair of M4As damaged by the writer before 1.1.089** since
+    2.9.047: every such file had been repaired, and only 37 Player's own
+    writer of September 2026 made them (kr37, 11 Dec 2026: "Every file that
+    was damaged by that has been fixed"). [2.9 · 2.9.047]
   - The new file is a new revision: a shared library gets it again.
 
 ### What a track's file is
@@ -251,8 +256,8 @@ A change here can reach these; read the other file's part first.
 `PLAYABLE_SAMPLES` holds a tiny sample of each kind not every device plays
 (WAV, AIFF, FLAC, Ogg Opus, Ogg Vorbis, WebM Opus; about 17 KB).
 `checkPlayableHere` loads each from memory in a hidden, muted player:
-once on a device, 15 s after the library opens while nothing plays
-(`schedulePlayableCheck`), again only when `playableHereKey` changes (the
+once on a device, from the start's list while nothing plays
+(`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
 user agent, the shell's version, and the Mac's system version from shell
 2.7.8), or from Check library. The answers are kept per device (localStorage
 `37player.playable`) and logged. A track of a kind this device can't play
@@ -337,9 +342,10 @@ shared as `doc.policy`):
   (`CONVERT_RETRY_KEY`), and only if it stalls again is it said it
   couldn't be converted. [1.x · 1.4.024; 2.6-2.7 · 2.7.003]
 - **The queue carries on** after a reload, a switch of library or a crash
-  (state record `convertQueue`), a minute after the library opens
-  (`CONVERT_RESUME_AFTER_MS`, `scheduleConvertResume`); Stop ends it.
-  [1.x · 1.4.099; 2.0-2.4 · 2.2.010]
+  (state record `convertQueue`), from the start's list, right after
+  the converter (`convertResumeAtStart`; a minute's wait until 2.9.047:
+  kr37, "more important to do if there are conversions waiting"); Stop
+  ends it. [1.x · 1.4.099; 2.0-2.4 · 2.2.010; 2.9 · 2.9.046, 2.9.047]
 - **The result** (`converterConvert`, `applyConvertedAudio`): tags and
   picture carried over (`-map_metadata`), the library's details written
   in, `fileType` set, a new revision. A lossy preset leans the file to
@@ -352,17 +358,30 @@ shared as `doc.policy`):
   place keeps its original where it is. A Portable export can take a kept
   original; Library cleanup can discard them. [1.x · 1.3.053;
   2.5 · 2.5.060 (8)]
-- **Big files** (over `BIG_FILE_BYTES`, 500 MB): in a browser, a conversion
-  37 Player starts itself (`convertTracks(ids, {auto: true})`) leaves them
-  as they are; asked for by a person, they get a warning first
-  (`convertBigBody`: the device may stop responding or restart; one at a
-  time; not during a session) with Convert anyway / Convert only the
-  smaller ones / Cancel, remembered for the session (`convertBigOk`). A
-  carried-over queue never takes one up by itself. In the desktop app,
-  where the converter reads from the disk (`bigFilesConvertFromDisk`), big
-  files convert like any other, without the warning; if this webview
-  can't read that way, one nobody was asked about is left alone
-  (`converterBigUnasked`). [2.0-2.4 · 2.2.010; 2.5 · 2.5.001]
+- **Long recordings** (`trackIsBigFile`, `convertByLength`; kr37, 11 Dec
+  2026, 2.9.050: "I'd go with 4 hours all around"): in a browser, on any
+  device, a recording over 4 hours (`BIG_CONVERT_SECONDS`), or one whose
+  length isn't known yet and is over 2 GB, isn't converted by a conversion
+  37 Player starts itself (`convertTracks(ids, {auto: true})`). It goes by
+  length because the converter reads its input in place (WORKERFS, since
+  1.3.049) and holds only the converted file until it's stored: a 192k MP3
+  is about 1.4 MB a minute, 4 hours about 350 MB. kr37's iPad (iPadOS 26)
+  converted a 637.7 MB WAV and a 1.35 GB, 255:47 one from Library cleanup
+  without trouble (report 2026-12-11-193853-433c16). The 500 MB of 2.2.010
+  (`BIG_FILE_BYTES`) came from the desktop app reading its input whole,
+  before 2.2.039; 2.9.048's 1.1 GB for a computer's browser went by size on
+  the same mistaken idea. Asked for by a person, they get a warning first
+  (`convertLongBody`: the converted file held in memory, the device may
+  stop responding or 37 Player close, "just open it again"; one at a time;
+  not during a session) with Convert anyway / Convert only the shorter ones
+  / Cancel, remembered for the session (`convertBigOk`). A carried-over
+  queue never takes one up by itself. In the desktop app, where the
+  converter reads from the disk (`bigFilesConvertFromDisk`), files of any
+  size or length convert like any other, without the warning; if its
+  webview can't read that way, it reads the file whole, so there a file
+  over `BIG_FILE_BYTES` that nobody was asked about is left alone
+  (`converterBigUnasked`, the warning `convertBigBody`).
+  [2.0-2.4 · 2.2.010; 2.5 · 2.5.001; 2.9 · 2.9.048, 2.9.050]
 - **Meanwhile:** a file waiting to be converted isn't sent to a shared
   library, only its result (`convertSoon`); a file being converted isn't
   moved to its readable name (`canMove`, `trackFileReaders`), which once

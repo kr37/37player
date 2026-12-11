@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.045">
+<meta name="app-version" content="2.9.050">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2175,7 +2175,8 @@ if(window.__TAURI_INTERNALS__){
   const mirrored = (k)=>{ if(DEVICE_MIRROR_KEYS.includes(k)) deviceMirrorSoon(); else { try{ if(libraryMirrorKeys().includes(k)) libraryMirrorSoon(); }catch(err){} } };
   Storage.prototype.setItem = function(k, v){ set.call(this, k, v); if(this === window.localStorage) mirrored(k); };
   Storage.prototype.removeItem = function(k){ remove.call(this, k); if(this === window.localStorage) mirrored(k); };
-  setTimeout(deviceMirrorSoon, 3000); // an app that had none yet gets the current values
+  // An app that had none yet gets the current values: the start's list
+  // (startJobsList), once the start's first press is answered or 20 s.
 }
 const LIBRARY_WINDOW_KEY = "37player.library";
 const LIBRARY_PENDING_JOIN_KEY = "37player.pendingJoin";
@@ -2394,9 +2395,31 @@ function webkitNeedsOwnBytes(blob){
   if(blob.size > 1536 * 1048576){ console.warn("Stored as it is (too big to copy first):", blob.size, "bytes"); return false; }
   return true;
 }
+// Read as a stream into one 32 MB buffer, used again and again: each time
+// it's full, a Blob of its own is made from it (the bytes copied out of the
+// page), so the page holds that one buffer, whatever the file's size
+// (2.9.049). Until then each 32 MB read was kept until the end: a 637 MB
+// WAV received on kr37's iPad was all in the page at once, and iPadOS
+// closed it each time the pieces were put together (reports
+// 2026-12-11-183407-1cb23e, -183556-d8694b). Making each read a Blob at
+// once wasn't enough: the reads waited for the garbage collector (286 MB
+// for a 400 MB file in tests/webkitbig.js). The copy is still bytes of its
+// own, never a slice of a stored file, which is what Safari stores wrongly;
+// and a received file is read back and checked after.
 async function webkitOwnBytes(blob){
-  const parts = [], CHUNK = 32 * 1048576;
-  for(let at = 0; at < blob.size; at += CHUNK) parts.push(await blob.slice(at, Math.min(blob.size, at + CHUNK)).arrayBuffer());
+  const parts = [], CHUNK = 32 * 1048576, buf = new Uint8Array(Math.max(1, Math.min(CHUNK, blob.size)));
+  const reader = blob.stream().getReader();
+  let fill = 0;
+  for(;;){
+    const {done, value} = await reader.read();
+    if(done) break;
+    for(let off = 0; off < value.length; ){
+      const n = Math.min(value.length - off, buf.length - fill);
+      buf.set(value.subarray(off, off + n), fill); fill += n; off += n;
+      if(fill === buf.length){ parts.push(new Blob([buf])); fill = 0; }
+    }
+  }
+  if(fill) parts.push(new Blob([buf.subarray(0, fill)]));
   const own = new Blob(parts, {type: blob.type || ""});
   if(own.size !== blob.size) throw new Error("a copy came out " + own.size + " bytes instead of " + blob.size);
   webkitOwnedBlobs.add(own);
@@ -2843,7 +2866,9 @@ class FolderLibraryStore {
       // 2026, report 2026-11-19-184915-2a6a08). It tidies itself when opened.
       if(!this.tidied && this.opts.tidies){
         this.tidied = true;
-        setTimeout(()=> this.tidy().then(()=> this.renameRecordings()).then(()=>{ if(this === libStore){ desktopTidyLeftovers(); return syncPlaylistFiles(); } }).catch(err=> console.warn("Tidying the library's files:", err)), 20000);
+        // Run once by the start's list (startJobsList), not 20 s after
+        // opening on a timer of its own (2.9.046).
+        this.tidyAtStart = ()=>{ this.tidyAtStart = null; return this.tidy().then(()=> this.renameRecordings()).then(()=>{ if(this === libStore){ desktopTidyLeftovers(); return syncPlaylistFiles(); } }); };
         // And every few hours while it stays open: a window open for days
         // otherwise kept every file on the waiting list (2.2.033).
         const again = setInterval(()=>{ if(this !== libStore){ clearInterval(again); return; } this.tidy().catch(err=> console.warn("Tidying the library's files:", err)); desktopTidyLeftovers(); }, FILES_TIDY_EVERY_MS);
@@ -3994,8 +4019,7 @@ async function showDesktopStartNote(){
   if(!note) return;
   let n = null; try{ n = JSON.parse(note); }catch(err){ setTimeout(()=> showToast(note), 1200); return; }
   if(!n || !Array.isArray(n.names) || !n.names.length) return;
-  await new Promise(r=> setTimeout(r, 1200));
-  while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+  await myModalTurn(""); // in its turn in the dialog queue, after the start's other questions
   const body = n.names.length === 1 ? t("desktopFoundBodyOne", {path: n.path}) : t("desktopFoundBody", {count: n.names.length, path: n.path});
   await askChoice(t("desktopFoundTitle"), `<p>${escapeHtmlText(body)}</p><ul>${n.names.map(x=> `<li>${escapeHtmlText(x)}</li>`).join("")}</ul><p class="settings-note">${escapeHtmlText(t("desktopFoundAfter"))}</p>`,
     [{label: t("ok"), value: "ok", kind: "primary"}]);
@@ -4566,9 +4590,10 @@ async function placeMarkMissing(rootId){
 const DISK_BLOB_MIN = window.__diskBlobMin != null ? window.__diskBlobMin : 32 * 1048576;
 const DISK_READ_PIECE = 8 * 1048576;
 // A big file (2.2.010, kr37, 11 Nov 2026): above this, nothing that
-// needs the whole file in memory happens by itself. It isn't converted
-// automatically (only when asked, with a warning), and its details aren't
-// written into it. The converter holds its input whole, so a 2.7 GB WAV
+// needs the whole file in memory happens by itself. Its details aren't
+// written into it, and in the desktop app, where its webview can't read
+// from the disk as it goes, it isn't converted automatically (only when
+// asked, with a warning). A browser goes by length (trackIsBigFile, 2.9.050). The converter holds its input whole, so a 2.7 GB WAV
 // made an 8 GB Mac crawl (8 Nov 2026).
 const BIG_FILE_BYTES = window.__bigFileBytes || 500 * 1048576;
 class DiskBlob {
@@ -6946,8 +6971,6 @@ const STRINGS = {
     "settingsSecBackups": "Backups",
     "settingsSecAbout": "About",
     "closeBtn": "Close",
-    "mp4RepairedTitle": "Some tracks were repaired",
-    "mp4RepairedBody": "{n} of your tracks had damaged audio, caused by a bug in an earlier version of 37 Player when their details (name, artwork, track number…) were edited. They have been repaired and play normally again; your next backup will include the repaired files.",
     "setPinBtn": "Set PIN",
     "pinStatusSet": "A PIN is set: 'Edit Playlists' and 'Library' ask for it before opening.",
     "pinStatusNone": "No PIN: anyone can open 'Edit Playlists' and 'Library'. Leave the field empty and set it to remove a PIN.",
@@ -7379,6 +7402,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Convert only the smaller ones",
     "cleanupBigNote": "{n} of them are over {size}: those are only converted when you ask here, never by themselves.",
     "cleanupBigNoteOne": "One of them is over {size}: it's only converted when you ask here, never by itself.",
+    "convertLongTitle": "{n} of these recordings are long",
+    "convertLongTitleOne": "This recording is long",
+    "convertLongBody": "Converting a recording this long (up to {length} here) holds the whole converted file in this device's memory until it's stored, and can take a long time. With little memory to spare, the device may stop responding until it's done, or 37 Player may close; if it does, just open it again. Convert one at a time, and don't do this during a session.",
+    "convertLongSkipBtn": "Convert only the shorter ones",
+    "cleanupLongNote": "{n} of them are over {h} hours long: those are only converted when you ask here, never by themselves.",
+    "cleanupLongNoteOne": "One of them is over {h} hours long: it's only converted when you ask here, never by itself.",
     "convertNoAudioHere": "its audio isn't on this device yet",
     "convertFailedTitle": "Some tracks couldn't be converted",
     "convertFailedBody": "{n} tracks couldn't be converted. They stay as they were; Library cleanup can try again.",
@@ -9221,8 +9250,6 @@ const STRINGS = {
     "settingsSecBackups": "Copias de seguridad",
     "settingsSecAbout": "Acerca de",
     "closeBtn": "Cerrar",
-    "mp4RepairedTitle": "Se repararon algunas pistas",
-    "mp4RepairedBody": "{n} de tus pistas tenían el audio dañado por un error de una versión anterior de 37 Player al editar sus datos (nombre, carátula, número de pista…). Ya están reparadas y se reproducen con normalidad; tu próxima copia de seguridad incluirá los archivos reparados.",
     "setPinBtn": "Establecer PIN",
     "pinStatusSet": "Hay un PIN: 'Editar listas' y 'Biblioteca' lo piden antes de abrirse.",
     "pinStatusNone": "Sin PIN: cualquiera puede abrir 'Editar listas' y 'Biblioteca'. Deja el campo vacío y establécelo para quitar un PIN.",
@@ -9653,6 +9680,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Convertir solo los más pequeños",
     "cleanupBigNote": "{n} de ellas pasan de {size}: esas solo se convierten cuando usted lo pide aquí, nunca por sí solas.",
     "cleanupBigNoteOne": "Una de ellas pasa de {size}: solo se convierte cuando usted lo pide aquí, nunca por sí sola.",
+    "convertLongTitle": "{n} de estas grabaciones son largas",
+    "convertLongTitleOne": "Esta grabación es larga",
+    "convertLongBody": "Convertir una grabación tan larga (aquí, hasta {length}) mantiene todo el archivo convertido en la memoria de este dispositivo hasta que se guarda, y puede tardar mucho. Con poca memoria libre, el dispositivo puede dejar de responder hasta que termine, o 37 Player puede cerrarse; si ocurre, simplemente vuelva a abrirlo. Convierta una cada vez y no lo haga durante una sesión.",
+    "convertLongSkipBtn": "Convertir solo las más cortas",
+    "cleanupLongNote": "{n} de ellas duran más de {h} horas: esas solo se convierten cuando usted lo pide aquí, nunca por sí solas.",
+    "cleanupLongNoteOne": "Una de ellas dura más de {h} horas: solo se convierte cuando usted lo pide aquí, nunca por sí sola.",
     "convertNoAudioHere": "su audio todavía no está en este dispositivo",
     "convertFailedTitle": "Algunas pistas no se pudieron convertir",
     "convertFailedBody": "No se pudieron convertir {n} pistas. Quedan como estaban; Limpieza de la biblioteca puede intentarlo de nuevo.",
@@ -11495,8 +11528,6 @@ const STRINGS = {
     "settingsSecBackups": "Sauvegardes",
     "settingsSecAbout": "À propos",
     "closeBtn": "Fermer",
-    "mp4RepairedTitle": "Des pistes ont été réparées",
-    "mp4RepairedBody": "{n} de vos pistes avaient un audio endommagé, à cause d'un bogue d'une version antérieure de 37 Player lors de la modification de leurs informations (nom, pochette, numéro de piste…). Elles ont été réparées et se lisent de nouveau normalement ; votre prochaine sauvegarde inclura les fichiers réparés.",
     "setPinBtn": "Définir le PIN",
     "pinStatusSet": "Un PIN est défini : « Modifier les playlists » et « Bibliothèque » le demandent avant de s'ouvrir.",
     "pinStatusNone": "Pas de PIN : tout le monde peut ouvrir « Modifier les playlists » et « Bibliothèque ». Pour retirer un PIN, videz le champ et validez.",
@@ -11927,6 +11958,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Ne convertir que les plus petits",
     "cleanupBigNote": "{n} d'entre elles dépassent {size} : celles-là ne sont converties que lorsque vous le demandez ici, jamais d'elles-mêmes.",
     "cleanupBigNoteOne": "L'une d'elles dépasse {size} : elle n'est convertie que lorsque vous le demandez ici, jamais d'elle-même.",
+    "convertLongTitle": "{n} de ces enregistrements sont longs",
+    "convertLongTitleOne": "Cet enregistrement est long",
+    "convertLongBody": "Convertir un enregistrement aussi long (ici, jusqu'à {length}) garde tout le fichier converti dans la mémoire de cet appareil jusqu'à ce qu'il soit enregistré, et peut prendre longtemps. Avec peu de mémoire disponible, l'appareil peut ne plus répondre jusqu'à la fin, ou 37 Player peut se fermer ; dans ce cas, rouvrez-le simplement. Convertissez-en un à la fois, et pas pendant une session.",
+    "convertLongSkipBtn": "Ne convertir que les plus courts",
+    "cleanupLongNote": "{n} d'entre elles durent plus de {h} heures : celles-là ne sont converties que lorsque vous le demandez ici, jamais d'elles-mêmes.",
+    "cleanupLongNoteOne": "L'une d'elles dure plus de {h} heures : elle n'est convertie que lorsque vous le demandez ici, jamais d'elle-même.",
     "convertNoAudioHere": "son audio n'est pas encore sur cet appareil",
     "convertFailedTitle": "Certaines pistes n'ont pas pu être converties",
     "convertFailedBody": "{n} pistes n'ont pas pu être converties. Elles restent telles quelles ; Nettoyage de la bibliothèque peut réessayer.",
@@ -13769,8 +13806,6 @@ const STRINGS = {
     "settingsSecBackups": "Backups",
     "settingsSecAbout": "Sobre",
     "closeBtn": "Fechar",
-    "mp4RepairedTitle": "Algumas faixas foram reparadas",
-    "mp4RepairedBody": "{n} das suas faixas tinham o áudio danificado por um erro de uma versão anterior do 37 Player ao editar os seus dados (nome, capa, número da faixa…). Foram reparadas e voltam a tocar normalmente; o próximo backup incluirá os arquivos reparados.",
     "setPinBtn": "Definir PIN",
     "pinStatusSet": "Há um PIN definido: 'Editar playlists' e 'Biblioteca' pedem-no antes de abrir.",
     "pinStatusNone": "Sem PIN: qualquer pessoa pode abrir 'Editar playlists' e 'Biblioteca'. Para remover um PIN, deixe o campo vazio e defina.",
@@ -14201,6 +14236,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Converter só os menores",
     "cleanupBigNote": "{n} delas passam de {size}: essas só são convertidas quando você pede aqui, nunca sozinhas.",
     "cleanupBigNoteOne": "Uma delas passa de {size}: só é convertida quando você pede aqui, nunca sozinha.",
+    "convertLongTitle": "{n} destas gravações são longas",
+    "convertLongTitleOne": "Esta gravação é longa",
+    "convertLongBody": "Converter uma gravação tão longa (aqui, até {length}) mantém todo o arquivo convertido na memória deste dispositivo até ser guardado, e pode demorar muito. Com pouca memória livre, o dispositivo pode parar de responder até terminar, ou o 37 Player pode fechar; se isso acontecer, basta abri-lo de novo. Converta uma de cada vez, e não durante uma sessão.",
+    "convertLongSkipBtn": "Converter só as mais curtas",
+    "cleanupLongNote": "{n} delas duram mais de {h} horas: essas só são convertidas quando você pede aqui, nunca sozinhas.",
+    "cleanupLongNoteOne": "Uma delas dura mais de {h} horas: só é convertida quando você pede aqui, nunca sozinha.",
     "convertNoAudioHere": "o áudio ainda não está neste dispositivo",
     "convertFailedTitle": "Algumas faixas não puderam ser convertidas",
     "convertFailedBody": "Não foi possível converter {n} faixas. Ficam como estavam; Limpeza da biblioteca pode tentar de novo.",
@@ -16043,8 +16084,6 @@ const STRINGS = {
     "settingsSecBackups": "Sicherungen",
     "settingsSecAbout": "Über",
     "closeBtn": "Schließen",
-    "mp4RepairedTitle": "Einige Titel wurden repariert",
-    "mp4RepairedBody": "Bei {n} Ihrer Titel war das Audio beschädigt – durch einen Fehler einer früheren Version von 37 Player beim Bearbeiten ihrer Angaben (Name, Cover, Titelnummer …). Sie wurden repariert und spielen wieder normal; Ihre nächste Sicherung enthält die reparierten Dateien.",
     "setPinBtn": "PIN festlegen",
     "pinStatusSet": "Ein PIN ist festgelegt: „Playlists bearbeiten“ und „Bibliothek“ fragen vor dem Öffnen danach.",
     "pinStatusNone": "Kein PIN: Jeder kann „Playlists bearbeiten“ und „Bibliothek“ öffnen. Zum Entfernen eines PINs das Feld leeren und festlegen.",
@@ -16475,6 +16514,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Nur die kleineren umwandeln",
     "cleanupBigNote": "{n} davon sind größer als {size}: Diese werden nur umgewandelt, wenn Sie es hier verlangen, nie von selbst.",
     "cleanupBigNoteOne": "Eine davon ist größer als {size}: Sie wird nur umgewandelt, wenn Sie es hier verlangen, nie von selbst.",
+    "convertLongTitle": "{n} dieser Aufnahmen sind lang",
+    "convertLongTitleOne": "Diese Aufnahme ist lang",
+    "convertLongBody": "Eine so lange Aufnahme umzuwandeln (hier bis zu {length}) hält die ganze umgewandelte Datei im Arbeitsspeicher dieses Geräts, bis sie gespeichert ist, und kann lange dauern. Bei wenig freiem Speicher reagiert das Gerät womöglich nicht mehr, bis es fertig ist, oder 37 Player wird geschlossen; dann öffnen Sie es einfach wieder. Wandeln Sie jeweils nur eine um, und nicht während einer Sitzung.",
+    "convertLongSkipBtn": "Nur die kürzeren umwandeln",
+    "cleanupLongNote": "{n} davon sind länger als {h} Stunden: Diese werden nur umgewandelt, wenn Sie es hier verlangen, nie von selbst.",
+    "cleanupLongNoteOne": "Eine davon ist länger als {h} Stunden: Sie wird nur umgewandelt, wenn Sie es hier verlangen, nie von selbst.",
     "convertNoAudioHere": "das Audio ist noch nicht auf diesem Gerät",
     "convertFailedTitle": "Manche Titel ließen sich nicht umwandeln",
     "convertFailedBody": "{n} Titel konnten nicht umgewandelt werden. Sie bleiben, wie sie waren; Bibliothek aufräumen kann es erneut versuchen.",
@@ -18317,8 +18362,6 @@ const STRINGS = {
     "settingsSecBackups": "备份",
     "settingsSecAbout": "关于",
     "closeBtn": "关闭",
-    "mp4RepairedTitle": "已修复部分曲目",
-    "mp4RepairedBody": "有 {n} 首曲目的音频因 37 Player 早期版本在编辑其信息（名称、封面、曲目编号等）时的错误而损坏。现已修复，可正常播放；下一次备份将包含修复后的文件。",
     "setPinBtn": "设置 PIN",
     "pinStatusSet": "已设置 PIN：打开“编辑播放列表”和“曲库”前需要输入。",
     "pinStatusNone": "未设置 PIN：任何人都可以打开“编辑播放列表”和“曲库”。清空字段并设置即可移除 PIN。",
@@ -18749,6 +18792,12 @@ const STRINGS = {
     "convertBigSkipBtn": "只转换较小的",
     "cleanupBigNote": "其中 {n} 首超过 {size}：这些只有在您在这里要求时才会转换，不会自动转换。",
     "cleanupBigNoteOne": "其中 1 首超过 {size}：只有在您在这里要求时才会转换，不会自动转换。",
+    "convertLongTitle": "其中 {n} 个录音很长",
+    "convertLongTitleOne": "这个录音很长",
+    "convertLongBody": "转换这么长的录音（这里最长 {length}）会在保存之前把整个转换后的文件放在本设备的内存中，而且可能要很长时间。可用内存不多时，设备在转换完成之前可能没有反应，或者 37 Player 可能会关闭；如果关闭了，只要重新打开即可。请一次只转换一个，也不要在法会或课程进行中转换。",
+    "convertLongSkipBtn": "只转换较短的",
+    "cleanupLongNote": "其中 {n} 首超过 {h} 小时：这些只有在您在这里要求时才会转换，不会自动转换。",
+    "cleanupLongNoteOne": "其中 1 首超过 {h} 小时：只有在您在这里要求时才会转换，不会自动转换。",
     "convertNoAudioHere": "其音频尚未到达此设备",
     "convertFailedTitle": "部分曲目无法转换",
     "convertFailedBody": "有 {n} 首曲目无法转换。它们保持原样；可在 曲库整理 中重试。",
@@ -20591,8 +20640,6 @@ const STRINGS = {
     "settingsSecBackups": "Sao lưu",
     "settingsSecAbout": "Giới thiệu",
     "closeBtn": "Đóng",
-    "mp4RepairedTitle": "Đã sửa một số bài",
-    "mp4RepairedBody": "{n} bài của bạn bị hỏng âm thanh do lỗi của một phiên bản 37 Player trước đây khi sửa thông tin (tên, ảnh bìa, số thứ tự…). Các bài này đã được sửa và phát bình thường trở lại; lần sao lưu tới sẽ gồm các tệp đã sửa.",
     "setPinBtn": "Đặt PIN",
     "pinStatusSet": "Đã đặt PIN: 'Sửa danh sách phát' và 'Thư viện' sẽ hỏi PIN trước khi mở.",
     "pinStatusNone": "Không có PIN: ai cũng mở được 'Sửa danh sách phát' và 'Thư viện'. Để gỡ PIN, để trống ô rồi đặt.",
@@ -21023,6 +21070,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Chỉ chuyển đổi các tệp nhỏ hơn",
     "cleanupBigNote": "{n} bài trong số đó lớn hơn {size}: chúng chỉ được chuyển đổi khi bạn yêu cầu ở đây, không bao giờ tự động.",
     "cleanupBigNoteOne": "Một bài trong số đó lớn hơn {size}: nó chỉ được chuyển đổi khi bạn yêu cầu ở đây, không bao giờ tự động.",
+    "convertLongTitle": "{n} bản ghi trong số này rất dài",
+    "convertLongTitleOne": "Bản ghi này rất dài",
+    "convertLongBody": "Chuyển đổi một bản ghi dài như vậy (ở đây lên tới {length}) giữ toàn bộ tệp đã chuyển đổi trong bộ nhớ của thiết bị này cho đến khi được lưu, và có thể mất nhiều thời gian. Khi còn ít bộ nhớ trống, thiết bị có thể ngừng phản hồi cho đến khi xong, hoặc 37 Player có thể bị đóng; nếu vậy, chỉ cần mở lại. Hãy chuyển đổi từng bản một, và đừng làm việc này trong một buổi lễ hay buổi học.",
+    "convertLongSkipBtn": "Chỉ chuyển đổi các bản ngắn hơn",
+    "cleanupLongNote": "{n} bài trong số đó dài hơn {h} giờ: chúng chỉ được chuyển đổi khi bạn yêu cầu ở đây, không bao giờ tự động.",
+    "cleanupLongNoteOne": "Một bài trong số đó dài hơn {h} giờ: nó chỉ được chuyển đổi khi bạn yêu cầu ở đây, không bao giờ tự động.",
     "convertNoAudioHere": "âm thanh của bài chưa có trên thiết bị này",
     "convertFailedTitle": "Một số bài không chuyển đổi được",
     "convertFailedBody": "Không chuyển đổi được {n} bản nhạc. Chúng giữ nguyên; Dọn dẹp thư viện có thể thử lại.",
@@ -22865,8 +22918,6 @@ const STRINGS = {
     "settingsSecBackups": "Αντίγραφα ασφαλείας",
     "settingsSecAbout": "Σχετικά",
     "closeBtn": "Κλείσιμο",
-    "mp4RepairedTitle": "Επιδιορθώθηκαν κάποια κομμάτια",
-    "mp4RepairedBody": "{n} από τα κομμάτιά σας είχαν κατεστραμμένο ήχο, λόγω σφάλματος παλαιότερης έκδοσης του 37 Player κατά την επεξεργασία των στοιχείων τους (όνομα, εξώφυλλο, αριθμός κομματιού…). Επιδιορθώθηκαν και παίζουν ξανά κανονικά· το επόμενο αντίγραφο ασφαλείας θα περιλαμβάνει τα επιδιορθωμένα αρχεία.",
     "setPinBtn": "Ορισμός PIN",
     "pinStatusSet": "Έχει οριστεί PIN: η «Επεξεργασία λιστών» και η «Βιβλιοθήκη» το ζητούν πριν ανοίξουν.",
     "pinStatusNone": "Χωρίς PIN: οποιοσδήποτε ανοίγει την «Επεξεργασία λιστών» και τη «Βιβλιοθήκη». Για κατάργηση PIN, αφήστε το πεδίο κενό και ορίστε.",
@@ -23297,6 +23348,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Μετατροπή μόνο των μικρότερων",
     "cleanupBigNote": "{n} από αυτά ξεπερνούν τα {size}: αυτά μετατρέπονται μόνο όταν το ζητήσετε εδώ, ποτέ από μόνα τους.",
     "cleanupBigNoteOne": "Ένα από αυτά ξεπερνά τα {size}: μετατρέπεται μόνο όταν το ζητήσετε εδώ, ποτέ από μόνο του.",
+    "convertLongTitle": "{n} από αυτές τις ηχογραφήσεις είναι μεγάλης διάρκειας",
+    "convertLongTitleOne": "Αυτή η ηχογράφηση είναι μεγάλης διάρκειας",
+    "convertLongBody": "Η μετατροπή μιας τόσο μεγάλης ηχογράφησης (εδώ έως {length}) κρατά ολόκληρο το αρχείο που προκύπτει στη μνήμη αυτής της συσκευής μέχρι να αποθηκευτεί, και μπορεί να πάρει πολύ χρόνο. Με λίγη ελεύθερη μνήμη, η συσκευή μπορεί να μην ανταποκρίνεται μέχρι να τελειώσει, ή το 37 Player μπορεί να κλείσει· αν συμβεί, απλώς ανοίξτε το ξανά. Μετατρέψτε μία κάθε φορά, και όχι κατά τη διάρκεια μιας συνεδρίας.",
+    "convertLongSkipBtn": "Μετατροπή μόνο των συντομότερων",
+    "cleanupLongNote": "{n} από αυτά διαρκούν πάνω από {h} ώρες: αυτά μετατρέπονται μόνο όταν το ζητήσετε εδώ, ποτέ από μόνα τους.",
+    "cleanupLongNoteOne": "Ένα από αυτά διαρκεί πάνω από {h} ώρες: μετατρέπεται μόνο όταν το ζητήσετε εδώ, ποτέ από μόνο του.",
     "convertNoAudioHere": "ο ήχος του δεν είναι ακόμη σε αυτή τη συσκευή",
     "convertFailedTitle": "Ορισμένα κομμάτια δεν μετατράπηκαν",
     "convertFailedBody": "{n} κομμάτια δεν μπόρεσαν να μετατραπούν. Μένουν όπως ήταν· η Τακτοποίηση βιβλιοθήκης μπορεί να ξαναδοκιμάσει.",
@@ -25139,8 +25196,6 @@ const STRINGS = {
     "settingsSecBackups": "Backup",
     "settingsSecAbout": "Informazioni",
     "closeBtn": "Chiudi",
-    "mp4RepairedTitle": "Alcune tracce sono state riparate",
-    "mp4RepairedBody": "{n} delle tue tracce avevano l'audio danneggiato da un errore di una versione precedente di 37 Player durante la modifica dei loro dati (nome, copertina, numero di traccia…). Sono state riparate e si riproducono di nuovo normalmente; il prossimo backup includerà i file riparati.",
     "setPinBtn": "Imposta PIN",
     "pinStatusSet": "È impostato un PIN: 'Modifica playlist' e 'Libreria' lo chiedono prima di aprirsi.",
     "pinStatusNone": "Nessun PIN: chiunque può aprire 'Modifica playlist' e 'Libreria'. Per rimuovere un PIN, svuota il campo e imposta.",
@@ -25571,6 +25626,12 @@ const STRINGS = {
     "convertBigSkipBtn": "Converti solo i più piccoli",
     "cleanupBigNote": "{n} di esse superano {size}: quelle vengono convertite solo quando lo chiede qui, mai da sole.",
     "cleanupBigNoteOne": "Una di esse supera {size}: viene convertita solo quando lo chiede qui, mai da sola.",
+    "convertLongTitle": "{n} di queste registrazioni sono lunghe",
+    "convertLongTitleOne": "Questa registrazione è lunga",
+    "convertLongBody": "Convertire una registrazione così lunga (qui fino a {length}) tiene l'intero file convertito nella memoria di questo dispositivo finché non viene salvato, e può richiedere molto tempo. Con poca memoria libera, il dispositivo può non rispondere finché non ha finito, oppure 37 Player può chiudersi; se succede, basta riaprirlo. Ne converta una alla volta, e non durante una sessione.",
+    "convertLongSkipBtn": "Converti solo le più corte",
+    "cleanupLongNote": "{n} di esse durano più di {h} ore: quelle vengono convertite solo quando lo chiede qui, mai da sole.",
+    "cleanupLongNoteOne": "Una di esse dura più di {h} ore: viene convertita solo quando lo chiede qui, mai da sola.",
     "convertNoAudioHere": "il suo audio non è ancora su questo dispositivo",
     "convertFailedTitle": "Alcune tracce non sono state convertite",
     "convertFailedBody": "Non è stato possibile convertire {n} tracce. Restano com'erano; Pulizia libreria può riprovare.",
@@ -26040,7 +26101,16 @@ async function loadState(){
   lastLibraryHash = libraryHashOf(root);
   lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
   if(recoveredFromSpareAt){ lastLibraryHash = null; await saveState(); }
-  else setTimeout(()=>{ if(!lastSpareWriteAt && !libraryUnreadable) writeSpareLibrary({...libraryPartOf(root), modifiedAt: root.modifiedAt}, libraryRev); }, 20000);
+  else spareAtStartWanted = true; // written by the start's list (spareAtStart)
+}
+// The spare copy, once after a start that didn't recover from it, unless a
+// save has written one already: from the start's list (startJobsList), 20 s
+// after opening on a timer until 2.9.046.
+let spareAtStartWanted = false;
+function spareAtStart(){
+  if(!spareAtStartWanted) return;
+  spareAtStartWanted = false;
+  if(!lastSpareWriteAt && !libraryUnreadable) return writeSpareLibrary({...libraryPartOf(root), modifiedAt: root.modifiedAt}, libraryRev);
 }
 function saveState(){
   if(!saveSlowTimer) saveSlowTimer = setInterval(saveSlowCheck, 5000);
@@ -31761,10 +31831,6 @@ async function blobWithCurrentTags(track, blob, opts){
   const inPlace = opts.onDisk && isDiskBlob(blob) && ["mp3", "mp4", "flac", "wav", "aiff"].includes(fmt.kind);
   if(!inPlace) blob = await realBlob(blob); // (the desktop app's big files: read whole to write the details in)
   let typed = blob.type ? blob : isDiskBlob(blob) ? blob.slice(0, blob.size, fmt.mime) : new Blob([blob], {type: fmt.mime});
-  // A file damaged by the pre-1.1.089 writer is repaired first — rewriting
-  // its tags would erase the sign that identifies the damage (see repairDamagedMp4).
-  const unrepaired = typed;
-  if(fmt.kind==="mp4") typed = (await repairDamagedMp4(typed).catch(()=> null)) || typed;
   const fileSet = opts.fileSet || await readTagSet(typed, fmt.kind);
   const {meta, snapshot} = await effectiveTagMeta(track, fileSet, opts.kindForRule || fmt.kind);
   // opts.skipIfSame (2.9.019): a file that already holds these details is
@@ -31775,7 +31841,7 @@ async function blobWithCurrentTags(track, blob, opts){
   // waited for its player would have rewritten the other's recording,
   // received meanwhile with that very title, and sent 129 MB again for
   // nothing.
-  if(opts.skipIfSame && typed === unrepaired && tagMetaInFile(meta, fileSet)) return {blob, fmt, written: false, same: true, snapshot};
+  if(opts.skipIfSame && tagMetaInFile(meta, fileSet)) return {blob, fmt, written: false, same: true, snapshot};
   const out = await writeTagsForKind(fmt.kind, typed, meta, opts.carry || null);
   return {blob: out, fmt, written: true, snapshot};
 }
@@ -32071,133 +32137,11 @@ function audioChangedSinceBackup(rec, backedUpSize, backedUpRevs, id){
   return !!(rec && rec.rev && (!backedUpRevs || backedUpRevs[id] !== rec.rev)); // a backup from before revs existed can't vouch for a stamped file
 }
 
-// ---- Repairing M4A files damaged by the tag writer before v1.1.089 ----
-// That writer replaced a file's tag block without adjusting the byte
-// offsets that tell a player where the audio is. When the index (moov)
-// comes before the audio — the usual layout for iTunes files — every one
-// of those offsets ended up off by exactly the amount the tag block grew
-// or shrank, and the track no longer plays properly. Only files that
-// writer touched are ever considered: it always wrote a `meta` box with
-// no `hdlr`, which no other tagging program does. For those, the shift is
-// measured (where the first sample says it is vs. where the audio really
-// starts), accepted only if it's consistent everywhere, and undone.
-async function damagedMp4Shift(blob){
-  const top = await readAtomHeaders(blob, 0, blob.size);
-  const moovA = top.find(a=> a.type === "moov");
-  const mdats = top.filter(a=> a.type === "mdat");
-  if(!moovA || !mdats.length) return 0;
-  const moov = new Uint8Array(await blob.slice(moovA.start, moovA.start + moovA.size).arrayBuffer());
-  const dv = new DataView(moov.buffer);
-  // The old writer's fingerprint: udta holding only a meta whose first child is ilst.
-  const udta = mp4AtomChildren(moov, moovA.hdr, moov.length).find(k=> k.type === "udta");
-  if(!udta) return 0;
-  const uk = mp4AtomChildren(moov, udta.start + udta.hdr, udta.start + udta.size);
-  if(uk.length !== 1 || uk[0].type !== "meta") return 0;
-  const metaKids = mp4AtomChildren(moov, uk[0].start + uk[0].hdr + 4, uk[0].start + uk[0].size);
-  if(!metaKids.length || metaKids[0].type !== "ilst" || metaKids.some(k=> k.type === "hdlr")) return 0;
-
-  const payloadStart = m=> m.start + m.hdr;
-  const inMdat = v=> mdats.some(m=> v >= payloadStart(m) && v < m.start + m.size);
-  const moofs = top.filter(a=> a.type === "moof");
-  if(moofs.length){
-    // Fragmented: only absolute base-data-offsets can be off. For each
-    // fragment, base + the first run's data offset must land at the start
-    // of the audio that follows it.
-    let delta = null;
-    for(const mf of moofs){
-      const b = new Uint8Array(await blob.slice(mf.start, mf.start + mf.size).arrayBuffer());
-      const bdv = new DataView(b.buffer);
-      const traf = mp4AtomChildren(b, mf.hdr, b.length).find(k=> k.type === "traf");
-      if(!traf) return 0;
-      const tk = mp4AtomChildren(b, traf.start + traf.hdr, traf.start + traf.size);
-      const tfhd = tk.find(k=> k.type === "tfhd"), trun = tk.find(k=> k.type === "trun");
-      if(!tfhd || !trun) return 0;
-      const hb = tfhd.start + tfhd.hdr, rb = trun.start + trun.hdr;
-      if(!(b[hb+3] & 1)) return 0;   // relative offsets: never damaged
-      if(!(b[rb+3] & 1)) return 0;   // no data offset to check against
-      const base = bdv.getUint32(hb + 8, false) * 4294967296 + bdv.getUint32(hb + 12, false);
-      const dataOffset = bdv.getInt32(rb + 8, false);
-      const next = mdats.find(m=> m.start > mf.start);
-      if(!next) return 0;
-      const d = payloadStart(next) - (base + dataOffset);
-      if(delta === null) delta = d; else if(d !== delta) return 0;
-    }
-    return delta || 0;
-  }
-  if(moovA.start > mdats[0].start) return 0; // index after the audio: offsets were never moved
-  const offsets = [];
-  (function walk(from, to){
-    for(const a of mp4AtomChildren(moov, from, to)){
-      const body = a.start + a.hdr;
-      if(["trak","mdia","minf","stbl"].includes(a.type)) walk(body, a.start + a.size);
-      else if(a.type === "stco"){ const n = dv.getUint32(body + 4, false); for(let i = 0; i < n; i++) offsets.push(dv.getUint32(body + 8 + i*4, false)); }
-      else if(a.type === "co64"){ const n = dv.getUint32(body + 4, false); for(let i = 0; i < n; i++) offsets.push(dv.getUint32(body + 8 + i*8, false) * 4294967296 + dv.getUint32(body + 12 + i*8, false)); }
-    }
-  })(moovA.hdr, moov.length);
-  if(!offsets.length) return 0;
-  let min = Infinity; for(const v of offsets) if(v < min) min = v;
-  const delta = payloadStart(mdats[0]) - min;
-  if(delta === 0) return 0;
-  for(const v of offsets) if(!inMdat(v + delta)) return 0; // not a clean, uniform shift — leave it alone
-  return delta;
-}
-async function repairDamagedMp4(blob){
-  const delta = await damagedMp4Shift(blob);
-  if(!delta) return null;
-  const top = await readAtomHeaders(blob, 0, blob.size);
-  const out = [];
-  for(const a of top){
-    if(a.type === "moov" || a.type === "moof" || a.type === "mfra"){
-      const bytes = new Uint8Array(await blob.slice(a.start, a.start + a.size).arrayBuffer());
-      patchMp4Offsets(bytes, 0, delta);
-      out.push(bytes);
-    } else out.push(blob.slice(a.start, a.start + a.size));
-  }
-  const lastEnd = top.length ? top[top.length-1].start + top[top.length-1].size : 0;
-  if(lastEnd < blob.size) out.push(blob.slice(lastEnd));
-  return joinedFile(out, blob.type || "audio/mp4");
-}
-// Runs once per library, in the background, shortly after start-up. Each
-// repaired file also gets its tags rewritten properly (the old ones were
-// unreadable), and a note is shown saying which tracks were fixed.
-const MP4_REPAIR_VERSION = 1;
-async function repairDamagedMp4Library(){
-  const done = await idbGet("state", "mp4repair").catch(()=> null);
-  if(done && done.version >= MP4_REPAIR_VERSION) return;
-  const fixed = [];
-  for(const track of root.library.slice()){
-    try{
-      const rec = await idbGet("audio", track.id);
-      if(!rec || !rec.blob) continue;
-      if((await sniffAudioFormat(rec.blob, track.filename)).kind !== "mp4") continue;
-      const repaired = await repairDamagedMp4(rec.blob);
-      if(!repaired) continue;
-      if(await damagedMp4Shift(repaired)) continue; // should never happen; don't store anything doubtful
-      const {blob: tagged} = await blobWithCurrentTags(track, repaired);
-      await putRewrittenAudio(track.id, tagged, rec.blob);
-      fixed.push(track);
-    }catch(err){ console.warn("M4A repair check failed for", track.id, err); }
-  }
-  await idbPut("state", {key: "mp4repair", version: MP4_REPAIR_VERSION, at: Date.now(), fixed: fixed.map(t=> t.id)});
-  if(!fixed.length) return;
-  releaseUnusedAudioUrls(currentItemId ? (findItemContext(currentItemId)||{}).item?.refId : null);
-  await saveState();
-  scheduleBackupCheck();
-  const show = ()=>{
-    openModal(`<h3>${t("mp4RepairedTitle")}</h3><p>${t("mp4RepairedBody", {n: fixed.length})}</p>
-      <ul id="mp4RepairedList" style="max-height:40vh; overflow:auto; margin:8px 0 14px; padding-left:20px; font-size:13.5px;"></ul>
-      <div class="modal-actions"><button class="btn primary" data-close>${t("closeBtn")}</button></div>`);
-    const ul = document.getElementById("mp4RepairedList");
-    for(const tr of fixed){ const li = document.createElement("li"); li.textContent = [tr.artist, tr.album, tr.name].filter(Boolean).join(" / "); ul.appendChild(li); }
-  };
-  showWhenFree(t("mp4RepairedTitle"), show); // never over a dialog in use (2.2.028's queue)
-}
-function scheduleMp4Repair(){
-  setTimeout(()=>{
-    const run = ()=> repairDamagedMp4Library().catch(err=> console.warn("M4A repair pass failed:", err));
-    lockWait(libScoped("37player-mp4repair"), run, "repairing an M4A");
-  }, 4000);
-}
+// (The repair of M4A files damaged by the tag writer before 1.1.089,
+// repairDamagedMp4Library, once per library at the start, and before each
+// re-tag, was removed in 2.9.047: every such file has been repaired, and
+// only 37 Player's own writer of September 2026 ever made them. kr37, 11 Dec
+// 2026. Its "mp4repair" record stays where it is, unread.)
 
 // Shared across import AND export (playlist-target file/folder picks, the
 // Library screen's bulk folder import, and both zip export paths) so a
@@ -32660,16 +32604,15 @@ async function checkPlayableHere(force){
   })();
   try{ return await playableChecking; } finally{ playableChecking = null; }
 }
-// Once on a device (or after its browser or app changed): a little after the
-// library opens, when nothing plays.
-function schedulePlayableCheck(){
+// Once on a device (or after its browser or app changed): from the start's
+// list (startJobsList; 15 s after the library opened until 2.9.046), when
+// nothing plays; while something does, looked at again every 30 s.
+function playableCheckAtStart(){
   if(playableHere()) return;
-  setTimeout(function again(){
-    if(playableHere()) return;
-    let busy = false; try{ busy = playingHere(); }catch(err){}
-    if(busy){ setTimeout(again, 30000); return; }
-    checkPlayableHere(false).then(()=> redrawSoon()).catch(err=> console.warn("What this device can play:", err));
-  }, window.__playableCheckMs || 15000);
+  let busy = false; try{ busy = playingHere(); }catch(err){}
+  // (Tried again later, outside the list: an error there is only noted, as before.)
+  if(busy){ setTimeout(()=> Promise.resolve(playableCheckAtStart()).catch(err=> console.warn("What this device can play:", err)), 30000); return; }
+  return checkPlayableHere(false).then(()=> redrawSoon());
 }
 let cantPlayIndex = null, cantPlayIndexOf = null, cantPlayIndexLen = -1;
 function trackCantPlay(id){
@@ -33292,8 +33235,28 @@ function trackCanBeConverted(tr){
   if(!tr || tr.needsConvert === NEEDS_CONVERT_PLAYLIST) return false;
   return !!tr.needsConvert || !(tr.duration > 0) || alacImported.has(tr.id) || trackMatchesPolicy(tr) || !!trackKindCantPlayHere(tr);
 }
-// A file too big to convert without being asked (BIG_FILE_BYTES).
-function trackIsBigFile(tr){ return !!tr && (tr.fileSize || 0) > BIG_FILE_BYTES; }
+// A recording too big to convert without being asked (2.9.050, kr37, 11
+// Dec 2026: "I'd go with 4 hours all around"). In a browser the converter
+// reads its input in place (WORKERFS) and holds only the converted file
+// until it's stored, so what costs memory is the length, not the file's
+// size: a 192k MP3 is about 1.4 MB a minute, 4 hours about 350 MB. kr37's
+// iPad converted a 1.35 GB, 4¼-hour WAV that way (report
+// 2026-12-11-193853-433c16). So in a browser, on any device, a recording
+// over BIG_CONVERT_SECONDS (4 hours), or one whose length isn't known yet
+// and is over BIG_CONVERT_UNKNOWN_BYTES, is only converted when asked. The
+// 500 MB of 2.2.010 (BIG_FILE_BYTES) came from the desktop app reading its
+// input whole, before 2.2.039; it now converts any size from the disk
+// (bigFilesConvertFromDisk), and the size still counts only where its
+// webview can't (converterLazyOff), which reads the file whole. 2.9.048's
+// 1.1 GB for a computer's browser went by size on the same mistaken idea.
+const BIG_CONVERT_SECONDS = window.__bigConvertSeconds || 4 * 3600;
+const BIG_CONVERT_UNKNOWN_BYTES = 2 * 1024 * 1048576; // about 3 hours of CD-quality stereo WAV
+function convertByLength(){ return STORAGE_KIND !== "desktop"; }
+function trackIsBigFile(tr){
+  if(!tr) return false;
+  if(!convertByLength()) return (tr.fileSize || 0) > BIG_FILE_BYTES;
+  return tr.duration > 0 ? tr.duration > BIG_CONVERT_SECONDS : (tr.fileSize || 0) > BIG_CONVERT_UNKNOWN_BYTES;
+}
 // Asks to download the converter first when it isn't here, then queues.
 // opts.auto: started by 37 Player itself (after an import, a split): big
 // files are left as they are. Asked for by a person, big files get a
@@ -33310,13 +33273,16 @@ async function convertTracks(ids, opts){
   const big = bigFilesConvertFromDisk() ? [] : ids.filter(id=> trackIsBigFile(findLibraryTrack(id)));
   if(big.length && opts && opts.auto) ids = ids.filter(id=> !big.includes(id));
   else if(big.length){
-    const trs = big.map(id=> findLibraryTrack(id));
+    const trs = big.map(id=> findLibraryTrack(id)), byLength = convertByLength();
     const largest = trs.reduce((a, b)=> (b.fileSize || 0) > (a.fileSize || 0) ? b : a);
-    const list = trs.slice(0, 8).map(tr=> `<li>${escapeHtmlText((tr.name || tr.filename || "") + " (" + fmtBytes(tr.fileSize || 0) + ")")}</li>`).join("") + (trs.length > 8 ? `<li>…</li>` : "");
+    const longest = trs.reduce((a, b)=> (b.duration || 0) > (a.duration || 0) ? b : a);
+    const list = trs.slice(0, 8).map(tr=> `<li>${escapeHtmlText((tr.name || tr.filename || "") + " (" + (byLength && tr.duration > 0 ? fmtTimeLong(tr.duration) : fmtBytes(tr.fileSize || 0)) + ")")}</li>`).join("") + (trs.length > 8 ? `<li>…</li>` : "");
     const btns = [{label: t(big.length === 1 ? "convertBigGoBtnOne" : "convertBigGoBtn"), value: "go", kind: "primary"}];
-    if(big.length < ids.length) btns.push({label: t("convertBigSkipBtn"), value: "skip"});
+    if(big.length < ids.length) btns.push({label: t(byLength ? "convertLongSkipBtn" : "convertBigSkipBtn"), value: "skip"});
     btns.push({label: t("cancel"), value: null});
-    const c = await askChoice(t(big.length === 1 ? "convertBigTitleOne" : "convertBigTitle", {n: big.length}), `<p>${escapeHtmlText(t("convertBigBody", {size: fmtBytes(largest.fileSize || 0)}) + (standardizeOnlyWhenIdle() ? " " + t("convertBigPlayNote") : ""))}</p><ul class="delete-list">${list}</ul>`, btns);
+    const title = byLength ? (big.length === 1 ? "convertLongTitleOne" : "convertLongTitle") : (big.length === 1 ? "convertBigTitleOne" : "convertBigTitle");
+    const body = byLength && longest.duration > 0 ? t("convertLongBody", {length: fmtTimeLong(longest.duration)}) : t("convertBigBody", {size: fmtBytes(largest.fileSize || 0)});
+    const c = await askChoice(t(title, {n: big.length}), `<p>${escapeHtmlText(body + (standardizeOnlyWhenIdle() ? " " + t("convertBigPlayNote") : ""))}</p><ul class="delete-list">${list}</ul>`, btns);
     if(!c) return;
     if(c === "skip") ids = ids.filter(id=> !big.includes(id));
     else big.forEach(id=> convertBigOk.add(id));
@@ -33367,39 +33333,39 @@ function convertQueueSave(){
   if(convertQueue.length) idbPut("state", {key: "convertQueue", value: {ids: convertQueue.slice(), total: convertTotal, done: convertDone, asked: convertQueue.filter(id=> convertAsked.has(id))}}).catch(()=>{});
   else idbDelete("state", "convertQueue").catch(()=>{});
 }
-// A minute after opening, not six seconds (2.2.010, kr37): nothing
-// heavy right at the start, so Settings can be reached first.
-const CONVERT_RESUME_AFTER_MS = window.__convertResumeMs || 60000;
+// From the start's list, right after the converter (2.9.047, kr37: "more
+// important to do if there are conversions waiting"). Until then a minute
+// after opening (2.2.010: nothing heavy right at the start, so Settings
+// can be reached first), which the list's wait for a press now covers.
 // Files whose conversion stopped answering (2.7.003): kept for the next
 // start (CONVERT_RETRY_KEY), tried once more then, and only if one stops
 // answering again is it said it couldn't be converted (convertStalledBefore).
 const CONVERT_RETRY_KEY = "convertRetry";
 const convertStalledNow = new Set(), convertStalledBefore = new Set();
-function scheduleConvertResume(){
-  setTimeout(async ()=>{
-    let rec = null, retry = null;
-    try{ rec = await idbGet("state", "convertQueue"); }catch(err){}
-    try{ retry = await idbGet("state", CONVERT_RETRY_KEY); }catch(err){}
-    if(retry){ idbDelete("state", CONVERT_RETRY_KEY).catch(()=>{}); }
-    const again = (retry && retry.value && Array.isArray(retry.value.ids)) ? retry.value.ids : [];
-    let v = rec && rec.value;
-    if(again.length){
-      again.forEach(id=> convertStalledBefore.add(id));
-      v = v && Array.isArray(v.ids) ? {...v, ids: v.ids.concat(again.filter(id=> !v.ids.includes(id))), total: (v.total || v.ids.length) + again.length} : {ids: again.slice(), total: again.length};
-      playLog("converting again " + again.length + " file" + (again.length === 1 ? "" : "s") + " that stopped answering last time");
-    }
-    if(!v || !Array.isArray(v.ids) || convertRunning) return;
-    // Never a big file by itself: one that was being converted when the app
-    // had to be force-quit would start again at every opening (the Mac
-    // mini, 8 Nov 2026). It's still listed in Library cleanup, to ask again.
-    (Array.isArray(v.asked) ? v.asked : []).forEach(id=> convertAsked.add(id));
-    const ids = v.ids.filter(id=> trackConvertWanted(findLibraryTrack(id)) && !trackIsBigFile(findLibraryTrack(id)) && !convertQueue.includes(id));
-    if(!ids.length){ idbDelete("state", "convertQueue").catch(()=>{}); return; }
-    if(!(await converterStored()) && !(await ensureConverter())) return; // try again next start
-    convertQueue.push(...ids);
-    convertDone = Math.max(0, (v.total || ids.length) - ids.length); convertTotal = convertDone + ids.length;
-    runConvertQueue();
-  }, CONVERT_RESUME_AFTER_MS);
+// From the start's list (startJobsList).
+async function convertResumeAtStart(){
+  let rec = null, retry = null;
+  try{ rec = await idbGet("state", "convertQueue"); }catch(err){}
+  try{ retry = await idbGet("state", CONVERT_RETRY_KEY); }catch(err){}
+  if(retry){ idbDelete("state", CONVERT_RETRY_KEY).catch(()=>{}); }
+  const again = (retry && retry.value && Array.isArray(retry.value.ids)) ? retry.value.ids : [];
+  let v = rec && rec.value;
+  if(again.length){
+    again.forEach(id=> convertStalledBefore.add(id));
+    v = v && Array.isArray(v.ids) ? {...v, ids: v.ids.concat(again.filter(id=> !v.ids.includes(id))), total: (v.total || v.ids.length) + again.length} : {ids: again.slice(), total: again.length};
+    playLog("converting again " + again.length + " file" + (again.length === 1 ? "" : "s") + " that stopped answering last time");
+  }
+  if(!v || !Array.isArray(v.ids) || convertRunning) return;
+  // Never a big file by itself: one that was being converted when the app
+  // had to be force-quit would start again at every opening (the Mac
+  // mini, 8 Nov 2026). It's still listed in Library cleanup, to ask again.
+  (Array.isArray(v.asked) ? v.asked : []).forEach(id=> convertAsked.add(id));
+  const ids = v.ids.filter(id=> trackConvertWanted(findLibraryTrack(id)) && !trackIsBigFile(findLibraryTrack(id)) && !convertQueue.includes(id));
+  if(!ids.length){ idbDelete("state", "convertQueue").catch(()=>{}); return; }
+  if(!(await converterStored()) && !(await ensureConverter())) return; // try again next start
+  convertQueue.push(...ids);
+  convertDone = Math.max(0, (v.total || ids.length) - ids.length); convertTotal = convertDone + ids.length;
+  runConvertQueue();
 }
 function askToDownloadConverter(){
   return new Promise(resolve=>{
@@ -33603,7 +33569,7 @@ function fetchConverterWhenIdle(delayMs){
     ensureConverter();
   }, delayMs);
 }
-fetchConverterWhenIdle(20000);
+// (Fetched first by the start's list, startJobsList; until 2.9.046 20 s after the page loaded.)
 // After an import: files this browser can't play are converted straight
 // away, without asking (the files picked for import are untouched where
 // they came from). Only when the converter can't be had does the old
@@ -43169,7 +43135,7 @@ const HELP_TOPICS = [
   {
     "id": "itunes-music-app",
     "title": "iTunes / Music.app",
-    "bodyHtml": "\u003cp>How 37 Player works alongside Music.app on a Mac and iTunes on Windows: bringing a library in, taking one back out, and why standardizing matters there.\u003c/p>\n\u003ch3>Importing\u003c/h3>\n\u003cp>37 Player can bring in a whole Music.app or iTunes library in one go — the audio, and every playlist inside its playlist folders.\u003c/p>\n\u003cp>\u003cstrong>1. Export the library file.\u003c/strong> In Music.app (or iTunes), choose \u003cstrong>File → Library → Export Library…\u003c/strong> and save the file into the folder that holds your music:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Music.app:\u003c/strong> the \u003cstrong>Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>Music → Media\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iTunes on Windows:\u003c/strong> the \u003cstrong>iTunes Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>iTunes → iTunes Media\u003c/strong>.\u003c/li>\n\u003c/ul>\n\u003cp>Keep the name it suggests (Library.xml). That one file lists every playlist and where each of its tracks is.\u003c/p>\n\u003cp>\u003cstrong>2. Import the folder.\u003c/strong> In 37 Player, open 'Import / Export', choose \u003cstrong>Import a folder…\u003c/strong>, and pick that same folder. 37 Player reads the library file along with the audio, and the usual review appears: how many tracks are new, and which playlist entries couldn't be found. Choose \u003cstrong>Import\u003c/strong>, and the playlists appear in 'Edit Playlists' in the same folders they had in Music.app.\u003c/p>\n\u003cp>Good to know:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the folder is imported\u003c/strong>, not just the tracks your playlists use. To bring in less, pick a smaller folder (one artist, say) — playlists still come in, with anything outside that folder listed as missing.\u003c/li>\n\u003cli>\u003cstrong>Apple's own lists\u003c/strong> (Library, Music, Downloaded and the like) are left out. A smart playlist comes in as the tracks it held when you exported — it doesn't keep updating.\u003c/li>\n\u003cli>\u003cstrong>A track that can't be found\u003c/strong> — never downloaded (streamed from Apple Music, or left in the cloud), or outside the folder you picked — leaves a \u003cstrong>Stop\u003c/strong> in its place in the playlist, named \"MISSING TRACK: title — album\", so playback halts right there instead of quietly skipping it, and the playlist is flagged. Once the track is in the library, put it in where the Stop is, and remove the Stop.\u003c/li>\n\u003cli>\u003cstrong>AIFF files\u003c/strong> (.aif), common in older iTunes libraries, come in as WAV, since most browsers can't play AIFF. The sound is identical, and the name, artist, album and artwork come along.\u003c/li>\n\u003cli>\u003cstrong>Older iTunes Store purchases\u003c/strong> protected against copying (.m4p files) can't be played in a browser.\u003c/li>\n\u003cli>\u003cstrong>Files a browser can't play\u003c/strong> — Windows Media Audio (.wma), Apple Lossless (ALAC, inside an .m4a) outside Safari, compressed AIFF and a few others — are converted to MP3 as they come in, so they play everywhere and keep their place in the playlists. 37 Player then asks whether to keep the originals too, for a later export (a portable export takes the original), showing how much room they take; Settings → Library cleanup can discard them later. Converting needs 37 Player's converter, which it fetches by itself (about 26 MB, once) and keeps, so it works offline afterwards; it waits while anything is playing. Without the converter (no internet the first time, say), such files come in marked \"Can't be played\", with \u003cstrong>Convert them now\u003c/strong> for later. A file over 500 MB is never converted by itself, since converting needs about as much memory as the file's size: Settings → Library cleanup offers it, with a warning first.\u003c/li>\n\u003cli>\u003cstrong>Your music doesn't have to be organized the way Music.app keeps it.\u003c/strong> Tracks are found by their folder names and file name, and if a file has moved, by its name and size.\u003c/li>\n\u003cli>\u003cstrong>Single playlists\u003c/strong> work too: a playlist exported on its own (\u003cstrong>File → Library → Export Playlist…\u003c/strong>, as an .m3u file), or an .m3u, .m3u8 or .xspf (VLC) from another player. Put it in the music folder and import the folder. ('Importing playlists' explains where playlists end up.)\u003c/li>\n\u003c/ul>\n\u003ch3>Exporting\u003c/h3>\n\u003cp>To take a library from 37 Player into Music.app or iTunes, use 'Import / Export' → Export and choose \u003cstrong>Portable\u003c/strong>. It unpacks into a \u003cstrong>music\u003c/strong> folder (artist / album / tracks) and a \u003cstrong>playlists\u003c/strong> folder of .m3u8 files.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The audio:\u003c/strong> in Music.app, choose \u003cstrong>File → Import…\u003c/strong> and pick the \u003cstrong>music\u003c/strong> folder.\u003c/li>\n\u003cli>\u003cstrong>The playlists:\u003c/strong> choose \u003cstrong>File → Library → Import Playlist…\u003c/strong> and pick each .m3u8 file. Music.app doesn't recreate folders from these, so a playlist lands at the top level; drag it into a playlist folder afterwards if you want one.\u003c/li>\n\u003c/ul>\n\u003cp>Every track keeps its name, artist, album, track number and artwork, since 37 Player writes those into the files themselves.\u003c/p>\n\u003cp>Volume adjustments made in 37 Player, and its evening out, don't come along: they aren't written into the files as ReplayGain tags, so Music.app plays each file at its own level. Music.app's own \u003cstrong>Sound Check\u003c/strong> (in its Playback settings) evens tracks out in a similar way.\u003c/p>\n\u003ch3>Why standardize for Music.app and iTunes\u003c/h3>\n\u003cp>Music.app and iTunes play one track straight into the next — but only smoothly when the two are alike. When the next track is a different file type (MP3 after AAC), or has a different sample rate (44.1 kHz after 48 kHz, say) or a different number of channels (mono after stereo), the player has to reset its audio output between them, and you hear a click, dropout, short gap, or worse.\u003c/p>\n\u003cp>37 Player itself doesn't have this problem, so there's no need to change the library for it. Instead, when exporting with \u003cstrong>Portable\u003c/strong>, select \u003cstrong>Convert to the preferred format\u003c/strong>: every file in the export comes out alike, and the library stays as it is. For a stricter match, set the preferred format (Settings → \u003cstrong>File conversion\u003c/strong>) to \u003cstrong>Best for Apple\u003c/strong> (AAC, 44.1 kHz, stereo), or choose your own under Custom.\u003c/p>\n\u003ch3>The library's file format\u003c/h3>\n\u003cp>Settings → \u003cstrong>File conversion\u003c/strong> sets one \u003cstrong>preferred format\u003c/strong> for the library — Standard (MP3 192k, recommended), Best for Apple (AAC 192k), Very small, or Custom — and which files are converted to it. Only MP3 and M4A (AAC) play on every device, so:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Make every file playable everywhere\u003c/strong> (recommended): anything but MP3 and M4A is converted as it comes in — WAV, AIFF, FLAC, WebM, Opus, Ogg, WMA and the rest.\u003c/li>\n\u003cli>\u003cstrong>Don't touch my files:\u003c/strong> nothing is changed by itself. A file this browser can't play still gets a playable copy, and its original is kept too. After an import that brings in kinds some devices can't play, 37 Player asks whether to convert them this once (or from now on); \u003cstrong>Don't ask again in this library\u003c/strong> stops the question.\u003c/li>\n\u003cli>\u003cstrong>Choose the rules:\u003c/strong> tick the kinds of file left as they are (the rest are converted; the preferred format's own kind is always kept), plus a bitrate above a limit, or a sample rate or channel count other than the preferred format's.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Lossless files at the highest quality\u003c/strong> (off unless ticked): WAV, AIFF, FLAC and Apple Lossless files are converted to MP3 320k (AAC 256k) instead of the preferred format's bitrate, for the few who'd hear a difference. FLAC itself is no longer offered as a preferred format, since it doesn't play on every device; a library that chose it before keeps it.\u003c/p>\n\u003cp>\u003cstrong>A shared library holds only files every device can play:\u003c/strong> whatever the settings, files of other kinds are converted as they come in (or are copied in from another library), to Standard if the library had chosen FLAC. When a library starts sharing, 37 Player offers to convert its tracks of other kinds first (\u003cstrong>Convert, then share\u003c/strong>), so each file goes up once, already converted.\u003c/p>\n\u003cp>A converted track's original can be kept, for a later export (37 Player asks after converting; Library → Show → \u003cstrong>Kept originals\u003c/strong> lists them). It stays on that device only. In a library kept in a folder (the desktop app), originals are in the folder's \u003cstrong>originals\u003c/strong> folder, named like the tracks in \u003cstrong>music\u003c/strong>.\u003c/p>\n\u003cp>The page says what the settings would mean for the library as it is (\"12 tracks would be converted…\"). Converting them is in Settings → \u003cstrong>Library cleanup\u003c/strong> → Convert to the preferred format, with \u003cstrong>Convert them now\u003c/strong> and the list of those tracks (name, album, type, size, sample rate, bit rate, channels). Any tracks can be converted too, whatever the settings: select them in 'Library' → Table and click \u003cstrong>Convert\u003c/strong> (see 'Audio playback problems'). In a shared library these settings belong to the library, so a change on one device applies on all of them, and a file about to be converted is never sent before its converted version is ready.\u003c/p>\n\u003cp>Videos (a recorded teaching, say) can come in too: 37 Player asks whether to take their sound as audio tracks. The video itself isn't kept.\u003c/p>"
+    "bodyHtml": "\u003cp>How 37 Player works alongside Music.app on a Mac and iTunes on Windows: bringing a library in, taking one back out, and why standardizing matters there.\u003c/p>\n\u003ch3>Importing\u003c/h3>\n\u003cp>37 Player can bring in a whole Music.app or iTunes library in one go — the audio, and every playlist inside its playlist folders.\u003c/p>\n\u003cp>\u003cstrong>1. Export the library file.\u003c/strong> In Music.app (or iTunes), choose \u003cstrong>File → Library → Export Library…\u003c/strong> and save the file into the folder that holds your music:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Music.app:\u003c/strong> the \u003cstrong>Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>Music → Media\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iTunes on Windows:\u003c/strong> the \u003cstrong>iTunes Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>iTunes → iTunes Media\u003c/strong>.\u003c/li>\n\u003c/ul>\n\u003cp>Keep the name it suggests (Library.xml). That one file lists every playlist and where each of its tracks is.\u003c/p>\n\u003cp>\u003cstrong>2. Import the folder.\u003c/strong> In 37 Player, open 'Import / Export', choose \u003cstrong>Import a folder…\u003c/strong>, and pick that same folder. 37 Player reads the library file along with the audio, and the usual review appears: how many tracks are new, and which playlist entries couldn't be found. Choose \u003cstrong>Import\u003c/strong>, and the playlists appear in 'Edit Playlists' in the same folders they had in Music.app.\u003c/p>\n\u003cp>Good to know:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the folder is imported\u003c/strong>, not just the tracks your playlists use. To bring in less, pick a smaller folder (one artist, say) — playlists still come in, with anything outside that folder listed as missing.\u003c/li>\n\u003cli>\u003cstrong>Apple's own lists\u003c/strong> (Library, Music, Downloaded and the like) are left out. A smart playlist comes in as the tracks it held when you exported — it doesn't keep updating.\u003c/li>\n\u003cli>\u003cstrong>A track that can't be found\u003c/strong> — never downloaded (streamed from Apple Music, or left in the cloud), or outside the folder you picked — leaves a \u003cstrong>Stop\u003c/strong> in its place in the playlist, named \"MISSING TRACK: title — album\", so playback halts right there instead of quietly skipping it, and the playlist is flagged. Once the track is in the library, put it in where the Stop is, and remove the Stop.\u003c/li>\n\u003cli>\u003cstrong>AIFF files\u003c/strong> (.aif), common in older iTunes libraries, come in as WAV, since most browsers can't play AIFF. The sound is identical, and the name, artist, album and artwork come along.\u003c/li>\n\u003cli>\u003cstrong>Older iTunes Store purchases\u003c/strong> protected against copying (.m4p files) can't be played in a browser.\u003c/li>\n\u003cli>\u003cstrong>Files a browser can't play\u003c/strong> — Windows Media Audio (.wma), Apple Lossless (ALAC, inside an .m4a) outside Safari, compressed AIFF and a few others — are converted to MP3 as they come in, so they play everywhere and keep their place in the playlists. 37 Player then asks whether to keep the originals too, for a later export (a portable export takes the original), showing how much room they take; Settings → Library cleanup can discard them later. Converting needs 37 Player's converter, which it fetches by itself (about 26 MB, once) and keeps, so it works offline afterwards; it waits while anything is playing. Without the converter (no internet the first time, say), such files come in marked \"Can't be played\", with \u003cstrong>Convert them now\u003c/strong> for later. In a browser, a recording over 4 hours long is never converted by itself, since the converted file is held in memory until it's stored: Settings → Library cleanup offers it, with a warning first. The desktop app converts recordings of any length.\u003c/li>\n\u003cli>\u003cstrong>Your music doesn't have to be organized the way Music.app keeps it.\u003c/strong> Tracks are found by their folder names and file name, and if a file has moved, by its name and size.\u003c/li>\n\u003cli>\u003cstrong>Single playlists\u003c/strong> work too: a playlist exported on its own (\u003cstrong>File → Library → Export Playlist…\u003c/strong>, as an .m3u file), or an .m3u, .m3u8 or .xspf (VLC) from another player. Put it in the music folder and import the folder. ('Importing playlists' explains where playlists end up.)\u003c/li>\n\u003c/ul>\n\u003ch3>Exporting\u003c/h3>\n\u003cp>To take a library from 37 Player into Music.app or iTunes, use 'Import / Export' → Export and choose \u003cstrong>Portable\u003c/strong>. It unpacks into a \u003cstrong>music\u003c/strong> folder (artist / album / tracks) and a \u003cstrong>playlists\u003c/strong> folder of .m3u8 files.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The audio:\u003c/strong> in Music.app, choose \u003cstrong>File → Import…\u003c/strong> and pick the \u003cstrong>music\u003c/strong> folder.\u003c/li>\n\u003cli>\u003cstrong>The playlists:\u003c/strong> choose \u003cstrong>File → Library → Import Playlist…\u003c/strong> and pick each .m3u8 file. Music.app doesn't recreate folders from these, so a playlist lands at the top level; drag it into a playlist folder afterwards if you want one.\u003c/li>\n\u003c/ul>\n\u003cp>Every track keeps its name, artist, album, track number and artwork, since 37 Player writes those into the files themselves.\u003c/p>\n\u003cp>Volume adjustments made in 37 Player, and its evening out, don't come along: they aren't written into the files as ReplayGain tags, so Music.app plays each file at its own level. Music.app's own \u003cstrong>Sound Check\u003c/strong> (in its Playback settings) evens tracks out in a similar way.\u003c/p>\n\u003ch3>Why standardize for Music.app and iTunes\u003c/h3>\n\u003cp>Music.app and iTunes play one track straight into the next — but only smoothly when the two are alike. When the next track is a different file type (MP3 after AAC), or has a different sample rate (44.1 kHz after 48 kHz, say) or a different number of channels (mono after stereo), the player has to reset its audio output between them, and you hear a click, dropout, short gap, or worse.\u003c/p>\n\u003cp>37 Player itself doesn't have this problem, so there's no need to change the library for it. Instead, when exporting with \u003cstrong>Portable\u003c/strong>, select \u003cstrong>Convert to the preferred format\u003c/strong>: every file in the export comes out alike, and the library stays as it is. For a stricter match, set the preferred format (Settings → \u003cstrong>File conversion\u003c/strong>) to \u003cstrong>Best for Apple\u003c/strong> (AAC, 44.1 kHz, stereo), or choose your own under Custom.\u003c/p>\n\u003ch3>The library's file format\u003c/h3>\n\u003cp>Settings → \u003cstrong>File conversion\u003c/strong> sets one \u003cstrong>preferred format\u003c/strong> for the library — Standard (MP3 192k, recommended), Best for Apple (AAC 192k), Very small, or Custom — and which files are converted to it. Only MP3 and M4A (AAC) play on every device, so:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Make every file playable everywhere\u003c/strong> (recommended): anything but MP3 and M4A is converted as it comes in — WAV, AIFF, FLAC, WebM, Opus, Ogg, WMA and the rest.\u003c/li>\n\u003cli>\u003cstrong>Don't touch my files:\u003c/strong> nothing is changed by itself. A file this browser can't play still gets a playable copy, and its original is kept too. After an import that brings in kinds some devices can't play, 37 Player asks whether to convert them this once (or from now on); \u003cstrong>Don't ask again in this library\u003c/strong> stops the question.\u003c/li>\n\u003cli>\u003cstrong>Choose the rules:\u003c/strong> tick the kinds of file left as they are (the rest are converted; the preferred format's own kind is always kept), plus a bitrate above a limit, or a sample rate or channel count other than the preferred format's.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Lossless files at the highest quality\u003c/strong> (off unless ticked): WAV, AIFF, FLAC and Apple Lossless files are converted to MP3 320k (AAC 256k) instead of the preferred format's bitrate, for the few who'd hear a difference. FLAC itself is no longer offered as a preferred format, since it doesn't play on every device; a library that chose it before keeps it.\u003c/p>\n\u003cp>\u003cstrong>A shared library holds only files every device can play:\u003c/strong> whatever the settings, files of other kinds are converted as they come in (or are copied in from another library), to Standard if the library had chosen FLAC. When a library starts sharing, 37 Player offers to convert its tracks of other kinds first (\u003cstrong>Convert, then share\u003c/strong>), so each file goes up once, already converted.\u003c/p>\n\u003cp>A converted track's original can be kept, for a later export (37 Player asks after converting; Library → Show → \u003cstrong>Kept originals\u003c/strong> lists them). It stays on that device only. In a library kept in a folder (the desktop app), originals are in the folder's \u003cstrong>originals\u003c/strong> folder, named like the tracks in \u003cstrong>music\u003c/strong>.\u003c/p>\n\u003cp>The page says what the settings would mean for the library as it is (\"12 tracks would be converted…\"). Converting them is in Settings → \u003cstrong>Library cleanup\u003c/strong> → Convert to the preferred format, with \u003cstrong>Convert them now\u003c/strong> and the list of those tracks (name, album, type, size, sample rate, bit rate, channels). Any tracks can be converted too, whatever the settings: select them in 'Library' → Table and click \u003cstrong>Convert\u003c/strong> (see 'Audio playback problems'). In a shared library these settings belong to the library, so a change on one device applies on all of them, and a file about to be converted is never sent before its converted version is ready.\u003c/p>\n\u003cp>Videos (a recorded teaching, say) can come in too: 37 Player asks whether to take their sound as audio tracks. The video itself isn't kept.\u003c/p>"
   },
   {
     "id": "importing-playlists",
@@ -43204,7 +43170,7 @@ const HELP_TOPICS = [
   {
     "id": "audio-playback-problems",
     "title": "Audio playback problems",
-    "bodyHtml": "\u003cp>Most recordings play everywhere: \u003cstrong>MP3\u003c/strong> and \u003cstrong>M4A\u003c/strong> (AAC) play in every browser and in the desktop app, and so does \u003cstrong>WAV\u003c/strong>, though it's very large. A few other kinds of file play on some devices but not on others: \u003cstrong>WebM\u003c/strong> and \u003cstrong>Opus\u003c/strong> (common for recordings made in a browser or on an Android phone, and for many downloads from the web), \u003cstrong>Ogg\u003c/strong>, \u003cstrong>FLAC\u003c/strong>, \u003cstrong>AIFF\u003c/strong>, \u003cstrong>Apple Lossless\u003c/strong> (ALAC, outside Safari) and some rarer ones. An older Mac, an iPad or iPhone, and Safari are the likeliest to have trouble with them.\u003c/p>\n\u003ch3>What it looks like\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>A track won't start\u003c/strong>, and 37 Player says it can't be played.\u003c/li>\n\u003cli>\u003cstrong>The time runs, but there's no sound.\u003c/strong>\u003c/li>\n\u003cli>\u003cstrong>The length is wrong\u003c/strong>, or moving to another point in the track doesn't land where it should.\u003c/li>\n\u003cli>\u003cstrong>The same track plays well on another device.\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003ch3>What to do: convert it\u003c/h3>\n\u003cp>Converting makes the recording into the library's preferred format (Settings → \u003cstrong>File conversion\u003c/strong>: MP3, unless you've chosen another), which plays on every device. The converted file takes the place of the old one, so the track keeps its name, its details and its place in every playlist. In a shared library the converted file goes to every device.\u003c/p>\n\u003col>\n\u003cli>Open 'Library' → \u003cstrong>Table\u003c/strong>.\u003c/li>\n\u003cli>Click the \u003cstrong>Type\u003c/strong> heading to sort by it, so that tracks of the same kind are together.\u003c/li>\n\u003cli>Select the tracks that have trouble: click one, then Shift+click another to select everything between them.\u003c/li>\n\u003cli>Click \u003cstrong>Convert\u003c/strong> on the toolbar.\u003c/li>\n\u003c/ol>\n\u003cp>Converting needs 37 Player's converter, which it fetches the first time (about 26 MB) and then keeps, so it works offline afterwards. It waits while anything is playing, and shows how far it has got at the bottom of the window, with \u003cstrong>Stop\u003c/strong>. A track that is already in the preferred format is left as it is. Afterwards 37 Player asks whether to keep the originals too, for a later export (with \u003cstrong>Don't touch my files\u003c/strong> they are simply kept). A file over 500 MB gets a warning first, since converting needs about as much memory as the file's size.\u003c/p>\n\u003cp>Convert goes by your choice, whatever the settings on the File conversion page say. With the recommended setting there (\u003cstrong>Make every file playable everywhere\u003c/strong>), 37 Player converts such files by itself as they come in, and a shared library always does.\u003c/p>\n\u003ch3>What Type shows\u003c/h3>\n\u003cp>Table's \u003cstrong>Type\u003c/strong> shows what kind of file a track really is, found from what's inside it, not only from its name: a file can be named .mp3 and be WebM inside. Tracks are recorded this way as they come in. For tracks that came in before 37 Player did this, Settings → Library cleanup → \u003cstrong>Check library\u003c/strong> finds out, and says how many were another kind than their names said.\u003c/p>\n\u003ch3>When converting doesn't help\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>A track that can't be played on any device\u003c/strong> may have lost its file, or the file may be damaged. Settings → \u003cstrong>Library cleanup\u003c/strong> lists such tracks, with \u003cstrong>Find or replace…\u003c/strong> to give a track its file again.\u003c/li>\n\u003cli>\u003cstrong>Still no sound?\u003c/strong> Use \u003cstrong>Send feedback…\u003c/strong> in Help to tell the author of 37 Player, with a note of which track and what happened. The playback log goes with it, and says which kinds of file this device can play.\u003c/li>\n\u003c/ul>"
+    "bodyHtml": "\u003cp>Most recordings play everywhere: \u003cstrong>MP3\u003c/strong> and \u003cstrong>M4A\u003c/strong> (AAC) play in every browser and in the desktop app, and so does \u003cstrong>WAV\u003c/strong>, though it's very large. A few other kinds of file play on some devices but not on others: \u003cstrong>WebM\u003c/strong> and \u003cstrong>Opus\u003c/strong> (common for recordings made in a browser or on an Android phone, and for many downloads from the web), \u003cstrong>Ogg\u003c/strong>, \u003cstrong>FLAC\u003c/strong>, \u003cstrong>AIFF\u003c/strong>, \u003cstrong>Apple Lossless\u003c/strong> (ALAC, outside Safari) and some rarer ones. An older Mac, an iPad or iPhone, and Safari are the likeliest to have trouble with them.\u003c/p>\n\u003ch3>What it looks like\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>A track won't start\u003c/strong>, and 37 Player says it can't be played.\u003c/li>\n\u003cli>\u003cstrong>The time runs, but there's no sound.\u003c/strong>\u003c/li>\n\u003cli>\u003cstrong>The length is wrong\u003c/strong>, or moving to another point in the track doesn't land where it should.\u003c/li>\n\u003cli>\u003cstrong>The same track plays well on another device.\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003ch3>What to do: convert it\u003c/h3>\n\u003cp>Converting makes the recording into the library's preferred format (Settings → \u003cstrong>File conversion\u003c/strong>: MP3, unless you've chosen another), which plays on every device. The converted file takes the place of the old one, so the track keeps its name, its details and its place in every playlist. In a shared library the converted file goes to every device.\u003c/p>\n\u003col>\n\u003cli>Open 'Library' → \u003cstrong>Table\u003c/strong>.\u003c/li>\n\u003cli>Click the \u003cstrong>Type\u003c/strong> heading to sort by it, so that tracks of the same kind are together.\u003c/li>\n\u003cli>Select the tracks that have trouble: click one, then Shift+click another to select everything between them.\u003c/li>\n\u003cli>Click \u003cstrong>Convert\u003c/strong> on the toolbar.\u003c/li>\n\u003c/ol>\n\u003cp>Converting needs 37 Player's converter, which it fetches the first time (about 26 MB) and then keeps, so it works offline afterwards. It waits while anything is playing, and shows how far it has got at the bottom of the window, with \u003cstrong>Stop\u003c/strong>. A track that is already in the preferred format is left as it is. Afterwards 37 Player asks whether to keep the originals too, for a later export (with \u003cstrong>Don't touch my files\u003c/strong> they are simply kept). In a browser, a recording over 4 hours long gets a warning first, since the converted file is held in memory until it's stored.\u003c/p>\n\u003cp>Convert goes by your choice, whatever the settings on the File conversion page say. With the recommended setting there (\u003cstrong>Make every file playable everywhere\u003c/strong>), 37 Player converts such files by itself as they come in, and a shared library always does.\u003c/p>\n\u003ch3>What Type shows\u003c/h3>\n\u003cp>Table's \u003cstrong>Type\u003c/strong> shows what kind of file a track really is, found from what's inside it, not only from its name: a file can be named .mp3 and be WebM inside. Tracks are recorded this way as they come in. For tracks that came in before 37 Player did this, Settings → Library cleanup → \u003cstrong>Check library\u003c/strong> finds out, and says how many were another kind than their names said.\u003c/p>\n\u003ch3>When converting doesn't help\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>A track that can't be played on any device\u003c/strong> may have lost its file, or the file may be damaged. Settings → \u003cstrong>Library cleanup\u003c/strong> lists such tracks, with \u003cstrong>Find or replace…\u003c/strong> to give a track its file again.\u003c/li>\n\u003cli>\u003cstrong>Still no sound?\u003c/strong> Use \u003cstrong>Send feedback…\u003c/strong> in Help to tell the author of 37 Player, with a note of which track and what happened. The playback log goes with it, and says which kinds of file this device can play.\u003c/li>\n\u003c/ul>"
   },
   {
     "id": "keyboard-shortcuts",
@@ -49260,20 +49226,26 @@ async function offerShellUpdate(u){
     else { playLog("the desktop app couldn't update itself: " + msg); alert(t("shellUpdateFailed", {error: msg})); }
   }finally{ try{ unlisten && unlisten(); }catch(err){} }
 }
+// Not before 90 s after a start, since it ends in a question: from the
+// start's list (startJobsList), or on its own timer at a start whose library
+// isn't loaded (shellUpdateLater; kr37, 11 Dec 2026: a newer app may be the
+// way out).
+const SHELL_UPDATE_AFTER_MS = 90000;
 function shellUpdateLater(){
   if(!desktopShellUpdates()) return;
-  setTimeout(async ()=>{
+  setTimeout(shellUpdateAtStart, window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS);
+}
+async function shellUpdateAtStart(){
+  if(shellUpdateAsked) return;
+  const u = await shellUpdateCheck();
+  if(!u) return;
+  const ask = ()=>{
     if(shellUpdateAsked) return;
-    const u = await shellUpdateCheck();
-    if(!u) return;
-    const ask = ()=>{
-      if(shellUpdateAsked) return;
-      if(closingWouldStop().length){ setTimeout(ask, 60000); return; }
-      shellUpdateAsked = true;
-      showWhenFree("", ()=> offerShellUpdate(u));
-    };
-    ask();
-  }, window.__shellUpdateDelay || 90000);
+    if(closingWouldStop().length){ setTimeout(ask, 60000); return; }
+    shellUpdateAsked = true;
+    showWhenFree("", ()=> offerShellUpdate(u));
+  };
+  ask();
 }
 async function checkForUpdatesNow(){
   // A newer desktop app first (it brings its own page with it).
@@ -51107,7 +51079,7 @@ function renderCleanupConvert(){
   el.appendChild(document.createTextNode(t("fmtEffectSome", {n: list.length, format: formatLabel(target), from: fmtBytes(from), to: fmtBytes(to)}) + " "));
   el.appendChild(change);
   const bigOnes = list.filter(tr=> trackIsBigFile(tr)).length;
-  if(bigOnes){ const bn = document.createElement("p"); bn.className = "settings-note"; bn.id = "cleanupBigNote"; bn.textContent = t(bigOnes === 1 ? "cleanupBigNoteOne" : "cleanupBigNote", {n: bigOnes, size: fmtBytes(BIG_FILE_BYTES)}); el.appendChild(bn); }
+  if(bigOnes){ const bn = document.createElement("p"); bn.className = "settings-note"; bn.id = "cleanupBigNote"; bn.textContent = (convertByLength() ? t(bigOnes === 1 ? "cleanupLongNoteOne" : "cleanupLongNote", {n: bigOnes, h: Math.round(BIG_CONVERT_SECONDS / 360) / 10}) : t(bigOnes === 1 ? "cleanupBigNoteOne" : "cleanupBigNote", {n: bigOnes, size: fmtBytes(BIG_FILE_BYTES)})); el.appendChild(bn); }
   // Convert selected (the ones ticked in the list below) and Convert all:
   // big files are best converted one at a time (2.2.015).
   const ids = new Set(list.map(tr=> tr.id));
@@ -56215,8 +56187,9 @@ async function askSharedDeviceCopy(){
   if(sharedDeviceAsking || !sharedDeviceUnconfirmed()) return;
   sharedDeviceAsking = true;
   try{
-    // After whatever is being asked already (the start's own questions).
-    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    // In its turn in the dialog queue, after whatever is being asked already
+    // (the start's own questions; a 700 ms look until 2.9.046).
+    await myModalTurn("");
     if(!sharedDeviceUnconfirmed()) return;
     const old = (sharedConfig().deviceName || "").trim();
     const last = ((root.settings && root.settings.sharedLastDevice) || "").trim();
@@ -56259,7 +56232,7 @@ function sharedSyncInit(){
   sharedLog("— 37 Player opened (" + (document.querySelector('meta[name="app-version"]') || {}).content + ") —");
   const c0 = sharedConfig();
   if(!Array.isArray(c0.installs) || !c0.installs.length){ c0.installs = [installId()]; saveState(); }
-  else if(sharedDeviceUnconfirmed()){ sharedLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); setTimeout(askSharedDeviceCopy, 2500); }
+  else if(sharedDeviceUnconfirmed()){ sharedLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); askSharedDeviceCopy(); }
   sharedNoteDownloadCrash();
   // A line every 10 minutes, so a gap shows when the app stopped.
   setInterval(()=>{ if(sharedConfig() && !(sharedQuietCounting() && !sharedStatus.transfer)) sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : "")); }, 10 * 60 * 1000);
@@ -56267,7 +56240,7 @@ function sharedSyncInit(){
   sharedLoadCovered().then(updateBackupIndicator);
   sharedSetStatus({libraryName: sharedConfig().libraryName || ""});
   scheduleSharedSync(3000);
-  setTimeout(driveNoteAccount, 20000); // a Drive library joined before 1.4.124 learns its account
+  // (A Drive library joined before 1.4.124 learns its account from the start's list: startJobsList.)
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden && sharedConfig()) scheduleSharedSync(1500); });
   window.addEventListener("online", ()=>{ if(sharedConfig()) scheduleSharedSync(1500); });
 }
@@ -59592,8 +59565,8 @@ async function desktopShellCheck(){
   if(desktopShell.watch) desktopWatchPoll();
   if(desktopShell.opened) desktopOpenedFilesStart();
   desktopCloseSeen(); // this page answers closes (shell 2.7.1)
-  // Which tracks are used in place, read ahead of the first Play (placeAwarePlay).
-  setTimeout(()=>{ try{ if(STORAGE_KIND === "desktop" && libStore && libStore.placeRefs) libStore.placeRefs().catch(()=>{}); }catch(err){} }, 2500);
+  // (Which tracks are used in place is read ahead of the first Play by the
+  // start's list, its first job: startJobsList.)
   if((desktopShell.bridge || 0) < DESKTOP_BRIDGE_NEEDED)
     askChoice(t("desktopShellOldTitle"), `<p>${escapeHtmlText(t("desktopShellOldBody", {shell: desktopShell.version}))}</p>`, [{label: t("ok"), value: null, kind: "primary"}]);
 }
@@ -59778,13 +59751,138 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   });
 }
 
+/* ---- After the start: one list (2.9.046; the timing audit's fix 13, home 1) ----
+   desktop/AUDIT-timing.md, "Fix 13: what moves into each home" (agreed by
+   kr37, 10 Dec 2026). The start used to set off a dozen jobs on timers of
+   their own (2.5 s, 3 s, 4 s, 15 s, 20 s, 60 s, 90 s), each delay chosen by
+   hand when its job was added, all running whatever the person was doing.
+   Now they're one list, run one after another once the screen is drawn and
+   the first press has been answered, or START_JOBS_AFTER_MS with no press (a
+   temple's iPad nobody touches starts them at 20 s). Before each, the list
+   steps aside while something is pressed (pressHeld) or a press is still
+   taking effect (pressTiming: Play until it plays). A job's error goes into
+   the playback log with its name.
+   The order (2.9.047, kr37, 11 Dec): what matters most first. What this
+   device can play decides which tracks need converting, so it comes
+   before the converter and the conversions left unfinished, which no
+   longer wait a minute (2.2.010's minute was there so nothing heavy came
+   right at the start; the list's wait for a press does that now). Then the
+   spare copy, the scans, the small ones, and the two tidies last of the
+   work, slowest and least urgent; the newer app at the end, not before 90 s
+   ("I do kind of like that the check for a newer app doesn't just pop in
+   your face the first instant").
+   Each job has its own wait, about what it needs on a slow device (the
+   files tidy read for two minutes on a Surface with 2,791 tracks; it holds
+   no save up since 2.7.026): past it, the list goes on and logs it, and the
+   job carries on, so nothing waits forever. Only a job's own part is
+   waited for: the scans, the converter's download and the conversions
+   themselves go on at their own pace once their job has started them.
+   Not here, on purpose: the first sync round keeps its own 3 s
+   (sharedSyncInit; kr37, 10 Dec: "Yes, I'd keep the 3s"); what the start
+   does at once (the backup check, the starter track, the welcome); and the
+   start's questions, which take their turn in the dialog queue
+   (showWhenFree), never one over another (startQuestions). A start whose
+   library isn't loaded runs none of this, but still offers a newer app
+   (shellUpdateLater, kr37, 11 Dec) and mirrors the device's settings. */
+const START_JOBS_AFTER_MS = window.__startJobsMs || 20000;
+const START_STEP_ASIDE_MS = 250;
+let startDrawnAt = 0;      // performance.now() when the screen was drawn
+const startJobsRan = [];   // [name, ms after the draw, how it ended]: for tests
+// wait: how long the list waits for the job before going on without it.
+function startJobsList(){
+  return [
+    // At once, not after a press, since the first press may be Play (placeAwarePlay).
+    {name: "the folders used in place read ahead", atOnce: true, wait: 10000, run: ()=>{ if(STORAGE_KIND === "desktop" && libStore && libStore.placeRefs) return libStore.placeRefs(); }},
+    {name: "what this device can play", wait: 20000, run: ()=>{
+      // (A test's __playableCheckMs puts it on a timer of its own instead.)
+      if(window.__playableCheckMs){ setTimeout(()=> Promise.resolve(playableCheckAtStart()).catch(err=> console.warn("What this device can play:", err)), Math.max(0, window.__playableCheckMs - (performance.now() - startDrawnAt))); return; }
+      return playableCheckAtStart();
+    }},
+    {name: "the converter fetched", wait: 10000, run: ()=> fetchConverterWhenIdle(0)}, // starts the download, and returns
+    // Waits for the converter if it isn't here yet (the same download, never
+    // a second: ensureConverter); the conversions then go on by themselves.
+    {name: "conversions left unfinished", wait: 120000, run: ()=> convertResumeAtStart()},
+    {name: "the spare copy of the library", wait: 30000, run: ()=> spareAtStart()},
+    {name: "the background scans", wait: 10000, run: ()=> scansSoon()}, // starts them, and returns
+    {name: "the device's settings mirrored to the app", wait: 10000, run: ()=>{ if(window.__TAURI_INTERNALS__) deviceMirrorSoon(); }},
+    {name: "Drive's account note", wait: 10000, run: ()=> driveNoteAccount()},
+    {name: "the folders used in place tidied", wait: 60000, run: ()=>{ if(STORAGE_KIND === "desktop") return tidyPlaces(); }},
+    {name: "the library's files tidied", wait: 180000, run: ()=>{ if(libStore.tidyAtStart) return libStore.tidyAtStart(); }},
+    // Not before 90 s: it ends in a question.
+    {name: "the check for a newer app", notBefore: window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS, wait: 30000, run: ()=>{ if(desktopShellUpdates()) return shellUpdateAtStart(); }}
+  ];
+}
+// Waits while something is pressed, or a press is still taking effect.
+async function startStepAside(){
+  while(pressHeld() || pressTiming) await new Promise(r=> setTimeout(r, START_STEP_ASIDE_MS));
+}
+// Resolves at the first press (pointer or key) after the draw, or at
+// START_JOBS_AFTER_MS; startStepAside then waits for it to be answered.
+function startJobsGate(){
+  return new Promise(resolve=>{
+    let timer = null;
+    const go = (why)=>{
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("keydown", press, true);
+      resolve(why);
+    };
+    // After the press's own handlers (capture runs first): a turn later.
+    const press = ()=> setTimeout(()=> go("a press"), 0);
+    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("keydown", press, true);
+    timer = setTimeout(()=> go(Math.round(START_JOBS_AFTER_MS / 1000) + " s with no press"), START_JOBS_AFTER_MS);
+  });
+}
+async function startJob(job){
+  const at = performance.now(), wait = window.__startJobWaitMs || job.wait;
+  let p;
+  // (window.__startJobsTest: startjobs.js makes a job fail, or run long.)
+  try{ p = Promise.resolve(window.__startJobsTest ? window.__startJobsTest(job.name) : null).then(()=> job.run()); }catch(err){ p = Promise.reject(err); }
+  const failed = (err)=>{ playLog("after the start: " + job.name + " failed: " + errText(err)); return "failed"; };
+  const ended = p.then(()=> "done", failed);
+  let longTimer = null;
+  const how = await Promise.race([ended, new Promise(r=>{ longTimer = setTimeout(()=> r("long"), wait); })]);
+  clearTimeout(longTimer); // no timer left behind for a job that ended
+  if(how === "long"){
+    playLog("after the start: " + job.name + " still going after " + Math.round(wait / 1000) + " s; the rest go on");
+    ended.then(h=>{ if(h === "done") playLog("after the start: " + job.name + " done, after " + Math.round((performance.now() - at) / 1000) + " s"); });
+  }
+  startJobsRan.push([job.name, Math.round(at - startDrawnAt), how]);
+}
+async function startJobsRun(){
+  const jobs = startJobsList();
+  // The 20 s and the press are counted from the draw, while the first job
+  // runs (2.9.048: set up after it, they began at 25.8 s on kr37's MacBook,
+  // whose folders used in place take 5.8 s, and missed a Play at 2 s).
+  const gate = startJobsGate();
+  for(const job of jobs.filter(j=> j.atOnce)) await startJob(job);
+  const why = await gate;
+  await startStepAside();
+  playLog("after the start: its jobs began " + ((performance.now() - startDrawnAt) / 1000).toFixed(1) + " s after the screen was drawn (" + why + ")");
+  for(const job of jobs.filter(j=> !j.atOnce)){
+    const wait = (job.notBefore || 0) - (performance.now() - startDrawnAt);
+    if(wait > 0) await new Promise(r=> setTimeout(r, wait));
+    await startStepAside();
+    await startJob(job);
+  }
+}
+// The start's questions, each in its turn in the dialog queue (showWhenFree),
+// never one over another, after whatever the start opens itself (the
+// welcome, a recovery, a join carried on). The libraries the app found
+// (showDesktopStartNote) come last, from the end of init, after "Is this
+// another device?" (askSharedDeviceCopy, from sharedSyncInit).
+function startQuestions(){
+  if(interruptedReplace) showWhenFree(t("interruptedTitle"), ()=> askChoice(t("interruptedTitle"), `<p>${escapeHtmlText(t(interruptedReplace === "rejoin" ? "interruptedRejoinBody" : "interruptedRestoreBody"))}</p>`, [{label: t("ok"), value: true, kind: "primary"}]));
+  whenNoModal(()=> offerRemoveBrowserCopy().catch(err=> console.warn(err)));
+}
+
 (async function init(){
   const driveSignInResult = driveTakeSignInResult(); // first, so the tokens leave the address at once
   if(MOVED_TO && !driveSignInResult && await neverUsedHere()){ location.replace(movedUrl() + location.hash); return; }
   const startWatchEnd = startWatchBegin(); // before the first wait (2.7.004)
   startStepIs("shell");
   await desktopShellCheck();
-  shellUpdateLater();
   // The desktop app (2.0): libraries found, moved out of browser storage,
   // and this one's folder there, before it opens.
   startStepIs("libraries");
@@ -59797,7 +59895,6 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   // app's data folder lost them (the shell reads the library's own record).
   startStepIs("places");
   if(STORAGE_KIND === "desktop"){ try{ if(await desktopInvoke("fs_places_restore", {id: desktopRootOf(LIBRARY_ID)})) desktopRootsCache = null; }catch(err){} }
-  showDesktopStartNote();
   startStepIs("permission");
   await ensureLibraryFolder(); // a library kept in a folder: the folder first, with permission
   // How long starting took, and where (2.2.011): the Mac mini's window stayed
@@ -59806,7 +59903,6 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   startStepIs("open");
   await libStore.open();
   startAt.open = performance.now();
-  if(STORAGE_KIND === "desktop") setTimeout(()=> tidyPlaces().catch(err=> console.warn("Tidying the folders used in place:", err)), 4000);
   if(STORAGE_KIND === "desktop"){ const back = await libraryMirrorRestore(); if(back.length) setTimeout(()=> playLog("this library's own values came back from its folder (" + back.join(", ") + "): the app's browser storage had been emptied"), 2000); }
   startStepIs("read");
   await loadState();
@@ -59814,15 +59910,12 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   startAt.read = performance.now();
   undoInit();
   startWatchEnd();
-  schedulePlayableCheck(); // what this device can play, once (2.7.013)
   endWatchStart(); // an unexpected end last time, said; this one watched (2.7.015)
   if(document.getElementById("storageStuckTry")){ delete backdrop.dataset.busy; closeModal(); }
   writeLibraryInfo();
   noteLibraryStats();
   updateLibrarySwitch();
   rediscoverLibraries().then(updateLibrarySwitch);
-  setTimeout(()=> offerRemoveBrowserCopy().catch(err=> console.warn(err)), 1500);
-  if(interruptedReplace) setTimeout(()=> askChoice(t("interruptedTitle"), `<p>${escapeHtmlText(t(interruptedReplace === "rejoin" ? "interruptedRejoinBody" : "interruptedRestoreBody"))}</p>`, [{label: t("ok"), value: true, kind: "primary"}]), 800);
   skipTrackThatCrashed();
   await loadBackupInfo();
   applyFirstGlow();
@@ -59861,10 +59954,19 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
   updateBackupIndicator();
   updateMovedIndicator();
   signalAppUp();
-  { const sec = v=> (v / 1000).toFixed(1); playLog("started: the page ran " + sec(startAt.began) + " s after it began to load, the library's storage opened at " + sec(startAt.open) + " s, the library was read at " + sec(startAt.read) + " s (" + root.library.length + " tracks" + (libStore.wavesReadMs != null ? ", " + sec(libStore.wavesReadMs) + " s of it the waveforms" : "") + "), the screen drawn at " + sec(performance.now()) + " s"); }
+  startDrawnAt = performance.now();
+  { const sec = v=> (v / 1000).toFixed(1); playLog("started: the page ran " + sec(startAt.began) + " s after it began to load, the library's storage opened at " + sec(startAt.open) + " s, the library was read at " + sec(startAt.read) + " s (" + root.library.length + " tracks" + (libStore.wavesReadMs != null ? ", " + sec(libStore.wavesReadMs) + " s of it the waveforms" : "") + "), the screen drawn at " + sec(startDrawnAt) + " s"); }
   logPlayableFormats();
-  if(libraryNotLoaded){ openLibraryNotLoaded(); checkForAppUpdate(); return; } // nothing else: no welcome, no files opened with it, no syncing
-  scansSoon(); // the background scans, once after the start
+  startQuestions(); // each in its turn in the dialog queue
+  if(libraryNotLoaded){
+    openLibraryNotLoaded(); checkForAppUpdate();
+    // Nothing else: no welcome, no files opened with it, no syncing, none of
+    // the start's list. But a newer app may be the way out (kr37, 11 Dec),
+    // and the device's settings aren't the library's.
+    shellUpdateLater(); deviceMirrorSoon(); showDesktopStartNote();
+    return;
+  }
+  startJobsRun().catch(err=> playLog("after the start: the list stopped: " + errText(err))); // the start's jobs, one after another (fix 13, home 1)
   if(libraryUnreadable) openLibraryRecovery();
   else if(recoveredFromSpareAt) showSpareRecoveryNotice();
   else if(driveSignInResult) driveHandleSignIn(driveSignInResult);
@@ -59875,13 +59977,12 @@ if(IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.event && window.__TAUR
     if(await restorePendingForThisLibrary() || await offerAutoRestore()) return;
     openSetupWizard();
   })();
-  else { checkBackupState(); whenNoModal(restorePlace); setTimeout(()=> whenNoModal(setupOnStart), 2500); }
+  else { checkBackupState(); whenNoModal(restorePlace); whenNoModal(setupOnStart); }
   updateInstallButton();
   applyIncomingCopies(); // what another library copied here (see copyToLibrary)
   checkForAppUpdate();
-  scheduleMp4Repair();
-  scheduleConvertResume();
   sharedSyncInit();
+  showDesktopStartNote(); // the libraries the app found: the start's last question
   openedFilesNowReady();
   takeSharedFiles();
 })();

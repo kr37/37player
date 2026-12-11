@@ -53,6 +53,8 @@ A change here can reach these; read the other file's part first.
   with the one deployed. The privacy page (privacy.html) says what goes
   where: a change to what 37 Player sends to Google or the droplet changes
   it in the same commit.
+- **The start** (screens.md, "Redraws"): `driveNoteAccount` runs from the
+  start's list (2.9.046).
 
 ## How it works now
 
@@ -181,8 +183,8 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   at sign-in, not the browser's default account.
 - **A library remembers its account** (`cfg.account`, from
   `driveAccountEmail`: Drive's `about`, which `drive.file` may ask;
-  libraries joined before 1.4.124 learn it once a start,
-  `driveNoteAccount`). Signing in again passes it as `hint` (Google's
+  libraries joined before 1.4.124 learn it once a start, from the
+  start's list, `driveNoteAccount`). Signing in again passes it as `hint` (Google's
   `login_hint`), so it's offered first; if another account comes back,
   nothing is kept and "A different Google account" names both
   (`driveSameAccount`: unknown on either side counts as the same). The

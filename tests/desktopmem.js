@@ -70,7 +70,11 @@ const corr = (x, y)=>{ const n = Math.min(x.length, y.length); let mx = 0, my = 
   const sent = await D.evaluate(async(b64, c, u)=>{
     const D = window.__disk, R = window.__dbg.getRoot();
     const bytes = Uint8Array.from(atob(b64), c=> c.charCodeAt(0));
-    R.library.push({id: 'bigsend', name: 'Big send', filename: 'big.mp3', fileSize: bytes.length, duration: 95, peaks: new Array(200).fill(0.5), addedAt: Date.now()});
+    // With its loudness, so the background scans, which start whenever a
+    // recording is stored, don't read it too: a read of their own that
+    // landed before the count about half the time once the start's jobs
+    // moved (2.9.048), and was counted as sending's.
+    R.library.push({id: 'bigsend', name: 'Big send', filename: 'big.mp3', fileSize: bytes.length, duration: 95, peaks: new Array(200).fill(0.5), loudness: {i: -20, peak: 0.9}, addedAt: Date.now()});
     await D.idbPut('audio', {id: 'bigsend', blob: new File([bytes], 'big.mp3', {type: 'audio/mpeg'})});
     await window.__dbg.saveState();
     const rec = await D.idbGet('audio', 'bigsend');

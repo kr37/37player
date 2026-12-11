@@ -54,6 +54,13 @@ A change here can reach these; read the other file's part first.
 - **Testing** (testing.md): the playback log gets a line for a slow
   background redraw, the page's start-up timings and the status bar's jobs
   at an unexpected end (`endWatchNote`).
+- **The start's list** (`startJobsRun`, below, "Redraws") runs jobs of
+  libraries.md (`tidyPlaces`, the files tidy), import-and-files.md (what
+  this device can play, the converter, conversions left unfinished),
+  desktop-app.md (the folders used in place read ahead, the device's
+  settings, the newer app), backups.md (the spare copy) and
+  google-drive.md (`driveNoteAccount`); its questions take turns in the
+  dialog queue (2.9.046).
 - **Every string** goes into all nine languages (below, Translations).
 
 ## How it works now
@@ -366,6 +373,15 @@ A change here can reach these; read the other file's part first.
   meanwhile the status bar says "…: waiting until the open dialog is
   closed". A task's own dialog isn't in the way, and work finishing closes
   only its own dialog (`closeOwnModal`). Not a stack. [2.0-2.4 · 2.2.028]
+- **The start's questions take turns in it** (`startQuestions`, 2.9.046):
+  a restore or rejoin that didn't finish, the browser's copy of a library
+  now in a folder (`offerRemoveBrowserCopy`), the Install guide carried on
+  or the trial's end (`setupOnStart`), "Is this another device?"
+  (`askSharedDeviceCopy`), and last the libraries the app found
+  (`showDesktopStartNote`), each after whatever the start opened itself
+  (the welcome, a recovery). Before, the first two opened straight over
+  whatever was there at 0.8 and 1.5 s, and the last two looked every
+  700 ms. [2.9 · 2.9.046]
 - **A dialog closes first, then does its work**
   (`afterDialog(textKey, failKey, work)`): the change shows at once, the
   jobs run one at a time in order, and the status bar says "Saving…"
@@ -434,6 +450,32 @@ A change here can reach these; read the other file's part first.
   forgotten after 10 s, a drag after 60 s. `activateItem` still draws at
   once, unless something is pressed or the window is hidden.
   [2.6-2.7 · 2.7.036]
+- **The start's jobs wait for a press too** (`startJobsRun`, 2.9.046; the
+  timing audit's fix 13, home 1): once the screen is drawn, the folders
+  used in place are read ahead of the first Play at once; the other ten run
+  one after another once the first press has been answered, or 20 s with
+  no press (`START_JOBS_AFTER_MS`), both counted from the draw while the
+  first job runs (2.9.048), each after nothing is pressed
+  (`pressHeld`) or taking effect (`pressTiming`). **The order is what
+  matters most first** (`startJobsList`, 2.9.047, kr37, 11 Dec): what this
+  device can play (it decides what needs converting), the converter,
+  conversions left unfinished (no minute's wait), the spare copy, the
+  scans, the device's settings to the app, Drive's account note, the
+  folders used in place tidied, the library's files tidied, and the newer
+  app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
+  pop in your face the first instant"). **Each job has its own wait**
+  (`wait`: 10 s for the quick ones, 20 s what this device can play, 30 s
+  the spare copy and the newer app, 1 minute the folders used in place, 2
+  minutes conversions, for the converter's download, 3 minutes the files
+  tidy, two minutes on a Surface): past it the list goes on and logs it, so
+  nothing waits forever; a job's error is logged with its name. Only a
+  job's own part is waited for: the scans, the converter's download and
+  the conversions go on at their own pace once started, and a files tidy
+  while converting removes nothing that time (`lockedCalls`), as before.
+  The first sync round keeps its own 3 s (kr37, 10 Dec). Before 2.9.046,
+  each had a timer of its own (2.5 to 90 s). A start whose library didn't
+  load runs none of it, but offers a newer app and mirrors the device's
+  settings. [2.9 · 2.9.046, 2.9.047]
 - **A redraw keeps the list's place:** `listAnchor` notes the first row in
   view and its offset, `listAnchorRestore` puts the same row back in the
   same place, in Browse, Playing and the overlay (`overlaySavePlace`;

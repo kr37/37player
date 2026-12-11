@@ -145,9 +145,14 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   first bytes of the whole original: re-tagged files (1.4.016) and the
   tracks of an imported .zip (1.4.173). So on WebKit `IdbLibraryStore.put`
   first copies a recording or artwork into bytes of its own
-  (`webkitOwnBytes`, in 32 MB pieces): everything up to 256 MB, and
-  anything known to be a .zip's slice (`webkitSlices`) up to 1.5 GB; a
-  bigger File is one that was picked, which WebKit stores fine.
+  (`webkitOwnBytes`): everything up to 256 MB, and anything else up to
+  1.5 GB that isn't a picked File (a received file put together from
+  pieces, a .zip's slice, `webkitSlices`); a bigger File is one that was
+  picked, which WebKit stores fine. The copy is read as a stream through
+  one 32 MB buffer, each full buffer made a Blob of its own, so the page
+  holds 32 MB whatever the size (2.9.049: until then every 32 MB read was
+  kept to the end, and an iPad was closed putting together a 637 MB WAV it
+  had received, reports 2026-12-11-183407-1cb23e, -183556-d8694b).
   `putRewrittenAudio` reads a re-tagged file into one piece, stores it,
   reads it back and puts the old file back if it's wrong. Damage from
   before is found by its pattern (`looksDoubled`: a second RIFF header at

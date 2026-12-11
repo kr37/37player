@@ -68,6 +68,9 @@ A change here can reach these; read the other file's part first.
   (`showDirectoryPicker`: Chrome and Edge on a computer; Brave with its
   flag), Safari erasing a site's storage after 7 days unused, a full iPad
   handing the page empty storage.
+- **The start** (screens.md, "Redraws"): the folders used in place (read
+  ahead, then `tidyPlaces`) and the library's files tidied run from the
+  start's list (`startJobsRun`, 2.9.046).
 
 ## How it works now
 
@@ -175,7 +178,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   a minute later instead, once no player here holds it (`noteSuperseded`,
   `dropSuperseded`); a deleted track's still waits its day.
   [2.0-2.4 · 2.2.033]
-- **The tidy** runs 20 s after opening and every 6 hours while open
+- **The tidy** runs once from the start's list (screens.md, "Redraws";
+  20 s after opening until 2.9.046) and every 6 hours while open
   (`FILES_TIDY_EVERY_MS`): it removes what has waited its day and finds
   leftovers of an interrupted write. It reads every record without the
   library's lock and takes the lock only to weigh and remove; if anything
@@ -378,8 +382,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   `placeRemember`, `placeKnownPaths`). Settings → Library lists them
   (`renderPlaceFolders`): **Look for new files** (`placeLookForNew`),
   **Copy into the library**, **Move into the library**, and **Find this
-  folder…** when it can't be reached. `tidyPlaces` (a few seconds after a
-  start; not while a folder's question is open, `placeChoosing`) forgets
+  folder…** when it can't be reached. `tidyPlaces` (from the start's list,
+  screens.md, "Redraws"; not while a folder's question is open, `placeChoosing`) forgets
   folders nothing points into. [2.0-2.4 · 2.0.003, 2.0.002]
 - **A recording that can't be reached:** if its folder can't be reached,
   "On a drive that isn't connected"; if the folder can but the file is

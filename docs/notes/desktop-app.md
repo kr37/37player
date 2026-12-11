@@ -58,6 +58,10 @@ A change here can reach these; read the other file's part first.
   through feedback.php; a crash is read with the build's symbols.
 - **Version numbers** (NOTES.md): a page that calls on something new in
   the shell moves the minor number, the page's and the shell's together.
+- **The start** (screens.md, "Redraws"): the folders used in place read
+  ahead of the first Play, the device's settings mirrored to the app and
+  the check for a newer app run from the start's list (`startJobsRun`,
+  2.9.046).
 
 ## How it works now
 
@@ -292,7 +296,9 @@ A change here can reach these; read the other file's part first.
 - Tauri's updater plugin, its packages signed with the page key. Its
   channel's `latest.json`: `desktop-latest` for an m build,
   `desktop-latest-dev` for a d build.
-- **When:** 90 s after a start (`shellUpdateLater`), once a start, only when
+- **When:** the start's list's last job, not before 90 s after the screen
+  is drawn (`shellUpdateAtStart`; on a start whose library didn't load, on
+  a timer of its own, `shellUpdateLater`), once a start, only when
   nothing would stop (`closingWouldStop`) and no dialog is open: "A new
   version of the desktop app …" **Update and restart** / **Not now** (until
   the next start). Check for updates looks for a newer app first, since it
