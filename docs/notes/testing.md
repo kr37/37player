@@ -135,7 +135,12 @@ A change here can reach these; read the other file's part first.
   library of 2,800 tracks, alone and in a shared library, in IndexedDB and
   as files. It passes or fails nothing; it's run again after a fix from
   desktop/AUDIT-timing.md to see what changed. About 25 minutes; nothing is
-  written in the repo. [2.8 · 1 Dec, "The timing audit, done again"]
+  written in the repo. Its section 2 (shared, in IndexedDB) stopped at the
+  join when Chrome ended the page there, until 2.9.044. `joinprobe.sh`
+  beside it counts how often over a number of tries, and `idbslice.js`
+  shows Chrome's fault with no 37 Player code (platforms.md, "A slice of a
+  blob read from IndexedDB"). [2.8 · 1 Dec, "The timing audit, done
+  again"; 2.9 · 10 Dec, "Chrome ends the page after a join"; 2.9.044]
 - **One file, one name space:** every function in 37-player.html is in the
   same scope, so a new helper with an existing name silently replaces the
   old one. `names` fails if the page declares a top-level name twice

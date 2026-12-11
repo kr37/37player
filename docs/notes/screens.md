@@ -32,7 +32,8 @@ A change here can reach these; read the other file's part first.
 - **Files** (import-and-files.md): the status bar carries every import,
   conversion and split; Library → Browse and Table, Show, Convert and
   Library cleanup's lists are drawn here; an import's summary and
-  questions wait their turn as dialogs (`showWhenFree`).
+  questions wait their turn as dialogs (`showWhenFree`); the 10-minute
+  revert waits for an import's looking-through and puts its review aside.
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
   (`PLACE_KEY`); Remove from list's wording.
@@ -81,7 +82,15 @@ A change here can reach these; read the other file's part first.
 - **The 10-minute revert:** Edit Playlists or Library untouched for 10
   minutes (`EDIT_INACTIVITY_TIMEOUT_MS`, `resetEditInactivityTimer`)
   closes any dialog and Help, locks the PIN again and goes back to
-  Playing, without playing anything.
+  Playing, without playing anything. An import is the exception
+  (report 2026-12-10-204037): while a folder is looked through the clock
+  doesn't run (`folderImportLooking`), and it starts again, a full 10
+  minutes, when that ends and when the review opens. Run out with the
+  review open, the review is put aside, not closed
+  (`setImportReviewAside`): the status bar says it's waiting, with Open,
+  and it comes back, its choices kept, the next time Library or Edit
+  Playlists opens, after the PIN (`bringBackImportReview`, from
+  `applyAppMode`). [2.9 · 2.9.043]
 - **A reload keeps the look and the place** (1.4.052): a script right
   after `<body>` sets the theme from localStorage before the first paint;
   on `pagehide` the tab, the Settings section or the Help topic go into

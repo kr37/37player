@@ -69,6 +69,7 @@ By hand: `./serve.sh` in one terminal (servers on ports 8861 and 8870), then
 | splitter | The splitter (1.4.086): three cuts in WAV, MP3, M4A and FLAC with a piece left out, the format each comes out in (and a WAV the settings would convert), clicks landing where they're heard (the MP3 gapless offset), loudness and volume kept, own waveforms, the keyboard, column B's entry becoming the pieces and one Undo taking it back, phone width |
 | dropfolder | A folder dropped from the file manager (1.4.155): every file, sub-folders too, in path order; on the Library tab the import review, on a playlist straight in |
 | folderpl | Folder import making a playlist of each folder: names, nesting, track-number order, re-importing, unticked |
+| samename | Files named like tracks here: nothing decoded before the review (tags and the header's length only), the review's two lengths, Replace and a very different length measured once each after Import |
 | plmiss | Playlists whose audio isn't all there: import all, only complete ones, or none |
 | stopimport | Stopping a folder import part-way: complete / all / no playlists, and Carry on |
 | quota | Storage filling up during a folder import: stops at once, says why, never hangs |
@@ -190,6 +191,7 @@ By hand: `./serve.sh` in one terminal (servers on ports 8861 and 8870), then
 | startwaits | What the start no longer waits for (2.8.013): help.json isn't fetched; a queued track whose recording is still on its way isn't downloaded before the screen is drawn (downloads never answering), and Play then fetches it (3 s, "Not here yet"; then plays it, where it was); an old WAV's tag values still recorded at the start |
 | libmerge | Library → Browse, the Artists' bar (2.7.043): Delete first; Edit with one artist chosen, Merge with two (Ctrl-click), and Merge opens the dialog giving them one name; back to Edit with one. Needs only the page server |
 | opusgain | The test page's Opus way (mp3gain-test.html): longfmt/x.opus (Ogg, stereo) and x.webm (mono) with their header gain raised 6.02 dB decode 6.02 dB louder in this browser's own decoder, keep their size, and play in an ordinary <audio>. Run in WebKit (Linux's GStreamer, not Apple's) and Firefox through the engines workflow. Not in run-all's list (the app isn't involved). Needs make-fixtures.sh |
+| idleimport | The 10-minute return to Playing waits while a folder is looked through, gives the review a full 10 minutes, then puts it aside (status bar, Open) and brings it back with its choices on Library, after the PIN |
 | analyzebar | A folder import's looking-through, clicked away, goes on in the status bar; the bar brings it back; a dialog opened meanwhile isn't closed, and the review waits for it; Stop in the bar or the dialog imports nothing |
 | pldetails | Playlist details: a notes box of a few lines, with the name field's background, and Enter in the name saves |
 | volume | The Playing volume is kept per device (a reload doesn't put it back to full) and squared (half way is -6 dB) |
@@ -213,6 +215,7 @@ left alone and how long its library-wide work takes, for the timing audit
 ```
 cd tests/timing
 CHROME=/usr/bin/google-chrome ./run.sh     # all of it, about 25 minutes
+CHROME=/usr/bin/google-chrome ./joinprobe.sh 5   # does Chrome end the page after a join? 5 tries
 ```
 
 - `build.py` makes a measuring copy of the app (the tests' hooks, plus a

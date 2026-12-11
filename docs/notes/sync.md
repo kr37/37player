@@ -50,7 +50,8 @@ A change here can reach these; read the other file's part first.
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
-  (`audioLooksWrong`). Sync knows a recording by its revision and size
+  (`audioLooksWrong`, whose first bytes are read as a stream in Chromium:
+  platforms.md, "A slice of a blob read from IndexedDB"). Sync knows a recording by its revision and size
   (`sharedSameAudio`), so anything that rewrites a track's `fileSize`
   (Check library's size step) can make other devices download it again.
   Loudness travels in the document, waveforms beside it.

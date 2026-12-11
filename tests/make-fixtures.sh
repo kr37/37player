@@ -106,3 +106,11 @@ mkdir -p rate
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=6" -ac 2 -c:a libopus -b:a 64k rate/opus.webm
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=6" -ac 2 -ar 44100 -c:a libvorbis -q:a 3 rate/vorbis.webm
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=6" -ac 1 -ar 22050 -c:a aac -b:a 64k -f adts rate/mono.aac
+# Files named like tracks already here (samename.js, 2.9.045): Session.mp3
+# 5:00 then 6:00 (asked about in the review), Talk.mp3 5:00 then 0:30
+# (a very different length: imported as new without asking).
+mkdir -p samename/First samename/Second
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=310:duration=300" -ac 2 -b:a 96k samename/First/Session.mp3
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=320:duration=300" -ac 2 -b:a 96k samename/First/Talk.mp3
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=360,volume=0.3" -ac 2 -b:a 96k samename/Second/Session.mp3
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=340:duration=30" -ac 2 -b:a 96k samename/Second/Talk.mp3
