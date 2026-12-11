@@ -24,22 +24,20 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #63, 2.9.043–2.9.045 (the review put aside; Chrome no
-  longer ends the page after a join; an import's review without decoding),
-  11 Dec. #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer
-  clocks; Check library's sample rates and stages), 10 Dec; #61,
-  2.9.031–2.9.034 (Settings → Backups in steps; a library in a folder),
-  9 Dec. `dev` level with `main`. `desktop` has shell 2.9.2 (7 Dec) of
-  its own and `main` as of shell 2.8.0; the shell's own log is in
-  docs/history/shell.md there.
-- **Open:** #64 (2.9.046–2.9.050, "Cleanup 9p": fix 13's home 1, the
-  start's jobs in one list and its questions in the dialog queue; then the
-  list in order of what matters, a wait for each job, the M4A repair
-  removed; the list's 20 s counted from the draw; a computer's browser
-  converts files up to 1.1 GB by itself; Safari's copy of a big file 32 MB
-  at a time, for an iPad receiving one; then a browser converts by itself
-  up to 4 hours long on every device, by length, not size: 2.9.050). **Not started:** fix
-  13's homes 2 and 3, each a conversation of its own (kr37, 10 Dec).
+- **Released:** #64, 2.9.046–2.9.050 ("Cleanup 9p": the timing audit's
+  fix 13, home 1, the start's jobs in one list in order of what matters,
+  each with its own wait, after the first press or 20 s counted from the
+  draw, and its questions in the dialog queue; the M4A repair removed;
+  Safari's copy of a big file 32 MB at a time, so an iPad can receive one;
+  a browser converts by itself up to 4 hours long on every device), 11
+  Dec. #63, 2.9.043–2.9.045 (the review put aside; Chrome no longer ends
+  the page after a join; an import's review without decoding), 11 Dec;
+  #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer clocks; Check
+  library's sample rates and stages), 10 Dec. `dev` level with `main`.
+  `desktop` has shell 2.9.2 (7 Dec) of its own and `main` as of shell
+  2.8.0; the shell's own log is in docs/history/shell.md there.
+- **Open:** nothing. **Not started:** fix 13's homes 2 and 3, each a
+  conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
