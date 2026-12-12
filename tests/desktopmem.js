@@ -83,7 +83,7 @@ const corr = (x, y)=>{ const n = Math.min(x.length, y.length); let mx = 0, my = 
     return {diskBlob: rec.blob instanceof D.DiskBlob};
   }, bytes.toString('base64'), CODE, URL_SYNC);
   await waitIdle(D); await sleep(2000); await waitIdle(D);
-  const after = await D.evaluate(()=> ({read: window.__fakeShellReadBytes, log: (JSON.parse(localStorage.getItem('37player.sharedLog') || '[]')).join('\n')}));
+  const after = await D.evaluate(()=> ({read: window.__fakeShellReadBytes, log: (JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).join('\n')}));
   ok(sent.diskBlob && /Big send/.test(after.log) && !/not sending/.test(after.log), 'the desktop app (as the Mac) sent the recording, read where it lies (' + after.log.split('\n').filter(l=> /Big send|sent|sending/.test(l)).slice(-3).join(' / ') + ')');
   ok(after.read > bytes.length * 0.9 && after.read < bytes.length * 1.5, 'reading it through once to send it, not once more to check it (' + after.read + ' bytes read, file ' + bytes.length + ')');
 

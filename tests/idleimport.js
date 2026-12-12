@@ -24,7 +24,7 @@ const IDLE = 3000;
   const mode = ()=> p.evaluate(()=> (document.querySelector('.mode-tab.active') || {}).dataset?.mode || '');
   const bar = ()=> p.evaluate(()=>{ const b = document.getElementById('globalOperationBar'); return b && b.style.display !== 'none' ? b.textContent : ''; });
   const modal = ()=> p.evaluate(()=> document.querySelector('.modal-backdrop.show .modal')?.innerText || '');
-  const log = ()=> p.evaluate(()=> window.__log().join('\n'));
+  const log = ()=> p.evaluate(()=> window.__bglog().join('\n'));
   const count = ()=> p.evaluate(()=> window.__dbg.getRoot().library.length);
   const pick = async ()=>{
     const cdp = await p.target().createCDPSession();

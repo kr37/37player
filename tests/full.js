@@ -49,7 +49,7 @@ const bar = p=> p.evaluate(()=>{ const b = document.getElementById('btnNotSaving
 const dialog = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.show .modal')?.innerText || '');
 const firstPl = p=> p.evaluate(()=>{ const f = ns=>{ for(const n of ns){ if(n.kind==='playlist') return n.name; if(n.children){ const x=f(n.children); if(x) return x; } } }; return f(window.__dbg.getRoot().tree); });
 const renamePl = (p, name)=> p.evaluate(async (name)=>{ const f = ns=>{ for(const n of ns){ if(n.kind==='playlist') return n; if(n.children){ const x=f(n.children); if(x) return x; } } }; f(window.__dbg.getRoot().tree).name = name; try{ await window.__dbg.saveState(); return 'saved'; }catch(err){ return 'failed: ' + err.name; } }, name);
-const log = p=> p.evaluate(()=> window.__shLog ? window.__shLog() : (JSON.parse(localStorage.getItem('37player.sharedLog') || '[]')).join('\n'));
+const log = p=> p.evaluate(()=> window.__shLog ? window.__shLog() : (JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).join('\n'));
 const waitIdle = async (p)=>{ for(let k=0;k<300;k++){ const s = await p.evaluate(()=>({st: window.__dbg3.status().state, tr: window.__dbg3.status().transfer})); if(s.st!=='syncing' && !s.tr) return s; await sleep(200); } return 'timeout'; };
 
 (async()=>{

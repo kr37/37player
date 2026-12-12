@@ -221,7 +221,7 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   it `driveFull`, so it isn't taken for this device being full
   (`isQuotaError` says no). Nothing is written, so no half-written
   version. The status says "The Google Drive of <account> is full…"
-  (`sharedFailDriveFull`), the sync log "(Google Drive is full)", and
+  (`sharedFailDriveFull`), the background log "(Google Drive is full)", and
   sending waits half an hour between tries (`sharedDriveFullAt`,
   `DRIVE_FULL_RETRY_MS`), or until Sync now. Sync rounds go on: a small
   save can still get through on a full Drive (Google's refusal isn't
@@ -308,7 +308,7 @@ wrong"; 2.8 · 2.8.006]
 - **Drive full:** above. **Access removed or six months unused:** sign in
   again, nothing changed meanwhile. **Signed in as another account:**
   refused.
-- **The library's folder deleted while joined:** the sync log says "not a
+- **The library's folder deleted while joined:** the background log says "not a
   37 Player library (or in the trash)", but Settings → Shared library says
   "Google needs you to sign in again" (`sharedRejectedText` says that for
   every refusal on Drive), and the person isn't signed out. A to-do in

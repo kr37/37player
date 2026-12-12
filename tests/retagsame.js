@@ -31,7 +31,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   const id = await p.evaluate(()=> window.__dbg.getRoot().library[0].id);
   const state = ()=> p.evaluate(async id=>{ const t = window.__dbg.getRoot().library.find(x=> x.id === id); const r = await window.__disk.idbGet('audio', id); return {rev: t.audioRev, size: r.blob.size, recRev: r.rev || null}; }, id);
   const retag = ()=> p.evaluate(id=> window.__retag(id), id);
-  const saidSame = ()=> p.evaluate(()=> window.__log().filter(l=> /its file already has these details; not written again/.test(l)).length);
+  const saidSame = ()=> p.evaluate(()=> window.__bglog().filter(l=> /its file already has these details; not written again/.test(l)).length);
 
   // A new title: written.
   await p.evaluate(async id=>{ window.__dbg.getRoot().library.find(x=> x.id === id).name = 'Offering'; await window.__dbg.saveState(); }, id);

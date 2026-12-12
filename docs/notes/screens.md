@@ -52,8 +52,10 @@ A change here can reach these; read the other file's part first.
   scroll event and kept dialog scroll, scrollbars only with a mouse, the
   iPad's touch, very small windows.
 - **Testing** (testing.md): the playback log gets a line for a slow
-  background redraw, the page's start-up timings and the status bar's jobs
-  at an unexpected end (`endWatchNote`).
+  background redraw and the status bar's jobs at an unexpected end
+  (`endWatchNote`); the background log, the page's start-up timings, the
+  start's jobs and housekeeping's lines. Settings → About shows the
+  background log.
 - **The start's list** (`startJobsRun`, below, "Redraws") runs jobs of
   libraries.md (`tidyPlaces`, the files tidy), import-and-files.md (what
   this device can play, the converter, conversions left unfinished),
@@ -63,7 +65,7 @@ A change here can reach these; read the other file's part first.
   dialog queue (2.9.046).
 - **Housekeeping** (`housekeeping`, below, "Redraws") runs lines of
   history-and-undo.md (`undoHourly`), libraries.md (`filesTidyAgain`),
-  sync.md and testing.md (`sharedSendLogs`, `sharedStillRunning`) and
+  sync.md and testing.md (`sharedSendLogs`, `bgStillRunning`) and
   backups.md (`updateBackupIndicator`'s hourly look) (2.9.051).
 - **Every string** goes into all nine languages (below, Translations).
 
@@ -331,8 +333,8 @@ A change here can reach these; read the other file's part first.
   (`SETTINGS_SECTIONS`): **Undo history** (not a section: it opens History
   and closes Settings), **Library** (id `info`: All libraries folded at the
   top, `libsMoreOpen`, then this library and Where this library lives),
-  **Shared library** (the less used switches and the sync log under a
-  closed **More**, `sharedMoreOpen`), **Playback**, **Library cleanup**,
+  **Shared library** (the less used switches under a closed **More**,
+  `sharedMoreOpen`), **Playback**, **Library cleanup**,
   **File conversion** (id `standardization`), **Backups**, **PIN**, **All
   settings**, **About**. Drawn by `renderSettingsSection`.
   [1.x · 1.4.132; 2.5 · 2.5.013]
@@ -346,7 +348,10 @@ A change here can reach these; read the other file's part first.
   the desktop app's, the converter's (`aboutConverterLine`), where it runs
   from, Check for updates, and the site of its own channel
   (`aboutShowSite`; a d build says it's a test build, `aboutTestBuild`).
-  [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049]
+  In Settings only, the background log, folded (kr37, 11 Dec 2026: under
+  Shared library it was "multiple steps, opening two dropdowns, and then
+  needing to scroll"; testing.md, "The logs").
+  [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049; 2.9 · 2.9.052]
 
 ### Help
 
@@ -488,7 +493,7 @@ A change here can reach these; read the other file's part first.
   files tidied (6 hours, heavy), the logs sent to the shared library
   (half-hourly; when they last went stays in localStorage,
   `sharedLogsSentAt`, so a reload doesn't send them again), "still
-  running" in the sync log (10 minutes) and the backup button's label
+  running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
   (hourly, for what changes there with time alone; kr37, 10 Dec). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
   while anything plays** in any window (`anyWindowPlaying`) **or is

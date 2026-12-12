@@ -82,7 +82,8 @@ const wipeWebview = (p)=> p.evaluate(async()=>{
 
   // ---- The wipe test: the webview's storage emptied (CCleaner).
   // A library's own small values first (kept in its folder too).
-  await p.evaluate(()=>{ localStorage.setItem('37player.dailyAsk.main', '2026-11-06'); localStorage.setItem('37player.sharedLog', JSON.stringify([{at: 1, text: 'a line of the sync log'}])); });
+  // (The background log is the device's since 2.9.052, kept by the app with the device's settings.)
+  await p.evaluate(()=>{ localStorage.setItem('37player.dailyAsk.main', '2026-11-06'); window.__dlogs.bgDevice('a line of the background log'); window.__dlogs.flush(); });
   await sleep(3500);
   const localFile = (await shellFiles(p)).includes(r1['lib-main'] + "/37 Player's own files/local.json");
   await wipeWebview(p);
@@ -90,8 +91,9 @@ const wipeWebview = (p)=> p.evaluate(async()=>{
   const w1 = await p.evaluate(()=> ({modal: [...document.querySelectorAll('.modal')].filter(m=> m.offsetParent).map(m=> m.textContent).join(' | '), tracks: window.__dbg.getRoot().library.length, names: window.__disk.readLibraryList().list.map(l=> l.name), lang: document.documentElement.lang}));
   const r1b = await roots(p), files1b = await shellFiles(p);
   ok(r1['lib-main'] === 'Music/37 Player Libraries/My library' && r1b['lib-main'] === 'Music/37 Player Libraries/Prayers' && files1b.some(f=> f.startsWith('Music/37 Player Libraries/Prayers/music/')) && !files1b.some(f=> f.startsWith('Music/37 Player Libraries/My library/')), 'renamed "Prayers", the library\'s folder takes the name at the next start, everything in it (' + [r1['lib-main'], r1b['lib-main']] + ')');
-  const w1b = await p.evaluate(()=> ({ask: localStorage.getItem('37player.dailyAsk.main'), log: localStorage.getItem('37player.sharedLog')}));
-  ok(localFile && w1b.ask === '2026-11-06' && /a line of the sync log/.test(w1b.log || ''), 'and the library\'s own values (its sync log, its reminders) came back from its folder (' + [localFile, w1b.ask] + ')');
+  const w1b = await p.evaluate(()=> ({ask: localStorage.getItem('37player.dailyAsk.main'), log: localStorage.getItem('37player.backgroundLog')}));
+  ok(localFile && w1b.ask === '2026-11-06', 'and the library\'s own values (its reminders) came back from its folder (' + [localFile, w1b.ask] + ')');
+  ok(/a line of the background log/.test(w1b.log || ''), 'and the background log came back from the app\'s copy of the device\'s settings');
   ok(w1.tracks === 1 && JSON.stringify(w1.names) === JSON.stringify(['Prayers', 'Teachings']) && !/didn't load|Welcome/i.test(w1.modal), 'the webview\'s storage emptied: both libraries and the track are there, no welcome (' + JSON.stringify(w1) + ')');
 
   // ---- And the app's own data folder emptied too (roots.json, device.json).

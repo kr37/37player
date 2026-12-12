@@ -9,6 +9,8 @@
 // - a heavy line waits while this window plays, while another window plays,
 //   and while something is pressed, and runs at the next turn after; a light
 //   line due at the same turn runs meanwhile;
+// - "still running" goes into the background log (on every device, joined
+//   or not, since 2.9.052; bglog.js has the device with no shared library);
 // - a line's error is logged with its name and the rest go on; one that runs
 //   past its wait is logged as still going, the next runs meanwhile, it
 //   isn't started again while it runs, and its end is logged;
@@ -23,7 +25,7 @@ const CODE = process.argv[2], URL_SYNC = 'http://127.0.0.1:8870/sync.php', APP =
 const TONE = 'data:audio/mpeg;base64,' + fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')).toString('base64');
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
-const UNDO = "Undo's old steps and kept files", TIDY = "the library's files tidied", LOGS = "the logs sent to the shared library", STILL = "\"still running\" in the sync log", LABEL = "the backup button's label";
+const UNDO = "Undo's old steps and kept files", TIDY = "the library's files tidied", LOGS = "the logs sent to the shared library", STILL = "\"still running\" in the background log", LABEL = "the backup button's label";
 const MIN = 60000, HOUR = 60 * MIN;
 const table = p=> p.evaluate(()=> window.__housekeeping.table());
 const ranSince = async (p, n)=> (await p.evaluate(()=> window.__housekeeping.ran())).slice(n);
@@ -31,7 +33,7 @@ const ranCount = p=> p.evaluate(()=> window.__housekeeping.ran().length);
 const turn = p=> p.evaluate(()=> window.__housekeeping.turn());
 const allJustRan = p=> p.evaluate((names)=>{ const now = Date.now(); names.forEach(n=> window.__housekeeping.setLast(n, now)); }, [UNDO, TIDY, STILL, LABEL]);
 const due = (p, name)=> p.evaluate((name)=>{ const l = window.__housekeeping.table().find(x=> x.name === name); window.__housekeeping.setLast(name, Date.now() - l.every - 1000); }, name);
-const plog = (p, re)=> p.evaluate((src)=> window.__log().filter(l=> new RegExp(src).test(l)), re.source);
+const plog = (p, re)=> p.evaluate((src)=> window.__bglog().filter(l=> new RegExp(src).test(l)), re.source);
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
   try{
@@ -67,7 +69,7 @@ const plog = (p, re)=> p.evaluate((src)=> window.__log().filter(l=> new RegExp(s
     n = await ranCount(p); await turn(p);
     let r = await ranSince(p, n);
     ok(r.length === 1 && r[0][0] === STILL && r[0][2] === 'done', 'a line that\'s due runs, alone (' + JSON.stringify(r.map(x=> x[0])) + ')');
-    ok((await p.evaluate(()=> window.__sharedLog())).filter(l=> /still running/.test(l)).length === stillBefore + (r.length && !(await p.evaluate(()=> window.__early.counting())) ? 1 : 0), '"still running" in the sync log, unless quiet rounds are being counted');
+    ok((await p.evaluate(()=> window.__sharedLog())).filter(l=> /still running/.test(l)).length === stillBefore + (r.length && !(await p.evaluate(()=> window.__early.counting())) ? 1 : 0), '"still running" in the background log, unless quiet rounds are being counted');
     ok(Date.now() - (await table(p)).find(l=> l.name === STILL).last < 5000, 'its time is now');
     // While quiet rounds are counted on one line, that line says it; once the count is over, a line of its own.
     await p.evaluate(()=> window.__early.round()); await sleep(1000);

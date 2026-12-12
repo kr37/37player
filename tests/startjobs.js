@@ -25,7 +25,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
 const dialog = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.show .modal')?.innerText || '');
 const settle = async p=>{ for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); } await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click()); await sleep(200); };
 const ran = p=> p.evaluate(()=> window.__startJobs.ran());
-const logLines = (p, re)=> p.evaluate((src)=> window.__log().map(l=> l.replace(/^.*?(AM|PM)  /, '')).filter(l=> new RegExp(src).test(l)), re.source);
+const logLines = (p, re)=> p.evaluate((src)=> window.__bglog().map(l=> l.replace(/^.*?(AM|PM)  /, '').replace(/  \[\d+ MB\]$/, '')).filter(l=> new RegExp(src).test(l)), re.source);
 const ORDER = ["the folders used in place read ahead", "what this device can play", "the converter fetched", "conversions left unfinished", "the spare copy of the library", "the background scans", "the device's settings mirrored to the app", "Drive's account note", "the folders used in place tidied", "the library's files tidied", "the check for a newer app"];
 // Each start's settings, from sessionStorage, so one page can be reloaded with others.
 const withSettings = async (p, o)=>{ await p.evaluate((o)=> sessionStorage.setItem('sj', JSON.stringify(o)), o); await p.reload({waitUntil: 'networkidle0'}); };

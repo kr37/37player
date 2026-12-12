@@ -18,7 +18,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(400);
-  const importLines = async ()=> (await p.evaluate(()=> window.__log())).filter(l=> /import: /.test(l)).map(l=> l.replace(/^.*?import: /, ''));
+  const importLines = async ()=> (await p.evaluate(()=> window.__bglog())).filter(l=> /import: /.test(l)).map(l=> l.replace(/^.*?import: /, '').replace(/  \[\d+ MB\]$/, ''));
   // Opens Import, chooses an entry, and answers the picker that follows.
   const choose = async (entry, files)=>{
     await p.evaluate(()=> document.getElementById('btnImportExport').click()); await sleep(400);

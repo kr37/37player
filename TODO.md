@@ -36,15 +36,13 @@ when it finishes, and brings the rest up to date.
   library's sample rates and stages), 10 Dec.
   `desktop` has shell 2.9.2 (7 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #65, 2.9.051 ("Cleanup 9q": the timing audit's fix 13, home
-  2, housekeeping: one call on one 5-minute timer, its table of five
-  lines), for kr37 to try and merge. **Not started:** fix 13's home 3, a
+- **Open:** #65, 2.9.051–2.9.052 ("Cleanup 9q": the timing audit's fix
+  13, home 2, housekeeping: one call on one 5-minute timer, its table of
+  five lines; "Cleanup 9r": one background log per device, in Settings →
+  About, the playback log back to playing, lines tagged with their
+  library, two windows keeping each other's lines), for kr37 to try and
+  merge. **Not started:** fix 13's home 3, a
   conversation of its own (kr37, 10 Dec).
-- **In progress:** "Cleanup 9r", on `dev` (after #65's 2.9.051): one
-  background log per device (Next). Touches the playback and sync logs
-  (`playLog`, `sharedLog` and every line written to them), Settings' logs,
-  Send feedback, the logs sent to a shared library, Help and the nine
-  languages.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -72,39 +70,23 @@ Agreed work. kr37 orders and numbers these.
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
 
-- **One background log per device** (kr37, 11 Dec, "Cleanup 9q": "the
-  sync log should have a new name, like background log, and that we
-  should keep it on all devices whether they have a shared library or
-  not ... one device log rather than a per-library log"; agreed the same
-  evening, "let's go ahead and build this"). Today the sync log is per
-  library (`SHARED_LOG_KEY`, `libScoped`) and exists only once joined; the
-  playback log (`PLAY_LOG_KEY`) is per device and has become the
-  catch-all for background work (the start's list, housekeeping's errors,
-  backups, the leftovers tidy). Agreed:
-  1. The sync log becomes the **background log**, one per device, kept
-     whether or not a library is joined: sync, housekeeping, the start's
-     list, conversions, scans, tidies, backups. "still running" every 10
-     minutes there on every device (`sharedStillRunning` becomes the
-     device's heartbeat).
-  2. The **playback log** goes back to playing, plus the page opening,
-     closing and freezing.
-  3. Lines that concern a library are **tagged with it**. A device sends
-     a shared library only its playback log, that library's lines and
-     the untagged ones (`sharedSendLogs`): never another library's (a
-     personal library's names in a Center's shared library), never
-     repeated. Send feedback carries the whole log.
-  4. **Two windows** mustn't wipe out each other's lines (the playback
-     log's bug below, "Two windows of 37 Player each keep their own copy"):
-     fixed with it, since every window writes the device log.
-  5. About 1,000 lines (300 today); quiet and failed rounds keep sharing a
-     counted line. A library's old sync log is removed when it opens
-     (housekeeping, not a conversion); the new log starts fresh.
-  Touches: Settings' log display (`shLog`), Send feedback's list
-  (`LOG_KINDS`, `logExportText`, `sharedOtherLogs`'s file names), the
-  glossaries, Help's mentions of the sync log, all nine languages,
-  testing.md and sync.md. [this entry; testing.md, "The sync log"]
-
 ## For kr37: to do, to try, to decide
+
+- To try (2.9.052, test.37player.com and the d app's page; one background
+  log per device): Settings → About has **Background log** at the bottom,
+  on every device, with a shared library or not; Settings → Shared library
+  → More no longer has a log. Leave 37 Player open half an hour on a
+  device with no shared library: "still running" every 10 minutes there.
+  Import something, let a backup run: their lines are in the background
+  log, not the playback log, which now holds playing and the page opening,
+  closing and freezing. Open 37 Player in two windows (or a tab and the
+  installed app) and use both a while, then Send feedback: both windows'
+  lines are in each log. On the MacBook, with a personal library and a
+  Drive library: Send feedback from another device in the Drive library,
+  choose the MacBook's two logs there, and check no personal library's
+  track names are in them (they are in the MacBook's own Send feedback,
+  marked "[library name]"). Help 125's "If something goes wrong" says
+  where the log is now. [2.9 · 2.9.052]
 
 - To try (2.9.051, test.37player.com and the d app's page; housekeeping):
   nothing should look different. In a shared library, leave 37 Player open
@@ -203,13 +185,20 @@ Agreed work. kr37 orders and numbers these.
   nothing on the device should change, OK can't be pressed unless a choice
   is changed (or Cancel). kr37 calls it a quirk he still sees (report
   2026-12-11-071535, the Pixel, 2.9.044).
+- The desktop app's shell (2.9.2 and before) refuses `37player.backgroundLog`
+  as a device key, so the background log isn't kept through a wiped
+  webview as the playback log is: add it to the shell's device keys
+  (`desktop` branch, device.json). The page already sends it. Found 11 Dec.
+  [2.9 · 2.9.052; desktop-app.md]
+- tests/brake.js fails 13 checks (the brake's question never comes; "held"
+  counts 19 tracks, not 25), on 2.9.051 as on 2.9.052. Found 11 Dec,
+  "Cleanup 9r". To look at.
+- tests/bkmanual.js ends with "all passed", not "ALL OK", so run-all.sh
+  reports it as "no result" though it passes. Found 11 Dec.
 - tests/relink.js fails about 1 run in 3 (Dedication's recording not
   found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
 - welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
   It passed on 2.9.046 (11 Dec, "Cleanup 9p"), once: to see again.
-- Two windows of 37 Player each keep their own copy of the playback log
-  and write the whole of it (`playLog`), so one window's lines can wipe
-  out another's. Found 8 Dec. To fix with the background log (Next). [2.9 · 2.9.014]
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).

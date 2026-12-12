@@ -69,9 +69,10 @@ A change here can reach these; read the other file's part first.
 - **The desktop app** (desktop-app.md): a recording is read where it lies
   to be sent (a `DiskBlob`) and received onto one file (`fs_write`
   appending, `fs_copy`); no whole recording passes through the page.
-- **Testing** (testing.md): the sync log is the first thing to ask for;
-  each device's logs go to the shared library (`sharedSendLogs`) and into
-  feedback reports.
+- **Testing** (testing.md): the background log (the device's, in Settings
+  → About; the sync log until 2.9.052) is the first thing to ask for;
+  each device's logs go to the shared library (`sharedSendLogs`, only that
+  library's lines and the untagged ones) and into feedback reports.
 - **sync.php and the droplet:** a change to sync.php sets its
   `SYNC_VERSION` and takes effect only when kr37 deploys it, so the page
   must work with the older one. A change to what's kept on the server
@@ -148,8 +149,8 @@ A change here can reach these; read the other file's part first.
   library changes here while the shared one is on its way, the round
   starts over. The device's logs go up at most every half hour, a line of
   housekeeping (`sharedSendLogs`; after a round until 2.9.051).
-  "still running" goes into the sync log every 10 minutes, another line
-  (`sharedStillRunning`).
+  "still running" goes into the background log every 10 minutes, another
+  line, on every device, joined or not (`bgStillRunning`).
 - **A round with no progress for 10 minutes is given up** (2.9.024; the
   timing audit's fix 11): `sharedRoundBegin` watches it every 15 s while
   it runs; progress is a step begun (`sharedRoundLive`, which names the
@@ -275,7 +276,7 @@ Comparing each with the base says who changed what.
   (3) the server's is damaged (wrong size, a .zip or a doubled WAV at its
   start): this device's; (4) both good and different: the newer revision,
   this device's older copy kept a day in Undo's trash; (5) this device's
-  missing or damaged: the shared one. Each in the sync log; if the server
+  missing or damaged: the shared one. Each in the background log; if the server
   can't be listed, the shared one. [1.x · 1.4.190]
 - **Other kinds converted first:** when this device's tracks will go up,
   any that aren't MP3 or M4A are offered for converting (`shareCheckConvert`),
@@ -441,7 +442,8 @@ fails as a network failure does, is tried again, and the log says why.
 Before 2.7.009 a silent server held the sync lock and sync simply stopped.
 [2.6-2.7 · 2.7.009] The page's other requests have the same limits
 through `fetchLimited` (`fetchWithLimits` with `outside`), logged in the
-playback log, and never make sending give way: the checks for a newer
+background log untagged (they name nothing in a library), and never make
+sending give way: the checks for a newer
 version, the converter's download and VERSION, the starter track, the
 page's own file (Set up locally, Update now, the backup folder's copy) and
 token.php's status. Send feedback and restore.php keep their own limits.
@@ -557,9 +559,9 @@ token.php's status. Send feedback and restore.php keep their own limits.
   their page at once, then wait up to 10 s for a sync round under way to
   end (`rvAfterRound`; before 2.8.032 the wait came first, with nothing
   shown: the timing audit's fix 8). [1.x · 1.4.145; 2.8 · 2.8.032]
-- Both switches, Keep syncing with the screen off, the sync log and the
-  server's version are under a closed **More** in Settings → Shared
-  library (`sharedMoreOpen`). On this device (Everything / Only what I
+- Both switches, Keep syncing with the screen off and the server's
+  version are under a closed **More** in Settings → Shared library
+  (`sharedMoreOpen`; the sync log was there too until 2.9.052). On this device (Everything / Only what I
   choose) stays as radio buttons. [1.x · 1.4.084]
 
 ### Leaving, and restoring on a joined device
@@ -658,23 +660,31 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   says that's probably 37 Player's own doing and offers What's on this
   device (`sharedStillToComeHere`, `storeFull`). [1.x · 1.4.064;
   2.5 · 2.5.044]
-- **The sync log** (`sharedLog`, Settings → Shared library → More): each
-  file sent or received, each save, errors, and a line every 10 minutes, so
-  a gap shows when 37 Player stopped; quiet rounds share one line, counted,
-  and so do failed rounds in a row with the same words (testing.md). A
-  failed round is tried again at the usual 3 minutes, no longer (kr37,
-  8 Dec 2026: a round already runs when the device is back online or on
-  screen). [2.9 · 2.9.020] Kept through crashes; Copy all and
-  Share… with a header (version, device, browser, storage, the shared
-  library and its settings). The first thing to ask for. [1.x · 1.4.077]
+- **The background log** (`bgLog`, Settings → About; 2.9.052, kr37,
+  11 Dec 2026): sync's lines are in the device's background log, with
+  everything else that goes on behind playing, tagged with the library.
+  Each file sent or received, each save, errors, and a line every 10
+  minutes, so a gap shows when 37 Player stopped; quiet rounds share one
+  line, counted, and so do failed rounds in a row with the same words
+  (testing.md, "The logs"). A failed round is tried again at the usual 3
+  minutes, no longer (kr37, 8 Dec 2026: a round already runs when the
+  device is back online or on screen). [2.9 · 2.9.020] Kept through
+  crashes; Copy all and Share… with a header (version, device, browser,
+  storage, the shared library and its settings). The first thing to ask
+  for. Until 2.9.052 this was the sync log, one per library, only once
+  joined, under Shared library → More. [1.x · 1.4.077; 2.9 · 2.9.052]
 - **Logs in the shared library:** at most every half hour, a line of
   housekeeping (screens.md, "Redraws"; after a round until 2.9.051), not
   in the first two minutes, and not where no round would run (a newer
   window syncing, a copy not yet named, whose logs would replace the
-  original device's, syncing stopped), each device's playback and sync logs
-  replace its last copy there (`sharedSendLogs`; sync.php's `op=log`, kept
-  90 days; a "logs" folder on Drive). Send feedback lists them
-  (`sharedOtherLogs`). [1.x · 1.4.136]
+  original device's, syncing stopped), each device's playback and
+  background logs replace its last copy there (`sharedSendLogs`; sync.php's
+  `op=log`, kept 90 days; a "logs" folder on Drive), with only that
+  library's lines and the untagged ones: a device's logs span its
+  libraries, and a personal library's names don't belong in a Center's
+  shared library (kr37, 11 Dec 2026). Send feedback lists them
+  (`sharedOtherLogs`; a device's old sync log isn't listed once it has sent
+  a background log). [1.x · 1.4.136]
 
 ### sync.php on the droplet
 

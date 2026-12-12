@@ -97,7 +97,7 @@ Read the one or two your task touches. Each has five parts: what this touches (i
 - `desktop-app.md`: the shell and how the page talks to it, how recordings are served, page updates and the app's own, builds and channels, signing, the wry patch, the watch, closing, what differs on Windows and Linux.
 - `screens.md`: the top bar, the three tabs and the PIN, the display menu, colours and controls, toolbars, Playing, Edit Playlists and Library, Settings, Help, dialogs and the status bar, redraws, translations.
 - `platforms.md`: the ways to run it and how the page tells them apart, minimum requirements, what older WebKit lacks, WebKit, Safari, iPad, Chromium, Firefox and WebKitGTK quirks, what plays where, memory with long recordings, old Macs.
-- `testing.md`: the test copy and the stand-ins, running the tests, WebKit and Firefox, full runs, the playback and sync logs and the watches that write into them, Send feedback and the reports, test pages, what has been tried on real devices.
+- `testing.md`: the test copy and the stand-ins, running the tests, WebKit and Firefox, full runs, the playback and background logs and the watches that write into them, Send feedback and the reports, test pages, what has been tried on real devices.
 
 ## The history (docs/history/)
 

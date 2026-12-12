@@ -235,7 +235,9 @@ A change here can reach these; read the other file's part first.
   as `device.json.bak`) and hands it to the page before it runs. The page
   (`DEVICE_MIRROR_KEYS`: the list of libraries, the device's settings, the
   Library table's columns, storage kind, automatic restore, Drive sign-in,
-  the playback log) puts back any key missing from localStorage and logs it,
+  the playback and background logs; shells up to 2.9.2 refuse the
+  background log's key, TODO.md) puts back any key missing from
+  localStorage and logs it,
   and sends them all a second after any change (`p37_device_put`). A key
   the shell refuses is dropped and the rest sent again
   (`deviceMirrorRefused`). [1.x · 1.4.192]

@@ -34,7 +34,7 @@ const server = http.createServer((req, res)=>{
     if((/37-player\.html/.test(u) && r.headers().range) || /ffmpeg\/VERSION/.test(u)) return; // held for ever
     r.continue();
   });
-  const plog = ()=> p.evaluate(()=> window.__outl.plog().join('\n'));
+  const plog = ()=> p.evaluate(()=> window.__outl.slog().join('\n'));
   const slog = ()=> p.evaluate(()=> window.__outl.slog().join('\n'));
 
   // Check for updates
@@ -45,8 +45,8 @@ const server = http.createServer((req, res)=>{
   const ms = Date.now() - t0;
   ok(said && ms >= 1800 && ms < 6000, 'Check for updates, its request never answered: "Couldn\'t check" after the small limit (' + ms + ' ms)');
   await p.evaluate(()=> document.querySelectorAll('.modal button').forEach(x=> x.click()));
-  ok(/a request was given up \(no answer in 2 s\): http:\/\/localhost:8861\/37-player\.html/.test(await plog()), 'and the playback log says so');
-  ok(!/given up/.test(await slog()), 'not the sync log');
+  ok(/a request was given up \(no answer in 2 s\): http:\/\/localhost:8861\/37-player\.html/.test(await plog()), 'and the background log says so');
+  ok(await p.evaluate(()=> window.__dlogs.bg().filter(e=> /a request was given up/.test(e.l)).every(e=> !e.b)), 'untagged: it names nothing in a library, so every shared library may have it (2.9.052; the playback log rather than the sync log before)');
 
   // Is Google Drive set up? (token.php never answers)
   t0 = Date.now();
@@ -62,7 +62,7 @@ const server = http.createServer((req, res)=>{
   t0 = Date.now();
   const got = await p.evaluate(()=> window.__outl.progress('http://127.0.0.1:8883/stalls').then(n=> 'got ' + n, e=> 'failed: ' + (e && e.message)));
   ok(/^failed: .*nothing more for 3 s/.test(got) && Date.now() - t0 < 7000, 'a download that stops: given up after the quiet limit (' + got + ', ' + (Date.now() - t0) + ' ms)');
-  ok(/a request was given up \(nothing more for 3 s\): http:\/\/127\.0\.0\.1:8883\/stalls/.test(await plog()), 'in the playback log');
+  ok(/a request was given up \(nothing more for 3 s\): http:\/\/127\.0\.0\.1:8883\/stalls/.test(await plog()), 'in the background log');
   const whole = await p.evaluate(()=> window.__outl.progress('http://127.0.0.1:8883/whole'));
   ok(whole === 5000, 'an ordinary download comes through whole (' + whole + ' bytes)');
   ok(!dialogs.length, 'no browser dialogs (' + dialogs.join(' | ') + ')');

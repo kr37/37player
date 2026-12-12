@@ -46,7 +46,8 @@ window.__st = ()=>({src: audioEl.src, paused: audioEl.paused, t: audioEl.current
   ms: navigator.mediaSession && navigator.mediaSession.playbackState, hold: loopHold, stopHold, pauseHold,
   title: navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.title,
   artist: navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.artist});
-window.__log = ()=>playLogLines.slice();
+window.__log = ()=>logLines(PLAY_LOG).slice();
+window.__bglog = ()=> logLines(BG_LOG).slice(); // the background log (2.9.052)
 window.__chk = ()=> checkLibrary(); // playablehere.js
 window.__playable = {check: (f)=> checkPlayableHere(f), here: ()=> playableHere(), cantPlay: (id)=> trackCantPlay(id), canConvert: (id)=> trackCanBeConverted(findLibraryTrack(id)), forget: ()=>{ playableCache = undefined; }};
 { const _sop = setActiveOperationProgress; setActiveOperationProgress = function(text){ (window.__opTexts = window.__opTexts || []).push(text); return _sop.apply(this, arguments); }; }
@@ -73,7 +74,7 @@ window.__lob = async (b)=>{ const c=new OfflineAudioContext(1,1,44100); const bu
 window.__repair = (id)=> repairStandInPeaks(findLibraryTrack(id));
 window.__flat = (id)=> isStandInPeaks(findLibraryTrack(id).peaks);
 window.__setPeaks = (id)=>{ findLibraryTrack(id).peaks = Array.from({length:720}, (_, i)=> (i%7)/7); };
-window.__slog = ()=> sharedLogLines.slice(-3);
+window.__slog = ()=> logLines(BG_LOG).slice(-3);
 window.__ver = versionFromHtml;
 // libraries on one device (libs.js)
 window.__lib = {id: ()=> LIBRARY_ID, list: readLibraryList, create: createLibrary, switchTo: switchLibrary, del: deleteLibrary, rename: renameLibrary,
@@ -203,7 +204,7 @@ window.__rejoin = {idbDelete, storedAudioIds, absent: ()=> [...sharedAudioAbsent
 // the Playing volume (volume.js)
 window.__vol = {set: (v)=> setMainVolume(v), get: ()=> mainVolume, gain: ()=> mainVolumeGain()};
 // the converter reading a file by its address (lazyconv.js)
-window.__lazy = {start: ()=> converterStart(), convert: (b, n, f, t)=> converterConvert(b, n, f, t), input: (b, n)=> converterInput(b, n), off: ()=> converterLazyOff, setOff: (v)=>{ converterLazyOff = v; }, stop: ()=> converterStop(), log: ()=> (typeof playLogLines !== "undefined" ? playLogLines : null)};
+window.__lazy = {start: ()=> converterStart(), convert: (b, n, f, t)=> converterConvert(b, n, f, t), input: (b, n)=> converterInput(b, n), off: ()=> converterLazyOff, setOff: (v)=>{ converterLazyOff = v; }, stop: ()=> converterStop(), log: ()=> (typeof PLAY_LOG !== "undefined" ? logLines(PLAY_LOG) : null)};
 // Settings → About → Check for updates (shellupd.js)
 window.__updates = {check: ()=> checkForUpdatesNow()};
 // A dialog closes first, then does its work (2.5.031; dlgfast.js). slowSaves
@@ -222,7 +223,7 @@ window.__kind = {check: checkLibrary, ext: (id)=> trackExt(findLibraryTrack(id))
 window.__keep = {policy: formatPolicy, kept: ()=> keptKinds(formatPolicy()), setJoining: (v)=>{ joiningShared = v; }, shareCheck: (doc)=> shareCheckConvert(doc), lossless: (info)=> losslessTarget(preferredFormat(), info), recPath: (id)=> recordingNameOpts().recordingPath(id), target: ()=> preferredFormat(), afterImport: (ids)=> convertAfterImport([], ids)}; // convkeep.js (2.5.060)
 window.__redraw = {soon: (s)=> redrawSoon(s), held: ()=> pressHeld(), down: ()=> pressDownNow()}; // redrawgate.js (2.7.036)
 window.__mp3g = {of: (el)=> el && el._mp3Gain, copies: ()=> [...mp3GainCopies.keys()], steps: (id)=> mp3GainSteps(id), max: ()=> MP3_GAIN_MAX_BYTES, forget: ()=>{ for(const c of mp3GainCopies.values()) URL.revokeObjectURL(c.url); mp3GainCopies.clear(); }, patch: (b, n)=> mp3GainPatch(b, n), shellFiles: ()=> [...shellUrlFile.values()]}; // mp3turnup.js (2.7.040); patch: the stand-in shell's turning (2.8.000, mp3turnshell.js)
-window.__sharedLog = ()=> sharedLogLines.slice(); window.__sharedBaseKnown = ()=> sharedBaseVersionKnown; // latestgone.js (2.8.002)
+window.__sharedLog = ()=> logLines(BG_LOG).slice(); window.__sharedBaseKnown = ()=> sharedBaseVersionKnown; // latestgone.js (2.8.002)
 window.__shr = {apply: (doc)=> sharedApplyDoc(doc, sharedConfig()), saveBase: (v)=> sharedSaveBase(v), loadBase: ()=> sharedLoadBase(), doc: ()=> sharedDocFromLibrary(), ledger: ()=> libStore.readLedger ? libStore.open().then(()=> libStore.readLedger()) : null, audio: (id)=> idbGet("audio", id), art: (id)=> idbGet("artwork", id), raw: (id)=> libStore.readRaw ? libStore.readRaw("audio", id) : null, tidy: ()=> libStore.tidy ? libStore.tidy() : null, kept: ()=> undoKeptIds().then(x=> [...x]), mark: (id)=> undoTrashMark(id), purge: ()=> undoTrashPurge(), prune: ()=>{ const r = undoPrune(); undoPersist(); updateUndoButtons(); return r; }, orphans: ()=> orphanAudioIds(), dropKept: async (ids)=>{ for(const k of await undoTrashKeys()){ if(ids.includes(String(k).split(":")[2])) await idbDelete("state", k); } for(const id of ids){ await idbDelete("audio", id).catch(()=>{}); await idbDelete("artwork", id).catch(()=>{}); } }}; // relink.js (2.8.003), undosync.js (2.8.004)
 window.__brake = {held: ()=> sharedBrake ? {version: sharedBrake.version, in: sharedBrake.in, by: sharedBrake.by, tracks: sharedBrake.tracks.length, playlists: sharedBrake.playlists.length, canKeep: sharedBrake.canKeep} : null, keep: ()=> !!sharedBrakeKeep, ok: ()=> sharedBrakeOk.size}; // brake.js (2.8.005)
 // file pickers and the "picker" hold (pickerhold.js, 2.8.015)
@@ -277,19 +278,19 @@ window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node),
   libSwitch: ()=> updateLibrarySwitch(), guessPaper: ()=> printGuessPaper()};
 // A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
 window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force: true}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
-  quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> sharedLogLines.length, counting: ()=> sharedQuietCounting(), // (failline.js; 2.9.020)
+  quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> logLines(BG_LOG).length, counting: ()=> sharedQuietCounting(), // (failline.js; 2.9.020)
   // Drive's settling: how many times the base is read, and its marker (drive.js; 2.9.009)
   settle: async ()=>{ let n = 0; const was = sharedLoadBase; sharedLoadBase = async function(){ n++; return was.apply(this, arguments); }; try{ await sharedDriveSettleBase(sharedConfig()); } finally { sharedLoadBase = was; } return n; },
   mark: ()=> idbGet("state", SHARED_BASE_MARK_KEY),
   sendAgo: (ms)=>{ sharedSendLookedAt -= ms; }, uncover: ()=>{ sharedCoveredFp = null; }, // (2.9.010)
   findAbsent: ()=> sharedFindAbsentAudio(), queueAbsent: (doc, sure)=> sharedQueueAbsentAudio(doc, sure), pend: ()=> sharedLoadPending(), savePend: ()=> sharedSavePending(), get: (st, k)=> idbGet(st, k),
   base: ()=> sharedLoadBase(), setBase: (v)=> sharedSaveBase(v), brakeKeep: (on)=>{ sharedBrakeKeep = on ? {tracks: new Set(), nodes: new Set()} : null; },
-  log: ()=> sharedLogLines.slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
+  log: ()=> logLines(BG_LOG).slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
   // the base saved slowly at a round's end, so an edit can come meanwhile
   slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};
 // Requests outside the sync with the sync's limits (outlimits.js; 2.9.021)
 window.__outl = {drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
-  progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> sharedLogLines.slice(), plog: ()=> playLogLines.slice()};
+  progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> logLines(BG_LOG).slice(), plog: ()=> logLines(PLAY_LOG).slice()};
 // Watches that count time awake, and locks waited on (sleptwatch.js; 2.9.022)
 window.__slept = {
   fakeSave: ()=>{ saveAsked.push(Date.now()); saveAskedAwake.push(awakeNow()); }, endFakeSave: ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); },
@@ -297,7 +298,7 @@ window.__slept = {
   fakeConvert: ()=>{ window.__convOut = null; converterPending = {watched: true, resolve: ()=>{ window.__convOut = "answered"; }, reject: (e)=>{ window.__convOut = e && e.stalled ? "stalled" : "failed"; }}; converterHeardAt = awakeNow(); },
   convCheck: ()=>{ converterWatch(); return window.__convOut; }, convClear: ()=>{ converterPending = null; },
   hold: (name, ms, what)=> lockWait(name, ()=> new Promise(r=> setTimeout(r, ms)), what), wait: (name, what)=> lockWait(name, ()=> "got", what),
-  log: ()=> playLogLines.slice(-12)};
+  log: ()=> logLines(BG_LOG).slice(-12)}; // saving and locks: the background log (2.9.052)
 // Play's read held (playread.js; 2.9.023): the recording's read never answers until let go.
 window.__pread = {hold: ()=>{ const was = getPlayableAudioUrl; let let_; const gate = new Promise(r=> let_ = r); window.__preadGo = ()=>{ getPlayableAudioUrl = was; let_(); }; getPlayableAudioUrl = async function(){ await gate; return was.apply(this, arguments); }; }, go: ()=> window.__preadGo && window.__preadGo()};
 // A sync round with no progress given up (rounddead.js; 2.9.024): the base's read held, or slowed.
@@ -316,4 +317,13 @@ window.__housekeeping = {
   setLast: (name, at)=>{ const l = housekeepingTable.find(x=> x.name === name); if(l.lastAt) throw new Error(name + " keeps its own time"); l.last = at; },
   turn: ()=> housekeeping(), ran: ()=> housekeepingRan.slice(), started: ()=> !!housekeepingTimer, every: ()=> HOUSEKEEPING_EVERY_MS,
   setRun: (name, fn)=>{ housekeepingTable.find(x=> x.name === name).run = fn; },
+};
+// The device's two logs (bglog.js, twowindows.js; 2.9.052).
+window.__dlogs = {
+  play: ()=> PLAY_LOG.entries.slice(), bg: ()=> BG_LOG.entries.slice(), libId: ()=> LIBRARY_ID, window: ()=> LOG_WINDOW,
+  playLog: (m, lib)=> playLog(m, lib), bgLog: (m)=> bgLog(m), bgDevice: (m)=> bgLogDevice(m), flush: ()=> playLogFlush(),
+  exportLines: (kind, onlyHere)=> logExportLines(LOG_KINDS[kind].log, onlyHere), exportText: (kind, onlyHere)=> logExportText(kind, onlyHere),
+  still: ()=> bgStillRunning(), counted: (text)=> bgLogCounted(text),
+  add: (which, text, lib)=> deviceLogAdd(which === "play" ? PLAY_LOG : BG_LOG, text, lib),
+  fetchLog: async (name)=> (await sharedFetch(sharedConfig(), {op: "log", name})).text(), stem: ()=> logFileStem(),
 };

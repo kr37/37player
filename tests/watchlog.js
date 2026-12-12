@@ -11,7 +11,7 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 const modalText = (p)=> p.evaluate(()=> [...document.querySelectorAll('.modal')].filter(m=> m.offsetParent !== null).map(m=> m.innerText).join(' | '));
 const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i++){ const tx = await modalText(p).catch(()=> ''); if(re.test(tx)) return tx; await sleep(200); } return ''; };
-const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
+const log = (p)=> p.evaluate(()=> window.__log().join('\n') + '\n' + window.__bglog().join('\n'));
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
@@ -87,6 +87,6 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
   await sleep(45000);
   L = await log(p);
   const wl = (L.match(/writes through the app since [^\n]*/g) || []);
-  ok(wl.length === 1 && /: 3 \(20 MB\); each answered in [\d.]+ s on average, [\d.]+ s at most; their bytes read on the app's window thread in 10\.5 ms on average, 15\.2 ms at most; copied and written to disk in 8\.2 ms on average, 12\.1 ms at most$/.test(wl[0]), 'the writes, once they stopped: ' + (wl[0] || L.slice(-300)));
+  ok(wl.length === 1 && /: 3 \(20 MB\); each answered in [\d.]+ s on average, [\d.]+ s at most; their bytes read on the app's window thread in 10\.5 ms on average, 15\.2 ms at most; copied and written to disk in 8\.2 ms on average, 12\.1 ms at most(  \[\d+ MB\])?$/.test(wl[0]), 'the writes, once they stopped: ' + (wl[0] || L.slice(-300)));
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

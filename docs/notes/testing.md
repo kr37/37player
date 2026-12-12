@@ -2,7 +2,7 @@
 
 How 37 Player is tested, and how a problem on someone's device reaches us:
 the test copy and its servers, the tests by area, the runs in WebKit and
-Firefox, the playback and sync logs, the watches that write into them, Send
+Firefox, the playback and background logs, the watches that write into them, Send
 feedback and the reports repository, and what has been tried on real
 devices. As of 2.8.011 (30 Nov 2026). The words in brackets say where the
 full entry is: a file in docs/history/ and the version or date to search
@@ -28,13 +28,14 @@ A change here can reach these; read the other file's part first.
   tested against a stand-in (`tests/fake-shell.js`). A new shell command,
   or a change in what one answers, needs the stand-in changed too, or the
   tests pass against a shell that no longer exists. The shell's watch
-  writes into the playback log; a Mac crash is read with the build's
+  writes into the playback log, and big files moved into the background
+  log; a Mac crash is read with the build's
   symbols (desktop-app.md, "Reading a Mac crash").
 - **Sync** (sync.md): the merge engine's tests run on the block between
   `SYNC-MERGE:BEGIN` and `SYNC-MERGE:END`, pulled out of the page by
   `tests/engine/extract-engine.py`, which also names the functions it
-  exports: a merge function added or renamed goes into that list. The sync
-  log is the first thing to ask for about sync; devices' logs travel in the
+  exports: a merge function added or renamed goes into that list. The
+  background log is the first thing to ask for about sync; devices' logs travel in the
   shared library (sync.php `op=log`, `op=logs`; a "logs" folder on Drive).
 - **Google Drive** (google-drive.md): `tests/fake-google.js` stands in for
   Drive's API and Google's sign-in, and drive.js runs the real `token.php`
@@ -42,14 +43,22 @@ A change here can reach these; read the other file's part first.
 - **Playback** (playback.md): the playback log's lines about playing, the
   lock screen and the sound engine are described there; the log itself is
   here.
-- **Screens** (screens.md): the playback log gets a line for a slow
-  background redraw (`REDRAW_SLOW_MS`), a slow press (`pressTimed`:
-  Play, Pause, Next, Previous and a row's buttons are wrapped), the start's timings ("started: the page ran …")
-  and the status bar's jobs at an unexpected end (`endWatchNote`), and
-  printing from a browser (`printDialogOpened`, 2.9.014). The feedback
-  form is a dialog like any other.
+- **Screens** (screens.md): Settings → About shows the background log.
+  The playback log gets a line for a slow background redraw
+  (`REDRAW_SLOW_MS`), a slow press (`pressTimed`: Play, Pause, Next,
+  Previous and a row's buttons are wrapped), the status bar's jobs at an
+  unexpected end (`endWatchNote`), and printing from a browser
+  (`printDialogOpened`, 2.9.014); the background log, the start's timings
+  ("started: the page ran …"). The feedback form is a dialog like any
+  other.
 - **Backups** (backups.md): a folder backup writes its own lines into the
-  playback log (`runFolderBackupHere`, 2.9.014).
+  background log (`runFolderBackupHere`, 2.9.014; the playback log until
+  2.9.052).
+- **Every area that writes a line:** choose the log by what the line is
+  about (playing and the page's own life, or work behind it) and tag it
+  when it names anything in a library (`playLog(msg, LIBRARY_ID)`,
+  `bgLog`); an untagged line goes to every shared library the device is
+  in (`bgLogDevice`).
 - **Platforms** (platforms.md): the engines workflow's WebKit is Linux's,
   playing through GStreamer, not Apple's. An iPad, a Mac's Safari, the Mac
   app and the Linux app are tried by hand.
@@ -238,32 +247,62 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
 
 ### The logs
 
-- **The playback log** (Settings → Playback, `playLog()`): the last 400
-  lines, kept in localStorage (`PLAY_LOG_KEY`), one per browser profile
-  and address, across libraries. The audio element's own events with the
-  position; the app leaving and returning to the screen; the browser
-  freezing the page; "37 Player opened (version)" and whether that start
-  was a reload, came by Back or Forward, or was a tab the browser had
-  discarded to save memory (`document.wasDiscarded`, 2.9.014); "the page
-  was left" on `pagehide`, saved at once (`playLogFlush`: the usual 0.3 s
-  wait is lost when the page goes), and a return from the back/forward
-  cache (2.9.016); "still playing" each minute while playing off screen (a
-  gap means the page was stopped). The other areas add their own lines
-  (playback.md lists playing's).
-- **The sync log** (Settings → Shared library, `sharedLog()`): the last 300
-  lines, per library (`SHARED_LOG_KEY`, `libScoped`), with the page's
-  memory at the end of each line where the browser tells it (Chrome).
-  "still running" every 10 minutes while a library is joined (a line of
-  housekeeping, `sharedStillRunning`), with the
-  transfer under way. Sync rounds with nothing new one after another share
+- **Two logs per device** (2.9.052, kr37, 11 Dec 2026: "one device log
+  rather than a per-library log"): each one per browser profile and
+  address, across libraries, kept in localStorage between sessions (so after
+  a crash it still shows what was happening just before), whether or not a
+  library is joined. Both are built the same way (`deviceLog`,
+  `deviceLogAdd`, `deviceLogSave`): a line is `{i, t, l, b}`, an id (the
+  window's mark, `LOG_WINDOW`, and a count), when, the text as shown, and
+  the library's ID for a line that concerns a library (it names a track, a
+  file or a folder, or carries an error that may). Saved 0.3 s after the
+  last line (`playLogFlush` saves both at once, for a line written just
+  before something that may hold or end the page). **Two windows** don't
+  wipe out each other's lines: a save reads what's stored, puts in this
+  window's new or changed lines by id, sorts by time and writes that, and
+  another window's save reaches this one by the storage event (found
+  8 Dec, 2.9.014: each window had written its whole copy). A playback log
+  kept as plain text (before 2.9.052) is still read, its lines first.
+- **The playback log** (Settings → Playback, `playLog()`, `PLAY_LOG`, key
+  `37player.playLog`): the last 400 lines. What playing did: the audio
+  element's own events with the position; starts, silences, stops, the
+  lock screen and the sound engine (playback.md lists them); "still
+  playing" each minute while playing off screen (a gap means the page was
+  stopped). And the page opening, closing and freezing: "37 Player opened
+  (version)" and whether that start was a reload, came by Back or Forward,
+  or was a tab the browser had discarded (`document.wasDiscarded`,
+  2.9.014); the app leaving and returning to the screen; the browser
+  freezing the page; "the page was left" on `pagehide`, saved at once, and
+  a return from the back/forward cache (2.9.016); the page's own errors; a
+  slow press or redraw; the print dialog; the desktop app's watch; quitting
+  during a save, Update now, the window restarting. A line naming a track
+  carries the library (`playLog(msg, LIBRARY_ID)`).
+- **The background log** (Settings → About, `bgLog()`, `BG_LOG`, key
+  `37player.backgroundLog`): the last 1,000 lines, with the page's memory
+  at the end of each where the browser tells it (Chrome). Everything behind
+  playing: sync (each file sent or received, each save, errors), the start's
+  own steps and timings ("starting: …", "started: the page ran …") and its
+  jobs, housekeeping, imports and the file pickers, conversions,
+  waveform and loudness scans, tidies, folder backups, saving held up and
+  locks waited on, big files through the desktop app, checks for a newer
+  page or app, feedback sent. `bgLog` tags the line with the open library;
+  `bgLogDevice` is for a line naming nothing in a library ("still
+  running", the start's timings, update checks, a request outside the
+  shared library given up). "— 37 Player opened (version) —" is written
+  there too, untagged, as the divider between sessions. "still running"
+  every 10 minutes on every device (a line of housekeeping,
+  `bgStillRunning`). Sync rounds with nothing new one after another share
   one line, counted ("checked: nothing new (version 1151), 40 times, the
   last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008), and so do failed
-  rounds in a row with the same words ("sync failed: token.php unreachable,
-  12 times, …", 2.9.020; both through `sharedLogCounted`); a new one starts
-  after anything else, other words, or 10 minutes without a count, and
-  the plain "still running" isn't written while it's being counted. Kept
-  between sessions, so after a crash it still shows what was happening
-  just before.
+  rounds in a row with the same words ("sync failed: token.php
+  unreachable, 12 times, …", 2.9.020; both through `bgLogCounted`); a new
+  one starts after anything else (in any window), other words, or 10
+  minutes without a count, and the plain "still running" isn't written
+  while it's being counted. Until 2.9.052 this was the sync log, per
+  library (`libScoped`) and only once joined, and the playback log held
+  the background lines; a library's old sync log is removed when it opens
+  (kr37: housekeeping, not a conversion), and the background log started
+  fresh.
 - **Getting a log off a device:** each log has **Copy all** and **Share…**
   (a dated .txt through the share sheet; **Save as a file** where
   `navigator.canShare({files})` says no). Both begin with a header in
@@ -271,7 +310,9 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   whether installed, address, library and its size, the shared library
   and its settings, storage, a short guide to the lines, and links to
   37player.com and NOTES.md, so a helper, or an AI someone asks, can read
-  it without the page. Lines oldest first. File names
+  it without the page. Lines oldest first, all of them; a line of another
+  library than the open one names it in brackets (`logExportLines`,
+  `logLibraryLabel`). File names
   `37player-<log>-<device>-<date>.txt` (`logFileName`). [1.x · 1.4.077]
 - **Each device's logs in the shared library:** at most every half hour
   (`LOGS_EVERY_MS`, a line of housekeeping since 2.9.051; after a sync
@@ -279,16 +320,22 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   puts its two logs there, replacing its last copy
   (`sharedSendLogs`): sync.php `op=log` (from sync.php 1.4.137) into
   `<library>/logs/`, pruned by cleanup after 90 days unsent; on Drive a
-  "logs" folder, made the first time. Named
-  `<device>-<hash>-play.txt` / `-sync.txt` (`logFileStem`: the hash keeps
-  apart two devices whose names differ only in letters a file name can't
-  carry). Over 400 KB, the header and the newest lines go.
+  "logs" folder, made the first time. Only that library's lines and the
+  untagged ones go (`logExportText(kind, true)`): never another library's
+  names in its shared library (kr37, 11 Dec 2026). Named
+  `<device>-<hash>-play.txt` / `-background.txt` (`-sync.txt` from devices
+  before 2.9.052, not listed once that device has sent a background log;
+  `logFileStem`: the hash keeps apart two devices whose names differ only
+  in letters a file name can't carry). Over 400 KB, the header and the
+  newest lines go.
   [1.x · 1.4.136, "Other devices' logs"]
 
-### What the watches write into the playback log
+### What the watches write into the logs
 
 Each was added after a report that said too little. They only log, unless
-said otherwise.
+said otherwise. Which log each goes into is in "The logs", above: the page
+holding up, opening or closing in the playback log; the start, saving,
+locks, backups and files in the background log.
 
 - **The page's own errors** (2.7.024): `window` `error` (script errors, not
   files that didn't load, not another origin's "Script error.") and
@@ -388,7 +435,7 @@ said otherwise.
   files were chosen, or nothing chosen, with ", taken as cancelled: …"
   when no answer came after the window had focus again. Counts only,
   never file names. [2.6-2.7 · 2.7.039; 2.8 · 2.8.015]
-- **Why a recording isn't found on disk,** in the sync log
+- **Why a recording isn't found on disk,** in the background log
   (`FolderLibraryStore.whyMissing`): a count per reason and two examples
   of each. [2.8 · 2.8.010]
 - **Which track went through Web Audio, and why** ("(M4A, not an MP3)",
@@ -593,9 +640,14 @@ names:
   in the code, every history entry's Topics line). The page: names (no
   top-level name declared twice).
 - The record of slow presses: presslog.
-- The logs: logs (Copy all, Share…, the header), sharedlogs (each device's
-  logs in the shared library; Send feedback lists the others, none chosen),
-  pageerrorlog, importlog.
+- The logs: logs (Copy all, Share…, the header; the background log in
+  About), bglog (a device with no shared library: the background log, "still
+  running", About, Send feedback's two boxes; the tags, another library's
+  lines named or left out; the old sync log removed, a plain-text playback
+  log read; 1,000 lines), twolog (two windows keep each other's lines, in
+  both logs, in order; a counted line), sharedlogs (each device's logs in
+  the shared library, only that library's lines and the untagged ones; Send
+  feedback lists the others, none chosen), pageerrorlog, importlog.
 - Feedback: feedback (the real feedback.php under `php -S`, its mail
   caught: kept, mailed only to kr37, Reply-To, the list on the device, the
   rate limit; the "Thank you" dialog at its top).

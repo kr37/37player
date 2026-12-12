@@ -124,13 +124,13 @@ written at once, and a backup runs.
   (`buildBackupReadme`), `contents.csv` (every track, its playlists and its
   file, with a byte-order mark so spreadsheets read Tibetan or Greek:
   `buildBackupContentsCsv`), and 37-player.html (below).
-- **In the playback log** (2.9.014): a window's first run says it started
+- **In the background log** (2.9.014; the playback log until 2.9.052): a window's first run says it started
   and how it ended (files written, how long); a failure always; any run
   that wrote something or took over 5 s. One with nothing to do writes
-  nothing (testing.md, "What the watches write").
+  nothing (testing.md, "What the watches write into the logs").
 - **A track still in the library keeps its file** even when this browser
   has lost the audio (`backupFileFor`): only a track leaving the library
-  frees its file. The playback log says how many were kept.
+  frees its file. The background log says how many were kept.
   [1.x · 1.4.150]
 - **One folder, one copy of the app:** a folder whose `meta.json` names
   another copy (`ownerCopyId`) is never written over: the button says
@@ -155,7 +155,7 @@ written at once, and a backup runs.
   (above). It was "Stop automatic backups" until kr62 took that to mean
   "still to the folder, but by hand" and her next backup went to Downloads
   (9 Dec 2026).
-- **In the playback log:** stopping, a change of When to back up, and
+- **In the background log:** stopping, a change of When to back up, and
   taking back the library's own folder (2.9.030).
 - A folder in an older layout (meta.json at the top, or `app/index.html`)
   is rewritten into this one and the old pieces removed.
