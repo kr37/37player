@@ -35,8 +35,14 @@ when it finishes, and brings the rest up to date.
   4 hours long), 11 Dec; #63, 2.9.043–2.9.045, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing. **Not started:** fix 13's home 3, a conversation of
-  its own (kr37, 10 Dec).
+- **Open:** nothing.
+- **In progress:** "Cleanup 9t": the timing audit's fix 13, home 3 ("when
+  it's free": a notice board that wakes whoever waits for a dialog closing,
+  a sync round ending, playing starting or stopping), on `dev`. Touches
+  `closeModal`, the dialog queue, `sayPlaying`, `runSharedSync`, the
+  transfers' holds, screen-off syncing's start, conversions and the scans.
+  Listing where the code differs from the audit's table first; nothing
+  built yet (11 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
