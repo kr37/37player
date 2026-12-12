@@ -198,27 +198,17 @@ Agreed work. kr37 orders and numbers these.
   nothing on the device should change, OK can't be pressed unless a choice
   is changed (or Cancel). kr37 calls it a quirk he still sees (report
   2026-12-11-071535, the Pixel, 2.9.044).
-- **Copy to another library makes tracks no device can fill.** A track
-  copied without its recording ("Tracks copied without their audio, which
-  isn't on this device") keeps `hasArtwork` with no picture copied
-  (`copyToLibraryNow`, `trackForCopy` drops `artRev` and `audioFrom`). In
-  the target's shared library it's a new track from this device ("artwork
-  version 0", "recording from" this device), so the device tries to send
-  artwork it hasn't got every round (`sharedNoteArtNotHere`) and every
-  device waits for a recording only the source library's shared library
-  has. Seen in kr37's MacBook's device.json, 11 Dec: "sending 45 files"
-  every round in his Drive library, 39 recordings never arriving, the same
-  recordings missing from the source library on that device (a partial
-  device). Likely the answer to 2.8.020's question too. To decide: don't
-  copy a track whose recording isn't here, fetch it first, or mark it so
-  it isn't counted as this device's to send. [2.8 · 2.8.027; libraries.md]
-- "Tauri's slower route" (`desktopIpcSwitched`), "never seen in a log"
-  in desktop-app.md, was logged twice on kr37's MacBook, both times at
-  the instant of Update now (10 Dec 12:36, page 2.9.041→042; 11 Dec 9:32
-  PM, 2.9.053→054): most likely a read cut off by the reload, taken for a
-  failed request. Also at each Update now: "receiving stopped: Load
-  failed" and "sending stopped: Load failed". Neither should be logged
-  once the page is leaving. Found 11 Dec.
+- **Copy to another library makes tracks no device can fill:** a track
+  copied without its recording keeps `hasArtwork` with no picture
+  (`copyToLibraryNow`, `trackForCopy`), so in the target's shared library
+  this device tries to send artwork it hasn't got every round and all wait
+  for a recording only the source's shared library has. kr37's MacBook,
+  11 Dec ("sending 45 files", 39 never arriving). Likely 2.8.020's
+  question too. To decide: skip, fetch first, or not count it as ours to
+  send. [2.8 · 2.8.027]
+- At Update now, the reload's cut-off requests are logged as "Tauri's
+  slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
+  "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec.
 - tests/brake.js fails 13 checks (the brake's question never comes; "held"
   counts 19 tracks, not 25), on 2.9.051 as on 2.9.052. Found 11 Dec,
   "Cleanup 9r". To look at.
