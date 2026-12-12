@@ -24,26 +24,19 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #64, 2.9.046–2.9.050 ("Cleanup 9p": the timing audit's
-  fix 13, home 1, the start's jobs in one list in order of what matters,
-  each with its own wait, after the first press or 20 s counted from the
-  draw, and its questions in the dialog queue; the M4A repair removed;
-  Safari's copy of a big file 32 MB at a time, so an iPad can receive one;
-  a browser converts by itself up to 4 hours long on every device), 11
-  Dec. #63, 2.9.043–2.9.045 (the review put aside; Chrome no longer ends
-  the page after a join; an import's review without decoding), 11 Dec;
-  #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer clocks; Check
-  library's sample rates and stages), 10 Dec.
+- **Released:** #65, 2.9.051–2.9.054 ("Cleanup 9q": the timing audit's
+  fix 13, home 2, housekeeping: one call on one 5-minute timer; "Cleanup
+  9r": one background log per device, in Settings → About, the playback
+  log back to playing, lines tagged with their library, two windows
+  keeping each other's lines; About in a new order, links in amber; a
+  backup by hand in the background log), 11 Dec. #64, 2.9.046–2.9.050
+  ("Cleanup 9p": fix 13, home 1, the start's jobs in one list; Safari's
+  copy of a big file 32 MB at a time; a browser converts by itself up to
+  4 hours long), 11 Dec; #63, 2.9.043–2.9.045, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #65, 2.9.051–2.9.054 ("Cleanup 9q": the timing audit's fix
-  13, home 2, housekeeping: one call on one 5-minute timer, its table of
-  five lines; "Cleanup 9r": one background log per device, in Settings →
-  About, the playback log back to playing, lines tagged with their
-  library, two windows keeping each other's lines; About in a new order,
-  links in amber; a backup by hand in the background log), for kr37 to
-  try and merge. **Not started:** fix 13's home 3, a
-  conversation of its own (kr37, 10 Dec).
+- **Open:** nothing. **Not started:** fix 13's home 3, a conversation of
+  its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
