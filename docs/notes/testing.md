@@ -233,6 +233,7 @@ does off screen has to be tried on the phone, with the playback log.
 | 12 Nov 2026 | 2.2.029 | 110 | all pass |
 | 16 Nov 2026 | 2.5.027 | 131, and the engine's | 128; three were the tests' |
 | 27 Nov 2026 | 2.7.025 | all | all pass after two tests were updated |
+| 11 Dec 2026 | 2.9.054 | 228 (221 and the engine's 7) | 221; drive and reconcile were the tests' (fixed); brake, leaveunsent, missdel and clocklead fail on 2.9.051 too (TODO.md); bkmanual passes but isn't read |
 
 A full run took 15 minutes in October; it takes over an hour now. What the
 failures were each time is in the entries: setup.js still expecting a

@@ -188,6 +188,26 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
+  9r": "one of these days we'll need to investigate them"). The full run
+  of 11 Dec on 2.9.054: 221 of 228 pass. Each of these fails the same way
+  on 2.9.051, before that day's changes:
+  - brake.js: 13 checks (the brake's question never comes; "held" counts
+    19 tracks, not 25).
+  - leaveunsent.js: "B no longer lists Z or waits for it; X stays" (B
+    still lists Z).
+  - missdel.js: "Delete everywhere (C): it leaves Laptop too, and C still
+    holds everything".
+  - clocklead.js: no result (the clock is never held, so it fails reading
+    the samples, line 38), since 6 Dec at least; likely the session's
+    audio timing. [2.9 · 2.9.002]
+  - bkmanual.js passes but ends with "all passed", not "ALL OK", so
+    run-all.sh reports "no result".
+  - Not in that run's failures, but seen before: relink.js fails about 1
+    run in 3 (Dedication's recording not found after it's brought back;
+    2.9.037 too, 10 Dec, [2.9 · 2.9.038]); welcome.js's 3 daily-prompt
+    checks failed on main on 9 Dec and passed on 2.9.046 and in this run.
+
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
   library updating the dates on all files, and audio arriving for tracks
@@ -212,15 +232,6 @@ Agreed work. kr37 orders and numbers these.
 - The comment above `DEVICE_MIRROR_KEYS` says shells up to 2.9.2
   "refuse" the background log; they leave it out, and 2.9.3 keeps it. Fix
   with the next page change. Found 11 Dec.
-- tests/brake.js fails 13 checks (the brake's question never comes; "held"
-  counts 19 tracks, not 25), on 2.9.051 as on 2.9.052. Found 11 Dec,
-  "Cleanup 9r". To look at.
-- tests/bkmanual.js ends with "all passed", not "ALL OK", so run-all.sh
-  reports it as "no result" though it passes. Found 11 Dec.
-- tests/relink.js fails about 1 run in 3 (Dedication's recording not
-  found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
-- welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
-  It passed on 2.9.046 (11 Dec, "Cleanup 9p"), once: to see again.
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
@@ -232,11 +243,6 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
-- tests/clocklead.js gives no result in the full run of 6 Dec (after #50):
-  the clock is never held, so it fails reading the samples (line 38). The
-  same with page 2.8.011, so not #50; likely the session's audio timing.
-  choose.js, which failed alone on 5 Dec, passed in that run; relink
-  failed once there and passed alone. To look at. [2.9 · 2.9.002]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
