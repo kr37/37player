@@ -34,7 +34,7 @@ when it finishes, and brings the rest up to date.
   the page after a join; an import's review without decoding), 11 Dec;
   #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer clocks; Check
   library's sample rates and stages), 10 Dec.
-  `desktop` has shell 2.9.2 (7 Dec) of its own and `main` as of shell
+  `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
 - **Open:** #65, 2.9.051–2.9.054 ("Cleanup 9q": the timing audit's fix
   13, home 2, housekeeping: one call on one 5-minute timer, its table of
@@ -44,15 +44,13 @@ when it finishes, and brings the rest up to date.
   links in amber; a backup by hand in the background log), for kr37 to
   try and merge. **Not started:** fix 13's home 3, a
   conversation of its own (kr37, 10 Dec).
-- **In progress:** shell 2.9.3, on `desktop`: the shell keeps the
-  background log in device.json (Fixes and small changes), then a d build.
-  Touches only `desktop/src-tauri` (device.rs) and the notes; no page change.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
   offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
-  start watch's clocks count only time on screen).
+  start watch's clocks count only time on screen); 103d (app 2.9.3, page
+  2.9.054; 11 Dec: the background log kept in device.json).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -91,6 +89,12 @@ Agreed work. kr37 orders and numbers these.
   track names are in them (they are in the MacBook's own Send feedback,
   marked "[library name]"). Help 125's "If something goes wrong" says
   where the log is now. [2.9 · 2.9.052]
+- To try (app 2.9.3, build 103d, on the MacBook or the T470): Settings →
+  About says app 2.9.3. After a minute or so of use, the app's device.json
+  (on a Mac `~/Library/Application Support/com.player37.app/device.json`,
+  on Linux `~/.local/share/com.player37.app/device.json`) has a
+  "37player.backgroundLog" line beside "37player.playLog". Nothing else
+  should look different. [shell.md on `desktop`, "Shell 2.9.3"]
 - To try (2.9.053–2.9.054): Settings → About in the new order, its two
   buttons like Library's Rename; the site link (and Help's links) in
   amber, readable in dark mode. In Safari, the top bar's backup: the
@@ -194,11 +198,6 @@ Agreed work. kr37 orders and numbers these.
   nothing on the device should change, OK can't be pressed unless a choice
   is changed (or Cancel). kr37 calls it a quirk he still sees (report
   2026-12-11-071535, the Pixel, 2.9.044).
-- The desktop app's shell (2.9.2 and before) refuses `37player.backgroundLog`
-  as a device key, so the background log isn't kept through a wiped
-  webview as the playback log is: add it to the shell's device keys
-  (`desktop` branch, device.json). The page already sends it. Found 11 Dec.
-  [2.9 · 2.9.052; desktop-app.md]
 - tests/brake.js fails 13 checks (the brake's question never comes; "held"
   counts 19 tracks, not 25), on 2.9.051 as on 2.9.052. Found 11 Dec,
   "Cleanup 9r". To look at.
