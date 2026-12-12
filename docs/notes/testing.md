@@ -283,7 +283,7 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   playing: sync (each file sent or received, each save, errors), the start's
   own steps and timings ("starting: …", "started: the page ran …") and its
   jobs, housekeeping, imports and the file pickers, conversions,
-  waveform and loudness scans, tidies, folder backups, saving held up and
+  waveform and loudness scans, tidies, folder backups and backups by hand, saving held up and
   locks waited on, big files through the desktop app, checks for a newer
   page or app, feedback sent. `bgLog` tags the line with the open library;
   `bgLogDevice` is for a line naming nothing in a library ("still

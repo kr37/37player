@@ -157,6 +157,12 @@ written at once, and a backup runs.
   (9 Dec 2026).
 - **In the background log:** stopping, a change of When to back up, and
   taking back the library's own folder (2.9.030).
+- **A backup by hand** (`downloadManualBackup`, 2.9.054; report
+  2026-12-12-033148-6c5057) is in the background log too: "backup by hand:
+  making a full backup of N tracks (size), <file name>", saved at once
+  before the file is made (a big zip on an iPad takes minutes), then
+  "handed to the browser to save", "failed: …" or "not made", with how long
+  it took.
 - A folder in an older layout (meta.json at the top, or `app/index.html`)
   is rewritten into this one and the old pieces removed.
 

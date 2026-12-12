@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.053">
+<meta name="app-version" content="2.9.054">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -45558,9 +45558,9 @@ function aboutSectionInto(body, withFeedback){
     <p class="settings-note" id="aboutConverter"></p>
     <p class="settings-note" id="aboutChannel" hidden></p>
     <p><a id="aboutSite" href="https://37player.com/" target="_blank" rel="noopener">37player.com</a></p>
-    <!-- The two buttons between lines, after what they concern (kr37, 11 Dec 2026, 2.9.053). -->
-    <div class="settings-row" style="border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:12px 0; margin:16px 0;"><button class="btn ghost" id="checkUpdates" type="button">${t("checkUpdatesBtn")}</button>${withFeedback && feedbackAvailable() ? `<button class="btn ghost" id="aboutFeedback" type="button">${escapeHtmlText(t("fbBtn"))}</button>` : ""}</div>
-    ${withFeedback ? `<details class="settings-log" style="margin-top:4px;"><summary>${escapeHtmlText(t("bgLogLabel"))}</summary>
+    <!-- The two buttons after what they concern, as Settings → Library's Rename looks (kr37, 11 Dec 2026, 2.9.053). -->
+    <div class="settings-row" style="gap:10px; flex-wrap:wrap; margin:16px 0;"><button class="btn" id="checkUpdates" type="button">${t("checkUpdatesBtn")}</button>${withFeedback && feedbackAvailable() ? `<button class="btn" id="aboutFeedback" type="button">${escapeHtmlText(t("fbBtn"))}</button>` : ""}</div>
+    ${withFeedback ? `<details class="settings-log" style="margin-top:12px;"><summary>${escapeHtmlText(t("bgLogLabel"))}</summary>
       <div class="settings-log-body"><p class="settings-note" style="margin:0;">${escapeHtmlText(t("bgLogNote"))}</p>${logActionsHtml("background")}
       <pre id="bgLog" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre></div></details>` : "" /* the background log: here only (kr37, 11 Dec 2026: under Shared library it was two folds and a scroll away) */}`;
   aboutShowSite(body);
@@ -47450,7 +47450,18 @@ async function downloadManualBackup(){
     ? `lib-native-backup-full-${backupNamePart()}${backupTimeStamp(baseAt)}.37p`
     : `lib-native-backup-changes-${backupNamePart()}${backupTimeStamp(Date.now())}-since-${backupTimeStamp(baseAt)}.37p`;
   const fp = libraryFingerprint();
-  const ok = await exportScope({type:"library"}, "backup", {fileName, iosHandOver: env.ios, buildEntries: (isCancelled)=> buildManualBackupEntries(kind, plan, baseId, baseAt, isCancelled)});
+  // In the background log, like a folder backup (2.9.054; report
+  // 2026-12-12-033148-6c5057: two backups by hand from Safari's top bar left
+  // no line). Said, and saved, before the file is made: a big zip on an iPad
+  // can take minutes, and the page can end meanwhile.
+  const t0 = Date.now(), size = kind === "full" ? plan.full : plan.changes;
+  bgLog("backup by hand: making a " + (kind === "full" ? "full backup" : "changes backup") + " of " + root.library.length + " track" + (root.library.length === 1 ? "" : "s") + " (" + fmtBytes(size) + "), " + fileName);
+  playLogFlush();
+  let ok = false, failed = null;
+  try{ ok = await exportScope({type:"library"}, "backup", {fileName, iosHandOver: env.ios, buildEntries: (isCancelled)=> buildManualBackupEntries(kind, plan, baseId, baseAt, isCancelled)}); }
+  catch(err){ failed = err; }
+  bgLog("backup by hand: " + (ok ? "handed to the browser to save" : failed ? "failed: " + errText(failed) : "not made (cancelled, or it couldn't be made)") + " after " + ((Date.now() - t0) / 1000).toFixed(1) + " s");
+  if(failed) throw failed;
   if(ok){
     if(kind==="full") backupInfo.manualBase = {id: baseId, at: baseAt, audio: plan.audioSizes, audioRevs: plan.audioRevs, artwork: plan.artSizes, fileName, size: plan.full};
     backupInfo.lastFingerprint = fp;
@@ -52612,7 +52623,7 @@ const LOG_KINDS = {
       "starting: … / started: the page ran …: the start waiting on storage or the library's folder, and its timings.",
       "after the start: …: the start's jobs, begun after the first press or 20 s; housekeeping: …: the periodic work, a line only when one failed or ran long.",
       "import: … / converting … / waveform and loudness … took N s: files coming in and being analyzed.",
-      "backup: …: automatic backups to a folder (Chrome, Edge).",
+      "backup: …: automatic backups to a folder (Chrome, Edge, the desktop app); backup by hand: …: a backup file made with the backup button, and whether it was handed to the browser to save.",
       "saving has taken N s / waiting N s for the lock …: saving held up, and what it waited on.",
       "read whole into the page / written through the app: a big file passed between the page and the desktop app.",
       "[N MB] at the end of a line: memory the page was using (Chrome only).",

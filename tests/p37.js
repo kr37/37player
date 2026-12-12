@@ -36,6 +36,9 @@ async function open(b){
   ok(/^lib-native-backup-full-.*\.37p$/.test(name || ''), 'a backup downloads as .37p: ' + name);
   const bytes = fs.readFileSync(path.join(A.dl, name));
   ok(bytes[0] === 0x50 && bytes[1] === 0x4B, 'and is a zip inside');
+  // In the background log (2.9.054; report 2026-12-12-033148-6c5057).
+  let bl = []; for(let i=0; i<20; i++){ bl = (await A.evaluate(()=> window.__bglog())).filter(l=> /backup by hand: /.test(l)); if(bl.length >= 2) break; await sleep(250); }
+  ok(bl.length >= 2 && /backup by hand: making a full backup of 1 track \(.+\), lib-native-backup-full-.*\.37p/.test(bl[bl.length - 2]) && /backup by hand: handed to the browser to save after [\d.]+ s/.test(bl[bl.length - 1]), 'the background log says it was made and handed over (' + bl.slice(-2).join(' | ') + ')');
   // Picked in Import / Export, in a fresh browser
   const B = await open(b);
   ok(await B.evaluate(()=> /\.37p/.test(document.getElementById('importFile').accept)), 'the import picker takes .37p (on a computer)');

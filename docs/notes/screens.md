@@ -350,8 +350,9 @@ A change here can reach these; read the other file's part first.
   11 Dec 2026): the page's version, where it runs from (the desktop app's
   version), the converter's (`aboutConverterLine`), a d build's note that
   it's a test build (`aboutTestBuild`), the site of its own channel
-  (`aboutShowSite`), then Check for updates and Send feedback between two
-  lines (`var(--line)`).
+  (`aboutShowSite`), then Check for updates and Send feedback as plain
+  `.btn`s, like Settings → Library's Rename (2.9.054; 2.9.053 had them
+  between two lines, not what kr37 meant).
   In Settings only, the background log, folded (kr37, 11 Dec 2026: under
   Shared library it was "multiple steps, opening two dropdowns, and then
   needing to scroll"; testing.md, "The logs").
