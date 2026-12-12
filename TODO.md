@@ -67,6 +67,38 @@ Agreed work. kr37 orders and numbers these.
   [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
   timing audit, done again"]
 
+- **One background log per device** (kr37, 11 Dec, "Cleanup 9q": "the
+  sync log should have a new name, like background log, and that we
+  should keep it on all devices whether they have a shared library or
+  not ... one device log rather than a per-library log"; agreed the same
+  evening, "let's go ahead and build this"). Today the sync log is per
+  library (`SHARED_LOG_KEY`, `libScoped`) and exists only once joined; the
+  playback log (`PLAY_LOG_KEY`) is per device and has become the
+  catch-all for background work (the start's list, housekeeping's errors,
+  backups, the leftovers tidy). Agreed:
+  1. The sync log becomes the **background log**, one per device, kept
+     whether or not a library is joined: sync, housekeeping, the start's
+     list, conversions, scans, tidies, backups. "still running" every 10
+     minutes there on every device (`sharedStillRunning` becomes the
+     device's heartbeat).
+  2. The **playback log** goes back to playing, plus the page opening,
+     closing and freezing.
+  3. Lines that concern a library are **tagged with it**. A device sends
+     a shared library only its playback log, that library's lines and
+     the untagged ones (`sharedSendLogs`): never another library's (a
+     personal library's names in a Center's shared library), never
+     repeated. Send feedback carries the whole log.
+  4. **Two windows** mustn't wipe out each other's lines (the playback
+     log's bug below, "Two windows of 37 Player each keep their own copy"):
+     fixed with it, since every window writes the device log.
+  5. About 1,000 lines (300 today); quiet and failed rounds keep sharing a
+     counted line. A library's old sync log is removed when it opens
+     (housekeeping, not a conversion); the new log starts fresh.
+  Touches: Settings' log display (`shLog`), Send feedback's list
+  (`LOG_KINDS`, `logExportText`, `sharedOtherLogs`'s file names), the
+  glossaries, Help's mentions of the sync log, all nine languages,
+  testing.md and sync.md. [this entry; testing.md, "The sync log"]
+
 ## For kr37: to do, to try, to decide
 
 - To try (2.9.051, test.37player.com and the d app's page; housekeeping):
@@ -172,7 +204,7 @@ Agreed work. kr37 orders and numbers these.
   It passed on 2.9.046 (11 Dec, "Cleanup 9p"), once: to see again.
 - Two windows of 37 Player each keep their own copy of the playback log
   and write the whole of it (`playLog`), so one window's lines can wipe
-  out another's. Found 8 Dec. [2.9 · 2.9.014]
+  out another's. Found 8 Dec. To fix with the background log (Next). [2.9 · 2.9.014]
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
