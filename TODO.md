@@ -40,6 +40,11 @@ when it finishes, and brings the rest up to date.
   2, housekeeping: one call on one 5-minute timer, its table of five
   lines), for kr37 to try and merge. **Not started:** fix 13's home 3, a
   conversation of its own (kr37, 10 Dec).
+- **In progress:** "Cleanup 9r", on `dev` (after #65's 2.9.051): one
+  background log per device (Next). Touches the playback and sync logs
+  (`playLog`, `sharedLog` and every line written to them), Settings' logs,
+  Send feedback, the logs sent to a shared library, Help and the nine
+  languages.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
