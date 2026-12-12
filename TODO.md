@@ -209,6 +209,9 @@ Agreed work. kr37 orders and numbers these.
 - At Update now, the reload's cut-off requests are logged as "Tauri's
   slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
   "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec.
+- The comment above `DEVICE_MIRROR_KEYS` says shells up to 2.9.2
+  "refuse" the background log; they leave it out, and 2.9.3 keeps it. Fix
+  with the next page change. Found 11 Dec.
 - tests/brake.js fails 13 checks (the brake's question never comes; "held"
   counts 19 tracks, not 25), on 2.9.051 as on 2.9.052. Found 11 Dec,
   "Cleanup 9r". To look at.
