@@ -33,7 +33,7 @@ when it finishes, and brings the rest up to date.
   Dec. #63, 2.9.043–2.9.045 (the review put aside; Chrome no longer ends
   the page after a join; an import's review without decoding), 11 Dec;
   #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer clocks; Check
-  library's sample rates and stages), 10 Dec. `dev` level with `main`.
+  library's sample rates and stages), 10 Dec.
   `desktop` has shell 2.9.2 (7 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
 - **Open:** #65, 2.9.051 ("Cleanup 9q": the timing audit's fix 13, home
