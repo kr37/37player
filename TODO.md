@@ -36,12 +36,12 @@ when it finishes, and brings the rest up to date.
   library's sample rates and stages), 10 Dec.
   `desktop` has shell 2.9.2 (7 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #65, 2.9.051–2.9.052 ("Cleanup 9q": the timing audit's fix
+- **Open:** #65, 2.9.051–2.9.053 ("Cleanup 9q": the timing audit's fix
   13, home 2, housekeeping: one call on one 5-minute timer, its table of
   five lines; "Cleanup 9r": one background log per device, in Settings →
   About, the playback log back to playing, lines tagged with their
-  library, two windows keeping each other's lines), for kr37 to try and
-  merge. **Not started:** fix 13's home 3, a
+  library, two windows keeping each other's lines; About in a new order,
+  links in amber), for kr37 to try and merge. **Not started:** fix 13's home 3, a
   conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
@@ -77,8 +77,10 @@ Agreed work. kr37 orders and numbers these.
   on every device, with a shared library or not; Settings → Shared library
   → More no longer has a log. Leave 37 Player open half an hour on a
   device with no shared library: "still running" every 10 minutes there.
-  Import something, let a backup run: their lines are in the background
-  log, not the playback log, which now holds playing and the page opening,
+  Import something, and on a computer's Chrome or Edge or the app let a
+  folder backup run (a backup by hand writes no line, report
+  2026-12-12-033148-6c5057): their lines are in the background log, not
+  the playback log, which now holds playing and the page opening,
   closing and freezing. Open 37 Player in two windows (or a tab and the
   installed app) and use both a while, then Send feedback: both windows'
   lines are in each log. On the MacBook, with a personal library and a
@@ -87,6 +89,9 @@ Agreed work. kr37 orders and numbers these.
   track names are in them (they are in the MacBook's own Send feedback,
   marked "[library name]"). Help 125's "If something goes wrong" says
   where the log is now. [2.9 · 2.9.052]
+- To try (2.9.053): Settings → About in the new order, the two buttons
+  between lines; the site link (and Help's links) in amber, readable in
+  dark mode. [2.9 · 2.9.053]
 
 - To try (2.9.051, test.37player.com and the d app's page; housekeeping):
   nothing should look different. In a shared library, leave 37 Player open

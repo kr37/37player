@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.052">
+<meta name="app-version" content="2.9.053">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1093,6 +1093,11 @@
   .zero-row{ display:flex; align-items:center; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); }
   .zero-name{ font-weight:600; overflow-wrap:anywhere; }
   .zero-used{ font-size:13.5px; margin-top:2px; }
+  /* Links in the theme's amber, as .zero-used and .dropzone had (2.9.053: the
+     browser's own blue was hard to read in dark mode; kr37, About's site link).
+     A bare element selector, the lowest weight there is, so a link with a
+     class of its own (.btn, .settings-link, .heads-up-quick) keeps its colour. */
+  a{ color:var(--amber); }
   .zero-used a{ color:var(--amber); }
   .settings-table td:last-child{ font-variant-numeric:tabular-nums; font-weight:600; }
   .ie-row{ padding:10px 0; border-bottom:1px solid var(--line); }
@@ -45551,10 +45556,11 @@ function aboutSectionInto(body, withFeedback){
     <p class="settings-note" id="aboutVersion"></p>
     <p id="aboutRunning"></p>
     <p class="settings-note" id="aboutConverter"></p>
-    <div class="settings-row"><button class="btn ghost" id="checkUpdates" type="button">${t("checkUpdatesBtn")}</button>${withFeedback && feedbackAvailable() ? `<button class="btn ghost" id="aboutFeedback" type="button">${escapeHtmlText(t("fbBtn"))}</button>` : ""}</div>
     <p class="settings-note" id="aboutChannel" hidden></p>
     <p><a id="aboutSite" href="https://37player.com/" target="_blank" rel="noopener">37player.com</a></p>
-    ${withFeedback ? `<details class="settings-log" style="margin-top:18px;"><summary>${escapeHtmlText(t("bgLogLabel"))}</summary>
+    <!-- The two buttons between lines, after what they concern (kr37, 11 Dec 2026, 2.9.053). -->
+    <div class="settings-row" style="border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:12px 0; margin:16px 0;"><button class="btn ghost" id="checkUpdates" type="button">${t("checkUpdatesBtn")}</button>${withFeedback && feedbackAvailable() ? `<button class="btn ghost" id="aboutFeedback" type="button">${escapeHtmlText(t("fbBtn"))}</button>` : ""}</div>
+    ${withFeedback ? `<details class="settings-log" style="margin-top:4px;"><summary>${escapeHtmlText(t("bgLogLabel"))}</summary>
       <div class="settings-log-body"><p class="settings-note" style="margin:0;">${escapeHtmlText(t("bgLogNote"))}</p>${logActionsHtml("background")}
       <pre id="bgLog" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre></div></details>` : "" /* the background log: here only (kr37, 11 Dec 2026: under Shared library it was two folds and a scroll away) */}`;
   aboutShowSite(body);

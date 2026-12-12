@@ -157,7 +157,9 @@ A change here can reach these; read the other file's part first.
 
 - **Green** is what's playing now (the row, its playlist's name in the
   trees, the bars icon `ICON_PLAYING`). **Amber** is what's selected, and
-  the Jump to target. **Brown** (`--active-bg`) is the chosen option in a
+  the Jump to target, and links (`a`, the bare element so a link with a
+  class of its own keeps that; 2.9.053: the browser's blue was hard to read
+  in dark mode). **Brown** (`--active-bg`) is the chosen option in a
   toolbar or segmented group, the page tabs (`.mode-tabs`, also History's
   and Library's Browse | Table) and Play: a rounded square with a white
   triangle, everywhere (Playing, Edit Playlists' preview, the overlay, the
@@ -344,14 +346,16 @@ A change here can reach these; read the other file's part first.
   lock-screen switch, work during playback and loudness change in the
   table (the display ones by working the menu's own controls); the rest
   link to their page (`goToSettingsSection`). [1.x · 1.4.031]
-- **About** (`aboutSectionInto`, shared with Help's): the page's version,
-  the desktop app's, the converter's (`aboutConverterLine`), where it runs
-  from, Check for updates, and the site of its own channel
-  (`aboutShowSite`; a d build says it's a test build, `aboutTestBuild`).
+- **About** (`aboutSectionInto`, shared with Help's), in this order (kr37,
+  11 Dec 2026): the page's version, where it runs from (the desktop app's
+  version), the converter's (`aboutConverterLine`), a d build's note that
+  it's a test build (`aboutTestBuild`), the site of its own channel
+  (`aboutShowSite`), then Check for updates and Send feedback between two
+  lines (`var(--line)`).
   In Settings only, the background log, folded (kr37, 11 Dec 2026: under
   Shared library it was "multiple steps, opening two dropdowns, and then
   needing to scroll"; testing.md, "The logs").
-  [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049; 2.9 · 2.9.052]
+  [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049; 2.9 · 2.9.052, 2.9.053]
 
 ### Help
 
