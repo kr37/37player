@@ -60,9 +60,9 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's home 1,
-  11 Dec (2.9.046–2.9.048; its "Built so far"). **Still to build:** 13's homes 2
-  (housekeeping) and 3 ("when it's free"), with `tests/timing/run.sh`
+  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's homes 1
+  and 2, 11 Dec (2.9.046–2.9.048, 2.9.051; its "Built so far"). **Still to
+  build:** 13's home 3 ("when it's free"), with `tests/timing/run.sh`
   before and after. The redraws came first (desktop/PLAN-redraws.md). What moves
   into each of 13's three homes, and kr37's four answers of 10 Dec, are
   in the report ("Fix 13: what moves into each home").
@@ -70,6 +70,16 @@ Agreed work. kr37 orders and numbers these.
   timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
+
+- To try (2.9.051, test.37player.com and the d app's page; housekeeping):
+  nothing should look different. In a shared library, leave 37 Player open
+  over half an hour, then Send feedback: the sync log still has "still
+  running" about every 10 minutes (when it isn't counting quiet rounds),
+  and another device's Send feedback lists this one's logs, sent within
+  the half hour though no round needed to end. Play something for over an
+  hour: no "housekeeping: …" line in the playback log meanwhile (Undo's
+  and the files' tidies wait until playing stops; a line there would mean
+  one failed or ran long). [2.9 · 2.9.051]
 
 - To try on Heruka's iPad (iPadOS 16.6; kr37 will): converting a long
   recording, 3–4 hours, from Library cleanup, since 2.9.050 lets every
@@ -410,9 +420,6 @@ section above, or deletes it.
   track, or hold it back? Leaning to send (kr37: "if it can handle the
   WAV, why wouldn't it send some version of that audio track up?"), and
   with the "Bigger option" (Big features) a computer converts it.
-- `tests/timing/run.sh` wasn't run again after 2.9.047–2.9.050 (the
-  start's list reordered, its waits, its 20 s from the draw); the run
-  measures from 30 s after a start, so little should show. Ask first.
 
 ### Cleanup 9m (10 Dec 2026)
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.050">
+<meta name="app-version" content="2.9.051">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2784,6 +2784,13 @@ function desktopTidyLeftovers(){
     desktopInvoke("fs_tidy_leftovers", {root: desktopRootOf(LIBRARY_ID)}).then(r=>{ if(r && r.files) playLog("tidied " + r.files + " leftover piece" + (r.files === 1 ? "" : "s") + " of writes cut short (" + fmtBytes(r.bytes || 0) + ")"); }).catch(err=> console.warn("Tidying leftovers:", err));
   }catch(err){}
 }
+// Housekeeping's 6-hourly line (housekeepingTable): the window's own
+// library tidied again, once the start's list has tidied it the first time.
+async function filesTidyAgain(){
+  if(!libStore.tidied || libStore.tidyAtStart || typeof libStore.tidy !== "function") return;
+  await libStore.tidy();
+  desktopTidyLeftovers();
+}
 const OWN_FILES_FOLDER = "37 Player's own files";
 // One part of a recording's path (an artist, an album, a file name): what
 // Windows and the Mac refuse becomes "-" (as in the portable export,
@@ -2869,9 +2876,9 @@ class FolderLibraryStore {
         // Run once by the start's list (startJobsList), not 20 s after
         // opening on a timer of its own (2.9.046).
         this.tidyAtStart = ()=>{ this.tidyAtStart = null; return this.tidy().then(()=> this.renameRecordings()).then(()=>{ if(this === libStore){ desktopTidyLeftovers(); return syncPlaylistFiles(); } }); };
-        // And every few hours while it stays open: a window open for days
-        // otherwise kept every file on the waiting list (2.2.033).
-        const again = setInterval(()=>{ if(this !== libStore){ clearInterval(again); return; } this.tidy().catch(err=> console.warn("Tidying the library's files:", err)); desktopTidyLeftovers(); }, FILES_TIDY_EVERY_MS);
+        // And every few hours while it stays open (a window open for days
+        // otherwise kept every file on the waiting list, 2.2.033): a line
+        // of housekeeping (filesTidyAgain, 2.9.051), not a timer of its own.
       }
     }
     return this.dir;
@@ -26421,9 +26428,11 @@ async function undoInit(){
   undoLoaded = true;
   if(undoPrune()) undoPersist();
   undoTrashPurge();
-  setInterval(()=>{ if(undoPrune()){ undoPersist(); updateUndoButtons(); } undoTrashPurge(); }, 3600 * 1000);
+  // Again every hour: a line of housekeeping (undoHourly, 2.9.051).
   updateUndoButtons();
 }
+// Housekeeping's hourly line (housekeepingTable): steps and kept files past their 36 hours.
+async function undoHourly(){ if(undoPrune()){ undoPersist(); updateUndoButtons(); } await undoTrashPurge(); }
 function undoPersist(){
   clearTimeout(undoSaveTimer);
   undoSaveTimer = setTimeout(()=>{ idbPut("state", {key: "undo", value: {undo: undoStack, redo: redoStack}}).catch(()=>{}); }, 400);
@@ -48168,7 +48177,10 @@ document.getElementById("btnBackup").addEventListener("click", ()=>{
   }
   performUserBackup();
 });
-setInterval(updateBackupIndicator, 60*1000); // a sync that stops finishing shows after days
+// What changes on the button with time alone (a sync not finishing for 3
+// days, syncStuck; a trial's quiet days ending, trialQuiet) is looked at
+// hourly by housekeeping (2.9.051; every minute before, kr37, 10 Dec:
+// "yes"); everything else that changes it calls it.
 
 // ---- The first run (1.4.092) ----
 // People trying 37 Player were put off by questions about libraries,
@@ -52554,9 +52566,9 @@ async function logExportText(kind){
   ];
   return head.join("\n") + "\n" + k.lines().join("\n") + "\n";
 }
-/* Devices' logs in the shared library (1.4.137, row 15). After a sync
-   round, at most every half hour, this device sends its playback and sync
-   logs there (sync.php op=log, or a "logs" folder on Drive), replacing its
+/* Devices' logs in the shared library (1.4.137, row 15). At most every
+   half hour, a line of housekeeping (2.9.051; until then after a sync
+   round), this device sends its playback and sync logs there (sync.php op=log, or a "logs" folder on Drive), replacing its
    last copy, so a problem on the iPad can be read from the laptop: Send
    feedback lists the other devices' logs, none chosen until asked. Named by the
    device, "<device>-<hash>-<kind>.txt" (the hash keeps two devices whose
@@ -52568,12 +52580,17 @@ function logFileStem(){
   const ascii = dev.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 40) || "device";
   return ascii + "-" + hashString(dev).slice(0, 6);
 }
+// When they last went: in localStorage, so a reload doesn't send them again.
+function sharedLogsSentAt(){ try{ return +localStorage.getItem(libScoped(LOGS_SENT_KEY)) || 0; }catch(err){ return 0; } }
 async function sharedSendLogs(force){
   const cfg = sharedConfig();
   if(!sharedLogsSupported(cfg)) return;
+  // Not where no sync round would run (runSharedSync): a newer window does
+  // the syncing; a copy not yet named would replace the logs of the device
+  // it was copied from, which have the same name; syncing stopped here.
+  if(newerVersionElsewhere || sharedDeviceUnconfirmed() || sharedHalted) return;
   const key = libScoped(LOGS_SENT_KEY);
-  let last = 0; try{ last = +localStorage.getItem(key) || 0; }catch(err){}
-  if(!force && Date.now() - last < LOGS_EVERY_MS) return;
+  if(!force && Date.now() - sharedLogsSentAt() < LOGS_EVERY_MS) return;
   // Not in the first two minutes after opening: joining and catching up
   // come first, and a log from a moment ago says little (it also kept a
   // test's page from ever settling just after a library switch).
@@ -54145,7 +54162,6 @@ async function runSharedSync(opts){
   try{
     if(navigator.locks) await navigator.locks.request(libScoped("37player-sharedsync"), {ifAvailable: true}, async lock=>{ if(lock) await lockHeld(libScoped("37player-sharedsync"), "a sync round", work); });
     else await work();
-    if(!opts.givenUp) sharedSendLogs().catch(()=>{}); // at most every half hour (see sharedSendLogs)
   } finally {
     clearInterval(round.watch);
     if(sharedRound === round) sharedRound = null;
@@ -56223,6 +56239,13 @@ async function askSharedDeviceCopy(){
     runSharedSync({force: true});
   } finally { sharedDeviceAsking = false; }
 }
+// "still running" in the sync log, every 10 minutes (housekeepingTable),
+// with the transfer under way; not while quiet or failed rounds are being
+// counted on one line, which says it.
+function sharedStillRunning(){
+  if(!sharedSyncInited || !sharedConfig() || (sharedQuietCounting() && !sharedStatus.transfer)) return;
+  sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : ""));
+}
 // Once per page: later calls (joining from setup, rejoining) only sync soon.
 let sharedSyncInited = false;
 function sharedSyncInit(){
@@ -56234,8 +56257,8 @@ function sharedSyncInit(){
   if(!Array.isArray(c0.installs) || !c0.installs.length){ c0.installs = [installId()]; saveState(); }
   else if(sharedDeviceUnconfirmed()){ sharedLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); askSharedDeviceCopy(); }
   sharedNoteDownloadCrash();
-  // A line every 10 minutes, so a gap shows when the app stopped.
-  setInterval(()=>{ if(sharedConfig() && !(sharedQuietCounting() && !sharedStatus.transfer)) sharedLog("still running" + (sharedStatus.transfer ? ", " + sharedStatus.transfer.kind + " " + sharedStatus.transfer.done + "/" + sharedStatus.transfer.total : "")); }, 10 * 60 * 1000);
+  // A line every 10 minutes, so a gap shows when the app stopped: a line
+  // of housekeeping (sharedStillRunning, 2.9.051).
   sharedLoadBase().then(b=>{ if(b){ sharedStatus.version = b.version; } });
   sharedLoadCovered().then(updateBackupIndicator);
   sharedSetStatus({libraryName: sharedConfig().libraryName || ""});
@@ -59877,6 +59900,84 @@ function startQuestions(){
   whenNoModal(()=> offerRemoveBrowserCopy().catch(err=> console.warn(err)));
 }
 
+/* ---- Housekeeping: one home for periodic work (2.9.051; the timing audit's fix 13, home 2) ----
+   desktop/AUDIT-timing.md, "Fix 13: what moves into each home" (agreed by
+   kr37, 10 Dec 2026), and his rule of 31 Oct: no jobs scattered through the
+   code, one housekeeping call. Work that really is periodic and slow used to
+   be five timers of its own, set in four places. Now it's one call,
+   housekeeping(), on one timer (HOUSEKEEPING_EVERY_MS), and one table
+   (housekeepingTable): each line's name, how often, when it last ran. A
+   turn runs the lines that are due, one at a time. A heavy line never runs
+   while anything plays, in any window (anyWindowPlaying: Playing, the
+   previews, a silence), or while something is pressed or a press is taking
+   effect (pressHeld, pressTiming): it waits for the next turn. A light line
+   (a line in a log, a label, two small requests) runs whenever it's due.
+   A line's error goes into the playback log with its name; one that runs
+   past its wait is logged and the turn goes on, and it isn't started again
+   while it runs, so nothing waits forever and nothing piles up.
+   Not here, on purpose: the keeper's note (noteBackupKept, set off by a
+   backup written; on a clock it would claim backups that didn't run), the
+   spare copy after a save, the glow's end (it stops itself). Drive's tidy
+   and the shares' clean-up become lines here when they're built. A start
+   whose library didn't load has no housekeeping (kr37, 11 Dec): nothing
+   tidies a library that couldn't be read. */
+const HOUSEKEEPING_EVERY_MS = window.__housekeepingMs || 5 * 60 * 1000;
+// A line is due this much early, so a turn a moment early doesn't put it off by a whole turn.
+const HOUSEKEEPING_SLACK_MS = 5000;
+// last: Date.now() when it last ran (from when housekeeping began);
+// lastAt, where given, reads it from where it's kept instead.
+const housekeepingTable = [
+  {name: "Undo's old steps and kept files", every: 60 * 60 * 1000, heavy: true, wait: 60000, run: ()=> undoHourly()},
+  {name: "the library's files tidied", every: FILES_TIDY_EVERY_MS, heavy: true, wait: 180000, run: ()=> filesTidyAgain()},
+  // Also while playing (two small requests), as after a round before; when
+  // they last went stays in localStorage, so a reload doesn't send them again.
+  {name: "the logs sent to the shared library", every: LOGS_EVERY_MS, wait: 60000, lastAt: ()=> sharedLogsSentAt(), run: ()=> sharedSendLogs()},
+  {name: "\"still running\" in the sync log", every: 10 * 60 * 1000, wait: 10000, run: ()=> sharedStillRunning()},
+  // Hourly, not every minute (kr37, 10 Dec): what changes there with time alone takes days.
+  {name: "the backup button's label", every: 60 * 60 * 1000, wait: 10000, run: ()=> updateBackupIndicator()},
+];
+let housekeepingTimer = null, housekeepingBusy = false;
+const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests
+function housekeepingLastAt(line){ return line.lastAt ? line.lastAt() : line.last; }
+function housekeepingDue(line, now){ return !line.running && now - housekeepingLastAt(line) >= line.every - HOUSEKEEPING_SLACK_MS; }
+function housekeepingHeld(){ return anyWindowPlaying() || pressHeld() || !!pressTiming; }
+async function housekeepingLine(line){
+  line.running = true;
+  const at = Date.now();
+  let p;
+  try{ p = Promise.resolve(line.run()); }catch(err){ p = Promise.reject(err); }
+  const ended = p.then(()=> "done", err=>{ playLog("housekeeping: " + line.name + " failed: " + errText(err)); return "failed"; })
+    .then(how=>{ line.running = false; return how; });
+  let longTimer = null;
+  const how = await Promise.race([ended, new Promise(r=>{ longTimer = setTimeout(()=> r("long"), window.__housekeepingWaitMs || line.wait); })]);
+  clearTimeout(longTimer);
+  if(how === "long"){
+    playLog("housekeeping: " + line.name + " still going after " + Math.round((window.__housekeepingWaitMs || line.wait) / 1000) + " s; the rest go on");
+    ended.then(h=>{ if(h === "done") playLog("housekeeping: " + line.name + " done, after " + Math.round((Date.now() - at) / 1000) + " s"); });
+  }
+  housekeepingRan.push([line.name, at, how]);
+  if(housekeepingRan.length > 50) housekeepingRan.shift();
+}
+async function housekeeping(){
+  if(housekeepingBusy) return;
+  housekeepingBusy = true;
+  try{
+    for(const line of housekeepingTable){
+      const now = Date.now();
+      if(!housekeepingDue(line, now)) continue;
+      if(line.heavy && housekeepingHeld()) continue; // the next turn
+      line.last = now; // ran, or tried: not again until it's due again
+      await housekeepingLine(line);
+    }
+  }finally{ housekeepingBusy = false; }
+}
+function housekeepingStart(){
+  if(housekeepingTimer) return;
+  const now = Date.now();
+  housekeepingTable.forEach(line=>{ line.last = now; line.running = false; });
+  housekeepingTimer = setInterval(()=> housekeeping().catch(err=> playLog("housekeeping stopped: " + errText(err))), HOUSEKEEPING_EVERY_MS);
+}
+
 (async function init(){
   const driveSignInResult = driveTakeSignInResult(); // first, so the tokens leave the address at once
   if(MOVED_TO && !driveSignInResult && await neverUsedHere()){ location.replace(movedUrl() + location.hash); return; }
@@ -59967,6 +60068,7 @@ function startQuestions(){
     return;
   }
   startJobsRun().catch(err=> playLog("after the start: the list stopped: " + errText(err))); // the start's jobs, one after another (fix 13, home 1)
+  housekeepingStart(); // periodic work, on one timer (fix 13, home 2)
   if(libraryUnreadable) openLibraryRecovery();
   else if(recoveredFromSpareAt) showSpareRecoveryNotice();
   else if(driveSignInResult) driveHandleSignIn(driveSignInResult);

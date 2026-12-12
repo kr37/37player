@@ -180,7 +180,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   [2.0-2.4 · 2.2.033]
 - **The tidy** runs once from the start's list (screens.md, "Redraws";
   20 s after opening until 2.9.046) and every 6 hours while open
-  (`FILES_TIDY_EVERY_MS`): it removes what has waited its day and finds
+  (`FILES_TIDY_EVERY_MS`), a heavy line of housekeeping (`filesTidyAgain`,
+  2.9.051: never while anything plays or is pressed): it removes what has waited its day and finds
   leftovers of an interrupted write. It reads every record without the
   library's lock and takes the lock only to weigh and remove; if anything
   in this window took the lock meanwhile (`lockedCalls`), nothing is

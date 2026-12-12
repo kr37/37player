@@ -61,6 +61,10 @@ A change here can reach these; read the other file's part first.
   settings, the newer app), backups.md (the spare copy) and
   google-drive.md (`driveNoteAccount`); its questions take turns in the
   dialog queue (2.9.046).
+- **Housekeeping** (`housekeeping`, below, "Redraws") runs lines of
+  history-and-undo.md (`undoHourly`), libraries.md (`filesTidyAgain`),
+  sync.md and testing.md (`sharedSendLogs`, `sharedStillRunning`) and
+  backups.md (`updateBackupIndicator`'s hourly look) (2.9.051).
 - **Every string** goes into all nine languages (below, Translations).
 
 ## How it works now
@@ -476,6 +480,28 @@ A change here can reach these; read the other file's part first.
   each had a timer of its own (2.5 to 90 s). A start whose library didn't
   load runs none of it, but offers a newer app and mirrors the device's
   settings. [2.9 · 2.9.046, 2.9.047]
+- **Periodic work has one home** (`housekeeping`, 2.9.051; the timing
+  audit's fix 13, home 2; kr37's rule of 31 Oct): one call on one timer
+  every 5 minutes (`HOUSEKEEPING_EVERY_MS`), and a table
+  (`housekeepingTable`) of each line's name, how often and when it last
+  ran: Undo's old steps and kept files (hourly, heavy), the library's
+  files tidied (6 hours, heavy), the logs sent to the shared library
+  (half-hourly; when they last went stays in localStorage,
+  `sharedLogsSentAt`, so a reload doesn't send them again), "still
+  running" in the sync log (10 minutes) and the backup button's label
+  (hourly, for what changes there with time alone; kr37, 10 Dec). A turn
+  runs the lines that are due, one at a time. **A heavy line never runs
+  while anything plays** in any window (`anyWindowPlaying`) **or is
+  pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
+  light line runs whenever it's due, the logs too, as after a round
+  before. A line's error is logged with its name; past its wait (10 s to
+  3 minutes) the turn goes on and logs it, and the line isn't started
+  again while it runs. Each line's time begins when housekeeping does. A
+  start whose library didn't load has none (kr37, 11 Dec). Before
+  2.9.051 these were five timers of their own, set in four places. Not
+  in it, on purpose: the keeper's note (`noteBackupKept`, set off by a
+  backup written), the spare copy after a save, the glow's end.
+  [2.9 · 2.9.051]
 - **A redraw keeps the list's place:** `listAnchor` notes the first row in
   view and its offset, `listAnchorRestore` puts the same row back in the
   same place, in Browse, Playing and the overlay (`overlaySavePlace`;
@@ -646,7 +672,10 @@ Run the ones for what you changed (tests/README.md).
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
 - Redraws: redrawgate, keepplace, browsefill, thumbs, hiddenwave (the
-  waveform while hidden), previewwait (Edit Playlists' preview's wait);
+  waveform while hidden), previewwait (Edit Playlists' preview's wait),
+  startjobs (the start's list), housekeeping (its table: due and not
+  before, heavy lines held while playing or pressed, errors by name, the
+  logs' time kept through a reload);
   browsefill and
   redrawgate also run in WebKit and Firefox through the engines workflow.
 - One name space: names.

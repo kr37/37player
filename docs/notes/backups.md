@@ -270,7 +270,11 @@ that fits:
   working, or joined and not stuck. A protected library is never asked.
 - **Sync not finishing** (`noteSyncPending`, `syncStuck`): the time a
   joined library first wasn't covered is kept in localStorage; after 3
-  days (`SYNC_STUCK_AFTER_MS`), red, and `openSyncStuckDialog`.
+  days (`SYNC_STUCK_AFTER_MS`), red, and `openSyncStuckDialog`. What
+  changes on the button with time alone (this, and a trial's quiet days
+  ending) is looked at hourly, a line of housekeeping (2.9.051; every
+  minute before; kr37, 10 and 11 Dec); everything else that changes the
+  button calls `updateBackupIndicator` itself.
 - **Once a day** (`maybeDailyPrompt`, the first time that day Edit
   Playlists or Library opens, not in a quick job or before setup is done):
   the stuck-sync dialog; or **Time for a backup** when not protected,

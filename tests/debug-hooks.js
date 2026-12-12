@@ -310,3 +310,10 @@ window.__rdead = {hold: ()=>{ const was = sharedLoadBase; let let_; const gate =
 // The start's list (2.9.046, fix 13's home 1; startjobs.js): what ran, when
 // after the draw, and how it ended; and the queue's waiting dialogs.
 window.__startJobs = {ran: ()=> startJobsRan.slice(), drawnAt: ()=> startDrawnAt, waiting: ()=> modalWaiting.length};
+// Housekeeping (2.9.051, fix 13 home 2): its table, a turn now, what ran.
+window.__housekeeping = {
+  table: ()=> housekeepingTable.map(l=> ({name: l.name, every: l.every, heavy: !!l.heavy, last: housekeepingLastAt(l), running: !!l.running})),
+  setLast: (name, at)=>{ const l = housekeepingTable.find(x=> x.name === name); if(l.lastAt) throw new Error(name + " keeps its own time"); l.last = at; },
+  turn: ()=> housekeeping(), ran: ()=> housekeepingRan.slice(), started: ()=> !!housekeepingTimer, every: ()=> HOUSEKEEPING_EVERY_MS,
+  setRun: (name, fn)=>{ housekeepingTable.find(x=> x.name === name).run = fn; },
+};

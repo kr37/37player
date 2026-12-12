@@ -22,7 +22,8 @@ A change here can reach these; read the other file's part first.
   (`make-debug-copy.py`). Renaming either, or a function a hook names,
   makes the test copy fail to load: fix the hook in the same commit. The
   page also reads a few switches only tests set (`__playableCheckMs`,
-  `__p37WebKit`, `__noAutoConverter`, `__startJobsMs`).
+  `__p37WebKit`, `__noAutoConverter`, `__startJobsMs`,
+  `__housekeepingMs`, `__housekeepingWaitMs`).
 - **The desktop app** (desktop-app.md): the page's side of the shell is
   tested against a stand-in (`tests/fake-shell.js`). A new shell command,
   or a change in what one answers, needs the stand-in changed too, or the
@@ -252,7 +253,8 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
 - **The sync log** (Settings → Shared library, `sharedLog()`): the last 300
   lines, per library (`SHARED_LOG_KEY`, `libScoped`), with the page's
   memory at the end of each line where the browser tells it (Chrome).
-  "still running" every 10 minutes while a library is joined, with the
+  "still running" every 10 minutes while a library is joined (a line of
+  housekeeping, `sharedStillRunning`), with the
   transfer under way. Sync rounds with nothing new one after another share
   one line, counted ("checked: nothing new (version 1151), 40 times, the
   last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008), and so do failed
@@ -271,9 +273,10 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   37player.com and NOTES.md, so a helper, or an AI someone asks, can read
   it without the page. Lines oldest first. File names
   `37player-<log>-<device>-<date>.txt` (`logFileName`). [1.x · 1.4.077]
-- **Each device's logs in the shared library:** after a sync round, at
-  most every half hour (`LOGS_EVERY_MS`) and not in the first two minutes
-  after opening, a device puts its two logs there, replacing its last copy
+- **Each device's logs in the shared library:** at most every half hour
+  (`LOGS_EVERY_MS`, a line of housekeeping since 2.9.051; after a sync
+  round before), not in the first two minutes after opening, a device
+  puts its two logs there, replacing its last copy
   (`sharedSendLogs`): sync.php `op=log` (from sync.php 1.4.137) into
   `<library>/logs/`, pruned by cleanup after 90 days unsent; on Drive a
   "logs" folder, made the first time. Named
@@ -320,6 +323,9 @@ said otherwise.
   jobs began, how long after the screen was drawn and why ("a press", or
   "20 s with no press"); a job that failed, by name; one still going past
   its wait, and when it ended. [2.9 · 2.9.046; screens.md, "Redraws"]
+- **Housekeeping** (`housekeeping`, 2.9.051): a line that failed, by
+  name ("housekeeping: … failed: …"); one still going past its wait, and
+  when it ended. [screens.md, "Redraws"]
 - **A save that runs long** (`saveSlowCheck`): at 30 s, what the running
   save is doing (`saveStep`) and, in the desktop app, the oldest call to
   the shell not yet answered (`desktopCallsUnderWay`); the top bar shows

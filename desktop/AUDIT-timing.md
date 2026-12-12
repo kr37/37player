@@ -913,6 +913,7 @@ are from that run.)
 | 13, home 1: the start's twelve jobs in one list (`startJobsRun`), after the first press or 20 s; its questions in the dialog queue | 2.9.046 | tests/startjobs.js; the run's numbers below |
 | 13, home 1, after: the list in order of what matters, a wait for each job, conversions with no minute's wait; the M4A repair removed (eleven jobs) | 2.9.047 | tests/startjobs.js |
 | 13, home 1, after: the 20 s and the press counted from the draw, not after the first job (it began at 25.8 s on kr37's MacBook, reports 2026-12-11-151010-a6e6cf, -154846-c47136, -155356-e24bb4) | 2.9.048 | tests/startjobs.js |
+| 13, home 2: housekeeping, one call on one 5-minute timer (`housekeeping`), its table of five lines; heavy lines never while anything plays or is pressed | 2.9.051 | tests/housekeeping.js; the run's numbers below |
 
 | | Before | After |
 |---|---|---|
@@ -1024,6 +1025,29 @@ first run after 2.9.046 had 53 timers firing in the glow's minute, not 42:
 each job had left a 30 s "still going?" timer behind it, cleared since
 (the run above is with that).
 
+And on 11 Dec, before home 2 (2.9.050) and after it (2.9.051), the same
+computer. Both runs got through section 2's join. Home 2's lines are
+hourly and longer, but for "still running" and the logs, which the run's
+minutes don't reach, so what shows is the backup button's minute gone
+(in every stretch before, none after) and housekeeping's 5 minutes once:
+
+| Left alone | Before (2.9.050) | After 2.9.051 |
+|---|---|---|
+| Playing, Library, Edit Playlists, not shared: fired a minute, busy | 41, 41, 42; 0.02, 0.08, 0.02 s | 40, 40, 43; 0.01, 0.01, 0.01 s (Edit Playlists' minute held housekeeping's first turn, 0.6 ms) |
+| Playing with the first-run glow on; Library with it: fired, busy | 42, 2.63 s; 41, 10.56 s | 41, 1.85 s; 40, 8.39 s |
+| In a shared library, in IndexedDB (200 s): fired, work in them, busy, longest piece, requests | 46, 27 ms, 0.25 s, 79 ms, 5.4 | 45, 32 ms, 0.21 s, 96 ms, 4.8 |
+| The same, kept as files (130 s) | 45, 3 ms, 0.65 s, 427 ms, 3.7 | 45, 3 ms, 0.51 s, 611 ms, 3.7 |
+| The screen drawn | 0.4 s | 0.5 s |
+
+The glow's and the files' busy times move by more than home 2 could
+explain either way (the glow is its own, 2.1; the files' longest piece is
+in no timer, as on 7 Dec): the run's spread. The timers with nothing
+happening are now: the place and the end watch's record (5 s),
+`sayPlaying` (4 s), `sharedAwakeCheck` (5 s), "still playing" (a minute,
+logging only while hidden and playing), housekeeping (5 minutes), and in
+a shared library the sync round and the receiving pass. `sayPlaying`'s
+clock, `sharedAwakeCheck`'s and "still playing" are home 3's.
+
 ### Fix 3's numbers from the devices (6 Dec)
 
 Reports 2026-12-07-021613 (Heruka KMC's iPad, iPadOS 16.6, page 2.9.003,
@@ -1064,7 +1088,8 @@ and agreed by kr37 the same day with four answers ("Decisions"). One
 version for each home, in this order. **Home 1 is built** (2.9.046, with
 three answers of 11 Dec in "Decisions"), and reordered in 2.9.047 (the
 order and waits below are 2.9.046's; "Decisions", 11 Dec, has 2.9.047's,
-and the M4A repair is gone); homes 2 and 3 are still to do. `tests/timing/run.sh` before and
+and the M4A repair is gone); **home 2 is built** (2.9.051, with two
+answers of 11 Dec in "Decisions"); home 3 is still to do. `tests/timing/run.sh` before and
 after each, and the single tests near each change.
 
 **Home 1, after the start.** One list beside `init`, in place of the
@@ -1203,8 +1228,8 @@ above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
 2, 3, 4, 7 and 8 (2.8.028–2.8.032, 4 Dec), 9 and 10 (2.9.005,
 2.9.006, 6 Dec), 14 and 15 (2.9.015, 2.9.017, 8 Dec), 11, in five
 versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), 12, in four
-(2.9.035–2.9.038, 10 Dec, "Cleanup 9m"), and 13's home 1 (2.9.046, 11 Dec,
-"Cleanup 9p").
+(2.9.035–2.9.038, 10 Dec, "Cleanup 9m"), 13's home 1 (2.9.046, 11 Dec,
+"Cleanup 9p") and home 2 (2.9.051, 11 Dec, "Cleanup 9q").
 
 | # | Decision | Date |
 |---|---|---|
@@ -1220,4 +1245,5 @@ versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), 12, in four
 | 13, the list | **Go ahead,** with the list above ("Fix 13: what moves into each home"). The first sync round at the start: "Yes, I'd keep the 3s". `sharedAwakeCheck`'s clock into home 3: "Yes". The backup indicator's minute as housekeeping's hourly "sync stuck": "yes". The numbers (20 s, 5 minutes, 2 s, 30 s): "yes". He asked whether "first press" means something waits until a person has touched something: it does, or 20 seconds, whichever comes first | 10 Dec |
 | 13, home 1 | **Where the code differed from the list,** asked before building (2.9.046): a start whose library didn't load still offers a newer app, on its own timer, as before ("Keep it there"); the libraries the app found come **last** of the start's questions, as their comment meant ("Last"); the list waits for a job **at most 30 s**, then goes on and logs it ("Hopefully, with the wait up to 30s method, we won't get too many tasks stacked up and running simultaneously. But I guess they do OK now. We can do the 30s rule"; a save isn't held up by the files tidy, since 2.7.026) | 11 Dec |
 | 13, home 1, after | **The order: what matters most first** (2.9.047): what this device can play, the converter, then conversions left unfinished with **no minute's wait** ("I think the conversions at 60s is just arbitrary to not overlap and pile too many things at the beginning, and I think it's actually more important to do if there are conversions waiting"); the spare copy, the scans, the small ones, the two tidies last of the work; the newer app last, still not before 90 s ("I do kind of like that the check for a newer app doesn't just pop in your face the first instant"). **Each job its own wait** in place of one 30 s ("how about if the timers are appropriate - trying to allow tasks to complete without overlapping?"). **The M4A repair removed** entirely, not moved to Check library ("Every file that was damaged by that has been fixed"): only 37 Player's own writer before 1.1.089 made such files | 11 Dec |
+| 13, home 2 | **Where the code differed from the list,** asked before building (2.9.051): the backup button's minute also ends a trial's two quiet days (amber to red), so hourly that can come up to an hour late ("Hourly is fine for both"); Undo's hourly tidy and the files tidy ran even when the library didn't load, so housekeeping starts only once it loaded, like the start's list ("Only when it loaded") | 11 Dec |
 | 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |

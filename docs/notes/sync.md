@@ -146,8 +146,10 @@ A change here can reach these; read the other file's part first.
   (`sharedQueueAbsentAudio`); then receiving and sending carry on in the
   background (`sharedDownloadPending`, `sharedUploadInBackground`). If the
   library changes here while the shared one is on its way, the round
-  starts over. After a round the device's logs go up, at most every half
-  hour (`sharedSendLogs`).
+  starts over. The device's logs go up at most every half hour, a line of
+  housekeeping (`sharedSendLogs`; after a round until 2.9.051).
+  "still running" goes into the sync log every 10 minutes, another line
+  (`sharedStillRunning`).
 - **A round with no progress for 10 minutes is given up** (2.9.024; the
   timing audit's fix 11): `sharedRoundBegin` watches it every 15 s while
   it runs; progress is a step begun (`sharedRoundLive`, which names the
@@ -665,8 +667,11 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   screen). [2.9 · 2.9.020] Kept through crashes; Copy all and
   Share… with a header (version, device, browser, storage, the shared
   library and its settings). The first thing to ask for. [1.x · 1.4.077]
-- **Logs in the shared library:** after a round, at most every half hour
-  and not in the first two minutes, each device's playback and sync logs
+- **Logs in the shared library:** at most every half hour, a line of
+  housekeeping (screens.md, "Redraws"; after a round until 2.9.051), not
+  in the first two minutes, and not where no round would run (a newer
+  window syncing, a copy not yet named, whose logs would replace the
+  original device's, syncing stopped), each device's playback and sync logs
   replace its last copy there (`sharedSendLogs`; sync.php's `op=log`, kept
   90 days; a "logs" folder on Drive). Send feedback lists them
   (`sharedOtherLogs`). [1.x · 1.4.136]
@@ -858,10 +863,14 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
     droplet sync.php keeps each share's list of files. Cleanups keep what a
     current share lists. A Shares screen in Settings.
   - **Housekeeping,** one home for periodic work (kr37: no "subsequent
-    tasks for random things"): `housekeeping()` at the end of a round,
-    with the logs, backup keepers, and a daily Drive tidy by one device
-    (tagged on the library's folder), other Drive libraries on the device
-    included.
+    tasks for random things"): **built** (2.9.051, the timing audit's fix
+    13, home 2; screens.md, "Redraws"), on its own 5-minute timer rather
+    than at the end of a round, with the logs. Still to come as its
+    lines: a daily Drive tidy by one device (tagged on the library's
+    folder), other Drive libraries on the device included, and the
+    shares' clean-up. The backup keepers' note stays set off by a backup
+    written (`noteBackupKept`): on a clock it would claim backups that
+    didn't run.
 - **Each stored recording records the revision it is** (direction to
   explore). The size check came out of the start in 2.8.013 and is only in
   Check library, skipping tracks still on their way (kr37, 20 Nov 2026: it
