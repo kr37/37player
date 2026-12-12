@@ -58,7 +58,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(await rename(ids.a, 'Tone renamed') === false, 'the playing track renamed: its file isn\'t written now');
   ok(await title(ids.a) === titleA0 && await size(ids.a) === sizeA0, 'its stored file is as it was (' + titleA0 + ')');
   ok(await p.evaluate(id=> window.__dbg.getRoot().library.find(t=> t.id === id).name, ids.a) === 'Tone renamed', 'the library has the new name at once');
-  ok((await p.evaluate(()=> window.__log())).some(l=> /“Tone renamed”: its new details go into its file once it has left the player/.test(l)), 'the playback log says so');
+  ok((await p.evaluate(()=> window.__bglog())).some(l=> /“Tone renamed”: its new details go into its file once it has left the player/.test(l)), 'the playback log says so');
   // Paused partway: still the player's.
   await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(300);
   ok(await rename(ids.a, 'Tone paused') === false && await title(ids.a) === titleA0, 'paused partway: still not written');
@@ -67,14 +67,14 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   // The track made ready ahead: also the player's.
   const titleC0 = await title(ids.c);
   ok(await rename(ids.c, 'Starter renamed') === false && await title(ids.c) === titleC0, 'the track made ready ahead renamed: not written either');
-  ok((await p.evaluate(()=> window.__log())).filter(l=> /once it has left the player/.test(l)).length === 2, 'said once for each track, not for each edit');
+  ok((await p.evaluate(()=> window.__bglog())).filter(l=> /once it has left the player/.test(l)).length === 2, 'said once for each track, not for each edit');
 
   // The tone ends; the starter track starts: the tone's file is written, the starter's still waits.
   for(let i=0; i<80; i++){ await sleep(250); if(await p.evaluate(()=>{ const s = window.__st(); return s.cur === 'eB' && !s.paused && s.t > 0.3; })) break; }
   ok(await p.evaluate(()=> window.__st().cur) === 'eB', 'the tone ended and the starter track started');
   await sleep(1500);
   ok(await title(ids.a) === 'Tone paused', 'after the tone ended and the next track started, its file has the new name (' + await title(ids.a) + ')');
-  ok((await p.evaluate(()=> window.__log())).some(l=> /“Tone paused”: its new details were written into its file, now it has left the player/.test(l)), 'and the log says it was written');
+  ok((await p.evaluate(()=> window.__bglog())).some(l=> /“Tone paused”: its new details were written into its file, now it has left the player/.test(l)), 'and the log says it was written');
   ok(await title(ids.c) === titleC0, 'the starter track, now playing, still has its old details in its file');
   ok(await p.evaluate(()=> !window.__aud().paused && !window.__aud().err), 'and plays on');
 

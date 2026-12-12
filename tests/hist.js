@@ -118,8 +118,8 @@ const versions = async ()=> JSON.parse(require('child_process').execSync(`curl -
 
   // Settings → Shared library
   await A.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('shared'); }); await sleep(600);
-  const s = await A.evaluate(()=>({hist: !!document.getElementById('shHistory'), more: !!document.getElementById('shMore'), moreOpen: document.getElementById('shMore') && document.getElementById('shMore').open, reviewInMore: !!document.querySelector('#shMore #shReviewMode'), log: !!document.querySelector('#shMore #shLog'), leaveOutside: !document.querySelector('#shMore #shLeave')}));
-  ok(s.hist && s.more && !s.moreOpen && s.reviewInMore && s.log && s.leaveOutside, 'Shared library: History…, and More (closed) holding the switches and the log; Leave outside it');
+  const s = await A.evaluate(()=>({hist: !!document.getElementById('shHistory'), more: !!document.getElementById('shMore'), moreOpen: document.getElementById('shMore') && document.getElementById('shMore').open, reviewInMore: !!document.querySelector('#shMore #shReviewMode'), log: !document.getElementById('shLog'), leaveOutside: !document.querySelector('#shMore #shLeave')}));
+  ok(s.hist && s.more && !s.moreOpen && s.reviewInMore && s.log && s.leaveOutside, 'Shared library: History…, and More (closed) holding the switches (the log is in About since 2.9.052); Leave outside it');
   await A.evaluate(()=>{ window.__dbg4.section('backups'); }); await sleep(400);
   ok(await A.evaluate(()=> !!document.getElementById('bkHistoryBtn')), 'Backups has History… too');
   console.log(fails ? fails+' FAILED' : 'ALL OK');

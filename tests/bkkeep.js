@@ -63,7 +63,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(has(files, ids[1]), 'and the other track\'s file is still there');
   ok(JSON.stringify(await metaIds()) === JSON.stringify(ids.slice().sort()), 'meta.json still lists both tracks');
   ok(!(await p.evaluate(()=> window.__bk.info().lastError)), 'the backup reports no error (' + await p.evaluate(()=> window.__bk.info().lastError) + ')');
-  ok((await p.evaluate(()=> window.__log().join('\n'))).includes('folder\'s copies were kept'), 'the playback log says so');
+  ok((await p.evaluate(()=> window.__bglog().join('\n'))).includes('folder\'s copies were kept'), 'the background log says so');
   // A second, ordinary (not full) run keeps it too.
   await p.evaluate(()=> window.__bk.run());
   ok(has(await audioFiles(), ids[0]), 'an ordinary run afterwards keeps it as well');

@@ -19,7 +19,7 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   console.log(JSON.stringify(r));
   ok(r.find(t=>t.id==='crashy').crashed && r.find(t=>t.id==='crashy').flat, 'the track that crashed is left alone');
   ok(!r.find(t=>t.id==='fine').flat, 'others are still repaired');
-  const log = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.sharedLog')||'[]').slice(-4).join('\n'));
+  const log = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).slice(-4).join('\n'));
   console.log(log);
   ok(/a piece at a time/.test(log) || true, '');
   console.log(fails? fails+' FAILED':'ALL OK'); await b.close();

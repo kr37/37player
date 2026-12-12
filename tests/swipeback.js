@@ -12,7 +12,7 @@ const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const URL = 'http://localhost:8861/37-player.html';
-const log = p=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.playLog') || '[]'));
+const log = p=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.playLog') || '[]').map(e=> e.l || e));
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox']});
   await b.defaultBrowserContext().overridePermissions('http://localhost:8861', ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);

@@ -13,7 +13,7 @@ const puppeteer = require('puppeteer-core'); const sleep=ms=>new Promise(r=>setT
   const t0=Date.now();
   const r = await p.evaluate(async()=>{ const blob = await (await fetch('w_big.wav')).blob(); const a = await window.__an(blob); const pk=a.peaks; return {dur:a.duration, L:a.loudness, flat: pk.every(v=>v===pk[0]), mem: performance.memory && Math.round(performance.memory.usedJSHeapSize/1e6)}; });
   console.log('635 MB wav via analyzeAudio:', JSON.stringify(r), ((Date.now()-t0)/1000).toFixed(0)+'s');
-  console.log((await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.sharedLog')||'[]').slice(-1))).join('\n'));
+  console.log((await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).slice(-1))).join('\n'));
   if(r.flat || r.L.i == null) bad.push('w_big.wav');
   console.log(bad.length ? 'FAILED: ' + bad.join(', ') : 'ALL OK');
   await b.close();

@@ -69,7 +69,7 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 - **Wording:** not "tick" or "tick box" (too British for an international app); "check" can read as "look this over". A shared library "works well for multiple devices". [2.0-2.4 · 2.2.029; 2.0-2.4 · 2.2.023]
 - **No personal name in public-facing text** (16 Nov 2026): the app, help, website and privacy page don't say who makes it; in the repository write "kr37". [2.5 · 16 Nov]
 - **Colours and controls:** reuse the existing vocabulary and theme variables; no new button style for a new screen. Weighty choices are radio buttons, and two buttons acting as a switch need more than colour to show which is chosen. [1.x · 1.4.149, "Colours and controls"; 1.x · 1.4.034]
-- **Periodic work has one home** (31 Oct 2026): no jobs scattered through the code; one housekeeping call, when it's built. [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+- **Periodic work has one home** (31 Oct 2026): no jobs scattered through the code; one housekeeping call (`housekeeping`, built in 2.9.051: its table in docs/notes/screens.md, "Redraws"). [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 2.9.051]
 - **The droplet hosts Centers' libraries only,** not individuals'; individuals use their own Google Drive. [1.x · "Hosting"; the first line of Tried and abandoned, below]
 
 ## Tried and abandoned (don't go back)
@@ -97,7 +97,7 @@ Read the one or two your task touches. Each has five parts: what this touches (i
 - `desktop-app.md`: the shell and how the page talks to it, how recordings are served, page updates and the app's own, builds and channels, signing, the wry patch, the watch, closing, what differs on Windows and Linux.
 - `screens.md`: the top bar, the three tabs and the PIN, the display menu, colours and controls, toolbars, Playing, Edit Playlists and Library, Settings, Help, dialogs and the status bar, redraws, translations.
 - `platforms.md`: the ways to run it and how the page tells them apart, minimum requirements, what older WebKit lacks, WebKit, Safari, iPad, Chromium, Firefox and WebKitGTK quirks, what plays where, memory with long recordings, old Macs.
-- `testing.md`: the test copy and the stand-ins, running the tests, WebKit and Firefox, full runs, the playback and sync logs and the watches that write into them, Send feedback and the reports, test pages, what has been tried on real devices.
+- `testing.md`: the test copy and the stand-ins, running the tests, WebKit and Firefox, full runs, the playback and background logs and the watches that write into them, Send feedback and the reports, test pages, what has been tried on real devices.
 
 ## The history (docs/history/)
 

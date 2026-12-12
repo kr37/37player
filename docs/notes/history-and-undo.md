@@ -80,7 +80,8 @@ A change here can reach these; read the other file's part first.
   within 1.2 s join one step (`UNDO_JOIN_MS`), never onto a step from the
   shared library. A new step empties Redo. [1.x · 1.4.084]
 - **Kept 36 hours, however many** (`UNDO_KEEP_MS`, `undoPrune`, at the
-  start and hourly), in the library's own state record `undo`, so steps
+  start and hourly, a heavy line of housekeeping, `undoHourly`: screens.md,
+  "Redraws"), in the library's own state record `undo`, so steps
   survive a reload; each library has its own. [2.8 · 2.8.004]
 - **A deleted track's whole record is kept in the step** (`step.full`,
   without its waveform: `undoFullTrack`), and its recording, kept

@@ -124,13 +124,13 @@ written at once, and a backup runs.
   (`buildBackupReadme`), `contents.csv` (every track, its playlists and its
   file, with a byte-order mark so spreadsheets read Tibetan or Greek:
   `buildBackupContentsCsv`), and 37-player.html (below).
-- **In the playback log** (2.9.014): a window's first run says it started
+- **In the background log** (2.9.014; the playback log until 2.9.052): a window's first run says it started
   and how it ended (files written, how long); a failure always; any run
   that wrote something or took over 5 s. One with nothing to do writes
-  nothing (testing.md, "What the watches write").
+  nothing (testing.md, "What the watches write into the logs").
 - **A track still in the library keeps its file** even when this browser
   has lost the audio (`backupFileFor`): only a track leaving the library
-  frees its file. The playback log says how many were kept.
+  frees its file. The background log says how many were kept.
   [1.x · 1.4.150]
 - **One folder, one copy of the app:** a folder whose `meta.json` names
   another copy (`ownerCopyId`) is never written over: the button says
@@ -155,8 +155,14 @@ written at once, and a backup runs.
   (above). It was "Stop automatic backups" until kr62 took that to mean
   "still to the folder, but by hand" and her next backup went to Downloads
   (9 Dec 2026).
-- **In the playback log:** stopping, a change of When to back up, and
+- **In the background log:** stopping, a change of When to back up, and
   taking back the library's own folder (2.9.030).
+- **A backup by hand** (`downloadManualBackup`, 2.9.054; report
+  2026-12-12-033148-6c5057) is in the background log too: "backup by hand:
+  making a full backup of N tracks (size), <file name>", saved at once
+  before the file is made (a big zip on an iPad takes minutes), then
+  "handed to the browser to save", "failed: …" or "not made", with how long
+  it took.
 - A folder in an older layout (meta.json at the top, or `app/index.html`)
   is rewritten into this one and the old pieces removed.
 
@@ -270,7 +276,11 @@ that fits:
   working, or joined and not stuck. A protected library is never asked.
 - **Sync not finishing** (`noteSyncPending`, `syncStuck`): the time a
   joined library first wasn't covered is kept in localStorage; after 3
-  days (`SYNC_STUCK_AFTER_MS`), red, and `openSyncStuckDialog`.
+  days (`SYNC_STUCK_AFTER_MS`), red, and `openSyncStuckDialog`. What
+  changes on the button with time alone (this, and a trial's quiet days
+  ending) is looked at hourly, a line of housekeeping (2.9.051; every
+  minute before; kr37, 10 and 11 Dec); everything else that changes the
+  button calls `updateBackupIndicator` itself.
 - **Once a day** (`maybeDailyPrompt`, the first time that day Edit
   Playlists or Library opens, not in a quick job or before setup is done):
   the stuck-sync dialog; or **Time for a backup** when not protected,

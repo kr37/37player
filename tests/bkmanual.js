@@ -89,7 +89,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(await p.evaluate(()=> !!window.__bk.info().handle), 'the folder is back');
   ok((await meta()).m.library.some(t=> /\(after\)/.test(t.name)), 'and brought up to date');
   await sleep(500);
-  const logged = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.playLog') || '[]').filter(l=> /backup:/.test(l)).slice(-6));
+  const logged = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).filter(l=> /backup:/.test(l)).slice(-6));
   ok(logged.some(l=> /took back this library's own folder/.test(l)), 'the log says so (' + logged.join(' | ') + ')');
 
   // A track gone from the library since: asked, naming how many.

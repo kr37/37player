@@ -33,17 +33,24 @@ when it finishes, and brings the rest up to date.
   Dec. #63, 2.9.043–2.9.045 (the review put aside; Chrome no longer ends
   the page after a join; an import's review without decoding), 11 Dec;
   #62, 2.9.035–2.9.042 (the timing audit's fix 12, fewer clocks; Check
-  library's sample rates and stages), 10 Dec. `dev` level with `main`.
-  `desktop` has shell 2.9.2 (7 Dec) of its own and `main` as of shell
+  library's sample rates and stages), 10 Dec.
+  `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing. **Not started:** fix 13's homes 2 and 3, each a
+- **Open:** #65, 2.9.051–2.9.054 ("Cleanup 9q": the timing audit's fix
+  13, home 2, housekeeping: one call on one 5-minute timer, its table of
+  five lines; "Cleanup 9r": one background log per device, in Settings →
+  About, the playback log back to playing, lines tagged with their
+  library, two windows keeping each other's lines; About in a new order,
+  links in amber; a backup by hand in the background log), for kr37 to
+  try and merge. **Not started:** fix 13's home 3, a
   conversation of its own (kr37, 10 Dec).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
   offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). Since: 101d (app 2.9.1, page 2.9.003;
   6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
-  start watch's clocks count only time on screen).
+  start watch's clocks count only time on screen); 103d (app 2.9.3, page
+  2.9.054; 11 Dec: the background log kept in device.json).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -56,9 +63,9 @@ Agreed work. kr37 orders and numbers these.
 - The page's background work, as a whole (kr37, 26 Nov, after the audit;
   audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
   all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's home 1,
-  11 Dec (2.9.046–2.9.048; its "Built so far"). **Still to build:** 13's homes 2
-  (housekeeping) and 3 ("when it's free"), with `tests/timing/run.sh`
+  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's homes 1
+  and 2, 11 Dec (2.9.046–2.9.048, 2.9.051; its "Built so far"). **Still to
+  build:** 13's home 3 ("when it's free"), with `tests/timing/run.sh`
   before and after. The redraws came first (desktop/PLAN-redraws.md). What moves
   into each of 13's three homes, and kr37's four answers of 10 Dec, are
   in the report ("Fix 13: what moves into each home").
@@ -66,6 +73,43 @@ Agreed work. kr37 orders and numbers these.
   timing audit, done again"]
 
 ## For kr37: to do, to try, to decide
+
+- To try (2.9.052, test.37player.com and the d app's page; one background
+  log per device): Settings → About has **Background log** at the bottom,
+  on every device, with a shared library or not; Settings → Shared library
+  → More no longer has a log. Leave 37 Player open half an hour on a
+  device with no shared library: "still running" every 10 minutes there.
+  Import something, let a backup run: their lines are in the background
+  log, not the playback log, which now holds playing and the page opening,
+  closing and freezing. Open 37 Player in two windows (or a tab and the
+  installed app) and use both a while, then Send feedback: both windows'
+  lines are in each log. On the MacBook, with a personal library and a
+  Drive library: Send feedback from another device in the Drive library,
+  choose the MacBook's two logs there, and check no personal library's
+  track names are in them (they are in the MacBook's own Send feedback,
+  marked "[library name]"). Help 125's "If something goes wrong" says
+  where the log is now. [2.9 · 2.9.052]
+- To try (app 2.9.3, build 103d, on the MacBook or the T470): Settings →
+  About says app 2.9.3. After a minute or so of use, the app's device.json
+  (on a Mac `~/Library/Application Support/com.player37.app/device.json`,
+  on Linux `~/.local/share/com.player37.app/device.json`) has a
+  "37player.backgroundLog" line beside "37player.playLog". Nothing else
+  should look different. [shell.md on `desktop`, "Shell 2.9.3"]
+- To try (2.9.053–2.9.054): Settings → About in the new order, its two
+  buttons like Library's Rename; the site link (and Help's links) in
+  amber, readable in dark mode. In Safari, the top bar's backup: the
+  background log says "backup by hand: making a full backup of …", then
+  "handed to the browser to save". [2.9 · 2.9.053, 2.9.054]
+
+- To try (2.9.051, test.37player.com and the d app's page; housekeeping):
+  nothing should look different. In a shared library, leave 37 Player open
+  over half an hour, then Send feedback: the sync log still has "still
+  running" about every 10 minutes (when it isn't counting quiet rounds),
+  and another device's Send feedback lists this one's logs, sent within
+  the half hour though no round needed to end. Play something for over an
+  hour: no "housekeeping: …" line in the playback log meanwhile (Undo's
+  and the files' tidies wait until playing stops; a line there would mean
+  one failed or ran long). [2.9 · 2.9.051]
 
 - To try on Heruka's iPad (iPadOS 16.6; kr37 will): converting a long
   recording, 3–4 hours, from Library cleanup, since 2.9.050 lets every
@@ -144,6 +188,26 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
+  9r": "one of these days we'll need to investigate them"). The full run
+  of 11 Dec on 2.9.054: 221 of 228 pass. Each of these fails the same way
+  on 2.9.051, before that day's changes:
+  - brake.js: 13 checks (the brake's question never comes; "held" counts
+    19 tracks, not 25).
+  - leaveunsent.js: "B no longer lists Z or waits for it; X stays" (B
+    still lists Z).
+  - missdel.js: "Delete everywhere (C): it leaves Laptop too, and C still
+    holds everything".
+  - clocklead.js: no result (the clock is never held, so it fails reading
+    the samples, line 38), since 6 Dec at least; likely the session's
+    audio timing. [2.9 · 2.9.002]
+  - bkmanual.js passes but ends with "all passed", not "ALL OK", so
+    run-all.sh reports "no result".
+  - Not in that run's failures, but seen before: relink.js fails about 1
+    run in 3 (Dedication's recording not found after it's brought back;
+    2.9.037 too, 10 Dec, [2.9 · 2.9.038]); welcome.js's 3 daily-prompt
+    checks failed on main on 9 Dec and passed on 2.9.046 and in this run.
+
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
   library updating the dates on all files, and audio arriving for tracks
@@ -154,13 +218,20 @@ Agreed work. kr37 orders and numbers these.
   nothing on the device should change, OK can't be pressed unless a choice
   is changed (or Cancel). kr37 calls it a quirk he still sees (report
   2026-12-11-071535, the Pixel, 2.9.044).
-- tests/relink.js fails about 1 run in 3 (Dedication's recording not
-  found after it's brought back), 2.9.037 too. Found 10 Dec. [2.9 · 2.9.038]
-- welcome.js: 3 daily-prompt checks fail on main (9 Dec, "Rak-ma backups").
-  It passed on 2.9.046 (11 Dec, "Cleanup 9p"), once: to see again.
-- Two windows of 37 Player each keep their own copy of the playback log
-  and write the whole of it (`playLog`), so one window's lines can wipe
-  out another's. Found 8 Dec. [2.9 · 2.9.014]
+- **Copy to another library makes tracks no device can fill:** a track
+  copied without its recording keeps `hasArtwork` with no picture
+  (`copyToLibraryNow`, `trackForCopy`), so in the target's shared library
+  this device tries to send artwork it hasn't got every round and all wait
+  for a recording only the source's shared library has. kr37's MacBook,
+  11 Dec ("sending 45 files", 39 never arriving). Likely 2.8.020's
+  question too. To decide: skip, fetch first, or not count it as ours to
+  send. [2.8 · 2.8.027]
+- At Update now, the reload's cut-off requests are logged as "Tauri's
+  slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
+  "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec.
+- The comment above `DEVICE_MIRROR_KEYS` says shells up to 2.9.2
+  "refuse" the background log; they leave it out, and 2.9.3 keeps it. Fix
+  with the next page change. Found 11 Dec.
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
@@ -172,11 +243,6 @@ Agreed work. kr37 orders and numbers these.
   1. Apply with ~2000 tracks cleared: what it does, and keeping it from
      swamping storage while playing and transferring. [docs/notes/sync.md;
      2.8 · 2.8.033]
-- tests/clocklead.js gives no result in the full run of 6 Dec (after #50):
-  the clock is never held, so it fails reading the samples (line 38). The
-  same with page 2.8.011, so not #50; likely the session's audio timing.
-  choose.js, which failed alone on 5 Dec, passed in that run; relink
-  failed once there and passed alone. To look at. [2.9 · 2.9.002]
 - Deleting a track should stop the work on it (its upload, its
   conversion). kr37, 17 Nov. [2.5 · 17 Nov, "From kr37's tests on his new Mac"]
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
@@ -406,9 +472,6 @@ section above, or deletes it.
   track, or hold it back? Leaning to send (kr37: "if it can handle the
   WAV, why wouldn't it send some version of that audio track up?"), and
   with the "Bigger option" (Big features) a computer converts it.
-- `tests/timing/run.sh` wasn't run again after 2.9.047–2.9.050 (the
-  start's list reordered, its waits, its 20 s from the draw); the run
-  measures from 30 s after a start, so little should show. Ask first.
 
 ### Cleanup 9m (10 Dec 2026)
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:

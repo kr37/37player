@@ -41,7 +41,7 @@ async function open(b, opts){
   await sleep(1000);
   ok(!/Downloading and installing/.test(await modal(p)) && !p.__alert, 'Cancel stops it, quietly (' + (p.__alert || '') + ')');
   ok(!(await p.evaluate(()=> window.__fakeShellInstalled || 0)), 'nothing installed');
-  ok(/the desktop app's update was cancelled/.test(await p.evaluate(()=> window.__log().join('\n'))), 'and the log says so');
+  ok(/the desktop app's update was cancelled/.test(await p.evaluate(()=> window.__bglog().join('\n'))), 'and the log says so');
   await p.close();
   // A download that stalls.
   p = await open(b, {progress: true, stalls: true});

@@ -28,8 +28,8 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   });
   await p.goto(APP, {waitUntil:'networkidle0'}); await sleep(800);
   await settle(p);
-  const backupLines = ()=> p.evaluate(()=> window.__log().filter(l=> /  backup/.test(l)));
-  const saved = ()=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.playLog') || '[]'));
+  const backupLines = ()=> p.evaluate(()=> window.__bglog().filter(l=> /  backup/.test(l)));
+  const saved = ()=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e));
 
   // Two tracks, imported as a folder.
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
@@ -59,7 +59,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(/a backup to its folder/.test(busy), 'the busy watch names a backup under way (' + busy + ')');
   await running;
   let lines = await backupLines();
-  ok(lines.some(l=> /backup: looking through 2 tracks in the backup folder$/.test(l)), 'the first run says it started (' + lines.join(' | ') + ')');
+  ok(lines.some(l=> /backup: looking through 2 tracks in the backup folder(  \[\d+ MB\])?$/.test(l)), 'the first run says it started (' + lines.join(' | ') + ')');
   ok(lines.some(l=> /backup: done in [\d.]+ s: 2 files written \([^)]+\), 2 of 2 tracks looked at/.test(l)), 'and that it finished, with the files written');
   ok((await saved()).some(l=> /backup: looking through/.test(l)), 'the start line is in storage already');
 
@@ -76,7 +76,7 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   await p.evaluate(async()=>{ const info = window.__bk.info(); info.handle = await (await navigator.storage.getDirectory()).getDirectoryHandle('bklog', {create: true}); info.lastError = null; });
   await p.evaluate(()=> window.__bk.run());
   lines = await backupLines();
-  ok(lines.some(l=> /backup: looking through 2 tracks in the backup folder after a failure$/.test(l)), 'the next run says it looked again after the failure');
+  ok(lines.some(l=> /backup: looking through 2 tracks in the backup folder after a failure(  \[\d+ MB\])?$/.test(l)), 'the next run says it looked again after the failure');
   ok(/backup: done in [\d.]+ s: 2 files written/.test(lines[lines.length - 1] || ''), 'and that it wrote both files again (' + lines[lines.length - 1] + ')');
 
   // Printing from a browser.

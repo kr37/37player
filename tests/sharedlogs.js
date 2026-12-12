@@ -1,5 +1,6 @@
 // Devices' logs in the shared library (1.4.137): each device sends its logs
-// after a sync round (at most every half hour), and Send feedback lists the
+// at most every half hour (playback and background since 2.9.052: only this
+// library's lines and the untagged ones), and Send feedback lists the
 // other devices' logs, none chosen until Select all (2.6.000); this device's own copy isn't listed.
 //   node sharedlogs.js CODE        (servers from serve.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -23,11 +24,23 @@ async function device(b, name){
   try{
     const A = await device(b, 'Gompa iPad'), B = await device(b, 'Office laptop');
     ok(await A.evaluate(()=> !!window.__dbg.getRoot().settings.sharedLibrary) && await B.evaluate(()=> !!window.__dbg.getRoot().settings.sharedLibrary), 'both devices joined');
-    // a line in A's playback log, then its logs sent
-    await A.evaluate(async()=>{ await window.__logs.send(true); });
+    // lines in A's logs: this library's, the device's, and another library's (2.9.052), then its logs sent
+    await A.evaluate(async()=>{
+      const L = window.__dlogs;
+      L.bgLog('converting “Center prayer”'); L.bgDevice('checked for a newer page: 200');
+      L.add('background', 'received “A personal teaching” (#ab12, 3.0 MB)', 'otherlib'); L.add('play', 'start “A personal teaching”', 'otherlib');
+      L.playLog('start “Center prayer”', L.libId());
+      await window.__logs.send(true);
+    });
     const fromB = await B.evaluate(()=> window.__logs.others());
-    ok(fromB.some(o=> o.device === 'Gompa iPad' && o.kind === 'sync'), 'B sees A\'s logs in the shared library: ' + JSON.stringify(fromB.map(o=> o.device + '/' + o.kind)));
+    ok(fromB.some(o=> o.device === 'Gompa iPad' && o.kind === 'background'), 'B sees A\'s logs in the shared library: ' + JSON.stringify(fromB.map(o=> o.device + '/' + o.kind)));
     ok(!(await A.evaluate(()=> window.__logs.others())).some(o=> o.device === 'Gompa iPad'), 'A doesn\'t list its own');
+    // What reached the shared library: this library's lines and the untagged ones, never another library's.
+    const sent = await B.evaluate(async(list)=>{ const out = {}; for(const o of list) out[o.kind] = await window.__dlogs.fetchLog(o.name); return out; }, fromB.filter(o=> o.device === 'Gompa iPad'));
+    ok(/^37 Player background log\n/.test(sent.background || '') && /converting “Center prayer”/.test(sent.background) && /checked for a newer page/.test(sent.background), 'A\'s background log there has this library\'s lines and the device\'s');
+    ok(!/A personal teaching/.test((sent.background || '') + (sent.play || '')), 'and none of another library\'s, in either log');
+    ok(/start “Center prayer”/.test(sent.play || '') && /37 Player opened/.test(sent.play || ''), 'A\'s playback log there has its lines');
+    ok(!fromB.some(o=> o.kind === 'sync'), 'no sync log is sent any more');
     // half an hour between sends, unless forced
     const t0 = await A.evaluate(()=> localStorage.getItem([...Object.keys(localStorage)].find(k=> /logsSentAt/.test(k))));
     await A.evaluate(()=> window.__logs.send()); 
@@ -36,7 +49,7 @@ async function device(b, name){
     await B.evaluate(()=> window.__logs.feedback()); await sleep(1200);
     const others = ()=> B.evaluate(()=> [...document.querySelectorAll('[data-fb-other]')].map(c=> (c.checked ? '[x] ' : '[ ] ') + c.parentNode.textContent.trim()));
     let other = await others();
-    ok(other.some(x=> /Gompa iPad: (sync|playback) log, /.test(x)) && other.every(x=> x.startsWith('[ ] ')), 'B\'s Send feedback lists A\'s logs, none chosen: ' + JSON.stringify(other));
+    ok(other.some(x=> /Gompa iPad: (background|playback) log, /.test(x)) && other.every(x=> x.startsWith('[ ] ')), 'B\'s Send feedback lists A\'s logs, none chosen: ' + JSON.stringify(other));
     await B.evaluate(()=> document.querySelector('[data-fb-others="all"]').click());
     other = await others();
     ok(other.length && other.every(x=> x.startsWith('[x] ')), 'Select all chooses them all: ' + JSON.stringify(other));

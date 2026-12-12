@@ -9,7 +9,7 @@ const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=250){ if(await p.evaluate(fn).catch(()=>false)) return true; await sleep(250); } return false; };
-const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
+const log = (p)=> p.evaluate(()=> window.__bglog().join('\n'));
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox'], protocolTimeout: 120000});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
@@ -35,13 +35,13 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
     window.__impDone = false;
     window.__conv.importFiles([new File([blob], 'stuck.wma'), new File([blob], 'second.wma')], window.__dbg.getRoot().tree[0], null, true).then(()=> window.__impDone = true, e=> window.__impDone = 'error ' + e.message);
   });
-  ok(await waitFor(p, ()=> /stopped answering in the converter: going on with the rest, and trying it once more at the next start/.test(window.__log().join('\n')), 60000), 'a conversion that hears nothing is given up, and the queue goes on');
-  ok(await waitFor(p, ()=> (window.__log().join('\n').match(/stopped answering in the converter/g) || []).length >= 2, 60000), 'the second file too (everything is swallowed)');
+  ok(await waitFor(p, ()=> /stopped answering in the converter: going on with the rest, and trying it once more at the next start/.test(window.__bglog().join('\n')), 60000), 'a conversion that hears nothing is given up, and the queue goes on');
+  ok(await waitFor(p, ()=> (window.__bglog().join('\n').match(/stopped answering in the converter/g) || []).length >= 2, 60000), 'the second file too (everything is swallowed)');
   ok(await waitFor(p, ()=> !document.querySelector('.modal') || !/couldn't be converted/.test(document.querySelector('.modal').innerText), 2000), 'neither is said to have failed yet');
   ok(await p.evaluate(()=> window.__dbg.getRoot().library.filter(t=> t.needsConvert).length === 2), 'both stay as they were, waiting');
   // The next start: tried once more, stuck again: now it's said.
   await p.reload({waitUntil: 'networkidle0'});
-  ok(await waitFor(p, ()=> /converting again 2 files that stopped answering last time/.test(window.__log().join('\n')), 20000), 'at the next start they\'re tried once more');
+  ok(await waitFor(p, ()=> /converting again 2 files that stopped answering last time/.test(window.__bglog().join('\n')), 20000), 'at the next start they\'re tried once more');
   ok(await waitFor(p, ()=> /couldn't be converted/.test(document.querySelector('.modal')?.innerText || ''), 60000), 'stuck again: now they couldn\'t be converted');
   const m = await p.evaluate(()=> document.querySelector('.modal')?.innerText || '');
   ok(/stuck(\.wma)? — the converter stopped answering/.test(m) || /— the converter stopped answering/.test(m), 'with the reason (' + m.replace(/\s+/g, ' ').slice(0, 160) + ')');

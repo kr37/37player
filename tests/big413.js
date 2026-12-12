@@ -20,6 +20,6 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   const st = await p.evaluate(()=>{ const d=document.createElement('div'); document.body.appendChild(d); window.__dbg3.render(d); const t=d.querySelector('#shStatus').textContent; d.remove(); return t; });
   console.log('status:', st);
   ok(/Too big/.test(st) && /Huge WAV/.test(st), 'status says which file is too big');
-  const log = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.sharedLog')||'[]').slice(-4).join('\n')); console.log(log);
+  const log = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).slice(-4).join('\n')); console.log(log);
   console.log(fails? fails+' FAILED':'ALL OK'); await b.close();
 })();

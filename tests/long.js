@@ -11,7 +11,7 @@ const puppeteer = require('puppeteer-core'); const sleep=ms=>new Promise(r=>setT
   const t0=Date.now();
   const r2 = await p.evaluate(async()=>{ const blob = await (await fetch('long2h.mp3')).blob(); const a = await window.__an(blob); const pk=a.peaks; return {dur: a.duration, ch: a.channels, L: a.loudness, flat: pk.every(v=>v===pk[0]), min: Math.min(...pk).toFixed(2), max: Math.max(...pk).toFixed(2), mem: performance.memory && Math.round(performance.memory.usedJSHeapSize/1e6)}; });
   console.log('2 h analyzeAudio:', JSON.stringify(r2), ((Date.now()-t0)/1000).toFixed(0)+'s');
-  const log = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.sharedLog')||'[]').slice(-2));
+  const log = await p.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).slice(-2));
   console.log(log.join('\n'));
   if(r2.flat || !r2.L || r2.L.i == null) bad.push('2 h');
   console.log(bad.length ? 'FAILED: ' + bad.join(', ') : 'ALL OK');

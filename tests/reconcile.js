@@ -18,7 +18,7 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const FILES = {t1: fs.readFileSync(path.join(__dirname, 'fixtures', 'starter.mp3')), t2: fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')), t3: fs.readFileSync(path.join(__dirname, 'www', 'ten.mp3'))};
 const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate(()=>({st: window.__dbg3.status().state, tr: window.__dbg3.status().transfer})); if(s.st!=='syncing' && !s.tr) return s; await sleep(250); } return 'timeout'; };
 const syncNow = async P=>{ await P.evaluate(()=> window.__dbg3.sync()); await sleep(1500); await waitIdle(P); };
-const log = P=> P.evaluate(()=> JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=> /log/i.test(k) && /shared/i.test(k))) || '[]').join('\n'));
+const log = P=> P.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).join('\n')); // the background log (2.9.052)
 async function device(b, name){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));

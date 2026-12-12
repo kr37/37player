@@ -235,10 +235,13 @@ A change here can reach these; read the other file's part first.
   as `device.json.bak`) and hands it to the page before it runs. The page
   (`DEVICE_MIRROR_KEYS`: the list of libraries, the device's settings, the
   Library table's columns, storage kind, automatic restore, Drive sign-in,
-  the playback log) puts back any key missing from localStorage and logs it,
-  and sends them all a second after any change (`p37_device_put`). A key
-  the shell refuses is dropped and the rest sent again
-  (`deviceMirrorRefused`). [1.x · 1.4.192]
+  the playback and background logs) puts back any key missing from
+  localStorage and logs it, and sends them all a second after any change
+  (`p37_device_put`). A shell leaves out a key it doesn't know and keeps
+  the rest (the background log until shell 2.9.3, so a wiped webview lost
+  it); shell 2.5.3 refused the whole write for one, so a key a shell
+  refuses is dropped and the rest sent again (`deviceMirrorRefused`).
+  [1.x · 1.4.192; shell.md on `desktop`, "Shell 2.9.3"]
 - A library's own small values go into its folder as `37 Player's own
   files/local.json` (`libraryMirrorKeys`). [1.x · 1.4.195]
 - So the **wipe test** passes: delete the webview's storage, then the app's

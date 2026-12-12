@@ -285,8 +285,13 @@ set, it's "Only when not playing" on phones and tablets.
 Settings → Playback (`playLog()`, 400 lines): track starts, the app
 leaving and returning to the screen, pauses the phone made, lock-screen
 presses, the sound engine's states, what was turned up and how, a "still
-playing" line each minute, and the page's own script errors. Keep it. Ask
-for it first whenever playback misbehaves on a device.
+playing" line each minute, the page opening, closing and freezing, and the
+page's own script errors. Keep it. Ask for it first whenever playback
+misbehaves on a device. Since 2.9.052 (kr37, 11 Dec 2026) it holds only
+that: what goes on behind playing (sync, imports, conversions, backups,
+the start's jobs) is in the device's background log (testing.md, "The
+logs"). A line that names a track carries the library
+(`playLog(msg, LIBRARY_ID)`), so a shared library is sent only its own.
 
 ## Decisions, and why
 
