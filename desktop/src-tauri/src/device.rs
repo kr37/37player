@@ -5,7 +5,7 @@
 // device.json, in the app's data folder beside roots.json and pages/, holds
 // the page's device-level localStorage values that a person would miss: the
 // list of libraries and where each is, the device's settings, the Library
-// table's columns, the playback log. The page sends them whenever they
+// table's columns, the playback and background logs. The page sends them whenever they
 // change (p37_device_put); the shell hands them back as the page starts
 // (window.__p37Device, an initialization script), and the page fills its
 // localStorage from them when its own was wiped.
@@ -21,11 +21,16 @@ use std::sync::atomic::{AtomicU64, Ordering};
 /// what it says it is). "37player.install" from shell 2.5.4: the page has
 /// sent it since its Install choice, and shell 2.5.3, not knowing it,
 /// refused every write after (kr37's MacBook, 18 Nov 2026).
-pub const KEYS: [&str; 8] = [
+/// "37player.backgroundLog" from shell 2.9.3: page 2.9.052's one background
+/// log per device, which earlier shells left out, so a wiped webview lost it
+/// though the playback log came back.
+pub const KEYS: [&str; 9] = [
     "37player.libraries", "37player.device", "37player.install", "37player.libTable",
     "37player.storage", "37player.autoRestore", "37player.driveSignIn", "37player.playLog",
+    "37player.backgroundLog",
 ];
-/// Large enough for a long playback log; a page sending more is refused.
+/// Large enough for both logs (400 and 1,000 lines, a few hundred KB in
+/// all); a page sending more is refused.
 const MAX_BYTES: usize = 4 * 1024 * 1024;
 
 // `lock` holds the turn of the last write that landed. Each put takes a turn
@@ -115,13 +120,14 @@ mod tests {
     #[test]
     fn only_known_keys_and_strings_and_the_rest_still_kept() {
         let d = Device::new(tmp("keys"));
-        let mut m = map(&[("something.else", "x"), ("37player.install", "abc"), ("37player.playLog", "[]")]);
+        let mut m = map(&[("something.else", "x"), ("37player.install", "abc"), ("37player.playLog", "[]"), ("37player.backgroundLog", "[1]"), ("37player.sharedLog", "old")]);
         m.insert("37player.device".into(), Value::Bool(true));
         d.write(&m).unwrap();
         let r = d.read();
-        assert_eq!(r.len(), 2, "{r:?}");
+        assert_eq!(r.len(), 3, "{r:?}");
         assert_eq!(r["37player.install"], "abc");
         assert_eq!(r["37player.playLog"], "[]");
+        assert_eq!(r["37player.backgroundLog"], "[1]", "the background log kept (shell 2.9.3)");
     }
 
     #[test]
