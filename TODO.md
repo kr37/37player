@@ -60,6 +60,8 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
+3. Mini menus on tracks: To save space, to make things less wiggly when hovering or highlighting (due to adding various icons), and to allow more actions and yet also more space for fat fingers to press on a touch device, replace the multiple actions at the ends of rows, such as edit, delete, print, duplicate, with ...  and pressing/clicking that ... opens up a menu there which includes all the actions available. 
+
 ## For kr37: to do, to try, to decide
 
 - To try (2.9.059, test.37player.com and the d app's page): on Playing,
