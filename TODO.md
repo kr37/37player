@@ -30,7 +30,7 @@ when it finishes, and brings the rest up to date.
   Table follows a rewritten file), 13 Dec. #65, 2.9.051–2.9.054, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #67, 2.9.059–2.9.061 ("TODO Next 1a, 1b, 2": Playing's
+- **Open:** #67, 2.9.059–2.9.062 ("TODO Next 1a, 1b, 2": Playing's
   playlists column tab and Auto-hide; a track deleted elsewhere isn't
   kept for details a device filled in), 13 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -67,6 +67,12 @@ Agreed work. kr37 orders and numbers these.
   it. Dragging Playing's column tab sideways changes the column's width
   (a press without moving still hides it); hiding and showing slides.
   [2.9 · 2.9.059, 2.9.061]
+- To try (2.9.062), on phones: the Playlists tab halfway down the left
+  edge; tap it, drag it out, push the drawer back or tap beside it. On
+  your Android phone, whether the drag starts or the phone's back gesture
+  takes it (the tab may need to sit a little in). The drawer should leave
+  a strip of the screen beside it now. A new device starts with Auto-hide
+  on (a fresh browser profile, or Safari's private window). [2.9 · 2.9.062]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.061">
+<meta name="app-version" content="2.9.062">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1526,7 +1526,7 @@
 
   @media (max-width:760px){
     .mobile-toggle{ display:inline-flex; }
-    nav.rail{ display:none; position:fixed; top:53px; bottom:0; left:0; z-index:30; width:78vw; max-width:300px; box-shadow:8px 0 24px rgba(0,0,0,0.35); }
+    nav.rail{ display:none; position:fixed; top:53px; bottom:0; left:0; z-index:30; width:min(300px, calc(78vw / var(--ui-scale, 1))); box-shadow:8px 0 24px rgba(0,0,0,0.35); } /* 78% of the real screen: the app is scaled by --ui-scale, and so is a fixed width (2.9.062) */
     nav.rail.open{ display:block; }
     .now-playing-fixed{ padding:14px calc(18px * var(--hpad)) 6px calc(18px * var(--hpad)); }
     .scroll-area{ padding:10px calc(18px * var(--hpad-play)) 44px calc(18px * var(--hpad-play)); }
@@ -1619,7 +1619,7 @@
   .item-row.touch-dragging, .folder-head.touch-dragging, .playlist-row.touch-dragging{ opacity:0.45; }
   @media (max-height:520px){
     .mobile-toggle{ display:inline-flex; }
-    nav.rail{ display:none; position:fixed; top:var(--topbar-h, 45px); bottom:0; left:0; z-index:30; width:78vw; max-width:300px; box-shadow:8px 0 24px rgba(0,0,0,0.35); }
+    nav.rail{ display:none; position:fixed; top:var(--topbar-h, 45px); bottom:0; left:0; z-index:30; width:min(300px, calc(78vw / var(--ui-scale, 1))); box-shadow:8px 0 24px rgba(0,0,0,0.35); } /* 78% of the real screen: the app is scaled by --ui-scale, and so is a fixed width (2.9.062) */
     nav.rail.open{ display:block; }
     .rail-version{ display:block; }
     header.topbar{ padding:4px 10px; gap:8px; }
@@ -1898,6 +1898,17 @@
   .rail-tab .rail-tab-label{ writing-mode:vertical-rl; white-space:nowrap; letter-spacing:0.03em; }
   .rail-tab:hover{ background:var(--ctl-hover-bg, var(--bg-panel)); border-color:var(--ctl-hover-border, var(--line)); }
   .rail-tab:focus-visible{ outline:2px solid var(--active-bg, var(--text)); outline-offset:2px; }
+  /* On a phone (the ☰ drawer layout) the tab floats over the list's left
+     edge, halfway down, and rides on the drawer's edge as it comes out
+     (kr37, 13 Dec 2026: "keeping the new handle/tab also for phones"). The
+     drawer slides by a transform (setRailDrawerOpen); the dimmed layer
+     behind it closes it at a tap. */
+  .rail-scrim{ display:none; }
+  @media (max-width:760px), (max-height:520px){
+    .rail-tab-strip{ display:flex; position:fixed; left:0; top:var(--topbar-h, 53px); bottom:0; margin:0; z-index:31; }
+    nav.rail{ touch-action:pan-y; }
+    .rail-scrim.show{ display:block; position:fixed; left:0; right:0; top:var(--topbar-h, 53px); bottom:0; z-index:29; background:rgba(0,0,0,0.28); }
+  }
   /* Scrollbars always shown (2.5.040; kr37, 17 Nov 2026: scrollbars that
      appear only while scrolling, the Mac's default, hide from less
      practised people that a list goes on). Drawn by 37 Player, thin and
@@ -2041,6 +2052,7 @@
 
   <div class="body" id="viewerBody">
     <nav class="rail" id="rail"></nav>
+    <div class="rail-scrim" id="railScrim"></div>
     <div class="rail-tab-strip" id="railTabStrip"><button type="button" class="rail-tab" id="railTab" aria-controls="rail"></button></div>
     <main class="player" id="player">
       <div class="empty-state" id="emptyState">
@@ -27591,7 +27603,7 @@ function renderPlaylistNode(pl, siblings, depth){
       const loadedCtx = findPlayingContext();
       if(appMode==="playing" && loadedCtx && loadedCtx.playlist.id !== pl.id){
         openPlaylistOverlay(pl.id);
-        if(isDrawerLayout()) rail.classList.remove("open");
+        if(isDrawerLayout()) setRailDrawerOpen(false, true);
         return;
       }
       overlayPl = null;
@@ -27602,7 +27614,7 @@ function renderPlaylistNode(pl, siblings, depth){
       root.session.viewedPlaylistId = pl.id;
       saveState();
       renderRail(); renderPlayer();
-      if(isDrawerLayout()) rail.classList.remove("open");
+      if(isDrawerLayout()) setRailDrawerOpen(false, true);
     }, 250);
   });
   row.addEventListener("dblclick",(e)=>{
@@ -28617,15 +28629,100 @@ function applyPlayingRailHidden(animate){
 function updateRailTab(){
   const tab = document.getElementById("railTab");
   if(!tab) return;
-  const label = t(playingRailHidden ? "railShow" : "railHide");
-  tab.setAttribute("aria-expanded", String(!playingRailHidden));
+  const hiddenNow = isDrawerLayout() ? !rail.classList.contains("open") : playingRailHidden; // a phone: the drawer
+  const label = t(hiddenNow ? "railShow" : "railHide");
+  tab.setAttribute("aria-expanded", String(!hiddenNow));
   tab.setAttribute("aria-label", label);
   tab.title = label;
-  tab.innerHTML = (playingRailHidden
+  tab.innerHTML = (hiddenNow
     ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>')
     + `<span class="rail-tab-label">${escapeHtmlText(t("railTabLabel"))}</span>`;
 }
+// The ☰ drawer on a phone opens and closes here, sliding (RAIL_SLIDE_MS),
+// with the tab riding on its edge and a dimmed layer behind it that closes
+// it at a tap. Its contents keep their width; only a transform moves. A
+// finger can hold it part way (railDrawerFollow) while the tab is pulled
+// or the drawer pushed back; letting go goes on to open or closed.
+let railDrawerTimer = null;
+function railDrawerParts(){ return {strip: document.getElementById("railTabStrip"), scrim: document.getElementById("railScrim")}; }
+function railDrawerFollow(shown){ // shown: px of the drawer out, during a finger's drag
+  const {strip, scrim} = railDrawerParts(), w = rail.offsetWidth || 1;
+  rail.style.transition = "none"; strip.style.transition = "none";
+  rail.style.transform = `translateX(${Math.round(shown - w)}px)`;
+  strip.style.transform = `translateX(${Math.round(shown)}px)`;
+  scrim.classList.add("show"); scrim.style.opacity = String(Math.max(0, Math.min(1, shown / w)));
+}
+function setRailDrawerOpen(open, animate){
+  const {strip, scrim} = railDrawerParts();
+  if(railDrawerTimer){ clearTimeout(railDrawerTimer); railDrawerTimer = null; }
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const settle = ()=>{
+    railDrawerTimer = null;
+    rail.classList.toggle("open", open);
+    rail.style.transition = rail.style.transform = "";
+    strip.style.transition = scrim.style.transition = scrim.style.opacity = "";
+    strip.style.transform = open && isDrawerLayout() ? `translateX(${rail.offsetWidth}px)` : "";
+    scrim.classList.toggle("show", open && isDrawerLayout());
+    updateRailTab();
+  };
+  if(!animate || reduce || !isDrawerLayout() || document.hidden){ settle(); return; }
+  const wasOpen = rail.classList.contains("open");
+  if(wasOpen === open && !rail.style.transform){ settle(); return; } // already there
+  rail.classList.add("open"); scrim.classList.add("show");
+  const w = rail.offsetWidth;
+  if(!rail.style.transform){ // from rest: start at the other end
+    rail.style.transition = strip.style.transition = "none";
+    rail.style.transform = `translateX(${open ? -w : 0}px)`;
+    strip.style.transform = `translateX(${open ? 0 : w}px)`;
+    scrim.style.opacity = open ? "0" : "1";
+  }
+  void rail.offsetWidth;
+  const ease = (open ? "ease-out" : "ease-in");
+  rail.style.transition = `transform ${RAIL_SLIDE_MS}ms ${ease}`;
+  strip.style.transition = `transform ${RAIL_SLIDE_MS}ms ${ease}`;
+  scrim.style.transition = `opacity ${RAIL_SLIDE_MS}ms`;
+  rail.style.transform = `translateX(${open ? 0 : -w}px)`;
+  strip.style.transform = `translateX(${open ? w : 0}px)`;
+  scrim.style.opacity = open ? "1" : "0";
+  updateRailTab();
+  railDrawerTimer = setTimeout(settle, RAIL_SLIDE_MS + 30);
+}
+document.getElementById("railScrim").addEventListener("click", ()=> setRailDrawerOpen(false, true));
+if(drawerLayoutQuery && drawerLayoutQuery.addEventListener) drawerLayoutQuery.addEventListener("change", ()=> setRailDrawerOpen(false, false)); // turning a phone or widening a window starts from closed
+// Pushing the open drawer back to the left with a finger closes it: a
+// sideways move to the left, more sideways than down, of 10 px or more.
+// Up and down stays the drawer's own scrolling (touch-action: pan-y).
+(function(){
+  let push = null, swallowClick = false;
+  rail.addEventListener("pointerdown", e=>{
+    swallowClick = false;
+    if(!isDrawerLayout() || !rail.classList.contains("open") || e.button !== 0) return;
+    push = {x: e.clientX, y: e.clientY, id: e.pointerId, moving: false};
+  });
+  rail.addEventListener("pointermove", e=>{
+    if(!push || e.pointerId !== push.id) return;
+    const dx = e.clientX - push.x, dy = e.clientY - push.y;
+    if(!push.moving){
+      if(dx > -10 || Math.abs(dx) < Math.abs(dy)) return;
+      push.moving = true;
+      try{ rail.setPointerCapture(e.pointerId); }catch(_){}
+    }
+    railDrawerFollow(Math.max(0, rail.offsetWidth + Math.min(0, dx)));
+  });
+  const end = (e, cancelled)=>{
+    if(!push || e.pointerId !== push.id) return;
+    if(push.moving){
+      const dx = e.clientX - push.x;
+      setRailDrawerOpen(!cancelled && -dx < rail.offsetWidth / 3, true);
+      swallowClick = true;
+    }
+    push = null;
+  };
+  rail.addEventListener("pointerup", e=> end(e, false));
+  rail.addEventListener("pointercancel", e=> end(e, true));
+  rail.addEventListener("click", e=>{ if(swallowClick){ swallowClick = false; e.stopPropagation(); e.preventDefault(); } }, true); // a push isn't a tap on a playlist
+})();
 // The tab is also a place to drag the column's width from (kr37, 13 Dec
 // 2026: his hand went to it): a press that moves sideways more than a few
 // pixels drives the line's own drag (the handle's _drag, from
@@ -28643,6 +28740,16 @@ function updateRailTab(){
   });
   tab.addEventListener("pointermove", e=>{
     if(!press || e.pointerId !== press.id) return;
+    if(isDrawerLayout()){ // a phone: the drawer follows the finger
+      if(!press.dragging){
+        if(Math.abs(e.clientX - press.x) < 5 || railDrawerTimer) return;
+        press.dragging = true;
+        press.from = rail.classList.contains("open") ? rail.offsetWidth : 0;
+        rail.classList.add("open");
+      }
+      railDrawerFollow(Math.max(0, Math.min(rail.offsetWidth, press.from + e.clientX - press.x)));
+      return;
+    }
     if(!press.dragging){
       if(Math.abs(e.clientX - press.x) < 5 || playingRailHidden || railSlideTimer || !lineDrag()) return;
       press.dragging = true;
@@ -28652,7 +28759,12 @@ function updateRailTab(){
   });
   const end = e=>{
     if(!press || e.pointerId !== press.id) return;
-    if(press.dragging){ lineDrag().up(); swallowClick = true; }
+    if(press.dragging && isDrawerLayout()){ // out a third or more: open; else closed
+      const shown = Math.max(0, Math.min(rail.offsetWidth, press.from + e.clientX - press.x));
+      setRailDrawerOpen(e.type !== "pointercancel" && shown >= rail.offsetWidth / 3, true);
+      swallowClick = true;
+    }
+    else if(press.dragging){ lineDrag().up(); swallowClick = true; }
     press = null;
     try{ tab.releasePointerCapture(e.pointerId); }catch(_){}
   };
@@ -28660,7 +28772,8 @@ function updateRailTab(){
   tab.addEventListener("pointercancel", e=>{ end(e); swallowClick = false; });
   tab.addEventListener("click", ()=>{
     if(swallowClick){ swallowClick = false; return; } // the end of a drag, not a click
-    setPlayingRailHidden(!playingRailHidden);
+    if(isDrawerLayout()) setRailDrawerOpen(!rail.classList.contains("open"), true);
+    else setPlayingRailHidden(!playingRailHidden);
   });
 })();
 // Auto-hide: one timeout, started again by every press or key anywhere,
@@ -28680,7 +28793,18 @@ function playingAutoHideNow(){
   if(!playingAutoHide || appMode !== "playing" || pressDownNow()) return; // a finger still down (a column being dragged): the next press starts it again
   if(!playingToolbarCollapsed) setPlayingToolbarCollapsed(true);
   if(!playingRailHidden) setPlayingRailHidden(true);
-  rail.classList.remove("open");
+  if(rail.classList.contains("open")) setRailDrawerOpen(false, true);
+}
+// A new device starts with Auto-hide on (kr37, 13 Dec 2026: "the default
+// for new installs"): set at its first run, once (openSetupWizard), only if
+// nothing was chosen. A device updating to it never passes there, so a
+// screen already in use at a Center doesn't change by itself. (The test
+// copy skips this, __p37NoAutoHideDefault from debug-hooks.js, so a long
+// test isn't folded under it; railhide.js asks for it.)
+function autoHideOnForNewDevice(){
+  if(window.__p37NoAutoHideDefault) return;
+  try{ if(localStorage.getItem("37player.playingAutoHide") !== null) return; }catch(_){ return; }
+  setPlayingAutoHide(true);
 }
 function setPlayingAutoHide(v){
   playingAutoHide = !!v;
@@ -44128,7 +44252,7 @@ document.querySelectorAll(".mode-tab").forEach(btn=>{
   btn.addEventListener("click", ()=>{ closeSettingsPage(); closeHelpPage(); requestAppMode(btn.dataset.mode); });
 });
 document.getElementById("railToggle").addEventListener("click", (e)=>{
-  if(appMode==="playing"){ rail.classList.toggle("open"); return; }
+  if(appMode==="playing"){ setRailDrawerOpen(!rail.classList.contains("open"), true); return; }
   e.stopPropagation();
   toggleAboutPopover(e.currentTarget);
 });
@@ -48969,6 +49093,7 @@ async function openSetupWizard(){
   fetchConverterWhenIdle(0); // while the language is being chosen
   // Chosen once per device: not asked again when setup is (a second library).
   const dev = readDeviceSettings();
+  if(!(dev && dev.language)) autoHideOnForNewDevice(); // this device's first run
   if(dev && dev.language && root.settings.language) return setupWelcomeStep();
   // Chosen already in Safari, before this Home Screen app was made (2.5.051).
   if(SETUP_CARRY && LANGUAGES.some(l=> l.code === SETUP_CARRY.lang)){

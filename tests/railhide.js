@@ -89,12 +89,12 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   s = await look();
   ok(s.tabText === 'Listas' && s.tabLabel === 'Ocultar las listas', 'in Spanish the tab says "' + s.tabText + '"');
   await p.evaluate(()=>{ const sel = document.getElementById('languageSelect'); sel.value = 'en'; sel.dispatchEvent(new Event('change')); }); await sleep(500);
-  // A narrow window has the ☰ drawer instead: no tab, and a hidden column
-  // still opens there.
+  // A narrow window has the ☰ drawer instead (the tab floats at its edge,
+  // 2.9.062), and a hidden column still opens there.
   await p.click('#railTab'); await sleep(200);
   await p.setViewport({width:600, height:800}); await sleep(400);
   s = await look();
-  ok(!s.tab, 'no tab in the ☰ drawer layout');
+  ok(s.tab && s.tabX <= 1 && !s.rail, 'in the ☰ drawer layout the tab floats at the edge, the drawer closed (phonetab.js tests it there)');
   await p.click('#railToggle'); await sleep(300);
   ok(await p.evaluate(()=>{ const r = document.getElementById('rail'); return r.classList.contains('open') && getComputedStyle(r).display !== 'none'; }), 'and ☰ still opens the drawer while the column is hidden');
   await p.click('#railToggle'); await sleep(200);
@@ -140,5 +140,18 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await sleep(2200);
   s = await look();
   ok(s.toolbar && !s.autoOn, 'turned off, the toolbar stays open');
+  // A new device starts with Auto-hide on (2.9.062); one updating doesn't.
+  const ctx = await b.createBrowserContext();
+  const q = await ctx.newPage(); await q.setViewport({width:1200, height:800});
+  q.on('pageerror', e=>{ console.log('PAGE ERROR (2):', e.message); fails++; });
+  await q.evaluateOnNewDocument(()=>{ window.__p37WantAutoHideDefault = true; });
+  await q.goto('http://localhost:8861/37-player.html', {waitUntil:'networkidle0'}); await sleep(800);
+  for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(q,'.modal button',x); await sleep(300); }
+  await q.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
+  ok(await q.evaluate(()=> localStorage.getItem('37player.playingAutoHide')) === 'true', 'a new device starts with Auto-hide on');
+  await q.evaluate(()=>{ localStorage.removeItem('37player.playingAutoHide'); }); // as a device that had 2.9.058 before
+  await q.reload({waitUntil:'networkidle0'}); await sleep(1500);
+  ok(await q.evaluate(()=> localStorage.getItem('37player.playingAutoHide')) === null, 'a device already set up, updating, keeps it off');
+  await ctx.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

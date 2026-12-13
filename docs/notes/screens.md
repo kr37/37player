@@ -227,7 +227,9 @@ A change here can reach these; read the other file's part first.
   hides (and the ☰ drawer closes). One timeout, started again by each press
   and by coming to Playing (`resetPlayingAutoHide`), only while it's on and
   Playing shows; it never starts itself again and never touches playing.
-  [1.x · 1.4.128; 2.0-2.4 · 2.2.005; 2.9 · 2.9.059]
+  On for a new device (`autoHideOnForNewDevice`, at its first run, if
+  nothing was chosen); a device updating keeps it off (kr37, 13 Dec 2026).
+  [1.x · 1.4.128; 2.0-2.4 · 2.2.005; 2.9 · 2.9.059, 2.9.062]
 - **Edit Playlists** (`#edCtxBar`, across all four columns): Undo, Redo |
   Wrap, Waveforms, Player (`showEdPreviewBar`) | Edit, Split | Copy,
   Paste (n), Delete | Silence, Stop.
@@ -255,9 +257,16 @@ A change here can reach these; read the other file's part first.
   margin, so the player widens as it goes), not when less motion is asked
   for. The tab is a drag point for the width too: a press that moves
   drives the line's own drag (the handle's `_drag`); one that doesn't is a
-  click. The tab's strip lets presses through to the line. Not in the ☰
-  drawer layout (max-width 760px or max-height 520px, `isDrawerLayout`).
-  [2.9 · 2.9.059, 2.9.061] **The player** (`renderPlayer`): the
+  click. The tab's strip lets presses through to the line. **On a phone**
+  (the ☰ drawer layout, max-width 760px or max-height 520px,
+  `isDrawerLayout`) the tab floats over the list's left edge, halfway down,
+  and rides on the drawer's edge: a tap opens or closes the drawer, a drag
+  pulls it out with the finger (a third or more: open), and pushing the
+  open drawer left, or tapping the dimmed layer behind it (`#railScrim`),
+  closes it (`setRailDrawerOpen`, `railDrawerFollow`; slides by a
+  transform). The drawer is 78% of the real screen, at most 300 px before
+  the display scale (`--ui-scale`; it had covered a scaled phone's whole
+  width). [2.9 · 2.9.059, 2.9.061, 2.9.062] **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
   Playlists”." (`noPlaylistsYetToBegin`). [2.5 · 2.5.032]
@@ -740,7 +749,7 @@ Run the ones for what you changed (tests/README.md).
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying, printopts and printapp (Print), railhide
-  (Playing's column tab and Auto-hide).
+  (Playing's column tab and Auto-hide), phonetab (the tab on a phone).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'

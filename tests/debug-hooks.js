@@ -353,3 +353,7 @@ window.__dlogs = {
 };
 // a track's details (mp3turnup.js: an iPad's "can't be turned down" note)
 window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
+
+// A new device starts with Playing's Auto-hide on (2.9.062); tests start with
+// it off, so nothing folds under a long test, unless they ask (railhide.js).
+if(!window.__p37WantAutoHideDefault) window.__p37NoAutoHideDefault = true;
