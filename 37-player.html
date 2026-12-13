@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.062">
+<meta name="app-version" content="2.9.063">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -225,7 +225,6 @@
   button.app-version{ background:none; border:0; padding:2px 3px; font-family:inherit; cursor:pointer; border-radius:4px; text-decoration:underline dotted; text-underline-offset:2px; }
   button.app-version:hover{ color:var(--text); background:var(--bg-panel-raised); }
   button.app-version.has-update{ display:inline-flex; flex-direction:column; align-items:flex-start; line-height:1.15; margin-bottom:0; align-self:center; text-decoration:none; }
-  @media (min-width:761px){ body.site-update #btnUpdate{ display:none !important; } }
   button.app-version .update-now{ color:var(--amber); font-weight:700; font-size:12px; text-decoration:underline; }
   .brand .sub{ color:var(--text-dim); font-family:var(--font-ui); font-size:13px; margin-left:8px; }
   .spacer{ flex:1; }
@@ -1165,6 +1164,7 @@
   body[data-glow~="play"] #btnPlay, body[data-glow~="import"] #btnImportExport, body[data-glow~="display"] #btnDisplaySettings{ animation:firstGlow 1.8s ease-in-out infinite; border-radius:50%; }
   /* Import starts at the Library tab: it glows until Library (or Edit Playlists) is open, then Import / Export does. */
   body[data-glow~="play"] #btnStartPlaylist, body[data-glow~="import"] .mode-tabs:has(#tabPlaying.active) #tabLibrary{ animation:firstGlow 1.8s ease-in-out infinite; }
+  body[data-glow~="import"] #railToggle, body[data-glow~="display"] #railToggle, body[data-glow~="import"] .mm-item[data-act="import"], body[data-glow~="display"] .mm-item[data-act="display"]{ animation:firstGlow 1.8s ease-in-out infinite; } /* in the ☰ menu since 2.9.063 */
   @media (prefers-reduced-motion: reduce){ body[data-glow~="play"] #btnPlay, body[data-glow~="import"] #btnImportExport, body[data-glow~="display"] #btnDisplaySettings, body[data-glow~="play"] #btnStartPlaylist, body[data-glow~="import"] .mode-tabs:has(#tabPlaying.active) #tabLibrary{ animation:none; box-shadow:0 0 0 3px rgba(217,164,65,0.8); } }
   /* The Heads-up at the first import */
   .modal.heads-up .heads-up-title{ font-family:var(--font-display); font-size:30px; font-weight:normal; margin:0 0 8px; }
@@ -1521,8 +1521,20 @@
   .size-control button:nth-child(4){ font-size:23px; }
 
   .hidden{ display:none !important; }
-  .mobile-toggle{ display:none; }
-  .rail-version{ display:none; font-size:12px; color:var(--text-faint); padding:14px calc(14px * var(--hpad)) 4px; }
+  /* ☰, the menu, on every screen (2.9.063), big enough to hit with a
+     thumb and with room around it (kr37, 13 Dec 2026: "a bit delicate to
+     hit that button and not anything else near it"). */
+  .topbar-retired{ display:none !important; }
+  header.topbar #railToggle{ display:inline-flex; align-items:center; justify-content:center; min-width:46px; height:42px; padding:0 10px; font-size:24px; border-radius:10px; margin-right:6px; }
+  .main-menu{ min-width:240px; }
+  .main-menu .mm-head{ padding:6px 10px 8px; }
+  .main-menu .mm-title{ font-family:var(--font-display); font-size:18px; }
+  .main-menu .mm-sub{ font-size:12.5px; color:var(--text-dim); margin-top:2px; }
+  .main-menu .mm-item{ min-height:42px; font-size:15px; }
+  .main-menu .mm-icon{ width:22px; display:inline-flex; justify-content:center; flex-shrink:0; color:var(--text-dim); font-weight:700; }
+  .main-menu .mm-icon svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .main-menu .mm-cap{ display:block; font-size:11.5px; color:var(--text-dim); }
+  .main-menu .mm-item.mm-update{ color:var(--amber); font-weight:600; }
 
   @media (max-width:760px){
     .mobile-toggle{ display:inline-flex; }
@@ -1562,21 +1574,19 @@
     .settings-main{ flex:0 0 auto; width:min(560px, calc(100vw - 30px)); min-width:0; }
     .settings-content{ padding:18px 16px; }
     .settings-close{ position:fixed; top:calc(var(--topbar-h, 53px) + 16px); right:12px; z-index:46; background:var(--bg-panel-raised); }
-    .rail-version{ display:block; }
   }
-  /* Phone: the top bar in two rows. First ☰, the tabs and ?; then Import /
-     Export and Settings, with the library's name, the sync or backup button
-     and Display at the right. The library's name gives way ("…") rather than
-     pushing anything onto a third row. */
+  /* Phone: the top bar in two rows: ☰ at the left with the warnings and
+     Install at the right, then the tabs and ? (the rest is in the ☰ menu
+     since 2.9.063). */
   @media (max-width:760px){
     header.topbar{ column-gap:6px; }
-    #railToggle{ order:1; padding:6px 5px; }
+    #railToggle{ order:1; }
     header.topbar .mode-tabs{ order:2; }
     #btnHelp{ order:3; }
     #editOnlyActions{ order:4; }
-    header.topbar .spacer{ order:5; }
+    header.topbar .spacer{ order:1; }
     #btnLibrary{ order:6; flex:100 1 4em; max-width:max-content; } /* gets the free room before the spacer does, up to its full name */
-    #btnMoved, #btnUpdate, #btnSharedReview, #btnBackup, #btnNotSaving{ order:7; }
+    #btnMoved, #btnUpdate, #btnSharedReview, #btnBackup, #btnNotSaving, #btnInstall{ order:1; }
     header.topbar .display-settings-wrap{ order:8; }
     header.topbar .help-btn{ margin-left:0; }
     .topbar-actions .help-btn{ margin-right:6px; }
@@ -1621,7 +1631,6 @@
     .mobile-toggle{ display:inline-flex; }
     nav.rail{ display:none; position:fixed; top:var(--topbar-h, 45px); bottom:0; left:0; z-index:30; width:min(300px, calc(78vw / var(--ui-scale, 1))); box-shadow:8px 0 24px rgba(0,0,0,0.35); } /* 78% of the real screen: the app is scaled by --ui-scale, and so is a fixed width (2.9.062) */
     nav.rail.open{ display:block; }
-    .rail-version{ display:block; }
     header.topbar{ padding:4px 10px; gap:8px; }
     header.topbar .brand{ font-size:16px; }
     header.topbar .app-version{ display:none; }
@@ -1946,10 +1955,13 @@
 <div id="app">
 
   <header class="topbar">
-    <button class="btn ghost icon mobile-toggle" id="railToggle">☰</button>
+    <button class="btn ghost icon mobile-toggle" id="railToggle" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-title="menuBtn">☰</button>
     <div class="brand" data-i18n="appTitle">37 Player</div>
-    <button class="app-version" id="appVersion" type="button" data-i18n-title="checkUpdatesBtn"></button>
-    <button class="library-switch" id="btnLibrary" type="button" style="display:none;"></button>
+    <!-- The version, the library's name, Import / Export, Settings and
+         Display are in the ☰ menu (2.9.063); their buttons stay, hidden,
+         and the menu presses them (topbar-retired). -->
+    <button class="app-version topbar-retired" id="appVersion" type="button" data-i18n-title="checkUpdatesBtn"></button>
+    <button class="library-switch topbar-retired" id="btnLibrary" type="button" style="display:none;"></button>
     <div class="mode-tabs">
       <button class="mode-tab active" id="tabPlaying" data-mode="playing" data-i18n="tabPlaying">Playing</button>
       <button class="mode-tab" id="tabEditing" data-mode="editing" data-i18n="tabEditPlaylists">Edit Playlists</button>
@@ -1959,7 +1971,7 @@
     <!-- Right beside the tabs and ?, where eyes already are when 'Edit
          Playlists' or 'Library' opens — at the far right, newcomers missed
          them appearing. Same round style as ?, so the three read as a set. -->
-    <div class="topbar-actions" id="editOnlyActions" style="display:none;">
+    <div class="topbar-actions topbar-retired" id="editOnlyActions" style="display:none;">
       <button class="help-btn" id="btnUndo" type="button" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="help-btn" id="btnRedo" type="button" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       <button class="help-btn" id="btnImportExport" type="button" title="Import / Export" data-i18n-title="tooltipImportExport"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5"/><path d="m4 9 4-4 4 4"/><path d="M16 4v15"/><path d="m12 15 4 4 4-4"/></svg></button>
@@ -1975,7 +1987,7 @@
     <button class="backup-indicator warn" id="btnSharedReview" type="button" style="display:none;"></button>
     <button class="backup-indicator ok" id="btnBackup" style="display:none;"></button>
     <button class="backup-indicator ok" id="btnInstall" type="button" style="display:none;" data-i18n="sgTopBtn">Install</button>
-    <div class="display-settings-wrap">
+    <div class="display-settings-wrap topbar-retired">
       <button class="help-btn" id="btnDisplaySettings" type="button" title="Display settings" data-i18n-title="tooltipDisplaySettings"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
       <div class="display-popover" id="displayPopover">
         <div class="popover-section">
@@ -5419,6 +5431,7 @@ const STRINGS = {
     "railTabLabel": "Playlists",
     "railHide": "Hide the playlists",
     "railShow": "Show the playlists",
+    "menuBtn": "Menu",
     "ctxAutoHide": "Auto-hide",
     "ctxAutoHideTip": "After a minute with nothing touched, hide the toolbar and the playlists",
     "plovPlayTooltip": "Start playing this — from the point marked on the waveform",
@@ -7522,6 +7535,7 @@ const STRINGS = {
     "railTabLabel": "Listas",
     "railHide": "Ocultar las listas",
     "railShow": "Mostrar las listas",
+    "menuBtn": "Menú",
     "ctxAutoHide": "Autoocultar",
     "ctxAutoHideTip": "Tras un minuto sin tocar nada, oculta la barra de herramientas y las listas",
     "ctxLevelAlbumRecommended": "Por álbum (recomendado)",
@@ -9812,6 +9826,7 @@ const STRINGS = {
     "railTabLabel": "Playlists",
     "railHide": "Masquer les playlists",
     "railShow": "Afficher les playlists",
+    "menuBtn": "Menu",
     "ctxAutoHide": "Masquage auto",
     "ctxAutoHideTip": "Après une minute sans rien toucher, masque la barre d’outils et les playlists",
     "ctxLevelAlbumRecommended": "Par album (recommandé)",
@@ -12102,6 +12117,7 @@ const STRINGS = {
     "railTabLabel": "Playlists",
     "railHide": "Ocultar as playlists",
     "railShow": "Mostrar as playlists",
+    "menuBtn": "Menu",
     "ctxAutoHide": "Auto-ocultar",
     "ctxAutoHideTip": "Após um minuto sem tocar em nada, oculta a barra de ferramentas e as playlists",
     "ctxLevelAlbumRecommended": "Por álbum (recomendado)",
@@ -14392,6 +14408,7 @@ const STRINGS = {
     "railTabLabel": "Playlists",
     "railHide": "Playlists ausblenden",
     "railShow": "Playlists einblenden",
+    "menuBtn": "Menü",
     "ctxAutoHide": "Auto-Ausblenden",
     "ctxAutoHideTip": "Nach einer Minute ohne Berührung Werkzeugleiste und Playlists ausblenden",
     "ctxLevelAlbumRecommended": "Pro Album (empfohlen)",
@@ -16682,6 +16699,7 @@ const STRINGS = {
     "railTabLabel": "播放列表",
     "railHide": "隐藏播放列表",
     "railShow": "显示播放列表",
+    "menuBtn": "菜单",
     "ctxAutoHide": "自动隐藏",
     "ctxAutoHideTip": "一分钟内没有任何操作时，隐藏工具栏和播放列表",
     "ctxLevelAlbumRecommended": "按专辑（推荐）",
@@ -18972,6 +18990,7 @@ const STRINGS = {
     "railTabLabel": "Danh sách phát",
     "railHide": "Ẩn danh sách phát",
     "railShow": "Hiện danh sách phát",
+    "menuBtn": "Menu",
     "ctxAutoHide": "Tự ẩn",
     "ctxAutoHideTip": "Sau một phút không chạm vào gì, ẩn thanh công cụ và danh sách phát",
     "ctxLevelAlbumRecommended": "Theo album (khuyên dùng)",
@@ -21262,6 +21281,7 @@ const STRINGS = {
     "railTabLabel": "Λίστες αναπαραγωγής",
     "railHide": "Απόκρυψη λιστών αναπαραγωγής",
     "railShow": "Εμφάνιση λιστών αναπαραγωγής",
+    "menuBtn": "Μενού",
     "ctxAutoHide": "Αυτόματη απόκρυψη",
     "ctxAutoHideTip": "Μετά από ένα λεπτό χωρίς άγγιγμα, απόκρυψη της γραμμής εργαλείων και των λιστών αναπαραγωγής",
     "ctxLevelAlbumRecommended": "Ανά άλμπουμ (προτείνεται)",
@@ -23552,6 +23572,7 @@ const STRINGS = {
     "railTabLabel": "Playlist",
     "railHide": "Nascondi le playlist",
     "railShow": "Mostra le playlist",
+    "menuBtn": "Menu",
     "ctxAutoHide": "Auto-nascondi",
     "ctxAutoHideTip": "Dopo un minuto senza toccare nulla, nasconde la barra degli strumenti e le playlist",
     "ctxLevelAlbumRecommended": "Per album (consigliato)",
@@ -27149,16 +27170,6 @@ function renderRail(){
     bar.querySelector("#rootAddFolder").addEventListener("click", ()=> addFolder(root.tree));
     bar.querySelector("#rootAddPlaylist").addEventListener("click", ()=> addPlaylist(root.tree));
   }
-  // At the foot of the ☰ drawer on a phone (hidden on a wider screen, where
-  // the version is in the top bar).
-  const ver = document.createElement("div");
-  ver.className = "rail-version";
-  ver.textContent = "37 Player · " + t("aboutVersion",{version: APP_VERSION}) + " · ";
-  const refresh = document.createElement("a");
-  refresh.href = "#"; refresh.textContent = "↻ " + t("refreshBtn"); refresh.style.color = "inherit";
-  refresh.addEventListener("click", (e)=>{ e.preventDefault(); location.reload(); });
-  ver.appendChild(refresh);
-  rail.appendChild(ver);
   applyPlayingRailHidden(); // the tab's word follows the language (and a slide under way is left to finish)
 }
 
@@ -44251,43 +44262,92 @@ function requestAppMode(targetMode, beforeEnter, opts){
 document.querySelectorAll(".mode-tab").forEach(btn=>{
   btn.addEventListener("click", ()=>{ closeSettingsPage(); closeHelpPage(); requestAppMode(btn.dataset.mode); });
 });
-document.getElementById("railToggle").addEventListener("click", (e)=>{
-  if(appMode==="playing"){ setRailDrawerOpen(!rail.classList.contains("open"), true); return; }
-  e.stopPropagation();
-  toggleAboutPopover(e.currentTarget);
-});
-// On 'Edit Playlists' and 'Library' there's no playlist drawer, so ☰ shows a
-// small About card instead: the version (handy while it changes often),
-// where it's running from, and the way to Help and to updates.
-function toggleAboutPopover(btn){
-  let pop = document.getElementById("aboutPopover");
-  if(pop){ pop.remove(); return; }
-  pop = document.createElement("div");
-  pop.id = "aboutPopover";
-  pop.className = "display-popover show";
-  const r = btn.getBoundingClientRect(), zoom = currentZoom();
-  Object.assign(pop.style, {position:"fixed", top:(r.bottom + 8*zoom) + "px", left:Math.max(4, Math.min(r.left, window.innerWidth - 250*zoom - 4)) + "px", maxHeight:Math.max(120, (window.innerHeight - r.bottom - 16*zoom) / zoom) + "px", overflowY:"auto", right:"auto", zIndex:"70", width:"250px", transformOrigin:"top left", transform: zoom!==1 ? `scale(${zoom})` : ""});
-  pop.innerHTML = `<div style="font-family:var(--font-display); font-size:19px; margin-bottom:2px;">37 Player</div>
-    <div class="ab-ver" style="font-size:14px; margin-bottom:2px;"></div>
-    <div class="ab-run" style="font-size:12.5px; color:var(--text-dim); margin-bottom:12px;"></div>
-    <div style="display:flex; gap:8px;"><button class="btn ghost ab-help" style="flex:1; justify-content:center;"></button><button class="btn ghost ab-about" style="flex:1; justify-content:center;"></button></div>
-    <button class="btn ghost ab-update" style="width:100%; justify-content:center; margin-top:8px;"></button>
-    <button class="btn ghost ab-refresh" style="width:100%; justify-content:center; margin-top:8px;"></button>`;
-  pop.querySelector(".ab-ver").textContent = t("aboutVersion",{version: APP_VERSION});
-  pop.querySelector(".ab-run").textContent = location.protocol==="file:" ? t("aboutRunningLocal") : t("aboutRunningWebsite",{host: location.host});
-  pop.querySelector(".ab-help").textContent = t("tabHelp");
-  pop.querySelector(".ab-about").textContent = t("settingsSecAbout");
-  // An app installed from Chrome on a phone has no reload button of its own.
-  pop.querySelector(".ab-refresh").textContent = "↻ " + t("refreshBtn");
-  pop.querySelector(".ab-refresh").addEventListener("click", ()=> location.reload());
-  pop.querySelector(".ab-update").textContent = t("checkUpdatesBtn");
-  pop.querySelector(".ab-update").addEventListener("click", ()=>{ pop.remove(); checkForUpdatesNow(); });
-  pop.querySelector(".ab-help").addEventListener("click", ()=>{ pop.remove(); openHelpPage(); });
-  pop.querySelector(".ab-about").addEventListener("click", ()=>{ pop.remove(); closeHelpPage(); selectedHelpTopicId = HELP_ABOUT_ID; openHelpPage(); }); // Help's About: the same, without the PIN
-  document.body.appendChild(pop);
-  const close = (ev)=>{ if(ev.target.closest && ev.target.closest("#railToggle")){ document.removeEventListener("click", close, true); return; } if(!pop.contains(ev.target)){ pop.remove(); document.removeEventListener("click", close, true); } };
-  setTimeout(()=> document.addEventListener("click", close, true), 0);
+// ☰, the menu (2.9.063; kr37, 13 Dec 2026), on every screen and tab: what
+// was spread over the top bar (the version, the library's name, Import /
+// Export, Settings, Display) and the old About card (Help, About, Check for
+// updates, Refresh), with Send feedback. The playlists come by their own
+// tab (2.9.062), so ☰ no longer opens them on a phone. The top bar's old
+// buttons stay in the page, hidden (topbar-retired), and the menu presses
+// them, so each keeps its own handler. Import / Export and Settings ask for
+// the PIN on Playing (withPin), as the tabs behind it would.
+const MM_ICONS = {
+  library: '<svg viewBox="0 0 24 24"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5 2.5 2.5 0 0 0 6.5 24"/><path d="M8 7h8"/></svg>',
+  feedback: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  about: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5 M12 8h.01"/></svg>',
+  update: '<svg viewBox="0 0 24 24"><path d="M12 3v12 M7 10l5 5 5-5 M5 21h14"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8 M21 3v5h-5"/></svg>'
+};
+function closeMainMenu(){
+  const m = document.getElementById("mainMenu");
+  if(m) m.remove();
+  document.getElementById("railToggle").setAttribute("aria-expanded", "false");
 }
+function toggleMainMenu(btn){
+  if(document.getElementById("mainMenu")){ closeMainMenu(); return; }
+  closeLibraryPopover(); displayPopover.classList.remove("show"); // one popover at a time
+  const pop = document.createElement("div");
+  pop.id = "mainMenu";
+  pop.className = "library-popover main-menu";
+  pop.setAttribute("role", "menu");
+  const svgOf = id=>{ const b = document.getElementById(id), svg = b && b.querySelector("svg"); return svg ? svg.outerHTML : ""; };
+  const many = readLibraryList().list.length > 1;
+  const rows = [];
+  if(many) rows.push({act: "library", icon: MM_ICONS.library, cap: t("tabLibrary"), label: currentLibraryName()});
+  rows.push({act: "display", icon: svgOf("btnDisplaySettings"), label: t("tooltipDisplaySettings")});
+  rows.push({act: "import", icon: svgOf("btnImportExport"), label: t("tooltipImportExport")});
+  rows.push({act: "settings", icon: svgOf("btnSettings"), label: t("tooltipSettings")});
+  rows.push("-");
+  rows.push({act: "help", icon: "?", label: t("tabHelp")});
+  rows.push({act: "about", icon: MM_ICONS.about, label: t("settingsSecAbout")});
+  rows.push({act: "feedback", icon: MM_ICONS.feedback, label: t("fbBtn")});
+  rows.push(siteUpdateReady
+    ? {act: "update", icon: MM_ICONS.update, label: t("updateNowLine") + " (" + siteUpdateReady + ")", cls: " mm-update"}
+    : {act: "update", icon: MM_ICONS.update, label: t("checkUpdatesBtn")});
+  rows.push({act: "refresh", icon: MM_ICONS.refresh, label: t("refreshBtn")});
+  pop.innerHTML = `<div class="mm-head"><div class="mm-title">37 Player</div><div class="mm-sub mm-ver"></div><div class="mm-sub mm-run"></div></div><div class="library-pop-sep"></div>`
+    + rows.map(r=> r === "-" ? `<div class="library-pop-sep"></div>`
+      : `<button type="button" role="menuitem" class="library-pop-item mm-item${r.cls || ""}" data-act="${r.act}"><span class="mm-icon">${r.icon}</span><span class="lpi-name">${r.cap ? `<span class="mm-cap"></span>` : ""}<span class="mm-label"></span></span></button>`).join("");
+  rows.filter(r=> r !== "-").forEach(r=>{
+    const el = pop.querySelector(`.mm-item[data-act="${r.act}"]`);
+    el.querySelector(".mm-label").textContent = r.label;
+    if(r.cap) el.querySelector(".mm-cap").textContent = r.cap;
+  });
+  pop.querySelector(".mm-ver").textContent = t("aboutVersion", {version: APP_VERSION});
+  pop.querySelector(".mm-run").textContent = location.protocol === "file:" ? t("aboutRunningLocal") : (IN_DESKTOP_APP ? "" : t("aboutRunningWebsite", {host: location.host}));
+  document.body.appendChild(pop);
+  // Under ☰, kept on screen, scaled with the app like the other popovers.
+  const r = btn.getBoundingClientRect(), zoom = currentZoom();
+  Object.assign(pop.style, {top: (r.bottom + 6*zoom) + "px", left: Math.max(4, Math.min(r.left, window.innerWidth - pop.offsetWidth*zoom - 4)) + "px",
+    transformOrigin: "top left", transform: zoom !== 1 ? `scale(${zoom})` : "", maxHeight: Math.max(120, (window.innerHeight - r.bottom - 16*zoom) / zoom) + "px", overflowY: "auto"});
+  btn.setAttribute("aria-expanded", "true");
+  const guarded = fn=> editMode ? fn() : withPin(fn); // on Edit Playlists and Library the PIN was given already
+  pop.addEventListener("click", (e)=>{
+    const item = e.target.closest(".mm-item");
+    if(!item) return;
+    e.stopPropagation(); // what it opens isn't closed by this same click reaching the page
+    closeMainMenu();
+    switch(item.dataset.act){
+      case "library": openLibraryPopover(btn); break;
+      case "display": displayAnchor = btn; displayBtn.click(); break;
+      case "import": guarded(()=> document.getElementById("btnImportExport").click()); break;
+      case "settings": guarded(()=>{ if(!settingsPageOpen()) document.getElementById("btnSettings").click(); }); break;
+      case "help": openHelpPage(); break;
+      case "about": closeHelpPage(); selectedHelpTopicId = HELP_ABOUT_ID; openHelpPage(); break; // Help's About: the same, without the PIN
+      case "feedback": openFeedbackDialog(); break;
+      case "update": document.getElementById("appVersion").click(); break; // Update now when one waits, else Check for updates
+      case "refresh": location.reload(); break;
+    }
+  });
+  const away = (ev)=>{
+    const m = document.getElementById("mainMenu");
+    if(!m){ document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", esc, true); return; }
+    if(!m.contains(ev.target) && !(ev.target.closest && ev.target.closest("#railToggle"))){ closeMainMenu(); document.removeEventListener("pointerdown", away, true); document.removeEventListener("keydown", esc, true); }
+  };
+  const esc = (ev)=>{ if(ev.key === "Escape" && document.getElementById("mainMenu")){ ev.stopPropagation(); closeMainMenu(); btn.focus(); } };
+  setTimeout(()=>{ document.addEventListener("pointerdown", away, true); document.addEventListener("keydown", esc, true); }, 0);
+  const first = pop.querySelector(".mm-item"); if(first && !matchMedia("(pointer:coarse)").matches) first.focus({preventScroll: true});
+}
+document.getElementById("railToggle").addEventListener("click", (e)=>{ e.stopPropagation(); toggleMainMenu(e.currentTarget); });
 
 /* ===================== Display settings (theme + size), always visible ===================== */
 const displayBtn = document.getElementById("btnDisplaySettings");
@@ -44453,10 +44513,12 @@ displayBtn.addEventListener("click",(e)=>{
 // up near the left, where a right-aligned menu would run off the left edge.
 // Placed again whenever the window changes size (turning a phone), so the
 // height limit and scrolling always match the screen as it is now.
+let displayAnchor = null; // ☰, when opened from the menu (2.9.063): it opens under ☰, from its left
 function placeDisplayPopover(){
-  const r = displayBtn.getBoundingClientRect(), zoom = currentZoom();
+  const anchor = displayAnchor && displayAnchor.offsetParent !== null ? displayAnchor : displayBtn;
+  const r = anchor.getBoundingClientRect(), zoom = currentZoom();
   const w = (displayPopover.offsetWidth || 240) * zoom;
-  const left = Math.max(4, Math.min(r.right - w, window.innerWidth - w - 4));
+  const left = Math.max(4, Math.min(anchor === displayBtn ? r.right - w : r.left, window.innerWidth - w - 4));
   Object.assign(displayPopover.style, {position: "fixed", top: (r.bottom + 8*zoom) + "px", left: left + "px", right: "auto", zIndex: "70", transformOrigin: "top left", transform: zoom !== 1 ? `scale(${zoom})` : "",
     // On a phone held sideways the menu is taller than the screen — scroll inside it.
     maxHeight: Math.max(120, (window.innerHeight - r.bottom - 16*zoom) / zoom) + "px", overflowY: "auto"});
@@ -60223,9 +60285,9 @@ function updateLibrarySwitch(){
   document.title = printTitleNow || (many ? currentLibraryName() + " · " + t("appTitle") : t("appTitle"));
 }
 function closeLibraryPopover(){ const el = document.getElementById("libraryPopover"); if(el) el.remove(); }
-function openLibraryPopover(){
+function openLibraryPopover(anchor){
   if(document.getElementById("libraryPopover")){ closeLibraryPopover(); return; }
-  const btn = document.getElementById("btnLibrary");
+  const btn = anchor && anchor.nodeType === 1 && anchor.offsetParent !== null ? anchor : document.getElementById("btnLibrary"); // ☰, from the menu (2.9.063)
   const pop = document.createElement("div");
   pop.id = "libraryPopover";
   pop.className = "library-popover";
@@ -60239,13 +60301,14 @@ function openLibraryPopover(){
   pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - pop.offsetWidth - 8)) + "px";
   pop.addEventListener("click", (e)=>{
     const b = e.target.closest(".library-pop-item");
+    e.stopPropagation();
     if(!b) return;
     closeLibraryPopover();
     if(b.dataset.manage) openLibrariesSettings();
     else switchLibrary(b.dataset.id);
   });
   setTimeout(()=> document.addEventListener("pointerdown", function away(ev){
-    if(!ev.target.closest("#libraryPopover") && !ev.target.closest("#btnLibrary")){ closeLibraryPopover(); document.removeEventListener("pointerdown", away, true); }
+    if(!ev.target.closest("#libraryPopover") && !ev.target.closest("#btnLibrary") && !ev.target.closest("#mainMenu")){ closeLibraryPopover(); document.removeEventListener("pointerdown", away, true); }
     else if(!document.getElementById("libraryPopover")) document.removeEventListener("pointerdown", away, true);
   }, true), 0);
 }

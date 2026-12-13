@@ -33,12 +33,12 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.evaluate(()=> document.querySelector('#helpTopicsList .playlist-row').click()); await sleep(200);
   ok(await p.evaluate(()=> !document.querySelector('#helpAboutBody')), 'another topic replaces it');
   await p.evaluate(()=> document.getElementById('helpAboutRow').click()); await sleep(300);
-  // The version popover's About button.
+  // The ☰ menu's About (the version popover's until 2.9.063).
   await p.evaluate(()=> document.getElementById('helpClose').click()); await sleep(200);
   const opened = await p.evaluate(()=>{ window.__dbg.setMode('library'); document.getElementById('railToggle').click(); return true; }); await sleep(300);
-  if(opened && await p.$('#aboutPopover .ab-about')){
-    await p.evaluate(()=> document.querySelector('#aboutPopover .ab-about').click()); await sleep(600);
-    ok(await p.evaluate(()=> !!document.querySelector('#helpPage #helpAboutBody') && !document.querySelector('#settingsPage')), 'the version popover\'s About opens Help\'s About, not Settings');
-  } else ok(false, 'the version popover opens');
+  if(opened && await p.$('#mainMenu .mm-item[data-act="about"]')){
+    await p.evaluate(()=> document.querySelector('#mainMenu .mm-item[data-act="about"]').click()); await sleep(600);
+    ok(await p.evaluate(()=> !!document.querySelector('#helpPage #helpAboutBody') && !document.querySelector('#settingsPage')), 'the ☰ menu\'s About opens Help\'s About, not Settings');
+  } else ok(false, 'the ☰ menu opens');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

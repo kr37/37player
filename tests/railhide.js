@@ -95,9 +95,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.setViewport({width:600, height:800}); await sleep(400);
   s = await look();
   ok(s.tab && s.tabX <= 1 && !s.rail, 'in the ☰ drawer layout the tab floats at the edge, the drawer closed (phonetab.js tests it there)');
-  await p.click('#railToggle'); await sleep(300);
-  ok(await p.evaluate(()=>{ const r = document.getElementById('rail'); return r.classList.contains('open') && getComputedStyle(r).display !== 'none'; }), 'and ☰ still opens the drawer while the column is hidden');
-  await p.click('#railToggle'); await sleep(200);
+  await p.click('#railTab'); await sleep(400);
+  ok(await p.evaluate(()=>{ const r = document.getElementById('rail'); return r.classList.contains('open') && getComputedStyle(r).display !== 'none'; }), 'and the tab still opens the drawer while the column is hidden');
+  await p.click('#railTab'); await sleep(400);
   await p.setViewport({width:1200, height:800}); await sleep(400);
   await p.click('#railTab'); await sleep(200);
 

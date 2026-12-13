@@ -30,9 +30,10 @@ when it finishes, and brings the rest up to date.
   Table follows a rewritten file), 13 Dec. #65, 2.9.051–2.9.054, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #67, 2.9.059–2.9.062 ("TODO Next 1a, 1b, 2": Playing's
-  playlists column tab and Auto-hide; a track deleted elsewhere isn't
-  kept for details a device filled in), 13 Dec.
+- **Open:** #67, 2.9.059–2.9.063 (13 Dec): Playing's playlists tab
+  (wide and on phones), Auto-hide (on for a new device), the slide; a
+  track deleted elsewhere isn't kept for details a device filled in; ☰ is
+  the menu on every screen.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -73,6 +74,12 @@ Agreed work. kr37 orders and numbers these.
   takes it (the tab may need to sit a little in). The drawer should leave
   a strip of the screen beside it now. A new device starts with Auto-hide
   on (a fresh browser profile, or Safari's private window). [2.9 · 2.9.062]
+- To try (2.9.063): ☰ at the far left on every screen opens the menu
+  (the version; your library, when there's more than one; Display, Import
+  / Export, Settings; Help, About, Send feedback, Check for updates,
+  Refresh). The top bar keeps the tabs, ? and the warnings. Is ☰ easy to
+  hit on your phone now? Settings and Import / Export from Playing ask
+  for the PIN. [2.9 · 2.9.063]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that

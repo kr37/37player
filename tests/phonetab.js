@@ -2,7 +2,7 @@
 // list's left edge: a tap opens the drawer, sliding, the tab riding on its
 // edge; dragging the tab pulls the drawer out with the finger (a third or
 // more: open); pushing the open drawer left, or tapping the dimmed layer,
-// closes it (kr37, 13 Dec 2026, 2.9.062). Not on Edit Playlists; widening
+// closes it (kr37, 13 Dec 2026, 2.9.062). ☰ is the menu (2.9.063). Not on Edit Playlists; widening
 // the window brings back the wide layout's tab.
 //   node phonetab.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -68,10 +68,12 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   s = await look();
   ok(!s.open, 'pushed back 160 px, it closes');
   ok(await p.evaluate(()=> window.__dbg.getRoot().session.viewedPlaylistId) === before, 'and a push picks no playlist');
-  // Picking a playlist closes it; ☰ still opens it.
-  await p.click('#railToggle'); await sleep(400);
+  // Picking a playlist closes it; ☰ is the menu now (2.9.063), not the drawer.
+  await p.click('#railToggle'); await sleep(300);
   s = await look();
-  ok(s.open, '☰ opens it too');
+  ok(!s.open && await p.evaluate(()=> !!document.getElementById('mainMenu')), '☰ opens the menu, not the drawer');
+  await p.keyboard.press('Escape'); await sleep(200);
+  await p.click('#railTab'); await sleep(400);
   await p.evaluate(()=> [...document.querySelectorAll('#rail .playlist-row')].find(r=> /Evening/.test(r.textContent)).click()); await sleep(800);
   s = await look();
   ok(!s.open && await p.evaluate(()=> window.__dbg.getRoot().session.viewedPlaylistId) === 'ple', 'picking a playlist shows it and closes the drawer');

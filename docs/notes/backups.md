@@ -374,7 +374,8 @@ name only, or the last file's name, with the date) whenever that changes
     once and taken out of the address). An installed app goes straight to
     the guide. Closing it asks again at the next start.
 - **First run's end** (`firstRunDone`): the glow on ▶, Import / Export and
-  the display button until each is clicked, and for 24 hours at most
+  the display button (on ☰ and their rows in its menu, since 2.9.063) until
+  each is clicked, and for 24 hours at most
   (`applyFirstGlow`, `glowSince`), only for a device's first
   library; Even out loudness starts By album unless the library is shared
   (playback.md). [1.x · 1.4.092; 2.0-2.4 · 2.2.029]

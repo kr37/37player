@@ -40,7 +40,8 @@ A change here can reach these; read the other file's part first.
   this library lives); switching is a reload that keeps the place
   (`PLACE_KEY`); Remove from list's wording.
 - **Backups** (backups.md): the first run's language step, the glow on ▶,
-  Import / Export and ◐, the top bar's backup button and its colours, the
+  Import / Export and ◐ (shown on ☰ and on their rows in its menu), the top
+  bar's backup button and its colours, the
   Heads-up and daily prompts (`maybeDailyPrompt` runs from `applyAppMode`).
   The watchdog at the top of the page reads the dialogs' backdrop
   (`modalBackdrop`, its `show`) as "a question is open" (2.9.006).
@@ -82,14 +83,25 @@ A change here can reach these; read the other file's part first.
 
 ### The frame: top bar, three tabs, the PIN
 
-- **The top bar** (never redrawn as a whole): ☰ (on Playing the playlist
-  drawer, `rail`; elsewhere a small About card, `toggleAboutPopover`), the
-  tabs **Playing**, **Edit Playlists**, **Library** (`.mode-tab`), ? (Help),
-  on the two editing tabs ↶ ↷, Import / Export and ⚙ (`editOnlyActions`),
-  the library's name once there's more than one, the indicator buttons
-  (Not saving, Moved, Update, shared changes, the backup button that also
-  reads In sync / In a folder / Still saving, Install), and ◐ (Display).
-  ? and ⚙ close their page when it's open.
+- **The top bar** (never redrawn as a whole), the same on every tab and
+  screen: **☰** at the far left (46×42, for a thumb), the name, the tabs
+  **Playing**, **Edit Playlists**, **Library** (`.mode-tab`), ? (Help), and
+  the indicator buttons (Not saving, Moved, Update, shared changes, the
+  backup button that also reads In sync / In a folder / Still saving,
+  Install). On a phone, two rows: ☰ with the indicators at its right, then
+  the tabs and ?. ↶ ↷ live in the toolbars.
+- **The ☰ menu** (`toggleMainMenu`; kr37, 13 Dec 2026: "move other things
+  into it to clean up the top bar"): the version and where it runs from;
+  the open library (once there's more than one; opens the switcher);
+  Display; Import / Export and Settings, which ask for the PIN on Playing
+  (`withPin`); Help, About (Help's), Send feedback, Check for updates (or
+  Update now, when a version waits), Refresh. Escape, ☰ again or a press
+  elsewhere closes it. The old top bar buttons (the version, the library's
+  name, Import / Export, ⚙, ◐) stay in the page, hidden (`topbar-retired`),
+  and the menu presses them, so each keeps its handler; the display
+  settings and the switcher open under ☰ (`displayAnchor`). ☰ no longer
+  opens the playlists on a phone (their tab does). ? and Settings close
+  their page when it's open. [2.9 · 2.9.063]
 - **The tabs:** `appMode` is "playing", "editing" or "library";
   `applyAppMode` shows one screen and draws it; `editMode` is true on the
   two editing tabs. Leaving Playing ends the overlay; leaving Library stops
@@ -749,7 +761,8 @@ Run the ones for what you changed (tests/README.md).
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying, printopts and printapp (Print), railhide
-  (Playing's column tab and Auto-hide), phonetab (the tab on a phone).
+  (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
+  mainmenu (☰).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
