@@ -62,48 +62,28 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
+1a. On Playing, make the playlists column A hideable. Give it a handle similar to the handle for the toolbar, but that says Playlists (in all languages). Still allow the column to be stretchable.
+1b. In the toolbar, add a button (auto-hide). When auto-hide is selected, then, when there's been no touch to the screen for 60 seconds, automatically close the toolbar and playlists column.
+
+2. Leaving a shared library cleans up after itself (tracks that never
+  arrived; playlists left empty). 2.4.002 did part.
+  [desktop/PLAN-library-backups-sync.md, section 6, item 6]
+
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.056, test.37player.com; the notice board), on a phone or
-  tablet with files coming: Play pauses them, and they go on about 2 s
-  after Pause; Review changes or What's on this device open holds them
-  (the status bar says why) until it closes; "Keep syncing with the
-  screen off" with the screen locked; a conversion waiting for playing,
-  and Stop while it waits; then the background log for "the notice
-  board wasn't told".
 - To try (2.9.052, test.37player.com and the d app's page; one background
-  log per device): Settings → About has **Background log** at the bottom,
-  on every device, with a shared library or not; Settings → Shared library
-  → More no longer has a log. Leave 37 Player open half an hour on a
-  device with no shared library: "still running" every 10 minutes there.
-  Import something, let a backup run: their lines are in the background
-  log, not the playback log, which now holds playing and the page opening,
-  closing and freezing. Open 37 Player in two windows (or a tab and the
-  installed app) and use both a while, then Send feedback: both windows'
-  lines are in each log. On the MacBook, with a personal library and a
+  log per device):  On the MacBook, with a personal library and a
   Drive library: Send feedback from another device in the Drive library,
   choose the MacBook's two logs there, and check no personal library's
   track names are in them (they are in the MacBook's own Send feedback,
   marked "[library name]"). Help 125's "If something goes wrong" says
   where the log is now. [2.9 · 2.9.052]
-- To try (app 2.9.3, build 103d, on the MacBook or the T470): Settings →
-  About says app 2.9.3. After a minute or so of use, the app's device.json
-  (on a Mac `~/Library/Application Support/com.player37.app/device.json`,
-  on Linux `~/.local/share/com.player37.app/device.json`) has a
-  "37player.backgroundLog" line beside "37player.playLog". Nothing else
-  should look different. [shell.md on `desktop`, "Shell 2.9.3"]
-- To try (2.9.053–2.9.054): Settings → About in the new order, its two
-  buttons like Library's Rename; the site link (and Help's links) in
-  amber, readable in dark mode. In Safari, the top bar's backup: the
+- To try (2.9.053–2.9.054): In Safari, the top bar's backup: the
   background log says "backup by hand: making a full backup of …", then
   "handed to the browser to save". [2.9 · 2.9.053, 2.9.054]
 
 - To try (2.9.051, test.37player.com and the d app's page; housekeeping):
-  nothing should look different. In a shared library, leave 37 Player open
-  over half an hour, then Send feedback: the sync log still has "still
-  running" about every 10 minutes (when it isn't counting quiet rounds),
-  and another device's Send feedback lists this one's logs, sent within
-  the half hour though no round needed to end. Play something for over an
+  Play something for over an
   hour: no "housekeeping: …" line in the playback log meanwhile (Undo's
   and the files' tidies wait until playing stops; a line there would mean
   one failed or ran long). [2.9 · 2.9.051]
@@ -113,57 +93,35 @@ Agreed work. kr37 orders and numbers these.
   browser convert up to 4 hours by itself, on the strength of kr37's newer
   iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
   recordings"; 2.9 · 2.9.050]
-- To try (2.9.046–2.9.048, test.37player.com and the d app's page): open 37
-  Player and touch nothing for half a minute, then Send feedback: the
-  playback log says "after the start: its jobs began 20.x s after the
-  screen was drawn (20 s with no press)". Open it again and press
-  something at once: "(a press)". On the MacBook's app, Play pressed right
-  after opening still plays a track from a folder used in place at once.
-  A library with conversions left unfinished carries on with them within
-  a few seconds of the jobs beginning, not a minute after opening.
+- To try (2.9.046–2.9.048, test.37player.com and the d app's page): 
   On the MacBook it should now say about 20.0 s, not 25.8. In any browser
   (the Surface's Edge, an iPad), a recording up to 4 hours long, such as
   the 637.7 MB "A 440Hz 2 hours", converts by itself after an import
   (2.9.050); a longer one is left for Library cleanup, whose warning now
   speaks of its length.
   Nothing else should look different. [2.9 · 2.9.046, 2.9.047, 2.9.048]
-- To try (2.9.045, the T470's app on a d build or test.37player.com):
-  import a folder of long teachings the library already lists. The review
-  should come within seconds; the waveforms are made after Import.
 - To decide (report 2026-12-10-234248): when a same-name file's library
   track has no audio here, say so in the review and choose Replace for it?
 - To look at (report 2026-12-11-055454): two big imports at once froze the
   app; the first review's same-name list never filled in, and OK and
   Cancel were out of reach. Not looked into yet.
-- To decide: report Chrome's fault to Chromium (crbug.com), with
-  `tests/timing/idbslice.js` as the case? [2.9 · 2.9.044]
 - To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a
   browser is sent to the shared library as it is (1.35 GB on Safari),
   since automatic conversion leaves big files alone there and only a file
   *waiting* to be converted is held back (`convertSoon`). Hold big ones
   back too until converted or chosen, or ask at import? [2.9]
 
-- To try, the Mac app with shell 2.9.1 (d build) and page 2.9.001: Import →
-  A folder, choosing a library's folder, now says "That's a library's own
-  folder…". Then Copy to another library into the Drive library again: it
+- Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive
   library's sync log says they weren't downloaded. [2.9 · 2.9.001]
 
-- To try, Safari (2.8.027): Settings → Library cleanup → Check library.
-  Its summary says "Artwork read again from the recordings: 188" or so;
-  the next sync sends them, "sending 188 files" stops, and the MacBook's
-  Drive library gets the pictures. [2.8 · 2.8.026, 2.8.027]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
   [2.5 · 2.5.051]
-- To try, a Mac or iPad: a playlist with one track twice and a short
-  silence between, played with the window hidden.
-  [2.5 · 2.5.055, "WebKit and Firefox runs"]
 - To try, IKRC's old MacBook: converting while playing. Only if it shows
   "the window didn't respond" is the audit's fix 17 needed.
   [2.5 · 20 Nov, "The audit of every place"]
-- To try: the .rpm on a Fedora computer. Never tried. [2.0-2.4 · 2.3.000]
 - To decide: Roll back's temporary switch, "Show unchanged in grey" or
   "Only what changed". One of them goes (`rbMode`). [2.5 · 14 Nov,
   "History redesign"]
@@ -423,20 +381,11 @@ Agreed work. kr37 orders and numbers these.
   instance. kr37, 12 Dec, musing: several windows are probably rare, and
   not during critical sessions. [2.9 · 2.9.055]
 - A QR join code. [1.x · "Sync"]
-- Hosting other Centers' libraries (DigitalOcean Spaces, or a dedicated
-  Drive account). [1.x · 23 Oct, "Next conversation"]
-- The saved copy (sw.js): a version counts as good only after real use;
-  say what's happening while it waits. kr37, 25 Oct. [1.x · 25 Oct]
-- Two import modes instead of three? kr37, 7 Nov. [2.0-2.4 · 7 Nov]
 - Whether, and how, the desktop app encourages a backup or a shared
   library. kr37, 7 Nov. [2.0-2.4 · 7 Nov; list 11 Nov]
 - Import codes (close to sharing by link). [list 11 Nov]
 - Playlists kept as folders of files on disk: an export that writes them
   so. [list 11 Nov]
-- A smaller, audio-only build of the converter; converting on the server
-  (held back). [1.x · 1.3.048, "File formats and converting"]
-- A length header in split MP3 parts, for other players (held back).
-  [1.x · 24 Oct, "Left from 24 Oct 2026"]
 
 ## Conversation to-dos
 
@@ -483,15 +432,8 @@ section above, or deletes it.
 Found in older notes with nothing later that settles them. Not checked on
 a device since. Delete what's done or no longer wanted; the rest moves up.
 
-- "One heavy job at a time": a big file converting and a big file sending
-  wait for each other (11 Nov). The converter reads from the disk since
-  2.2.039, which may be enough. [2.0-2.4 · 11 Nov, "Converting the three
-  big WAVs"]
 - The in-place limit ("a folder used in place can't be changed") inside
   the shell itself, not only in the page. [2.5 · 14 Nov, "History redesign"]
-- Leaving a shared library cleans up after itself (tracks that never
-  arrived; playlists left empty). 2.4.002 did part.
-  [desktop/PLAN-library-backups-sync.md, section 6, item 6]
 - A warning on every device when no device has backed up the shared
   library for about 7 days. [1.x · 24 Oct, "Left from 24 Oct 2026"]
 - The Linux app's page process aborting inside GStreamer (the T470,
