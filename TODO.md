@@ -35,6 +35,11 @@ when it finishes, and brings the rest up to date.
   sync round or playing registers its second part and nothing of it runs
   meanwhile; the last of the audit's fifteen fixes; What's on this
   device holds sending and receiving), 12 Dec.
+- **In progress:** "iPad volume and artwork" on `dev` (into #66): an
+  iPad or iPhone recognised by what it is, so MP3s are turned down in a
+  copy there; artwork shrunk on the way in (1000 px JPEG), small row
+  pictures, and "Shrink oversized artwork" in Check library. Touches
+  playback (levels), import and tags, Check library.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
