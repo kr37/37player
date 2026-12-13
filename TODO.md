@@ -24,19 +24,13 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #65, 2.9.051–2.9.054 ("Cleanup 9q": fix 13, home 2,
-  housekeeping; "Cleanup 9r": one background log per device; About in a
-  new order), 11 Dec; #64, 2.9.046–2.9.050 ("Cleanup 9p": fix 13, home
-  1), and #63, 2.9.043–2.9.045, 11 Dec.
+- **Released:** #66, 2.9.055–2.9.058 ("Cleanup 9t": the timing audit's
+  fix 13, home 3, the notice board; What's on this device holds sending
+  and receiving; an iPad turns tracks down, artwork kept small; the
+  Table follows a rewritten file), 13 Dec. #65, 2.9.051–2.9.054, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #66, `dev` → `main`: 2.9.055–2.9.056 ("Cleanup 9t": the timing
-  audit's fix 13, home 3, the notice board: what waits for a dialog, a
-  sync round or playing registers its second part and nothing of it runs
-  meanwhile; the last of the audit's fifteen fixes; What's on this
-  device holds sending and receiving; 2.9.057: an iPad turns tracks
-  down, artwork kept small; 2.9.058: the Table follows a rewritten
-  file), 12 Dec.
+- **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -181,6 +175,12 @@ Agreed work. kr37 orders and numbers these.
 - At Update now, the reload's cut-off requests are logged as "Tauri's
   slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
   "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec.
+- twolog.js fails now and then in WebKit (GitHub's run): one window's
+  lines missing from the other's view of a log ("0 + 6"), the playback
+  log one time, the background log another. On `dev` after 2.9.055 it
+  failed 2 of 6 WebKit runs; on 2.9.054 it passed 5 of 5; Chrome and
+  Firefox always pass. Lines lost only with two windows in Safari.
+  Found 13 Dec. [2.9 · 2.9.055]
 - A dialog left open holds back another window's library change
   (`applyPendingSync`), and a conversion finishing in that window then
   can't be saved ("out of date", its result lost). Seen in conv4.js,
