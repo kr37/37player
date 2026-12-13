@@ -30,7 +30,7 @@ when it finishes, and brings the rest up to date.
   1), and #63, 2.9.043–2.9.045, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #PRNUM, `dev` → `main`: 2.9.055 ("Cleanup 9t": the timing
+- **Open:** #66, `dev` → `main`: 2.9.055 ("Cleanup 9t": the timing
   audit's fix 13, home 3, the notice board: what waits for a dialog, a
   sync round or playing registers its second part and nothing of it runs
   meanwhile; the last of the audit's fifteen fixes), 12 Dec.
