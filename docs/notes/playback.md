@@ -13,7 +13,19 @@ A change here can reach these; read the other file's part first.
 
 - **Sync** (sync.md): sending and receiving wait while anything plays
   (`sharedTransferHold`, `sharedWaitWhilePlaying`), by the same switch as
-  converting and waveforms. A track pressed while its audio is still in
+  converting and waveforms.
+- **The notice board** (screens.md, "Redraws"): whatever waits for
+  playing to stop is called by it, and this file's code is what tells it.
+  "Playing" has one meaning there (2.9.055; kr37, 12 Dec 2026): any of
+  the four players (Playing's, Library's, Edit Playlists', the
+  Splitter's: `playingHere`), a silence, the wait between two items off
+  screen (`playBridge`), in any window (`playingAnywhere`), and the 2 s
+  after (`playingLately`). `sayPlaying` must be called wherever that
+  changes: each player's events (`playerSaysPlaying`), a silence
+  starting, pausing and ending, the bridge. A change it isn't told of is
+  found by its 4 s clock (which runs only while this window plays) or the
+  board's net, and logged ("the notice board wasn't told: playing …").
+  "still playing" has its minute only while Playing's player plays. A track pressed while its audio is still in
   the shared library is fetched first (one put back at a start, only when
   Play is pressed). "Keep syncing with the screen off"
   lives by the same phone rules about a page that makes no sound.
@@ -151,7 +163,15 @@ A change here can reach these; read the other file's part first.
   the duplicates page's players all follow the setting and Playing's
   slider (`applyLevel`, `setMainVolume`).
 - **Turning down** is the player's own volume. Where a page can't set it
-  (iPhone, iPad: `VOLUME_CONTROLLABLE`), an MP3 is turned down in a copy.
+  (iPhone, iPad: `VOLUME_CONTROLLABLE`), an MP3 is turned down in a copy,
+  to the nearest 1.5 dB step; anything else plays at its own level there,
+  and the log (once per track) and its details say so (`levelCantDownSaid`,
+  `editVolumeCantDown`). An iPhone or iPad is told by what it is
+  (`APPLE_TOUCH`: its name, or "Macintosh" with a touch screen), not by
+  reading a set volume back: iPadOS 16 on a Center's iPad kept the value
+  and ignored it, so until 2.9.057 nothing was turned down there (kr37,
+  12 Dec 2026: "-22 sounds the same as -2"). Playing's slider is hidden
+  there (`no-volume-control`). [2.9 · 2.9.057]
 - **Turning an MP3 up** changes each frame's global gain, in steps of
   1.5 dB, to the step at or above what's wanted (`mp3GainSteps`); the
   volume trims the rest. Nothing is decoded and the file itself never

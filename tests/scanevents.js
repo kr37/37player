@@ -5,8 +5,9 @@
 // - a track entry with no loudness but no new recording: nothing happens;
 // - a recording written while on Playing, nothing playing: measured there
 //   (2.9.039, kr37), then idle again;
-// - while the Library's preview plays: wanted, a slow look only (30 s);
-//   the preview stopped, it's woken within seconds and measures it;
+// - while the Library's preview plays: wanted, with no timer at all, waiting
+//   on the notice board (2.9.055; a look every 30 s before); the preview
+//   stopped, the board wakes it 2 s later and it measures it;
 // - a recording written while off screen: wanted, no timer at all; back on
 //   screen, measured;
 // - an old track's sample rate isn't read again in the background any more,
@@ -43,14 +44,16 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.evaluate(()=> window.__dbg.setMode('library'));
   let s;
 
-  // Held by something playing (the Library's preview): a slow look only.
+  // Held by something playing (the Library's preview): no timer, on the notice board.
   await add('c');
   await p.evaluate(async()=>{ const a = document.getElementById('libPreviewAudio'); a.src = 'ten.mp3'; a.muted = true; await a.play(); });
   await write('c'); await sleep(4000);
   s = await scans();
-  ok(!(await track('c')) && s.wanted && s.timer && !s.running, 'held by the preview playing: wanted, a slow look (' + JSON.stringify(s) + ')');
+  ok(!(await track('c')) && s.wanted && !s.timer && s.onBoard && !s.running, 'held by the preview playing: wanted, no timer, waiting on the notice board (' + JSON.stringify(s) + ')');
+  ok((await p.evaluate(()=> window.__board.list())).some(e=> e.what === 'the background scans' && e.facts.join() === 'nothingPlaying'), 'the board has it, waiting for nothing playing');
   await p.evaluate(()=> document.getElementById('libPreviewAudio').pause());
-  ok(await measured('c', 20000), 'the preview stopped: woken within seconds (not the 30 s look), and measured');
+  ok(await measured('c', 12000), 'the preview stopped: woken by the board, and measured');
+  ok(!(await p.evaluate(()=> window.__board.list())).length, 'and off the board');
   ok(await idle(15000), 'and idle again');
 
   await add('b');

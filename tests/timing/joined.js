@@ -41,10 +41,11 @@ const CODE = process.argv[2], URL_SYNC = process.env.SYNC_URL || 'http://127.0.0
   }
   await s.cdp.send('Emulation.setCPUThrottlingRate', {rate: 1});
   await quiet(); requests = 0;
-  // (The sync log keeps 300 lines, so its length says nothing: its lines are counted as they're written.)
-  await p.evaluate(()=> window.__ev('(()=>{ const was = sharedLog; window.__logLines = 0; sharedLog = function(){ window.__logLines++; return was.apply(this, arguments); }; })()'));
+  // (The background log keeps 1,000 lines, so its length says nothing: its lines are counted as they're written.
+  // Until 2.9.052 this was the sync log, written by sharedLog.)
+  await p.evaluate(()=> window.__ev('(()=>{ const was = deviceLogAdd; window.__logLines = 0; deviceLogAdd = function(log){ if(log === BG_LOG) window.__logLines++; return was.apply(this, arguments); }; })()'));
   await idle(s, 'Playing, nothing playing, in a shared library', IDLE, 1);
-  console.log(`   requests to the server: ${(requests / (IDLE / 60000)).toFixed(1)} a minute; lines added to the sync log: ${await p.evaluate(()=> window.__logLines)}`);
-  console.log('   the sync log\'s last line: ' + (await p.evaluate(()=> window.__ev('sharedLogLines.slice(-1)[0]'))).slice(0, 160));
+  console.log(`   requests to the server: ${(requests / (IDLE / 60000)).toFixed(1)} a minute; lines added to the background log: ${await p.evaluate(()=> window.__logLines)}`);
+  console.log('   the background log\'s last line: ' + String(await p.evaluate(()=> window.__ev('logLines(BG_LOG).slice(-1)[0]'))).slice(0, 160));
   await s.b.close();
 })().catch(e=>{ console.error(e); process.exit(1); });

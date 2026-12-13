@@ -914,6 +914,7 @@ are from that run.)
 | 13, home 1, after: the list in order of what matters, a wait for each job, conversions with no minute's wait; the M4A repair removed (eleven jobs) | 2.9.047 | tests/startjobs.js |
 | 13, home 1, after: the 20 s and the press counted from the draw, not after the first job (it began at 25.8 s on kr37's MacBook, reports 2026-12-11-151010-a6e6cf, -154846-c47136, -155356-e24bb4) | 2.9.048 | tests/startjobs.js |
 | 13, home 2: housekeeping, one call on one 5-minute timer (`housekeeping`), its table of five lines; heavy lines never while anything plays or is pressed | 2.9.051 | tests/housekeeping.js; the run's numbers below |
+| 13, home 3: the notice board (`boardWhen`): what waits for a dialog, a round or playing registers its second part and nothing of it runs meanwhile; a 30 s safety net, only while something waits, that logs a missed report; `sayPlaying`'s and `sharedAwakeCheck`'s clocks gone | 2.9.055 | tests/board.js; the run's numbers below |
 
 | | Before | After |
 |---|---|---|
@@ -1048,6 +1049,33 @@ logging only while hidden and playing), housekeeping (5 minutes), and in
 a shared library the sync round and the receiving pass. `sayPlaying`'s
 clock, `sharedAwakeCheck`'s and "still playing" are home 3's.
 
+And on 11–12 Dec, before home 3 (2.9.054) and after it (2.9.055), the
+same computer. Both runs got through section 2's join (sections 2 and 3
+had been stopping since 2.9.052 at a name the script still used,
+`sharedLog`; tests/timing/joined.js counts the background log now). Home
+3 takes away the three clocks that ran all day whatever happened,
+`sayPlaying` (15 a minute), `sharedAwakeCheck` (12) and "still playing"
+(1), and that is what shows:
+
+| Left alone | Before (2.9.054) | After 2.9.055 |
+|---|---|---|
+| Playing, Library, Edit Playlists, not shared: fired a minute, busy | 40, 40, 41; 0.01, 0.01, 0.02 s | 12, 12, 13; 0.01, 0.09, 0.02 s |
+| Playing with the first-run glow on; Library with it: fired, busy | 41, 2.23 s; 40, 9.37 s | 13, 3.84 s; 12, 15.93 s |
+| In a shared library, in IndexedDB (200 s): fired, work in them, busy, longest piece, requests | 44, 28 ms, 0.21 s, 80 ms, 4.2 | 17, 42 ms, 0.34 s, 121 ms, 4.8 |
+| The same, kept as files (130 s) | 45, 3 ms, 0.48 s, 378 ms, 3.7 | 18, 6 ms, 0.88 s, 1,216 ms, 5.5 |
+| The screen drawn | 0.4 s | 0.4 s |
+
+With nothing happening and not in a shared library, one timer is left:
+the place and the end watch's record, every 5 s (12 a minute), and
+housekeeping's turn every 5 minutes. In a shared library, the sync round
+and the receiving pass besides. The board itself never shows: with nobody
+waiting it has no timer, and nothing waited during these minutes. The
+computer was slower throughout the run after (the join took 28 s against
+18, and the single calls about a third longer), which is the glow's and
+the files' busier minutes, not home 3: it touches neither, and the
+longest piece in the files' stretch is again in no timer (as on 7 and 11
+Dec).
+
 ### Fix 3's numbers from the devices (6 Dec)
 
 Reports 2026-12-07-021613 (Heruka KMC's iPad, iPadOS 16.6, page 2.9.003,
@@ -1089,8 +1117,10 @@ version for each home, in this order. **Home 1 is built** (2.9.046, with
 three answers of 11 Dec in "Decisions"), and reordered in 2.9.047 (the
 order and waits below are 2.9.046's; "Decisions", 11 Dec, has 2.9.047's,
 and the M4A repair is gone); **home 2 is built** (2.9.051, with two
-answers of 11 Dec in "Decisions"); home 3 is still to do. `tests/timing/run.sh` before and
-after each, and the single tests near each change.
+answers of 11 Dec in "Decisions"); **home 3 is built** (2.9.055, 12 Dec,
+"Cleanup 9t", in a different shape from the one listed below: kr37's, in
+"Decisions"). `tests/timing/run.sh` before and after each, and the single
+tests near each change.
 
 **Home 1, after the start.** One list beside `init`, in place of the
 delays of 1.3.
@@ -1158,6 +1188,18 @@ tidy and the shares' clean-up become lines here when they're built.
 **Home 3, "when it's free".** A notice board: it wakes whoever waits and
 runs nothing itself.
 
+*As built (2.9.055):* not waiters that are woken and look for themselves,
+as listed here, but kr37's shape (12 Dec, "Decisions"): each thing that
+waits is two parts, the first ending by telling the board which second
+part to call and when (`boardWhen(facts, secondPart)`); the board reads
+the facts from the real state and calls. The announcements below became
+facts reported where they change, with more of them (Review closing, a
+hold ending, sending's turn, "safe to close", no operation, online), so
+that nothing leans on the net in ordinary use. The table's rows all
+moved, but for screen-off syncing's start, which is called at its
+events and isn't on the board. docs/notes/screens.md, "Redraws", has it
+as it is now; the list below is as agreed on 10 Dec.
+
 - *A dialog closing* is announced from `closeModal`. *A sync round ending*
   from the end of `runSharedSync`. *Playing starting and stopping* from
   `sayPlaying`, which hears this window's three players and the other
@@ -1198,7 +1240,7 @@ here.
 **After all three,** with nothing happening: the place and the end
 watch's record (5 s), the desktop watch (20 s, in the app), the sync
 round (3 minutes) and the receiving pass (in a shared library), and
-housekeeping (5 minutes).
+housekeeping (5 minutes). Measured so on 12 Dec ("Built so far").
 
 ## Still to check
 
@@ -1229,7 +1271,8 @@ above), finding 2.18's page fixes (2.8.015, 2 Dec, at kr37's asking),
 2.9.006, 6 Dec), 14 and 15 (2.9.015, 2.9.017, 8 Dec), 11, in five
 versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), 12, in four
 (2.9.035–2.9.038, 10 Dec, "Cleanup 9m"), 13's home 1 (2.9.046, 11 Dec,
-"Cleanup 9p") and home 2 (2.9.051, 11 Dec, "Cleanup 9q").
+"Cleanup 9p"), home 2 (2.9.051, 11 Dec, "Cleanup 9q") and home 3
+(2.9.055, 12 Dec, "Cleanup 9t"): all fifteen.
 
 | # | Decision | Date |
 |---|---|---|
@@ -1246,4 +1289,6 @@ versions (2.9.020–2.9.024, 9 Dec, "Cleanup 9k"), 12, in four
 | 13, home 1 | **Where the code differed from the list,** asked before building (2.9.046): a start whose library didn't load still offers a newer app, on its own timer, as before ("Keep it there"); the libraries the app found come **last** of the start's questions, as their comment meant ("Last"); the list waits for a job **at most 30 s**, then goes on and logs it ("Hopefully, with the wait up to 30s method, we won't get too many tasks stacked up and running simultaneously. But I guess they do OK now. We can do the 30s rule"; a save isn't held up by the files tidy, since 2.7.026) | 11 Dec |
 | 13, home 1, after | **The order: what matters most first** (2.9.047): what this device can play, the converter, then conversions left unfinished with **no minute's wait** ("I think the conversions at 60s is just arbitrary to not overlap and pile too many things at the beginning, and I think it's actually more important to do if there are conversions waiting"); the spare copy, the scans, the small ones, the two tidies last of the work; the newer app last, still not before 90 s ("I do kind of like that the check for a newer app doesn't just pop in your face the first instant"). **Each job its own wait** in place of one 30 s ("how about if the timers are appropriate - trying to allow tasks to complete without overlapping?"). **The M4A repair removed** entirely, not moved to Check library ("Every file that was damaged by that has been fixed"): only 37 Player's own writer before 1.1.089 made such files | 11 Dec |
 | 13, home 2 | **Where the code differed from the list,** asked before building (2.9.051): the backup button's minute also ends a trial's two quiet days (amber to red), so hourly that can come up to an hour late ("Hourly is fine for both"); Undo's hourly tidy and the files tidy ran even when the library didn't load, so housekeeping starts only once it loaded, like the start's list ("Only when it loaded") | 11 Dec |
+| 13, home 3 | **Where the code differed from the table,** asked before building (2.9.055). "Playing" meant three things (conversions and the scans: any window; sending and receiving: this window's Playing and Library players; the playable check: this window): **one meaning**, any player in any window, the Splitter's too ("I think we generally don't care about the playback quality of the other players, but ok, I guess sending and receiving can pause during their usage"; multiple windows are "probably rare ... and probably not during critical sessions", and he is musing about allowing only one). Screen-off syncing's start **not on the board**, called at its events, its 0.3 s kept (".3s makes sense, I think - we don't want the phone to cut us off from syncing on a locked screen"). The two offers also wait for a send, a copy and a save: **reported too** ("should those be announced? That seems logical to me"), so the net is only a net. Stop and the "During playback" switch tell the waiting conversions directly. Dialogs close in two places (an import's review put aside); two of the five 700 ms loops were already gone (2.9.046); the converter's fetch waits for the browser's "online" | 12 Dec |
+| 13, home 3, the shape | **Two parts, and no checking.** "I was hoping to restructure such that we weren't waiting and checking, but effectively there'd be two functions for things that presently wait. The initial function, which does some stuff and ends with telling the noticeboard 'invoke my second-part function when this particular thing happens.'" On the board as facts and second parts: "I like that much better." The board itself idle: "if we trusted every function to communicate perfectly, then Home3 could also be completely idle most of the time - its basic function theoretically does not involve timers." **The net logs what it finds** ("Definitely agreed about logging missed facts"), and stays at **30 s for now**: "if the log seems clean, first make the net less frequent and then maybe remove it" | 12 Dec |
 | 3, 5 a, 5 e, 6 to 12, 15 | **Yes, as proposed.** ("I'm in agreement with every fix that I didn't mention.") 9 and 10 stay the careful ones, after fix 3 has brought numbers from his devices | 1 Dec |

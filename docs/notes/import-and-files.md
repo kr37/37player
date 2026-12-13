@@ -55,7 +55,9 @@ A change here can reach these; read the other file's part first.
   (`UNDO_FILE_AUDIO`).
 - **Screens** (screens.md): the status bar's jobs (`activeOps`), dialogs
   that wait their turn (`showWhenFree`), Library → Table and its Convert,
-  Settings → File conversion and Library cleanup, the Splitter's page.
+  Settings → File conversion and Library cleanup, the Splitter's page; the
+  rows' small pictures (`getArtworkThumbUrl`) are drawn from the artwork
+  stored here.
 - **Backups** (backups.md): the Native export is a .37p; a re-tagged file
   is noticed by its size.
 - **The start** (screens.md, "Redraws"): what this device can play, the
@@ -81,6 +83,18 @@ A change here can reach these; read the other file's part first.
 - **Artwork:** a folder's cover image; the artwork pickers
   (`ARTWORK_ACCEPT`) take `image/*` and the extensions by name, since some
   pickers hide a .gif otherwise. [1.x · 1.4.166]
+- **Artwork is kept small** (2.9.057, kr37, 12 Dec 2026: "artwork needs to
+  be shrunk at import", about 1000 px "with decent compression on a
+  jpeg"): a picture over `ARTWORK_SMALL_BYTES` (300 KB) coming in from a
+  file's tags, a folder's cover, Edit (one track or several) or Replace
+  file is stored as a JPEG at most `ARTWORK_MAX_PX` (1000 px), quality 0.85
+  (`artworkToStore`, `shrinkArtworkBlob`; kept as it is if that isn't
+  smaller). One that came from the recording's own tags is then written
+  back into the recording, one at a time (`artworkRetag`). Native archives,
+  backups and received artwork are stored as they are. A whole album with
+  a 15.6 MB picture in every recording had made each start 2–4 s on a
+  Center's iPad (reports 2026-12-12-174340-07dcb1, 2026-12-13-004012-dd206d).
+  [2.9 · 2.9.057]
 - **A .zip:** each track is a slice of the .zip (`readZipEntriesFromFile`);
   on WebKit it gets bytes of its own before it's stored (below).
 
@@ -195,7 +209,8 @@ A change here can reach these; read the other file's part first.
   `blobWithCurrentTags` → `writeTagsForKind`), for the kinds with a writer
   (`TAG_WRITABLE_KINDS`: MP3, M4A, FLAC, Ogg, WAV, AIFF, WebM). The sound
   is never decoded or re-encoded: each writer builds the new file from the
-  new details and slices of the old one. The format is found from the
+  new details and slices of the old one. The Library is redrawn after, for
+  its Size and Bit rate (2.9.058). The format is found from the
   first 40 bytes, so a file with no writer is never read.
   - **In the desktop app,** an MP3, M4A, FLAC, WAV or AIFF read where it
     lies stays there: the result is a `JoinedBlob` (`joinedFile`) and the
@@ -256,8 +271,9 @@ A change here can reach these; read the other file's part first.
 `PLAYABLE_SAMPLES` holds a tiny sample of each kind not every device plays
 (WAV, AIFF, FLAC, Ogg Opus, Ogg Vorbis, WebM Opus; about 17 KB).
 `checkPlayableHere` loads each from memory in a hidden, muted player:
-once on a device, from the start's list while nothing plays
-(`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
+once on a device, from the start's list while nothing plays (if something
+does, the notice board calls it when it has stopped:
+`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
 user agent, the shell's version, and the Mac's system version from shell
 2.7.8), or from Check library. The answers are kept per device (localStorage
 `37player.playable`) and logged. A track of a kind this device can't play
@@ -317,7 +333,8 @@ shared as `doc.policy`):
 - **ffmpeg.wasm 0.12.10, built without SIMD** (`scripts/get_ffmpeg.sh`
   fetches it from the repo's release `ffmpeg-core-0.12.10-nosimd` and checks
   it; about 26 MB in the site's `ffmpeg/`, not in git). A device downloads
-  it quietly ahead of need (`fetchConverterWhenIdle`, `ensureConverter`)
+  it quietly ahead of need (`fetchConverterWhenIdle`, `ensureConverter`;
+  not while anything plays or offline: the notice board calls it then)
   and keeps it in the first library's state (record `converter`), so it
   works offline. One that won't compile is fetched again, once a session
   (`converterRefetched`). About names its version (`aboutConverterLine`).
@@ -332,8 +349,11 @@ shared as `doc.policy`):
   [2.0-2.4 · 2.2.039]
 - **One queue** (`convertTracks` → `runConvertQueue`), one window at a time
   (lock `37player-convert`). It waits while anything plays in any window
-  (`anyWindowPlaying`) when "During playback" says so; a conversion under
-  way when playing starts is dropped and done again. The converter starts
+  (`convertShouldWait`, `playingLately`) when "During playback" says so,
+  on the notice board with no timer (`convertWaitForPlaying`; Stop takes
+  it off, `convertWaitStop`); a conversion under way when playing starts
+  is dropped (`convertWatchPlaying`) and done again. The setting changed
+  tells both (`duringPlaybackChanged`). [2.9 · 2.9.055] The converter starts
   afresh every 8 files (`CONVERTER_FRESH_EVERY`) and after each big one; a
   file it crashes on is tried once more with a fresh one. A question that
   hears nothing for 2 minutes awake (`CONVERTER_SILENT_MS`, `converterWatch`,
@@ -428,8 +448,9 @@ shared as `doc.policy`):
   change someone made, most likely for the event at hand, and he's never
   heard the scratchiness since the first tests). Off screen they wait with
   no timer, woken by the window coming on screen; held by something
-  playing, they're woken when it stops (`sayPlaying`, the channel) and
-  look again every 30 s. [2.9 · 2.9.038, 2.9.039]
+  playing, with no timer either: the notice board wakes them 2 s after
+  the last player stops (`scansWaitForPlaying`, `nothingPlaying`;
+  screens.md, "Redraws"). [2.9 · 2.9.038, 2.9.039, 2.9.055]
 - **Waveforms are kept in a record of their own** (`waveforms`, beside
   `root`; `splitLibraryWaveforms`, `mergeLibraryWaveforms` in the two
   stores), written only when one is a new array. In `root`, a track whose
@@ -487,12 +508,15 @@ Settings → Library cleanup, in order:
   AAC: a reading a piece at a time, as in the desktop app, takes the rate
   from the header only, since the pieces are decoded at a fixed rate), and
   conversion attempts an old browser's
-  missing AAC encoder used up given back. Until 2.9.040 a background scan
+  missing AAC encoder used up given back; (9) artwork over 300 KB made
+  smaller as an import now makes it, saved under a new version (so a
+  shared library sends it) and written into its recording
+  (`shrinkLibraryArtwork`, 2.9.057). Until 2.9.040 a background scan
   did (8), 40 at a time, reading each file whole in the desktop app; kr37,
   10 Dec: the old tracks' fixes belong in Check library, "likely, there is
   nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
   or track numbers. The status names the stage, starting with which of
-  the 8 it is, "3 of 8 – " (2.9.042, kr37; `STAGES` counts them, so a new
+  the 9 it is, "3 of 9 – " (2.9.042, kr37; `STAGES` counts them, so a new
   check goes up the count), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;

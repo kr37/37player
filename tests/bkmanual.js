@@ -144,6 +144,6 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(/^bkHistoryBtn > setBackupNowBtn > setRunSetupBtn > bk-status > Status > Where to back up > autoRestoreHolder > Check my backup files$/.test(order), 'Backups without a folder: ' + order);
 
   await b.close();
-  console.log(fails ? `\n${fails} FAILED` : '\nall passed');
+  console.log(fails ? `\n${fails} FAILED` : '\nALL OK');
   process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error(e); process.exit(1); });

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.054">
+<meta name="app-version" content="2.9.058">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2144,8 +2144,8 @@ const LIBRARY_LIST_KEY = "37player.libraries";
    These localStorage values are the ones a person would miss on a device:
    the list of libraries and where each is, the device's settings, the
    Library table's columns, the playback and background logs (shells up
-   to 2.9.2 don't know the background log's name and refuse it, which is
-   handled below: TODO.md). The shell hands its copy over
+   to 2.9.2 don't know the background log's name and leave it out of
+   device.json; shell 2.9.3 keeps it). The shell hands its copy over
    before this script runs (window.__p37Device); a value missing here, a
    wiped webview, is put back from it at once, before anything reads it.
    Every change to one of them is sent to the shell (a second later). */
@@ -4532,18 +4532,30 @@ function desktopIpcSwitched(cmd){
   desktopIpcSwitch = {at: Date.now(), cmd, askedAt: 0};
   let v = "?"; try{ v = (desktopShell && desktopShell.version) || "?"; }catch(err){}
   playLog("the app's messages now go by Tauri's slower route (noticed on " + cmd + ")" + (desktopIpcCanSave() ? ": saves go on, more slowly, until the window restarts" : ": this app (" + v + ") can't save that way, so saves fail until the window restarts"));
-  setInterval(desktopIpcOfferRestart, 5000);
+  desktopIpcOfferSoon();
+}
+// The offer to restart, in two parts (2.9.055, the notice board; a 5 s clock
+// ran from the moment the slower route was noticed until then). The first
+// asks the board to call the second once a restart would stop nothing
+// (nothing playing, no file being sent, no copy, no save waiting); the
+// second takes its turn among the dialogs and asks. "Not now": the first
+// part again in 10 minutes, one timeout.
+function desktopIpcOfferSoon(){
+  if(!desktopIpcSwitch || desktopIpcAsking) return;
+  boardWhen("safeToClose", desktopIpcOfferRestart, "the offer to restart the window");
 }
 async function desktopIpcOfferRestart(){
   const s = desktopIpcSwitch;
-  if(!s || desktopIpcAsking || Date.now() - s.askedAt < DESKTOP_IPC_ASK_AGAIN_MS) return;
-  if(closingWouldStop().length || backdrop.classList.contains("show")) return;
-  desktopIpcAsking = true; s.askedAt = Date.now();
+  if(!s || desktopIpcAsking) return;
+  desktopIpcAsking = true;
+  await myModalTurn("");
+  if(!boardTrue(["safeToClose"])){ desktopIpcAsking = false; desktopIpcOfferSoon(); return; } // something started while it waited its turn
+  s.askedAt = Date.now();
   const c = await askChoice(t("ipcSwitchTitle"), `<p>${escapeHtmlText(t("ipcSwitchBody"))}</p>` + (desktopIpcCanSave() ? "" : `<p>${escapeHtmlText(t("ipcSwitchBodyOld"))}</p>`),
     [{label: t("ipcSwitchRestart"), value: "go", kind: "primary"}, {label: t("notNowBtn"), value: null}]);
   desktopIpcAsking = false;
-  if(c !== "go"){ playLog("the window's restart was put off (asked again in 10 minutes, when nothing is playing)"); return; }
-  if(closingWouldStop().length){ s.askedAt = Date.now() - DESKTOP_IPC_ASK_AGAIN_MS + 60000; return; } // something started meanwhile: asked again in a minute
+  if(c !== "go"){ playLog("the window's restart was put off (asked again in 10 minutes, when nothing is playing)"); setTimeout(desktopIpcOfferSoon, DESKTOP_IPC_ASK_AGAIN_MS); return; }
+  if(closingWouldStop().length){ setTimeout(desktopIpcOfferSoon, 60000); return; } // something started meanwhile: asked again in a minute
   playLog("the window restarts, to leave Tauri's slower route");
   await Promise.race([saveState().catch(()=>{}), new Promise(r=> setTimeout(r, 10000))]);
   location.reload();
@@ -5580,6 +5592,7 @@ const STRINGS = {
     "editLoudnessPending": "Loudness not measured yet — it's measured in the background while nothing is playing.",
     "editVolumeLimited": "Turned up only {db} here: any more would distort.",
     "editVolumeOverPeak": "The loudest moments go {db} past full volume, so they'll start to distort. Turning this track down by {db} avoids it.",
+    "editVolumeCantDown": "On an iPad or iPhone only MP3s can be turned down, so this track plays at its own level here. Converting it to MP3 lets it be turned down.",
     "showLoudnessLabel": "Show loudness in Library",
     "libLoudTooltip": "Measured loudness (LUFS). Around −18 is typical; lower numbers are quieter.",
     "libVolumeAdjTooltip": "This track's own volume adjustment",
@@ -5762,6 +5775,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "The audio for “{name}” hasn’t reached the shared library yet: {device} still has to send it. It will arrive here by itself.",
     "sharedBarPausedReview": "Shared library: paused while you review changes",
     "sharedPausedReview": "Paused while you review changes.",
+    "sharedBarPausedChoose": "Shared library: paused while What's on this device is open",
+    "sharedPausedChoose": "Paused while What's on this device is open.",
     "sharedBarPausedPicker": "Shared library: paused while you choose a file or folder",
     "sharedPausedPicker": "Paused while you choose a file or folder.",
     "sharedBarPausedFeedback": "Shared library: paused while your feedback is sent",
@@ -7336,6 +7351,7 @@ const STRINGS = {
     "chkStepPlayable": "Checking the library: what this device can play…",
     "chkStepSizes": "Checking the library: the recorded sizes, {done} of {total}…",
     "chkStepArtwork": "Checking the library: artwork the library says is there, {done} of {total}…",
+    "chkStepShrinkArt": "Checking the library: artwork too big, made smaller, {done} of {total}…",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "37 Player closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -7346,6 +7362,7 @@ const STRINGS = {
     "chkMistyped": "Files that are another kind than their names say (Table's Type now shows what they are): {n}.",
     "chkSized": "Tracks whose recorded size wasn't their file's, now corrected: {n}.",
     "chkArtFound": "Artwork read again from the recordings: {n}. The library said these tracks had a picture, and it wasn't on this device or in the shared library.",
+    "chkArtShrunk": "Artwork made smaller: {n} ({before} → {after}), as an import now makes them. Big pictures slowed each start of their tracks on an iPad. Their recordings get the smaller picture too.",
     "chkArtNone": "Tracks marked as having artwork that isn't on this device, in the shared library or in their recordings: {n}.",
     "chkArtChanged": "Tracks whose artwork was changed, and isn't on this device or in the shared library: {n}. Their recordings may hold the older picture, so it wasn't taken from them.",
     "chkWhyLong": "Too long to read whole on this device, and it couldn't be read a piece at a time (the converter, which can, may not be on this device yet).",
@@ -7861,6 +7878,7 @@ const STRINGS = {
     "editLoudnessPending": "Volumen aún no medido: se mide en segundo plano mientras no se reproduce nada.",
     "editVolumeLimited": "Aquí solo se sube {db}: más distorsionaría.",
     "editVolumeOverPeak": "Los momentos más fuertes superan el volumen máximo en {db}, así que empezarán a distorsionar. Bajar esta pista {db} lo evita.",
+    "editVolumeCantDown": "En un iPad o iPhone solo se pueden bajar los MP3, así que esta pista suena aquí a su propio volumen. Convertirla a MP3 permite bajarla.",
     "showLoudnessLabel": "Mostrar volumen en Biblioteca",
     "libLoudTooltip": "Volumen medido (LUFS). Lo habitual ronda −18; números más bajos son más suaves.",
     "libVolumeAdjTooltip": "Ajuste de volumen propio de esta pista",
@@ -8043,6 +8061,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "El audio de «{name}» aún no ha llegado a la biblioteca compartida: {device} todavía tiene que enviarlo. Llegará aquí solo.",
     "sharedBarPausedReview": "Biblioteca compartida: en pausa mientras revisas los cambios",
     "sharedPausedReview": "En pausa mientras revisas los cambios.",
+    "sharedBarPausedChoose": "Biblioteca compartida: en pausa mientras «Qué hay en este dispositivo» está abierto",
+    "sharedPausedChoose": "En pausa mientras «Qué hay en este dispositivo» está abierto.",
     "sharedBarPausedPicker": "Biblioteca compartida: en pausa mientras eliges un archivo o una carpeta",
     "sharedPausedPicker": "En pausa mientras eliges un archivo o una carpeta.",
     "sharedBarPausedFeedback": "Biblioteca compartida: en pausa mientras se envían tus comentarios",
@@ -9616,6 +9636,7 @@ const STRINGS = {
     "chkStepPlayable": "Revisando la biblioteca: qué puede reproducir este dispositivo…",
     "chkStepSizes": "Revisando la biblioteca: los tamaños registrados, {done} de {total}…",
     "chkStepArtwork": "Revisando la biblioteca: la carátula que la biblioteca dice tener, {done} de {total}…",
+    "chkStepShrinkArt": "Revisando la biblioteca: carátulas demasiado grandes, reduciéndolas, {done} de {total}…",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "37 Player se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -9626,6 +9647,7 @@ const STRINGS = {
     "chkMistyped": "Archivos de otro tipo que el que dicen sus nombres (el Tipo de la Tabla ahora muestra lo que son): {n}.",
     "chkSized": "Pistas cuyo tamaño registrado no era el de su archivo, ahora corregido: {n}.",
     "chkArtFound": "Carátulas leídas de nuevo de las grabaciones: {n}. La biblioteca decía que estas pistas tenían imagen, y no estaba en este dispositivo ni en la biblioteca compartida.",
+    "chkArtShrunk": "Carátulas reducidas: {n} ({before} → {after}), como ya las reduce una importación. Las imágenes grandes retrasaban cada inicio de sus pistas en un iPad. Sus grabaciones también reciben la imagen reducida.",
     "chkArtNone": "Pistas marcadas con carátula que no está en este dispositivo, ni en la biblioteca compartida, ni en sus grabaciones: {n}.",
     "chkArtChanged": "Pistas cuya carátula se cambió y no está en este dispositivo ni en la biblioteca compartida: {n}. Sus grabaciones pueden tener la imagen anterior, así que no se tomó de ellas.",
     "chkWhyLong": "Demasiado larga para leerla entera en este dispositivo, y no se pudo leer por partes (el convertidor, que puede hacerlo, quizá aún no esté en este dispositivo).",
@@ -10141,6 +10163,7 @@ const STRINGS = {
     "editLoudnessPending": "Volume pas encore mesuré — il est mesuré en arrière-plan quand rien ne joue.",
     "editVolumeLimited": "Monté de {db} seulement : davantage provoquerait une distorsion.",
     "editVolumeOverPeak": "Les passages les plus forts dépassent le volume maximal de {db} : ils vont commencer à saturer. Baisser cette piste de {db} l'évite.",
+    "editVolumeCantDown": "Sur un iPad ou un iPhone, seuls les MP3 peuvent être baissés : ici, cette piste est donc lue à son propre niveau. La convertir en MP3 permet de la baisser.",
     "showLoudnessLabel": "Afficher le volume dans Bibliothèque",
     "libLoudTooltip": "Volume mesuré (LUFS). Autour de −18 est courant ; plus le nombre est bas, plus c'est doux.",
     "libVolumeAdjTooltip": "Réglage de volume propre à cette piste",
@@ -10323,6 +10346,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "L’audio de « {name} » n’est pas encore arrivé dans la bibliothèque partagée : {device} doit encore l’envoyer. Il arrivera ici tout seul.",
     "sharedBarPausedReview": "Bibliothèque partagée : en pause pendant l’examen des modifications",
     "sharedPausedReview": "En pause pendant l’examen des modifications.",
+    "sharedBarPausedChoose": "Bibliothèque partagée : en pause tant que « Ce qui est sur cet appareil » est ouvert",
+    "sharedPausedChoose": "En pause tant que « Ce qui est sur cet appareil » est ouvert.",
     "sharedBarPausedPicker": "Bibliothèque partagée : en pause pendant que vous choisissez un fichier ou un dossier",
     "sharedPausedPicker": "En pause pendant que vous choisissez un fichier ou un dossier.",
     "sharedBarPausedFeedback": "Bibliothèque partagée : en pause pendant l'envoi de votre commentaire",
@@ -11896,6 +11921,7 @@ const STRINGS = {
     "chkStepPlayable": "Vérification de la bibliothèque : ce que cet appareil peut lire…",
     "chkStepSizes": "Vérification de la bibliothèque : les tailles enregistrées, {done} sur {total}…",
     "chkStepArtwork": "Vérification de la bibliothèque : les pochettes que la bibliothèque dit avoir, {done} sur {total}…",
+    "chkStepShrinkArt": "Vérification de la bibliothèque : pochettes trop grandes, réduites, {done} sur {total}…",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "37 Player s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -11906,6 +11932,7 @@ const STRINGS = {
     "chkMistyped": "Fichiers d'un autre type que ce que disent leurs noms (le Type du Tableau montre maintenant ce qu'ils sont) : {n}.",
     "chkSized": "Pistes dont la taille enregistrée n'était pas celle de leur fichier, maintenant corrigée : {n}.",
     "chkArtFound": "Pochettes relues dans les enregistrements : {n}. La bibliothèque disait que ces pistes avaient une image, et elle n'était ni sur cet appareil ni dans la bibliothèque partagée.",
+    "chkArtShrunk": "Pochettes réduites : {n} ({before} → {after}), comme une importation les réduit désormais. Les grandes images ralentissaient chaque démarrage de leurs pistes sur un iPad. Leurs enregistrements reçoivent aussi l'image réduite.",
     "chkArtNone": "Pistes marquées avec une pochette qui n'est ni sur cet appareil, ni dans la bibliothèque partagée, ni dans leurs enregistrements : {n}.",
     "chkArtChanged": "Pistes dont la pochette a été changée et n'est ni sur cet appareil ni dans la bibliothèque partagée : {n}. Leurs enregistrements peuvent contenir l'ancienne image, elle n'y a donc pas été prise.",
     "chkWhyLong": "Trop longue pour être lue en entier sur cet appareil, et elle n'a pas pu être lue morceau par morceau (le convertisseur, qui le peut, n'est peut-être pas encore sur cet appareil).",
@@ -12421,6 +12448,7 @@ const STRINGS = {
     "editLoudnessPending": "Volume ainda não medido — é medido em segundo plano enquanto nada toca.",
     "editVolumeLimited": "Aumentado só {db} aqui: mais que isso distorceria.",
     "editVolumeOverPeak": "Os momentos mais fortes passam {db} do volume máximo, por isso vão começar a distorcer. Baixar esta faixa {db} evita-o.",
+    "editVolumeCantDown": "Num iPad ou iPhone só os MP3 podem ser abaixados, por isso esta faixa toca aqui no seu próprio volume. Convertê-la para MP3 permite abaixá-la.",
     "showLoudnessLabel": "Mostrar volume na Biblioteca",
     "libLoudTooltip": "Volume medido (LUFS). Em torno de −18 é comum; números menores são mais suaves.",
     "libVolumeAdjTooltip": "Ajuste de volume próprio desta faixa",
@@ -12603,6 +12631,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "O áudio de “{name}” ainda não chegou à biblioteca partilhada: {device} ainda tem de o enviar. Chegará aqui sozinho.",
     "sharedBarPausedReview": "Biblioteca compartilhada: em pausa enquanto você revisa as mudanças",
     "sharedPausedReview": "Em pausa enquanto você revisa as mudanças.",
+    "sharedBarPausedChoose": "Biblioteca compartilhada: em pausa enquanto “O que há neste dispositivo” está aberto",
+    "sharedPausedChoose": "Em pausa enquanto “O que há neste dispositivo” está aberto.",
     "sharedBarPausedPicker": "Biblioteca compartilhada: em pausa enquanto você escolhe um arquivo ou uma pasta",
     "sharedPausedPicker": "Em pausa enquanto você escolhe um arquivo ou uma pasta.",
     "sharedBarPausedFeedback": "Biblioteca compartilhada: em pausa enquanto os seus comentários são enviados",
@@ -14176,6 +14206,7 @@ const STRINGS = {
     "chkStepPlayable": "Verificando a biblioteca: o que este dispositivo consegue tocar…",
     "chkStepSizes": "Verificando a biblioteca: os tamanhos registrados, {done} de {total}…",
     "chkStepArtwork": "Verificando a biblioteca: a capa que a biblioteca diz ter, {done} de {total}…",
+    "chkStepShrinkArt": "Verificando a biblioteca: capas grandes demais, a reduzir, {done} de {total}…",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O 37 Player fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -14186,6 +14217,7 @@ const STRINGS = {
     "chkMistyped": "Arquivos de outro tipo do que dizem os seus nomes (o Tipo da Tabela agora mostra o que são): {n}.",
     "chkSized": "Faixas cujo tamanho registrado não era o do seu arquivo, agora corrigido: {n}.",
     "chkArtFound": "Capas lidas de novo das gravações: {n}. A biblioteca dizia que essas faixas tinham imagem, e ela não estava neste dispositivo nem na biblioteca compartilhada.",
+    "chkArtShrunk": "Capas reduzidas: {n} ({before} → {after}), como uma importação agora as reduz. Imagens grandes atrasavam cada início das suas faixas num iPad. As suas gravações também recebem a imagem reduzida.",
     "chkArtNone": "Faixas marcadas com capa que não está neste dispositivo, na biblioteca compartilhada nem nas gravações: {n}.",
     "chkArtChanged": "Faixas cuja capa foi trocada e não está neste dispositivo nem na biblioteca compartilhada: {n}. As gravações podem ter a imagem anterior, então ela não foi tirada delas.",
     "chkWhyLong": "Demasiado longa para ler inteira neste dispositivo, e não foi possível lê-la por partes (o conversor, que consegue, talvez ainda não esteja neste dispositivo).",
@@ -14701,6 +14733,7 @@ const STRINGS = {
     "editLoudnessPending": "Lautheit noch nicht gemessen – sie wird im Hintergrund gemessen, während nichts spielt.",
     "editVolumeLimited": "Hier nur um {db} angehoben: mehr würde verzerren.",
     "editVolumeOverPeak": "Die lautesten Stellen gehen {db} über die volle Lautstärke hinaus und beginnen daher zu verzerren. Diesen Titel um {db} leiser zu stellen vermeidet es.",
+    "editVolumeCantDown": "Auf einem iPad oder iPhone lassen sich nur MP3s leiser stellen, daher spielt dieser Titel hier in seiner eigenen Lautstärke. In MP3 umgewandelt lässt er sich leiser stellen.",
     "showLoudnessLabel": "Lautheit in der Bibliothek zeigen",
     "libLoudTooltip": "Gemessene Lautheit (LUFS). Um −18 ist üblich; kleinere Zahlen sind leiser.",
     "libVolumeAdjTooltip": "Eigene Lautstärkeanpassung dieses Titels",
@@ -14883,6 +14916,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Der Ton von „{name}“ ist noch nicht in der gemeinsamen Bibliothek: {device} muss ihn noch senden. Er kommt von selbst hier an.",
     "sharedBarPausedReview": "Gemeinsame Bibliothek: pausiert, während Sie Änderungen prüfen",
     "sharedPausedReview": "Pausiert, während Sie Änderungen prüfen.",
+    "sharedBarPausedChoose": "Gemeinsame Bibliothek: pausiert, solange „Was auf diesem Gerät ist“ geöffnet ist",
+    "sharedPausedChoose": "Pausiert, solange „Was auf diesem Gerät ist“ geöffnet ist.",
     "sharedBarPausedPicker": "Gemeinsame Bibliothek: pausiert, während Sie eine Datei oder einen Ordner auswählen",
     "sharedPausedPicker": "Pausiert, während Sie eine Datei oder einen Ordner auswählen.",
     "sharedBarPausedFeedback": "Gemeinsame Bibliothek: pausiert, während Ihr Feedback gesendet wird",
@@ -16456,6 +16491,7 @@ const STRINGS = {
     "chkStepPlayable": "Bibliothek wird geprüft: was dieses Gerät abspielen kann…",
     "chkStepSizes": "Bibliothek wird geprüft: die gespeicherten Größen, {done} von {total}…",
     "chkStepArtwork": "Bibliothek wird geprüft: Cover, die die Bibliothek nennt, {done} von {total}…",
+    "chkStepShrinkArt": "Bibliothek wird geprüft: zu große Cover werden verkleinert, {done} von {total}…",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "37 Player wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -16466,6 +16502,7 @@ const STRINGS = {
     "chkMistyped": "Dateien, die eine andere Art sind, als ihre Namen sagen (der Typ in der Tabelle zeigt jetzt, was sie sind): {n}.",
     "chkSized": "Titel, deren gespeicherte Größe nicht die ihrer Datei war, jetzt korrigiert: {n}.",
     "chkArtFound": "Cover erneut aus den Aufnahmen gelesen: {n}. Laut Bibliothek hatten diese Titel ein Bild, und es war weder auf diesem Gerät noch in der geteilten Bibliothek.",
+    "chkArtShrunk": "Cover verkleinert: {n} ({before} → {after}), wie ein Import sie jetzt verkleinert. Große Bilder verzögerten auf einem iPad jeden Start ihrer Titel. Ihre Aufnahmen bekommen das kleinere Bild ebenfalls.",
     "chkArtNone": "Titel mit einem Cover, das weder auf diesem Gerät, noch in der geteilten Bibliothek, noch in ihren Aufnahmen ist: {n}.",
     "chkArtChanged": "Titel, deren Cover geändert wurde und weder auf diesem Gerät noch in der geteilten Bibliothek ist: {n}. Ihre Aufnahmen enthalten vielleicht das ältere Bild, daher wurde es nicht daraus genommen.",
     "chkWhyLong": "Zu lang, um auf diesem Gerät ganz gelesen zu werden, und stückweise ließ er sich nicht lesen (der Konverter, der das kann, ist vielleicht noch nicht auf diesem Gerät).",
@@ -16981,6 +17018,7 @@ const STRINGS = {
     "editLoudnessPending": "尚未测量响度——会在没有播放时于后台测量。",
     "editVolumeLimited": "这里只调高了 {db}：再高就会失真。",
     "editVolumeOverPeak": "最响的时刻超出满音量 {db}，因此会开始失真。把此曲目调低 {db} 即可避免。",
+    "editVolumeCantDown": "在 iPad 或 iPhone 上只有 MP3 能调小，所以这首曲目在这里按原音量播放。把它转换为 MP3 就能调小。",
     "showLoudnessLabel": "在曲库中显示响度",
     "libLoudTooltip": "测得响度 (LUFS)。常见约为 −18；数字越小越轻。",
     "libVolumeAdjTooltip": "这首曲目自己的音量调整",
@@ -17163,6 +17201,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "“{name}”的音频尚未到达共享曲库：{device} 还需要发送它。它会自动到达这里。",
     "sharedBarPausedReview": "共享资料库：审阅更改期间暂停",
     "sharedPausedReview": "审阅更改期间暂停。",
+    "sharedBarPausedChoose": "共享资料库：“此设备上的内容”打开期间暂停",
+    "sharedPausedChoose": "“此设备上的内容”打开期间暂停。",
     "sharedBarPausedPicker": "共享资料库：选择文件或文件夹期间暂停",
     "sharedPausedPicker": "选择文件或文件夹期间暂停。",
     "sharedBarPausedFeedback": "共享资料库：发送反馈期间暂停",
@@ -18736,6 +18776,7 @@ const STRINGS = {
     "chkStepPlayable": "正在检查资料库：此设备能播放什么…",
     "chkStepSizes": "正在检查资料库：记录的大小，第 {done} 个，共 {total} 个…",
     "chkStepArtwork": "正在检查资料库：资料库所说的封面，第 {done} 个，共 {total} 个…",
+    "chkStepShrinkArt": "正在检查资料库：过大的封面正在缩小，第 {done} 个，共 {total} 个…",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "37 Player 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -18746,6 +18787,7 @@ const STRINGS = {
     "chkMistyped": "实际类型与文件名不符的文件（表格的类型现在显示其真实类型）：{n}。",
     "chkSized": "记录的大小与文件不符的曲目，现已更正：{n}。",
     "chkArtFound": "从录音中重新读取的封面：{n}。资料库说这些曲目有图片，但它既不在本设备上，也不在共享资料库中。",
+    "chkArtShrunk": "已缩小封面：{n}（{before} → {after}），与现在导入时的做法相同。过大的图片会让 iPad 上这些曲目每次开始都变慢。它们的录音文件也会换成缩小后的图片。",
     "chkArtNone": "标记有封面、但封面不在本设备、共享资料库或录音中的曲目：{n}。",
     "chkArtChanged": "封面曾被更改、且不在本设备或共享资料库中的曲目：{n}。它们的录音中可能是旧图片，所以没有从中读取。",
     "chkWhyLong": "太长，无法在此设备上一次读完，也无法分段读取（能做到的转换器可能还不在此设备上）。",
@@ -19261,6 +19303,7 @@ const STRINGS = {
     "editLoudnessPending": "Chưa đo độ lớn — sẽ được đo trong nền khi không có gì đang phát.",
     "editVolumeLimited": "Ở đây chỉ tăng {db}: tăng thêm sẽ bị méo.",
     "editVolumeOverPeak": "Những chỗ to nhất vượt mức tối đa {db}, nên sẽ bắt đầu méo tiếng. Giảm bản này {db} sẽ tránh được.",
+    "editVolumeCantDown": "Trên iPad hoặc iPhone chỉ có MP3 mới giảm được âm lượng, nên ở đây bản nhạc này phát ở âm lượng vốn có. Chuyển sang MP3 sẽ giảm được.",
     "showLoudnessLabel": "Hiện độ lớn trong Thư viện",
     "libLoudTooltip": "Độ lớn đo được (LUFS). Khoảng −18 là thường gặp; số càng thấp càng nhỏ.",
     "libVolumeAdjTooltip": "Điều chỉnh âm lượng riêng của bài này",
@@ -19443,6 +19486,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Âm thanh của “{name}” chưa đến thư viện chung: {device} vẫn cần gửi nó. Nó sẽ tự đến đây.",
     "sharedBarPausedReview": "Thư viện dùng chung: tạm dừng khi bạn xem lại thay đổi",
     "sharedPausedReview": "Tạm dừng khi bạn xem lại thay đổi.",
+    "sharedBarPausedChoose": "Thư viện dùng chung: tạm dừng khi “Trên thiết bị này có gì” đang mở",
+    "sharedPausedChoose": "Tạm dừng khi “Trên thiết bị này có gì” đang mở.",
     "sharedBarPausedPicker": "Thư viện dùng chung: tạm dừng khi bạn chọn tệp hoặc thư mục",
     "sharedPausedPicker": "Tạm dừng khi bạn chọn tệp hoặc thư mục.",
     "sharedBarPausedFeedback": "Thư viện dùng chung: tạm dừng khi đang gửi góp ý của bạn",
@@ -21016,6 +21061,7 @@ const STRINGS = {
     "chkStepPlayable": "Đang kiểm tra thư viện: thiết bị này phát được gì…",
     "chkStepSizes": "Đang kiểm tra thư viện: kích thước đã ghi, {done} trên {total}…",
     "chkStepArtwork": "Đang kiểm tra thư viện: ảnh bìa mà thư viện nói là có, {done} trên {total}…",
+    "chkStepShrinkArt": "Đang kiểm tra thư viện: ảnh bìa quá lớn, đang thu nhỏ, {done} trên {total}…",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "37 Player đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -21026,6 +21072,7 @@ const STRINGS = {
     "chkMistyped": "Tệp có loại khác với tên của chúng (cột Loại trong Bảng giờ cho thấy loại thật): {n}.",
     "chkSized": "Bản nhạc có kích thước đã ghi khác với tệp của nó, nay đã sửa: {n}.",
     "chkArtFound": "Ảnh bìa đã đọc lại từ bản ghi âm: {n}. Thư viện nói các bản nhạc này có ảnh, nhưng ảnh không có trên thiết bị này hay trong thư viện chung.",
+    "chkArtShrunk": "Đã thu nhỏ ảnh bìa: {n} ({before} → {after}), như khi nhập bây giờ. Ảnh lớn làm chậm mỗi lần bắt đầu các bản nhạc của chúng trên iPad. Các bản ghi của chúng cũng nhận ảnh đã thu nhỏ.",
     "chkArtNone": "Bản nhạc được đánh dấu có ảnh bìa nhưng ảnh không có trên thiết bị này, trong thư viện chung hay trong bản ghi âm: {n}.",
     "chkArtChanged": "Bản nhạc có ảnh bìa đã đổi và không có trên thiết bị này hay trong thư viện chung: {n}. Bản ghi âm có thể chứa ảnh cũ, nên không lấy từ đó.",
     "chkWhyLong": "Quá dài để đọc một lần trên thiết bị này, và không đọc từng phần được (bộ chuyển đổi, vốn làm được, có thể chưa có trên thiết bị này).",
@@ -21541,6 +21588,7 @@ const STRINGS = {
     "editLoudnessPending": "Η ένταση δεν έχει μετρηθεί ακόμη — μετράται στο παρασκήνιο όταν δεν παίζει τίποτα.",
     "editVolumeLimited": "Εδώ δυναμώνει μόνο {db}: περισσότερο θα παραμόρφωνε.",
     "editVolumeOverPeak": "Οι πιο δυνατές στιγμές ξεπερνούν την πλήρη ένταση κατά {db}, οπότε θα αρχίσουν να παραμορφώνουν. Αν χαμηλώσετε το κομμάτι κατά {db}, αποφεύγεται.",
+    "editVolumeCantDown": "Σε iPad ή iPhone χαμηλώνουν μόνο τα MP3, γι' αυτό εδώ το κομμάτι παίζει στη δική του ένταση. Αν μετατραπεί σε MP3, μπορεί να χαμηλώσει.",
     "showLoudnessLabel": "Εμφάνιση έντασης στη Βιβλιοθήκη",
     "libLoudTooltip": "Μετρημένη ένταση (LUFS). Γύρω στο −18 είναι συνηθισμένο· μικρότεροι αριθμοί είναι πιο σιγανοί.",
     "libVolumeAdjTooltip": "Η δική ρύθμιση έντασης αυτού του κομματιού",
@@ -21723,6 +21771,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Ο ήχος του «{name}» δεν έχει φτάσει ακόμη στην κοινόχρηστη βιβλιοθήκη: η συσκευή {device} πρέπει ακόμη να τον στείλει. Θα φτάσει εδώ μόνος του.",
     "sharedBarPausedReview": "Κοινή βιβλιοθήκη: σε παύση όσο ελέγχετε τις αλλαγές",
     "sharedPausedReview": "Σε παύση όσο ελέγχετε τις αλλαγές.",
+    "sharedBarPausedChoose": "Κοινή βιβλιοθήκη: σε παύση όσο είναι ανοιχτό το «Τι υπάρχει σε αυτή τη συσκευή»",
+    "sharedPausedChoose": "Σε παύση όσο είναι ανοιχτό το «Τι υπάρχει σε αυτή τη συσκευή».",
     "sharedBarPausedPicker": "Κοινή βιβλιοθήκη: σε παύση όσο επιλέγετε αρχείο ή φάκελο",
     "sharedPausedPicker": "Σε παύση όσο επιλέγετε αρχείο ή φάκελο.",
     "sharedBarPausedFeedback": "Κοινή βιβλιοθήκη: σε παύση όσο στέλνονται τα σχόλιά σας",
@@ -23296,6 +23346,7 @@ const STRINGS = {
     "chkStepPlayable": "Έλεγχος βιβλιοθήκης: τι μπορεί να παίξει αυτή η συσκευή…",
     "chkStepSizes": "Έλεγχος βιβλιοθήκης: τα καταγεγραμμένα μεγέθη, {done} από {total}…",
     "chkStepArtwork": "Έλεγχος βιβλιοθήκης: εξώφυλλα που η βιβλιοθήκη λέει ότι υπάρχουν, {done} από {total}…",
+    "chkStepShrinkArt": "Έλεγχος βιβλιοθήκης: εξώφυλλα πολύ μεγάλα, μικραίνουν, {done} από {total}…",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το 37 Player έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -23306,6 +23357,7 @@ const STRINGS = {
     "chkMistyped": "Αρχεία άλλου είδους από αυτό που λένε τα ονόματά τους (ο Τύπος στον Πίνακα δείχνει τώρα τι είναι): {n}.",
     "chkSized": "Κομμάτια των οποίων το καταγεγραμμένο μέγεθος δεν ήταν του αρχείου τους, τώρα διορθωμένο: {n}.",
     "chkArtFound": "Εξώφυλλα που διαβάστηκαν ξανά από τις ηχογραφήσεις: {n}. Η βιβλιοθήκη έλεγε ότι αυτά τα κομμάτια είχαν εικόνα, και δεν ήταν σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη.",
+    "chkArtShrunk": "Εξώφυλλα σε μικρότερο μέγεθος: {n} ({before} → {after}), όπως τις μικραίνει πλέον μια εισαγωγή. Οι μεγάλες εικόνες καθυστερούσαν κάθε έναρξη των κομματιών τους σε iPad. Οι ηχογραφήσεις τους παίρνουν κι αυτές τη μικρότερη εικόνα.",
     "chkArtNone": "Κομμάτια σημειωμένα με εξώφυλλο που δεν είναι σε αυτή τη συσκευή, στην κοινόχρηστη βιβλιοθήκη ή στις ηχογραφήσεις τους: {n}.",
     "chkArtChanged": "Κομμάτια των οποίων το εξώφυλλο άλλαξε και δεν είναι σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη: {n}. Οι ηχογραφήσεις τους ίσως έχουν την παλιότερη εικόνα, γι' αυτό δεν πάρθηκε από εκεί.",
     "chkWhyLong": "Πολύ μεγάλο για να διαβαστεί ολόκληρο σε αυτή τη συσκευή, και δεν διαβάστηκε κομμάτι-κομμάτι (ο μετατροπέας, που μπορεί, ίσως δεν είναι ακόμη σε αυτή τη συσκευή).",
@@ -23821,6 +23873,7 @@ const STRINGS = {
     "editLoudnessPending": "Volume non ancora misurato — viene misurato in background quando non suona nulla.",
     "editVolumeLimited": "Qui alzato solo di {db}: di più distorcerebbe.",
     "editVolumeOverPeak": "I momenti più forti superano il volume massimo di {db}, quindi inizieranno a distorcere. Abbassare questa traccia di {db} lo evita.",
+    "editVolumeCantDown": "Su un iPad o un iPhone si possono abbassare solo gli MP3, quindi qui questo brano suona al suo volume. Convertirlo in MP3 permette di abbassarlo.",
     "showLoudnessLabel": "Mostra il volume nella Libreria",
     "libLoudTooltip": "Volume misurato (LUFS). Intorno a −18 è tipico; numeri più bassi sono più piano.",
     "libVolumeAdjTooltip": "Regolazione di volume propria di questo brano",
@@ -24003,6 +24056,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "L’audio di «{name}» non è ancora arrivato nella libreria condivisa: {device} deve ancora inviarlo. Arriverà qui da solo.",
     "sharedBarPausedReview": "Libreria condivisa: in pausa mentre esamini le modifiche",
     "sharedPausedReview": "In pausa mentre esamini le modifiche.",
+    "sharedBarPausedChoose": "Libreria condivisa: in pausa mentre «Cosa c'è su questo dispositivo» è aperto",
+    "sharedPausedChoose": "In pausa mentre «Cosa c'è su questo dispositivo» è aperto.",
     "sharedBarPausedPicker": "Libreria condivisa: in pausa mentre scegli un file o una cartella",
     "sharedPausedPicker": "In pausa mentre scegli un file o una cartella.",
     "sharedBarPausedFeedback": "Libreria condivisa: in pausa mentre il tuo commento viene inviato",
@@ -25576,6 +25631,7 @@ const STRINGS = {
     "chkStepPlayable": "Controllo della libreria: cosa può riprodurre questo dispositivo…",
     "chkStepSizes": "Controllo della libreria: le dimensioni registrate, {done} di {total}…",
     "chkStepArtwork": "Controllo della libreria: le copertine che la libreria dice di avere, {done} di {total}…",
+    "chkStepShrinkArt": "Controllo della libreria: copertine troppo grandi, in riduzione, {done} di {total}…",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "37 Player si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -25586,6 +25642,7 @@ const STRINGS = {
     "chkMistyped": "File di un tipo diverso da quello che dicono i loro nomi (il Tipo della Tabella ora mostra cosa sono): {n}.",
     "chkSized": "Brani la cui dimensione registrata non era quella del loro file, ora corretta: {n}.",
     "chkArtFound": "Copertine rilette dalle registrazioni: {n}. La libreria diceva che questi brani avevano un'immagine, e non era su questo dispositivo né nella libreria condivisa.",
+    "chkArtShrunk": "Copertine ridotte: {n} ({before} → {after}), come ora le riduce un'importazione. Le immagini grandi rallentavano ogni avvio dei loro brani su un iPad. Anche le loro registrazioni ricevono l'immagine ridotta.",
     "chkArtNone": "Brani segnati con una copertina che non è su questo dispositivo, nella libreria condivisa o nelle loro registrazioni: {n}.",
     "chkArtChanged": "Brani la cui copertina è stata cambiata e non è su questo dispositivo né nella libreria condivisa: {n}. Le registrazioni potrebbero avere l'immagine precedente, quindi non è stata presa da lì.",
     "chkWhyLong": "Troppo lunga per leggerla intera su questo dispositivo, e non si è potuta leggere a pezzi (il convertitore, che può farlo, forse non è ancora su questo dispositivo).",
@@ -26190,7 +26247,7 @@ function saveSlowCheck(){
   const age = saveAsked.length ? awakeNow() - saveAskedAwake[0] : 0;
   const level = age >= SAVE_VERY_SLOW_MS ? 2 : age >= SAVE_SLOW_MS ? 1 : 0;
   if(!level){
-    if(saveSlow){ bgLog("saving caught up, " + Math.round((Date.now() - saveSlow.since) / 1000) + " s after the save that ran long was asked for"); saveSlow = null; updateNotSavingIndicator(); }
+    if(saveSlow){ bgLog("saving caught up, " + Math.round((Date.now() - saveSlow.since) / 1000) + " s after the save that ran long was asked for"); saveSlow = null; updateNotSavingIndicator(); boardSay("safeToClose"); }
     return;
   }
   if(!saveSlow) saveSlow = {since: saveAsked[0], level: 0};
@@ -26243,6 +26300,7 @@ function afterDialog(textKey, failKey, work){
       if(--afterDialogPending === 0){
         clearTimeout(afterDialogShowTimer); afterDialogShowTimer = null;
         if(afterDialogShown){ afterDialogShown = false; clearActiveOperation("afterDialog"); }
+        boardSay("safeToClose"); // the notice board: no save is waiting any more (2.9.055)
       }
     }
   };
@@ -26878,6 +26936,7 @@ async function applyPendingSync(){
     if(v && v.value && v.value.settings){
       root.settings = v.value.settings;
       applyDeviceSettings(root.settings);
+      duringPlaybackChanged(); // another window may have changed "During playback" (the notice board, 2.9.055)
       lastSettingsHash = hashString(JSON.stringify(root.settings));
       applyStaticTranslations();
       applyDisplaySettings();
@@ -27760,8 +27819,15 @@ let dragSource = null;          // { sourceArray, ids } — lets a drop tell mov
 // Phones and tablets: the browser's own drag-and-drop doesn't work for
 // rearranging rows by touch, so there rows aren't made draggable and a
 // long press does selection and moving instead (setupTouchEditing).
-// iPhone and iPad ignore a page setting an audio element's volume.
-const VOLUME_CONTROLLABLE = (()=>{ try{ const a = new Audio(); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; }catch(_){ return true; } })();
+// iPhone and iPad ignore a page setting an audio element's volume. An iPad
+// is told by what it is, not by reading the volume back: iPadOS 16 on a
+// Center's iPad keeps the 0.5 it's given and still plays at full volume
+// (kr37, 12 Dec 2026: "-22 sounds the same as -2"; reports
+// 2026-12-12-174340-07dcb1, 2026-12-13-004012-dd206d), so nothing was ever
+// turned down there. A desktop-mode iPad says "Macintosh" but has a touch
+// screen; a Mac (the desktop app's WKWebView too) has none.
+const APPLE_TOUCH = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const VOLUME_CONTROLLABLE = !APPLE_TOUCH && (()=>{ try{ const a = new Audio(); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; }catch(_){ return true; } })();
 if(!VOLUME_CONTROLLABLE) document.body.classList.add("no-volume-control");
 const COARSE_POINTER = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 // Touch selection mode, per pane: entered by a long press; while it's on, a
@@ -32145,6 +32211,10 @@ async function rewriteFileTagsIfPossible(libraryId){
     track.fileTags = snapshot;
     track.fileSize = newBlob.size; // new tags usually change the size
     await saveState();
+    // The Library's Size and Bit rate go by it, and this comes after the
+    // dialog's own redraw (kr37, 12 Dec 2026: artwork removed on a Center's
+    // iPad, the Table's bit rate unchanged).
+    redrawSoon("library");
     // The track still current but ended (written after its end): Play again
     // reads the new file, not the old address or its turned-up copy.
     const inPlayer = currentItemId ? (findItemContext(currentItemId)||{}).item?.refId : null;
@@ -32222,6 +32292,7 @@ function clearActiveOperation(key){
   pendingOperationDialog = null;
   renderOperationBar();
   endWatchNote();
+  if(!activeOperation) boardSay("noOperation"); // the notice board (2.9.055)
 }
 function markOperationStopping(key){ const op = activeOps.get(key); if(op){ op.stopping = true; renderOperationBar(); } }
 function reopenOperationDialog(){
@@ -32641,12 +32712,13 @@ async function checkPlayableHere(force){
 }
 // Once on a device (or after its browser or app changed): from the start's
 // list (startJobsList; 15 s after the library opened until 2.9.046), when
-// nothing plays; while something does, looked at again every 30 s.
+// nothing plays; while something does, the notice board calls it again once
+// nothing has played for 2 s (2.9.055; it looked again every 30 s before).
 function playableCheckAtStart(){
   if(playableHere()) return;
-  let busy = false; try{ busy = playingHere(); }catch(err){}
-  // (Tried again later, outside the list: an error there is only noted, as before.)
-  if(busy){ setTimeout(()=> Promise.resolve(playableCheckAtStart()).catch(err=> console.warn("What this device can play:", err)), 30000); return; }
+  let busy = false; try{ busy = playingLately(); }catch(err){}
+  // (Later, outside the list: an error there is only noted, as before.)
+  if(busy){ boardWhen("nothingPlaying", ()=> Promise.resolve(playableCheckAtStart()).catch(err=> console.warn("What this device can play:", err)), "the check of what this device can play"); return; }
   return checkPlayableHere(false).then(()=> redrawSoon());
 }
 let cantPlayIndex = null, cantPlayIndexOf = null, cantPlayIndexLen = -1;
@@ -33147,6 +33219,154 @@ async function converterConvert(blob, sourceName, onFraction, target){
   } finally { converterOnTime = null; }
 }
 
+/* ---- The notice board: "when it's free" (2.9.055) ----
+   The timing audit's fix 13, home 3 (desktop/AUDIT-timing.md). Until now,
+   whatever had to wait for a dialog to close, a sync round to end or
+   playing to stop looked again on a clock of its own: every 150 ms, 700 ms,
+   2 s, 5 s, 30 s. kr37 (12 Dec 2026): "I was hoping to restructure such
+   that we weren't waiting and checking, but effectively there'd be two
+   functions for things that presently wait. The initial function, which
+   does some stuff and ends with telling the noticeboard 'invoke my
+   second-part function when this particular thing happens.'"
+
+   So: something that has to wait does its first part and ends with
+     boardWhen("noDialog", secondPart, "what it is")
+   and nothing of it runs until the board calls secondPart. Where the wait
+   is in the middle of a long job (between two files being sent), the same
+   thing is written as one function that stops at a line,
+     await boardUntil("noHolds", "sending and receiving");
+   and the board carries it on from there.
+
+   The board keeps a list of who waits and nothing else. What is true is
+   read from the real state each time (boardFacts): a waiter is never called
+   on the board's word alone. Each fact is reported where it changes, with
+   boardSay(name): "this may be true now". The board then reads the facts
+   of those who wait for it and calls the ones whose facts are all true (a
+   moment later, once what reported it has finished; if a fact is false
+   again by then, they go back on the list). Already true when asked: called
+   at once. With nobody waiting, a report does nothing, and the board has
+   no timer of its own.
+
+   Where each fact is reported:
+     noDialog        dialogClosed: closeModal, and an import's review put
+                     aside (setImportReviewAside)
+     noRound         the end of runSharedSync
+     noReview        closeSharedReview (Review changes)
+     noChoose        closeSharedReview too: What's on this device closes
+                     through it, and holds sending and receiving while open
+     playing         playingLook, when something starts in any window
+     nothingPlaying  playingLook, 2 s after the last player in any window
+                     stopped (BOARD_STOPPED_MS: the gap between two tracks
+                     isn't a stop)
+     freeOfPlaying   background work needn't wait for playing: nothing
+                     plays, or the "During playback" setting lets it run
+                     meanwhile. Reported by that setting, and after
+                     nothingPlaying
+     noHolds         sharedHoldClear, and each hold's own time limit (a file
+                     picker, a track that was pressed, a feedback report)
+     sendingsTurn    sharedSendYieldDone (and its hour's limit)
+     safeToClose     where sending (sharedUploadInBackground), a copy to
+                     another library and a save after a dialog or one
+                     that ran long end; after nothingPlaying
+     noOperation     clearActiveOperation
+     online          the browser's "online" event
+
+   The safety net (kr37's goal: nothing waits for ever): every 30 s, and
+   only while something waits, the board reads the facts of everyone on the
+   list. One whose facts are all true was never told: a report is missing
+   somewhere. It is called, and the background log says which ("the notice
+   board wasn't told: …"), so a missing report shows as a bug to fix. kr37,
+   12 Dec: 30 s for now; if the log stays clean, first less often, then
+   perhaps no net at all.
+
+   Not on the board: screen-off syncing's start (sharedAwakeCheck). It
+   isn't waiting for one thing to end; it is a standing "should the loop
+   run now?", which as a waiter would keep the net looking all day on every
+   phone. It is called where each thing happens instead. */
+const BOARD_NET_MS = 30000, BOARD_STOPPED_MS = 2000;
+const boardFacts = {
+  noDialog:       ()=> !backdrop.classList.contains("show"),
+  noRound:        ()=> !sharedSyncRunning,
+  noReview:       ()=> !sharedReviewState,
+  noChoose:       ()=> !chooseHolds(),
+  playing:        ()=> playingAnywhere(),
+  nothingPlaying: ()=> !playingLately(),
+  freeOfPlaying:  ()=> !convertShouldWait(),
+  noHolds:        ()=> !sharedHoldNow(),
+  sendingsTurn:   ()=> !sharedSendYielding(),
+  safeToClose:    ()=> !closingWouldStop().length && !playingLately() && !sharedUploading,
+  noOperation:    ()=> !activeOperation,
+  online:         ()=> navigator.onLine !== false
+};
+// Facts that hang on another: reported with it.
+const boardAlso = { nothingPlaying: ["freeOfPlaying", "safeToClose"] };
+let boardList = [];       // who waits: {facts, fn, what}
+let boardNetTimer = null;
+function boardTrue(facts){
+  for(const f of facts){
+    let yes = false;
+    try{ yes = !!boardFacts[f](); }catch(err){ console.warn("notice board, " + f + ":", err); }
+    if(!yes) return false;
+  }
+  return true;
+}
+function boardRun(entry){
+  try{ entry.fn(); }
+  catch(err){ console.error(err); try{ bgLogDevice("the notice board: " + entry.what + " failed (" + ((err && err.message) || err) + ")"); }catch(e2){} }
+}
+// Calls fn once every fact named is true: at once if they are, otherwise when
+// a report (or the safety net) finds them so. Returns a function that takes
+// it off the list again.
+function boardWhen(facts, fn, what){
+  const entry = {facts: [].concat(facts), fn, what: what || "something"};
+  if(boardTrue(entry.facts)){ boardRun(entry); return ()=>{}; }
+  boardList.push(entry);
+  boardNet();
+  playingLook(); // within the 2 s after a stop, someone now waits for them to pass
+  return ()=>{ const i = boardList.indexOf(entry); if(i >= 0){ boardList.splice(i, 1); boardNet(); } };
+}
+// The same for the middle of a long job: `await boardUntil(...)`. With a
+// limit, it answers false when the limit comes first (one timeout of its own).
+function boardUntil(facts, what, limitMs){
+  return new Promise(resolve=>{
+    let timer = null;
+    const off = boardWhen(facts, ()=>{ clearTimeout(timer); resolve(true); }, what);
+    if(limitMs) timer = setTimeout(()=>{ off(); resolve(false); }, limitMs);
+  });
+}
+// "This may be true now": from the one place where it changes.
+function boardSay(name){
+  if(!boardList.length) return;
+  const names = [name].concat(boardAlso[name] || []);
+  const due = boardList.filter(e=> e.facts.some(f=> names.includes(f)) && boardTrue(e.facts));
+  if(!due.length) return;
+  boardList = boardList.filter(e=> !due.includes(e));
+  boardNet();
+  // Called once whatever reported it has finished (a dialog's own closing, say);
+  // one whose facts are false again by then waits on.
+  for(const e of due) Promise.resolve().then(()=>{
+    if(boardTrue(e.facts)){ boardRun(e); return; }
+    boardList.push(e); boardNet(); playingLook();
+  });
+}
+function boardNet(){
+  if(!boardList.length){ clearTimeout(boardNetTimer); boardNetTimer = null; return; }
+  if(!boardNetTimer) boardNetTimer = setTimeout(boardLook, BOARD_NET_MS);
+}
+// The safety net's look.
+function boardLook(){
+  boardNetTimer = null;
+  try{ playingCheck("the safety net"); }catch(err){ console.warn(err); } // playing makes its own reports
+  const due = boardList.filter(e=> boardTrue(e.facts));
+  boardList = boardList.filter(e=> !due.includes(e));
+  for(const e of due){
+    try{ bgLogCounted("the notice board wasn't told: " + e.facts.join(" + ") + " (" + e.what + " waited for it)"); }catch(err){ console.warn(err); }
+    boardRun(e);
+  }
+  boardNet();
+}
+window.addEventListener("online", ()=> boardSay("online"));
+
 /* ---- Dialogs that open by themselves wait their turn (2.2.028) ----
    kr37: while he was working in a dialog, "Import finished" (or
    another dialog that opens when background work ends) replaced it, and
@@ -33163,7 +33383,10 @@ async function converterConvert(blob, sourceName, onFraction, target){
    bringing a half-finished dialog back, with its choices and any work in
    flight, would be fragile. */
 const modalWaiting = [];
-let modalPumpTimer = null, modalFreeSince = 0;
+let modalPumpTimer = null, modalFreeSince = 0, modalClosedAt = 0, modalPumpOnBoard = false;
+// Where a dialog closes (closeModal; an import's review put aside): the
+// queue's 0.6 s count from here, and the notice board is told.
+function dialogClosed(){ modalClosedAt = Date.now(); boardSay("noDialog"); }
 function modalIsOwn(ownSelector){ return backdrop.classList.contains("show") && !!ownSelector && !!modalBody.querySelector(ownSelector); }
 function closeOwnModal(ownSelector){ if(modalIsOwn(ownSelector)) closeModal(); }
 // Runs fn (which opens a dialog) in its turn; resolves with what fn returns.
@@ -33177,19 +33400,29 @@ function showWhenFree(label, fn, ownSelector){
 // The same without a dialog of its own to open: resolves when it's this one's
 // turn, for a function that then opens its dialog itself.
 function myModalTurn(label, ownSelector){ return showWhenFree(label, ()=>{}, ownSelector); }
+/* The queue's turn (on the notice board since 2.9.055; it looked every 150
+   to 300 ms before). A dialog in the way: the board calls this again when
+   one closes. No dialog: the first job runs once none has been open for 0.6
+   s, counted from when the queue first saw it free or from the last
+   closing, whichever is later: one timeout for what is left of it, so a
+   flow's next dialog still keeps its place. */
 function pumpModalQueue(){
-  clearTimeout(modalPumpTimer);
+  clearTimeout(modalPumpTimer); modalPumpTimer = null;
   if(!modalWaiting.length) return;
   const job = modalWaiting[0], open = backdrop.classList.contains("show");
   if(open && !modalIsOwn(job.own)){
     modalFreeSince = 0;
     if(job.label && !job.noted){ job.noted = true; setActiveOperationProgress(t("dialogWaitingNote", {what: job.label}), null, job.key, {waiting: true}); }
-    modalPumpTimer = setTimeout(pumpModalQueue, 300);
+    if(!modalPumpOnBoard){
+      modalPumpOnBoard = true;
+      boardWhen("noDialog", ()=>{ modalPumpOnBoard = false; pumpModalQueue(); }, "the dialog queue");
+    }
     return;
   }
   if(!open){
     if(!modalFreeSince) modalFreeSince = Date.now();
-    if(Date.now() - modalFreeSince < 600){ modalPumpTimer = setTimeout(pumpModalQueue, 150); return; }
+    const left = 600 - (Date.now() - Math.max(modalFreeSince, modalClosedAt));
+    if(left > 0){ modalPumpTimer = setTimeout(pumpModalQueue, left); return; }
   }
   modalWaiting.shift();
   modalFreeSince = 0;
@@ -33448,7 +33681,7 @@ async function runConvertQueue(){
       // Never alongside playback.
       if(convertShouldWait()){
         setActiveOperationProgress(t("convertWaiting", {n: convertQueue.length}), stopConverting, undefined, {links: convertBarLinks()});
-        await new Promise(r=> setTimeout(r, 1500));
+        await convertWaitForPlaying();
         continue;
       }
       const id = convertQueue[0];
@@ -33460,12 +33693,12 @@ async function runConvertQueue(){
       let rec = null;
       try{ rec = await idbGet("audio", id); }catch(err){}
       if(!rec || !rec.blob || !rec.blob.size){ convertQueue.shift(); convertDone++; convertFailures.push({name, reason: t(placeOfTrack(id) ? "convertPlaceGone" : "convertNoAudioHere")}); continue; }
-      // Watch for playback starting meanwhile: the conversion is dropped.
-      const watch = setInterval(()=>{ if(convertShouldWait()) converterStop(); }, 1000);
+      // Playback starting meanwhile: the conversion is dropped (convertWatchPlaying).
+      convertUnderWay = true; convertWatchPlaying();
       try{
         const wasBig = trackIsBigFile(tr);
         const out = await converterConvert(rec.blob, trackSourceName(tr), (f)=> setActiveOperationProgress(convertBarText(name, f), stopConverting, undefined, {links: convertBarLinks()}));
-        clearInterval(watch);
+        convertWatchEnd();
         await applyConvertedAudio(id, out.blob, rec.blob, out.kind);
         convertQueue.shift(); convertDone++;
         convertKept.push(id);
@@ -33475,7 +33708,7 @@ async function runConvertQueue(){
         // WAV straight after a 1 GB one).
         if(wasBig || ++sinceFresh >= CONVERTER_FRESH_EVERY){ converterStop(); sinceFresh = 0; }
       }catch(err){
-        clearInterval(watch);
+        convertWatchEnd();
         if(err && err.interrupted){ if(convertStopped) break; continue; } // playback started: again when it stops
         // It stopped answering (converterWatch): on with the queue. Tried once
         // more at the next start (kr37, 23 Nov 2026) before it's said it
@@ -33537,7 +33770,35 @@ function convertBarLinks(){
 function stopConverting(){
   convertStopped = true;
   converterStop();
+  if(convertWaitStop) convertWaitStop(); // waiting for playing to stop: off the notice board, and the run ends
 }
+/* Conversions and playing, on the notice board (2.9.055). Waiting: the run
+   stops at a line and the board carries it on when playing has stopped (or
+   "During playback" lets it run); it looked every 1.5 s before. Under way:
+   the board calls convertDropIfPlaying when something starts playing, in
+   place of a 1 s watch. Stop, and the setting changing, are told directly. */
+let convertWaitStop = null;   // set while the run waits: takes it off the board and lets the run end
+let convertUnderWay = false, convertDropOff = null;
+function convertWaitForPlaying(){
+  return new Promise(res=>{
+    let done = false;
+    const off = boardWhen("freeOfPlaying", ()=>{ done = true; convertWaitStop = null; res(); }, "conversions waiting");
+    if(!done) convertWaitStop = ()=>{ off(); convertWaitStop = null; res(); };
+  });
+}
+function convertWatchPlaying(){
+  if(!convertUnderWay || convertDropOff || !standardizeOnlyWhenIdle()) return;
+  let called = false;
+  const off = boardWhen("playing", ()=>{ called = true; convertDropOff = null; if(convertUnderWay && convertShouldWait()) converterStop(); }, "a conversion, dropped if playing starts");
+  if(!called) convertDropOff = off;
+}
+function convertWatchEnd(){
+  convertUnderWay = false;
+  if(convertDropOff){ convertDropOff(); convertDropOff = null; }
+}
+// "During playback" changed (Settings, or another window): what waited for
+// playing may go on, and a conversion under way may have to stop.
+function duringPlaybackChanged(){ boardSay("freeOfPlaying"); convertWatchPlaying(); }
 // At the end of a run: the converted files' originals are kept for now;
 // keep them for a later export, or discard them? Asked once for the whole
 // run, with their size.
@@ -33600,8 +33861,10 @@ function fetchConverterWhenIdle(delayMs){
   setTimeout(async ()=>{
     if(window.__noAutoConverter) return; // tests that check the download question
     if(await converterStored()) return;
-    if(anyWindowPlaying() || navigator.onLine === false){ fetchConverterWhenIdle(60000); return; }
-    ensureConverter();
+    // Not while something plays, nor offline: the notice board calls it
+    // when nothing plays and the device is online (2.9.055; it came back
+    // every 60 s to look before).
+    boardWhen(["nothingPlaying", "online"], ()=>{ ensureConverter(); }, "the converter's download");
   }, delayMs);
 }
 // (Fetched first by the start's list, startJobsList; until 2.9.046 20 s after the page loaded.)
@@ -33772,7 +34035,7 @@ async function applyConvertedAudio(id, blob, original, kind){
     if(tags.album && !tr.album) tr.album = tags.album;
     if(tags.trackNo != null && tr.trackNo == null) tr.trackNo = tags.trackNo;
     if(tags.artwork && !tr.hasArtwork){
-      await idbPut("artwork", {id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+      await idbPut("artwork", {id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), id)});
       tr.hasArtwork = true;
     }
   }
@@ -33833,7 +34096,7 @@ async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
   const trackNo = (tags && tags.trackNo!=null) ? tags.trackNo : null;
   let hasArtwork = false;
   if(tags && tags.artwork){
-    await idbPut("artwork", {id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+    await idbPut("artwork", {id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), id)});
     hasArtwork = true;
   }
   const named = await fileNameAndKind(file);
@@ -34640,6 +34903,7 @@ async function openSplitter(track, opts){
     </div>
     <audio id="spAudio" preload="auto"></audio>`;
   document.body.appendChild(page);
+  playerSaysPlaying(document.getElementById("spAudio")); // counts as playing, like the other players (2.9.055)
   page.querySelector("#spTitle").textContent = t("splitPageTitle", {name: track.name});
   page.querySelector("#spSub").textContent = [track.artist, track.album, fmtTimeLong(dur)].filter(Boolean).join(" · ");
   const a = page.querySelector("#spAudio");
@@ -34702,6 +34966,7 @@ async function closeSplitter(force){
   spl = null;
   const el = document.getElementById("splitPage");
   if(el){ el.remove(); removeOverlayScrim(); }
+  sayPlaying(); // its player is gone with the page
   refreshCurrentView();
 }
 function splitAudio(){ return document.getElementById("spAudio"); }
@@ -35631,7 +35896,7 @@ async function applyFolderCover(track, file, covers){
   if(!img) return;
   const bytes = new Uint8Array(await img.arrayBuffer());
   if(bytes.length < 10) return;
-  await idbPut("artwork", {id: track.id, blob: new Blob([bytes], {type: sniffImageMime(bytes)})});
+  await idbPut("artwork", {id: track.id, blob: await artworkToStore(new Blob([bytes], {type: sniffImageMime(bytes)}))});
   track.hasArtwork = true;
   if(artworkUrlCache[track.id]){ URL.revokeObjectURL(artworkUrlCache[track.id]); delete artworkUrlCache[track.id]; }
   setTimeout(()=> rewriteFileTagsIfPossible(track.id), 0);
@@ -36342,7 +36607,7 @@ async function commitFolderImportSteps(analysis){
         touched.push(plan.existingTrack.id); // part of this import, though already here
         const tr = plan.existingTrack;
         if(plan.artwork && analysis.addArtwork !== false && !tr.hasArtwork && findLibraryTrack(tr.id)){
-          await idbPut("artwork", {id: tr.id, blob: plan.artwork.blob});
+          await idbPut("artwork", {id: tr.id, blob: await artworkToStore(plan.artwork.blob)});
           tr.hasArtwork = true;
           if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
           if(!plan.artwork.inFile) setTimeout(()=> rewriteFileTagsIfPossible(tr.id), 0); // a folder's picture goes into the file too
@@ -36361,7 +36626,7 @@ async function commitFolderImportSteps(analysis){
         tr.trackNo = plan.newTrackNo != null ? plan.newTrackNo : null;
         const art = await incomingArtwork(plan.file, analysis.folderCovers, plan.newTagsCache);
         if(art){
-          await idbPut("artwork", {id: tr.id, blob: art.blob});
+          await idbPut("artwork", {id: tr.id, blob: await artworkToStore(art.blob, tr.id)});
           tr.hasArtwork = true;
           if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
         }
@@ -36540,7 +36805,7 @@ async function maybeBackfillTags(libraryId){
   }
   if(needsTrackNo && tags.trackNo!=null){ track.trackNo = tags.trackNo; changed = true; }
   if(needsArtwork && tags.artwork){
-    await idbPut("artwork", {id: libraryId, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+    await idbPut("artwork", {id: libraryId, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), libraryId)});
     track.hasArtwork = true; changed = true;
   }
   if(changed) await saveState();
@@ -36573,6 +36838,161 @@ async function getArtworkUrl(libraryId){
   }
   return url;
 }
+// ---- Artwork kept small (2.9.057)
+// A picture coming into the library is made at most ARTWORK_MAX_PX on its
+// longer side, as a JPEG, before it's stored; one already small enough
+// (ARTWORK_SMALL_BYTES or less) is kept exactly as it is. A Center's iPad
+// had a whole album carrying a 15.6 MB picture, inside every recording's
+// tags too (a 9 s MP3 was 15 MB): each start of those tracks took 2–4 s
+// ("stalled at 0:00"), once 28 s mid-session, and Playing was slow to paint
+// their pictures (reports 2026-12-12-174340-07dcb1, 2026-12-13-004012-dd206d;
+// with the artwork removed they started in about half a second). kr37, 12
+// Dec 2026: "artwork needs to be shrunk at import ... quite a small pic could
+// go in for our purposes", 1000 px "with decent compression on a jpeg" (still
+// plenty for Music.app). Received artwork isn't touched: the device that
+// brought it in shrank it, and old big pictures are shrunk by Check library
+// (shrinkLibraryArtwork), whose new revision then reaches every device.
+const ARTWORK_MAX_PX = 1000, ARTWORK_JPEG_QUALITY = 0.85, ARTWORK_SMALL_BYTES = 300 * 1024;
+const ARTWORK_THUMB_PX = 160; // the rows' pictures (Playing, Edit Playlists, the Library), drawn at about 40 px
+// The same picture comes in again and again (an album's tracks): its size
+// and first 4 KB name it, so it's decoded once.
+async function artworkContentKey(blob){
+  const head = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
+  let h = 2166136261; for(let i = 0; i < head.length; i++){ h ^= head[i]; h = Math.imul(h, 16777619); }
+  return blob.size + ":" + (h >>> 0).toString(36);
+}
+// A picture decoded for drawing: an ImageBitmap where there is one, else an
+// <img> (Safari before 15, the old Macs).
+async function loadImageForDrawing(blob){
+  if(typeof createImageBitmap === "function"){ try{ return await createImageBitmap(blob); }catch(_){} }
+  const url = URL.createObjectURL(blob);
+  try{
+    const img = new Image(); img.decoding = "async";
+    await new Promise((res, rej)=>{ img.onload = res; img.onerror = rej; img.src = url; });
+    if(img.decode) await img.decode().catch(()=>{});
+    return img;
+  }catch(_){ return null; }
+  finally{ setTimeout(()=> URL.revokeObjectURL(url), 0); }
+}
+// The picture drawn at most maxPx on its longer side, as a JPEG (on white:
+// a JPEG has no transparency). Halved step by step on the way down, since
+// one big step from thousands of pixels leaves it jagged in some browsers.
+// {blob, w0, h0, w, h}, or null when it can't be read.
+async function drawArtworkScaled(blob, maxPx, quality){
+  const pic = await loadImageForDrawing(blob);
+  if(!pic) return null;
+  try{
+    const w0 = pic.naturalWidth || pic.width, h0 = pic.naturalHeight || pic.height;
+    if(!(w0 > 0 && h0 > 0)) return null;
+    const k = Math.min(1, maxPx / Math.max(w0, h0)), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+    let src = pic, sw = w0, sh = h0;
+    while(sw / 2 >= w * 1.5 && sh / 2 >= h * 1.5){
+      const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
+      const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height);
+      if(src !== pic){ src.width = src.height = 0; }
+      src = c; sw = c.width; sh = c.height;
+    }
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h);
+    if(src !== pic){ src.width = src.height = 0; }
+    const out = await new Promise(res=>{ try{ c.toBlob(res, "image/jpeg", quality || ARTWORK_JPEG_QUALITY); }catch(_){ res(null); } });
+    c.width = c.height = 0;
+    return out && out.size ? {blob: out, w0, h0, w, h} : null;
+  }finally{ if(pic.close) pic.close(); }
+}
+// A smaller picture for one too big, or null to keep it as it is (small
+// enough already, not made smaller, or unreadable).
+const artworkShrinkMemo = new Map(); // content key → promise of {blob} or null (the last few)
+async function shrinkArtworkBlob(blob){
+  if(!blob || !(blob.size > ARTWORK_SMALL_BYTES)) return null;
+  let key = null; try{ key = await artworkContentKey(blob); }catch(_){}
+  if(key && artworkShrinkMemo.has(key)) return artworkShrinkMemo.get(key);
+  const made = (async()=>{
+    const r = await drawArtworkScaled(blob, ARTWORK_MAX_PX).catch(()=> null);
+    if(!r || r.blob.size >= blob.size * 0.9) return null;
+    bgLog("artwork made smaller: " + fmtBytes(blob.size) + ", " + r.w0 + "×" + r.h0 + " → " + fmtBytes(r.blob.size) + ", " + r.w + "×" + r.h);
+    return r.blob;
+  })();
+  if(key){ artworkShrinkMemo.set(key, made); while(artworkShrinkMemo.size > 6) artworkShrinkMemo.delete(artworkShrinkMemo.keys().next().value); }
+  return made;
+}
+// What to store for a picture coming in: the smaller one when it's too big.
+// retagId: the track whose recording holds the picture as it came (from its
+// tags); when it's made smaller, the recording gets the smaller one too, so
+// exports, Music.app and every player reading the file see it, and its
+// first bytes aren't megabytes of picture (artworkRetag).
+async function artworkToStore(blob, retagId){
+  const small = await shrinkArtworkBlob(blob).catch(()=> null);
+  if(!small) return blob;
+  if(retagId) artworkRetag(retagId, blob.size);
+  return small;
+}
+// The recording's picture brought in line with the library's smaller one,
+// one at a time (an album's worth can come in at once), a moment after the
+// import that stored it. Its record of the file's picture (fileTags.art)
+// says the file holds the big one, so the library's counts as the newer
+// (effectiveTagMeta); a track in the player waits for it to leave.
+let artworkRetagChain = Promise.resolve();
+function artworkRetag(id, fileArtBytes){
+  artworkRetagChain = artworkRetagChain.then(async()=>{
+    // An import stores the picture before the track joins the library.
+    let tr = null;
+    for(let i = 0; i < 120 && !(tr = findLibraryTrack(id)); i++) await new Promise(r=> setTimeout(r, 500));
+    if(!tr || !tr.hasArtwork) return;
+    tr.fileTags = Object.assign(tr.fileTags ? {...tr.fileTags} : librarySnapshot(tr, null), {art: fileArtBytes});
+    await rewriteFileTagsIfPossible(id);
+  }).catch(err=> console.warn("Couldn't put the smaller picture into the file:", err));
+  return artworkRetagChain;
+}
+// The rows' pictures: drawn small once per picture and kept in memory, so a
+// list of rows never decodes full-size pictures (a 1000 px one is 4 MB once
+// decoded; the old 15.6 MB ones far more). Keyed by the track and its
+// artwork's revision, so new artwork is drawn again.
+const artworkThumbCache = new Map(); // id → {rev, url, own} (null url: no picture; own: its address is this cache's to let go)
+const artworkThumbByContent = new Map(); // content key → promise of a url
+function artworkThumbCached(id){
+  const e = artworkThumbCache.get(id); if(!e) return undefined;
+  const tr = findLibraryTrack(id);
+  if(!tr || e.rev !== (tr.artRev || "") + (tr.hasArtwork ? "" : "-")) return undefined;
+  artworkThumbCache.delete(id); artworkThumbCache.set(id, e); // the newest used
+  return e.url;
+}
+async function getArtworkThumbUrl(id){
+  const hit = artworkThumbCached(id);
+  if(hit !== undefined) return hit;
+  const tr = findLibraryTrack(id);
+  const rev = tr ? (tr.artRev || "") + (tr.hasArtwork ? "" : "-") : "";
+  const rec = await idbGet("artwork", id).catch(()=> null);
+  let url = null, own = false;
+  if(rec && rec.blob){
+    if(rec.blob.size <= 48 * 1024){ url = URL.createObjectURL(rec.blob); own = true; } // small already: the picture itself
+    else {
+      let key = null; try{ key = await artworkContentKey(rec.blob); }catch(_){}
+      let p = key ? artworkThumbByContent.get(key) : null;
+      if(!p){
+        p = drawArtworkScaled(rec.blob, ARTWORK_THUMB_PX, 0.8).then(r=> r ? URL.createObjectURL(r.blob) : null, ()=> null);
+        if(key) artworkThumbByContent.set(key, p);
+      }
+      url = await p;
+      if(!url){ url = URL.createObjectURL(rec.blob); own = true; } // couldn't be drawn small: the picture itself
+    }
+  }
+  const was = artworkThumbCache.get(id);
+  if(was && was.own && was.url) URL.revokeObjectURL(was.url);
+  artworkThumbCache.set(id, {rev, url, own});
+  if(artworkThumbCache.size > ARTWORK_CACHE_LIMIT){
+    const k = artworkThumbCache.keys().next().value, e = artworkThumbCache.get(k);
+    if(e && e.own && e.url) URL.revokeObjectURL(e.url);
+    artworkThumbCache.delete(k);
+  }
+  return url;
+}
+function clearArtworkThumbs(){
+  for(const e of artworkThumbCache.values()) if(e.own && e.url) URL.revokeObjectURL(e.url);
+  artworkThumbCache.clear();
+  for(const p of artworkThumbByContent.values()) p.then(u=>{ if(u) URL.revokeObjectURL(u); }, ()=>{});
+  artworkThumbByContent.clear();
+}
 // Fills in an <img> (or leaves the placeholder) for a thumbnail slot — but
 // only once the row is on screen (or about to be). The Library lists every
 // track at once; loading every thumbnail up front meant thousands of image
@@ -36592,7 +37012,7 @@ async function getArtworkUrl(libraryId){
 let artworkThumbObserver = null; // the window's
 const artworkThumbObservers = new WeakMap(); // a scrolling column → its own
 function fillArtworkThumb(slotEl, libraryId, root){
-  const hit = artworkUrlCached(libraryId);
+  const hit = artworkThumbCached(libraryId);
   if(hit !== undefined){ if(hit) putArtworkThumb(slotEl, hit); return; }
   if(!("IntersectionObserver" in window)) return loadArtworkThumb(slotEl, libraryId);
   let obs = root ? artworkThumbObservers.get(root) : artworkThumbObserver;
@@ -36619,7 +37039,7 @@ function putArtworkThumb(slotEl, url){
 }
 async function loadArtworkThumb(slotEl, libraryId){
   if(!slotEl.isConnected) return;
-  const url = await getArtworkUrl(libraryId);
+  const url = await getArtworkThumbUrl(libraryId);
   if(!url || !slotEl.isConnected) return;
   putArtworkThumb(slotEl, url);
 }
@@ -38118,7 +38538,7 @@ async function openEditLibraryTrack(track, ctx){
       if(art !== undefined){
         await undoKeepFile(track, "art");
         if(art === null){ await idbDelete("artwork", track.id); track.hasArtwork = false; }
-        else { await idbPut("artwork", {id: track.id, blob: art}); track.hasArtwork = true; }
+        else { await idbPut("artwork", {id: track.id, blob: await artworkToStore(art)}); track.hasArtwork = true; }
         if(artworkUrlCache[track.id]) URL.revokeObjectURL(artworkUrlCache[track.id]);
         delete artworkUrlCache[track.id]; // read again from what was stored
       }
@@ -38137,7 +38557,8 @@ async function openEditLibraryTrack(track, ctx){
     info.textContent = L && L.i != null ? t("editLoudnessMeasured", {lufs: fmtLufs(L.i), peak: L.peak > 0 ? fmtLufs(20 * Math.log10(L.peak)) : "\u2212\u221e"})
       : L ? t("editLoudnessFailed") : t("editLoudnessPending");
     const lv = trackLevel({...track, volumeDb: parseFloat(volInput.value) || 0});
-    lim.textContent = lv.over > 0.05 ? t("editVolumeOverPeak", {db: fmtDb(lv.over)}) : lv.limited ? t("editVolumeLimited", {db: fmtDb(lv.db)}) : "";
+    lim.textContent = lv.over > 0.05 ? t("editVolumeOverPeak", {db: fmtDb(lv.over)}) : lv.limited ? t("editVolumeLimited", {db: fmtDb(lv.db)})
+      : !VOLUME_CONTROLLABLE && lv.db < -0.75 && trackExt(track) !== "mp3" ? t("editVolumeCantDown") : "";
   };
   showVolumeInfo();
   volInput.addEventListener("input", showVolumeInfo);
@@ -38386,7 +38807,7 @@ async function replaceLibraryTrackFileWith(track, file){
     track.fileTags = librarySnapshot({}, null); // whatever was chosen below is written into the new file (see effectiveTagMeta)
     fieldRows.forEach(r=>{ if(choices[r.field]==="new") track[r.field] = r.newVal; });
     if(newArtwork && artworkChoice==="new"){
-      await idbPut("artwork", {id: track.id, blob: new Blob([newArtwork.bytes], {type:newArtwork.mime||"image/jpeg"})});
+      await idbPut("artwork", {id: track.id, blob: await artworkToStore(new Blob([newArtwork.bytes], {type:newArtwork.mime||"image/jpeg"}))});
       track.hasArtwork = true;
     }
     if(artworkUrlCache[track.id]){ URL.revokeObjectURL(artworkUrlCache[track.id]); delete artworkUrlCache[track.id]; }
@@ -38755,24 +39176,52 @@ function isAnythingPlaying(){
 // every few seconds while it plays, so a window closed mid-track stops
 // counting after a moment), and anyWindowPlaying() counts them all. A
 // silence under way counts as playing, as do the Library and Edit
-// Playlists players.
+// Playlists players and the Splitter's (2.9.055: one meaning of "playing"
+// for everything that waits for it; kr37, 12 Dec 2026).
 function playingHere(){
-  const ed = document.getElementById("edPreviewAudio");
-  return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error);
+  const ed = document.getElementById("edPreviewAudio"), sp = document.getElementById("spAudio");
+  return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error) || !!(sp && !sp.paused && !sp.ended && !sp.error);
 }
 const playingElsewhere = new Map(); // window id → time last heard playing
 const PLAYING_HEARD_MS = 10000;
-let playingChannel = null, playingWindowId = uid(), playingSaid = false;
-function sayPlaying(){
-  const now = playingHere();
+let playingChannel = null, playingWindowId = uid(), playingSaid = false, playingClock = null;
+/* Says what this window is doing, to the other windows and to the notice
+   board (2.9.055). Called where it changes: each player's own events
+   (playerSaysPlaying), where a silence starts, pauses and ends, and where
+   the wait between two items off screen (playBridge) starts and ends; that
+   wait counts as playing, so a next track that is slow to start isn't
+   taken for a stop. While this window plays, and only then, it repeats
+   itself every 4 s, so that a window closed mid-track stops counting in
+   the others (it ran all day until 2.9.055). `by` names a caller that
+   only looks (that clock, the board's safety net): a change it is the
+   first to see was never reported, and the background log says so. */
+function sayPlaying(by){
+  const now = playingHere() || playBridge;
   if(playingChannel && (now || playingSaid)) try{ playingChannel.postMessage({id: playingWindowId, playing: now}); }catch(err){}
-  if(playingSaid && !now) scansWake(); // stopped here: the background scans may go on
+  if(by && now !== playingSaid) try{ bgLogCounted("the notice board wasn't told: playing " + (now ? "started" : "stopped") + " (" + by + " found it)"); }catch(err){}
+  if(playingSaid && !now) setTimeout(()=>{ try{ sharedAwakeCheck(); }catch(err){} }, 300); // stopped here: screen-off syncing may carry on
   playingSaid = now;
+  if(now && !playingClock) playingClock = setInterval(()=> playingCheck("its own clock"), 4000);
+  else if(!now && playingClock){ clearInterval(playingClock); playingClock = null; }
+  playingLook();
+}
+// A look, not a report (the 4 s clock, the safety net). A change found here
+// is given a moment for its own report, already on its way, to come first.
+function playingCheck(by){
+  if((playingHere() || playBridge) === playingSaid){ sayPlaying(); return; }
+  setTimeout(()=> sayPlaying(by), 300);
+}
+function playerSaysPlaying(el){
+  if(!el || el._p37says) return;
+  el._p37says = true;
+  // (a moment later: the element's own state has settled by then; the time
+  // is noted at once, so the 2 s after a stop count from the stop itself
+  // for anything that asks in between)
+  ["play", "pause", "ended", "error", "emptied"].forEach(ev=> el.addEventListener(ev, ()=>{ if(playingSaid) playingLastAt = Date.now(); setTimeout(sayPlaying, 0); }));
 }
 if("BroadcastChannel" in window){
   playingChannel = new BroadcastChannel("37player-playing");
-  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else { playingElsewhere.delete(m.id); scansWake(); } };
-  setInterval(sayPlaying, 4000);
+  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else playingElsewhere.delete(m.id); playingLook(); };
   window.addEventListener("pagehide", ()=>{ try{ playingChannel.postMessage({id: playingWindowId, playing: false}); }catch(err){} });
 }
 function otherWindowPlaying(){
@@ -38781,8 +39230,37 @@ function otherWindowPlaying(){
   return false;
 }
 function anyWindowPlaying(){ return playingHere() || otherWindowPlaying(); }
+/* What the notice board goes by (2.9.055). playingAnywhere: something plays
+   right now, in any window, or this window is between two items.
+   playingLately: that, or it did within the last 2 s (BOARD_STOPPED_MS).
+   Whatever waits for playing to stop asks playingLately, so nothing is
+   started in the gap between two tracks only to be dropped a moment later.
+   playingLook is called at every change (sayPlaying, the other windows'
+   channel): it reports "playing" to the board when something starts, and
+   "nothingPlaying" once 2 s have passed with nothing playing: one timeout,
+   set only while someone is on the board's list. */
+let playingAnyWas = false, playingLastAt = 0, playingStopTimer = null, playingQuietSaid = false;
+function playingAnywhere(){ return playingHere() || playBridge || otherWindowPlaying(); }
+function playingLately(){ return playingAnywhere() || Date.now() - playingLastAt < BOARD_STOPPED_MS; }
+function playingLook(){
+  const now = playingAnywhere();
+  if(now || playingAnyWas) playingLastAt = Date.now();
+  const started = now && !playingAnyWas;
+  playingAnyWas = now;
+  if(now){
+    clearTimeout(playingStopTimer); playingStopTimer = null; playingQuietSaid = false;
+    if(started) boardSay("playing");
+    return;
+  }
+  const left = playingLastAt + BOARD_STOPPED_MS - Date.now();
+  if(left <= 0){
+    if(!playingQuietSaid){ playingQuietSaid = true; boardSay("nothingPlaying"); }
+    return;
+  }
+  if(!playingStopTimer && boardList.length) playingStopTimer = setTimeout(()=>{ playingStopTimer = null; playingLook(); }, left + 10);
+}
 // Converting follows Standardize's "Only when nothing is playing" switch.
-function convertShouldWait(){ return standardizeOnlyWhenIdle() && anyWindowPlaying(); }
+function convertShouldWait(){ return standardizeOnlyWhenIdle() && playingLately(); }
 // Only one window runs a standardize step at a time (two windows side by
 // side are both "visible"): the browser's lock manager gives the step to
 // whichever window asks first; the others simply skip that round.
@@ -39079,14 +39557,18 @@ async function measureMissingLoudness(){
      at hand, and a few moments' scratchiness if Play is pressed during a
      decode is worth it; a temple's iPad may rarely leave Playing). Off
      screen it waits with no timer at all; the window coming on screen
-     wakes it (scansWake). Held by something playing, it's woken when this
-     window or another says it has stopped (sayPlaying, the channel), and
-     looks again every SCANS_WAIT_MS in case neither says so (a browser
-     with no BroadcastChannel; fix 13's "when it's free" can take that
-     over). */
-const SCANS_PACE_MS = 2500, SCANS_WAIT_MS = 30000;
-const scans = {wanted: false, running: false, timer: null, due: 0};
-function scansFree(){ return document.visibilityState === "visible" && !anyWindowPlaying() && !standardizeRunning; }
+     wakes it (scansWake). Held by something playing, it has no timer
+     either: the notice board calls scansWake once nothing has played in
+     any window for 2 s (scansWaitForPlaying; 2.9.055, the audit's fix 13,
+     home 3. Until then it also looked again every 30 s). */
+const SCANS_PACE_MS = 2500;
+const scans = {wanted: false, running: false, timer: null, due: 0, onBoard: false};
+function scansFree(){ return document.visibilityState === "visible" && !playingLately() && !standardizeRunning; }
+function scansWaitForPlaying(){
+  if(scans.onBoard) return;
+  scans.onBoard = true;
+  boardWhen("nothingPlaying", ()=>{ scans.onBoard = false; scansWake(); }, "the background scans");
+}
 function scansAt(ms){
   const due = Date.now() + ms;
   if(scans.timer && scans.due <= due) return;
@@ -39098,11 +39580,15 @@ function scansSoon(){
   scans.wanted = true;
   if(!scans.running) scansAt(SCANS_PACE_MS);
 }
-function scansWake(){ if(scans.wanted && !scans.running && scansFree()) scansAt(SCANS_PACE_MS); }
+function scansWake(){
+  if(!scans.wanted || scans.running) return;
+  if(scansFree()) scansAt(SCANS_PACE_MS);
+  else if(!document.hidden && playingLately()) scansWaitForPlaying(); // (off screen: the window shown wakes it)
+}
 async function scansRun(){
   scans.timer = null;
   if(scans.running || !scans.wanted) return;
-  if(!scansFree()){ if(!document.hidden) scansAt(SCANS_WAIT_MS); return; }
+  if(!scansFree()){ scansWake(); return; }
   scans.running = true; scans.wanted = false;
   let more = false;
   try{
@@ -39577,6 +40063,7 @@ function mp3GainSteps(trackId){
 const mp3GainCopies = new Map(); // track id → {src, steps, url}
 const mp3GainMaking = new Map(); // track id → the promise of one being made
 const mp3GainTooBigSaid = new Set();
+const levelCantDownSaid = new Set(); // tracks an iPhone or iPad couldn't turn down, said once (applyLevel)
 // What to give a player for a track: {url, steps, mp3}. mp3: an MP3 this
 // way covers (even at 0 steps), so it's never routed through Web Audio.
 async function playerSourceFor(trackId, url){
@@ -39704,6 +40191,12 @@ function applyLevel(el, trackId, atStart, gesture){
   if(!gain && !mg && g * base > 1.001 && atStart && !LEVEL_ROUTE_ALLOWED && el === audioEl && !levelRouteRefusedSaid){
     levelRouteRefusedSaid = true;
     playLog("tracks aren't turned up in this browser (an older Safari: Web Audio would distort them); they play at their own level");
+  }
+  // An iPhone or iPad turns down only MP3s (in a copy): anything else wanting
+  // to be turned down plays at its own level there. Said once per track.
+  if(!gain && !mg && g < 0.917 && atStart && el === audioEl && !VOLUME_CONTROLLABLE){
+    const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase();
+    if(ext !== "MP3" && !levelCantDownSaid.has(trackId)){ levelCantDownSaid.add(trackId); playLog("“" + (tr.name || "?") + "” can't be turned down on this device (" + (ext || "?") + ", not an MP3): it plays at its own level, " + (Math.round(-200 * Math.log10(g)) / 10) + " dB" + " louder than wanted", LIBRARY_ID); }
   }
   if(!gain && !mg && g * base > 1.001 && atStart && levelRouteAllowed() && levelCtxReady(gesture)){
     try{
@@ -40685,10 +41178,11 @@ function openBulkEditLibraryTracks(trackIds){
     }
     refreshCurrentView();
     afterDialog("bgSaving", "bgSaveFailed", async ()=>{
+      const artSmall = art ? await artworkToStore(art) : art;
       if(art !== undefined) for(const tr of tracks){
         await undoKeepFile(tr, "art");
         if(art === null){ await idbDelete("artwork", tr.id); tr.hasArtwork = false; }
-        else { await idbPut("artwork", {id: tr.id, blob: art}); tr.hasArtwork = true; }
+        else { await idbPut("artwork", {id: tr.id, blob: artSmall}); tr.hasArtwork = true; }
         delete artworkUrlCache[tr.id]; // read again from what was stored (the shared URL is let go below)
       }
       if(artUrl) URL.revokeObjectURL(artUrl);
@@ -41826,6 +42320,7 @@ function stopPlayback(){
   stopHold = false;
   if(pauseHold) setPauseHold(false, "stopped");
   pauseMain();
+  if(silenceState.active) setTimeout(sayPlaying, 0); // a silence has no player to say it stopped
   silenceState.active = false;
   if(silenceState.raf) cancelAnimationFrame(silenceState.raf);
   stopSilenceKeepAlive();
@@ -42724,6 +43219,7 @@ function startPlayBridge(why){
   if("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
   clearTimeout(playBridgeTimer);
   playBridgeTimer = setTimeout(()=> endPlayBridge("timed out"), 15000);
+  sayPlaying(); // between two items counts as playing (the notice board, 2.9.055)
 }
 function endPlayBridge(why){
   if(!playBridge) return;
@@ -42732,6 +43228,7 @@ function endPlayBridge(why){
   playLog("next item under way (" + why + ")");
   updateLoopHold();
   updateMediaSessionPlaybackState();
+  setTimeout(sayPlaying, 0); // (once the item that ended it has started, or hasn't)
 }
 // Moves the silence's clock forward; returns false once it's no longer running.
 function advanceSilence(){
@@ -42746,12 +43243,13 @@ function advanceSilence(){
   if(silenceState.elapsedMs/1000 >= silenceState.seconds){
     silenceState.active=false;
     if(document.hidden) startPlayBridge("silence ended"); else stopSilenceKeepAlive();
-    skip(1); return false;
+    skip(1); setTimeout(sayPlaying, 0); return false;
   }
   return true;
 }
 function tickSilence(){
   if(!silenceState.active){ stopSilenceKeepAlive(); return; }
+  setTimeout(sayPlaying, 0); // a silence counts as playing: said where it starts or goes on (2.9.055; a 4 s clock found it before)
   endPlayBridge("silence started");
   startSilenceKeepAlive();
   if(silenceState.raf) cancelAnimationFrame(silenceState.raf);
@@ -42777,6 +43275,7 @@ function togglePlay(){
     if(silenceState.active){
       if(silenceState.raf){ cancelAnimationFrame(silenceState.raf); silenceState.raf=null; }
       silenceState.active=false;
+      setTimeout(sayPlaying, 0);
       // Off screen, the lock screen kept ready, as for a track (2.7.031):
       // before the loop would be stopped, so it stays on.
       if(document.hidden && stopsKeepLockScreen() && pausedPartway()) setPauseHold(true);
@@ -42885,10 +43384,8 @@ function updatePlayIcon(){
   setPlayGlyph(btn, !!isActuallyPlaying);
 }
 audioEl.addEventListener("play", updatePlayIcon);
-["play", "pause", "ended", "error"].forEach(ev=>{
-  audioEl.addEventListener(ev, ()=> setTimeout(sayPlaying, 0));
-  ["libPreviewAudio", "edPreviewAudio"].forEach(elId=>{ const el = document.getElementById(elId); if(el) el.addEventListener(ev, ()=> setTimeout(sayPlaying, 0)); });
-});
+// Each player says when it starts and stops (the Splitter's when its page is built: openSplitter).
+[audioEl, document.getElementById("libPreviewAudio"), document.getElementById("edPreviewAudio")].forEach(playerSaysPlaying);
 audioEl.addEventListener("pause", updatePlayIcon);
 audioEl.addEventListener("play", updateMediaSessionPlaybackState);
 audioEl.addEventListener("pause", updateMediaSessionPlaybackState);
@@ -43102,6 +43599,7 @@ function setImportReviewAside(){
   modalBody.replaceChildren();
   modalBody.scrollTop = 0;
   if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0); // as closeModal does: another window's changes needn't wait
+  dialogClosed(); // and the notice board is told, as closeModal tells it (2.9.055)
   setActiveOperationProgress(t("importReviewWaiting", {what: t("folderImportReviewTitle")}), null, IMPORT_REVIEW_ASIDE_KEY, {waiting: true, links: [{label: t("openBtn"), fn: bringBackImportReview}]});
   bgLog("import: its review put aside by the 10-minute return to Playing");
   return true;
@@ -44219,6 +44717,7 @@ function closeModal(){
   modalCloseCallbacks.forEach(fn=>{ try{ fn(); }catch(err){ console.error(err); } });
   modalCloseCallbacks = [];
   if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0);
+  dialogClosed(); // the notice board: whoever waits for no dialog (2.9.055)
 }
 // Closes only on a click that both started and ended on the dim area around
 // the dialog — selecting text in a field by dragging past the dialog's edge
@@ -44703,6 +45202,36 @@ async function whyNoWaveform(blob, a){
 // Prayer, reading its sound", and "saving…" between steps, where one long
 // recording or a save had looked stuck.
 let checkLibraryRunning = false;
+// Check library's last stage: every stored picture bigger than an import
+// would keep (ARTWORK_SMALL_BYTES) made smaller (shrinkArtworkBlob), saved
+// as a new revision (idbPut), so a shared library sends the small one to
+// every device, and written into the track's recording in place of the big
+// one (artworkRetag). Pictures waiting to come from the shared library are
+// left: the device that has them shrinks them.
+async function shrinkLibraryArtwork(out, onStep, saving){
+  const big = [];
+  for(const tr of root.library){
+    if(!tr.hasArtwork) continue;
+    let size = null;
+    try{ if(libStore instanceof FolderLibraryStore) size = await libStore.blobSize("artwork", tr.id);
+         else { const rec = await idbGet("artwork", tr.id); size = rec && rec.blob ? rec.blob.size : null; } }catch(err){}
+    if(size > ARTWORK_SMALL_BYTES) big.push(tr.id);
+  }
+  for(let i = 0; i < big.length; i++){
+    onStep(i, big.length);
+    const tr = findLibraryTrack(big[i]); if(!tr || !tr.hasArtwork) continue;
+    let rec = null; try{ rec = await idbGet("artwork", tr.id); }catch(err){}
+    if(!rec || !rec.blob) continue;
+    const small = await shrinkArtworkBlob(rec.blob).catch(()=> null);
+    if(!small) continue;
+    await idbPut("artwork", {id: tr.id, blob: small});
+    if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
+    out.artShrunk++; out.artBefore += rec.blob.size; out.artAfter += small.size;
+    artworkRetag(tr.id, rec.blob.size);
+    if(out.artShrunk % 25 === 0) await saving();
+  }
+  if(out.artShrunk) await saving();
+}
 async function checkLibrary(){
   if(checkLibraryRunning) return;
   checkLibraryRunning = true;
@@ -44710,10 +45239,10 @@ async function checkLibrary(){
   const stop = ()=>{ stopped = true; };
   // Which of the stages below is under way, at the very left of the status
   // (2.9.042, kr37: "1 of 8 - ").
-  const STAGES = 8; let stage = 0;
+  const STAGES = 9; let stage = 0;
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0};
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
     stage = 1; step(t("chkStepDates"));
@@ -44794,7 +45323,7 @@ async function checkLibrary(){
       if(!rec || !rec.blob) continue;
       let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
       if(!(tags && tags.artwork)){ out.artNone++; continue; }
-      await idbPut("artwork", {id: tr.id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+      await idbPut("artwork", {id: tr.id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), tr.id)});
       if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
       out.artFound++;
       if(out.artFound % 25 === 0) await saving();
@@ -44805,6 +45334,10 @@ async function checkLibrary(){
     stage = 8;
     if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
       tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
+    // 9. Artwork too big (2.9.057): made smaller as an import now makes it
+    // (shrinkLibraryArtwork).
+    stage = 9;
+    await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepShrinkArt", {done: i + 1, total: n})), saving);
     await idbPut("state", {key: "checkLibrary", value: {at: Date.now(), version: 1}}).catch(()=>{});
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
@@ -44827,6 +45360,7 @@ async function checkLibrary(){
   if(out.artFound) lines.push(t("chkArtFound", {n: out.artFound}));
   if(out.artNone) lines.push(t("chkArtNone", {n: out.artNone}));
   if(out.artChanged) lines.push(t("chkArtChanged", {n: out.artChanged}));
+  if(out.artShrunk) lines.push(t("chkArtShrunk", {n: out.artShrunk, before: fmtBytes(out.artBefore), after: fmtBytes(out.artAfter)}));
   if(!lines.length) lines.push(t("chkNothing"));
   // The tracks still without a waveform, by name, with their format, length
   // and why (1.4.108), and a way to find them.
@@ -46932,13 +47466,18 @@ let lastStandardizeSwapAt = 0;
    so it's as safe as the computer's disk. Said once, quietly, once it has
    tracks; never to a device in a shared library (everything there is also
    in the shared library, rule 3), nor to tests that don't ask for it. */
-let filesNoticeBusy = false, filesNoticeTimer = null;
+let filesNoticeBusy = false;
 async function maybeFilesNotice(){
-  if(filesNoticeBusy || window.__noHeadsUp || backupInfo.filesNoticeAt || !libraryIsFolder() || sharedConfig() || !root.library.length) return;
-  // Not over an import's own dialogs or progress: a little later.
-  if(backdrop.classList.contains("show") || activeOperation){ clearTimeout(filesNoticeTimer); filesNoticeTimer = setTimeout(maybeFilesNotice, 4000); return; }
+  const wanted = ()=> !window.__noHeadsUp && !backupInfo.filesNoticeAt && libraryIsFolder() && !sharedConfig() && root.library.length;
+  if(filesNoticeBusy || !wanted()) return;
   filesNoticeBusy = true;
   try{
+    // Not over an import's own progress or dialogs: once nothing is under
+    // way (the notice board), in its turn (the dialog queue). It looked
+    // again every 4 s until 2.9.055.
+    await boardUntil("noOperation", "the note about ordinary files");
+    await myModalTurn("");
+    if(!wanted()) return; // changed while it waited
     backupInfo.filesNoticeAt = Date.now();
     await saveBackupInfo();
     const full = STORAGE_KIND === "desktop" ? desktopRootsCache && desktopRootsCache[desktopRootOf(LIBRARY_ID)] : null;
@@ -47872,7 +48411,7 @@ async function rebuildFromStoredAudio(ids){
       let tags = null; try{ tags = await parseAudioTags(file); }catch(err){}
       let hasArtwork = false;
       try{ const art = await idbGet("artwork", id); hasArtwork = !!(art && art.blob); }catch(err){}
-      if(!hasArtwork && tags && tags.artwork){ await idbPut("artwork", {id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})}); hasArtwork = true; }
+      if(!hasArtwork && tags && tags.artwork){ await idbPut("artwork", {id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), id)}); hasArtwork = true; }
       const name = (tags && tags.title) || t("recoveredTrackName", {n: done});
       const track = {id, name, artist: (tags && tags.artist) || "", album: (tags && tags.album) || "", trackNo: tags && tags.trackNo!=null ? tags.trackNo : null,
         duration, peaks, hasArtwork, filename: (tags && tags.title ? sanitizeSegment(tags.title) : "recovered-" + id.slice(0, 8)) + "." + ext,
@@ -49293,13 +49832,15 @@ async function shellUpdateAtStart(){
   if(shellUpdateAsked) return;
   const u = await shellUpdateCheck();
   if(!u) return;
-  const ask = ()=>{
+  // Offered once an update would stop nothing (nothing playing, no file
+  // being sent, no copy, no save waiting): the notice board calls the second
+  // part then (2.9.055; it looked again every 60 s before), and it takes its
+  // turn among the dialogs.
+  boardWhen("safeToClose", ()=>{
     if(shellUpdateAsked) return;
-    if(closingWouldStop().length){ setTimeout(ask, 60000); return; }
     shellUpdateAsked = true;
     showWhenFree("", ()=> offerShellUpdate(u));
-  };
-  ask();
+  }, "the offer of a newer app");
 }
 async function checkForUpdatesNow(){
   // A newer desktop app first (it brings its own page with it).
@@ -49765,7 +50306,7 @@ async function rejoinSharedLibraryFresh(){
   stopPlayback();
   await leaveSharedLibrary();
   await idbClearAll("rejoin");
-  objectUrlCache = {}; artworkUrlCache = {};
+  objectUrlCache = {}; artworkUrlCache = {}; clearArtworkThumbs();
   root.library = []; root.tree = []; root.backupKeepers = null;
   viewedPlaylistId = null; currentItemId = null;
   root.session = {};
@@ -49895,7 +50436,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       if(opts.beforeRestore) await opts.beforeRestore();
       await idbClearAll();
       objectUrlCache = {};
-      artworkUrlCache = {};
+      artworkUrlCache = {}; clearArtworkThumbs();
       // Audio and artwork first; the tracks and playlists only once they're
       // all in — so the library never shows tracks whose audio hasn't
       // arrived yet, and an interrupted restore simply shows nothing new.
@@ -51017,7 +51558,7 @@ function allSettingsRows(){
   if(pop("keepAwakeRow") && pop("keepAwakeRow").style.display !== "none")
     add({name: t("keepScreenOnLabel"), scope: "device", control: {kind: "toggle", el: ()=> pop("keepAwakeToggle")}, desc: t("allDescKeepScreen")});
   if(silentLoopUsed()) add({name: t("stopLockLabel"), scope: "device", control: {kind: "bool", get: stopsKeepLockScreen, set: v=>{ root.settings.stopLockScreen = v; saveState(); if(!v && stopHold){ stopHold = false; updateLoopHold(); updateMediaSessionMetadata(); updateMediaSessionPlaybackState(); } if(!v && pauseHold) setPauseHold(false, "setting off"); }}, desc: t("stopLockNote"), link: link("playback")});
-  add({name: t("allNameIdle"), scope: "device", control: {kind: "choice", options: [[true, t("fmtIdleOn")], [false, t("fmtIdleOff")]], get: standardizeOnlyWhenIdle, set: v=>{ root.settings.standardizeOnlyWhenIdle = v; saveState(); }}, desc: t("allDescIdle"), link: link("playback")});
+  add({name: t("allNameIdle"), scope: "device", control: {kind: "choice", options: [[true, t("fmtIdleOn")], [false, t("fmtIdleOff")]], get: standardizeOnlyWhenIdle, set: v=>{ root.settings.standardizeOnlyWhenIdle = v; saveState(); duringPlaybackChanged(); }}, desc: t("allDescIdle"), link: link("playback")});
   add({name: t("sharedDeviceLabel"), scope: "device", value: root.settings.sharedLastDevice || "—", desc: t("allDescDeviceName"), link: link("shared")});
   add({name: t("sharedServerLabel"), scope: "device", value: root.settings.sharedLastUrl || SHARED_DEFAULT_SERVER, desc: t("allDescServer"), link: link("shared")});
   add({name: t("allNameUpdate"), scope: "device", value: updateSetting(), desc: t("allDescUpdate")});
@@ -51229,7 +51770,7 @@ function wireIdleSwitch(){
   // On means allowed during playback (1.4.098; the setting itself still says "only when idle").
   const show = ()=>{ label.textContent = input.checked ? t("fmtIdleOff") : t("fmtIdleOn"); label.classList.toggle("on", input.checked); };
   show();
-  input.addEventListener("change", ()=>{ show(); root.settings.standardizeOnlyWhenIdle = !input.checked; saveState(); });
+  input.addEventListener("change", ()=>{ show(); root.settings.standardizeOnlyWhenIdle = !input.checked; saveState(); duringPlaybackChanged(); }); // (the notice board: what waited for playing may go on, 2.9.055)
 }
 function idleLinkHtml(){
   return `<p class="settings-note idle-link">${escapeHtmlText(t("allNameIdle"))}: <strong>${escapeHtmlText(standardizeOnlyWhenIdle() ? t("fmtIdleOn") : t("fmtIdleOff"))}</strong> <button class="btn ghost" type="button" data-go-idle style="margin-left:6px;">${escapeHtmlText(t("idleChangeLink"))}</button></p>`;
@@ -52547,7 +53088,17 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
   if(document.wasDiscarded) playLog("the browser had discarded this tab to save memory; it was loaded again when chosen");
   // While playing off screen, a line every minute: shows whether the
   // player's clock kept moving and whether anything changed meanwhile.
-  setInterval(()=>{ if(document.hidden && !a.paused) playLog("still playing" + at()); }, 60000);
+  // Its minute runs only while this player plays (2.9.055; all day before):
+  // started when it plays, stopped at the first minute that finds it
+  // paused, so it keeps its beat from one track to the next.
+  let stillTimer = null;
+  a.addEventListener("play", ()=>{
+    if(stillTimer) return;
+    stillTimer = setInterval(()=>{
+      if(a.paused){ clearInterval(stillTimer); stillTimer = null; return; }
+      if(document.hidden) playLog("still playing" + at());
+    }, 60000);
+  });
 })();
 /* ---- Quiet rounds on one line (2.9.008) ----
    Every round with nothing new wrote "checked: nothing new", every 3
@@ -52622,6 +53173,7 @@ const LOG_KINDS = {
       "still running: written every 10 minutes while 37 Player is open, on every device (not while quiet or failed rounds are being counted on one line, which says it); a gap means it was closed or stopped.",
       "starting: … / started: the page ran …: the start waiting on storage or the library's folder, and its timings.",
       "after the start: …: the start's jobs, begun after the first press or 20 s; housekeeping: …: the periodic work, a line only when one failed or ran long.",
+      "the notice board wasn't told: …: something that waited (for a dialog to close, a sync round to end, playing to stop) was found free only by the 30 s safety net; a report is missing in the code, worth sending to the developer.",
       "import: … / converting … / waveform and loudness … took N s: files coming in and being analyzed.",
       "backup: …: automatic backups to a folder (Chrome, Edge, the desktop app); backup by hand: …: a backup file made with the backup button, and whether it was handed to the browser to save.",
       "saving has taken N s / waiting N s for the lock …: saving held up, and what it waited on.",
@@ -52861,25 +53413,29 @@ const netUploads = new Set(); // the AbortControllers of requests sending a body
 function netHeldBack(){ const e = new TypeError("held back while receiving"); e.heldBack = true; return e; }
 function sharedSendYielding(){
   if(!sharedSendYield) return false;
-  if(Date.now() - sharedSendYield.since > SEND_YIELD_MAX_MS){ sharedSendYield = null; bgLog("sending tries again after giving way to receiving for an hour"); return false; }
+  if(Date.now() - sharedSendYield.since > SEND_YIELD_MAX_MS){ clearTimeout(sharedSendYield.timer); sharedSendYield = null; bgLog("sending tries again after giving way to receiving for an hour"); return false; }
   return true;
 }
 function sharedNoteStarved(why){
   if(sharedSendYield || !sharedUploading || !netUploads.size) return;
-  sharedSendYield = {since: Date.now()};
+  // (The hour's limit is one timeout: at its end the notice board is told, 2.9.055.)
+  sharedSendYield = {since: Date.now(), timer: setTimeout(()=>{ sharedSendYielding(); boardSay("sendingsTurn"); }, SEND_YIELD_MAX_MS + 50)};
   bgLog("a request got " + why + " while files were being sent: the connection is too slow for both (most likely its sending side), so sending waits until receiving has fetched what it can");
   for(const c of [...netUploads]){ try{ c.abort(netHeldBack()); }catch(err){ c.abort(); } }
 }
 function sharedSendYieldDone(){
   if(!sharedSendYield) return;
+  clearTimeout(sharedSendYield.timer);
   sharedSendYield = null;
   bgLog("receiving has fetched what it can: sending carries on");
+  boardSay("sendingsTurn"); // the notice board: a file held at sharedWaitForSending goes on
   const c = sharedConfig(); if(c && !c.receiveOnly) setTimeout(()=> sharedUploadInBackground(c), 0);
 }
 // Before each file sent, and each piece: what holds all transfers, then giving way to receiving.
 async function sharedWaitForSending(){
   await sharedWaitForTransfers();
-  while(sharedSendYielding() && sharedConfig()) await new Promise(r=> setTimeout(r, 2000));
+  // (Carried on by the notice board when receiving is through, 2.9.055; a look every 2 s before.)
+  while(sharedSendYielding() && sharedConfig()) await boardUntil("sendingsTurn", "sending, giving way to receiving");
 }
 /* Requests outside the sync (2.9.021; the timing audit's fix 11, finding
    2.12): the checks for a newer version (Check for updates, a copy opened
@@ -54111,8 +54667,15 @@ function sharedAwakeWanted(){
   const cfg = sharedConfig();
   return !!(cfg && cfg.keepAwake && COARSE_POINTER && !sharedAwakeHeld && !stopHold && !sharedPlaybackBusy() && !playBridge && sharedTransfersOutstanding());
 }
+/* Should the loop start now? Called where the answer can change (2.9.055;
+   a 5 s clock asked all day before, on every device): a sync round ending
+   (it finds what's to fetch), sending or receiving starting, this window's
+   playing stopping (the main player's own events below, 0.3 s after, while
+   the page is still awake; sayPlaying for a silence and the wait between
+   two items), the window hidden or shown, and the setting. Not a waiter on
+   the notice board: it would never be done waiting. One call missed is made
+   up by the next of them. */
 function sharedAwakeCheck(){ if(!sharedAwake && sharedAwakeWanted()) sharedAwakeStart(); }
-setInterval(sharedAwakeCheck, 5000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ sharedAwakeHeld = false; sharedDiskLookAgain(); } sharedAwakeCheck(); });
 (function(){
   const a = document.getElementById("audioEl");
@@ -54184,9 +54747,16 @@ function sharedPlaybackBusy(){ return isAnythingPlaying() || silenceState.active
 function sharedTransferHold(){
   // "Convert any time" (Settings → File conversion) lets transfers go on during
   // playback too; "Only when not playing", the default, holds them.
-  if(standardizeOnlyWhenIdle() && sharedPlaybackBusy()) return "playing";
+  // (Any player in any window, a silence, and the 2 s after: the notice
+  // board's one meaning of "playing" since 2.9.055; it was this window's
+  // Playing and Library players before.)
+  if(convertShouldWait()) return "playing";
   // Review changes: its own check and save get the connection to themselves.
   if(typeof sharedReviewState !== "undefined" && sharedReviewState) return "review";
+  // What's on this device, from the moment its page opens (2.9.056; kr37, 12
+  // Dec 2026: a way to step in if a file going up or down gives trouble: open
+  // it, and nothing more moves until it's closed).
+  if(chooseHolds()) return "choose";
   // The rest, by name (sharedHoldSet).
   return sharedHoldNow();
 }
@@ -54204,37 +54774,52 @@ const sharedHolds = new Map(); // name → {until, why}
 const SHARED_HOLD_WORDS = {
   playing: {bar: "sharedBarPaused", settings: "sharedPausedPlaying"},
   review: {bar: "sharedBarPausedReview", settings: "sharedPausedReview"},
+  choose: {bar: "sharedBarPausedChoose", settings: "sharedPausedChoose"},
   picker: {bar: "sharedBarPausedPicker", settings: "sharedPausedPicker"},
   pressed: {bar: "sharedBarPausedChosen", settings: "sharedPausedChosen"},
   feedback: {bar: "sharedBarPausedFeedback", settings: "sharedPausedFeedback"},
 };
 function sharedHoldWords(reason, where){ return t((SHARED_HOLD_WORDS[reason] || SHARED_HOLD_WORDS.playing)[where]); }
+// (The time limit is one timeout, set with the hold: at its end the hold
+// goes and the notice board is told, 2.9.055. Before, whoever waited found
+// it had run out at its next look.)
 function sharedHoldSet(name, ms, why){
-  const had = sharedHolds.has(name);
-  sharedHolds.set(name, {until: Date.now() + ms, why});
+  const had = sharedHolds.get(name);
+  if(had) clearTimeout(had.timer);
+  const timer = setTimeout(()=>{ sharedHoldNow(); boardSay("noHolds"); }, ms + 50);
+  sharedHolds.set(name, {until: Date.now() + ms, why, timer});
   if(!had && sharedConfig() && (sharedUploading || sharedDownloading)) bgLog("sending and receiving wait: " + why);
 }
 function sharedHoldClear(name){
   const h = sharedHolds.get(name);
   if(!h) return;
+  clearTimeout(h.timer);
   sharedHolds.delete(name);
   if(sharedConfig() && (sharedUploading || sharedDownloading)) bgLog("sending and receiving carry on (" + h.why + " no longer)");
+  boardSay("noHolds"); // the notice board: sending and receiving carry on from where they stopped
 }
 function sharedHoldNow(){
   for(const [name, h] of sharedHolds){
     if(Date.now() < h.until) return name;
+    clearTimeout(h.timer);
     sharedHolds.delete(name);
     bgLog("sending and receiving carry on: held while " + h.why + " for as long as it may be");
   }
   return null;
 }
+/* Sending and receiving stop here while something holds them, and the notice
+   board carries them on (2.9.055; they looked again every 2 s before).
+   Nothing of theirs runs meanwhile. Each reason is a fact on the board: the
+   wait is for the one that holds right now, and when it ends the next
+   reason, if there is one, is shown and waited for in its turn. */
+const SHARED_HOLD_FACT = {playing: "freeOfPlaying", review: "noReview", choose: "noChoose"}; // any other: a hold by name
 async function sharedWaitUntilFree(holdFn){
   let hold = holdFn();
   if(!hold) return;
   try{
     while(hold && sharedConfig()){
       if(sharedStatus.paused !== hold) sharedSetStatus({paused: hold});
-      await new Promise(r=> setTimeout(r, 2000));
+      await boardUntil(SHARED_HOLD_FACT[hold] || "noHolds", "sending and receiving");
       hold = holdFn();
     }
   } finally { sharedSetStatus({paused: null}); }
@@ -54242,7 +54827,7 @@ async function sharedWaitUntilFree(holdFn){
 // Before each file sent or received.
 function sharedWaitForTransfers(){ return sharedWaitUntilFree(sharedTransferHold); }
 // Waveforms are made here, not downloaded: only playback matters.
-function sharedWaitWhilePlaying(){ return sharedWaitUntilFree(()=> standardizeOnlyWhenIdle() && sharedPlaybackBusy() ? "playing" : null); }
+function sharedWaitWhilePlaying(){ return sharedWaitUntilFree(()=> convertShouldWait() ? "playing" : null); }
 // Waveforms made here for audio that arrived without one: one at a time,
 // never while playing.
 const sharedPeaksQueue = [];
@@ -54272,6 +54857,14 @@ function scheduleSharedSync(delayMs){
   clearTimeout(sharedSyncTimer);
   sharedSyncTimer = setTimeout(()=> runSharedSync(), delayMs == null ? SHARED_AFTER_CHANGE_MS : delayMs);
 }
+// A round put off for Review or a dialog: it is set up again once both are
+// closed (the notice board, 2.9.055; it came back every 5 s to look before).
+let sharedSyncWaits = false;
+function sharedSyncPutOff(){
+  if(sharedSyncWaits) return;
+  sharedSyncWaits = true;
+  boardWhen(["noReview", "noDialog"], ()=>{ sharedSyncWaits = false; scheduleSharedSync(1500); }, "a sync round put off");
+}
 async function runSharedSync(opts){
   opts = opts || {};
   if(!sharedConfig()) return;
@@ -54281,10 +54874,10 @@ async function runSharedSync(opts){
   if(opts.force){ sharedDriveFullAt = 0; sharedHalted = false; sharedTooBig.clear(); sharedTooBigNames.clear(); sharedStoreBackoff = 0; sharedFetchErrorsSaid.clear(); sharedReceiveBrisk(); sharedDiskLookAgain(true); try{ localStorage.removeItem(DOWNLOAD_CRASHED_KEY); }catch(err){} }
   if(sharedHalted) return;
   // The review screen is comparing; nothing may change under it.
-  if(sharedReviewState){ scheduleSharedSync(5000); return; }
+  if(sharedReviewState){ sharedSyncPutOff(); return; }
   if(sharedSyncRunning){ sharedSyncAgain = true; return; }
   // A dialog may be editing a track or playlist that a sync would replace.
-  if(backdrop.classList.contains("show") && !opts.force){ scheduleSharedSync(5000); return; }
+  if(backdrop.classList.contains("show") && !opts.force){ sharedSyncPutOff(); return; }
   const round = sharedRoundBegin(opts);
   // Given up (sharedRoundBegin), the round's lock is let go at once; what
   // it was waiting on may still answer later, and then it stops at its next
@@ -54298,6 +54891,8 @@ async function runSharedSync(opts){
     clearInterval(round.watch);
     if(sharedRound === round) sharedRound = null;
     sharedSyncRunning = false;
+    boardSay("noRound"); // the notice board: whoever waits for the round to end (2.9.055)
+    sharedAwakeCheck();   // screen-off syncing: the round may have found something to fetch
     clearTimeout(sharedSyncTimer);
     if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS);
     sharedSyncAgain = false;
@@ -54419,8 +55014,9 @@ async function askSharedBrake(){
   if(sharedBrakeAsking || !sharedBrake) return;
   sharedBrakeAsking = true;
   try{
-    // After whatever is being asked already.
-    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    // After whatever is being asked already: in its turn (the dialog queue;
+    // it looked every 700 ms until 2.9.055).
+    await myModalTurn("");
     const b = sharedBrake, cfg = sharedConfig();
     if(!b || !cfg) return;
     const what = sharedBrakeWhat(b), p = x=> `<p>${escapeHtmlText(x)}</p>`;
@@ -54473,7 +55069,7 @@ async function askSharedWentBack(){
   if(sharedWentBackAsking || !sharedWentBack) return;
   sharedWentBackAsking = true;
   try{
-    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    await myModalTurn(""); // in its turn (the dialog queue; a 700 ms look until 2.9.055)
     const wb = sharedWentBack, cfg = sharedConfig();
     if(!wb || !cfg) return;
     const can = !cfg.partial && !cfg.receiveOnly, p = x=> `<p>${escapeHtmlText(x)}</p>`;
@@ -55233,6 +55829,7 @@ async function sharedUploadInBackgroundHere(cfg){
   }
   await sharedRefreshPending();
   sharedUploading = true;
+  sharedAwakeCheck(); // screen-off syncing: sending starts
   try{
     const base = await sharedLoadBase();
     if(base && base.doc){
@@ -55260,6 +55857,7 @@ async function sharedUploadInBackgroundHere(cfg){
   finally{
     sharedUploading = false;
     if(sharedStatus.transfer && sharedStatus.transfer.kind === "up") sharedSetStatus({transfer: null});
+    boardSay("safeToClose"); // the notice board: nothing is being sent any more (2.9.055)
     if(sharedUploadAgain){ sharedUploadAgain = false; setTimeout(()=>{ const c = sharedConfig(); if(c && !c.receiveOnly) sharedUploadInBackground(c); }, 0); }
   }
 }
@@ -55441,6 +56039,7 @@ async function sharedDownloadPendingHere(cfg){
   if(sharedDownloading) return;
   await sharedRefreshPending();
   sharedDownloading = true;
+  sharedAwakeCheck(); // screen-off syncing: receiving starts
   let waiting = 0, full = false, netFails = 0, passed = false;
   try{
     const pending = await sharedLoadPending();
@@ -56475,9 +57074,9 @@ async function openSharedHistory(){
   if(cfg){
     try{
       // Send anything waiting here first, so "now" includes it.
-      for(let i = 0; i < 40 && sharedSyncRunning; i++) await new Promise(r=> setTimeout(r, 250));
+      await sharedRoundEnded("History");
       if(!cfg.receiveOnly && !cfg.reviewMode){ try{ await runSharedSync({force: true}); }catch(err){} }
-      for(let i = 0; i < 40 && sharedSyncRunning; i++) await new Promise(r=> setTimeout(r, 250));
+      await sharedRoundEnded("History");
       await histLoadNow();
       const list = await sharedHistoryList(cfg);
       st.list = list.filter(x=> x.version <= st.nowVersion);
@@ -57424,13 +58023,13 @@ async function openSharedReview(){
 // saying "Checking…" with no way out (iPad, 1.4.143, while 224 files were
 // coming: the page covered the whole screen and the check never finished).
 const RV_LOAD_LIMIT_MS = 90000;
-// Waits up to 10 s for a sync round under way to end; false if the page was
-// closed meanwhile.
+// Waits for a sync round under way to end, 10 s at most: the notice board
+// carries it on when the round ends (2.9.055; a look every 250 ms before).
+function sharedRoundEnded(what){ return boardUntil("noRound", what + ", for the sync round to end", 10000); }
+// The same for Review changes and What's on this device; false if the page
+// was closed meanwhile.
 async function rvAfterRound(page){
-  for(let i = 0; i < 40 && sharedSyncRunning; i++){
-    await new Promise(r=> setTimeout(r, 250));
-    if(document.getElementById("reviewPage") !== page) return false;
-  }
+  await sharedRoundEnded("Review changes");
   return document.getElementById("reviewPage") === page;
 }
 function rvStartLoading(page, onClose){
@@ -57454,6 +58053,8 @@ function closeSharedReview(){
   if(el){ el.remove(); removeOverlayScrim(); }
   sharedReviewState = null;
   scheduleSharedSync(1500);
+  boardSay("noReview"); // the notice board: a round put off, sending and receiving held (2.9.055)
+  boardSay("noChoose"); // (What's on this device closes here too)
 }
 // Words for one side of a row, compared with what both last agreed on.
 function rvDescribe(row, side){
@@ -57748,6 +58349,10 @@ async function applySharedReview(){
 // choose" first, after asking.
 let chooseState = null;
 function chooseOpen(){ return !!(document.getElementById("reviewPage") && chooseState); }
+// Its page is up (still "Checking…" or filled): sending and receiving wait
+// (sharedTransferHold). Read from the page itself, so however it closes,
+// the hold ends with it.
+function chooseHolds(){ const el = document.getElementById("reviewPage"); return !!(el && el.classList.contains("choose-page")); }
 async function openSharedChoose(){
   const cfg = sharedConfig();
   if(!cfg || sharedReviewOpen()) return;
@@ -58670,6 +59275,7 @@ async function copyToLibrary(scope, target){
   } finally {
     if(releaseLock) releaseLock();
     copyRunning = null;
+    boardSay("safeToClose"); // the notice board: the copy is over (2.9.055)
     finished();
   }
   if(!body) return; // stopped, or failed (already said)
@@ -59561,8 +60167,10 @@ function takeOpenedFiles(files){
   files = (files || []).filter(Boolean);
   if(!files.length) return;
   if(!openedFilesReady){ openedFilesWaiting.push(...files); return; }
-  // Not over a dialog that's open (the welcome, say): once it's closed.
-  if(backdrop.classList.contains("show")){ setTimeout(()=> takeOpenedFiles(files), 700); return; }
+  // Not over a dialog that's open (the welcome, say): in its turn once it's
+  // closed (the dialog queue; a 700 ms look until 2.9.055). With none open
+  // it asks at once, as before: the person has just opened the file.
+  if(backdrop.classList.contains("show")){ whenNoModal(()=> openWithFiles(files)); return; }
   openWithFiles(files);
 }
 function openedFilesNowReady(){

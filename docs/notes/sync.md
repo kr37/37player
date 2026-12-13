@@ -20,7 +20,10 @@ A change here can reach these; read the other file's part first.
 - **Playback** (playback.md): sending and receiving wait while anything
   plays, by the switch that also holds converting and waveforms
   (`standardizeOnlyWhenIdle`, `sharedTransferHold`,
-  `sharedWaitWhilePlaying`). A track pressed while its recording is still
+  `sharedWaitWhilePlaying`): any player in any window, a silence and the
+  2 s after (`playingLately`, 2.9.055; before, this window's Playing and
+  Library players only). What waits here waits on the notice board
+  (screens.md, "Redraws"). A track pressed while its recording is still
   in the shared library is fetched first, past every hold
   (`sharedEnsureAudioWithin`, `sharedFetchFile`'s now; ⏭ to one stops
   what plays: playback.md, `queueComing`).
@@ -133,8 +136,10 @@ A change here can reach these; read the other file's part first.
 - **Not run:** in a window that has heard of a newer 37 Player in another
   (`newerVersionElsewhere`: it asks to be reloaded); on an install not
   confirmed as this device (`sharedDeviceUnconfirmed`); after the save
-  brake; while Review changes or any dialog is open (tried again 5 s
-  later); with `?nosync` in the address (that session only).
+  brake; while Review changes or any dialog is open (`sharedSyncPutOff`:
+  set up again 1.5 s after both are closed, by the notice board; it came
+  back every 5 s before 2.9.055); with `?nosync` in the address (that
+  session only).
 - **What a round does** (`sharedSyncOnce`): notes the files still to come
   (`sharedRefreshPending`) and the tracks with no recording here
   (`sharedFindAbsentAudio`); on Drive, settles whose save counts
@@ -327,8 +332,9 @@ Comparing each with the base says who changed what.
   (`netUploads`; pieces already there stay), and nothing more goes
   (`sharedWaitForSending`) until a receiving pass gets through without a
   request given up (`sharedSendYieldDone`), or for an hour at most
-  (`SEND_YIELD_MAX_MS`). On a good connection nothing changes.
-  [2.8 · 2.8.011]
+  (`SEND_YIELD_MAX_MS`, one timeout); the notice board carries the
+  sending on (`sendingsTurn`). On a good connection nothing changes.
+  [2.8 · 2.8.011; 2.9 · 2.9.055]
 - **Leaving while sending:** switching library asks in words (Still
   sending audio: Cancel / Switch anyway, `leavingOnPurpose`), not with the
   browser's "Leave this page?"; closing the window asks too.
@@ -419,11 +425,18 @@ Comparing each with the base says who changed what.
   mostly for a new device's first sync. [2.8 · 2.8.019]
 - **Holds by name** (2.8.015): `sharedTransferHold` says why sending and
   receiving wait, before each file and each piece
-  (`sharedWaitForTransfers`): "playing", "review", then any hold set by
-  name (`sharedHoldSet`, `sharedHoldClear`, `sharedHoldNow`), each with a
-  time limit, so a missed end can't stop the sync for good; it's logged
-  when it starts and ends while files are moving, and when its limit runs
-  out. "picker": a file picker is open (`pickFiles`, `pickerHeld`;
+  (`sharedWaitForTransfers`): "playing", "review", "choose" (What's on
+  this device, from the moment its page opens, `chooseHolds`; kr37, 12
+  Dec 2026: a way to step in when a file gives trouble; 2.9.056), then
+  any hold set by name (`sharedHoldSet`, `sharedHoldClear`, `sharedHoldNow`), each with a
+  time limit (one timeout, set with the hold), so a missed end can't stop
+  the sync for good; it's logged when it starts and ends while files are
+  moving, and when its limit runs out. Held, sending and receiving stop
+  at that line and nothing of theirs runs: the notice board carries them
+  on when the fact for the reason that holds comes true
+  (`sharedWaitUntilFree`, `SHARED_HOLD_FACT`: `freeOfPlaying`,
+  `noReview`, `noChoose`, `noHolds`; they looked again every 2 s before
+  2.9.055). "picker": a file picker is open (`pickFiles`, `pickerHeld`;
   import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
   2 Dec: "background processes of syncing should behave themselves"). The
   status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).
@@ -557,7 +570,8 @@ token.php's status. Send feedback and restore.php keep their own limits.
   has Close at once and gives up after 90 s (`rvWithin`,
   `RV_LOAD_LIMIT_MS`). Review changes and What's on this device show
   their page at once, then wait up to 10 s for a sync round under way to
-  end (`rvAfterRound`; before 2.8.032 the wait came first, with nothing
+  end (`rvAfterRound`, `sharedRoundEnded`: the notice board's `noRound`,
+  as History does; before 2.8.032 the wait came first, with nothing
   shown: the timing audit's fix 8). [1.x · 1.4.145; 2.8 · 2.8.032]
 - Both switches, Keep syncing with the screen off and the server's
   version are under a closed **More** in Settings → Shared library
@@ -646,7 +660,12 @@ isn't finishing** in red, and a dialog once a day (`openSyncStuckDialog`).
 `cfg.keepAwake`, on touch screens only: while there's something to send or
 receive and nothing plays, the silent loop keeps the page awake, with the
 progress on the lock screen (`sharedAwakeCheck`). Playing comes first: it
-stops the loop, and syncing carries on the moment playing stops. The lock
+stops the loop, and syncing carries on the moment playing stops (0.3 s
+after, while the page is still awake). Whether the loop should start is
+asked where the answer can change, with no clock (2.9.055; every 5 s
+before): a round ending, sending or receiving starting, this window's
+playing stopping, the window hidden or shown, the setting. It isn't on
+the notice board: it never finishes waiting. The lock
 screen's pause holds it off until the app is next on screen or plays. A
 track paused part-way stays on the lock screen ("Paused · Receiving 2 of
 5"), and its play resumes the track.

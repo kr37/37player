@@ -58,7 +58,7 @@ window.__userSkip = (d)=> userSkip(d); // lockguard.js
 window.__op = (text, key)=> text ? setActiveOperationProgress(text, null, key || 'endwatch') : clearActiveOperation(key || 'endwatch'); // endwatch.js
 window.__net = {fetchWithLimits}; // netlimits.js
 window.__dbgSaveAged = (ms)=>{ if(saveAsked.length){ saveAsked[0] -= ms; saveAskedAwake[0] -= ms; if(saveSlow) saveSlow.since -= ms; } saveSlowCheck(); }; // saveslow.js: the oldest save made older
-window.__dbgIpcAskSoon = ()=>{ if(desktopIpcSwitch) desktopIpcSwitch.askedAt = 0; }; // slowroute.js: the 10 minutes before asking again, cut short
+window.__dbgIpcAskSoon = ()=> desktopIpcOfferSoon(); // slowroute.js: the 10 minutes over (one timeout since 2.9.055) before asking again, cut short
 window.__editStop = (it)=> openEditStopItem(it);
 // screen-off syncing
 window.__aw = ()=> !!sharedAwake;
@@ -246,7 +246,10 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   // Another version listed to fetch, this one's recording kept (a Copy from another library, say).
   newer: async (id)=>{ const p = await sharedLoadPending(); p.audio[id] = 'another-rev'; await sharedSavePending(); sharedNotOnServer.delete(id); },
   here: ()=> [...sharedPendingHere],
-  applyChoose: ()=> sharedApplySelection(chooseState.ticked), // Choose's Apply, unchanged (the button waits for a change)
+  // Choose's Apply, unchanged (the button waits for a change); the page
+  // closed after, as the button's Apply closes it (since 2.9.056 the open
+  // page holds sending and receiving)
+  applyChoose: ()=> sharedApplySelection(chooseState.ticked).then(ok=>{ if(ok === true) closeSharedChoose(); return ok; }),
   stored: ()=> storedAudioIds(),
   stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
   applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};
@@ -257,7 +260,7 @@ window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk
 // A file's own sample rate from its header (nativerate.js; 2.9.041)
 window.__nativeRate = (blob)=> readNativeAudioParams(blob);
 // The background scans run by events, not on a clock (scanevents.js; 2.9.038)
-window.__scans = ()=> ({wanted: scans.wanted, running: scans.running, timer: !!scans.timer, free: scansFree()});
+window.__scans = ()=> ({wanted: scans.wanted, running: scans.running, timer: !!scans.timer, free: scansFree(), onBoard: scans.onBoard});
 // The level watch runs only while a routed track plays (levelwatch.js; 2.9.037)
 window.__levelWatchOn = ()=> !!levelWatchTimer;
 // The not-loaded look runs only once its flag is set (notloaded.js; 2.9.036)
@@ -268,7 +271,7 @@ window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: perf
 // The library's fingerprint kept between changes (fpkept.js; 2.8.031)
 window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indicator: ()=> updateBackupIndicator(), needs: ()=> libraryNeedsBackup(), of: ()=> libraryFingerprintOf(root)};
 // Review changes and What's on this device open at once (rvopen.js; 2.8.032)
-window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
+window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; if(!v) boardSay("noRound"); /* as the end of a real round says it (2.9.055) */ }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
 // Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
 window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node),
   // The Print dialog and the sheet it makes (printopts.js; 2.9.025).
@@ -312,6 +315,27 @@ window.__rdead = {hold: ()=>{ const was = sharedLoadBase; let let_; const gate =
 // after the draw, and how it ended; and the queue's waiting dialogs.
 window.__startJobs = {ran: ()=> startJobsRan.slice(), drawnAt: ()=> startDrawnAt, waiting: ()=> modalWaiting.length};
 // Housekeeping (2.9.051, fix 13 home 2): its table, a turn now, what ran.
+window.__board = {
+  recs: [],
+  when: (facts, what)=>{ const rec = {called: 0, at: 0}; rec.off = boardWhen(facts, ()=>{ rec.called++; rec.at = Date.now(); }, what || "a test"); window.__board.recs.push(rec); return window.__board.recs.length - 1; },
+  until: (facts, what, limit)=>{ const rec = {called: 0, at: 0, answer: null}; boardUntil(facts, what || "a test", limit).then(a=>{ rec.called++; rec.at = Date.now(); rec.answer = a; }); window.__board.recs.push(rec); return window.__board.recs.length - 1; },
+  rec: (i)=> ({called: window.__board.recs[i].called, at: window.__board.recs[i].at, answer: window.__board.recs[i].answer}),
+  off: (i)=> window.__board.recs[i].off(),
+  say: (name)=> boardSay(name), look: ()=> boardLook(),
+  list: ()=> boardList.map(e=> ({facts: e.facts, what: e.what})),
+  timers: ()=> ({net: !!boardNetTimer, stop: !!playingStopTimer, clock: !!playingClock}),
+  fact: (name)=> boardTrue([name]), names: ()=> Object.keys(boardFacts),
+  setFact: (name, value)=>{ boardFacts[name] = ()=> value(); },
+  netMs: BOARD_NET_MS, stoppedMs: BOARD_STOPPED_MS,
+  lately: ()=> playingLately(), anywhere: ()=> playingAnywhere(), said: ()=> playingSaid,
+  open: (html)=> openModal(html || '<h3>A test dialog</h3><div class="row end"><button class="btn" data-close>Close</button></div>'), close: ()=> closeModal(),
+  round: (on)=>{ sharedSyncRunning = !!on; }, bridge: (on)=>{ if(on) startPlayBridge("a test"); else endPlayBridge("a test"); },
+  silence: (on)=>{ silenceState.active = !!on; }, sayPlaying: ()=> sayPlaying(),
+  // a report that never comes: what the players say is dropped, only the looks (the 4 s clock, the net) get through
+  hush: (on)=>{ if(on && !window.__realSay){ window.__realSay = sayPlaying; sayPlaying = function(by){ if(by) return window.__realSay(by); }; } else if(!on && window.__realSay){ sayPlaying = window.__realSay; window.__realSay = null; sayPlaying(); } },
+  during: ()=> duringPlaybackChanged(), // as the "During playback" switch says it
+  whenThrow: (facts, what)=> boardWhen(facts, ()=>{ throw new Error("a test's error"); }, what),
+};
 window.__housekeeping = {
   table: ()=> housekeepingTable.map(l=> ({name: l.name, every: l.every, heavy: !!l.heavy, last: housekeepingLastAt(l), running: !!l.running})),
   setLast: (name, at)=>{ const l = housekeepingTable.find(x=> x.name === name); if(l.lastAt) throw new Error(name + " keeps its own time"); l.last = at; },
@@ -327,3 +351,5 @@ window.__dlogs = {
   add: (which, text, lib)=> deviceLogAdd(which === "play" ? PLAY_LOG : BG_LOG, text, lib),
   fetchLog: async (name)=> (await sharedFetch(sharedConfig(), {op: "log", name})).text(), stem: ()=> logFileStem(),
 };
+// a track's details (mp3turnup.js: an iPad's "can't be turned down" note)
+window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));

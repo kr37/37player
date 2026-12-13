@@ -169,8 +169,11 @@ A change here can reach these; read the other file's part first.
   answer too. The shell takes either (`body_bytes`) and answers a write
   "slow"; the page makes a read's numbers bytes again, logs the switch once
   (`desktopIpcSwitched`) and, when nothing would stop, offers **"37
-  Player's window should restart"** (Restart now / Not now). Never seen in
-  a log; insurance. [2.6-2.7 · 2.7.000]
+  Player's window should restart"** (Restart now / Not now): the notice
+  board calls the offer once `safeToClose` is true
+  (`desktopIpcOfferSoon`, then `desktopIpcOfferRestart` in its turn among
+  the dialogs; Not now asks again after 10 minutes; a 5 s clock before
+  2.9.055). Never seen in a log; insurance. [2.6-2.7 · 2.7.000]
 
 ### Files: roots, commands and addresses
 
@@ -302,7 +305,8 @@ A change here can reach these; read the other file's part first.
 - **When:** the start's list's last job, not before 90 s after the screen
   is drawn (`shellUpdateAtStart`; on a start whose library didn't load, on
   a timer of its own, `shellUpdateLater`), once a start, only when
-  nothing would stop (`closingWouldStop`) and no dialog is open: "A new
+  nothing would stop (the notice board's `safeToClose`: nothing playing,
+  sent, copied or waiting to be saved) and in its turn among the dialogs: "A new
   version of the desktop app …" **Update and restart** / **Not now** (until
   the next start). Check for updates looks for a newer app first, since it
   brings its own page. It saves before installing. [2.0-2.4 · 2.2.040]

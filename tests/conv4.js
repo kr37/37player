@@ -54,6 +54,13 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   for(let k=0; k<120; k++){ const s = await B.evaluate(()=> window.__conv.state()); if(!s.running && !s.queue.length) break; await sleep(250); }
   const talk = await B.evaluate((id)=> window.__dbg.getRoot().library.find(t=> t.id === id), ids.talk);
   ok(talk.filename === 'talk.mp3' && !talk.needsConvert, 'after A pauses, B converts it');
+  // B asks whether to keep the original: answered, as a person would. Left
+  // open, the dialog holds back what the other window saves next (A's play,
+  // below), and B's next conversion then can't be saved ("out of date"): a
+  // race this test lost about one run in four once the dialog queue opened
+  // its dialog exactly 0.6 s after the run (2.9.055), not 0.6 to 0.75 s.
+  for(let k=0; k<20 && !(await B.$('#keepOrigDiscard')); k++) await sleep(250);
+  await B.evaluate(()=> document.querySelector('.modal [data-close]')?.click()); await sleep(300);
 
   // The switch off: B converts while A plays.
   await B.evaluate(async()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = false; await window.__dbg.saveState(); });
@@ -62,7 +69,8 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const s2 = await B.evaluate(()=> window.__conv.state());
   console.log('B with the switch off:', JSON.stringify(s2));
   ok(!(await A.evaluate(()=> window.__st().paused)) && s2.worker && /^Converting/.test(s2.bar || ''), 'with "Only when nothing is playing" off, B converts while A plays');
-  await B.evaluate(()=> window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = true);
+  // (Told as the switch in Settings tells it: until 2.9.055 a 1 s watch noticed the setting by itself.)
+  await B.evaluate(()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = true; window.__board.during(); });
   await sleep(2500);
   const s3 = await B.evaluate(()=> window.__conv.state());
   console.log('B with the switch back on:', JSON.stringify(s3));
