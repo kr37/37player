@@ -246,6 +246,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   per device.
 - **Not there:** folder access; Open with and Share to 37 Player; any web
   page's use of Bluetooth.
+- **The screen's left edge is the phone's:** a swipe from it is Safari's
+  back (not in a Home Screen app), and Android's back with gesture
+  navigation, which no page can claim. So Playing's drawer is pulled from
+  its tab, never by an edge swipe (screens.md; 2.9.062).
 
 ### Chromium: Chrome, Edge, Brave, WebView2, Android
 

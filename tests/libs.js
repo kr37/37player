@@ -29,7 +29,9 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   const A = await page(ctx, 'A');
   await A.goto(APP, {waitUntil:'networkidle0'}); await sleep(800); await settle(A);
   ok(await A.evaluate(()=> window.__lib.id()) === 'main', 'the first library is the original database');
-  ok(await A.evaluate(()=> getComputedStyle(document.getElementById('btnLibrary')).display === 'none'), 'with one library, the top bar shows no library name');
+  // The open library's name is in the ☰ menu (2.9.063; the top bar's until then).
+  const menuLib = P=> P.evaluate(async()=>{ document.getElementById('railToggle').click(); await new Promise(r=> setTimeout(r, 150)); const el = document.querySelector('#mainMenu .mm-item[data-act="library"] .mm-label'); const v = el ? el.textContent : null; document.getElementById('railToggle').click(); return v; });
+  ok(await menuLib(A) === null, 'with one library, the ☰ menu shows no library');
   await A.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = r.tree.filter(n=> n.name !== 'Archive'); delete r.settings.starterPlaylistId; r.settings.pin = '1234'; window.__dbg.disp('dark', false); await window.__dbg.saveState(); });
   await addPlaylist(A, 'Dharma');
   await A.evaluate(()=> window.__lib.putConverter());
@@ -47,8 +49,8 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   ok(setB.pin === '', 'the PIN belongs to the other library');
   ok(await A.evaluate(()=> window.__lib.converter()), 'the converter downloaded in the first library is there in this one');
   await addPlaylist(A, 'Poker Face');
-  const top = await A.evaluate(()=>({shown: getComputedStyle(document.getElementById('btnLibrary')).display !== 'none', text: document.getElementById('btnLibrary').textContent, title: document.title}));
-  ok(top.shown && top.text === 'Lady Gaga' && /Lady Gaga/.test(top.title), 'the top bar and window title name the open library: ' + JSON.stringify(top));
+  const top = {menu: await menuLib(A), title: await A.evaluate(()=> document.title)};
+  ok(top.menu === 'Lady Gaga' && /Lady Gaga/.test(top.title), 'the ☰ menu and window title name the open library: ' + JSON.stringify(top));
   await A.evaluate(()=> window.__lib.popover()); await sleep(200);
   const pop = await A.evaluate(()=> document.getElementById('libraryPopover')?.innerText || '');
   ok(/My library/.test(pop) && /Lady Gaga/.test(pop) && /Manage libraries/.test(pop), 'the switcher lists both: ' + pop.replace(/\n/g,' / '));
@@ -93,7 +95,7 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   ok(await W.evaluate(()=> window.__lib.id()) === 'main', 'and opens another library');
   const dbs = await A.evaluate(async()=> (await indexedDB.databases()).map(d=> d.name));
   ok(!dbs.some(n=> n.includes('~' )), 'its database is gone: ' + dbs.join(', '));
-  ok(await A.evaluate(()=> getComputedStyle(document.getElementById('btnLibrary')).display === 'none'), 'one library again: no name in the top bar');
+  ok(await menuLib(A) === null, 'one library again: no library in the ☰ menu');
   await W.close();
 
   // ---- joining a shared library into a new library
