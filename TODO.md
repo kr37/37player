@@ -30,11 +30,9 @@ when it finishes, and brings the rest up to date.
   Table follows a rewritten file), 13 Dec. #65, 2.9.051–2.9.054, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing.
-- **In progress:** "TODO Next 1a, 1b, 2" (13 Dec), on `dev`: Playing's
-  playlists column hideable by a handle, an auto-hide button in the toolbar
-  (screens.md, playback.md); leaving a shared library cleans up after
-  itself (sync.md).
+- **Open:** #67, 2.9.059–2.9.060 ("TODO Next 1a, 1b, 2": Playing's
+  playlists column tab and Auto-hide; a track deleted elsewhere isn't
+  kept for details a device filled in), 13 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
