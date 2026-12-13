@@ -60,15 +60,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To check (2.9.062), on your Android phone: dragging Playing's
-  Playlists tab out works, rather than the phone's back gesture taking it
-  (the rest of 2.9.059–2.9.063 tried and good, 13 Dec). If the back
-  gesture wins, the tab moves a little in from the edge. [2.9 · 2.9.062]
-- To try (2.9.060): nothing should look different. In a shared library, a
-  track deleted on one device is no longer kept by another just because
-  that one had measured its loudness or length meanwhile; a device that
-  leaves with tracks it never sent, the others stop waiting for them.
-  [2.9 · 2.9.060]
 - To try (2.9.052, test.37player.com and the d app's page; one background
   log per device):  On the MacBook, with a personal library and a
   Drive library: Send feedback from another device in the Drive library,
