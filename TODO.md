@@ -18,22 +18,19 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (12 Dec 2026)
+## Right now (13 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #66, 2.9.055–2.9.058 ("Cleanup 9t": the timing audit's
-  fix 13, home 3, the notice board; What's on this device holds sending
-  and receiving; an iPad turns tracks down, artwork kept small; the
-  Table follows a rewritten file), 13 Dec. #65, 2.9.051–2.9.054, 11 Dec.
+- **Released:** #67, 2.9.059–2.9.063 (Playing's playlists tab, wide and
+  on phones; Auto-hide, on for a new device; a track deleted elsewhere
+  isn't kept for details a device filled in; ☰ is the menu on every
+  screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #67, 2.9.059–2.9.063 (13 Dec): Playing's playlists tab
-  (wide and on phones), Auto-hide (on for a new device), the slide; a
-  track deleted elsewhere isn't kept for details a device filled in; ☰ is
-  the menu on every screen.
+- **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -63,23 +60,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.059–2.9.061; the rest of 2.9.059 tried and good, 13 Dec):
-  on a phone, the ☰ drawer is as before (no tab), and Auto-hide closes
-  it. Dragging Playing's column tab sideways changes the column's width
-  (a press without moving still hides it); hiding and showing slides.
-  [2.9 · 2.9.059, 2.9.061]
-- To try (2.9.062), on phones: the Playlists tab halfway down the left
-  edge; tap it, drag it out, push the drawer back or tap beside it. On
-  your Android phone, whether the drag starts or the phone's back gesture
-  takes it (the tab may need to sit a little in). The drawer should leave
-  a strip of the screen beside it now. A new device starts with Auto-hide
-  on (a fresh browser profile, or Safari's private window). [2.9 · 2.9.062]
-- To try (2.9.063): ☰ at the far left on every screen opens the menu
-  (the version; your library, when there's more than one; Display, Import
-  / Export, Settings; Help, About, Send feedback, Check for updates,
-  Refresh). The top bar keeps the tabs, ? and the warnings. Is ☰ easy to
-  hit on your phone now? Settings and Import / Export from Playing ask
-  for the PIN. [2.9 · 2.9.063]
+- To check (2.9.062), on your Android phone: dragging Playing's
+  Playlists tab out works, rather than the phone's back gesture taking it
+  (the rest of 2.9.059–2.9.063 tried and good, 13 Dec). If the back
+  gesture wins, the tab moves a little in from the edge. [2.9 · 2.9.062]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that
