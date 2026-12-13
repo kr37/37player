@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.058">
+<meta name="app-version" content="2.9.059">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1881,6 +1881,23 @@
   .playing-toolbar-toggle svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
   .playing-toolbar-toggle:hover{ background:var(--ctl-hover-bg, var(--bg-panel)); border-color:var(--ctl-hover-border, var(--line)); }
   .playing-toolbar-toggle:focus-visible{ outline:2px solid var(--active-bg, var(--text)); outline-offset:2px; }
+  /* Playing's playlists column folds away by a tab like the toolbar's, on
+     its right edge, with the word Playlists running down it (kr37, 13 Dec
+     2026). It hangs from the column's line, over the line's drag strip,
+     and stays at the window's edge when the column is hidden. Not in the ☰
+     drawer layout (the media queries match isDrawerLayout), where the
+     column is a drawer already. */
+  .rail-tab-strip{ display:none; flex:none; position:relative; z-index:2; flex-direction:column; justify-content:center; margin-left:-6px; pointer-events:none; } /* presses go through to the line, but for the tab itself */
+  #viewerBody.rail-hidden > .rail-tab-strip{ margin-left:0; }
+  @media (min-width:761px) and (min-height:521px){
+    .rail-tab-strip{ display:flex; }
+    #viewerBody.rail-hidden > nav.rail, #viewerBody.rail-hidden > .col-resize-handle{ display:none; }
+  }
+  .rail-tab{ pointer-events:auto; display:inline-flex; flex-direction:column; align-items:center; gap:6px; width:20px; padding:10px 0; border:1px solid var(--ctl-border, var(--line)); border-left:0; border-radius:0 10px 10px 0; background:var(--ctl-bg, var(--bg-panel-raised)); color:var(--active-bg, var(--text)); cursor:pointer; font:inherit; font-size:12px; font-weight:600; line-height:1; }
+  .rail-tab svg{ width:15px; height:15px; flex:none; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  .rail-tab .rail-tab-label{ writing-mode:vertical-rl; white-space:nowrap; letter-spacing:0.03em; }
+  .rail-tab:hover{ background:var(--ctl-hover-bg, var(--bg-panel)); border-color:var(--ctl-hover-border, var(--line)); }
+  .rail-tab:focus-visible{ outline:2px solid var(--active-bg, var(--text)); outline-offset:2px; }
   /* Scrollbars always shown (2.5.040; kr37, 17 Nov 2026: scrollbars that
      appear only while scrolling, the Mac's default, hide from less
      practised people that a list goes on). Drawn by 37 Player, thin and
@@ -2024,6 +2041,7 @@
 
   <div class="body" id="viewerBody">
     <nav class="rail" id="rail"></nav>
+    <div class="rail-tab-strip" id="railTabStrip"><button type="button" class="rail-tab" id="railTab" aria-controls="rail"></button></div>
     <main class="player" id="player">
       <div class="empty-state" id="emptyState">
         <div class="glyph">♪</div>
@@ -5386,6 +5404,11 @@ const STRINGS = {
     "plovReplaces": "Replaces current playback.",
     "playingToolbarShow": "Show the toolbar",
     "playingToolbarHide": "Hide the toolbar",
+    "railTabLabel": "Playlists",
+    "railHide": "Hide the playlists",
+    "railShow": "Show the playlists",
+    "ctxAutoHide": "Auto-hide",
+    "ctxAutoHideTip": "After a minute with nothing touched, hide the toolbar and the playlists",
     "plovPlayTooltip": "Start playing this — from the point marked on the waveform",
     "plovTitleTooltip": "Click: make this the active playlist, ready at its first track. Double-click: start playing it.",
     "plovSwitchTitle": "Stop what's playing?",
@@ -7484,6 +7507,11 @@ const STRINGS = {
     "plovReplaces": "Sustituye la reproducción actual.",
     "playingToolbarShow": "Mostrar la barra de herramientas",
     "playingToolbarHide": "Ocultar la barra de herramientas",
+    "railTabLabel": "Listas",
+    "railHide": "Ocultar las listas",
+    "railShow": "Mostrar las listas",
+    "ctxAutoHide": "Autoocultar",
+    "ctxAutoHideTip": "Tras un minuto sin tocar nada, oculta la barra de herramientas y las listas",
     "ctxLevelAlbumRecommended": "Por álbum (recomendado)",
     "deletePlayingNow": "Esta pista, “{name}”, está sonando ahora mismo. Borrarla la detiene.",
     "infoRunningDesktop": "el almacenamiento propio de la aplicación de escritorio (IndexedDB)",
@@ -9769,6 +9797,11 @@ const STRINGS = {
     "plovReplaces": "Remplace la lecture en cours.",
     "playingToolbarShow": "Afficher la barre d’outils",
     "playingToolbarHide": "Masquer la barre d’outils",
+    "railTabLabel": "Playlists",
+    "railHide": "Masquer les playlists",
+    "railShow": "Afficher les playlists",
+    "ctxAutoHide": "Masquage auto",
+    "ctxAutoHideTip": "Après une minute sans rien toucher, masque la barre d’outils et les playlists",
     "ctxLevelAlbumRecommended": "Par album (recommandé)",
     "deletePlayingNow": "Cette piste, « {name} », est en lecture en ce moment. La supprimer l'arrête.",
     "infoRunningDesktop": "le stockage propre à l'application de bureau (IndexedDB)",
@@ -12054,6 +12087,11 @@ const STRINGS = {
     "plovReplaces": "Substitui a reprodução atual.",
     "playingToolbarShow": "Mostrar a barra de ferramentas",
     "playingToolbarHide": "Ocultar a barra de ferramentas",
+    "railTabLabel": "Playlists",
+    "railHide": "Ocultar as playlists",
+    "railShow": "Mostrar as playlists",
+    "ctxAutoHide": "Auto-ocultar",
+    "ctxAutoHideTip": "Após um minuto sem tocar em nada, oculta a barra de ferramentas e as playlists",
     "ctxLevelAlbumRecommended": "Por álbum (recomendado)",
     "deletePlayingNow": "Esta faixa, “{name}”, está tocando agora. Apagá-la faz a reprodução parar.",
     "infoRunningDesktop": "o armazenamento próprio do aplicativo de computador (IndexedDB)",
@@ -14339,6 +14377,11 @@ const STRINGS = {
     "plovReplaces": "Ersetzt die laufende Wiedergabe.",
     "playingToolbarShow": "Werkzeugleiste einblenden",
     "playingToolbarHide": "Werkzeugleiste ausblenden",
+    "railTabLabel": "Playlists",
+    "railHide": "Playlists ausblenden",
+    "railShow": "Playlists einblenden",
+    "ctxAutoHide": "Auto-Ausblenden",
+    "ctxAutoHideTip": "Nach einer Minute ohne Berührung Werkzeugleiste und Playlists ausblenden",
     "ctxLevelAlbumRecommended": "Pro Album (empfohlen)",
     "deletePlayingNow": "Dieser Titel, „{name}“, spielt gerade. Beim Löschen wird er angehalten.",
     "infoRunningDesktop": "dem eigenen Speicher der Desktop-App (IndexedDB)",
@@ -16624,6 +16667,11 @@ const STRINGS = {
     "plovReplaces": "替换当前播放内容。",
     "playingToolbarShow": "显示工具栏",
     "playingToolbarHide": "隐藏工具栏",
+    "railTabLabel": "播放列表",
+    "railHide": "隐藏播放列表",
+    "railShow": "显示播放列表",
+    "ctxAutoHide": "自动隐藏",
+    "ctxAutoHideTip": "一分钟内没有任何操作时，隐藏工具栏和播放列表",
     "ctxLevelAlbumRecommended": "按专辑（推荐）",
     "deletePlayingNow": "这首曲目“{name}”正在播放。删除它会停止播放。",
     "infoRunningDesktop": "桌面应用自己的存储空间（IndexedDB）",
@@ -18909,6 +18957,11 @@ const STRINGS = {
     "plovReplaces": "Thay thế nội dung đang phát.",
     "playingToolbarShow": "Hiện thanh công cụ",
     "playingToolbarHide": "Ẩn thanh công cụ",
+    "railTabLabel": "Danh sách phát",
+    "railHide": "Ẩn danh sách phát",
+    "railShow": "Hiện danh sách phát",
+    "ctxAutoHide": "Tự ẩn",
+    "ctxAutoHideTip": "Sau một phút không chạm vào gì, ẩn thanh công cụ và danh sách phát",
     "ctxLevelAlbumRecommended": "Theo album (khuyên dùng)",
     "deletePlayingNow": "Bản nhạc này, “{name}”, đang phát. Xóa nó sẽ dừng phát.",
     "infoRunningDesktop": "bộ nhớ riêng của ứng dụng máy tính (IndexedDB)",
@@ -21194,6 +21247,11 @@ const STRINGS = {
     "plovReplaces": "Αντικαθιστά την τρέχουσα αναπαραγωγή.",
     "playingToolbarShow": "Εμφάνιση γραμμής εργαλείων",
     "playingToolbarHide": "Απόκρυψη γραμμής εργαλείων",
+    "railTabLabel": "Λίστες αναπαραγωγής",
+    "railHide": "Απόκρυψη λιστών αναπαραγωγής",
+    "railShow": "Εμφάνιση λιστών αναπαραγωγής",
+    "ctxAutoHide": "Αυτόματη απόκρυψη",
+    "ctxAutoHideTip": "Μετά από ένα λεπτό χωρίς άγγιγμα, απόκρυψη της γραμμής εργαλείων και των λιστών αναπαραγωγής",
     "ctxLevelAlbumRecommended": "Ανά άλμπουμ (προτείνεται)",
     "deletePlayingNow": "Αυτό το κομμάτι, «{name}», παίζει αυτή τη στιγμή. Η διαγραφή του το σταματά.",
     "infoRunningDesktop": "τον δικό αποθηκευτικό χώρο της εφαρμογής υπολογιστή (IndexedDB)",
@@ -23479,6 +23537,11 @@ const STRINGS = {
     "plovReplaces": "Sostituisce la riproduzione in corso.",
     "playingToolbarShow": "Mostra la barra degli strumenti",
     "playingToolbarHide": "Nascondi la barra degli strumenti",
+    "railTabLabel": "Playlist",
+    "railHide": "Nascondi le playlist",
+    "railShow": "Mostra le playlist",
+    "ctxAutoHide": "Auto-nascondi",
+    "ctxAutoHideTip": "Dopo un minuto senza toccare nulla, nasconde la barra degli strumenti e le playlist",
     "ctxLevelAlbumRecommended": "Per album (consigliato)",
     "deletePlayingNow": "Questo brano, “{name}”, sta suonando adesso. Eliminarlo lo ferma.",
     "infoRunningDesktop": "lo spazio di archiviazione dell'app per computer (IndexedDB)",
@@ -27084,6 +27147,7 @@ function renderRail(){
   refresh.addEventListener("click", (e)=>{ e.preventDefault(); location.reload(); });
   ver.appendChild(refresh);
   rail.appendChild(ver);
+  applyPlayingRailHidden(); // the tab's word follows the language
 }
 
 /* ===================== Another playlist, over the live one =====================
@@ -28381,7 +28445,8 @@ const CTX_ICONS = {
   fit: "M8 5H4v14h4 M16 5h4v14h-4 M9 12h6",
   scroll: "M4 12h16 M8 8l-4 4 4 4 M16 8l4 4-4 4",
   full: "M2 5h20v14H2z M6 12h12 M9 9l-3 3 3 3 M15 9l3 3-3 3",
-  convert: "M4 12a8 8 0 0 1 14-5.3 M18 3v4h-4 M20 12a8 8 0 0 1-14 5.3 M6 21v-4h4"
+  convert: "M4 12a8 8 0 0 1 14-5.3 M18 3v4h-4 M20 12a8 8 0 0 1-14 5.3 M6 21v-4h4",
+  autoHide: "M9.88 9.88a3 3 0 1 0 4.24 4.24 M10.73 5.08A10.4 10.4 0 0 1 12 5c7 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68 M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61 M2 2l20 20"
 };
 function ctxSvg(name, size){
   return `<svg viewBox="0 0 24 24" width="${size || 18}" height="${size || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${CTX_ICONS[name]}"/></svg>`;
@@ -28481,8 +28546,83 @@ function withPin(fn){
 }
 
 // ---- Playing ----
+// The toolbar and the playlists column each fold away by a tab, kept per
+// browser; Auto-hide folds both after a minute with nothing touched (kr37,
+// 13 Dec 2026, for a screen left on Playing through a session).
 let playingToolbarCollapsed = false;
 try{ playingToolbarCollapsed = localStorage.getItem("37player.playingToolbarCollapsed") === "true"; }catch(_){}
+let playingRailHidden = false;
+try{ playingRailHidden = localStorage.getItem("37player.playingRailHidden") === "true"; }catch(_){}
+let playingAutoHide = false;
+try{ playingAutoHide = localStorage.getItem("37player.playingAutoHide") === "true"; }catch(_){}
+function setPlayingToolbarCollapsed(v){
+  playingToolbarCollapsed = !!v;
+  try{ localStorage.setItem("37player.playingToolbarCollapsed", String(playingToolbarCollapsed)); }catch(_){}
+  updatePlayingToolbarShell();
+}
+// The bar is drawn again with Playing (renderPlayer); this sets the one
+// that's there to the folded or open state.
+function updatePlayingToolbarShell(){
+  const shell = document.querySelector("#player > .playing-toolbar-shell"), toggle = shell && shell.querySelector(".playing-toolbar-toggle");
+  if(!toggle) return;
+  playingCtxBar.hidden = playingToolbarCollapsed;
+  shell.classList.toggle("collapsed", playingToolbarCollapsed);
+  toggle.setAttribute("aria-expanded", String(!playingToolbarCollapsed));
+  toggle.setAttribute("aria-label", t(playingToolbarCollapsed ? "playingToolbarShow" : "playingToolbarHide"));
+  toggle.title = toggle.getAttribute("aria-label");
+  toggle.innerHTML = playingToolbarCollapsed
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+}
+// The playlists column: hidden by a class on Playing's body, so the line
+// beside it goes too and the width it was dragged to is kept for when it
+// comes back (columnWidths). In the ☰ drawer layout the CSS ignores it.
+function setPlayingRailHidden(v){
+  playingRailHidden = !!v;
+  try{ localStorage.setItem("37player.playingRailHidden", String(playingRailHidden)); }catch(_){}
+  applyPlayingRailHidden();
+}
+function applyPlayingRailHidden(){
+  const body = document.getElementById("viewerBody"), tab = document.getElementById("railTab");
+  if(!body || !tab) return;
+  body.classList.toggle("rail-hidden", playingRailHidden);
+  const label = t(playingRailHidden ? "railShow" : "railHide");
+  tab.setAttribute("aria-expanded", String(!playingRailHidden));
+  tab.setAttribute("aria-label", label);
+  tab.title = label;
+  tab.innerHTML = (playingRailHidden
+    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
+    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>')
+    + `<span class="rail-tab-label">${escapeHtmlText(t("railTabLabel"))}</span>`;
+}
+document.getElementById("railTab").addEventListener("click", ()=> setPlayingRailHidden(!playingRailHidden));
+// Auto-hide: one timeout, started again by every press or key anywhere,
+// as the 10-minute return to Playing is (resetEditInactivityTimer). It
+// runs only while Auto-hide is on and Playing shows, and doesn't start
+// itself again: after it folds things away it waits for the next press.
+// It touches nothing but the two folds and the ☰ drawer, never playing.
+const PLAYING_AUTO_HIDE_MS = 60*1000;
+let playingAutoHideTimer = null;
+function resetPlayingAutoHide(){
+  if(playingAutoHideTimer){ clearTimeout(playingAutoHideTimer); playingAutoHideTimer = null; }
+  if(!playingAutoHide || appMode !== "playing") return;
+  playingAutoHideTimer = setTimeout(playingAutoHideNow, window.__p37AutoHideMs || PLAYING_AUTO_HIDE_MS); // (__p37AutoHideMs: tests, railhide.js)
+}
+function playingAutoHideNow(){
+  playingAutoHideTimer = null;
+  if(!playingAutoHide || appMode !== "playing" || pressDownNow()) return; // a finger still down (a column being dragged): the next press starts it again
+  if(!playingToolbarCollapsed) setPlayingToolbarCollapsed(true);
+  if(!playingRailHidden) setPlayingRailHidden(true);
+  rail.classList.remove("open");
+}
+function setPlayingAutoHide(v){
+  playingAutoHide = !!v;
+  try{ localStorage.setItem("37player.playingAutoHide", String(playingAutoHide)); }catch(_){}
+  resetPlayingAutoHide();
+}
+["pointerdown","keydown","wheel"].forEach(evt=>{
+  document.addEventListener(evt, resetPlayingAutoHide, {passive:true, capture:true});
+});
 const playingCtxBar = document.createElement("div");
 playingCtxBar.className = "ctx-bar ctx-playing"; playingCtxBar.setAttribute("role", "toolbar");
 // Native select handles keyboard and touch; the visible face stays compact.
@@ -28535,6 +28675,7 @@ function buildPlayingCtxBar(){
     {icon: "wrap", label: t("ctxWrap"), tip: t("wrapNamesLabel"), on: ()=> !!root.settings.wrapNames, act: ()=> ctxToggleSetting("wrapNamesToggle")},
     {icon: "album", label: t("ctxAlbum"), tip: t("albumColumnLabel"), on: ()=> !!root.settings.showAlbumColumn, act: ()=> ctxToggleSetting("albumColumnToggle")},
     {icon: "loud", label: t("ctxLoudness"), tip: t("showPlayLoudTip"), on: ()=> !!root.settings.showPlayLoudness, act: ()=>{ root.settings.showPlayLoudness = !root.settings.showPlayLoudness; saveState(); renderPlayer(); }},
+    {icon: "autoHide", label: t("ctxAutoHide"), tip: t("ctxAutoHideTip"), on: ()=> playingAutoHide, act: ()=> setPlayingAutoHide(!playingAutoHide)},
     "|",
     playingLevelControl(),
     "|",
@@ -29826,24 +29967,10 @@ function renderPlayer(){
   const toolbarToggle = document.createElement("button");
   toolbarToggle.type = "button";
   toolbarToggle.className = "playing-toolbar-toggle";
-  function updateToolbar(){
-    playingCtxBar.hidden = playingToolbarCollapsed;
-    toolbarShell.classList.toggle("collapsed", playingToolbarCollapsed);
-    toolbarToggle.setAttribute("aria-expanded", String(!playingToolbarCollapsed));
-    toolbarToggle.setAttribute("aria-label", t(playingToolbarCollapsed ? "playingToolbarShow" : "playingToolbarHide"));
-    toolbarToggle.title = toolbarToggle.getAttribute("aria-label");
-    toolbarToggle.innerHTML = playingToolbarCollapsed
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
-  }
-  toolbarToggle.addEventListener("click", ()=>{
-    playingToolbarCollapsed = !playingToolbarCollapsed;
-    try{ localStorage.setItem("37player.playingToolbarCollapsed", String(playingToolbarCollapsed)); }catch(_){}
-    updateToolbar();
-  });
+  toolbarToggle.addEventListener("click", ()=> setPlayingToolbarCollapsed(!playingToolbarCollapsed));
   toolbarShell.appendChild(toolbarToggle);
-  updateToolbar();
   playerEl.appendChild(toolbarShell);
+  updatePlayingToolbarShell();
   const playingCtx = findPlayingContext();               // {playlist, item} of what's actually playing, or null
   const browsedPl = viewedPlaylist();                     // the playlist currently selected in the sidebar, or null
   // True whenever something is actually queued AND you're looking at a
@@ -43888,6 +44015,7 @@ function applyAppMode(){
   else if(appMode==="library"){ renderLibraryScreen(); }
   else { renderRail(); renderPlayer(); }
   resetEditInactivityTimer();
+  resetPlayingAutoHide(); // Playing's Auto-hide starts from the tab change (its press came before it)
   if(editMode){ editRevertedIdle = false; bringBackImportReview(); } // (bringBackImportReview: an import's review the 10 minutes put aside)
   if(editMode) maybeDailyPrompt();
   scansWake(); // a tab changed: the background scans may go on

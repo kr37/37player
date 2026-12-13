@@ -216,12 +216,18 @@ A change here can reach these; read the other file's part first.
   icon on Edit Playlists and at 600px or narrower. A bar too narrow drops
   its words, some first (`fitCtxInline`; Table's lower bar,
   `fitLibTableView`); the words stay as tooltips.
-- **Playing** (`buildPlayingCtxBar`): Wrap, Album, Loudness as icons |
-  **Loudness**, a drop-down with By album (recommended), Off, By track
+- **Playing** (`buildPlayingCtxBar`): Wrap, Album, Loudness, **Auto-hide**
+  | **Loudness**, a drop-down with By album (recommended), Off, By track
   (`playingLevelControl`, the same control in Settings → Playback) |
   Playback (behind the PIN). A centred chevron folds the bar away, kept
-  per browser (`37player.playingToolbarCollapsed`). [1.x · 1.4.128;
-  2.0-2.4 · 2.2.005]
+  per browser (`37player.playingToolbarCollapsed`,
+  `setPlayingToolbarCollapsed`). **Auto-hide** (kr37, 13 Dec 2026; kept per
+  browser, `37player.playingAutoHide`): after 60 s with no press, key or
+  wheel (`PLAYING_AUTO_HIDE_MS`), the bar folds and the playlists column
+  hides (and the ☰ drawer closes). One timeout, started again by each press
+  and by coming to Playing (`resetPlayingAutoHide`), only while it's on and
+  Playing shows; it never starts itself again and never touches playing.
+  [1.x · 1.4.128; 2.0-2.4 · 2.2.005; 2.9 · 2.9.059]
 - **Edit Playlists** (`#edCtxBar`, across all four columns): Undo, Redo |
   Wrap, Waveforms, Player (`showEdPreviewBar`) | Edit, Split | Copy,
   Paste (n), Delete | Silence, Stop.
@@ -241,7 +247,13 @@ A change here can reach these; read the other file's part first.
 
 - **The rail** (`renderRail`): the playlists, folders with only their
   icon and no triangle, spaced so a wrapped title reads as one, and a line
-  down from each open folder. **The player** (`renderPlayer`): the
+  down from each open folder. It folds away by a tab on its right edge,
+  the toolbar's tab on its side, saying Playlists down it (`#railTab`,
+  `setPlayingRailHidden`, kept per browser as `37player.playingRailHidden`;
+  kr37, 13 Dec 2026); its line goes with it and its width comes back with
+  it. The tab's strip lets presses through to the line. Not in the ☰
+  drawer layout (max-width 760px or max-height 520px, `isDrawerLayout`).
+  [2.9 · 2.9.059] **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
   Playlists”." (`noPlaylistsYetToBegin`). [2.5 · 2.5.032]
@@ -723,7 +735,8 @@ Run the ones for what you changed (tests/README.md).
 - The frame and display: shellzoom, phonecols, emptyplay, restoreview,
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
-  pldetails, delplaying, printopts and printapp (Print).
+  pldetails, delplaying, printopts and printapp (Print), railhide
+  (Playing's column tab and Auto-hide).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
