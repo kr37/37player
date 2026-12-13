@@ -246,7 +246,10 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   // Another version listed to fetch, this one's recording kept (a Copy from another library, say).
   newer: async (id)=>{ const p = await sharedLoadPending(); p.audio[id] = 'another-rev'; await sharedSavePending(); sharedNotOnServer.delete(id); },
   here: ()=> [...sharedPendingHere],
-  applyChoose: ()=> sharedApplySelection(chooseState.ticked), // Choose's Apply, unchanged (the button waits for a change)
+  // Choose's Apply, unchanged (the button waits for a change); the page
+  // closed after, as the button's Apply closes it (since 2.9.056 the open
+  // page holds sending and receiving)
+  applyChoose: ()=> sharedApplySelection(chooseState.ticked).then(ok=>{ if(ok === true) closeSharedChoose(); return ok; }),
   stored: ()=> storedAudioIds(),
   stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
   applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};
