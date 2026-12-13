@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.060">
+<meta name="app-version" content="2.9.061">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1893,7 +1893,7 @@
     .rail-tab-strip{ display:flex; }
     #viewerBody.rail-hidden > nav.rail, #viewerBody.rail-hidden > .col-resize-handle{ display:none; }
   }
-  .rail-tab{ pointer-events:auto; display:inline-flex; flex-direction:column; align-items:center; gap:6px; width:20px; padding:10px 0; border:1px solid var(--ctl-border, var(--line)); border-left:0; border-radius:0 10px 10px 0; background:var(--ctl-bg, var(--bg-panel-raised)); color:var(--active-bg, var(--text)); cursor:pointer; font:inherit; font-size:12px; font-weight:600; line-height:1; }
+  .rail-tab{ pointer-events:auto; touch-action:none; display:inline-flex; flex-direction:column; align-items:center; gap:6px; width:20px; padding:10px 0; border:1px solid var(--ctl-border, var(--line)); border-left:0; border-radius:0 10px 10px 0; background:var(--ctl-bg, var(--bg-panel-raised)); color:var(--active-bg, var(--text)); cursor:pointer; font:inherit; font-size:12px; font-weight:600; line-height:1; }
   .rail-tab svg{ width:15px; height:15px; flex:none; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
   .rail-tab .rail-tab-label{ writing-mode:vertical-rl; white-space:nowrap; letter-spacing:0.03em; }
   .rail-tab:hover{ background:var(--ctl-hover-bg, var(--bg-panel)); border-color:var(--ctl-hover-border, var(--line)); }
@@ -27147,7 +27147,7 @@ function renderRail(){
   refresh.addEventListener("click", (e)=>{ e.preventDefault(); location.reload(); });
   ver.appendChild(refresh);
   rail.appendChild(ver);
-  applyPlayingRailHidden(); // the tab's word follows the language
+  applyPlayingRailHidden(); // the tab's word follows the language (and a slide under way is left to finish)
 }
 
 /* ===================== Another playlist, over the live one =====================
@@ -28580,12 +28580,43 @@ function updatePlayingToolbarShell(){
 function setPlayingRailHidden(v){
   playingRailHidden = !!v;
   try{ localStorage.setItem("37player.playingRailHidden", String(playingRailHidden)); }catch(_){}
-  applyPlayingRailHidden();
+  applyPlayingRailHidden(true);
 }
-function applyPlayingRailHidden(){
+// It slides (kr37, 13 Dec 2026: "taking a moment to slide closed"): the
+// column moves out to the left by a negative margin, so its contents keep
+// their width and the player widens into the room as it goes; then the
+// class hides it. Showing, the reverse. One timeout ends each slide; a
+// redraw of the rail meanwhile leaves it alone (railSlideTimer). No slide
+// when the device asks for less motion, in the ☰ layout, or hidden.
+const RAIL_SLIDE_MS = 220;
+let railSlideTimer = null;
+function applyPlayingRailHidden(animate){
   const body = document.getElementById("viewerBody"), tab = document.getElementById("railTab");
   if(!body || !tab) return;
-  body.classList.toggle("rail-hidden", playingRailHidden);
+  updateRailTab();
+  if(!animate && railSlideTimer) return; // a slide under way finishes the change
+  if(railSlideTimer){ clearTimeout(railSlideTimer); railSlideTimer = null; }
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const was = body.classList.contains("rail-hidden");
+  const settle = ()=>{ railSlideTimer = null; rail.style.transition = ""; rail.style.marginLeft = ""; body.classList.toggle("rail-hidden", playingRailHidden); };
+  if(!animate || reduce || isDrawerLayout() || document.hidden || appMode !== "playing" || was === playingRailHidden && !rail.style.marginLeft){ settle(); return; }
+  if(playingRailHidden){
+    if(!rail.style.marginLeft){ rail.style.transition = "none"; rail.style.marginLeft = "0px"; }
+    void rail.offsetWidth;
+    rail.style.transition = "margin-left " + RAIL_SLIDE_MS + "ms ease-in";
+    rail.style.marginLeft = -rail.offsetWidth + "px";
+  } else {
+    body.classList.remove("rail-hidden");
+    if(!rail.style.marginLeft){ rail.style.transition = "none"; rail.style.marginLeft = -rail.offsetWidth + "px"; }
+    void rail.offsetWidth;
+    rail.style.transition = "margin-left " + RAIL_SLIDE_MS + "ms ease-out";
+    rail.style.marginLeft = "0px";
+  }
+  railSlideTimer = setTimeout(settle, RAIL_SLIDE_MS + 30);
+}
+function updateRailTab(){
+  const tab = document.getElementById("railTab");
+  if(!tab) return;
   const label = t(playingRailHidden ? "railShow" : "railHide");
   tab.setAttribute("aria-expanded", String(!playingRailHidden));
   tab.setAttribute("aria-label", label);
@@ -28595,7 +28626,43 @@ function applyPlayingRailHidden(){
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>')
     + `<span class="rail-tab-label">${escapeHtmlText(t("railTabLabel"))}</span>`;
 }
-document.getElementById("railTab").addEventListener("click", ()=> setPlayingRailHidden(!playingRailHidden));
+// The tab is also a place to drag the column's width from (kr37, 13 Dec
+// 2026: his hand went to it): a press that moves sideways more than a few
+// pixels drives the line's own drag (the handle's _drag, from
+// setupResizableColumns); one that doesn't is a click. Hidden, there's no
+// width to drag, so a drag shows the column, as a click does.
+(function(){
+  const tab = document.getElementById("railTab");
+  let press = null, swallowClick = false;
+  const lineDrag = ()=>{ const h = rail.nextElementSibling; return h && h._drag; };
+  tab.addEventListener("pointerdown", e=>{
+    swallowClick = false;
+    if(e.button !== 0) return;
+    press = {x: e.clientX, id: e.pointerId, dragging: false};
+    try{ tab.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  tab.addEventListener("pointermove", e=>{
+    if(!press || e.pointerId !== press.id) return;
+    if(!press.dragging){
+      if(Math.abs(e.clientX - press.x) < 5 || playingRailHidden || railSlideTimer || !lineDrag()) return;
+      press.dragging = true;
+      lineDrag().down(press.x);
+    }
+    lineDrag().move(e.clientX);
+  });
+  const end = e=>{
+    if(!press || e.pointerId !== press.id) return;
+    if(press.dragging){ lineDrag().up(); swallowClick = true; }
+    press = null;
+    try{ tab.releasePointerCapture(e.pointerId); }catch(_){}
+  };
+  tab.addEventListener("pointerup", end);
+  tab.addEventListener("pointercancel", e=>{ end(e); swallowClick = false; });
+  tab.addEventListener("click", ()=>{
+    if(swallowClick){ swallowClick = false; return; } // the end of a drag, not a click
+    setPlayingRailHidden(!playingRailHidden);
+  });
+})();
 // Auto-hide: one timeout, started again by every press or key anywhere,
 // as the 10-minute return to Playing is (resetEditInactivityTimer). It
 // runs only while Auto-hide is on and Playing shows, and doesn't start
@@ -52235,6 +52302,7 @@ function setupResizableColumns(columns){
       onDown(e.clientX);
     });
     handle.addEventListener("pointermove",(e)=> onMove(e.clientX));
+    handle._drag = {down: onDown, move: onMove, up: onUp}; // Playing's column tab drags the rail's line too (2.9.061)
     handle.addEventListener("pointerup",(e)=>{ handle.releasePointerCapture(e.pointerId); onUp(); });
     handle.addEventListener("pointercancel",(e)=>{ handle.releasePointerCapture(e.pointerId); onUp(); });
   });

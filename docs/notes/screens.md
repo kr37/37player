@@ -251,9 +251,13 @@ A change here can reach these; read the other file's part first.
   the toolbar's tab on its side, saying Playlists down it (`#railTab`,
   `setPlayingRailHidden`, kept per browser as `37player.playingRailHidden`;
   kr37, 13 Dec 2026); its line goes with it and its width comes back with
-  it. The tab's strip lets presses through to the line. Not in the ☰
+  it. It slides out to the left and back (`RAIL_SLIDE_MS`, a negative
+  margin, so the player widens as it goes), not when less motion is asked
+  for. The tab is a drag point for the width too: a press that moves
+  drives the line's own drag (the handle's `_drag`); one that doesn't is a
+  click. The tab's strip lets presses through to the line. Not in the ☰
   drawer layout (max-width 760px or max-height 520px, `isDrawerLayout`).
-  [2.9 · 2.9.059] **The player** (`renderPlayer`): the
+  [2.9 · 2.9.059, 2.9.061] **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
   Playlists”." (`noPlaylistsYetToBegin`). [2.5 · 2.5.032]

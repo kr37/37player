@@ -30,7 +30,7 @@ when it finishes, and brings the rest up to date.
   Table follows a rewritten file), 13 Dec. #65, 2.9.051–2.9.054, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #67, 2.9.059–2.9.060 ("TODO Next 1a, 1b, 2": Playing's
+- **Open:** #67, 2.9.059–2.9.061 ("TODO Next 1a, 1b, 2": Playing's
   playlists column tab and Auto-hide; a track deleted elsewhere isn't
   kept for details a device filled in), 13 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -62,13 +62,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.059, test.37player.com and the d app's page): on Playing,
-  the tab on the playlists column's right edge hides and shows it; the
-  column still stretches by its line, and comes back at its width. In the
-  toolbar, Auto-hide: a minute with nothing touched folds the toolbar and
-  the column (playing carries on); a touch anywhere starts the minute
-  again. On a phone the ☰ drawer is as before (no tab), and Auto-hide
-  closes it. Does the tab's look and place suit? [2.9 · 2.9.059]
+- To try (2.9.059–2.9.061; the rest of 2.9.059 tried and good, 13 Dec):
+  on a phone, the ☰ drawer is as before (no tab), and Auto-hide closes
+  it. Dragging Playing's column tab sideways changes the column's width
+  (a press without moving still hides it); hiding and showing slides.
+  [2.9 · 2.9.059, 2.9.061]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that

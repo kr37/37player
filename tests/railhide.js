@@ -3,7 +3,8 @@
 // still be stretched, and keeps its width while hidden. Auto-hide in the
 // toolbar folds the toolbar and the column after a minute with nothing
 // touched (kr37, 13 Dec 2026, TODO Next 1a and 1b). The minute is shortened
-// here (__p37AutoHideMs).
+// here (__p37AutoHideMs). And (2.9.061, kr37 the same night) the tab is a
+// place to drag the width from too, and the column slides as it goes.
 //   node railhide.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -44,7 +45,17 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.mouse.move(hb.x, hb.y); await p.mouse.down(); await p.mouse.move(hb.x + 40, hb.y, {steps: 4}); await p.mouse.move(hb.x + 80, hb.y, {steps: 4}); await p.mouse.up(); await sleep(300);
   const wide = (await look()).railW;
   ok(wide >= s.railW + 70, 'the column can still be stretched (' + s.railW + ' → ' + wide + ' px)');
-  await p.click('#railTab'); await sleep(300);
+  // Dragged from the tab: the width changes, and it isn't taken for a click.
+  const tb = await p.evaluate(()=>{ const r = document.getElementById('railTab').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; });
+  await p.mouse.move(tb.x, tb.y); await p.mouse.down(); await p.mouse.move(tb.x + 30, tb.y, {steps: 4}); await p.mouse.move(tb.x + 60, tb.y, {steps: 4}); await p.mouse.up(); await sleep(400);
+  s = await look();
+  ok(s.rail && Math.abs(s.railW - (wide + 60)) <= 3, 'dragged from the tab, the column widens with it and stays shown (' + wide + ' → ' + s.railW + ' px)');
+  const wide2 = s.railW;
+  // A slide: part way after 80 ms, hidden after it.
+  await p.click('#railTab'); await sleep(80);
+  const mid = await p.evaluate(()=>{ const r = document.getElementById('rail'); return {shown: getComputedStyle(r).display !== 'none', ml: parseFloat(getComputedStyle(r).marginLeft)}; });
+  ok(mid.shown && mid.ml < -5 && mid.ml > -wide2 + 5, 'it slides closed: part way after 80 ms (margin ' + Math.round(mid.ml) + ' px)');
+  await sleep(300);
   s = await look();
   console.log('hidden:', JSON.stringify(s));
   ok(!s.rail && !s.handle, 'the tab hides the column and its line');
@@ -54,9 +65,25 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
   s = await look();
   ok(!s.rail && s.tab, 'still hidden after a reload');
-  await p.click('#railTab'); await sleep(300);
+  await p.click('#railTab'); await sleep(80);
+  const mid2 = await p.evaluate(()=> parseFloat(getComputedStyle(document.getElementById('rail')).marginLeft));
+  ok(mid2 < -5, 'and slides open (margin ' + Math.round(mid2) + ' px after 80 ms)');
+  await sleep(300);
   s = await look();
-  ok(s.rail && s.handle && Math.abs(s.railW - wide) <= 2, 'shown again at the width it was stretched to (' + s.railW + ' px)');
+  ok(s.rail && s.handle && Math.abs(s.railW - wide2) <= 2 && await p.evaluate(()=> !document.getElementById('rail').style.marginLeft), 'shown again at the width it was given (' + s.railW + ' px), the slide finished');
+  // Hidden, a drag on the tab shows it, as a click does.
+  await p.click('#railTab'); await sleep(400);
+  const tb2 = await p.evaluate(()=>{ const r = document.getElementById('railTab').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; });
+  await p.mouse.move(tb2.x, tb2.y); await p.mouse.down(); await p.mouse.move(tb2.x + 40, tb2.y, {steps: 4}); await p.mouse.up(); await sleep(400);
+  s = await look();
+  ok(s.rail && Math.abs(s.railW - wide2) <= 2, 'hidden, a drag on the tab shows the column at its width');
+  // Less motion asked for: no slide.
+  await p.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: 'reduce'}]);
+  await p.click('#railTab'); await sleep(40);
+  s = await look();
+  ok(!s.rail, 'with less motion asked for, it hides at once');
+  await p.click('#railTab'); await sleep(40);
+  await p.emulateMediaFeatures([{name: 'prefers-reduced-motion', value: 'no-preference'}]);
   // The word follows the language.
   await p.evaluate(()=>{ const sel = document.getElementById('languageSelect'); sel.value = 'es'; sel.dispatchEvent(new Event('change')); }); await sleep(500);
   s = await look();
@@ -95,7 +122,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   console.log('after the wait:', JSON.stringify(s));
   ok(!s.toolbar && !s.rail && s.tab, 'with nothing touched, the toolbar and the column fold away');
   // Opened again by hand, they fold again after the wait.
-  await p.click('#railTab'); await p.click('#player .playing-toolbar-toggle'); await sleep(200);
+  await p.click('#railTab'); await p.click('#player .playing-toolbar-toggle'); await sleep(400);
   s = await look();
   ok(s.toolbar && s.rail, 'opened again by hand');
   ok(await p.evaluate(()=> localStorage.getItem('37player.playingAutoHide')) === 'true', 'Auto-hide kept for this browser');
