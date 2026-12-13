@@ -187,6 +187,33 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **Library → Table: a track's row isn't redrawn after Edit** (kr37, 12
+  Dec: "on Table, when a track is edited, update the table"). Seen on a
+  Center's iPad, 2.9.054: Volume changed from −2 to −22 dB in Edit, the
+  Loudness column still said −2 dB.
+- **An iPad ignores the player's volume, but 37 Player thinks it obeys**
+  (found 12 Dec, reports 2026-12-12-174340-07dcb1 and
+  2026-12-13-004012-dd206d; kr37 confirmed by ear: −22 dB sounds the same
+  as −2 on a Center's iPad, iPadOS 16.6, Home Screen app). The check
+  (`VOLUME_CONTROLLABLE`: set a test player's volume, read it back) passes
+  there, so turning down (evening out's, a track's own Volume, Playing's
+  slider) goes to `el.volume` and is lost; MP3s are never turned down in
+  a copy. No playback log from any device has ever said "turned down".
+  To do: tell an iPad (and iPhone) by what it is, not by the read-back,
+  and say on the device when a track can't be turned down (not an MP3).
+  [playback.md, "Loudness"]
+- **Huge artwork slows every start on an iPad** (found 12 Dec, same
+  reports). A whole album's tracks carry a 15.6 MB picture, also written
+  into each recording's tags (a 9 s MP3 is 15 MB): on a Center's iPad
+  every track of that playlist took 2–4 s to start ("stalled at 0:00"),
+  once 28 s silent mid-session on 2.9.011 (17 s with the page busy); other
+  playlists start in under 1 s, and kr37 sees Playing slow to paint that
+  playlist's pictures. Nothing in 37 Player shrinks artwork: Playing's row
+  pictures and the lock screen use the full picture. To do: shrink
+  artwork when it's imported, pasted or received (about 1200 px), small
+  pictures for the rows, and no multi-MB picture written into tags.
+  [import-and-files.md, tags; playback.md, the lock screen]
+
 - **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
   9r": "one of these days we'll need to investigate them"). The full run
   of 11 Dec on 2.9.054: 221 of 228 pass. Each of these fails the same way
