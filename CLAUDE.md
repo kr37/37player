@@ -64,6 +64,9 @@
   - `node tests/notes.js` checks the sizes, that the files named exist,
     and that every function a topic file names is still in the code.
     Over a limit means something belongs in `docs/history/`.
+- **Stability:** before building, go through NOTES.md's "Stability: the
+  questions every change answers", and say in the change's history entry
+  which ones it touched (kr37, 12 Dec 2026).
 - **Every shipped change bumps** `<meta name="app-version">` in
   `37-player.html` (only that first tag; docs/history/1.x.md, "Every
   shipped change bumps").

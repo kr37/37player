@@ -73,6 +73,21 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 - **Nothing waits and checks** (12 Dec 2026): what has to wait for a dialog to close, a sync round to end or playing to stop ends its first part by telling the notice board which second part to call (`boardWhen`); nothing of it runs meanwhile, and no loop looks again. A 30 s safety net logs any report that was missed. [docs/notes/screens.md, "Redraws"; 2.9 · 2.9.055]
 - **The droplet hosts Centers' libraries only,** not individuals'; individuals use their own Google Drive. [1.x · "Hosting"; the first line of Tried and abandoned, below]
 
+## Stability: the questions every change answers
+
+Very stable at retreats and temples: no freezes, no hangs, no crashes. Two audits went looking for where 37 Player could freeze or crash (desktop/AUDIT-boundaries.md, 20–28 Nov 2026; desktop/AUDIT-timing.md, 30 Nov–12 Dec); these are their goals, kept so that every change is held to them, not only the next audit (kr37, 12 Dec 2026). Before building, go through them; the change's entry in docs/history/ says which ones it touched and how it meets them.
+
+1. **Playing is never interrupted.** Only Playing's player gets that respect; a fix or a recovery waits until nothing plays.
+2. **A press is answered at once.** A dialog closes first, then does its work.
+3. **Nothing waits forever.** Every call across a boundary (to the shell, the network, another window or device, the media process) has an end, and copes with failing, answering twice, or answering after a reload.
+4. **Nothing waits and checks.** A wait is two parts and a `boardWhen`; periodic work lives in `housekeeping`; no new clock runs all day.
+5. **Quiet when idle.** No pass over the whole library when nothing changed.
+6. **Nothing slow holds what others need:** the shell's main thread or its shared pool, the converter's lock, a save.
+7. **If it does freeze, something notices and logs it,** and the window can still close.
+8. **Simple:** could the next session follow it without the audit in hand?
+
+A new audit is for a new kind of crossing (the Wi-Fi share), or when reports show freezes again; it measures what these questions can't.
+
 ## Tried and abandoned (don't go back)
 
 - **Server libraries** (ready-made collections to download, from `libraries/` on the site, with Settings → Remote for their address): removed in 1.4.006. Publicly hosting recordings isn't something kr37 can do; shared libraries (joined by code, not public) replace it, and Import / Export points to Settings → Shared library instead.

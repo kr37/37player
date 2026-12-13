@@ -178,10 +178,6 @@ Agreed work. kr37 orders and numbers these.
   everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
   meta change seems wasteful too. I'm not sure what's best." The plan,
   with questions at its end: desktop/PLAN-details-alone.md.
-- To talk over: how the audit's questions get asked of future work, once
-  its fixes are done (kr37, 23 Nov; the Wi-Fi share is a new kind of
-  crossing). [desktop/AUDIT-boundaries.md, "Afterwards";
-  docs/notes/desktop-app.md]
 
 ## Fixes and small changes
 
