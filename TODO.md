@@ -34,9 +34,8 @@ when it finishes, and brings the rest up to date.
   audit's fix 13, home 3, the notice board: what waits for a dialog, a
   sync round or playing registers its second part and nothing of it runs
   meanwhile; the last of the audit's fifteen fixes; What's on this
-  device holds sending and receiving), 12 Dec.
-- **In progress:** iPad volume and artwork, on `dev` into #66
-  [2.9 · 12 Dec].
+  device holds sending and receiving; 2.9.057: an iPad turns tracks
+  down, artwork kept small), 12 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -185,9 +184,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- Table: redraw a row after Edit (kr37, 12 Dec). [2.9 · 12 Dec]
-- An iPad ignores the player's volume. [2.9 · 12 Dec]
-- Shrink huge artwork. [2.9 · 12 Dec]
+- Table: redraw a row after Edit (kr37, 12 Dec; an iPad: not seen in
+  Chrome). [2.9 · 2.9.057]
 
 - **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
   9r": "one of these days we'll need to investigate them"). The full run

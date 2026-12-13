@@ -348,3 +348,5 @@ window.__dlogs = {
   add: (which, text, lib)=> deviceLogAdd(which === "play" ? PLAY_LOG : BG_LOG, text, lib),
   fetchLog: async (name)=> (await sharedFetch(sharedConfig(), {op: "log", name})).text(), stem: ()=> logFileStem(),
 };
+// a track's details (mp3turnup.js: an iPad's "can't be turned down" note)
+window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));

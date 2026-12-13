@@ -163,7 +163,15 @@ A change here can reach these; read the other file's part first.
   the duplicates page's players all follow the setting and Playing's
   slider (`applyLevel`, `setMainVolume`).
 - **Turning down** is the player's own volume. Where a page can't set it
-  (iPhone, iPad: `VOLUME_CONTROLLABLE`), an MP3 is turned down in a copy.
+  (iPhone, iPad: `VOLUME_CONTROLLABLE`), an MP3 is turned down in a copy,
+  to the nearest 1.5 dB step; anything else plays at its own level there,
+  and the log (once per track) and its details say so (`levelCantDownSaid`,
+  `editVolumeCantDown`). An iPhone or iPad is told by what it is
+  (`APPLE_TOUCH`: its name, or "Macintosh" with a touch screen), not by
+  reading a set volume back: iPadOS 16 on a Center's iPad kept the value
+  and ignored it, so until 2.9.057 nothing was turned down there (kr37,
+  12 Dec 2026: "-22 sounds the same as -2"). Playing's slider is hidden
+  there (`no-volume-control`). [2.9 · 2.9.057]
 - **Turning an MP3 up** changes each frame's global gain, in steps of
   1.5 dB, to the step at or above what's wanted (`mp3GainSteps`); the
   volume trims the rest. Nothing is decoded and the file itself never

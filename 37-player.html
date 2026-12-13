@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.056">
+<meta name="app-version" content="2.9.057">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5592,6 +5592,7 @@ const STRINGS = {
     "editLoudnessPending": "Loudness not measured yet — it's measured in the background while nothing is playing.",
     "editVolumeLimited": "Turned up only {db} here: any more would distort.",
     "editVolumeOverPeak": "The loudest moments go {db} past full volume, so they'll start to distort. Turning this track down by {db} avoids it.",
+    "editVolumeCantDown": "On an iPad or iPhone only MP3s can be turned down, so this track plays at its own level here. Converting it to MP3 lets it be turned down.",
     "showLoudnessLabel": "Show loudness in Library",
     "libLoudTooltip": "Measured loudness (LUFS). Around −18 is typical; lower numbers are quieter.",
     "libVolumeAdjTooltip": "This track's own volume adjustment",
@@ -7350,6 +7351,7 @@ const STRINGS = {
     "chkStepPlayable": "Checking the library: what this device can play…",
     "chkStepSizes": "Checking the library: the recorded sizes, {done} of {total}…",
     "chkStepArtwork": "Checking the library: artwork the library says is there, {done} of {total}…",
+    "chkStepShrinkArt": "Checking the library: artwork too big, made smaller, {done} of {total}…",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "37 Player closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -7360,6 +7362,7 @@ const STRINGS = {
     "chkMistyped": "Files that are another kind than their names say (Table's Type now shows what they are): {n}.",
     "chkSized": "Tracks whose recorded size wasn't their file's, now corrected: {n}.",
     "chkArtFound": "Artwork read again from the recordings: {n}. The library said these tracks had a picture, and it wasn't on this device or in the shared library.",
+    "chkArtShrunk": "Artwork made smaller: {n} ({before} → {after}), as an import now makes them. Big pictures slowed each start of their tracks on an iPad. Their recordings get the smaller picture too.",
     "chkArtNone": "Tracks marked as having artwork that isn't on this device, in the shared library or in their recordings: {n}.",
     "chkArtChanged": "Tracks whose artwork was changed, and isn't on this device or in the shared library: {n}. Their recordings may hold the older picture, so it wasn't taken from them.",
     "chkWhyLong": "Too long to read whole on this device, and it couldn't be read a piece at a time (the converter, which can, may not be on this device yet).",
@@ -7875,6 +7878,7 @@ const STRINGS = {
     "editLoudnessPending": "Volumen aún no medido: se mide en segundo plano mientras no se reproduce nada.",
     "editVolumeLimited": "Aquí solo se sube {db}: más distorsionaría.",
     "editVolumeOverPeak": "Los momentos más fuertes superan el volumen máximo en {db}, así que empezarán a distorsionar. Bajar esta pista {db} lo evita.",
+    "editVolumeCantDown": "En un iPad o iPhone solo se pueden bajar los MP3, así que esta pista suena aquí a su propio volumen. Convertirla a MP3 permite bajarla.",
     "showLoudnessLabel": "Mostrar volumen en Biblioteca",
     "libLoudTooltip": "Volumen medido (LUFS). Lo habitual ronda −18; números más bajos son más suaves.",
     "libVolumeAdjTooltip": "Ajuste de volumen propio de esta pista",
@@ -9632,6 +9636,7 @@ const STRINGS = {
     "chkStepPlayable": "Revisando la biblioteca: qué puede reproducir este dispositivo…",
     "chkStepSizes": "Revisando la biblioteca: los tamaños registrados, {done} de {total}…",
     "chkStepArtwork": "Revisando la biblioteca: la carátula que la biblioteca dice tener, {done} de {total}…",
+    "chkStepShrinkArt": "Revisando la biblioteca: carátulas demasiado grandes, reduciéndolas, {done} de {total}…",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "37 Player se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -9642,6 +9647,7 @@ const STRINGS = {
     "chkMistyped": "Archivos de otro tipo que el que dicen sus nombres (el Tipo de la Tabla ahora muestra lo que son): {n}.",
     "chkSized": "Pistas cuyo tamaño registrado no era el de su archivo, ahora corregido: {n}.",
     "chkArtFound": "Carátulas leídas de nuevo de las grabaciones: {n}. La biblioteca decía que estas pistas tenían imagen, y no estaba en este dispositivo ni en la biblioteca compartida.",
+    "chkArtShrunk": "Carátulas reducidas: {n} ({before} → {after}), como ya las reduce una importación. Las imágenes grandes retrasaban cada inicio de sus pistas en un iPad. Sus grabaciones también reciben la imagen reducida.",
     "chkArtNone": "Pistas marcadas con carátula que no está en este dispositivo, ni en la biblioteca compartida, ni en sus grabaciones: {n}.",
     "chkArtChanged": "Pistas cuya carátula se cambió y no está en este dispositivo ni en la biblioteca compartida: {n}. Sus grabaciones pueden tener la imagen anterior, así que no se tomó de ellas.",
     "chkWhyLong": "Demasiado larga para leerla entera en este dispositivo, y no se pudo leer por partes (el convertidor, que puede hacerlo, quizá aún no esté en este dispositivo).",
@@ -10157,6 +10163,7 @@ const STRINGS = {
     "editLoudnessPending": "Volume pas encore mesuré — il est mesuré en arrière-plan quand rien ne joue.",
     "editVolumeLimited": "Monté de {db} seulement : davantage provoquerait une distorsion.",
     "editVolumeOverPeak": "Les passages les plus forts dépassent le volume maximal de {db} : ils vont commencer à saturer. Baisser cette piste de {db} l'évite.",
+    "editVolumeCantDown": "Sur un iPad ou un iPhone, seuls les MP3 peuvent être baissés : ici, cette piste est donc lue à son propre niveau. La convertir en MP3 permet de la baisser.",
     "showLoudnessLabel": "Afficher le volume dans Bibliothèque",
     "libLoudTooltip": "Volume mesuré (LUFS). Autour de −18 est courant ; plus le nombre est bas, plus c'est doux.",
     "libVolumeAdjTooltip": "Réglage de volume propre à cette piste",
@@ -11914,6 +11921,7 @@ const STRINGS = {
     "chkStepPlayable": "Vérification de la bibliothèque : ce que cet appareil peut lire…",
     "chkStepSizes": "Vérification de la bibliothèque : les tailles enregistrées, {done} sur {total}…",
     "chkStepArtwork": "Vérification de la bibliothèque : les pochettes que la bibliothèque dit avoir, {done} sur {total}…",
+    "chkStepShrinkArt": "Vérification de la bibliothèque : pochettes trop grandes, réduites, {done} sur {total}…",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "37 Player s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -11924,6 +11932,7 @@ const STRINGS = {
     "chkMistyped": "Fichiers d'un autre type que ce que disent leurs noms (le Type du Tableau montre maintenant ce qu'ils sont) : {n}.",
     "chkSized": "Pistes dont la taille enregistrée n'était pas celle de leur fichier, maintenant corrigée : {n}.",
     "chkArtFound": "Pochettes relues dans les enregistrements : {n}. La bibliothèque disait que ces pistes avaient une image, et elle n'était ni sur cet appareil ni dans la bibliothèque partagée.",
+    "chkArtShrunk": "Pochettes réduites : {n} ({before} → {after}), comme une importation les réduit désormais. Les grandes images ralentissaient chaque démarrage de leurs pistes sur un iPad. Leurs enregistrements reçoivent aussi l'image réduite.",
     "chkArtNone": "Pistes marquées avec une pochette qui n'est ni sur cet appareil, ni dans la bibliothèque partagée, ni dans leurs enregistrements : {n}.",
     "chkArtChanged": "Pistes dont la pochette a été changée et n'est ni sur cet appareil ni dans la bibliothèque partagée : {n}. Leurs enregistrements peuvent contenir l'ancienne image, elle n'y a donc pas été prise.",
     "chkWhyLong": "Trop longue pour être lue en entier sur cet appareil, et elle n'a pas pu être lue morceau par morceau (le convertisseur, qui le peut, n'est peut-être pas encore sur cet appareil).",
@@ -12439,6 +12448,7 @@ const STRINGS = {
     "editLoudnessPending": "Volume ainda não medido — é medido em segundo plano enquanto nada toca.",
     "editVolumeLimited": "Aumentado só {db} aqui: mais que isso distorceria.",
     "editVolumeOverPeak": "Os momentos mais fortes passam {db} do volume máximo, por isso vão começar a distorcer. Baixar esta faixa {db} evita-o.",
+    "editVolumeCantDown": "Num iPad ou iPhone só os MP3 podem ser abaixados, por isso esta faixa toca aqui no seu próprio volume. Convertê-la para MP3 permite abaixá-la.",
     "showLoudnessLabel": "Mostrar volume na Biblioteca",
     "libLoudTooltip": "Volume medido (LUFS). Em torno de −18 é comum; números menores são mais suaves.",
     "libVolumeAdjTooltip": "Ajuste de volume próprio desta faixa",
@@ -14196,6 +14206,7 @@ const STRINGS = {
     "chkStepPlayable": "Verificando a biblioteca: o que este dispositivo consegue tocar…",
     "chkStepSizes": "Verificando a biblioteca: os tamanhos registrados, {done} de {total}…",
     "chkStepArtwork": "Verificando a biblioteca: a capa que a biblioteca diz ter, {done} de {total}…",
+    "chkStepShrinkArt": "Verificando a biblioteca: capas grandes demais, a reduzir, {done} de {total}…",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O 37 Player fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -14206,6 +14217,7 @@ const STRINGS = {
     "chkMistyped": "Arquivos de outro tipo do que dizem os seus nomes (o Tipo da Tabela agora mostra o que são): {n}.",
     "chkSized": "Faixas cujo tamanho registrado não era o do seu arquivo, agora corrigido: {n}.",
     "chkArtFound": "Capas lidas de novo das gravações: {n}. A biblioteca dizia que essas faixas tinham imagem, e ela não estava neste dispositivo nem na biblioteca compartilhada.",
+    "chkArtShrunk": "Capas reduzidas: {n} ({before} → {after}), como uma importação agora as reduz. Imagens grandes atrasavam cada início das suas faixas num iPad. As suas gravações também recebem a imagem reduzida.",
     "chkArtNone": "Faixas marcadas com capa que não está neste dispositivo, na biblioteca compartilhada nem nas gravações: {n}.",
     "chkArtChanged": "Faixas cuja capa foi trocada e não está neste dispositivo nem na biblioteca compartilhada: {n}. As gravações podem ter a imagem anterior, então ela não foi tirada delas.",
     "chkWhyLong": "Demasiado longa para ler inteira neste dispositivo, e não foi possível lê-la por partes (o conversor, que consegue, talvez ainda não esteja neste dispositivo).",
@@ -14721,6 +14733,7 @@ const STRINGS = {
     "editLoudnessPending": "Lautheit noch nicht gemessen – sie wird im Hintergrund gemessen, während nichts spielt.",
     "editVolumeLimited": "Hier nur um {db} angehoben: mehr würde verzerren.",
     "editVolumeOverPeak": "Die lautesten Stellen gehen {db} über die volle Lautstärke hinaus und beginnen daher zu verzerren. Diesen Titel um {db} leiser zu stellen vermeidet es.",
+    "editVolumeCantDown": "Auf einem iPad oder iPhone lassen sich nur MP3s leiser stellen, daher spielt dieser Titel hier in seiner eigenen Lautstärke. In MP3 umgewandelt lässt er sich leiser stellen.",
     "showLoudnessLabel": "Lautheit in der Bibliothek zeigen",
     "libLoudTooltip": "Gemessene Lautheit (LUFS). Um −18 ist üblich; kleinere Zahlen sind leiser.",
     "libVolumeAdjTooltip": "Eigene Lautstärkeanpassung dieses Titels",
@@ -16478,6 +16491,7 @@ const STRINGS = {
     "chkStepPlayable": "Bibliothek wird geprüft: was dieses Gerät abspielen kann…",
     "chkStepSizes": "Bibliothek wird geprüft: die gespeicherten Größen, {done} von {total}…",
     "chkStepArtwork": "Bibliothek wird geprüft: Cover, die die Bibliothek nennt, {done} von {total}…",
+    "chkStepShrinkArt": "Bibliothek wird geprüft: zu große Cover werden verkleinert, {done} von {total}…",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "37 Player wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -16488,6 +16502,7 @@ const STRINGS = {
     "chkMistyped": "Dateien, die eine andere Art sind, als ihre Namen sagen (der Typ in der Tabelle zeigt jetzt, was sie sind): {n}.",
     "chkSized": "Titel, deren gespeicherte Größe nicht die ihrer Datei war, jetzt korrigiert: {n}.",
     "chkArtFound": "Cover erneut aus den Aufnahmen gelesen: {n}. Laut Bibliothek hatten diese Titel ein Bild, und es war weder auf diesem Gerät noch in der geteilten Bibliothek.",
+    "chkArtShrunk": "Cover verkleinert: {n} ({before} → {after}), wie ein Import sie jetzt verkleinert. Große Bilder verzögerten auf einem iPad jeden Start ihrer Titel. Ihre Aufnahmen bekommen das kleinere Bild ebenfalls.",
     "chkArtNone": "Titel mit einem Cover, das weder auf diesem Gerät, noch in der geteilten Bibliothek, noch in ihren Aufnahmen ist: {n}.",
     "chkArtChanged": "Titel, deren Cover geändert wurde und weder auf diesem Gerät noch in der geteilten Bibliothek ist: {n}. Ihre Aufnahmen enthalten vielleicht das ältere Bild, daher wurde es nicht daraus genommen.",
     "chkWhyLong": "Zu lang, um auf diesem Gerät ganz gelesen zu werden, und stückweise ließ er sich nicht lesen (der Konverter, der das kann, ist vielleicht noch nicht auf diesem Gerät).",
@@ -17003,6 +17018,7 @@ const STRINGS = {
     "editLoudnessPending": "尚未测量响度——会在没有播放时于后台测量。",
     "editVolumeLimited": "这里只调高了 {db}：再高就会失真。",
     "editVolumeOverPeak": "最响的时刻超出满音量 {db}，因此会开始失真。把此曲目调低 {db} 即可避免。",
+    "editVolumeCantDown": "在 iPad 或 iPhone 上只有 MP3 能调小，所以这首曲目在这里按原音量播放。把它转换为 MP3 就能调小。",
     "showLoudnessLabel": "在曲库中显示响度",
     "libLoudTooltip": "测得响度 (LUFS)。常见约为 −18；数字越小越轻。",
     "libVolumeAdjTooltip": "这首曲目自己的音量调整",
@@ -18760,6 +18776,7 @@ const STRINGS = {
     "chkStepPlayable": "正在检查资料库：此设备能播放什么…",
     "chkStepSizes": "正在检查资料库：记录的大小，第 {done} 个，共 {total} 个…",
     "chkStepArtwork": "正在检查资料库：资料库所说的封面，第 {done} 个，共 {total} 个…",
+    "chkStepShrinkArt": "正在检查资料库：过大的封面正在缩小，第 {done} 个，共 {total} 个…",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "37 Player 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -18770,6 +18787,7 @@ const STRINGS = {
     "chkMistyped": "实际类型与文件名不符的文件（表格的类型现在显示其真实类型）：{n}。",
     "chkSized": "记录的大小与文件不符的曲目，现已更正：{n}。",
     "chkArtFound": "从录音中重新读取的封面：{n}。资料库说这些曲目有图片，但它既不在本设备上，也不在共享资料库中。",
+    "chkArtShrunk": "已缩小封面：{n}（{before} → {after}），与现在导入时的做法相同。过大的图片会让 iPad 上这些曲目每次开始都变慢。它们的录音文件也会换成缩小后的图片。",
     "chkArtNone": "标记有封面、但封面不在本设备、共享资料库或录音中的曲目：{n}。",
     "chkArtChanged": "封面曾被更改、且不在本设备或共享资料库中的曲目：{n}。它们的录音中可能是旧图片，所以没有从中读取。",
     "chkWhyLong": "太长，无法在此设备上一次读完，也无法分段读取（能做到的转换器可能还不在此设备上）。",
@@ -19285,6 +19303,7 @@ const STRINGS = {
     "editLoudnessPending": "Chưa đo độ lớn — sẽ được đo trong nền khi không có gì đang phát.",
     "editVolumeLimited": "Ở đây chỉ tăng {db}: tăng thêm sẽ bị méo.",
     "editVolumeOverPeak": "Những chỗ to nhất vượt mức tối đa {db}, nên sẽ bắt đầu méo tiếng. Giảm bản này {db} sẽ tránh được.",
+    "editVolumeCantDown": "Trên iPad hoặc iPhone chỉ có MP3 mới giảm được âm lượng, nên ở đây bản nhạc này phát ở âm lượng vốn có. Chuyển sang MP3 sẽ giảm được.",
     "showLoudnessLabel": "Hiện độ lớn trong Thư viện",
     "libLoudTooltip": "Độ lớn đo được (LUFS). Khoảng −18 là thường gặp; số càng thấp càng nhỏ.",
     "libVolumeAdjTooltip": "Điều chỉnh âm lượng riêng của bài này",
@@ -21042,6 +21061,7 @@ const STRINGS = {
     "chkStepPlayable": "Đang kiểm tra thư viện: thiết bị này phát được gì…",
     "chkStepSizes": "Đang kiểm tra thư viện: kích thước đã ghi, {done} trên {total}…",
     "chkStepArtwork": "Đang kiểm tra thư viện: ảnh bìa mà thư viện nói là có, {done} trên {total}…",
+    "chkStepShrinkArt": "Đang kiểm tra thư viện: ảnh bìa quá lớn, đang thu nhỏ, {done} trên {total}…",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "37 Player đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -21052,6 +21072,7 @@ const STRINGS = {
     "chkMistyped": "Tệp có loại khác với tên của chúng (cột Loại trong Bảng giờ cho thấy loại thật): {n}.",
     "chkSized": "Bản nhạc có kích thước đã ghi khác với tệp của nó, nay đã sửa: {n}.",
     "chkArtFound": "Ảnh bìa đã đọc lại từ bản ghi âm: {n}. Thư viện nói các bản nhạc này có ảnh, nhưng ảnh không có trên thiết bị này hay trong thư viện chung.",
+    "chkArtShrunk": "Đã thu nhỏ ảnh bìa: {n} ({before} → {after}), như khi nhập bây giờ. Ảnh lớn làm chậm mỗi lần bắt đầu các bản nhạc của chúng trên iPad. Các bản ghi của chúng cũng nhận ảnh đã thu nhỏ.",
     "chkArtNone": "Bản nhạc được đánh dấu có ảnh bìa nhưng ảnh không có trên thiết bị này, trong thư viện chung hay trong bản ghi âm: {n}.",
     "chkArtChanged": "Bản nhạc có ảnh bìa đã đổi và không có trên thiết bị này hay trong thư viện chung: {n}. Bản ghi âm có thể chứa ảnh cũ, nên không lấy từ đó.",
     "chkWhyLong": "Quá dài để đọc một lần trên thiết bị này, và không đọc từng phần được (bộ chuyển đổi, vốn làm được, có thể chưa có trên thiết bị này).",
@@ -21567,6 +21588,7 @@ const STRINGS = {
     "editLoudnessPending": "Η ένταση δεν έχει μετρηθεί ακόμη — μετράται στο παρασκήνιο όταν δεν παίζει τίποτα.",
     "editVolumeLimited": "Εδώ δυναμώνει μόνο {db}: περισσότερο θα παραμόρφωνε.",
     "editVolumeOverPeak": "Οι πιο δυνατές στιγμές ξεπερνούν την πλήρη ένταση κατά {db}, οπότε θα αρχίσουν να παραμορφώνουν. Αν χαμηλώσετε το κομμάτι κατά {db}, αποφεύγεται.",
+    "editVolumeCantDown": "Σε iPad ή iPhone χαμηλώνουν μόνο τα MP3, γι' αυτό εδώ το κομμάτι παίζει στη δική του ένταση. Αν μετατραπεί σε MP3, μπορεί να χαμηλώσει.",
     "showLoudnessLabel": "Εμφάνιση έντασης στη Βιβλιοθήκη",
     "libLoudTooltip": "Μετρημένη ένταση (LUFS). Γύρω στο −18 είναι συνηθισμένο· μικρότεροι αριθμοί είναι πιο σιγανοί.",
     "libVolumeAdjTooltip": "Η δική ρύθμιση έντασης αυτού του κομματιού",
@@ -23324,6 +23346,7 @@ const STRINGS = {
     "chkStepPlayable": "Έλεγχος βιβλιοθήκης: τι μπορεί να παίξει αυτή η συσκευή…",
     "chkStepSizes": "Έλεγχος βιβλιοθήκης: τα καταγεγραμμένα μεγέθη, {done} από {total}…",
     "chkStepArtwork": "Έλεγχος βιβλιοθήκης: εξώφυλλα που η βιβλιοθήκη λέει ότι υπάρχουν, {done} από {total}…",
+    "chkStepShrinkArt": "Έλεγχος βιβλιοθήκης: εξώφυλλα πολύ μεγάλα, μικραίνουν, {done} από {total}…",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το 37 Player έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -23334,6 +23357,7 @@ const STRINGS = {
     "chkMistyped": "Αρχεία άλλου είδους από αυτό που λένε τα ονόματά τους (ο Τύπος στον Πίνακα δείχνει τώρα τι είναι): {n}.",
     "chkSized": "Κομμάτια των οποίων το καταγεγραμμένο μέγεθος δεν ήταν του αρχείου τους, τώρα διορθωμένο: {n}.",
     "chkArtFound": "Εξώφυλλα που διαβάστηκαν ξανά από τις ηχογραφήσεις: {n}. Η βιβλιοθήκη έλεγε ότι αυτά τα κομμάτια είχαν εικόνα, και δεν ήταν σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη.",
+    "chkArtShrunk": "Εξώφυλλα σε μικρότερο μέγεθος: {n} ({before} → {after}), όπως τις μικραίνει πλέον μια εισαγωγή. Οι μεγάλες εικόνες καθυστερούσαν κάθε έναρξη των κομματιών τους σε iPad. Οι ηχογραφήσεις τους παίρνουν κι αυτές τη μικρότερη εικόνα.",
     "chkArtNone": "Κομμάτια σημειωμένα με εξώφυλλο που δεν είναι σε αυτή τη συσκευή, στην κοινόχρηστη βιβλιοθήκη ή στις ηχογραφήσεις τους: {n}.",
     "chkArtChanged": "Κομμάτια των οποίων το εξώφυλλο άλλαξε και δεν είναι σε αυτή τη συσκευή ούτε στην κοινόχρηστη βιβλιοθήκη: {n}. Οι ηχογραφήσεις τους ίσως έχουν την παλιότερη εικόνα, γι' αυτό δεν πάρθηκε από εκεί.",
     "chkWhyLong": "Πολύ μεγάλο για να διαβαστεί ολόκληρο σε αυτή τη συσκευή, και δεν διαβάστηκε κομμάτι-κομμάτι (ο μετατροπέας, που μπορεί, ίσως δεν είναι ακόμη σε αυτή τη συσκευή).",
@@ -23849,6 +23873,7 @@ const STRINGS = {
     "editLoudnessPending": "Volume non ancora misurato — viene misurato in background quando non suona nulla.",
     "editVolumeLimited": "Qui alzato solo di {db}: di più distorcerebbe.",
     "editVolumeOverPeak": "I momenti più forti superano il volume massimo di {db}, quindi inizieranno a distorcere. Abbassare questa traccia di {db} lo evita.",
+    "editVolumeCantDown": "Su un iPad o un iPhone si possono abbassare solo gli MP3, quindi qui questo brano suona al suo volume. Convertirlo in MP3 permette di abbassarlo.",
     "showLoudnessLabel": "Mostra il volume nella Libreria",
     "libLoudTooltip": "Volume misurato (LUFS). Intorno a −18 è tipico; numeri più bassi sono più piano.",
     "libVolumeAdjTooltip": "Regolazione di volume propria di questo brano",
@@ -25606,6 +25631,7 @@ const STRINGS = {
     "chkStepPlayable": "Controllo della libreria: cosa può riprodurre questo dispositivo…",
     "chkStepSizes": "Controllo della libreria: le dimensioni registrate, {done} di {total}…",
     "chkStepArtwork": "Controllo della libreria: le copertine che la libreria dice di avere, {done} di {total}…",
+    "chkStepShrinkArt": "Controllo della libreria: copertine troppo grandi, in riduzione, {done} di {total}…",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "37 Player si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -25616,6 +25642,7 @@ const STRINGS = {
     "chkMistyped": "File di un tipo diverso da quello che dicono i loro nomi (il Tipo della Tabella ora mostra cosa sono): {n}.",
     "chkSized": "Brani la cui dimensione registrata non era quella del loro file, ora corretta: {n}.",
     "chkArtFound": "Copertine rilette dalle registrazioni: {n}. La libreria diceva che questi brani avevano un'immagine, e non era su questo dispositivo né nella libreria condivisa.",
+    "chkArtShrunk": "Copertine ridotte: {n} ({before} → {after}), come ora le riduce un'importazione. Le immagini grandi rallentavano ogni avvio dei loro brani su un iPad. Anche le loro registrazioni ricevono l'immagine ridotta.",
     "chkArtNone": "Brani segnati con una copertina che non è su questo dispositivo, nella libreria condivisa o nelle loro registrazioni: {n}.",
     "chkArtChanged": "Brani la cui copertina è stata cambiata e non è su questo dispositivo né nella libreria condivisa: {n}. Le registrazioni potrebbero avere l'immagine precedente, quindi non è stata presa da lì.",
     "chkWhyLong": "Troppo lunga per leggerla intera su questo dispositivo, e non si è potuta leggere a pezzi (il convertitore, che può farlo, forse non è ancora su questo dispositivo).",
@@ -27792,8 +27819,15 @@ let dragSource = null;          // { sourceArray, ids } — lets a drop tell mov
 // Phones and tablets: the browser's own drag-and-drop doesn't work for
 // rearranging rows by touch, so there rows aren't made draggable and a
 // long press does selection and moving instead (setupTouchEditing).
-// iPhone and iPad ignore a page setting an audio element's volume.
-const VOLUME_CONTROLLABLE = (()=>{ try{ const a = new Audio(); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; }catch(_){ return true; } })();
+// iPhone and iPad ignore a page setting an audio element's volume. An iPad
+// is told by what it is, not by reading the volume back: iPadOS 16 on a
+// Center's iPad keeps the 0.5 it's given and still plays at full volume
+// (kr37, 12 Dec 2026: "-22 sounds the same as -2"; reports
+// 2026-12-12-174340-07dcb1, 2026-12-13-004012-dd206d), so nothing was ever
+// turned down there. A desktop-mode iPad says "Macintosh" but has a touch
+// screen; a Mac (the desktop app's WKWebView too) has none.
+const APPLE_TOUCH = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const VOLUME_CONTROLLABLE = !APPLE_TOUCH && (()=>{ try{ const a = new Audio(); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; }catch(_){ return true; } })();
 if(!VOLUME_CONTROLLABLE) document.body.classList.add("no-volume-control");
 const COARSE_POINTER = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
 // Touch selection mode, per pane: entered by a long press; while it's on, a
@@ -33997,7 +34031,7 @@ async function applyConvertedAudio(id, blob, original, kind){
     if(tags.album && !tr.album) tr.album = tags.album;
     if(tags.trackNo != null && tr.trackNo == null) tr.trackNo = tags.trackNo;
     if(tags.artwork && !tr.hasArtwork){
-      await idbPut("artwork", {id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+      await idbPut("artwork", {id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), id)});
       tr.hasArtwork = true;
     }
   }
@@ -34058,7 +34092,7 @@ async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
   const trackNo = (tags && tags.trackNo!=null) ? tags.trackNo : null;
   let hasArtwork = false;
   if(tags && tags.artwork){
-    await idbPut("artwork", {id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+    await idbPut("artwork", {id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), id)});
     hasArtwork = true;
   }
   const named = await fileNameAndKind(file);
@@ -35858,7 +35892,7 @@ async function applyFolderCover(track, file, covers){
   if(!img) return;
   const bytes = new Uint8Array(await img.arrayBuffer());
   if(bytes.length < 10) return;
-  await idbPut("artwork", {id: track.id, blob: new Blob([bytes], {type: sniffImageMime(bytes)})});
+  await idbPut("artwork", {id: track.id, blob: await artworkToStore(new Blob([bytes], {type: sniffImageMime(bytes)}))});
   track.hasArtwork = true;
   if(artworkUrlCache[track.id]){ URL.revokeObjectURL(artworkUrlCache[track.id]); delete artworkUrlCache[track.id]; }
   setTimeout(()=> rewriteFileTagsIfPossible(track.id), 0);
@@ -36569,7 +36603,7 @@ async function commitFolderImportSteps(analysis){
         touched.push(plan.existingTrack.id); // part of this import, though already here
         const tr = plan.existingTrack;
         if(plan.artwork && analysis.addArtwork !== false && !tr.hasArtwork && findLibraryTrack(tr.id)){
-          await idbPut("artwork", {id: tr.id, blob: plan.artwork.blob});
+          await idbPut("artwork", {id: tr.id, blob: await artworkToStore(plan.artwork.blob)});
           tr.hasArtwork = true;
           if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
           if(!plan.artwork.inFile) setTimeout(()=> rewriteFileTagsIfPossible(tr.id), 0); // a folder's picture goes into the file too
@@ -36588,7 +36622,7 @@ async function commitFolderImportSteps(analysis){
         tr.trackNo = plan.newTrackNo != null ? plan.newTrackNo : null;
         const art = await incomingArtwork(plan.file, analysis.folderCovers, plan.newTagsCache);
         if(art){
-          await idbPut("artwork", {id: tr.id, blob: art.blob});
+          await idbPut("artwork", {id: tr.id, blob: await artworkToStore(art.blob, tr.id)});
           tr.hasArtwork = true;
           if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
         }
@@ -36767,7 +36801,7 @@ async function maybeBackfillTags(libraryId){
   }
   if(needsTrackNo && tags.trackNo!=null){ track.trackNo = tags.trackNo; changed = true; }
   if(needsArtwork && tags.artwork){
-    await idbPut("artwork", {id: libraryId, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+    await idbPut("artwork", {id: libraryId, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), libraryId)});
     track.hasArtwork = true; changed = true;
   }
   if(changed) await saveState();
@@ -36800,6 +36834,161 @@ async function getArtworkUrl(libraryId){
   }
   return url;
 }
+// ---- Artwork kept small (2.9.057)
+// A picture coming into the library is made at most ARTWORK_MAX_PX on its
+// longer side, as a JPEG, before it's stored; one already small enough
+// (ARTWORK_SMALL_BYTES or less) is kept exactly as it is. A Center's iPad
+// had a whole album carrying a 15.6 MB picture, inside every recording's
+// tags too (a 9 s MP3 was 15 MB): each start of those tracks took 2–4 s
+// ("stalled at 0:00"), once 28 s mid-session, and Playing was slow to paint
+// their pictures (reports 2026-12-12-174340-07dcb1, 2026-12-13-004012-dd206d;
+// with the artwork removed they started in about half a second). kr37, 12
+// Dec 2026: "artwork needs to be shrunk at import ... quite a small pic could
+// go in for our purposes", 1000 px "with decent compression on a jpeg" (still
+// plenty for Music.app). Received artwork isn't touched: the device that
+// brought it in shrank it, and old big pictures are shrunk by Check library
+// (shrinkLibraryArtwork), whose new revision then reaches every device.
+const ARTWORK_MAX_PX = 1000, ARTWORK_JPEG_QUALITY = 0.85, ARTWORK_SMALL_BYTES = 300 * 1024;
+const ARTWORK_THUMB_PX = 160; // the rows' pictures (Playing, Edit Playlists, the Library), drawn at about 40 px
+// The same picture comes in again and again (an album's tracks): its size
+// and first 4 KB name it, so it's decoded once.
+async function artworkContentKey(blob){
+  const head = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
+  let h = 2166136261; for(let i = 0; i < head.length; i++){ h ^= head[i]; h = Math.imul(h, 16777619); }
+  return blob.size + ":" + (h >>> 0).toString(36);
+}
+// A picture decoded for drawing: an ImageBitmap where there is one, else an
+// <img> (Safari before 15, the old Macs).
+async function loadImageForDrawing(blob){
+  if(typeof createImageBitmap === "function"){ try{ return await createImageBitmap(blob); }catch(_){} }
+  const url = URL.createObjectURL(blob);
+  try{
+    const img = new Image(); img.decoding = "async";
+    await new Promise((res, rej)=>{ img.onload = res; img.onerror = rej; img.src = url; });
+    if(img.decode) await img.decode().catch(()=>{});
+    return img;
+  }catch(_){ return null; }
+  finally{ setTimeout(()=> URL.revokeObjectURL(url), 0); }
+}
+// The picture drawn at most maxPx on its longer side, as a JPEG (on white:
+// a JPEG has no transparency). Halved step by step on the way down, since
+// one big step from thousands of pixels leaves it jagged in some browsers.
+// {blob, w0, h0, w, h}, or null when it can't be read.
+async function drawArtworkScaled(blob, maxPx, quality){
+  const pic = await loadImageForDrawing(blob);
+  if(!pic) return null;
+  try{
+    const w0 = pic.naturalWidth || pic.width, h0 = pic.naturalHeight || pic.height;
+    if(!(w0 > 0 && h0 > 0)) return null;
+    const k = Math.min(1, maxPx / Math.max(w0, h0)), w = Math.max(1, Math.round(w0 * k)), h = Math.max(1, Math.round(h0 * k));
+    let src = pic, sw = w0, sh = h0;
+    while(sw / 2 >= w * 1.5 && sh / 2 >= h * 1.5){
+      const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
+      const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height);
+      if(src !== pic){ src.width = src.height = 0; }
+      src = c; sw = c.width; sh = c.height;
+    }
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h);
+    if(src !== pic){ src.width = src.height = 0; }
+    const out = await new Promise(res=>{ try{ c.toBlob(res, "image/jpeg", quality || ARTWORK_JPEG_QUALITY); }catch(_){ res(null); } });
+    c.width = c.height = 0;
+    return out && out.size ? {blob: out, w0, h0, w, h} : null;
+  }finally{ if(pic.close) pic.close(); }
+}
+// A smaller picture for one too big, or null to keep it as it is (small
+// enough already, not made smaller, or unreadable).
+const artworkShrinkMemo = new Map(); // content key → promise of {blob} or null (the last few)
+async function shrinkArtworkBlob(blob){
+  if(!blob || !(blob.size > ARTWORK_SMALL_BYTES)) return null;
+  let key = null; try{ key = await artworkContentKey(blob); }catch(_){}
+  if(key && artworkShrinkMemo.has(key)) return artworkShrinkMemo.get(key);
+  const made = (async()=>{
+    const r = await drawArtworkScaled(blob, ARTWORK_MAX_PX).catch(()=> null);
+    if(!r || r.blob.size >= blob.size * 0.9) return null;
+    bgLog("artwork made smaller: " + fmtBytes(blob.size) + ", " + r.w0 + "×" + r.h0 + " → " + fmtBytes(r.blob.size) + ", " + r.w + "×" + r.h);
+    return r.blob;
+  })();
+  if(key){ artworkShrinkMemo.set(key, made); while(artworkShrinkMemo.size > 6) artworkShrinkMemo.delete(artworkShrinkMemo.keys().next().value); }
+  return made;
+}
+// What to store for a picture coming in: the smaller one when it's too big.
+// retagId: the track whose recording holds the picture as it came (from its
+// tags); when it's made smaller, the recording gets the smaller one too, so
+// exports, Music.app and every player reading the file see it, and its
+// first bytes aren't megabytes of picture (artworkRetag).
+async function artworkToStore(blob, retagId){
+  const small = await shrinkArtworkBlob(blob).catch(()=> null);
+  if(!small) return blob;
+  if(retagId) artworkRetag(retagId, blob.size);
+  return small;
+}
+// The recording's picture brought in line with the library's smaller one,
+// one at a time (an album's worth can come in at once), a moment after the
+// import that stored it. Its record of the file's picture (fileTags.art)
+// says the file holds the big one, so the library's counts as the newer
+// (effectiveTagMeta); a track in the player waits for it to leave.
+let artworkRetagChain = Promise.resolve();
+function artworkRetag(id, fileArtBytes){
+  artworkRetagChain = artworkRetagChain.then(async()=>{
+    // An import stores the picture before the track joins the library.
+    let tr = null;
+    for(let i = 0; i < 120 && !(tr = findLibraryTrack(id)); i++) await new Promise(r=> setTimeout(r, 500));
+    if(!tr || !tr.hasArtwork) return;
+    tr.fileTags = Object.assign(tr.fileTags ? {...tr.fileTags} : librarySnapshot(tr, null), {art: fileArtBytes});
+    await rewriteFileTagsIfPossible(id);
+  }).catch(err=> console.warn("Couldn't put the smaller picture into the file:", err));
+  return artworkRetagChain;
+}
+// The rows' pictures: drawn small once per picture and kept in memory, so a
+// list of rows never decodes full-size pictures (a 1000 px one is 4 MB once
+// decoded; the old 15.6 MB ones far more). Keyed by the track and its
+// artwork's revision, so new artwork is drawn again.
+const artworkThumbCache = new Map(); // id → {rev, url, own} (null url: no picture; own: its address is this cache's to let go)
+const artworkThumbByContent = new Map(); // content key → promise of a url
+function artworkThumbCached(id){
+  const e = artworkThumbCache.get(id); if(!e) return undefined;
+  const tr = findLibraryTrack(id);
+  if(!tr || e.rev !== (tr.artRev || "") + (tr.hasArtwork ? "" : "-")) return undefined;
+  artworkThumbCache.delete(id); artworkThumbCache.set(id, e); // the newest used
+  return e.url;
+}
+async function getArtworkThumbUrl(id){
+  const hit = artworkThumbCached(id);
+  if(hit !== undefined) return hit;
+  const tr = findLibraryTrack(id);
+  const rev = tr ? (tr.artRev || "") + (tr.hasArtwork ? "" : "-") : "";
+  const rec = await idbGet("artwork", id).catch(()=> null);
+  let url = null, own = false;
+  if(rec && rec.blob){
+    if(rec.blob.size <= 48 * 1024){ url = URL.createObjectURL(rec.blob); own = true; } // small already: the picture itself
+    else {
+      let key = null; try{ key = await artworkContentKey(rec.blob); }catch(_){}
+      let p = key ? artworkThumbByContent.get(key) : null;
+      if(!p){
+        p = drawArtworkScaled(rec.blob, ARTWORK_THUMB_PX, 0.8).then(r=> r ? URL.createObjectURL(r.blob) : null, ()=> null);
+        if(key) artworkThumbByContent.set(key, p);
+      }
+      url = await p;
+      if(!url){ url = URL.createObjectURL(rec.blob); own = true; } // couldn't be drawn small: the picture itself
+    }
+  }
+  const was = artworkThumbCache.get(id);
+  if(was && was.own && was.url) URL.revokeObjectURL(was.url);
+  artworkThumbCache.set(id, {rev, url, own});
+  if(artworkThumbCache.size > ARTWORK_CACHE_LIMIT){
+    const k = artworkThumbCache.keys().next().value, e = artworkThumbCache.get(k);
+    if(e && e.own && e.url) URL.revokeObjectURL(e.url);
+    artworkThumbCache.delete(k);
+  }
+  return url;
+}
+function clearArtworkThumbs(){
+  for(const e of artworkThumbCache.values()) if(e.own && e.url) URL.revokeObjectURL(e.url);
+  artworkThumbCache.clear();
+  for(const p of artworkThumbByContent.values()) p.then(u=>{ if(u) URL.revokeObjectURL(u); }, ()=>{});
+  artworkThumbByContent.clear();
+}
 // Fills in an <img> (or leaves the placeholder) for a thumbnail slot — but
 // only once the row is on screen (or about to be). The Library lists every
 // track at once; loading every thumbnail up front meant thousands of image
@@ -36819,7 +37008,7 @@ async function getArtworkUrl(libraryId){
 let artworkThumbObserver = null; // the window's
 const artworkThumbObservers = new WeakMap(); // a scrolling column → its own
 function fillArtworkThumb(slotEl, libraryId, root){
-  const hit = artworkUrlCached(libraryId);
+  const hit = artworkThumbCached(libraryId);
   if(hit !== undefined){ if(hit) putArtworkThumb(slotEl, hit); return; }
   if(!("IntersectionObserver" in window)) return loadArtworkThumb(slotEl, libraryId);
   let obs = root ? artworkThumbObservers.get(root) : artworkThumbObserver;
@@ -36846,7 +37035,7 @@ function putArtworkThumb(slotEl, url){
 }
 async function loadArtworkThumb(slotEl, libraryId){
   if(!slotEl.isConnected) return;
-  const url = await getArtworkUrl(libraryId);
+  const url = await getArtworkThumbUrl(libraryId);
   if(!url || !slotEl.isConnected) return;
   putArtworkThumb(slotEl, url);
 }
@@ -38345,7 +38534,7 @@ async function openEditLibraryTrack(track, ctx){
       if(art !== undefined){
         await undoKeepFile(track, "art");
         if(art === null){ await idbDelete("artwork", track.id); track.hasArtwork = false; }
-        else { await idbPut("artwork", {id: track.id, blob: art}); track.hasArtwork = true; }
+        else { await idbPut("artwork", {id: track.id, blob: await artworkToStore(art)}); track.hasArtwork = true; }
         if(artworkUrlCache[track.id]) URL.revokeObjectURL(artworkUrlCache[track.id]);
         delete artworkUrlCache[track.id]; // read again from what was stored
       }
@@ -38364,7 +38553,8 @@ async function openEditLibraryTrack(track, ctx){
     info.textContent = L && L.i != null ? t("editLoudnessMeasured", {lufs: fmtLufs(L.i), peak: L.peak > 0 ? fmtLufs(20 * Math.log10(L.peak)) : "\u2212\u221e"})
       : L ? t("editLoudnessFailed") : t("editLoudnessPending");
     const lv = trackLevel({...track, volumeDb: parseFloat(volInput.value) || 0});
-    lim.textContent = lv.over > 0.05 ? t("editVolumeOverPeak", {db: fmtDb(lv.over)}) : lv.limited ? t("editVolumeLimited", {db: fmtDb(lv.db)}) : "";
+    lim.textContent = lv.over > 0.05 ? t("editVolumeOverPeak", {db: fmtDb(lv.over)}) : lv.limited ? t("editVolumeLimited", {db: fmtDb(lv.db)})
+      : !VOLUME_CONTROLLABLE && lv.db < -0.75 && trackExt(track) !== "mp3" ? t("editVolumeCantDown") : "";
   };
   showVolumeInfo();
   volInput.addEventListener("input", showVolumeInfo);
@@ -38613,7 +38803,7 @@ async function replaceLibraryTrackFileWith(track, file){
     track.fileTags = librarySnapshot({}, null); // whatever was chosen below is written into the new file (see effectiveTagMeta)
     fieldRows.forEach(r=>{ if(choices[r.field]==="new") track[r.field] = r.newVal; });
     if(newArtwork && artworkChoice==="new"){
-      await idbPut("artwork", {id: track.id, blob: new Blob([newArtwork.bytes], {type:newArtwork.mime||"image/jpeg"})});
+      await idbPut("artwork", {id: track.id, blob: await artworkToStore(new Blob([newArtwork.bytes], {type:newArtwork.mime||"image/jpeg"}))});
       track.hasArtwork = true;
     }
     if(artworkUrlCache[track.id]){ URL.revokeObjectURL(artworkUrlCache[track.id]); delete artworkUrlCache[track.id]; }
@@ -39869,6 +40059,7 @@ function mp3GainSteps(trackId){
 const mp3GainCopies = new Map(); // track id → {src, steps, url}
 const mp3GainMaking = new Map(); // track id → the promise of one being made
 const mp3GainTooBigSaid = new Set();
+const levelCantDownSaid = new Set(); // tracks an iPhone or iPad couldn't turn down, said once (applyLevel)
 // What to give a player for a track: {url, steps, mp3}. mp3: an MP3 this
 // way covers (even at 0 steps), so it's never routed through Web Audio.
 async function playerSourceFor(trackId, url){
@@ -39996,6 +40187,12 @@ function applyLevel(el, trackId, atStart, gesture){
   if(!gain && !mg && g * base > 1.001 && atStart && !LEVEL_ROUTE_ALLOWED && el === audioEl && !levelRouteRefusedSaid){
     levelRouteRefusedSaid = true;
     playLog("tracks aren't turned up in this browser (an older Safari: Web Audio would distort them); they play at their own level");
+  }
+  // An iPhone or iPad turns down only MP3s (in a copy): anything else wanting
+  // to be turned down plays at its own level there. Said once per track.
+  if(!gain && !mg && g < 0.917 && atStart && el === audioEl && !VOLUME_CONTROLLABLE){
+    const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase();
+    if(ext !== "MP3" && !levelCantDownSaid.has(trackId)){ levelCantDownSaid.add(trackId); playLog("“" + (tr.name || "?") + "” can't be turned down on this device (" + (ext || "?") + ", not an MP3): it plays at its own level, " + (Math.round(-200 * Math.log10(g)) / 10) + " dB" + " louder than wanted", LIBRARY_ID); }
   }
   if(!gain && !mg && g * base > 1.001 && atStart && levelRouteAllowed() && levelCtxReady(gesture)){
     try{
@@ -40977,10 +41174,11 @@ function openBulkEditLibraryTracks(trackIds){
     }
     refreshCurrentView();
     afterDialog("bgSaving", "bgSaveFailed", async ()=>{
+      const artSmall = art ? await artworkToStore(art) : art;
       if(art !== undefined) for(const tr of tracks){
         await undoKeepFile(tr, "art");
         if(art === null){ await idbDelete("artwork", tr.id); tr.hasArtwork = false; }
-        else { await idbPut("artwork", {id: tr.id, blob: art}); tr.hasArtwork = true; }
+        else { await idbPut("artwork", {id: tr.id, blob: artSmall}); tr.hasArtwork = true; }
         delete artworkUrlCache[tr.id]; // read again from what was stored (the shared URL is let go below)
       }
       if(artUrl) URL.revokeObjectURL(artUrl);
@@ -45000,6 +45198,36 @@ async function whyNoWaveform(blob, a){
 // Prayer, reading its sound", and "saving…" between steps, where one long
 // recording or a save had looked stuck.
 let checkLibraryRunning = false;
+// Check library's last stage: every stored picture bigger than an import
+// would keep (ARTWORK_SMALL_BYTES) made smaller (shrinkArtworkBlob), saved
+// as a new revision (idbPut), so a shared library sends the small one to
+// every device, and written into the track's recording in place of the big
+// one (artworkRetag). Pictures waiting to come from the shared library are
+// left: the device that has them shrinks them.
+async function shrinkLibraryArtwork(out, onStep, saving){
+  const big = [];
+  for(const tr of root.library){
+    if(!tr.hasArtwork) continue;
+    let size = null;
+    try{ if(libStore instanceof FolderLibraryStore) size = await libStore.blobSize("artwork", tr.id);
+         else { const rec = await idbGet("artwork", tr.id); size = rec && rec.blob ? rec.blob.size : null; } }catch(err){}
+    if(size > ARTWORK_SMALL_BYTES) big.push(tr.id);
+  }
+  for(let i = 0; i < big.length; i++){
+    onStep(i, big.length);
+    const tr = findLibraryTrack(big[i]); if(!tr || !tr.hasArtwork) continue;
+    let rec = null; try{ rec = await idbGet("artwork", tr.id); }catch(err){}
+    if(!rec || !rec.blob) continue;
+    const small = await shrinkArtworkBlob(rec.blob).catch(()=> null);
+    if(!small) continue;
+    await idbPut("artwork", {id: tr.id, blob: small});
+    if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
+    out.artShrunk++; out.artBefore += rec.blob.size; out.artAfter += small.size;
+    artworkRetag(tr.id, rec.blob.size);
+    if(out.artShrunk % 25 === 0) await saving();
+  }
+  if(out.artShrunk) await saving();
+}
 async function checkLibrary(){
   if(checkLibraryRunning) return;
   checkLibraryRunning = true;
@@ -45007,10 +45235,10 @@ async function checkLibrary(){
   const stop = ()=>{ stopped = true; };
   // Which of the stages below is under way, at the very left of the status
   // (2.9.042, kr37: "1 of 8 - ").
-  const STAGES = 8; let stage = 0;
+  const STAGES = 9; let stage = 0;
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0};
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
     stage = 1; step(t("chkStepDates"));
@@ -45091,7 +45319,7 @@ async function checkLibrary(){
       if(!rec || !rec.blob) continue;
       let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
       if(!(tags && tags.artwork)){ out.artNone++; continue; }
-      await idbPut("artwork", {id: tr.id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})});
+      await idbPut("artwork", {id: tr.id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), tr.id)});
       if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
       out.artFound++;
       if(out.artFound % 25 === 0) await saving();
@@ -45102,6 +45330,10 @@ async function checkLibrary(){
     stage = 8;
     if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
       tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
+    // 9. Artwork too big (2.9.057): made smaller as an import now makes it
+    // (shrinkLibraryArtwork).
+    stage = 9;
+    await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepShrinkArt", {done: i + 1, total: n})), saving);
     await idbPut("state", {key: "checkLibrary", value: {at: Date.now(), version: 1}}).catch(()=>{});
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
@@ -45124,6 +45356,7 @@ async function checkLibrary(){
   if(out.artFound) lines.push(t("chkArtFound", {n: out.artFound}));
   if(out.artNone) lines.push(t("chkArtNone", {n: out.artNone}));
   if(out.artChanged) lines.push(t("chkArtChanged", {n: out.artChanged}));
+  if(out.artShrunk) lines.push(t("chkArtShrunk", {n: out.artShrunk, before: fmtBytes(out.artBefore), after: fmtBytes(out.artAfter)}));
   if(!lines.length) lines.push(t("chkNothing"));
   // The tracks still without a waveform, by name, with their format, length
   // and why (1.4.108), and a way to find them.
@@ -48174,7 +48407,7 @@ async function rebuildFromStoredAudio(ids){
       let tags = null; try{ tags = await parseAudioTags(file); }catch(err){}
       let hasArtwork = false;
       try{ const art = await idbGet("artwork", id); hasArtwork = !!(art && art.blob); }catch(err){}
-      if(!hasArtwork && tags && tags.artwork){ await idbPut("artwork", {id, blob: new Blob([tags.artwork.bytes], {type: tags.artwork.mime})}); hasArtwork = true; }
+      if(!hasArtwork && tags && tags.artwork){ await idbPut("artwork", {id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), id)}); hasArtwork = true; }
       const name = (tags && tags.title) || t("recoveredTrackName", {n: done});
       const track = {id, name, artist: (tags && tags.artist) || "", album: (tags && tags.album) || "", trackNo: tags && tags.trackNo!=null ? tags.trackNo : null,
         duration, peaks, hasArtwork, filename: (tags && tags.title ? sanitizeSegment(tags.title) : "recovered-" + id.slice(0, 8)) + "." + ext,
@@ -50069,7 +50302,7 @@ async function rejoinSharedLibraryFresh(){
   stopPlayback();
   await leaveSharedLibrary();
   await idbClearAll("rejoin");
-  objectUrlCache = {}; artworkUrlCache = {};
+  objectUrlCache = {}; artworkUrlCache = {}; clearArtworkThumbs();
   root.library = []; root.tree = []; root.backupKeepers = null;
   viewedPlaylistId = null; currentItemId = null;
   root.session = {};
@@ -50199,7 +50432,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       if(opts.beforeRestore) await opts.beforeRestore();
       await idbClearAll();
       objectUrlCache = {};
-      artworkUrlCache = {};
+      artworkUrlCache = {}; clearArtworkThumbs();
       // Audio and artwork first; the tracks and playlists only once they're
       // all in — so the library never shows tracks whose audio hasn't
       // arrived yet, and an interrupted restore simply shows nothing new.

@@ -221,8 +221,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   for folders and playlists in Edit Playlists' first column and on Playing,
   `setupTouchEditing` for tracks and items). Native `draggable` is off on a coarse pointer. Column
   widths have a wider grip.
-- **The page can't set a player's volume** (`VOLUME_CONTROLLABLE` false),
-  so an MP3 is turned down in a copy. [playback.md]
+- **The page can't set a player's volume** (`VOLUME_CONTROLLABLE` false,
+  from `APPLE_TOUCH`: a desktop-mode iPad says "Macintosh" and reads a set
+  volume back as set, while ignoring it), so an MP3 is turned down in a
+  copy and nothing else is turned down. [playback.md; 2.9 · 2.9.057]
 - **Playing off screen** needs the silent loop, made ready by a tap.
   [playback.md]
 - **A download goes to a preview page,** not Downloads, in a Home Screen

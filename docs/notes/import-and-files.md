@@ -55,7 +55,9 @@ A change here can reach these; read the other file's part first.
   (`UNDO_FILE_AUDIO`).
 - **Screens** (screens.md): the status bar's jobs (`activeOps`), dialogs
   that wait their turn (`showWhenFree`), Library → Table and its Convert,
-  Settings → File conversion and Library cleanup, the Splitter's page.
+  Settings → File conversion and Library cleanup, the Splitter's page; the
+  rows' small pictures (`getArtworkThumbUrl`) are drawn from the artwork
+  stored here.
 - **Backups** (backups.md): the Native export is a .37p; a re-tagged file
   is noticed by its size.
 - **The start** (screens.md, "Redraws"): what this device can play, the
@@ -81,6 +83,18 @@ A change here can reach these; read the other file's part first.
 - **Artwork:** a folder's cover image; the artwork pickers
   (`ARTWORK_ACCEPT`) take `image/*` and the extensions by name, since some
   pickers hide a .gif otherwise. [1.x · 1.4.166]
+- **Artwork is kept small** (2.9.057, kr37, 12 Dec 2026: "artwork needs to
+  be shrunk at import", about 1000 px "with decent compression on a
+  jpeg"): a picture over `ARTWORK_SMALL_BYTES` (300 KB) coming in from a
+  file's tags, a folder's cover, Edit (one track or several) or Replace
+  file is stored as a JPEG at most `ARTWORK_MAX_PX` (1000 px), quality 0.85
+  (`artworkToStore`, `shrinkArtworkBlob`; kept as it is if that isn't
+  smaller). One that came from the recording's own tags is then written
+  back into the recording, one at a time (`artworkRetag`). Native archives,
+  backups and received artwork are stored as they are. A whole album with
+  a 15.6 MB picture in every recording had made each start 2–4 s on a
+  Center's iPad (reports 2026-12-12-174340-07dcb1, 2026-12-13-004012-dd206d).
+  [2.9 · 2.9.057]
 - **A .zip:** each track is a slice of the .zip (`readZipEntriesFromFile`);
   on WebKit it gets bytes of its own before it's stored (below).
 
@@ -493,12 +507,15 @@ Settings → Library cleanup, in order:
   AAC: a reading a piece at a time, as in the desktop app, takes the rate
   from the header only, since the pieces are decoded at a fixed rate), and
   conversion attempts an old browser's
-  missing AAC encoder used up given back. Until 2.9.040 a background scan
+  missing AAC encoder used up given back; (9) artwork over 300 KB made
+  smaller as an import now makes it, saved under a new version (so a
+  shared library sends it) and written into its recording
+  (`shrinkLibraryArtwork`, 2.9.057). Until 2.9.040 a background scan
   did (8), 40 at a time, reading each file whole in the desktop app; kr37,
   10 Dec: the old tracks' fixes belong in Check library, "likely, there is
   nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
   or track numbers. The status names the stage, starting with which of
-  the 8 it is, "3 of 8 – " (2.9.042, kr37; `STAGES` counts them, so a new
+  the 9 it is, "3 of 9 – " (2.9.042, kr37; `STAGES` counts them, so a new
   check goes up the count), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;

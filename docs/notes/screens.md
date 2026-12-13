@@ -34,6 +34,8 @@ A change here can reach these; read the other file's part first.
   Library cleanup's lists are drawn here; an import's summary and
   questions wait their turn as dialogs (`showWhenFree`); the 10-minute
   revert waits for an import's looking-through and puts its review aside.
+  The rows' small pictures are drawn from the stored artwork, which an
+  import now keeps at most 1000 px (`getArtworkThumbUrl`, `artworkToStore`).
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
   (`PLACE_KEY`); Remove from list's wording.
@@ -558,11 +560,16 @@ A change here can reach these; read the other file's part first.
   only for the same playlist, else it starts at the top).
   [2.6-2.7 · 2.7.037, 2.7.038]
 - **Thumbnails without the blink:** a picture already loaded
-  (`artworkUrlCache`, `artworkUrlCached`) goes in at once
+  (`artworkThumbCache`, `artworkThumbCached`) goes in at once
   (`putArtworkThumb`); others load as their row nears the view
   (`fillArtworkThumb`). Browse's observer has the column as its root, so
   pictures start a screen ahead (`artworkThumbObservers`). The cache keeps
   300, the one used longest ago going first. [2.6-2.7 · 2.7.035]
+- **Rows show small pictures** (2.9.057): each picture is drawn once at
+  `ARTWORK_THUMB_PX` (160 px) and kept in memory (`getArtworkThumbUrl`; one
+  drawing per picture, however many tracks share it), so a list never
+  decodes full-size pictures. Edit and the lock screen still use the
+  stored picture (`getArtworkUrl`). [2.9 · 2.9.057; import-and-files.md]
 
 ### Translations
 
