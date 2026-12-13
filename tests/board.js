@@ -50,7 +50,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     ok(await quiet(), 'nothing on the list once the start has settled (' + JSON.stringify(await list()) + ')');
     let t = await timers();
     ok(!t.net && !t.stop && !t.clock, 'nobody waiting, nothing playing: no safety net, no 2 s timeout, no 4 s clock (' + JSON.stringify(t) + ')');
-    ok(JSON.stringify(await B(()=> window.__board.names())) === JSON.stringify(['noDialog', 'noRound', 'noReview', 'playing', 'nothingPlaying', 'freeOfPlaying', 'noHolds', 'sendingsTurn', 'safeToClose', 'noOperation', 'online']), 'the board\'s facts, as listed in its comment');
+    ok(JSON.stringify(await B(()=> window.__board.names())) === JSON.stringify(['noDialog', 'noRound', 'noReview', 'noChoose', 'playing', 'nothingPlaying', 'freeOfPlaying', 'noHolds', 'sendingsTurn', 'safeToClose', 'noOperation', 'online']), 'the board\'s facts, as listed in its comment');
     await B(()=>{ window.__board.say('noDialog'); window.__board.say('nothingPlaying'); window.__board.say('noRound'); }); await sleep(100);
     t = await timers();
     ok(!(await list()).length && !t.net && !t.stop, 'reports with nobody waiting start nothing');

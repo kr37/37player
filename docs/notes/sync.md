@@ -425,15 +425,18 @@ Comparing each with the base says who changed what.
   mostly for a new device's first sync. [2.8 · 2.8.019]
 - **Holds by name** (2.8.015): `sharedTransferHold` says why sending and
   receiving wait, before each file and each piece
-  (`sharedWaitForTransfers`): "playing", "review", then any hold set by
-  name (`sharedHoldSet`, `sharedHoldClear`, `sharedHoldNow`), each with a
+  (`sharedWaitForTransfers`): "playing", "review", "choose" (What's on
+  this device, from the moment its page opens, `chooseHolds`; kr37, 12
+  Dec 2026: a way to step in when a file gives trouble; 2.9.056), then
+  any hold set by name (`sharedHoldSet`, `sharedHoldClear`, `sharedHoldNow`), each with a
   time limit (one timeout, set with the hold), so a missed end can't stop
   the sync for good; it's logged when it starts and ends while files are
   moving, and when its limit runs out. Held, sending and receiving stop
   at that line and nothing of theirs runs: the notice board carries them
   on when the fact for the reason that holds comes true
   (`sharedWaitUntilFree`, `SHARED_HOLD_FACT`: `freeOfPlaying`,
-  `noReview`, `noHolds`; they looked again every 2 s before 2.9.055). "picker": a file picker is open (`pickFiles`, `pickerHeld`;
+  `noReview`, `noChoose`, `noHolds`; they looked again every 2 s before
+  2.9.055). "picker": a file picker is open (`pickFiles`, `pickerHeld`;
   import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
   2 Dec: "background processes of syncing should behave themselves"). The
   status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).

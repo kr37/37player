@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.055">
+<meta name="app-version" content="2.9.056">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5774,6 +5774,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "The audio for “{name}” hasn’t reached the shared library yet: {device} still has to send it. It will arrive here by itself.",
     "sharedBarPausedReview": "Shared library: paused while you review changes",
     "sharedPausedReview": "Paused while you review changes.",
+    "sharedBarPausedChoose": "Shared library: paused while What's on this device is open",
+    "sharedPausedChoose": "Paused while What's on this device is open.",
     "sharedBarPausedPicker": "Shared library: paused while you choose a file or folder",
     "sharedPausedPicker": "Paused while you choose a file or folder.",
     "sharedBarPausedFeedback": "Shared library: paused while your feedback is sent",
@@ -8055,6 +8057,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "El audio de «{name}» aún no ha llegado a la biblioteca compartida: {device} todavía tiene que enviarlo. Llegará aquí solo.",
     "sharedBarPausedReview": "Biblioteca compartida: en pausa mientras revisas los cambios",
     "sharedPausedReview": "En pausa mientras revisas los cambios.",
+    "sharedBarPausedChoose": "Biblioteca compartida: en pausa mientras «Qué hay en este dispositivo» está abierto",
+    "sharedPausedChoose": "En pausa mientras «Qué hay en este dispositivo» está abierto.",
     "sharedBarPausedPicker": "Biblioteca compartida: en pausa mientras eliges un archivo o una carpeta",
     "sharedPausedPicker": "En pausa mientras eliges un archivo o una carpeta.",
     "sharedBarPausedFeedback": "Biblioteca compartida: en pausa mientras se envían tus comentarios",
@@ -10335,6 +10339,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "L’audio de « {name} » n’est pas encore arrivé dans la bibliothèque partagée : {device} doit encore l’envoyer. Il arrivera ici tout seul.",
     "sharedBarPausedReview": "Bibliothèque partagée : en pause pendant l’examen des modifications",
     "sharedPausedReview": "En pause pendant l’examen des modifications.",
+    "sharedBarPausedChoose": "Bibliothèque partagée : en pause tant que « Ce qui est sur cet appareil » est ouvert",
+    "sharedPausedChoose": "En pause tant que « Ce qui est sur cet appareil » est ouvert.",
     "sharedBarPausedPicker": "Bibliothèque partagée : en pause pendant que vous choisissez un fichier ou un dossier",
     "sharedPausedPicker": "En pause pendant que vous choisissez un fichier ou un dossier.",
     "sharedBarPausedFeedback": "Bibliothèque partagée : en pause pendant l'envoi de votre commentaire",
@@ -12615,6 +12621,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "O áudio de “{name}” ainda não chegou à biblioteca partilhada: {device} ainda tem de o enviar. Chegará aqui sozinho.",
     "sharedBarPausedReview": "Biblioteca compartilhada: em pausa enquanto você revisa as mudanças",
     "sharedPausedReview": "Em pausa enquanto você revisa as mudanças.",
+    "sharedBarPausedChoose": "Biblioteca compartilhada: em pausa enquanto “O que há neste dispositivo” está aberto",
+    "sharedPausedChoose": "Em pausa enquanto “O que há neste dispositivo” está aberto.",
     "sharedBarPausedPicker": "Biblioteca compartilhada: em pausa enquanto você escolhe um arquivo ou uma pasta",
     "sharedPausedPicker": "Em pausa enquanto você escolhe um arquivo ou uma pasta.",
     "sharedBarPausedFeedback": "Biblioteca compartilhada: em pausa enquanto os seus comentários são enviados",
@@ -14895,6 +14903,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Der Ton von „{name}“ ist noch nicht in der gemeinsamen Bibliothek: {device} muss ihn noch senden. Er kommt von selbst hier an.",
     "sharedBarPausedReview": "Gemeinsame Bibliothek: pausiert, während Sie Änderungen prüfen",
     "sharedPausedReview": "Pausiert, während Sie Änderungen prüfen.",
+    "sharedBarPausedChoose": "Gemeinsame Bibliothek: pausiert, solange „Was auf diesem Gerät ist“ geöffnet ist",
+    "sharedPausedChoose": "Pausiert, solange „Was auf diesem Gerät ist“ geöffnet ist.",
     "sharedBarPausedPicker": "Gemeinsame Bibliothek: pausiert, während Sie eine Datei oder einen Ordner auswählen",
     "sharedPausedPicker": "Pausiert, während Sie eine Datei oder einen Ordner auswählen.",
     "sharedBarPausedFeedback": "Gemeinsame Bibliothek: pausiert, während Ihr Feedback gesendet wird",
@@ -17175,6 +17185,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "“{name}”的音频尚未到达共享曲库：{device} 还需要发送它。它会自动到达这里。",
     "sharedBarPausedReview": "共享资料库：审阅更改期间暂停",
     "sharedPausedReview": "审阅更改期间暂停。",
+    "sharedBarPausedChoose": "共享资料库：“此设备上的内容”打开期间暂停",
+    "sharedPausedChoose": "“此设备上的内容”打开期间暂停。",
     "sharedBarPausedPicker": "共享资料库：选择文件或文件夹期间暂停",
     "sharedPausedPicker": "选择文件或文件夹期间暂停。",
     "sharedBarPausedFeedback": "共享资料库：发送反馈期间暂停",
@@ -19455,6 +19467,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Âm thanh của “{name}” chưa đến thư viện chung: {device} vẫn cần gửi nó. Nó sẽ tự đến đây.",
     "sharedBarPausedReview": "Thư viện dùng chung: tạm dừng khi bạn xem lại thay đổi",
     "sharedPausedReview": "Tạm dừng khi bạn xem lại thay đổi.",
+    "sharedBarPausedChoose": "Thư viện dùng chung: tạm dừng khi “Trên thiết bị này có gì” đang mở",
+    "sharedPausedChoose": "Tạm dừng khi “Trên thiết bị này có gì” đang mở.",
     "sharedBarPausedPicker": "Thư viện dùng chung: tạm dừng khi bạn chọn tệp hoặc thư mục",
     "sharedPausedPicker": "Tạm dừng khi bạn chọn tệp hoặc thư mục.",
     "sharedBarPausedFeedback": "Thư viện dùng chung: tạm dừng khi đang gửi góp ý của bạn",
@@ -21735,6 +21749,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "Ο ήχος του «{name}» δεν έχει φτάσει ακόμη στην κοινόχρηστη βιβλιοθήκη: η συσκευή {device} πρέπει ακόμη να τον στείλει. Θα φτάσει εδώ μόνος του.",
     "sharedBarPausedReview": "Κοινή βιβλιοθήκη: σε παύση όσο ελέγχετε τις αλλαγές",
     "sharedPausedReview": "Σε παύση όσο ελέγχετε τις αλλαγές.",
+    "sharedBarPausedChoose": "Κοινή βιβλιοθήκη: σε παύση όσο είναι ανοιχτό το «Τι υπάρχει σε αυτή τη συσκευή»",
+    "sharedPausedChoose": "Σε παύση όσο είναι ανοιχτό το «Τι υπάρχει σε αυτή τη συσκευή».",
     "sharedBarPausedPicker": "Κοινή βιβλιοθήκη: σε παύση όσο επιλέγετε αρχείο ή φάκελο",
     "sharedPausedPicker": "Σε παύση όσο επιλέγετε αρχείο ή φάκελο.",
     "sharedBarPausedFeedback": "Κοινή βιβλιοθήκη: σε παύση όσο στέλνονται τα σχόλιά σας",
@@ -24015,6 +24031,8 @@ const STRINGS = {
     "sharedAudioWaitingFromBody": "L’audio di «{name}» non è ancora arrivato nella libreria condivisa: {device} deve ancora inviarlo. Arriverà qui da solo.",
     "sharedBarPausedReview": "Libreria condivisa: in pausa mentre esamini le modifiche",
     "sharedPausedReview": "In pausa mentre esamini le modifiche.",
+    "sharedBarPausedChoose": "Libreria condivisa: in pausa mentre «Cosa c'è su questo dispositivo» è aperto",
+    "sharedPausedChoose": "In pausa mentre «Cosa c'è su questo dispositivo» è aperto.",
     "sharedBarPausedPicker": "Libreria condivisa: in pausa mentre scegli un file o una cartella",
     "sharedPausedPicker": "In pausa mentre scegli un file o una cartella.",
     "sharedBarPausedFeedback": "Libreria condivisa: in pausa mentre il tuo commento viene inviato",
@@ -33195,8 +33213,9 @@ async function converterConvert(blob, sourceName, onFraction, target){
      noDialog        dialogClosed: closeModal, and an import's review put
                      aside (setImportReviewAside)
      noRound         the end of runSharedSync
-     noReview        closeSharedReview (Review changes; What's on this device
-                     closes through it too, but holds nothing)
+     noReview        closeSharedReview (Review changes)
+     noChoose        closeSharedReview too: What's on this device closes
+                     through it, and holds sending and receiving while open
      playing         playingLook, when something starts in any window
      nothingPlaying  playingLook, 2 s after the last player in any window
                      stopped (BOARD_STOPPED_MS: the gap between two tracks
@@ -33231,6 +33250,7 @@ const boardFacts = {
   noDialog:       ()=> !backdrop.classList.contains("show"),
   noRound:        ()=> !sharedSyncRunning,
   noReview:       ()=> !sharedReviewState,
+  noChoose:       ()=> !chooseHolds(),
   playing:        ()=> playingAnywhere(),
   nothingPlaying: ()=> !playingLately(),
   freeOfPlaying:  ()=> !convertShouldWait(),
@@ -39000,8 +39020,10 @@ function playingCheck(by){
 function playerSaysPlaying(el){
   if(!el || el._p37says) return;
   el._p37says = true;
-  // (a moment later: the element's own state has settled by then)
-  ["play", "pause", "ended", "error", "emptied"].forEach(ev=> el.addEventListener(ev, ()=> setTimeout(sayPlaying, 0)));
+  // (a moment later: the element's own state has settled by then; the time
+  // is noted at once, so the 2 s after a stop count from the stop itself
+  // for anything that asks in between)
+  ["play", "pause", "ended", "error", "emptied"].forEach(ev=> el.addEventListener(ev, ()=>{ if(playingSaid) playingLastAt = Date.now(); setTimeout(sayPlaying, 0); }));
 }
 if("BroadcastChannel" in window){
   playingChannel = new BroadcastChannel("37player-playing");
@@ -54494,6 +54516,10 @@ function sharedTransferHold(){
   if(convertShouldWait()) return "playing";
   // Review changes: its own check and save get the connection to themselves.
   if(typeof sharedReviewState !== "undefined" && sharedReviewState) return "review";
+  // What's on this device, from the moment its page opens (2.9.056; kr37, 12
+  // Dec 2026: a way to step in if a file going up or down gives trouble: open
+  // it, and nothing more moves until it's closed).
+  if(chooseHolds()) return "choose";
   // The rest, by name (sharedHoldSet).
   return sharedHoldNow();
 }
@@ -54511,6 +54537,7 @@ const sharedHolds = new Map(); // name → {until, why}
 const SHARED_HOLD_WORDS = {
   playing: {bar: "sharedBarPaused", settings: "sharedPausedPlaying"},
   review: {bar: "sharedBarPausedReview", settings: "sharedPausedReview"},
+  choose: {bar: "sharedBarPausedChoose", settings: "sharedPausedChoose"},
   picker: {bar: "sharedBarPausedPicker", settings: "sharedPausedPicker"},
   pressed: {bar: "sharedBarPausedChosen", settings: "sharedPausedChosen"},
   feedback: {bar: "sharedBarPausedFeedback", settings: "sharedPausedFeedback"},
@@ -54548,7 +54575,7 @@ function sharedHoldNow(){
    Nothing of theirs runs meanwhile. Each reason is a fact on the board: the
    wait is for the one that holds right now, and when it ends the next
    reason, if there is one, is shown and waited for in its turn. */
-const SHARED_HOLD_FACT = {playing: "freeOfPlaying", review: "noReview"}; // any other: a hold by name
+const SHARED_HOLD_FACT = {playing: "freeOfPlaying", review: "noReview", choose: "noChoose"}; // any other: a hold by name
 async function sharedWaitUntilFree(holdFn){
   let hold = holdFn();
   if(!hold) return;
@@ -57790,6 +57817,7 @@ function closeSharedReview(){
   sharedReviewState = null;
   scheduleSharedSync(1500);
   boardSay("noReview"); // the notice board: a round put off, sending and receiving held (2.9.055)
+  boardSay("noChoose"); // (What's on this device closes here too)
 }
 // Words for one side of a row, compared with what both last agreed on.
 function rvDescribe(row, side){
@@ -58084,6 +58112,10 @@ async function applySharedReview(){
 // choose" first, after asking.
 let chooseState = null;
 function chooseOpen(){ return !!(document.getElementById("reviewPage") && chooseState); }
+// Its page is up (still "Checking…" or filled): sending and receiving wait
+// (sharedTransferHold). Read from the page itself, so however it closes,
+// the hold ends with it.
+function chooseHolds(){ const el = document.getElementById("reviewPage"); return !!(el && el.classList.contains("choose-page")); }
 async function openSharedChoose(){
   const cfg = sharedConfig();
   if(!cfg || sharedReviewOpen()) return;

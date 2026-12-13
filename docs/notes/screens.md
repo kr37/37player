@@ -536,7 +536,8 @@ A change here can reach these; read the other file's part first.
   (`boardFacts`) is read from the real state each time, and
   `boardSay(name)`, at the one place where it changes, makes the board
   read the facts of those waiting on it and call the ones whose facts are
-  all true. The facts: `noDialog`, `noRound`, `noReview`, `playing`,
+  all true. The facts: `noDialog`, `noRound`, `noReview`, `noChoose`,
+  `playing`,
   `nothingPlaying` (2 s after the last player in any window stopped, so
   the gap between two tracks isn't a stop), `freeOfPlaying` (nothing
   playing, or "During playback" lets work run), `noHolds`, `sendingsTurn`,

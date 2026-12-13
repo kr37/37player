@@ -3,6 +3,9 @@
 // way, up to 10 s, before anything was shown).
 // - with a round under way, each page is there at once, saying Checking…,
 //   and fills once the round has ended;
+// - What's on this device holds sending and receiving from the moment it
+//   opens, Review changes once it has loaded; closed (by Escape too), the
+//   hold is gone and the notice board carries a waiting file on (2.9.056);
 // - closed while it waits: nothing more happens.
 //   node rvopen.js <code>
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -33,13 +36,23 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
     await sleep(150);
     const at = await shown();
     ok(/Checking/.test(at), what + ': shown at once with a round under way, saying Checking… (' + at + ', ' + (Date.now() - t0) + ' ms)');
+    // What's on this device holds sending and receiving from the moment it opens (2.9.056).
+    if(open === 'choose') ok(await p.evaluate(()=> window.__hold()) === 'choose', what + ': sending and receiving are held from the moment it opens, still Checking…');
     await sleep(1000);
     ok(!await p.evaluate((s)=> window.__rvwait[s](), state), what + ': still waiting for the round');
     await p.evaluate(()=> window.__rvwait.running(false));
     let filled = false;
     for(let i = 0; i < 40 && !filled; i++){ await sleep(200); filled = await p.evaluate((s)=> window.__rvwait[s](), state); }
     ok(filled && !/^Checking/.test(await shown()), what + ': filled once the round ended (' + (await shown()) + ')');
-    await p.evaluate(()=> window.__rvwait.close()); await sleep(300);
+    const held = await p.evaluate(()=> window.__hold());
+    ok(held === (open === 'choose' ? 'choose' : 'review'), what + ': sending and receiving held while it\'s open (' + held + ')');
+    const w = await p.evaluate((f)=> window.__board.until(f, 'a file waiting to go'), open === 'choose' ? 'noChoose' : 'noReview');
+    await sleep(300);
+    ok((await p.evaluate((i)=> window.__board.rec(i), w)).called === 0, what + ': a file that waits isn\'t carried on while it\'s open');
+    // Closed as the Escape key closes it (closeSharedReview, not the page's own Close).
+    await p.evaluate((o)=>{ if(o === 'choose') document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'})); else window.__rvwait.close(); }, open); await sleep(300);
+    ok(await p.evaluate(()=> window.__hold()) === null && !(await shown()), what + ': closed, the hold is gone');
+    ok((await p.evaluate((i)=> window.__board.rec(i), w)).called === 1, what + ': and the notice board carries the file on');
   }
   // Closed while waiting: nothing more.
   await p.evaluate(()=> window.__rvwait.running(true));

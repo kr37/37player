@@ -30,10 +30,11 @@ when it finishes, and brings the rest up to date.
   1), and #63, 2.9.043–2.9.045, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #66, `dev` → `main`: 2.9.055 ("Cleanup 9t": the timing
+- **Open:** #66, `dev` → `main`: 2.9.055–2.9.056 ("Cleanup 9t": the timing
   audit's fix 13, home 3, the notice board: what waits for a dialog, a
   sync round or playing registers its second part and nothing of it runs
-  meanwhile; the last of the audit's fifteen fixes), 12 Dec.
+  meanwhile; the last of the audit's fifteen fixes; What's on this
+  device holds sending and receiving), 12 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -61,14 +62,13 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.055, test.37player.com; the notice board): with a shared
-  library, play on Playing while files are still coming on a phone or
-  tablet (they pause, and go on about 2 s after Pause); open Review
-  changes meanwhile (they wait, then carry on when it closes); "Keep
-  syncing with the screen off" on the iPad and the Pixel (lock the screen
-  with files coming; pause a track with the screen locked); a conversion
-  waiting for playing, and Stop while it waits; then Settings → About →
-  Background log for "the notice board wasn't told".
+- To try (2.9.056, test.37player.com; the notice board), on a phone or
+  tablet with files coming: Play pauses them, and they go on about 2 s
+  after Pause; Review changes or What's on this device open holds them
+  (the status bar says why) until it closes; "Keep syncing with the
+  screen off" with the screen locked; a conversion waiting for playing,
+  and Stop while it waits; then the background log for "the notice
+  board wasn't told".
 - To try (2.9.052, test.37player.com and the d app's page; one background
   log per device): Settings → About has **Background log** at the bottom,
   on every device, with a shared library or not; Settings → Shared library
