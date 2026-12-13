@@ -60,15 +60,20 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-1a. On Playing, make the playlists column A hideable. Give it a handle similar to the handle for the toolbar, but that says Playlists (in all languages). Still allow the column to be stretchable.
-1b. In the toolbar, add a button (auto-hide). When auto-hide is selected, then, when there's been no touch to the screen for 60 seconds, automatically close the toolbar and playlists column.
-
-2. Leaving a shared library cleans up after itself (tracks that never
-  arrived; playlists left empty). 2.4.002 did part.
-  [desktop/PLAN-library-backups-sync.md, section 6, item 6]
-
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.059, test.37player.com and the d app's page): on Playing,
+  the tab on the playlists column's right edge hides and shows it; the
+  column still stretches by its line, and comes back at its width. In the
+  toolbar, Auto-hide: a minute with nothing touched folds the toolbar and
+  the column (playing carries on); a touch anywhere starts the minute
+  again. On a phone the ☰ drawer is as before (no tab), and Auto-hide
+  closes it. Does the tab's look and place suit? [2.9 · 2.9.059]
+- To try (2.9.060): nothing should look different. In a shared library, a
+  track deleted on one device is no longer kept by another just because
+  that one had measured its loudness or length meanwhile; a device that
+  leaves with tracks it never sent, the others stop waiting for them.
+  [2.9 · 2.9.060]
 - To try (2.9.052, test.37player.com and the d app's page; one background
   log per device):  On the MacBook, with a personal library and a
   Drive library: Send feedback from another device in the Drive library,
@@ -140,19 +145,12 @@ Agreed work. kr37 orders and numbers these.
 
 - **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
   9r": "one of these days we'll need to investigate them"). The full run
-  of 11 Dec on 2.9.054: 221 of 228 pass. Each of these fails the same way
-  on 2.9.051, before that day's changes:
-  - brake.js: 13 checks (the brake's question never comes; "held" counts
-    19 tracks, not 25).
-  - leaveunsent.js: "B no longer lists Z or waits for it; X stays" (B
-    still lists Z).
-  - missdel.js: "Delete everywhere (C): it leaves Laptop too, and C still
-    holds everything".
+  of 11 Dec on 2.9.054: 221 of 228 pass. brake.js, leaveunsent.js and
+  missdel.js had one cause, fixed in 2.9.060 (a track deleted elsewhere
+  kept for details a device filled in). Still:
   - clocklead.js: no result (the clock is never held, so it fails reading
     the samples, line 38), since 6 Dec at least; likely the session's
     audio timing. [2.9 · 2.9.002]
-  - bkmanual.js passes but ends with "all passed", not "ALL OK", so
-    run-all.sh reports "no result".
   - Not in that run's failures, but seen before: relink.js fails about 1
     run in 3 (Dedication's recording not found after it's brought back;
     2.9.037 too, 10 Dec, [2.9 · 2.9.038]); welcome.js's 3 daily-prompt

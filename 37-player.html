@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.059">
+<meta name="app-version" content="2.9.060">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52383,6 +52383,19 @@ function syncMeaningTrack(t){
   Object.keys(t).forEach(k=>{ if(k !== "id" && !SYNC_MEANING_TRACK_SKIP.includes(k)) c[k] = t[k]; });
   return c;
 }
+// The same for a track as named fields (syncTrackFields: the recording's
+// details grouped under "#audio"): what's left once the details 37 Player
+// works out by itself are taken out.
+function syncTrackFieldsMeaning(f){
+  if(!f) return f;
+  const c = {};
+  Object.keys(f).forEach(k=>{
+    if(SYNC_MEANING_TRACK_SKIP.includes(k)) return;
+    if(k === "#audio"){ const a = {}; Object.keys(f[k] || {}).forEach(ak=>{ if(!SYNC_MEANING_TRACK_SKIP.includes(ak)) a[ak] = f[k][ak]; }); c[k] = a; }
+    else c[k] = f[k];
+  });
+  return c;
+}
 function syncMeaningNode(r){
   if(!r) return r;
   const c = {};
@@ -52504,7 +52517,14 @@ function syncMerge(base, local, remote, opts){
   // ---- tracks
   const tmap = doc=> new Map((doc.tracks || []).map(t=> [t.id, syncTrackFields(t)]));
   const bt = tmap(base), lt = tmap(local), rt = tmap(remote);
-  const mergedTracks = syncMergeMaps(bt, lt, rt, (id, b, l, r)=> syncMergeFields(b, l, r, (k, lv, rv)=> rv));
+  // A track deleted on one side comes back only if a person changed it on
+  // the other (syncTrackFieldsMeaning). Details a device fills in by itself
+  // (loudness, a length, the recording's sender) aren't an edit: a device
+  // that had tried to measure a track it was still waiting for brought it
+  // back after the device that never sent it had left (leaveunsent.js;
+  // kr37's rule of 15 Nov 2026, 2.5.020, "only what a person changes
+  // counts", and TODO Next 2, 13 Dec 2026).
+  const mergedTracks = syncMergeMaps(bt, lt, rt, (id, b, l, r)=> syncMergeFields(b, l, r, (k, lv, rv)=> rv), (x, y)=> syncEq(syncTrackFieldsMeaning(x), syncTrackFieldsMeaning(y)));
   // ---- folders and playlists
   const bn = syncFlattenTree(base.tree), ln = syncFlattenTree(local.tree), rn = syncFlattenTree(remote.tree);
   const copies = [];

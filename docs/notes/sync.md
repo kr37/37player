@@ -588,7 +588,10 @@ token.php's status. Send feedback and restore.php keep their own limits.
   (`sharedLeaveCleanup`, `sharedTracksNotHere`), and the playlists that
   used them asked about: left empty, Remove them / Keep them, empty; some
   missing, Remove the missing tracks / Remove these playlists. Closing a
-  question takes its default. [2.0-2.4 · 2.2.027, 13 Nov]
+  question takes its default. The other devices let the withdrawn tracks
+  go at their next round, unless a person there changed one; details they
+  filled in by themselves don't keep it (`syncMerge`, 2.9.060).
+  [2.0-2.4 · 2.2.027, 13 Nov; 2.9 · 2.9.060]
 - **Restoring a whole backup** on a joined device would bring back, for
   everyone, what was deleted since it was made, so it offers **Get the
   current shared library** (`rejoinSharedLibraryFresh`), or leaves first.
@@ -792,7 +795,10 @@ track paused part-way stays on the lock screen ("Paused · Receiving 2 of
   1.4.190]
 - **Only what a person changes counts** (15 Nov 2026): a device filling in
   loudness, lengths and senders had made hundreds of tracks read as
-  changed. [2.5 · 2.5.020]
+  changed. The merge goes by it too: a track deleted on one side comes
+  back only if a person changed it on the other (`syncTrackFieldsMeaning`);
+  a device that had only tried to measure a track still on its way brought
+  it back after its sender left. [2.5 · 2.5.020; 2.9 · 2.9.060]
 - **A sync with nothing new downloads nothing** (kr37, 18 Nov 2026): it
   was 361 KB for his 2,800 tracks every 3 minutes, about 170 MB a day for a
   device left open. Sending only the changes was judged not worth its cost
@@ -935,7 +941,8 @@ served and a new library, `new-library.sh`).
   rejoin, copied, carry.
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
-- Leaving: leave, leaveunsent.
+- Leaving: leave, leaveunsent; engine/filled-test (a track deleted
+  elsewhere isn't kept for its filled-in details).
 - Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
