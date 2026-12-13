@@ -11,7 +11,9 @@
 // - an MP3 with a small picture keeps it byte for byte;
 // - the rows' pictures are drawn small (a 160 px picture, not the stored one);
 // - Check library makes a big stored picture smaller, as a new revision, puts
-//   it into the recording, and its summary says so.
+//   it into the recording, and its summary says so;
+// - Library → Table: artwork removed in Edit, the row's Bit rate follows
+//   once the recording is rewritten (kr37, 12 Dec 2026: it stayed as it was).
 //   node artshrink.js     (needs only the page server and ffmpeg)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), {execFileSync} = require('child_process');
@@ -78,6 +80,18 @@ const bigPng = fs.statSync(f('big.png')).size, smallJpg = fs.statSync(f('small.j
   let rec2 = null;
   for(let k = 0; k < 40; k++){ rec2 = await p.evaluate(async(id)=>{ const r = await window.__idbGet('audio', id); const tags = await window.__sil.tags(r.blob); return {pic: tags && tags.artwork ? tags.artwork.bytes.length : 0}; }, small.id); if(rec2.pic === after.size) break; await sleep(500); }
   ok(rec2 && rec2.pic === after.size, 'its recording gets the smaller picture too');
+  // The Table follows a rewrite made after the dialog closed.
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close], .modal .btn.primary').forEach(x=> x.click())); await sleep(300);
+  await clickText(p, 'button', '^Table$'); await sleep(800);
+  await p.click('#libColumnsBtn'); await sleep(300); // Bit rate starts hidden
+  await p.evaluate(()=> document.querySelector('#libColsList input[data-key="kbps"]').click());
+  await p.evaluate(()=> document.querySelector('.modal [data-close]').click()); await sleep(400);
+  const kbps = ()=> p.evaluate((id)=>{ const c = document.querySelector('tr.lt-row[data-id="' + id + '"] td.c-kbps'); const m = c && c.textContent.match(/(\d+) kbps/); return m ? +m[1] : null; }, big.id);
+  const k0 = await kbps();
+  await p.evaluate((id)=> window.__editTrack(id), big.id); await sleep(800);
+  await p.evaluate(()=>{ document.getElementById('editArtworkRemove').click(); document.getElementById('editSaveGo').click(); });
+  let k1 = k0; for(let k = 0; k < 30 && k1 === k0; k++){ await sleep(300); k1 = await kbps(); }
+  ok(k0 && k1 && k1 < k0 * 0.5, 'Table: artwork removed, the row\'s bit rate follows the rewritten file (' + k0 + ' → ' + k1 + ' kbps)');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error('ERR', e); process.exit(1); });

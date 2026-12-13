@@ -209,7 +209,8 @@ A change here can reach these; read the other file's part first.
   `blobWithCurrentTags` → `writeTagsForKind`), for the kinds with a writer
   (`TAG_WRITABLE_KINDS`: MP3, M4A, FLAC, Ogg, WAV, AIFF, WebM). The sound
   is never decoded or re-encoded: each writer builds the new file from the
-  new details and slices of the old one. The format is found from the
+  new details and slices of the old one. The Library is redrawn after, for
+  its Size and Bit rate (2.9.058). The format is found from the
   first 40 bytes, so a file with no writer is never read.
   - **In the desktop app,** an MP3, M4A, FLAC, WAV or AIFF read where it
     lies stays there: the result is a `JoinedBlob` (`joinedFile`) and the

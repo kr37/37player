@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.057">
+<meta name="app-version" content="2.9.058">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -32211,6 +32211,10 @@ async function rewriteFileTagsIfPossible(libraryId){
     track.fileTags = snapshot;
     track.fileSize = newBlob.size; // new tags usually change the size
     await saveState();
+    // The Library's Size and Bit rate go by it, and this comes after the
+    // dialog's own redraw (kr37, 12 Dec 2026: artwork removed on a Center's
+    // iPad, the Table's bit rate unchanged).
+    redrawSoon("library");
     // The track still current but ended (written after its end): Play again
     // reads the new file, not the old address or its turned-up copy.
     const inPlayer = currentItemId ? (findItemContext(currentItemId)||{}).item?.refId : null;
