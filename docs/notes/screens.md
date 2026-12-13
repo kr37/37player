@@ -67,6 +67,13 @@ A change here can reach these; read the other file's part first.
   history-and-undo.md (`undoHourly`), libraries.md (`filesTidyAgain`),
   sync.md and testing.md (`sharedSendLogs`, `bgStillRunning`) and
   backups.md (`updateBackupIndicator`'s hourly look) (2.9.051).
+- **The notice board** (`boardWhen`, below, "Redraws") calls the second
+  parts of sync.md (a round put off, sending and receiving, sending's
+  turn, Review and History waiting for a round), import-and-files.md
+  (conversions, the scans, the converter, what this device can play) and
+  desktop-app.md (the restart offer, the newer app); playback.md reports
+  playing to it (`sayPlaying`, `playingLook`). A new fact needs its
+  report at every place where it changes (2.9.055).
 - **Every string** goes into all nine languages (below, Translations).
 
 ## How it works now
@@ -386,7 +393,14 @@ A change here can reach these; read the other file's part first.
   dialog is open and none has opened for 600 ms, one at a time, in order;
   meanwhile the status bar says "…: waiting until the open dialog is
   closed". A task's own dialog isn't in the way, and work finishing closes
-  only its own dialog (`closeOwnModal`). Not a stack. [2.0-2.4 · 2.2.028]
+  only its own dialog (`closeOwnModal`). Not a stack. The queue
+  (`pumpModalQueue`) has no clock: with a dialog in the way it waits on the
+  notice board for `noDialog`, which `dialogClosed` reports from
+  `closeModal` and from an import's review put aside
+  (`setImportReviewAside`); the 600 ms are one timeout, counted from the
+  last closing. The brake, "went back", files opened over a dialog and
+  the "ordinary files" notice take their turn in it too.
+  [2.0-2.4 · 2.2.028; 2.9 · 2.9.055]
 - **The start's questions take turns in it** (`startQuestions`, 2.9.046):
   a restore or rejoin that didn't finish, the browser's copy of a library
   now in a folder (`offerRemoveBrowserCopy`), the Install guide carried on
@@ -512,6 +526,31 @@ A change here can reach these; read the other file's part first.
   in it, on purpose: the keeper's note (`noteBackupKept`, set off by a
   backup written), the spare copy after a save, the glow's end.
   [2.9 · 2.9.051]
+- **Whatever has to wait, waits on the notice board** ("when it's free",
+  the audit's fix 13, home 3; kr37's design, 12 Dec 2026: no waiting and
+  checking, "two functions for things that presently wait"). The first
+  part ends with `boardWhen(facts, secondPart, what)`; nothing of it runs
+  until the board calls the second part. In the middle of a long job the
+  same is one function that stops at `await boardUntil(facts, what,
+  limit)`. The board keeps only the list of who waits. A fact
+  (`boardFacts`) is read from the real state each time, and
+  `boardSay(name)`, at the one place where it changes, makes the board
+  read the facts of those waiting on it and call the ones whose facts are
+  all true. The facts: `noDialog`, `noRound`, `noReview`, `playing`,
+  `nothingPlaying` (2 s after the last player in any window stopped, so
+  the gap between two tracks isn't a stop), `freeOfPlaying` (nothing
+  playing, or "During playback" lets work run), `noHolds`, `sendingsTurn`,
+  `safeToClose` (nothing playing, sent, copied or waiting to be saved),
+  `noOperation`, `online`; where each is reported is listed in the
+  board's comment in the code. With nobody waiting the board does
+  nothing and has no timer. **The safety net** (`boardLook`, 30 s, only
+  while something waits) reads everyone's facts: one found free was never
+  told, is called, and the background log says "the notice board wasn't
+  told: …", which is a missing report to fix. kr37, 12 Dec: 30 s for now;
+  if the log stays clean, less often, then perhaps no net. Time limits
+  (a hold's, sending's hour, 10 s for a round) are single timeouts that
+  report their fact. Screen-off syncing's start is not on it (sync.md).
+  [2.9 · 2.9.055]
 - **A redraw keeps the list's place:** `listAnchor` notes the first row in
   view and its offset, `listAnchorRestore` puts the same row back in the
   same place, in Browse, Playing and the overlay (`overlaySavePlace`;
@@ -685,7 +724,9 @@ Run the ones for what you changed (tests/README.md).
   waveform while hidden), previewwait (Edit Playlists' preview's wait),
   startjobs (the start's list), housekeeping (its table: due and not
   before, heavy lines held while playing or pressed, errors by name, the
-  logs' time kept through a reload);
+  logs' time kept through a reload), board (the notice board: each report
+  calls its waiters, the 2 s after playing, the net and its log line,
+  nothing running with nobody waiting);
   browsefill and
   redrawgate also run in WebKit and Firefox through the engines workflow.
 - One name space: names.

@@ -374,6 +374,14 @@ locks, backups and files in the background log.
 - **Housekeeping** (`housekeeping`, 2.9.051): a line that failed, by
   name ("housekeeping: … failed: …"); one still going past its wait, and
   when it ended. [screens.md, "Redraws"]
+- **The notice board** (`boardLook`, 2.9.055): "the notice board wasn't
+  told: <facts> (<who> waited for it)" when its 30 s safety net finds
+  someone free who was never called, and "… wasn't told: playing started
+  / stopped (… found it)" when a look is the first to see it; counted on
+  one line (`bgLogCounted`). Each is a report missing in the code, to be
+  found and fixed; kr37 (12 Dec 2026) will make the net rarer, then
+  perhaps drop it, if the log stays clean. A second part that throws:
+  "the notice board: <who> failed (…)". [screens.md, "Redraws"]
 - **A save that runs long** (`saveSlowCheck`): at 30 s, what the running
   save is doing (`saveStep`) and, in the desktop app, the oldest call to
   the shell not yet answered (`desktopCallsUnderWay`); the top bar shows

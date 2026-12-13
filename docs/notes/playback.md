@@ -13,7 +13,19 @@ A change here can reach these; read the other file's part first.
 
 - **Sync** (sync.md): sending and receiving wait while anything plays
   (`sharedTransferHold`, `sharedWaitWhilePlaying`), by the same switch as
-  converting and waveforms. A track pressed while its audio is still in
+  converting and waveforms.
+- **The notice board** (screens.md, "Redraws"): whatever waits for
+  playing to stop is called by it, and this file's code is what tells it.
+  "Playing" has one meaning there (2.9.055; kr37, 12 Dec 2026): any of
+  the four players (Playing's, Library's, Edit Playlists', the
+  Splitter's: `playingHere`), a silence, the wait between two items off
+  screen (`playBridge`), in any window (`playingAnywhere`), and the 2 s
+  after (`playingLately`). `sayPlaying` must be called wherever that
+  changes: each player's events (`playerSaysPlaying`), a silence
+  starting, pausing and ending, the bridge. A change it isn't told of is
+  found by its 4 s clock (which runs only while this window plays) or the
+  board's net, and logged ("the notice board wasn't told: playing …").
+  "still playing" has its minute only while Playing's player plays. A track pressed while its audio is still in
   the shared library is fetched first (one put back at a start, only when
   Play is pressed). "Keep syncing with the screen off"
   lives by the same phone rules about a page that makes no sound.

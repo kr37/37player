@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.054">
+<meta name="app-version" content="2.9.055">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2144,8 +2144,8 @@ const LIBRARY_LIST_KEY = "37player.libraries";
    These localStorage values are the ones a person would miss on a device:
    the list of libraries and where each is, the device's settings, the
    Library table's columns, the playback and background logs (shells up
-   to 2.9.2 don't know the background log's name and refuse it, which is
-   handled below: TODO.md). The shell hands its copy over
+   to 2.9.2 don't know the background log's name and leave it out of
+   device.json; shell 2.9.3 keeps it). The shell hands its copy over
    before this script runs (window.__p37Device); a value missing here, a
    wiped webview, is put back from it at once, before anything reads it.
    Every change to one of them is sent to the shell (a second later). */
@@ -4532,18 +4532,30 @@ function desktopIpcSwitched(cmd){
   desktopIpcSwitch = {at: Date.now(), cmd, askedAt: 0};
   let v = "?"; try{ v = (desktopShell && desktopShell.version) || "?"; }catch(err){}
   playLog("the app's messages now go by Tauri's slower route (noticed on " + cmd + ")" + (desktopIpcCanSave() ? ": saves go on, more slowly, until the window restarts" : ": this app (" + v + ") can't save that way, so saves fail until the window restarts"));
-  setInterval(desktopIpcOfferRestart, 5000);
+  desktopIpcOfferSoon();
+}
+// The offer to restart, in two parts (2.9.055, the notice board; a 5 s clock
+// ran from the moment the slower route was noticed until then). The first
+// asks the board to call the second once a restart would stop nothing
+// (nothing playing, no file being sent, no copy, no save waiting); the
+// second takes its turn among the dialogs and asks. "Not now": the first
+// part again in 10 minutes, one timeout.
+function desktopIpcOfferSoon(){
+  if(!desktopIpcSwitch || desktopIpcAsking) return;
+  boardWhen("safeToClose", desktopIpcOfferRestart, "the offer to restart the window");
 }
 async function desktopIpcOfferRestart(){
   const s = desktopIpcSwitch;
-  if(!s || desktopIpcAsking || Date.now() - s.askedAt < DESKTOP_IPC_ASK_AGAIN_MS) return;
-  if(closingWouldStop().length || backdrop.classList.contains("show")) return;
-  desktopIpcAsking = true; s.askedAt = Date.now();
+  if(!s || desktopIpcAsking) return;
+  desktopIpcAsking = true;
+  await myModalTurn("");
+  if(!boardTrue(["safeToClose"])){ desktopIpcAsking = false; desktopIpcOfferSoon(); return; } // something started while it waited its turn
+  s.askedAt = Date.now();
   const c = await askChoice(t("ipcSwitchTitle"), `<p>${escapeHtmlText(t("ipcSwitchBody"))}</p>` + (desktopIpcCanSave() ? "" : `<p>${escapeHtmlText(t("ipcSwitchBodyOld"))}</p>`),
     [{label: t("ipcSwitchRestart"), value: "go", kind: "primary"}, {label: t("notNowBtn"), value: null}]);
   desktopIpcAsking = false;
-  if(c !== "go"){ playLog("the window's restart was put off (asked again in 10 minutes, when nothing is playing)"); return; }
-  if(closingWouldStop().length){ s.askedAt = Date.now() - DESKTOP_IPC_ASK_AGAIN_MS + 60000; return; } // something started meanwhile: asked again in a minute
+  if(c !== "go"){ playLog("the window's restart was put off (asked again in 10 minutes, when nothing is playing)"); setTimeout(desktopIpcOfferSoon, DESKTOP_IPC_ASK_AGAIN_MS); return; }
+  if(closingWouldStop().length){ setTimeout(desktopIpcOfferSoon, 60000); return; } // something started meanwhile: asked again in a minute
   playLog("the window restarts, to leave Tauri's slower route");
   await Promise.race([saveState().catch(()=>{}), new Promise(r=> setTimeout(r, 10000))]);
   location.reload();
@@ -26190,7 +26202,7 @@ function saveSlowCheck(){
   const age = saveAsked.length ? awakeNow() - saveAskedAwake[0] : 0;
   const level = age >= SAVE_VERY_SLOW_MS ? 2 : age >= SAVE_SLOW_MS ? 1 : 0;
   if(!level){
-    if(saveSlow){ bgLog("saving caught up, " + Math.round((Date.now() - saveSlow.since) / 1000) + " s after the save that ran long was asked for"); saveSlow = null; updateNotSavingIndicator(); }
+    if(saveSlow){ bgLog("saving caught up, " + Math.round((Date.now() - saveSlow.since) / 1000) + " s after the save that ran long was asked for"); saveSlow = null; updateNotSavingIndicator(); boardSay("safeToClose"); }
     return;
   }
   if(!saveSlow) saveSlow = {since: saveAsked[0], level: 0};
@@ -26243,6 +26255,7 @@ function afterDialog(textKey, failKey, work){
       if(--afterDialogPending === 0){
         clearTimeout(afterDialogShowTimer); afterDialogShowTimer = null;
         if(afterDialogShown){ afterDialogShown = false; clearActiveOperation("afterDialog"); }
+        boardSay("safeToClose"); // the notice board: no save is waiting any more (2.9.055)
       }
     }
   };
@@ -26878,6 +26891,7 @@ async function applyPendingSync(){
     if(v && v.value && v.value.settings){
       root.settings = v.value.settings;
       applyDeviceSettings(root.settings);
+      duringPlaybackChanged(); // another window may have changed "During playback" (the notice board, 2.9.055)
       lastSettingsHash = hashString(JSON.stringify(root.settings));
       applyStaticTranslations();
       applyDisplaySettings();
@@ -32222,6 +32236,7 @@ function clearActiveOperation(key){
   pendingOperationDialog = null;
   renderOperationBar();
   endWatchNote();
+  if(!activeOperation) boardSay("noOperation"); // the notice board (2.9.055)
 }
 function markOperationStopping(key){ const op = activeOps.get(key); if(op){ op.stopping = true; renderOperationBar(); } }
 function reopenOperationDialog(){
@@ -32641,12 +32656,13 @@ async function checkPlayableHere(force){
 }
 // Once on a device (or after its browser or app changed): from the start's
 // list (startJobsList; 15 s after the library opened until 2.9.046), when
-// nothing plays; while something does, looked at again every 30 s.
+// nothing plays; while something does, the notice board calls it again once
+// nothing has played for 2 s (2.9.055; it looked again every 30 s before).
 function playableCheckAtStart(){
   if(playableHere()) return;
-  let busy = false; try{ busy = playingHere(); }catch(err){}
-  // (Tried again later, outside the list: an error there is only noted, as before.)
-  if(busy){ setTimeout(()=> Promise.resolve(playableCheckAtStart()).catch(err=> console.warn("What this device can play:", err)), 30000); return; }
+  let busy = false; try{ busy = playingLately(); }catch(err){}
+  // (Later, outside the list: an error there is only noted, as before.)
+  if(busy){ boardWhen("nothingPlaying", ()=> Promise.resolve(playableCheckAtStart()).catch(err=> console.warn("What this device can play:", err)), "the check of what this device can play"); return; }
   return checkPlayableHere(false).then(()=> redrawSoon());
 }
 let cantPlayIndex = null, cantPlayIndexOf = null, cantPlayIndexLen = -1;
@@ -33147,6 +33163,152 @@ async function converterConvert(blob, sourceName, onFraction, target){
   } finally { converterOnTime = null; }
 }
 
+/* ---- The notice board: "when it's free" (2.9.055) ----
+   The timing audit's fix 13, home 3 (desktop/AUDIT-timing.md). Until now,
+   whatever had to wait for a dialog to close, a sync round to end or
+   playing to stop looked again on a clock of its own: every 150 ms, 700 ms,
+   2 s, 5 s, 30 s. kr37 (12 Dec 2026): "I was hoping to restructure such
+   that we weren't waiting and checking, but effectively there'd be two
+   functions for things that presently wait. The initial function, which
+   does some stuff and ends with telling the noticeboard 'invoke my
+   second-part function when this particular thing happens.'"
+
+   So: something that has to wait does its first part and ends with
+     boardWhen("noDialog", secondPart, "what it is")
+   and nothing of it runs until the board calls secondPart. Where the wait
+   is in the middle of a long job (between two files being sent), the same
+   thing is written as one function that stops at a line,
+     await boardUntil("noHolds", "sending and receiving");
+   and the board carries it on from there.
+
+   The board keeps a list of who waits and nothing else. What is true is
+   read from the real state each time (boardFacts): a waiter is never called
+   on the board's word alone. Each fact is reported where it changes, with
+   boardSay(name): "this may be true now". The board then reads the facts
+   of those who wait for it and calls the ones whose facts are all true (a
+   moment later, once what reported it has finished; if a fact is false
+   again by then, they go back on the list). Already true when asked: called
+   at once. With nobody waiting, a report does nothing, and the board has
+   no timer of its own.
+
+   Where each fact is reported:
+     noDialog        dialogClosed: closeModal, and an import's review put
+                     aside (setImportReviewAside)
+     noRound         the end of runSharedSync
+     noReview        closeSharedReview (Review changes; What's on this device
+                     closes through it too, but holds nothing)
+     playing         playingLook, when something starts in any window
+     nothingPlaying  playingLook, 2 s after the last player in any window
+                     stopped (BOARD_STOPPED_MS: the gap between two tracks
+                     isn't a stop)
+     freeOfPlaying   background work needn't wait for playing: nothing
+                     plays, or the "During playback" setting lets it run
+                     meanwhile. Reported by that setting, and after
+                     nothingPlaying
+     noHolds         sharedHoldClear, and each hold's own time limit (a file
+                     picker, a track that was pressed, a feedback report)
+     sendingsTurn    sharedSendYieldDone (and its hour's limit)
+     safeToClose     where sending (sharedUploadInBackground), a copy to
+                     another library and a save after a dialog or one
+                     that ran long end; after nothingPlaying
+     noOperation     clearActiveOperation
+     online          the browser's "online" event
+
+   The safety net (kr37's goal: nothing waits for ever): every 30 s, and
+   only while something waits, the board reads the facts of everyone on the
+   list. One whose facts are all true was never told: a report is missing
+   somewhere. It is called, and the background log says which ("the notice
+   board wasn't told: …"), so a missing report shows as a bug to fix. kr37,
+   12 Dec: 30 s for now; if the log stays clean, first less often, then
+   perhaps no net at all.
+
+   Not on the board: screen-off syncing's start (sharedAwakeCheck). It
+   isn't waiting for one thing to end; it is a standing "should the loop
+   run now?", which as a waiter would keep the net looking all day on every
+   phone. It is called where each thing happens instead. */
+const BOARD_NET_MS = 30000, BOARD_STOPPED_MS = 2000;
+const boardFacts = {
+  noDialog:       ()=> !backdrop.classList.contains("show"),
+  noRound:        ()=> !sharedSyncRunning,
+  noReview:       ()=> !sharedReviewState,
+  playing:        ()=> playingAnywhere(),
+  nothingPlaying: ()=> !playingLately(),
+  freeOfPlaying:  ()=> !convertShouldWait(),
+  noHolds:        ()=> !sharedHoldNow(),
+  sendingsTurn:   ()=> !sharedSendYielding(),
+  safeToClose:    ()=> !closingWouldStop().length && !playingLately() && !sharedUploading,
+  noOperation:    ()=> !activeOperation,
+  online:         ()=> navigator.onLine !== false
+};
+// Facts that hang on another: reported with it.
+const boardAlso = { nothingPlaying: ["freeOfPlaying", "safeToClose"] };
+let boardList = [];       // who waits: {facts, fn, what}
+let boardNetTimer = null;
+function boardTrue(facts){
+  for(const f of facts){
+    let yes = false;
+    try{ yes = !!boardFacts[f](); }catch(err){ console.warn("notice board, " + f + ":", err); }
+    if(!yes) return false;
+  }
+  return true;
+}
+function boardRun(entry){
+  try{ entry.fn(); }
+  catch(err){ console.error(err); try{ bgLogDevice("the notice board: " + entry.what + " failed (" + ((err && err.message) || err) + ")"); }catch(e2){} }
+}
+// Calls fn once every fact named is true: at once if they are, otherwise when
+// a report (or the safety net) finds them so. Returns a function that takes
+// it off the list again.
+function boardWhen(facts, fn, what){
+  const entry = {facts: [].concat(facts), fn, what: what || "something"};
+  if(boardTrue(entry.facts)){ boardRun(entry); return ()=>{}; }
+  boardList.push(entry);
+  boardNet();
+  playingLook(); // within the 2 s after a stop, someone now waits for them to pass
+  return ()=>{ const i = boardList.indexOf(entry); if(i >= 0){ boardList.splice(i, 1); boardNet(); } };
+}
+// The same for the middle of a long job: `await boardUntil(...)`. With a
+// limit, it answers false when the limit comes first (one timeout of its own).
+function boardUntil(facts, what, limitMs){
+  return new Promise(resolve=>{
+    let timer = null;
+    const off = boardWhen(facts, ()=>{ clearTimeout(timer); resolve(true); }, what);
+    if(limitMs) timer = setTimeout(()=>{ off(); resolve(false); }, limitMs);
+  });
+}
+// "This may be true now": from the one place where it changes.
+function boardSay(name){
+  if(!boardList.length) return;
+  const names = [name].concat(boardAlso[name] || []);
+  const due = boardList.filter(e=> e.facts.some(f=> names.includes(f)) && boardTrue(e.facts));
+  if(!due.length) return;
+  boardList = boardList.filter(e=> !due.includes(e));
+  boardNet();
+  // Called once whatever reported it has finished (a dialog's own closing, say);
+  // one whose facts are false again by then waits on.
+  for(const e of due) Promise.resolve().then(()=>{
+    if(boardTrue(e.facts)){ boardRun(e); return; }
+    boardList.push(e); boardNet(); playingLook();
+  });
+}
+function boardNet(){
+  if(!boardList.length){ clearTimeout(boardNetTimer); boardNetTimer = null; return; }
+  if(!boardNetTimer) boardNetTimer = setTimeout(boardLook, BOARD_NET_MS);
+}
+// The safety net's look.
+function boardLook(){
+  boardNetTimer = null;
+  try{ playingCheck("the safety net"); }catch(err){ console.warn(err); } // playing makes its own reports
+  const due = boardList.filter(e=> boardTrue(e.facts));
+  boardList = boardList.filter(e=> !due.includes(e));
+  for(const e of due){
+    try{ bgLogCounted("the notice board wasn't told: " + e.facts.join(" + ") + " (" + e.what + " waited for it)"); }catch(err){ console.warn(err); }
+    boardRun(e);
+  }
+  boardNet();
+}
+window.addEventListener("online", ()=> boardSay("online"));
+
 /* ---- Dialogs that open by themselves wait their turn (2.2.028) ----
    kr37: while he was working in a dialog, "Import finished" (or
    another dialog that opens when background work ends) replaced it, and
@@ -33163,7 +33325,10 @@ async function converterConvert(blob, sourceName, onFraction, target){
    bringing a half-finished dialog back, with its choices and any work in
    flight, would be fragile. */
 const modalWaiting = [];
-let modalPumpTimer = null, modalFreeSince = 0;
+let modalPumpTimer = null, modalFreeSince = 0, modalClosedAt = 0, modalPumpOnBoard = false;
+// Where a dialog closes (closeModal; an import's review put aside): the
+// queue's 0.6 s count from here, and the notice board is told.
+function dialogClosed(){ modalClosedAt = Date.now(); boardSay("noDialog"); }
 function modalIsOwn(ownSelector){ return backdrop.classList.contains("show") && !!ownSelector && !!modalBody.querySelector(ownSelector); }
 function closeOwnModal(ownSelector){ if(modalIsOwn(ownSelector)) closeModal(); }
 // Runs fn (which opens a dialog) in its turn; resolves with what fn returns.
@@ -33177,19 +33342,29 @@ function showWhenFree(label, fn, ownSelector){
 // The same without a dialog of its own to open: resolves when it's this one's
 // turn, for a function that then opens its dialog itself.
 function myModalTurn(label, ownSelector){ return showWhenFree(label, ()=>{}, ownSelector); }
+/* The queue's turn (on the notice board since 2.9.055; it looked every 150
+   to 300 ms before). A dialog in the way: the board calls this again when
+   one closes. No dialog: the first job runs once none has been open for 0.6
+   s, counted from when the queue first saw it free or from the last
+   closing, whichever is later: one timeout for what is left of it, so a
+   flow's next dialog still keeps its place. */
 function pumpModalQueue(){
-  clearTimeout(modalPumpTimer);
+  clearTimeout(modalPumpTimer); modalPumpTimer = null;
   if(!modalWaiting.length) return;
   const job = modalWaiting[0], open = backdrop.classList.contains("show");
   if(open && !modalIsOwn(job.own)){
     modalFreeSince = 0;
     if(job.label && !job.noted){ job.noted = true; setActiveOperationProgress(t("dialogWaitingNote", {what: job.label}), null, job.key, {waiting: true}); }
-    modalPumpTimer = setTimeout(pumpModalQueue, 300);
+    if(!modalPumpOnBoard){
+      modalPumpOnBoard = true;
+      boardWhen("noDialog", ()=>{ modalPumpOnBoard = false; pumpModalQueue(); }, "the dialog queue");
+    }
     return;
   }
   if(!open){
     if(!modalFreeSince) modalFreeSince = Date.now();
-    if(Date.now() - modalFreeSince < 600){ modalPumpTimer = setTimeout(pumpModalQueue, 150); return; }
+    const left = 600 - (Date.now() - Math.max(modalFreeSince, modalClosedAt));
+    if(left > 0){ modalPumpTimer = setTimeout(pumpModalQueue, left); return; }
   }
   modalWaiting.shift();
   modalFreeSince = 0;
@@ -33448,7 +33623,7 @@ async function runConvertQueue(){
       // Never alongside playback.
       if(convertShouldWait()){
         setActiveOperationProgress(t("convertWaiting", {n: convertQueue.length}), stopConverting, undefined, {links: convertBarLinks()});
-        await new Promise(r=> setTimeout(r, 1500));
+        await convertWaitForPlaying();
         continue;
       }
       const id = convertQueue[0];
@@ -33460,12 +33635,12 @@ async function runConvertQueue(){
       let rec = null;
       try{ rec = await idbGet("audio", id); }catch(err){}
       if(!rec || !rec.blob || !rec.blob.size){ convertQueue.shift(); convertDone++; convertFailures.push({name, reason: t(placeOfTrack(id) ? "convertPlaceGone" : "convertNoAudioHere")}); continue; }
-      // Watch for playback starting meanwhile: the conversion is dropped.
-      const watch = setInterval(()=>{ if(convertShouldWait()) converterStop(); }, 1000);
+      // Playback starting meanwhile: the conversion is dropped (convertWatchPlaying).
+      convertUnderWay = true; convertWatchPlaying();
       try{
         const wasBig = trackIsBigFile(tr);
         const out = await converterConvert(rec.blob, trackSourceName(tr), (f)=> setActiveOperationProgress(convertBarText(name, f), stopConverting, undefined, {links: convertBarLinks()}));
-        clearInterval(watch);
+        convertWatchEnd();
         await applyConvertedAudio(id, out.blob, rec.blob, out.kind);
         convertQueue.shift(); convertDone++;
         convertKept.push(id);
@@ -33475,7 +33650,7 @@ async function runConvertQueue(){
         // WAV straight after a 1 GB one).
         if(wasBig || ++sinceFresh >= CONVERTER_FRESH_EVERY){ converterStop(); sinceFresh = 0; }
       }catch(err){
-        clearInterval(watch);
+        convertWatchEnd();
         if(err && err.interrupted){ if(convertStopped) break; continue; } // playback started: again when it stops
         // It stopped answering (converterWatch): on with the queue. Tried once
         // more at the next start (kr37, 23 Nov 2026) before it's said it
@@ -33537,7 +33712,35 @@ function convertBarLinks(){
 function stopConverting(){
   convertStopped = true;
   converterStop();
+  if(convertWaitStop) convertWaitStop(); // waiting for playing to stop: off the notice board, and the run ends
 }
+/* Conversions and playing, on the notice board (2.9.055). Waiting: the run
+   stops at a line and the board carries it on when playing has stopped (or
+   "During playback" lets it run); it looked every 1.5 s before. Under way:
+   the board calls convertDropIfPlaying when something starts playing, in
+   place of a 1 s watch. Stop, and the setting changing, are told directly. */
+let convertWaitStop = null;   // set while the run waits: takes it off the board and lets the run end
+let convertUnderWay = false, convertDropOff = null;
+function convertWaitForPlaying(){
+  return new Promise(res=>{
+    let done = false;
+    const off = boardWhen("freeOfPlaying", ()=>{ done = true; convertWaitStop = null; res(); }, "conversions waiting");
+    if(!done) convertWaitStop = ()=>{ off(); convertWaitStop = null; res(); };
+  });
+}
+function convertWatchPlaying(){
+  if(!convertUnderWay || convertDropOff || !standardizeOnlyWhenIdle()) return;
+  let called = false;
+  const off = boardWhen("playing", ()=>{ called = true; convertDropOff = null; if(convertUnderWay && convertShouldWait()) converterStop(); }, "a conversion, dropped if playing starts");
+  if(!called) convertDropOff = off;
+}
+function convertWatchEnd(){
+  convertUnderWay = false;
+  if(convertDropOff){ convertDropOff(); convertDropOff = null; }
+}
+// "During playback" changed (Settings, or another window): what waited for
+// playing may go on, and a conversion under way may have to stop.
+function duringPlaybackChanged(){ boardSay("freeOfPlaying"); convertWatchPlaying(); }
 // At the end of a run: the converted files' originals are kept for now;
 // keep them for a later export, or discard them? Asked once for the whole
 // run, with their size.
@@ -33600,8 +33803,10 @@ function fetchConverterWhenIdle(delayMs){
   setTimeout(async ()=>{
     if(window.__noAutoConverter) return; // tests that check the download question
     if(await converterStored()) return;
-    if(anyWindowPlaying() || navigator.onLine === false){ fetchConverterWhenIdle(60000); return; }
-    ensureConverter();
+    // Not while something plays, nor offline: the notice board calls it
+    // when nothing plays and the device is online (2.9.055; it came back
+    // every 60 s to look before).
+    boardWhen(["nothingPlaying", "online"], ()=>{ ensureConverter(); }, "the converter's download");
   }, delayMs);
 }
 // (Fetched first by the start's list, startJobsList; until 2.9.046 20 s after the page loaded.)
@@ -34640,6 +34845,7 @@ async function openSplitter(track, opts){
     </div>
     <audio id="spAudio" preload="auto"></audio>`;
   document.body.appendChild(page);
+  playerSaysPlaying(document.getElementById("spAudio")); // counts as playing, like the other players (2.9.055)
   page.querySelector("#spTitle").textContent = t("splitPageTitle", {name: track.name});
   page.querySelector("#spSub").textContent = [track.artist, track.album, fmtTimeLong(dur)].filter(Boolean).join(" · ");
   const a = page.querySelector("#spAudio");
@@ -34702,6 +34908,7 @@ async function closeSplitter(force){
   spl = null;
   const el = document.getElementById("splitPage");
   if(el){ el.remove(); removeOverlayScrim(); }
+  sayPlaying(); // its player is gone with the page
   refreshCurrentView();
 }
 function splitAudio(){ return document.getElementById("spAudio"); }
@@ -38755,24 +38962,50 @@ function isAnythingPlaying(){
 // every few seconds while it plays, so a window closed mid-track stops
 // counting after a moment), and anyWindowPlaying() counts them all. A
 // silence under way counts as playing, as do the Library and Edit
-// Playlists players.
+// Playlists players and the Splitter's (2.9.055: one meaning of "playing"
+// for everything that waits for it; kr37, 12 Dec 2026).
 function playingHere(){
-  const ed = document.getElementById("edPreviewAudio");
-  return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error);
+  const ed = document.getElementById("edPreviewAudio"), sp = document.getElementById("spAudio");
+  return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error) || !!(sp && !sp.paused && !sp.ended && !sp.error);
 }
 const playingElsewhere = new Map(); // window id → time last heard playing
 const PLAYING_HEARD_MS = 10000;
-let playingChannel = null, playingWindowId = uid(), playingSaid = false;
-function sayPlaying(){
-  const now = playingHere();
+let playingChannel = null, playingWindowId = uid(), playingSaid = false, playingClock = null;
+/* Says what this window is doing, to the other windows and to the notice
+   board (2.9.055). Called where it changes: each player's own events
+   (playerSaysPlaying), where a silence starts, pauses and ends, and where
+   the wait between two items off screen (playBridge) starts and ends; that
+   wait counts as playing, so a next track that is slow to start isn't
+   taken for a stop. While this window plays, and only then, it repeats
+   itself every 4 s, so that a window closed mid-track stops counting in
+   the others (it ran all day until 2.9.055). `by` names a caller that
+   only looks (that clock, the board's safety net): a change it is the
+   first to see was never reported, and the background log says so. */
+function sayPlaying(by){
+  const now = playingHere() || playBridge;
   if(playingChannel && (now || playingSaid)) try{ playingChannel.postMessage({id: playingWindowId, playing: now}); }catch(err){}
-  if(playingSaid && !now) scansWake(); // stopped here: the background scans may go on
+  if(by && now !== playingSaid) try{ bgLogCounted("the notice board wasn't told: playing " + (now ? "started" : "stopped") + " (" + by + " found it)"); }catch(err){}
+  if(playingSaid && !now) setTimeout(()=>{ try{ sharedAwakeCheck(); }catch(err){} }, 300); // stopped here: screen-off syncing may carry on
   playingSaid = now;
+  if(now && !playingClock) playingClock = setInterval(()=> playingCheck("its own clock"), 4000);
+  else if(!now && playingClock){ clearInterval(playingClock); playingClock = null; }
+  playingLook();
+}
+// A look, not a report (the 4 s clock, the safety net). A change found here
+// is given a moment for its own report, already on its way, to come first.
+function playingCheck(by){
+  if((playingHere() || playBridge) === playingSaid){ sayPlaying(); return; }
+  setTimeout(()=> sayPlaying(by), 300);
+}
+function playerSaysPlaying(el){
+  if(!el || el._p37says) return;
+  el._p37says = true;
+  // (a moment later: the element's own state has settled by then)
+  ["play", "pause", "ended", "error", "emptied"].forEach(ev=> el.addEventListener(ev, ()=> setTimeout(sayPlaying, 0)));
 }
 if("BroadcastChannel" in window){
   playingChannel = new BroadcastChannel("37player-playing");
-  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else { playingElsewhere.delete(m.id); scansWake(); } };
-  setInterval(sayPlaying, 4000);
+  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else playingElsewhere.delete(m.id); playingLook(); };
   window.addEventListener("pagehide", ()=>{ try{ playingChannel.postMessage({id: playingWindowId, playing: false}); }catch(err){} });
 }
 function otherWindowPlaying(){
@@ -38781,8 +39014,37 @@ function otherWindowPlaying(){
   return false;
 }
 function anyWindowPlaying(){ return playingHere() || otherWindowPlaying(); }
+/* What the notice board goes by (2.9.055). playingAnywhere: something plays
+   right now, in any window, or this window is between two items.
+   playingLately: that, or it did within the last 2 s (BOARD_STOPPED_MS).
+   Whatever waits for playing to stop asks playingLately, so nothing is
+   started in the gap between two tracks only to be dropped a moment later.
+   playingLook is called at every change (sayPlaying, the other windows'
+   channel): it reports "playing" to the board when something starts, and
+   "nothingPlaying" once 2 s have passed with nothing playing: one timeout,
+   set only while someone is on the board's list. */
+let playingAnyWas = false, playingLastAt = 0, playingStopTimer = null, playingQuietSaid = false;
+function playingAnywhere(){ return playingHere() || playBridge || otherWindowPlaying(); }
+function playingLately(){ return playingAnywhere() || Date.now() - playingLastAt < BOARD_STOPPED_MS; }
+function playingLook(){
+  const now = playingAnywhere();
+  if(now || playingAnyWas) playingLastAt = Date.now();
+  const started = now && !playingAnyWas;
+  playingAnyWas = now;
+  if(now){
+    clearTimeout(playingStopTimer); playingStopTimer = null; playingQuietSaid = false;
+    if(started) boardSay("playing");
+    return;
+  }
+  const left = playingLastAt + BOARD_STOPPED_MS - Date.now();
+  if(left <= 0){
+    if(!playingQuietSaid){ playingQuietSaid = true; boardSay("nothingPlaying"); }
+    return;
+  }
+  if(!playingStopTimer && boardList.length) playingStopTimer = setTimeout(()=>{ playingStopTimer = null; playingLook(); }, left + 10);
+}
 // Converting follows Standardize's "Only when nothing is playing" switch.
-function convertShouldWait(){ return standardizeOnlyWhenIdle() && anyWindowPlaying(); }
+function convertShouldWait(){ return standardizeOnlyWhenIdle() && playingLately(); }
 // Only one window runs a standardize step at a time (two windows side by
 // side are both "visible"): the browser's lock manager gives the step to
 // whichever window asks first; the others simply skip that round.
@@ -39079,14 +39341,18 @@ async function measureMissingLoudness(){
      at hand, and a few moments' scratchiness if Play is pressed during a
      decode is worth it; a temple's iPad may rarely leave Playing). Off
      screen it waits with no timer at all; the window coming on screen
-     wakes it (scansWake). Held by something playing, it's woken when this
-     window or another says it has stopped (sayPlaying, the channel), and
-     looks again every SCANS_WAIT_MS in case neither says so (a browser
-     with no BroadcastChannel; fix 13's "when it's free" can take that
-     over). */
-const SCANS_PACE_MS = 2500, SCANS_WAIT_MS = 30000;
-const scans = {wanted: false, running: false, timer: null, due: 0};
-function scansFree(){ return document.visibilityState === "visible" && !anyWindowPlaying() && !standardizeRunning; }
+     wakes it (scansWake). Held by something playing, it has no timer
+     either: the notice board calls scansWake once nothing has played in
+     any window for 2 s (scansWaitForPlaying; 2.9.055, the audit's fix 13,
+     home 3. Until then it also looked again every 30 s). */
+const SCANS_PACE_MS = 2500;
+const scans = {wanted: false, running: false, timer: null, due: 0, onBoard: false};
+function scansFree(){ return document.visibilityState === "visible" && !playingLately() && !standardizeRunning; }
+function scansWaitForPlaying(){
+  if(scans.onBoard) return;
+  scans.onBoard = true;
+  boardWhen("nothingPlaying", ()=>{ scans.onBoard = false; scansWake(); }, "the background scans");
+}
 function scansAt(ms){
   const due = Date.now() + ms;
   if(scans.timer && scans.due <= due) return;
@@ -39098,11 +39364,15 @@ function scansSoon(){
   scans.wanted = true;
   if(!scans.running) scansAt(SCANS_PACE_MS);
 }
-function scansWake(){ if(scans.wanted && !scans.running && scansFree()) scansAt(SCANS_PACE_MS); }
+function scansWake(){
+  if(!scans.wanted || scans.running) return;
+  if(scansFree()) scansAt(SCANS_PACE_MS);
+  else if(!document.hidden && playingLately()) scansWaitForPlaying(); // (off screen: the window shown wakes it)
+}
 async function scansRun(){
   scans.timer = null;
   if(scans.running || !scans.wanted) return;
-  if(!scansFree()){ if(!document.hidden) scansAt(SCANS_WAIT_MS); return; }
+  if(!scansFree()){ scansWake(); return; }
   scans.running = true; scans.wanted = false;
   let more = false;
   try{
@@ -41826,6 +42096,7 @@ function stopPlayback(){
   stopHold = false;
   if(pauseHold) setPauseHold(false, "stopped");
   pauseMain();
+  if(silenceState.active) setTimeout(sayPlaying, 0); // a silence has no player to say it stopped
   silenceState.active = false;
   if(silenceState.raf) cancelAnimationFrame(silenceState.raf);
   stopSilenceKeepAlive();
@@ -42724,6 +42995,7 @@ function startPlayBridge(why){
   if("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
   clearTimeout(playBridgeTimer);
   playBridgeTimer = setTimeout(()=> endPlayBridge("timed out"), 15000);
+  sayPlaying(); // between two items counts as playing (the notice board, 2.9.055)
 }
 function endPlayBridge(why){
   if(!playBridge) return;
@@ -42732,6 +43004,7 @@ function endPlayBridge(why){
   playLog("next item under way (" + why + ")");
   updateLoopHold();
   updateMediaSessionPlaybackState();
+  setTimeout(sayPlaying, 0); // (once the item that ended it has started, or hasn't)
 }
 // Moves the silence's clock forward; returns false once it's no longer running.
 function advanceSilence(){
@@ -42746,12 +43019,13 @@ function advanceSilence(){
   if(silenceState.elapsedMs/1000 >= silenceState.seconds){
     silenceState.active=false;
     if(document.hidden) startPlayBridge("silence ended"); else stopSilenceKeepAlive();
-    skip(1); return false;
+    skip(1); setTimeout(sayPlaying, 0); return false;
   }
   return true;
 }
 function tickSilence(){
   if(!silenceState.active){ stopSilenceKeepAlive(); return; }
+  setTimeout(sayPlaying, 0); // a silence counts as playing: said where it starts or goes on (2.9.055; a 4 s clock found it before)
   endPlayBridge("silence started");
   startSilenceKeepAlive();
   if(silenceState.raf) cancelAnimationFrame(silenceState.raf);
@@ -42777,6 +43051,7 @@ function togglePlay(){
     if(silenceState.active){
       if(silenceState.raf){ cancelAnimationFrame(silenceState.raf); silenceState.raf=null; }
       silenceState.active=false;
+      setTimeout(sayPlaying, 0);
       // Off screen, the lock screen kept ready, as for a track (2.7.031):
       // before the loop would be stopped, so it stays on.
       if(document.hidden && stopsKeepLockScreen() && pausedPartway()) setPauseHold(true);
@@ -42885,10 +43160,8 @@ function updatePlayIcon(){
   setPlayGlyph(btn, !!isActuallyPlaying);
 }
 audioEl.addEventListener("play", updatePlayIcon);
-["play", "pause", "ended", "error"].forEach(ev=>{
-  audioEl.addEventListener(ev, ()=> setTimeout(sayPlaying, 0));
-  ["libPreviewAudio", "edPreviewAudio"].forEach(elId=>{ const el = document.getElementById(elId); if(el) el.addEventListener(ev, ()=> setTimeout(sayPlaying, 0)); });
-});
+// Each player says when it starts and stops (the Splitter's when its page is built: openSplitter).
+[audioEl, document.getElementById("libPreviewAudio"), document.getElementById("edPreviewAudio")].forEach(playerSaysPlaying);
 audioEl.addEventListener("pause", updatePlayIcon);
 audioEl.addEventListener("play", updateMediaSessionPlaybackState);
 audioEl.addEventListener("pause", updateMediaSessionPlaybackState);
@@ -43102,6 +43375,7 @@ function setImportReviewAside(){
   modalBody.replaceChildren();
   modalBody.scrollTop = 0;
   if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0); // as closeModal does: another window's changes needn't wait
+  dialogClosed(); // and the notice board is told, as closeModal tells it (2.9.055)
   setActiveOperationProgress(t("importReviewWaiting", {what: t("folderImportReviewTitle")}), null, IMPORT_REVIEW_ASIDE_KEY, {waiting: true, links: [{label: t("openBtn"), fn: bringBackImportReview}]});
   bgLog("import: its review put aside by the 10-minute return to Playing");
   return true;
@@ -44219,6 +44493,7 @@ function closeModal(){
   modalCloseCallbacks.forEach(fn=>{ try{ fn(); }catch(err){ console.error(err); } });
   modalCloseCallbacks = [];
   if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0);
+  dialogClosed(); // the notice board: whoever waits for no dialog (2.9.055)
 }
 // Closes only on a click that both started and ended on the dim area around
 // the dialog — selecting text in a field by dragging past the dialog's edge
@@ -46932,13 +47207,18 @@ let lastStandardizeSwapAt = 0;
    so it's as safe as the computer's disk. Said once, quietly, once it has
    tracks; never to a device in a shared library (everything there is also
    in the shared library, rule 3), nor to tests that don't ask for it. */
-let filesNoticeBusy = false, filesNoticeTimer = null;
+let filesNoticeBusy = false;
 async function maybeFilesNotice(){
-  if(filesNoticeBusy || window.__noHeadsUp || backupInfo.filesNoticeAt || !libraryIsFolder() || sharedConfig() || !root.library.length) return;
-  // Not over an import's own dialogs or progress: a little later.
-  if(backdrop.classList.contains("show") || activeOperation){ clearTimeout(filesNoticeTimer); filesNoticeTimer = setTimeout(maybeFilesNotice, 4000); return; }
+  const wanted = ()=> !window.__noHeadsUp && !backupInfo.filesNoticeAt && libraryIsFolder() && !sharedConfig() && root.library.length;
+  if(filesNoticeBusy || !wanted()) return;
   filesNoticeBusy = true;
   try{
+    // Not over an import's own progress or dialogs: once nothing is under
+    // way (the notice board), in its turn (the dialog queue). It looked
+    // again every 4 s until 2.9.055.
+    await boardUntil("noOperation", "the note about ordinary files");
+    await myModalTurn("");
+    if(!wanted()) return; // changed while it waited
     backupInfo.filesNoticeAt = Date.now();
     await saveBackupInfo();
     const full = STORAGE_KIND === "desktop" ? desktopRootsCache && desktopRootsCache[desktopRootOf(LIBRARY_ID)] : null;
@@ -49293,13 +49573,15 @@ async function shellUpdateAtStart(){
   if(shellUpdateAsked) return;
   const u = await shellUpdateCheck();
   if(!u) return;
-  const ask = ()=>{
+  // Offered once an update would stop nothing (nothing playing, no file
+  // being sent, no copy, no save waiting): the notice board calls the second
+  // part then (2.9.055; it looked again every 60 s before), and it takes its
+  // turn among the dialogs.
+  boardWhen("safeToClose", ()=>{
     if(shellUpdateAsked) return;
-    if(closingWouldStop().length){ setTimeout(ask, 60000); return; }
     shellUpdateAsked = true;
     showWhenFree("", ()=> offerShellUpdate(u));
-  };
-  ask();
+  }, "the offer of a newer app");
 }
 async function checkForUpdatesNow(){
   // A newer desktop app first (it brings its own page with it).
@@ -51017,7 +51299,7 @@ function allSettingsRows(){
   if(pop("keepAwakeRow") && pop("keepAwakeRow").style.display !== "none")
     add({name: t("keepScreenOnLabel"), scope: "device", control: {kind: "toggle", el: ()=> pop("keepAwakeToggle")}, desc: t("allDescKeepScreen")});
   if(silentLoopUsed()) add({name: t("stopLockLabel"), scope: "device", control: {kind: "bool", get: stopsKeepLockScreen, set: v=>{ root.settings.stopLockScreen = v; saveState(); if(!v && stopHold){ stopHold = false; updateLoopHold(); updateMediaSessionMetadata(); updateMediaSessionPlaybackState(); } if(!v && pauseHold) setPauseHold(false, "setting off"); }}, desc: t("stopLockNote"), link: link("playback")});
-  add({name: t("allNameIdle"), scope: "device", control: {kind: "choice", options: [[true, t("fmtIdleOn")], [false, t("fmtIdleOff")]], get: standardizeOnlyWhenIdle, set: v=>{ root.settings.standardizeOnlyWhenIdle = v; saveState(); }}, desc: t("allDescIdle"), link: link("playback")});
+  add({name: t("allNameIdle"), scope: "device", control: {kind: "choice", options: [[true, t("fmtIdleOn")], [false, t("fmtIdleOff")]], get: standardizeOnlyWhenIdle, set: v=>{ root.settings.standardizeOnlyWhenIdle = v; saveState(); duringPlaybackChanged(); }}, desc: t("allDescIdle"), link: link("playback")});
   add({name: t("sharedDeviceLabel"), scope: "device", value: root.settings.sharedLastDevice || "—", desc: t("allDescDeviceName"), link: link("shared")});
   add({name: t("sharedServerLabel"), scope: "device", value: root.settings.sharedLastUrl || SHARED_DEFAULT_SERVER, desc: t("allDescServer"), link: link("shared")});
   add({name: t("allNameUpdate"), scope: "device", value: updateSetting(), desc: t("allDescUpdate")});
@@ -51229,7 +51511,7 @@ function wireIdleSwitch(){
   // On means allowed during playback (1.4.098; the setting itself still says "only when idle").
   const show = ()=>{ label.textContent = input.checked ? t("fmtIdleOff") : t("fmtIdleOn"); label.classList.toggle("on", input.checked); };
   show();
-  input.addEventListener("change", ()=>{ show(); root.settings.standardizeOnlyWhenIdle = !input.checked; saveState(); });
+  input.addEventListener("change", ()=>{ show(); root.settings.standardizeOnlyWhenIdle = !input.checked; saveState(); duringPlaybackChanged(); }); // (the notice board: what waited for playing may go on, 2.9.055)
 }
 function idleLinkHtml(){
   return `<p class="settings-note idle-link">${escapeHtmlText(t("allNameIdle"))}: <strong>${escapeHtmlText(standardizeOnlyWhenIdle() ? t("fmtIdleOn") : t("fmtIdleOff"))}</strong> <button class="btn ghost" type="button" data-go-idle style="margin-left:6px;">${escapeHtmlText(t("idleChangeLink"))}</button></p>`;
@@ -52547,7 +52829,17 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
   if(document.wasDiscarded) playLog("the browser had discarded this tab to save memory; it was loaded again when chosen");
   // While playing off screen, a line every minute: shows whether the
   // player's clock kept moving and whether anything changed meanwhile.
-  setInterval(()=>{ if(document.hidden && !a.paused) playLog("still playing" + at()); }, 60000);
+  // Its minute runs only while this player plays (2.9.055; all day before):
+  // started when it plays, stopped at the first minute that finds it
+  // paused, so it keeps its beat from one track to the next.
+  let stillTimer = null;
+  a.addEventListener("play", ()=>{
+    if(stillTimer) return;
+    stillTimer = setInterval(()=>{
+      if(a.paused){ clearInterval(stillTimer); stillTimer = null; return; }
+      if(document.hidden) playLog("still playing" + at());
+    }, 60000);
+  });
 })();
 /* ---- Quiet rounds on one line (2.9.008) ----
    Every round with nothing new wrote "checked: nothing new", every 3
@@ -52622,6 +52914,7 @@ const LOG_KINDS = {
       "still running: written every 10 minutes while 37 Player is open, on every device (not while quiet or failed rounds are being counted on one line, which says it); a gap means it was closed or stopped.",
       "starting: … / started: the page ran …: the start waiting on storage or the library's folder, and its timings.",
       "after the start: …: the start's jobs, begun after the first press or 20 s; housekeeping: …: the periodic work, a line only when one failed or ran long.",
+      "the notice board wasn't told: …: something that waited (for a dialog to close, a sync round to end, playing to stop) was found free only by the 30 s safety net; a report is missing in the code, worth sending to the developer.",
       "import: … / converting … / waveform and loudness … took N s: files coming in and being analyzed.",
       "backup: …: automatic backups to a folder (Chrome, Edge, the desktop app); backup by hand: …: a backup file made with the backup button, and whether it was handed to the browser to save.",
       "saving has taken N s / waiting N s for the lock …: saving held up, and what it waited on.",
@@ -52861,25 +53154,29 @@ const netUploads = new Set(); // the AbortControllers of requests sending a body
 function netHeldBack(){ const e = new TypeError("held back while receiving"); e.heldBack = true; return e; }
 function sharedSendYielding(){
   if(!sharedSendYield) return false;
-  if(Date.now() - sharedSendYield.since > SEND_YIELD_MAX_MS){ sharedSendYield = null; bgLog("sending tries again after giving way to receiving for an hour"); return false; }
+  if(Date.now() - sharedSendYield.since > SEND_YIELD_MAX_MS){ clearTimeout(sharedSendYield.timer); sharedSendYield = null; bgLog("sending tries again after giving way to receiving for an hour"); return false; }
   return true;
 }
 function sharedNoteStarved(why){
   if(sharedSendYield || !sharedUploading || !netUploads.size) return;
-  sharedSendYield = {since: Date.now()};
+  // (The hour's limit is one timeout: at its end the notice board is told, 2.9.055.)
+  sharedSendYield = {since: Date.now(), timer: setTimeout(()=>{ sharedSendYielding(); boardSay("sendingsTurn"); }, SEND_YIELD_MAX_MS + 50)};
   bgLog("a request got " + why + " while files were being sent: the connection is too slow for both (most likely its sending side), so sending waits until receiving has fetched what it can");
   for(const c of [...netUploads]){ try{ c.abort(netHeldBack()); }catch(err){ c.abort(); } }
 }
 function sharedSendYieldDone(){
   if(!sharedSendYield) return;
+  clearTimeout(sharedSendYield.timer);
   sharedSendYield = null;
   bgLog("receiving has fetched what it can: sending carries on");
+  boardSay("sendingsTurn"); // the notice board: a file held at sharedWaitForSending goes on
   const c = sharedConfig(); if(c && !c.receiveOnly) setTimeout(()=> sharedUploadInBackground(c), 0);
 }
 // Before each file sent, and each piece: what holds all transfers, then giving way to receiving.
 async function sharedWaitForSending(){
   await sharedWaitForTransfers();
-  while(sharedSendYielding() && sharedConfig()) await new Promise(r=> setTimeout(r, 2000));
+  // (Carried on by the notice board when receiving is through, 2.9.055; a look every 2 s before.)
+  while(sharedSendYielding() && sharedConfig()) await boardUntil("sendingsTurn", "sending, giving way to receiving");
 }
 /* Requests outside the sync (2.9.021; the timing audit's fix 11, finding
    2.12): the checks for a newer version (Check for updates, a copy opened
@@ -54111,8 +54408,15 @@ function sharedAwakeWanted(){
   const cfg = sharedConfig();
   return !!(cfg && cfg.keepAwake && COARSE_POINTER && !sharedAwakeHeld && !stopHold && !sharedPlaybackBusy() && !playBridge && sharedTransfersOutstanding());
 }
+/* Should the loop start now? Called where the answer can change (2.9.055;
+   a 5 s clock asked all day before, on every device): a sync round ending
+   (it finds what's to fetch), sending or receiving starting, this window's
+   playing stopping (the main player's own events below, 0.3 s after, while
+   the page is still awake; sayPlaying for a silence and the wait between
+   two items), the window hidden or shown, and the setting. Not a waiter on
+   the notice board: it would never be done waiting. One call missed is made
+   up by the next of them. */
 function sharedAwakeCheck(){ if(!sharedAwake && sharedAwakeWanted()) sharedAwakeStart(); }
-setInterval(sharedAwakeCheck, 5000);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ sharedAwakeHeld = false; sharedDiskLookAgain(); } sharedAwakeCheck(); });
 (function(){
   const a = document.getElementById("audioEl");
@@ -54184,7 +54488,10 @@ function sharedPlaybackBusy(){ return isAnythingPlaying() || silenceState.active
 function sharedTransferHold(){
   // "Convert any time" (Settings → File conversion) lets transfers go on during
   // playback too; "Only when not playing", the default, holds them.
-  if(standardizeOnlyWhenIdle() && sharedPlaybackBusy()) return "playing";
+  // (Any player in any window, a silence, and the 2 s after: the notice
+  // board's one meaning of "playing" since 2.9.055; it was this window's
+  // Playing and Library players before.)
+  if(convertShouldWait()) return "playing";
   // Review changes: its own check and save get the connection to themselves.
   if(typeof sharedReviewState !== "undefined" && sharedReviewState) return "review";
   // The rest, by name (sharedHoldSet).
@@ -54209,32 +54516,46 @@ const SHARED_HOLD_WORDS = {
   feedback: {bar: "sharedBarPausedFeedback", settings: "sharedPausedFeedback"},
 };
 function sharedHoldWords(reason, where){ return t((SHARED_HOLD_WORDS[reason] || SHARED_HOLD_WORDS.playing)[where]); }
+// (The time limit is one timeout, set with the hold: at its end the hold
+// goes and the notice board is told, 2.9.055. Before, whoever waited found
+// it had run out at its next look.)
 function sharedHoldSet(name, ms, why){
-  const had = sharedHolds.has(name);
-  sharedHolds.set(name, {until: Date.now() + ms, why});
+  const had = sharedHolds.get(name);
+  if(had) clearTimeout(had.timer);
+  const timer = setTimeout(()=>{ sharedHoldNow(); boardSay("noHolds"); }, ms + 50);
+  sharedHolds.set(name, {until: Date.now() + ms, why, timer});
   if(!had && sharedConfig() && (sharedUploading || sharedDownloading)) bgLog("sending and receiving wait: " + why);
 }
 function sharedHoldClear(name){
   const h = sharedHolds.get(name);
   if(!h) return;
+  clearTimeout(h.timer);
   sharedHolds.delete(name);
   if(sharedConfig() && (sharedUploading || sharedDownloading)) bgLog("sending and receiving carry on (" + h.why + " no longer)");
+  boardSay("noHolds"); // the notice board: sending and receiving carry on from where they stopped
 }
 function sharedHoldNow(){
   for(const [name, h] of sharedHolds){
     if(Date.now() < h.until) return name;
+    clearTimeout(h.timer);
     sharedHolds.delete(name);
     bgLog("sending and receiving carry on: held while " + h.why + " for as long as it may be");
   }
   return null;
 }
+/* Sending and receiving stop here while something holds them, and the notice
+   board carries them on (2.9.055; they looked again every 2 s before).
+   Nothing of theirs runs meanwhile. Each reason is a fact on the board: the
+   wait is for the one that holds right now, and when it ends the next
+   reason, if there is one, is shown and waited for in its turn. */
+const SHARED_HOLD_FACT = {playing: "freeOfPlaying", review: "noReview"}; // any other: a hold by name
 async function sharedWaitUntilFree(holdFn){
   let hold = holdFn();
   if(!hold) return;
   try{
     while(hold && sharedConfig()){
       if(sharedStatus.paused !== hold) sharedSetStatus({paused: hold});
-      await new Promise(r=> setTimeout(r, 2000));
+      await boardUntil(SHARED_HOLD_FACT[hold] || "noHolds", "sending and receiving");
       hold = holdFn();
     }
   } finally { sharedSetStatus({paused: null}); }
@@ -54242,7 +54563,7 @@ async function sharedWaitUntilFree(holdFn){
 // Before each file sent or received.
 function sharedWaitForTransfers(){ return sharedWaitUntilFree(sharedTransferHold); }
 // Waveforms are made here, not downloaded: only playback matters.
-function sharedWaitWhilePlaying(){ return sharedWaitUntilFree(()=> standardizeOnlyWhenIdle() && sharedPlaybackBusy() ? "playing" : null); }
+function sharedWaitWhilePlaying(){ return sharedWaitUntilFree(()=> convertShouldWait() ? "playing" : null); }
 // Waveforms made here for audio that arrived without one: one at a time,
 // never while playing.
 const sharedPeaksQueue = [];
@@ -54272,6 +54593,14 @@ function scheduleSharedSync(delayMs){
   clearTimeout(sharedSyncTimer);
   sharedSyncTimer = setTimeout(()=> runSharedSync(), delayMs == null ? SHARED_AFTER_CHANGE_MS : delayMs);
 }
+// A round put off for Review or a dialog: it is set up again once both are
+// closed (the notice board, 2.9.055; it came back every 5 s to look before).
+let sharedSyncWaits = false;
+function sharedSyncPutOff(){
+  if(sharedSyncWaits) return;
+  sharedSyncWaits = true;
+  boardWhen(["noReview", "noDialog"], ()=>{ sharedSyncWaits = false; scheduleSharedSync(1500); }, "a sync round put off");
+}
 async function runSharedSync(opts){
   opts = opts || {};
   if(!sharedConfig()) return;
@@ -54281,10 +54610,10 @@ async function runSharedSync(opts){
   if(opts.force){ sharedDriveFullAt = 0; sharedHalted = false; sharedTooBig.clear(); sharedTooBigNames.clear(); sharedStoreBackoff = 0; sharedFetchErrorsSaid.clear(); sharedReceiveBrisk(); sharedDiskLookAgain(true); try{ localStorage.removeItem(DOWNLOAD_CRASHED_KEY); }catch(err){} }
   if(sharedHalted) return;
   // The review screen is comparing; nothing may change under it.
-  if(sharedReviewState){ scheduleSharedSync(5000); return; }
+  if(sharedReviewState){ sharedSyncPutOff(); return; }
   if(sharedSyncRunning){ sharedSyncAgain = true; return; }
   // A dialog may be editing a track or playlist that a sync would replace.
-  if(backdrop.classList.contains("show") && !opts.force){ scheduleSharedSync(5000); return; }
+  if(backdrop.classList.contains("show") && !opts.force){ sharedSyncPutOff(); return; }
   const round = sharedRoundBegin(opts);
   // Given up (sharedRoundBegin), the round's lock is let go at once; what
   // it was waiting on may still answer later, and then it stops at its next
@@ -54298,6 +54627,8 @@ async function runSharedSync(opts){
     clearInterval(round.watch);
     if(sharedRound === round) sharedRound = null;
     sharedSyncRunning = false;
+    boardSay("noRound"); // the notice board: whoever waits for the round to end (2.9.055)
+    sharedAwakeCheck();   // screen-off syncing: the round may have found something to fetch
     clearTimeout(sharedSyncTimer);
     if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS);
     sharedSyncAgain = false;
@@ -54419,8 +54750,9 @@ async function askSharedBrake(){
   if(sharedBrakeAsking || !sharedBrake) return;
   sharedBrakeAsking = true;
   try{
-    // After whatever is being asked already.
-    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    // After whatever is being asked already: in its turn (the dialog queue;
+    // it looked every 700 ms until 2.9.055).
+    await myModalTurn("");
     const b = sharedBrake, cfg = sharedConfig();
     if(!b || !cfg) return;
     const what = sharedBrakeWhat(b), p = x=> `<p>${escapeHtmlText(x)}</p>`;
@@ -54473,7 +54805,7 @@ async function askSharedWentBack(){
   if(sharedWentBackAsking || !sharedWentBack) return;
   sharedWentBackAsking = true;
   try{
-    while(backdrop.classList.contains("show")) await new Promise(r=> setTimeout(r, 700));
+    await myModalTurn(""); // in its turn (the dialog queue; a 700 ms look until 2.9.055)
     const wb = sharedWentBack, cfg = sharedConfig();
     if(!wb || !cfg) return;
     const can = !cfg.partial && !cfg.receiveOnly, p = x=> `<p>${escapeHtmlText(x)}</p>`;
@@ -55233,6 +55565,7 @@ async function sharedUploadInBackgroundHere(cfg){
   }
   await sharedRefreshPending();
   sharedUploading = true;
+  sharedAwakeCheck(); // screen-off syncing: sending starts
   try{
     const base = await sharedLoadBase();
     if(base && base.doc){
@@ -55260,6 +55593,7 @@ async function sharedUploadInBackgroundHere(cfg){
   finally{
     sharedUploading = false;
     if(sharedStatus.transfer && sharedStatus.transfer.kind === "up") sharedSetStatus({transfer: null});
+    boardSay("safeToClose"); // the notice board: nothing is being sent any more (2.9.055)
     if(sharedUploadAgain){ sharedUploadAgain = false; setTimeout(()=>{ const c = sharedConfig(); if(c && !c.receiveOnly) sharedUploadInBackground(c); }, 0); }
   }
 }
@@ -55441,6 +55775,7 @@ async function sharedDownloadPendingHere(cfg){
   if(sharedDownloading) return;
   await sharedRefreshPending();
   sharedDownloading = true;
+  sharedAwakeCheck(); // screen-off syncing: receiving starts
   let waiting = 0, full = false, netFails = 0, passed = false;
   try{
     const pending = await sharedLoadPending();
@@ -56475,9 +56810,9 @@ async function openSharedHistory(){
   if(cfg){
     try{
       // Send anything waiting here first, so "now" includes it.
-      for(let i = 0; i < 40 && sharedSyncRunning; i++) await new Promise(r=> setTimeout(r, 250));
+      await sharedRoundEnded("History");
       if(!cfg.receiveOnly && !cfg.reviewMode){ try{ await runSharedSync({force: true}); }catch(err){} }
-      for(let i = 0; i < 40 && sharedSyncRunning; i++) await new Promise(r=> setTimeout(r, 250));
+      await sharedRoundEnded("History");
       await histLoadNow();
       const list = await sharedHistoryList(cfg);
       st.list = list.filter(x=> x.version <= st.nowVersion);
@@ -57424,13 +57759,13 @@ async function openSharedReview(){
 // saying "Checking…" with no way out (iPad, 1.4.143, while 224 files were
 // coming: the page covered the whole screen and the check never finished).
 const RV_LOAD_LIMIT_MS = 90000;
-// Waits up to 10 s for a sync round under way to end; false if the page was
-// closed meanwhile.
+// Waits for a sync round under way to end, 10 s at most: the notice board
+// carries it on when the round ends (2.9.055; a look every 250 ms before).
+function sharedRoundEnded(what){ return boardUntil("noRound", what + ", for the sync round to end", 10000); }
+// The same for Review changes and What's on this device; false if the page
+// was closed meanwhile.
 async function rvAfterRound(page){
-  for(let i = 0; i < 40 && sharedSyncRunning; i++){
-    await new Promise(r=> setTimeout(r, 250));
-    if(document.getElementById("reviewPage") !== page) return false;
-  }
+  await sharedRoundEnded("Review changes");
   return document.getElementById("reviewPage") === page;
 }
 function rvStartLoading(page, onClose){
@@ -57454,6 +57789,7 @@ function closeSharedReview(){
   if(el){ el.remove(); removeOverlayScrim(); }
   sharedReviewState = null;
   scheduleSharedSync(1500);
+  boardSay("noReview"); // the notice board: a round put off, sending and receiving held (2.9.055)
 }
 // Words for one side of a row, compared with what both last agreed on.
 function rvDescribe(row, side){
@@ -58670,6 +59006,7 @@ async function copyToLibrary(scope, target){
   } finally {
     if(releaseLock) releaseLock();
     copyRunning = null;
+    boardSay("safeToClose"); // the notice board: the copy is over (2.9.055)
     finished();
   }
   if(!body) return; // stopped, or failed (already said)
@@ -59561,8 +59898,10 @@ function takeOpenedFiles(files){
   files = (files || []).filter(Boolean);
   if(!files.length) return;
   if(!openedFilesReady){ openedFilesWaiting.push(...files); return; }
-  // Not over a dialog that's open (the welcome, say): once it's closed.
-  if(backdrop.classList.contains("show")){ setTimeout(()=> takeOpenedFiles(files), 700); return; }
+  // Not over a dialog that's open (the welcome, say): in its turn once it's
+  // closed (the dialog queue; a 700 ms look until 2.9.055). With none open
+  // it asks at once, as before: the person has just opened the file.
+  if(backdrop.classList.contains("show")){ whenNoModal(()=> openWithFiles(files)); return; }
   openWithFiles(files);
 }
 function openedFilesNowReady(){

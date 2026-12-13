@@ -18,31 +18,22 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-## Right now (11 Dec 2026)
+## Right now (12 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #65, 2.9.051–2.9.054 ("Cleanup 9q": the timing audit's
-  fix 13, home 2, housekeeping: one call on one 5-minute timer; "Cleanup
-  9r": one background log per device, in Settings → About, the playback
-  log back to playing, lines tagged with their library, two windows
-  keeping each other's lines; About in a new order, links in amber; a
-  backup by hand in the background log), 11 Dec. #64, 2.9.046–2.9.050
-  ("Cleanup 9p": fix 13, home 1, the start's jobs in one list; Safari's
-  copy of a big file 32 MB at a time; a browser converts by itself up to
-  4 hours long), 11 Dec; #63, 2.9.043–2.9.045, 11 Dec.
+- **Released:** #65, 2.9.051–2.9.054 ("Cleanup 9q": fix 13, home 2,
+  housekeeping; "Cleanup 9r": one background log per device; About in a
+  new order), 11 Dec; #64, 2.9.046–2.9.050 ("Cleanup 9p": fix 13, home
+  1), and #63, 2.9.043–2.9.045, 11 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing.
-- **In progress:** "Cleanup 9t": the timing audit's fix 13, home 3 ("when
-  it's free": a notice board that wakes whoever waits for a dialog closing,
-  a sync round ending, playing starting or stopping), on `dev`. Touches
-  `closeModal`, the dialog queue, `sayPlaying`, `runSharedSync`, the
-  transfers' holds, screen-off syncing's start, conversions and the scans.
-  Listing where the code differs from the audit's table first; nothing
-  built yet (11 Dec).
+- **Open:** #PRNUM, `dev` → `main`: 2.9.055 ("Cleanup 9t": the timing
+  audit's fix 13, home 3, the notice board: what waits for a dialog, a
+  sync round or playing registers its second part and nothing of it runs
+  meanwhile; the last of the audit's fifteen fixes), 12 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -59,20 +50,25 @@ when it finishes, and brings the rest up to date.
 
 Agreed work. kr37 orders and numbers these.
 
-- The page's background work, as a whole (kr37, 26 Nov, after the audit;
-  audited again 30 Nov–1 Dec). The report, with fifteen fixes in order
-  all agreed by kr37 on 1 Dec (its "Decisions"), is
-  desktop/AUDIT-timing.md. **Built:** 1–12, 2–10 Dec, and 13's homes 1
-  and 2, 11 Dec (2.9.046–2.9.048, 2.9.051; its "Built so far"). **Still to
-  build:** 13's home 3 ("when it's free"), with `tests/timing/run.sh`
-  before and after. The redraws came first (desktop/PLAN-redraws.md). What moves
-  into each of 13's three homes, and kr37's four answers of 10 Dec, are
-  in the report ("Fix 13: what moves into each home").
-  [2.6-2.7 · 26 Nov, "the page's background work"; 2.8 · 1 Dec, "The
-  timing audit, done again"]
+- The page's background work (kr37, 26 Nov; desktop/AUDIT-timing.md): all
+  fifteen fixes are built, the last on 12 Dec (2.9.055). **Left:** the
+  notice board's safety net looks every 30 s while something waits and
+  logs a report it was never given ("the notice board wasn't told: …" in
+  the background log). kr37, 12 Dec: "if the log seems clean, first make
+  the net less frequent and then maybe remove it". Look for that line in
+  reports and device logs; each one is a missing `boardSay` to fix.
+  [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.055, test.37player.com; the notice board): with a shared
+  library, play on Playing while files are still coming on a phone or
+  tablet (they pause, and go on about 2 s after Pause); open Review
+  changes meanwhile (they wait, then carry on when it closes); "Keep
+  syncing with the screen off" on the iPad and the Pixel (lock the screen
+  with files coming; pause a track with the screen locked); a conversion
+  waiting for playing, and Stop while it waits; then Settings → About →
+  Background log for "the notice board wasn't told".
 - To try (2.9.052, test.37player.com and the d app's page; one background
   log per device): Settings → About has **Background log** at the bottom,
   on every device, with a shared library or not; Settings → Shared library
@@ -232,9 +228,10 @@ Agreed work. kr37 orders and numbers these.
 - At Update now, the reload's cut-off requests are logged as "Tauri's
   slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
   "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec.
-- The comment above `DEVICE_MIRROR_KEYS` says shells up to 2.9.2
-  "refuse" the background log; they leave it out, and 2.9.3 keeps it. Fix
-  with the next page change. Found 11 Dec.
+- A dialog left open holds back another window's library change
+  (`applyPendingSync`), and a conversion finishing in that window then
+  can't be saved ("out of date", its result lost). Seen in conv4.js,
+  which now answers "Keep the originals?". Found 12 Dec. [2.9 · 2.9.055]
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
@@ -427,6 +424,9 @@ Agreed work. kr37 orders and numbers these.
   if ever); iCloud and MEGA put aside.
   [1.x · 20 Oct, "Other storage"; 1.x · 1 Nov, "pCloud";
   desktop/RESEARCH-icloud-mega.md]
+- Only one window of 37 Player at a time, as some apps allow one
+  instance. kr37, 12 Dec, musing: several windows are probably rare, and
+  not during critical sessions. [2.9 · 2.9.055]
 - A QR join code. [1.x · "Sync"]
 - Hosting other Centers' libraries (DigitalOcean Spaces, or a dedicated
   Drive account). [1.x · 23 Oct, "Next conversation"]

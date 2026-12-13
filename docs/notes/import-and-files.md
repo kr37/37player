@@ -256,8 +256,9 @@ A change here can reach these; read the other file's part first.
 `PLAYABLE_SAMPLES` holds a tiny sample of each kind not every device plays
 (WAV, AIFF, FLAC, Ogg Opus, Ogg Vorbis, WebM Opus; about 17 KB).
 `checkPlayableHere` loads each from memory in a hidden, muted player:
-once on a device, from the start's list while nothing plays
-(`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
+once on a device, from the start's list while nothing plays (if something
+does, the notice board calls it when it has stopped:
+`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
 user agent, the shell's version, and the Mac's system version from shell
 2.7.8), or from Check library. The answers are kept per device (localStorage
 `37player.playable`) and logged. A track of a kind this device can't play
@@ -317,7 +318,8 @@ shared as `doc.policy`):
 - **ffmpeg.wasm 0.12.10, built without SIMD** (`scripts/get_ffmpeg.sh`
   fetches it from the repo's release `ffmpeg-core-0.12.10-nosimd` and checks
   it; about 26 MB in the site's `ffmpeg/`, not in git). A device downloads
-  it quietly ahead of need (`fetchConverterWhenIdle`, `ensureConverter`)
+  it quietly ahead of need (`fetchConverterWhenIdle`, `ensureConverter`;
+  not while anything plays or offline: the notice board calls it then)
   and keeps it in the first library's state (record `converter`), so it
   works offline. One that won't compile is fetched again, once a session
   (`converterRefetched`). About names its version (`aboutConverterLine`).
@@ -332,8 +334,11 @@ shared as `doc.policy`):
   [2.0-2.4 · 2.2.039]
 - **One queue** (`convertTracks` → `runConvertQueue`), one window at a time
   (lock `37player-convert`). It waits while anything plays in any window
-  (`anyWindowPlaying`) when "During playback" says so; a conversion under
-  way when playing starts is dropped and done again. The converter starts
+  (`convertShouldWait`, `playingLately`) when "During playback" says so,
+  on the notice board with no timer (`convertWaitForPlaying`; Stop takes
+  it off, `convertWaitStop`); a conversion under way when playing starts
+  is dropped (`convertWatchPlaying`) and done again. The setting changed
+  tells both (`duringPlaybackChanged`). [2.9 · 2.9.055] The converter starts
   afresh every 8 files (`CONVERTER_FRESH_EVERY`) and after each big one; a
   file it crashes on is tried once more with a fresh one. A question that
   hears nothing for 2 minutes awake (`CONVERTER_SILENT_MS`, `converterWatch`,
@@ -428,8 +433,9 @@ shared as `doc.policy`):
   change someone made, most likely for the event at hand, and he's never
   heard the scratchiness since the first tests). Off screen they wait with
   no timer, woken by the window coming on screen; held by something
-  playing, they're woken when it stops (`sayPlaying`, the channel) and
-  look again every 30 s. [2.9 · 2.9.038, 2.9.039]
+  playing, with no timer either: the notice board wakes them 2 s after
+  the last player stops (`scansWaitForPlaying`, `nothingPlaying`;
+  screens.md, "Redraws"). [2.9 · 2.9.038, 2.9.039, 2.9.055]
 - **Waveforms are kept in a record of their own** (`waveforms`, beside
   `root`; `splitLibraryWaveforms`, `mergeLibraryWaveforms` in the two
   stores), written only when one is a new array. In `root`, a track whose

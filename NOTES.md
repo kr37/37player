@@ -70,6 +70,7 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 - **No personal name in public-facing text** (16 Nov 2026): the app, help, website and privacy page don't say who makes it; in the repository write "kr37". [2.5 · 16 Nov]
 - **Colours and controls:** reuse the existing vocabulary and theme variables; no new button style for a new screen. Weighty choices are radio buttons, and two buttons acting as a switch need more than colour to show which is chosen. [1.x · 1.4.149, "Colours and controls"; 1.x · 1.4.034]
 - **Periodic work has one home** (31 Oct 2026): no jobs scattered through the code; one housekeeping call (`housekeeping`, built in 2.9.051: its table in docs/notes/screens.md, "Redraws"). [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 2.9.051]
+- **Nothing waits and checks** (12 Dec 2026): what has to wait for a dialog to close, a sync round to end or playing to stop ends its first part by telling the notice board which second part to call (`boardWhen`); nothing of it runs meanwhile, and no loop looks again. A 30 s safety net logs any report that was missed. [docs/notes/screens.md, "Redraws"; 2.9 · 2.9.055]
 - **The droplet hosts Centers' libraries only,** not individuals'; individuals use their own Google Drive. [1.x · "Hosting"; the first line of Tried and abandoned, below]
 
 ## Tried and abandoned (don't go back)
