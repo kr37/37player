@@ -162,7 +162,7 @@ function makeSignal(){
   }, ids.wav);
   await p.evaluate(()=>{ window.__dbg.setMode('editing'); });
   await p.evaluate((id)=> window.__dbg.editPl(id), setup.p1); await sleep(600);
-  await p.evaluate(()=> document.querySelector('#editorColB .item-row [data-act="edit"]').click()); await sleep(600);
+  await p.evaluate(()=> { document.querySelector('#editorColB .item-row [data-act="menu"]').click(); document.querySelector('#rowMenu [data-act="edit"]').click(); }); await sleep(600);
   ok(!!(await p.$('#editSplit')), 'the track\'s ✎ dialog has Split…');
   await p.click('#editSplit');
   for(let i = 0; i < 40 && !(await p.evaluate(()=> !!(window.__splitter.state() && window.__splitter.state().fine))); i++) await sleep(250);

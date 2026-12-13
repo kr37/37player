@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.063">
+<meta name="app-version" content="2.9.064">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -492,8 +492,7 @@
   .lib-row-artist.selected.pane-unfocused, .lib-row-album.selected.pane-unfocused{ border-left-color:var(--amber); background:var(--bg-panel-raised); color:var(--amber); }
   .lib-row-artist .lname, .lib-row-album .lname{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .lib-count{ color:var(--text-faint); font-size:13px; flex-shrink:0; }
-  .lib-row-actions-inline{ display:none; gap:2px; flex-shrink:0; }
-  .lib-row-artist:hover .lib-row-actions-inline, .lib-row-album:hover .lib-row-actions-inline{ display:flex; }
+  .lib-row-actions-inline{ display:inline-flex; flex-shrink:0; }
 
   nav.rail{
     width:260px; flex-shrink:0;
@@ -523,7 +522,7 @@
   .folder-head.open .chev{ transform:rotate(90deg); }
   .folder-head .fname{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .folder-head .drag-handle{ cursor:grab; color:var(--text-faint); display:none; flex-shrink:0; }
-  .row-actions{ display:none; gap:2px; flex-shrink:0; }
+  .row-actions{ display:inline-flex; flex-shrink:0; }
   .pending-delete{ outline:2px solid var(--rust-bright); outline-offset:-2px; background:rgba(200,80,50,0.10); border-radius:4px; }
   /* The track being deleted is playing (1.4.162): a strip at the top in the
      colours of what's playing now, with the playing bars, so it isn't read
@@ -534,24 +533,28 @@
   .delete-playing .icon{ flex:0 0 auto; width:18px; height:18px; }
   .delete-list{ margin:4px 0 12px; padding-left:20px; max-height:40vh; overflow:auto; }
   .delete-list li{ margin:4px 0; overflow-wrap:anywhere; }
-  .folder-head:hover .row-actions, .playlist-row:hover .row-actions{ display:flex; }
-  /* Column A and Column C playlist rows specifically: icons are revealed by
-     selection state instead of hover, not in addition to it — hover alone
-     no longer shows them here. A narrow column truncates the name close to
-     where the icons would appear on hover, and a fast click aimed at
-     opening the row could land on an icon that had just appeared under the
-     cursor. Since the row that's about to be opened is, by definition, not
-     yet the selected one, the icons simply don't exist yet for it — so the
-     opening click can never land on one. Once selected, the icons stay
-     visible (whether hovering or not) for as long as that row stays open,
-     since a further interaction is now a separate, deliberate action on an
-     already-open row. Column A/C folder rows keep the original hover-only
-     behavior above — no comparable "selected" state to key off, and less
-     often narrowed to begin with. */
-  #editorColA .playlist-row:hover .row-actions,
-  #editorColCList .playlist-row:hover .row-actions{ display:none; }
-  #editorColA .playlist-row.active .row-actions,
-  #editorColCList .playlist-row.active .row-actions{ display:flex; }
+  /* A row's ⋯ (2.9.064; kr37, 13 Dec 2026): one button at the right end,
+     opening the row's menu (openRowMenu). Its place is kept on every row
+     (visibility, not display), so a name never wraps or moves as the
+     pointer passes or a row is chosen; it shows on hover where there is
+     hover, on the chosen row, and while its menu is open. Before, Print,
+     ⧉, ✎ and ✕ appeared on hover and pushed a folder's name onto two
+     lines in column A. */
+  .row-menu-btn{ visibility:hidden; display:inline-flex; align-items:center; justify-content:center; width:30px; height:24px; padding:0; flex-shrink:0; }
+  .row-menu-btn svg{ width:16px; height:16px; fill:currentColor; }
+  @media (pointer:coarse){ .row-menu-btn{ width:40px; height:32px; } .row-menu-btn svg{ width:20px; height:20px; } }
+  @media (hover:hover){
+    .folder-head:hover .row-menu-btn, .playlist-row:hover .row-menu-btn, body.edit-mode .item-row:hover .row-menu-btn,
+    .lib-row-artist:hover .row-menu-btn, .lib-row-album:hover .row-menu-btn, .lib-row:hover .row-menu-btn, tr.lt-row:hover .row-menu-btn{ visibility:visible; }
+  }
+  .folder-head.touch-focus .row-menu-btn, .playlist-row.active .row-menu-btn, body.edit-mode .item-row.selected .row-menu-btn,
+  .lib-row-artist.selected .row-menu-btn, .lib-row-album.selected .row-menu-btn, .lib-row.selected .row-menu-btn, tr.lt-row.selected .row-menu-btn,
+  .row-menu-btn.open{ visibility:visible; }
+  .row-menu-btn.open{ color:var(--text); background:var(--bg-panel-raised); }
+  .row-menu-open{ box-shadow:inset 0 0 0 1px var(--line); }
+  .row-menu .rm-item{ min-height:36px; }
+  .row-menu .rm-item.danger{ color:var(--rust-bright); }
+  @media (pointer:coarse){ .row-menu .rm-item{ min-height:44px; font-size:15px; } }
   .row-icon-btn{
     background:none; border:none; color:var(--text-faint); cursor:pointer;
     padding:2px 5px; font-size:14px; border-radius:5px; line-height:1;
@@ -583,6 +586,7 @@
   #rail .folder-head .chev{ display:none; }
   #rail .folder-head, #rail .playlist-row{ line-height:1.2; padding-top:calc(5px * var(--density)); padding-bottom:calc(5px * var(--density)); }
   #rail .tree-children{ border-left:none; }
+  #rail .row-actions{ display:none; } /* Playing never edits; the rail's old edit-mode icons (2.9.064: Edit Playlists has ⋯ menus) */
   .rail-root-actions{ display:flex; gap:8px; margin:10px calc(14px * var(--hpad)); }
   .rail-root-actions .btn{ flex:1; font-size:13.5px; padding:6px 8px; }
 
@@ -1302,9 +1306,7 @@
   body.wrap-names .item-row .talbum, .item-row.name-full .talbum, #playingTrackList .item-row.playing .talbum, #playingTrackList .item-row.next-selected .talbum{ white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:break-word; }
   .item-row .drag-handle{ cursor:grab; color:var(--text-faint); display:none; flex-shrink:0; }
   body.edit-mode.unlocked .item-row .drag-handle{ display:inline; }
-  .item-row-actions{ display:none; gap:2px; flex-shrink:0; }
-  body.edit-mode .item-row:hover .item-row-actions,
-  body.edit-mode .item-row.selected .item-row-actions{ display:flex; }
+  .item-row-actions{ display:inline-flex; flex-shrink:0; }
 
   .add-item-bar{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
   .add-item-bar .btn{ font-size:13.5px; }
@@ -1607,22 +1609,15 @@
   /* A touch screen with no mouse (an iPad, a phone). Safari there treats a
      first tap as "hover" whenever hovering would show something (the icons
      on a row), and only the second tap counts, so rows took two taps to
-     select or open. Here nothing appears on hover: a row's icons show once
-     it's selected (a folder's, once it's been tapped). */
-  @media (hover:none){
-    .lib-row-artist:hover .lib-row-actions-inline, .lib-row-album:hover .lib-row-actions-inline{ display:none; }
-    .lib-row-artist.selected .lib-row-actions-inline, .lib-row-album.selected .lib-row-actions-inline{ display:flex; }
-    .folder-head:hover .row-actions, .playlist-row:hover .row-actions{ display:none; }
-    .folder-head.touch-focus .row-actions, .playlist-row.active .row-actions{ display:flex; }
-    body.edit-mode .item-row:hover .item-row-actions{ display:none; }
-    body.edit-mode .item-row.selected .item-row-actions{ display:flex; }
-  }
+     select or open. So a row's ⋯ shows on hover only under (hover:hover),
+     above: here it shows once the row is selected (a folder's, once it's
+     been tapped). */
   /* Column widths can be dragged with a finger: a wider grip than it looks. */
   .col-resize-handle{ touch-action:none; }
   @media (pointer:coarse){ .col-resize-handle::before{ content:""; position:absolute; top:0; bottom:0; left:-9px; right:-9px; } }
-  /* A selected folder or playlist in a narrow column: its icons move onto a
-     line of their own instead of squeezing the name to a letter's width. */
-  .folder-head, .playlist-row{ flex-wrap:wrap; }
+  /* A folder's or playlist's name takes what's left beside its ⋯, which
+     stays on the same line (2.9.064; before, the icons moved onto a line
+     of their own in a narrow column). */
   .folder-head .fname, .playlist-row .pname{ flex:1 1 4em; min-width:4em; }
   .folder-head .row-actions, .playlist-row .row-actions{ margin-left:auto; }
   .touch-drag-ghost{ position:fixed; z-index:600; pointer-events:none; background:var(--amber); color:#241A08; font-weight:600; font-size:13px; padding:6px 12px; border-radius:99px; box-shadow:0 4px 14px rgba(0,0,0,0.35); white-space:nowrap; transform:translate(-50%, -140%); }
@@ -1692,8 +1687,9 @@
     .lib-col-tracks-wrap{ flex:0 0 var(--nw900, 90%) !important; }
     .col-resize-handle.narrow-only{ display:block; flex:0 0 16px; }
     /* Track rows: the selection toolbar above already has Edit and Delete, so
-       the per-row icons and the "used N×" count give their room to the name. */
-    .lib-row > .row-icon-btn, .lib-row .lused{ display:none; }
+       the "used N×" count gives its room to the name, and so does the ⋯
+       except on the chosen row. */
+    .lib-row .lused, .lib-row:not(.selected) > .row-menu-btn{ display:none; }
   }
   @media (max-width:600px){
     .editor-col-a, .editor-col-b, .editor-col-c, .editor-col-d, .lib-col-artists, .lib-col-albums, .lib-col-tracks-wrap{ flex:0 0 var(--nw600, 90%) !important; }
@@ -7229,6 +7225,9 @@ const STRINGS = {
     "ctxPaste": "Paste",
     "ctxDelete": "Delete",
     "ctxDeleteFromPl": "Remove from this playlist",
+    "rowMenuTip": "More actions",
+    "rowMenuPlDetails": "Name and notes…",
+    "rowMenuShowInLib": "Show in Library",
     "ctxSilence": "Silence",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicates",
@@ -9520,6 +9519,9 @@ const STRINGS = {
     "ctxPaste": "Pegar",
     "ctxDelete": "Eliminar",
     "ctxDeleteFromPl": "Quitar de esta lista",
+    "rowMenuTip": "Más acciones",
+    "rowMenuPlDetails": "Nombre y notas…",
+    "rowMenuShowInLib": "Mostrar en la Biblioteca",
     "ctxSilence": "Silencio",
     "ctxStop": "Parada",
     "ctxDuplicates": "Duplicados",
@@ -11811,6 +11813,9 @@ const STRINGS = {
     "ctxPaste": "Coller",
     "ctxDelete": "Supprimer",
     "ctxDeleteFromPl": "Retirer de cette playlist",
+    "rowMenuTip": "Plus d'actions",
+    "rowMenuPlDetails": "Nom et notes…",
+    "rowMenuShowInLib": "Afficher dans la Bibliothèque",
     "ctxSilence": "Silence",
     "ctxStop": "Arrêt",
     "ctxDuplicates": "Doublons",
@@ -14102,6 +14107,9 @@ const STRINGS = {
     "ctxPaste": "Colar",
     "ctxDelete": "Eliminar",
     "ctxDeleteFromPl": "Remover desta lista",
+    "rowMenuTip": "Mais ações",
+    "rowMenuPlDetails": "Nome e notas…",
+    "rowMenuShowInLib": "Mostrar na Biblioteca",
     "ctxSilence": "Silêncio",
     "ctxStop": "Paragem",
     "ctxDuplicates": "Duplicados",
@@ -16393,6 +16401,9 @@ const STRINGS = {
     "ctxPaste": "Einfügen",
     "ctxDelete": "Löschen",
     "ctxDeleteFromPl": "Aus dieser Playlist entfernen",
+    "rowMenuTip": "Weitere Aktionen",
+    "rowMenuPlDetails": "Name und Notizen…",
+    "rowMenuShowInLib": "In der Bibliothek zeigen",
     "ctxSilence": "Stille",
     "ctxStop": "Stopp",
     "ctxDuplicates": "Duplikate",
@@ -18684,6 +18695,9 @@ const STRINGS = {
     "ctxPaste": "粘贴",
     "ctxDelete": "删除",
     "ctxDeleteFromPl": "从此播放列表中移除",
+    "rowMenuTip": "更多操作",
+    "rowMenuPlDetails": "名称和备注…",
+    "rowMenuShowInLib": "在音乐库中显示",
     "ctxSilence": "静音",
     "ctxStop": "暂停点",
     "ctxDuplicates": "重复项",
@@ -20975,6 +20989,9 @@ const STRINGS = {
     "ctxPaste": "Dán",
     "ctxDelete": "Xóa",
     "ctxDeleteFromPl": "Bỏ khỏi danh sách phát này",
+    "rowMenuTip": "Thêm thao tác",
+    "rowMenuPlDetails": "Tên và ghi chú…",
+    "rowMenuShowInLib": "Hiện trong Thư viện",
     "ctxSilence": "Lặng",
     "ctxStop": "Điểm dừng",
     "ctxDuplicates": "Trùng lặp",
@@ -23266,6 +23283,9 @@ const STRINGS = {
     "ctxPaste": "Επικόλληση",
     "ctxDelete": "Διαγραφή",
     "ctxDeleteFromPl": "Αφαίρεση από αυτή τη λίστα",
+    "rowMenuTip": "Περισσότερες ενέργειες",
+    "rowMenuPlDetails": "Όνομα και σημειώσεις…",
+    "rowMenuShowInLib": "Εμφάνιση στη Βιβλιοθήκη",
     "ctxSilence": "Σιωπή",
     "ctxStop": "Στάση",
     "ctxDuplicates": "Διπλότυπα",
@@ -25557,6 +25577,9 @@ const STRINGS = {
     "ctxPaste": "Incolla",
     "ctxDelete": "Elimina",
     "ctxDeleteFromPl": "Rimuovi da questa playlist",
+    "rowMenuTip": "Altre azioni",
+    "rowMenuPlDetails": "Nome e note…",
+    "rowMenuShowInLib": "Mostra nella Libreria",
     "ctxSilence": "Silenzio",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicati",
@@ -29739,32 +29762,15 @@ function renderEditorFolderNode(folder, siblings, depth, opts){
   head.style.paddingLeft = "calc(14px * var(--hpad) + " + (depth*14) + "px)";
   head.draggable = dragAllowed && !COARSE_POINTER; // touch: see setupTouchTreeDrag
   head.innerHTML = `${opts.allowDrag!==false ? '<span class="drag-handle">⠿</span>' : ''}${ICON_FOLDER}<span class="fname"></span>
-    <span class="row-actions">
-      <button class="row-icon-btn" data-act="print" title="${t('printFolderTooltip')}">${ICON_PRINT}</button>
-      <button class="row-icon-btn" data-act="rename">✎</button>
-      <button class="row-icon-btn danger" data-act="delete">✕</button>
-    </span>`;
+    <span class="row-actions">${rowMenuBtnHtml()}</span>`;
   head.querySelector(".fname").textContent = folder.name;
-  head.querySelector('[data-act="print"]').addEventListener("click",(e)=>{ e.stopPropagation(); openPrintDialog(folder); });
   head.addEventListener("click",(e)=>{
     if(e.target.closest("[data-act]")) return;
     if(isOpen) opts.openSet.delete(folder.id); else opts.openSet.add(folder.id);
     if(COARSE_POINTER) touchFocusFolderId = focusKey;
     renderEditorScreen();
   });
-  head.querySelector('[data-act="rename"]').addEventListener("click",(e)=>{
-    e.stopPropagation(); promptRename(folder.name, (val)=>{ folder.name=val; saveState(); renderEditorScreen(); });
-  });
-  head.querySelector('[data-act="delete"]').addEventListener("click",(e)=>{
-    e.stopPropagation();
-    const counts = countContents(folder);
-    confirmDelete(t("deleteFolderTitle",{name:folder.name}), t("deleteFolderBody",{folders:counts.folders, playlists:counts.playlists}), ()=>{
-      const idx = siblings.indexOf(folder);
-      if(idx>-1) siblings.splice(idx,1);
-      reconcilePlaybackAfterTreeChange();
-      saveState(); renderEditorScreen();
-    }, {node: folder});
-  });
+  head.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, edFolderMenu(folder.id)); });
   addDrag(head, siblings, folder.id, false, folder);
   wrap.appendChild(head);
   if(isOpen){
@@ -29795,12 +29801,7 @@ function renderEditorPlaylistNode(pl, siblings, depth, opts){
   const dragAllowed = opts.allowDrag!==false && unlockedDrag;
   row.draggable = dragAllowed && !COARSE_POINTER;
   row.innerHTML = `${opts.allowDrag!==false ? '<span class="drag-handle">⠿</span>' : ''}${pl.id===renderTimePlayingPlaylistId ? `<span class="playing-marker" title="${t('currentlyPlayingTooltip')}">${ICON_PLAYING}</span>` : ""}${pl.needsAttention ? `<span class="needs-attention-marker" title="${t('needsAttentionTooltip')}">⚠</span>` : ""}<span class="pname"></span>
-    <span class="row-actions">
-      <button class="row-icon-btn" data-act="print" title="${t('printTooltip')}">${ICON_PRINT}</button>
-      <button class="row-icon-btn" data-act="dup" title="${t('duplicate')}">⧉</button>
-      <button class="row-icon-btn" data-act="rename" title="${t('rename')}">✎</button>
-      <button class="row-icon-btn danger" data-act="delete" title="${t('dlgDelete')}">✕</button>
-    </span>`;
+    <span class="row-actions">${rowMenuBtnHtml()}</span>`;
   row.querySelector(".pname").textContent = pl.name;
   const attentionMarker = row.querySelector(".needs-attention-marker");
   if(attentionMarker) attentionMarker.addEventListener("click",(e)=>{ e.stopPropagation(); openPlaylistDetails(pl); });
@@ -29808,35 +29809,87 @@ function renderEditorPlaylistNode(pl, siblings, depth, opts){
     if(e.target.closest("[data-act]")) return;
     opts.onSelect(pl.id);
   });
-  row.querySelector('[data-act="rename"]').addEventListener("click",(e)=>{
-    e.stopPropagation(); openPlaylistDetails(pl);
-  });
-  row.querySelector('[data-act="print"]').addEventListener("click",(e)=>{ e.stopPropagation(); openPrintDialog(pl); });
-  row.querySelector('[data-act="dup"]').addEventListener("click",(e)=>{
-    e.stopPropagation();
-    const clone = { id:uid(), kind:"playlist", name: pl.name+" copy", order: pl.order + 0.5, // just below the original; renumbered below
-      items: pl.items.map(it=>{
-        if(it.kind==="track") return {id:uid(),kind:"track",refId:it.refId,order:it.order};
-        if(it.kind==="silence") return {id:uid(),kind:"silence",seconds:it.seconds,name:it.name,order:it.order};
-        return {id:uid(),kind:"stop",name:it.name,order:it.order};
-      }) };
-    siblings.push(clone);
-    sortedChildren(siblings).forEach((node,i)=> node.order = i);
-    saveState(); renderEditorScreen();
-  });
-  row.querySelector('[data-act="delete"]').addEventListener("click",(e)=>{
-    e.stopPropagation();
-    confirmDelete(t("deletePlaylistTitle",{name:pl.name}), t("deletePlaylistBody",{n:pl.items.length}), ()=>{
-      const idx = siblings.indexOf(pl);
-      if(idx>-1) siblings.splice(idx,1);
-      if(editingPlaylistId===pl.id) editingPlaylistId=null;
-      if(browsingPlaylistId===pl.id) browsingPlaylistId=null;
-      reconcilePlaybackAfterTreeChange();
-      saveState(); renderEditorScreen();
-    }, {node: pl});
-  });
+  row.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, edPlaylistMenu(pl.id)); });
   addDrag(row, siblings, pl.id);
   return row;
+}
+// The ⋯ menus of Edit Playlists' rows (columns A and C: a folder, a
+// playlist; column B: an item). Each item finds its folder, playlist or
+// item again by ID when chosen, and again when its question is answered:
+// the tree can be replaced meanwhile (a sync, another window), and an object
+// held from the draw would be an old copy (NOTES.md, the rule for all code).
+function edFolderMenu(id){
+  const here = ()=> findNode(id);
+  return [
+    {act: "print", label: t("printGo"), tip: t("printFolderTooltip"), run: ()=>{ const f = here(); if(f) openPrintDialog(f.node); }},
+    {act: "rename", label: t("rename") + "…", run: ()=>{
+      const f = here(); if(!f) return;
+      promptRename(f.node.name, (val)=>{ const g = here(); if(!g) return; g.node.name = val; saveState(); renderEditorScreen(); });
+    }},
+    "-",
+    {act: "delete", label: t("dlgDelete") + "…", danger: true, run: ()=>{
+      const f = here(); if(!f) return;
+      const counts = countContents(f.node);
+      confirmDelete(t("deleteFolderTitle",{name: f.node.name}), t("deleteFolderBody",{folders: counts.folders, playlists: counts.playlists}), ()=>{
+        const g = here(); if(!g) return;
+        g.siblings.splice(g.siblings.indexOf(g.node), 1);
+        reconcilePlaybackAfterTreeChange();
+        saveState(); renderEditorScreen();
+      }, {node: f.node});
+    }}
+  ];
+}
+function edPlaylistMenu(id){
+  const here = ()=> findNode(id);
+  return [
+    {act: "rename", label: t("rowMenuPlDetails"), run: ()=>{ const f = here(); if(f) openPlaylistDetails(f.node); }},
+    {act: "dup", label: t("duplicate"), run: ()=>{
+      const f = here(); if(!f) return;
+      const pl = f.node, siblings = f.siblings;
+      const clone = { id:uid(), kind:"playlist", name: pl.name+" copy", order: pl.order + 0.5, // just below the original; renumbered below
+        items: pl.items.map(it=>{
+          if(it.kind==="track") return {id:uid(),kind:"track",refId:it.refId,order:it.order};
+          if(it.kind==="silence") return {id:uid(),kind:"silence",seconds:it.seconds,name:it.name,order:it.order};
+          return {id:uid(),kind:"stop",name:it.name,order:it.order};
+        }) };
+      siblings.push(clone);
+      sortedChildren(siblings).forEach((node,i)=> node.order = i);
+      saveState(); renderEditorScreen();
+    }},
+    {act: "print", label: t("printGo"), tip: t("printTooltip"), run: ()=>{ const f = here(); if(f) openPrintDialog(f.node); }},
+    "-",
+    {act: "delete", label: t("dlgDelete") + "…", danger: true, run: ()=>{
+      const f = here(); if(!f) return;
+      confirmDelete(t("deletePlaylistTitle",{name: f.node.name}), t("deletePlaylistBody",{n: f.node.items.length}), ()=>{
+        const g = here(); if(!g) return;
+        g.siblings.splice(g.siblings.indexOf(g.node), 1);
+        if(editingPlaylistId===id) editingPlaylistId=null;
+        if(browsingPlaylistId===id) browsingPlaylistId=null;
+        reconcilePlaybackAfterTreeChange();
+        saveState(); renderEditorScreen();
+      }, {node: f.node});
+    }}
+  ];
+}
+function edItemMenu(playlistId, itemId){
+  const here = ()=>{ const f = findNode(playlistId), it = f && f.node.items ? f.node.items.find(x=> x.id===itemId) : null; return it ? {pl: f.node, it} : null; };
+  const h = here(), lib = h && h.it.kind==="track" ? findLibraryTrack(h.it.refId) : null;
+  return [
+    {act: "edit", label: t("edit") + "…", run: ()=>{
+      const g = here(); if(!g) return;
+      openEditItem(g.it.kind==="track" ? {kind:"track", libTrack: findLibraryTrack(g.it.refId)} : {kind: g.it.kind, item: g.it}, {playlistId, itemId});
+    }},
+    lib ? {act: "library", label: t("rowMenuShowInLib"), run: ()=>{ const g = here(); if(g && findLibraryTrack(g.it.refId)) showTracksInLibrary([g.it.refId], itemId); }} : null,
+    "-",
+    {act: "remove", label: t("ctxDeleteFromPl"), danger: true, run: ()=>{
+      const g = here(); if(!g) return;
+      g.pl.items = g.pl.items.filter(x=> x.id!==itemId);
+      selectedB.delete(itemId);
+      // Removing the playing entry lets it finish, like any other deletion.
+      reconcilePlaybackAfterTreeChange();
+      saveState(); renderEditorScreen();
+    }}
+  ];
 }
 
 // Distinguishing an album by color only helps if it reads on both themes —
@@ -29906,7 +29959,7 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
       const bg = getTrackWaveformBg(lib);
       if(bg){ row.classList.add("track-waveform-bg"); row.style.backgroundImage = `url(${bg})`; }
     }
-    row.innerHTML = `${editable?'<span class="drag-handle">⠿</span>':''}<span class="idx">${i+1}</span><span class="tn"></span><span class="tdur">${dur}</span>${editable?'<span class="item-row-actions"><button class="row-icon-btn" data-act="edit" title="'+t("edit")+'">✎</button><button class="row-icon-btn danger" data-act="remove">✕</button></span>':''}`;
+    row.innerHTML = `${editable?'<span class="drag-handle">⠿</span>':''}<span class="idx">${i+1}</span><span class="tn"></span><span class="tdur">${dur}</span>${editable?'<span class="item-row-actions">'+rowMenuBtnHtml()+'</span>':''}`;
     row.querySelector(".tn").textContent = label;
     if(lib) markRowNotHere(row, lib.id, ".tn");
     if(lib){
@@ -29921,19 +29974,7 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
     });
     if(editable){
       row.draggable = unlockedDrag && !COARSE_POINTER;
-      row.querySelector('[data-act="edit"]').addEventListener("click",(e)=>{
-        e.stopPropagation();
-        openEditItem(it.kind==="track" ? {kind:"track", libTrack: findLibraryTrack(it.refId)} : {kind: it.kind, item: it}, pane==="B" ? {playlistId: playlistId, itemId: it.id} : null);
-      });
-      row.querySelector('[data-act="remove"]').addEventListener("click",(e)=>{
-        e.stopPropagation();
-        pl.items = pl.items.filter(x=>x.id!==it.id);
-        selectedB.delete(it.id);
-        // Removing the playing entry lets it finish, like any other deletion
-        // (this button used to stop it on the spot).
-        reconcilePlaybackAfterTreeChange();
-        saveState(); renderEditorScreen();
-      });
+      row.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, edItemMenu(playlistId, it.id)); });
       addDrag(row, pl.items, it.id, true);
     }
     wireDragSource(row, { pane, itemId: it.id, template: itemTemplate(it), sourceArray: pl.items });
@@ -41206,10 +41247,7 @@ function renderLibraryArtists(){
     row.className = "lib-row-artist" + (libSelectedArtists.has(g.key) ? " selected" : "") + (libFocusedList!=="artists" ? " pane-unfocused" : "");
     row.dataset.id = g.key;
     row.innerHTML = `<span class="lname"></span><span class="lib-count">${g.tracks.length}</span>
-      <span class="lib-row-actions-inline">
-        <button class="row-icon-btn" data-act="rename" title="${t('renameArtistTooltip')}">✎</button>
-        <button class="row-icon-btn danger" data-act="delete" title="${t('deleteArtistTooltip')}">✕</button>
-      </span>`;
+      <span class="lib-row-actions-inline">${rowMenuBtnHtml()}</span>`;
     row.querySelector(".lname").textContent = g.name;
     row.title = `${g.name} (${g.tracks.length} track${g.tracks.length===1?"":"s"})`;
     row.addEventListener("click",(e)=>{
@@ -41220,15 +41258,7 @@ function renderLibraryArtists(){
       libFocusedList = "artists";
       renderLibraryScreen();
     });
-    row.querySelector('[data-act="rename"]').addEventListener("click",(e)=>{
-      e.stopPropagation();
-      renameArtistOrAlbumAcrossTracks("artist", g.key, g.tracks);
-    });
-    row.querySelector('[data-act="delete"]').addEventListener("click",(e)=>{
-      e.stopPropagation();
-      const ids = g.tracks.map(t=>t.id);
-      confirmDeleteTracksFromLibrary(ids, ()=> deleteLibraryTracks(ids, {clearArtists:true, clearAlbums:true}));
-    });
+    row.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, libGroupMenu("artist", g.key)); });
     container.appendChild(row);
   });
   if(!groups.length) container.insertAdjacentHTML("beforeend", `<div class="editor-empty">${root.library.length?t("noMatches"):t("nothingImportedYet")}</div>`);
@@ -41246,10 +41276,7 @@ function renderLibraryAlbums(){
     row.dataset.id = g.key;
     const albumDb = showLoudAlbums ? albumLevelText(g.tracks) : null;
     row.innerHTML = `<span class="lname"></span>${albumDb != null ? `<span class="lloud" title="${escapeHtmlText(t("libAlbumLoudTip", {db: albumDb.replace(/ dB$/, "")}))}">${escapeHtmlText(albumDb)}</span>` : ""}<span class="lib-count">${g.tracks.length}</span>
-      <span class="lib-row-actions-inline">
-        <button class="row-icon-btn" data-act="rename" title="${t('renameAlbumTooltip')}">✎</button>
-        <button class="row-icon-btn danger" data-act="delete" title="${t('deleteAlbumTooltip')}">✕</button>
-      </span>`;
+      <span class="lib-row-actions-inline">${rowMenuBtnHtml()}</span>`;
     row.querySelector(".lname").textContent = g.name;
     row.title = `${g.name} (${g.tracks.length} track${g.tracks.length===1?"":"s"})`;
     row.addEventListener("click",(e)=>{
@@ -41259,15 +41286,7 @@ function renderLibraryAlbums(){
       libFocusedList = "albums";
       renderLibraryScreen();
     });
-    row.querySelector('[data-act="rename"]').addEventListener("click",(e)=>{
-      e.stopPropagation();
-      renameArtistOrAlbumAcrossTracks("album", g.key, g.tracks);
-    });
-    row.querySelector('[data-act="delete"]').addEventListener("click",(e)=>{
-      e.stopPropagation();
-      const ids = g.tracks.map(t=>t.id);
-      confirmDeleteTracksFromLibrary(ids, ()=> deleteLibraryTracks(ids, {clearAlbums:true}));
-    });
+    row.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, libGroupMenu("album", g.key)); });
     container.appendChild(row);
   });
   if(!groups.length) container.insertAdjacentHTML("beforeend", `<div class="editor-empty">${t("noMatches")}</div>`);
@@ -41767,7 +41786,7 @@ function renderLibraryTracks(){
 
   let lastAlbumKey = null;
   const noAlbumLabel = t("noAlbumSet");
-  const editDetailsLabel = t("editDetails"), duplicateLabel = t("duplicate"), deleteLabel = t("dlgDelete");
+  const menuBtn = rowMenuBtnHtml();
   const keptLine = (key, file)=> t(key, {file}); // inside the loop below, t is the track
   const showLoud = !!root.settings.showLoudness;
   // Each track's playlists, counted once for the whole list (as Table does).
@@ -41782,10 +41801,7 @@ function renderLibraryTracks(){
     if(!t) return;
     if(row.classList.contains("lib-shell")){ row.classList.remove("lib-shell"); row.style.height = ""; view.shells--; }
     const usage = usageCounts.get(t.id) || 0;
-    row.innerHTML = `<span class="lidx">${t.trackNo!=null ? t.trackNo : "–"}</span><span class="thumb-placeholder">♪</span><span class="ln"></span>${showLoud ? '<span class="lloud"></span>' : ''}<span class="lmeta">${fmtTime(t.duration)}<span class="lused"> · used ${usage}×</span></span>
-      <button class="row-icon-btn" data-act="edit" title="${editDetailsLabel}">✎</button>
-      <button class="row-icon-btn" data-act="dup" title="${duplicateLabel}">⧉</button>
-      <button class="row-icon-btn danger" data-act="delete" title="${deleteLabel}">✕</button>`;
+    row.innerHTML = `<span class="lidx">${t.trackNo!=null ? t.trackNo : "–"}</span><span class="thumb-placeholder">♪</span><span class="ln"></span>${showLoud ? '<span class="lloud"></span>' : ''}<span class="lmeta">${fmtTime(t.duration)}<span class="lused"> · used ${usage}×</span></span>${menuBtn}`;
     row.querySelector(".ln").textContent = t.name;
     if(libQuickFilter === "kept" && t.original){
       // Show → Kept originals (1.4.115): the current and original files under the name
@@ -41828,17 +41844,7 @@ function renderLibraryTracks(){
       if(rowClickTimer){ clearTimeout(rowClickTimer); rowClickTimer=null; }
       playLibraryPreview(t.id); // always from the beginning — a fresh audioEl.src naturally starts at 0
     });
-    row.querySelector('[data-act="edit"]').addEventListener("click",(e)=>{
-      e.stopPropagation();
-      // On one of several selected tracks, ✎ edits them all together (as 'e' does).
-      if(libSelectedTracks.size > 1 && libSelectedTracks.has(t.id)) openBulkEditLibraryTracks([...libSelectedTracks]);
-      else openEditLibraryTrack(t);
-    });
-    row.querySelector('[data-act="dup"]').addEventListener("click",(e)=>{ e.stopPropagation(); duplicateLibraryTrack(t); });
-    row.querySelector('[data-act="delete"]').addEventListener("click",(e)=>{
-      e.stopPropagation();
-      confirmDeleteTracksFromLibrary([t.id], ()=> deleteLibraryTracks([t.id]));
-    });
+    row.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, libTrackMenu(t.id)); });
   };
   const view = libBrowseView = {fill, shells: 0, width: 0};
   let lazy = tracks.length > LIB_BROWSE_LAZY_MIN && !!container.offsetParent;
@@ -42042,7 +42048,7 @@ function libTableRowHtml(tr, cols){
     }
     return `<td class="c-${c.key}${c.num ? " num" : ""}"${c.tip && c.tip(tr) ? ` title="${escapeHtmlText(c.tip(tr))}"` : ""}>${inner}</td>`;
   }).join("");
-  return `<tr class="${cls}" data-id="${escapeHtmlText(tr.id)}" title="${escapeHtmlText([trackTooltip(tr), why].filter(Boolean).join("\n"))}">${cells}<td class="c-acts"><button class="row-icon-btn" data-act="edit" title="${escapeHtmlText(t("editDetails"))}">✎</button><button class="row-icon-btn" data-act="dup" title="${escapeHtmlText(t("duplicate"))}">⧉</button><button class="row-icon-btn danger" data-act="delete" title="${escapeHtmlText(t("dlgDelete"))}">✕</button></td></tr>`;
+  return `<tr class="${cls}" data-id="${escapeHtmlText(tr.id)}" title="${escapeHtmlText([trackTooltip(tr), why].filter(Boolean).join("\n"))}">${cells}<td class="c-acts">${rowMenuBtnHtml()}</td></tr>`;
 }
 function libTableDraw(force){
   const v = libTableView, wrap = document.getElementById("libTableWrap"), body = document.getElementById("libTableBody");
@@ -42129,9 +42135,7 @@ function libTableRestyle(){
     const act = e.target.closest("[data-act]");
     if(act && tr){
       e.stopPropagation();
-      if(act.dataset.act === "edit"){ if(libSelectedTracks.size > 1 && libSelectedTracks.has(id)) openBulkEditLibraryTracks([...libSelectedTracks]); else openEditLibraryTrack(tr); }
-      else if(act.dataset.act === "dup") duplicateLibraryTrack(tr);
-      else if(act.dataset.act === "delete") confirmDeleteTracksFromLibrary([id], ()=> deleteLibraryTracks([id]));
+      if(act.dataset.act === "menu") openRowMenu(act, libTrackMenu(id));
       return;
     }
     if(clickTimer){ clearTimeout(clickTimer); clickTimer = null; return; }
@@ -44199,6 +44203,7 @@ async function setupLocallyWithDownloads(){
   `);
 }
 function applyAppMode(){
+  closeRowMenu();
   if(appMode!=="playing") overlayPl = null;
   if(appMode!=="editing" && appMode!=="library") closeSettingsPage();
   editMode = appMode==="editing" || appMode==="library"; // help is read-only content, not an editing mode — no PIN, no edit-only actions
@@ -44348,6 +44353,138 @@ function toggleMainMenu(btn){
   const first = pop.querySelector(".mm-item"); if(first && !matchMedia("(pointer:coarse)").matches) first.focus({preventScroll: true});
 }
 document.getElementById("railToggle").addEventListener("click", (e)=>{ e.stopPropagation(); toggleMainMenu(e.currentTarget); });
+
+/* ===================== Row menus (⋯) =====================
+   kr37, 13 Dec 2026 (TODO.md, Next 3): one ⋯ at a row's right end, in
+   place of the icons that were there (Print, ⧉, ✎, ✕), opening a menu of
+   all the row can do. Those icons came with hover or selection, so in a
+   narrow column a folder's name wrapped and column A moved down as the
+   pointer passed; they sat close together (a press meant for ✎ in column
+   B removed the track); and there was no room for more (Show in Finder,
+   Send this file with feedback). The ⋯ keeps its place on every row,
+   hidden until hover or selection, so nothing moves; the item that
+   deletes or removes comes last, under a line, in rust.
+   The rows are drawn again whole at any moment (a sync, another window),
+   so a menu's items hold IDs and find their things when chosen
+   (edFolderMenu and the rest), and the menu closes when its ⋯ leaves the
+   page, on a scroll, a press elsewhere, Escape, a dialog or a tab. While
+   it's open, keys go to it alone (so Delete or E don't act on the
+   selection behind it). */
+const ICON_ROW_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+let rowMenuBtnCache = {lang: null, html: ""};
+function rowMenuBtnHtml(){
+  const lang = root.settings.language || "";
+  if(rowMenuBtnCache.lang !== lang){
+    const tip = escapeHtmlText(t("rowMenuTip"));
+    rowMenuBtnCache = {lang, html: `<button type="button" class="row-icon-btn row-menu-btn" data-act="menu" aria-haspopup="menu" aria-expanded="false" title="${tip}" aria-label="${tip}">${ICON_ROW_MENU}</button>`};
+  }
+  return rowMenuBtnCache.html;
+}
+let rowMenuState = null; // the open one: {pop, anchor, row, watch, away, keys, moved}
+function closeRowMenu(focusBack){
+  const s = rowMenuState;
+  if(!s) return;
+  rowMenuState = null;
+  s.pop.remove();
+  s.anchor.classList.remove("open"); s.anchor.setAttribute("aria-expanded", "false");
+  if(s.row) s.row.classList.remove("row-menu-open");
+  s.watch.disconnect();
+  document.removeEventListener("pointerdown", s.away, true);
+  document.removeEventListener("keydown", s.keys, true);
+  document.removeEventListener("scroll", s.moved, true);
+  window.removeEventListener("resize", s.moved);
+  if(focusBack && s.anchor.isConnected) s.anchor.focus({preventScroll: true});
+}
+// items: {act, label, run, danger, tip} or "-" for a line; null is left out.
+function openRowMenu(anchor, items){
+  if(rowMenuState && rowMenuState.anchor === anchor){ closeRowMenu(); return; } // the same ⋯ again closes it
+  closeRowMenu(); closeMainMenu(); closeLibraryPopover(); displayPopover.classList.remove("show"); // one popover at a time
+  items = items.filter(Boolean).filter((it, i, a)=> it !== "-" || (i > 0 && i < a.length - 1 && a[i - 1] !== "-"));
+  const pop = document.createElement("div");
+  pop.id = "rowMenu";
+  pop.className = "library-popover row-menu";
+  pop.setAttribute("role", "menu");
+  items.forEach(it=>{
+    if(it === "-"){ pop.insertAdjacentHTML("beforeend", '<div class="library-pop-sep"></div>'); return; }
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "menuitem");
+    b.className = "library-pop-item rm-item" + (it.danger ? " danger" : "");
+    b.dataset.act = it.act;
+    b.textContent = it.label;
+    if(it.tip) b.title = it.tip;
+    b.addEventListener("click", (e)=>{
+      e.stopPropagation(); // what it opens isn't closed by this same click reaching the page
+      const live = anchor.isConnected; // drawn again meanwhile: the person opens it again
+      closeRowMenu();
+      if(live) it.run();
+    });
+    pop.appendChild(b);
+  });
+  document.body.appendChild(pop);
+  // At the ⋯'s right edge, below it, or above it when there's no room
+  // below; scaled with the app like the other popovers (currentZoom).
+  const r = anchor.getBoundingClientRect(), zoom = currentZoom();
+  const w = pop.offsetWidth * zoom, h = pop.offsetHeight * zoom;
+  const below = r.bottom + 4 + h <= window.innerHeight - 4 || r.top < window.innerHeight / 2;
+  Object.assign(pop.style, {
+    left: Math.max(4, Math.min(r.right - w, window.innerWidth - w - 4)) + "px",
+    top: (below ? r.bottom + 4 : Math.max(4, r.top - 4 - h)) + "px",
+    transformOrigin: "top left", transform: zoom !== 1 ? `scale(${zoom})` : "",
+    maxHeight: Math.max(120, ((below ? window.innerHeight - r.bottom : r.top) - 12) / zoom) + "px", overflowY: "auto"
+  });
+  const row = anchor.closest(".folder-head, .playlist-row, .item-row, .lib-row-artist, .lib-row-album, .lib-row, tr");
+  anchor.classList.add("open"); anchor.setAttribute("aria-expanded", "true");
+  if(row) row.classList.add("row-menu-open");
+  const away = (ev)=>{ if(!pop.contains(ev.target) && !anchor.contains(ev.target)) closeRowMenu(); };
+  const moved = (ev)=>{ if(!ev || !ev.target || !pop.contains(ev.target)) closeRowMenu(); };
+  const keys = (ev)=>{
+    const its = [...pop.querySelectorAll(".rm-item")], i = its.indexOf(document.activeElement);
+    if(ev.key === "Escape"){ ev.preventDefault(); ev.stopPropagation(); closeRowMenu(true); return; }
+    if(ev.key === "Tab"){ closeRowMenu(); return; }
+    const to = ev.key === "ArrowDown" ? (i + 1) % its.length : ev.key === "ArrowUp" ? (i <= 0 ? its.length - 1 : i - 1) : ev.key === "Home" ? 0 : ev.key === "End" ? its.length - 1 : null;
+    if(to != null){ ev.preventDefault(); ev.stopPropagation(); if(its[to]) its[to].focus(); return; }
+    ev.stopPropagation(); // Enter and Space still press the item: that's the button's own
+  };
+  // A redraw that takes the ⋯ away closes the menu: watched on the list it's
+  // in, by the browser's own report, no clock.
+  const watch = new MutationObserver(()=>{ if(!anchor.isConnected) closeRowMenu(); });
+  watch.observe(anchor.closest("#editorColA, #editorColB, #editorColCList, #editorColD, #libColArtists, #libColAlbums, #libColTracks, #libTableWrap") || document.body, {childList: true, subtree: true});
+  rowMenuState = {pop, anchor, row, watch, away, keys, moved};
+  setTimeout(()=>{
+    if(!rowMenuState || rowMenuState.pop !== pop) return;
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", keys, true);
+    document.addEventListener("scroll", moved, true);
+    window.addEventListener("resize", moved);
+  }, 0);
+  const first = pop.querySelector(".rm-item"); if(first && !COARSE_POINTER) first.focus({preventScroll: true});
+}
+// Library's rows: an artist or album (its tracks found again when chosen),
+// and a track (Browse and Table alike).
+function libGroupMenu(field, key){
+  const tracksNow = ()=>{ const g = (field === "artist" ? getArtistGroups() : getLibraryAlbumGroupsFiltered()).find(x=> x.key === key); return g ? g.tracks : []; };
+  return [
+    {act: "rename", label: t(field === "artist" ? "renameArtistTooltip" : "renameAlbumTooltip") + "…", run: ()=>{ const tr = tracksNow(); if(tr.length) renameArtistOrAlbumAcrossTracks(field, key, tr); }},
+    "-",
+    {act: "delete", label: t(field === "artist" ? "deleteArtistTooltip" : "deleteAlbumTooltip") + "…", danger: true, run: ()=>{
+      const ids = tracksNow().map(x=> x.id);
+      if(ids.length) confirmDeleteTracksFromLibrary(ids, ()=> deleteLibraryTracks(ids, field === "artist" ? {clearArtists:true, clearAlbums:true} : {clearAlbums:true}));
+    }}
+  ];
+}
+function libTrackMenu(id){
+  return [
+    {act: "edit", label: t("editDetails") + "…", run: ()=>{
+      const tr = findLibraryTrack(id); if(!tr) return;
+      // On one of several selected tracks, it edits them all together (as E does).
+      if(libSelectedTracks.size > 1 && libSelectedTracks.has(id)) openBulkEditLibraryTracks([...libSelectedTracks]);
+      else openEditLibraryTrack(tr);
+    }},
+    {act: "dup", label: t("duplicate"), run: ()=>{ const tr = findLibraryTrack(id); if(tr) duplicateLibraryTrack(tr); }},
+    "-",
+    {act: "delete", label: t("dlgDelete") + "…", danger: true, run: ()=>{ if(findLibraryTrack(id)) confirmDeleteTracksFromLibrary([id], ()=> deleteLibraryTracks([id])); }}
+  ];
+}
 
 /* ===================== Display settings (theme + size), always visible ===================== */
 const displayBtn = document.getElementById("btnDisplaySettings");
@@ -45062,6 +45199,7 @@ function pulseRowById(container, id){
 }
 let modalCloseCallbacks = [];
 function openModal(html, extraClass){
+  closeRowMenu();
   modalBody.className = "modal" + (extraClass ? " "+extraClass : "");
   const fresh = !backdrop.classList.contains("show");
   modalBody.innerHTML = html;

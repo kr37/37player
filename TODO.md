@@ -30,11 +30,7 @@ when it finishes, and brings the rest up to date.
   screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing.
-- **In progress:** "Menus on playlists, browse and table" (13 Dec), on
-  `dev`: Next #3, one ⋯ at a row's right end opening a menu of its
-  actions, in place of the row icons (Edit Playlists' columns A–D,
-  Library). Touches screens.md (toolbars, Edit Playlists, Library).
+- **Open:** 2.9.064 on `dev` (a row's ⋯ menu), pull request to come.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -60,10 +56,12 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-3. Mini menus on tracks: To save space, to make things less wiggly when hovering or highlighting (due to adding various icons), and to allow more actions and yet also more space for fat fingers to press on a touch device, replace the multiple actions at the ends of rows, such as edit, delete, print, duplicate, with ...  and pressing/clicking that ... opens up a menu there which includes all the actions available. 
-
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.064, test.37player.com and the d app's page): every row on
+  Edit Playlists and Library has one ⋯ at its right end, on hover or when
+  chosen, opening its menu; column A no longer moves as the pointer passes.
+  On the iPad, tap a row, then its ⋯. [2.9 · 2.9.064]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that
@@ -281,8 +279,9 @@ Agreed work. kr37 orders and numbers these.
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.
   [2.5 · 20 Nov]
-- A ⋯ menu on track rows where a row has several buttons, with "Send this
-  file with feedback" in it. kr37, 17–20 Nov. [2.5 · 17 Nov, 18 Nov, 20 Nov]
+- More in the rows' ⋯ menus (2.9.064): Show in Finder / Explorer / file
+  manager, Convert, Check for duplicates, "Send this file with feedback".
+  kr37, 17–20 Nov and 13 Dec. [2.5 · 17 Nov, 18 Nov, 20 Nov; 2.9 · 2.9.064]
 - Very small windows keep play/pause, the track and next. kr37, 6 Nov.
   [1.x · 6 Nov]
 - A watermark when Library's Show hides the rest of the library. kr37,

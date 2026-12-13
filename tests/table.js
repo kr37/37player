@@ -94,7 +94,7 @@ const bytes = s=>{ const m = /([\d.,]+)\s*(B|KB|MB|GB)/.exec(s); if(!m) return 0
   ok(await p.evaluate((id)=> document.querySelector(`#libTableWrap tr.lt-row[data-id="${id}"]`).classList.contains('previewing'), all[1]), 'a double-click plays it in the Library\'s own player');
   // ✎ edits
   await p.click(`#libTableWrap tr.lt-row[data-id="${all[1]}"] td.c-name`); await sleep(450); // just it
-  await p.click(`#libTableWrap tr.lt-row[data-id="${all[1]}"] [data-act="edit"]`); await sleep(500);
+  await p.click(`#libTableWrap tr.lt-row[data-id="${all[1]}"] [data-act="menu"]`); await sleep(150); await p.click('#rowMenu [data-act="edit"]'); await sleep(500);
   dlg = await p.evaluate(()=> document.querySelector('.modal-backdrop.show .modal h3')?.textContent || '');
   ok(!!dlg, '✎ opens the details: ' + dlg);
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=>b.click())); await p.keyboard.press('Escape');
@@ -122,7 +122,7 @@ const bytes = s=>{ const m = /([\d.,]+)\s*(B|KB|MB|GB)/.exec(s); if(!m) return 0
   await p.keyboard.down('Shift'); await p.click(`#libTableWrap tr.lt-row[data-id="${(await ids(p)).find(x=> x !== wmaId)}"] td.c-name`); await p.keyboard.up('Shift'); await sleep(450);
   ok(await p.evaluate(()=> !document.getElementById('libConvertSelBtn')), 'not when the selection also has playable ones');
   await p.click(`#libTableWrap tr.lt-row[data-id="${wmaId}"] td.c-name`); await sleep(450); // just it
-  await p.click(`#libTableWrap tr.lt-row[data-id="${wmaId}"] [data-act="edit"]`); await sleep(500);
+  await p.click(`#libTableWrap tr.lt-row[data-id="${wmaId}"] [data-act="menu"]`); await sleep(150); await p.click('#rowMenu [data-act="edit"]'); await sleep(500);
   const ed = await p.evaluate(()=>({btn: !!document.getElementById('editConvertNow'), note: document.getElementById('editCantPlayNote')?.textContent || ''}));
   ok(ed.btn && /Windows Media Audio/.test(ed.note), 'and in its details (✎): why, and Convert it now: ' + ed.note);
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=>b.click())); await sleep(300);

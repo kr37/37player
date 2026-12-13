@@ -215,7 +215,9 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 
 ### The iPad and the iPhone
 
-- **Touch:** no hover, so a row's icons show once it's selected. Touch
+- **Touch:** no hover, so a row's ⋯ shows once it's selected (its hover
+  rule is under `(hover:hover)`: Safari would otherwise take a first tap as
+  a hover, 2.9.064). Touch
   browsers don't drag rows themselves: a long press picks one up and the
   usual drag handlers are fed what a mouse would send (`setupTouchTreeDrag`
   for folders and playlists in Edit Playlists' first column and on Playing,

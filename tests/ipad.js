@@ -32,13 +32,13 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   // 1. one tap opens a folder and shows its icons
   let pt = await rowByText('editorColA','.folder-head','Classes');
   await tap(pt);
-  const f1 = await p.evaluate(()=>{ const h=[...document.querySelectorAll('#editorColA .folder-head')].find(e=>e.textContent.includes('Classes')); return {open:h.classList.contains('open'), actions:getComputedStyle(h.querySelector('.row-actions')).display}; });
-  ok(f1.open && f1.actions==='flex', 'one tap opens the folder and shows its icons: '+JSON.stringify(f1));
+  const f1 = await p.evaluate(()=>{ const h=[...document.querySelectorAll('#editorColA .folder-head')].find(e=>e.textContent.includes('Classes')); return {open:h.classList.contains('open'), actions:getComputedStyle(h.querySelector('.row-menu-btn')).visibility}; });
+  ok(f1.open && f1.actions==='visible', 'one tap opens the folder and shows its ⋯: '+JSON.stringify(f1));
   // hovering an unselected track row shows no icons
   pt = await rowByText('editorColA','.playlist-row','Morning'); await tap(pt);
   await p.screenshot({path:'shots/ipad-1.png'});
   pt = await rowByText('editorColB','.item-row','Bravo'); await tap(pt);
-  const sel = await p.evaluate(()=>{ const rows=[...document.querySelectorAll('#editorColB .item-row')]; return rows.map(r=>[r.textContent.replace(/\s+/g,' ').trim().slice(0,12), r.classList.contains('selected'), getComputedStyle(r.querySelector('.item-row-actions')).display]); });
+  const sel = await p.evaluate(()=>{ const rows=[...document.querySelectorAll('#editorColB .item-row')]; return rows.map(r=>[r.textContent.replace(/\s+/g,' ').trim().slice(0,12), r.classList.contains('selected'), getComputedStyle(r.querySelector('.row-menu-btn')).visibility]); });
   console.log('B rows:', JSON.stringify(sel));
   ok(sel.find(r=>r[0].includes('Bravo'))[1], 'one tap selects a track in B');
   // 2. long-press the selected row and drag it above Alpha

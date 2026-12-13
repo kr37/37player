@@ -65,7 +65,7 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   // delete dialog on B: Edit Playlists, delete Mine via its ✕
   await B.evaluate(()=>{ [...document.querySelectorAll('.mode-tab')].find(b=>/Edit Playlists/.test(b.textContent))?.click(); }); await sleep(600);
   await B.evaluate(()=>{ const row=[...document.querySelectorAll('#editorColA .playlist-row')].find(r=>r.textContent.includes('Mine')); row.click(); }); await sleep(400);
-  await B.evaluate(()=>{ const row=[...document.querySelectorAll('#editorColA .playlist-row')].find(r=>r.textContent.includes('Mine')); row.querySelector('[data-act="delete"]').click(); }); await sleep(400);
+  await B.evaluate(()=>{ const row=[...document.querySelectorAll('#editorColA .playlist-row')].find(r=>r.textContent.includes('Mine')); row.querySelector('[data-act="menu"]').click(); document.querySelector('#rowMenu [data-act="delete"]').click(); }); await sleep(400);
   const dlg = await B.evaluate(()=>[...document.querySelectorAll('.modal button')].map(b=>b.textContent.trim()));
   console.log('delete dialog buttons:', dlg.join(' | '));
   ok(dlg.includes('Remove from this device') && dlg.includes('Delete everywhere'), 'three-way delete');
@@ -75,7 +75,7 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   ok(!(await names(A)).includes('Mine'), 'Delete everywhere: gone from A');
   // remove One from this device only
   await B.evaluate(()=>{ const row=[...document.querySelectorAll('#editorColA .playlist-row')].find(r=>r.textContent.includes('One')); row.click(); }); await sleep(400);
-  await B.evaluate(()=>{ const row=[...document.querySelectorAll('#editorColA .playlist-row')].find(r=>r.textContent.includes('One')); row.querySelector('[data-act="delete"]').click(); }); await sleep(400);
+  await B.evaluate(()=>{ const row=[...document.querySelectorAll('#editorColA .playlist-row')].find(r=>r.textContent.includes('One')); row.querySelector('[data-act="menu"]').click(); document.querySelector('#rowMenu [data-act="delete"]').click(); }); await sleep(400);
   await B.evaluate(()=>{ [...document.querySelectorAll('.modal button')].find(b=>b.textContent.trim()==='Remove from this device').click(); }); await sleep(1200);
   console.log('B after remove:', await names(B));
   ok(!(await names(B)).includes('One') && !/Liberating|loud/.test((await names(B)).split('|')[1]), 'One and its tracks gone from B');
@@ -90,7 +90,7 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   await B.evaluate(()=> document.getElementById('rvGo').click()); await sleep(3000); await waitIdle(B);
   console.log('B has One again:', await names(B));
   await B.evaluate(()=>{ [...document.querySelectorAll('.mode-tab')].find(b=>/Library/.test(b.textContent))?.click(); }); await sleep(700);
-  await B.evaluate(()=>{ const row=[...document.querySelectorAll('#libColTracks .lib-row')].find(r=>r.textContent.includes('Liberating')); row.querySelector('[data-act="delete"]').click(); }); await sleep(500);
+  await B.evaluate(()=>{ const row=[...document.querySelectorAll('#libColTracks .lib-row')].find(r=>r.textContent.includes('Liberating')); row.querySelector('[data-act="menu"]').click(); document.querySelector('#rowMenu [data-act="delete"]').click(); }); await sleep(500);
   const dlg2 = await B.evaluate(()=>[...document.querySelectorAll('.modal button')].map(b=>b.textContent.trim()));
   console.log('track delete buttons:', dlg2.join(' | '));
   ok(dlg2.some(t=>/with “One”/.test(t)), 'offers removing with its playlist');

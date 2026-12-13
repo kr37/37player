@@ -70,7 +70,7 @@ const N = 2800;
   let c = await rowBox(ids[3]); await p.mouse.click(c.x, c.y); await sleep(450);
   s = await st(); ok(s.sel.length === 1 && s.sel[0] === ids[3], 'a click selects the row');
   const one = await p.evaluate((id)=>{ const r = document.querySelector('#libColTracks .lib-row[data-id="'+id+'"]'); return {full: r.classList.contains('name-full'), shell: r.classList.contains('lib-shell'), drag: r.draggable, title: !!r.title, btns: r.querySelectorAll('[data-act]').length}; }, ids[3]);
-  ok(one.full && !one.shell && one.drag && one.title && one.btns === 3, 'the selected row is filled: its buttons, its tooltip, draggable');
+  ok(one.full && !one.shell && one.drag && one.title && one.btns === 1, 'the selected row is filled: its ⋯, its tooltip, draggable');
   c = await rowBox(ids[1500]); await sleep(100); c = await rowBox(ids[1500]);
   const pre = await p.evaluate((id, c)=>{ const r = document.querySelector('#libColTracks .lib-row[data-id="'+id+'"]'); const at = document.elementFromPoint(c.x, c.y); return 'target ' + (r.classList.contains('lib-shell') ? 'a shell' : 'filled') + ', under the pointer ' + (at && at.closest('.lib-row') ? at.closest('.lib-row').dataset.id : at && at.tagName) + ', wanted ' + id; }, ids[1500], c);
   await p.keyboard.down('Shift'); await p.mouse.click(c.x, c.y); await p.keyboard.up('Shift'); await sleep(450);
