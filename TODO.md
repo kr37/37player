@@ -31,6 +31,10 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
 - **Open:** nothing.
+- **In progress:** "Menus on playlists, browse and table" (13 Dec), on
+  `dev`: Next #3, one ⋯ at a row's right end opening a menu of its
+  actions, in place of the row icons (Edit Playlists' columns A–D,
+  Library). Touches screens.md (toolbars, Edit Playlists, Library).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -147,6 +151,9 @@ Agreed work. kr37 orders and numbers these.
     2.9.037 too, 10 Dec, [2.9 · 2.9.038]); welcome.js's 3 daily-prompt
     checks failed on main on 9 Dec and passed on 2.9.046 and in this run.
 
+- History / Undo: bringing back particular tracks shouldn't close the
+  page after each one; finding the spot again for every track is a drag.
+  kr37 (report 2026-12-13-082139-4ff4bc, 13 Dec). [history-and-undo.md]
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
   library updating the dates on all files, and audio arriving for tracks
