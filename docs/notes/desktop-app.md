@@ -638,7 +638,9 @@ A change here can reach these; read the other file's part first.
   answer queued to the main thread, and a responder dropped unanswered let
   go there too, which ours doesn't. Since shell 2.8.1 the patch also
   carries the picker as a sheet and the 1 MB reads, which wry's `dev`
-  still doesn't have, so it stays until those are in wry too.
+  still doesn't have, so it stays until those are in wry too; both were
+  offered to wry on 13 Dec 2026 (the body reads as pull request #2001,
+  the picker as issue #2002).
   [2.5 · 20 Nov, "Upstream"; 2.8 · 2.8.017]
 - **The watch records and never acts** (kr37, 18 and 23 Nov 2026): for the
   18 Nov freeze a reload would very likely meet the same stuck media

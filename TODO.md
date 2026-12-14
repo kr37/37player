@@ -309,8 +309,12 @@ Agreed work. kr37 orders and numbers these.
   or later (wry 0.58; the shell has Tauri 2.12.5, wry 0.57.1), the vendored
   wry made the new release, and our change 1 dropped. Changes 2 and 3 (the
   picker as a sheet, big body reads; shell 2.8.1) aren't in wry's `dev`, so
-  `desktop/vendor/wry` stays until they are: offer them upstream? Found
-  13 Dec. [2.5 · 20 Nov, "Upstream"; docs/notes/desktop-app.md]
+  `desktop/vendor/wry` stays until they are. Offered 13 Dec from kr37's
+  fork (kr37/wry): change 3 as pull request #2001, change 2 as issue
+  #2002 (the code on the fork's `picker-sheet` branch). The commits
+  aren't signed, which wry's guidelines ask for; sign them on the
+  MacBook if a maintainer asks. [2.5 · 20 Nov, "Upstream";
+  docs/notes/desktop-app.md]
 
 ## Big features
 
