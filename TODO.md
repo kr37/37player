@@ -183,6 +183,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
+
 
 - **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
   9r": "one of these days we'll need to investigate them"). The full run
