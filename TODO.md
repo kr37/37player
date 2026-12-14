@@ -18,6 +18,8 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
+- What message could I give to pCloud developers asking them to fix their service so that we could use it?
+
 ## Right now (13 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
@@ -56,12 +58,58 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
+#1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
+
+#2. Rejoining a shared library that was partial sync and now is staying as partial sync with the same tracks and playlists selected, we need a way to say OK. I think that when coming to this overlay directly from joining a library, then OK should not be grayed out at all.
+
+#3a. History / Undo: bringing back particular tracks shouldn't close the
+  page after each one; finding the spot again for every track is a drag.
+  kr37 (report 2026-12-13-082139-4ff4bc, 13 Dec). [history-and-undo.md]
+
+#3b. On Settings -> Library Cleanup -> Tracks with missing audio. When I (Remove from library) one track, can we repaint without doing the whole check again? I'd like to look at each one and probably delete several in a row. It's disconcerting to have them all disappear and have to get reoriented when they come back.
+
+#4a. Settings -> File Conversion has a lot of information and could use strong visual section differentiation and more attention to user choices. Particularly:
+  * Preferred format's selector (Standard, Apple, small, custom) on MacBook is in a smaller font than the rest of the page and doesn't pop out as one of the main controls.
+  * Does "These settings belong to the shared library “Rinzin's library”: a change here applies on every device in it." apply also to 'Which files to convert' ?
+  * The top informational section with 3 bullets and 1, 2, 3 could be in a box with an info icon.
+  * I wonder about a vertical line under Preferred format and also under Which files to convert, similar to what we have with opened playlist folders, even though these aren't dropdowns or openable. Or something else - a box around each section? Or just a bigger font for the header?
+
+#4b. Settings -> Pin "No PIN: anyone can open 'Edit Playlists' and 'Library'."  Now this should have 'Import/Export' and Settings as well.
+
+#4c. On Settings -> Playback, 1) reorder by putting Allow background processes during playing at the top. 2) Take playback log out of the dropdown - let it be always visible.
+
+#5. A folder used in place that's gone, in a shared library: ask once
+  whether to fetch its tracks from the shared library. Agreed 11 Nov.
+  [desktop/PLAN-library-backups-sync.md, section 10, item 4;
+  docs/notes/libraries.md] --When would we notice this - just when playing?
+
+#6. After a Move, offer to remove the folders it emptied. kr37, 15 Nov.
+  [2.5 · 15 Nov]
+
+#7. **Copy to another library makes tracks no device can fill:** a track
+  copied without its recording keeps `hasArtwork` with no picture
+  (`copyToLibraryNow`, `trackForCopy`), so in the target's shared library
+  this device tries to send artwork it hasn't got every round and all wait
+  for a recording only the source's shared library has. kr37's MacBook,
+  11 Dec ("sending 45 files", 39 never arriving). Likely 2.8.020's
+  question too. To decide: skip, fetch first, or not count it as ours to
+  send. [2.8 · 2.8.027]. It seems that at Copy to another library, if there are incomplete tracks, we should give a dialog asking the user what to do:
+  "Some tracks you are copying haven't reached this library yet. They have no audio, and cannot be sent." If the tracks are in playlists, give the choice: A) Replace tracks with Stop markers OR B) Just remove the tracks from playlists, or C) Don't send playlists that are missing tracks.  Is that logical?
+
+#8. For Check library, allow the user to decide which checks, and give info on when the check was last completed and whether we recommend doing the check. So each line starts with the switch, then the title of the check, and then last run: ..., and (recommended). Then the check library button just does those checks. Put a line(box) around the whole section to make it clear.
+
+#9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
+
+#10. At Update now, the reload's cut-off requests are logged as "Tauri's
+  slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
+  "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec. I don't know what this means, but can you fix it?
+
+#11. Review the Fixes and small changes section of this document, looking for the easy ones. List them for me for a final decision to do them.
+
+
+
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.064, test.37player.com and the d app's page): every row on
-  Edit Playlists and Library has one ⋯ at its right end, on hover or when
-  chosen, opening its menu; column A no longer moves as the pointer passes.
-  On the iPad, tap a row, then its ⋯. [2.9 · 2.9.064]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that
@@ -149,30 +197,12 @@ Agreed work. kr37 orders and numbers these.
     2.9.037 too, 10 Dec, [2.9 · 2.9.038]); welcome.js's 3 daily-prompt
     checks failed on main on 9 Dec and passed on 2.9.046 and in this run.
 
-- History / Undo: bringing back particular tracks shouldn't close the
-  page after each one; finding the spot again for every track is a drag.
-  kr37 (report 2026-12-13-082139-4ff4bc, 13 Dec). [history-and-undo.md]
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
   library updating the dates on all files, and audio arriving for tracks
   that had never received it from the shared library (another device
   hadn't sent it), are in Undo's history but the History page has no way
   to show them. [history-and-undo.md]
-- Rejoining a shared library with only some tracks on the device: when
-  nothing on the device should change, OK can't be pressed unless a choice
-  is changed (or Cancel). kr37 calls it a quirk he still sees (report
-  2026-12-11-071535, the Pixel, 2.9.044).
-- **Copy to another library makes tracks no device can fill:** a track
-  copied without its recording keeps `hasArtwork` with no picture
-  (`copyToLibraryNow`, `trackForCopy`), so in the target's shared library
-  this device tries to send artwork it hasn't got every round and all wait
-  for a recording only the source's shared library has. kr37's MacBook,
-  11 Dec ("sending 45 files", 39 never arriving). Likely 2.8.020's
-  question too. To decide: skip, fetch first, or not count it as ours to
-  send. [2.8 · 2.8.027]
-- At Update now, the reload's cut-off requests are logged as "Tauri's
-  slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
-  "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec.
 - twolog.js fails now and then in WebKit (GitHub's run): one window's
   lines missing from the other's view of a log ("0 + 6"), the playback
   log one time, the background log another. On `dev` after 2.9.055 it
@@ -199,15 +229,7 @@ Agreed work. kr37 orders and numbers these.
 - Memory at a start (783 MB, briefly 1.2 GB), and the start reading the
   waveforms before drawing anything. [same entry; 2.5 · 18 Nov,
   "Waveforms, the start"]
-- Importing files, not only a folder, should offer Use in place / Copy /
-  Move. kr37, 11 Nov. [2.0-2.4 · 11 Nov, "From the Mac mini"; list 11 Nov]
 - Stop during an import only takes effect between files. [same entry]
-- After a Move, offer to remove the folders it emptied. kr37, 15 Nov.
-  [2.5 · 15 Nov]
-- A folder used in place that's gone, in a shared library: ask once
-  whether to fetch its tracks from the shared library. Agreed 11 Nov.
-  [desktop/PLAN-library-backups-sync.md, section 10, item 4;
-  docs/notes/libraries.md]
 - Joining's "the shared library's copy never reached the server; this
   device's is kept and sent" (`sharedReconcileAudio`, case 2) guesses with
   no wait, as 2.4.002 did: keep the shared library's, and list this
@@ -295,7 +317,6 @@ Agreed work. kr37 orders and numbers these.
   [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
-- Deleting a track: a choice about the playlists that used it. [list 11 Nov]
 - The status bar: clicking a job's message should open that job's dialog,
   not the newest one's. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete. [list 11 Nov]
