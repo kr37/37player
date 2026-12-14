@@ -632,11 +632,14 @@ A change here can reach these; read the other file's part first.
   (23 Nov): one small step per branch, each shell step a d build for him to
   try. [2.5 · 20 Nov, "The audit of every place …"]
 - **The wry patch** (kr37, 20 Nov 2026: "build it all, including the wry
-  patch"), kept in the repo until a wry release has pull request #1856,
-  which makes the same fix; kr37 commented on wry's issue #1822 on 21 Nov,
-  after the fix held on the Mac mini. Since shell 2.8.1 it also carries the
-  picker as a sheet and the 1 MB reads, which wry 0.57 doesn't have, so it
-  stays until those are in wry too. [2.5 · 20 Nov, "Upstream"; 2.8 · 2.8.017]
+  patch"), kept in the repo; kr37 commented on wry's issue #1822 on 21 Nov,
+  after the fix held on the Mac mini. wry fixed it in pull request #1988
+  (merged into wry's `dev` 13 Dec 2026, #1856 closed in its favour): every
+  answer queued to the main thread, and a responder dropped unanswered let
+  go there too, which ours doesn't. Since shell 2.8.1 the patch also
+  carries the picker as a sheet and the 1 MB reads, which wry's `dev`
+  still doesn't have, so it stays until those are in wry too.
+  [2.5 · 20 Nov, "Upstream"; 2.8 · 2.8.017]
 - **The watch records and never acts** (kr37, 18 and 23 Nov 2026): for the
   18 Nov freeze a reload would very likely meet the same stuck media
   process, and a restart by itself, perhaps mid-puja on a false alarm, is
@@ -694,8 +697,9 @@ A change here can reach these; read the other file's part first.
   and fixes; to discuss. The Wi-Fi share (WebRTC between devices) is a new
   kind of crossing that would want them. [desktop/AUDIT-boundaries.md,
   "Afterwards"]
-- **wry:** when a wry release has #1856, a sheet for WebKit's picker and
-  bodies read in big pieces, `desktop/vendor/wry` and the
+- **wry:** when a wry release has #1988, move to it (it needs Tauri 2.13
+  or later) and drop our change 1; when one also has a sheet for WebKit's
+  picker and bodies read in big pieces, `desktop/vendor/wry` and the
   `[patch.crates-io]` entry go.
 - **A .37p double-clicked in the desktop app:** needs an exported type for
   .37p on the Mac. [2.6-2.7 · 2.6.000]

@@ -303,10 +303,14 @@ Agreed work. kr37 orders and numbers these.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
   [2.5 · 15 Nov; docs/notes/desktop-app.md]
-- wry: when a wry release has pull request #1856, the picker as a sheet
-  and big body reads (shell 2.8.1), `desktop/vendor/wry` and the
-  `[patch.crates-io]` entry go (kr37 commented on wry's issue #1822 on
-  21 Nov). [2.5 · 20 Nov, "Upstream"; docs/notes/desktop-app.md]
+- wry: issue #1822 was fixed by pull request #1988 (merged into wry's
+  `dev` 13 Dec; #1856 closed in its favour), not yet in a release (the
+  newest is 0.58.2; a patch release comes next). When it's out: Tauri 2.13
+  or later (wry 0.58; the shell has Tauri 2.12.5, wry 0.57.1), the vendored
+  wry made the new release, and our change 1 dropped. Changes 2 and 3 (the
+  picker as a sheet, big body reads; shell 2.8.1) aren't in wry's `dev`, so
+  `desktop/vendor/wry` stays until they are: offer them upstream? Found
+  13 Dec. [2.5 · 20 Nov, "Upstream"; docs/notes/desktop-app.md]
 
 ## Big features
 
