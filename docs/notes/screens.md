@@ -110,7 +110,8 @@ A change here can reach these; read the other file's part first.
   (`requestAppMode`), and so do actions on Playing that lead into settings
   (`withPin`: Playing's Playback button, Library cleanup links from
   dialogs, Replace file). Once given it holds for 21 minutes
-  (`PIN_UNLOCK_MS`), in memory only. "please" always works
+  (`PIN_UNLOCK_MS`), in memory only. Both PIN dialogs are the same
+  translated words (`enterPinTitle`, `pinProtectsBody`, `unlockBtn`). "please" always works
   (`PIN_BACKDOOR`). Settings opens only from the editing tabs, so About is
   also in Help.
 - **The 10-minute revert:** Edit Playlists or Library untouched for 10
@@ -320,6 +321,26 @@ A change here can reach these; read the other file's part first.
   for the track's length at most 5 s (`ED_PREVIEW_WAIT_MS`), then goes on
   and logs it; a click made meanwhile seeks once the length is known
   (2.9.017, the timing audit's fix 15).
+- **A row's ⋯ menu** (`openRowMenu`, `rowMenuBtnHtml`; kr37, 13 Dec 2026),
+  on Edit Playlists' columns A, B and C and on Library (artists, albums,
+  tracks in Browse and Table): one ⋯ at the row's right end, in place of
+  Print, ⧉, ✎ and ✕. Its place is kept on every row (`visibility`), so a
+  name never wraps or moves; it shows on hover under `(hover:hover)`, on
+  the chosen row (a folder's once tapped, on touch) and while its menu is
+  open. The menu opens under the ⋯ at its right edge (above it when
+  there's no room below), the deleting or removing item last, under a
+  line, in rust: a folder (`edFolderMenu`): Print…, Rename…, Delete…; a
+  playlist (`edPlaylistMenu`): Name and notes…, Duplicate, Print…,
+  Delete…; an item in B (`edItemMenu`): Edit…, Show in Library (a track),
+  Remove from this playlist; an artist or album (`libGroupMenu`): Rename
+  … everywhere…, Delete all of its tracks…; a track (`libTrackMenu`):
+  Edit details… (all the selected, on one of several), Duplicate,
+  Delete…. Items hold IDs and find their things when chosen. Escape (back
+  to the ⋯), Tab, a press elsewhere, the ⋯ again, a scroll, a resize, a
+  dialog, a tab change, or a redraw that takes its ⋯ away (a
+  `MutationObserver` on the list) close it. While it's open, ↑ ↓ Home End
+  move through it and no other key reaches the screen behind it.
+  [2.9 · 2.9.064]
 - **Every drag carries data:** column A's carries the playlist's or
   folder's name, an item drag the item's name; without it the Linux app
   (WebKitGTK) offered the drag to no one. [2.6-2.7 · 2.7.033]
@@ -327,7 +348,7 @@ A change here can reach these; read the other file's part first.
   copied in. [2.0-2.4 · 2.0.004]
 - Playlist details: the notes box is six lines, can be dragged taller;
   Enter in the name saves. [2.0-2.4 · 2.2.038]
-- **Print** (a playlist's or a folder's icon in A) opens 37 Player's own
+- **Print** (in a playlist's or a folder's ⋯ in A) opens 37 Player's own
   dialog first (`openPrintDialog`): text size (8–24 pt; the titles' and
   lengths', the rest a fixed fraction of it, `--fs`), paper (Letter or A4,
   first guessed from the language, `printGuessPaper`; the sheet asks the
@@ -630,6 +651,13 @@ A change here can reach these; read the other file's part first.
   screen copies Playing's buttons rather than inventing its own; reuse the
   theme variables. kr37 asked for Play's rounded square in the overlay and
   the splitter too (1.4.164). [1.x · 1.4.149]
+- **One ⋯ for a row's actions** (kr37, 13 Dec 2026): the icons that came
+  with hover made column A "quite wiggly" (a folder's name wrapping as
+  they appeared), sat so close that he removed a track in column B
+  meaning to edit it, and left no room for more. Its place is kept, so
+  nothing moves; an accidental press only opens a menu. It replaced 1.x's
+  rule that playlist rows in A and C show their icons only once selected
+  (hover icons had caught fast clicks). [2.9 · 2.9.064]
 - **Folders have no triangle** (kr37: too many icons in a row); the line
   down from an open folder shows the structure. A stop's square is in the
   row's text colour, since red looked pressable. [1.x · 1.4.149, 1.4.130]
@@ -736,9 +764,10 @@ A change here can reach these; read the other file's part first.
 - **Drag an album onto column A** to start a new playlist with its name,
   at the place dropped (kr37, 6 Nov 2026). Touch drags from column C
   aren't wired at all yet. [1.x · 6 Nov, "drag an album"]
-- **A ⋯ menu on track rows** with several buttons, with Show in Finder /
-  Explorer / file manager, Convert, Check for duplicates, and "Send this
-  file with feedback" (kr37, 17–20 Nov 2026). [2.5 · 17 Nov]
+- **More in the rows' ⋯ menus** (built in 2.9.064 with the actions the
+  rows had): Show in Finder / Explorer / file manager, Convert, Check for
+  duplicates, and "Send this file with feedback" (kr37, 17–20 Nov and
+  13 Dec 2026). [2.5 · 17 Nov; 2.9 · 2.9.064]
 - **Edit several tracks at once on Edit Playlists,** never changing the
   titles and with no track number (kr37, 20 Nov 2026). [2.5 · 20 Nov]
 - **The Mac app's menu bar:** a Settings… item; Undo and Redo there only
@@ -762,7 +791,7 @@ Run the ones for what you changed (tests/README.md).
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying, printopts and printapp (Print), railhide
   (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
-  mainmenu (☰).
+  mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
