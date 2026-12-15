@@ -32,7 +32,8 @@ when it finishes, and brings the rest up to date.
   screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #68, 2.9.064 (a row's ⋯ menu), 13 Dec.
+- **Open:** #68, 2.9.064 (a row's ⋯ menu) and 2.9.065 (no "tick" in
+  English), 13–14 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -250,10 +251,6 @@ Agreed work. kr37 orders and numbers these.
   the library is gone from Drive (or in its trash), and offer Leave. Report
   2026-10-31-223227; still so in 2.8.011. [1.x · 1.4.148;
   docs/notes/google-drive.md]
-- "Tick" wording still in two strings: What's on this device's
-  `chooseIntroAll` ("Untick anything you'd rather keep off it") and the
-  join's `joinPartialHint` ("Unticked, …"), against the rule in NOTES.md.
-  Found 4 Dec. [docs/notes/screens.md]
 - A stale comment above `GDRIVE_API`: "Sign-in is Google's code flow in a
   popup"; it has been a redirect through token.php since 1.4.009 (and in
   the person's browser in the desktop app). Found 30 Nov.
