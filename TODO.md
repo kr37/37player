@@ -9,7 +9,8 @@ only one that can be definitive"). `main`'s is as of the last merge.
 
 - One line each: what it is, who asked and when, and in brackets where the
   detail is. `[2.5 · 17 Nov]` means docs/history/2.5.md, the entry of that
-  date (search for the words). `[list 11 Nov]` is desktop/TODO-2026-11-11.md.
+  date (search for the words). `[list 11 Nov]` is desktop/TODO-2026-11-11.md, `[list 14 Dec]`
+  desktop/TODO-2026-12-14.md.
 - Done items leave the list: the entry in docs/history/ is the record.
 - A to-do is listed only here. The detail can be anywhere.
 
@@ -105,16 +106,13 @@ Agreed work. kr37 orders and numbers these.
 
 #11. Review the Fixes and small changes section of this document, looking for the easy ones. List them for me for a final decision to do them.
 
-#12. **Personal use mode:** Two questions: 1) Can we adjust playback speed? I've had some phone apps (Maple Player?) that gave two modes of speed adjustment - one was better for spoken voice, and one better for music. Here I'd be more interested in voice. 2) Playback position remembered. For personal use, we often have teachings that we're listening to as part of our Buddhist training. If I don't finish a teaching in the morning, and then later want to play my prayers, and then tomorrow resume playback of the teaching, it'd be very helpful if my place was kept. So, could we, on aevice basis - not shared, keep track of playback position in tracks or maybe one playback position per playlist?  If these are both doable, then in All Settings either one switch, 'Personal mode: Remembers playlist playback position and allows adjusting playback speed'. Or maybe just two switches with no 'Personal mode' name. In any event, they initially default to Off. When on, then we add a speed control dropdown to the Playing toolbar, and we remember playback position for all playlists.
+#12. **Personal use mode:** playback speed (for spoken voice) and each playlist's place kept on this device; switches in All settings, off to begin with. kr37, 14 Dec. [list 14 Dec]
 
-#13.  **Stitch** the opposite of the Splitter. Put in the Edit Playlists toolbar a button that simply concatenates all selected tracks into a single track. Pop up a dialog giving options for the track's name, track #, Artist and Album. I think we have to require that the selected tracks be consecutive. It could envision rare cases in which it might be useful to have a silence a mere fraction of a second between two other tracks, but our silences seem to be limited to integer lengths. Could we allow a user to type in a fractional length to silences?
+#13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#14. **Multiple libraries on Playing** - On Playing, in the Playlists rail, can we display and play from any playlist in any library? I envision, if there are 3 libraries, each would have a header bar, only one would be unfolded/displayed at at time, the active library (which can presently sync and be edited) is the top library (unless flipflopping order ends up being disorienting, in which case we need a different way of indicating the active one), the other libraries cannot be edited, all the header bars are always visible - they don't scroll off the page, but whichever one is open scrolls/has a scrollbar. If a playlist from a non-active library is playing, then there'd be no 'Edit' link by the playlist name.
+#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. kr37, 14 Dec. [list 14 Dec]
 
-#15. A big assessment/consolidation of the various ideas of ways of sharing to others, in particular for overlap:
-- **A library without the cloud ("Wi-Fi share", "Nearby").** 
-- **Sharing by link** - One that I frequently envision is being able to give a friend a link to a playlist folder for a particular retreat. It probably has different playlists for the first, last and middle sessions, and maybe a special one for the very last session of the retreat. Then they can A) Enter the link into any browser, and start playing in 37 Player within a few moments, or B) in 37 Player go to Import/Export and choose 'Enter share link'. I guess it would have to create a new local library. Then they could switch to it and copy to another library. Maybe the dialog offers 'Switch to this library now?' When first connecting, a dialog should mention something about "Be sure to purchase any copywritten materials yourself as well. Using copywritten materials without paying is stealing and creates the karma for poverty in the future." This seems to require that they have a shared library with somewhat unrestricted read access - Google drive library with View/read access, or a special read-only link on the droplet.
-- Would you scan this and other documents, looking for references to other ideas that relate to sharing?
+#15. **Ways of sharing, assessed together:** the Wi-Fi share, sharing a playlist folder by link (read-only), and the other sharing ideas in the notes, for overlap. kr37, 14 Dec. [list 14 Dec]
 
 
 ## For kr37: to do, to try, to decide
