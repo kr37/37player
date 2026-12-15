@@ -110,7 +110,8 @@ A change here can reach these; read the other file's part first.
   (`requestAppMode`), and so do actions on Playing that lead into settings
   (`withPin`: Playing's Playback button, Library cleanup links from
   dialogs, Replace file). Once given it holds for 21 minutes
-  (`PIN_UNLOCK_MS`), in memory only. "please" always works
+  (`PIN_UNLOCK_MS`), in memory only. Both PIN dialogs are the same
+  translated words (`enterPinTitle`, `pinProtectsBody`, `unlockBtn`). "please" always works
   (`PIN_BACKDOOR`). Settings opens only from the editing tabs, so About is
   also in Help.
 - **The 10-minute revert:** Edit Playlists or Library untouched for 10

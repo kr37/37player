@@ -32,8 +32,8 @@ when it finishes, and brings the rest up to date.
   screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #68, 2.9.064 (a row's ⋯ menu) and 2.9.065 (no "tick" in
-  English), 13–14 Dec.
+- **Open:** #68, 2.9.064 (a row's ⋯ menu) 2.9.065 (no "tick" in
+  English) and 2.9.066 (the PIN's words; Help 128's 36 hours), 13–14 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -74,8 +74,6 @@ Agreed work. kr37 orders and numbers these.
   * Does "These settings belong to the shared library “Rinzin's library”: a change here applies on every device in it." apply also to 'Which files to convert' ?
   * The top informational section with 3 bullets and 1, 2, 3 could be in a box with an info icon.
   * I wonder about a vertical line under Preferred format and also under Which files to convert, similar to what we have with opened playlist folders, even though these aren't dropdowns or openable. Or something else - a box around each section? Or just a bigger font for the header?
-
-#4b. Settings -> Pin "No PIN: anyone can open 'Edit Playlists' and 'Library'."  Now this should have 'Import/Export' and Settings as well.
 
 #4c. On Settings -> Playback, 1) reorder by putting Allow background processes during playing at the top. 2) Take playback log out of the dropdown - let it be always visible.
 
@@ -255,10 +253,6 @@ Agreed work. kr37 orders and numbers these.
   popup"; it has been a redirect through token.php since 1.4.009 (and in
   the person's browser in the desktop app). Found 30 Nov.
   [docs/notes/google-drive.md]
-- The two "Enter PIN" dialogs (`requestAppMode`, `withPin`) have their
-  English words written into the markup ("Enter PIN", "This protects the
-  library…", "Unlock"), so they aren't translated, though `enterPinTitle`
-  is in all nine languages. Found 30 Nov. [docs/notes/screens.md]
 - One test for WebKit, written three times: `WEBKIT_ENGINE` and
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
@@ -282,11 +276,6 @@ Agreed work. kr37 orders and numbers these.
   "Check stored files". [2.5 · 2.5.035, "Less of a recording in memory"]
 - Play it now (a file opened with 37 Player): an MP3 may not seek
   correctly. kr37, 20 Nov. [2.5 · 20 Nov, "The silent WebM, settled"]
-- Help 128 ('History and Undo') still says Undo keeps "up to 30 steps"
-  and a deleted track's audio "for a day"; since 2.8.004 it's 36 hours,
-  however many. Two comments in the page say "a day" too (above
-  `undoFileAside`, and `sharedReconcileAudio`'s log line). Found 30 Nov.
-  [2.8 · 2.8.004; docs/notes/history-and-undo.md]
 - Stale wording about backups and the local copy: the backup folder's
   README.txt says to choose the folder "in its setup" (setup hasn't
   offered a backup folder since 1.4.092; Settings → Backups → Choose
