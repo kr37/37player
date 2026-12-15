@@ -59,7 +59,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   s = await look();
   console.log('hidden:', JSON.stringify(s));
   ok(!s.rail && !s.handle, 'the tab hides the column and its line');
-  ok(s.tab && s.tabX <= 1 && s.playerX <= 30 && s.tabLabel === 'Show the playlists', 'the tab stays, at the window\'s edge, and the player takes the room');
+  ok(s.tab && s.tabX <= 1 && s.playerX <= 37 && /* the tab's 27 px and the gap (2.9.067) */ s.tabLabel === 'Show the playlists', 'the tab stays, at the window\'s edge, and the player takes the room');
   ok(s.stored === 'true', 'kept for this browser');
   await p.reload({waitUntil:'networkidle0'}); await sleep(1200);
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
