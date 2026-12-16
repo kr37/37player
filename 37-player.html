@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.069">
+<meta name="app-version" content="2.9.070">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -671,6 +671,7 @@
   .rv-page{ display:flex; flex-direction:column; }
   .sh-status-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
   .sh-status-row p{ margin:0; flex:0 1 auto; }
+  .sh-status-row p.sh-error{ color:var(--rust-bright); font-weight:600; }
   .sh-where{ padding:8px 11px; background:var(--bg-deep); border:1px solid var(--line); border-radius:7px; color:var(--text); font-size:15px; min-width:240px; max-width:420px; margin:2px 0 10px; }
   .sh-drive{ margin-top:22px; padding-top:6px; border-top:1px solid var(--line); max-width:560px; }
   .drive-new summary{ cursor:pointer; font-weight:600; margin:6px 0; }
@@ -49247,6 +49248,11 @@ function updateBackupIndicator(){
   else if(sharedConfig() && sharedDeviceUnconfirmed()){ label = t("sdHeldIndicator"); cls = "warn"; title = t("sdHeldStatus"); }
   // Held by the brake on big removals (2.8.005): the button asks.
   else if(sharedConfig() && sharedBrake){ label = t("sdHeldIndicator"); cls = "warn"; title = sharedBrakeStatusText(); }
+  // Stopped for good until someone acts: the Drive folder gone, or the shared
+  // library gone back. Nothing in the main window said so (report
+  // 2026-12-16-040946-c1bac7, 2.9.070); the button opens Settings or asks.
+  else if(sharedConfig() && sharedConfig().kind === "gdrive" && driveLibraryGone && sharedStatus.state === "error"){ label = t("sdHeldIndicator"); cls = "warn"; title = t("driveLibraryGone"); }
+  else if(sharedConfig() && sharedWentBack){ label = t("sdHeldIndicator"); cls = "warn"; title = sharedStatus.message || t("sdHeldIndicator"); }
   // (A desktop library in a shared library shows how its syncing stands.)
   else if((libraryFolderName(LIBRARY_ID) || (libraryInDesktopFolder(LIBRARY_ID) && !sharedConfig())) && !syncStuck()){ label = t("folderLibIndicator"); cls = "ok"; title = t("folderLibIndicatorTip", {name: libraryFolderLabel()}); }
   else if(backupRunning){ label = (backupProgress && backupProgress.total > 20) ? t("backupIndicatorProgress", {done: workingOn(backupProgress.done, backupProgress.total), total: backupProgress.total}) : t("backupIndicatorRunning"); cls = "busy"; title = lastTip; }
@@ -49271,7 +49277,7 @@ function updateBackupIndicator(){
   autoRestoreSoon(); // what would bring this library back may have changed
 }
 document.getElementById("btnBackup").addEventListener("click", ()=>{
-  if(sharedConfig() && sharedConfig().kind === "gdrive" && driveNeedsSignIn) return openSharedSettings();
+  if(sharedConfig() && sharedConfig().kind === "gdrive" && (driveNeedsSignIn || (driveLibraryGone && sharedStatus.state === "error"))) return openSharedSettings();
   if(sharedConfig() && sharedBrake) return askSharedBrake();
   if(sharedConfig() && sharedWentBack) return askSharedWentBack();
   if(!backupInfo.handle && syncStuck()) return openSyncStuckDialog();
@@ -55630,6 +55636,7 @@ function sharedNoteWentBack(wb, opts){
   const same = sharedWentBack && sharedWentBack.from === wb.from && sharedWentBack.to === wb.to;
   if(!same){ sharedWentBack = {from: wb.from, to: wb.to, asked: false}; }
   if(!sharedWentBack.asked || (opts && opts.force)){ sharedWentBack.asked = true; setTimeout(askSharedWentBack, 300); }
+  updateBackupIndicator(); // "Not syncing" (2.9.070)
 }
 let sharedWentBackAsking = false;
 async function askSharedWentBack(){
@@ -55949,7 +55956,7 @@ async function sharedSyncOnce(opts){
     bgLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
     sharedSetStatus({state: "error", message: sharedFailText(err)});
     if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
-    if(err && err.gone) sharedWentBack = null; // (not gone back: the folder's gone; 2.9.069)
+    if(err && err.gone){ sharedWentBack = null; updateBackupIndicator(); } // (not gone back: the folder's gone; 2.9.069)
   }
 }
 /* ---- Two copies of one recording (1.4.190, kr37's five cases)
@@ -59673,6 +59680,8 @@ function renderSharedStatusInto(){
     + (sharedStatus.storeFull && arriving && !sharedStatus.transfer ? t("sharedFailFullOwn", {n: sharedStillToComeHere()})
       : busy ? t("sharedStateUpdating") : arriving ? t(arriving === 1 ? "sharedStateWaitingOne" : "sharedStateWaiting", {n: arriving}) : t("sharedStateUpToDate"));
   else s = t("sharedNeverSynced");
+  // An error stands out: it's why nothing syncs (report 2026-12-16-040946-c1bac7).
+  status.classList.toggle("sh-error", sharedStatus.state === "error" || !!sharedBrake || sharedDeviceUnconfirmed());
   if(cfg.reviewMode && sharedStatus.reviewCount) s += " " + t(sharedStatus.reviewCount === 1 ? "rvWaitingOne" : "rvWaitingMany", {n: sharedStatus.reviewCount});
   if(sharedStatus.transfer) s += " " + t(sharedStatus.transfer.kind === "up" ? "sharedUploading" : "sharedDownloading", {done: workingOn(sharedStatus.transfer.done, sharedStatus.transfer.total), total: sharedStatus.transfer.total}) + (sharedStatus.transfer.kind === "up" && sharedStatus.transfer.part && sharedStatus.transfer.part.total ? " (" + fmtBytes(sharedStatus.transfer.part.have) + " / " + fmtBytes(sharedStatus.transfer.part.total) + ")" : "");
   if(sharedStatus.paused) s += " " + sharedHoldWords(sharedStatus.paused, "settings");

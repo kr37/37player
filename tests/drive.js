@@ -322,6 +322,14 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     const stTrashed = await goneMsg(false);
     const wbOpen = await C.evaluate(()=> [...document.querySelectorAll('.modal h3')].some(h=> /gone back/.test(h.textContent)));
     ok(stTrashed.state === 'error' && /no longer on Google Drive/.test(stTrashed.message) && !/sign in/.test(stTrashed.message) && !wbOpen, 'the library\'s folder put in Drive\'s trash while the page knew it: it says the folder is gone, not to sign in, and not "gone back" (' + stTrashed.message + ')');
+    // And it shows: the main window's button says "Not syncing" (2.9.070,
+    // report 2026-12-16-040946-c1bac7), and Settings' words stand out.
+    const ind = await C.evaluate(()=>{ const b = document.getElementById('btnBackup'); return {text: b.textContent.trim(), warn: b.classList.contains('warn'), title: b.title}; });
+    ok(/Not syncing/.test(ind.text) && ind.warn && /no longer on Google Drive/.test(ind.title), 'the main window says "Not syncing", with why: ' + JSON.stringify(ind));
+    await C.evaluate(()=> document.getElementById('btnBackup').click()); await sleep(800);
+    const shErr = await C.evaluate(()=>{ const p = document.getElementById('shStatus'); return p ? {err: p.classList.contains('sh-error'), weight: getComputedStyle(p).fontWeight, text: p.textContent} : null; });
+    ok(shErr && shErr.err && +shErr.weight >= 600 && /no longer on Google Drive/.test(shErr.text), 'pressing it opens Settings → Shared library, where the words stand out: ' + JSON.stringify(shErr));
+    await C.evaluate(()=> closeSettingsPage()); await sleep(300);
     for(const f of g.files.values()) if('__wasTrashed' in f){ f.trashed = f.__wasTrashed; delete f.__wasTrashed; }
     ok(/no longer on Google Drive/.test((await goneMsg(true)).message), 'and so after a new start');
     g.files.delete(topF.id);
@@ -330,6 +338,7 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     g.files.set(topF.id, topF); topF.trashed = false;
     const stBack = await goneMsg(true);
     ok(stBack.state !== 'error', 'restored: syncing carries on (' + stBack.message + ')');
+    ok(!/Not syncing/.test(await C.evaluate(()=> document.getElementById('btnBackup').textContent)), 'and the button no longer says "Not syncing"');
     // Two devices saved one version at once and Drive's list was behind, so
     // both counted the save as theirs (2.8.007): the other's file, made just
     // before this one's, counts. This device's next sync finds that out and
