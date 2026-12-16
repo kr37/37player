@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.068">
+<meta name="app-version" content="2.9.069">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -54865,6 +54865,11 @@ async function sharedGetState(cfg, o){
   // No versions, on Google Drive, to a device with no base yet (joining):
   // a new library, or Drive's list empty just then? (2.8.009, sharedDriveEmptyCheck.)
   if(version === 0 && !known && cfg.kind === "gdrive"){ res = await sharedDriveEmptyCheck(cfg, res); version = parseInt(res.headers.get("X-Version") || "0", 10) || 0; }
+  // On Drive, a list that went back may be the library's folder itself
+  // trashed or deleted while this page knew it (driveFolders): look at the
+  // folder again first, so that says so (driveLibraryGone; kr37 on 2.9.068,
+  // 16 Dec: "The shared library has gone back" for a trashed folder).
+  if(known > 0 && version < known && cfg.kind === "gdrive" && !(o && o.allowBack)){ driveFolders.delete(cfg.folderId); await driveLibrary(cfg); }
   if(known > 0 && version < known && !(o && o.allowBack)){
     const e = new Error("the shared library on the server went back from version " + known + " to " + version + (version ? "" : " (no versions at all)") + ": nothing synced");
     e.wentBack = {from: known, to: version};
@@ -55944,6 +55949,7 @@ async function sharedSyncOnce(opts){
     bgLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
     sharedSetStatus({state: "error", message: sharedFailText(err)});
     if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
+    if(err && err.gone) sharedWentBack = null; // (not gone back: the folder's gone; 2.9.069)
   }
 }
 /* ---- Two copies of one recording (1.4.190, kr37's five cases)

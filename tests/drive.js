@@ -314,15 +314,21 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     // was signed out. A joined device knows the folder for the session, so
     // forget it, as opening the page again would.
     const topF = g.files.get((await C.evaluate(()=> window.__dbg.getRoot().settings.sharedLibrary.folderId)));
-    const goneMsg = async()=>{ await C.evaluate(()=>{ window.__drive.forget(); return window.__dbg3.sync(); }); await sleep(1500); return C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message})); };
+    const goneMsg = async(forget)=>{ await C.evaluate((f)=>{ if(f) window.__drive.forget(); return window.__dbg3.sync(); }, !!forget); await sleep(1500); return C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message})); };
+    // First with the page still knowing the folder (2.9.069; on 2.9.068 kr37
+    // got "The shared library has gone back"): its files then list as none.
     topF.trashed = true;
-    const stTrashed = await goneMsg();
-    ok(stTrashed.state === 'error' && /no longer on Google Drive/.test(stTrashed.message) && !/sign in/.test(stTrashed.message), 'the library\'s folder in Drive\'s trash: it says the folder is gone, not to sign in (' + stTrashed.message + ')');
+    for(const f of g.files.values()) if(f.parents && f.parents.length) f.__wasTrashed = f.trashed, f.trashed = true;
+    const stTrashed = await goneMsg(false);
+    const wbOpen = await C.evaluate(()=> [...document.querySelectorAll('.modal h3')].some(h=> /gone back/.test(h.textContent)));
+    ok(stTrashed.state === 'error' && /no longer on Google Drive/.test(stTrashed.message) && !/sign in/.test(stTrashed.message) && !wbOpen, 'the library\'s folder put in Drive\'s trash while the page knew it: it says the folder is gone, not to sign in, and not "gone back" (' + stTrashed.message + ')');
+    for(const f of g.files.values()) if('__wasTrashed' in f){ f.trashed = f.__wasTrashed; delete f.__wasTrashed; }
+    ok(/no longer on Google Drive/.test((await goneMsg(true)).message), 'and so after a new start');
     g.files.delete(topF.id);
-    const stDeleted = await goneMsg();
+    const stDeleted = await goneMsg(true);
     ok(stDeleted.state === 'error' && /no longer on Google Drive/.test(stDeleted.message), 'deleted for good (Drive says 404): the same (' + stDeleted.message + ')');
     g.files.set(topF.id, topF); topF.trashed = false;
-    const stBack = await goneMsg();
+    const stBack = await goneMsg(true);
     ok(stBack.state !== 'error', 'restored: syncing carries on (' + stBack.message + ')');
     // Two devices saved one version at once and Drive's list was behind, so
     // both counted the save as theirs (2.8.007): the other's file, made just

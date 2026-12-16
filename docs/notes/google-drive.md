@@ -314,7 +314,10 @@ wrong"; 2.8 · 2.8.006]
   404), and `sharedRejectedText` says the folder is no longer on Drive, to
   restore it from Drive's trash or Leave (`driveLibraryGone`'s words). A
   real sign-out (`driveNeedsSignIn`) still says sign in again. Until
-  2.9.068 it always said sign in again. [1.x · 1.4.148; 2.9 · 2.9.068]
+  2.9.068 it always said sign in again. The page knows the folder for the
+  session, so a list that went back on Drive first looks at the folder
+  again (`sharedGetState`): a folder trashed while the page was open says
+  it's gone, not "gone back" (2.9.069). [1.x · 1.4.148; 2.9 · 2.9.068]
 
 ## Decisions, and why
 
