@@ -4257,6 +4257,10 @@ async function desktopImportFolderSteps(){
 async function finishPlaceImport(){
   const p = pendingPlaceImport; pendingPlaceImport = null;
   if(!p) return;
+  try{ await finishPlaceImportSteps(p); }
+  finally{ if(p.convert) convertAfterImport(...p.convert); } // held for the copy (commitFolderImportSteps)
+}
+async function finishPlaceImportSteps(p){
   const used = [...(await libStore.placeRefs()).values()].some(r=> r.root === p.root);
   if(!used){ if(!p.adding) await forgetPlaceRoot(p.root); return; }
   const list = await placeFolders();
@@ -37188,7 +37192,10 @@ async function commitFolderImportSteps(analysis){
   // Otherwise it waits for the dialog in use.
   if(ownWasOpen && !backdrop.classList.contains("show")) openModal(summaryHtml);
   else showWhenFree(t(outOfSpace ? "importOutOfSpaceTitle" : "folderImportDoneTitle"), ()=> openModal(summaryHtml));
-  convertAfterImport(unplayableNames, touched);
+  // Copied or moved in: converted once the files are the library's own
+  // (finishPlaceImport), so the converter never reads the folder (2.9.076).
+  if(pendingPlaceImport && (pendingPlaceImport.mode === "copy" || pendingPlaceImport.mode === "move")) pendingPlaceImport.convert = [unplayableNames, touched];
+  else convertAfterImport(unplayableNames, touched);
   if(folderImportVideos.length){ const v = folderImportVideos; folderImportVideos = []; whenNoModal(()=> offerVideoAudio(v, null)); }
 }
 // For tracks imported before tag-reading (or artwork-reading) existed: re-read

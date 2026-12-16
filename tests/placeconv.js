@@ -6,7 +6,12 @@
 //    copied, but the folder isn't forgotten;
 //  - the conversion done (its result stored, its original kept, read from
 //    the folder): the copy goes on, takes the kept original in too, and only
-//    then forgets the folder; nothing points into it any more.
+//    then forgets the folder; nothing points into it any more;
+//  - an import with Copy into the library of a folder holding a WMA
+//    (2.9.076): converted only once copied, from the library's own file,
+//    with the folder already forgotten; it becomes an MP3, its original kept
+//    as the library's own.
+//   (needs www/ffmpeg/ and www/conv/talk.wma: make-fixtures.sh)
 //   node placeconv.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -93,6 +98,32 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   });
   ok(end.refs === 0 && end.places === 0 && !(rid in (await roots(p))), 'then the copy finishes and forgets the folder; nothing points into it (' + JSON.stringify(end) + ')');
   ok(end.orig && !end.origInPlace && end.readable === sz, 'the kept original, made meanwhile, is the library\'s own and reads whole (' + end.readable + ' of ' + sz + ' bytes)');
+
+  // ---- An import that copies in converts afterwards (2.9.076).
+  await closeModals(p); await sleep(300);
+  await p.evaluate(()=> window.__pieces.getConverter());
+  const wma = await p.evaluate(async()=> btoa(String.fromCharCode(...new Uint8Array(await (await fetch('conv/talk.wma')).arrayBuffer()))));
+  const C = 'Users/Me/Music/Odd';
+  await putFile(p, C + '/talk.wma', wma);
+  await putFile(p, C + '/tone.mp3', TONE);
+  await p.evaluate(()=>{ window.__placeConv.inputs.length = 0; });
+  await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, C);
+  await sleep(400);
+  await clickText(p, '.modal button', '^Choose a folder');
+  await waitModal(p, /How should 37 Player take these recordings/);
+  await clickText(p, '.modal button', '^Copy into the library$');
+  for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
+  await p.click('#folderImportGo').catch(()=>{});
+  const converted = await waitFor(p, ()=>{ const tr = window.__dbg.getRoot().library.find(t=> /^talk\./.test(t.filename || '')); return !!tr && /\.mp3$/.test(tr.filename) && !window.__conv.state().running; }, null, 90000);
+  await sleep(1000);
+  const imp = await p.evaluate(async()=>{
+    const D = window.__disk, tr = window.__dbg.getRoot().library.find(t=> /^talk\./.test(t.filename || ''));
+    const rec = tr && await D.idbGet('audio', tr.id), orig = tr && await D.idbGet('audio', window.__placeConv.origKey(tr.id));
+    return {file: tr && tr.filename, inputs: window.__placeConv.inputs, inPlace: !!(rec && rec.blob && rec.blob.inPlace), orig: !!(orig && orig.blob), origInPlace: !!(orig && orig.blob && orig.blob.inPlace), refs: (await D.libStore().placeRefs()).size, places: (await D.placeFolders()).length};
+  });
+  ok(converted && imp.file === 'talk.mp3' && !imp.inPlace, 'the WMA imported with Copy into the library becomes an MP3, the library\'s own (' + JSON.stringify({file: imp.file, inPlace: imp.inPlace}) + ')');
+  ok(imp.inputs.length >= 1 && imp.inputs.every(x=> !x.inPlace && x.places === 0), 'converted only once copied: the converter was given the library\'s own file, the folder already forgotten (' + JSON.stringify(imp.inputs) + ')');
+  ok(imp.orig && !imp.origInPlace && imp.refs === 0 && imp.places === 0, 'its original is kept as the library\'s own; nothing points into the folder (' + JSON.stringify({orig: imp.orig, origInPlace: imp.origInPlace, refs: imp.refs, places: imp.places}) + ')');
 
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();
