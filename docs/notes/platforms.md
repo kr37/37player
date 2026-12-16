@@ -221,7 +221,11 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   browsers don't drag rows themselves: a long press picks one up and the
   usual drag handlers are fed what a mouse would send (`setupTouchTreeDrag`
   for folders and playlists in Edit Playlists' first column and on Playing,
-  `setupTouchEditing` for tracks and items). Native `draggable` is off on a coarse pointer. Column
+  `setupTouchEditing` for tracks and items: Edit Playlists' B and D, the
+  Library's Tracks in Browse and its Table, where only selecting applies;
+  the Table draws only the rows near the view, so its range comes from
+  `libTableIds` and the finger's events are listened for on the element
+  first touched, which a scroll can take out of the page, 2.9.074). Native `draggable` is off on a coarse pointer. Column
   widths have a wider grip.
 - **The page can't set a player's volume** (`VOLUME_CONTROLLABLE` false,
   from `APPLE_TOUCH`: a desktop-mode iPad says "Macintosh" and reads a set

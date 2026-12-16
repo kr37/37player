@@ -358,3 +358,4 @@ window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
 // it off, so nothing folds under a long test, unless they ask (railhide.js).
 if(!window.__p37WantAutoHideDefault) window.__p37NoAutoHideDefault = true;
 window.__renderVersion = ()=> renderVersionButton();
+window.__libSel = ()=> [...libSelectedTracks].sort((a, b)=> a.localeCompare(b, undefined, {numeric: true})); // tabletouch.js (2.9.074)
