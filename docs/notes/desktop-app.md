@@ -482,7 +482,8 @@ A change here can reach these; read the other file's part first.
   (`fs_root_trash`, `canTrashLibraries`, `trashWord`). [2.5 · 2.5.032]
 - **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
   a d build links to test.37player.com and says it's a test build
-  (`aboutTestBuild`). [2.5 · 2.5.049]
+  (`aboutTestBuild`), and, like test.37player.com, shows the version in
+  the top bar (`onTestChannel`). [2.5 · 2.5.049; 2.9 · 2.9.071]
 - **The Mac's version** (`system`, from the kernel), so the page tries
   again what this device can play after a macOS update (`playableHereKey`).
   [2.6-2.7 · 2.7.013]

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.070">
+<meta name="app-version" content="2.9.071">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1528,6 +1528,7 @@
      thumb and with room around it (kr37, 13 Dec 2026: "a bit delicate to
      hit that button and not anything else near it"). */
   .topbar-retired{ display:none !important; }
+  header.topbar .app-version.on-test{ display:inline-block; } /* a test copy shows it at every size (2.9.071) */
   header.topbar #railToggle{ display:inline-flex; align-items:center; justify-content:center; min-width:46px; height:42px; padding:0 10px; font-size:24px; border-radius:10px; margin-right:6px; }
   .main-menu{ min-width:240px; }
   .main-menu .mm-head{ padding:6px 10px 8px; }
@@ -1559,6 +1560,7 @@
   @media (max-width:760px){
     header.topbar{ flex-wrap:wrap; row-gap:6px; column-gap:8px; padding:6px 10px; }
     header.topbar .brand, header.topbar .app-version{ display:none; }
+    header.topbar .app-version.on-test{ align-self:center; margin:0; } /* (a test copy: 2.9.071) */
     .mode-tab{ padding:6px 11px; }
     .help-btn{ margin-left:2px; }
     nav.rail{ top:var(--topbar-h, 53px); }
@@ -1584,6 +1586,7 @@
   @media (max-width:760px){
     header.topbar{ column-gap:6px; }
     #railToggle{ order:1; }
+    header.topbar .app-version.on-test{ order:1; } /* right after ☰ (a test copy; 2.9.071) */
     header.topbar .mode-tabs{ order:2; }
     #btnHelp{ order:3; }
     #editOnlyActions{ order:4; }
@@ -44513,8 +44516,26 @@ const APP_VERSION = (document.querySelector('meta[name="app-version"]')||{}).con
 // into two lines, the version and "Update now"; otherwise it opens at the
 // next start.
 let siteUpdateReady = null; // the version waiting, or null
+let desktopPageChannel = null; // the desktop app's page channel ("test" or ""), asked once
+let desktopChannelAsked = false;
+// A test copy (test.37player.com, or the desktop app on the test channel)
+// shows the version in the top bar, as before 2.9.063, phones too: kr37,
+// 15 Dec 2026: "quite valuable ... to keep track of what version we're
+// on", and in a picture it shows. (__p37TestChannel: the tests.)
+function onTestChannel(){
+  if(location.hostname === "test.37player.com" || window.__p37TestChannel === true) return true;
+  try{ return IN_DESKTOP_APP && desktopPageChannel === "test"; }catch(err){ return false; } // (early in the start, before IN_DESKTOP_APP)
+}
 function renderVersionButton(){
   const el = document.getElementById("appVersion"); if(!el) return;
+  const test = onTestChannel();
+  el.classList.toggle("topbar-retired", !test); el.classList.toggle("on-test", test);
+  try{
+    if(IN_DESKTOP_APP && desktopPages() && desktopPageChannel == null && !desktopChannelAsked){
+      desktopChannelAsked = true;
+      desktopCall("p37_page_info").then(info=>{ desktopPageChannel = (info && info.channel) || ""; if(desktopPageChannel === "test") renderVersionButton(); }, ()=>{ desktopPageChannel = ""; });
+    }
+  }catch(err){} // (asked at a later render)
   el.textContent = "v" + APP_VERSION;
   el.classList.toggle("has-update", !!siteUpdateReady);
   if(siteUpdateReady){
@@ -46595,7 +46616,6 @@ async function renderSettingsSection(fromTimer){
 // the shell reports it (p37_page_info: "test" in a d build, "latest" in an
 // m build), with a line saying it's a test build; a copy opened from a file
 // has no channel, so 37player.com.
-let desktopPageChannel = null;
 async function aboutShowSite(body){
   let url = "https://37player.com/", test = false;
   if(IN_DESKTOP_APP){ // first: on Windows its page's own address is http://tauri.localhost

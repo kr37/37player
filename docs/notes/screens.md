@@ -98,7 +98,8 @@ A change here can reach these; read the other file's part first.
   Update now, when a version waits), Refresh. Escape, ☰ again or a press
   elsewhere closes it. The old top bar buttons (the version, the library's
   name, Import / Export, ⚙, ◐) stay in the page, hidden (`topbar-retired`),
-  and the menu presses them, so each keeps its handler; the display
+  and the menu presses them, so each keeps its handler (on a test copy the
+  version shows again, right of ☰ at every size: `onTestChannel`, 2.9.071); the display
   settings and the switcher open under ☰ (`displayAnchor`). ☰ no longer
   opens the playlists on a phone (their tab does). ? and Settings close
   their page when it's open. [2.9 · 2.9.063]

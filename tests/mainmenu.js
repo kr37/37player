@@ -27,6 +27,15 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(box.w >= 44 && box.h >= 40 && box.x < 30, '☰ at the far left, ' + box.w + '×' + box.h + ' px');
   let gone = true; for(const id of ['appVersion','btnLibrary','btnImportExport','btnSettings','btnDisplaySettings']) if(await vis(id)){ gone = false; console.log('  still shown:', id); }
   ok(gone, 'the version, the library, ⇄, ⚙ and ◐ are gone from the top bar');
+  // A test copy (test.37player.com, or the desktop app's test channel) shows
+  // the version in the top bar again, phones too, right of ☰ (2.9.071).
+  const testVer = async()=> p.evaluate(()=>{ window.__p37TestChannel = true; window.__renderVersion(); const v = document.getElementById('appVersion'), m = document.getElementById('railToggle').getBoundingClientRect(), r = v.getBoundingClientRect(); return {shown: v.getClientRects().length > 0 && r.width > 0, text: v.textContent, right: r.left >= m.right, row: r.top < m.bottom && r.bottom > m.top}; });
+  const tvWide = await testVer();
+  await p.setViewport({width:390, height:800}); await sleep(400);
+  const tvPhone = await testVer();
+  await p.setViewport({width:1200, height:800}); await sleep(300);
+  await p.evaluate(()=>{ window.__p37TestChannel = false; window.__renderVersion(); });
+  ok(tvWide.shown && /^v\d+\.\d+\.\d+/.test(tvWide.text) && tvWide.right && tvWide.row && tvPhone.shown && tvPhone.right && tvPhone.row && !(await vis('appVersion')), 'on a test copy the version shows right of ☰, wide and on a phone; not on 37player.com: ' + JSON.stringify({tvWide, tvPhone}));
   ok(await vis('btnHelp') && await vis('tabPlaying'), 'the tabs and ? stay');
   await p.evaluate(()=> window.__dbg.setMode('editing')); await sleep(300);
   gone = true; for(const id of ['btnImportExport','btnSettings']) if(await vis(id)) gone = false;
