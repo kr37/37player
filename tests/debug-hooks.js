@@ -114,7 +114,7 @@ window.__split = performTrackSplit; window.__queueSplit = queueTrackSplit; windo
 window.__share.missingNote = ()=> sharedMissingNote({waiting: false, from: "Laptop"});
 window.openImportExportForTest = openImportExportDialog;
 window.__choose = {open: openSharedChoose, markAllSeen: sharedMarkAllSeen, cfg: ()=> sharedConfig()};
-window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary()};
+window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary(), forget: ()=> driveFolders.clear()};
 // the move to 37player.com (moved.js)
 window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedDialog,
   setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; }};
@@ -357,3 +357,4 @@ window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
 // A new device starts with Playing's Auto-hide on (2.9.062); tests start with
 // it off, so nothing folds under a long test, unless they ask (railhide.js).
 if(!window.__p37WantAutoHideDefault) window.__p37NoAutoHideDefault = true;
+window.__renderVersion = ()=> renderVersionButton();

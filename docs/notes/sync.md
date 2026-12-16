@@ -68,7 +68,10 @@ A change here can reach these; read the other file's part first.
   (`redrawSoon`, `sharedRefreshSoon`); a round doesn't start while a dialog
   is open, and the questions a sync asks wait for the open dialog; the top
   bar's button (In sync, Not syncing, "2 new in the shared library", Sign
-  in to Google).
+  in to Google). "Not syncing" (amber) is also a Drive library's folder
+  gone, opening Settings, and a library gone back, asking again (2.9.070);
+  Settings' status line is bold rust for any of these and for an error
+  (`.sh-error`).
 - **The desktop app** (desktop-app.md): a recording is read where it lies
   to be sent (a `DiskBlob`) and received onto one file (`fs_write`
   appending, `fs_copy`); no whole recording passes through the page.

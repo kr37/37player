@@ -309,6 +309,36 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     newestState.trashed = false;
     await C.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
     ok(await C.evaluate(()=> window.__dbg3.status().state) !== 'error', 'restored from the trash: syncing carries on');
+    // The library's folder itself trashed, then deleted for good (2.9.068,
+    // report 2026-10-31-223227): Settings said "sign in again", though nobody
+    // was signed out. A joined device knows the folder for the session, so
+    // forget it, as opening the page again would.
+    const topF = g.files.get((await C.evaluate(()=> window.__dbg.getRoot().settings.sharedLibrary.folderId)));
+    const goneMsg = async(forget)=>{ await C.evaluate((f)=>{ if(f) window.__drive.forget(); return window.__dbg3.sync(); }, !!forget); await sleep(1500); return C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message})); };
+    // First with the page still knowing the folder (2.9.069; on 2.9.068 kr37
+    // got "The shared library has gone back"): its files then list as none.
+    topF.trashed = true;
+    for(const f of g.files.values()) if(f.parents && f.parents.length) f.__wasTrashed = f.trashed, f.trashed = true;
+    const stTrashed = await goneMsg(false);
+    const wbOpen = await C.evaluate(()=> [...document.querySelectorAll('.modal h3')].some(h=> /gone back/.test(h.textContent)));
+    ok(stTrashed.state === 'error' && /no longer on Google Drive/.test(stTrashed.message) && !/sign in/.test(stTrashed.message) && !wbOpen, 'the library\'s folder put in Drive\'s trash while the page knew it: it says the folder is gone, not to sign in, and not "gone back" (' + stTrashed.message + ')');
+    // And it shows: the main window's button says "Not syncing" (2.9.070,
+    // report 2026-12-16-040946-c1bac7), and Settings' words stand out.
+    const ind = await C.evaluate(()=>{ const b = document.getElementById('btnBackup'); return {text: b.textContent.trim(), warn: b.classList.contains('warn'), title: b.title}; });
+    ok(/Not syncing/.test(ind.text) && ind.warn && /no longer on Google Drive/.test(ind.title), 'the main window says "Not syncing", with why: ' + JSON.stringify(ind));
+    await C.evaluate(()=> document.getElementById('btnBackup').click()); await sleep(800);
+    const shErr = await C.evaluate(()=>{ const p = document.getElementById('shStatus'); return p ? {err: p.classList.contains('sh-error'), weight: getComputedStyle(p).fontWeight, text: p.textContent} : null; });
+    ok(shErr && shErr.err && +shErr.weight >= 600 && /no longer on Google Drive/.test(shErr.text), 'pressing it opens Settings → Shared library, where the words stand out: ' + JSON.stringify(shErr));
+    await C.evaluate(()=> closeSettingsPage()); await sleep(300);
+    for(const f of g.files.values()) if('__wasTrashed' in f){ f.trashed = f.__wasTrashed; delete f.__wasTrashed; }
+    ok(/no longer on Google Drive/.test((await goneMsg(true)).message), 'and so after a new start');
+    g.files.delete(topF.id);
+    const stDeleted = await goneMsg(true);
+    ok(stDeleted.state === 'error' && /no longer on Google Drive/.test(stDeleted.message), 'deleted for good (Drive says 404): the same (' + stDeleted.message + ')');
+    g.files.set(topF.id, topF); topF.trashed = false;
+    const stBack = await goneMsg(true);
+    ok(stBack.state !== 'error', 'restored: syncing carries on (' + stBack.message + ')');
+    ok(!/Not syncing/.test(await C.evaluate(()=> document.getElementById('btnBackup').textContent)), 'and the button no longer says "Not syncing"');
     // Two devices saved one version at once and Drive's list was behind, so
     // both counted the save as theirs (2.8.007): the other's file, made just
     // before this one's, counts. This device's next sync finds that out and

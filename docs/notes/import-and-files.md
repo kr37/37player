@@ -403,7 +403,11 @@ shared as `doc.policy`):
   (`converterBigUnasked`, the warning `convertBigBody`).
   [2.0-2.4 · 2.2.010; 2.5 · 2.5.001; 2.9 · 2.9.048, 2.9.050]
 - **Meanwhile:** a file waiting to be converted isn't sent to a shared
-  library, only its result (`convertSoon`); a file being converted isn't
+  library, only its result (`convertSoon`, `convertQueue`). kr37, 15 Dec
+  2026: "if any file is due to be converted, then don't send it up yet, as
+  long as there are no obstacles to converting": a file not converted
+  by itself (over 4 hours, the converter not to be had, a failed
+  conversion) goes up as it is. A file being converted isn't
   moved to its readable name (`canMove`, `trackFileReaders`), which once
   made a conversion fail with "reading the file: HTTP 404".
   [2.6-2.7 · 2.6.001]

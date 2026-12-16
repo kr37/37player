@@ -21,20 +21,23 @@ says where it went.
 
 - What message could I give to pCloud developers asking them to fix their service so that we could use it?
 
-## Right now (14 Dec 2026)
+## Right now (15 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #68, 2.9.064–2.9.066 (a row's ⋯ menu; no "tick" in
+- **Released:** #69, 2.9.067 (Playing's playlists tab 37% wider;
+  TODO's #12–#15 moved to desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯ menu; no "tick" in
   English; the PIN's words; Help 128's 36 hours), 14 Dec. #67, 2.9.059–2.9.063 (Playing's playlists tab, wide and
   on phones; Auto-hide, on for a new device; a track deleted elsewhere
   isn't kept for details a device filled in; ☰ is the menu on every
   screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #69, 2.9.067 (Playing's playlists tab 37% wider), 14 Dec.
+- **Open:** #70, 2.9.068–2.9.071 (a Drive library's folder gone says
+  so, not "sign in again" or "gone back"; "Not syncing" in the main
+  window; the version in the top bar on a test copy), 15 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -129,9 +132,6 @@ Agreed work. kr37 orders and numbers these.
   track names are in them (they are in the MacBook's own Send feedback,
   marked "[library name]"). Help 125's "If something goes wrong" says
   where the log is now. [2.9 · 2.9.052]
-- To try (2.9.053–2.9.054): In Safari, the top bar's backup: the
-  background log says "backup by hand: making a full backup of …", then
-  "handed to the browser to save". [2.9 · 2.9.053, 2.9.054]
 
 - To try (2.9.051, test.37player.com and the d app's page; housekeeping):
   Play something for over an
@@ -144,23 +144,17 @@ Agreed work. kr37 orders and numbers these.
   browser convert up to 4 hours by itself, on the strength of kr37's newer
   iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
   recordings"; 2.9 · 2.9.050]
-- To try (2.9.046–2.9.048, test.37player.com and the d app's page): 
-  On the MacBook it should now say about 20.0 s, not 25.8. In any browser
-  (the Surface's Edge, an iPad), a recording up to 4 hours long, such as
-  the 637.7 MB "A 440Hz 2 hours", converts by itself after an import
-  (2.9.050); a longer one is left for Library cleanup, whose warning now
-  speaks of its length.
-  Nothing else should look different. [2.9 · 2.9.046, 2.9.047, 2.9.048]
+- To try (2.9.048, the MacBook's d app, with its folders used in place):
+  open 37 Player and press nothing for half a minute: the background log
+  should say "its jobs began 20.0 s after the screen was drawn", without
+  "(a press)" (it was 25.8 s). (The other half, a recording up to 4 hours
+  converting by itself after an import, tried by kr37 in Safari on
+  2.9.071, 15 Dec: it did.) [2.9 · 2.9.046, 2.9.047, 2.9.048]
 - To decide (report 2026-12-10-234248): when a same-name file's library
   track has no audio here, say so in the review and choose Replace for it?
 - To look at (report 2026-12-11-055454): two big imports at once froze the
   app; the first review's same-name list never filled in, and OK and
   Cancel were out of reach. Not looked into yet.
-- To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a
-  browser is sent to the shared library as it is (1.35 GB on Safari),
-  since automatic conversion leaves big files alone there and only a file
-  *waiting* to be converted is held back (`convertSoon`). Hold big ones
-  back too until converted or chosen, or ask at import? [2.9]
 
 - Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive
@@ -250,17 +244,6 @@ Agreed work. kr37 orders and numbers these.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
-- A Drive library whose folder was deleted (or trashed) while joined:
-  Settings says "Google needs you to sign in again" (`sharedRejectedText`
-  says it for every refusal on Drive), though the sync log is right ("not a
-  37 Player library (or in the trash)") and nobody is signed out. Should say
-  the library is gone from Drive (or in its trash), and offer Leave. Report
-  2026-10-31-223227; still so in 2.8.011. [1.x · 1.4.148;
-  docs/notes/google-drive.md]
-- A stale comment above `GDRIVE_API`: "Sign-in is Google's code flow in a
-  popup"; it has been a redirect through token.php since 1.4.009 (and in
-  the person's browser in the desktop app). Found 30 Nov.
-  [docs/notes/google-drive.md]
 - One test for WebKit, written three times: `WEBKIT_ENGINE` and
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
