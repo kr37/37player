@@ -309,6 +309,21 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     newestState.trashed = false;
     await C.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
     ok(await C.evaluate(()=> window.__dbg3.status().state) !== 'error', 'restored from the trash: syncing carries on');
+    // The library's folder itself trashed, then deleted for good (2.9.068,
+    // report 2026-10-31-223227): Settings said "sign in again", though nobody
+    // was signed out. A joined device knows the folder for the session, so
+    // forget it, as opening the page again would.
+    const topF = g.files.get((await C.evaluate(()=> window.__dbg.getRoot().settings.sharedLibrary.folderId)));
+    const goneMsg = async()=>{ await C.evaluate(()=>{ window.__drive.forget(); return window.__dbg3.sync(); }); await sleep(1500); return C.evaluate(()=> ({state: window.__dbg3.status().state, message: window.__dbg3.status().message})); };
+    topF.trashed = true;
+    const stTrashed = await goneMsg();
+    ok(stTrashed.state === 'error' && /no longer on Google Drive/.test(stTrashed.message) && !/sign in/.test(stTrashed.message), 'the library\'s folder in Drive\'s trash: it says the folder is gone, not to sign in (' + stTrashed.message + ')');
+    g.files.delete(topF.id);
+    const stDeleted = await goneMsg();
+    ok(stDeleted.state === 'error' && /no longer on Google Drive/.test(stDeleted.message), 'deleted for good (Drive says 404): the same (' + stDeleted.message + ')');
+    g.files.set(topF.id, topF); topF.trashed = false;
+    const stBack = await goneMsg();
+    ok(stBack.state !== 'error', 'restored: syncing carries on (' + stBack.message + ')');
     // Two devices saved one version at once and Drive's list was behind, so
     // both counted the save as theirs (2.8.007): the other's file, made just
     // before this one's, counts. This device's next sync finds that out and

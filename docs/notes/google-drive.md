@@ -308,11 +308,13 @@ wrong"; 2.8 · 2.8.006]
 - **Drive full:** above. **Access removed or six months unused:** sign in
   again, nothing changed meanwhile. **Signed in as another account:**
   refused.
-- **The library's folder deleted while joined:** the background log says "not a
-  37 Player library (or in the trash)", but Settings → Shared library says
-  "Google needs you to sign in again" (`sharedRejectedText` says that for
-  every refusal on Drive), and the person isn't signed out. A to-do in
-  TODO.md. [1.x · 1.4.148, "A deleted Drive library says sign in again"]
+- **The library's folder deleted while joined** (trashed, deleted for
+  good, or no longer shared with the account): `driveLibrary` marks it
+  (`driveLibraryGone`; Drive answers a deleted or unshared folder with
+  404), and `sharedRejectedText` says the folder is no longer on Drive, to
+  restore it from Drive's trash or Leave (`driveLibraryGone`'s words). A
+  real sign-out (`driveNeedsSignIn`) still says sign in again. Until
+  2.9.068 it always said sign in again. [1.x · 1.4.148; 2.9 · 2.9.068]
 
 ## Decisions, and why
 

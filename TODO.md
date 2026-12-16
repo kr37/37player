@@ -21,7 +21,7 @@ says where it went.
 
 - What message could I give to pCloud developers asking them to fix their service so that we could use it?
 
-## Right now (15 Dec 2026)
+## Right now (16 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -35,7 +35,8 @@ when it finishes, and brings the rest up to date.
   screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing.
+- **Open:** #70, 2.9.068 (a Drive library's folder gone says so, not
+  "sign in again"), 16 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -251,17 +252,6 @@ Agreed work. kr37 orders and numbers these.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
-- A Drive library whose folder was deleted (or trashed) while joined:
-  Settings says "Google needs you to sign in again" (`sharedRejectedText`
-  says it for every refusal on Drive), though the sync log is right ("not a
-  37 Player library (or in the trash)") and nobody is signed out. Should say
-  the library is gone from Drive (or in its trash), and offer Leave. Report
-  2026-10-31-223227; still so in 2.8.011. [1.x · 1.4.148;
-  docs/notes/google-drive.md]
-- A stale comment above `GDRIVE_API`: "Sign-in is Google's code flow in a
-  popup"; it has been a redirect through token.php since 1.4.009 (and in
-  the person's browser in the desktop app). Found 30 Nov.
-  [docs/notes/google-drive.md]
 - One test for WebKit, written three times: `WEBKIT_ENGINE` and
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
