@@ -132,9 +132,6 @@ Agreed work. kr37 orders and numbers these.
   track names are in them (they are in the MacBook's own Send feedback,
   marked "[library name]"). Help 125's "If something goes wrong" says
   where the log is now. [2.9 · 2.9.052]
-- To try (2.9.053–2.9.054): In Safari, the top bar's backup: the
-  background log says "backup by hand: making a full backup of …", then
-  "handed to the browser to save". [2.9 · 2.9.053, 2.9.054]
 
 - To try (2.9.051, test.37player.com and the d app's page; housekeeping):
   Play something for over an
