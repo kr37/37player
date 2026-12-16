@@ -37,10 +37,10 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #71, 2.9.072 (OK on What's on this device straight after a
-  join; Next #2), tried by kr37 on test, 16 Dec.
-- **Open:** 2.9.073 on `dev`, in #71 too (Bring back stays open; Library
-  cleanup's missing-audio rows go one at a time; Next #3a, #3b).
+- **Open:** #71: 2.9.072 (OK on What's on this device straight after a
+  join; Next #2; tried by kr37 on test, 16 Dec) and 2.9.073 (Bring back
+  stays open; Library cleanup's missing-audio rows go one at a time; Next
+  #3a, #3b).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
