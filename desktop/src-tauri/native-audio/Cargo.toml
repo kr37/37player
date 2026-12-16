@@ -1,0 +1,18 @@
+# The iOS app's own player (the ios branch): AVPlayer, the lock screen and
+# playing on with the screen locked, for the page to hand its session to
+# when it leaves the screen. A Tauri plugin only for its Swift half; the
+# shell (lib.rs, ios_native) calls it, the page never does directly.
+[package]
+name = "tauri-plugin-p37-native-audio"
+version = "0.1.0"
+edition = "2021"
+publish = false
+links = "tauri-plugin-p37-native-audio"
+
+[dependencies]
+tauri = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

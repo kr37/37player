@@ -474,6 +474,10 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
     let home = app.path().home_dir().ok();
     if !may_trash(&p, home.as_deref()) { return Err("not a library's folder".into()); }
     let (bytes, files) = tree_size(&p);
+    // iOS has no Trash (the ios branch).
+    #[cfg(target_os = "ios")]
+    if !dry { return Err("no Trash on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
     if !dry {
         #[allow(unused_mut)]
         let mut ctx = trash::TrashContext::default();
@@ -534,6 +538,10 @@ fn root_rename(app: &tauri::AppHandle, id: &str, name: &str) -> Result<String, S
 // Music/37 Player Libraries. A library's folder is the root "lib-<id>".
 pub const MARKER: &str = "37 Player library.json";
 fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    // On iOS only the app's Documents (and Library) can be written (the ios branch).
+    #[cfg(target_os = "ios")]
+    let music = app.path().document_dir().map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "ios"))]
     let music = app.path().audio_dir().or_else(|_| app.path().home_dir().map(|h| h.join("Music"))).map_err(|e| e.to_string())?;
     Ok(music.join("37 Player Libraries"))
 }
@@ -666,6 +674,10 @@ pub async fn fs_root_use_found(app: tauri::AppHandle, id: String, path: String) 
 // the app is running, `runModal()` only before that.
 #[tauri::command]
 pub async fn fs_root_choose_library(app: tauri::AppHandle, title: String) -> Result<Option<Found>, String> {
+    // No folder chooser on iOS (the ios branch).
+    #[cfg(target_os = "ios")]
+    { let _ = (app, title); return Err("no folder chooser on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
         let Some(p) = app.dialog().file().set_title(title).blocking_pick_folder() else { return Ok(None) };
@@ -701,6 +713,9 @@ pub async fn fs_root_default(app: tauri::AppHandle, id: String, name: String) ->
 // `id`. None if they cancel.
 #[tauri::command]
 pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) -> Result<Option<String>, String> {
+    #[cfg(target_os = "ios")]
+    { let _ = (app, id, title); return Err("no folder chooser on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
         let picked = app.dialog().file().set_title(title).blocking_pick_folder();

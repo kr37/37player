@@ -28,6 +28,9 @@
 //  - Nothing that waits for a disk runs on the main thread or holds Tauri's
 //    shared pool (shell 2.6.1; desktop/AUDIT-boundaries.md, fixes D and E):
 //    see `blocking` below.
+// iOS (the ios branch, a bare test on an iPad): what's switched off there
+// (the watch, the dialogs, Linux's file server) is left unused, not removed.
+#![cfg_attr(target_os = "ios", allow(dead_code))]
 mod closing;
 mod device;
 mod files;
@@ -35,6 +38,7 @@ mod oauth;
 mod pages;
 mod updates;
 mod fileserver;
+mod ios_native;
 mod mp3gain;
 mod watch;
 use std::sync::Arc;
@@ -104,6 +108,7 @@ fn take_opened_now(app: &tauri::AppHandle, paths: Vec<std::path::PathBuf>) {
     if got.is_empty() { return; }
     opened.waiting.lock().unwrap().extend(got);
     let _ = app.emit("p37-files-opened", ());
+    #[cfg(not(target_os = "ios"))]
     if let Some(w) = app.get_webview_window("main") { let _ = w.unminimize(); let _ = w.show(); let _ = w.set_focus(); }
 }
 
@@ -139,9 +144,10 @@ const BRIDGE: u32 = 2;
 // "None of the fallback platforms linux-x86_64-deb" at every check
 // (report 2026-11-26-193244); there the page says nothing and kr37 installs
 // the next build by hand.
-fn can_update_itself() -> bool { !cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some() }
+// Never on iOS (the ios branch: no updater there).
+fn can_update_itself() -> bool { !cfg!(target_os = "ios") && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, system: Option<String>, files_http: Option<String> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -153,7 +159,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         // trash: a library's folder can go to the Trash (fs_root_trash, shell 2.5.2).
         trash: true,
         // watch: p37_watch, the window not answering and the last session's end (watch.rs, shell 2.5.3).
-        watch: true,
+        // Not on iOS (the ios branch): an app there is suspended off screen, not stuck, and isn't quit.
+        watch: !cfg!(target_os = "ios"),
         // append_range: fs_append_range, a stretch of one file put on the end of another on disk (shell 2.5.3).
         append_range: true,
         // typed_path: a recording's address may end in "/.p37type.<ext>", taken off before the file is found (files::strip_type_suffix, shell 2.5.6).
@@ -174,6 +181,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         update_progress: true,
         // mp3_gain: an MP3's frames turned up or down as it's served, at its address with "/.p37gain.<n>.mp3" on the end, when fs_mp3_turnable says so (mp3gain.rs, shell 2.8.0).
         mp3_gain: true,
+        // native_audio: the iOS app's own player, to hand a session to off screen (p37_native_play, p37_native_take; ios_native.rs, the ios branch).
+        native_audio: cfg!(target_os = "ios"),
         // system: the system's name and version ("macOS 12.7.6"), only on a Mac, where the web view's user agent stays "10_15_7" through every macOS update though an update can change what WebKit plays: the page tries again what this device can play when it changes (shell 2.7.8).
         system: system_version(),
         // files_http: where recordings are also served, on Linux (fileserver.rs, shell 2.5.0).
@@ -435,15 +444,22 @@ fn page_process_ended(app: &tauri::AppHandle, reload: Arc<dyn Fn() + Send + Sync
         None => true,
     };
     if again && can_reload { reload(); return; }
-    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
-    let t = app.state::<Arc<closing::Closing>>().texts();
-    let app2 = app.clone();
-    app.dialog().message(t.ended_body).title(t.ended_title).kind(MessageDialogKind::Error)
-        .buttons(MessageDialogButtons::OkCancelCustom(t.reload, t.quit))
-        .show(move |again| {
-            if again { if let Some(w) = watch::get() { w.recent_ends.lock().unwrap().clear(); } reload(); }
-            else { quit_now(&app2); }
-        });
+    // iOS (the ios branch): no dialog plugin there, and an app isn't quit:
+    // the third end in two minutes leaves the page as it is.
+    #[cfg(target_os = "ios")]
+    { let _ = app; }
+    #[cfg(not(target_os = "ios"))]
+    {
+        use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+        let t = app.state::<Arc<closing::Closing>>().texts();
+        let app2 = app.clone();
+        app.dialog().message(t.ended_body).title(t.ended_title).kind(MessageDialogKind::Error)
+            .buttons(MessageDialogButtons::OkCancelCustom(t.reload, t.quit))
+            .show(move |again| {
+                if again { if let Some(w) = watch::get() { w.recent_ends.lock().unwrap().clear(); } reload(); }
+                else { quit_now(&app2); }
+            });
+    }
 }
 
 // Windows: WebView2's ProcessFailed (shell 2.7.13; the audit's fix 8, J, its
@@ -504,6 +520,10 @@ fn linux_page_watch(window: &tauri::WebviewWindow) {
     });
 }
 
+// iOS (the ios branch): nothing; an app there isn't closed or quit by the person.
+#[cfg(target_os = "ios")]
+fn offer_quit(_app: &tauri::AppHandle) {}
+#[cfg(not(target_os = "ios"))]
 fn offer_quit(app: &tauri::AppHandle) {
     use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
     let closing = app.state::<Arc<closing::Closing>>().inner().clone();
@@ -528,7 +548,10 @@ pub fn run() {
     let pages_dir = pages::data_dir(&context.config().identifier).map(|d| d.join("pages").join(PAGE_CHANNEL)).unwrap_or_else(|| std::path::PathBuf::from("pages").join(PAGE_CHANNEL));
     let verifier = if PAGE_KEY.trim() == "none" { pages::Verifier::none() } else { pages::Verifier::new(PAGE_KEY) };
     let page_source = format!("https://github.com/kr37/37player/releases/download/page-{PAGE_CHANNEL}");
-    let pages = Arc::new(pages::Pages::new(pages_dir, &bundled, BRIDGE, verifier, Some(page_source), PAGE_CHANNEL));
+    // No page updates on iOS (the ios branch): it runs the page it was built
+    // with, which is the branch's own (with the native player's calls).
+    let page_source = if cfg!(target_os = "ios") { None } else { Some(page_source) };
+    let pages = Arc::new(pages::Pages::new(pages_dir, &bundled, BRIDGE, verifier, page_source, PAGE_CHANNEL));
     let first = pages.choose();
     context.set_assets(Box::new(pages::PageAssets { inner, pages: pages.clone() }));
     // The device's settings, handed to the page before it runs.
@@ -595,6 +618,18 @@ pub fn run() {
         let wv = webview.clone();
         page_process_ended(webview.app_handle(), Arc::new(move || { let _ = wv.reload(); }), true);
     }); }
+    // The iOS app's own player (ios_native.rs, native-audio/; the ios branch).
+    #[cfg(target_os = "ios")]
+    { builder = builder.plugin(tauri_plugin_p37_native_audio::init()); }
+    // The dialogs and the shell's own updates: not on iOS (the ios branch).
+    #[cfg(not(target_os = "ios"))]
+    {
+        builder = builder
+            .plugin(tauri_plugin_dialog::init())
+            // The shell updating itself (updates.rs): its signatures checked with
+            // the key that signs the pages.
+            .plugin(tauri_plugin_updater::Builder::new().pubkey(PAGE_KEY.trim()).build());
+    }
     builder
         .manage(Quitting(AtomicBool::new(false)))
         .manage(Opened::default())
@@ -606,10 +641,6 @@ pub fn run() {
         .manage(pages.clone())
         .manage(device.clone())
         .plugin(tauri::plugin::Builder::<tauri::Wry, ()>::new("p37device").js_init_script(device_script).build())
-        .plugin(tauri_plugin_dialog::init())
-        // The shell updating itself (updates.rs): its signatures checked with
-        // the key that signs the pages.
-        .plugin(tauri_plugin_updater::Builder::new().pubkey(PAGE_KEY.trim()).build())
         .manage(updates::Pending::default())
         .manage(updates::Downloading::default())
         .register_asynchronous_uri_scheme_protocol("p37lib", |ctx, req, responder| {
@@ -636,6 +667,10 @@ pub fn run() {
             // Linux), or an Apple Event that came before the roots were loaded.
             let early = std::mem::take(&mut *app.state::<Opened>().early.lock().unwrap());
             take_opened_soon(app.handle(), move || early.into_iter().chain(files_in_args(std::env::args())).collect());
+            // The watch (watch.rs) and the start watch (watch_page): not on
+            // iOS (the ios branch), where an app off screen is suspended, not
+            // stuck, and the page is the one it was built with.
+            #[cfg(not(target_os = "ios"))]
             watch::start(app.handle());
             // Linux's webview can't play recordings any other way (fileserver.rs).
             #[cfg(target_os = "linux")]
@@ -646,7 +681,10 @@ pub fn run() {
             if let Some(w) = app.get_webview_window("main") { windows_page_watch(&w); }
             #[cfg(target_os = "linux")]
             if let Some(w) = app.get_webview_window("main") { linux_page_watch(&w); }
+            #[cfg(not(target_os = "ios"))]
             watch_page(app.handle(), pages.clone(), first.clone());
+            #[cfg(target_os = "ios")]
+            let _ = &first;
             check_pages_daily(app.handle(), pages.clone());
             let _ = app;
             Ok(())
@@ -657,7 +695,8 @@ pub fn run() {
             files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_root_trash, files::fs_places_restore, files::fs_remove_if_empty,
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
             files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers, files::fs_mp3_turnable,
-            updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress])
+            updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress,
+            ios_native::p37_native_play, ios_native::p37_native_take])
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(f) = event { if let Some(w) = watch::get() { w.set_focused(*f, watch::now_ms()); } }
             if let WindowEvent::CloseRequested { api, .. } = event {
