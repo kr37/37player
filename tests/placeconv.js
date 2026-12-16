@@ -2,8 +2,8 @@
 // (kr37's iPad, 16 Dec 2026: a WMA's conversion failed with "reading the
 // file: HTTP 404", the folder forgotten under it), through the stand-in
 // shell (fake-shell.js):
-//  - a conversion under way for one of the folder's tracks: the copy waits,
-//    and the folder isn't forgotten;
+//  - a conversion under way for one of the folder's tracks: the files are
+//    copied, but the folder isn't forgotten;
 //  - the conversion done (its result stored, its original kept, read from
 //    the folder): the copy goes on, takes the kept original in too, and only
 //    then forgets the folder; nothing points into it any more.
@@ -69,7 +69,7 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   await clickText(p, '#placeFolders button', '^Copy into the library$');
   await sleep(2500);
   const mid = await p.evaluate(async()=> ({places: (await window.__disk.placeFolders()).length, refs: (await window.__disk.libStore().placeRefs()).size}));
-  ok(mid.places === 1 && mid.refs === 2 && rid in (await roots(p)), 'while the converter reads one of its files, the copy waits and the folder is kept (' + JSON.stringify(mid) + ')');
+  ok(mid.places === 1 && rid in (await roots(p)), 'while the converter reads one of its files, the folder is kept (' + JSON.stringify(mid) + ')');
 
   // The conversion ends: its result stored, the original kept (read from the folder).
   const applied = await p.evaluate(async(b64)=>{
@@ -80,7 +80,10 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
     return 'ok';
   }, TONE);
   ok(applied === 'ok', 'the conversion\'s result is stored (' + applied + ')');
+  const t0 = Date.now();
   await waitFor(p, async()=> (await window.__disk.libStore().placeRefs()).size === 0 && (await window.__disk.placeFolders()).length === 0, null, 30000);
+  const took = Date.now() - t0;
+  ok(took < 5000, 'told the conversion is over, the copy goes on at once (' + took + ' ms; the board\'s safety net would take 30 s)');
   await sleep(800);
   const end = await p.evaluate(async()=>{
     const D = window.__disk, c = window.__pc;

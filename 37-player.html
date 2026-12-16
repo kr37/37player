@@ -4289,23 +4289,22 @@ async function placeKnownPaths(f){
 async function placeIntoLibrary(rootId, move){
   const refs = [...(await libStore.placeRefs()).entries()].filter(([, r])=> r.root === rootId);
   let done = 0, failed = 0;
-  // A conversion reading one of these files where it lies is let finish
-  // first: copied under it, its original would be kept pointing into the
-  // folder, and once the folder was forgotten its reading failed with
-  // "reading the file: HTTP 404" (kr37's iPad, 16 Dec 2026: a WMA, its
-  // conversion under way when the copy of the folder ended).
-  // A conversion's kept original made meanwhile points into the folder too:
-  // the copy goes round again for any such (tried).
+  // Copied, the folder is forgotten only once no conversion reads one of its
+  // files where it lies (kr37's iPad, 16 Dec 2026: a WMA's conversion
+  // failed with "reading the file: HTTP 404", the folder forgotten under
+  // it), and a conversion's original kept meanwhile, a reference into the
+  // folder too, is copied as well: the copy goes round again for any new
+  // reference (tried) until there's none.
   const tried = new Set(refs.map(([k])=> k));
-  // (It may have read the file before it was copied: any of the folder's tracks is waited on.)
-  const converterDone = async ()=>{ while(convertReadingId && tried.has(convertReadingId)) await new Promise(res=> setTimeout(res, 500)); };
   for(let i = 0; ; i++){
-    await converterDone();
     if(i >= refs.length){
+      while(convertReadingId && tried.has(convertReadingId)) await boardUntil(["converterFree"], "a copy into the library, for a conversion to end");
       for(const [k, x] of (await libStore.placeRefs()).entries()) if(x.root === rootId && !tried.has(k)){ tried.add(k); refs.push([k, x]); }
       if(i >= refs.length) break;
     }
     const [key, r] = refs[i];
+    // Moved, the original is deleted once copied: not while it's being converted.
+    while(move && convertReadingId === key) await boardUntil(["converterFree"], "a move into the library, for a conversion to end");
     setActiveOperationProgress(t(move ? "placeMoving" : "placeCopying", {done: workingOn(done + failed, refs.length), total: refs.length}), null, "placeCopy");
     try{
       const rec = await idbGet("audio", key);
@@ -33697,6 +33696,7 @@ const boardFacts = {
   sendingsTurn:   ()=> !sharedSendYielding(),
   safeToClose:    ()=> !closingWouldStop().length && !playingLately() && !sharedUploading,
   noOperation:    ()=> !activeOperation,
+  converterFree:  ()=> !convertReadingId,
   online:         ()=> navigator.onLine !== false
 };
 // Facts that hang on another: reported with it.
@@ -34094,11 +34094,11 @@ async function runConvertQueue(){
       const fileName = trackSourceName(tr) || name;
       setActiveOperationProgress(convertBarText(name, null), stopConverting, undefined, {links: convertBarLinks()});
       let rec = null;
+      convertReadingId = id; // from before its file is read until its result and kept original are stored (placeIntoLibrary waits on it)
       try{ rec = await idbGet("audio", id); }catch(err){}
-      if(!rec || !rec.blob || !rec.blob.size){ convertQueue.shift(); convertDone++; convertFailures.push({name: fileName, reason: t(placeOfTrack(id) ? "convertPlaceGone" : "convertNoAudioHere")}); continue; }
+      if(!rec || !rec.blob || !rec.blob.size){ convertReadingId = null; boardSay("converterFree"); convertQueue.shift(); convertDone++; convertFailures.push({name: fileName, reason: t(placeOfTrack(id) ? "convertPlaceGone" : "convertNoAudioHere")}); continue; }
       // Playback starting meanwhile: the conversion is dropped (convertWatchPlaying).
       convertUnderWay = true; convertWatchPlaying();
-      convertReadingId = id; // until its result and kept original are stored (placeIntoLibrary waits on it)
       try{
         const wasBig = trackIsBigFile(tr);
         const out = await converterConvert(rec.blob, trackSourceName(tr), (f)=> setActiveOperationProgress(convertBarText(name, f), stopConverting, undefined, {links: convertBarLinks()}));
@@ -34140,7 +34140,7 @@ async function runConvertQueue(){
         convertQueue.shift(); convertDone++;
         convertFailures.push({name: fileName, reason: err.message || String(err)});
       }
-      finally{ convertReadingId = null; }
+      finally{ convertReadingId = null; boardSay("converterFree"); }
       convertQueueSave();
       redrawSoon();
       renderCleanupConvert(); // just that section: the rest of Library cleanup isn't redrawn
