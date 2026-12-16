@@ -27,7 +27,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #69, 2.9.067 (Playing's playlists tab 37% wider;
+- **Released:** #70, 2.9.068–2.9.071 (a Drive library's folder gone
+  says so, not "sign in again" or "gone back"; "Not syncing" in the main
+  window and Settings' error in bold rust; the version in the top bar on
+  a test copy; the home page's characters), 15 Dec. #69, 2.9.067 (Playing's playlists tab 37% wider;
   TODO's #12–#15 moved to desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯ menu; no "tick" in
   English; the PIN's words; Help 128's 36 hours), 14 Dec. #67, 2.9.059–2.9.063 (Playing's playlists tab, wide and
   on phones; Auto-hide, on for a new device; a track deleted elsewhere
@@ -35,9 +38,7 @@ when it finishes, and brings the rest up to date.
   screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #70, 2.9.068–2.9.071 (a Drive library's folder gone says
-  so, not "sign in again" or "gone back"; "Not syncing" in the main
-  window; the version in the top bar on a test copy), 15 Dec.
+- **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
