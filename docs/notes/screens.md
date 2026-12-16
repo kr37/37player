@@ -192,7 +192,8 @@ A change here can reach these; read the other file's part first.
   chevron, never the other way round: folders in the trees have no
   triangle (the line down from an open folder shows what's in it,
   `addTreeLine`); Settings' sections have a big chevron and its logs a
-  small one; every other `<details>` has the logs' chevron and a line down
+  small one (the playback log is always shown, under a heading, since
+  2.9.077); every other `<details>` has the logs' chevron and a line down
   the left of what opens. Previous and next are our own bar-and-triangle
   icons (`ICON_SKIP_BACK`, `ICON_SKIP_FORWARD`). Icons are inline SVG in
   the Lucide/Feather style. [as-of, "Chat branch toolbar"]
@@ -408,6 +409,16 @@ A change here can reach these; read the other file's part first.
   **File conversion** (id `standardization`), **Backups**, **PIN**, **All
   settings**, **About**. Drawn by `renderSettingsSection`.
   [1.x · 1.4.132; 2.5 · 2.5.013]
+- **A page's layout** (kr37, 16 Dec 2026, TODO Next #4a): an explanation
+  goes in a soft box with an info icon (`.settings-info`); a setting of its
+  own, with what belongs to it, in a white box under a bigger heading
+  (`.settings-box`, `.settings-box-h`); a main drop-down is
+  `.settings-select` (the page's text size, not the browser's small
+  default; `.small` for the lesser ones beside it). So far File
+  conversion. **Playback** begins with Allow background processes during
+  playing (`idleSwitchHtml(true)`), then loudness, a quiet track, the
+  lock screen, and the playback log, always shown (TODO Next #4c).
+  [2.9 · 2.9.077]
 - **All settings** (`renderAllSettings`, `allSettingsRows`): a table,
   Setting / Value / What it does, grouped This device / This library /
   Everyone in the shared library. Display settings, language, the

@@ -43,12 +43,8 @@ when it finishes, and brings the rest up to date.
 - **Open:** 2.9.075–2.9.076 on `dev` (Copy into the library waits for a
   conversion reading the folder, found on the `ios` branch's iPad app; an
   import that copies or moves converts afterwards), 16 Dec. Not yet in a
-  pull request.
-- **In progress:** Next #4a (Settings → File conversion: an info box,
-  the two settings in boxes, the preferred format's drop-down, one shared
-  note for both) and #4c (Settings → Playback: the background switch
-  first, the playback log always shown), "Rejoining partial shared
-  library", 16 Dec; on `dev`; touches those two pages.
+  pull request. 2.9.077 (File conversion in boxes; Playback's switch
+  first, its log always shown; Next #4a, #4c), 16 Dec, too.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -76,14 +72,6 @@ Agreed work. kr37 orders and numbers these.
 
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
   **Where it stands (16 Dec):** built on `ios` (pushed; its log in docs/history/shell.md there): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, all tried by kr37 on the iPad. **Left:** the page squashed into the left half after going to the Home Screen and another app, then back (kr37: every time); long sessions (kr37's own; calls and outputs changing don't matter at temples). Then split the branch: the shell's part to `desktop`, the page's to `dev`. kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction".
-
-#4a. Settings -> File Conversion has a lot of information and could use strong visual section differentiation and more attention to user choices. Particularly:
-  * Preferred format's selector (Standard, Apple, small, custom) on MacBook is in a smaller font than the rest of the page and doesn't pop out as one of the main controls.
-  * Does "These settings belong to the shared library “Rinzin's library”: a change here applies on every device in it." apply also to 'Which files to convert' ?
-  * The top informational section with 3 bullets and 1, 2, 3 could be in a box with an info icon.
-  * I wonder about a vertical line under Preferred format and also under Which files to convert, similar to what we have with opened playlist folders, even though these aren't dropdowns or openable. Or something else - a box around each section? Or just a bigger font for the header?
-
-#4c. On Settings -> Playback, 1) reorder by putting Allow background processes during playing at the top. 2) Take playback log out of the dropdown - let it be always visible.
 
 #5. A folder used in place that's gone, in a shared library: ask once
   whether to fetch its tracks from the shared library. Agreed 11 Nov.
@@ -124,6 +112,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.077, test.37player.com): Settings → File conversion (the
+  info box, the two settings in boxes, the bigger drop-down; in a shared
+  library, the one note above both) and Settings → Playback (the switch
+  first, the log always shown). [2.9 · 2.9.077]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that
