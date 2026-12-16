@@ -37,8 +37,8 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** 2.9.072 on `dev` (OK on What's on this device straight after
-  a join; Next #2), not yet in a pull request.
+- **Open:** #71, 2.9.072 (OK on What's on this device straight after a
+  join; Next #2), waiting for kr37's try on test.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
