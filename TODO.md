@@ -144,23 +144,12 @@ Agreed work. kr37 orders and numbers these.
   browser convert up to 4 hours by itself, on the strength of kr37's newer
   iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
   recordings"; 2.9 · 2.9.050]
-- To try (2.9.046–2.9.048, test.37player.com and the d app's page): 
-  On the MacBook it should now say about 20.0 s, not 25.8. In any browser
-  (the Surface's Edge, an iPad), a recording up to 4 hours long, such as
-  the 637.7 MB "A 440Hz 2 hours", converts by itself after an import
-  (2.9.050); a longer one is left for Library cleanup, whose warning now
-  speaks of its length.
-  Nothing else should look different. [2.9 · 2.9.046, 2.9.047, 2.9.048]
-- To decide (report 2026-12-10-234248): when a same-name file's library
-  track has no audio here, say so in the review and choose Replace for it?
-- To look at (report 2026-12-11-055454): two big imports at once froze the
-  app; the first review's same-name list never filled in, and OK and
-  Cancel were out of reach. Not looked into yet.
-- To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a
-  browser is sent to the shared library as it is (1.35 GB on Safari),
-  since automatic conversion leaves big files alone there and only a file
-  *waiting* to be converted is held back (`convertSoon`). Hold big ones
-  back too until converted or chosen, or ask at import? [2.9]
+- To try (2.9.048, the MacBook's d app, with its folders used in place):
+  open 37 Player and press nothing for half a minute: the background log
+  should say "its jobs began 20.0 s after the screen was drawn", without
+  "(a press)" (it was 25.8 s). (The other half, a recording up to 4 hours
+  converting by itself after an import, tried by kr37 in Safari on
+  2.9.071, 15 Dec: it did.) [2.9 · 2.9.046, 2.9.047, 2.9.048]
 
 - Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive
