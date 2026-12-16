@@ -40,9 +40,10 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** 2.9.075 on `dev` (Copy into the library waits for a
-  conversion reading the folder; found on the `ios` branch's iPad app), 16
-  Dec. Not yet in a pull request.
+- **Open:** 2.9.075–2.9.076 on `dev` (Copy into the library waits for a
+  conversion reading the folder, found on the `ios` branch's iPad app; an
+  import that copies or moves converts afterwards), 16 Dec. Not yet in a
+  pull request.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
