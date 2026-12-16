@@ -37,7 +37,9 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing.
+- **In progress:** Next #2, OK after joining with Only what I choose when
+  nothing changes ("Rejoining partial shared library", 16 Dec; on `dev`;
+  touches `openSharedChoose`, sync.md).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
