@@ -150,6 +150,16 @@ Agreed work. kr37 orders and numbers these.
   "(a press)" (it was 25.8 s). (The other half, a recording up to 4 hours
   converting by itself after an import, tried by kr37 in Safari on
   2.9.071, 15 Dec: it did.) [2.9 · 2.9.046, 2.9.047, 2.9.048]
+- To decide (report 2026-12-10-234248): when a same-name file's library
+  track has no audio here, say so in the review and choose Replace for it?
+- To look at (report 2026-12-11-055454): two big imports at once froze the
+  app; the first review's same-name list never filled in, and OK and
+  Cancel were out of reach. Not looked into yet.
+- To decide (report 2026-12-10-064733): a WAV over 500 MB imported in a
+  browser is sent to the shared library as it is (1.35 GB on Safari),
+  since automatic conversion leaves big files alone there and only a file
+  *waiting* to be converted is held back (`convertSoon`). Hold big ones
+  back too until converted or chosen, or ask at import? [2.9]
 
 - Copy to another library into the Drive library again: it
   says how many were given their audio or artwork from here, and the Drive
