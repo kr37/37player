@@ -48,7 +48,10 @@
 //    2026). Play here, or the lock screen's, takes the session back.
 //  - What happened is kept in numbered lines for the page's playback log.
 //
-// Also here, for the shell: `openUrl` (a web page in Safari) and `signin`
+// Also here, for the shell: `chooseFolder` (a folder from the Files app,
+// for Import → A folder: the app may read it until it ends, which is long
+// enough to copy its recordings into the library; files still in iCloud are
+// asked for and waited on a little), `openUrl` (a web page in Safari) and `signin`
 // / `signinClose` (Google's sign-in in Apple's sheet for it,
 // ASWebAuthenticationSession: the app stays in front, so the shell's
 // one-time 127.0.0.1 address can hear the answer, as on a computer).
@@ -57,6 +60,7 @@ import AVFoundation
 import MediaPlayer
 import Tauri
 import UIKit
+import UniformTypeIdentifiers
 import WebKit
 
 struct NativeItem: Decodable {
@@ -657,6 +661,84 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async { self.auth?.cancel(); invoke.resolve() }
   }
 
+  // MARK: a folder from the Files app, for the shell
+
+  private var folderPick: FolderPick?
+  private var openFolders: [URL] = []  // read access kept while the app runs
+
+  struct PickedFolder: Encodable {
+    let path: String?
+    let cloud: Int  // its files still in iCloud after the wait
+  }
+
+  @objc public func chooseFolder(_ invoke: Invoke) throws {
+    DispatchQueue.main.async {
+      let p: UIDocumentPickerViewController
+      if #available(iOS 14.0, *) {
+        p = UIDocumentPickerViewController(forOpeningContentTypes: [UTType.folder])
+      } else {
+        p = UIDocumentPickerViewController(documentTypes: ["public.folder"], in: .open)
+      }
+      let d = FolderPick { [weak self] url in
+        guard let self = self else { return }
+        self.folderPick = nil
+        guard let url = url else { invoke.resolve(PickedFolder(path: nil, cloud: 0)); return }
+        if url.startAccessingSecurityScopedResource() { self.openFolders.append(url) }
+        DispatchQueue.global(qos: .userInitiated).async {
+          let left = NativeAudioPlugin.fetchFromCloud(url)
+          invoke.resolve(PickedFolder(path: url.path, cloud: left))
+        }
+      }
+      p.delegate = d
+      p.allowsMultipleSelection = false
+      self.folderPick = d
+      guard let top = self.topController() else { self.folderPick = nil; invoke.reject("no window to show the folder picker in"); return }
+      top.present(p, animated: true)
+    }
+  }
+
+  private func topController() -> UIViewController? {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let w = scenes.flatMap { $0.windows }.first { $0.isKeyWindow } ?? scenes.first?.windows.first
+    var c = w?.rootViewController
+    while let p = c?.presentedViewController { c = p }
+    return c
+  }
+
+  // The folder's files that are only in iCloud (a ".name.icloud" stand-in, or not downloaded).
+  static func cloudPending(_ dir: URL) -> [URL] {
+    let keys: [URLResourceKey] = [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey, .isDirectoryKey]
+    guard let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: keys) else { return [] }
+    var out: [URL] = []
+    for case let u as URL in e {
+      let name = u.lastPathComponent
+      if name.hasPrefix("."), name.hasSuffix(".icloud") {
+        out.append(u.deletingLastPathComponent().appendingPathComponent(String(name.dropFirst().dropLast(7))))
+        continue
+      }
+      if let v = try? u.resourceValues(forKeys: Set(keys)), v.isUbiquitousItem == true, v.isDirectory != true,
+        v.ubiquitousItemDownloadingStatus == .notDownloaded
+      {
+        out.append(u)
+      }
+    }
+    return out
+  }
+
+  // Asks iCloud for them and waits up to 20 s; how many are still to come.
+  static func fetchFromCloud(_ dir: URL) -> Int {
+    var pending = cloudPending(dir)
+    if pending.isEmpty { return 0 }
+    for u in pending { try? FileManager.default.startDownloadingUbiquitousItem(at: u) }
+    let until = Date().addingTimeInterval(20)
+    while Date() < until {
+      Thread.sleep(forTimeInterval: 1)
+      pending = cloudPending(dir)
+      if pending.isEmpty { return 0 }
+    }
+    return pending.count
+  }
+
   // MARK: the lock screen
 
   private func commands(on: Bool) {
@@ -748,6 +830,13 @@ extension NativeAudioPlugin: ASWebAuthenticationPresentationContextProviding {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
     return scenes.flatMap { $0.windows }.first { $0.isKeyWindow } ?? scenes.first?.windows.first ?? ASPresentationAnchor()
   }
+}
+
+class FolderPick: NSObject, UIDocumentPickerDelegate {
+  let done: (URL?) -> Void
+  init(_ done: @escaping (URL?) -> Void) { self.done = done }
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { done(urls.first) }
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { done(nil) }
 }
 
 @_cdecl("init_plugin_p37_native_audio")

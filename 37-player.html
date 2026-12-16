@@ -4241,7 +4241,8 @@ async function desktopImportFolderSteps(){
   // Already used in place here: look for what's new in it.
   const known = (await placeFolders()).find(f=> norm(f.label) === norm(info.path));
   if(known && known.root in roots){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} return placeLookForNew(known.root); }
-  const mode = await askPlaceMode(info);
+  // The iOS app may read a folder from the Files app only while it runs (the ios branch): its recordings are copied in.
+  const mode = window.__p37NativeAudio ? "copy" : await askPlaceMode(info);
   if(!mode){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null; return; }
   const topName = info.path.replace(/\\/g, "/").replace(/\/+$/, "").split("/").pop() || "Folder";
   openModal(`<h3>${t("analyzingFolderTitle")}</h3><p>${escapeHtmlText(t("placeLooking", {path: info.path}))}</p>`);
@@ -47397,7 +47398,7 @@ function openFeedbackDialog(){
     try{
     const env = setupEnvironment();
     const payload = {message, reply: replyEl.value.trim(), version: APP_VERSION, device: logDeviceName(), library: currentLibraryName(),
-      browser: env.browser + (env.ios ? ", iOS/iPadOS" : env.android ? ", Android" : "") + (env.standalone ? ", installed" : ""), logs: []};
+      browser: env.browser + (env.ios ? ", iOS/iPadOS" : env.android ? ", Android" : "") + (env.standalone && !env.iosApp ? ", installed" : ""), logs: []};
     for(const box of document.querySelectorAll("[data-fb-log]")){
       if(box.checked) payload.logs.push({name: logFileName(box.dataset.fbLog), text: await logExportText(box.dataset.fbLog)});
     }
@@ -49368,9 +49369,12 @@ function setupEnvironment(){
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(ua);
   const mq = q=> !!(window.matchMedia && window.matchMedia(q).matches);
-  const standalone = navigator.standalone === true || mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || mq("(display-mode: minimal-ui)") || mq("(display-mode: window-controls-overlay)");
-  const browser = browserLabel();
-  return {ios, android, mobile: ios || android, standalone, browser, folder: backupFolderSupported(), brave: !!navigator.brave,
+  // The iOS app (the ios branch): named so in reports and logs, as installed (kr37, 16 Dec 2026: its report said "?, in a browser tab").
+  const iosApp = !!window.__p37NativeAudio;
+  const standalone = iosApp || navigator.standalone === true || mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || mq("(display-mode: minimal-ui)") || mq("(display-mode: window-controls-overlay)");
+  let shellV = ""; try{ shellV = desktopShell && desktopShell.version ? " (shell " + desktopShell.version + ")" : ""; }catch(err){} // (before the shell has answered)
+  const browser = iosApp ? "the iOS app" + shellV : browserLabel();
+  return {iosApp, ios, android, mobile: ios || android, standalone, browser, folder: backupFolderSupported(), brave: !!navigator.brave,
     macSafari: !ios && browser === "Safari", isHttp: location.protocol==="http:" || location.protocol==="https:"};
 }
 // Chrome, Edge and Chrome on Android let a page offer to install itself.
@@ -53815,7 +53819,7 @@ async function logExportText(kind, onlyHere){
     "Version: " + ((document.querySelector('meta[name="app-version"]') || {}).content || "?")
       + (logDeviceName() ? " · Device: " + logDeviceName() : ""),
     "Browser: " + env.browser + (env.ios ? " on iOS/iPadOS" : env.android ? " on Android" : "")
-      + (env.standalone ? ", installed (Home Screen / app)" : ", in a browser tab") + " · " + (navigator.userAgent || ""),
+      + (env.iosApp ? "" : env.standalone ? ", installed (Home Screen / app)" : ", in a browser tab") + " · " + (navigator.userAgent || ""),
     "Address: " + location.origin + location.pathname,
     "Library: “" + currentLibraryName() + "”, " + root.library.length + " tracks",
     cfg ? "Shared library: “" + (cfg.libraryName || sharedStatus.libraryName || "") + "” on " + (cfg.kind === "gdrive" ? "Google Drive" : (cfg.url || "").replace(/^https?:\/\//, "").replace(/\/sync\.php$/, ""))
@@ -61060,7 +61064,8 @@ function iosNativeElement(el){
     const me = this, args = arguments;
     return Promise.race([iosNativeCmd("release").catch(()=>{}), new Promise(r=> setTimeout(r, 400))]).then(()=> protoPlay.apply(me, args));
   };
-  const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null};
+  // fresh: loaded here since the player last had it (a press to play it again from the start, say): Play starts it afresh, not resumes.
+  const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null, fresh: false};
   el._p37native = st;
   const fire = type=> el.dispatchEvent(new Event(type));
   const def = (k, get, set)=> Object.defineProperty(el, k, {configurable: true, get, set: set || (()=>{})});
@@ -61072,7 +61077,8 @@ function iosNativeElement(el){
     st.src = String(v || ""); st.item = currentItemId != null ? String(currentItemId) : null;
     st.playing = false; st.ended = false; st.rs = 0; st.pos = 0; st.at = performance.now();
     const n = native();
-    if(st.adopt && st.adopt === st.item && n && n.id === st.item){ st.pos = n.position || 0; st.dur = n.duration || NaN; }
+    st.fresh = !(st.adopt && st.adopt === st.item);
+    if(!st.fresh && n && n.id === st.item){ st.pos = n.position || 0; st.dur = n.duration || NaN; }
     else { const c = st.item && findItemContext(st.item), tr = c && c.item.kind === "track" ? findLibraryTrack(c.item.refId) : null; st.dur = tr && tr.duration > 0 ? tr.duration : NaN; }
     if(!st.src) return;
     setTimeout(()=>{ if(!st.src) return; st.rs = 4; ["loadstart", "durationchange", "loadedmetadata", "loadeddata", "canplay", "canplaythrough"].forEach(fire); }, 0);
@@ -61082,7 +61088,7 @@ function iosNativeElement(el){
     if(st.adopt) return; // following the player: it's already where it is
     st.pos = Math.max(0, +v || 0); st.at = performance.now();
     if(iosNative.pendingId && iosNative.pendingId === st.item) st.seekAfter = st.pos; // (sent once the player has it)
-    else if(holdsIt()) iosNativeCmd("seek", st.pos).catch(()=>{});
+    else if(holdsIt() && !st.fresh) iosNativeCmd("seek", st.pos).catch(()=>{});
     fire("seeking"); fire("seeked"); fire("timeupdate");
   });
   def("duration", ()=> st.dur);
@@ -61115,8 +61121,9 @@ function iosNativeElement(el){
     if(!wasPlaying) fire("play");
     let p;
     if(st.adopt === id){ st.adopt = null; p = Promise.resolve(); } // following: the player plays it already
-    else if(holdsIt()) p = iosNativeCmd("resume");
+    else if(holdsIt() && !st.fresh) p = iosNativeCmd("resume");
     else p = iosNativePlayFrom(id, st.pos, true);
+    st.fresh = false;
     st.seekAfter = null;
     return p.then(()=>{
       if(st.item === id && st.seekAfter != null){ const to = st.seekAfter; st.seekAfter = null; iosNativeCmd("seek", to).catch(()=>{}); }

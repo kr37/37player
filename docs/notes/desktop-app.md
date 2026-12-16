@@ -538,7 +538,9 @@ A change here can reach these; read the other file's part first.
   reinstall (`rehome`). Its own player plays Playing's playlist
   (`native_audio`, `window.__p37NativeAudio`; playback.md). Google's sign-in opens
   in Apple's sign-in sheet (ASWebAuthenticationSession) and web pages in
-  Safari, through the same Swift plugin. How to build and sign
+  Safari, through the same Swift plugin. Import → A folder uses the Files
+  app's folder picker (`chooseFolder`), and its recordings are copied in
+  (no Use in place: the app may read the folder only while it runs). How to build and sign
   it, and what was learned: [shell · "A bare iOS test"]; desktop/ios-run.sh.
 
 ## Decisions, and why

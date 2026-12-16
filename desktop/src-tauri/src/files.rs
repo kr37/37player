@@ -747,8 +747,23 @@ pub async fn fs_root_default(app: tauri::AppHandle, id: String, name: String) ->
 // `id`. None if they cancel.
 #[tauri::command]
 pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) -> Result<Option<String>, String> {
+    // iOS (the ios branch): the Files app's folder picker, through the Swift
+    // plugin, which keeps the app's access to the folder open while it runs
+    // (not across a restart: the page copies such a folder into the library).
+    // Files still in iCloud are asked for and waited on a little; if some
+    // haven't come, nothing is chosen and the person is told to try again.
     #[cfg(target_os = "ios")]
-    { let _ = (app, id, title); return Err("no folder chooser on iOS".into()); }
+    {
+        let _ = title;
+        return crate::blocking(move || {
+            let v = crate::ios_native::run(&app, "chooseFolder", serde_json::json!({}))?;
+            let Some(p) = v.get("path").and_then(|x| x.as_str()).map(str::to_string) else { return Ok(None) };
+            let cloud = v.get("cloud").and_then(|x| x.as_u64()).unwrap_or(0);
+            if cloud > 0 { return Err(format!("{} of its files are still in iCloud, and coming now: choose the folder again in a little while", cloud)); }
+            roots(&app).set(&id, PathBuf::from(&p))?;
+            Ok(Some(p))
+        }).await;
+    }
     #[cfg(not(target_os = "ios"))]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
