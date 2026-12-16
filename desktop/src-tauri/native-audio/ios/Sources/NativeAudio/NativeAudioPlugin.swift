@@ -24,6 +24,19 @@
 //    resume", playing goes on.
 //  - What happened is kept in a few lines for the page's playback log
 //    (returned by `take`).
+//  - iOS refuses to start an app's audio session once the app is in the
+//    background ("Session activation failed", the first try on kr37's
+//    iPad, 16 Dec 2026), unless the app is already playing. So the page
+//    calls `play` while its own sound still plays, and stops it only once
+//    this has started; if the session can't start, `play` fails and the
+//    page plays on as before. `take` lets the session go, so WebKit's
+//    player has the sound to itself again.
+//
+// Also here, for the shell: `openUrl` (a web page in Safari) and `signin`
+// / `signinClose` (Google's sign-in in Apple's sheet for it,
+// ASWebAuthenticationSession: the app stays in front, so the shell's
+// one-time 127.0.0.1 address can hear the answer, as on a computer).
+import AuthenticationServices
 import AVFoundation
 import MediaPlayer
 import Tauri
@@ -91,7 +104,11 @@ class NativeAudioPlugin: Plugin {
       self.note(
         "given \(args.items.count) items, from item \(args.index + 1) at \(Int(args.position)) s, \(args.playing ? "playing" : "paused")"
       )
-      self.sessionOn()
+      if let e = self.sessionOn() {
+        self.has = false
+        invoke.reject("the app's audio session wouldn't start: \(e)")
+        return
+      }
       self.commands(on: true)
       self.start(args.index, at: args.position, play: args.playing)
       invoke.resolve()
@@ -109,6 +126,8 @@ class NativeAudioPlugin: Plugin {
         self.playing = false
         self.commands(on: false)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        // The page's own player has the sound again.
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
       }
       let out = NativeState(
         has: st.has, id: st.id, kind: st.kind, position: st.position, playing: st.playing, log: self.log)
@@ -272,7 +291,7 @@ class NativeAudioPlugin: Plugin {
 
   private func resume() {
     guard has, let it = current, !ended else { return }
-    sessionOn()
+    _ = sessionOn()
     switch it.kind {
     case "stop": start(index + 1, at: 0, play: true)  // Play goes on past a stop
     case "silence":
@@ -291,12 +310,21 @@ class NativeAudioPlugin: Plugin {
     nowPlaying()
   }
 
-  private func sessionOn() {
+  // Nil when the session is on; otherwise what went wrong, with its code
+  // (as four letters, the way Apple's codes are written: "!pla" is "not
+  // allowed to start playing in the background").
+  private func sessionOn() -> String? {
     do {
       try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
       try AVAudioSession.sharedInstance().setActive(true)
+      return nil
     } catch {
-      note("audio session: \(error.localizedDescription)")
+      let code = (error as NSError).code
+      let u = UInt32(truncatingIfNeeded: code)
+      let four = String(bytes: [UInt8(u >> 24 & 255), UInt8(u >> 16 & 255), UInt8(u >> 8 & 255), UInt8(u & 255)], encoding: .ascii) ?? "?"
+      let e = "\(error.localizedDescription) (\(code), '\(four)')"
+      note("audio session: \(e)")
+      return e
     }
   }
 
@@ -326,6 +354,41 @@ class NativeAudioPlugin: Plugin {
         }
       }
     }
+  }
+
+  // MARK: web pages and Google's sign-in, for the shell
+
+  private var auth: ASWebAuthenticationSession?
+
+  @objc public func openUrl(_ invoke: Invoke) throws {
+    struct Args: Decodable { let url: String }
+    let args = try invoke.parseArgs(Args.self)
+    guard let u = URL(string: args.url), u.scheme == "https" else { invoke.reject("only https addresses"); return }
+    DispatchQueue.main.async { UIApplication.shared.open(u); invoke.resolve() }
+  }
+
+  // Answers once the sheet has gone (signed in and closed by signinClose,
+  // or cancelled by the person).
+  @objc public func signin(_ invoke: Invoke) throws {
+    struct Args: Decodable { let url: String }
+    let args = try invoke.parseArgs(Args.self)
+    guard let u = URL(string: args.url), u.scheme == "https" else { invoke.reject("only https addresses"); return }
+    DispatchQueue.main.async {
+      self.auth?.cancel()
+      // The scheme is never reached: the answer comes to the shell's 127.0.0.1 address.
+      let s = ASWebAuthenticationSession(url: u, callbackURLScheme: "p37player") { _, _ in
+        self.auth = nil
+        invoke.resolve()
+      }
+      s.presentationContextProvider = self
+      s.prefersEphemeralWebBrowserSession = false
+      self.auth = s
+      if !s.start() { self.auth = nil; invoke.reject("the sign-in sheet wouldn't open") }
+    }
+  }
+
+  @objc public func signinClose(_ invoke: Invoke) throws {
+    DispatchQueue.main.async { self.auth?.cancel(); invoke.resolve() }
   }
 
   // MARK: the lock screen
@@ -407,6 +470,13 @@ class NativeAudioPlugin: Plugin {
     f.dateFormat = "HH:mm:ss"
     log.append(f.string(from: Date()) + " " + s)
     if log.count > 200 { log.removeFirst(log.count - 200) }
+  }
+}
+
+extension NativeAudioPlugin: ASWebAuthenticationPresentationContextProviding {
+  func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    return scenes.flatMap { $0.windows }.first { $0.isKeyWindow } ?? scenes.first?.windows.first ?? ASPresentationAnchor()
   }
 }
 

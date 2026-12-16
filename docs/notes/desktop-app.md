@@ -535,7 +535,9 @@ A change here can reach these; read the other file's part first.
   folder choosers, the dialog and updater plugins, the watch and the start
   watch, page updates (it runs the page it was built with). Libraries in
   the app's Documents. Its own player takes the session when the page
-  leaves the screen (`native_audio`; playback.md). How to build and sign
+  leaves the screen (`native_audio`; playback.md). Google's sign-in opens
+  in Apple's sign-in sheet (ASWebAuthenticationSession) and web pages in
+  Safari, through the same Swift plugin. How to build and sign
   it, and what was learned: [shell · "A bare iOS test"]; desktop/ios-run.sh.
 
 ## Decisions, and why

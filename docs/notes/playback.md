@@ -247,7 +247,10 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   playlist from the item it's at to the app's own player (AVPlayer: tracks,
   silences timed while a silent recording loops, stops waiting for the lock
   screen's Play) and takes it back on screen (`iosNativeHandOff`,
-  `iosNativeTakeBack`). [shell · "A bare iOS test"]
+  `iosNativeTakeBack`). The app's player starts first and the page's sound
+  stops after: iOS won't start an app's sound in the background unless it's
+  already playing. If it can't start, the page plays on. [shell · "A bare
+  iOS test"]
 - **Its known cost:** a kind the Mac can't decode runs its time in silence
   from an address, where from memory it would fail. The check of what this
   device can play marks such a kind first.

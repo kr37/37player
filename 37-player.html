@@ -60968,7 +60968,11 @@ document.addEventListener("visibilitychange", ()=> desktopWatchTell());
    stop reached by playing, or paused part-way): the playing playlist from
    the item it's at, each track as its file in the library, silences with
    their length, stops; where it was, and whether it was playing
-   (p37_native_play). Its own sound stops then. Back on screen it takes the
+   (p37_native_play). Its own sound stops only once the app's player has
+   started: iOS won't start an app's sound in the background unless the app
+   is already playing (kr37's iPad, 16 Dec 2026: "Session activation
+   failed" when the page stopped first), and if it can't start, the page
+   plays on as before and keeps the session. Back on screen it takes the
    session back (p37_native_take): the item the app's player had reached,
    how far in, playing or not, and its lines for the playback log; the page
    plays on from there. The playlist is made ready a moment after each item
@@ -61032,18 +61036,17 @@ function iosNativeHandOff(){
     let position = w.position;
     if(w.ended){ index++; position = 0; } // a track just ended, the next not started yet
     const playing = w.playing || (w.ended && playBridge);
+    const seq = activateSeq;
+    // The app's player first, while the page's own sound still plays (above).
+    try{ await desktopInvoke("p37_native_play", {items: q.items, index, position, playing}); }
+    catch(err){ playLog("off screen: the app's player couldn't take the session (" + ((err && err.message) || (err && err.toString && err.toString()) || err) + "): the page plays on", LIBRARY_ID); return; }
     iosNativeHas = true;
+    if(seq !== activateSeq) playLog("(an item started meanwhile here: the app's player goes on from where it was given)", LIBRARY_ID);
     ++activateSeq; // a start still on its way is dropped: the app's player has it
     endPlayBridge("handed to the app's player");
     stopPlayback();
     if("mediaSession" in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; }catch(err){} }
     playLog("off screen: the session handed to the app's own player (" + w.kind + (position ? " at " + Math.round(position) + " s" : "") + (playing ? ", playing" : ", paused") + ")", LIBRARY_ID);
-    try{ await desktopInvoke("p37_native_play", {items: q.items, index, position, playing}); }
-    catch(err){
-      playLog("the app's player wasn't given the session (" + ((err && err.message) || err) + "): the page plays on", LIBRARY_ID);
-      iosNativeHas = false;
-      await iosNativeRestore({id: q.items[index] ? q.items[index].id : null, kind: q.items[index] ? q.items[index].kind : null, position, playing});
-    }
   })().catch(err=> playLog("hand-off to the app's player failed: " + ((err && err.message) || err))).finally(()=>{ iosNativeBusy = null; });
 }
 async function iosNativeTakeBack(){
@@ -61059,6 +61062,21 @@ async function iosNativeTakeBack(){
   await iosNativeRestore(st);
 }
 // The page plays on from {id, kind, position, playing}.
+// iOS test: kr37's iPad drew only its left half after the Google sign-in
+// dialog (16 Dec 2026), and the page laid itself out to that half. The log
+// says how big the page thought it was, to see whether the web view shrank.
+{
+  let iosSizeT = 0, iosSizeLast = "";
+  const iosSizeNote = (why)=>{
+    if(!iosNativeOn()) return;
+    const v = window.visualViewport;
+    const t = why + ": page " + window.innerWidth + "×" + window.innerHeight + (v ? ", view " + Math.round(v.width) + "×" + Math.round(v.height) + " at scale " + v.scale.toFixed(2) : "") + ", screen " + screen.width + "×" + screen.height + ", body " + document.documentElement.clientWidth;
+    if(t.slice(t.indexOf(":")) !== iosSizeLast){ iosSizeLast = t.slice(t.indexOf(":")); playLog("size " + t, LIBRARY_ID); }
+  };
+  window.addEventListener("resize", ()=>{ clearTimeout(iosSizeT); iosSizeT = setTimeout(()=> iosSizeNote("after a resize"), 500); });
+  setTimeout(()=> iosSizeNote("at the start"), 8000);
+}
+
 async function iosNativeRestore(st){
   if(!st.id || !findItemContext(st.id)){ stopPlayback(); currentItemId = null; renderPlayer(); return; }
   if(st.kind === "track"){

@@ -26,7 +26,7 @@ pub struct Item {
 }
 
 #[cfg(target_os = "ios")]
-fn run(app: &tauri::AppHandle, cmd: &'static str, payload: serde_json::Value) -> Result<serde_json::Value, String> {
+pub(crate) fn run(app: &tauri::AppHandle, cmd: &'static str, payload: serde_json::Value) -> Result<serde_json::Value, String> {
     use tauri::Manager;
     let Some(na) = app.try_state::<tauri_plugin_p37_native_audio::NativeAudio<tauri::Wry>>() else { return Err("the app's player isn't there".into()) };
     na.0.run_mobile_plugin::<serde_json::Value>(cmd, payload).map_err(|e| e.to_string())
