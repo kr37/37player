@@ -44,6 +44,11 @@ when it finishes, and brings the rest up to date.
   conversion reading the folder, found on the `ios` branch's iPad app; an
   import that copies or moves converts afterwards), 16 Dec. Not yet in a
   pull request.
+- **In progress:** Next #4a (Settings → File conversion: an info box,
+  the two settings in boxes, the preferred format's drop-down, one shared
+  note for both) and #4c (Settings → Playback: the background switch
+  first, the playback log always shown), "Rejoining partial shared
+  library", 16 Dec; on `dev`; touches those two pages.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
