@@ -66,9 +66,10 @@ const versions = async ()=> JSON.parse(require('child_process').execSync(`curl -
   }
   ok(await A.evaluate((o)=> document.querySelectorAll('#bbBD .bb-head')[0].innerText.indexOf('Renamed twice') >= 0 && document.querySelectorAll('#bbBD .bb-head')[1].innerText.indexOf(o) >= 0, original), 'Now: Renamed twice; Earlier: its first name');
   await A.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click());
-  for(let i=0;i<60;i++){ await sleep(250); if(!(await A.$('#historyPage'))) break; }
+  await sleep(300); for(let i=0;i<120;i++){ if(!(await A.evaluate(()=> window.__hist.busy()))) break; await sleep(250); }
   await waitIdle(A); await sleep(1000); await waitIdle(A);
-  ok(!(await A.$('#historyPage')), 'History closes after bringing it back');
+  ok(!!(await A.$('#historyPage')), 'History stays open after bringing it back (2.9.073)');
+  await A.evaluate(()=> document.getElementById('histClose').click()); await sleep(300);
   ok(await trackName(A) === original, 'the track has its original name again (' + await trackName(A) + ')');
   vs = await versions();
   ok(vs[0].what && vs[0].what.rs, 'the restore is a new version that says it restored (' + JSON.stringify(vs[0].what) + ')');

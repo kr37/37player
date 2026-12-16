@@ -90,7 +90,7 @@ window.__share = {offer: (meta)=> offerNativeImport(meta, {}, {}, null, {backupR
   noteKept: ()=>{ root.backupKeepers = Object.assign({}, root.backupKeepers, {[sharedConfig().deviceName]: Date.now()}); return saveState(); },
   label: ()=> document.getElementById("btnBackup").textContent, setup: ()=> backupInfo.setupDone};
 window.__share.manualBackup = downloadManualBackup; window.__share.judge = judgeBackupFiles; window.__share.manualPlan = manualBackupPlan;
-window.__hist = {open: openSharedHistory,
+window.__hist = {open: openSharedHistory, busy: ()=> !!(histState && histState.restoring), // bringback.js (2.9.073): a Bring back still under way
   // History drawn from two documents handed in, with no shared library (rollback.js).
   fake: (now, then, list, sel, cfg)=>{
     closeSharedHistory();

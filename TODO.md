@@ -39,10 +39,8 @@ when it finishes, and brings the rest up to date.
   2.8.0; the shell's own log is in docs/history/shell.md there.
 - **Open:** #71, 2.9.072 (OK on What's on this device straight after a
   join; Next #2), tried by kr37 on test, 16 Dec.
-- **In progress:** Next #3a (Bring back several tracks without the page
-  closing) and #3b (Library cleanup's Tracks with missing audio: no full
-  check again after each removal), "Rejoining partial shared library",
-  16 Dec; on `dev`; touch the History page and Library cleanup.
+- **Open:** 2.9.073 on `dev`, in #71 too (Bring back stays open; Library
+  cleanup's missing-audio rows go one at a time; Next #3a, #3b).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -69,12 +67,6 @@ Agreed work. kr37 orders and numbers these.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-
-#3a. History / Undo: bringing back particular tracks shouldn't close the
-  page after each one; finding the spot again for every track is a drag.
-  kr37 (report 2026-12-13-082139-4ff4bc, 13 Dec). [history-and-undo.md]
-
-#3b. On Settings -> Library Cleanup -> Tracks with missing audio. When I (Remove from library) one track, can we repaint without doing the whole check again? I'd like to look at each one and probably delete several in a row. It's disconcerting to have them all disappear and have to get reoriented when they come back.
 
 #4a. Settings -> File Conversion has a lot of information and could use strong visual section differentiation and more attention to user choices. Particularly:
   * Preferred format's selector (Standard, Apple, small, custom) on MacBook is in a smaller font than the rest of the page and doesn't pop out as one of the main controls.
@@ -123,6 +115,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.073, test.37player.com): History → Bring back: bring back
+  two or three tracks or playlists one after another; the page stays,
+  with what you chose still chosen. Library cleanup → Tracks with missing
+  audio: Remove from library on several in a row; each row just goes,
+  the rest stay put. [2.9 · 2.9.073]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that
@@ -301,7 +298,9 @@ Agreed work. kr37 orders and numbers these.
   alphabetically. [list 11 Nov]
 - The status bar: clicking a job's message should open that job's dialog,
   not the newest one's. [list 11 Nov]
-- Library cleanup redraws itself whole after each delete. [list 11 Nov]
+- Library cleanup redraws itself whole after each delete: done for Tracks
+  with missing audio (2.9.073); Tracks that can't be played and the other
+  sections still do. [list 11 Nov; 2.9 · 2.9.073]
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.

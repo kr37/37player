@@ -69,7 +69,7 @@ The buttons are in the box:
 - **Bring this back:** for something deleted. A playlist comes back with its folder and any tracks it needs; a track comes back with its recording, which is downloaded again (its size is shown).
 - **Replace the current track with this:** the track as it was then: its name and details, and its recording or picture too where those differ.
 
-Each one is saved as a new version of the shared library, and the other devices get it at their next sync. If someone saves while you're choosing, it says so and asks you to look again. A device set to Receive updates only can look, but has no buttons.
+Each one is saved as a new version of the shared library, and the other devices get it at their next sync. History stays open where you were, with the same playlist or track chosen, so you can go on to the next one. If someone saves while you're choosing, it says so and asks you to look again. A device set to Receive updates only can look, but has no buttons.
 
 **Build list from history (slow)** appears when some versions were saved before 37 Player noted what each one changed. It goes through them once, on this device, so they're listed too.
 
