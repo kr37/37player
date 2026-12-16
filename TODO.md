@@ -37,9 +37,8 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **In progress:** Next #2, OK after joining with Only what I choose when
-  nothing changes ("Rejoining partial shared library", 16 Dec; on `dev`;
-  touches `openSharedChoose`, sync.md).
+- **Open:** 2.9.072 on `dev` (OK on What's on this device straight after
+  a join; Next #2), not yet in a pull request.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -66,8 +65,6 @@ Agreed work. kr37 orders and numbers these.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-
-#2. Rejoining a shared library that was partial sync and now is staying as partial sync with the same tracks and playlists selected, we need a way to say OK. I think that when coming to this overlay directly from joining a library, then OK should not be grayed out at all.
 
 #3a. History / Undo: bringing back particular tracks shouldn't close the
   page after each one; finding the spot again for every track is a drag.
@@ -122,6 +119,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To try (2.9.072, test.37player.com): join or rejoin a shared library
+  with Only what I choose, keeping the playlists already here: the page
+  the join ends on says OK, not a greyed Apply, and OK closes it with
+  nothing changed. Select something and it says Apply. [2.9 · 2.9.072]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that

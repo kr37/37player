@@ -518,7 +518,12 @@ token.php's status. Send feedback and restore.php keep their own limits.
   comes with a selected playlist shows selected, "comes with a playlist".
   Apply (`sharedApplySelection`) runs the review's steps
   (`syncReviewRows`, `syncClassifyPartial`, `syncApplyDependencies`,
-  `syncApplyReview`), so the engine is the same. What comes is placed by
+  `syncApplyReview`), so the engine is the same. Opened by a join (Only
+  what I choose, `openSharedChoose({afterJoin: true})`), the button says
+  **OK** while nothing has changed and just closes, the join's round having
+  agreed what's here already; opened any other way, Apply waits for a
+  change (kr37, 16 Dec 2026: rejoining with the same selection, there was
+  no way to say OK). [2.9 · 2.9.072] What comes is placed by
   the shared library's order, after the nearest thing before it that's
   here (`syncApplyReview`'s `withNew`; before 2.8.025 it went to the
   bottom, and the next sync sent that as a reorder, changing the shared

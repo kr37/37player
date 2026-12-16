@@ -38,6 +38,23 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   await sleep(3000);
   console.log('B after join:', await names(B), ' review open:', await B.evaluate(()=>!!document.getElementById('reviewPage')));
   ok(!(await names(B)).includes('One') && await B.evaluate(()=>!!document.querySelector('#reviewPage.choose-page')), 'partial join: nothing arrives, What\'s on this device opens');
+  // Straight from the join, nothing changed is an answer: OK, not a greyed Apply (2.9.072, TODO Next #2)
+  const foot = ()=> B.evaluate(()=>{ const g = document.getElementById('chGo'); return {label: g.textContent.trim(), disabled: g.disabled, summary: document.querySelector('#rvFoot .rv-summary').textContent}; });
+  let f = await foot();
+  await B.screenshot({path: 'shots/part-joinok.png'});
+  ok(f.label === 'OK' && !f.disabled && /press OK to keep it as it is/.test(f.summary), 'after the join, with nothing changed, the button says OK and can be pressed: ' + JSON.stringify(f));
+  await B.evaluate(()=> document.querySelector('.ch-row[data-node] .ch-box').click()); await sleep(200);
+  f = await foot();
+  ok(f.label === 'Apply' && !f.disabled, 'something selected: it says Apply again: ' + JSON.stringify(f));
+  await B.evaluate(()=> document.querySelector('.ch-row[data-node] .ch-box').click()); await sleep(200);
+  ok((await foot()).label === 'OK', 'and OK when it\'s cleared again');
+  await B.evaluate(()=> document.getElementById('chGo').click()); await sleep(500);
+  ok(await B.evaluate(()=> !document.getElementById('reviewPage')) && !(await names(B)).includes('One'), 'OK closes the page and changes nothing');
+  ok((await B.evaluate(()=> window.__sharedLog())).some(l=> /kept what's on this device as it is, after joining/.test(l)), 'the background log says it was kept as it is');
+  // Opened again the ordinary way, nothing to apply until something changes
+  await B.evaluate(()=> window.__choose.open()); await sleep(1500);
+  f = await foot();
+  ok(f.label === 'Apply' && f.disabled && /Select or clear items/.test(f.summary), 'opened from Settings, Apply waits for a change: ' + JSON.stringify(f));
   // the rest of this test goes through Review changes, which still offers what's not here
   await B.evaluate(()=> document.getElementById('chClose').click()); await sleep(300);
   await B.evaluate(()=>window.__dbg3.review()); await sleep(1500);
