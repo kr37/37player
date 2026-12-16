@@ -1,17 +1,22 @@
-// The iOS app's own player (the ios branch, a bare test on an iPad). The
-// page, about to leave the screen in the middle of a session, hands the rest
-// of its playlist to the Swift player (native-audio/, AVPlayer, the lock
-// screen) with p37_native_play, and takes it back with p37_native_take when
-// it's on screen again. The page asks only when p37_shell_info says
+// The iOS app's own player (the ios branch, a test on an iPad). On iOS the
+// page's main player is the Swift player (native-audio/, AVAudioEngine, the
+// lock screen) all the time: the page gives it the playing playlist from
+// the item to play (p37_native_play), keeps it up to date as the playlist,
+// its loudness or the slider change (p37_native_update), presses its
+// buttons (p37_native_cmd: pause, resume, seek, next, previous), and reads
+// where it is (p37_native_cmd "state"). Only the Swift player moves on from
+// one item to the next, so a locked iPad, whose page WebKit suspends, plays
+// on. The page asks only when the plugin has marked it
+// (`window.__p37NativeAudio`, before its scripts) and p37_shell_info says
 // `native_audio`, which only the iOS app does.
 //
 // A track comes as its root and path in the library, as the page plays it
 // from p37lib; here it becomes the file's own path (files::file_for, the same
-// roots and checks), since AVPlayer can't read p37lib. A track the page had
-// no recording for comes without one, and the player passes it by.
+// roots and checks), since the Swift player can't read p37lib. A track the
+// page had no recording for comes without one, and the player passes it by.
 //
-// Elsewhere both commands are there (one list of commands for every
-// system) and say no.
+// Elsewhere the commands are there (one list of commands for every system)
+// and say no.
 #[derive(serde::Deserialize, serde::Serialize)]
 pub struct Item {
     id: String,
@@ -22,7 +27,8 @@ pub struct Item {
     artist: Option<String>,
     album: Option<String>,
     seconds: Option<f64>,
-    volume: Option<f32>,
+    // A track's gain in dB, its level and the slider together: above 0 turns it up.
+    db: Option<f64>,
 }
 
 #[cfg(target_os = "ios")]
@@ -32,19 +38,25 @@ pub(crate) fn run(app: &tauri::AppHandle, cmd: &'static str, payload: serde_json
     na.0.run_mobile_plugin::<serde_json::Value>(cmd, payload).map_err(|e| e.to_string())
 }
 
+#[cfg(target_os = "ios")]
+fn with_files(app: &tauri::AppHandle, items: Vec<Item>) -> Vec<serde_json::Value> {
+    items.into_iter().map(|it| {
+        let file = match (&it.root, &it.path) {
+            (Some(r), Some(p)) => crate::files::file_for(app, r, p).ok().map(|f| f.to_string_lossy().into_owned()),
+            _ => None,
+        };
+        serde_json::json!({ "id": it.id, "kind": it.kind, "file": file, "title": it.title, "artist": it.artist,
+            "album": it.album, "seconds": it.seconds, "db": it.db })
+    }).collect()
+}
+
+// Plays the playlist from item `index`, `position` seconds in (or queues it there).
 #[tauri::command]
 pub async fn p37_native_play(app: tauri::AppHandle, items: Vec<Item>, index: usize, position: f64, playing: bool) -> Result<(), String> {
     #[cfg(target_os = "ios")]
     {
         crate::blocking(move || {
-            let list: Vec<serde_json::Value> = items.into_iter().map(|it| {
-                let file = match (&it.root, &it.path) {
-                    (Some(r), Some(p)) => crate::files::file_for(&app, r, p).ok().map(|f| f.to_string_lossy().into_owned()),
-                    _ => None,
-                };
-                serde_json::json!({ "id": it.id, "kind": it.kind, "file": file, "title": it.title, "artist": it.artist,
-                    "album": it.album, "seconds": it.seconds, "volume": it.volume })
-            }).collect();
+            let list = with_files(&app, items);
             run(&app, "play", serde_json::json!({ "items": list, "index": index, "position": position, "playing": playing })).map(|_| ())
         }).await
     }
@@ -52,12 +64,33 @@ pub async fn p37_native_play(app: tauri::AppHandle, items: Vec<Item>, index: usi
     { let _ = (app, items, index, position, playing); Err("only in the iOS app".into()) }
 }
 
-// Where the player is (the item, how far in, playing or not, and its log
-// lines), and it lets go: the page plays on from there.
+// The same playlist changed (an edit, its loudness, the slider): what plays
+// carries on, as item `index` of the new list when it's still there.
 #[tauri::command]
-pub async fn p37_native_take(app: tauri::AppHandle) -> Result<serde_json::Value, String> {
+pub async fn p37_native_update(app: tauri::AppHandle, items: Vec<Item>, index: i64) -> Result<(), String> {
     #[cfg(target_os = "ios")]
-    { crate::blocking(move || run(&app, "take", serde_json::json!({}))).await }
+    {
+        crate::blocking(move || {
+            let list = with_files(&app, items);
+            run(&app, "update", serde_json::json!({ "items": list, "index": index })).map(|_| ())
+        }).await
+    }
     #[cfg(not(target_os = "ios"))]
-    { let _ = app; Err("only in the iOS app".into()) }
+    { let _ = (app, items, index); Err("only in the iOS app".into()) }
+}
+
+// The player's buttons, and where it is ("state", with its log lines after `value`).
+#[tauri::command]
+pub async fn p37_native_cmd(app: tauri::AppHandle, cmd: String, value: Option<f64>) -> Result<serde_json::Value, String> {
+    #[cfg(target_os = "ios")]
+    {
+        let name: &'static str = match cmd.as_str() {
+            "state" => "state", "pause" => "pause", "resume" => "resume", "seek" => "seek",
+            "next" => "next", "previous" => "previous", "halt" => "halt",
+            _ => return Err(format!("no such command: {}", cmd)),
+        };
+        crate::blocking(move || run(&app, name, serde_json::json!({ "value": value.unwrap_or(0.0) }))).await
+    }
+    #[cfg(not(target_os = "ios"))]
+    { let _ = (app, cmd, value); Err("only in the iOS app".into()) }
 }

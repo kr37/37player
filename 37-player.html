@@ -30129,6 +30129,7 @@ document.getElementById("editorTabAlbums").addEventListener("click", ()=>{ edito
 /* ===================== Player pane ===================== */
 const playerEl = document.getElementById("player");
 const audioEl = document.getElementById("audioEl");
+if(window.__p37NativeAudio) iosNativeElement(audioEl); // the iOS app: its own player behind this element (the ios branch)
 let peaksForCurrent = null;
 
 // Unified play-state so a "silence" item can drive the same transport as an audio track.
@@ -40152,6 +40153,7 @@ function fillPlayLoudCell(cell, tr, showEven){
   cell.title = tips.join("\n");
 }
 function levelBoostPossible(){
+  if(window.__p37NativeAudio) return false; // the iOS app's player turns tracks up itself; no Web Audio beside it (the ios branch)
   return levelMode() !== "off" || root.library.some(tr=> (Number(tr.volumeDb) || 0) > 0);
 }
 // Made at the first click or key press (browsers only let audio start from
@@ -40540,6 +40542,7 @@ function levelPreviewEls(){ return ["libPreviewAudio", "edPreviewAudio", "dupAud
 // loaded (the only moment a route through Web Audio may be made).
 function applyLevel(el, trackId, atStart, gesture){
   if(!el) return;
+  if(el._p37native){ el._levelTrack = trackId; return; } // the iOS app's player: the level goes with the playlist (iosNativeQueueNow)
   // A recording from the Linux app's own address (desktopFilesHttp) is from
   // another origin: without this mark a route through Web Audio would be
   // silent. Only when the track is to be turned up, and before it loads.
@@ -42644,10 +42647,8 @@ let stopHold = false;
 // soon the lock screen clears. With the silent loop going, play resumes.
 let pauseHold = false, pauseHoldTimer = null;
 const PAUSE_HOLD_MS = 30 * 60 * 1000;
-// The iOS app's own player holds the session (iosNativeHandOff; the ios branch).
-let iosNativeHas = false;
 function setPauseHold(on, why){
-  if(on && (!silentLoopUsed() || iosNativeHas)) return; // a computer has no lock screen to keep ready; the iOS app's player keeps its own
+  if(on && !silentLoopUsed()) return; // a computer has no lock screen to keep ready (nor the iOS app, whose own player keeps it)
   clearTimeout(pauseHoldTimer);
   if(on === pauseHold){ if(on) pauseHoldTimer = setTimeout(()=> setPauseHold(false, "30 minutes paused"), PAUSE_HOLD_MS); return; }
   pauseHold = on;
@@ -42834,10 +42835,12 @@ async function activateItem(itemId, autoplay){
   if(item.kind==="silence"){
     // Queued (not autoplay), a silence waits at 0:00 like a queued track.
     silenceState = { active:!!autoplay, seconds:item.seconds, elapsedMs:0, lastTick:performance.now(), raf:null };
+    if(iosNativeOn()) iosNativeItemStarted(itemId, !!autoplay);
     if(autoplay) tickSilence();
     updateMediaSessionMetadata(); // the lock screen names the silence, queued too (2.7.019: it kept the last track's name)
   } else if(item.kind==="stop"){
     stoppedActive = true;
+    if(iosNativeOn()) iosNativeItemStarted(itemId, !!autoplay);
     stopHold = !!autoplay && stopsKeepLockScreen() && silentLoopUsed();
     if(stopHold){ updateLoopHold(); playLog("at a stop: lock screen kept ready"); }
     endPlayBridge("stop");
@@ -42855,7 +42858,6 @@ async function activateItem(itemId, autoplay){
     updateMediaSessionMetadata();
   }
   prepareNextTrackSoon(itemId);
-  if(autoplay && iosNativeOn()) iosNativePrepareSoon(); // the playlist ready for the iOS app's player (the ios branch)
   // Most track changes come by themselves, at a track's end: drawn at once
   // unless something is being pressed at that moment (the gate draws it,
   // whole, at the release) or the window is hidden (drawn when it's shown).
@@ -43457,7 +43459,7 @@ function useSilenceClock(){ return !(navigator.maxTouchPoints > 0 && /iPad|iPhon
 // in a day and a half; one of those stops hung the Mac's media process
 // inside pause(), and the page, waiting on that process to switch audio
 // on, froze for good.
-function silentLoopUsed(){ return !useSilenceClock(); }
+function silentLoopUsed(){ return !useSilenceClock() && !window.__p37NativeAudio; } // (the iOS app's own player keeps the app awake itself: the ios branch)
 let silenceClockEl = null, silenceClockUrl = null;
 function silentWavBlob(seconds){
   const rate = 8000, n = Math.max(1, Math.round(seconds * rate));
@@ -43536,7 +43538,7 @@ function stopSilenceKeepAlive(){
    stop, at the end of the playlist, or after 15 s whatever happens. */
 let playBridge = false, playBridgeTimer = null, loopHold = false;
 function updateLoopHold(){
-  const want = !iosNativeHas && silentLoopUsed() && ((document.hidden && (!audioEl.paused || playBridge || silenceState.active)) || stopHold || pauseHold);
+  const want = silentLoopUsed() && ((document.hidden && (!audioEl.paused || playBridge || silenceState.active)) || stopHold || pauseHold);
   if(want && !loopHold){
     loopHold = true;
     const el = silentKeepAlive();
@@ -43588,6 +43590,11 @@ function advanceSilence(){
   if(!document.hidden) updateSilenceUI();
   if("mediaSession" in navigator && silenceState.seconds > 0){
     try{ navigator.mediaSession.setPositionState({ duration: silenceState.seconds, playbackRate: 1, position: Math.min(silenceState.seconds, silenceState.elapsedMs/1000) }); }catch(e){}
+  }
+  if(silenceState.elapsedMs/1000 >= silenceState.seconds && iosNativeOn()){
+    // The iOS app's player moves on, and the page follows it (iosNativeSync).
+    silenceState.elapsedMs = silenceState.seconds * 1000;
+    return false;
   }
   if(silenceState.elapsedMs/1000 >= silenceState.seconds){
     silenceState.active=false;
@@ -43643,6 +43650,7 @@ function togglePlay(){
     // immediate write. Otherwise the record could sit stale for up to 5
     // seconds after exactly the moment (pausing) that most needs to be
     // captured accurately.
+    if(iosNativeOn()) iosNativeSilencePressed();
     snapshotPlaybackPosition();
     updatePlayIcon();
   } else if(kind==="stop"){
@@ -43705,6 +43713,7 @@ function userSkip(dir){
     }
     if(kind==="silence" && silenceState.elapsedMs/1000 > REWIND_THRESHOLD_S){
       silenceState.elapsedMs = 0; silenceState.lastTick = performance.now();
+      if(iosNativeOn()) iosNativeSilenceSeek(0);
       updateSilenceUI();
       return;
     }
@@ -60958,110 +60967,249 @@ function desktopWatchTell(){
 }
 // (Set up once, before the first ask; desktopWatchTell does nothing until desktopShell.watch.)
 document.addEventListener("visibilitychange", ()=> desktopWatchTell());
-/* ---- The iOS app's own player (the ios branch, a bare test on an iPad) ----
+/* ---- The iOS app's own player (the ios branch, a test on an iPad) ----
    In the iOS app a page off screen is suspended by WebKit once nothing of
    its own plays, so the page's clocks (a silence's time, the move on at a
    track's end, a stop's lock-screen Play) can't be relied on with the
-   screen locked. When the shell says it has its own player (`native_audio`,
-   p37_shell_info; only the iOS app), the page hands it the session as it
-   leaves the screen in the middle of one (playing, between items, at a
-   stop reached by playing, or paused part-way): the playing playlist from
-   the item it's at, each track as its file in the library, silences with
-   their length, stops; where it was, and whether it was playing
-   (p37_native_play). Its own sound stops only once the app's player has
-   started: iOS won't start an app's sound in the background unless the app
-   is already playing (kr37's iPad, 16 Dec 2026: "Session activation
-   failed" when the page stopped first), and if it can't start, the page
-   plays on as before and keeps the session. Back on screen it takes the
-   session back (p37_native_take): the item the app's player had reached,
-   how far in, playing or not, and its lines for the playback log; the page
-   plays on from there. The playlist is made ready a moment after each item
-   starts (iosNativePrepareSoon), so leaving the screen only hands it over;
-   the page's own sound carries on while it's made, which keeps the page
-   awake meanwhile. Without the shell's player nothing here does anything. */
-function iosNativeOn(){ return IN_DESKTOP_APP && !!(desktopShell && desktopShell.native_audio); }
-let iosNativeQueue = null, iosNativePrepTimer = null, iosNativeBusy = null;
-function iosNativePrepareSoon(){
-  clearTimeout(iosNativePrepTimer);
-  iosNativePrepTimer = setTimeout(()=>{ iosNativeQueueNow().catch(err=> playLog("app's player: playlist not made ready (" + ((err && err.message) || err) + ")")); }, 2000);
+   screen locked. A first try handed the session to the app's own player as
+   the page left the screen; kr37 then chose (16 Dec 2026: "#1 priority is
+   playback reliability so if always native is likely better for that,
+   then yes") that the app's player plays all the time, which also turns
+   quiet tracks up (AVAudioEngine). So in the iOS app (marked before the
+   page's scripts: window.__p37NativeAudio) the page's main player
+   (audioEl) is a stand-in for it (iosNativeElement): the same properties
+   and events, so Playing, its waveform, times and buttons work as ever,
+   but its sound is the app's player. Play gives that player the playing
+   playlist from the item to play (p37_native_play: each track as its file
+   in the library with its level and the slider in dB, silences with their
+   length, stops); pause, seeking and play again are its buttons
+   (p37_native_cmd). Only the app's player moves on from one item to the
+   next: the stand-in never says a track ended, and a silence that has run
+   out waits for it. The page follows it (iosNativeSync, twice a second on
+   screen): where the player has moved on (an item's end, the lock screen),
+   the page starts the same item without touching the player
+   (iosNativeFollow, `adopt`); a change of the playlist, its loudness or the
+   slider goes to the player (p37_native_update); its log lines go into
+   the playback log ("app's player: …"). No Web Audio, no silent loop and
+   no sound of the page's own on Playing there: the previews still play in
+   the page, at their own level. */
+function iosNativeOn(){ return !!window.__p37NativeAudio && IN_DESKTOP_APP; }
+const iosNative = {state: null, logTo: 0, sentKey: "", busy: false, endSeen: false, failedSaid: "", pending: 0, pendingId: null};
+function iosNativeCmd(cmd, value){
+  return desktopInvoke("p37_native_cmd", value === undefined ? {cmd} : {cmd, value}).then(st=>{
+    if(st && cmd !== "state" && typeof st === "object") iosNative.state = Object.assign({}, iosNative.state || {}, st, {log: []});
+    return st;
+  }, err=>{ playLog("app's player: " + cmd + " refused (" + ((err && err.message) || err) + ")", LIBRARY_ID); throw err; });
 }
-// What the queue depends on: the playlist's entries, each track's recording and level.
+// What the queue depends on: the playlist's entries, each track's recording and level, the slider.
 function iosNativeKey(ctx){
   return ctx.playlist.id + ":" + mainVolume + ":" + levelMode() + ":" + sortedItems(ctx.playlist).map(x=>{
-    if(x.kind !== "track") return x.id + "=" + x.kind + (x.kind === "silence" ? x.seconds : "");
+    if(x.kind !== "track") return x.id + "=" + x.kind + (x.kind === "silence" ? x.seconds : "") + (x.name || "");
     const tr = findLibraryTrack(x.refId) || {};
-    return x.id + "=" + x.refId + "@" + (tr.audioRev || "") + "/" + (tr.volumeDb || 0) + "/" + ((tr.loudness && tr.loudness.i) || "");
+    return x.id + "=" + x.refId + "@" + (tr.audioRev || "") + "/" + (tr.volumeDb || 0) + "/" + ((tr.loudness && tr.loudness.i) || "") + "/" + (tr.name || "");
   }).join(",");
 }
+let iosNativeQueueCache = null;
 async function iosNativeQueueNow(){
   const ctx = findPlayingContext(); if(!ctx || ctx.orphan) return null;
   const key = iosNativeKey(ctx);
-  if(iosNativeQueue && iosNativeQueue.key === key) return iosNativeQueue;
+  if(iosNativeQueueCache && iosNativeQueueCache.key === key) return iosNativeQueueCache;
   const items = [];
+  const slider = 20 * Math.log10(Math.max(1e-5, mainVolumeGain()));
   for(const it of sortedItems(ctx.playlist)){
     if(it.kind === "track"){
       const tr = findLibraryTrack(it.refId);
       let at = null;
       try{ const rec = await audioRecordForPlay(it.refId); if(rec && rec.blob && isDiskBlob(rec.blob)) at = {root: rec.blob.p37root, path: rec.blob.p37path}; }catch(err){}
-      const g = Math.pow(10, trackLevel(tr).db / 20) * mainVolumeGain(); // turned down as the page would; never up (the app's player can't)
-      items.push({id: String(it.id), kind: "track", root: at ? at.root : null, path: at ? at.path : null, title: (tr && tr.name) || "?", artist: (tr && tr.artist) || "", album: (tr && tr.album) || "", volume: Math.min(1, g)});
+      const db = Math.max(-96, Math.min(24, trackLevel(tr).db + slider));
+      items.push({id: String(it.id), kind: "track", root: at ? at.root : null, path: at ? at.path : null, title: (tr && tr.name) || "?", artist: (tr && tr.artist) || "", album: (tr && tr.album) || "", db: Math.round(db * 100) / 100});
     } else if(it.kind === "silence") items.push({id: String(it.id), kind: "silence", seconds: +it.seconds || 0, title: it.name || t("silenceFallbackLabel")});
     else items.push({id: String(it.id), kind: "stop", title: it.name || "Stop"});
   }
-  iosNativeQueue = {key, items};
-  return iosNativeQueue;
+  iosNativeQueueCache = {key, items};
+  return iosNativeQueueCache;
 }
-// Where the page is: the item, how far in, playing or not.
-function iosNativeWhere(){
-  const ctx = findPlayingContext(); if(!ctx) return null;
-  const k = ctx.item.kind;
-  if(silenceState.active) advanceSilence();
-  return {id: String(ctx.item.id), kind: k,
-    ended: k === "track" && audioEl.ended,
-    position: k === "track" ? (audioEl.currentTime || 0) : k === "silence" ? silenceState.elapsedMs / 1000 : 0,
-    playing: (k === "track" && !audioEl.paused && !audioEl.ended) || silenceState.active || playBridge};
-}
-function iosNativeHandOff(){
-  if(!iosNativeOn() || iosNativeHas || iosNativeBusy || !currentItemId) return;
-  const ctx = findPlayingContext(); if(!ctx || ctx.orphan) return;
-  const k = ctx.item.kind;
-  const live = (k === "track" && !audioEl.paused && !audioEl.ended) || silenceState.active || playBridge || (k === "stop" && stoppedActive) || pausedPartway();
-  if(!live) return;
-  iosNativeBusy = (async ()=>{
+// The player plays (or queues) the playing playlist from item `id`, `position` seconds in.
+// While it's on its way the page doesn't follow the player (it's still where it was).
+async function iosNativePlayFrom(id, position, playing){
+  iosNative.pending++; iosNative.pendingId = String(id);
+  try{
     const q = await iosNativeQueueNow();
-    if(!q || !document.hidden) return; // back on screen meanwhile: the page plays on
-    const w = iosNativeWhere(); if(!w) return;
-    let index = q.items.findIndex(x=> x.id === w.id);
-    if(index < 0) return;
-    let position = w.position;
-    if(w.ended){ index++; position = 0; } // a track just ended, the next not started yet
-    const playing = w.playing || (w.ended && playBridge);
-    const seq = activateSeq;
-    // The app's player first, while the page's own sound still plays (above).
-    try{ await desktopInvoke("p37_native_play", {items: q.items, index, position, playing}); }
-    catch(err){ playLog("off screen: the app's player couldn't take the session (" + ((err && err.message) || (err && err.toString && err.toString()) || err) + "): the page plays on", LIBRARY_ID); return; }
-    iosNativeHas = true;
-    if(seq !== activateSeq) playLog("(an item started meanwhile here: the app's player goes on from where it was given)", LIBRARY_ID);
-    ++activateSeq; // a start still on its way is dropped: the app's player has it
-    endPlayBridge("handed to the app's player");
-    stopPlayback();
-    if("mediaSession" in navigator){ try{ navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; }catch(err){} }
-    playLog("off screen: the session handed to the app's own player (" + w.kind + (position ? " at " + Math.round(position) + " s" : "") + (playing ? ", playing" : ", paused") + ")", LIBRARY_ID);
-  })().catch(err=> playLog("hand-off to the app's player failed: " + ((err && err.message) || err))).finally(()=>{ iosNativeBusy = null; });
+    if(!q) throw new Error("no playlist playing");
+    const index = q.items.findIndex(x=> x.id === String(id));
+    if(index < 0) throw new Error("not in the playing playlist");
+    await desktopInvoke("p37_native_play", {items: q.items, index, position: position || 0, playing: !!playing});
+    iosNative.sentKey = q.key; iosNative.endSeen = false;
+    iosNative.state = Object.assign({}, iosNative.state || {}, {has: true, id: String(id), atEnd: false, playing: !!playing, position: position || 0});
+  } finally {
+    if(--iosNative.pending === 0) iosNative.pendingId = null;
+    setTimeout(iosNativeSync, 150);
+  }
 }
-async function iosNativeTakeBack(){
-  if(iosNativeBusy) await iosNativeBusy;
-  if(!iosNativeHas || document.hidden) return;
-  let st = null;
-  try{ st = await desktopInvoke("p37_native_take", {}); }
-  catch(err){ playLog("the app's player wouldn't give the session back: " + ((err && err.message) || err), LIBRARY_ID); }
-  iosNativeHas = false;
-  if(!st) return;
-  for(const line of (st.log || [])) playLog("app's player: " + line, LIBRARY_ID);
-  playLog("back on screen: the page plays on from the app's player (" + (st.id ? st.kind + " at " + Math.round(st.position || 0) + " s" + (st.playing ? ", playing" : ", paused") : "the playlist ended") + ")", LIBRARY_ID);
-  await iosNativeRestore(st);
+function iosNativeSays(err){ playLog("app's player: " + ((err && err.message) || err), LIBRARY_ID); }
+// The page's main player, standing in for the app's player (above).
+function iosNativeElement(el){
+  const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null};
+  el._p37native = st;
+  const fire = type=> el.dispatchEvent(new Event(type));
+  const def = (k, get, set)=> Object.defineProperty(el, k, {configurable: true, get, set: set || (()=>{})});
+  const now = ()=> st.playing ? Math.min(st.dur > 0 ? st.dur : Infinity, st.pos + (performance.now() - st.at) / 1000) : st.pos;
+  const native = ()=> iosNative.state;
+  const holdsIt = ()=>{ const n = native(); return !!(n && n.has && !n.atEnd && st.item && n.id === st.item); };
+  let vol = 1, muted = false, rate = 1, co = null;
+  def("src", ()=> st.src, v=>{
+    st.src = String(v || ""); st.item = currentItemId != null ? String(currentItemId) : null;
+    st.playing = false; st.ended = false; st.rs = 0; st.pos = 0; st.at = performance.now();
+    const n = native();
+    if(st.adopt && st.adopt === st.item && n && n.id === st.item){ st.pos = n.position || 0; st.dur = n.duration || NaN; }
+    else { const c = st.item && findItemContext(st.item), tr = c && c.item.kind === "track" ? findLibraryTrack(c.item.refId) : null; st.dur = tr && tr.duration > 0 ? tr.duration : NaN; }
+    if(!st.src) return;
+    setTimeout(()=>{ if(!st.src) return; st.rs = 4; ["loadstart", "durationchange", "loadedmetadata", "loadeddata", "canplay", "canplaythrough"].forEach(fire); }, 0);
+  });
+  def("currentSrc", ()=> st.src);
+  def("currentTime", now, v=>{
+    if(st.adopt) return; // following the player: it's already where it is
+    st.pos = Math.max(0, +v || 0); st.at = performance.now();
+    if(iosNative.pendingId && iosNative.pendingId === st.item) st.seekAfter = st.pos; // (sent once the player has it)
+    else if(holdsIt()) iosNativeCmd("seek", st.pos).catch(()=>{});
+    fire("seeking"); fire("seeked"); fire("timeupdate");
+  });
+  def("duration", ()=> st.dur);
+  def("paused", ()=> !st.playing);
+  def("ended", ()=> st.ended);
+  def("readyState", ()=> st.rs);
+  def("networkState", ()=> st.src ? 1 : 0);
+  def("error", ()=> null);
+  def("seeking", ()=> false);
+  def("volume", ()=> vol, v=>{ vol = +v; });
+  def("muted", ()=> muted, v=>{ muted = !!v; });
+  def("playbackRate", ()=> rate, v=>{ rate = +v || 1; });
+  def("crossOrigin", ()=> co, v=>{ co = v; });
+  const ranges = ()=> ({length: st.rs >= 1 ? 1 : 0, start: ()=> 0, end: ()=> st.dur > 0 ? st.dur : 0});
+  def("buffered", ranges); def("seekable", ranges);
+  el.load = function(){};
+  el.getAttribute = function(n){ return n === "src" ? (st.src || null) : Element.prototype.getAttribute.call(el, n); };
+  el.hasAttribute = function(n){ return n === "src" ? !!st.src : Element.prototype.hasAttribute.call(el, n); };
+  el.setAttribute = function(n, v){ if(n === "src") el.src = v; else Element.prototype.setAttribute.call(el, n, v); };
+  el.removeAttribute = function(n){
+    if(n !== "src") return Element.prototype.removeAttribute.call(el, n);
+    const was = st.playing; st.src = ""; st.item = null; st.playing = false; st.rs = 0; st.pos = 0; st.dur = NaN;
+    if(was) fire("pause");
+  };
+  el.play = function(){
+    const id = st.item;
+    if(!id || !st.src) return Promise.reject(new DOMException("nothing loaded", "NotSupportedError"));
+    const wasPlaying = st.playing;
+    st.pos = now(); st.at = performance.now(); st.playing = true; st.ended = false;
+    if(!wasPlaying) fire("play");
+    let p;
+    if(st.adopt === id){ st.adopt = null; p = Promise.resolve(); } // following: the player plays it already
+    else if(holdsIt()) p = iosNativeCmd("resume");
+    else p = iosNativePlayFrom(id, st.pos, true);
+    st.seekAfter = null;
+    return p.then(()=>{
+      if(st.item === id && st.seekAfter != null){ const to = st.seekAfter; st.seekAfter = null; iosNativeCmd("seek", to).catch(()=>{}); }
+      if(st.item === id && st.playing){ st.at = performance.now(); fire("playing"); }
+    }, err=>{
+      if(st.item === id){ st.playing = false; fire("pause"); }
+      iosNativeSays(err);
+      throw err;
+    });
+  };
+  el.pause = function(){
+    const was = st.playing;
+    st.pos = now(); st.at = performance.now(); st.playing = false;
+    const n = native();
+    if(!st.adopt && n && n.has && n.playing) iosNativeCmd("pause").catch(()=>{});
+    if(was) fire("pause");
+  };
+  // A change the player made by itself (the lock screen, an interruption): the page hears it as the player's events.
+  el._p37nativeFrom = function(n){
+    if(!st.item || n.id !== st.item) return;
+    const was = st.playing;
+    st.pos = n.position || 0; st.at = performance.now();
+    if(n.duration > 0 && n.duration !== st.dur){ st.dur = n.duration; fire("durationchange"); }
+    if(n.playing && !was){ mainWantsPlaying = true; st.playing = true; fire("play"); fire("playing"); }
+    else if(!n.playing && was){ mainWantsPlaying = false; st.playing = false; fire("pause"); }
+    if(st.playing || was) fire("timeupdate");
+  };
 }
-// The page plays on from {id, kind, position, playing}.
+// A silence or stop started here (activateItem): the player plays it too, unless the page is following the player to it.
+function iosNativeItemStarted(itemId, autoplay){
+  const st = audioEl._p37native; if(!st) return;
+  if(st.adopt === String(itemId)){ st.adopt = null; return; }
+  st.item = null;
+  iosNativePlayFrom(itemId, 0, autoplay).catch(iosNativeSays);
+}
+// Play or pause pressed in a silence (togglePlay).
+function iosNativeSilencePressed(){
+  const n = iosNative.state;
+  if(n && n.has && !n.atEnd && n.id === String(currentItemId)) iosNativeCmd(silenceState.active ? "resume" : "pause").catch(()=>{});
+  else if(silenceState.active) iosNativePlayFrom(currentItemId, silenceState.elapsedMs / 1000, true).catch(iosNativeSays);
+}
+function iosNativeSilenceSeek(to){
+  const n = iosNative.state;
+  if(n && n.has && n.id === String(currentItemId)) iosNativeCmd("seek", to).catch(()=>{});
+}
+// The page starts the item the player has moved on to, without touching the player.
+async function iosNativeFollow(n){
+  const st = audioEl._p37native;
+  if(!findItemContext(n.id)){ if(iosNative.failedSaid !== n.id){ iosNative.failedSaid = n.id; playLog("app's player: at an item this page doesn't have", LIBRARY_ID); } return; }
+  st.adopt = n.id;
+  try{ await activateItem(n.id, !!n.playing); }
+  finally{ if(st.adopt === n.id) st.adopt = null; }
+  if(String(currentItemId) !== n.id) return;
+  if(n.kind === "silence"){
+    silenceState.elapsedMs = (n.position || 0) * 1000; silenceState.lastTick = performance.now();
+    updateSilenceUI();
+  }
+  root.session = root.session || {};
+  root.session.positionSeconds = n.position || 0; saveSessionOnly();
+}
+async function iosNativeSync(){
+  if(!iosNativeOn() || document.hidden || iosNative.busy || iosNative.pending) return;
+  iosNative.busy = true;
+  try{
+    let n;
+    try{ n = await iosNativeCmd("state", iosNative.logTo); }catch(err){ return; }
+    if(!n || iosNative.pending) return; // (a play went out meanwhile)
+    iosNative.state = n;
+    for(const line of (n.log || [])) playLog("app's player: " + line, LIBRARY_ID);
+    if(typeof n.logTo === "number") iosNative.logTo = n.logTo;
+    if(!n.has) return;
+    const st = audioEl._p37native;
+    if(n.atEnd){
+      if(!iosNative.endSeen && currentItemId){
+        iosNative.endSeen = true;
+        st.adopt = "end"; endPlayBridge("end of playlist"); stopPlayback(); st.adopt = null;
+        currentItemId = null; renderPlayer();
+      }
+      return;
+    }
+    iosNative.endSeen = false;
+    if(n.id !== String(currentItemId)){ await iosNativeFollow(n); return; }
+    if(n.kind === "track") audioEl._p37nativeFrom(n);
+    else if(n.kind === "silence"){
+      silenceState.elapsedMs = (n.position || 0) * 1000; silenceState.lastTick = performance.now();
+      if(!!n.playing !== !!silenceState.active){
+        silenceState.active = !!n.playing;
+        if(silenceState.active) tickSilence(); else { if(silenceState.raf){ cancelAnimationFrame(silenceState.raf); silenceState.raf = null; } updateSilenceUI(); }
+        updatePlayIcon();
+      }
+    }
+    // The playlist changed here (an edit, its loudness, the slider): the player's copy too.
+    const ctx = findPlayingContext();
+    if(ctx && !ctx.orphan && iosNative.sentKey && iosNativeKey(ctx) !== iosNative.sentKey){
+      const q = await iosNativeQueueNow();
+      if(q){
+        await desktopInvoke("p37_native_update", {items: q.items, index: q.items.findIndex(x=> x.id === String(currentItemId))}).catch(iosNativeSays);
+        iosNative.sentKey = q.key;
+      }
+    }
+  } finally { iosNative.busy = false; }
+}
+setInterval(iosNativeSync, 500);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) iosNativeSync(); });
 // iOS test: kr37's iPad drew only its left half after the Google sign-in
 // dialog (16 Dec 2026), and the page laid itself out to that half. The log
 // says how big the page thought it was, to see whether the web view shrank.
@@ -61076,32 +61224,6 @@ async function iosNativeTakeBack(){
   window.addEventListener("resize", ()=>{ clearTimeout(iosSizeT); iosSizeT = setTimeout(()=> iosSizeNote("after a resize"), 500); });
   setTimeout(()=> iosSizeNote("at the start"), 8000);
 }
-
-async function iosNativeRestore(st){
-  if(!st.id || !findItemContext(st.id)){ stopPlayback(); currentItemId = null; renderPlayer(); return; }
-  if(st.kind === "track"){
-    await activateItem(st.id, false);
-    if(currentItemId !== st.id) return;
-    root.session = root.session || {};
-    root.session.currentItemId = st.id; root.session.positionSeconds = st.position || 0; saveSessionOnly();
-    const refId = findItemContext(st.id).item.refId;
-    const go = ()=>{
-      try{ audioEl.currentTime = Math.min(st.position || 0, audioEl.duration || st.position || 0); }catch(err){}
-      if(st.playing) placeAwarePlay(audioEl, refId);
-      drawWaveform(); updateTimeLabels();
-    };
-    if(audioEl.readyState >= 1) go(); else audioEl.addEventListener("loadedmetadata", go, {once: true});
-  } else if(st.kind === "silence"){
-    await activateItem(st.id, false);
-    if(currentItemId !== st.id) return;
-    silenceState.elapsedMs = (st.position || 0) * 1000; silenceState.lastTick = performance.now();
-    if(st.playing){ silenceState.active = true; tickSilence(); } else updateSilenceUI();
-  } else await activateItem(st.id, true); // a stop: as when it's reached
-}
-document.addEventListener("visibilitychange", ()=>{
-  if(!iosNativeOn()) return;
-  if(document.hidden) iosNativeHandOff(); else iosNativeTakeBack();
-});
 for(const ev of ["pause", "ended", "playing"]) audioEl.addEventListener(ev, ()=> desktopWatchTell());
 async function desktopWatchPoll(){
   await desktopWatchAsk();

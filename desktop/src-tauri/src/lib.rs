@@ -696,7 +696,7 @@ pub fn run() {
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
             files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers, files::fs_mp3_turnable,
             updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress,
-            ios_native::p37_native_play, ios_native::p37_native_take])
+            ios_native::p37_native_play, ios_native::p37_native_update, ios_native::p37_native_cmd])
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(f) = event { if let Some(w) = watch::get() { w.set_focused(*f, watch::now_ms()); } }
             if let WindowEvent::CloseRequested { api, .. } = event {

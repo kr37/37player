@@ -11,7 +11,13 @@ tauri::ios_plugin_binding!(init_plugin_p37_native_audio);
 pub struct NativeAudio<R: Runtime>(pub PluginHandle<R>);
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
-    Builder::new("p37-native-audio")
+    let b = Builder::new("p37-native-audio");
+    // Before any of the page's scripts: the page's main player is this
+    // player (the page's `iosNativeElement`), which it must know as it
+    // starts, before it can ask the shell anything.
+    #[cfg(target_os = "ios")]
+    let b = b.js_init_script("window.__p37NativeAudio = true;".to_string());
+    b
         .setup(|app, api| {
             #[cfg(target_os = "ios")]
             {

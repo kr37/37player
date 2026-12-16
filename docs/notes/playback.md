@@ -243,14 +243,13 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   `window.__playFromMemory = true` in the console, until the next start.
   [2.6-2.7 · 2.7.014]
 - **The iOS app (the `ios` branch only, a test):** off screen, WebKit
-  suspends the page once nothing of its own plays, so the page hands the
-  playlist from the item it's at to the app's own player (AVPlayer: tracks,
-  silences timed while a silent recording loops, stops waiting for the lock
-  screen's Play) and takes it back on screen (`iosNativeHandOff`,
-  `iosNativeTakeBack`). The app's player starts first and the page's sound
-  stops after: iOS won't start an app's sound in the background unless it's
-  already playing. If it can't start, the page plays on. [shell · "A bare
-  iOS test"]
+  suspends the page once nothing of its own plays, so the app's own player
+  (AVAudioEngine) is Playing's player all the time: the page's `audioEl` is
+  a stand-in for it (`iosNativeElement`), and only it moves from one item
+  to the next; the page follows it (`iosNativeSync`, `iosNativeFollow`). A
+  track's level and the slider go with the playlist in dB, so it turns
+  tracks up without Web Audio. No silent loop, no Web Audio there. [shell ·
+  "A bare iOS test"]
 - **Its known cost:** a kind the Mac can't decode runs its time in silence
   from an address, where from memory it would fail. The check of what this
   device can play marks such a kind first.
