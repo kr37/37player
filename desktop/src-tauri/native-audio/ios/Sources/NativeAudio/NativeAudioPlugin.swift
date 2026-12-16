@@ -15,11 +15,17 @@
 //
 //  - The app's audio session is .playback (Background Modes → Audio in
 //    Info.plist), started while the app is in front.
-//  - AVAudioEngine: a player node reads each track's file, then an EQ unit
-//    with no bands, only its overall gain (−96…+24 dB): the page's loudness
+//  - AVAudioEngine: a player node reads each track's file into a mixer
+//    node (`conv`), which takes any file's format, then an EQ unit with no
+//    bands, only its overall gain (−96…+24 dB): the page's loudness
 //    and slider together, so a quiet track is turned up as well as down.
 //    No limit at the peak: loud moments clip, as the page's do (kr37, 29 Nov
-//    2026).
+//    2026). Only the player node's connection changes with a file's format
+//    (rate, channels); the EQ's never do: reconnecting it with the engine
+//    running threw in AVAudioEngineGraph::UpdateGraphAfterReconfig and the
+//    app ended (kr37's iPad, 16 Dec 2026, at the start and end of a track
+//    whose format differed from its neighbours'). A mixer's input can be
+//    reconnected while it runs.
 //  - The engine keeps running through silences, stops and pauses, which
 //    keeps the app awake with the screen locked and the lock screen ready:
 //    without limit at a stop, 30 minutes after a pause or the playlist's end
@@ -90,6 +96,7 @@ class NativeAudioPlugin: Plugin {
   private let engine = AVAudioEngine()
   private let node = AVAudioPlayerNode()
   private let eq = AVAudioUnitEQ(numberOfBands: 0)
+  private let conv = AVAudioMixerNode()  // any file's format in, the EQ's fixed format out
   private var format: AVAudioFormat?
   private var file: AVAudioFile?
   private var segStart: AVAudioFramePosition = 0  // where the scheduled part of the file begins
@@ -114,9 +121,14 @@ class NativeAudioPlugin: Plugin {
 
   override func load(webview: WKWebView) {
     engine.attach(node)
+    engine.attach(conv)
     engine.attach(eq)
     eq.bypass = false
     eq.globalGain = 0
+    let rate = engine.outputNode.outputFormat(forBus: 0).sampleRate
+    let fixed = AVAudioFormat(standardFormatWithSampleRate: rate > 0 ? rate : 48000, channels: 2)!
+    engine.connect(conv, to: eq, format: fixed)
+    engine.connect(eq, to: engine.mainMixerNode, format: fixed)
     connect(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2)!)
     let nc = NotificationCenter.default
     let session = AVAudioSession.sharedInstance()
@@ -263,9 +275,7 @@ class NativeAudioPlugin: Plugin {
   private func connect(_ f: AVAudioFormat) {
     if let o = format, o.sampleRate == f.sampleRate, o.channelCount == f.channelCount { return }
     engine.disconnectNodeOutput(node)
-    engine.disconnectNodeOutput(eq)
-    engine.connect(node, to: eq, format: f)
-    engine.connect(eq, to: engine.mainMixerNode, format: f)
+    engine.connect(node, to: conv, format: f)
     format = f
   }
 
