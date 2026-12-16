@@ -16,12 +16,13 @@ In Chrome on Android, 37 Player offers to install itself when it first opens; ot
 
 ### Touch
 
-On a touch screen, 'Edit Playlists' and the 'Library' work by tapping and holding instead of clicking and dragging.
+On a touch screen, 'Edit Playlists' and the 'Library' (in Browse and in Table) work by tapping and holding instead of clicking and dragging.
 
 ### Selecting
 
 - **Tap** a track to select it. Its ✎ and ✕ show once it's selected.
-- **Hold, then slide** up or down to select a run of tracks.
+- **Hold, then slide** up or down to select a run of tracks. Rest your finger near the top or bottom and the list scrolls along.
+- **Once a selection is under way,** a tap adds a track or takes it away again. **Done** clears it.
 - **Tap a folder** to open or close it. Its Print, ✎ and ✕ show on the folder you tapped last.
 
 ### Moving
