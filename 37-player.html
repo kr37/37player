@@ -61049,6 +61049,17 @@ async function iosNativePlayFrom(id, position, playing){
 function iosNativeSays(err){ playLog("app's player: " + ((err && err.message) || err), LIBRARY_ID); }
 // The page's main player, standing in for the app's player (above).
 function iosNativeElement(el){
+  // Any other player of the page's (the previews, the Splitter's) asks the app's player to let go of the
+  // sound first: started over it, WebKit's sound was taken by iOS for another app's, which faded the app's
+  // player out and lost the preview's first tap (kr37's iPad, 16 Dec 2026). The wait is short, and the
+  // preview plays whatever the answer.
+  const protoPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function(){
+    let n = null; try{ n = iosNative.state; }catch(err){} // (before the page's script has set it up)
+    if(this === el || !n || !n.has || n.active === false) return protoPlay.apply(this, arguments);
+    const me = this, args = arguments;
+    return Promise.race([iosNativeCmd("release").catch(()=>{}), new Promise(r=> setTimeout(r, 400))]).then(()=> protoPlay.apply(me, args));
+  };
   const st = {src: "", item: null, pos: 0, at: 0, dur: NaN, playing: false, ended: false, rs: 0, adopt: null};
   el._p37native = st;
   const fire = type=> el.dispatchEvent(new Event(type));

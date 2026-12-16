@@ -19,7 +19,7 @@ const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=100){ if(await p.evalu
 // The fake app's player, answering p37_native_* as the Swift one does.
 function fakeNative(){
   window.__p37NativeAudio = true;
-  const N = window.__nat = {calls: [], items: [], index: 0, pos: 0, playing: false, has: false, atEnd: false, log: [], seq: 0, trackLen: 3};
+  const N = window.__nat = {calls: [], items: [], index: 0, pos: 0, playing: false, has: false, atEnd: false, active: false, log: [], seq: 0, trackLen: 3};
   const cur = ()=> N.items[N.index];
   const note = s=>{ N.seq++; N.log.push([N.seq, s]); };
   const go = (i, at, play)=>{
@@ -36,18 +36,19 @@ function fakeNative(){
     if(N.pos >= len) go(N.index + 1, 0, true);
   }, 100);
   N.resume = ()=>{ if(N.atEnd) return; if(cur().kind === 'stop') go(N.index + 1, 0, true); else N.playing = true; };
-  const st = ()=>{ const it = cur(); return {has: N.has, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, logTo: N.seq, log: []}; };
+  const st = ()=>{ const it = cur(); return {has: N.has, id: it ? it.id : null, kind: it ? it.kind : null, index: N.index, position: N.pos, duration: it ? (it.kind === 'track' ? N.trackLen : it.seconds || 0) : 0, playing: N.playing, atEnd: N.atEnd, failed: null, active: N.active, logTo: N.seq, log: []}; };
   const orig = window.__TAURI_INTERNALS__.invoke;
   const inv = async (cmd, args, opts)=>{
     if(cmd === 'p37_shell_info'){ const r = await orig(cmd, args, opts); r.native_audio = true; return r; }
-    if(cmd === 'p37_native_play'){ N.calls.push({cmd, index: args.index, position: args.position, playing: args.playing, items: args.items}); N.items = args.items; N.has = true; go(args.index, args.position, args.playing); return null; }
+    if(cmd === 'p37_native_play'){ N.calls.push({cmd, index: args.index, position: args.position, playing: args.playing, items: args.items}); N.items = args.items; N.has = true; N.active = true; go(args.index, args.position, args.playing); return null; }
     if(cmd === 'p37_native_update'){ N.calls.push({cmd, index: args.index, items: args.items}); N.items = args.items; if(args.index >= 0) N.index = args.index; return null; }
     if(cmd === 'p37_native_cmd'){
       const c = args.cmd;
       if(c !== 'state') N.calls.push({cmd: c, value: args.value});
       if(c === 'state'){ const s = st(); s.log = N.log.filter(x=> x[0] > (args.value || 0)).map(x=> x[1]); return s; }
       if(c === 'pause') N.playing = false;
-      if(c === 'resume') N.resume();
+      if(c === 'resume'){ N.active = true; N.resume(); }
+      if(c === 'release'){ N.playing = false; N.active = false; N.releasedAt = performance.now(); }
       if(c === 'seek') N.pos = args.value;
       return st();
     }
@@ -142,6 +143,22 @@ const st = p=> p.evaluate(()=> window.__st());
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.settings.levelMode = 'track'; await window.__dbg.saveState(); });
   ok(await waitFor(p, ()=> window.__nat.calls.some(c=> c.cmd === 'p37_native_update'), 3000), 'a loudness change updates the app\'s player\'s playlist');
 
+  // A preview played over it: the app's player lets go first, keeping its place; Playing shows it paused there.
+  await p.evaluate(()=>{ window.__nat.trackLen = 60; window.__play('c'); });
+  await waitFor(p, ()=> window.__nat.items[window.__nat.index].id === 'c' && window.__nat.playing && window.__nat.pos > 5 && window.__st().t > 4.5, 10000);
+  await p.evaluate(async()=>{ const a = document.getElementById('edPreviewAudio'); a.src = '/ten.mp3'; const t0 = performance.now(); await a.play(); window.__prevPlayedAt = t0; window.__prevAfterRelease = window.__nat.releasedAt != null; });
+  await sleep(900); n = await nat(p); s = await st(p);
+  const prev = await p.evaluate(()=> ({after: window.__prevAfterRelease, playing: !document.getElementById('edPreviewAudio').paused}));
+  ok(n.calls.slice(-1)[0] === 'release' && prev.after && prev.playing, 'a preview asks the app\'s player to let go before it plays, and plays (' + JSON.stringify(n.calls.slice(-2)) + ')');
+  ok(s.paused && s.t > 4.5, 'Playing shows its track paused where it was, not at 0:00 (' + s.t.toFixed(2) + ')');
+  await p.evaluate(()=> document.getElementById('edPreviewAudio').play());
+  await sleep(300); n = await nat(p);
+  ok(n.calls.filter(c=> c === 'release').length === 1, 'a second preview play doesn\'t ask again (the player has let go)');
+  await p.evaluate(()=> document.getElementById('audioEl').play());
+  await sleep(600); n = await nat(p); s = await st(p);
+  ok(n.playing && n.calls.slice(-1)[0] === 'resume' && !s.paused && await p.evaluate(()=> document.getElementById('edPreviewAudio').paused), 'Play on Playing takes the sound back and the preview stops');
+  await p.evaluate(()=>{ window.__nat.trackLen = 3; });
+
   // The end of the playlist.
   ok(await waitFor(p, ()=> window.__nat.atEnd && !window.__st().cur, 6000), 'at the playlist\'s end the page ends too');
   // A silence started here plays there.
@@ -156,7 +173,7 @@ const st = p=> p.evaluate(()=> window.__st());
   ok(n.playing && n.calls.slice(-1)[0] === 'resume', 'and Play resumes it');
 
   const web = await p.evaluate(()=> ({n: window.__webPlays, ids: window.__webPlayIds || [], ka: window.__st().ka}));
-  ok(web.n === 0, 'no sound of WebKit\'s own on Playing (' + JSON.stringify(web) + ')');
+  ok(web.ids.every(id=> id === 'edPreviewAudio'), 'no sound of WebKit\'s own on Playing, only the preview asked for (' + JSON.stringify(web) + ')');
   const log = await p.evaluate(()=> window.__log());
   ok(log.some(l=> /app's player: start track a/.test(l)), 'the app\'s player\'s lines are in the playback log');
   console.log(log.slice(-25).join('\n'));

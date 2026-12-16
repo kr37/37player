@@ -40,6 +40,12 @@
 //  - An interruption (a call, an alarm) pauses; when it ends with "should
 //    resume", playing goes on. Headphones pulled out pause. A change of the
 //    sound's route restarts the engine where it was.
+//  - A player of the page's own (a preview, on Edit Playlists or the
+//    Library) asks this one to let go first (`release`: paused where it
+//    was, the engine stopped, the audio session given up), or iOS took
+//    WebKit's sound for another app's: this player was "interrupted", with
+//    a fade, and the preview's first tap didn't play (kr37's iPad, 16 Dec
+//    2026). Play here, or the lock screen's, takes the session back.
 //  - What happened is kept in numbered lines for the page's playback log.
 //
 // Also here, for the shell: `openUrl` (a web page in Safari) and `signin`
@@ -88,6 +94,7 @@ struct NativeState: Encodable {
   let playing: Bool
   let atEnd: Bool  // past the playlist's last item
   let failed: String?  // the last track that wouldn't play
+  let active: Bool  // holds the app's audio session
   let logTo: Int  // the number of the last log line
   let log: [String]  // the lines after the number asked for
 }
@@ -118,6 +125,7 @@ class NativeAudioPlugin: Plugin {
   private var log: [(Int, String)] = []
   private var logSeq = 0
   private var commandsOn = false
+  private var sessionActive = false
 
   override func load(webview: WKWebView) {
     engine.attach(node)
@@ -207,6 +215,15 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async { self.step(-1); invoke.resolve(self.stateNow(since: Int.max)) }
   }
 
+  @objc public func release(_ invoke: Invoke) throws {
+    DispatchQueue.main.async {
+      if self.has, self.playing { self.note("paused for a player of the page's own") }
+      if self.has { self.pause() }
+      self.letGo()
+      invoke.resolve(self.stateNow(since: Int.max))
+    }
+  }
+
   @objc public func halt(_ invoke: Invoke) throws {
     DispatchQueue.main.async {
       self.stopNode()
@@ -228,7 +245,7 @@ class NativeAudioPlugin: Plugin {
     let c = cur
     return NativeState(
       has: has, id: c?.id, kind: c?.kind, index: index, position: position(), duration: duration(),
-      playing: playing, atEnd: atEnd, failed: failedId, logTo: logSeq, log: lines)
+      playing: playing, atEnd: atEnd, failed: failedId, active: sessionActive, logTo: logSeq, log: lines)
   }
 
   private func name(_ it: NativeItem?) -> String {
@@ -260,6 +277,8 @@ class NativeAudioPlugin: Plugin {
 
   private func trackPos() -> Double {
     guard let f = file else { return lastPos }
+    // With the engine stopped (an interruption, `release`) the node has lost its place: the clock's last.
+    if !engine.isRunning || !scheduled { return lastPos }
     let sr = f.processingFormat.sampleRate
     var frames = segStart
     if scheduled, let nt = node.lastRenderTime, nt.isSampleTimeValid, let pt = node.playerTime(forNodeTime: nt) {
@@ -404,7 +423,22 @@ class NativeAudioPlugin: Plugin {
 
   private func hold(minutes: Double) {
     holdUntil = Date().addingTimeInterval(minutes * 60)
-    if has { ensureEngine() }
+    if has, sessionActive { ensureEngine() }
+  }
+
+  // The engine stopped and the session given up (the place kept: play starts the track again there).
+  private func letGo() {
+    if let c = cur, c.kind == "track", file != nil { lastPos = trackPos() }
+    gen += 1
+    node.stop()
+    scheduled = false
+    engine.stop()
+    holdUntil = nil
+    if sessionActive {
+      do { try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) } catch { note("letting the audio session go: \(describe(error))") }
+      sessionActive = false
+    }
+    nowPlaying()
   }
 
   // Every quarter second while there's a playlist: a silence's end, the
@@ -442,8 +476,9 @@ class NativeAudioPlugin: Plugin {
         silenceSince = Date()
       }
     default:
+      let wasRunning = engine.isRunning  // stopped meanwhile (an interruption, `release`): the node's schedule is gone
       ensureEngine()
-      if !scheduled || file == nil {
+      if !wasRunning || !scheduled || file == nil {
         startTrack(c, at: lastPos, play: true)
       } else {
         node.play()
@@ -459,7 +494,7 @@ class NativeAudioPlugin: Plugin {
     guard has, let c = cur else { return }
     if c.kind == "track" {
       lastPos = trackPos()
-      node.pause()
+      if engine.isRunning { node.pause() } else { scheduled = false }
     } else if c.kind == "silence", let s = silenceSince {
       silenceDone += Date().timeIntervalSince(s)
       silenceSince = nil
@@ -508,6 +543,7 @@ class NativeAudioPlugin: Plugin {
     do {
       try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
       try AVAudioSession.sharedInstance().setActive(true)
+      sessionActive = true
       return nil
     } catch {
       let e = describe(error)
@@ -523,6 +559,8 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async {
       guard self.has else { return }
       if type == .began {
+        if self.engine.isRunning == false { self.scheduled = false }  // the system stopped it: the node's place is gone
+        self.sessionActive = false
         self.interruptedPlaying = self.playing
         if self.playing { self.pause() }
         self.note("interrupted (a call, an alarm…)")
