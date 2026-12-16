@@ -54874,7 +54874,7 @@ async function sharedGetState(cfg, o){
   // On Drive, a list that went back may be the library's folder itself
   // trashed or deleted while this page knew it (driveFolders): look at the
   // folder again first, so that says so (driveLibraryGone; kr37 on 2.9.068,
-  // 16 Dec: "The shared library has gone back" for a trashed folder).
+  // 15 Dec: "The shared library has gone back" for a trashed folder).
   if(known > 0 && version < known && cfg.kind === "gdrive" && !(o && o.allowBack)){ driveFolders.delete(cfg.folderId); await driveLibrary(cfg); }
   if(known > 0 && version < known && !(o && o.allowBack)){
     const e = new Error("the shared library on the server went back from version " + known + " to " + version + (version ? "" : " (no versions at all)") + ": nothing synced");

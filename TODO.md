@@ -21,7 +21,7 @@ says where it went.
 
 - What message could I give to pCloud developers asking them to fix their service so that we could use it?
 
-## Right now (16 Dec 2026)
+## Right now (15 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -37,7 +37,7 @@ when it finishes, and brings the rest up to date.
   2.8.0; the shell's own log is in docs/history/shell.md there.
 - **Open:** #70, 2.9.068–2.9.070 (a Drive library's folder gone says
   so, not "sign in again" or "gone back"; "Not syncing" in the main
-  window), 16 Dec.
+  window), 15 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
