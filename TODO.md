@@ -27,7 +27,8 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #71, 2.9.072–2.9.073 (OK on What's on this device
+- **Released:** #72, 2.9.074 (the Table by touch: hold, then slide;
+  tried by kr37 on the iPad), 16 Dec. #71, 2.9.072–2.9.073 (OK on What's on this device
   straight after a join; Bring back stays open; Library cleanup's
   missing-audio rows go one at a time), 16 Dec. #70, 2.9.068–2.9.071 (a Drive library's folder gone says
   so, not "sign in again" or "gone back"; "Not syncing" in the main window
@@ -39,8 +40,9 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #72, 2.9.074 (the Table by touch: hold, then slide), tried by
-  kr37 on the iPad, 16 Dec.
+- **Open:** 2.9.075 on `dev` (Copy into the library waits for a
+  conversion reading the folder; found on the `ios` branch's iPad app), 16
+  Dec. Not yet in a pull request.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -67,6 +69,7 @@ Agreed work. kr37 orders and numbers these.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
+  **Where it stands (16 Dec):** built on `ios` (pushed; its log in docs/history/shell.md there): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, all tried by kr37 on the iPad. **Left:** the page squashed into the left half after going to the Home Screen and another app, then back (kr37: every time); long sessions (kr37's own; calls and outputs changing don't matter at temples). Then split the branch: the shell's part to `desktop`, the page's to `dev`. kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction".
 
 #4a. Settings -> File Conversion has a lot of information and could use strong visual section differentiation and more attention to user choices. Particularly:
   * Preferred format's selector (Standard, Apple, small, custom) on MacBook is in a smaller font than the rest of the page and doesn't pop out as one of the main controls.
