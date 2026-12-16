@@ -40,11 +40,11 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** 2.9.075–2.9.076 on `dev` (Copy into the library waits for a
+- **Open:** #73: 2.9.075–2.9.076 (Copy into the library waits for a
   conversion reading the folder, found on the `ios` branch's iPad app; an
-  import that copies or moves converts afterwards), 16 Dec. Not yet in a
-  pull request. 2.9.077 (File conversion in boxes; Playback's switch
-  first, its log always shown; Next #4a, #4c), 16 Dec, too.
+  import that copies or moves converts afterwards) and 2.9.077 (File
+  conversion in boxes; Playback's switch first, its log always shown;
+  Next #4a, #4c; tried by kr37 on test), 16 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -112,10 +112,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.077, test.37player.com): Settings → File conversion (the
-  info box, the two settings in boxes, the bigger drop-down; in a shared
-  library, the one note above both) and Settings → Playback (the switch
-  first, the log always shown). [2.9 · 2.9.077]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that
