@@ -18,6 +18,9 @@ const colC = p=> p.evaluate(()=> [...document.querySelectorAll('#bbC .bb-it')].m
 const cmp = p=> p.evaluate(()=>{ const c = [...document.querySelectorAll('#bbBD .bb-cell')].map(e=> e.innerText.replace(/\s+/g, ' ').trim()); const rows = []; for(let i = 0; i < c.length; i += 2) rows.push(c[i] + ' | ' + c[i + 1]); return rows; });
 const pick = async (p, re)=>{ const okk = await p.evaluate((src)=>{ const el = [...document.querySelectorAll('#bbA [data-id]')].find(e=> new RegExp(src).test(e.innerText.replace(/\s+/g, ' ').trim())); if(el){ el.click(); return true; } return false; }, re); for(let i = 0; i < 50; i++){ await sleep(150); if(!(await p.evaluate(()=> /Looking through/.test((document.getElementById('bbC') || {}).innerText || '')))) break; } await sleep(200); return okk; };
 const openBring = async p=>{ await p.evaluate(()=> window.__hist.open()); for(let i=0;i<80;i++){ await sleep(250); if(await p.$('.hist-tabs')) break; } await p.evaluate(()=> document.querySelector('.hist-tabs [data-tab="bring"]').click()); for(let i=0;i<60;i++){ await sleep(200); if(await p.$('#bbA')) break; } await sleep(300); };
+// A Bring back pressed: History stays open (2.9.073) until it's drawn again
+// with the item still chosen; then closed, as the steps after expect.
+const applied = async (p, keepOpen)=>{ await sleep(300); for(let i=0;i<120;i++){ if(!(await p.evaluate(()=> window.__hist.busy()))) break; await sleep(250); } for(let i = 0; i < 50; i++){ if(!(await p.evaluate(()=> /Looking through/.test((document.getElementById('bbC') || {}).innerText || '')))) break; await sleep(150); } await waitIdle(p); if(!keepOpen) await p.evaluate(()=>{ const c = document.getElementById('histClose'); if(c) c.click(); }); await sleep(500); };
 const tree = p=> p.evaluate(()=>{ const out = []; (function w(ns, d){ ns.forEach(n=>{ out.push(' '.repeat(d) + n.name + (n.items ? ': ' + n.items.map(it=> it.kind === 'track' ? (window.__dbg.getRoot().library.find(t=> t.id === it.refId) || {name: '?' + it.refId}).name : it.kind + ' ' + (it.name || '')).join(', ') : '')); if(n.children) w(n.children, d + 1); }); })(window.__dbg.getRoot().tree, 0); return out; });
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox'], protocolTimeout: 300000});
@@ -77,14 +80,14 @@ const tree = p=> p.evaluate(()=>{ const out = []; (function w(ns, d){ ns.forEach
   ok(rows.some(r=> /^Offering to the Spiritual Guide 1 \| $/.test(r)), 'the entry added since, with a blank beside it');
   await p.screenshot({path: path.join(SHOTS, 'bringback-1.png')});
   // A copy
-  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="copy"]').click()); for(let i=0;i<60;i++){ await sleep(250); if(!(await p.$('#historyPage'))) break; } await waitIdle(p); await sleep(800);
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="copy"]').click()); await applied(p);
   let tr = await tree(p);
   console.log('after copy:', JSON.stringify(tr));
   ok(tr.some(x=> /^ Morning prayers: /.test(x)) && tr.some(x=> /^ Morning \(.+\): Prayers for Meditation, silence Silence 5 min, Dedication prayers$/.test(x)), 'Bring back as a copy: "Morning (date)" beside the current one, as it was');
   // Replace
   await openBring(p);
   await pick(p, '^Morning prayers$');
-  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); for(let i=0;i<60;i++){ await sleep(250); if(!(await p.$('#historyPage'))) break; } await waitIdle(p); await sleep(800);
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); await applied(p);
   tr = await tree(p);
   ok(tr.some(x=> /^ Morning: Prayers for Meditation, silence Silence 5 min, Dedication prayers$/.test(x)) && !tr.some(x=> /Morning prayers/.test(x)), 'Replace the current playlist: Morning is as it was');
   // A deleted playlist, and the deleted track it needs
@@ -93,7 +96,7 @@ const tree = p=> p.evaluate(()=>{ const out = []; (function w(ns, d){ ns.forEach
   rows = await cmp(p);
   ok(/^Now Deleted \|/.test(rows[0]) && rows.some(r=> /^ \| Guru Founder$/.test(r)), 'Heart Jewel: Now says Deleted; the earlier side has its entries');
   ok(await p.evaluate(()=> !!document.querySelector('#bbBD [data-bb="back"]') && !document.querySelector('#bbBD [data-bb="copy"]')), 'one button: Bring back');
-  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="back"]').click()); for(let i=0;i<60;i++){ await sleep(250); if(!(await p.$('#historyPage'))) break; } await waitIdle(p); await sleep(800);
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="back"]').click()); await applied(p);
   tr = await tree(p);
   ok(tr.some(x=> /^Pujas$/.test(x)) && tr.some(x=> /^ Heart Jewel: Guru Founder, The Liberating Prayer$/.test(x)), 'Heart Jewel is back in Pujas, with Guru Founder brought back too');
   // Tracks: by playlist, by album, flat, search
@@ -140,15 +143,30 @@ const tree = p=> p.evaluate(()=>{ const out = []; (function w(ns, d){ ns.forEach
   rows = await cmp(p);
   ok(rows[0].startsWith('Now Receiving Blessings') && /Track08$/.test(rows[0]) && await p.evaluate(()=> /Replace the current track/.test(document.querySelector('#bbBD [data-bb="replace"]').textContent)), 'Track08: both names, and Replace the current track');
   await p.screenshot({path: path.join(SHOTS, 'bringback-2.png')});
-  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); for(let i=0;i<60;i++){ await sleep(250); if(!(await p.$('#historyPage'))) break; } await waitIdle(p); await sleep(800);
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); await applied(p);
   ok(await p.evaluate(()=> window.__dbg.getRoot().library.find(t=> t.id === 't8').name) === 'Track08', 'the track has its old name back');
   // A deleted track
   await openBring(p);
   await p.evaluate(()=> document.querySelector('[data-kind="tr"]').click()); await sleep(400);
   await pick(p, '^A talk on its own');
   ok(await p.evaluate(()=> /downloaded again \(2 MB\)/.test(document.getElementById('bbBD').innerText)), 'a deleted track: Bring back, and how much comes down again');
-  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="back"]').click()); for(let i=0;i<60;i++){ await sleep(250); if(!(await p.$('#historyPage'))) break; } await waitIdle(p); await sleep(800);
+  const selTop = ()=> p.evaluate(()=>{ const e = document.querySelector('#bbA .bb-it.sel'); return e ? e.getBoundingClientRect().top : null; });
+  const top0 = await selTop();
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="back"]').click()); await applied(p, true);
   ok(await p.evaluate(()=> !!window.__dbg.getRoot().library.find(t=> t.id === 'lone')), 'the talk is back in the library');
+  // History stays open, where it was (2.9.073, TODO Next #3a)
+  ok(await p.evaluate(()=> !!document.getElementById('historyPage') && /Brought back “A talk on its own”/.test((document.getElementById('toast') || {}).textContent || '')), 'History stays open after Bring back, and says what was brought back');
+  const sel1 = await p.evaluate(()=>{ const e = document.querySelector('#bbA .bb-it.sel'); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; });
+  ok(/^A talk on its own/.test(sel1) && !/deleted/.test(sel1), 'the talk is still chosen, no longer "deleted": ' + sel1);
+  ok(Math.abs((await selTop()) - top0) < 2, 'column A where it was');
+  ok(/Now A talk on its own/.test((await cmp(p))[0] || ''), 'the middle shows it as it is now');
+  await p.screenshot({path: path.join(SHOTS, 'bringback-stay.png')});
+  // Another straight away, without opening History again: Track08 back to "Receiving Blessings"
+  await pick(p, '^Track08');
+  const vs = await colC(p);
+  ok(vs.length >= 1 && !!(await p.$('#bbBD [data-bb="replace"]')), 'the next one is there to choose, with its earlier states: ' + JSON.stringify(vs));
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); await applied(p);
+  ok(await p.evaluate(()=> window.__dbg.getRoot().library.find(t=> t.id === 't8').name) === 'Receiving Blessings', 'and brought back too: the name it had before (' + await p.evaluate(()=> window.__dbg.getRoot().library.find(t=> t.id === 't8').name) + ')');
   // An unchanged playlist, under Everything
   await openBring(p);
   await p.evaluate(()=> document.querySelector('input[name="bbShow"][value="all"]').click()); await sleep(300);
@@ -164,7 +182,7 @@ const tree = p=> p.evaluate(()=>{ const out = []; (function w(ns, d){ ns.forEach
   console.log('Weekend moved:', JSON.stringify(rows));
   ok(rows.some(r=> /^At the top level \| In the folder “Daily”$/.test(r)), 'a playlist moved out of its folder: where it is and where it was');
   ok(await p.evaluate(()=> document.querySelector('#bbBD .bb-head:nth-of-type(3) .bb-h').textContent !== 'Previous versions'), 'the box is headed by the time, not "Previous versions"');
-  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); for(let i=0;i<60;i++){ await sleep(250); if(!(await p.$('#historyPage'))) break; } await waitIdle(p); await sleep(800);
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); await applied(p);
   ok(await p.evaluate(()=> !!window.__dbg.getRoot().tree.find(n=> n.id==='fD').children.find(n=> n.id==='plW')), 'Replace puts it back in Daily');
   // Moved out, and then its folder deleted: Replace brings the folder back too (2.5.026)
   await edit(p, "r.tree.push({id: 'fG', kind: 'folder', name: 'Guru Yoga Retreat', children: [{id: 'plG', kind: 'playlist', name: 'GarageBand', items: [{id: 'g1', kind: 'track', refId: 'pm'}]}]});"); await sync(p);
@@ -173,7 +191,7 @@ const tree = p=> p.evaluate(()=>{ const out = []; (function w(ns, d){ ns.forEach
   await pick(p, '^GarageBand$');
   rows = await cmp(p);
   ok(rows.some(r=> /^At the top level \| In the folder “Guru Yoga Retreat”$/.test(r)), 'its folder deleted since: still says where it was');
-  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); for(let i=0;i<60;i++){ await sleep(250); if(!(await p.$('#historyPage'))) break; } await waitIdle(p); await sleep(800);
+  await p.evaluate(()=> document.querySelector('#bbBD [data-bb="replace"]').click()); await applied(p);
   tr = await tree(p);
   ok(tr.some(x=> /^Guru Yoga Retreat$/.test(x)) && tr.some(x=> /^ GarageBand: Prayers for Meditation$/.test(x)) && !tr.some(x=> /^GarageBand/.test(x)), 'Replace brings the folder back, with the playlist in it (' + JSON.stringify(tr) + ')');
   // Several hundred tracks: column A scrolls by itself, and an arrow goes back to the top (2.5.023)

@@ -27,17 +27,20 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #69, 2.9.067 (Playing's playlists tab 37% wider;
-  TODO's #12–#15 moved to desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯ menu; no "tick" in
-  English; the PIN's words; Help 128's 36 hours), 14 Dec. #67, 2.9.059–2.9.063 (Playing's playlists tab, wide and
-  on phones; Auto-hide, on for a new device; a track deleted elsewhere
-  isn't kept for details a device filled in; ☰ is the menu on every
-  screen), 13 Dec. #66, 2.9.055–2.9.058 ("Cleanup 9t"), 13 Dec.
+- **Released:** #70, 2.9.068–2.9.071 (a Drive library's folder gone says
+  so, not "sign in again" or "gone back"; "Not syncing" in the main window
+  and Settings' error in bold rust; the version in the top bar on a test
+  copy; the home page's characters), 15 Dec. #69, 2.9.067 (Playing's
+  playlists tab 37% wider; TODO's #12–#15 moved to
+  desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯
+  menu; no "tick" in English; the PIN's words; Help 128's 36 hours), 14
+  Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #70, 2.9.068–2.9.071 (a Drive library's folder gone says
-  so, not "sign in again" or "gone back"; "Not syncing" in the main
-  window; the version in the top bar on a test copy), 15 Dec.
+- **Open:** #71: 2.9.072 (OK on What's on this device straight after a
+  join; Next #2) and 2.9.073 (Bring back stays open; Library cleanup's
+  missing-audio rows go one at a time; Next #3a, #3b); both tried by kr37
+  on test, 16 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -64,14 +67,6 @@ Agreed work. kr37 orders and numbers these.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-
-#2. Rejoining a shared library that was partial sync and now is staying as partial sync with the same tracks and playlists selected, we need a way to say OK. I think that when coming to this overlay directly from joining a library, then OK should not be grayed out at all.
-
-#3a. History / Undo: bringing back particular tracks shouldn't close the
-  page after each one; finding the spot again for every track is a drag.
-  kr37 (report 2026-12-13-082139-4ff4bc, 13 Dec). [history-and-undo.md]
-
-#3b. On Settings -> Library Cleanup -> Tracks with missing audio. When I (Remove from library) one track, can we repaint without doing the whole check again? I'd like to look at each one and probably delete several in a row. It's disconcerting to have them all disappear and have to get reoriented when they come back.
 
 #4a. Settings -> File Conversion has a lot of information and could use strong visual section differentiation and more attention to user choices. Particularly:
   * Preferred format's selector (Standard, Apple, small, custom) on MacBook is in a smaller font than the rest of the page and doesn't pop out as one of the main controls.
@@ -298,7 +293,9 @@ Agreed work. kr37 orders and numbers these.
   alphabetically. [list 11 Nov]
 - The status bar: clicking a job's message should open that job's dialog,
   not the newest one's. [list 11 Nov]
-- Library cleanup redraws itself whole after each delete. [list 11 Nov]
+- Library cleanup redraws itself whole after each delete: done for Tracks
+  with missing audio (2.9.073); Tracks that can't be played and the other
+  sections still do. [list 11 Nov; 2.9 · 2.9.073]
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.

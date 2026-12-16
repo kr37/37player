@@ -528,7 +528,13 @@ Settings → Library cleanup, in order:
 - **Missing audio,** in groups that fold (`renderMissingGroups`,
   `sharedTrackMissing`): missing with nothing on its way; waiting to
   download; waiting for “X” to send them, one group per device. Remove all
-  for the first and last only. [2.5 · 2.5.053]
+  for the first and last only. Removing one takes only its row away, and
+  Remove all its group (the count, Remove all's number and the rows' "Used
+  in" kept up to date), so the rest stays where it was and nothing is
+  checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
+  disappear and have to get reoriented"); the other sections, Tracks that
+  can't be played among them, are still drawn again after a removal.
+  [2.5 · 2.5.053; 2.9 · 2.9.073]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
   with different track numbers are never one group; the copy suggested

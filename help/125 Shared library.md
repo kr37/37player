@@ -129,7 +129,7 @@ Under **On this device** in Settings → Shared library:
   - **Playlists the tidy-up removes** along with tracks deleted everywhere (an emptied playlist, say) are deleted everywhere too.
   - **Choosing Everything again** brings the whole shared library here. 37 Player says how much that is first.
 
-When joining, choose **Only what I choose** at the step that says how much will travel. Everything already on the device joins the shared library, and What's on this device opens so you can select what else to bring.
+When joining, choose **Only what I choose** at the step that says how much will travel. Everything already on the device joins the shared library, and What's on this device opens so you can select what else to bring. If what's here is all you want for now (rejoining with the same playlists, say), choose **OK** to keep it as it is.
 
 ### Receive updates only
 
