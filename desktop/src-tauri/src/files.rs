@@ -76,7 +76,15 @@ impl Roots {
             .and_then(|s| serde_json::from_str::<BTreeMap<String, String>>(&s).ok())
             .map(|m| m.into_iter().map(|(k, v)| (k, PathBuf::from(v))).collect())
             .unwrap_or_default();
-        Roots { map: Mutex::new(map), file: Mutex::new(Some(file)), opened: Mutex::new(BTreeMap::new()) }
+        #[cfg(target_os = "ios")]
+        let (map, moved) = match std::env::var_os("HOME") {
+            Some(home) => rehome_all(map, Path::new(&home)),
+            None => (map, false),
+        };
+        let r = Roots { map: Mutex::new(map), file: Mutex::new(Some(file)), opened: Mutex::new(BTreeMap::new()) };
+        #[cfg(target_os = "ios")]
+        if moved { let _ = r.save(); }
+        r
     }
     // One save at a time, each writing the list as it is when its turn
     // comes (shell 2.6.1): with the commands that change the list on threads
@@ -128,6 +136,32 @@ impl Roots {
         }
         self.get(id)
     }
+}
+
+// iOS (the ios branch): an app's own folder moves each time the app is
+// installed again ("/…/Containers/Data/Application/<a new id>/"), so a
+// folder saved on the list would be lost after every update (kr37's iPad,
+// 16 Dec 2026: "Where is this library's folder?" after a reinstall). A path
+// inside an older app folder is moved into this one (`home`, the app's
+// folder: HOME on iOS) when it isn't there as saved.
+pub fn rehome(path: &Path, home: &Path) -> Option<PathBuf> {
+    if path.exists() { return None; }
+    let s = path.to_str()?;
+    let mark = "/Containers/Data/Application/";
+    let at = s.find(mark)? + mark.len();
+    let rest = &s[at..];
+    let slash = rest.find('/').unwrap_or(rest.len());
+    let moved = home.join(rest[slash..].trim_start_matches('/'));
+    if moved == path { None } else { Some(moved) }
+}
+#[allow(dead_code)]
+fn rehome_all(map: BTreeMap<String, PathBuf>, home: &Path) -> (BTreeMap<String, PathBuf>, bool) {
+    let mut moved = false;
+    let map = map.into_iter().map(|(k, v)| match rehome(&v, home) {
+        Some(n) => { moved = true; (k, n) }
+        None => (k, v),
+    }).collect();
+    (map, moved)
 }
 
 // A folder name from a library's name: what Windows and the Mac refuse
@@ -1437,6 +1471,14 @@ mod tests {
         r.set("lib1", d.join("one")).unwrap();
         assert!(r.set("a/b", d.clone()).is_err());
         let again = Roots::load(d.join("roots.json"));
+        // iOS: an older app folder's path moves into this one (ios branch).
+        let home = d.join("Containers/Data/Application/NEW");
+        let old = PathBuf::from("/private/var/mobile/Containers/Data/Application/OLD-1234/Documents/37 Player Libraries/My library");
+        assert_eq!(rehome(&old, &home), Some(home.join("Documents/37 Player Libraries/My library")));
+        assert_eq!(rehome(&d, &home), None, "a folder that's there stays");
+        assert_eq!(rehome(Path::new("/Users/x/Music/lib"), &home), None, "not in an app folder");
+        let (m, moved) = rehome_all(BTreeMap::from([("lib1".to_string(), old.clone())]), &home);
+        assert!(moved && m["lib1"] == home.join("Documents/37 Player Libraries/My library"));
         assert_eq!(again.get("lib1").unwrap(), d.join("one"));
         again.forget("lib1").unwrap();
         assert!(Roots::load(d.join("roots.json")).get("lib1").is_err());
