@@ -43,6 +43,10 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
+- **In progress:** Next #8, #5, #6, #7 on `dev` (Check library's checks
+  chosen, with last run; a folder used in place gone from a shared
+  library; after a Move, the emptied folders; Copy to another library's
+  tracks without audio). Touches import-and-files, libraries, sync. 16 Dec.
 - **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
