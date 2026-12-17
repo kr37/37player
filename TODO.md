@@ -44,7 +44,7 @@ when it finishes, and brings the rest up to date.
   conversion reading the folder, found on the `ios` branch's iPad app; an
   import that copies or moves converts afterwards) and 2.9.077 (File
   conversion in boxes; Playback's switch first, its log always shown;
-  Next #4a, #4c; tried by kr37 on test), 16 Dec.
+  Next #4a, #4c), all tried by kr37, 16 Dec; ready to merge.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
