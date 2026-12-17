@@ -384,7 +384,8 @@ A change here can reach these; read the other file's part first.
   on something earlier shells don't have, the page's and the shell's go up
   together (x.y.000 and x.y.0): 2.3 (the app's update, the chosen copy),
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
-  calls), 2.8 (MP3s turned as served), 2.9 (printing the window). A shell
+  calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
+  (Move's files to the Trash, `fs_trash`). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since

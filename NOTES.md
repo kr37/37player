@@ -65,6 +65,7 @@ kr37's decisions that bear on almost any change. The words in brackets say where
 - **Every file playable everywhere** (20 Nov 2026): only MP3 and AAC in M4A play on every device, so the recommended setting converts every other kind as it comes in, and a shared library holds only those. Files a browser can't play are kept, never thrown away. [2.5 · 2.5.060; 1.x · 1.3.048]
 - **Tag edits never need a re-encode, and never silently destroy tag information.** The right audio in the right order matters most. [docs/notes/import-and-files.md]
 - **Ask nothing until it matters** (28 Oct 2026): before the first import there's nothing to lose; the first import is the moment for protection questions. [1.x · 1.4.092]
+- **People's own files go to the Trash, never deleted outright** (17 Dec 2026): what 37 Player takes away from a folder of the person's (Move's originals, files identical to the library's, folders left empty) goes to the Trash (the Recycle Bin on Windows), so it can be undone; a removed library's folder too. Only the library's own files, after their waiting time, are deleted. A choice that cleans up the person's drive is made up front and said in the review, not asked after. [2.10 · 2.10.000]
 - **A dialog closes first, then does its work** (16 Nov 2026): the dialog goes, the status bar says what's happening, then the work. [2.5 · 2.5.031]
 - **Wording:** not "tick" or "tick box" (too British for an international app); "check" can read as "look this over". A shared library "works well for multiple devices". [2.0-2.4 · 2.2.029; 2.0-2.4 · 2.2.023]
 - **No personal name in public-facing text** (16 Nov 2026): the app, help, website and privacy page don't say who makes it; in the repository write "kr37". [2.5 · 16 Nov]
@@ -117,7 +118,7 @@ Read the one or two your task touches. Each has five parts: what this touches (i
 
 ## The history (docs/history/)
 
-`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md`, `2.9.md` (the newest: new entries go at its end), and `as-of-2026-11-30.md` (NOTES.md's reference sections as they stood that day, word for word; nothing is added to it). On the `desktop` branch, `shell.md` is the shell's own log. Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
+`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md`, `2.9.md`, `2.10.md` (the newest: new entries go at its end), and `as-of-2026-11-30.md` (NOTES.md's reference sections as they stood that day, word for word; nothing is added to it). On the `desktop` branch, `shell.md` is the shell's own log. Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
 
     grep -n '^### 2.7.02' docs/history/*.md
     grep -n -A1 '^### ' docs/history/*.md | grep -B1 'Topics:.*playback'

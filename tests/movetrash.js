@@ -1,0 +1,126 @@
+// Move into the library takes what it moves to the Trash (2.10.000 with
+// shell 2.10.0; kr37, 17 Dec 2026): decided up front, the review says so;
+// each original, the files identical to one the library has, and the
+// folders that leaves empty go to the Trash, never deleted outright; nothing
+// is asked after, and a summary says what went; a library's own folder
+// inside the folder chosen is neither imported nor touched; where there's
+// no Trash, a file stays where it is and the summary says so. Through the
+// stand-in shell (its fs_trash).
+//   node movetrash.js
+const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
+const fs = require('fs'), path = require('path');
+const APP = process.env.APP || 'http://localhost:8861/37-player.html';
+const SHELL = fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8');
+const STARTER = fs.readFileSync(path.join(__dirname, 'fixtures', 'starter.mp3')).toString('base64');
+const TONE = fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')).toString('base64');
+let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
+const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
+const modalText = (p)=> p.evaluate(()=> [...document.querySelectorAll('.modal')].filter(m=> m.offsetParent !== null).map(m=> m.textContent).join(' | '));
+const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i++){ const tx = await modalText(p).catch(()=> ''); if(re.test(tx)) return tx; await sleep(200); } return await modalText(p).catch(()=> ''); };
+const toastText = (p)=> p.evaluate(()=> [...document.querySelectorAll('.toast')].map(t=> t.textContent).join(' | '));
+const waitFor = async (p, fn, arg, ms)=>{ for(let i = 0; i < (ms || 30000) / 250; i++){ if(await p.evaluate(fn, arg).catch(()=> false)) return true; await sleep(250); } return false; };
+// Files in the stand-in shell's "disk" (OPFS under fake-shell/).
+const putFile = (p, at, b64, extra)=> p.evaluate(async (at, b64, extra)=>{
+  let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('fake-shell', {create: true});
+  const parts = at.split('/'), name = parts.pop();
+  for(const x of parts) d = await d.getDirectoryHandle(x, {create: true});
+  const bytes = Uint8Array.from(atob(b64), c=> c.charCodeAt(0));
+  const w = await (await d.getFileHandle(name, {create: true})).createWritable(); await w.write(bytes); if(extra) await w.write(new Uint8Array(extra)); await w.close();
+}, at, b64, extra || 0);
+const fileSize = (p, at)=> p.evaluate(async (at)=>{
+  try{ let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('fake-shell'); const parts = at.split('/'), name = parts.pop(); for(const x of parts) d = await d.getDirectoryHandle(x); return (await (await d.getFileHandle(name)).getFile()).size; }catch(e){ return -1; }
+}, at);
+const shellFiles = (p)=> p.evaluate(async()=>{
+  const out = []; let top; try{ top = await (await navigator.storage.getDirectory()).getDirectoryHandle('fake-shell'); }catch(e){ return out; }
+  const walk = async (d, at)=>{ for await (const [n, h] of d.entries()){ if(h.kind === 'directory') await walk(h, at + n + '/'); else out.push(at + n); } };
+  await walk(top, ''); return out;
+});
+const roots = (p)=> p.evaluate(async()=>{ try{ return JSON.parse(await (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('fake-shell')).getFileHandle('roots.json')).getFile()).text()); }catch(e){ return {}; } });
+// Import → Choose a folder… → the mode → the review → Go.
+const importFolder = async (p, pick, mode)=>{
+  await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
+  await sleep(400);
+  await clickText(p, '.modal button', '^Choose a folder');
+  const q = await waitModal(p, /How should 37 Player take these recordings/);
+  if(!mode) return q;
+  await clickText(p, '.modal button', '^' + mode + '$');
+  for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
+  await p.click('#folderImportGo').catch(()=>{});
+  return q;
+};
+const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+const importReview = async (p, pick, mode)=>{
+  await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
+  await sleep(400);
+  await clickText(p, '.modal button', '^Choose a folder');
+  await waitModal(p, /How should 37 Player take these recordings/);
+  await clickText(p, '.modal button', '^' + mode + '$');
+  for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
+  const review = await modalText(p);
+  await p.click('#folderImportGo').catch(()=>{});
+  return review;
+};
+(async()=>{
+  const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
+  const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
+  p.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); if(process.env.LOGC) p.on('console', m=> console.log('CONSOLE:', m.text().slice(0, 200)));
+  const alerts = []; p.on('dialog', async d=>{ alerts.push(d.message()); console.log('ALERT:', d.message()); await d.accept(); });
+  await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; (0, eval)(shell); }, SHELL);
+  await p.goto(APP, {waitUntil: 'networkidle0'}); await sleep(700);
+  for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
+  await closeModals(p);
+  await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
+  const exists = (p, at)=> p.evaluate(async (at)=>{ try{ let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('fake-shell'); for(const x of at.split('/')) d = await d.getDirectoryHandle(x); return true; }catch(e){ return false; } }, at);
+  const trashed = ()=> p.evaluate(()=> window.__fakeTrashed || []);
+
+  // The library has Tone already (copied in from another folder).
+  await putFile(p, 'Users/Me/Music/Old/Tone.mp3', TONE);
+  await importReview(p, 'Users/Me/Music/Old', 'Copy into the library');
+  await waitFor(p, ()=> window.__dbg.getRoot().library.length === 1, null, 30000);
+  await waitFor(p, async()=> (await window.__disk.libStore().placeRefs()).size === 0, null, 30000); await sleep(1500); await closeModals(p);
+
+  // A big folder of the person's: an identical copy of Tone, two new
+  // recordings, their notes, and a library's own folder inside.
+  const B = 'Users/Me/Music/Big';
+  await putFile(p, B + '/Dup/Tone copy.mp3', TONE);
+  await putFile(p, B + '/New/Starter.mp3', STARTER);
+  await putFile(p, B + '/Keep/Other.mp3', TONE, 3072);
+  await putFile(p, B + '/Keep/notes.txt', TONE.slice(0, 8));
+  await putFile(p, B + '/37 Player Libraries/Lib/37 Player library.json', btoa('{"id":"x","name":"Lib"}'));
+  await putFile(p, B + '/37 Player Libraries/Lib/music/Z.mp3', STARTER, 999);
+  const review = await importReview(p, B, 'Move into the library');
+  ok(/With Move, each recording goes to the Trash once it's copied into the library, and so do files identical to ones the library has already \(1\), and any folders left empty\./.test(review), 'the review says what Move will take to the Trash: ' + (review.match(/With Move[^\n]*/) || [''])[0]);
+  ok(!/Z\.mp3/.test(review) && /3 audio files found/.test(review), 'a library\'s own folder inside isn\'t looked in: ' + review.slice(0, 120));
+  const sum = await waitModal(p, /library's own now/, 40000);
+  const one = sum.replace(/\s+/g, ' ');
+  ok(/2 recordings from Users\/Me\/Music\/Big are the library's own now\./.test(one) && /Files gone to the Trash: 3\. Folders: 2\./.test(one) && /Of those, identical to tracks the library already had: 1\./.test(one) && /comes back once the Trash is emptied/.test(one), 'no question after, a summary: ' + one.slice(0, 300));
+  ok(await p.evaluate(()=> document.querySelectorAll('.modal button').length) === 1 && /Import finished/.test(one), 'one dialog at the end: the import\'s own summary, with only OK');
+  await clickText(p, '.modal button', '^OK$'); await sleep(500);
+  ok(await p.evaluate(()=> window.__dbg.getRoot().library.length) === 3, 'the library has the two new tracks, not the identical one again');
+  const tr = await trashed();
+  ok(['/New/Starter.mp3', '/Keep/Other.mp3', '/Dup/Tone copy.mp3', '/Dup', '/New'].every(x=> tr.includes(B + x)) && tr.length === 5, 'to the Trash: the two originals, the identical copy, then the folders Dup and New left empty (' + tr.join(', ') + ')');
+  ok(!(await exists(p, B + '/Dup')) && !(await exists(p, B + '/New')) && await fileSize(p, B + '/Keep/notes.txt') > 0, 'Keep stays with the person\'s notes');
+  ok(await fileSize(p, B + '/37 Player Libraries/Lib/music/Z.mp3') > 0 && await fileSize(p, B + '/37 Player Libraries/Lib/37 Player library.json') > 0, 'the library\'s folder inside is untouched');
+  ok(await p.evaluate(async()=> (await window.__disk.libStore().placeRefs()).size === 0), 'nothing points into the folder');
+
+  // A drive with no Trash: the original stays, and the summary says so.
+  await p.evaluate(()=>{ window.__fakeNoTrash = ['Volumes/NAS']; });
+  await putFile(p, 'Volumes/NAS/Talks/Talk.mp3', STARTER, 4444);
+  await importReview(p, 'Volumes/NAS/Talks', 'Move into the library');
+  const sum2 = (await waitModal(p, /library's own now/, 40000)).replace(/\s+/g, ' ');
+  ok(/One recording from Volumes\/NAS\/Talks is the library's own now\./.test(sum2) && /Left where they were, since that drive has no Trash: 1\./.test(sum2) && !/Files gone/.test(sum2), 'no Trash there: left where it was, and said: ' + sum2.slice(0, 260));
+  await clickText(p, '.modal button', '^OK$'); await sleep(500);
+  ok(await fileSize(p, 'Volumes/NAS/Talks/Talk.mp3') > 0, 'the file is still there');
+  const own = await p.evaluate(async()=>{ const tr = window.__dbg.getRoot().library.find(t=> /Talk/.test(t.filename)); const rec = tr && await window.__disk.idbGet('audio', tr.id); return !!(rec && rec.blob && !rec.blob.inPlace && rec.blob.size); });
+  ok(own, 'and the track is the library\'s own');
+
+  // Everything moved and nothing else there: the folder itself goes.
+  const W = 'Users/Me/Music/Whole';
+  await putFile(p, W + '/A/B/01.mp3', TONE, 5555);
+  await putFile(p, W + '/A/.DS_Store', TONE.slice(0, 8));
+  await importReview(p, W, 'Move into the library');
+  const sum3 = (await waitModal(p, /library's own now/, 40000)).replace(/\s+/g, ' ');
+  ok(/Files gone to the Trash: 1\. Folders: 1\./.test(sum3) && (await trashed()).includes(W) && !(await exists(p, W)), 'a folder left with nothing of the person\'s: the folder itself to the Trash (' + sum3.slice(0, 200) + ')');
+  ok(!alerts.length, 'no alert (' + alerts.join(' / ') + ')');
+  console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
+})();

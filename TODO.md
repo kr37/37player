@@ -47,7 +47,10 @@ when it finishes, and brings the rest up to date.
   emptied; a folder used in place that's gone, in a shared library, asked
   once whether to fetch its tracks; Copy to another library leaves out
   tracks with no audio here, with a Stop, taken out, or their playlists
-  left out), 16 Dec; for kr37 to try (below).
+  left out), 16 Dec; and 2.10.000 with shell 2.10.0 on `desktop` (Move
+  takes originals, files the library has already and emptied folders to
+  the Trash, decided up front), 17 Dec; for kr37 to try (below). The m
+  build after the merge carries shell 2.10.0.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -92,6 +95,8 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing, assessed together:** the Wi-Fi share, sharing a playlist folder by link (read-only), and the other sharing ideas in the notes, for overlap. kr37, 14 Dec. [list 14 Dec]
 
+(Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
+
 
 ## For kr37: to do, to try, to decide
 
@@ -105,7 +110,13 @@ Agreed work. kr37 orders and numbers these.
   once to fetch them (Settings → Library offers it after). Copy to another
   library from a Drive library with tracks still on their way: asked
   first; A Stop for each puts "Not copied: …" in their place.
-  [2.9 · 2.9.078 to 2.9.081]
+  [2.9 · 2.9.078 to 2.9.081] With the new d build (shell 2.10.0): Move
+  into the library a folder holding copies of tracks the library has and
+  a file of yours: the review says what goes to the Trash; afterwards the
+  import's summary says what went, and the Trash (Recycle Bin) has the
+  originals, the copies and the emptied folders, your file still in
+  place. On Windows, a USB stick: the files should stay, said in the
+  summary. [2.10 · 2.10.000]
 
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
@@ -390,6 +401,9 @@ section above, or deletes it.
     - …
 
 ### Next #8, 5, 6, 7 (16 Dec 2026)
+- tests/desktop.js fails "a page the shell put aside: it says so" (no
+  toast) with dev's page as it was on 17 Dec too: not from this work; to
+  look at.
 - From the Inbox (kr37): "What message could I give to pCloud developers
   asking them to fix their service so that we could use it?" Not drafted
   yet: what pCloud would have to change is in [1.x · 1 Nov, "pCloud"]

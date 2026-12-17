@@ -48,7 +48,7 @@ The desktop app keeps every library in a folder of its own on the computer, wher
 
 - **Use in place:** they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.
 - **Copy into the library:** the library keeps its own copies; the originals stay as they are.
-- **Move into the library:** as Copy, then each original is deleted once its copy is checked. If that leaves the folder empty, 37 Player offers to remove it; if something of yours is still in it, it offers to remove just the folders inside it that the move left empty, never one with anything of yours in it.
+- **Move into the library:** as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.
 
 Files dropped on 37 Player or picked one by one are always copied. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say "on a drive that isn't connected" and come back when it is.
 

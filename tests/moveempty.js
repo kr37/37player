@@ -53,7 +53,7 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); if(process.env.LOGC) p.on('console', m=> console.log('CONSOLE:', m.text().slice(0, 200)));
   const alerts = []; p.on('dialog', async d=>{ alerts.push(d.message()); console.log('ALERT:', d.message()); await d.accept(); });
-  await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; (0, eval)(shell); }, SHELL);
+  await p.evaluateOnNewDocument((shell)=>{ window.__noAutoConverter = true; window.__fakeShellTrashFiles = false; (0, eval)(shell); }, SHELL);
   await p.goto(APP, {waitUntil: 'networkidle0'}); await sleep(700);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await closeModals(p);

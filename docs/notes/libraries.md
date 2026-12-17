@@ -379,25 +379,38 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   `convertAfterImport`, held for it), so the converter reads the
   library's own files, never the folder (2.9.076): each
   reference made the library's own file (the shell copies it into
-  `music/`), read back at its size, and with Move the original deleted
-  (`fs_remove`). One that fails stays in place; the folder is forgotten
+  `music/`), read back at its size, and with Move the original taken away
+  (below). One that fails stays in place; the folder is forgotten
   only when none is left. A conversion reading one of the folder's files
   is waited for before the folder is forgotten (`convertReadingId`, held
   until its result and kept original are stored; `converterFree` on the
   notice board), and before Move deletes that file; an original kept meanwhile, itself a
   reference into the folder, is copied too, before the folder is
-  forgotten (2.9.075). A Move that leaves the folder with nothing but
-  empty folders and the system's leftovers offers to remove it
-  (`fs_remove_if_empty`). Otherwise (something of the person's still in
-  it, or a recording that didn't move) it offers to remove the folders
-  inside it that it emptied (`offerRemoveEmptiedFolders`, 2.9.079): only
-  folders that held a recording it moved, and those above them, each
-  holding nothing but the system's leftovers and folders found empty
-  (`placeEmptiedFolders`, `placeLeftover`); an empty folder of the
-  person's keeps its parent. Removed deepest first, leftovers one by one,
-  then the folder, never a whole-tree delete, so one that gained anything
-  meanwhile stays. Read through `fs_list` and removed with `fs_remove`, so
-  no new shell command was needed.
+  forgotten (2.9.075).
+- **Move takes it all to the Trash** (2.10.000 with shell 2.10.0, kr37 17
+  Dec 2026: "maybe everything should be Move to trash"; "if the user is
+  choosing Move, then part of their intention is to clean up their own
+  hard drive"; decided up front, `desktopCanTrashFiles`): each original
+  once its copy is checked; the files the import found identical to one
+  the library has (the review's "already in your library": the same size,
+  then every byte, `sameFileBytes`), kept as `pendingPlaceImport.dupes` and
+  taken only where the library's copy is its own (not a reference into a
+  folder, `placeOfTrack`) and still that size (`placeTrashDupes`); then the
+  folders that leaves empty (`placeTrashEmptied`): the folder itself when
+  nothing of the person's is left, else each topmost emptied folder
+  (`placeEmptiedFolders`, `placeLeftover`: folders that held a file taken,
+  and those above them, holding only the system's leftovers and folders
+  found empty; an empty folder of the person's keeps its parent). All
+  through the shell's `fs_trash`, which takes a folder only when it holds
+  nothing more (`only_empty`) and never deletes: where there's no Trash (a
+  network drive, many USB sticks on Windows) the file stays and is counted.
+  The review says it before ("With Move, …", `reviewMoveTrash`); nothing is
+  asked after; what went, how much space until the Trash is emptied, and
+  what stayed join the import's summary (`placeTrashReport`, `importDoneAdd`).
+  A library's own folder inside the folder chosen isn't looked in
+  (`placeListFiles`). **An older shell** (no `trash_files`) deletes the
+  originals and asks about the folders, as 2.9.079 did
+  (`fs_remove_if_empty`, `offerRemoveEmptiedFolders`).
 - **A folder used in place that can't be reached, in a shared library**
   (2.9.080): its tracks' recordings are in the shared library too. At the
   start, once `tidyPlaces` has found it unreachable, 37 Player asks once
@@ -704,8 +717,9 @@ IndexedDB themselves.
 - The desktop app's libraries: desktoplibs (the question, found again,
   the wipe test, copies, the first library forgotten), denied, libtrash,
   copied, relink.
-- Use in place: inplace, stuckpause, moveempty (the folders a Move
-  emptied), placefetch (a folder gone, in a shared library).
+- Use in place: inplace, stuckpause, movetrash (Move to the Trash),
+  moveempty (an older shell's questions), placefetch (a folder gone, in a
+  shared library).
 - A full device and empty storage: full, fullowned, quota, notloaded,
   interrupted, dlcrash.
 - The shell's own: files.rs's `cargo test` (`of_two_copies_the_one_that_can_be_saved_in`,

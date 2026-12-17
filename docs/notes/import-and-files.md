@@ -38,7 +38,10 @@ A change here can reach these; read the other file's part first.
   file in the converter's queue or being sent isn't moved (`canMove`,
   `trackFileReaders`); kept originals live under `originals/` in a folder
   library; Copy to another library converts what a shared library can't
-  hold (`applyIncomingCopies` → `convertAfterImport`).
+  hold (`applyIncomingCopies` → `convertAfterImport`). With Move, the
+  review says what goes to the Trash, and the files it finds already in
+  the library (`dedupe-skip`) go too (`pendingPlaceImport.dupes`, 2.10.000),
+  so that test must stay byte for byte: never a guess from names or sizes.
 - **The desktop app** (desktop-app.md): big files are `DiskBlob`s read
   where they lie; the converter reads them through the shell's address
   (`lazyInput`); tag writes copy the sound on disk (`fs_append_range`);

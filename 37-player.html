@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.081">
+<meta name="app-version" content="2.10.000">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4198,6 +4198,10 @@ async function placeListFiles(rootId, topName, onlyAudio){
   const walk = async (dir, rel)=>{
     let list;
     try{ list = await desktopInvoke("fs_list", {root: rootId, path: rel}); }catch(err){ return; }
+    // A library's own folder inside the one chosen (~/Music holding "37 Player
+    // Libraries", say) isn't a folder of recordings: its files are a library's,
+    // and Move would take away the very ones the library has (2.10.000).
+    if(rel && list.some(e=> e.kind !== "directory" && e.name === "37 Player library.json")) return;
     for(const e of list){
       if(e.name.startsWith(".")) continue;
       const at = rel ? rel + "/" + e.name : e.name;
@@ -4283,13 +4287,16 @@ async function finishPlaceImport(){
 }
 async function finishPlaceImportSteps(p){
   const used = [...(await libStore.placeRefs()).values()].some(r=> r.root === p.root);
+  // Moved, files the library has already go to the Trash even when nothing
+  // else came in (2.10.000).
+  if(!used && p.mode === "move" && p.dupes && p.dupes.length && desktopCanTrashFiles()){ await placeIntoLibrary(p.root, true, p.dupes); return; }
   if(!used){ if(!p.adding) await forgetPlaceRoot(p.root); return; }
   const list = await placeFolders();
   let f = list.find(x=> x.root === p.root);
   if(!f){ f = {root: p.root, label: p.label, added: Date.now()}; list.push(f); }
   await placeRemember(f);
   await savePlaceFolders(list);
-  if(p.mode === "copy" || p.mode === "move") await placeIntoLibrary(p.root, p.mode === "move");
+  if(p.mode === "copy" || p.mode === "move") await placeIntoLibrary(p.root, p.mode === "move", p.dupes);
 }
 // Which files of a folder used in place the library took, and the track each
 // became (f.seen: {path: track id}): a track converted (a .wma, say) is the
@@ -4310,11 +4317,27 @@ async function placeKnownPaths(f){
 }
 // A folder used in place becomes the library's own: each recording copied
 // into the library's folder (by the shell, file to file), checked, and with
-// move, deleted where it was. One that fails stays in place (try again).
-async function placeIntoLibrary(rootId, move){
+// move, taken away where it was. One that fails stays in place (try again).
+// Moved with a shell that can (`desktopCanTrashFiles`, shell 2.10.0;
+// kr37, 17 Dec 2026: "maybe everything should be Move to trash"), what
+// Move takes away goes to the Trash, never deleted outright: each original
+// once its copy is checked, the files the import found identical to one the
+// library has (`dupes`, from commitFolderImportSteps: kr37, "if the user is
+// choosing Move, then part of their intention is to clean up their own hard
+// drive"), and the folders that leaves empty (`placeTrashEmptied`). Chosen
+// up front (kr37: "I'm leaning toward having them make that decision up
+// front"): the review says so before (`reviewMoveTrash`), nothing is asked
+// after, and a summary says what went (`placeTrashReport`). A file where
+// there's no Trash (a network drive, many USB sticks on Windows) stays where
+// it is, and the summary says so. An older shell deletes the originals and
+// asks about the folders, as before.
+function desktopCanTrashFiles(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.trash_files); }
+async function placeIntoLibrary(rootId, move, dupes){
   const refs = [...(await libStore.placeRefs()).entries()].filter(([, r])=> r.root === rootId);
   let done = 0, failed = 0;
-  const movedPaths = []; // with move, each original deleted, for the folders it leaves empty
+  const movedPaths = []; // with move, each original taken away, for the folders it leaves empty
+  const trashing = move && desktopCanTrashFiles();
+  const gone = {originals: 0, dupes: 0, folders: 0, bytes: 0, kept: 0};
   // Copied, the folder is forgotten only once no conversion reads one of its
   // files where it lies (kr37's iPad, 16 Dec 2026: a WMA's conversion
   // failed with "reading the file: HTTP 404", the folder forgotten under
@@ -4341,20 +4364,35 @@ async function placeIntoLibrary(rootId, move){
       const back = await idbGet("audio", key);
       if(!back || !back.blob || back.blob.inPlace || back.blob.size !== rec.blob.size) throw new Error("the copy didn't arrive whole");
       if(objectUrlCache[key]){ try{ URL.revokeObjectURL(objectUrlCache[key]); }catch(err){} delete objectUrlCache[key]; }
+      if(trashing){
+        // Copied and checked: the track is the library's own now, whatever
+        // becomes of the original.
+        done++;
+        try{
+          if(await desktopInvokeMoving("fs_trash", {root: rootId, path: r.at})){ gone.originals++; gone.bytes += rec.blob.size || 0; }
+          movedPaths.push(r.at);
+        }catch(err){ gone.kept++; console.warn("Into the library: the original stays", r.at, err); }
+        continue;
+      }
       if(move && !(await desktopInvokeMoving("fs_remove", {root: rootId, path: r.at}))) throw new Error("the original wasn't there to delete");
       if(move) movedPaths.push(r.at);
       done++;
     }catch(err){ failed++; console.warn("Into the library:", key, err); }
   }
   clearActiveOperation("placeCopy");
-  // Moved, the folder may be left with nothing in it: offer to remove it
-  // (kr37, 7 Nov 2026). Otherwise (something of the person's still in it, or
-  // a recording that failed to move), offer to remove the folders inside it
-  // that the move left empty (2.9.079; kr37, 15 Nov 2026).
-  if(move){
+  const label = ((await placeFolders()).find(x=> x.root === rootId) || {}).label || "";
+  if(trashing){
+    await placeTrashDupes(rootId, dupes || [], gone, movedPaths);
+    await placeTrashEmptied(rootId, movedPaths, gone, !failed && !gone.kept);
+    bgLog("move into the library: " + done + " moved, " + failed + " failed; to the Trash " + gone.originals + " originals, " + gone.dupes + " identical to the library's, " + gone.folders + " folders (" + fmtBytes(gone.bytes) + "); " + gone.kept + " left where they were (no Trash there, or refused)");
+  }
+  // Moved by an older shell, the folder may be left with nothing in it: offer
+  // to remove it (kr37, 7 Nov 2026). Otherwise (something of the person's
+  // still in it, or a recording that failed to move), offer to remove the
+  // folders inside it that the move left empty (2.9.079; kr37, 15 Nov 2026).
+  else if(move){
     let empty = false;
     if(!failed) try{ empty = await desktopInvoke("fs_remove_if_empty", {id: rootId, dry: true}); }catch(err){}
-    const label = ((await placeFolders()).find(x=> x.root === rootId) || {}).label || "";
     if(empty){
       const c = await askChoice(t("placeEmptyTitle"), `<p>${escapeHtmlText(t("placeEmptyBody", {path: label}))}</p>`,
         [{label: t("placeEmptyRemoveBtn"), value: "remove", kind: "primary"}, {label: t("placeEmptyKeepBtn"), value: null}]);
@@ -4363,8 +4401,66 @@ async function placeIntoLibrary(rootId, move){
   }
   if(!failed) await forgetPlaceRoot(rootId);
   syncPlaylistFiles().catch(()=>{});
-  if(failed) alert(t("placeCopySome", {done, failed}));
+  if(trashing) placeTrashReport(label, done, failed, gone);
+  else if(failed) alert(t("placeCopySome", {done, failed}));
   else showToast(t(move ? "placeMoveDone" : "placeCopyDone", {n: done}));
+}
+// The import's files identical to one the library has, to the Trash: only
+// where the library's own copy is its own (not a reference into a folder,
+// this one or another) and still the size it was found to be.
+async function placeTrashDupes(rootId, dupes, gone, movedPaths){
+  for(const d of dupes){
+    const tr = findLibraryTrack(d.id);
+    if(!tr || placeOfTrack(d.id)) continue;
+    let size = null;
+    try{ size = await storedAudioSize(d.id); }catch(err){}
+    if(size !== d.size) continue;
+    try{
+      if(await desktopInvokeMoving("fs_trash", {root: rootId, path: d.at})){ gone.dupes++; gone.bytes += d.size || 0; }
+      movedPaths.push(d.at);
+    }catch(err){ gone.kept++; console.warn("Into the library: an identical file stays", d.at, err); }
+  }
+}
+// The folders that leaves empty, to the Trash: the folder itself when nothing
+// of the person's is left in it (tried only when every file went), else
+// each topmost emptied folder inside it (`placeEmptiedFolders`); the shell
+// refuses any that holds more than the system's leftovers.
+async function placeTrashEmptied(rootId, movedPaths, gone, all){
+  if(all){ try{ if(await desktopInvokeMoving("fs_trash", {root: rootId, path: ""})){ gone.folders++; return; } }catch(err){} }
+  let dirs = [];
+  try{ dirs = await placeEmptiedFolders(rootId, movedPaths); }catch(err){ return; }
+  const tops = dirs.filter(d=> !dirs.some(o=> o !== d && d.startsWith(o + "/")));
+  for(const d of tops){
+    try{ if(await desktopInvokeMoving("fs_trash", {root: rootId, path: d})) gone.folders++; }
+    catch(err){ console.warn("Into the library: an emptied folder stays", d, err); }
+  }
+}
+// Lines for an import's summary that come after it was made: added to it when
+// it's open, kept for it while it waits its turn (importDoneWaiting), and
+// otherwise false (the caller shows its own).
+let importDoneWaiting = false, importDoneExtra = [];
+function importDoneAdd(lines){
+  importDoneExtra.push(...lines);
+  const el = document.getElementById("importDoneMore");
+  if(el && el.offsetParent !== null){ el.insertAdjacentHTML("beforeend", importDoneExtra.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")); importDoneExtra = []; return true; }
+  if(importDoneWaiting) return true;
+  importDoneExtra = [];
+  return false;
+}
+// What a Move did, said once it's done (no question: it was decided up front),
+// in the import's own summary when it can be.
+function placeTrashReport(label, done, failed, gone){
+  const lines = [t(done === 1 ? "placeTrashMovedOne" : "placeTrashMoved", {n: done, path: label})];
+  const files = gone.originals + gone.dupes;
+  if(files || gone.folders){
+    lines.push(trashWord("placeTrashWent", {files, folders: gone.folders, size: fmtBytes(gone.bytes)}));
+    if(gone.dupes) lines.push(t("placeTrashDupes", {n: gone.dupes}));
+    lines.push(trashWord("placeTrashSpace"));
+  }
+  if(gone.kept) lines.push(trashWord("placeTrashKept", {n: gone.kept}));
+  if(failed) lines.push(t("placeTrashFailed", {n: failed}));
+  if(importDoneAdd(lines)) return;
+  showWhenFree(t("placeTrashTitle"), ()=> openModal(`<h3>${escapeHtmlText(t("placeTrashTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}<div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`));
 }
 // A folder used in place that can't be reached, in a shared library
 // (2.9.080, TODO Next #5; agreed with kr37 11 Nov 2026,
@@ -4687,7 +4783,7 @@ function desktopChangedRoots(cmd, args, options){
   if(cmd === "fs_rename") return [a.root, a.toRoot || a.root];
   if(cmd === "fs_copy" || cmd === "fs_append_range") return [a.toRoot || a.root]; // where the bytes land; the source is only read
   if(cmd === "fs_remove_if_empty") return a.dry ? [] : [a.id];
-  if(cmd === "fs_tidy_leftovers") return [a.root];
+  if(cmd === "fs_tidy_leftovers" || cmd === "fs_trash") return [a.root];
   return null; // not a command that changes files
 }
 function desktopInvoke(cmd, args, options){
@@ -5566,6 +5662,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Remove it",
     "placeEmptiedKeepOne": "Keep it",
     "placeEmptiedSome": "Empty folders removed: {removed}. Kept: {kept}, since something was in them or they couldn't be removed.",
+    "reviewMoveTrash": "With Move, each recording goes to the Trash once it's copied into the library, and so do files identical to ones the library has already ({n}), and any folders left empty.",
+    "reviewMoveTrashWin": "With Move, each recording goes to the Recycle Bin once it's copied into the library, and so do files identical to ones the library has already ({n}), and any folders left empty.",
+    "reviewMoveTrashNone": "With Move, each recording goes to the Trash once it's copied into the library, and so do any folders left empty.",
+    "reviewMoveTrashNoneWin": "With Move, each recording goes to the Recycle Bin once it's copied into the library, and so do any folders left empty.",
+    "placeTrashTitle": "Moved into the library",
+    "placeTrashMoved": "{n} recordings from {path} are the library's own now.",
+    "placeTrashMovedOne": "One recording from {path} is the library's own now.",
+    "placeTrashWent": "Files gone to the Trash: {files}. Folders: {folders}. In all, {size}.",
+    "placeTrashWentWin": "Files gone to the Recycle Bin: {files}. Folders: {folders}. In all, {size}.",
+    "placeTrashDupes": "Of those, identical to tracks the library already had: {n}.",
+    "placeTrashSpace": "That space comes back once the Trash is emptied.",
+    "placeTrashSpaceWin": "That space comes back once the Recycle Bin is emptied.",
+    "placeTrashKept": "Left where they were, since that drive has no Trash: {n}. The library has its own copies, so they can be deleted by hand.",
+    "placeTrashKeptWin": "Left where they were, since that drive has no Recycle Bin: {n}. The library has its own copies, so they can be deleted by hand.",
+    "placeTrashFailed": "Not moved: {n}. They're still used where they are; Settings → Library → Move into the library tries them again.",
     "placeEmptyRemoveBtn": "Remove it",
     "placeEmptyKeepBtn": "Keep it",
     "placeDeleteNote": "Recordings used in place stay in their folder: the library only forgets them.",
@@ -7928,6 +8039,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Quitarla",
     "placeEmptiedKeepOne": "Conservarla",
     "placeEmptiedSome": "Carpetas vacías quitadas: {removed}. Conservadas: {kept}, porque tenían algo dentro o no se pudieron quitar.",
+    "reviewMoveTrash": "Con Mover, cada grabación va a la Papelera una vez copiada en la biblioteca, y también las {n} idénticas a otras que la biblioteca ya tiene, y las carpetas que queden vacías.",
+    "reviewMoveTrashWin": "Con Mover, cada grabación va a la Papelera de reciclaje una vez copiada en la biblioteca, y también las {n} idénticas a otras que la biblioteca ya tiene, y las carpetas que queden vacías.",
+    "reviewMoveTrashNone": "Con Mover, cada grabación va a la Papelera una vez copiada en la biblioteca, y también las carpetas que queden vacías.",
+    "reviewMoveTrashNoneWin": "Con Mover, cada grabación va a la Papelera de reciclaje una vez copiada en la biblioteca, y también las carpetas que queden vacías.",
+    "placeTrashTitle": "Movido a la biblioteca",
+    "placeTrashMoved": "{n} grabaciones de {path} son ahora de la biblioteca.",
+    "placeTrashMovedOne": "Una grabación de {path} es ahora de la biblioteca.",
+    "placeTrashWent": "Archivos enviados a la Papelera: {files}. Carpetas: {folders}. En total, {size}.",
+    "placeTrashWentWin": "Archivos enviados a la Papelera de reciclaje: {files}. Carpetas: {folders}. En total, {size}.",
+    "placeTrashDupes": "De ellos, idénticos a pistas que la biblioteca ya tenía: {n}.",
+    "placeTrashSpace": "Ese espacio vuelve cuando se vacíe la Papelera.",
+    "placeTrashSpaceWin": "Ese espacio vuelve cuando se vacíe la Papelera de reciclaje.",
+    "placeTrashKept": "Dejados donde estaban, porque esa unidad no tiene Papelera: {n}. La biblioteca tiene sus propias copias, así que pueden borrarse a mano.",
+    "placeTrashKeptWin": "Dejados donde estaban, porque esa unidad no tiene Papelera de reciclaje: {n}. La biblioteca tiene sus propias copias, así que pueden borrarse a mano.",
+    "placeTrashFailed": "Sin mover: {n}. Se siguen usando donde están; Ajustes → Biblioteca → Mover a la biblioteca lo intenta de nuevo.",
     "placeEmptyRemoveBtn": "Quitarla",
     "placeEmptyKeepBtn": "Dejarla",
     "placeDeleteNote": "Las grabaciones usadas en su sitio se quedan en su carpeta: la biblioteca solo las olvida.",
@@ -10274,6 +10400,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Le supprimer",
     "placeEmptiedKeepOne": "Le garder",
     "placeEmptiedSome": "Dossiers vides supprimés : {removed}. Gardés : {kept}, car ils contenaient quelque chose ou n'ont pas pu être supprimés.",
+    "reviewMoveTrash": "Avec Déplacer, chaque enregistrement va dans la Corbeille une fois copié dans la bibliothèque, ainsi que les {n} identiques à ceux que la bibliothèque a déjà, et les dossiers laissés vides.",
+    "reviewMoveTrashWin": "Avec Déplacer, chaque enregistrement va dans la Corbeille une fois copié dans la bibliothèque, ainsi que les {n} identiques à ceux que la bibliothèque a déjà, et les dossiers laissés vides.",
+    "reviewMoveTrashNone": "Avec Déplacer, chaque enregistrement va dans la Corbeille une fois copié dans la bibliothèque, ainsi que les dossiers laissés vides.",
+    "reviewMoveTrashNoneWin": "Avec Déplacer, chaque enregistrement va dans la Corbeille une fois copié dans la bibliothèque, ainsi que les dossiers laissés vides.",
+    "placeTrashTitle": "Déplacé dans la bibliothèque",
+    "placeTrashMoved": "{n} enregistrements de {path} appartiennent maintenant à la bibliothèque.",
+    "placeTrashMovedOne": "Un enregistrement de {path} appartient maintenant à la bibliothèque.",
+    "placeTrashWent": "Fichiers mis dans la Corbeille : {files}. Dossiers : {folders}. En tout, {size}.",
+    "placeTrashWentWin": "Fichiers mis dans la Corbeille : {files}. Dossiers : {folders}. En tout, {size}.",
+    "placeTrashDupes": "Parmi eux, identiques à des pistes que la bibliothèque avait déjà : {n}.",
+    "placeTrashSpace": "Cet espace revient une fois la Corbeille vidée.",
+    "placeTrashSpaceWin": "Cet espace revient une fois la Corbeille vidée.",
+    "placeTrashKept": "Laissés en place, car ce disque n'a pas de Corbeille : {n}. La bibliothèque en a ses propres copies : ils peuvent être supprimés à la main.",
+    "placeTrashKeptWin": "Laissés en place, car ce disque n'a pas de Corbeille : {n}. La bibliothèque en a ses propres copies : ils peuvent être supprimés à la main.",
+    "placeTrashFailed": "Non déplacés : {n}. Ils restent utilisés là où ils sont ; Réglages → Bibliothèque → Déplacer dans la bibliothèque réessaie.",
     "placeEmptyRemoveBtn": "Le supprimer",
     "placeEmptyKeepBtn": "Le garder",
     "placeDeleteNote": "Les enregistrements utilisés sur place restent dans leur dossier : la bibliothèque les oublie seulement.",
@@ -12620,6 +12761,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Removê-la",
     "placeEmptiedKeepOne": "Mantê-la",
     "placeEmptiedSome": "Pastas vazias removidas: {removed}. Mantidas: {kept}, porque tinham algo dentro ou não puderam ser removidas.",
+    "reviewMoveTrash": "Com Mover, cada gravação vai para o Lixo depois de copiada para a biblioteca, assim como as {n} idênticas a outras que a biblioteca já tem, e as pastas que ficarem vazias.",
+    "reviewMoveTrashWin": "Com Mover, cada gravação vai para a Lixeira depois de copiada para a biblioteca, assim como as {n} idênticas a outras que a biblioteca já tem, e as pastas que ficarem vazias.",
+    "reviewMoveTrashNone": "Com Mover, cada gravação vai para o Lixo depois de copiada para a biblioteca, assim como as pastas que ficarem vazias.",
+    "reviewMoveTrashNoneWin": "Com Mover, cada gravação vai para a Lixeira depois de copiada para a biblioteca, assim como as pastas que ficarem vazias.",
+    "placeTrashTitle": "Movido para a biblioteca",
+    "placeTrashMoved": "{n} gravações de {path} agora são da biblioteca.",
+    "placeTrashMovedOne": "Uma gravação de {path} agora é da biblioteca.",
+    "placeTrashWent": "Arquivos enviados para o Lixo: {files}. Pastas: {folders}. No total, {size}.",
+    "placeTrashWentWin": "Arquivos enviados para a Lixeira: {files}. Pastas: {folders}. No total, {size}.",
+    "placeTrashDupes": "Desses, idênticos a faixas que a biblioteca já tinha: {n}.",
+    "placeTrashSpace": "Esse espaço volta ao esvaziar o Lixo.",
+    "placeTrashSpaceWin": "Esse espaço volta ao esvaziar a Lixeira.",
+    "placeTrashKept": "Deixados onde estavam, porque essa unidade não tem Lixo: {n}. A biblioteca tem suas próprias cópias, então podem ser apagados à mão.",
+    "placeTrashKeptWin": "Deixados onde estavam, porque essa unidade não tem Lixeira: {n}. A biblioteca tem suas próprias cópias, então podem ser apagados à mão.",
+    "placeTrashFailed": "Não movidos: {n}. Continuam usados onde estão; Configurações → Biblioteca → Mover para a biblioteca tenta de novo.",
     "placeEmptyRemoveBtn": "Removê-la",
     "placeEmptyKeepBtn": "Mantê-la",
     "placeDeleteNote": "As gravações usadas no lugar ficam na sua pasta: a biblioteca apenas as esquece.",
@@ -14966,6 +15122,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Entfernen",
     "placeEmptiedKeepOne": "Behalten",
     "placeEmptiedSome": "Leere Ordner entfernt: {removed}. Behalten: {kept}, weil etwas darin war oder sie sich nicht entfernen ließen.",
+    "reviewMoveTrash": "Mit Verschieben kommt jede Aufnahme in den Papierkorb, sobald sie in die Bibliothek kopiert ist, ebenso die {n}, die mit Titeln der Bibliothek identisch sind, und leer gewordene Ordner.",
+    "reviewMoveTrashWin": "Mit Verschieben kommt jede Aufnahme in den Papierkorb, sobald sie in die Bibliothek kopiert ist, ebenso die {n}, die mit Titeln der Bibliothek identisch sind, und leer gewordene Ordner.",
+    "reviewMoveTrashNone": "Mit Verschieben kommt jede Aufnahme in den Papierkorb, sobald sie in die Bibliothek kopiert ist, ebenso leer gewordene Ordner.",
+    "reviewMoveTrashNoneWin": "Mit Verschieben kommt jede Aufnahme in den Papierkorb, sobald sie in die Bibliothek kopiert ist, ebenso leer gewordene Ordner.",
+    "placeTrashTitle": "In die Bibliothek verschoben",
+    "placeTrashMoved": "{n} Aufnahmen aus {path} gehören jetzt der Bibliothek.",
+    "placeTrashMovedOne": "Eine Aufnahme aus {path} gehört jetzt der Bibliothek.",
+    "placeTrashWent": "In den Papierkorb gelegte Dateien: {files}. Ordner: {folders}. Insgesamt {size}.",
+    "placeTrashWentWin": "In den Papierkorb gelegte Dateien: {files}. Ordner: {folders}. Insgesamt {size}.",
+    "placeTrashDupes": "Davon identisch mit Titeln, die die Bibliothek schon hatte: {n}.",
+    "placeTrashSpace": "Der Platz wird frei, sobald der Papierkorb geleert ist.",
+    "placeTrashSpaceWin": "Der Platz wird frei, sobald der Papierkorb geleert ist.",
+    "placeTrashKept": "Dort gelassen, weil dieses Laufwerk keinen Papierkorb hat: {n}. Die Bibliothek hat eigene Kopien, sie können also von Hand gelöscht werden.",
+    "placeTrashKeptWin": "Dort gelassen, weil dieses Laufwerk keinen Papierkorb hat: {n}. Die Bibliothek hat eigene Kopien, sie können also von Hand gelöscht werden.",
+    "placeTrashFailed": "Nicht verschoben: {n}. Sie werden weiter dort verwendet; Einstellungen → Bibliothek → In die Bibliothek verschieben versucht es erneut.",
     "placeEmptyRemoveBtn": "Entfernen",
     "placeEmptyKeepBtn": "Behalten",
     "placeDeleteNote": "Am Ort verwendete Aufnahmen bleiben in ihrem Ordner: Die Bibliothek vergisst sie nur.",
@@ -17312,6 +17483,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "删除",
     "placeEmptiedKeepOne": "保留",
     "placeEmptiedSome": "已删除的空文件夹：{removed} 个。保留：{kept} 个，因为里面有东西或无法删除。",
+    "reviewMoveTrash": "选择“移入”时，每条录音复制进曲库后会被移到废纸篓，与曲库已有曲目完全相同的 {n} 个文件以及因此变空的文件夹也一样。",
+    "reviewMoveTrashWin": "选择“移入”时，每条录音复制进曲库后会被移到回收站，与曲库已有曲目完全相同的 {n} 个文件以及因此变空的文件夹也一样。",
+    "reviewMoveTrashNone": "选择“移入”时，每条录音复制进曲库后会被移到废纸篓，因此变空的文件夹也一样。",
+    "reviewMoveTrashNoneWin": "选择“移入”时，每条录音复制进曲库后会被移到回收站，因此变空的文件夹也一样。",
+    "placeTrashTitle": "已移入曲库",
+    "placeTrashMoved": "来自 {path} 的 {n} 条录音现在归曲库所有。",
+    "placeTrashMovedOne": "来自 {path} 的一条录音现在归曲库所有。",
+    "placeTrashWent": "移到废纸篓的文件：{files}。文件夹：{folders}。共 {size}。",
+    "placeTrashWentWin": "移到回收站的文件：{files}。文件夹：{folders}。共 {size}。",
+    "placeTrashDupes": "其中与曲库已有曲目完全相同的：{n}。",
+    "placeTrashSpace": "清空废纸篓后，这些空间才会释放。",
+    "placeTrashSpaceWin": "清空回收站后，这些空间才会释放。",
+    "placeTrashKept": "因那个磁盘没有废纸篓而留在原处的：{n}。曲库已有自己的副本，可以手动删除它们。",
+    "placeTrashKeptWin": "因那个磁盘没有回收站而留在原处的：{n}。曲库已有自己的副本，可以手动删除它们。",
+    "placeTrashFailed": "未能移入：{n}。它们仍在原处使用；设置 → 曲库 → 移入曲库 可以再试。",
     "placeEmptyRemoveBtn": "删除",
     "placeEmptyKeepBtn": "保留",
     "placeDeleteNote": "原地使用的录音留在它们的文件夹中：曲库只是忘记它们。",
@@ -19658,6 +19844,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Xoá",
     "placeEmptiedKeepOne": "Giữ lại",
     "placeEmptiedSome": "Đã xoá thư mục trống: {removed}. Giữ lại: {kept}, vì có gì đó bên trong hoặc không xoá được.",
+    "reviewMoveTrash": "Với Chuyển, mỗi bản ghi được đưa vào Thùng rác sau khi đã sao chép vào thư viện, cùng {n} bản giống hệt bài thư viện đã có, và các thư mục bị để trống.",
+    "reviewMoveTrashWin": "Với Chuyển, mỗi bản ghi được đưa vào Thùng rác sau khi đã sao chép vào thư viện, cùng {n} bản giống hệt bài thư viện đã có, và các thư mục bị để trống.",
+    "reviewMoveTrashNone": "Với Chuyển, mỗi bản ghi được đưa vào Thùng rác sau khi đã sao chép vào thư viện, cùng các thư mục bị để trống.",
+    "reviewMoveTrashNoneWin": "Với Chuyển, mỗi bản ghi được đưa vào Thùng rác sau khi đã sao chép vào thư viện, cùng các thư mục bị để trống.",
+    "placeTrashTitle": "Đã chuyển vào thư viện",
+    "placeTrashMoved": "{n} bản ghi từ {path} giờ thuộc về thư viện.",
+    "placeTrashMovedOne": "Một bản ghi từ {path} giờ thuộc về thư viện.",
+    "placeTrashWent": "Số tệp đã đưa vào Thùng rác: {files}. Thư mục: {folders}. Tổng cộng {size}.",
+    "placeTrashWentWin": "Số tệp đã đưa vào Thùng rác: {files}. Thư mục: {folders}. Tổng cộng {size}.",
+    "placeTrashDupes": "Trong đó, giống hệt bài thư viện đã có: {n}.",
+    "placeTrashSpace": "Dung lượng đó chỉ trở lại khi Thùng rác được dọn.",
+    "placeTrashSpaceWin": "Dung lượng đó chỉ trở lại khi Thùng rác được dọn.",
+    "placeTrashKept": "Để nguyên chỗ cũ vì ổ đó không có Thùng rác: {n}. Thư viện đã có bản riêng, nên có thể tự xoá chúng.",
+    "placeTrashKeptWin": "Để nguyên chỗ cũ vì ổ đó không có Thùng rác: {n}. Thư viện đã có bản riêng, nên có thể tự xoá chúng.",
+    "placeTrashFailed": "Chưa chuyển được: {n}. Chúng vẫn được dùng tại chỗ; Cài đặt → Thư viện → Chuyển vào thư viện sẽ thử lại.",
     "placeEmptyRemoveBtn": "Xoá",
     "placeEmptyKeepBtn": "Giữ lại",
     "placeDeleteNote": "Bản ghi dùng tại chỗ vẫn ở trong thư mục của chúng: thư viện chỉ quên chúng đi.",
@@ -22004,6 +22205,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Αφαίρεση",
     "placeEmptiedKeepOne": "Διατήρηση",
     "placeEmptiedSome": "Άδειοι φάκελοι που αφαιρέθηκαν: {removed}. Κρατήθηκαν: {kept}, επειδή είχαν κάτι μέσα ή δεν μπόρεσαν να αφαιρεθούν.",
+    "reviewMoveTrash": "Με τη Μετακίνηση, κάθε ηχογράφηση πηγαίνει στον Κάδο μόλις αντιγραφεί στη βιβλιοθήκη, όπως και οι {n} που είναι ίδιες με όσες έχει ήδη η βιβλιοθήκη, και όσοι φάκελοι αδειάσουν.",
+    "reviewMoveTrashWin": "Με τη Μετακίνηση, κάθε ηχογράφηση πηγαίνει στον Κάδο Ανακύκλωσης μόλις αντιγραφεί στη βιβλιοθήκη, όπως και οι {n} που είναι ίδιες με όσες έχει ήδη η βιβλιοθήκη, και όσοι φάκελοι αδειάσουν.",
+    "reviewMoveTrashNone": "Με τη Μετακίνηση, κάθε ηχογράφηση πηγαίνει στον Κάδο μόλις αντιγραφεί στη βιβλιοθήκη, όπως και όσοι φάκελοι αδειάσουν.",
+    "reviewMoveTrashNoneWin": "Με τη Μετακίνηση, κάθε ηχογράφηση πηγαίνει στον Κάδο Ανακύκλωσης μόλις αντιγραφεί στη βιβλιοθήκη, όπως και όσοι φάκελοι αδειάσουν.",
+    "placeTrashTitle": "Μετακινήθηκαν στη βιβλιοθήκη",
+    "placeTrashMoved": "{n} ηχογραφήσεις από το {path} ανήκουν τώρα στη βιβλιοθήκη.",
+    "placeTrashMovedOne": "Μία ηχογράφηση από το {path} ανήκει τώρα στη βιβλιοθήκη.",
+    "placeTrashWent": "Αρχεία στον Κάδο: {files}. Φάκελοι: {folders}. Συνολικά {size}.",
+    "placeTrashWentWin": "Αρχεία στον Κάδο Ανακύκλωσης: {files}. Φάκελοι: {folders}. Συνολικά {size}.",
+    "placeTrashDupes": "Από αυτά, ίδια με κομμάτια που είχε ήδη η βιβλιοθήκη: {n}.",
+    "placeTrashSpace": "Ο χώρος αυτός επιστρέφει μόλις αδειάσει ο Κάδος.",
+    "placeTrashSpaceWin": "Ο χώρος αυτός επιστρέφει μόλις αδειάσει ο Κάδος Ανακύκλωσης.",
+    "placeTrashKept": "Έμειναν στη θέση τους, επειδή εκείνος ο δίσκος δεν έχει Κάδο: {n}. Η βιβλιοθήκη έχει δικά της αντίγραφα, οπότε μπορούν να διαγραφούν με το χέρι.",
+    "placeTrashKeptWin": "Έμειναν στη θέση τους, επειδή εκείνος ο δίσκος δεν έχει Κάδο Ανακύκλωσης: {n}. Η βιβλιοθήκη έχει δικά της αντίγραφα, οπότε μπορούν να διαγραφούν με το χέρι.",
+    "placeTrashFailed": "Δεν μετακινήθηκαν: {n}. Χρησιμοποιούνται ακόμη εκεί που είναι· οι Ρυθμίσεις → Βιβλιοθήκη → Μετακίνηση στη βιβλιοθήκη ξαναδοκιμάζουν.",
     "placeEmptyRemoveBtn": "Αφαίρεση",
     "placeEmptyKeepBtn": "Διατήρηση",
     "placeDeleteNote": "Οι ηχογραφήσεις στη θέση τους μένουν στον φάκελό τους: η βιβλιοθήκη απλώς τις ξεχνά.",
@@ -24350,6 +24566,21 @@ const STRINGS = {
     "placeEmptiedRemoveOne": "Rimuoverla",
     "placeEmptiedKeepOne": "Tenerla",
     "placeEmptiedSome": "Cartelle vuote rimosse: {removed}. Tenute: {kept}, perché contenevano qualcosa o non è stato possibile rimuoverle.",
+    "reviewMoveTrash": "Con Sposta, ogni registrazione va nel Cestino appena copiata nella libreria, e così anche le {n} identiche a quelle che la libreria ha già, e le cartelle rimaste vuote.",
+    "reviewMoveTrashWin": "Con Sposta, ogni registrazione va nel Cestino appena copiata nella libreria, e così anche le {n} identiche a quelle che la libreria ha già, e le cartelle rimaste vuote.",
+    "reviewMoveTrashNone": "Con Sposta, ogni registrazione va nel Cestino appena copiata nella libreria, e così anche le cartelle rimaste vuote.",
+    "reviewMoveTrashNoneWin": "Con Sposta, ogni registrazione va nel Cestino appena copiata nella libreria, e così anche le cartelle rimaste vuote.",
+    "placeTrashTitle": "Spostato nella libreria",
+    "placeTrashMoved": "{n} registrazioni da {path} ora sono della libreria.",
+    "placeTrashMovedOne": "Una registrazione da {path} ora è della libreria.",
+    "placeTrashWent": "File messi nel Cestino: {files}. Cartelle: {folders}. In tutto, {size}.",
+    "placeTrashWentWin": "File messi nel Cestino: {files}. Cartelle: {folders}. In tutto, {size}.",
+    "placeTrashDupes": "Di questi, identici a brani che la libreria aveva già: {n}.",
+    "placeTrashSpace": "Quello spazio torna una volta svuotato il Cestino.",
+    "placeTrashSpaceWin": "Quello spazio torna una volta svuotato il Cestino.",
+    "placeTrashKept": "Lasciati dove erano, perché quell'unità non ha il Cestino: {n}. La libreria ne ha copie proprie, quindi si possono eliminare a mano.",
+    "placeTrashKeptWin": "Lasciati dove erano, perché quell'unità non ha il Cestino: {n}. La libreria ne ha copie proprie, quindi si possono eliminare a mano.",
+    "placeTrashFailed": "Non spostati: {n}. Sono ancora usati dove sono; Impostazioni → Libreria → Sposta nella libreria riprova.",
     "placeEmptyRemoveBtn": "Rimuovila",
     "placeEmptyKeepBtn": "Tienila",
     "placeDeleteNote": "Le registrazioni usate sul posto restano nella loro cartella: la libreria le dimentica soltanto.",
@@ -37238,6 +37469,11 @@ async function showFolderImportReview(analysis){
   if(dedupedCount) summary.push(dedupedCount===1 ? t("reviewSameOne") : t("reviewSameMany", {n: dedupedCount}));
   if(collisions.length) summary.push(collisions.length===1 ? t("reviewCollideOne") : t("reviewCollideMany", {n: collisions.length}));
   if(!newAudioCount && !collisions.length && !playlistPlans.length && !artFixable) summary.push(t("reviewNothing"));
+  // Moved, said before anything happens (2.10.000; kr37: the decision is made up front).
+  if(pendingPlaceImport && pendingPlaceImport.mode === "move" && desktopCanTrashFiles()){
+    const same = audioPlan.filter(p=> p.action==="dedupe-skip" && p.file.p37rel && !placeOfTrack(p.existingTrack.id)).length;
+    summary.push(trashWord(same ? "reviewMoveTrash" : "reviewMoveTrashNone", {n: same}));
+  }
   const artShown = (analysis.artPreview || []).filter(a=> a.blob);
   openModal(`
     <h3>${t("folderImportReviewTitle")}</h3>
@@ -37615,6 +37851,9 @@ async function commitFolderImportSteps(analysis){
       if(plan.action==="dedupe-skip" || (plan.action==="name-collision" && plan.choice==="existing")){
         resolvedPathToTrackId.set(pathKey, plan.existingTrack.id);
         deduped++;
+        // Moved: a file identical to the library's goes to the Trash after (2.10.000).
+        if(plan.action==="dedupe-skip" && plan.file.p37rel && pendingPlaceImport && pendingPlaceImport.mode === "move")
+          (pendingPlaceImport.dupes = pendingPlaceImport.dupes || []).push({at: plan.file.p37rel, id: plan.existingTrack.id, size: plan.file.size});
         touched.push(plan.existingTrack.id); // part of this import, though already here
         const tr = plan.existingTrack;
         if(plan.artwork && analysis.addArtwork !== false && !tr.hasArtwork && findLibraryTrack(tr.id)){
@@ -37787,12 +38026,15 @@ async function commitFolderImportSteps(analysis){
   const summaryHtml = `
     <h3>${t(outOfSpace ? "importOutOfSpaceTitle" : "folderImportDoneTitle")}</h3>
     ${lines.map(l=>`<p>${l}</p>`).join("")}
+    <div id="importDoneMore"></div>
     <div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>
   `;
   // Its own progress dialog just closed: the summary takes its place at once.
-  // Otherwise it waits for the dialog in use.
-  if(ownWasOpen && !backdrop.classList.contains("show")) openModal(summaryHtml);
-  else showWhenFree(t(outOfSpace ? "importOutOfSpaceTitle" : "folderImportDoneTitle"), ()=> openModal(summaryHtml));
+  // Otherwise it waits for the dialog in use. What a Move did afterwards
+  // joins it (`importDoneAdd`, 2.10.000), so there's one dialog at the end.
+  const showSummary = ()=>{ importDoneWaiting = false; openModal(summaryHtml); importDoneAdd([]); };
+  if(ownWasOpen && !backdrop.classList.contains("show")) showSummary();
+  else { importDoneWaiting = true; showWhenFree(t(outOfSpace ? "importOutOfSpaceTitle" : "folderImportDoneTitle"), showSummary); }
   // Copied or moved in: converted once the files are the library's own
   // (finishPlaceImport), so the converter never reads the folder (2.9.076).
   if(pendingPlaceImport && (pendingPlaceImport.mode === "copy" || pendingPlaceImport.mode === "move")) pendingPlaceImport.convert = [unplayableNames, touched];
@@ -44664,7 +44906,7 @@ const HELP_TOPICS = [
   {
     "id": "libraries",
     "title": "Libraries",
-    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>Two windows can have two different libraries open at the same time. A new window opens the library chosen most recently.\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original is deleted once its copy is checked. If that leaves the folder empty, 37 Player offers to remove it; if something of yours is still in it, it offers to remove just the folders inside it that the move left empty, never one with anything of yours in it.\u003c/li>\n\u003c/ul>\n\u003cp>Files dropped on 37 Player or picked one by one are always copied. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has \u003cstrong>Fetch from the shared library…\u003c/strong>. Fetched, they become the library's own, and no longer need the folder. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks whose audio isn't on this device yet\u003c/strong> (still to come from a shared library, say) \u003cstrong>aren't copied\u003c/strong>, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears at once in a window that has the other library open, and otherwise the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
+    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>Two windows can have two different libraries open at the same time. A new window opens the library chosen most recently.\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.\u003c/li>\n\u003c/ul>\n\u003cp>Files dropped on 37 Player or picked one by one are always copied. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has \u003cstrong>Fetch from the shared library…\u003c/strong>. Fetched, they become the library's own, and no longer need the folder. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks whose audio isn't on this device yet\u003c/strong> (still to come from a shared library, say) \u003cstrong>aren't copied\u003c/strong>, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears at once in a window that has the other library open, and otherwise the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
   },
   {
     "id": "history-and-undo",
