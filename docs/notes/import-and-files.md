@@ -492,7 +492,20 @@ page's layout"; 2.9.077):
 Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
-  changes"; new checks go at its end): (1) undated tracks get today's
+  changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
+  in Library cleanup lists the nine steps, each line beginning with its
+  switch, then its name, when it last ran on this device and
+  "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
+  switched on, a person's own choice lasts while the page is open
+  (`chkChosen`), and the button runs only those switched on, off with none
+  (2.9.078, kr37 16 Dec 2026). Each step's last run is the library's state
+  record `checkLibrary` (`checkLibraryRecord`: version 2, `runs` by step;
+  version 1's single date counts for every step). Recommended
+  (`checkLibraryRecommended`): a step whose tracks are cheap to count while
+  there are any (no date; to read again, less those still lacking after
+  the last run, its `left`; no kind; no size; artwork listed, not here and
+  not on its way); the rest until they've run once here; what this device
+  can play also when the browser has changed. The steps: (1) undated tracks get today's
   `addedAt`; (2) every stored file checked for damage; (3) tracks that look
   wrong (no length, loudness or sample rate, a stand-in waveform, marked
   unplayable) read again (`recheckStoredAudio`), a reading that gives a
@@ -523,8 +536,8 @@ Settings → Library cleanup, in order:
   10 Dec: the old tracks' fixes belong in Check library, "likely, there is
   nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
   or track numbers. The status names the stage, starting with which of
-  the 9 it is, "3 of 9 – " (2.9.042, kr37; `STAGES` counts them, so a new
-  check goes up the count), the track and the task;
+  the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
+  chosen ones since 2.9.078), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
   2.6-2.7 · 2.7.013]
@@ -719,8 +732,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   exception (kr37, 3 Dec 2026, choosing it over reading every track
   without artwork): artwork the library says is there, that no device can
   supply and that was never changed since its import, is read from the
-  recording (step 7). kr37 sees Check library one day split into separate
-  checks, each with its own button.
+  recording (step 7). kr37 saw Check library one day split into separate
+  checks; since 2.9.078 each has its own switch, its last run and whether
+  it's recommended, and the one button runs those chosen (TODO Next #8).
   [2.5 · 20 Nov, "kr37's rule for repairs"; 1.x · 1.4.103]
 - **Edit Playlists' imports stay questionless** (kr37, 7 Nov 2026): every
   obstacle to making a playlist is removed there. [2.0-2.4 · 2.0.004]

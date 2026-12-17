@@ -49,7 +49,11 @@ A change here can reach these; read the other file's part first.
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
   (`askSharedDeviceCopy`); a full device. Copy to another library can give
   a joined library recordings and artwork it's waiting for, and
-  `applyIncomingCopies` takes them off `sharedPending` (2.9.001).
+  `applyIncomingCopies` takes them off `sharedPending` (2.9.001); it
+  copies no track whose recording isn't here (`copyMissingHere`, 2.9.081),
+  which would arrive with this device named as its sender. A folder used
+  in place that can't be reached has its tracks fetched from the shared
+  library, once asked (`placeFetchFromShared`, 2.9.080).
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent

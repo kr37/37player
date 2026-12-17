@@ -29,7 +29,10 @@ A change here can reach these; read the other file's part first.
   track's `fileSize` (Check library's size step) can make other devices
   download it again (`sharedSameAudio`). A copy into a joined library can
   fill in files it's waiting for, which `applyIncomingCopies` takes off
-  its `sharedPending`.
+  its `sharedPending`; a track with no recording here isn't copied
+  (`copyMissingHere`), since the other library would wait for it from this
+  device for ever. A folder used in place that can't be reached puts its
+  tracks on `sharedPending`, once asked (`placeFetchFromShared`).
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
   true), with the "ordinary files" notice (`maybeFilesNotice`); a
@@ -385,7 +388,28 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   reference into the folder, is copied too, before the folder is
   forgotten (2.9.075). A Move that leaves the folder with nothing but
   empty folders and the system's leftovers offers to remove it
-  (`fs_remove_if_empty`).
+  (`fs_remove_if_empty`). Otherwise (something of the person's still in
+  it, or a recording that didn't move) it offers to remove the folders
+  inside it that it emptied (`offerRemoveEmptiedFolders`, 2.9.079): only
+  folders that held a recording it moved, and those above them, each
+  holding nothing but the system's leftovers and folders found empty
+  (`placeEmptiedFolders`, `placeLeftover`); an empty folder of the
+  person's keeps its parent. Removed deepest first, leftovers one by one,
+  then the folder, never a whole-tree delete, so one that gained anything
+  meanwhile stays. Read through `fs_list` and removed with `fs_remove`, so
+  no new shell command was needed.
+- **A folder used in place that can't be reached, in a shared library**
+  (2.9.080): its tracks' recordings are in the shared library too. At the
+  start, once `tidyPlaces` has found it unreachable, 37 Player asks once
+  for each folder (`placeAskFetchGone`, `fetchAsked` in its `places`
+  entry) whether to fetch the ones the shared library has in this version
+  (`placeGoneFetchable`, how many and how big); a drive may just be
+  unplugged, so Not now is never asked again, and Settings → Library's
+  line for a folder not connected offers **Fetch from the shared
+  library…** after. Fetched (`placeFetchFromShared`), they go on
+  `sharedPending` and arrive as the library's own recordings in place of
+  the references; the folder keeps its `seen` list, so if the drive comes
+  back Look for new files doesn't bring them in twice.
 - **The folders** are the library's state record `places` (root, its path,
   when added, and every file it gave the library and the track it became:
   `placeRemember`, `placeKnownPaths`). Settings → Library lists them
@@ -441,6 +465,19 @@ library…" every time.
   `sharedPending` where it waits for that revision, so they aren't
   downloaded. So Undo (one step), sync and backups treat
   it as anything added there.
+- **Tracks with no recording here aren't copied** (2.9.081, TODO Next #7;
+  kr37's MacBook, 11 Dec 2026, "sending 45 files", 39 never arriving):
+  a track a shared library hasn't sent yet, or used in place from a folder
+  that can't be reached (`copyMissingHere`), arrived with no recording and
+  this device named as its sender, so the other library's shared library
+  waited for it for ever. Asked first (`copyAskMissing`): with none in the
+  copied playlists, Copy the others; otherwise, as radio buttons (kr37's
+  three): a Stop named "Not copied: …" in each one's place (the
+  suggestion), take them out, or leave out the playlists that use them,
+  with their other tracks unless the whole library is copied
+  (`copyPlacesWithout`); Cancel copies nothing. A track copied without the
+  artwork it's marked with arrives unmarked (`noArt`). The summary says
+  what was left out.
 - **Interruptions** (1.4.129): while copying (`copyRunning`), closing or
   refreshing asks first, and switching lists the copy among what would
   stop. A stopped or failed copy deletes what it wrote; a page that died
@@ -639,14 +676,6 @@ library…" every time.
   the desktop app has it. A top-bar indicator if access is taken away
   later; never a prompt at Play. To check on real machines first.
   [2.5 · 14 Nov, "Use in place in Chrome and Edge"]
-- **A folder used in place that's gone, in a shared library:** ask once,
-  "Fetch these N tracks from the shared library (size)?" (agreed 11 Nov
-  2026; a drive may just be unplugged). [desktop/PLAN-library-backups-
-  sync.md, section 10, item 4]
-- **After a Move, offer to remove the folders it emptied,** even when the
-  top folder can't go, never one with anything of the person's in it
-  (kr37, 15 Nov 2026). Needs a shell command. [2.5 · 15 Nov, "after a
-  Move"]
 - **Importing files, not only a folder, offers Use in place / Copy /
   Move** (kr37, 11 Nov 2026). [2.0-2.4 · 11 Nov; list 11 Nov]
 - **Each stored recording records what it is** (direction to explore, 20
@@ -669,13 +698,14 @@ IndexedDB themselves.
   readnames (names, moves, nothing read when nothing moves), savefast,
   appendtwice, diskblob, bigfile, tagdisk, slowroute, sizecheck.
 - Several libraries: libs (two windows on two libraries too),
-  switchplaying, switchsend, libdel, copylib.
+  switchplaying, switchsend, libdel, copylib, copymissing.
 - Chrome and Edge folders: folderlib (moving in, refusing, opening, the
   four cases), setup.
 - The desktop app's libraries: desktoplibs (the question, found again,
   the wipe test, copies, the first library forgotten), denied, libtrash,
   copied, relink.
-- Use in place: inplace, stuckpause.
+- Use in place: inplace, stuckpause, moveempty (the folders a Move
+  emptied), placefetch (a folder gone, in a shared library).
 - A full device and empty storage: full, fullowned, quota, notloaded,
   interrupted, dlcrash.
 - The shell's own: files.rs's `cargo test` (`of_two_copies_the_one_that_can_be_saved_in`,

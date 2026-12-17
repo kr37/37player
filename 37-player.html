@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.077">
+<meta name="app-version" content="2.9.081">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1071,6 +1071,13 @@
   .settings-info .settings-h3{ margin:10px 0 4px; }
   .settings-box{ background:var(--bg-panel); border:1px solid var(--line); border-radius:12px; padding:2px 18px 10px; margin:0 0 18px; }
   .settings-box > .settings-box-h{ font-size:18px; margin:14px 0 6px; }
+  /* Check library's steps (2.9.078): the switch, the name, when it last ran, (recommended). */
+  .chk-steps{ margin:4px 0 10px; }
+  .chk-step{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:6px 0; border-top:1px solid var(--line-row); }
+  .chk-step:first-child{ border-top:0; }
+  .settings-page .chk-step label.chk-step-name{ display:inline; margin:0; font-size:14.5px; color:var(--text); cursor:pointer; }
+  .chk-step-when{ font-size:12.5px; color:var(--text-dim); }
+  .chk-step-rec{ font-size:12.5px; color:var(--amber); font-weight:600; }
   .settings-select{ font:inherit; font-size:15px; font-weight:600; color:var(--text); background:var(--bg-panel); border:1.5px solid var(--line); border-radius:8px; min-height:40px; padding:6px 10px; max-width:100%; }
   .settings-select.small{ font-size:14px; font-weight:400; min-height:34px; padding:4px 8px; }
   .settings-log-shown{ margin-top:22px; }
@@ -4307,6 +4314,7 @@ async function placeKnownPaths(f){
 async function placeIntoLibrary(rootId, move){
   const refs = [...(await libStore.placeRefs()).entries()].filter(([, r])=> r.root === rootId);
   let done = 0, failed = 0;
+  const movedPaths = []; // with move, each original deleted, for the folders it leaves empty
   // Copied, the folder is forgotten only once no conversion reads one of its
   // files where it lies (kr37's iPad, 16 Dec 2026: a WMA's conversion
   // failed with "reading the file: HTTP 404", the folder forgotten under
@@ -4334,26 +4342,140 @@ async function placeIntoLibrary(rootId, move){
       if(!back || !back.blob || back.blob.inPlace || back.blob.size !== rec.blob.size) throw new Error("the copy didn't arrive whole");
       if(objectUrlCache[key]){ try{ URL.revokeObjectURL(objectUrlCache[key]); }catch(err){} delete objectUrlCache[key]; }
       if(move && !(await desktopInvokeMoving("fs_remove", {root: rootId, path: r.at}))) throw new Error("the original wasn't there to delete");
+      if(move) movedPaths.push(r.at);
       done++;
     }catch(err){ failed++; console.warn("Into the library:", key, err); }
   }
   clearActiveOperation("placeCopy");
   // Moved, the folder may be left with nothing in it: offer to remove it
-  // (kr37, 7 Nov 2026).
-  if(!failed && move){
+  // (kr37, 7 Nov 2026). Otherwise (something of the person's still in it, or
+  // a recording that failed to move), offer to remove the folders inside it
+  // that the move left empty (2.9.079; kr37, 15 Nov 2026).
+  if(move){
     let empty = false;
-    try{ empty = await desktopInvoke("fs_remove_if_empty", {id: rootId, dry: true}); }catch(err){}
+    if(!failed) try{ empty = await desktopInvoke("fs_remove_if_empty", {id: rootId, dry: true}); }catch(err){}
+    const label = ((await placeFolders()).find(x=> x.root === rootId) || {}).label || "";
     if(empty){
-      const label = ((await placeFolders()).find(x=> x.root === rootId) || {}).label || "";
       const c = await askChoice(t("placeEmptyTitle"), `<p>${escapeHtmlText(t("placeEmptyBody", {path: label}))}</p>`,
         [{label: t("placeEmptyRemoveBtn"), value: "remove", kind: "primary"}, {label: t("placeEmptyKeepBtn"), value: null}]);
       if(c === "remove"){ try{ await desktopInvokeMoving("fs_remove_if_empty", {id: rootId, dry: false}); }catch(err){ alert(String((err && err.message) || err)); } }
-    }
+    } else await offerRemoveEmptiedFolders(rootId, movedPaths, label);
   }
   if(!failed) await forgetPlaceRoot(rootId);
   syncPlaylistFiles().catch(()=>{});
   if(failed) alert(t("placeCopySome", {done, failed}));
   else showToast(t(move ? "placeMoveDone" : "placeCopyDone", {n: done}));
+}
+// A folder used in place that can't be reached, in a shared library
+// (2.9.080, TODO Next #5; agreed with kr37 11 Nov 2026,
+// desktop/PLAN-library-backups-sync.md section 10, item 4): its tracks'
+// recordings are in the shared library too, so they can come from there
+// and become this library's own. A drive may just be unplugged, so it's a
+// question, asked once for each folder (f.fetchAsked), at the start, once
+// the start's look at the folders (tidyPlaces) has found it unreachable;
+// Settings → Library's line for the folder offers it at any time after
+// (kr37 asked "when would we notice this - just when playing?": the start
+// looks at every folder anyway, so it's noticed there, not only when a
+// track of it is played). Only tracks whose recording the shared library
+// has in this version, and not already on their way.
+async function placeGoneFetchable(f){
+  const cfg = sharedConfig();
+  if(!cfg) return null;
+  const refs = await libStore.placeRefs(), pend = await sharedLoadPending();
+  const trs = [...refs.entries()].filter(([k, r])=> r.root === f.root && !k.startsWith(ORIGINAL_KEY_PREFIX))
+    .map(([k])=> findLibraryTrack(k)).filter(tr=> tr && pend.audio[tr.id] === undefined);
+  if(!trs.length) return {tracks: [], bytes: 0};
+  let on = null;
+  try{ const r = await sharedFetch(cfg, {op: "list"}); if(r.ok) on = new Set((await r.json()).audio || []); }catch(err){}
+  if(!on) return null; // the shared library out of reach: not known
+  const tracks = trs.filter(tr=> on.has(sharedAudioName(tr)));
+  return {tracks, bytes: tracks.reduce((n, tr)=> n + (tr.fileSize || 0), 0)};
+}
+// Put on the list of files to fetch, and fetched at once; each arrives as
+// the library's own recording in place of the reference (writeRecordFile).
+// The folder keeps its record of which files were these tracks (f.seen), so
+// if the drive comes back Look for new files doesn't bring them in again.
+async function placeFetchFromShared(f, tracks){
+  const cfg = sharedConfig();
+  if(!cfg || !tracks.length) return;
+  const pend = await sharedLoadPending();
+  tracks.forEach(tr=>{ pend.audio[tr.id] = sharedRev(tr.audioRev); });
+  await sharedSavePending();
+  bgLog(tracks.length + " track" + (tracks.length === 1 ? "" : "s") + " used in place from a folder that can't be reached (" + f.label + "): fetched from the shared library, to be this library's own");
+  showToast(t(tracks.length === 1 ? "placeFetchStartedOne" : "placeFetchStarted", {n: tracks.length}));
+  redrawSoon();
+  sharedReceiveBrisk();
+  sharedDownloadPending(cfg);
+}
+async function placeAskFetch(f, r){
+  const one = r.tracks.length === 1;
+  const c = await askChoice(t("placeFetchTitle"), `<p>${escapeHtmlText(t(one ? "placeFetchBodyOne" : "placeFetchBody", {path: f.label, n: r.tracks.length, size: fmtBytes(r.bytes)}))}</p>`,
+    [{label: t(one ? "placeFetchBtnOne" : "placeFetchBtn"), value: "fetch", kind: "primary"}, {label: t("placeFetchLater"), value: null}]);
+  if(c === "fetch") await placeFetchFromShared(f, r.tracks);
+}
+async function placeAskFetchGone(){
+  if(STORAGE_KIND !== "desktop" || !sharedConfig() || placeChoosing || pendingPlaceImport) return;
+  for(const f of await placeFolders()){
+    if(!placeOffline.has(f.root) || f.fetchAsked) continue;
+    const r = await placeGoneFetchable(f);
+    if(!r) continue; // asked another time, when the shared library can be reached
+    const all = await placeFolders(), e = all.find(x=> x.root === f.root);
+    if(e){ e.fetchAsked = Date.now(); await savePlaceFolders(all); }
+    if(!r.tracks.length) continue;
+    showWhenFree(t("placeFetchTitle"), ()=> placeAskFetch(f, r));
+  }
+}
+// The folders a Move into the library left empty (2.9.079, TODO Next #6;
+// kr37, 15 Nov 2026: "offer to remove the folders it emptied, even when
+// the top folder can't go, never one with anything of the person's in
+// it"). Only folders that held a recording it moved, and the folders above
+// them, up to but not the folder chosen (that one is fs_remove_if_empty's);
+// each counts as empty when it holds nothing but the system's own leftovers
+// (.DS_Store, Thumbs.db, desktop.ini, "._" files: the shell's only_empty)
+// and folders already found empty. A folder of the person's that was
+// empty before isn't one the move emptied, so its parent stays too.
+// Deepest first. Read through the shell's list (fs_list), so no new shell
+// command was needed after all.
+function placeLeftover(name){ const n = String(name).toLowerCase(); return n === ".ds_store" || n === "thumbs.db" || n === "desktop.ini" || n.startsWith("._"); }
+async function placeEmptiedFolders(rootId, paths){
+  const dirs = new Set();
+  for(const at of paths){ const parts = String(at).split("/"); for(let i = parts.length - 1; i >= 1; i--) dirs.add(parts.slice(0, i).join("/")); }
+  const order = [...dirs].sort((a, b)=> b.split("/").length - a.split("/").length || (a < b ? -1 : 1));
+  const empty = new Set();
+  for(const d of order){
+    let list;
+    try{ list = await desktopInvoke("fs_list", {root: rootId, path: d}); }catch(err){ continue; } // gone already, or unreadable: left alone
+    if(list.every(e=> e.kind === "directory" ? empty.has(d + "/" + e.name) : placeLeftover(e.name))) empty.add(d);
+  }
+  return order.filter(d=> empty.has(d));
+}
+// Asks once (Remove them / Keep them), then removes them deepest first: the
+// leftovers one by one, then the folder, never with a whole-tree delete, so
+// a folder that gained anything meanwhile stays (fs_remove refuses a folder
+// that isn't empty). Through desktopInvokeMoving: the move is the one thing
+// that may change a folder used in place, and this is still the move.
+async function offerRemoveEmptiedFolders(rootId, paths, label){
+  if(!paths.length) return;
+  let dirs = [];
+  try{ dirs = await placeEmptiedFolders(rootId, paths); }catch(err){ return; }
+  if(!dirs.length) return;
+  // Named by their topmost: "Artist/Album" and "Artist" are one to the person.
+  const tops = dirs.filter(d=> !dirs.some(o=> o !== d && d.startsWith(o + "/"))).sort();
+  const eg = tops.slice(0, 3).join(", ") + (tops.length > 3 ? ", …" : "");
+  const c = await askChoice(t("placeEmptiedTitle"), `<p>${escapeHtmlText(t(dirs.length === 1 ? "placeEmptiedBodyOne" : "placeEmptiedBody", {n: dirs.length, path: label, eg}))}</p>`,
+    [{label: t(dirs.length === 1 ? "placeEmptiedRemoveOne" : "placeEmptiedRemove"), value: "remove", kind: "primary"}, {label: t(dirs.length === 1 ? "placeEmptiedKeepOne" : "placeEmptiedKeep"), value: null}]);
+  if(c !== "remove") return;
+  let removed = 0, kept = 0;
+  for(const d of dirs){
+    try{
+      const list = await desktopInvoke("fs_list", {root: rootId, path: d});
+      for(const e of list) if(e.kind !== "directory" && placeLeftover(e.name)) await desktopInvokeMoving("fs_remove", {root: rootId, path: d + "/" + e.name});
+      await desktopInvokeMoving("fs_remove", {root: rootId, path: d});
+      removed++;
+    }catch(err){ kept++; console.warn("A folder the move emptied:", d, err); }
+  }
+  bgLog("after a move into the library: " + removed + " emptied folder" + (removed === 1 ? "" : "s") + " removed from " + label + (kept ? ", " + kept + " kept (something was in them, or they couldn't be removed)" : ""));
+  if(kept) alert(t("placeEmptiedSome", {removed, kept}));
 }
 // Look for new files: recordings in the folder the library doesn't have yet
 // (and how many it has that aren't there any more).
@@ -4514,11 +4636,18 @@ async function renderPlaceFolders(el){
         ? `<button class="btn ghost" data-place="look" data-i="${i}" type="button">${escapeHtmlText(t("placeLookBtn"))}</button>
            <button class="btn ghost" data-place="copy" data-i="${i}" type="button">${escapeHtmlText(t("placeModeCopyBtn"))}</button>
            <button class="btn ghost" data-place="move" data-i="${i}" type="button">${escapeHtmlText(t("placeModeMoveBtn"))}</button>`
-        : `<button class="btn ghost" data-place="find" data-i="${i}" type="button">${escapeHtmlText(t("placeFindBtn"))}</button>`}</td></tr>`).join("")}</table>`;
+        : `<button class="btn ghost" data-place="find" data-i="${i}" type="button">${escapeHtmlText(t("placeFindBtn"))}</button>${sharedConfig() && r.n ? `
+           <button class="btn ghost" data-place="fetch" data-i="${i}" type="button">${escapeHtmlText(t("placeFetchRowBtn"))}</button>` : ""}`}</td></tr>`).join("")}</table>`;
   el.querySelectorAll(".place-label").forEach((b, i)=>{ b.textContent = rows[i].f.label; });
   el.querySelectorAll("[data-place]").forEach(b=> b.addEventListener("click", async ()=>{
     const f = rows[+b.dataset.i].f, what = b.dataset.place;
     if(what === "look") await placeLookForNew(f.root);
+    else if(what === "fetch"){
+      const r = await placeGoneFetchable(f);
+      if(!r) alert(t("placeFetchUnreachable"));
+      else if(!r.tracks.length) alert(t("placeFetchNone"));
+      else await placeAskFetch(f, r);
+    }
     else if(what === "copy") await placeIntoLibrary(f.root, false);
     else if(what === "move"){
       const go = await askChoice(t("placeMoveConfirmTitle"), `<p>${escapeHtmlText(t("placeMoveConfirmBody", {path: f.label}))}</p>`,
@@ -5416,8 +5545,27 @@ const STRINGS = {
     "placeOfflineTitle": "On a drive that isn't connected",
     "placeOfflineBody": "“{name}” is used in place from {path}, which can't be reached now. Connect the drive (or find the folder in Settings → Library), then play it again.",
     "placeOfflineTip": "To keep this from happening, Settings → Library → Copy into the library makes these recordings the library's own.",
+    "placeFetchTitle": "A folder used in place can't be reached",
+    "placeFetchBody": "{path} can't be reached: a drive unplugged, or the folder moved or deleted. The shared library has {n} of its tracks. Fetch them from there ({size})? They then become this library's own, and no longer need the folder. If the drive is only unplugged, plug it in instead. Not now? Settings → Library can still do it later.",
+    "placeFetchBodyOne": "{path} can't be reached: a drive unplugged, or the folder moved or deleted. The shared library has one of its tracks. Fetch it from there ({size})? It then becomes this library's own, and no longer needs the folder. If the drive is only unplugged, plug it in instead. Not now? Settings → Library can still do it later.",
+    "placeFetchBtn": "Fetch them",
+    "placeFetchBtnOne": "Fetch it",
+    "placeFetchLater": "Not now",
+    "placeFetchRowBtn": "Fetch from the shared library…",
+    "placeFetchNone": "The shared library has none of this folder's tracks to fetch.",
+    "placeFetchUnreachable": "The shared library can't be reached just now. Try again later.",
+    "placeFetchStarted": "Fetching {n} tracks from the shared library.",
+    "placeFetchStartedOne": "Fetching the track from the shared library.",
     "placeEmptyTitle": "The folder is empty now",
     "placeEmptyBody": "Everything 37 Player used in {path} is in the library now, and the folder has nothing else in it. Remove the empty folder?",
+    "placeEmptiedTitle": "Folders left empty",
+    "placeEmptiedBody": "The move left {n} folders in {path} with nothing in them ({eg}). Everything else in it stays as it is. Remove the empty folders?",
+    "placeEmptiedBodyOne": "The move left a folder in {path} with nothing in it ({eg}). Everything else in it stays as it is. Remove the empty folder?",
+    "placeEmptiedRemove": "Remove them",
+    "placeEmptiedKeep": "Keep them",
+    "placeEmptiedRemoveOne": "Remove it",
+    "placeEmptiedKeepOne": "Keep it",
+    "placeEmptiedSome": "Empty folders removed: {removed}. Kept: {kept}, since something was in them or they couldn't be removed.",
     "placeEmptyRemoveBtn": "Remove it",
     "placeEmptyKeepBtn": "Keep it",
     "placeDeleteNote": "Recordings used in place stay in their folder: the library only forgets them.",
@@ -6902,6 +7050,24 @@ const STRINGS = {
     "copyLibKnown": "Tracks already in that library, left as they are: {n}.",
     "copyLibFilled": "Of those, given their audio or artwork from here, as it hadn't arrived there yet: {n}.",
     "copyLibNoAudio": "Tracks copied without their audio, which isn't on this device: {n}.",
+    "copyMissingTitle": "Some tracks haven't reached this library yet",
+    "copyMissingBody": "{n} of the tracks you're copying have no audio on this device yet ({eg}), so they can't be copied: they would arrive with nothing to play and nothing to send.",
+    "copyMissingBodyOne": "One of the tracks you're copying has no audio on this device yet ({eg}), so it can't be copied: it would arrive with nothing to play and nothing to send.",
+    "copyMissingOthers": "The other tracks are copied as usual. Once its audio is here, a track can be copied on its own.",
+    "copyMissingCopyOthers": "Copy the others",
+    "copyMissingInPl": "{n} of the playlists being copied use them ({pls}). What should go in their place there?",
+    "copyMissingInPlOne": "A playlist being copied uses them ({pls}). What should go in their place there?",
+    "copyMissingStop": "A Stop for each",
+    "copyMissingStopDesc": "Each one's place keeps a Stop named for it, so playing stops there and says what's missing.",
+    "copyMissingRemove": "Take them out",
+    "copyMissingRemoveDesc": "The playlists are copied without them.",
+    "copyMissingSkip": "Leave out those playlists",
+    "copyMissingSkipDesc": "Only playlists with all their tracks here are copied.",
+    "copyMissingStopName": "Not copied: {name}",
+    "copyMissingDone": "Tracks left out, with no audio on this device: {n}.",
+    "copyMissingDoneStop": "Tracks left out, with no audio on this device: {n}. A Stop is in each one's place.",
+    "copyMissingDoneRemove": "Tracks left out, with no audio on this device: {n}. They were taken out of the playlists.",
+    "copyMissingDoneSkip": "Tracks left out, with no audio on this device: {n}. Playlists left out with them: {pls}.",
     "copyLibOpenBtn": "Open “{name}”",
     "copyLibArrivedToast": "Copied in from “{name}”. Tracks: {tracks}. Playlists: {playlists}.",
     "copyLibPlaceholdersNone": "Silences and stops live only inside playlists, so they can't be copied on their own. Copy the playlist instead.",
@@ -7413,7 +7579,6 @@ const STRINGS = {
     "damagedTitle": "Damaged files",
     "chkTitle": "Check library",
     "chkBody": "Mainly useful when 37 Player has gained new features since you first imported your tracks: it checks each track as an import would today, and fixes what it can. Names, artists, albums, artwork and track numbers are never changed.",
-    "chkLast": "Last checked {date}.",
     "chkStepDates": "Checking the library: dates…",
     "chkStepFiles": "Checking the library: stored files {done} of {total}",
     "chkStepTracks": "Checking the library: looking again at {done} of {total} tracks",
@@ -7439,6 +7604,20 @@ const STRINGS = {
     "chkStepSizes": "Checking the library: the recorded sizes, {done} of {total}…",
     "chkStepArtwork": "Checking the library: artwork the library says is there, {done} of {total}…",
     "chkStepShrinkArt": "Checking the library: artwork too big, made smaller, {done} of {total}…",
+    "chkChooseNote": "Choose the checks to run; those marked recommended are chosen to begin with. The dates are for this device.",
+    "chkLastRun": "last run {date}",
+    "chkNeverRun": "not yet run on this device",
+    "chkRecommended": "(recommended)",
+    "chkNoneChosen": "Choose at least one check.",
+    "chkNameDates": "Dates added, for tracks that have none",
+    "chkNameFiles": "Stored files, checked for damage",
+    "chkNameReread": "Tracks with a missing length, waveform, loudness or sample rate, read again",
+    "chkNameKinds": "What kind of file each track really is",
+    "chkNamePlayable": "What this device can play",
+    "chkNameSizes": "Each track's recorded size, against its file",
+    "chkNameArtwork": "Artwork the library lists but hasn't got, taken from the recordings",
+    "chkNameRates": "Sample rates, read from the files",
+    "chkNameBigArt": "Artwork that's too big, made smaller",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "37 Player closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -7728,8 +7907,27 @@ const STRINGS = {
     "placeOfflineTitle": "En un disco que no está conectado",
     "placeOfflineBody": "«{name}» se usa en su sitio desde {path}, al que no se puede acceder ahora. Conecta el disco (o busca la carpeta en Ajustes → Biblioteca) y vuelve a reproducirla.",
     "placeOfflineTip": "Para que no vuelva a pasar, Ajustes → Biblioteca → Copiar a la biblioteca hace que estas grabaciones sean de la biblioteca.",
+    "placeFetchTitle": "No se puede acceder a una carpeta usada en su sitio",
+    "placeFetchBody": "No se puede acceder a {path}: un disco desconectado, o la carpeta se movió o se borró. La biblioteca compartida tiene {n} de sus pistas. ¿Traerlas de allí ({size})? Así pasan a ser de esta biblioteca y ya no necesitan la carpeta. Si el disco solo está desconectado, mejor conéctalo. ¿Ahora no? Ajustes → Biblioteca puede hacerlo más tarde.",
+    "placeFetchBodyOne": "No se puede acceder a {path}: un disco desconectado, o la carpeta se movió o se borró. La biblioteca compartida tiene una de sus pistas. ¿Traerla de allí ({size})? Así pasa a ser de esta biblioteca y ya no necesita la carpeta. Si el disco solo está desconectado, mejor conéctalo. ¿Ahora no? Ajustes → Biblioteca puede hacerlo más tarde.",
+    "placeFetchBtn": "Traerlas",
+    "placeFetchBtnOne": "Traerla",
+    "placeFetchLater": "Ahora no",
+    "placeFetchRowBtn": "Traer de la biblioteca compartida…",
+    "placeFetchNone": "La biblioteca compartida no tiene ninguna pista de esta carpeta que traer.",
+    "placeFetchUnreachable": "No se puede acceder a la biblioteca compartida en este momento. Inténtalo más tarde.",
+    "placeFetchStarted": "Trayendo {n} pistas de la biblioteca compartida.",
+    "placeFetchStartedOne": "Trayendo la pista de la biblioteca compartida.",
     "placeEmptyTitle": "La carpeta está vacía",
     "placeEmptyBody": "Todo lo que 37 Player usaba de {path} está ahora en la biblioteca, y la carpeta no contiene nada más. ¿Quitar la carpeta vacía?",
+    "placeEmptiedTitle": "Carpetas que quedaron vacías",
+    "placeEmptiedBody": "Al mover, {n} carpetas de {path} quedaron sin nada dentro ({eg}). Todo lo demás sigue como está. ¿Quitar las carpetas vacías?",
+    "placeEmptiedBodyOne": "Al mover, una carpeta de {path} quedó sin nada dentro ({eg}). Todo lo demás sigue como está. ¿Quitar la carpeta vacía?",
+    "placeEmptiedRemove": "Quitarlas",
+    "placeEmptiedKeep": "Conservarlas",
+    "placeEmptiedRemoveOne": "Quitarla",
+    "placeEmptiedKeepOne": "Conservarla",
+    "placeEmptiedSome": "Carpetas vacías quitadas: {removed}. Conservadas: {kept}, porque tenían algo dentro o no se pudieron quitar.",
     "placeEmptyRemoveBtn": "Quitarla",
     "placeEmptyKeepBtn": "Dejarla",
     "placeDeleteNote": "Las grabaciones usadas en su sitio se quedan en su carpeta: la biblioteca solo las olvida.",
@@ -9199,6 +9397,24 @@ const STRINGS = {
     "copyLibKnown": "Pistas que ya estaban en esa biblioteca, dejadas como estaban: {n}.",
     "copyLibFilled": "De ellas, las que recibieron su audio o su carátula desde aquí, porque aún no había llegado allí: {n}.",
     "copyLibNoAudio": "Pistas copiadas sin su audio, que no está en este dispositivo: {n}.",
+    "copyMissingTitle": "Algunas pistas aún no han llegado a esta biblioteca",
+    "copyMissingBody": "{n} de las pistas que copias aún no tienen audio en este dispositivo ({eg}), así que no se pueden copiar: llegarían sin nada que reproducir ni que enviar.",
+    "copyMissingBodyOne": "Una de las pistas que copias aún no tiene audio en este dispositivo ({eg}), así que no se puede copiar: llegaría sin nada que reproducir ni que enviar.",
+    "copyMissingOthers": "Las demás pistas se copian como siempre. Cuando su audio esté aquí, una pista se puede copiar por separado.",
+    "copyMissingCopyOthers": "Copiar las demás",
+    "copyMissingInPl": "{n} de las listas que se copian las usan ({pls}). ¿Qué debe ir en su lugar?",
+    "copyMissingInPlOne": "Una lista que se copia las usa ({pls}). ¿Qué debe ir en su lugar?",
+    "copyMissingStop": "Una parada para cada una",
+    "copyMissingStopDesc": "En el lugar de cada una queda una parada con su nombre, así la reproducción se detiene ahí y dice qué falta.",
+    "copyMissingRemove": "Quitarlas",
+    "copyMissingRemoveDesc": "Las listas se copian sin ellas.",
+    "copyMissingSkip": "No copiar esas listas",
+    "copyMissingSkipDesc": "Solo se copian las listas que tienen aquí todas sus pistas.",
+    "copyMissingStopName": "No copiada: {name}",
+    "copyMissingDone": "Pistas sin copiar, por no tener audio en este dispositivo: {n}.",
+    "copyMissingDoneStop": "Pistas sin copiar, por no tener audio en este dispositivo: {n}. Hay una parada en el lugar de cada una.",
+    "copyMissingDoneRemove": "Pistas sin copiar, por no tener audio en este dispositivo: {n}. Se quitaron de las listas.",
+    "copyMissingDoneSkip": "Pistas sin copiar, por no tener audio en este dispositivo: {n}. Listas sin copiar con ellas: {pls}.",
     "copyLibOpenBtn": "Abrir «{name}»",
     "copyLibArrivedToast": "Copiado desde «{name}». Pistas: {tracks}. Listas: {playlists}.",
     "copyLibPlaceholdersNone": "Los silencios y paradas solo existen dentro de las listas, así que no se pueden copiar solos. Copia la lista en su lugar.",
@@ -9709,7 +9925,6 @@ const STRINGS = {
     "damagedTitle": "Archivos dañados",
     "chkTitle": "Revisar la biblioteca",
     "chkBody": "Útil sobre todo cuando 37 Player ha ganado funciones desde que importaste tus pistas: revisa cada pista como lo haría hoy una importación y arregla lo que puede. Nunca cambia nombres, artistas, álbumes, carátulas ni números de pista.",
-    "chkLast": "Última revisión: {date}.",
     "chkStepDates": "Revisando la biblioteca: fechas…",
     "chkStepFiles": "Revisando la biblioteca: archivos {done} de {total}",
     "chkStepTracks": "Revisando la biblioteca: volviendo a mirar {done} de {total} pistas",
@@ -9735,6 +9950,20 @@ const STRINGS = {
     "chkStepSizes": "Revisando la biblioteca: los tamaños registrados, {done} de {total}…",
     "chkStepArtwork": "Revisando la biblioteca: la carátula que la biblioteca dice tener, {done} de {total}…",
     "chkStepShrinkArt": "Revisando la biblioteca: carátulas demasiado grandes, reduciéndolas, {done} de {total}…",
+    "chkChooseNote": "Elige las revisiones que quieres hacer; las marcadas como recomendadas vienen elegidas. Las fechas son de este dispositivo.",
+    "chkLastRun": "última vez: {date}",
+    "chkNeverRun": "aún no se ha hecho en este dispositivo",
+    "chkRecommended": "(recomendado)",
+    "chkNoneChosen": "Elige al menos una revisión.",
+    "chkNameDates": "Fecha de incorporación, para las pistas que no la tienen",
+    "chkNameFiles": "Archivos guardados, revisados por si están dañados",
+    "chkNameReread": "Pistas sin duración, forma de onda, sonoridad o frecuencia de muestreo, leídas de nuevo",
+    "chkNameKinds": "Qué tipo de archivo es realmente cada pista",
+    "chkNamePlayable": "Qué puede reproducir este dispositivo",
+    "chkNameSizes": "El tamaño registrado de cada pista, comparado con su archivo",
+    "chkNameArtwork": "Carátulas que la biblioteca indica pero no tiene, tomadas de las grabaciones",
+    "chkNameRates": "Frecuencias de muestreo, leídas de los archivos",
+    "chkNameBigArt": "Carátulas demasiado grandes, reducidas",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "37 Player se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -10024,8 +10253,27 @@ const STRINGS = {
     "placeOfflineTitle": "Sur un disque non branché",
     "placeOfflineBody": "« {name} » est utilisé sur place depuis {path}, qui est inaccessible pour l'instant. Branchez le disque (ou retrouvez le dossier dans Réglages → Bibliothèque), puis relancez la lecture.",
     "placeOfflineTip": "Pour que cela n'arrive plus, Paramètres → Bibliothèque → Copier dans la bibliothèque fait de ces enregistrements ceux de la bibliothèque.",
+    "placeFetchTitle": "Un dossier utilisé sur place est inaccessible",
+    "placeFetchBody": "{path} est inaccessible : un disque débranché, ou le dossier déplacé ou supprimé. La bibliothèque partagée a {n} de ses pistes. Les récupérer de là ({size}) ? Elles deviennent alors celles de cette bibliothèque, et n'ont plus besoin du dossier. Si le disque est seulement débranché, rebranchez-le plutôt. Pas maintenant ? Réglages → Bibliothèque peut le faire plus tard.",
+    "placeFetchBodyOne": "{path} est inaccessible : un disque débranché, ou le dossier déplacé ou supprimé. La bibliothèque partagée a une de ses pistes. La récupérer de là ({size}) ? Elle devient alors celle de cette bibliothèque, et n'a plus besoin du dossier. Si le disque est seulement débranché, rebranchez-le plutôt. Pas maintenant ? Réglages → Bibliothèque peut le faire plus tard.",
+    "placeFetchBtn": "Les récupérer",
+    "placeFetchBtnOne": "La récupérer",
+    "placeFetchLater": "Pas maintenant",
+    "placeFetchRowBtn": "Récupérer de la bibliothèque partagée…",
+    "placeFetchNone": "La bibliothèque partagée n'a aucune piste de ce dossier à récupérer.",
+    "placeFetchUnreachable": "La bibliothèque partagée est inaccessible pour l'instant. Réessayez plus tard.",
+    "placeFetchStarted": "Récupération de {n} pistes de la bibliothèque partagée.",
+    "placeFetchStartedOne": "Récupération de la piste de la bibliothèque partagée.",
     "placeEmptyTitle": "Le dossier est vide",
     "placeEmptyBody": "Tout ce que 37 Player utilisait dans {path} est maintenant dans la bibliothèque, et le dossier ne contient rien d'autre. Supprimer le dossier vide ?",
+    "placeEmptiedTitle": "Dossiers laissés vides",
+    "placeEmptiedBody": "Le déplacement a laissé {n} dossiers de {path} sans rien dedans ({eg}). Tout le reste demeure tel quel. Supprimer les dossiers vides ?",
+    "placeEmptiedBodyOne": "Le déplacement a laissé un dossier de {path} sans rien dedans ({eg}). Tout le reste demeure tel quel. Supprimer le dossier vide ?",
+    "placeEmptiedRemove": "Les supprimer",
+    "placeEmptiedKeep": "Les garder",
+    "placeEmptiedRemoveOne": "Le supprimer",
+    "placeEmptiedKeepOne": "Le garder",
+    "placeEmptiedSome": "Dossiers vides supprimés : {removed}. Gardés : {kept}, car ils contenaient quelque chose ou n'ont pas pu être supprimés.",
     "placeEmptyRemoveBtn": "Le supprimer",
     "placeEmptyKeepBtn": "Le garder",
     "placeDeleteNote": "Les enregistrements utilisés sur place restent dans leur dossier : la bibliothèque les oublie seulement.",
@@ -11495,6 +11743,24 @@ const STRINGS = {
     "copyLibKnown": "Pistes déjà dans cette bibliothèque, laissées telles quelles : {n}.",
     "copyLibFilled": "Parmi elles, celles qui ont reçu d'ici leur audio ou leur pochette, pas encore arrivés là-bas : {n}.",
     "copyLibNoAudio": "Pistes copiées sans leur audio, qui n'est pas sur cet appareil : {n}.",
+    "copyMissingTitle": "Certaines pistes ne sont pas encore arrivées dans cette bibliothèque",
+    "copyMissingBody": "{n} des pistes que vous copiez n'ont pas encore d'audio sur cet appareil ({eg}) : elles ne peuvent pas être copiées, car elles arriveraient sans rien à lire ni à envoyer.",
+    "copyMissingBodyOne": "Une des pistes que vous copiez n'a pas encore d'audio sur cet appareil ({eg}) : elle ne peut pas être copiée, car elle arriverait sans rien à lire ni à envoyer.",
+    "copyMissingOthers": "Les autres pistes sont copiées comme d'habitude. Une fois son audio arrivé, une piste peut être copiée seule.",
+    "copyMissingCopyOthers": "Copier les autres",
+    "copyMissingInPl": "{n} des listes copiées les utilisent ({pls}). Que mettre à leur place ?",
+    "copyMissingInPlOne": "Une liste copiée les utilise ({pls}). Que mettre à leur place ?",
+    "copyMissingStop": "Un arrêt pour chacune",
+    "copyMissingStopDesc": "La place de chacune garde un arrêt à son nom : la lecture s'arrête là et dit ce qui manque.",
+    "copyMissingRemove": "Les retirer",
+    "copyMissingRemoveDesc": "Les listes sont copiées sans elles.",
+    "copyMissingSkip": "Ne pas copier ces listes",
+    "copyMissingSkipDesc": "Seules les listes dont toutes les pistes sont ici sont copiées.",
+    "copyMissingStopName": "Non copiée : {name}",
+    "copyMissingDone": "Pistes non copiées, faute d'audio sur cet appareil : {n}.",
+    "copyMissingDoneStop": "Pistes non copiées, faute d'audio sur cet appareil : {n}. Un arrêt est à la place de chacune.",
+    "copyMissingDoneRemove": "Pistes non copiées, faute d'audio sur cet appareil : {n}. Elles ont été retirées des listes.",
+    "copyMissingDoneSkip": "Pistes non copiées, faute d'audio sur cet appareil : {n}. Listes non copiées avec elles : {pls}.",
     "copyLibOpenBtn": "Ouvrir « {name} »",
     "copyLibArrivedToast": "Copié depuis « {name} ». Pistes : {tracks}. Playlists : {playlists}.",
     "copyLibPlaceholdersNone": "Les silences et arrêts n'existent qu'à l'intérieur des playlists : ils ne peuvent pas être copiés seuls. Copiez plutôt la playlist.",
@@ -12005,7 +12271,6 @@ const STRINGS = {
     "damagedTitle": "Fichiers endommagés",
     "chkTitle": "Vérifier la bibliothèque",
     "chkBody": "Surtout utile quand 37 Player a gagné de nouvelles fonctions depuis l'importation de vos pistes : chaque piste est vérifiée comme le ferait une importation aujourd'hui, et ce qui peut l'être est réparé. Les noms, artistes, albums, pochettes et numéros de piste ne sont jamais changés.",
-    "chkLast": "Dernière vérification : {date}.",
     "chkStepDates": "Vérification de la bibliothèque : dates…",
     "chkStepFiles": "Vérification de la bibliothèque : fichiers {done} sur {total}",
     "chkStepTracks": "Vérification de la bibliothèque : réexamen de {done} pistes sur {total}",
@@ -12031,6 +12296,20 @@ const STRINGS = {
     "chkStepSizes": "Vérification de la bibliothèque : les tailles enregistrées, {done} sur {total}…",
     "chkStepArtwork": "Vérification de la bibliothèque : les pochettes que la bibliothèque dit avoir, {done} sur {total}…",
     "chkStepShrinkArt": "Vérification de la bibliothèque : pochettes trop grandes, réduites, {done} sur {total}…",
+    "chkChooseNote": "Choisissez les vérifications à faire ; celles marquées recommandées sont choisies au départ. Les dates sont celles de cet appareil.",
+    "chkLastRun": "dernière fois : {date}",
+    "chkNeverRun": "pas encore faite sur cet appareil",
+    "chkRecommended": "(recommandé)",
+    "chkNoneChosen": "Choisissez au moins une vérification.",
+    "chkNameDates": "Date d'ajout, pour les pistes qui n'en ont pas",
+    "chkNameFiles": "Fichiers enregistrés, vérifiés pour les dommages",
+    "chkNameReread": "Pistes sans durée, forme d'onde, volume ou fréquence d'échantillonnage, relues",
+    "chkNameKinds": "Quel type de fichier est vraiment chaque piste",
+    "chkNamePlayable": "Ce que cet appareil peut lire",
+    "chkNameSizes": "La taille enregistrée de chaque piste, comparée à son fichier",
+    "chkNameArtwork": "Pochettes que la bibliothèque indique sans les avoir, prises dans les enregistrements",
+    "chkNameRates": "Fréquences d'échantillonnage, lues dans les fichiers",
+    "chkNameBigArt": "Pochettes trop grandes, réduites",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "37 Player s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -12320,8 +12599,27 @@ const STRINGS = {
     "placeOfflineTitle": "Num disco que não está ligado",
     "placeOfflineBody": "«{name}» é usada no lugar a partir de {path}, que não está acessível agora. Ligue o disco (ou procure a pasta em Configurações → Biblioteca) e toque-a de novo.",
     "placeOfflineTip": "Para que isto não volte a acontecer, Configurações → Biblioteca → Copiar para a biblioteca torna estas gravações da biblioteca.",
+    "placeFetchTitle": "Uma pasta usada no lugar não está acessível",
+    "placeFetchBody": "{path} não está acessível: um disco desligado, ou a pasta foi movida ou apagada. A biblioteca compartilhada tem {n} das suas faixas. Buscá-las lá ({size})? Passam então a ser desta biblioteca e já não precisam da pasta. Se o disco estiver só desligado, ligue-o em vez disso. Agora não? Configurações → Biblioteca pode fazê-lo mais tarde.",
+    "placeFetchBodyOne": "{path} não está acessível: um disco desligado, ou a pasta foi movida ou apagada. A biblioteca compartilhada tem uma das suas faixas. Buscá-la lá ({size})? Passa então a ser desta biblioteca e já não precisa da pasta. Se o disco estiver só desligado, ligue-o em vez disso. Agora não? Configurações → Biblioteca pode fazê-lo mais tarde.",
+    "placeFetchBtn": "Buscá-las",
+    "placeFetchBtnOne": "Buscá-la",
+    "placeFetchLater": "Agora não",
+    "placeFetchRowBtn": "Buscar na biblioteca compartilhada…",
+    "placeFetchNone": "A biblioteca compartilhada não tem nenhuma faixa desta pasta para buscar.",
+    "placeFetchUnreachable": "A biblioteca compartilhada não está acessível agora. Tente mais tarde.",
+    "placeFetchStarted": "Buscando {n} faixas na biblioteca compartilhada.",
+    "placeFetchStartedOne": "Buscando a faixa na biblioteca compartilhada.",
     "placeEmptyTitle": "A pasta está vazia",
     "placeEmptyBody": "Tudo o que o 37 Player usava em {path} está agora na biblioteca, e a pasta não tem mais nada. Remover a pasta vazia?",
+    "placeEmptiedTitle": "Pastas que ficaram vazias",
+    "placeEmptiedBody": "A mudança deixou {n} pastas de {path} sem nada dentro ({eg}). Todo o resto fica como está. Remover as pastas vazias?",
+    "placeEmptiedBodyOne": "A mudança deixou uma pasta de {path} sem nada dentro ({eg}). Todo o resto fica como está. Remover a pasta vazia?",
+    "placeEmptiedRemove": "Removê-las",
+    "placeEmptiedKeep": "Mantê-las",
+    "placeEmptiedRemoveOne": "Removê-la",
+    "placeEmptiedKeepOne": "Mantê-la",
+    "placeEmptiedSome": "Pastas vazias removidas: {removed}. Mantidas: {kept}, porque tinham algo dentro ou não puderam ser removidas.",
     "placeEmptyRemoveBtn": "Removê-la",
     "placeEmptyKeepBtn": "Mantê-la",
     "placeDeleteNote": "As gravações usadas no lugar ficam na sua pasta: a biblioteca apenas as esquece.",
@@ -13791,6 +14089,24 @@ const STRINGS = {
     "copyLibKnown": "Faixas que já estavam nessa biblioteca, deixadas como estavam: {n}.",
     "copyLibFilled": "Dessas, as que receberam daqui o áudio ou a capa, que ainda não tinham chegado lá: {n}.",
     "copyLibNoAudio": "Faixas copiadas sem o áudio, que não está neste dispositivo: {n}.",
+    "copyMissingTitle": "Algumas faixas ainda não chegaram a esta biblioteca",
+    "copyMissingBody": "{n} das faixas que você está copiando ainda não têm áudio neste dispositivo ({eg}), por isso não podem ser copiadas: chegariam sem nada para tocar nem para enviar.",
+    "copyMissingBodyOne": "Uma das faixas que você está copiando ainda não tem áudio neste dispositivo ({eg}), por isso não pode ser copiada: chegaria sem nada para tocar nem para enviar.",
+    "copyMissingOthers": "As outras faixas são copiadas como sempre. Quando o áudio chegar, uma faixa pode ser copiada sozinha.",
+    "copyMissingCopyOthers": "Copiar as outras",
+    "copyMissingInPl": "{n} das playlists copiadas usam essas faixas ({pls}). O que deve ficar no lugar delas?",
+    "copyMissingInPlOne": "Uma playlist copiada usa essas faixas ({pls}). O que deve ficar no lugar delas?",
+    "copyMissingStop": "Uma parada para cada uma",
+    "copyMissingStopDesc": "O lugar de cada uma fica com uma parada com o nome dela, então a reprodução para ali e diz o que falta.",
+    "copyMissingRemove": "Tirá-las",
+    "copyMissingRemoveDesc": "As playlists são copiadas sem elas.",
+    "copyMissingSkip": "Não copiar essas playlists",
+    "copyMissingSkipDesc": "Só são copiadas as playlists com todas as faixas aqui.",
+    "copyMissingStopName": "Não copiada: {name}",
+    "copyMissingDone": "Faixas não copiadas, sem áudio neste dispositivo: {n}.",
+    "copyMissingDoneStop": "Faixas não copiadas, sem áudio neste dispositivo: {n}. Há uma parada no lugar de cada uma.",
+    "copyMissingDoneRemove": "Faixas não copiadas, sem áudio neste dispositivo: {n}. Foram tiradas das playlists.",
+    "copyMissingDoneSkip": "Faixas não copiadas, sem áudio neste dispositivo: {n}. Playlists não copiadas com elas: {pls}.",
     "copyLibOpenBtn": "Abrir “{name}”",
     "copyLibArrivedToast": "Copiado de “{name}”. Faixas: {tracks}. Playlists: {playlists}.",
     "copyLibPlaceholdersNone": "Silêncios e paradas só existem dentro de playlists, então não podem ser copiados sozinhos. Copie a playlist.",
@@ -14301,7 +14617,6 @@ const STRINGS = {
     "damagedTitle": "Ficheiros danificados",
     "chkTitle": "Verificar a biblioteca",
     "chkBody": "Útil sobretudo quando o 37 Player ganhou funcionalidades desde que importou as faixas: verifica cada faixa como uma importação faria hoje e corrige o que puder. Nomes, artistas, álbuns, capas e números de faixa nunca são alterados.",
-    "chkLast": "Última verificação: {date}.",
     "chkStepDates": "A verificar a biblioteca: datas…",
     "chkStepFiles": "A verificar a biblioteca: ficheiros {done} de {total}",
     "chkStepTracks": "A verificar a biblioteca: a rever {done} de {total} faixas",
@@ -14327,6 +14642,20 @@ const STRINGS = {
     "chkStepSizes": "Verificando a biblioteca: os tamanhos registrados, {done} de {total}…",
     "chkStepArtwork": "Verificando a biblioteca: a capa que a biblioteca diz ter, {done} de {total}…",
     "chkStepShrinkArt": "Verificando a biblioteca: capas grandes demais, a reduzir, {done} de {total}…",
+    "chkChooseNote": "Escolha as verificações a fazer; as marcadas como recomendadas já vêm escolhidas. As datas são deste dispositivo.",
+    "chkLastRun": "última vez: {date}",
+    "chkNeverRun": "ainda não feita neste dispositivo",
+    "chkRecommended": "(recomendado)",
+    "chkNoneChosen": "Escolha pelo menos uma verificação.",
+    "chkNameDates": "Data de entrada, para as faixas que não a têm",
+    "chkNameFiles": "Arquivos guardados, verificados quanto a danos",
+    "chkNameReread": "Faixas sem duração, forma de onda, volume ou taxa de amostragem, lidas de novo",
+    "chkNameKinds": "Que tipo de arquivo é realmente cada faixa",
+    "chkNamePlayable": "O que este dispositivo consegue tocar",
+    "chkNameSizes": "O tamanho registrado de cada faixa, comparado com o arquivo",
+    "chkNameArtwork": "Capas que a biblioteca indica mas não tem, tiradas das gravações",
+    "chkNameRates": "Taxas de amostragem, lidas dos arquivos",
+    "chkNameBigArt": "Capas grandes demais, reduzidas",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O 37 Player fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -14616,8 +14945,27 @@ const STRINGS = {
     "placeOfflineTitle": "Auf einem Laufwerk, das nicht angeschlossen ist",
     "placeOfflineBody": "„{name}“ wird am Ort aus {path} verwendet, das gerade nicht erreichbar ist. Schließen Sie das Laufwerk an (oder suchen Sie den Ordner unter Einstellungen → Bibliothek) und spielen Sie den Titel erneut ab.",
     "placeOfflineTip": "Damit das nicht wieder passiert: Einstellungen → Bibliothek → In die Bibliothek kopieren macht diese Aufnahmen zu denen der Bibliothek.",
+    "placeFetchTitle": "Ein am Ort verwendeter Ordner ist nicht erreichbar",
+    "placeFetchBody": "{path} ist nicht erreichbar: ein Laufwerk abgezogen, oder der Ordner verschoben oder gelöscht. Die gemeinsame Bibliothek hat {n} seiner Titel. Von dort holen ({size})? Dann gehören sie dieser Bibliothek und brauchen den Ordner nicht mehr. Ist das Laufwerk nur abgezogen, schließen Sie es lieber wieder an. Nicht jetzt? Einstellungen → Bibliothek kann es später noch tun.",
+    "placeFetchBodyOne": "{path} ist nicht erreichbar: ein Laufwerk abgezogen, oder der Ordner verschoben oder gelöscht. Die gemeinsame Bibliothek hat einen seiner Titel. Von dort holen ({size})? Dann gehört er dieser Bibliothek und braucht den Ordner nicht mehr. Ist das Laufwerk nur abgezogen, schließen Sie es lieber wieder an. Nicht jetzt? Einstellungen → Bibliothek kann es später noch tun.",
+    "placeFetchBtn": "Holen",
+    "placeFetchBtnOne": "Holen",
+    "placeFetchLater": "Nicht jetzt",
+    "placeFetchRowBtn": "Aus der gemeinsamen Bibliothek holen…",
+    "placeFetchNone": "Die gemeinsame Bibliothek hat keine Titel dieses Ordners zum Holen.",
+    "placeFetchUnreachable": "Die gemeinsame Bibliothek ist gerade nicht erreichbar. Versuchen Sie es später noch einmal.",
+    "placeFetchStarted": "{n} Titel werden aus der gemeinsamen Bibliothek geholt.",
+    "placeFetchStartedOne": "Der Titel wird aus der gemeinsamen Bibliothek geholt.",
     "placeEmptyTitle": "Der Ordner ist jetzt leer",
     "placeEmptyBody": "Alles, was 37 Player aus {path} verwendet hat, ist jetzt in der Bibliothek, und der Ordner enthält nichts anderes. Den leeren Ordner entfernen?",
+    "placeEmptiedTitle": "Leer gewordene Ordner",
+    "placeEmptiedBody": "Das Verschieben hat {n} Ordner in {path} leer zurückgelassen ({eg}). Alles andere darin bleibt, wie es ist. Die leeren Ordner entfernen?",
+    "placeEmptiedBodyOne": "Das Verschieben hat einen Ordner in {path} leer zurückgelassen ({eg}). Alles andere darin bleibt, wie es ist. Den leeren Ordner entfernen?",
+    "placeEmptiedRemove": "Entfernen",
+    "placeEmptiedKeep": "Behalten",
+    "placeEmptiedRemoveOne": "Entfernen",
+    "placeEmptiedKeepOne": "Behalten",
+    "placeEmptiedSome": "Leere Ordner entfernt: {removed}. Behalten: {kept}, weil etwas darin war oder sie sich nicht entfernen ließen.",
     "placeEmptyRemoveBtn": "Entfernen",
     "placeEmptyKeepBtn": "Behalten",
     "placeDeleteNote": "Am Ort verwendete Aufnahmen bleiben in ihrem Ordner: Die Bibliothek vergisst sie nur.",
@@ -16087,6 +16435,24 @@ const STRINGS = {
     "copyLibKnown": "Titel, die schon in dieser Bibliothek sind und unverändert bleiben: {n}.",
     "copyLibFilled": "Davon bekamen Audio oder Cover von hier, weil es dort noch nicht angekommen war: {n}.",
     "copyLibNoAudio": "Titel, ohne Audio kopiert, weil es nicht auf diesem Gerät ist: {n}.",
+    "copyMissingTitle": "Einige Titel sind noch nicht in dieser Bibliothek angekommen",
+    "copyMissingBody": "{n} der Titel, die Sie kopieren, haben auf diesem Gerät noch kein Audio ({eg}) und können daher nicht kopiert werden: Sie kämen ohne etwas zum Abspielen oder Senden an.",
+    "copyMissingBodyOne": "Einer der Titel, die Sie kopieren, hat auf diesem Gerät noch kein Audio ({eg}) und kann daher nicht kopiert werden: Er käme ohne etwas zum Abspielen oder Senden an.",
+    "copyMissingOthers": "Die anderen Titel werden wie gewohnt kopiert. Sobald sein Audio hier ist, lässt sich ein Titel einzeln kopieren.",
+    "copyMissingCopyOthers": "Die anderen kopieren",
+    "copyMissingInPl": "{n} der kopierten Playlists verwenden sie ({pls}). Was soll dort an ihre Stelle?",
+    "copyMissingInPlOne": "Eine kopierte Playlist verwendet sie ({pls}). Was soll dort an ihre Stelle?",
+    "copyMissingStop": "Je ein Stopp",
+    "copyMissingStopDesc": "An der Stelle jedes Titels steht ein Stopp mit seinem Namen: Das Abspielen hält dort an und sagt, was fehlt.",
+    "copyMissingRemove": "Herausnehmen",
+    "copyMissingRemoveDesc": "Die Playlists werden ohne sie kopiert.",
+    "copyMissingSkip": "Diese Playlists weglassen",
+    "copyMissingSkipDesc": "Nur Playlists, deren Titel alle hier sind, werden kopiert.",
+    "copyMissingStopName": "Nicht kopiert: {name}",
+    "copyMissingDone": "Ausgelassene Titel, ohne Audio auf diesem Gerät: {n}.",
+    "copyMissingDoneStop": "Ausgelassene Titel, ohne Audio auf diesem Gerät: {n}. An der Stelle jedes Titels steht ein Stopp.",
+    "copyMissingDoneRemove": "Ausgelassene Titel, ohne Audio auf diesem Gerät: {n}. Sie wurden aus den Playlists genommen.",
+    "copyMissingDoneSkip": "Ausgelassene Titel, ohne Audio auf diesem Gerät: {n}. Mit ihnen ausgelassene Playlists: {pls}.",
     "copyLibOpenBtn": "„{name}“ öffnen",
     "copyLibArrivedToast": "Aus „{name}“ kopiert. Titel: {tracks}. Playlists: {playlists}.",
     "copyLibPlaceholdersNone": "Stillen und Stopps gibt es nur innerhalb von Playlists, sie lassen sich nicht allein kopieren. Kopieren Sie stattdessen die Playlist.",
@@ -16597,7 +16963,6 @@ const STRINGS = {
     "damagedTitle": "Beschädigte Dateien",
     "chkTitle": "Bibliothek prüfen",
     "chkBody": "Vor allem nützlich, wenn 37 Player seit dem Import Ihrer Titel neue Funktionen bekommen hat: Jeder Titel wird geprüft, wie ein Import es heute täte, und was sich beheben lässt, wird behoben. Namen, Interpreten, Alben, Cover und Titelnummern werden nie geändert.",
-    "chkLast": "Zuletzt geprüft: {date}.",
     "chkStepDates": "Bibliothek wird geprüft: Daten…",
     "chkStepFiles": "Bibliothek wird geprüft: Dateien {done} von {total}",
     "chkStepTracks": "Bibliothek wird geprüft: {done} von {total} Titeln erneut angesehen",
@@ -16623,6 +16988,20 @@ const STRINGS = {
     "chkStepSizes": "Bibliothek wird geprüft: die gespeicherten Größen, {done} von {total}…",
     "chkStepArtwork": "Bibliothek wird geprüft: Cover, die die Bibliothek nennt, {done} von {total}…",
     "chkStepShrinkArt": "Bibliothek wird geprüft: zu große Cover werden verkleinert, {done} von {total}…",
+    "chkChooseNote": "Wählen Sie die Prüfungen aus; die empfohlenen sind schon gewählt. Die Daten gelten für dieses Gerät.",
+    "chkLastRun": "zuletzt {date}",
+    "chkNeverRun": "auf diesem Gerät noch nicht gelaufen",
+    "chkRecommended": "(empfohlen)",
+    "chkNoneChosen": "Wählen Sie mindestens eine Prüfung.",
+    "chkNameDates": "Hinzufügedatum, für Titel ohne eines",
+    "chkNameFiles": "Gespeicherte Dateien, auf Schäden geprüft",
+    "chkNameReread": "Titel ohne Länge, Wellenform, Lautheit oder Abtastrate, erneut gelesen",
+    "chkNameKinds": "Welche Art Datei jeder Titel wirklich ist",
+    "chkNamePlayable": "Was dieses Gerät abspielen kann",
+    "chkNameSizes": "Die gespeicherte Größe jedes Titels, mit seiner Datei verglichen",
+    "chkNameArtwork": "Cover, die die Bibliothek nennt, aber nicht hat, aus den Aufnahmen genommen",
+    "chkNameRates": "Abtastraten, aus den Dateien gelesen",
+    "chkNameBigArt": "Zu große Cover, verkleinert",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "37 Player wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -16912,8 +17291,27 @@ const STRINGS = {
     "placeOfflineTitle": "在未连接的磁盘上",
     "placeOfflineBody": "“{name}”原地使用自 {path}，现在无法访问。请连接磁盘（或在 设置 → 曲库 中找到该文件夹），然后再播放。",
     "placeOfflineTip": "为避免再次出现这种情况：设置 → 曲库 → 复制到曲库，可让这些录音归曲库所有。",
+    "placeFetchTitle": "无法访问一个原地使用的文件夹",
+    "placeFetchBody": "无法访问 {path}：磁盘已拔出，或文件夹已移动或删除。共享曲库里有它的 {n} 首曲目。要从那里取回吗（{size}）？取回后它们归本曲库所有，不再需要该文件夹。如果只是拔出了磁盘，请改为插回。现在不要？之后仍可在 设置 → 曲库 中取回。",
+    "placeFetchBodyOne": "无法访问 {path}：磁盘已拔出，或文件夹已移动或删除。共享曲库里有它的一首曲目。要从那里取回吗（{size}）？取回后它归本曲库所有，不再需要该文件夹。如果只是拔出了磁盘，请改为插回。现在不要？之后仍可在 设置 → 曲库 中取回。",
+    "placeFetchBtn": "取回",
+    "placeFetchBtnOne": "取回",
+    "placeFetchLater": "现在不要",
+    "placeFetchRowBtn": "从共享曲库取回…",
+    "placeFetchNone": "共享曲库中没有这个文件夹的曲目可以取回。",
+    "placeFetchUnreachable": "现在无法访问共享曲库。请稍后再试。",
+    "placeFetchStarted": "正在从共享曲库取回 {n} 首曲目。",
+    "placeFetchStartedOne": "正在从共享曲库取回该曲目。",
     "placeEmptyTitle": "文件夹现在是空的",
     "placeEmptyBody": "37 Player 在 {path} 中使用的一切现在都在曲库里了，文件夹里没有别的东西。要删除这个空文件夹吗？",
+    "placeEmptiedTitle": "留下的空文件夹",
+    "placeEmptiedBody": "移动后，{path} 中有 {n} 个文件夹已经空了（{eg}）。其中的其他内容保持不变。要删除这些空文件夹吗？",
+    "placeEmptiedBodyOne": "移动后，{path} 中有一个文件夹已经空了（{eg}）。其中的其他内容保持不变。要删除这个空文件夹吗？",
+    "placeEmptiedRemove": "删除",
+    "placeEmptiedKeep": "保留",
+    "placeEmptiedRemoveOne": "删除",
+    "placeEmptiedKeepOne": "保留",
+    "placeEmptiedSome": "已删除的空文件夹：{removed} 个。保留：{kept} 个，因为里面有东西或无法删除。",
     "placeEmptyRemoveBtn": "删除",
     "placeEmptyKeepBtn": "保留",
     "placeDeleteNote": "原地使用的录音留在它们的文件夹中：曲库只是忘记它们。",
@@ -18383,6 +18781,24 @@ const STRINGS = {
     "copyLibKnown": "已在那个曲库中、保持不变的曲目：{n}。",
     "copyLibFilled": "其中音频或封面尚未到达那里、已从这里补上的：{n}。",
     "copyLibNoAudio": "因音频不在本设备上而未带音频复制的曲目：{n}。",
+    "copyMissingTitle": "有些曲目尚未到达这个曲库",
+    "copyMissingBody": "您要复制的曲目中有 {n} 首在本设备上还没有音频（{eg}），所以无法复制：它们到达后既无法播放，也无法发送。",
+    "copyMissingBodyOne": "您要复制的曲目中有一首在本设备上还没有音频（{eg}），所以无法复制：它到达后既无法播放，也无法发送。",
+    "copyMissingOthers": "其他曲目照常复制。等音频到达后，可以单独复制该曲目。",
+    "copyMissingCopyOthers": "复制其他曲目",
+    "copyMissingInPl": "要复制的播放列表中有 {n} 个用到它们（{pls}）。在那里用什么代替它们？",
+    "copyMissingInPlOne": "一个要复制的播放列表用到它们（{pls}）。在那里用什么代替它们？",
+    "copyMissingStop": "各放一个停止点",
+    "copyMissingStopDesc": "每首的位置放一个以它命名的停止点，播放会在那里停下并说明缺了什么。",
+    "copyMissingRemove": "移除它们",
+    "copyMissingRemoveDesc": "复制播放列表时不包含它们。",
+    "copyMissingSkip": "不复制这些播放列表",
+    "copyMissingSkipDesc": "只复制所有曲目都在这里的播放列表。",
+    "copyMissingStopName": "未复制：{name}",
+    "copyMissingDone": "因本设备上没有音频而未复制的曲目：{n}。",
+    "copyMissingDoneStop": "因本设备上没有音频而未复制的曲目：{n}。每首的位置放了一个停止点。",
+    "copyMissingDoneRemove": "因本设备上没有音频而未复制的曲目：{n}。已从播放列表中移除。",
+    "copyMissingDoneSkip": "因本设备上没有音频而未复制的曲目：{n}。随之未复制的播放列表：{pls}。",
     "copyLibOpenBtn": "打开“{name}”",
     "copyLibArrivedToast": "已从“{name}”复制过来。曲目：{tracks}。播放列表：{playlists}。",
     "copyLibPlaceholdersNone": "静音和暂停点只存在于播放列表中，不能单独复制。请改为复制播放列表。",
@@ -18893,7 +19309,6 @@ const STRINGS = {
     "damagedTitle": "损坏的文件",
     "chkTitle": "检查资料库",
     "chkBody": "主要在你导入曲目之后 37 Player 又增加了新功能时有用：它会按照今天导入的方式检查每首曲目，并修复能修复的问题。名称、艺人、专辑、封面和曲目编号绝不会被更改。",
-    "chkLast": "上次检查：{date}。",
     "chkStepDates": "正在检查资料库：日期…",
     "chkStepFiles": "正在检查资料库：文件 {done} / {total}",
     "chkStepTracks": "正在检查资料库：重新查看第 {done} / {total} 首曲目",
@@ -18919,6 +19334,20 @@ const STRINGS = {
     "chkStepSizes": "正在检查资料库：记录的大小，第 {done} 个，共 {total} 个…",
     "chkStepArtwork": "正在检查资料库：资料库所说的封面，第 {done} 个，共 {total} 个…",
     "chkStepShrinkArt": "正在检查资料库：过大的封面正在缩小，第 {done} 个，共 {total} 个…",
+    "chkChooseNote": "选择要运行的检查；标为推荐的已预先选中。日期指本设备上的。",
+    "chkLastRun": "上次运行：{date}",
+    "chkNeverRun": "尚未在本设备上运行",
+    "chkRecommended": "（推荐）",
+    "chkNoneChosen": "请至少选择一项检查。",
+    "chkNameDates": "为没有添加日期的曲目补上日期",
+    "chkNameFiles": "检查已存文件是否损坏",
+    "chkNameReread": "重新读取缺少时长、波形、响度或采样率的曲目",
+    "chkNameKinds": "每首曲目实际是哪种文件",
+    "chkNamePlayable": "本设备能播放什么",
+    "chkNameSizes": "核对每首曲目记录的大小与其文件",
+    "chkNameArtwork": "曲库列出但没有的封面，从录音中取出",
+    "chkNameRates": "从文件读取采样率",
+    "chkNameBigArt": "缩小过大的封面",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "37 Player 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -19208,8 +19637,27 @@ const STRINGS = {
     "placeOfflineTitle": "Trên một ổ chưa kết nối",
     "placeOfflineBody": "“{name}” được dùng tại chỗ từ {path}, hiện không truy cập được. Hãy cắm ổ (hoặc tìm thư mục trong Cài đặt → Thư viện), rồi phát lại.",
     "placeOfflineTip": "Để điều này không xảy ra nữa: Cài đặt → Thư viện → Sao chép vào thư viện sẽ làm các bản ghi này thuộc về thư viện.",
+    "placeFetchTitle": "Không truy cập được một thư mục dùng tại chỗ",
+    "placeFetchBody": "Không truy cập được {path}: ổ đã rút ra, hoặc thư mục đã bị chuyển hay xoá. Thư viện dùng chung có {n} bài của nó. Lấy về từ đó ({size})? Khi đó chúng thuộc về thư viện này và không cần thư mục nữa. Nếu chỉ rút ổ ra, hãy cắm lại thay vì làm vậy. Để sau? Cài đặt → Thư viện vẫn làm được sau.",
+    "placeFetchBodyOne": "Không truy cập được {path}: ổ đã rút ra, hoặc thư mục đã bị chuyển hay xoá. Thư viện dùng chung có một bài của nó. Lấy về từ đó ({size})? Khi đó bài thuộc về thư viện này và không cần thư mục nữa. Nếu chỉ rút ổ ra, hãy cắm lại thay vì làm vậy. Để sau? Cài đặt → Thư viện vẫn làm được sau.",
+    "placeFetchBtn": "Lấy về",
+    "placeFetchBtnOne": "Lấy về",
+    "placeFetchLater": "Để sau",
+    "placeFetchRowBtn": "Lấy từ thư viện dùng chung…",
+    "placeFetchNone": "Thư viện dùng chung không có bài nào của thư mục này để lấy về.",
+    "placeFetchUnreachable": "Hiện không truy cập được thư viện dùng chung. Hãy thử lại sau.",
+    "placeFetchStarted": "Đang lấy {n} bài từ thư viện dùng chung.",
+    "placeFetchStartedOne": "Đang lấy bài từ thư viện dùng chung.",
     "placeEmptyTitle": "Thư mục giờ đã trống",
     "placeEmptyBody": "Mọi thứ 37 Player dùng trong {path} giờ đã ở trong thư viện, và thư mục không còn gì khác. Xoá thư mục trống này?",
+    "placeEmptiedTitle": "Thư mục bị để trống",
+    "placeEmptiedBody": "Việc chuyển đã để {n} thư mục trong {path} không còn gì ({eg}). Mọi thứ khác vẫn giữ nguyên. Xoá các thư mục trống?",
+    "placeEmptiedBodyOne": "Việc chuyển đã để một thư mục trong {path} không còn gì ({eg}). Mọi thứ khác vẫn giữ nguyên. Xoá thư mục trống?",
+    "placeEmptiedRemove": "Xoá",
+    "placeEmptiedKeep": "Giữ lại",
+    "placeEmptiedRemoveOne": "Xoá",
+    "placeEmptiedKeepOne": "Giữ lại",
+    "placeEmptiedSome": "Đã xoá thư mục trống: {removed}. Giữ lại: {kept}, vì có gì đó bên trong hoặc không xoá được.",
     "placeEmptyRemoveBtn": "Xoá",
     "placeEmptyKeepBtn": "Giữ lại",
     "placeDeleteNote": "Bản ghi dùng tại chỗ vẫn ở trong thư mục của chúng: thư viện chỉ quên chúng đi.",
@@ -20679,6 +21127,24 @@ const STRINGS = {
     "copyLibKnown": "Bài đã có trong thư viện đó, được giữ nguyên: {n}.",
     "copyLibFilled": "Trong số đó, bài được nhận âm thanh hoặc ảnh bìa từ đây, vì ở đó chưa có: {n}.",
     "copyLibNoAudio": "Bài được sao chép không kèm âm thanh, vì âm thanh không có trên thiết bị này: {n}.",
+    "copyMissingTitle": "Một số bài chưa đến thư viện này",
+    "copyMissingBody": "{n} bài bạn đang sao chép chưa có âm thanh trên thiết bị này ({eg}), nên không sao chép được: chúng sẽ đến nơi mà không có gì để phát hay để gửi.",
+    "copyMissingBodyOne": "Một bài bạn đang sao chép chưa có âm thanh trên thiết bị này ({eg}), nên không sao chép được: bài sẽ đến nơi mà không có gì để phát hay để gửi.",
+    "copyMissingOthers": "Các bài khác được sao chép như thường. Khi âm thanh đã về, có thể sao chép riêng bài đó.",
+    "copyMissingCopyOthers": "Sao chép các bài khác",
+    "copyMissingInPl": "{n} danh sách đang sao chép có dùng chúng ({pls}). Đặt gì vào chỗ của chúng?",
+    "copyMissingInPlOne": "Một danh sách đang sao chép có dùng chúng ({pls}). Đặt gì vào chỗ của chúng?",
+    "copyMissingStop": "Mỗi bài một điểm dừng",
+    "copyMissingStopDesc": "Chỗ của mỗi bài giữ một điểm dừng mang tên bài, nên khi phát sẽ dừng ở đó và cho biết thiếu gì.",
+    "copyMissingRemove": "Bỏ chúng ra",
+    "copyMissingRemoveDesc": "Các danh sách được sao chép mà không có chúng.",
+    "copyMissingSkip": "Không sao chép các danh sách đó",
+    "copyMissingSkipDesc": "Chỉ sao chép các danh sách có đủ mọi bài ở đây.",
+    "copyMissingStopName": "Chưa sao chép: {name}",
+    "copyMissingDone": "Số bài bỏ lại vì không có âm thanh trên thiết bị này: {n}.",
+    "copyMissingDoneStop": "Số bài bỏ lại vì không có âm thanh trên thiết bị này: {n}. Mỗi chỗ có một điểm dừng.",
+    "copyMissingDoneRemove": "Số bài bỏ lại vì không có âm thanh trên thiết bị này: {n}. Đã bỏ chúng khỏi các danh sách.",
+    "copyMissingDoneSkip": "Số bài bỏ lại vì không có âm thanh trên thiết bị này: {n}. Số danh sách bỏ lại cùng chúng: {pls}.",
     "copyLibOpenBtn": "Mở “{name}”",
     "copyLibArrivedToast": "Đã sao chép từ “{name}”. Bài: {tracks}. Danh sách phát: {playlists}.",
     "copyLibPlaceholdersNone": "Khoảng lặng và điểm dừng chỉ tồn tại trong danh sách phát nên không thể sao chép riêng. Hãy sao chép danh sách phát.",
@@ -21189,7 +21655,6 @@ const STRINGS = {
     "damagedTitle": "Tệp bị hỏng",
     "chkTitle": "Kiểm tra thư viện",
     "chkBody": "Hữu ích nhất khi 37 Player có thêm tính năng mới kể từ lúc bạn nhập các bài: nó kiểm tra từng bài như một lần nhập hôm nay sẽ làm, và sửa những gì có thể. Tên, nghệ sĩ, album, ảnh bìa và số thứ tự bài không bao giờ bị đổi.",
-    "chkLast": "Lần kiểm tra trước: {date}.",
     "chkStepDates": "Đang kiểm tra thư viện: ngày tháng…",
     "chkStepFiles": "Đang kiểm tra thư viện: tệp {done}/{total}",
     "chkStepTracks": "Đang kiểm tra thư viện: xem lại {done}/{total} bài",
@@ -21215,6 +21680,20 @@ const STRINGS = {
     "chkStepSizes": "Đang kiểm tra thư viện: kích thước đã ghi, {done} trên {total}…",
     "chkStepArtwork": "Đang kiểm tra thư viện: ảnh bìa mà thư viện nói là có, {done} trên {total}…",
     "chkStepShrinkArt": "Đang kiểm tra thư viện: ảnh bìa quá lớn, đang thu nhỏ, {done} trên {total}…",
+    "chkChooseNote": "Chọn các mục kiểm tra cần chạy; những mục được khuyên dùng đã được chọn sẵn. Ngày giờ là của thiết bị này.",
+    "chkLastRun": "lần chạy trước: {date}",
+    "chkNeverRun": "chưa chạy trên thiết bị này",
+    "chkRecommended": "(nên chạy)",
+    "chkNoneChosen": "Hãy chọn ít nhất một mục kiểm tra.",
+    "chkNameDates": "Ngày thêm vào, cho các bài chưa có",
+    "chkNameFiles": "Kiểm tra tệp đã lưu có bị hỏng không",
+    "chkNameReread": "Đọc lại các bài thiếu độ dài, dạng sóng, độ lớn hoặc tần số lấy mẫu",
+    "chkNameKinds": "Mỗi bài thực sự là loại tệp gì",
+    "chkNamePlayable": "Thiết bị này phát được gì",
+    "chkNameSizes": "So kích thước đã ghi của mỗi bài với tệp của nó",
+    "chkNameArtwork": "Ảnh bìa thư viện ghi là có nhưng chưa có, lấy từ bản ghi",
+    "chkNameRates": "Tần số lấy mẫu, đọc từ tệp",
+    "chkNameBigArt": "Thu nhỏ ảnh bìa quá lớn",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "37 Player đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -21504,8 +21983,27 @@ const STRINGS = {
     "placeOfflineTitle": "Σε δίσκο που δεν είναι συνδεδεμένος",
     "placeOfflineBody": "Η «{name}» χρησιμοποιείται στη θέση της από το {path}, που δεν είναι προσβάσιμο τώρα. Συνδέστε τον δίσκο (ή βρείτε τον φάκελο στις Ρυθμίσεις → Βιβλιοθήκη) και παίξτε την ξανά.",
     "placeOfflineTip": "Για να μη συμβεί ξανά: Ρυθμίσεις → Βιβλιοθήκη → Αντιγραφή στη βιβλιοθήκη κάνει αυτές τις ηχογραφήσεις δικές της.",
+    "placeFetchTitle": "Ένας φάκελος σε χρήση επί τόπου δεν είναι προσβάσιμος",
+    "placeFetchBody": "Το {path} δεν είναι προσβάσιμο: ένας δίσκος αποσυνδέθηκε, ή ο φάκελος μετακινήθηκε ή διαγράφηκε. Η κοινόχρηστη βιβλιοθήκη έχει {n} από τα κομμάτια του. Να έρθουν από εκεί ({size}); Τότε ανήκουν σε αυτή τη βιβλιοθήκη και δεν χρειάζονται πια τον φάκελο. Αν ο δίσκος είναι απλώς αποσυνδεδεμένος, συνδέστε τον καλύτερα. Όχι τώρα; Οι Ρυθμίσεις → Βιβλιοθήκη μπορούν να το κάνουν αργότερα.",
+    "placeFetchBodyOne": "Το {path} δεν είναι προσβάσιμο: ένας δίσκος αποσυνδέθηκε, ή ο φάκελος μετακινήθηκε ή διαγράφηκε. Η κοινόχρηστη βιβλιοθήκη έχει ένα από τα κομμάτια του. Να έρθει από εκεί ({size}); Τότε ανήκει σε αυτή τη βιβλιοθήκη και δεν χρειάζεται πια τον φάκελο. Αν ο δίσκος είναι απλώς αποσυνδεδεμένος, συνδέστε τον καλύτερα. Όχι τώρα; Οι Ρυθμίσεις → Βιβλιοθήκη μπορούν να το κάνουν αργότερα.",
+    "placeFetchBtn": "Να έρθουν",
+    "placeFetchBtnOne": "Να έρθει",
+    "placeFetchLater": "Όχι τώρα",
+    "placeFetchRowBtn": "Λήψη από την κοινόχρηστη βιβλιοθήκη…",
+    "placeFetchNone": "Η κοινόχρηστη βιβλιοθήκη δεν έχει κανένα κομμάτι αυτού του φακέλου για λήψη.",
+    "placeFetchUnreachable": "Η κοινόχρηστη βιβλιοθήκη δεν είναι προσβάσιμη αυτή τη στιγμή. Δοκιμάστε αργότερα.",
+    "placeFetchStarted": "Λήψη {n} κομματιών από την κοινόχρηστη βιβλιοθήκη.",
+    "placeFetchStartedOne": "Λήψη του κομματιού από την κοινόχρηστη βιβλιοθήκη.",
     "placeEmptyTitle": "Ο φάκελος είναι πλέον άδειος",
     "placeEmptyBody": "Ό,τι χρησιμοποιούσε το 37 Player στο {path} είναι πλέον στη βιβλιοθήκη, και ο φάκελος δεν περιέχει τίποτε άλλο. Αφαίρεση του άδειου φακέλου;",
+    "placeEmptiedTitle": "Φάκελοι που άδειασαν",
+    "placeEmptiedBody": "Η μετακίνηση άφησε {n} φακέλους στο {path} χωρίς τίποτα μέσα ({eg}). Όλα τα άλλα μένουν όπως είναι. Αφαίρεση των άδειων φακέλων;",
+    "placeEmptiedBodyOne": "Η μετακίνηση άφησε έναν φάκελο στο {path} χωρίς τίποτα μέσα ({eg}). Όλα τα άλλα μένουν όπως είναι. Αφαίρεση του άδειου φακέλου;",
+    "placeEmptiedRemove": "Αφαίρεση",
+    "placeEmptiedKeep": "Διατήρηση",
+    "placeEmptiedRemoveOne": "Αφαίρεση",
+    "placeEmptiedKeepOne": "Διατήρηση",
+    "placeEmptiedSome": "Άδειοι φάκελοι που αφαιρέθηκαν: {removed}. Κρατήθηκαν: {kept}, επειδή είχαν κάτι μέσα ή δεν μπόρεσαν να αφαιρεθούν.",
     "placeEmptyRemoveBtn": "Αφαίρεση",
     "placeEmptyKeepBtn": "Διατήρηση",
     "placeDeleteNote": "Οι ηχογραφήσεις στη θέση τους μένουν στον φάκελό τους: η βιβλιοθήκη απλώς τις ξεχνά.",
@@ -22975,6 +23473,24 @@ const STRINGS = {
     "copyLibKnown": "Κομμάτια που ήδη υπάρχουν σε εκείνη τη βιβλιοθήκη και έμειναν ως είχαν: {n}.",
     "copyLibFilled": "Από αυτά, όσα πήραν από εδώ τον ήχο ή το εξώφυλλό τους, που δεν είχε φτάσει ακόμα εκεί: {n}.",
     "copyLibNoAudio": "Κομμάτια που αντιγράφηκαν χωρίς ήχο, γιατί δεν βρίσκεται σε αυτή τη συσκευή: {n}.",
+    "copyMissingTitle": "Κάποια κομμάτια δεν έχουν φτάσει ακόμη σε αυτή τη βιβλιοθήκη",
+    "copyMissingBody": "{n} από τα κομμάτια που αντιγράφετε δεν έχουν ακόμη ήχο σε αυτή τη συσκευή ({eg}), οπότε δεν μπορούν να αντιγραφούν: θα έφταναν χωρίς τίποτα για αναπαραγωγή ή αποστολή.",
+    "copyMissingBodyOne": "Ένα από τα κομμάτια που αντιγράφετε δεν έχει ακόμη ήχο σε αυτή τη συσκευή ({eg}), οπότε δεν μπορεί να αντιγραφεί: θα έφτανε χωρίς τίποτα για αναπαραγωγή ή αποστολή.",
+    "copyMissingOthers": "Τα άλλα κομμάτια αντιγράφονται κανονικά. Μόλις φτάσει ο ήχος του, ένα κομμάτι μπορεί να αντιγραφεί μόνο του.",
+    "copyMissingCopyOthers": "Αντιγραφή των υπολοίπων",
+    "copyMissingInPl": "{n} από τις λίστες που αντιγράφονται τα χρησιμοποιούν ({pls}). Τι να μπει στη θέση τους εκεί;",
+    "copyMissingInPlOne": "Μια λίστα που αντιγράφεται τα χρησιμοποιεί ({pls}). Τι να μπει στη θέση τους εκεί;",
+    "copyMissingStop": "Μια Διακοπή για το καθένα",
+    "copyMissingStopDesc": "Στη θέση του καθενός μένει μια Διακοπή με το όνομά του, οπότε η αναπαραγωγή σταματά εκεί και λέει τι λείπει.",
+    "copyMissingRemove": "Αφαίρεσή τους",
+    "copyMissingRemoveDesc": "Οι λίστες αντιγράφονται χωρίς αυτά.",
+    "copyMissingSkip": "Χωρίς αυτές τις λίστες",
+    "copyMissingSkipDesc": "Αντιγράφονται μόνο οι λίστες που έχουν εδώ όλα τους τα κομμάτια.",
+    "copyMissingStopName": "Δεν αντιγράφηκε: {name}",
+    "copyMissingDone": "Κομμάτια που παραλείφθηκαν, χωρίς ήχο σε αυτή τη συσκευή: {n}.",
+    "copyMissingDoneStop": "Κομμάτια που παραλείφθηκαν, χωρίς ήχο σε αυτή τη συσκευή: {n}. Στη θέση του καθενός υπάρχει μια Διακοπή.",
+    "copyMissingDoneRemove": "Κομμάτια που παραλείφθηκαν, χωρίς ήχο σε αυτή τη συσκευή: {n}. Αφαιρέθηκαν από τις λίστες.",
+    "copyMissingDoneSkip": "Κομμάτια που παραλείφθηκαν, χωρίς ήχο σε αυτή τη συσκευή: {n}. Λίστες που παραλείφθηκαν μαζί τους: {pls}.",
     "copyLibOpenBtn": "Άνοιγμα «{name}»",
     "copyLibArrivedToast": "Αντιγράφηκε από «{name}». Κομμάτια: {tracks}. Λίστες: {playlists}.",
     "copyLibPlaceholdersNone": "Οι σιωπές και οι στάσεις υπάρχουν μόνο μέσα σε λίστες, οπότε δεν αντιγράφονται μόνες τους. Αντιγράψτε τη λίστα.",
@@ -23485,7 +24001,6 @@ const STRINGS = {
     "damagedTitle": "Κατεστραμμένα αρχεία",
     "chkTitle": "Έλεγχος βιβλιοθήκης",
     "chkBody": "Χρήσιμο κυρίως όταν το 37 Player έχει αποκτήσει νέες δυνατότητες από τότε που εισαγάγατε τα κομμάτια σας: ελέγχει κάθε κομμάτι όπως θα το έκανε μια εισαγωγή σήμερα και διορθώνει ό,τι μπορεί. Ονόματα, καλλιτέχνες, άλμπουμ, εξώφυλλα και αριθμοί κομματιών δεν αλλάζουν ποτέ.",
-    "chkLast": "Τελευταίος έλεγχος: {date}.",
     "chkStepDates": "Έλεγχος βιβλιοθήκης: ημερομηνίες…",
     "chkStepFiles": "Έλεγχος βιβλιοθήκης: αρχεία {done} από {total}",
     "chkStepTracks": "Έλεγχος βιβλιοθήκης: νέα ματιά σε {done} από {total} κομμάτια",
@@ -23511,6 +24026,20 @@ const STRINGS = {
     "chkStepSizes": "Έλεγχος βιβλιοθήκης: τα καταγεγραμμένα μεγέθη, {done} από {total}…",
     "chkStepArtwork": "Έλεγχος βιβλιοθήκης: εξώφυλλα που η βιβλιοθήκη λέει ότι υπάρχουν, {done} από {total}…",
     "chkStepShrinkArt": "Έλεγχος βιβλιοθήκης: εξώφυλλα πολύ μεγάλα, μικραίνουν, {done} από {total}…",
+    "chkChooseNote": "Επιλέξτε τους ελέγχους που θα γίνουν· όσοι σημειώνονται ως προτεινόμενοι είναι ήδη επιλεγμένοι. Οι ημερομηνίες αφορούν αυτή τη συσκευή.",
+    "chkLastRun": "τελευταία φορά: {date}",
+    "chkNeverRun": "δεν έχει γίνει ακόμη σε αυτή τη συσκευή",
+    "chkRecommended": "(προτείνεται)",
+    "chkNoneChosen": "Επιλέξτε τουλάχιστον έναν έλεγχο.",
+    "chkNameDates": "Ημερομηνία προσθήκης, για κομμάτια που δεν έχουν",
+    "chkNameFiles": "Αποθηκευμένα αρχεία, ελεγμένα για ζημιά",
+    "chkNameReread": "Κομμάτια χωρίς διάρκεια, κυματομορφή, ένταση ή ρυθμό δειγματοληψίας, διαβασμένα ξανά",
+    "chkNameKinds": "Τι είδος αρχείου είναι πραγματικά κάθε κομμάτι",
+    "chkNamePlayable": "Τι μπορεί να παίξει αυτή η συσκευή",
+    "chkNameSizes": "Το καταγεγραμμένο μέγεθος κάθε κομματιού, σε σύγκριση με το αρχείο του",
+    "chkNameArtwork": "Εξώφυλλα που αναφέρει η βιβλιοθήκη αλλά δεν έχει, από τις ηχογραφήσεις",
+    "chkNameRates": "Ρυθμοί δειγματοληψίας, διαβασμένοι από τα αρχεία",
+    "chkNameBigArt": "Εξώφυλλα πολύ μεγάλα, μικρότερα",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το 37 Player έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -23800,8 +24329,27 @@ const STRINGS = {
     "placeOfflineTitle": "Su un disco non collegato",
     "placeOfflineBody": "«{name}» è usata sul posto da {path}, che ora non è raggiungibile. Collega il disco (o trova la cartella in Impostazioni → Libreria), poi riproducila di nuovo.",
     "placeOfflineTip": "Perché non succeda più: Impostazioni → Libreria → Copia nella libreria rende queste registrazioni della libreria.",
+    "placeFetchTitle": "Una cartella usata sul posto non è raggiungibile",
+    "placeFetchBody": "{path} non è raggiungibile: un disco scollegato, o la cartella spostata o eliminata. La libreria condivisa ha {n} dei suoi brani. Prenderli da lì ({size})? Diventano così di questa libreria e non hanno più bisogno della cartella. Se il disco è solo scollegato, ricollegalo invece. Non ora? Impostazioni → Libreria può farlo più tardi.",
+    "placeFetchBodyOne": "{path} non è raggiungibile: un disco scollegato, o la cartella spostata o eliminata. La libreria condivisa ha uno dei suoi brani. Prenderlo da lì ({size})? Diventa così di questa libreria e non ha più bisogno della cartella. Se il disco è solo scollegato, ricollegalo invece. Non ora? Impostazioni → Libreria può farlo più tardi.",
+    "placeFetchBtn": "Prenderli",
+    "placeFetchBtnOne": "Prenderlo",
+    "placeFetchLater": "Non ora",
+    "placeFetchRowBtn": "Prendi dalla libreria condivisa…",
+    "placeFetchNone": "La libreria condivisa non ha brani di questa cartella da prendere.",
+    "placeFetchUnreachable": "La libreria condivisa non è raggiungibile in questo momento. Riprova più tardi.",
+    "placeFetchStarted": "Presa di {n} brani dalla libreria condivisa.",
+    "placeFetchStartedOne": "Presa del brano dalla libreria condivisa.",
     "placeEmptyTitle": "La cartella ora è vuota",
     "placeEmptyBody": "Tutto ciò che 37 Player usava in {path} ora è nella libreria, e la cartella non contiene nient'altro. Rimuovere la cartella vuota?",
+    "placeEmptiedTitle": "Cartelle rimaste vuote",
+    "placeEmptiedBody": "Lo spostamento ha lasciato {n} cartelle in {path} senza niente dentro ({eg}). Tutto il resto rimane com'è. Rimuovere le cartelle vuote?",
+    "placeEmptiedBodyOne": "Lo spostamento ha lasciato una cartella in {path} senza niente dentro ({eg}). Tutto il resto rimane com'è. Rimuovere la cartella vuota?",
+    "placeEmptiedRemove": "Rimuoverle",
+    "placeEmptiedKeep": "Tenerle",
+    "placeEmptiedRemoveOne": "Rimuoverla",
+    "placeEmptiedKeepOne": "Tenerla",
+    "placeEmptiedSome": "Cartelle vuote rimosse: {removed}. Tenute: {kept}, perché contenevano qualcosa o non è stato possibile rimuoverle.",
     "placeEmptyRemoveBtn": "Rimuovila",
     "placeEmptyKeepBtn": "Tienila",
     "placeDeleteNote": "Le registrazioni usate sul posto restano nella loro cartella: la libreria le dimentica soltanto.",
@@ -25271,6 +25819,24 @@ const STRINGS = {
     "copyLibKnown": "Brani già in quella libreria, lasciati come sono: {n}.",
     "copyLibFilled": "Di questi, quelli che hanno ricevuto da qui l'audio o la copertina, non ancora arrivati lì: {n}.",
     "copyLibNoAudio": "Brani copiati senza audio, che non è su questo dispositivo: {n}.",
+    "copyMissingTitle": "Alcuni brani non sono ancora arrivati in questa libreria",
+    "copyMissingBody": "{n} dei brani che stai copiando non hanno ancora l'audio su questo dispositivo ({eg}), quindi non si possono copiare: arriverebbero senza niente da riprodurre né da inviare.",
+    "copyMissingBodyOne": "Uno dei brani che stai copiando non ha ancora l'audio su questo dispositivo ({eg}), quindi non si può copiare: arriverebbe senza niente da riprodurre né da inviare.",
+    "copyMissingOthers": "Gli altri brani vengono copiati come al solito. Quando il suo audio è qui, un brano si può copiare da solo.",
+    "copyMissingCopyOthers": "Copia gli altri",
+    "copyMissingInPl": "{n} delle playlist copiate li usano ({pls}). Cosa mettere al loro posto?",
+    "copyMissingInPlOne": "Una playlist copiata li usa ({pls}). Cosa mettere al loro posto?",
+    "copyMissingStop": "Uno stop per ciascuno",
+    "copyMissingStopDesc": "Al posto di ciascuno resta uno stop con il suo nome, così la riproduzione si ferma lì e dice cosa manca.",
+    "copyMissingRemove": "Toglierli",
+    "copyMissingRemoveDesc": "Le playlist vengono copiate senza di loro.",
+    "copyMissingSkip": "Non copiare quelle playlist",
+    "copyMissingSkipDesc": "Si copiano solo le playlist che hanno qui tutti i loro brani.",
+    "copyMissingStopName": "Non copiato: {name}",
+    "copyMissingDone": "Brani non copiati, senza audio su questo dispositivo: {n}.",
+    "copyMissingDoneStop": "Brani non copiati, senza audio su questo dispositivo: {n}. Al posto di ciascuno c'è uno stop.",
+    "copyMissingDoneRemove": "Brani non copiati, senza audio su questo dispositivo: {n}. Sono stati tolti dalle playlist.",
+    "copyMissingDoneSkip": "Brani non copiati, senza audio su questo dispositivo: {n}. Playlist non copiate con loro: {pls}.",
     "copyLibOpenBtn": "Apri «{name}»",
     "copyLibArrivedToast": "Copiato da «{name}». Brani: {tracks}. Playlist: {playlists}.",
     "copyLibPlaceholdersNone": "Silenzi e pause esistono solo all'interno delle playlist, quindi non si possono copiare da soli. Copia invece la playlist.",
@@ -25781,7 +26347,6 @@ const STRINGS = {
     "damagedTitle": "File danneggiati",
     "chkTitle": "Controlla la libreria",
     "chkBody": "Utile soprattutto quando 37 Player ha guadagnato nuove funzioni da quando hai importato i brani: controlla ogni traccia come farebbe oggi un'importazione e corregge ciò che può. Nomi, artisti, album, copertine e numeri di traccia non vengono mai cambiati.",
-    "chkLast": "Ultimo controllo: {date}.",
     "chkStepDates": "Controllo della libreria: date…",
     "chkStepFiles": "Controllo della libreria: file {done} di {total}",
     "chkStepTracks": "Controllo della libreria: riesame di {done} tracce su {total}",
@@ -25807,6 +26372,20 @@ const STRINGS = {
     "chkStepSizes": "Controllo della libreria: le dimensioni registrate, {done} di {total}…",
     "chkStepArtwork": "Controllo della libreria: le copertine che la libreria dice di avere, {done} di {total}…",
     "chkStepShrinkArt": "Controllo della libreria: copertine troppo grandi, in riduzione, {done} di {total}…",
+    "chkChooseNote": "Scegli i controlli da fare; quelli indicati come consigliati sono già scelti. Le date si riferiscono a questo dispositivo.",
+    "chkLastRun": "ultima volta: {date}",
+    "chkNeverRun": "non ancora fatto su questo dispositivo",
+    "chkRecommended": "(consigliato)",
+    "chkNoneChosen": "Scegli almeno un controllo.",
+    "chkNameDates": "Data di aggiunta, per i brani che non ce l'hanno",
+    "chkNameFiles": "File salvati, controllati per eventuali danni",
+    "chkNameReread": "Brani senza durata, forma d'onda, volume o frequenza di campionamento, riletti",
+    "chkNameKinds": "Che tipo di file è davvero ogni brano",
+    "chkNamePlayable": "Cosa può riprodurre questo dispositivo",
+    "chkNameSizes": "La dimensione registrata di ogni brano, confrontata con il suo file",
+    "chkNameArtwork": "Copertine che la libreria indica ma non ha, prese dalle registrazioni",
+    "chkNameRates": "Frequenze di campionamento, lette dai file",
+    "chkNameBigArt": "Copertine troppo grandi, rimpicciolite",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "37 Player si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -44040,7 +44619,7 @@ const HELP_TOPICS = [
   {
     "id": "cool-stuff",
     "title": "Cool stuff",
-    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening 37 Player; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. Mark each copy Keep, Delete or Ignore; take a better name or artwork from a copy before it goes; and playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers); it also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album from the Albums list into the playlist to add all its tracks in order. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into 37 Player. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in 37 Player — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
+    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening 37 Player; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. Mark each copy Keep, Delete or Ignore; take a better name or artwork from a copy before it goes; and playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album from the Albums list into the playlist to add all its tracks in order. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into 37 Player. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in 37 Player — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
   },
   {
     "id": "runs-in-a-browser",
@@ -44085,7 +44664,7 @@ const HELP_TOPICS = [
   {
     "id": "libraries",
     "title": "Libraries",
-    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>Two windows can have two different libraries open at the same time. A new window opens the library chosen most recently.\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original is deleted once its copy is checked.\u003c/li>\n\u003c/ul>\n\u003cp>Files dropped on 37 Player or picked one by one are always copied. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears at once in a window that has the other library open, and otherwise the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
+    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>Two windows can have two different libraries open at the same time. A new window opens the library chosen most recently.\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original is deleted once its copy is checked. If that leaves the folder empty, 37 Player offers to remove it; if something of yours is still in it, it offers to remove just the folders inside it that the move left empty, never one with anything of yours in it.\u003c/li>\n\u003c/ul>\n\u003cp>Files dropped on 37 Player or picked one by one are always copied. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has \u003cstrong>Fetch from the shared library…\u003c/strong>. Fetched, they become the library's own, and no longer need the folder. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks whose audio isn't on this device yet\u003c/strong> (still to come from a shared library, say) \u003cstrong>aren't copied\u003c/strong>, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears at once in a window that has the other library open, and otherwise the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
   },
   {
     "id": "history-and-undo",
@@ -45824,14 +46403,79 @@ async function whyNoWaveform(blob, a){
 //      before 1.2.018 had the sound card's), and conversion attempts used
 //      up by an old browser's missing AAC encoder are given back (2.9.040;
 //      a background scan until then).
-// Add new checks at the end, and count them in STAGES: the status starts
-// with which stage is under way, "3 of 8 – " (2.9.042). Progress in the
-// status bar, with Stop. The
+// Add new checks at the end, in CHECK_LIBRARY_STEPS (with a name and a
+// recommendation in checkLibraryRecommended): the status starts with which
+// of the chosen checks is under way, "3 of 5 – " (2.9.042; since 2.9.078
+// only the checks chosen run, and are counted). Progress in the status bar,
+// with Stop. The
 // status names every stage, and the track and what's being done to it
 // (2.7.013; the audit's fix 22): "looking again at 3 of 40: Long Life
 // Prayer, reading its sound", and "saving…" between steps, where one long
 // recording or a save had looked stuck.
 let checkLibraryRunning = false;
+// The checks, in the order they run, each with its name on Settings →
+// Library cleanup (2.9.078, TODO Next #8, kr37 16 Dec 2026: "allow the user
+// to decide which checks, and give info on when the check was last completed
+// and whether we recommend doing the check"). Each one's last run on this
+// device is kept in the library's state record "checkLibrary"
+// ({version: 2, runs: {step: when}, ua, left}); a record of version 1 had
+// only when the whole check last ran ({at}), which counts for every step.
+const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart"];
+const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt"};
+async function checkLibraryRecord(){
+  let v = null;
+  try{ const r = await idbGet("state", "checkLibrary"); v = r && r.value || null; }catch(err){}
+  if(!v) return {runs: {}, ua: "", left: []};
+  if(v.version >= 2) return {runs: v.runs || {}, ua: v.ua || "", left: v.left || []};
+  const runs = {};
+  if(v.at) CHECK_LIBRARY_STEPS.forEach(k=>{ runs[k] = v.at; });
+  return {runs, ua: "", left: []};
+}
+// The tracks each step would look at (the same filters the steps use), for
+// the step and for its recommendation.
+const chkSkipTrack = tr=> damagedAudio.ids.has(tr.id) || !!(typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id));
+function chkLookIds(){
+  return root.library.filter(tr=> !chkSkipTrack(tr) &&
+    (!(tr.duration > 0) || !tr.loudness || !tr.sampleRate || tr.needsConvert ||
+     // the flat stand-in waveform too (a file that plays but couldn't be
+     // read through when it came in), unless reading it closed the page
+     (isStandInPeaks(tr.peaks) && tr.analysisCrashed !== APP_VERSION))).map(tr=> tr.id);
+}
+function chkUnkinded(){ return root.library.filter(tr=> !tr.fileType && !chkSkipTrack(tr)); }
+// Which steps are worth running now (the "(recommended)" beside each):
+// a step whose tracks can be counted cheaply is recommended while there are
+// any (the dates, the tracks to read again, less those still incomplete
+// after the last run, the kinds, a size missing, the artwork listed but not
+// here and not on its way); the others, which have to read every file to
+// know, when they've never run on this device; what this device can play,
+// also when the browser has changed since (a new Safari may play more).
+// Reads nothing but the library and the lists of stored files.
+async function checkLibraryRecommended(rec){
+  const want = new Set();
+  rec = rec || await checkLibraryRecord();
+  const never = k=> !rec.runs[k];
+  if(root.library.some(tr=> !tr.addedAt)) want.add("dates");
+  if(never("files")) want.add("files");
+  const left = new Set(rec.left || []);
+  if(chkLookIds().some(id=> !left.has(id))) want.add("reread");
+  if(chkUnkinded().length) want.add("kinds");
+  if(never("playable") || (rec.ua && rec.ua !== navigator.userAgent)) want.add("playable");
+  if(never("sizes") || root.library.some(tr=> !(tr.fileSize > 0) && !chkSkipTrack(tr))) want.add("sizes");
+  // (Every track's flag is this device's, and an import doesn't set it, though
+  // its rate is right: only tracks from before 1.2.018 need this, so it's
+  // recommended until it has run once here.)
+  if(never("rates")) want.add("rates");
+  if(never("bigart")) want.add("bigart");
+  try{
+    const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}, art: {}};
+    const listed = root.library.filter(tr=> tr.hasArtwork && pend.audio[tr.id] === undefined && !(pend.art && pend.art[tr.id] !== undefined) && !chkSkipTrack(tr));
+    if(listed.length){
+      const artHere = new Set(await libStore.keys("artwork")), audHere = new Set(await storedAudioIds());
+      if(listed.some(tr=> !artHere.has(tr.id) && audHere.has(tr.id))) want.add("artwork");
+    }
+  }catch(err){}
+  return want;
+}
 // Check library's last stage: every stored picture bigger than an import
 // would keep (ARTWORK_SMALL_BYTES) made smaller (shrinkArtworkBlob), saved
 // as a new revision (idbPut), so a shared library sends the small one to
@@ -45862,66 +46506,114 @@ async function shrinkLibraryArtwork(out, onStep, saving){
   }
   if(out.artShrunk) await saving();
 }
-async function checkLibrary(){
+// Settings → Library cleanup's Check library box (2.9.078): one line for
+// each step, beginning with its switch, then its name, when it last ran on
+// this device, and "(recommended)". The recommended ones are switched on to
+// begin with; a person's own choice is kept while the page stays open
+// (chkChosen) and forgotten once the check has run, so the next look starts
+// from what's recommended then. Check library runs only those switched on.
+let chkChosen = null;
+async function renderCheckLibrarySteps(){
+  const box = document.getElementById("chkSteps"), btn = document.getElementById("chkLibraryBtn"), none = document.getElementById("chkNoneNote");
+  if(!box || !btn) return;
+  const rec = await checkLibraryRecord();
+  const rec2 = await checkLibraryRecommended(rec);
+  if(!document.body.contains(box)) return; // the page moved on meanwhile
+  const chosen = chkChosen || rec2;
+  box.innerHTML = CHECK_LIBRARY_STEPS.map(k=> `<div class="chk-step">
+      <label class="switch"><input type="checkbox" id="chkStep-${k}" data-step="${k}" ${chosen.has(k) ? "checked" : ""}><span class="track"></span></label>
+      <label class="chk-step-name" for="chkStep-${k}">${escapeHtmlText(t(CHECK_LIBRARY_NAMES[k]))}</label>
+      <span class="chk-step-when">${escapeHtmlText(rec.runs[k] ? t("chkLastRun", {date: new Date(rec.runs[k]).toLocaleString()}) : t("chkNeverRun"))}</span>
+      ${rec2.has(k) ? `<span class="chk-step-rec">${escapeHtmlText(t("chkRecommended"))}</span>` : ""}
+    </div>`).join("");
+  const picked = ()=> new Set([...box.querySelectorAll("input[data-step]")].filter(i=> i.checked).map(i=> i.dataset.step));
+  const show = ()=>{ const n = picked().size; btn.disabled = checkLibraryRunning || !n; none.textContent = n ? "" : t("chkNoneChosen"); };
+  box.querySelectorAll("input[data-step]").forEach(i=> i.addEventListener("change", ()=>{ chkChosen = picked(); show(); }));
+  btn.onclick = ()=>{ const s = picked(); if(!s.size) return; chkChosen = null; checkLibrary(s); };
+  show();
+}
+// chosen: the steps to run (a Set of CHECK_LIBRARY_STEPS); all of them when
+// not given (the tests call it so).
+async function checkLibrary(chosen){
   if(checkLibraryRunning) return;
   checkLibraryRunning = true;
   let stopped = false;
   const stop = ()=>{ stopped = true; };
-  // Which of the stages below is under way, at the very left of the status
-  // (2.9.042, kr37: "1 of 8 - ").
-  const STAGES = 9; let stage = 0;
+  const want = k=> !chosen || chosen.has(k);
+  // Which of the chosen steps is under way, at the very left of the status
+  // (2.9.042, kr37: "1 of 8 - "; only the chosen ones since 2.9.078).
+  const STAGES = CHECK_LIBRARY_STEPS.filter(want).length; let stage = 0;
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
   const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0};
+  // Each step's run noted as it ends, so a Stop keeps those that finished.
+  const rec = await checkLibraryRecord();
+  const ran = async (k, extra)=>{
+    rec.runs[k] = Date.now();
+    Object.assign(rec, extra || {});
+    await idbPut("state", {key: "checkLibrary", value: {version: 2, runs: rec.runs, ua: rec.ua, left: rec.left}}).catch(()=>{});
+  };
+  const begin = k=>{ if(!want(k)) return false; stage++; return true; };
   try{
     const btn = document.getElementById("chkLibraryBtn"); if(btn) btn.disabled = true;
-    stage = 1; step(t("chkStepDates"));
-    const now = Date.now();
-    root.library.forEach(tr=>{ if(!tr.addedAt){ tr.addedAt = now; out.dated++; } });
-    if(out.dated) await saving();
-    stage = 2;
-    const damaged = await checkStoredFiles((i, n, name)=> step(t(name ? "chkStepFilesNamed" : "chkStepFiles", {done: i + 1, total: n, name})));
-    out.damaged = damaged.length;
-    stage = 3;
-    const look = root.library.filter(tr=> !damagedAudio.ids.has(tr.id) && !(typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)) &&
-      (!(tr.duration > 0) || !tr.loudness || !tr.sampleRate || tr.needsConvert ||
-       // the flat stand-in waveform too (a file that plays but couldn't be
-       // read through when it came in), unless reading it closed the page
-       (isStandInPeaks(tr.peaks) && tr.analysisCrashed !== APP_VERSION))).map(tr=> tr.id);
-    if(look.length){
-      const r = await recheckStoredAudio(look, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})));
-      out.fixed = r.fixed; out.left = r.left; out.noWave = r.noWave; out.noWaveList = r.noWaveList; out.incomplete = r.incomplete;
+    if(begin("dates")){
+      step(t("chkStepDates"));
+      const now = Date.now();
+      root.library.forEach(tr=>{ if(!tr.addedAt){ tr.addedAt = now; out.dated++; } });
+      if(out.dated) await saving();
+      await ran("dates");
+    }
+    if(begin("files")){
+      const damaged = await checkStoredFiles((i, n, name)=> step(t(name ? "chkStepFilesNamed" : "chkStepFiles", {done: i + 1, total: n, name})));
+      out.damaged = damaged.length;
+      await ran("files");
+    }
+    if(begin("reread")){
+      const look = chkLookIds();
+      if(look.length){
+        const r = await recheckStoredAudio(look, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})));
+        out.fixed = r.fixed; out.left = r.left; out.noWave = r.noWave; out.noWaveList = r.noWaveList; out.incomplete = r.incomplete;
+      }
+      // Those still wanting after this run aren't a reason to recommend it again.
+      await ran("reread", {left: chkLookIds()});
     }
     const kindOf = e=> EXT_AUDIO_KIND[e] || e;
-    stage = 4;
-    const unkinded = root.library.filter(tr=> !tr.fileType && !damagedAudio.ids.has(tr.id) && !(typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)));
-    for(let i = 0; i < unkinded.length; i++){
-      step(t("chkStepTypes", {done: i + 1, total: unkinded.length}));
-      const tr = unkinded[i];
-      if(!(await recordTrackKind(tr))) continue;
-      out.typed++;
-      if(kindOf(fileExt(tr.filename)) !== kindOf(tr.fileType)) out.mistyped++;
-      if(out.typed % 25 === 0) await saving();
+    if(begin("kinds")){
+      const unkinded = chkUnkinded();
+      for(let i = 0; i < unkinded.length; i++){
+        step(t("chkStepTypes", {done: i + 1, total: unkinded.length}));
+        const tr = unkinded[i];
+        if(!(await recordTrackKind(tr))) continue;
+        out.typed++;
+        if(kindOf(fileExt(tr.filename)) !== kindOf(tr.fileType)) out.mistyped++;
+        if(out.typed % 25 === 0) await saving();
+      }
+      if(out.typed) await saving();
+      await ran("kinds");
     }
-    if(out.typed) await saving();
     // 5. What this device can play, tried again; the tracks it can't, counted.
-    stage = 5; step(t("chkStepPlayable"));
-    await checkPlayableHere(true);
-    const kinds = new Set();
-    for(const tr of root.library){ const k = trackKindCantPlayHere(tr); if(k && !tr.needsConvert){ out.cantHere++; out.cantHereIds.push(tr.id); kinds.add(playableKindLabel(k)); } }
-    out.cantHereKinds = [...kinds];
-    // 6. The recorded sizes.
-    stage = 6;
-    const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}};
-    const sizeIds = root.library.filter(tr=> pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)).map(tr=> tr.id);
-    for(let i = 0; i < sizeIds.length; i++){
-      step(t("chkStepSizes", {done: i + 1, total: sizeIds.length}));
-      let size = null;
-      try{ size = await storedAudioSize(sizeIds[i]); }catch(err){}
-      const tr = findLibraryTrack(sizeIds[i]); // (looked up again: a sync may have replaced the library meanwhile)
-      if(tr && size && tr.fileSize !== size && pend.audio[tr.id] === undefined){ tr.fileSize = size; out.sized++; }
+    if(begin("playable")){
+      step(t("chkStepPlayable"));
+      await checkPlayableHere(true);
+      const kinds = new Set();
+      for(const tr of root.library){ const k = trackKindCantPlayHere(tr); if(k && !tr.needsConvert){ out.cantHere++; out.cantHereIds.push(tr.id); kinds.add(playableKindLabel(k)); } }
+      out.cantHereKinds = [...kinds];
+      await ran("playable", {ua: navigator.userAgent});
     }
-    if(out.sized) await saving();
+    // 6. The recorded sizes.
+    const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}};
+    if(begin("sizes")){
+      const sizeIds = root.library.filter(tr=> pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)).map(tr=> tr.id);
+      for(let i = 0; i < sizeIds.length; i++){
+        step(t("chkStepSizes", {done: i + 1, total: sizeIds.length}));
+        let size = null;
+        try{ size = await storedAudioSize(sizeIds[i]); }catch(err){}
+        const tr = findLibraryTrack(sizeIds[i]); // (looked up again: a sync may have replaced the library meanwhile)
+        if(tr && size && tr.fileSize !== size && pend.audio[tr.id] === undefined){ tr.fileSize = size; out.sized++; }
+      }
+      if(out.sized) await saving();
+      await ran("sizes");
+    }
     // 7. Artwork the library says is there, with no picture here and none
     // coming (2.8.027): read from the recording's tags, as an import took it.
     // kr37's test library on Google Drive had 188 tracks marked with
@@ -45935,40 +46627,45 @@ async function checkLibrary(){
     // since its import (version 0) is taken; a changed one is counted, as
     // its recording may hold the older picture. The picture saved here gets
     // a new version (idbPut), so a shared library sends it to every device.
-    stage = 7;
-    const artHere = new Set(await libStore.keys("artwork").catch(()=> []));
-    const audHere = new Set(await storedAudioIds().catch(()=> []));
-    let sharedArt = null;
-    if(sharedConfig()){
-      try{ const r = await sharedFetch(sharedConfig(), {op: "list"}); if(r.ok) sharedArt = new Set((await r.json()).artwork || []); }catch(err){}
+    if(begin("artwork")){
+      const artHere = new Set(await libStore.keys("artwork").catch(()=> []));
+      const audHere = new Set(await storedAudioIds().catch(()=> []));
+      let sharedArt = null;
+      if(sharedConfig()){
+        try{ const r = await sharedFetch(sharedConfig(), {op: "list"}); if(r.ok) sharedArt = new Set((await r.json()).artwork || []); }catch(err){}
+      }
+      const artIds = (!sharedConfig() || sharedArt) ? root.library.filter(tr=> tr.hasArtwork && !artHere.has(tr.id) && audHere.has(tr.id) && pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)
+        && !(sharedArt && sharedArt.has(sharedArtName(tr)))).map(tr=> tr.id) : [];
+      for(let i = 0; i < artIds.length; i++){
+        step(t("chkStepArtwork", {done: i + 1, total: artIds.length}));
+        const tr = findLibraryTrack(artIds[i]);
+        if(!tr || !tr.hasArtwork) continue;
+        if(sharedRev(tr.artRev) !== "0"){ out.artChanged++; continue; }
+        let rec = null; try{ rec = await idbGet("audio", tr.id); }catch(err){}
+        if(!rec || !rec.blob) continue;
+        let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
+        if(!(tags && tags.artwork)){ out.artNone++; continue; }
+        await idbPut("artwork", {id: tr.id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), tr.id)});
+        if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
+        out.artFound++;
+        if(out.artFound % 25 === 0) await saving();
+      }
+      if(out.artFound) await saving();
+      await ran("artwork");
     }
-    const artIds = (!sharedConfig() || sharedArt) ? root.library.filter(tr=> tr.hasArtwork && !artHere.has(tr.id) && audHere.has(tr.id) && pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)
-      && !(sharedArt && sharedArt.has(sharedArtName(tr)))).map(tr=> tr.id) : [];
-    for(let i = 0; i < artIds.length; i++){
-      step(t("chkStepArtwork", {done: i + 1, total: artIds.length}));
-      const tr = findLibraryTrack(artIds[i]);
-      if(!tr || !tr.hasArtwork) continue;
-      if(sharedRev(tr.artRev) !== "0"){ out.artChanged++; continue; }
-      let rec = null; try{ rec = await idbGet("audio", tr.id); }catch(err){}
-      if(!rec || !rec.blob) continue;
-      let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
-      if(!(tags && tags.artwork)){ out.artNone++; continue; }
-      await idbPut("artwork", {id: tr.id, blob: await artworkToStore(new Blob([tags.artwork.bytes], {type: tags.artwork.mime}), tr.id)});
-      if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
-      out.artFound++;
-      if(out.artFound % 25 === 0) await saving();
-    }
-    if(out.artFound) await saving();
     // 8. Old tracks' sample rates, read again from their files (2.9.040; it
     // was a background scan from 1.2.018 until then).
-    stage = 8;
-    if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
-      tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
+    if(begin("rates")){
+      if(await rescanNativeSampleRates((i, n)=> step(t("chkStepRates", {done: i + 1, total: n})),
+        tr=> damagedAudio.ids.has(tr.id) || pend.audio[tr.id] !== undefined || (typeof sharedTrackMissing === "function" && sharedTrackMissing(tr.id)))) await saving();
+      await ran("rates");
+    }
     // 9. Artwork too big (2.9.057): made smaller as an import now makes it
     // (shrinkLibraryArtwork).
-    stage = 9;
-    await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepShrinkArt", {done: i + 1, total: n})), saving);
-    await idbPut("state", {key: "checkLibrary", value: {at: Date.now(), version: 1}}).catch(()=>{});
+    if(begin("bigart")){
+      await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepShrinkArt", {done: i + 1, total: n})), saving);
+      await ran("bigart");
+    }
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
     console.warn("Check library:", err);
@@ -46492,9 +47189,12 @@ async function renderSettingsSection(fromTimer){
     // removes its entries from the playlists shown beside it.
     const zero = zeroLengthTracks();
     body.innerHTML = `
-      <h3 class="settings-h3" style="margin-top:0;" id="cleanupCheck">${t("chkTitle")}</h3>
-      <p class="settings-note">${escapeHtmlText(t("chkBody"))}</p>
-      <div class="settings-row"><button class="btn primary" type="button" id="chkLibraryBtn" ${checkLibraryRunning ? "disabled" : ""}>${t("chkTitle")}</button><span class="settings-note" id="chkLibraryLast" style="margin:0;"></span></div>
+      <section class="settings-box" id="cleanupCheck">
+      <h3 class="settings-box-h">${t("chkTitle")}</h3>
+      <p class="settings-note">${escapeHtmlText(t("chkBody"))} ${escapeHtmlText(t("chkChooseNote"))}</p>
+      <div class="chk-steps" id="chkSteps"></div>
+      <div class="settings-row"><button class="btn primary" type="button" id="chkLibraryBtn" disabled>${t("chkTitle")}</button><span class="settings-note" id="chkNoneNote" style="margin:0;"></span></div>
+      </section>
       <h3 class="settings-h3">${t("missingAudioTitle")}</h3>
       <p class="settings-note" id="missingAudioNote">${t("checkingLabel")}</p>
       <div id="missingList"></div>
@@ -46518,8 +47218,7 @@ async function renderSettingsSection(fromTimer){
     renderDamagedSection();
     renderCleanupConvert();
     if(zero.length) cleanupShowLink(document.getElementById("zeroNote"), "cantPlay");
-    document.getElementById("chkLibraryBtn").addEventListener("click", ()=> checkLibrary());
-    idbGet("state", "checkLibrary").then(r=>{ const el = document.getElementById("chkLibraryLast"); if(el && r && r.value && r.value.at) el.textContent = t("chkLast", {date: new Date(r.value.at).toLocaleString()}); }).catch(()=>{});
+    renderCheckLibrarySteps();
     orphanAudioIds().then(ids=>{
       const note = document.getElementById("orphanNote"); if(!note) return;
       note.textContent = ids.length ? t(ids.length===1 ? "orphanBodyOne" : "orphanBody", {n: ids.length}) + " " : t("orphanNone");
@@ -60052,15 +60751,91 @@ async function copyToLibrary(scope, target){
   ]);
   if(choice === "open") switchLibrary(target.id);
 }
+// Tracks with no recording on this device (2.9.081, TODO Next #7; kr37's
+// MacBook, 11 Dec 2026: "sending 45 files", 39 never arriving): a track a
+// shared library hasn't sent here yet, or used in place from a folder that
+// can't be reached. Copied, it arrived in the other library with no
+// recording, its device named as the one to send it (applyIncomingCopies),
+// so in that library's shared library this device tried every round to
+// send what it hadn't got and every other device waited for it. Now they
+// aren't copied: copyAskMissing asks first, and what's in the copied
+// playlists in their place is the person's choice (kr37: "Replace tracks
+// with Stop markers OR Just remove the tracks from playlists, or Don't send
+// playlists that are missing tracks").
+async function copyMissingHere(tracks){
+  const have = new Set(await storedAudioIds().catch(()=> []));
+  if(STORAGE_KIND === "desktop" && libStore.placeRefs) await libStore.placeRefs().catch(()=>{});
+  const out = new Set();
+  for(const tr of tracks){
+    const place = placeOfTrack(tr.id);
+    if(!have.has(tr.id) || (place && placeOffline.has(place.root))) out.add(tr.id);
+  }
+  return out;
+}
+// Each copied playlist's entries for those tracks (walking the places' nodes).
+function copyPlaylistsWith(places, missing){
+  const hit = [];
+  const walk = n=>{
+    if(!n) return;
+    if(n.kind === "playlist"){ const k = (n.items || []).filter(it=> it.kind === "track" && missing.has(it.refId)).length; if(k) hit.push({node: n, n: k}); }
+    (n.children || []).forEach(walk);
+  };
+  places.forEach(p=> walk(p.node));
+  return hit;
+}
+// Asks what to do; resolves with "stop", "remove", "skip", "drop" (no
+// playlist holds them: only the tracks are left out) or null (Cancel).
+async function copyAskMissing(missing, plan){
+  const names = [...missing].map(id=> (findLibraryTrack(id) || {}).name || "").filter(Boolean);
+  const eg = names.slice(0, 4).map(n=> "“" + n + "”").join(", ") + (names.length > 4 ? ", …" : "");
+  const body = `<p>${escapeHtmlText(t(missing.size === 1 ? "copyMissingBodyOne" : "copyMissingBody", {n: missing.size, eg}))}</p>`;
+  const hit = copyPlaylistsWith(plan.places, missing);
+  if(!hit.length){
+    const c = await askChoice(t("copyMissingTitle"), body + `<p>${escapeHtmlText(t("copyMissingOthers"))}</p>`,
+      [{label: t("cancel"), value: null}, {label: t("copyMissingCopyOthers"), value: "drop", kind: "primary"}]);
+    return c;
+  }
+  const pls = hit.map(h=> "“" + (h.node.name || "") + "”").slice(0, 3).join(", ") + (hit.length > 3 ? ", …" : "");
+  return askRadio(t("copyMissingTitle"), body + `<p>${escapeHtmlText(t(hit.length === 1 ? "copyMissingInPlOne" : "copyMissingInPl", {n: hit.length, pls}))}</p>`, [
+    {value: "stop", label: t("copyMissingStop"), desc: t("copyMissingStopDesc")},
+    {value: "remove", label: t("copyMissingRemove"), desc: t("copyMissingRemoveDesc")},
+    {value: "skip", label: t("copyMissingSkip"), desc: t("copyMissingSkipDesc")},
+  ], t("copyLibBtn"), "stop");
+}
+// The copy's playlists as chosen: each missing track's entry a Stop named
+// for it, or taken out; or every playlist holding one left out, with any
+// folder that leaves empty. Changes plan.places in place (its own copy).
+function copyPlacesWithout(plan, missing, how){
+  if(how === "drop") return;
+  const nameOf = id=> (findLibraryTrack(id) || {}).name || "";
+  const fix = n=>{
+    if(n.kind === "playlist"){
+      if(how === "skip") return (n.items || []).some(it=> it.kind === "track" && missing.has(it.refId)) ? null : n;
+      n.items = (n.items || []).flatMap(it=>{
+        if(it.kind !== "track" || !missing.has(it.refId)) return [it];
+        return how === "stop" ? [{id: it.id, kind: "stop", name: t("copyMissingStopName", {name: nameOf(it.refId)}), order: it.order}] : [];
+      });
+      return n;
+    }
+    if(n.kind === "folder"){
+      const had = (n.children || []).length;
+      n.children = (n.children || []).map(fix).filter(Boolean);
+      return had && !n.children.length && how === "skip" ? null : n;
+    }
+    return n;
+  };
+  plan.places = plan.places.map(p=> ({path: p.path, node: fix(p.node)})).filter(p=> p.node);
+}
 async function copyToLibraryNow(scope, target){
   const plan = copyPlan(scope), name = libraryDisplayName(target);
-  const playlists = countPlaylistsIn(plan.places.map(p=> p.node));
+  let playlists = countPlaylistsIn(plan.places.map(p=> p.node));
   let cancelled = false;
   const stop = ()=>{ cancelled = true; markOperationStopping("copyLib"); };
   if(copyRunning) copyRunning.stop = stop;
   const written = {audio: [], artwork: []};
-  let d = null, fresh = [], noAudio = 0, fill = [];
+  let d = null, fresh = [], noAudio = 0, fill = [], known = 0, leftOut = 0, how = null, skipped = 0;
   const filled = {audio: {}, art: {}};
+  const noArt = new Set(); // copied without the artwork it's marked with: not marked there
   try{
     d = storageOpen(target.id);
     // Which tracks the other library has already (only read: its library
@@ -60071,6 +60846,25 @@ async function copyToLibraryNow(scope, target){
     const pend = await d.get("state", INCOMING_KEY);
     ((pend && pend.value) || []).forEach(e=> (e.tracks || []).forEach(x=> there.add(x.id)));
     fresh = plan.tracks.filter(x=> !there.has(x.id));
+    known = plan.tracks.length - fresh.length;
+    // Tracks with no recording here aren't copied: asked first (2.9.081).
+    const missing = await copyMissingHere(fresh);
+    if(missing.size){
+      how = await copyAskMissing(missing, plan);
+      if(!how) throw Object.assign(new Error("cancelled"), {cancelled: true});
+      const before = countPlaylistsIn(plan.places.map(p=> p.node));
+      copyPlacesWithout(plan, missing, how);
+      playlists = countPlaylistsIn(plan.places.map(p=> p.node));
+      skipped = before - playlists;
+      leftOut = missing.size;
+      fresh = fresh.filter(x=> !missing.has(x.id));
+      // A playlist or folder copied: only the tracks its playlists still use
+      // (a playlist left out takes its other tracks with it).
+      if(scope.type === "folder" || scope.type === "playlist" || scope.type === "allPlaylists"){
+        const used = new Set(); collectUsedLibraryIds(plan.places.map(p=> p.node), used);
+        fresh = fresh.filter(x=> used.has(x.id));
+      }
+    }
     // Tracks it has whose recording or artwork hasn't come yet (a shared
     // library's details arrive before its files: kr37, 5 Dec 2026, report
     // 2026-12-06-042753-82e043): given this library's, where it's the same
@@ -60099,11 +60893,12 @@ async function copyToLibraryNow(scope, target){
       setActiveOperationProgress(t("copyLibProgress", {name, done: workingOn(i, fresh.length), total: fresh.length}), stop, "copyLib");
       const tr = fresh[i];
       const a = await idbGet("audio", tr.id);
-      if(a){ await d.put("audio", a); written.audio.push(tr.id); }
+      if(a && a.blob){ await d.put("audio", a); written.audio.push(tr.id); }
       else noAudio++;
       if(tr.hasArtwork){
         const art = await idbGet("artwork", tr.id);
-        if(art){ await d.put("artwork", art); written.artwork.push(tr.id); }
+        if(art && art.blob){ await d.put("artwork", art); written.artwork.push(tr.id); }
+        else noArt.add(tr.id); // (2.9.081: it was marked there too, and waited for for ever)
       }
     }
     for(let i = 0; i < fill.length; i++){
@@ -60120,7 +60915,7 @@ async function copyToLibraryNow(scope, target){
       }
     }
     if(cancelled) throw Object.assign(new Error("cancelled"), {cancelled: true});
-    const entry = {from: currentLibraryName(), at: Date.now(), tracks: fresh.map(trackForCopy), places: JSON.parse(JSON.stringify(plan.places)), filled};
+    const entry = {from: currentLibraryName(), at: Date.now(), tracks: fresh.map(x=>{ const c = trackForCopy(x); if(noArt.has(x.id)) c.hasArtwork = false; return c; }), places: JSON.parse(JSON.stringify(plan.places)), filled};
     // Added to what's already waiting there, in one transaction.
     await d.update("state", [INCOMING_KEY], ([cur])=>({
       put: [{key: INCOMING_KEY, value: (cur && Array.isArray(cur.value) ? cur.value : []).concat([entry])}],
@@ -60141,9 +60936,9 @@ async function copyToLibraryNow(scope, target){
   try{ d.close(); }catch(e){}
   clearActiveOperation("copyLib");
   try{ if(librariesChannel) librariesChannel.postMessage({type: "incoming", id: target.id}); }catch(err){}
-  const known = plan.tracks.length - fresh.length;
   let body = `<p>${escapeHtmlText(t("copyLibDoneBody", {name, tracks: fresh.length, playlists}))}</p>`;
   if(known) body += `<p>${escapeHtmlText(t("copyLibKnown", {n: known}))}</p>`;
+  if(leftOut) body += `<p>${escapeHtmlText(t(how === "stop" ? "copyMissingDoneStop" : how === "remove" ? "copyMissingDoneRemove" : how === "skip" ? "copyMissingDoneSkip" : "copyMissingDone", {n: leftOut, pls: skipped}))}</p>`;
   const nFilled = new Set([...Object.keys(filled.audio), ...Object.keys(filled.art)]).size;
   if(nFilled) body += `<p>${escapeHtmlText(t("copyLibFilled", {n: nFilled}))}</p>`;
   if(noAudio) body += `<p>${escapeHtmlText(t("copyLibNoAudio", {n: noAudio}))}</p>`;
@@ -61333,7 +62128,7 @@ function startJobsList(){
     {name: "the background scans", wait: 10000, run: ()=> scansSoon()}, // starts them, and returns
     {name: "the device's settings mirrored to the app", wait: 10000, run: ()=>{ if(window.__TAURI_INTERNALS__) deviceMirrorSoon(); }},
     {name: "Drive's account note", wait: 10000, run: ()=> driveNoteAccount()},
-    {name: "the folders used in place tidied", wait: 60000, run: ()=>{ if(STORAGE_KIND === "desktop") return tidyPlaces(); }},
+    {name: "the folders used in place tidied", wait: 60000, run: async ()=>{ if(STORAGE_KIND === "desktop"){ await tidyPlaces(); placeAskFetchGone().catch(err=> console.warn("A folder used in place, gone:", err)); } }}, // (the question takes its turn: not waited for)
     {name: "the library's files tidied", wait: 180000, run: ()=>{ if(libStore.tidyAtStart) return libStore.tidyAtStart(); }},
     // Not before 90 s: it ends in a question.
     {name: "the check for a newer app", notBefore: window.__shellUpdateDelay || SHELL_UPDATE_AFTER_MS, wait: 30000, run: ()=>{ if(desktopShellUpdates()) return shellUpdateAtStart(); }}

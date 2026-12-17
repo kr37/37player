@@ -19,7 +19,6 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-- What message could I give to pCloud developers asking them to fix their service so that we could use it?
 
 ## Right now (16 Dec 2026)
 
@@ -43,11 +42,12 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **In progress:** Next #8, #5, #6, #7 on `dev` (Check library's checks
-  chosen, with last run; a folder used in place gone from a shared
-  library; after a Move, the emptied folders; Copy to another library's
-  tracks without audio). Touches import-and-files, libraries, sync. 16 Dec.
-- **Open:** nothing.
+- **Open:** #74, 2.9.078–2.9.081 (Check library's steps chosen, each
+  with its last run and "(recommended)"; after a Move, the folders it
+  emptied; a folder used in place that's gone, in a shared library, asked
+  once whether to fetch its tracks; Copy to another library leaves out
+  tracks with no audio here, with a Stop, taken out, or their playlists
+  left out), 16 Dec; for kr37 to try (below).
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -76,26 +76,6 @@ Agreed work. kr37 orders and numbers these.
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
   **Where it stands (16 Dec):** built on `ios` (pushed; its log in docs/history/shell.md there): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, all tried by kr37 on the iPad. **Left:** the page squashed into the left half after going to the Home Screen and another app, then back (kr37: every time); long sessions (kr37's own; calls and outputs changing don't matter at temples). Then split the branch: the shell's part to `desktop`, the page's to `dev`. kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction".
 
-#5. A folder used in place that's gone, in a shared library: ask once
-  whether to fetch its tracks from the shared library. Agreed 11 Nov.
-  [desktop/PLAN-library-backups-sync.md, section 10, item 4;
-  docs/notes/libraries.md] --When would we notice this - just when playing?
-
-#6. After a Move, offer to remove the folders it emptied. kr37, 15 Nov.
-  [2.5 · 15 Nov]
-
-#7. **Copy to another library makes tracks no device can fill:** a track
-  copied without its recording keeps `hasArtwork` with no picture
-  (`copyToLibraryNow`, `trackForCopy`), so in the target's shared library
-  this device tries to send artwork it hasn't got every round and all wait
-  for a recording only the source's shared library has. kr37's MacBook,
-  11 Dec ("sending 45 files", 39 never arriving). Likely 2.8.020's
-  question too. To decide: skip, fetch first, or not count it as ours to
-  send. [2.8 · 2.8.027]. It seems that at Copy to another library, if there are incomplete tracks, we should give a dialog asking the user what to do:
-  "Some tracks you are copying haven't reached this library yet. They have no audio, and cannot be sent." If the tracks are in playlists, give the choice: A) Replace tracks with Stop markers OR B) Just remove the tracks from playlists, or C) Don't send playlists that are missing tracks.  Is that logical?
-
-#8. For Check library, allow the user to decide which checks, and give info on when the check was last completed and whether we recommend doing the check. So each line starts with the switch, then the title of the check, and then last run: ..., and (recommended). Then the check library button just does those checks. Put a line(box) around the whole section to make it clear.
-
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
 #10. At Update now, the reload's cut-off requests are logged as "Tauri's
@@ -114,6 +94,18 @@ Agreed work. kr37 orders and numbers these.
 
 
 ## For kr37: to do, to try, to decide
+
+- To try (2.9.078–2.9.081, test.37player.com and the d app's page):
+  Settings → Library cleanup: Check library's box, a switch and a last
+  run for each check, the recommended ones on; run two and see only they
+  get a date. In the d app, Move into the library a folder with a cover
+  or a text file of yours in it: the emptied album folders offered, yours
+  kept. In the d app, in a shared library, a folder used in place on a
+  USB stick, sent, then the stick out and 37 Player opened again: asked
+  once to fetch them (Settings → Library offers it after). Copy to another
+  library from a Drive library with tracks still on their way: asked
+  first; A Stop for each puts "Not copied: …" in their place.
+  [2.9 · 2.9.078 to 2.9.081]
 
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
@@ -396,6 +388,12 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
+
+### Next #8, 5, 6, 7 (16 Dec 2026)
+- From the Inbox (kr37): "What message could I give to pCloud developers
+  asking them to fix their service so that we could use it?" Not drafted
+  yet: what pCloud would have to change is in [1.x · 1 Nov, "pCloud"]
+  (it can't serve files back to a web page).
 
 ### Cleanup 9p (11 Dec 2026)
 - **Big files on a phone or tablet, the import's side** (agreed with kr37,
