@@ -110,7 +110,7 @@ Agreed work. kr37 orders and numbers these.
   once to fetch them (Settings → Library offers it after). Copy to another
   library from a Drive library with tracks still on their way: asked
   first; A Stop for each puts "Not copied: …" in their place.
-  [2.9 · 2.9.078 to 2.9.081] With build 104d (shell 2.10.0): Move
+  [2.9 · 2.9.078 to 2.9.081] With build 105d (shell 2.10.1): Move
   into the library a folder holding copies of tracks the library has and
   a file of yours: the review says what goes to the Trash; afterwards the
   import's summary says what went, and the Trash (Recycle Bin) has the
