@@ -394,8 +394,11 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   once its copy is checked; the files the import found identical to one
   the library has (the review's "already in your library": the same size,
   then every byte, `sameFileBytes`), kept as `pendingPlaceImport.dupes` and
-  taken only where the library's copy is its own (not a reference into a
-  folder, `placeOfTrack`) and still that size (`placeTrashDupes`); then the
+  taken where the library's copy is its own and still that size, or, where
+  the library had it only as a reference into another folder used in place,
+  once the track has taken this copy as its own, the reference dropped and
+  the other folder's file left as it was (`placeTrashDupes`, 2.10.002, kr37:
+  "the user's current wishes should supersede their former wishes"); then the
   folders that leaves empty (`placeTrashEmptied`): the folder itself when
   nothing of the person's is left, else each topmost emptied folder
   (`placeEmptiedFolders`, `placeLeftover`: folders that held a file taken,

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.001">
+<meta name="app-version" content="2.10.002">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4386,7 +4386,7 @@ async function placeIntoLibrary(rootId, move, dupes, label){
   if(trashing){
     await placeTrashDupes(rootId, dupes || [], gone, movedPaths);
     await placeTrashEmptied(rootId, movedPaths, gone, !failed && !gone.kept);
-    bgLog("move into the library: " + done + " moved, " + failed + " failed; to the Trash " + gone.originals + " originals, " + gone.dupes + " identical to the library's, " + gone.folders + " folders (" + fmtBytes(gone.bytes) + "); " + gone.kept + " left where they were (no Trash there, or refused)");
+    bgLog("move into the library: " + done + " moved, " + failed + " failed; to the Trash " + gone.originals + " originals, " + gone.dupes + " identical to the library's (" + (gone.adopted || 0) + " of them taken as their tracks' own, in place of a folder used in place), " + gone.folders + " folders (" + fmtBytes(gone.bytes) + "); " + gone.kept + " left where they were (no Trash there, or refused)");
   }
   // Moved by an older shell, the folder may be left with nothing in it: offer
   // to remove it (kr37, 7 Nov 2026). Otherwise (something of the person's
@@ -4410,13 +4410,39 @@ async function placeIntoLibrary(rootId, move, dupes, label){
 // The import's files identical to one the library has, to the Trash: only
 // where the library's own copy is its own (not a reference into a folder,
 // this one or another) and still the size it was found to be.
+// A track the library had only as a reference into another folder used in
+// place takes this copy as its own first, the reference dropped (2.10.002;
+// kr37, 17 Dec 2026: "the user's current wishes should supersede their
+// former wishes … the pre-existing references to those tracks as Use in
+// place would be dropped as we newly Move them in"): copied by the shell and
+// read back at its size, as `placeIntoLibrary` does, then this copy goes. The
+// other folder's file is left as it was, and that folder keeps it among the
+// files it has seen, so Look for new files doesn't bring it in again.
 async function placeTrashDupes(rootId, dupes, gone, movedPaths){
   for(const d of dupes){
     const tr = findLibraryTrack(d.id);
-    if(!tr || placeOfTrack(d.id)) continue;
-    let size = null;
-    try{ size = await storedAudioSize(d.id); }catch(err){}
-    if(size !== d.size) continue;
+    if(!tr) continue;
+    const pl = placeOfTrack(d.id);
+    if(pl && pl.root === rootId) continue; // (never the library's only reference)
+    if(pl){
+      try{
+        const rec = (await idbGet("audio", d.id)) || {id: d.id};
+        const name = String(d.at).split("/").pop();
+        const src = new DiskBlob(rootId, d.at, d.size, DISK_TYPES[(name.split(".").pop() || "").toLowerCase()] || "", name, Date.now());
+        src.whole = true; src.inPlace = true;
+        const own = src.slice(0, d.size, src.type);
+        own.inPlace = false; own.name = name; own.lastModified = src.lastModified;
+        await libStore.put("audio", Object.assign({}, rec, {blob: own}));
+        const back = await idbGet("audio", d.id);
+        if(!back || !back.blob || back.blob.inPlace || back.blob.size !== d.size) throw new Error("the copy didn't arrive whole");
+        if(objectUrlCache[d.id]){ try{ URL.revokeObjectURL(objectUrlCache[d.id]); }catch(err){} delete objectUrlCache[d.id]; }
+        gone.adopted = (gone.adopted || 0) + 1;
+      }catch(err){ gone.kept++; console.warn("Into the library: a track used in place couldn't take this copy", d.at, err); continue; }
+    } else {
+      let size = null;
+      try{ size = await storedAudioSize(d.id); }catch(err){}
+      if(size !== d.size) continue;
+    }
     try{
       if(await desktopInvokeMoving("fs_trash", {root: rootId, path: d.at})){ gone.dupes++; gone.bytes += d.size || 0; }
       movedPaths.push(d.at);
@@ -4458,6 +4484,7 @@ function placeTrashReport(label, done, failed, gone){
   if(files || gone.folders){
     lines.push(trashWord("placeTrashWent", {files, folders: gone.folders, size: fmtBytes(gone.bytes)}));
     if(gone.dupes) lines.push(t("placeTrashDupes", {n: gone.dupes}));
+    if(gone.adopted) lines.push(t("placeTrashAdopted", {n: gone.adopted}));
     lines.push(trashWord("placeTrashSpace"));
   }
   if(gone.kept) lines.push(trashWord("placeTrashKept", {n: gone.kept}));
@@ -5676,6 +5703,7 @@ const STRINGS = {
     "placeTrashWent": "Files gone to the Trash: {files}. Folders: {folders}. In all, {size}.",
     "placeTrashWentWin": "Files gone to the Recycle Bin: {files}. Folders: {folders}. In all, {size}.",
     "placeTrashDupes": "Of those, identical to tracks the library already had: {n}.",
+    "placeTrashAdopted": "Of those, tracks the library had only as used in place from another folder, now the library's own from these copies: {n}.",
     "placeTrashSpace": "That space comes back once the Trash is emptied.",
     "placeTrashSpaceWin": "That space comes back once the Recycle Bin is emptied.",
     "placeTrashKept": "Left where they were, since that drive has no Trash: {n}. The library has its own copies, so they can be deleted by hand.",
@@ -8054,6 +8082,7 @@ const STRINGS = {
     "placeTrashWent": "Archivos enviados a la Papelera: {files}. Carpetas: {folders}. En total, {size}.",
     "placeTrashWentWin": "Archivos enviados a la Papelera de reciclaje: {files}. Carpetas: {folders}. En total, {size}.",
     "placeTrashDupes": "De ellos, idénticos a pistas que la biblioteca ya tenía: {n}.",
+    "placeTrashAdopted": "De ellos, pistas que la biblioteca solo usaba en su sitio desde otra carpeta, ahora de la biblioteca a partir de estas copias: {n}.",
     "placeTrashSpace": "Ese espacio vuelve cuando se vacíe la Papelera.",
     "placeTrashSpaceWin": "Ese espacio vuelve cuando se vacíe la Papelera de reciclaje.",
     "placeTrashKept": "Dejados donde estaban, porque esa unidad no tiene Papelera: {n}. La biblioteca tiene sus propias copias, así que pueden borrarse a mano.",
@@ -10416,6 +10445,7 @@ const STRINGS = {
     "placeTrashWent": "Fichiers mis dans la Corbeille : {files}. Dossiers : {folders}. En tout, {size}.",
     "placeTrashWentWin": "Fichiers mis dans la Corbeille : {files}. Dossiers : {folders}. En tout, {size}.",
     "placeTrashDupes": "Parmi eux, identiques à des pistes que la bibliothèque avait déjà : {n}.",
+    "placeTrashAdopted": "Parmi eux, pistes que la bibliothèque utilisait seulement sur place depuis un autre dossier, maintenant à elle grâce à ces copies : {n}.",
     "placeTrashSpace": "Cet espace revient une fois la Corbeille vidée.",
     "placeTrashSpaceWin": "Cet espace revient une fois la Corbeille vidée.",
     "placeTrashKept": "Laissés en place, car ce disque n'a pas de Corbeille : {n}. La bibliothèque en a ses propres copies : ils peuvent être supprimés à la main.",
@@ -12778,6 +12808,7 @@ const STRINGS = {
     "placeTrashWent": "Arquivos enviados para o Lixo: {files}. Pastas: {folders}. No total, {size}.",
     "placeTrashWentWin": "Arquivos enviados para a Lixeira: {files}. Pastas: {folders}. No total, {size}.",
     "placeTrashDupes": "Desses, idênticos a faixas que a biblioteca já tinha: {n}.",
+    "placeTrashAdopted": "Desses, faixas que a biblioteca só usava no lugar, a partir de outra pasta, agora da biblioteca a partir destas cópias: {n}.",
     "placeTrashSpace": "Esse espaço volta ao esvaziar o Lixo.",
     "placeTrashSpaceWin": "Esse espaço volta ao esvaziar a Lixeira.",
     "placeTrashKept": "Deixados onde estavam, porque essa unidade não tem Lixo: {n}. A biblioteca tem suas próprias cópias, então podem ser apagados à mão.",
@@ -15140,6 +15171,7 @@ const STRINGS = {
     "placeTrashWent": "In den Papierkorb gelegte Dateien: {files}. Ordner: {folders}. Insgesamt {size}.",
     "placeTrashWentWin": "In den Papierkorb gelegte Dateien: {files}. Ordner: {folders}. Insgesamt {size}.",
     "placeTrashDupes": "Davon identisch mit Titeln, die die Bibliothek schon hatte: {n}.",
+    "placeTrashAdopted": "Davon Titel, die die Bibliothek nur am Ort aus einem anderen Ordner verwendete, jetzt aus diesen Kopien ihre eigenen: {n}.",
     "placeTrashSpace": "Der Platz wird frei, sobald der Papierkorb geleert ist.",
     "placeTrashSpaceWin": "Der Platz wird frei, sobald der Papierkorb geleert ist.",
     "placeTrashKept": "Dort gelassen, weil dieses Laufwerk keinen Papierkorb hat: {n}. Die Bibliothek hat eigene Kopien, sie können also von Hand gelöscht werden.",
@@ -17502,6 +17534,7 @@ const STRINGS = {
     "placeTrashWent": "移到废纸篓的文件：{files}。文件夹：{folders}。共 {size}。",
     "placeTrashWentWin": "移到回收站的文件：{files}。文件夹：{folders}。共 {size}。",
     "placeTrashDupes": "其中与曲库已有曲目完全相同的：{n}。",
+    "placeTrashAdopted": "其中，曲库原本只从另一个文件夹原地使用、现在由这些副本归曲库所有的曲目：{n}。",
     "placeTrashSpace": "清空废纸篓后，这些空间才会释放。",
     "placeTrashSpaceWin": "清空回收站后，这些空间才会释放。",
     "placeTrashKept": "因那个磁盘没有废纸篓而留在原处的：{n}。曲库已有自己的副本，可以手动删除它们。",
@@ -19864,6 +19897,7 @@ const STRINGS = {
     "placeTrashWent": "Số tệp đã đưa vào Thùng rác: {files}. Thư mục: {folders}. Tổng cộng {size}.",
     "placeTrashWentWin": "Số tệp đã đưa vào Thùng rác: {files}. Thư mục: {folders}. Tổng cộng {size}.",
     "placeTrashDupes": "Trong đó, giống hệt bài thư viện đã có: {n}.",
+    "placeTrashAdopted": "Trong đó, các bài thư viện trước chỉ dùng tại chỗ từ thư mục khác, nay thuộc về thư viện từ các bản này: {n}.",
     "placeTrashSpace": "Dung lượng đó chỉ trở lại khi Thùng rác được dọn.",
     "placeTrashSpaceWin": "Dung lượng đó chỉ trở lại khi Thùng rác được dọn.",
     "placeTrashKept": "Để nguyên chỗ cũ vì ổ đó không có Thùng rác: {n}. Thư viện đã có bản riêng, nên có thể tự xoá chúng.",
@@ -22226,6 +22260,7 @@ const STRINGS = {
     "placeTrashWent": "Αρχεία στον Κάδο: {files}. Φάκελοι: {folders}. Συνολικά {size}.",
     "placeTrashWentWin": "Αρχεία στον Κάδο Ανακύκλωσης: {files}. Φάκελοι: {folders}. Συνολικά {size}.",
     "placeTrashDupes": "Από αυτά, ίδια με κομμάτια που είχε ήδη η βιβλιοθήκη: {n}.",
+    "placeTrashAdopted": "Από αυτά, κομμάτια που η βιβλιοθήκη χρησιμοποιούσε μόνο στη θέση τους, από άλλον φάκελο, τώρα δικά της από αυτά τα αντίγραφα: {n}.",
     "placeTrashSpace": "Ο χώρος αυτός επιστρέφει μόλις αδειάσει ο Κάδος.",
     "placeTrashSpaceWin": "Ο χώρος αυτός επιστρέφει μόλις αδειάσει ο Κάδος Ανακύκλωσης.",
     "placeTrashKept": "Έμειναν στη θέση τους, επειδή εκείνος ο δίσκος δεν έχει Κάδο: {n}. Η βιβλιοθήκη έχει δικά της αντίγραφα, οπότε μπορούν να διαγραφούν με το χέρι.",
@@ -24588,6 +24623,7 @@ const STRINGS = {
     "placeTrashWent": "File messi nel Cestino: {files}. Cartelle: {folders}. In tutto, {size}.",
     "placeTrashWentWin": "File messi nel Cestino: {files}. Cartelle: {folders}. In tutto, {size}.",
     "placeTrashDupes": "Di questi, identici a brani che la libreria aveva già: {n}.",
+    "placeTrashAdopted": "Di questi, brani che la libreria usava solo sul posto da un'altra cartella, ora suoi grazie a queste copie: {n}.",
     "placeTrashSpace": "Quello spazio torna una volta svuotato il Cestino.",
     "placeTrashSpaceWin": "Quello spazio torna una volta svuotato il Cestino.",
     "placeTrashKept": "Lasciati dove erano, perché quell'unità non ha il Cestino: {n}. La libreria ne ha copie proprie, quindi si possono eliminare a mano.",
@@ -37483,7 +37519,7 @@ async function showFolderImportReview(analysis){
   if(!newAudioCount && !collisions.length && !playlistPlans.length && !artFixable) summary.push(t("reviewNothing"));
   // Moved, said before anything happens (2.10.000; kr37: the decision is made up front).
   if(pendingPlaceImport && pendingPlaceImport.mode === "move" && desktopCanTrashFiles()){
-    const same = audioPlan.filter(p=> p.action==="dedupe-skip" && p.file.p37rel && !placeOfTrack(p.existingTrack.id)).length;
+    const same = audioPlan.filter(p=> p.action==="dedupe-skip" && p.file.p37rel).length;
     summary.push(trashWord(same ? "reviewMoveTrash" : "reviewMoveTrashNone", {n: same}));
   }
   const artShown = (analysis.artPreview || []).filter(a=> a.blob);

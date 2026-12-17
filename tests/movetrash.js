@@ -114,15 +114,34 @@ const importReview = async (p, pick, mode)=>{
   ok((await trashed()).includes(A) && !(await exists(p, A)) && await p.evaluate(()=> window.__dbg.getRoot().library.length) === 3, 'the folder itself went, the library unchanged');
   await clickText(p, '.modal button', '^OK$'); await sleep(500);
 
+  // A track used in place from another folder takes the moved copy as its
+  // own (2.10.002; kr37: "the user's current wishes should supersede their
+  // former wishes").
+  await putFile(p, 'Users/Me/Music/Place/Talk.mp3', STARTER, 7777);
+  await importReview(p, 'Users/Me/Music/Place', 'Use in place');
+  await waitFor(p, ()=> window.__dbg.getRoot().library.length === 4, null, 30000); await sleep(1500); await closeModals(p);
+  const talkId = await p.evaluate(()=> window.__dbg.getRoot().library.find(t=> /Talk/.test(t.filename)).id);
+  ok(await p.evaluate(async (id)=> !!(await window.__disk.libStore().placeRefs()).get(id), talkId), 'Talk is used in place from Place');
+  await putFile(p, 'Users/Me/Music/Q/Talk copy.mp3', STARTER, 7777);
+  const revQ = await importReview(p, 'Users/Me/Music/Q', 'Move into the library');
+  ok(/identical to ones the library has already \(1\)/.test(revQ), 'the review counts it as identical');
+  const sumQ = (await waitModal(p, /Nothing new from/, 40000)).replace(/\s+/g, ' ');
+  ok(/tracks the library had only as used in place from another folder, now the library's own from these copies: 1\./.test(sumQ) && /Files gone to the Trash: 1\./.test(sumQ), 'said: ' + sumQ.slice(0, 360));
+  await clickText(p, '.modal button', '^OK$'); await sleep(500);
+  const talk = await p.evaluate(async (id)=>{ const rec = await window.__disk.idbGet('audio', id); return {own: !!(rec && rec.blob && !rec.blob.inPlace), size: rec && rec.blob && rec.blob.size, ref: !!(await window.__disk.libStore().placeRefs()).get(id)}; }, talkId);
+  ok(talk.own && !talk.ref && talk.size === await fileSize(p, 'Users/Me/Music/Place/Talk.mp3'), 'Talk is the library\'s own now, the reference dropped, the same size (' + JSON.stringify(talk) + ')');
+  ok(await fileSize(p, 'Users/Me/Music/Place/Talk.mp3') > 0 && (await trashed()).includes('Users/Me/Music/Q/Talk copy.mp3'), 'the other folder\'s file stays; the moved copy went to the Trash');
+  ok(await p.evaluate(()=> window.__dbg.getRoot().library.length) === 4, 'no new track');
+
   // A drive with no Trash: the original stays, and the summary says so.
   await p.evaluate(()=>{ window.__fakeNoTrash = ['Volumes/NAS']; });
-  await putFile(p, 'Volumes/NAS/Talks/Talk.mp3', STARTER, 4444);
+  await putFile(p, 'Volumes/NAS/Talks/Lecture.mp3', STARTER, 4444);
   await importReview(p, 'Volumes/NAS/Talks', 'Move into the library');
   const sum2 = (await waitModal(p, /library's own now/, 40000)).replace(/\s+/g, ' ');
   ok(/One recording from Volumes\/NAS\/Talks is the library's own now\./.test(sum2) && /Left where they were, since that drive has no Trash: 1\./.test(sum2) && !/Files gone/.test(sum2), 'no Trash there: left where it was, and said: ' + sum2.slice(0, 260));
   await clickText(p, '.modal button', '^OK$'); await sleep(500);
-  ok(await fileSize(p, 'Volumes/NAS/Talks/Talk.mp3') > 0, 'the file is still there');
-  const own = await p.evaluate(async()=>{ const tr = window.__dbg.getRoot().library.find(t=> /Talk/.test(t.filename)); const rec = tr && await window.__disk.idbGet('audio', tr.id); return !!(rec && rec.blob && !rec.blob.inPlace && rec.blob.size); });
+  ok(await fileSize(p, 'Volumes/NAS/Talks/Lecture.mp3') > 0, 'the file is still there');
+  const own = await p.evaluate(async()=>{ const tr = window.__dbg.getRoot().library.find(t=> /Lecture/.test(t.filename)); const rec = tr && await window.__disk.idbGet('audio', tr.id); return !!(rec && rec.blob && !rec.blob.inPlace && rec.blob.size); });
   ok(own, 'and the track is the library\'s own');
 
   // Everything moved and nothing else there: the folder itself goes.
