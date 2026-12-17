@@ -27,7 +27,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #72, 2.9.074 (the Table by touch: hold, then slide;
+- **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
+  converts afterwards, and Copy waits for a conversion reading the folder;
+  File conversion in boxes; Playback's switch first, its log always
+  shown), 16 Dec. #72, 2.9.074 (the Table by touch: hold, then slide;
   tried by kr37 on the iPad), 16 Dec. #71, 2.9.072–2.9.073 (OK on What's on this device
   straight after a join; Bring back stays open; Library cleanup's
   missing-audio rows go one at a time), 16 Dec. #70, 2.9.068–2.9.071 (a Drive library's folder gone says
@@ -40,11 +43,7 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #73: 2.9.075–2.9.076 (Copy into the library waits for a
-  conversion reading the folder, found on the `ios` branch's iPad app; an
-  import that copies or moves converts afterwards) and 2.9.077 (File
-  conversion in boxes; Playback's switch first, its log always shown;
-  Next #4a, #4c), all tried by kr37, 16 Dec; ready to merge.
+- **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
