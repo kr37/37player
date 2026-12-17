@@ -27,7 +27,8 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **Released:** #71, 2.9.072–2.9.073 (OK on What's on this device
+- **Released:** #72, 2.9.074 (the Table by touch: hold, then slide;
+  tried by kr37 on the iPad), 16 Dec. #71, 2.9.072–2.9.073 (OK on What's on this device
   straight after a join; Bring back stays open; Library cleanup's
   missing-audio rows go one at a time), 16 Dec. #70, 2.9.068–2.9.071 (a Drive library's folder gone says
   so, not "sign in again" or "gone back"; "Not syncing" in the main window
@@ -39,8 +40,11 @@ when it finishes, and brings the rest up to date.
   Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
   2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** #72, 2.9.074 (the Table by touch: hold, then slide), waiting
-  for kr37's try on the iPad.
+- **Open:** #73: 2.9.075–2.9.076 (Copy into the library waits for a
+  conversion reading the folder, found on the `ios` branch's iPad app; an
+  import that copies or moves converts afterwards) and 2.9.077 (File
+  conversion in boxes; Playback's switch first, its log always shown;
+  Next #4a, #4c), all tried by kr37, 16 Dec; ready to merge.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -67,14 +71,7 @@ Agreed work. kr37 orders and numbers these.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-
-#4a. Settings -> File Conversion has a lot of information and could use strong visual section differentiation and more attention to user choices. Particularly:
-  * Preferred format's selector (Standard, Apple, small, custom) on MacBook is in a smaller font than the rest of the page and doesn't pop out as one of the main controls.
-  * Does "These settings belong to the shared library “Rinzin's library”: a change here applies on every device in it." apply also to 'Which files to convert' ?
-  * The top informational section with 3 bullets and 1, 2, 3 could be in a box with an info icon.
-  * I wonder about a vertical line under Preferred format and also under Which files to convert, similar to what we have with opened playlist folders, even though these aren't dropdowns or openable. Or something else - a box around each section? Or just a bigger font for the header?
-
-#4c. On Settings -> Playback, 1) reorder by putting Allow background processes during playing at the top. 2) Take playback log out of the dropdown - let it be always visible.
+  **Where it stands (16 Dec):** built on `ios` (pushed; its log in docs/history/shell.md there): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, all tried by kr37 on the iPad. **Left:** the page squashed into the left half after going to the Home Screen and another app, then back (kr37: every time); long sessions (kr37's own; calls and outputs changing don't matter at temples). Then split the branch: the shell's part to `desktop`, the page's to `dev`. kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction".
 
 #5. A folder used in place that's gone, in a shared library: ask once
   whether to fetch its tracks from the shared library. Agreed 11 Nov.
@@ -115,10 +112,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.074, test.37player.com, on the iPad): Library → Table:
-  hold a track, then slide to select a run (rest near the bottom to go
-  further); then tap to add or take away one; Done clears it. [2.9 ·
-  2.9.074]
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
   that one had measured its loudness or length meanwhile; a device that

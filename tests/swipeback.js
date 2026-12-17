@@ -61,7 +61,7 @@ const log = p=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.playLo
   // The guide at the top of an exported log names the new lines
   for(const x of ['^OK$','^Close$']){ await clickText(p,'.modal button',x); await sleep(200); }
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('playback'); }); await sleep(500);
-  await p.evaluate(()=>{ const d = document.getElementById('playLog').closest('details'); d.open = true; });
+  await p.evaluate(()=>{ const d = document.getElementById('playLog').closest('details'); if(d) d.open = true; /* always shown since 2.9.077 */ });
   await p.click('[data-log="play"] [data-log-act="copy"]'); await sleep(600);
   const guide = (await p.evaluate(()=> navigator.clipboard.readText())).split('----')[0];
   ok(/the page was left/.test(guide) && /Back or Forward/.test(guide), "the log's guide has the new lines");

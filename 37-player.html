@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.9.074">
+<meta name="app-version" content="2.9.077">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1060,6 +1060,21 @@
   .settings-h3{ font-size:15px; margin:24px 0 6px 0; }
   .settings-note{ color:var(--text-dim); font-size:14px; }
   .settings-row{ display:flex; gap:10px; align-items:center; margin:6px 0 10px 0; }
+  /* A page's explanation, set apart from its settings (2.9.077; kr37, TODO
+     Next #4a: File conversion "could use strong visual section
+     differentiation"): a soft box with an info icon. A setting of its own,
+     with what belongs to it, goes in a white box under a bigger heading. */
+  .settings-info{ display:flex; gap:12px; align-items:flex-start; background:var(--bg-panel-raised); border:1px solid var(--line); border-radius:12px; padding:12px 18px 6px 14px; margin:0 0 18px; }
+  .settings-info > svg{ flex:0 0 22px; width:22px; height:22px; color:var(--amber); margin-top:2px; }
+  .settings-info > div{ min-width:0; }
+  .settings-info .settings-note{ margin:0 0 8px; }
+  .settings-info .settings-h3{ margin:10px 0 4px; }
+  .settings-box{ background:var(--bg-panel); border:1px solid var(--line); border-radius:12px; padding:2px 18px 10px; margin:0 0 18px; }
+  .settings-box > .settings-box-h{ font-size:18px; margin:14px 0 6px; }
+  .settings-select{ font:inherit; font-size:15px; font-weight:600; color:var(--text); background:var(--bg-panel); border:1.5px solid var(--line); border-radius:8px; min-height:40px; padding:6px 10px; max-width:100%; }
+  .settings-select.small{ font-size:14px; font-weight:400; min-height:34px; padding:4px 8px; }
+  .settings-log-shown{ margin-top:22px; }
+  .settings-log-shown > .settings-log-body{ border-left:2px solid var(--line); margin:2px 0 0 2px; padding:1px 0 5px 15px; }
   .settings-saved{ color:var(--amber); font-size:13px; opacity:0; transition:opacity .3s; }
   .settings-table td{ padding:4px 24px 4px 0; }
   .fmt-list{ margin-top:10px; }
@@ -4256,6 +4271,10 @@ async function desktopImportFolderSteps(){
 async function finishPlaceImport(){
   const p = pendingPlaceImport; pendingPlaceImport = null;
   if(!p) return;
+  try{ await finishPlaceImportSteps(p); }
+  finally{ if(p.convert) convertAfterImport(...p.convert); } // held for the copy (commitFolderImportSteps)
+}
+async function finishPlaceImportSteps(p){
   const used = [...(await libStore.placeRefs()).values()].some(r=> r.root === p.root);
   if(!used){ if(!p.adding) await forgetPlaceRoot(p.root); return; }
   const list = await placeFolders();
@@ -4288,7 +4307,22 @@ async function placeKnownPaths(f){
 async function placeIntoLibrary(rootId, move){
   const refs = [...(await libStore.placeRefs()).entries()].filter(([, r])=> r.root === rootId);
   let done = 0, failed = 0;
-  for(const [key, r] of refs){
+  // Copied, the folder is forgotten only once no conversion reads one of its
+  // files where it lies (kr37's iPad, 16 Dec 2026: a WMA's conversion
+  // failed with "reading the file: HTTP 404", the folder forgotten under
+  // it), and a conversion's original kept meanwhile, a reference into the
+  // folder too, is copied as well: the copy goes round again for any new
+  // reference (tried) until there's none.
+  const tried = new Set(refs.map(([k])=> k));
+  for(let i = 0; ; i++){
+    if(i >= refs.length){
+      while(convertReadingId && tried.has(convertReadingId)) await boardUntil(["converterFree"], "a copy into the library, for a conversion to end");
+      for(const [k, x] of (await libStore.placeRefs()).entries()) if(x.root === rootId && !tried.has(k)){ tried.add(k); refs.push([k, x]); }
+      if(i >= refs.length) break;
+    }
+    const [key, r] = refs[i];
+    // Moved, the original is deleted once copied: not while it's being converted.
+    while(move && convertReadingId === key) await boardUntil(["converterFree"], "a move into the library, for a conversion to end");
     setActiveOperationProgress(t(move ? "placeMoving" : "placeCopying", {done: workingOn(done + failed, refs.length), total: refs.length}), null, "placeCopy");
     try{
       const rec = await idbGet("audio", key);
@@ -7337,7 +7371,7 @@ const STRINGS = {
     "videoTakeBtn": "Take the audio",
     "videoProgress": "Taking the audio from {done} of {total}: {name}",
     "videoNoSound": "it has no sound",
-    "fmtSharedNote": "These settings belong to the shared library “{name}”: a change here applies on every device in it.",
+    "fmtSharedNote": "Preferred format and Which files to convert belong to the shared library “{name}”: a change to either applies on every device in it.",
     "fmtPreferredTitle": "Preferred format",
     "fmtPreferredNote": "What files are converted to: files this browser can't play, always; other files according to the choice below.",
     "fmtPreset_standard": "Standard: MP3 192k, 44.1 kHz, stereo (recommended, plays everywhere)",
@@ -9633,7 +9667,7 @@ const STRINGS = {
     "videoTakeBtn": "Tomar el audio",
     "videoProgress": "Tomando el audio de {done} de {total}: {name}",
     "videoNoSound": "no tiene sonido",
-    "fmtSharedNote": "Estos ajustes pertenecen a la biblioteca compartida «{name}»: un cambio aquí se aplica en todos sus dispositivos.",
+    "fmtSharedNote": "El formato preferido y qué archivos convertir pertenecen a la biblioteca compartida «{name}»: un cambio en cualquiera de los dos se aplica en todos sus dispositivos.",
     "fmtPreferredTitle": "Formato preferido",
     "fmtPreferredNote": "A qué se convierten los archivos: los que este navegador no puede reproducir, siempre; los demás, según la elección de abajo.",
     "fmtPreset_standard": "Estándar: MP3 192k, 44,1 kHz, estéreo (recomendado, se reproduce en todas partes)",
@@ -11929,7 +11963,7 @@ const STRINGS = {
     "videoTakeBtn": "Prendre le son",
     "videoProgress": "Extraction du son {done} sur {total} : {name}",
     "videoNoSound": "il n'a pas de son",
-    "fmtSharedNote": "Ces réglages appartiennent à la bibliothèque partagée « {name} » : une modification ici s'applique à tous ses appareils.",
+    "fmtSharedNote": "Le format préféré et les fichiers à convertir appartiennent à la bibliothèque partagée « {name} » : une modification de l'un ou l'autre s'applique à tous ses appareils.",
     "fmtPreferredTitle": "Format préféré",
     "fmtPreferredNote": "Ce en quoi les fichiers sont convertis : ceux que ce navigateur ne peut pas lire, toujours ; les autres, selon le choix ci-dessous.",
     "fmtPreset_standard": "Standard : MP3 192k, 44,1 kHz, stéréo (recommandé, lisible partout)",
@@ -14225,7 +14259,7 @@ const STRINGS = {
     "videoTakeBtn": "Usar o áudio",
     "videoProgress": "Extraindo o áudio de {done} de {total}: {name}",
     "videoNoSound": "não tem som",
-    "fmtSharedNote": "Estas configurações pertencem à biblioteca compartilhada “{name}”: uma alteração aqui vale para todos os seus dispositivos.",
+    "fmtSharedNote": "O formato preferido e quais arquivos converter pertencem à biblioteca compartilhada “{name}”: uma alteração em qualquer um deles vale para todos os seus dispositivos.",
     "fmtPreferredTitle": "Formato preferido",
     "fmtPreferredNote": "Para o que os arquivos são convertidos: os que este navegador não reproduz, sempre; os outros, conforme a escolha abaixo.",
     "fmtPreset_standard": "Padrão: MP3 192k, 44,1 kHz, estéreo (recomendado, toca em qualquer lugar)",
@@ -16521,7 +16555,7 @@ const STRINGS = {
     "videoTakeBtn": "Ton übernehmen",
     "videoProgress": "Ton wird übernommen, {done} von {total}: {name}",
     "videoNoSound": "es hat keinen Ton",
-    "fmtSharedNote": "Diese Einstellungen gehören zur gemeinsamen Bibliothek „{name}“: Eine Änderung hier gilt auf allen ihren Geräten.",
+    "fmtSharedNote": "Bevorzugtes Format und welche Dateien umgewandelt werden gehören zur gemeinsamen Bibliothek „{name}“: Eine Änderung an einem von beiden gilt auf allen ihren Geräten.",
     "fmtPreferredTitle": "Bevorzugtes Format",
     "fmtPreferredNote": "Wohin Dateien umgewandelt werden: solche, die dieser Browser nicht abspielen kann, immer; andere je nach der Auswahl unten.",
     "fmtPreset_standard": "Standard: MP3 192k, 44,1 kHz, Stereo (empfohlen, überall abspielbar)",
@@ -18817,7 +18851,7 @@ const STRINGS = {
     "videoTakeBtn": "导入声音",
     "videoProgress": "正在提取第 {done} 个（共 {total} 个）的声音：{name}",
     "videoNoSound": "它没有声音",
-    "fmtSharedNote": "这些设置属于共享曲库“{name}”：在这里更改会作用于其中的所有设备。",
+    "fmtSharedNote": "首选格式和转换哪些文件都属于共享曲库“{name}”：更改其中任何一项都会作用于其中的所有设备。",
     "fmtPreferredTitle": "首选格式",
     "fmtPreferredNote": "文件转换成的格式：此浏览器无法播放的文件总会转换；其他文件按下面的选择处理。",
     "fmtPreset_standard": "标准：MP3 192k，44.1 kHz，立体声（推荐，到处都能播放）",
@@ -21113,7 +21147,7 @@ const STRINGS = {
     "videoTakeBtn": "Lấy âm thanh",
     "videoProgress": "Đang lấy âm thanh {done} / {total}: {name}",
     "videoNoSound": "nó không có âm thanh",
-    "fmtSharedNote": "Các cài đặt này thuộc thư viện chung “{name}”: thay đổi ở đây áp dụng cho mọi thiết bị trong đó.",
+    "fmtSharedNote": "Định dạng ưu tiên và việc chuyển đổi những tệp nào thuộc thư viện chung “{name}”: thay đổi một trong hai sẽ áp dụng cho mọi thiết bị trong đó.",
     "fmtPreferredTitle": "Định dạng ưu tiên",
     "fmtPreferredNote": "Định dạng mà tệp được chuyển sang: tệp trình duyệt này không phát được thì luôn chuyển; các tệp khác tùy lựa chọn bên dưới.",
     "fmtPreset_standard": "Tiêu chuẩn: MP3 192k, 44,1 kHz, stereo (nên dùng, phát được ở mọi nơi)",
@@ -23409,7 +23443,7 @@ const STRINGS = {
     "videoTakeBtn": "Λήψη του ήχου",
     "videoProgress": "Λήψη ήχου {done} από {total}: {name}",
     "videoNoSound": "δεν έχει ήχο",
-    "fmtSharedNote": "Αυτές οι ρυθμίσεις ανήκουν στην κοινή βιβλιοθήκη «{name}»: μια αλλαγή εδώ ισχύει σε όλες τις συσκευές της.",
+    "fmtSharedNote": "Η προτιμώμενη μορφή και το ποια αρχεία μετατρέπονται ανήκουν στην κοινή βιβλιοθήκη «{name}»: μια αλλαγή σε οποιοδήποτε από τα δύο ισχύει σε όλες τις συσκευές της.",
     "fmtPreferredTitle": "Προτιμώμενη μορφή",
     "fmtPreferredNote": "Σε τι μετατρέπονται τα αρχεία: όσα δεν παίζει αυτό το πρόγραμμα περιήγησης, πάντα· τα άλλα, ανάλογα με την επιλογή παρακάτω.",
     "fmtPreset_standard": "Βασική: MP3 192k, 44,1 kHz, στερεοφωνικό (προτείνεται, παίζει παντού)",
@@ -25705,7 +25739,7 @@ const STRINGS = {
     "videoTakeBtn": "Prendi l'audio",
     "videoProgress": "Estrazione dell'audio {done} di {total}: {name}",
     "videoNoSound": "non ha audio",
-    "fmtSharedNote": "Queste impostazioni appartengono alla libreria condivisa «{name}»: una modifica qui vale su tutti i suoi dispositivi.",
+    "fmtSharedNote": "Il formato preferito e quali file convertire appartengono alla libreria condivisa «{name}»: una modifica a uno dei due vale su tutti i suoi dispositivi.",
     "fmtPreferredTitle": "Formato preferito",
     "fmtPreferredNote": "In cosa vengono convertiti i file: quelli che questo browser non riproduce, sempre; gli altri, secondo la scelta qui sotto.",
     "fmtPreset_standard": "Standard: MP3 192k, 44,1 kHz, stereo (consigliato, si riproduce ovunque)",
@@ -33688,6 +33722,7 @@ const boardFacts = {
   sendingsTurn:   ()=> !sharedSendYielding(),
   safeToClose:    ()=> !closingWouldStop().length && !playingLately() && !sharedUploading,
   noOperation:    ()=> !activeOperation,
+  converterFree:  ()=> !convertReadingId,
   online:         ()=> navigator.onLine !== false
 };
 // Facts that hang on another: reported with it.
@@ -34081,10 +34116,13 @@ async function runConvertQueue(){
       if(!trackConvertWanted(tr) || (trackIsBigFile(tr) && !convertBigOk.has(id) && !bigFilesConvertFromDisk())){ convertQueue.shift(); convertDone++; continue; }
       converterBigUnasked = trackIsBigFile(tr) && !convertBigOk.has(id);
       const name = tr.name || tr.filename || "";
+      // A failure is listed by its file's name: copies of one recording in different formats share a title (kr37, 16 Dec 2026).
+      const fileName = trackSourceName(tr) || name;
       setActiveOperationProgress(convertBarText(name, null), stopConverting, undefined, {links: convertBarLinks()});
       let rec = null;
+      convertReadingId = id; // from before its file is read until its result and kept original are stored (placeIntoLibrary waits on it)
       try{ rec = await idbGet("audio", id); }catch(err){}
-      if(!rec || !rec.blob || !rec.blob.size){ convertQueue.shift(); convertDone++; convertFailures.push({name, reason: t(placeOfTrack(id) ? "convertPlaceGone" : "convertNoAudioHere")}); continue; }
+      if(!rec || !rec.blob || !rec.blob.size){ convertReadingId = null; boardSay("converterFree"); convertQueue.shift(); convertDone++; convertFailures.push({name: fileName, reason: t(placeOfTrack(id) ? "convertPlaceGone" : "convertNoAudioHere")}); continue; }
       // Playback starting meanwhile: the conversion is dropped (convertWatchPlaying).
       convertUnderWay = true; convertWatchPlaying();
       try{
@@ -34110,7 +34148,7 @@ async function runConvertQueue(){
           convertQueue.shift(); convertDone++;
           if(convertStalledBefore.has(id)){
             bgLog("“" + name + "” stopped answering in the converter again: not converted");
-            convertFailures.push({name, reason: t("convertStalledReason")});
+            convertFailures.push({name: fileName, reason: t("convertStalledReason")});
           } else {
             bgLog("“" + name + "” stopped answering in the converter: going on with the rest, and trying it once more at the next start");
             convertStalledNow.add(id);
@@ -34126,8 +34164,9 @@ async function runConvertQueue(){
         if(crashed && !retried.has(id)){ retried.add(id); console.warn("The converter crashed on", name, "- trying again with a fresh one:", err); continue; }
         console.warn("Couldn't convert", name, err);
         convertQueue.shift(); convertDone++;
-        convertFailures.push({name, reason: err.message || String(err)});
+        convertFailures.push({name: fileName, reason: err.message || String(err)});
       }
+      finally{ convertReadingId = null; boardSay("converterFree"); }
       convertQueueSave();
       redrawSoon();
       renderCleanupConvert(); // just that section: the rest of Library cleanup isn't redrawn
@@ -34171,6 +34210,7 @@ function stopConverting(){
    place of a 1 s watch. Stop, and the setting changing, are told directly. */
 let convertWaitStop = null;   // set while the run waits: takes it off the board and lets the run end
 let convertUnderWay = false, convertDropOff = null;
+let convertReadingId = null; // the track the converter has read and not yet stored the result of
 function convertWaitForPlaying(){
   return new Promise(res=>{
     let done = false;
@@ -37174,7 +37214,10 @@ async function commitFolderImportSteps(analysis){
   // Otherwise it waits for the dialog in use.
   if(ownWasOpen && !backdrop.classList.contains("show")) openModal(summaryHtml);
   else showWhenFree(t(outOfSpace ? "importOutOfSpaceTitle" : "folderImportDoneTitle"), ()=> openModal(summaryHtml));
-  convertAfterImport(unplayableNames, touched);
+  // Copied or moved in: converted once the files are the library's own
+  // (finishPlaceImport), so the converter never reads the folder (2.9.076).
+  if(pendingPlaceImport && (pendingPlaceImport.mode === "copy" || pendingPlaceImport.mode === "move")) pendingPlaceImport.convert = [unplayableNames, touched];
+  else convertAfterImport(unplayableNames, touched);
   if(folderImportVideos.length){ const v = folderImportVideos; folderImportVideos = []; whenNoModal(()=> offerVideoAudio(v, null)); }
 }
 // For tracks imported before tag-reading (or artwork-reading) existed: re-read
@@ -44022,7 +44065,7 @@ const HELP_TOPICS = [
   {
     "id": "itunes-music-app",
     "title": "iTunes / Music.app",
-    "bodyHtml": "\u003cp>How 37 Player works alongside Music.app on a Mac and iTunes on Windows: bringing a library in, taking one back out, and why standardizing matters there.\u003c/p>\n\u003ch3>Importing\u003c/h3>\n\u003cp>37 Player can bring in a whole Music.app or iTunes library in one go — the audio, and every playlist inside its playlist folders.\u003c/p>\n\u003cp>\u003cstrong>1. Export the library file.\u003c/strong> In Music.app (or iTunes), choose \u003cstrong>File → Library → Export Library…\u003c/strong> and save the file into the folder that holds your music:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Music.app:\u003c/strong> the \u003cstrong>Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>Music → Media\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iTunes on Windows:\u003c/strong> the \u003cstrong>iTunes Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>iTunes → iTunes Media\u003c/strong>.\u003c/li>\n\u003c/ul>\n\u003cp>Keep the name it suggests (Library.xml). That one file lists every playlist and where each of its tracks is.\u003c/p>\n\u003cp>\u003cstrong>2. Import the folder.\u003c/strong> In 37 Player, open 'Import / Export', choose \u003cstrong>Import a folder…\u003c/strong>, and pick that same folder. 37 Player reads the library file along with the audio, and the usual review appears: how many tracks are new, and which playlist entries couldn't be found. Choose \u003cstrong>Import\u003c/strong>, and the playlists appear in 'Edit Playlists' in the same folders they had in Music.app.\u003c/p>\n\u003cp>Good to know:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the folder is imported\u003c/strong>, not just the tracks your playlists use. To bring in less, pick a smaller folder (one artist, say) — playlists still come in, with anything outside that folder listed as missing.\u003c/li>\n\u003cli>\u003cstrong>Apple's own lists\u003c/strong> (Library, Music, Downloaded and the like) are left out. A smart playlist comes in as the tracks it held when you exported — it doesn't keep updating.\u003c/li>\n\u003cli>\u003cstrong>A track that can't be found\u003c/strong> — never downloaded (streamed from Apple Music, or left in the cloud), or outside the folder you picked — leaves a \u003cstrong>Stop\u003c/strong> in its place in the playlist, named \"MISSING TRACK: title — album\", so playback halts right there instead of quietly skipping it, and the playlist is flagged. Once the track is in the library, put it in where the Stop is, and remove the Stop.\u003c/li>\n\u003cli>\u003cstrong>AIFF files\u003c/strong> (.aif), common in older iTunes libraries, come in as WAV, since most browsers can't play AIFF. The sound is identical, and the name, artist, album and artwork come along.\u003c/li>\n\u003cli>\u003cstrong>Older iTunes Store purchases\u003c/strong> protected against copying (.m4p files) can't be played in a browser.\u003c/li>\n\u003cli>\u003cstrong>Files a browser can't play\u003c/strong> — Windows Media Audio (.wma), Apple Lossless (ALAC, inside an .m4a) outside Safari, compressed AIFF and a few others — are converted to MP3 as they come in, so they play everywhere and keep their place in the playlists. 37 Player then asks whether to keep the originals too, for a later export (a portable export takes the original), showing how much room they take; Settings → Library cleanup can discard them later. Converting needs 37 Player's converter, which it fetches by itself (about 26 MB, once) and keeps, so it works offline afterwards; it waits while anything is playing. Without the converter (no internet the first time, say), such files come in marked \"Can't be played\", with \u003cstrong>Convert them now\u003c/strong> for later. In a browser, a recording over 4 hours long is never converted by itself, since the converted file is held in memory until it's stored: Settings → Library cleanup offers it, with a warning first. The desktop app converts recordings of any length.\u003c/li>\n\u003cli>\u003cstrong>Your music doesn't have to be organized the way Music.app keeps it.\u003c/strong> Tracks are found by their folder names and file name, and if a file has moved, by its name and size.\u003c/li>\n\u003cli>\u003cstrong>Single playlists\u003c/strong> work too: a playlist exported on its own (\u003cstrong>File → Library → Export Playlist…\u003c/strong>, as an .m3u file), or an .m3u, .m3u8 or .xspf (VLC) from another player. Put it in the music folder and import the folder. ('Importing playlists' explains where playlists end up.)\u003c/li>\n\u003c/ul>\n\u003ch3>Exporting\u003c/h3>\n\u003cp>To take a library from 37 Player into Music.app or iTunes, use 'Import / Export' → Export and choose \u003cstrong>Portable\u003c/strong>. It unpacks into a \u003cstrong>music\u003c/strong> folder (artist / album / tracks) and a \u003cstrong>playlists\u003c/strong> folder of .m3u8 files.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The audio:\u003c/strong> in Music.app, choose \u003cstrong>File → Import…\u003c/strong> and pick the \u003cstrong>music\u003c/strong> folder.\u003c/li>\n\u003cli>\u003cstrong>The playlists:\u003c/strong> choose \u003cstrong>File → Library → Import Playlist…\u003c/strong> and pick each .m3u8 file. Music.app doesn't recreate folders from these, so a playlist lands at the top level; drag it into a playlist folder afterwards if you want one.\u003c/li>\n\u003c/ul>\n\u003cp>Every track keeps its name, artist, album, track number and artwork, since 37 Player writes those into the files themselves.\u003c/p>\n\u003cp>Volume adjustments made in 37 Player, and its evening out, don't come along: they aren't written into the files as ReplayGain tags, so Music.app plays each file at its own level. Music.app's own \u003cstrong>Sound Check\u003c/strong> (in its Playback settings) evens tracks out in a similar way.\u003c/p>\n\u003ch3>Why standardize for Music.app and iTunes\u003c/h3>\n\u003cp>Music.app and iTunes play one track straight into the next — but only smoothly when the two are alike. When the next track is a different file type (MP3 after AAC), or has a different sample rate (44.1 kHz after 48 kHz, say) or a different number of channels (mono after stereo), the player has to reset its audio output between them, and you hear a click, dropout, short gap, or worse.\u003c/p>\n\u003cp>37 Player itself doesn't have this problem, so there's no need to change the library for it. Instead, when exporting with \u003cstrong>Portable\u003c/strong>, select \u003cstrong>Convert to the preferred format\u003c/strong>: every file in the export comes out alike, and the library stays as it is. For a stricter match, set the preferred format (Settings → \u003cstrong>File conversion\u003c/strong>) to \u003cstrong>Best for Apple\u003c/strong> (AAC, 44.1 kHz, stereo), or choose your own under Custom.\u003c/p>\n\u003ch3>The library's file format\u003c/h3>\n\u003cp>Settings → \u003cstrong>File conversion\u003c/strong> sets one \u003cstrong>preferred format\u003c/strong> for the library — Standard (MP3 192k, recommended), Best for Apple (AAC 192k), Very small, or Custom — and which files are converted to it. Only MP3 and M4A (AAC) play on every device, so:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Make every file playable everywhere\u003c/strong> (recommended): anything but MP3 and M4A is converted as it comes in — WAV, AIFF, FLAC, WebM, Opus, Ogg, WMA and the rest.\u003c/li>\n\u003cli>\u003cstrong>Don't touch my files:\u003c/strong> nothing is changed by itself. A file this browser can't play still gets a playable copy, and its original is kept too. After an import that brings in kinds some devices can't play, 37 Player asks whether to convert them this once (or from now on); \u003cstrong>Don't ask again in this library\u003c/strong> stops the question.\u003c/li>\n\u003cli>\u003cstrong>Choose the rules:\u003c/strong> tick the kinds of file left as they are (the rest are converted; the preferred format's own kind is always kept), plus a bitrate above a limit, or a sample rate or channel count other than the preferred format's.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Lossless files at the highest quality\u003c/strong> (off unless ticked): WAV, AIFF, FLAC and Apple Lossless files are converted to MP3 320k (AAC 256k) instead of the preferred format's bitrate, for the few who'd hear a difference. FLAC itself is no longer offered as a preferred format, since it doesn't play on every device; a library that chose it before keeps it.\u003c/p>\n\u003cp>\u003cstrong>A shared library holds only files every device can play:\u003c/strong> whatever the settings, files of other kinds are converted as they come in (or are copied in from another library), to Standard if the library had chosen FLAC. When a library starts sharing, 37 Player offers to convert its tracks of other kinds first (\u003cstrong>Convert, then share\u003c/strong>), so each file goes up once, already converted.\u003c/p>\n\u003cp>A converted track's original can be kept, for a later export (37 Player asks after converting; Library → Show → \u003cstrong>Kept originals\u003c/strong> lists them). It stays on that device only. In a library kept in a folder (the desktop app), originals are in the folder's \u003cstrong>originals\u003c/strong> folder, named like the tracks in \u003cstrong>music\u003c/strong>.\u003c/p>\n\u003cp>The page says what the settings would mean for the library as it is (\"12 tracks would be converted…\"). Converting them is in Settings → \u003cstrong>Library cleanup\u003c/strong> → Convert to the preferred format, with \u003cstrong>Convert them now\u003c/strong> and the list of those tracks (name, album, type, size, sample rate, bit rate, channels). Any tracks can be converted too, whatever the settings: select them in 'Library' → Table and click \u003cstrong>Convert\u003c/strong> (see 'Audio playback problems'). In a shared library these settings belong to the library, so a change on one device applies on all of them, and a file about to be converted is never sent before its converted version is ready.\u003c/p>\n\u003cp>Videos (a recorded teaching, say) can come in too: 37 Player asks whether to take their sound as audio tracks. The video itself isn't kept.\u003c/p>"
+    "bodyHtml": "\u003cp>How 37 Player works alongside Music.app on a Mac and iTunes on Windows: bringing a library in, taking one back out, and why standardizing matters there.\u003c/p>\n\u003ch3>Importing\u003c/h3>\n\u003cp>37 Player can bring in a whole Music.app or iTunes library in one go — the audio, and every playlist inside its playlist folders.\u003c/p>\n\u003cp>\u003cstrong>1. Export the library file.\u003c/strong> In Music.app (or iTunes), choose \u003cstrong>File → Library → Export Library…\u003c/strong> and save the file into the folder that holds your music:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Music.app:\u003c/strong> the \u003cstrong>Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>Music → Media\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iTunes on Windows:\u003c/strong> the \u003cstrong>iTunes Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>iTunes → iTunes Media\u003c/strong>.\u003c/li>\n\u003c/ul>\n\u003cp>Keep the name it suggests (Library.xml). That one file lists every playlist and where each of its tracks is.\u003c/p>\n\u003cp>\u003cstrong>2. Import the folder.\u003c/strong> In 37 Player, open 'Import / Export', choose \u003cstrong>Import a folder…\u003c/strong>, and pick that same folder. 37 Player reads the library file along with the audio, and the usual review appears: how many tracks are new, and which playlist entries couldn't be found. Choose \u003cstrong>Import\u003c/strong>, and the playlists appear in 'Edit Playlists' in the same folders they had in Music.app.\u003c/p>\n\u003cp>Good to know:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the folder is imported\u003c/strong>, not just the tracks your playlists use. To bring in less, pick a smaller folder (one artist, say) — playlists still come in, with anything outside that folder listed as missing.\u003c/li>\n\u003cli>\u003cstrong>Apple's own lists\u003c/strong> (Library, Music, Downloaded and the like) are left out. A smart playlist comes in as the tracks it held when you exported — it doesn't keep updating.\u003c/li>\n\u003cli>\u003cstrong>A track that can't be found\u003c/strong> — never downloaded (streamed from Apple Music, or left in the cloud), or outside the folder you picked — leaves a \u003cstrong>Stop\u003c/strong> in its place in the playlist, named \"MISSING TRACK: title — album\", so playback halts right there instead of quietly skipping it, and the playlist is flagged. Once the track is in the library, put it in where the Stop is, and remove the Stop.\u003c/li>\n\u003cli>\u003cstrong>AIFF files\u003c/strong> (.aif), common in older iTunes libraries, come in as WAV, since most browsers can't play AIFF. The sound is identical, and the name, artist, album and artwork come along.\u003c/li>\n\u003cli>\u003cstrong>Older iTunes Store purchases\u003c/strong> protected against copying (.m4p files) can't be played in a browser.\u003c/li>\n\u003cli>\u003cstrong>Files a browser can't play\u003c/strong> — Windows Media Audio (.wma), Apple Lossless (ALAC, inside an .m4a) outside Safari, compressed AIFF and a few others — are converted to MP3 as they come in, so they play everywhere and keep their place in the playlists. 37 Player then asks whether to keep the originals too, for a later export (a portable export takes the original), showing how much room they take; Settings → Library cleanup can discard them later. Converting needs 37 Player's converter, which it fetches by itself (about 26 MB, once) and keeps, so it works offline afterwards; it waits while anything is playing. Without the converter (no internet the first time, say), such files come in marked \"Can't be played\", with \u003cstrong>Convert them now\u003c/strong> for later. In a browser, a recording over 4 hours long is never converted by itself, since the converted file is held in memory until it's stored: Settings → Library cleanup offers it, with a warning first. The desktop app converts recordings of any length.\u003c/li>\n\u003cli>\u003cstrong>Your music doesn't have to be organized the way Music.app keeps it.\u003c/strong> Tracks are found by their folder names and file name, and if a file has moved, by its name and size.\u003c/li>\n\u003cli>\u003cstrong>Single playlists\u003c/strong> work too: a playlist exported on its own (\u003cstrong>File → Library → Export Playlist…\u003c/strong>, as an .m3u file), or an .m3u, .m3u8 or .xspf (VLC) from another player. Put it in the music folder and import the folder. ('Importing playlists' explains where playlists end up.)\u003c/li>\n\u003c/ul>\n\u003ch3>Exporting\u003c/h3>\n\u003cp>To take a library from 37 Player into Music.app or iTunes, use 'Import / Export' → Export and choose \u003cstrong>Portable\u003c/strong>. It unpacks into a \u003cstrong>music\u003c/strong> folder (artist / album / tracks) and a \u003cstrong>playlists\u003c/strong> folder of .m3u8 files.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The audio:\u003c/strong> in Music.app, choose \u003cstrong>File → Import…\u003c/strong> and pick the \u003cstrong>music\u003c/strong> folder.\u003c/li>\n\u003cli>\u003cstrong>The playlists:\u003c/strong> choose \u003cstrong>File → Library → Import Playlist…\u003c/strong> and pick each .m3u8 file. Music.app doesn't recreate folders from these, so a playlist lands at the top level; drag it into a playlist folder afterwards if you want one.\u003c/li>\n\u003c/ul>\n\u003cp>Every track keeps its name, artist, album, track number and artwork, since 37 Player writes those into the files themselves.\u003c/p>\n\u003cp>Volume adjustments made in 37 Player, and its evening out, don't come along: they aren't written into the files as ReplayGain tags, so Music.app plays each file at its own level. Music.app's own \u003cstrong>Sound Check\u003c/strong> (in its Playback settings) evens tracks out in a similar way.\u003c/p>\n\u003ch3>Why standardize for Music.app and iTunes\u003c/h3>\n\u003cp>Music.app and iTunes play one track straight into the next — but only smoothly when the two are alike. When the next track is a different file type (MP3 after AAC), or has a different sample rate (44.1 kHz after 48 kHz, say) or a different number of channels (mono after stereo), the player has to reset its audio output between them, and you hear a click, dropout, short gap, or worse.\u003c/p>\n\u003cp>37 Player itself doesn't have this problem, so there's no need to change the library for it. Instead, when exporting with \u003cstrong>Portable\u003c/strong>, select \u003cstrong>Convert to the preferred format\u003c/strong>: every file in the export comes out alike, and the library stays as it is. For a stricter match, set the preferred format (Settings → \u003cstrong>File conversion\u003c/strong>) to \u003cstrong>Best for Apple\u003c/strong> (AAC, 44.1 kHz, stereo), or choose your own under Custom.\u003c/p>\n\u003ch3>The library's file format\u003c/h3>\n\u003cp>Settings → \u003cstrong>File conversion\u003c/strong> sets one \u003cstrong>preferred format\u003c/strong> for the library — Standard (MP3 192k, recommended), Best for Apple (AAC 192k), Very small, or Custom — and which files are converted to it. Only MP3 and M4A (AAC) play on every device, so:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Make every file playable everywhere\u003c/strong> (recommended): anything but MP3 and M4A is converted as it comes in — WAV, AIFF, FLAC, WebM, Opus, Ogg, WMA and the rest.\u003c/li>\n\u003cli>\u003cstrong>Don't touch my files:\u003c/strong> nothing is changed by itself. A file this browser can't play still gets a playable copy, and its original is kept too. After an import that brings in kinds some devices can't play, 37 Player asks whether to convert them this once (or from now on); \u003cstrong>Don't ask again in this library\u003c/strong> stops the question.\u003c/li>\n\u003cli>\u003cstrong>Choose the rules:\u003c/strong> select the kinds of file left as they are (the rest are converted; the preferred format's own kind is always kept), plus a bitrate above a limit, or a sample rate or channel count other than the preferred format's.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Lossless files at the highest quality\u003c/strong> (off unless selected): WAV, AIFF, FLAC and Apple Lossless files are converted to MP3 320k (AAC 256k) instead of the preferred format's bitrate, for the few who'd hear a difference. FLAC itself is no longer offered as a preferred format, since it doesn't play on every device; a library that chose it before keeps it.\u003c/p>\n\u003cp>\u003cstrong>A shared library holds only files every device can play:\u003c/strong> whatever the settings, files of other kinds are converted as they come in (or are copied in from another library), to Standard if the library had chosen FLAC. When a library starts sharing, 37 Player offers to convert its tracks of other kinds first (\u003cstrong>Convert, then share\u003c/strong>), so each file goes up once, already converted.\u003c/p>\n\u003cp>A converted track's original can be kept, for a later export (37 Player asks after converting; Library → Show → \u003cstrong>Kept originals\u003c/strong> lists them). It stays on that device only. In a library kept in a folder (the desktop app), originals are in the folder's \u003cstrong>originals\u003c/strong> folder, named like the tracks in \u003cstrong>music\u003c/strong>.\u003c/p>\n\u003cp>The page says what the settings would mean for the library as it is (\"12 tracks would be converted…\"). Converting them is in Settings → \u003cstrong>Library cleanup\u003c/strong> → Convert to the preferred format, with \u003cstrong>Convert them now\u003c/strong> and the list of those tracks (name, album, type, size, sample rate, bit rate, channels). Any tracks can be converted too, whatever the settings: select them in 'Library' → Table and click \u003cstrong>Convert\u003c/strong> (see 'Audio playback problems'). In a shared library these settings belong to the library, so a change on one device applies on all of them, and a file about to be converted is never sent before its converted version is ready.\u003c/p>\n\u003cp>Videos (a recorded teaching, say) can come in too: 37 Player asks whether to take their sound as audio tracks. The video itself isn't kept.\u003c/p>"
   },
   {
     "id": "importing-playlists",
@@ -46283,8 +46326,11 @@ async function renderSettingsSection(fromTimer){
   }
 
   else if(sec.id==="playback"){
+    // kr37, 16 Dec 2026 (TODO Next #4c): the background switch first, and the
+    // playback log always shown, not behind a disclosure.
     body.innerHTML = `
-      <div class="settings-row" style="gap:12px; flex-wrap:wrap; align-items:center;">
+      ${idleSwitchHtml(true)}
+      <div class="settings-row" style="gap:12px; flex-wrap:wrap; align-items:center; margin-top:22px;">
         <strong>${t("levelModeLabel")}</strong>
         <span id="levelModeSlot"></span>
         <span class="settings-saved" id="levelSaved"></span>
@@ -46302,10 +46348,9 @@ async function renderSettingsSection(fromTimer){
         <label class="switch"><input type="checkbox" id="stopLockToggle" ${stopsKeepLockScreen() ? "checked" : ""}><span class="track"></span></label>
       </div>
       <p class="settings-note">${escapeHtmlText(t("stopLockNote"))}</p>` : "" /* a computer has no lock screen to keep ready (2.5.047; as sharedAwakeBtn) */}
-      ${idleSwitchHtml()}
-      <details class="settings-log" style="margin-top:18px;"><summary>${escapeHtmlText(t("playLogLabel"))}</summary>
+      <div class="settings-log-shown"><h3 class="settings-h3" style="margin-top:0;">${escapeHtmlText(t("playLogLabel"))}</h3>
         <div class="settings-log-body">${logActionsHtml("play")}
-        <pre id="playLog" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre></div></details>`;
+        <pre id="playLog" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre></div></div>`;
     document.getElementById("stopLockToggle")?.addEventListener("change", (e)=>{
       root.settings.stopLockScreen = e.target.checked;
       saveState();
@@ -46340,20 +46385,29 @@ async function renderSettingsSection(fromTimer){
     // FLAC: only for a library that chose it before 2.5.060.
     const presetOpts = ["standard", "apple", "small", "lossless", "custom"].filter(k=> k !== "lossless" || pol.preset === "lossless").map(k=> `<option value="${k}" ${pol.preset===k?"selected":""}>${escapeHtmlText(t("fmtPreset_" + k))}</option>`).join("");
     const c = pol.custom;
-    const sel = (id, opts, cur)=> `<select id="${id}">${opts.map(([v, label])=> `<option value="${v}" ${String(cur)===String(v)?"selected":""}>${escapeHtmlText(label)}</option>`).join("")}</select>`;
+    const sel = (id, opts, cur)=> `<select id="${id}" class="settings-select small">${opts.map(([v, label])=> `<option value="${v}" ${String(cur)===String(v)?"selected":""}>${escapeHtmlText(label)}</option>`).join("")}</select>`;
     const radio = (v)=> `<label class="export-format"><input type="radio" name="fmtWhen" value="${v}" ${pol.when===v?"checked":""}> <span><strong>${t("fmtWhen_" + v)}</strong><br><span class="export-format-desc">${t("fmtWhenNote_" + v)}</span></span></label>`;
     const rule = (k, html)=> `<label class="fmt-rule"><input type="checkbox" data-rule="${k}" ${(k === "above" ? pol.rules.aboveKbps : pol.rules[k])?"checked":""}> <span>${html}</span></label>`;
     // Why, then when (with whether it may run during playback), then the
     // settings themselves.
+    // kr37, 16 Dec 2026 (TODO Next #4a): the explanation in a box of its
+    // own, each of the two settings in another, under a bigger heading; the
+    // preferred format's drop-down as big as a main control should be; and
+    // the shared library's note once, above both, since both are the shared
+    // library's (root.formatPolicy, sent with the library).
     body.innerHTML = `
-      <p class="settings-note" style="margin-top:0;">${t("fmtWhyIntro")}</p>
+      <div class="settings-info" id="fmtInfo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><div>
+      <p class="settings-note">${t("fmtWhyIntro")}</p>
       <ul class="settings-note" style="margin:2px 0 10px 0; padding-left:22px;"><li>${t("fmtWhyPlay")}</li><li>${t("fmtWhySpace")}</li><li>${t("fmtWhyExport")}</li></ul>
       <h3 class="settings-h3">${t("fmtWhenHeading")}</h3>
       <ol class="settings-note" style="margin:2px 0 10px 0; padding-left:22px;"><li>${t("fmtWhen1")}</li><li>${t("fmtWhen2")}</li><li>${t("fmtWhen3")}</li></ol>
       ${idleLinkHtml()}
-      <h3 class="settings-h3">${t("fmtPreferredTitle")} <span class="settings-saved" id="fmtSaved1"></span></h3>
+      </div></div>
+      ${cfgShared ? `<p class="settings-note" id="fmtSharedNote" style="margin:0 0 14px;">${escapeHtmlText(t("fmtSharedNote", {name: cfgShared.libraryName || ""}))}</p>` : ""}
+      <section class="settings-box" id="fmtPreferredBox">
+      <h3 class="settings-box-h">${t("fmtPreferredTitle")} <span class="settings-saved" id="fmtSaved1"></span></h3>
       <p class="settings-note">${t("fmtPreferredNote")}</p>
-      <div class="settings-row">${`<select id="fmtPreset">${presetOpts}</select>`}</div>
+      <div class="settings-row">${`<select id="fmtPreset" class="settings-select">${presetOpts}</select>`}</div>
       <div id="fmtCustom" class="settings-row" style="flex-wrap:wrap; gap:10px; ${pol.preset==="custom"?"":"display:none;"}">
         <label>${t("fmtFormatLabel")} ${sel("fmtFormat", [["mp3","MP3"],["aac","AAC (.m4a)"]].concat(c.format === "flac" ? [["flac","FLAC"]] : []), c.format)}</label>
         <label id="fmtKbpsWrap">${t("fmtBitrateLabel")} ${sel("fmtKbps", [64,96,128,160,192,256,320].map(k=> [k, k + "k"]), c.kbps || 192)}</label>
@@ -46362,8 +46416,9 @@ async function renderSettingsSection(fromTimer){
       </div>
       <p class="settings-note" id="fmtFlacNote" style="${preferredFormat(pol).format === "flac" || (cfgShared && (pol.preset === "lossless" || (pol.preset === "custom" && c.format === "flac"))) ? "" : "display:none;"}">${escapeHtmlText(t(cfgShared ? "fmtFlacShared" : "fmtFlacRetired"))}</p>
       <label class="fmt-rule" id="fmtLosslessWrap"><input type="checkbox" id="fmtLosslessHigh" ${pol.losslessHigh ? "checked" : ""}> <span>${escapeHtmlText(t("fmtLosslessHigh", {q: preferredFormat(pol).format === "aac" ? "AAC 256k" : "MP3 320k"}))}</span></label>
-      ${cfgShared ? `<p class="settings-note">${escapeHtmlText(t("fmtSharedNote", {name: cfgShared.libraryName || ""}))}</p>` : ""}
-      <h3 class="settings-h3">${t("fmtWhenTitle")} <span class="settings-saved" id="fmtSaved2"></span></h3>
+      </section>
+      <section class="settings-box" id="fmtWhenBox">
+      <h3 class="settings-box-h">${t("fmtWhenTitle")} <span class="settings-saved" id="fmtSaved2"></span></h3>
       ${cfgShared ? `<p class="settings-note">${escapeHtmlText(t("fmtSharedUniversal"))}</p>` : ""}
       ${radio("reduce")}${radio("untouched")}${radio("rules")}
       <div id="fmtRules" style="margin:4px 0 0 28px; ${pol.when==="rules"?"":"display:none;"}">
@@ -46377,7 +46432,8 @@ async function renderSettingsSection(fromTimer){
         ${rule("rate", t("fmtRuleRate"))}
         ${rule("channels", t("fmtRuleChannels"))}
       </div>
-      <p class="settings-note" id="fmtEffect" style="margin-top:14px;"></p>`;
+      </section>
+      <p class="settings-note" id="fmtEffect" style="margin-top:4px;"></p>`;
     wireIdleLinks(body);
     // Reads the page into a policy; saved with the library.
     const readPolicy = ()=>{
@@ -52378,8 +52434,8 @@ function renderDamagedSection(){
 // library's transfers may run while something plays. Its switch lives in
 // Playback; File conversion and Shared library → More say what it's set to and
 // link there.
-function idleSwitchHtml(){
-  return `<h3 class="settings-h3" id="idleSetting" style="margin-top:22px;">${escapeHtmlText(t("allNameIdle"))}</h3>
+function idleSwitchHtml(first){
+  return `<h3 class="settings-h3" id="idleSetting" style="margin-top:${first ? 0 : 22}px;">${escapeHtmlText(t("allNameIdle"))}</h3>
       <p class="settings-note">${escapeHtmlText(t("fmtIdleIntro"))}</p>
       <div class="settings-row has-switch" style="margin-top:6px;">
         <span class="switch-state" id="standardizeIdleState" style="min-width:0; text-align:left;"></span>

@@ -287,7 +287,10 @@ macOS 12's WebKit says "probably" to WebM Opus and plays it silent.
 ### File conversion (the settings)
 
 Settings → File conversion (`formatPolicy`, stored in `root.formatPolicy`,
-shared as `doc.policy`):
+shared as `doc.policy`, so both settings below are the shared library's;
+one note above both says so, `fmtSharedNote`). The explanation and When
+are in an info box, each setting in a box of its own (screens.md, "A
+page's layout"; 2.9.077):
 
 - **Preferred format** (`preferredFormat`, `FORMAT_PRESETS`): Standard, MP3
   192k, 44.1 kHz, stereo (the default); Best for Apple, AAC 192k; Very

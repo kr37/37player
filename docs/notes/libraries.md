@@ -371,11 +371,19 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   a conversion) is the library's own; converting one keeps its original
   as a reference (`showKeepOriginals` leaves it out). Deleting such a
   track only forgets it. Another library's store copies it instead.
-- **Copy and Move** are the same import, then `placeIntoLibrary`: each
+- **Copy and Move** are the same import, then `placeIntoLibrary`, and
+  only then the import's conversions (`finishPlaceImport` runs
+  `convertAfterImport`, held for it), so the converter reads the
+  library's own files, never the folder (2.9.076): each
   reference made the library's own file (the shell copies it into
   `music/`), read back at its size, and with Move the original deleted
   (`fs_remove`). One that fails stays in place; the folder is forgotten
-  only when none is left. A Move that leaves the folder with nothing but
+  only when none is left. A conversion reading one of the folder's files
+  is waited for before the folder is forgotten (`convertReadingId`, held
+  until its result and kept original are stored; `converterFree` on the
+  notice board), and before Move deletes that file; an original kept meanwhile, itself a
+  reference into the folder, is copied too, before the folder is
+  forgotten (2.9.075). A Move that leaves the folder with nothing but
   empty folders and the system's leftovers offers to remove it
   (`fs_remove_if_empty`).
 - **The folders** are the library's state record `places` (root, its path,

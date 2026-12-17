@@ -25,7 +25,7 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 
   // Playback log
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('playback'); }); await sleep(500);
-  await p.evaluate(()=>{ const d = document.getElementById('playLog').closest('details'); d.open = true; });
+  await p.evaluate(()=>{ const d = document.getElementById('playLog').closest('details'); if(d) d.open = true; /* always shown since 2.9.077 */ });
   ok(await p.evaluate(()=> !!document.querySelector('[data-log="play"] [data-log-act="copy"]')), 'playback log has Copy all');
   await p.click('[data-log="play"] [data-log-act="copy"]'); await sleep(600);
   let clip = await p.evaluate(()=> navigator.clipboard.readText());
