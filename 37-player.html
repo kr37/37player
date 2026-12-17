@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.000">
+<meta name="app-version" content="2.10.001">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4289,14 +4289,14 @@ async function finishPlaceImportSteps(p){
   const used = [...(await libStore.placeRefs()).values()].some(r=> r.root === p.root);
   // Moved, files the library has already go to the Trash even when nothing
   // else came in (2.10.000).
-  if(!used && p.mode === "move" && p.dupes && p.dupes.length && desktopCanTrashFiles()){ await placeIntoLibrary(p.root, true, p.dupes); return; }
+  if(!used && p.mode === "move" && p.dupes && p.dupes.length && desktopCanTrashFiles()){ await placeIntoLibrary(p.root, true, p.dupes, p.label); return; }
   if(!used){ if(!p.adding) await forgetPlaceRoot(p.root); return; }
   const list = await placeFolders();
   let f = list.find(x=> x.root === p.root);
   if(!f){ f = {root: p.root, label: p.label, added: Date.now()}; list.push(f); }
   await placeRemember(f);
   await savePlaceFolders(list);
-  if(p.mode === "copy" || p.mode === "move") await placeIntoLibrary(p.root, p.mode === "move", p.dupes);
+  if(p.mode === "copy" || p.mode === "move") await placeIntoLibrary(p.root, p.mode === "move", p.dupes, p.label);
 }
 // Which files of a folder used in place the library took, and the track each
 // became (f.seen: {path: track id}): a track converted (a .wma, say) is the
@@ -4332,7 +4332,9 @@ async function placeKnownPaths(f){
 // it is, and the summary says so. An older shell deletes the originals and
 // asks about the folders, as before.
 function desktopCanTrashFiles(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.trash_files); }
-async function placeIntoLibrary(rootId, move, dupes){
+// label: the folder's path as the import had it (a Move that brought in
+// nothing new never put the folder on the list, so the list can't say it).
+async function placeIntoLibrary(rootId, move, dupes, label){
   const refs = [...(await libStore.placeRefs()).entries()].filter(([, r])=> r.root === rootId);
   let done = 0, failed = 0;
   const movedPaths = []; // with move, each original taken away, for the folders it leaves empty
@@ -4380,7 +4382,7 @@ async function placeIntoLibrary(rootId, move, dupes){
     }catch(err){ failed++; console.warn("Into the library:", key, err); }
   }
   clearActiveOperation("placeCopy");
-  const label = ((await placeFolders()).find(x=> x.root === rootId) || {}).label || "";
+  label = ((await placeFolders()).find(x=> x.root === rootId) || {}).label || label || "";
   if(trashing){
     await placeTrashDupes(rootId, dupes || [], gone, movedPaths);
     await placeTrashEmptied(rootId, movedPaths, gone, !failed && !gone.kept);
@@ -4450,7 +4452,8 @@ function importDoneAdd(lines){
 // What a Move did, said once it's done (no question: it was decided up front),
 // in the import's own summary when it can be.
 function placeTrashReport(label, done, failed, gone){
-  const lines = [t(done === 1 ? "placeTrashMovedOne" : "placeTrashMoved", {n: done, path: label})];
+  // (Nothing new moved, only files the library had: said so, not "0 recordings", 2.10.001.)
+  const lines = [done ? t(done === 1 ? "placeTrashMovedOne" : "placeTrashMoved", {n: done, path: label}) : t("placeTrashNoneNew", {path: label})];
   const files = gone.originals + gone.dupes;
   if(files || gone.folders){
     lines.push(trashWord("placeTrashWent", {files, folders: gone.folders, size: fmtBytes(gone.bytes)}));
@@ -5669,6 +5672,7 @@ const STRINGS = {
     "placeTrashTitle": "Moved into the library",
     "placeTrashMoved": "{n} recordings from {path} are the library's own now.",
     "placeTrashMovedOne": "One recording from {path} is the library's own now.",
+    "placeTrashNoneNew": "Nothing new from {path}: every recording there was in the library already.",
     "placeTrashWent": "Files gone to the Trash: {files}. Folders: {folders}. In all, {size}.",
     "placeTrashWentWin": "Files gone to the Recycle Bin: {files}. Folders: {folders}. In all, {size}.",
     "placeTrashDupes": "Of those, identical to tracks the library already had: {n}.",
@@ -8046,6 +8050,7 @@ const STRINGS = {
     "placeTrashTitle": "Movido a la biblioteca",
     "placeTrashMoved": "{n} grabaciones de {path} son ahora de la biblioteca.",
     "placeTrashMovedOne": "Una grabación de {path} es ahora de la biblioteca.",
+    "placeTrashNoneNew": "Nada nuevo de {path}: todas sus grabaciones ya estaban en la biblioteca.",
     "placeTrashWent": "Archivos enviados a la Papelera: {files}. Carpetas: {folders}. En total, {size}.",
     "placeTrashWentWin": "Archivos enviados a la Papelera de reciclaje: {files}. Carpetas: {folders}. En total, {size}.",
     "placeTrashDupes": "De ellos, idénticos a pistas que la biblioteca ya tenía: {n}.",
@@ -10407,6 +10412,7 @@ const STRINGS = {
     "placeTrashTitle": "Déplacé dans la bibliothèque",
     "placeTrashMoved": "{n} enregistrements de {path} appartiennent maintenant à la bibliothèque.",
     "placeTrashMovedOne": "Un enregistrement de {path} appartient maintenant à la bibliothèque.",
+    "placeTrashNoneNew": "Rien de nouveau dans {path} : tous ses enregistrements étaient déjà dans la bibliothèque.",
     "placeTrashWent": "Fichiers mis dans la Corbeille : {files}. Dossiers : {folders}. En tout, {size}.",
     "placeTrashWentWin": "Fichiers mis dans la Corbeille : {files}. Dossiers : {folders}. En tout, {size}.",
     "placeTrashDupes": "Parmi eux, identiques à des pistes que la bibliothèque avait déjà : {n}.",
@@ -12768,6 +12774,7 @@ const STRINGS = {
     "placeTrashTitle": "Movido para a biblioteca",
     "placeTrashMoved": "{n} gravações de {path} agora são da biblioteca.",
     "placeTrashMovedOne": "Uma gravação de {path} agora é da biblioteca.",
+    "placeTrashNoneNew": "Nada de novo em {path}: todas as gravações dali já estavam na biblioteca.",
     "placeTrashWent": "Arquivos enviados para o Lixo: {files}. Pastas: {folders}. No total, {size}.",
     "placeTrashWentWin": "Arquivos enviados para a Lixeira: {files}. Pastas: {folders}. No total, {size}.",
     "placeTrashDupes": "Desses, idênticos a faixas que a biblioteca já tinha: {n}.",
@@ -15129,6 +15136,7 @@ const STRINGS = {
     "placeTrashTitle": "In die Bibliothek verschoben",
     "placeTrashMoved": "{n} Aufnahmen aus {path} gehören jetzt der Bibliothek.",
     "placeTrashMovedOne": "Eine Aufnahme aus {path} gehört jetzt der Bibliothek.",
+    "placeTrashNoneNew": "Nichts Neues aus {path}: Jede Aufnahme dort war schon in der Bibliothek.",
     "placeTrashWent": "In den Papierkorb gelegte Dateien: {files}. Ordner: {folders}. Insgesamt {size}.",
     "placeTrashWentWin": "In den Papierkorb gelegte Dateien: {files}. Ordner: {folders}. Insgesamt {size}.",
     "placeTrashDupes": "Davon identisch mit Titeln, die die Bibliothek schon hatte: {n}.",
@@ -17490,6 +17498,7 @@ const STRINGS = {
     "placeTrashTitle": "已移入曲库",
     "placeTrashMoved": "来自 {path} 的 {n} 条录音现在归曲库所有。",
     "placeTrashMovedOne": "来自 {path} 的一条录音现在归曲库所有。",
+    "placeTrashNoneNew": "{path} 中没有新内容：那里的每条录音都已在曲库中。",
     "placeTrashWent": "移到废纸篓的文件：{files}。文件夹：{folders}。共 {size}。",
     "placeTrashWentWin": "移到回收站的文件：{files}。文件夹：{folders}。共 {size}。",
     "placeTrashDupes": "其中与曲库已有曲目完全相同的：{n}。",
@@ -19851,6 +19860,7 @@ const STRINGS = {
     "placeTrashTitle": "Đã chuyển vào thư viện",
     "placeTrashMoved": "{n} bản ghi từ {path} giờ thuộc về thư viện.",
     "placeTrashMovedOne": "Một bản ghi từ {path} giờ thuộc về thư viện.",
+    "placeTrashNoneNew": "Không có gì mới từ {path}: mọi bản ghi ở đó đều đã có trong thư viện.",
     "placeTrashWent": "Số tệp đã đưa vào Thùng rác: {files}. Thư mục: {folders}. Tổng cộng {size}.",
     "placeTrashWentWin": "Số tệp đã đưa vào Thùng rác: {files}. Thư mục: {folders}. Tổng cộng {size}.",
     "placeTrashDupes": "Trong đó, giống hệt bài thư viện đã có: {n}.",
@@ -22212,6 +22222,7 @@ const STRINGS = {
     "placeTrashTitle": "Μετακινήθηκαν στη βιβλιοθήκη",
     "placeTrashMoved": "{n} ηχογραφήσεις από το {path} ανήκουν τώρα στη βιβλιοθήκη.",
     "placeTrashMovedOne": "Μία ηχογράφηση από το {path} ανήκει τώρα στη βιβλιοθήκη.",
+    "placeTrashNoneNew": "Τίποτα νέο από το {path}: κάθε ηχογράφηση εκεί υπήρχε ήδη στη βιβλιοθήκη.",
     "placeTrashWent": "Αρχεία στον Κάδο: {files}. Φάκελοι: {folders}. Συνολικά {size}.",
     "placeTrashWentWin": "Αρχεία στον Κάδο Ανακύκλωσης: {files}. Φάκελοι: {folders}. Συνολικά {size}.",
     "placeTrashDupes": "Από αυτά, ίδια με κομμάτια που είχε ήδη η βιβλιοθήκη: {n}.",
@@ -24573,6 +24584,7 @@ const STRINGS = {
     "placeTrashTitle": "Spostato nella libreria",
     "placeTrashMoved": "{n} registrazioni da {path} ora sono della libreria.",
     "placeTrashMovedOne": "Una registrazione da {path} ora è della libreria.",
+    "placeTrashNoneNew": "Niente di nuovo da {path}: ogni registrazione lì era già nella libreria.",
     "placeTrashWent": "File messi nel Cestino: {files}. Cartelle: {folders}. In tutto, {size}.",
     "placeTrashWentWin": "File messi nel Cestino: {files}. Cartelle: {folders}. In tutto, {size}.",
     "placeTrashDupes": "Di questi, identici a brani che la libreria aveva già: {n}.",

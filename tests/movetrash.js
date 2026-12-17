@@ -103,6 +103,17 @@ const importReview = async (p, pick, mode)=>{
   ok(await fileSize(p, B + '/37 Player Libraries/Lib/music/Z.mp3') > 0 && await fileSize(p, B + '/37 Player Libraries/Lib/37 Player library.json') > 0, 'the library\'s folder inside is untouched');
   ok(await p.evaluate(async()=> (await window.__disk.libStore().placeRefs()).size === 0), 'nothing points into the folder');
 
+  // Only copies of what the library has (2.10.001: it said "0 recordings from
+  // are the library's own now", kr37's Windows laptop, 17 Dec 2026).
+  const A = 'Users/Me/Music/Again';
+  await putFile(p, A + '/X/Tone again.mp3', TONE);
+  await putFile(p, A + '/Y/Other again.mp3', TONE, 3072);
+  await importReview(p, A, 'Move into the library');
+  const sumA = (await waitModal(p, /Nothing new from/, 40000)).replace(/\s+/g, ' ');
+  ok(/Nothing new from Users\/Me\/Music\/Again: every recording there was in the library already\./.test(sumA) && !/0 recordings/.test(sumA) && /Files gone to the Trash: 2\. Folders: 1\./.test(sumA) && /identical to tracks the library already had: 2\./.test(sumA), 'only copies: said as nothing new, with the folder\'s name, and they went: ' + sumA.slice(0, 320));
+  ok((await trashed()).includes(A) && !(await exists(p, A)) && await p.evaluate(()=> window.__dbg.getRoot().library.length) === 3, 'the folder itself went, the library unchanged');
+  await clickText(p, '.modal button', '^OK$'); await sleep(500);
+
   // A drive with no Trash: the original stays, and the summary says so.
   await p.evaluate(()=>{ window.__fakeNoTrash = ['Volumes/NAS']; });
   await putFile(p, 'Volumes/NAS/Talks/Talk.mp3', STARTER, 4444);
