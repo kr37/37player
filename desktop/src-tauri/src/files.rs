@@ -482,16 +482,37 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
 }
 // The one way anything goes to the Trash (fs_root_trash, fs_trash): the
 // Trash, the Recycle Bin on Windows, the desktop's trash on Linux; on the Mac
-// by NSFileManager (no permission to ask for). Windows: the crate asks with
-// FOF_NO_UI and FOF_WANTNUKEWARNING, so an item on a drive with no Recycle
-// Bin (a network drive, many USB sticks) is skipped and reported, never
-// deleted outright; the Mac's NSFileManager refuses a volume with no Trash.
+// by NSFileManager (no permission to ask for), which refuses a volume with no
+// Trash; on Linux the crate moves it into the volume's trash or the home
+// one, never deleting. Windows: only a fixed drive has a Recycle Bin, and on
+// any other Windows deletes outright when told not to ask (shell 2.10.1:
+// kr37's USB stick, 17 Dec 2026, with shell 2.10.0: seven files gone, not in
+// the Recycle Bin, though the crate passes FOF_WANTNUKEWARNING), so it's
+// refused there before Windows is asked (`has_recycle_bin`).
 pub fn to_trash(p: &Path) -> Result<(), String> {
+    #[cfg(windows)]
+    if !has_recycle_bin(p) { return Err("no Recycle Bin on this drive".into()); }
     #[allow(unused_mut)]
     let mut ctx = trash::TrashContext::default();
     #[cfg(target_os = "macos")]
     { use trash::macos::{DeleteMethod, TrashContextExtMacos}; ctx.set_delete_method(DeleteMethod::NsFileManager); }
     ctx.delete(p).map_err(|e| e.to_string())
+}
+
+// Windows: is the volume holding p a fixed drive (GetDriveTypeW, from its
+// root as GetVolumePathNameW finds it, a drive letter or a folder a volume is
+// mounted on)? A USB stick or memory card (removable), a network drive
+// (remote), a CD or a RAM disk has no Recycle Bin. A USB hard disk that says
+// it's fixed has one. Not known: no.
+#[cfg(windows)]
+pub fn has_recycle_bin(p: &Path) -> bool {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::{GetDriveTypeW, GetVolumePathNameW};
+    const DRIVE_FIXED: u32 = 3;
+    let wide: Vec<u16> = p.as_os_str().encode_wide().chain(Some(0)).collect();
+    let mut root = vec![0u16; 1024];
+    if unsafe { GetVolumePathNameW(wide.as_ptr(), root.as_mut_ptr(), root.len() as u32) } == 0 { return false; }
+    unsafe { GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED }
 }
 
 // ---- A file or folder of the person's to the Trash (shell 2.10.0; kr37,
