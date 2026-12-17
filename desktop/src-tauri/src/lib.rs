@@ -141,7 +141,7 @@ const BRIDGE: u32 = 2;
 // the next build by hand.
 fn can_update_itself() -> bool { !cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some() }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, system: Option<String>, files_http: Option<String> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, system: Option<String>, files_http: Option<String> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -152,6 +152,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
     ShellInfo { version: app.package_info().version.to_string(), bridge: BRIDGE, pages: app.state::<Arc<pages::Pages>>().enabled(), device: true, updates: can_update_itself(), zoom: true,
         // trash: a library's folder can go to the Trash (fs_root_trash, shell 2.5.2).
         trash: true,
+        // trash_files: a file or emptied folder in a folder used in place to the Trash (fs_trash, shell 2.10.0).
+        trash_files: true,
         // watch: p37_watch, the window not answering and the last session's end (watch.rs, shell 2.5.3).
         watch: true,
         // append_range: fs_append_range, a stretch of one file put on the end of another on disk (shell 2.5.3).
@@ -654,7 +656,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![p37_quit, p37_shell_info, p37_zoom,
             p37_page_info, p37_page_check, p37_page_ok, p37_page_switch, p37_device_get, p37_device_put, p37_opened_take,
             files::fs_roots, files::fs_root_default, files::fs_root_choose, files::fs_root_forget,
-            files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_root_trash, files::fs_places_restore, files::fs_remove_if_empty,
+            files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_root_trash, files::fs_trash, files::fs_places_restore, files::fs_remove_if_empty,
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
             files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers, files::fs_mp3_turnable,
             updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress])
