@@ -1,4 +1,4 @@
-// The iOS app's own player (the ios branch). The Swift half
+// The iOS app's own player. The Swift half
 // (ios/Sources/NativeAudio/NativeAudioPlugin.swift) plays; this only
 // registers it and hands the shell a way to call it.
 use tauri::plugin::{Builder, PluginHandle, TauriPlugin};

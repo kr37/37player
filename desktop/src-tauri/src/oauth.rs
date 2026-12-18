@@ -79,7 +79,7 @@ pub async fn p37_google_signin(url: String) -> Result<String, String> {
 #[tauri::command]
 pub fn p37_open_url(url: String) -> Result<(), String> { open_in_browser(&url) }
 
-// iOS (the ios branch): no program to open a browser with, and an app in the
+// iOS: no program to open a browser with, and an app in the
 // background is suspended, so it couldn't hear the answer from Safari (kr37's
 // iPad, 16 Dec 2026: Safari never opened). The page opens in Safari through
 // the Swift plugin (`openUrl`); Google's sign-in opens in Apple's sheet for

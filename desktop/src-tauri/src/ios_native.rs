@@ -1,4 +1,4 @@
-// The iOS app's own player (the ios branch, a test on an iPad). On iOS the
+// The iOS app's own player (shell 2.10.3). On iOS the
 // page's main player is the Swift player (native-audio/, AVAudioEngine, the
 // lock screen) all the time: the page gives it the playing playlist from
 // the item to play (p37_native_play), keeps it up to date as the playlist,

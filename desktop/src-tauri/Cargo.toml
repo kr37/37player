@@ -34,8 +34,7 @@ opt-level = 3
 panic = "abort"
 strip = true
 
-# Not on iOS (the ios branch: a bare test of the shell on an iPad): no
-# Trash, folder choosers, second instances or self-updates there.
+# Not on iOS: no Trash, dialogs, second instances or self-updates there.
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # A library's folder to the Trash / Recycle Bin (fs_root_trash, shell 2.5.2).
 trash = "5"
@@ -43,7 +42,7 @@ tauri-plugin-single-instance = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 
-# The iOS app's own player (the ios branch): AVPlayer and the lock screen, in Swift.
+# The iOS app's own player: AVPlayer and the lock screen, in Swift.
 [target.'cfg(target_os = "ios")'.dependencies]
 tauri-plugin-p37-native-audio = { path = "native-audio" }
 

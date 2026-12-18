@@ -1,5 +1,5 @@
 #!/bin/sh
-# The ios branch: builds the iOS app (debug) and puts it on the iPad or
+# Builds the iOS app (debug) and puts it on the iPad or
 # iPhone connected by cable, then starts it. `npx tauri ios run` builds too,
 # but with Xcode 27 its last step fails ("Couldn't load -exportOptionsPlist"),
 # so the app is installed from the .ipa with devicectl instead.
@@ -17,6 +17,12 @@ set -e
 cd "$(dirname "$0")"
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 [ -n "$APPLE_DEVELOPMENT_TEAM" ] || APPLE_DEVELOPMENT_TEAM="$(cat .ios-team)"
+# Built as a d build is (shell 2.10.3): dev's newest page in it, and dev's
+# pages (the "test" channel) to update to. P37_PAGE_BRANCH=main and
+# P37_PAGE_CHANNEL=latest for main's, as an m build. The channel goes on as
+# TAURI_P37_PAGE_CHANNEL: Tauri's build inside Xcode passes on only TAURI_…
+# settings (without it the app followed main's pages, "latest").
+export P37_PAGE_BRANCH="${P37_PAGE_BRANCH:-dev}" TAURI_P37_PAGE_CHANNEL="${P37_PAGE_CHANNEL:-test}"
 export APPLE_DEVELOPMENT_TEAM
 DEVICE="$1"
 if [ -z "$DEVICE" ]; then

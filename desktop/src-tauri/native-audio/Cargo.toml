@@ -1,4 +1,4 @@
-# The iOS app's own player (the ios branch): AVPlayer, the lock screen and
+# The iOS app's own player: AVPlayer, the lock screen and
 # playing on with the screen locked, for the page to hand its session to
 # when it leaves the screen. A Tauri plugin only for its Swift half; the
 # shell (lib.rs, ios_native) calls it, the page never does directly.

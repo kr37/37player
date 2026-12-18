@@ -138,7 +138,7 @@ impl Roots {
     }
 }
 
-// iOS (the ios branch): an app's own folder moves each time the app is
+// iOS: an app's own folder moves each time the app is
 // installed again ("/…/Containers/Data/Application/<a new id>/"), so a
 // folder saved on the list would be lost after every update (kr37's iPad,
 // 16 Dec 2026: "Where is this library's folder?" after a reinstall). A path
@@ -508,7 +508,7 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
     let home = app.path().home_dir().ok();
     if !may_trash(&p, home.as_deref()) { return Err("not a library's folder".into()); }
     let (bytes, files) = tree_size(&p);
-    // iOS has no Trash (the ios branch).
+    // iOS has no Trash.
     #[cfg(target_os = "ios")]
     if !dry { return Err("no Trash on iOS".into()); }
     #[cfg(not(target_os = "ios"))]
@@ -528,7 +528,7 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
 // the Recycle Bin, though the crate passes FOF_WANTNUKEWARNING), so it's
 // refused there before Windows is asked (`has_recycle_bin`).
 pub fn to_trash(p: &Path) -> Result<(), String> {
-    // iOS has no Trash (the ios branch; shell_info's trash_files says so).
+    // iOS has no Trash (shell_info's trash_files says so).
     #[cfg(target_os = "ios")]
     { let _ = p; return Err("no Trash on iOS".into()); }
     #[cfg(not(target_os = "ios"))]
@@ -645,7 +645,7 @@ fn root_rename(app: &tauri::AppHandle, id: &str, name: &str) -> Result<String, S
 // Music/37 Player Libraries. A library's folder is the root "lib-<id>".
 pub const MARKER: &str = "37 Player library.json";
 fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
-    // On iOS only the app's Documents (and Library) can be written (the ios branch).
+    // On iOS only the app's Documents (and Library) can be written.
     #[cfg(target_os = "ios")]
     let music = app.path().document_dir().map_err(|e| e.to_string())?;
     #[cfg(not(target_os = "ios"))]
@@ -781,7 +781,7 @@ pub async fn fs_root_use_found(app: tauri::AppHandle, id: String, path: String) 
 // the app is running, `runModal()` only before that.
 #[tauri::command]
 pub async fn fs_root_choose_library(app: tauri::AppHandle, title: String) -> Result<Option<Found>, String> {
-    // No folder chooser on iOS (the ios branch).
+    // No folder chooser on iOS.
     #[cfg(target_os = "ios")]
     { let _ = (app, title); return Err("no folder chooser on iOS".into()); }
     #[cfg(not(target_os = "ios"))]
@@ -820,7 +820,7 @@ pub async fn fs_root_default(app: tauri::AppHandle, id: String, name: String) ->
 // `id`. None if they cancel.
 #[tauri::command]
 pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) -> Result<Option<String>, String> {
-    // iOS (the ios branch): the Files app's folder picker, through the Swift
+    // iOS: the Files app's folder picker, through the Swift
     // plugin, which keeps the app's access to the folder open while it runs
     // (not across a restart: the page copies such a folder into the library).
     // Files still in iCloud are asked for and waited on a little; if some
@@ -1584,7 +1584,7 @@ mod tests {
         r.set("lib1", d.join("one")).unwrap();
         assert!(r.set("a/b", d.clone()).is_err());
         let again = Roots::load(d.join("roots.json"));
-        // iOS: an older app folder's path moves into this one (ios branch).
+        // iOS: an older app folder's path moves into this one.
         let home = d.join("Containers/Data/Application/NEW");
         let old = PathBuf::from("/private/var/mobile/Containers/Data/Application/OLD-1234/Documents/37 Player Libraries/My library");
         assert_eq!(rehome(&old, &home), Some(home.join("Documents/37 Player Libraries/My library")));

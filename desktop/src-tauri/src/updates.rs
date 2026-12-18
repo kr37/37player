@@ -27,7 +27,7 @@
 // AppImages only): there, latest.json has no linux entry and no update is
 // offered.
 //
-// iOS (the ios branch): no updater there. The page isn't offered updates
+// iOS: no updater there (a new shell comes through the App Store). The page isn't offered shell updates
 // (p37_shell_info's `updates`), and the commands answer "none".
 #![cfg_attr(target_os = "ios", allow(unused_imports, dead_code))]
 use serde::Serialize;

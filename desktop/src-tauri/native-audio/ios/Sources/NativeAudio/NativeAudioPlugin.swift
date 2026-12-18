@@ -1,4 +1,4 @@
-// The iOS app's own player (the ios branch, a test on an iPad).
+// The iOS app's own player (shell 2.10.3).
 //
 // Why: a page in WKWebView is suspended once the app is off screen with
 // nothing of WebKit's playing, so the page's clocks (a silence's time, the
