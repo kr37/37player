@@ -147,7 +147,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -190,7 +190,9 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         // system: the system's name and version ("macOS 12.7.6"), only on a Mac, where the web view's user agent stays "10_15_7" through every macOS update though an update can change what WebKit plays: the page tries again what this device can play when it changes (shell 2.7.8).
         system: system_version(),
         // files_http: where recordings are also served, on Linux (fileserver.rs, shell 2.5.0).
-        files_http: app.try_state::<fileserver::FileServer>().map(|f| f.base.clone()) }
+        files_http: if cfg!(target_os = "linux") { app.try_state::<fileserver::FileServer>().map(|f| f.base.clone()) } else { None },
+        // bytes_http: on Android, where the page's file reads (GET) and writes (PUT) go instead of fs_read and fs_write (fileserver.rs).
+        bytes_http: if cfg!(target_os = "android") { app.try_state::<fileserver::FileServer>().map(|f| f.base.clone()) } else { None } }
 }
 
 // The Mac's version, from the kernel (kern.osproductversion, macOS 10.13.4
@@ -700,7 +702,10 @@ pub fn run() {
             watch::start(app.handle());
             // Linux's webview can't play recordings any other way (fileserver.rs).
             #[cfg(target_os = "linux")]
-            if let Some(fs) = fileserver::start(app.handle()) { app.manage(fs); }
+            if let Some(fs) = fileserver::start(app.handle(), false) { app.manage(fs); }
+            // Android: the page's file reads and writes, as bytes, not lists of numbers (fileserver.rs).
+            #[cfg(target_os = "android")]
+            if let Some(fs) = fileserver::start(app.handle(), true) { app.manage(fs); }
             #[cfg(desktop)]
             if let Some(w) = app.get_webview_window("main") { fit_to_screen(&w); }
             #[cfg(windows)]

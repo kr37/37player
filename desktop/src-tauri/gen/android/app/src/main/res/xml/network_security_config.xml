@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain http only to this device itself: the shell's file server
+     (fileserver.rs, the page's file reads and writes on Android) and the
+     one-time address Google's sign-in comes back to (oauth.rs). -->
+<network-security-config>
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="false">127.0.0.1</domain>
+  </domain-config>
+</network-security-config>

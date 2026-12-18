@@ -13,6 +13,17 @@
 // secret first part, new at every start, which the page gets from
 // p37_shell_info: another program or web page on the computer can't read a
 // library by guessing.
+//
+// On Android (the android branch) the page's file reads and writes come
+// here too (p37_shell_info's `bytes_http`, not `files_http`: the page plays
+// through the app's own player there). Tauri's own route is never used on
+// Android (its web view can't hand a request's body to the app), so
+// fs_read's and fs_write's bytes went as JSON lists of numbers: 571 MB of a
+// recording took 388 s to write, and held the library's files meanwhile
+// (kr37's Pixel 6a, 18 Dec 2026). Here a read is a GET (with Range) and a
+// write a PUT, the bytes as they are: the same pieces, headers and checks
+// as fs_write (files::write_piece). Only where the shell asks for it (the
+// `put` given to serve_on); on Linux a PUT is refused as before.
 use std::fs::File;
 use std::hash::{BuildHasher, Hasher};
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
@@ -27,7 +38,7 @@ fn secret() -> String {
     format!("{:016x}{:016x}", part(), part())
 }
 
-pub struct Request { pub method: String, pub path: String, pub range: Option<String> }
+pub struct Request { pub method: String, pub path: String, pub range: Option<String>, pub length: Option<u64>, pub append: bool, pub at: Option<u64> }
 
 // The request line and the one header that matters.
 pub fn read_request(r: &mut impl BufRead) -> Option<Request> {
@@ -35,19 +46,25 @@ pub fn read_request(r: &mut impl BufRead) -> Option<Request> {
     r.read_line(&mut line).ok()?;
     let mut parts = line.split_whitespace();
     let (method, path) = (parts.next()?.to_string(), parts.next()?.to_string());
-    let mut range = None;
+    let (mut range, mut length, mut append, mut at) = (None, None, false, None);
     for _ in 0..100 {
         let mut h = String::new();
         if r.read_line(&mut h).ok()? == 0 { break; }
         let h = h.trim_end();
         if h.is_empty() { break; }
-        if let Some((k, v)) = h.split_once(':') { if k.eq_ignore_ascii_case("range") { range = Some(v.trim().to_string()); } }
+        if let Some((k, v)) = h.split_once(':') {
+            let v = v.trim();
+            if k.eq_ignore_ascii_case("range") { range = Some(v.to_string()); }
+            else if k.eq_ignore_ascii_case("content-length") { length = v.parse().ok(); }
+            else if k.eq_ignore_ascii_case("p37-append") { append = v == "1"; }
+            else if k.eq_ignore_ascii_case("p37-at") { at = v.parse().ok(); }
+        }
     }
-    Some(Request { method, path, range })
+    Some(Request { method, path, range, length, append, at })
 }
 
 fn head(status: &str, extra: &[(&str, String)]) -> String {
-    let mut s = format!("HTTP/1.1 {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Range\r\nAccess-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges\r\n", status);
+    let mut s = format!("HTTP/1.1 {}\r\nConnection: close\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Headers: Range, p37-append, p37-at, Content-Type\r\nAccess-Control-Expose-Headers: Content-Range, Content-Length, Accept-Ranges\r\n", status);
     for (k, v) in extra { s.push_str(&format!("{}: {}\r\n", k, v)); }
     s.push_str("\r\n");
     s
@@ -108,12 +125,40 @@ pub fn answer(req: &Request, token: &str, find: &dyn Fn(&str, &str) -> Result<Pa
     Ok(())
 }
 
-fn handle(stream: TcpStream, token: &str, find: &dyn Fn(&str, &str) -> Result<PathBuf, String>) {
+// The largest piece a PUT may bring (the page's are at most 8 MB).
+const PUT_MAX: u64 = 64 << 20;
+type PutFn = dyn Fn(&str, &str, &[u8], bool, Option<u64>) -> Result<(), String>;
+// A write (Android): "<token>/<root>/<path>", the bytes as the body. 204 when
+// written; otherwise the reason, as text, for the page's error.
+pub fn answer_put(req: &Request, token: &str, body: &[u8], put: &PutFn, out: &mut impl Write) -> std::io::Result<()> {
+    let say = |out: &mut dyn Write, status: &str, why: &str| out.write_all(&[head(status, &[("Content-Type", "text/plain; charset=utf-8".into()), ("Content-Length", why.len().to_string())]).as_bytes(), why.as_bytes()].concat());
+    let path = req.path.split('?').next().unwrap_or("");
+    let Some(rest) = path.strip_prefix('/').and_then(|p| p.strip_prefix(token)).and_then(|p| p.strip_prefix('/')) else { return say(out, "403 Forbidden", "") };
+    let rest = crate::files::percent_decode(rest);
+    let Some((root, rel)) = rest.split_once('/') else { return say(out, "404 Not Found", "no path") };
+    match put(root, rel, body, req.append, req.at) {
+        Ok(()) => out.write_all(head("204 No Content", &[("Content-Length", "0".into())]).as_bytes()),
+        Err(e) => say(out, "500 Internal Server Error", &e),
+    }
+}
+
+fn handle(stream: TcpStream, token: &str, find: &dyn Fn(&str, &str) -> Result<PathBuf, String>, put: Option<&PutFn>) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
     let Ok(read_half) = stream.try_clone() else { return };
-    let Some(req) = read_request(&mut BufReader::new(read_half)) else { return };
+    let mut reader = BufReader::new(read_half);
+    let Some(req) = read_request(&mut reader) else { return };
     let mut out = stream;
-    let _ = answer(&req, token, find, &mut out); // (the player closing early, at a seek, is not an error)
+    match (req.method.as_str(), put) {
+        ("OPTIONS", Some(_)) => { let _ = out.write_all(head("204 No Content", &[("Access-Control-Allow-Methods", "GET, HEAD, PUT, OPTIONS".into()), ("Content-Length", "0".into())]).as_bytes()); }
+        ("PUT", Some(put)) => {
+            let n = req.length.unwrap_or(0);
+            if n > PUT_MAX { let _ = out.write_all(head("413 Payload Too Large", &[("Content-Length", "0".into())]).as_bytes()); return; }
+            let mut body = vec![0u8; n as usize];
+            if reader.read_exact(&mut body).is_err() { return; } // (cut off: nothing written)
+            let _ = answer_put(&req, token, &body, put, &mut out);
+        }
+        _ => { let _ = answer(&req, token, find, &mut out); } // (the player closing early, at a seek, is not an error)
+    }
     let _ = out.flush();
 }
 
@@ -124,28 +169,32 @@ const ACCEPT_BACKOFF: Duration = Duration::from_millis(200);
 // reconnect (shell 2.7.9). A player that goes away closes its connection,
 // and the write ends at once.
 type Find = std::sync::Arc<dyn Fn(&str, &str) -> Result<PathBuf, String> + Send + Sync>;
+type Put = std::sync::Arc<dyn Fn(&str, &str, &[u8], bool, Option<u64>) -> Result<(), String> + Send + Sync>;
 // Answers on a listener until the app ends; each request on its own thread
 // (the player keeps one open while it plays, and opens another to seek).
-pub fn serve_on(listener: TcpListener, token: String, find: Find) {
+pub fn serve_on(listener: TcpListener, token: String, find: Find, put: Option<Put>) {
     std::thread::spawn(move || {
         for stream in listener.incoming() {
             // An error here (out of file handles, say) comes back at once on
             // every try: a short wait, not a loop at full speed (shell 2.7.9,
             // desktop/AUDIT-boundaries.md 1.6).
             let Ok(stream) = stream else { std::thread::sleep(ACCEPT_BACKOFF); continue };
-            let (find, token) = (find.clone(), token.clone());
-            std::thread::spawn(move || handle(stream, &token, &*find));
+            let (find, token, put) = (find.clone(), token.clone(), put.clone());
+            std::thread::spawn(move || handle(stream, &token, &*find, put.as_deref().map(|p| p as &PutFn)));
         }
     });
 }
-// Starts it; None if this computer won't give a port (the page then plays as before).
-pub fn start(app: &tauri::AppHandle) -> Option<FileServer> {
+// Starts it; None if this computer won't give a port (the page then plays,
+// or reads and writes, as before). `writes`: PUTs taken (Android).
+pub fn start(app: &tauri::AppHandle, writes: bool) -> Option<FileServer> {
     let listener = TcpListener::bind("127.0.0.1:0").ok()?;
     let port = listener.local_addr().ok()?.port();
     let token = secret();
     let base = format!("http://127.0.0.1:{}/{}", port, token);
     let app = app.clone();
-    serve_on(listener, token, std::sync::Arc::new(move |root: &str, rel: &str| crate::files::file_for(&app, root, rel)));
+    let app2 = app.clone();
+    let put: Option<Put> = writes.then(|| std::sync::Arc::new(move |root: &str, rel: &str, bytes: &[u8], adding: bool, at: Option<u64>| crate::files::write_piece(&app2, root, rel, bytes, adding, at)) as Put);
+    serve_on(listener, token, std::sync::Arc::new(move |root: &str, rel: &str| crate::files::file_for(&app, root, rel)), put);
     Some(FileServer { base })
 }
 
@@ -153,7 +202,7 @@ pub fn start(app: &tauri::AppHandle) -> Option<FileServer> {
 mod tests {
     use super::*;
     fn ask(method: &str, path: &str, range: Option<&str>, dir: &std::path::Path) -> (String, Vec<u8>) {
-        let req = Request { method: method.into(), path: path.into(), range: range.map(|r| r.to_string()) };
+        let req = Request { method: method.into(), path: path.into(), range: range.map(|r| r.to_string()), length: None, append: false, at: None };
         let d = dir.to_path_buf();
         let mut out = vec![];
         answer(&req, "s3cret", &move |root, rel| if root == "lib-a" { crate::files::resolve(&d, rel) } else { Err("no such root".into()) }, &mut out).unwrap();
@@ -230,8 +279,55 @@ mod tests {
     #[ignore]
     fn by_hand() {
         let d = PathBuf::from(std::env::var("P37_FS_DIR").unwrap());
-        serve_on(TcpListener::bind("127.0.0.1:8897").unwrap(), "s3cret".into(), std::sync::Arc::new(move |root: &str, rel: &str| if root == "lib-a" { crate::files::resolve(&d, rel) } else { Err("no".into()) }));
+        serve_on(TcpListener::bind("127.0.0.1:8897").unwrap(), "s3cret".into(), std::sync::Arc::new(move |root: &str, rel: &str| if root == "lib-a" { crate::files::resolve(&d, rel) } else { Err("no".into()) }), None);
         std::thread::sleep(Duration::from_secs(120));
+    }
+    // Android's writes: a PUT over a real connection, written by the `put`
+    // given (here into a folder, with files::append_at's check of the size).
+    fn send(port: u16, raw: &[u8]) -> String {
+        let mut c = TcpStream::connect(("127.0.0.1", port)).unwrap();
+        c.write_all(raw).unwrap();
+        let mut out = String::new(); let _ = c.read_to_string(&mut out); out
+    }
+    fn put_req(path: &str, extra: &str, body: &[u8]) -> Vec<u8> {
+        [format!("PUT {} HTTP/1.1\r\nHost: x\r\nContent-Length: {}\r\n{}\r\n", path, body.len(), extra).as_bytes(), body].concat()
+    }
+    #[test]
+    fn takes_a_write_only_with_the_secret_and_only_where_asked() {
+        let d = std::env::temp_dir().join(format!("p37-fileserver-put-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let (d1, d2) = (d.clone(), d.clone());
+        let find: Find = std::sync::Arc::new(move |root: &str, rel: &str| if root == "lib-a" { crate::files::resolve(&d1, rel) } else { Err("no such root".into()) });
+        let put: Put = std::sync::Arc::new(move |root: &str, rel: &str, b: &[u8], adding: bool, at: Option<u64>| {
+            if root != "lib-a" { return Err("no such root".into()); }
+            if adding { crate::files::append_at(&d2, rel, b, at) } else { crate::files::write(&d2, rel, b) }
+        });
+        let l = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        serve_on(l, "s3cret".into(), find.clone(), Some(put));
+        let pre = send(port, b"OPTIONS /s3cret/lib-a/x HTTP/1.1\r\nHost: x\r\n\r\n");
+        assert!(pre.starts_with("HTTP/1.1 204") && pre.contains("PUT") && pre.contains("p37-at"), "{}", pre);
+        assert!(send(port, &put_req("/s3cret/lib-a/a%20b/c.wav", "", b"hello ")).starts_with("HTTP/1.1 204"));
+        assert!(send(port, &put_req("/s3cret/lib-a/a%20b/c.wav", "p37-append: 1\r\np37-at: 6\r\n", b"world")).starts_with("HTTP/1.1 204"));
+        assert_eq!(std::fs::read(d.join("a b/c.wav")).unwrap(), b"hello world");
+        // A piece meant for another size isn't added (the page sends it again from the start).
+        let wrong = send(port, &put_req("/s3cret/lib-a/a%20b/c.wav", "p37-append: 1\r\np37-at: 6\r\n", b"again"));
+        assert!(wrong.starts_with("HTTP/1.1 500"), "{}", wrong);
+        assert_eq!(std::fs::read(d.join("a b/c.wav")).unwrap(), b"hello world");
+        assert!(send(port, &put_req("/wrong/lib-a/z.wav", "", b"x")).starts_with("HTTP/1.1 403"));
+        assert!(send(port, &put_req("/s3cret/lib-b/z.wav", "", b"x")).starts_with("HTTP/1.1 500"));
+        assert!(!d.join("z.wav").exists());
+        // And read back by GET, as the page reads on Android.
+        let got = send(port, b"GET /s3cret/lib-a/a%20b/c.wav HTTP/1.1\r\nHost: x\r\nRange: bytes=6-10\r\n\r\n");
+        assert!(got.starts_with("HTTP/1.1 206") && got.ends_with("world"), "{}", got);
+        // Without `put` (Linux), as before: refused.
+        let l2 = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port2 = l2.local_addr().unwrap().port();
+        serve_on(l2, "s3cret".into(), find, None);
+        assert!(send(port2, &put_req("/s3cret/lib-a/y.wav", "", b"x")).starts_with("HTTP/1.1 405"));
+        assert!(!d.join("y.wav").exists());
+        let _ = std::fs::remove_dir_all(&d);
     }
     #[test]
     fn reads_the_request_and_its_range() {

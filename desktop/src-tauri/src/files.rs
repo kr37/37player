@@ -1063,13 +1063,19 @@ pub async fn fs_write(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -
     let at = h("p37-at").ok().and_then(|v| v.parse::<u64>().ok());
     let (bytes, slow) = body_bytes(request.body())?;
     let r = crate::blocking(move || {
-        let r = roots(&app).get(&root)?;
-        if adding { append_at(&r, &path, &bytes, at) } else { write(&r, &path, &bytes) }?;
+        write_piece(&app, &root, &path, &bytes, adding, at)?;
         Ok((slow.then_some("slow"), bytes.len() as u64))
     }).await;
     let (answer, size) = r?;
     WRITE_TIMES.lock().unwrap_or_else(|e| e.into_inner()).note(size, read_us, began.elapsed().as_micros() as u64);
     Ok(answer)
+}
+
+// A piece of a file from the page: fs_write's, and on Android the file
+// server's (fileserver.rs, PUT), the same roots and checks.
+pub fn write_piece(app: &tauri::AppHandle, root: &str, path: &str, bytes: &[u8], adding: bool, at: Option<u64>) -> Result<(), String> {
+    let r = roots(app).get(root)?;
+    if adding { append_at(&r, path, bytes, at) } else { write(&r, path, bytes) }
 }
 
 #[tauri::command]
@@ -1157,7 +1163,8 @@ pub fn parse_range(h: &str, len: u64) -> Option<(u64, u64)> {
 }
 
 // The file for "<root>/<path>", by the same roots and checks as p37lib
-// (fileserver.rs: recordings over http://127.0.0.1 on Linux).
+// (fileserver.rs: recordings over http://127.0.0.1 on Linux, and files'
+// bytes both ways on Android).
 pub fn file_for(app: &tauri::AppHandle, root: &str, rel: &str) -> Result<PathBuf, String> {
     let base = roots(app).get_read(root, rel)?;
     resolve(&base, rel)
