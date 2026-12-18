@@ -150,6 +150,7 @@ class NativeAudioPlugin: Plugin {
     nc.addObserver(self, selector: #selector(routeChanged(_:)), name: AVAudioSession.routeChangeNotification, object: session)
     nc.addObserver(self, selector: #selector(engineChanged(_:)), name: .AVAudioEngineConfigurationChange, object: engine)
     nc.addObserver(self, selector: #selector(servicesReset(_:)), name: AVAudioSession.mediaServicesWereResetNotification, object: session)
+    nc.addObserver(self, selector: #selector(comingBack(_:)), name: UIApplication.willEnterForegroundNotification, object: nil)
     nc.addObserver(self, selector: #selector(becameActive(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
   }
 
@@ -162,6 +163,13 @@ class NativeAudioPlugin: Plugin {
   // after a resize the page reports (`relayout`), the view is made a point
   // smaller and then put back to fill its window, which has it laid out and
   // drawn afresh.
+
+  // Just before the app is on screen again, at once (kr37, 17 Dec 2026: with
+  // only the redraw once active, "for a split second I see it squashed as
+  // the page arises"); once active, again, in case the size changed late.
+  @objc func comingBack(_ n: Notification) {
+    if Thread.isMainThread { redraw("coming back") } else { DispatchQueue.main.async { self.redraw("coming back") } }
+  }
 
   @objc func becameActive(_ n: Notification) {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.redraw("back on screen") }
