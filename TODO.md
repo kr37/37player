@@ -26,12 +26,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** Android (Tauri 2), the `android` branch off `desktop`,
-  on kr37's Pixel 6a: its own player plays on locked; bytes by the shell's
-  server (2.11.004); Save to… (2.11.005); libraries in Android › media,
-  Import → A folder, Show; work goes on off screen (2.11.006). Next: words
-  for a phone ("this computer", "iPad"); the Playlists tab over a row's
-  play button (later). Touches desktop/.
+- **In progress:** Android (Tauri 2), merged into `desktop` as shell
+  2.11.1 (18 Dec), tried on kr37's Pixel 6a; the `android` branch goes on.
+  Next: words for a phone ("this computer", "iPad"); the Playlists tab
+  over a row's play button (later); release signing, Play.
 - **In progress:** the test suite cleaned up (kr37, 18 Dec): each test
   labelled with its topic, run-all.sh by topic and a quick set for pull
   requests, the engines workflow in batches, the tests' TODO lines below,
@@ -382,6 +380,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Ideas, not decided
 
+- From a .37p, only its recordings, waveforms and pictures, no playlists
+  (Merge brings both). kr37, 18 Dec. [2.11.007]
 - Rename a library's "37 Player's own files" folder (kr37: perhaps
   "Database"). [2.11.006]
 - Other libraries' playlists on Playing, read-only. kr37, 5 Nov. [1.x · 5 Nov]

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.006">
+<meta name="app-version" content="2.11.007">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -50641,6 +50641,10 @@ async function performUserBackup(){
 //     gentler warning;
 //   - backup newer, or the library empty → restore as normal, no question.
 // Returns "restore", "same", or null (cancelled).
+// (2.11.007) Only "same" is asked before the restore's own choices; the
+// warning comes after Restore exactly is chosen (restoreReplaceOk), as
+// Merge removes nothing: asked first, a person who declined "Revert to this
+// backup?" never saw Merge (kr37, 18 Dec 2026, on the iPad).
 function contentFingerprint(library, tree){
   const lib = (library||[]).map(t=> [t.id, t.name, t.artist, t.album, t.trackNo, t.filename, t.fileSize, t.hasArtwork])
     .sort((a,b)=> a[0]<b[0] ? -1 : a[0]>b[0] ? 1 : 0);
@@ -50653,16 +50657,23 @@ async function checkRestoreAgainstLibrary(meta){
     await askChoice(t("restoreUpToDateTitle"), `<p>${t("restoreUpToDateBody")}</p>`, [{label: t("ok"), value:"ok", kind:"primary"}]);
     return "same";
   }
+  return "restore";
+}
+// Restore exactly, over a library with something else in it: an older
+// backup, or one that differs, reverts what was done since; asked here.
+async function restoreReplaceOk(meta){
+  if(backupInfo.heldAfterRecovery) return true;
+  if(!root.library.length || libraryIsJustStarter() || (meta.scope && meta.scope!=="library")) return true;
   const backupAt = meta.libraryModifiedAt || meta.backedUpAt || null;
   const libraryAt = root.modifiedAt || null;
-  if(backupAt && libraryAt && backupAt >= libraryAt) return "restore";
+  if(backupAt && libraryAt && backupAt >= libraryAt) return true;
   const fmt = ms=> new Date(ms).toLocaleString();
   const older = backupAt && libraryAt;
   const choice = await askChoice(
     older ? t("restoreOlderTitle") : t("restoreDiffersTitle"),
     `<p>${older ? t("restoreOlderBody", {backup: fmt(backupAt), library: fmt(libraryAt)}) : t("restoreDiffersBody")}</p>`,
     [{label: older ? t("revertToBackupBtn") : t("restoreAnywayBtn"), value:"restore", kind:"danger"}, {label: t("cancel"), value:null}]);
-  return choice;
+  return choice === "restore";
 }
 // Restores from manual backup zips (a folder of them, or several picked at
 // once): the newest full backup together with the latest "changes" file
@@ -52556,7 +52567,7 @@ function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
       onDone();
       if(opts.afterRestore) await opts.afterRestore();
     };
-    if(opts.backupRestore) runReplace();
+    if(opts.backupRestore) restoreReplaceOk(meta).then(ok=>{ if(ok) runReplace(); });
     else confirmDelete(t("replaceLibraryTitle"), t("replaceLibraryBody"), runReplace);
   });
 }

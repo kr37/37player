@@ -303,13 +303,16 @@ that fits:
 - **From a folder** (`restoreFromBackupHandle`): meta.json and the files
   beside it, either layout.
 - **Against the library here** (`checkRestoreAgainstLibrary`): the same
-  content says it's up to date (and a folder can still be taken over); a
-  backup older than the library asks **Revert to the backup?**; an empty
-  library, the starter prayer, or a backup of part, restores straight
-  away.
-- **Restore exactly** (Replace: everything here goes first, nothing is
-  merged) or **Merge into the current library** (`offerNativeImportNow`);
-  merging asks about tracks whose details or recording differ: **Keep this
+  content says it's up to date (and a folder can still be taken over);
+  otherwise the choice below comes straight away.
+- **Restore exactly** (Replace: everything here goes first, Undo's steps
+  and kept files with it, nothing is merged) or **Merge into the current
+  library** (`offerNativeImportNow`). Only Restore exactly then asks, of
+  a backup older than the library, **Revert to this backup?**, or of one
+  that differs, Restore anyway (`restoreReplaceOk`); an empty library,
+  the starter prayer, or a backup of part, restores straight away. Asked
+  before the choice, declining it hid Merge (kr37, 18 Dec 2026). [2.11.007]
+  Merging asks about tracks whose details or recording differ: **Keep this
   library's** (suggested) or **Take the file's**. [1.x · 1.4.187]
 - **On a joined device** a whole restore offers **Get the current shared
   library** first, or leaves; joined to an empty shared library, it
