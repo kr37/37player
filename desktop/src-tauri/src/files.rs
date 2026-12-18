@@ -397,6 +397,9 @@ pub async fn fs_root_show(app: tauri::AppHandle, id: String) -> Result<(), Strin
 fn root_show(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     let p = roots(app).get(id)?;
     if !p.is_dir() { return Err("the folder isn't there".into()); }
+    // iOS: in the Files app (the app's Documents are shown there: Info.ios.plist).
+    #[cfg(target_os = "ios")]
+    return crate::ios_native::run(app, "showFolder", serde_json::json!({"path": p.to_string_lossy()})).map(|_| ());
     #[cfg(target_os = "macos")]
     let r = std::process::Command::new("open").arg(&p).spawn();
     #[cfg(windows)]

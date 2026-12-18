@@ -7,5 +7,11 @@
 	<array>
 		<string>audio</string>
 	</array>
+	<!-- The libraries (Documents/37 Player Libraries) in the Files app, On My iPad › 37 Player,
+	     as they are in Finder or Explorer on a computer; Settings' Show opens them there (files::root_show). -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 </dict>
 </plist>
