@@ -50,6 +50,8 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.65.0
           npx playwright install --with-deps ${{ matrix.engine }}
           ./make-fixtures.sh
+          # Without the converter its tests fail for no fault of the page's.
+          test -f www/ffmpeg/VERSION || { echo "::error::the converter (ffmpeg.wasm) didn't download"; exit 1; }
       # GitHub's machines have no sound card: audio never got past 0 s in
       # WebKit and Firefox, so every playback test failed. A silent one.
       - name: A sound device

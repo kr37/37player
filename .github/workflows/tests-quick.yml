@@ -39,6 +39,8 @@ jobs:
             npx playwright install --with-deps webkit
           fi
           ./make-fixtures.sh
+          # Without the converter its tests fail for no fault of the page's.
+          test -f www/ffmpeg/VERSION || { echo "::error::the converter (ffmpeg.wasm) didn't download"; exit 1; }
       # No sound card on GitHub's machines: a silent one, or audio never
       # gets past 0 s in WebKit.
       - name: A sound device
