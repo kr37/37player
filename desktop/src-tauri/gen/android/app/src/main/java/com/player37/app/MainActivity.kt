@@ -1,6 +1,7 @@
 package com.player37.app
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -40,8 +41,22 @@ class MainActivity : TauriActivity() {
     if (hasFocus) showPage()
   }
 
+  private fun describe(wv: WebView?): String =
+    if (wv == null) "no web view in the window" else "web view ${wv.width}x${wv.height}, attached ${wv.isAttachedToWindow}, visibility ${wv.visibility}, window visibility ${wv.windowVisibility}, shown ${wv.isShown}, parent ${wv.parent?.javaClass?.simpleName}"
+
+  private var made: WebView? = null
+
+  override fun onWebViewCreate(webView: WebView) {
+    super.onWebViewCreate(webView)
+    made = webView
+    Log.i("p37", "web view made (activity ${hashCode()}): " + describe(webView))
+    webView.post { Log.i("p37", "web view a moment later: " + describe(webView)) }
+  }
+
   private fun showPage() {
-    val wv = findWebView(window.decorView) ?: return
+    val wv = findWebView(window.decorView) ?: made
+    Log.i("p37", "back on screen (activity ${hashCode()}, in its window: ${findWebView(window.decorView) != null}): " + describe(wv))
+    if (wv == null) return
     wv.onResume()
     if (wv.visibility != View.VISIBLE) wv.visibility = View.VISIBLE
     wv.dispatchWindowVisibilityChanged(View.VISIBLE)
