@@ -66,7 +66,11 @@ async function open(ctx, first){
   // The tab crashes: another window, opened later, says it, once it's sure the first isn't just busy.
   await p.evaluate(()=> window.__dropHide = true);
   await p.bringToFront();
-  const cdp = await p.createCDPSession(); cdp.send('Page.crash').catch(()=>{}); await sleep(1500);
+  // (Crashing a tab is a DevTools command only Chrome has: in WebKit and
+  // Firefox the page is closed instead, its record kept as a crash keeps it.)
+  if(process.env.ENGINE && process.env.ENGINE !== 'chromium') await p.close().catch(()=>{});
+  else { const cdp = await p.createCDPSession(); cdp.send('Page.crash').catch(()=>{}); }
+  await sleep(1500);
   const q = await open(ctx, false);
   await sleep(3000);
   ok(!/closed unexpectedly/.test(await modal(q)), 'a new window waits before saying another window ended (it may only be busy)');

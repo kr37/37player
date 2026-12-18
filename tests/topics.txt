@@ -168,7 +168,7 @@ netlimits       sync
 pageprogress    desktop-app
 shellupdprog    desktop-app
 soundinterrupt  playback
-playablehere    platforms
+playablehere    platforms          chrome        # needs a kind the browser can't play: Chrome can't play AIFF, WebKit can
 playaddr        desktop-app
 endwatch        testing
 libpreviewcalm  screens

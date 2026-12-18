@@ -226,7 +226,8 @@ does off screen has to be tried on the phone, with the playback log.
   hand); stopbk, bkmanual and bklog, the backup folder, which only Chrome
   and Edge offer (`showDirectoryPicker`); printopts, whose PDFs come from
   Chrome's own printing; webkitbig, which measures memory with Chrome's
-  DevTools; rowmenu, whose mouse hover comes from a Blink setting.
+  DevTools; rowmenu, whose mouse hover comes from a Blink setting;
+  playablehere, which needs a kind the browser can't play (AIFF in Chrome).
 - **Where engines really differ** (the tests allow it, and say so):
   WebKit's MP3 decoder keeps the encoder's ~25 ms delay (splitter); AAC
   pieces decoded at their edges differ by up to ~1.3% (m4apieces, 2%
