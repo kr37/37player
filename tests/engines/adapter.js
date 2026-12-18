@@ -146,8 +146,25 @@ class Page {
       });
     }
   }
+  // A test that only watches requests (no interception: earlyend,
+  // housekeeping, receivepace, relink, undosync count them) hears each one,
+  // as in Puppeteer; until 18 Dec 2026 they heard none here, so their counts
+  // were 0 in WebKit and Firefox. With interception on, the route hands them
+  // over instead (above).
   on(ev, fn){
-    if(ev === 'request'){ this.requestHandlers.push(fn); return this; }
+    if(ev === 'request'){
+      this.requestHandlers.push(fn);
+      if(!this.watching){
+        this.watching = true;
+        this.p.on('request', (req)=>{
+          if(this.intercept) return;
+          const r = {url: ()=> req.url(), method: ()=> req.method(), headers: ()=> req.headers(), resourceType: ()=> req.resourceType(),
+            isInterceptResolutionHandled: ()=> true, respond: async ()=>{}, continue: async ()=>{}, abort: async ()=>{}};
+          for(const h of this.requestHandlers) h(r);
+        });
+      }
+      return this;
+    }
     this.p.on(ev, fn); return this;
   }
   off(ev, fn){ if(ev === 'request') this.requestHandlers = this.requestHandlers.filter(f=> f !== fn); else this.p.off(ev, fn); return this; }
