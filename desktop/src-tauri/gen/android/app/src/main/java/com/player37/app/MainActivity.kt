@@ -2,6 +2,8 @@ package com.player37.app
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -20,5 +22,35 @@ class MainActivity : TauriActivity() {
       v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
       WindowInsetsCompat.CONSUMED
     }
+  }
+
+  // Back on screen, the web view told again that it's shown. The screen went
+  // off with 37 Player in front, and woken and unlocked, the app had the
+  // focus but its page still thought itself hidden (document.hidden) and
+  // drew nothing: a white screen (kr37's Pixel 6a, 18 Dec 2026). The web
+  // view hides its page while it's paused or its window isn't visible; both
+  // are said again here, which does nothing when they're already so.
+  override fun onResume() {
+    super.onResume()
+    window.decorView.post { showPage() }
+  }
+
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (hasFocus) showPage()
+  }
+
+  private fun showPage() {
+    val wv = findWebView(window.decorView) ?: return
+    wv.onResume()
+    if (wv.visibility != View.VISIBLE) wv.visibility = View.VISIBLE
+    wv.dispatchWindowVisibilityChanged(View.VISIBLE)
+    wv.invalidate()
+  }
+
+  private fun findWebView(v: View): WebView? {
+    if (v is WebView) return v
+    if (v is ViewGroup) for (i in 0 until v.childCount) findWebView(v.getChildAt(i))?.let { return it }
+    return null
   }
 }
