@@ -44,7 +44,7 @@ function fakeNative(){
     if(cmd === 'p37_native_update'){ N.calls.push({cmd, index: args.index, items: args.items}); N.items = args.items; if(args.index >= 0) N.index = args.index; return null; }
     if(cmd === 'p37_native_cmd'){
       const c = args.cmd;
-      if(c !== 'state') N.calls.push({cmd: c, value: args.value});
+      if(c !== 'state' && c !== 'relayout') N.calls.push({cmd: c, value: args.value});
       if(c === 'state'){ const s = st(); s.log = N.log.filter(x=> x[0] > (args.value || 0)).map(x=> x[1]); return s; }
       if(c === 'pause') N.playing = false;
       if(c === 'resume'){ N.active = true; N.resume(); }
@@ -124,6 +124,13 @@ const st = p=> p.evaluate(()=> window.__st());
   await p.evaluate(()=> window.__nat.resume());
   ok(await waitFor(p, ()=> window.__st().cur === 'c' && !window.__st().paused, 3000), 'the lock screen\'s Play at the stop: the page follows to the next track, playing');
   await p.evaluate(()=>{ window.__nat.trackLen = 60; }); // (time for what follows)
+  // Off screen, the page's clock follows the app's player, every 10 s (report 2026-12-17-151716-46f441).
+  await hide(p, true); await sleep(500);
+  await p.evaluate(()=>{ window.__nat.pos = 30; }); // the lock screen's forward, three times
+  await sleep(11500);
+  const hc = await p.evaluate(()=> ({t: document.getElementById('audioEl').currentTime, n: window.__nat.pos}));
+  ok(Math.abs(hc.t - hc.n) < 1.5, 'off screen, the page\'s clock follows the app\'s player after a skip on the lock screen (page ' + hc.t.toFixed(1) + ', player ' + hc.n.toFixed(1) + ')');
+  await hide(p, false); await sleep(800);
 
   // The page's own buttons press the app's player's.
   await p.evaluate(()=> window.__pause());

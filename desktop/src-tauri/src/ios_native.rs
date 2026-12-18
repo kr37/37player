@@ -86,7 +86,7 @@ pub async fn p37_native_cmd(app: tauri::AppHandle, cmd: String, value: Option<f6
     {
         let name: &'static str = match cmd.as_str() {
             "state" => "state", "pause" => "pause", "resume" => "resume", "seek" => "seek",
-            "next" => "next", "previous" => "previous", "halt" => "halt", "release" => "release",
+            "next" => "next", "previous" => "previous", "halt" => "halt", "release" => "release", "relayout" => "relayout",
             _ => return Err(format!("no such command: {}", cmd)),
         };
         crate::blocking(move || run(&app, name, serde_json::json!({ "value": value.unwrap_or(0.0) }))).await

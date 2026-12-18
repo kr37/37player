@@ -130,8 +130,10 @@ class NativeAudioPlugin: Plugin {
   private var logSeq = 0
   private var commandsOn = false
   private var sessionActive = false
+  private weak var web: WKWebView?
 
   override func load(webview: WKWebView) {
+    web = webview
     engine.attach(node)
     engine.attach(conv)
     engine.attach(eq)
@@ -148,6 +150,39 @@ class NativeAudioPlugin: Plugin {
     nc.addObserver(self, selector: #selector(routeChanged(_:)), name: AVAudioSession.routeChangeNotification, object: session)
     nc.addObserver(self, selector: #selector(engineChanged(_:)), name: .AVAudioEngineConfigurationChange, object: engine)
     nc.addObserver(self, selector: #selector(servicesReset(_:)), name: AVAudioSession.mediaServicesWereResetNotification, object: session)
+    nc.addObserver(self, selector: #selector(becameActive(_:)), name: UIApplication.didBecomeActiveNotification, object: nil)
+  }
+
+  // MARK: the page's view, drawn again
+  // Leaving the screen, the app is resized to the other orientation and back
+  // within a second (iOS's snapshots for the app switcher). The page's
+  // layout follows (its log said full width each time), but WebKit kept
+  // drawing it at the snapshot's width: the page squashed into the left part
+  // until the iPad was turned (kr37, 16-17 Dec 2026). Back on screen, and
+  // after a resize the page reports (`relayout`), the view is made a point
+  // smaller and then put back to fill its window, which has it laid out and
+  // drawn afresh.
+
+  @objc func becameActive(_ n: Notification) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.redraw("back on screen") }
+  }
+
+  @objc public func relayout(_ invoke: Invoke) throws {
+    DispatchQueue.main.async { self.redraw(nil); invoke.resolve() }
+  }
+
+  private func redraw(_ why: String?) {
+    guard let w = web, let box = w.superview?.bounds, box.width > 1, box.height > 1 else { return }
+    let was = w.frame.size
+    w.frame = CGRect(x: box.minX, y: box.minY, width: box.width, height: box.height - 1)
+    w.layoutIfNeeded()
+    DispatchQueue.main.async {
+      w.frame = box
+      w.setNeedsLayout()
+      w.layoutIfNeeded()
+      w.scrollView.setNeedsLayout()
+      if was != box.size { self.note("the page's view was \(Int(was.width))×\(Int(was.height)), not its window's \(Int(box.width))×\(Int(box.height)): put right\(why.map { " (" + $0 + ")" } ?? "")") }
+    }
   }
 
   // MARK: the page's calls (through the shell)

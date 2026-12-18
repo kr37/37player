@@ -61213,7 +61213,24 @@ async function iosNativeFollow(n){
   root.session.positionSeconds = n.position || 0; saveSessionOnly();
 }
 async function iosNativeSync(){
-  if(!iosNativeOn() || document.hidden || iosNative.busy || iosNative.pending) return;
+  if(!iosNativeOn() || iosNative.busy || iosNative.pending) return;
+  // Off screen, only the clock, every 10 s: the place the page shows and
+  // logs ("still playing at …") follows the app's player through the lock
+  // screen's skips and pauses; it had counted on by itself (kr37's long
+  // session, report 2026-12-17-151716-46f441: 115:00 shown on return).
+  // Following to another item waits for the screen, as before.
+  if(document.hidden){
+    if(performance.now() - (iosNative.hiddenAt || 0) < 10000) return;
+    iosNative.hiddenAt = performance.now();
+    iosNative.busy = true;
+    try{
+      const n = await iosNativeCmd("state", iosNative.logTo).catch(()=> null);
+      if(!n || iosNative.pending || !document.hidden) return;
+      iosNative.state = Object.assign({}, n, {log: []}); // (its lines are taken on screen, from logTo)
+      if(n.has && !n.atEnd && n.kind === "track" && n.id === String(currentItemId)) audioEl._p37nativeFrom(n);
+    } finally { iosNative.busy = false; }
+    return;
+  }
   iosNative.busy = true;
   try{
     let n;
@@ -61257,8 +61274,11 @@ async function iosNativeSync(){
 setInterval(iosNativeSync, 500);
 document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) iosNativeSync(); });
 // iOS test: kr37's iPad drew only its left half after the Google sign-in
-// dialog (16 Dec 2026), and the page laid itself out to that half. The log
-// says how big the page thought it was, to see whether the web view shrank.
+// dialog (16 Dec 2026), and later after each trip to another app. The log
+// says how big the page thought it was: full width each time (report
+// 2026-12-17-151716-46f441), so it was WebKit's drawing that lagged. After
+// a resize the app's view is laid out and drawn afresh (`relayout`), as it
+// is when the app comes back on screen.
 {
   let iosSizeT = 0, iosSizeLast = "";
   const iosSizeNote = (why)=>{
@@ -61267,7 +61287,10 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) iosNati
     const t = why + ": page " + window.innerWidth + "×" + window.innerHeight + (v ? ", view " + Math.round(v.width) + "×" + Math.round(v.height) + " at scale " + v.scale.toFixed(2) : "") + ", screen " + screen.width + "×" + screen.height + ", body " + document.documentElement.clientWidth;
     if(t.slice(t.indexOf(":")) !== iosSizeLast){ iosSizeLast = t.slice(t.indexOf(":")); playLog("size " + t, LIBRARY_ID); }
   };
-  window.addEventListener("resize", ()=>{ clearTimeout(iosSizeT); iosSizeT = setTimeout(()=> iosSizeNote("after a resize"), 500); });
+  window.addEventListener("resize", ()=>{
+    clearTimeout(iosSizeT);
+    iosSizeT = setTimeout(()=>{ iosSizeNote("after a resize"); if(iosNativeOn() && !document.hidden) iosNativeCmd("relayout").catch(()=>{}); }, 500);
+  });
   setTimeout(()=> iosSizeNote("at the start"), 8000);
 }
 for(const ev of ["pause", "ended", "playing"]) audioEl.addEventListener(ev, ()=> desktopWatchTell());
