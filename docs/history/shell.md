@@ -255,3 +255,11 @@ Topics: desktop-app, libraries
   - **alert() on iOS:** the dialog plugin is on there too, for its message boxes: its init script makes the page's `alert()` one (as on a computer). Without it WebKit on iOS drops `alert()` silently (wry has no alert panel), so every message the page showed that way (81 places, mostly errors) went unseen on the iPad. capabilities/ios.json allows `dialog:allow-message`. The plugin's other parts (choosers, `offer_quit`) stay unused there. The page doesn't use `confirm()` (the plugin's returns a Promise).
   - **Stability:** 3 (`showFolder` answers once the Files app has, or not); 8.
   - **Tests:** `cargo check` for the Mac and for iOS; cargo test. On kr37's iPad: Show opened the Files app at the library's folder, On My iPad › 37 Player listed the libraries, and Import → A folder of a folder with no recordings showed its message box (kr37: "1, 2, and 3 all work").
+
+### Shell 2.10.5 · 17 Dec 2026 · A README at the top of the iPad's folder in the Files app
+Topics: desktop-app, libraries
+
+  - **Asked by kr37** (17 Dec 2026, after shell 2.10.4): each library's README is "four folders deep on my iPad"; "Add the README".
+  - **Changed:** on iOS the shell writes `TOP_README` as README.txt in the app's Documents, the top of On My iPad › 37 Player, at each start, off the main thread, only when the file isn't already those words (`keep_text_file`: through a temporary file, then renamed). It says what the folders hold, asks that nothing be renamed, moved, added or removed by hand ("a track whose file is gone has no sound"), that the files are backed up with the iPad, a .37p for a copy elsewhere, and that deleting the app deletes them. The page can't write there (its roots are the libraries), so it's the shell's; its words follow the page's `FOLDER_README` on the iPad (2.10.005).
+  - **Stability:** 6 (written off the main thread); 8.
+  - **Tests:** cargo test (`the_top_readme_is_written_once_and_kept_in_step`: written, not again while it's the same, put right when it isn't, no temporary file left). On kr37's iPad: README.txt in the app's Documents, as above.
