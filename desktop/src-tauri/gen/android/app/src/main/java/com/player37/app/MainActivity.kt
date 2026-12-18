@@ -1,5 +1,6 @@
 package com.player37.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -13,6 +14,21 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // Tauri makes the page's one web view for the first screen of a run and
+    // never another: a second screen in the same run stayed white (kr37's
+    // Pixel 6a, 18 Dec 2026: Back closed the screen, the app kept running
+    // for its player, and opening it again made a new, empty screen). If a
+    // screen is made after the web view was, the app starts afresh.
+    if (madeOnce) {
+      Log.i("p37", "a second screen in this run (activity ${hashCode()}): starting the app afresh")
+      val i = packageManager.getLaunchIntentForPackage(packageName)
+      if (i != null) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        startActivity(i)
+      }
+      finish()
+      Runtime.getRuntime().exit(0)
+    }
     // Drawn edge to edge (Android 15 on), the page went under the status bar
     // (kr37's Pixel 6a, 18 Dec 2026: the clock over the top bar). The page is
     // kept clear of the status and navigation bars, a notch and the
@@ -44,11 +60,23 @@ class MainActivity : TauriActivity() {
   private fun describe(wv: WebView?): String =
     if (wv == null) "no web view in the window" else "web view ${wv.width}x${wv.height}, attached ${wv.isAttachedToWindow}, visibility ${wv.visibility}, window visibility ${wv.windowVisibility}, shown ${wv.isShown}, parent ${wv.parent?.javaClass?.simpleName}"
 
+  companion object { @Volatile var madeOnce = false }
+
   private var made: WebView? = null
+
+  // Back with nothing to go back to in the page: 37 Player goes to the
+  // background, as music players do, rather than its screen being closed
+  // (which, with the app still running for its player, left a white screen
+  // when it was opened again).
+  @Deprecated("Called by Tauri's own Back handling")
+  override fun onBackPressed() {
+    moveTaskToBack(true)
+  }
 
   override fun onWebViewCreate(webView: WebView) {
     super.onWebViewCreate(webView)
     made = webView
+    madeOnce = true
     Log.i("p37", "web view made (activity ${hashCode()}): " + describe(webView))
     webView.post { Log.i("p37", "web view a moment later: " + describe(webView)) }
   }
