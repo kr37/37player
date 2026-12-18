@@ -32,19 +32,8 @@ when it finishes, and brings the rest up to date.
   service), answering the iOS player's calls. Touches desktop/ (under
   `cfg(target_os = "android")`) and maybe the page's native-player calls.
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
-  converts afterwards, and Copy waits for a conversion reading the folder;
-  File conversion in boxes; Playback's switch first, its log always
-  shown), 16 Dec. #72, 2.9.074 (the Table by touch: hold, then slide;
-  tried by kr37 on the iPad), 16 Dec. #71, 2.9.072–2.9.073 (OK on What's on this device
-  straight after a join; Bring back stays open; Library cleanup's
-  missing-audio rows go one at a time), 16 Dec. #70, 2.9.068–2.9.071 (a Drive library's folder gone says
-  so, not "sign in again" or "gone back"; "Not syncing" in the main window
-  and Settings' error in bold rust; the version in the top bar on a test
-  copy; the home page's characters), 15 Dec. #69, 2.9.067 (Playing's
-  playlists tab 37% wider; TODO's #12–#15 moved to
-  desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯
-  menu; no "tick" in English; the PIN's words; Help 128's 36 hours), 14
-  Dec. Earlier ones: docs/history/2.9.md.
+  converts afterwards; File conversion in boxes; Playback's switch first),
+  16 Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
