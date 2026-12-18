@@ -661,6 +661,9 @@ fn place(app: &tauri::AppHandle) -> Result<PathBuf, String> { roots(app).get("pl
 // app (On My iPad › 37 Player, the app's Documents), where it's seen first;
 // each library's own README is four folders down (kr37, 17 Dec 2026). Its
 // words follow a library's README on the iPad (the page's FOLDER_README).
+// Nothing about backups: an iPad's are only made with iCloud Backup on, or
+// to a computer (kr37, 17 Dec: it "might imply ... these files are being
+// backed up, when they might not be"); the last lines are his.
 #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
 pub const TOP_README: &str = "These are 37 Player's files on this iPad.\r\n\r\n\
 \"37 Player Libraries\" has a folder for each of your libraries. In each one,\r\n\
@@ -670,9 +673,9 @@ copy them elsewhere.\r\n\r\n\
 Please don't rename, move, add or remove files here yourself: 37 Player keeps\r\n\
 the names in step with the details you edit in it, and a track whose file is\r\n\
 gone has no sound. To change a library, use 37 Player.\r\n\r\n\
-These files are backed up with the rest of this iPad. To keep a copy\r\n\
-elsewhere, export a .37p from 37 Player. Deleting the 37 Player app deletes\r\n\
-these files too.\r\n";
+If you uninstall 37 Player, these files will be deleted. To keep a copy, use\r\n\
+37 Player's Export: Portable for other players, Native to bring the library\r\n\
+back into 37 Player.\r\n";
 // Writes `text` as dir/name unless it's there already as it is (whether written).
 #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
 pub fn keep_text_file(dir: &Path, name: &str, text: &str) -> std::io::Result<bool> {
