@@ -40,8 +40,9 @@ when it finishes, and brings the rest up to date.
   desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯
   menu; no "tick" in English; the PIN's words; Help 128's 36 hours), 14
   Dec. Earlier ones: docs/history/2.9.md.
-  `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
-  2.8.0; the shell's own log is in docs/history/shell.md there.
+  `desktop` has shell 2.10.3 (17 Dec, with the iOS build) of its own and
+  `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
+  there.
 - **Open:** #74, 2.9.078–2.9.081 (Check library's steps chosen, each
   with its last run and "(recommended)"; after a Move, the folders it
   emptied; a folder used in place that's gone, in a shared library, asked
@@ -50,7 +51,9 @@ when it finishes, and brings the rest up to date.
   left out), 16 Dec; and 2.10.000–2.10.002 with shell 2.10.1 on `desktop` (Move
   takes originals, files the library has already and emptied folders to
   the Trash, decided up front), 17 Dec; for kr37 to try (below). The m
-  build after the merge carries shell 2.10.0.
+  build after the merge carries shell 2.10.0. And 2.10.003 (the iOS
+  app's own player, in the page; nothing changes elsewhere) with shell
+  2.10.3 on `desktop` (the iOS build, its pages updating), 17 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -61,7 +64,8 @@ when it finishes, and brings the rest up to date.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing known to be waiting on them).
+  `ffmpeg-nosimd` (old; nothing known to be waiting on them). `ios` is
+  merged into dev and `desktop` (17 Dec): to be deleted.
 
 ## Next
 
@@ -77,7 +81,7 @@ Agreed work. kr37 orders and numbers these.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 #1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-  **Where it stands (16 Dec):** built on `ios` (pushed; its log in docs/history/shell.md there): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, all tried by kr37 on the iPad. **Left:** the page squashed into the left half after going to the Home Screen and another app, then back (kr37: every time); long sessions (kr37's own; calls and outputs changing don't matter at temples). Then split the branch: the shell's part to `desktop`, the page's to `dev`. kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction".
+  **Where it stands (17 Dec):** split from `ios` into page 2.10.003 (dev) and shell 2.10.3 (`desktop`): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, the page no longer squashed after another app, all tried by kr37 on the iPad; his long session: "Playback perfect." Its pages now update like a d build's; the app itself only through the App Store. Built at a desk with desktop/ios-run.sh. **Left:** the App Store (kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction"): Apple's rule on a page that updates itself, read before submitting; the listing, screenshots, privacy answers.
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
