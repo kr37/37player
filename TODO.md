@@ -36,6 +36,12 @@ when it finishes, and brings the rest up to date.
   computer", "iPad"); Playing's Playlists tab covers a row's play button on
   a phone (kr37: another conversation). Touches desktop/ (`cfg(mobile)`,
   `cfg(target_os = "android")`).
+- **In progress:** the test suite cleaned up (kr37, 18 Dec): each test
+  labelled with its topic, run-all.sh by topic and a quick set for pull
+  requests, the engines workflow in batches, the tests' TODO lines below,
+  then retirements one at a time with kr37's OK. On the `tests` branch, not
+  pushed to `dev` until PR #74 is in. Touches tests/ and
+  .github/workflows/tests-engines.yml only, and docs/notes/testing.md.
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards; File conversion in boxes; Playback's switch first),
   16 Dec. Earlier ones: docs/history/2.9.md.
