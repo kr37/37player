@@ -104,23 +104,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.9.078–2.9.081, test.37player.com and the d app's page):
-  Settings → Library cleanup: Check library's box, a switch and a last
-  run for each check, the recommended ones on; run two and see only they
-  get a date. In the d app, Move into the library a folder with a cover
-  or a text file of yours in it: the emptied album folders offered, yours
-  kept. In the d app, in a shared library, a folder used in place on a
-  USB stick, sent, then the stick out and 37 Player opened again: asked
-  once to fetch them (Settings → Library offers it after). Copy to another
-  library from a Drive library with tracks still on their way: asked
-  first; A Stop for each puts "Not copied: …" in their place.
-  [2.9 · 2.9.078 to 2.9.081] With build 105d (shell 2.10.1): Move
-  into the library a folder holding copies of tracks the library has and
-  a file of yours: the review says what goes to the Trash; afterwards the
-  import's summary says what went, and the Trash (Recycle Bin) has the
-  originals, the copies and the emptied folders, your file still in
-  place. On Windows, a USB stick: the files should stay, said in the
-  summary. [2.10 · 2.10.000]
+- To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
+  only they get a date); in a shared library, a stick used in place, then
+  out at a start: asked once to fetch; Copy to another library from a
+  Drive library with tracks still coming: asked first; Move from a folder
+  with copies of the library's tracks and a file of yours: the review says
+  what goes, the summary what went and what stayed. [2.9 · 2.9.078; 2.10]
 
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
