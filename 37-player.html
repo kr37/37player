@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.003">
+<meta name="app-version" content="2.10.004">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4290,14 +4290,14 @@ async function finishPlaceImportSteps(p){
   const used = [...(await libStore.placeRefs()).values()].some(r=> r.root === p.root);
   // Moved, files the library has already go to the Trash even when nothing
   // else came in (2.10.000).
-  if(!used && p.mode === "move" && p.dupes && p.dupes.length && desktopCanTrashFiles()){ await placeIntoLibrary(p.root, true, p.dupes, p.label); return; }
+  if(!used && p.mode === "move" && ((p.dupes && p.dupes.length) || (p.taken && p.taken.length)) && desktopCanTrashFiles()){ await placeIntoLibrary(p.root, true, p.dupes, p.label, p.taken); return; }
   if(!used){ if(!p.adding) await forgetPlaceRoot(p.root); return; }
   const list = await placeFolders();
   let f = list.find(x=> x.root === p.root);
   if(!f){ f = {root: p.root, label: p.label, added: Date.now()}; list.push(f); }
   await placeRemember(f);
   await savePlaceFolders(list);
-  if(p.mode === "copy" || p.mode === "move") await placeIntoLibrary(p.root, p.mode === "move", p.dupes, p.label);
+  if(p.mode === "copy" || p.mode === "move") await placeIntoLibrary(p.root, p.mode === "move", p.dupes, p.label, p.taken);
 }
 // Which files of a folder used in place the library took, and the track each
 // became (f.seen: {path: track id}): a track converted (a .wma, say) is the
@@ -4335,12 +4335,14 @@ async function placeKnownPaths(f){
 function desktopCanTrashFiles(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.trash_files); }
 // label: the folder's path as the import had it (a Move that brought in
 // nothing new never put the folder on the list, so the list can't say it).
-async function placeIntoLibrary(rootId, move, dupes, label){
+// taken: the import's files by path (placeNoteTaken), for any stored as the
+// library's own at once.
+async function placeIntoLibrary(rootId, move, dupes, label, taken){
   const refs = [...(await libStore.placeRefs()).entries()].filter(([, r])=> r.root === rootId);
   let done = 0, failed = 0;
   const movedPaths = []; // with move, each original taken away, for the folders it leaves empty
   const trashing = move && desktopCanTrashFiles();
-  const gone = {originals: 0, dupes: 0, folders: 0, bytes: 0, kept: 0};
+  const gone = {originals: 0, dupes: 0, folders: 0, bytes: 0, kept: 0, tried: new Set()}; // tried: each path the copy has dealt with
   // Copied, the folder is forgotten only once no conversion reads one of its
   // files where it lies (kr37's iPad, 16 Dec 2026: a WMA's conversion
   // failed with "reading the file: HTTP 404", the folder forgotten under
@@ -4371,6 +4373,7 @@ async function placeIntoLibrary(rootId, move, dupes, label){
         // Copied and checked: the track is the library's own now, whatever
         // becomes of the original.
         done++;
+        gone.tried.add(r.at);
         try{
           if(await desktopInvokeMoving("fs_trash", {root: rootId, path: r.at})){ gone.originals++; gone.bytes += rec.blob.size || 0; }
           movedPaths.push(r.at);
@@ -4385,8 +4388,10 @@ async function placeIntoLibrary(rootId, move, dupes, label){
   clearActiveOperation("placeCopy");
   label = ((await placeFolders()).find(x=> x.root === rootId) || {}).label || label || "";
   if(trashing){
+    await placeTrashTaken(rootId, taken || [], gone, movedPaths);
     await placeTrashDupes(rootId, dupes || [], gone, movedPaths);
     await placeTrashEmptied(rootId, movedPaths, gone, !failed && !gone.kept);
+    gone.left = await placeLeftInFolder(rootId);
     bgLog("move into the library: " + done + " moved, " + failed + " failed; to the Trash " + gone.originals + " originals, " + gone.dupes + " identical to the library's (" + (gone.adopted || 0) + " of them taken as their tracks' own, in place of a folder used in place), " + gone.folders + " folders (" + fmtBytes(gone.bytes) + "); " + gone.kept + " left where they were (no Trash there, or refused)");
   }
   // Moved by an older shell, the folder may be left with nothing in it: offer
@@ -4411,6 +4416,51 @@ async function placeIntoLibrary(rootId, move, dupes, label){
 // The import's files identical to one the library has, to the Trash: only
 // where the library's own copy is its own (not a reference into a folder,
 // this one or another) and still the size it was found to be.
+// Moved: each file the import took in, by its path (2.10.004). Most are kept
+// as references and taken away by `placeIntoLibrary`'s copy; one stored as
+// the library's own at once (an AIFF comes in as a WAV made from it,
+// `importOneAudioFile`) has no reference to copy, so `placeTrashTaken`
+// takes its original afterwards. kr37's MacBook, 17 Dec 2026, a USB stick:
+// "it didn't import some of the tracks, but didn't say anything about
+// them either"; the AIFF was in the library, its original left behind.
+function placeNoteTaken(file, id){
+  if(!file || !file.p37rel || !pendingPlaceImport || pendingPlaceImport.mode !== "move") return;
+  (pendingPlaceImport.taken = pendingPlaceImport.taken || []).push({at: file.p37rel, id, size: file.size});
+}
+async function placeTrashTaken(rootId, taken, gone, movedPaths){
+  for(const x of taken){
+    if(gone.tried.has(x.at) || !findLibraryTrack(x.id) || placeOfTrack(x.id)) continue;
+    let rec = null;
+    try{ rec = await idbGet("audio", x.id); }catch(err){}
+    if(!rec || !rec.blob || rec.blob.inPlace || !rec.blob.size) continue; // (not safely in the library: left)
+    gone.ownAlready = (gone.ownAlready || 0) + 1; // (counted with the recordings moved)
+    try{
+      if(await desktopInvokeMoving("fs_trash", {root: rootId, path: x.at})){ gone.originals++; gone.bytes += x.size || 0; }
+      movedPaths.push(x.at);
+    }catch(err){ gone.kept++; console.warn("Into the library: the original stays", x.at, err); }
+  }
+}
+// What's still in the folder afterwards that isn't the system's (a kind of
+// file 37 Player doesn't take, a recording it couldn't read, one left for
+// a reason), counted with a few names for the summary (2.10.004), so
+// nothing stays behind unsaid. Looks through at most 5000 entries.
+async function placeLeftInFolder(rootId){
+  const names = []; let n = 0, seen = 0;
+  const walk = async rel=>{
+    if(seen > 5000) return;
+    let list;
+    try{ list = await desktopInvoke("fs_list", {root: rootId, path: rel}); }catch(err){ return; }
+    for(const e of list){
+      seen++;
+      const at = rel ? rel + "/" + e.name : e.name;
+      if(e.kind === "directory"){ await walk(at); continue; }
+      if(e.name.startsWith(".") || placeLeftover(e.name)) continue;
+      n++; if(names.length < 3) names.push(e.name);
+    }
+  };
+  await walk("");
+  return {n, names};
+}
 // A track the library had only as a reference into another folder used in
 // place takes this copy as its own first, the reference dropped (2.10.002;
 // kr37, 17 Dec 2026: "the user's current wishes should supersede their
@@ -4479,6 +4529,7 @@ function importDoneAdd(lines){
 // What a Move did, said once it's done (no question: it was decided up front),
 // in the import's own summary when it can be.
 function placeTrashReport(label, done, failed, gone){
+  done += gone.ownAlready || 0;
   // (Nothing new moved, only files the library had: said so, not "0 recordings", 2.10.001.)
   const lines = [done ? t(done === 1 ? "placeTrashMovedOne" : "placeTrashMoved", {n: done, path: label}) : t("placeTrashNoneNew", {path: label})];
   const files = gone.originals + gone.dupes;
@@ -4489,6 +4540,7 @@ function placeTrashReport(label, done, failed, gone){
     lines.push(trashWord("placeTrashSpace"));
   }
   if(gone.kept) lines.push(trashWord("placeTrashKept", {n: gone.kept}));
+  if(gone.left && gone.left.n) lines.push(t("placeTrashLeft", {n: gone.left.n, eg: gone.left.names.map(x=> "“" + x + "”").join(", ") + (gone.left.n > gone.left.names.length ? ", …" : "")}));
   if(failed) lines.push(t("placeTrashFailed", {n: failed}));
   if(importDoneAdd(lines)) return;
   showWhenFree(t("placeTrashTitle"), ()=> openModal(`<h3>${escapeHtmlText(t("placeTrashTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}<div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`));
@@ -5709,6 +5761,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "That space comes back once the Recycle Bin is emptied.",
     "placeTrashKept": "Left where they were, since that drive has no Trash: {n}. The library has its own copies, so they can be deleted by hand.",
     "placeTrashKeptWin": "Left where they were, since that drive has no Recycle Bin: {n}. The library has its own copies, so they can be deleted by hand.",
+    "placeTrashLeft": "Still in the folder, not taken in: {n} ({eg}). 37 Player doesn't take these kinds of file, or couldn't read them.",
     "placeTrashFailed": "Not moved: {n}. They're still used where they are; Settings → Library → Move into the library tries them again.",
     "placeEmptyRemoveBtn": "Remove it",
     "placeEmptyKeepBtn": "Keep it",
@@ -8088,6 +8141,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "Ese espacio vuelve cuando se vacíe la Papelera de reciclaje.",
     "placeTrashKept": "Dejados donde estaban, porque esa unidad no tiene Papelera: {n}. La biblioteca tiene sus propias copias, así que pueden borrarse a mano.",
     "placeTrashKeptWin": "Dejados donde estaban, porque esa unidad no tiene Papelera de reciclaje: {n}. La biblioteca tiene sus propias copias, así que pueden borrarse a mano.",
+    "placeTrashLeft": "Siguen en la carpeta, sin importar: {n} ({eg}). 37 Player no toma esos tipos de archivo o no pudo leerlos.",
     "placeTrashFailed": "Sin mover: {n}. Se siguen usando donde están; Ajustes → Biblioteca → Mover a la biblioteca lo intenta de nuevo.",
     "placeEmptyRemoveBtn": "Quitarla",
     "placeEmptyKeepBtn": "Dejarla",
@@ -10451,6 +10505,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "Cet espace revient une fois la Corbeille vidée.",
     "placeTrashKept": "Laissés en place, car ce disque n'a pas de Corbeille : {n}. La bibliothèque en a ses propres copies : ils peuvent être supprimés à la main.",
     "placeTrashKeptWin": "Laissés en place, car ce disque n'a pas de Corbeille : {n}. La bibliothèque en a ses propres copies : ils peuvent être supprimés à la main.",
+    "placeTrashLeft": "Toujours dans le dossier, non importés : {n} ({eg}). 37 Player ne prend pas ces types de fichiers, ou n'a pas pu les lire.",
     "placeTrashFailed": "Non déplacés : {n}. Ils restent utilisés là où ils sont ; Réglages → Bibliothèque → Déplacer dans la bibliothèque réessaie.",
     "placeEmptyRemoveBtn": "Le supprimer",
     "placeEmptyKeepBtn": "Le garder",
@@ -12814,6 +12869,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "Esse espaço volta ao esvaziar a Lixeira.",
     "placeTrashKept": "Deixados onde estavam, porque essa unidade não tem Lixo: {n}. A biblioteca tem suas próprias cópias, então podem ser apagados à mão.",
     "placeTrashKeptWin": "Deixados onde estavam, porque essa unidade não tem Lixeira: {n}. A biblioteca tem suas próprias cópias, então podem ser apagados à mão.",
+    "placeTrashLeft": "Ainda na pasta, não importados: {n} ({eg}). O 37 Player não aceita esses tipos de arquivo ou não conseguiu lê-los.",
     "placeTrashFailed": "Não movidos: {n}. Continuam usados onde estão; Configurações → Biblioteca → Mover para a biblioteca tenta de novo.",
     "placeEmptyRemoveBtn": "Removê-la",
     "placeEmptyKeepBtn": "Mantê-la",
@@ -15177,6 +15233,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "Der Platz wird frei, sobald der Papierkorb geleert ist.",
     "placeTrashKept": "Dort gelassen, weil dieses Laufwerk keinen Papierkorb hat: {n}. Die Bibliothek hat eigene Kopien, sie können also von Hand gelöscht werden.",
     "placeTrashKeptWin": "Dort gelassen, weil dieses Laufwerk keinen Papierkorb hat: {n}. Die Bibliothek hat eigene Kopien, sie können also von Hand gelöscht werden.",
+    "placeTrashLeft": "Noch im Ordner, nicht übernommen: {n} ({eg}). 37 Player nimmt diese Dateiarten nicht auf oder konnte sie nicht lesen.",
     "placeTrashFailed": "Nicht verschoben: {n}. Sie werden weiter dort verwendet; Einstellungen → Bibliothek → In die Bibliothek verschieben versucht es erneut.",
     "placeEmptyRemoveBtn": "Entfernen",
     "placeEmptyKeepBtn": "Behalten",
@@ -17540,6 +17597,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "清空回收站后，这些空间才会释放。",
     "placeTrashKept": "因那个磁盘没有废纸篓而留在原处的：{n}。曲库已有自己的副本，可以手动删除它们。",
     "placeTrashKeptWin": "因那个磁盘没有回收站而留在原处的：{n}。曲库已有自己的副本，可以手动删除它们。",
+    "placeTrashLeft": "仍在文件夹中、未导入的：{n}（{eg}）。37 Player 不接受这些类型的文件，或无法读取它们。",
     "placeTrashFailed": "未能移入：{n}。它们仍在原处使用；设置 → 曲库 → 移入曲库 可以再试。",
     "placeEmptyRemoveBtn": "删除",
     "placeEmptyKeepBtn": "保留",
@@ -19903,6 +19961,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "Dung lượng đó chỉ trở lại khi Thùng rác được dọn.",
     "placeTrashKept": "Để nguyên chỗ cũ vì ổ đó không có Thùng rác: {n}. Thư viện đã có bản riêng, nên có thể tự xoá chúng.",
     "placeTrashKeptWin": "Để nguyên chỗ cũ vì ổ đó không có Thùng rác: {n}. Thư viện đã có bản riêng, nên có thể tự xoá chúng.",
+    "placeTrashLeft": "Vẫn còn trong thư mục, chưa nhập: {n} ({eg}). 37 Player không nhận các loại tệp này, hoặc không đọc được chúng.",
     "placeTrashFailed": "Chưa chuyển được: {n}. Chúng vẫn được dùng tại chỗ; Cài đặt → Thư viện → Chuyển vào thư viện sẽ thử lại.",
     "placeEmptyRemoveBtn": "Xoá",
     "placeEmptyKeepBtn": "Giữ lại",
@@ -22266,6 +22325,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "Ο χώρος αυτός επιστρέφει μόλις αδειάσει ο Κάδος Ανακύκλωσης.",
     "placeTrashKept": "Έμειναν στη θέση τους, επειδή εκείνος ο δίσκος δεν έχει Κάδο: {n}. Η βιβλιοθήκη έχει δικά της αντίγραφα, οπότε μπορούν να διαγραφούν με το χέρι.",
     "placeTrashKeptWin": "Έμειναν στη θέση τους, επειδή εκείνος ο δίσκος δεν έχει Κάδο Ανακύκλωσης: {n}. Η βιβλιοθήκη έχει δικά της αντίγραφα, οπότε μπορούν να διαγραφούν με το χέρι.",
+    "placeTrashLeft": "Ακόμη στον φάκελο, χωρίς εισαγωγή: {n} ({eg}). Το 37 Player δεν δέχεται αυτά τα είδη αρχείων ή δεν μπόρεσε να τα διαβάσει.",
     "placeTrashFailed": "Δεν μετακινήθηκαν: {n}. Χρησιμοποιούνται ακόμη εκεί που είναι· οι Ρυθμίσεις → Βιβλιοθήκη → Μετακίνηση στη βιβλιοθήκη ξαναδοκιμάζουν.",
     "placeEmptyRemoveBtn": "Αφαίρεση",
     "placeEmptyKeepBtn": "Διατήρηση",
@@ -24629,6 +24689,7 @@ const STRINGS = {
     "placeTrashSpaceWin": "Quello spazio torna una volta svuotato il Cestino.",
     "placeTrashKept": "Lasciati dove erano, perché quell'unità non ha il Cestino: {n}. La libreria ne ha copie proprie, quindi si possono eliminare a mano.",
     "placeTrashKeptWin": "Lasciati dove erano, perché quell'unità non ha il Cestino: {n}. La libreria ne ha copie proprie, quindi si possono eliminare a mano.",
+    "placeTrashLeft": "Ancora nella cartella, non importati: {n} ({eg}). 37 Player non accetta questi tipi di file, o non è riuscito a leggerli.",
     "placeTrashFailed": "Non spostati: {n}. Sono ancora usati dove sono; Impostazioni → Libreria → Sposta nella libreria riprova.",
     "placeEmptyRemoveBtn": "Rimuovila",
     "placeEmptyKeepBtn": "Tienila",
@@ -37943,6 +38004,7 @@ async function commitFolderImportSteps(analysis){
         const {track, likelyUnplayable} = await importOneAudioFile(plan.file, null, plan.newTagsCache);
         const kept = !likelyUnplayable || await keepUnplayableImport(track, plan.file, unplayableNames);
         if(kept){
+          placeNoteTaken(plan.file, track.id);
           await applyFolderCover(track, plan.file, analysis.folderCovers);
           resolvedPathToTrackId.set(pathKey, track.id);
           imported++; touched.push(track.id);
@@ -37951,6 +38013,7 @@ async function commitFolderImportSteps(analysis){
         const {track, likelyUnplayable} = await importOneAudioFile(plan.file, plan.precomputedAnalysis, plan.precomputedTags);
         const kept = !likelyUnplayable || await keepUnplayableImport(track, plan.file, unplayableNames);
         if(kept){
+          placeNoteTaken(plan.file, track.id);
           await applyFolderCover(track, plan.file, analysis.folderCovers);
           resolvedPathToTrackId.set(pathKey, track.id);
           imported++; touched.push(track.id);

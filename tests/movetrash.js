@@ -133,6 +133,22 @@ const importReview = async (p, pick, mode)=>{
   ok(await fileSize(p, 'Users/Me/Music/Place/Talk.mp3') > 0 && (await trashed()).includes('Users/Me/Music/Q/Talk copy.mp3'), 'the other folder\'s file stays; the moved copy went to the Trash');
   ok(await p.evaluate(()=> window.__dbg.getRoot().library.length) === 4, 'no new track');
 
+  // An AIFF comes in as a WAV made from it, stored as the library's own at
+  // once: its original goes too; a kind 37 Player doesn't take stays, and is
+  // said (2.10.004, kr37's MacBook and a USB stick, 17 Dec 2026).
+  const fs2 = require('fs'), AIFF = fs2.readFileSync(path.join(__dirname, 'www', 'conv', 'song.aiff')).toString('base64');
+  await putFile(p, 'Users/Me/Music/Mix/Song.aiff', AIFF);
+  await putFile(p, 'Users/Me/Music/Mix/Song.rf64', AIFF);
+  await putFile(p, 'Users/Me/Music/Mix/Song.aup4', TONE.slice(0, 8));
+  await importReview(p, 'Users/Me/Music/Mix', 'Move into the library');
+  const sumM = (await waitModal(p, /library's own now/, 40000)).replace(/\s+/g, ' ');
+  ok(/One recording from Users\/Me\/Music\/Mix is the library's own now\./.test(sumM) && /Files gone to the Trash: 1\./.test(sumM) && /Still in the folder, not taken in: 2 \(“Song\.aup4”, “Song\.rf64”\)/.test(sumM), 'the AIFF\'s original goes too; what stays is said: ' + sumM.slice(0, 400));
+  ok((await trashed()).includes('Users/Me/Music/Mix/Song.aiff') && await fileSize(p, 'Users/Me/Music/Mix/Song.rf64') > 0, 'Song.aiff in the Trash, Song.rf64 still there');
+  await clickText(p, '.modal button', '^OK$'); await sleep(500);
+  // (its WAV is then converted for this browser, which asks about keeping the original)
+  if(/Keep the originals/.test(await waitModal(p, /Keep the originals/, 30000))) await clickText(p, '.modal button', '^Discard$');
+  await sleep(800);
+
   // A drive with no Trash: the original stays, and the summary says so.
   await p.evaluate(()=>{ window.__fakeNoTrash = ['Volumes/NAS']; });
   await putFile(p, 'Volumes/NAS/Talks/Lecture.mp3', STARTER, 4444);

@@ -407,9 +407,14 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   through the shell's `fs_trash`, which takes a folder only when it holds
   nothing more (`only_empty`) and never deletes: where there's no Trash (a
   network drive, many USB sticks on Windows) the file stays and is counted.
-  The review says it before ("With Move, …", `reviewMoveTrash`); nothing is
-  asked after; what went, how much space until the Trash is emptied, and
-  what stayed join the import's summary (`placeTrashReport`, `importDoneAdd`).
+  A file stored as the library's own at once, with no reference to copy (an
+  AIFF comes in as a WAV made from it), has its original taken afterwards
+  (`placeNoteTaken`, `placeTrashTaken`, 2.10.004). The review says it
+  before ("With Move, …", `reviewMoveTrash`); nothing is asked after; what
+  went, how much space until the Trash is emptied, what stayed for want of
+  a Trash, and whatever else is still in the folder (a kind of file it
+  doesn't take, `placeLeftInFolder`) join the import's summary
+  (`placeTrashReport`, `importDoneAdd`).
   A library's own folder inside the folder chosen isn't looked in
   (`placeListFiles`). **An older shell** (no `trash_files`) deletes the
   originals and asks about the folders, as 2.9.079 did
