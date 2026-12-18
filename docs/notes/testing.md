@@ -102,7 +102,8 @@ A change here can reach these; read the other file's part first.
   (`__fakeLandTwice`, appendtwice), the slower route (`__fakeSlowRoute`),
   Android's file server for bytes (`__fakeBytesHttp`, byteshttp.js),
   Android's Save to… (`__fakeSaveOut`: 'save', 'cancel' or 'fail'; what
-  arrived in `__fakeSavedOut`; saveout.js).
+  arrived in `__fakeSavedOut`; saveout.js), the Android app's busy
+  notification (`__fakeBusy`; what was said in `__fakeBusySaid`; busy.js).
 - **Servers** (`serve.sh`, or `run-all.sh` itself): the page and the test
   audio on port 8861 (`python3 -m http.server` in tests/www); sync.php on
   8870 with its data in tests/syncdata (`SYNC37_DATA_DIR`). Each test gets
@@ -677,4 +678,4 @@ names:
   a playlist, the next item is selected).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
