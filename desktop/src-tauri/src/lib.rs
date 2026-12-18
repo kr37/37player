@@ -707,6 +707,9 @@ pub fn run() {
             if let Some(w) = app.get_webview_window("main") { linux_page_watch(&w); }
             watch_page(app.handle(), pages.clone(), first.clone());
             check_pages_daily(app.handle(), pages.clone());
+            // The README at the top of the app's folder in the Files app (shell 2.10.5), off the main thread.
+            #[cfg(target_os = "ios")]
+            { let h = app.handle().clone(); std::thread::spawn(move || files::keep_top_readme(&h)); }
             let _ = app;
             Ok(())
         })

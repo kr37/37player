@@ -657,6 +657,42 @@ fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
 }
 fn place(app: &tauri::AppHandle) -> Result<PathBuf, String> { roots(app).get("place").or_else(|_| default_place(app)) }
 
+// iOS (shell 2.10.5): a README at the top of the app's folder in the Files
+// app (On My iPad › 37 Player, the app's Documents), where it's seen first;
+// each library's own README is four folders down (kr37, 17 Dec 2026). Its
+// words follow a library's README on the iPad (the page's FOLDER_README).
+// Nothing about backups: an iPad's are only made with iCloud Backup on, or
+// to a computer (kr37, 17 Dec: it "might imply ... these files are being
+// backed up, when they might not be"); the last lines are his.
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+pub const TOP_README: &str = "These are 37 Player's files on this iPad.\r\n\r\n\
+\"37 Player Libraries\" has a folder for each of your libraries. In each one,\r\n\
+\"music\" has the recordings, in a folder for each artist, then each album,\r\n\
+and \"playlists\" has each playlist as an .m3u8 file. You can play them or\r\n\
+copy them elsewhere.\r\n\r\n\
+Please don't rename, move, add or remove files here yourself: 37 Player keeps\r\n\
+the names in step with the details you edit in it, and a track whose file is\r\n\
+gone has no sound. To change a library, use 37 Player.\r\n\r\n\
+If you uninstall 37 Player, these files will be deleted. To keep a copy, use\r\n\
+37 Player's Export: Portable for other players, Native to bring the library\r\n\
+back into 37 Player.\r\n";
+// Writes `text` as dir/name unless it's there already as it is (whether written).
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+pub fn keep_text_file(dir: &Path, name: &str, text: &str) -> std::io::Result<bool> {
+    let p = dir.join(name);
+    if fs::read(&p).map(|b| b == text.as_bytes()).unwrap_or(false) { return Ok(false); }
+    fs::create_dir_all(dir)?;
+    let tmp = dir.join(format!(".{name}.new"));
+    fs::write(&tmp, text)?;
+    fs::rename(&tmp, &p)?;
+    Ok(true)
+}
+#[cfg(target_os = "ios")]
+pub fn keep_top_readme(app: &tauri::AppHandle) {
+    let Ok(docs) = app.path().document_dir() else { return };
+    if let Err(e) = keep_text_file(&docs, "README.txt", TOP_README) { eprintln!("37 Player: the Files app's README: {e}"); }
+}
+
 // A library's folder says whose it is: (id, name) from its marker file.
 pub fn read_marker(dir: &Path) -> Option<(String, String)> {
     let v: serde_json::Value = serde_json::from_slice(&fs::read(dir.join(MARKER)).ok()?).ok()?;
@@ -1224,6 +1260,19 @@ pub fn mime_for(rel: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_top_readme_is_written_once_and_kept_in_step() {
+        let d = std::env::temp_dir().join(format!("p37-readme-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        assert!(super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
+        assert!(!super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
+        assert_eq!(std::fs::read_to_string(d.join("README.txt")).unwrap(), super::TOP_README);
+        assert!(super::TOP_README.starts_with("These are 37 Player's files on this iPad.\r\n\r\n\"37 Player Libraries\""));
+        std::fs::write(d.join("README.txt"), "old words").unwrap();
+        assert!(super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
+        assert!(!d.join(".README.txt.new").exists());
+        let _ = std::fs::remove_dir_all(&d);
+    }
     #[test]
     fn a_range_gets_a_piece_and_a_download_the_whole_file() {
         let big = 10 * SERVE_PIECE;
