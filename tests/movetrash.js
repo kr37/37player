@@ -49,6 +49,7 @@ const importFolder = async (p, pick, mode)=>{
   return q;
 };
 const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+const fs2 = require('fs');
 const importReview = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
@@ -135,19 +136,42 @@ const importReview = async (p, pick, mode)=>{
 
   // An AIFF comes in as a WAV made from it, stored as the library's own at
   // once: its original goes too; a kind 37 Player doesn't take stays, and is
-  // said (2.10.004, kr37's MacBook and a USB stick, 17 Dec 2026).
-  const fs2 = require('fs'), AIFF = fs2.readFileSync(path.join(__dirname, 'www', 'conv', 'song.aiff')).toString('base64');
+  // said (2.10.004, kr37's MacBook and a USB stick, 17 Dec 2026). (The .rf64
+  // here holds the AIFF's bytes; taken by its name since 2.10.007.)
+  const AIFF = fs2.readFileSync(path.join(__dirname, 'www', 'conv', 'song.aiff')).toString('base64');
   await putFile(p, 'Users/Me/Music/Mix/Song.aiff', AIFF);
   await putFile(p, 'Users/Me/Music/Mix/Song.rf64', AIFF);
   await putFile(p, 'Users/Me/Music/Mix/Song.aup4', TONE.slice(0, 8));
   await importReview(p, 'Users/Me/Music/Mix', 'Move into the library');
   const sumM = (await waitModal(p, /library's own now/, 40000)).replace(/\s+/g, ' ');
-  ok(/One recording from Users\/Me\/Music\/Mix is the library's own now\./.test(sumM) && /Files gone to the Trash: 1\./.test(sumM) && /Still in the folder, not taken in: 2 \(“Song\.aup4”, “Song\.rf64”\)/.test(sumM), 'the AIFF\'s original goes too; what stays is said: ' + sumM.slice(0, 400));
-  ok((await trashed()).includes('Users/Me/Music/Mix/Song.aiff') && await fileSize(p, 'Users/Me/Music/Mix/Song.rf64') > 0, 'Song.aiff in the Trash, Song.rf64 still there');
+  ok(/2 recordings from Users\/Me\/Music\/Mix are the library's own now\./.test(sumM) && /Files gone to the Trash: 2\./.test(sumM) && /Still in the folder, not taken in: 1 \(“Song\.aup4”\)/.test(sumM), 'the AIFF\'s original goes too (and an RF64, taken since 2.10.007); what stays is said: ' + sumM.slice(0, 400));
+  ok((await trashed()).includes('Users/Me/Music/Mix/Song.aiff') && (await trashed()).includes('Users/Me/Music/Mix/Song.rf64') && await fileSize(p, 'Users/Me/Music/Mix/Song.aup4') > 0, 'Song.aiff and Song.rf64 in the Trash, the Audacity project still there');
   await clickText(p, '.modal button', '^OK$'); await sleep(500);
   // (its WAV is then converted for this browser, which asks about keeping the original)
-  if(/Keep the originals/.test(await waitModal(p, /Keep the originals/, 30000))) await clickText(p, '.modal button', '^Discard$');
+  for(let k = 0; k < 2; k++) if(/Keep the originals/.test(await waitModal(p, /Keep the originals/, 30000))) await clickText(p, '.modal button', '^Discard$');
   await sleep(800);
+
+  // A video in the folder (2.10.007, kr37: "while we can import their audio,
+  // we should otherwise treat them as non-audio files in the folder, in
+  // terms of deletion"): read where it lies, its sound offered after the
+  // summary, the video itself never moved; the folder held until then.
+  const MP4 = fs2.readFileSync(path.join(__dirname, 'www', 'conv', 'teaching.mp4')).toString('base64');
+  await putFile(p, 'Users/Me/Music/Vid/Teaching.mp4', MP4);
+  await putFile(p, 'Users/Me/Music/Vid/Song.mp3', TONE, 6666);
+  const before = await p.evaluate(()=> window.__dbg.getRoot().library.length);
+  await importReview(p, 'Users/Me/Music/Vid', 'Move into the library');
+  const sumV = (await waitModal(p, /library's own now/, 40000)).replace(/\s+/g, ' ');
+  ok(/A video, left where it is\. 37 Player asks next whether to take its sound as a track; the video itself stays\./.test(sumV) && !/Still in the folder, not taken in/.test(sumV), 'the summary says the video stays, its sound asked about next: ' + sumV.slice(0, 360));
+  await clickText(p, '.modal button', '^OK$');
+  const qV = await waitModal(p, /video file\(s\) found/, 20000);
+  ok(/Teaching\.mp4/.test(qV), 'then the video is offered: ' + qV.replace(/\s+/g, ' ').slice(0, 140));
+  await clickText(p, '.modal button', '^Take the audio$');
+  ok(await waitFor(p, (n)=> window.__dbg.getRoot().library.length === n + 2 && window.__dbg.getRoot().library.some(t=> /^Teaching\.m4a$/.test(t.filename || '')), before, 60000), 'its sound is a track (Teaching.m4a)');
+  await sleep(1500); await closeModals(p);
+  ok(await fileSize(p, 'Users/Me/Music/Vid/Teaching.mp4') > 0 && !(await trashed()).includes('Users/Me/Music/Vid/Teaching.mp4'), 'the video itself is still where it was, not in the Trash');
+  ok(await p.evaluate(async()=> !(await window.__disk.placeFolders()).some(f=> /Vid$/.test(f.label || ''))), 'and the folder is forgotten once its video was dealt with');
+  const vTrack = await p.evaluate(async()=>{ const t = window.__dbg.getRoot().library.find(x=> /^Teaching/.test(x.filename || '')); const rec = await window.__disk.idbGet('audio', t.id); return {own: !!(rec && rec.blob && !rec.blob.inPlace), ref: !!(await window.__disk.libStore().placeRefs()).get(t.id)}; });
+  ok(vTrack.own && !vTrack.ref, 'the sound is the library\'s own, nothing points at the video');
 
   // A drive with no Trash: the original stays, and the summary says so.
   await p.evaluate(()=>{ window.__fakeNoTrash = ['Volumes/NAS']; });

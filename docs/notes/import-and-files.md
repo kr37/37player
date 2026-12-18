@@ -73,10 +73,18 @@ A change here can reach these; read the other file's part first.
 
 - **Audio:** `AUDIO_EXTENSIONS`, everything browsers play plus what the
   converter decodes (WMA, ALAC, AC-3, DTS, WavPack, TTA, CAF, MP2,
-  RealAudio…; each checked to import and play, 21 Oct 2026). **Video**
-  (`VIDEO_EXTENSIONS`): asked about; the sound is taken out (AAC or MP3
-  copied as it is, anything else to the preferred format), the picture
-  not kept. Both feed the pickers (`IMPORT_ACCEPT`). Audio is picked by
+  RealAudio…; each checked to import and play, 21 Oct 2026; since 2.10.007
+  also RF64, DSD, Musepack, TAK, Shorten, .m4r, GSM, QCELP, ATRAC, MLP,
+  TrueHD and NIST SPHERE, kr37 17 Dec 2026: "any file that ffmpeg can make
+  playable", by the extension, never by ffmpeg looking; RF64, MLP, TrueHD,
+  .m4r and GSM checked by moreformats.js, the rest trusted to ffmpeg's
+  decoders). **Video** (`VIDEO_EXTENSIONS`): asked about; the sound is taken
+  out (AAC or MP3 copied as it is, anything else to the preferred format),
+  the picture not kept. In a folder on disk (the desktop app) a video goes
+  by its name (`placeListFiles`; before 2.10.007 an .mp4 came in whole as a
+  recording), is read where it lies (`converterInput`), and is offered once
+  the import is done, the folder held until then (`placeHeldRoots`); it's
+  never referred to, copied, moved or put in the Trash. Both feed the pickers (`IMPORT_ACCEPT`). Audio is picked by
   extension, never by type (a `.m3u8` reports itself as audio).
   [1.x · 21 Oct, "What can be imported"; 1.x · 1.3.054]
 - **Playlists:** `.m3u8` (and other playlist files), `.xspf`

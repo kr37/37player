@@ -413,7 +413,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   before ("With Move, …", `reviewMoveTrash`); nothing is asked after; what
   went, how much space until the Trash is emptied, what stayed for want of
   a Trash, and whatever else is still in the folder (a kind of file it
-  doesn't take, `placeLeftInFolder`) join the import's summary
+  doesn't take, `placeLeftInFolder`; videos counted apart, since their
+  sound is offered next and they stay where they are, 2.10.007) join the
+  import's summary
   (`placeTrashReport`, `importDoneAdd`).
   A library's own folder inside the folder chosen isn't looked in
   (`placeListFiles`). **An older shell** (no `trash_files`) deletes the

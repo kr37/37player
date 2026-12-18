@@ -31,6 +31,12 @@ ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=350:duration=10" -ac 2 -c:
 ffmpeg -loglevel error -y -f lavfi -i "testsrc=duration=6:size=320x240:rate=15" -f lavfi -i "sine=frequency=440:duration=6" -c:v mpeg4 -c:a aac -b:a 128k -shortest conv/teaching.mp4
 ffmpeg -loglevel error -y -f lavfi -i "testsrc=duration=5:size=320x240:rate=15" -f lavfi -i "sine=frequency=550:duration=5" -c:v mpeg4 -c:a libvorbis -shortest conv/clip.mkv
 ffmpeg -loglevel error -y -f lavfi -i "testsrc=duration=3:size=160x120:rate=10" -c:v mpeg4 conv/silent.mp4
+# Formats added 2.10.007, each converted (moreformats.js): RF64, MLP, TrueHD, a ringtone, GSM.
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=420:duration=3" -ac 2 -c:a pcm_s16le -rf64 always -f wav conv/more.rf64
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=430:duration=3" -ac 2 -ar 48000 -c:a mlp -strict -2 conv/more.mlp
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=3" -ac 2 -ar 48000 -c:a truehd -strict -2 conv/more.thd
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=450:duration=3" -ac 2 -c:a aac -f ipod conv/more.m4r
+ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=460:duration=3" -ac 1 -ar 8000 -c:a libgsm conv/more.gsm
 # WebM (Opus) named .mp3, like kr37's festival recording (convask.js)
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=460:duration=4" -ac 2 -c:a libopus -b:a 64k -f webm conv/festival.mp3
 # A folder of albums with no playlist files, for "Make a playlist of each folder" (folderpl.js).

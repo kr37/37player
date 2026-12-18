@@ -48,7 +48,7 @@ when it finishes, and brings the rest up to date.
   emptied; a folder used in place that's gone, in a shared library, asked
   once whether to fetch its tracks; Copy to another library leaves out
   tracks with no audio here, with a Stop, taken out, or their playlists
-  left out), 16 Dec; and 2.10.000–2.10.002 and 2.10.004 with shell 2.10.1 on `desktop` (Move
+  left out), 16 Dec; and 2.10.000–2.10.002, 2.10.004 and 2.10.007 with shell 2.10.1 on `desktop` (Move
   takes originals, files the library has already and emptied folders to
   the Trash, decided up front), 17 Dec; for kr37 to try (below). The m
   build after the merge carries shell 2.10.0. And 2.10.003 (the iOS

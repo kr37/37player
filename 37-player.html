@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.006">
+<meta name="app-version" content="2.10.007">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4190,7 +4190,11 @@ let pendingPlaceImport = null;
 let placeChoosing = false; // a folder being chosen or asked about: tidyPlaces waits
 async function placeFolders(){ try{ const r = await idbGet("state", PLACES_KEY); return r && Array.isArray(r.value) ? r.value : []; }catch(err){ return []; } }
 async function savePlaceFolders(list){ await libStore.put("state", {key: PLACES_KEY, value: list}); }
+// A folder whose videos' sound is still to be offered stays readable until
+// then (placeHeldRoots; 2.10.007): forgotten after, if it was to be.
+const placeHeldRoots = new Map(); // root → whether it's to be forgotten once let go
 async function forgetPlaceRoot(rootId){
+  if(placeHeldRoots.has(rootId)){ placeHeldRoots.set(rootId, true); return; }
   const list = (await placeFolders()).filter(f=> f.root !== rootId);
   await savePlaceFolders(list);
   try{ await desktopInvoke("fs_root_forget", {id: rootId}); }catch(err){}
@@ -4215,9 +4219,16 @@ async function placeListFiles(rootId, topName, onlyAudio){
       if(e.kind === "directory"){ await walk(dir, at); continue; }
       const shown = topName + "/" + at;
       if(isMacJunkPath(shown)) continue;
-      const probe = {name: e.name, type: DISK_TYPES[(e.name.split(".").pop() || "").toLowerCase()] || ""};
+      // A video goes by its name, never by the type DISK_TYPES would give it
+      // (an .mp4 is "audio/mp4" there, so it came in whole as a recording:
+      // Copy or Move would have put the whole video in the library; 2.10.007).
+      const ext = (e.name.split(".").pop() || "").toLowerCase();
+      const probe = isVideoFile({name: e.name}) ? {name: e.name, type: "video/" + ext} : {name: e.name, type: DISK_TYPES[ext] || ""};
       let f = null;
-      if(isImportableAudioFile(probe)){
+      if(isImportableAudioFile(probe) || (!onlyAudio && isVideoFile(probe))){
+        // (A video is read where it lies too, only for its sound to be taken
+        // out if the person says so; never stored, referred to or moved:
+        // 2.10.007.)
         f = new DiskBlob(rootId, at, e.size, probe.type, e.name, Math.round(e.modified) || Date.now());
         f.whole = true; f.inPlace = true;
       } else if(!onlyAudio && (e.name === "meta.json" || /\.(m3u8?|xspf|xml|jpe?g|png)$/i.test(e.name)) && e.size < 64 * 1048576){
@@ -4282,7 +4293,12 @@ async function desktopImportFolderSteps(){
   await new Promise(r=> setTimeout(r, 30));
   const files = await placeListFiles(rid, topName);
   closeModal();
-  if(!files.some(f=> isImportableAudioFile(f) || f.name === "meta.json")){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} alert(t("alertNoAudioFound")); return; }
+  if(!files.some(f=> isImportableAudioFile(f) || f.name === "meta.json")){
+    // Only videos: their sound offered, the folder forgotten after (2.10.007).
+    const videos = files.filter(f=> isVideoFile(f));
+    if(videos.length){ try{ await offerVideoAudio(videos, null); } finally{ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null; } return; }
+    try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} alert(t("alertNoAudioFound")); return;
+  }
   pendingPlaceImport = {root: rid, label: info.path, mode};
   await bulkImportFolder(files);
 }
@@ -4290,8 +4306,17 @@ async function desktopImportFolderSteps(){
 async function finishPlaceImport(){
   const p = pendingPlaceImport; pendingPlaceImport = null;
   if(!p) return;
+  // Videos in the folder: their sound is offered once the import is done
+  // (as for any folder), read where they lie, so the folder is held till then.
+  if(p.videos && p.videos.length) placeHeldRoots.set(p.root, false);
   try{ await finishPlaceImportSteps(p); }
-  finally{ if(p.convert) convertAfterImport(...p.convert); } // held for the copy (commitFolderImportSteps)
+  finally{
+    if(p.convert) convertAfterImport(...p.convert); // held for the copy (commitFolderImportSteps)
+    if(p.videos && p.videos.length) whenNoModal(async ()=>{
+      try{ await offerVideoAudio(p.videos, null); }
+      finally{ const forget = placeHeldRoots.get(p.root); placeHeldRoots.delete(p.root); if(forget) await forgetPlaceRoot(p.root); }
+    });
+  }
 }
 async function finishPlaceImportSteps(p){
   const used = [...(await libStore.placeRefs()).values()].some(r=> r.root === p.root);
@@ -4452,7 +4477,7 @@ async function placeTrashTaken(rootId, taken, gone, movedPaths){
 // a reason), counted with a few names for the summary (2.10.004), so
 // nothing stays behind unsaid. Looks through at most 5000 entries.
 async function placeLeftInFolder(rootId){
-  const names = []; let n = 0, seen = 0;
+  const names = []; let n = 0, seen = 0, videos = 0;
   const walk = async rel=>{
     if(seen > 5000) return;
     let list;
@@ -4462,11 +4487,12 @@ async function placeLeftInFolder(rootId){
       const at = rel ? rel + "/" + e.name : e.name;
       if(e.kind === "directory"){ await walk(at); continue; }
       if(e.name.startsWith(".") || placeLeftover(e.name)) continue;
+      if(isVideoFile({name: e.name})){ videos++; continue; } // (said apart: their sound is offered next)
       n++; if(names.length < 3) names.push(e.name);
     }
   };
   await walk("");
-  return {n, names};
+  return {n, names, videos};
 }
 // A track the library had only as a reference into another folder used in
 // place takes this copy as its own first, the reference dropped (2.10.002;
@@ -4547,6 +4573,7 @@ function placeTrashReport(label, done, failed, gone){
     lines.push(trashWord("placeTrashSpace"));
   }
   if(gone.kept) lines.push(trashWord("placeTrashKept", {n: gone.kept}));
+  if(gone.left && gone.left.videos) lines.push(t(gone.left.videos === 1 ? "placeTrashVideoOne" : "placeTrashVideos", {n: gone.left.videos}));
   if(gone.left && gone.left.n) lines.push(t("placeTrashLeft", {n: gone.left.n, eg: gone.left.names.map(x=> "“" + x + "”").join(", ") + (gone.left.n > gone.left.names.length ? ", …" : "")}));
   if(failed) lines.push(t("placeTrashFailed", {n: failed}));
   if(importDoneAdd(lines)) return;
@@ -5769,6 +5796,8 @@ const STRINGS = {
     "placeTrashKept": "Left where they were, since that drive has no Trash: {n}. The library has its own copies, so they can be deleted by hand.",
     "placeTrashKeptWin": "Left where they were, since that drive has no Recycle Bin: {n}. The library has its own copies, so they can be deleted by hand.",
     "placeTrashLeft": "Still in the folder, not taken in: {n} ({eg}). 37 Player doesn't take these kinds of file, or couldn't read them.",
+    "placeTrashVideos": "Videos, left where they are: {n}. 37 Player asks next whether to take their sound as tracks; the videos themselves stay.",
+    "placeTrashVideoOne": "A video, left where it is. 37 Player asks next whether to take its sound as a track; the video itself stays.",
     "placeTrashFailed": "Not moved: {n}. They're still used where they are; Settings → Library → Move into the library tries them again.",
     "placeEmptyRemoveBtn": "Remove it",
     "placeEmptyKeepBtn": "Keep it",
@@ -8149,6 +8178,8 @@ const STRINGS = {
     "placeTrashKept": "Dejados donde estaban, porque esa unidad no tiene Papelera: {n}. La biblioteca tiene sus propias copias, así que pueden borrarse a mano.",
     "placeTrashKeptWin": "Dejados donde estaban, porque esa unidad no tiene Papelera de reciclaje: {n}. La biblioteca tiene sus propias copias, así que pueden borrarse a mano.",
     "placeTrashLeft": "Siguen en la carpeta, sin importar: {n} ({eg}). 37 Player no toma esos tipos de archivo o no pudo leerlos.",
+    "placeTrashVideos": "Vídeos, dejados donde están: {n}. 37 Player pregunta a continuación si tomar su sonido como pistas; los vídeos se quedan.",
+    "placeTrashVideoOne": "Un vídeo, dejado donde está. 37 Player pregunta a continuación si tomar su sonido como pista; el vídeo se queda.",
     "placeTrashFailed": "Sin mover: {n}. Se siguen usando donde están; Ajustes → Biblioteca → Mover a la biblioteca lo intenta de nuevo.",
     "placeEmptyRemoveBtn": "Quitarla",
     "placeEmptyKeepBtn": "Dejarla",
@@ -10513,6 +10544,8 @@ const STRINGS = {
     "placeTrashKept": "Laissés en place, car ce disque n'a pas de Corbeille : {n}. La bibliothèque en a ses propres copies : ils peuvent être supprimés à la main.",
     "placeTrashKeptWin": "Laissés en place, car ce disque n'a pas de Corbeille : {n}. La bibliothèque en a ses propres copies : ils peuvent être supprimés à la main.",
     "placeTrashLeft": "Toujours dans le dossier, non importés : {n} ({eg}). 37 Player ne prend pas ces types de fichiers, ou n'a pas pu les lire.",
+    "placeTrashVideos": "Vidéos laissées en place : {n}. 37 Player demande ensuite s'il faut prendre leur son comme pistes ; les vidéos restent.",
+    "placeTrashVideoOne": "Une vidéo laissée en place. 37 Player demande ensuite s'il faut prendre son son comme piste ; la vidéo reste.",
     "placeTrashFailed": "Non déplacés : {n}. Ils restent utilisés là où ils sont ; Réglages → Bibliothèque → Déplacer dans la bibliothèque réessaie.",
     "placeEmptyRemoveBtn": "Le supprimer",
     "placeEmptyKeepBtn": "Le garder",
@@ -12877,6 +12910,8 @@ const STRINGS = {
     "placeTrashKept": "Deixados onde estavam, porque essa unidade não tem Lixo: {n}. A biblioteca tem suas próprias cópias, então podem ser apagados à mão.",
     "placeTrashKeptWin": "Deixados onde estavam, porque essa unidade não tem Lixeira: {n}. A biblioteca tem suas próprias cópias, então podem ser apagados à mão.",
     "placeTrashLeft": "Ainda na pasta, não importados: {n} ({eg}). O 37 Player não aceita esses tipos de arquivo ou não conseguiu lê-los.",
+    "placeTrashVideos": "Vídeos, deixados onde estão: {n}. O 37 Player pergunta em seguida se deve tirar o som deles como faixas; os vídeos ficam.",
+    "placeTrashVideoOne": "Um vídeo, deixado onde está. O 37 Player pergunta em seguida se deve tirar o som dele como faixa; o vídeo fica.",
     "placeTrashFailed": "Não movidos: {n}. Continuam usados onde estão; Configurações → Biblioteca → Mover para a biblioteca tenta de novo.",
     "placeEmptyRemoveBtn": "Removê-la",
     "placeEmptyKeepBtn": "Mantê-la",
@@ -15241,6 +15276,8 @@ const STRINGS = {
     "placeTrashKept": "Dort gelassen, weil dieses Laufwerk keinen Papierkorb hat: {n}. Die Bibliothek hat eigene Kopien, sie können also von Hand gelöscht werden.",
     "placeTrashKeptWin": "Dort gelassen, weil dieses Laufwerk keinen Papierkorb hat: {n}. Die Bibliothek hat eigene Kopien, sie können also von Hand gelöscht werden.",
     "placeTrashLeft": "Noch im Ordner, nicht übernommen: {n} ({eg}). 37 Player nimmt diese Dateiarten nicht auf oder konnte sie nicht lesen.",
+    "placeTrashVideos": "Videos, dort gelassen: {n}. 37 Player fragt als Nächstes, ob ihr Ton als Titel übernommen werden soll; die Videos selbst bleiben.",
+    "placeTrashVideoOne": "Ein Video, dort gelassen. 37 Player fragt als Nächstes, ob sein Ton als Titel übernommen werden soll; das Video selbst bleibt.",
     "placeTrashFailed": "Nicht verschoben: {n}. Sie werden weiter dort verwendet; Einstellungen → Bibliothek → In die Bibliothek verschieben versucht es erneut.",
     "placeEmptyRemoveBtn": "Entfernen",
     "placeEmptyKeepBtn": "Behalten",
@@ -17605,6 +17642,8 @@ const STRINGS = {
     "placeTrashKept": "因那个磁盘没有废纸篓而留在原处的：{n}。曲库已有自己的副本，可以手动删除它们。",
     "placeTrashKeptWin": "因那个磁盘没有回收站而留在原处的：{n}。曲库已有自己的副本，可以手动删除它们。",
     "placeTrashLeft": "仍在文件夹中、未导入的：{n}（{eg}）。37 Player 不接受这些类型的文件，或无法读取它们。",
+    "placeTrashVideos": "留在原处的视频：{n}。37 Player 接下来会问是否将它们的声音作为曲目导入；视频本身保留。",
+    "placeTrashVideoOne": "一个视频留在原处。37 Player 接下来会问是否将它的声音作为曲目导入；视频本身保留。",
     "placeTrashFailed": "未能移入：{n}。它们仍在原处使用；设置 → 曲库 → 移入曲库 可以再试。",
     "placeEmptyRemoveBtn": "删除",
     "placeEmptyKeepBtn": "保留",
@@ -19969,6 +20008,8 @@ const STRINGS = {
     "placeTrashKept": "Để nguyên chỗ cũ vì ổ đó không có Thùng rác: {n}. Thư viện đã có bản riêng, nên có thể tự xoá chúng.",
     "placeTrashKeptWin": "Để nguyên chỗ cũ vì ổ đó không có Thùng rác: {n}. Thư viện đã có bản riêng, nên có thể tự xoá chúng.",
     "placeTrashLeft": "Vẫn còn trong thư mục, chưa nhập: {n} ({eg}). 37 Player không nhận các loại tệp này, hoặc không đọc được chúng.",
+    "placeTrashVideos": "Video, để nguyên chỗ cũ: {n}. 37 Player sẽ hỏi tiếp có lấy âm thanh của chúng làm bài không; bản thân video vẫn giữ nguyên.",
+    "placeTrashVideoOne": "Một video, để nguyên chỗ cũ. 37 Player sẽ hỏi tiếp có lấy âm thanh của nó làm bài không; bản thân video vẫn giữ nguyên.",
     "placeTrashFailed": "Chưa chuyển được: {n}. Chúng vẫn được dùng tại chỗ; Cài đặt → Thư viện → Chuyển vào thư viện sẽ thử lại.",
     "placeEmptyRemoveBtn": "Xoá",
     "placeEmptyKeepBtn": "Giữ lại",
@@ -22333,6 +22374,8 @@ const STRINGS = {
     "placeTrashKept": "Έμειναν στη θέση τους, επειδή εκείνος ο δίσκος δεν έχει Κάδο: {n}. Η βιβλιοθήκη έχει δικά της αντίγραφα, οπότε μπορούν να διαγραφούν με το χέρι.",
     "placeTrashKeptWin": "Έμειναν στη θέση τους, επειδή εκείνος ο δίσκος δεν έχει Κάδο Ανακύκλωσης: {n}. Η βιβλιοθήκη έχει δικά της αντίγραφα, οπότε μπορούν να διαγραφούν με το χέρι.",
     "placeTrashLeft": "Ακόμη στον φάκελο, χωρίς εισαγωγή: {n} ({eg}). Το 37 Player δεν δέχεται αυτά τα είδη αρχείων ή δεν μπόρεσε να τα διαβάσει.",
+    "placeTrashVideos": "Βίντεο που έμειναν στη θέση τους: {n}. Το 37 Player ρωτά στη συνέχεια αν θα πάρει τον ήχο τους ως κομμάτια· τα ίδια τα βίντεο μένουν.",
+    "placeTrashVideoOne": "Ένα βίντεο έμεινε στη θέση του. Το 37 Player ρωτά στη συνέχεια αν θα πάρει τον ήχο του ως κομμάτι· το ίδιο το βίντεο μένει.",
     "placeTrashFailed": "Δεν μετακινήθηκαν: {n}. Χρησιμοποιούνται ακόμη εκεί που είναι· οι Ρυθμίσεις → Βιβλιοθήκη → Μετακίνηση στη βιβλιοθήκη ξαναδοκιμάζουν.",
     "placeEmptyRemoveBtn": "Αφαίρεση",
     "placeEmptyKeepBtn": "Διατήρηση",
@@ -24697,6 +24740,8 @@ const STRINGS = {
     "placeTrashKept": "Lasciati dove erano, perché quell'unità non ha il Cestino: {n}. La libreria ne ha copie proprie, quindi si possono eliminare a mano.",
     "placeTrashKeptWin": "Lasciati dove erano, perché quell'unità non ha il Cestino: {n}. La libreria ne ha copie proprie, quindi si possono eliminare a mano.",
     "placeTrashLeft": "Ancora nella cartella, non importati: {n} ({eg}). 37 Player non accetta questi tipi di file, o non è riuscito a leggerli.",
+    "placeTrashVideos": "Video lasciati dove sono: {n}. 37 Player chiede poi se prendere il loro audio come brani; i video restano.",
+    "placeTrashVideoOne": "Un video lasciato dov'è. 37 Player chiede poi se prendere il suo audio come brano; il video resta.",
     "placeTrashFailed": "Non spostati: {n}. Sono ancora usati dove sono; Impostazioni → Libreria → Sposta nella libreria riprova.",
     "placeEmptyRemoveBtn": "Rimuovila",
     "placeEmptyKeepBtn": "Tienila",
@@ -34803,7 +34848,9 @@ async function extractAudioFromVideo(file){
   const run = async ()=>{
     await converterStart();
     const ext = (String(file.name).match(/\.[a-z0-9]{1,5}$/i) || [""])[0].toLowerCase();
-    const vf = new File([file], "video" + ext);
+    // A video of a folder on disk is read where it lies, a block at a time
+    // (converterInput), never into memory whole (2.10.007).
+    const vf = isDiskBlob(file) ? await converterInput(file, "video" + ext) : new File([file], "video" + ext);
     const probe = await converterAsk({type: "run", file: vf, args: ["-hide_banner", "-nostdin", "-i", "/in/" + vf.name]});
     const info = converterReadInput(probe.log);
     if(!info.hasAudio) throw new Error(t("videoNoSound"));
@@ -38159,7 +38206,11 @@ async function commitFolderImportSteps(analysis){
   // (finishPlaceImport), so the converter never reads the folder (2.9.076).
   if(pendingPlaceImport && (pendingPlaceImport.mode === "copy" || pendingPlaceImport.mode === "move")) pendingPlaceImport.convert = [unplayableNames, touched];
   else convertAfterImport(unplayableNames, touched);
-  if(folderImportVideos.length){ const v = folderImportVideos; folderImportVideos = []; whenNoModal(()=> offerVideoAudio(v, null)); }
+  if(folderImportVideos.length){
+    const v = folderImportVideos; folderImportVideos = [];
+    if(pendingPlaceImport) pendingPlaceImport.videos = v; // (finishPlaceImport offers them, the folder held)
+    else whenNoModal(()=> offerVideoAudio(v, null));
+  }
 }
 // For tracks imported before tag-reading (or artwork-reading) existed: re-read
 // the file's own tags without overwriting anything you've already typed in.
@@ -45018,7 +45069,7 @@ const HELP_TOPICS = [
   {
     "id": "itunes-music-app",
     "title": "iTunes / Music.app",
-    "bodyHtml": "\u003cp>How 37 Player works alongside Music.app on a Mac and iTunes on Windows: bringing a library in, taking one back out, and why standardizing matters there.\u003c/p>\n\u003ch3>Importing\u003c/h3>\n\u003cp>37 Player can bring in a whole Music.app or iTunes library in one go — the audio, and every playlist inside its playlist folders.\u003c/p>\n\u003cp>\u003cstrong>1. Export the library file.\u003c/strong> In Music.app (or iTunes), choose \u003cstrong>File → Library → Export Library…\u003c/strong> and save the file into the folder that holds your music:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Music.app:\u003c/strong> the \u003cstrong>Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>Music → Media\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iTunes on Windows:\u003c/strong> the \u003cstrong>iTunes Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>iTunes → iTunes Media\u003c/strong>.\u003c/li>\n\u003c/ul>\n\u003cp>Keep the name it suggests (Library.xml). That one file lists every playlist and where each of its tracks is.\u003c/p>\n\u003cp>\u003cstrong>2. Import the folder.\u003c/strong> In 37 Player, open 'Import / Export', choose \u003cstrong>Import a folder…\u003c/strong>, and pick that same folder. 37 Player reads the library file along with the audio, and the usual review appears: how many tracks are new, and which playlist entries couldn't be found. Choose \u003cstrong>Import\u003c/strong>, and the playlists appear in 'Edit Playlists' in the same folders they had in Music.app.\u003c/p>\n\u003cp>Good to know:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the folder is imported\u003c/strong>, not just the tracks your playlists use. To bring in less, pick a smaller folder (one artist, say) — playlists still come in, with anything outside that folder listed as missing.\u003c/li>\n\u003cli>\u003cstrong>Apple's own lists\u003c/strong> (Library, Music, Downloaded and the like) are left out. A smart playlist comes in as the tracks it held when you exported — it doesn't keep updating.\u003c/li>\n\u003cli>\u003cstrong>A track that can't be found\u003c/strong> — never downloaded (streamed from Apple Music, or left in the cloud), or outside the folder you picked — leaves a \u003cstrong>Stop\u003c/strong> in its place in the playlist, named \"MISSING TRACK: title — album\", so playback halts right there instead of quietly skipping it, and the playlist is flagged. Once the track is in the library, put it in where the Stop is, and remove the Stop.\u003c/li>\n\u003cli>\u003cstrong>AIFF files\u003c/strong> (.aif), common in older iTunes libraries, come in as WAV, since most browsers can't play AIFF. The sound is identical, and the name, artist, album and artwork come along.\u003c/li>\n\u003cli>\u003cstrong>Older iTunes Store purchases\u003c/strong> protected against copying (.m4p files) can't be played in a browser.\u003c/li>\n\u003cli>\u003cstrong>Files a browser can't play\u003c/strong> — Windows Media Audio (.wma), Apple Lossless (ALAC, inside an .m4a) outside Safari, compressed AIFF and a few others — are converted to MP3 as they come in, so they play everywhere and keep their place in the playlists. 37 Player then asks whether to keep the originals too, for a later export (a portable export takes the original), showing how much room they take; Settings → Library cleanup can discard them later. Converting needs 37 Player's converter, which it fetches by itself (about 26 MB, once) and keeps, so it works offline afterwards; it waits while anything is playing. Without the converter (no internet the first time, say), such files come in marked \"Can't be played\", with \u003cstrong>Convert them now\u003c/strong> for later. In a browser, a recording over 4 hours long is never converted by itself, since the converted file is held in memory until it's stored: Settings → Library cleanup offers it, with a warning first. The desktop app converts recordings of any length.\u003c/li>\n\u003cli>\u003cstrong>Your music doesn't have to be organized the way Music.app keeps it.\u003c/strong> Tracks are found by their folder names and file name, and if a file has moved, by its name and size.\u003c/li>\n\u003cli>\u003cstrong>Single playlists\u003c/strong> work too: a playlist exported on its own (\u003cstrong>File → Library → Export Playlist…\u003c/strong>, as an .m3u file), or an .m3u, .m3u8 or .xspf (VLC) from another player. Put it in the music folder and import the folder. ('Importing playlists' explains where playlists end up.)\u003c/li>\n\u003c/ul>\n\u003ch3>Exporting\u003c/h3>\n\u003cp>To take a library from 37 Player into Music.app or iTunes, use 'Import / Export' → Export and choose \u003cstrong>Portable\u003c/strong>. It unpacks into a \u003cstrong>music\u003c/strong> folder (artist / album / tracks) and a \u003cstrong>playlists\u003c/strong> folder of .m3u8 files.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The audio:\u003c/strong> in Music.app, choose \u003cstrong>File → Import…\u003c/strong> and pick the \u003cstrong>music\u003c/strong> folder.\u003c/li>\n\u003cli>\u003cstrong>The playlists:\u003c/strong> choose \u003cstrong>File → Library → Import Playlist…\u003c/strong> and pick each .m3u8 file. Music.app doesn't recreate folders from these, so a playlist lands at the top level; drag it into a playlist folder afterwards if you want one.\u003c/li>\n\u003c/ul>\n\u003cp>Every track keeps its name, artist, album, track number and artwork, since 37 Player writes those into the files themselves.\u003c/p>\n\u003cp>Volume adjustments made in 37 Player, and its evening out, don't come along: they aren't written into the files as ReplayGain tags, so Music.app plays each file at its own level. Music.app's own \u003cstrong>Sound Check\u003c/strong> (in its Playback settings) evens tracks out in a similar way.\u003c/p>\n\u003ch3>Why standardize for Music.app and iTunes\u003c/h3>\n\u003cp>Music.app and iTunes play one track straight into the next — but only smoothly when the two are alike. When the next track is a different file type (MP3 after AAC), or has a different sample rate (44.1 kHz after 48 kHz, say) or a different number of channels (mono after stereo), the player has to reset its audio output between them, and you hear a click, dropout, short gap, or worse.\u003c/p>\n\u003cp>37 Player itself doesn't have this problem, so there's no need to change the library for it. Instead, when exporting with \u003cstrong>Portable\u003c/strong>, select \u003cstrong>Convert to the preferred format\u003c/strong>: every file in the export comes out alike, and the library stays as it is. For a stricter match, set the preferred format (Settings → \u003cstrong>File conversion\u003c/strong>) to \u003cstrong>Best for Apple\u003c/strong> (AAC, 44.1 kHz, stereo), or choose your own under Custom.\u003c/p>\n\u003ch3>The library's file format\u003c/h3>\n\u003cp>Settings → \u003cstrong>File conversion\u003c/strong> sets one \u003cstrong>preferred format\u003c/strong> for the library — Standard (MP3 192k, recommended), Best for Apple (AAC 192k), Very small, or Custom — and which files are converted to it. Only MP3 and M4A (AAC) play on every device, so:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Make every file playable everywhere\u003c/strong> (recommended): anything but MP3 and M4A is converted as it comes in — WAV, AIFF, FLAC, WebM, Opus, Ogg, WMA and the rest.\u003c/li>\n\u003cli>\u003cstrong>Don't touch my files:\u003c/strong> nothing is changed by itself. A file this browser can't play still gets a playable copy, and its original is kept too. After an import that brings in kinds some devices can't play, 37 Player asks whether to convert them this once (or from now on); \u003cstrong>Don't ask again in this library\u003c/strong> stops the question.\u003c/li>\n\u003cli>\u003cstrong>Choose the rules:\u003c/strong> select the kinds of file left as they are (the rest are converted; the preferred format's own kind is always kept), plus a bitrate above a limit, or a sample rate or channel count other than the preferred format's.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Lossless files at the highest quality\u003c/strong> (off unless selected): WAV, AIFF, FLAC and Apple Lossless files are converted to MP3 320k (AAC 256k) instead of the preferred format's bitrate, for the few who'd hear a difference. FLAC itself is no longer offered as a preferred format, since it doesn't play on every device; a library that chose it before keeps it.\u003c/p>\n\u003cp>\u003cstrong>A shared library holds only files every device can play:\u003c/strong> whatever the settings, files of other kinds are converted as they come in (or are copied in from another library), to Standard if the library had chosen FLAC. When a library starts sharing, 37 Player offers to convert its tracks of other kinds first (\u003cstrong>Convert, then share\u003c/strong>), so each file goes up once, already converted.\u003c/p>\n\u003cp>A converted track's original can be kept, for a later export (37 Player asks after converting; Library → Show → \u003cstrong>Kept originals\u003c/strong> lists them). It stays on that device only. In a library kept in a folder (the desktop app), originals are in the folder's \u003cstrong>originals\u003c/strong> folder, named like the tracks in \u003cstrong>music\u003c/strong>.\u003c/p>\n\u003cp>The page says what the settings would mean for the library as it is (\"12 tracks would be converted…\"). Converting them is in Settings → \u003cstrong>Library cleanup\u003c/strong> → Convert to the preferred format, with \u003cstrong>Convert them now\u003c/strong> and the list of those tracks (name, album, type, size, sample rate, bit rate, channels). Any tracks can be converted too, whatever the settings: select them in 'Library' → Table and click \u003cstrong>Convert\u003c/strong> (see 'Audio playback problems'). In a shared library these settings belong to the library, so a change on one device applies on all of them, and a file about to be converted is never sent before its converted version is ready.\u003c/p>\n\u003cp>Videos (a recorded teaching, say) can come in too: 37 Player asks whether to take their sound as audio tracks. The video itself isn't kept.\u003c/p>"
+    "bodyHtml": "\u003cp>How 37 Player works alongside Music.app on a Mac and iTunes on Windows: bringing a library in, taking one back out, and why standardizing matters there.\u003c/p>\n\u003ch3>Importing\u003c/h3>\n\u003cp>37 Player can bring in a whole Music.app or iTunes library in one go — the audio, and every playlist inside its playlist folders.\u003c/p>\n\u003cp>\u003cstrong>1. Export the library file.\u003c/strong> In Music.app (or iTunes), choose \u003cstrong>File → Library → Export Library…\u003c/strong> and save the file into the folder that holds your music:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Music.app:\u003c/strong> the \u003cstrong>Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>Music → Media\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>iTunes on Windows:\u003c/strong> the \u003cstrong>iTunes Media\u003c/strong> folder, usually in your Music folder under \u003cstrong>iTunes → iTunes Media\u003c/strong>.\u003c/li>\n\u003c/ul>\n\u003cp>Keep the name it suggests (Library.xml). That one file lists every playlist and where each of its tracks is.\u003c/p>\n\u003cp>\u003cstrong>2. Import the folder.\u003c/strong> In 37 Player, open 'Import / Export', choose \u003cstrong>Import a folder…\u003c/strong>, and pick that same folder. 37 Player reads the library file along with the audio, and the usual review appears: how many tracks are new, and which playlist entries couldn't be found. Choose \u003cstrong>Import\u003c/strong>, and the playlists appear in 'Edit Playlists' in the same folders they had in Music.app.\u003c/p>\n\u003cp>Good to know:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Everything in the folder is imported\u003c/strong>, not just the tracks your playlists use. To bring in less, pick a smaller folder (one artist, say) — playlists still come in, with anything outside that folder listed as missing.\u003c/li>\n\u003cli>\u003cstrong>Apple's own lists\u003c/strong> (Library, Music, Downloaded and the like) are left out. A smart playlist comes in as the tracks it held when you exported — it doesn't keep updating.\u003c/li>\n\u003cli>\u003cstrong>A track that can't be found\u003c/strong> — never downloaded (streamed from Apple Music, or left in the cloud), or outside the folder you picked — leaves a \u003cstrong>Stop\u003c/strong> in its place in the playlist, named \"MISSING TRACK: title — album\", so playback halts right there instead of quietly skipping it, and the playlist is flagged. Once the track is in the library, put it in where the Stop is, and remove the Stop.\u003c/li>\n\u003cli>\u003cstrong>AIFF files\u003c/strong> (.aif), common in older iTunes libraries, come in as WAV, since most browsers can't play AIFF. The sound is identical, and the name, artist, album and artwork come along.\u003c/li>\n\u003cli>\u003cstrong>Older iTunes Store purchases\u003c/strong> protected against copying (.m4p files) can't be played in a browser.\u003c/li>\n\u003cli>\u003cstrong>Files a browser can't play\u003c/strong> — Windows Media Audio (.wma), Apple Lossless (ALAC, inside an .m4a) outside Safari, compressed AIFF and a few others — are converted to MP3 as they come in, so they play everywhere and keep their place in the playlists. 37 Player then asks whether to keep the originals too, for a later export (a portable export takes the original), showing how much room they take; Settings → Library cleanup can discard them later. Converting needs 37 Player's converter, which it fetches by itself (about 26 MB, once) and keeps, so it works offline afterwards; it waits while anything is playing. Without the converter (no internet the first time, say), such files come in marked \"Can't be played\", with \u003cstrong>Convert them now\u003c/strong> for later. In a browser, a recording over 4 hours long is never converted by itself, since the converted file is held in memory until it's stored: Settings → Library cleanup offers it, with a warning first. The desktop app converts recordings of any length.\u003c/li>\n\u003cli>\u003cstrong>Your music doesn't have to be organized the way Music.app keeps it.\u003c/strong> Tracks are found by their folder names and file name, and if a file has moved, by its name and size.\u003c/li>\n\u003cli>\u003cstrong>Single playlists\u003c/strong> work too: a playlist exported on its own (\u003cstrong>File → Library → Export Playlist…\u003c/strong>, as an .m3u file), or an .m3u, .m3u8 or .xspf (VLC) from another player. Put it in the music folder and import the folder. ('Importing playlists' explains where playlists end up.)\u003c/li>\n\u003c/ul>\n\u003ch3>Exporting\u003c/h3>\n\u003cp>To take a library from 37 Player into Music.app or iTunes, use 'Import / Export' → Export and choose \u003cstrong>Portable\u003c/strong>. It unpacks into a \u003cstrong>music\u003c/strong> folder (artist / album / tracks) and a \u003cstrong>playlists\u003c/strong> folder of .m3u8 files.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>The audio:\u003c/strong> in Music.app, choose \u003cstrong>File → Import…\u003c/strong> and pick the \u003cstrong>music\u003c/strong> folder.\u003c/li>\n\u003cli>\u003cstrong>The playlists:\u003c/strong> choose \u003cstrong>File → Library → Import Playlist…\u003c/strong> and pick each .m3u8 file. Music.app doesn't recreate folders from these, so a playlist lands at the top level; drag it into a playlist folder afterwards if you want one.\u003c/li>\n\u003c/ul>\n\u003cp>Every track keeps its name, artist, album, track number and artwork, since 37 Player writes those into the files themselves.\u003c/p>\n\u003cp>Volume adjustments made in 37 Player, and its evening out, don't come along: they aren't written into the files as ReplayGain tags, so Music.app plays each file at its own level. Music.app's own \u003cstrong>Sound Check\u003c/strong> (in its Playback settings) evens tracks out in a similar way.\u003c/p>\n\u003ch3>Why standardize for Music.app and iTunes\u003c/h3>\n\u003cp>Music.app and iTunes play one track straight into the next — but only smoothly when the two are alike. When the next track is a different file type (MP3 after AAC), or has a different sample rate (44.1 kHz after 48 kHz, say) or a different number of channels (mono after stereo), the player has to reset its audio output between them, and you hear a click, dropout, short gap, or worse.\u003c/p>\n\u003cp>37 Player itself doesn't have this problem, so there's no need to change the library for it. Instead, when exporting with \u003cstrong>Portable\u003c/strong>, select \u003cstrong>Convert to the preferred format\u003c/strong>: every file in the export comes out alike, and the library stays as it is. For a stricter match, set the preferred format (Settings → \u003cstrong>File conversion\u003c/strong>) to \u003cstrong>Best for Apple\u003c/strong> (AAC, 44.1 kHz, stereo), or choose your own under Custom.\u003c/p>\n\u003ch3>The library's file format\u003c/h3>\n\u003cp>Settings → \u003cstrong>File conversion\u003c/strong> sets one \u003cstrong>preferred format\u003c/strong> for the library — Standard (MP3 192k, recommended), Best for Apple (AAC 192k), Very small, or Custom — and which files are converted to it. Only MP3 and M4A (AAC) play on every device, so:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Make every file playable everywhere\u003c/strong> (recommended): anything but MP3 and M4A is converted as it comes in — WAV, AIFF, FLAC, WebM, Opus, Ogg, WMA and the rest.\u003c/li>\n\u003cli>\u003cstrong>Don't touch my files:\u003c/strong> nothing is changed by itself. A file this browser can't play still gets a playable copy, and its original is kept too. After an import that brings in kinds some devices can't play, 37 Player asks whether to convert them this once (or from now on); \u003cstrong>Don't ask again in this library\u003c/strong> stops the question.\u003c/li>\n\u003cli>\u003cstrong>Choose the rules:\u003c/strong> select the kinds of file left as they are (the rest are converted; the preferred format's own kind is always kept), plus a bitrate above a limit, or a sample rate or channel count other than the preferred format's.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Lossless files at the highest quality\u003c/strong> (off unless selected): WAV, AIFF, FLAC and Apple Lossless files are converted to MP3 320k (AAC 256k) instead of the preferred format's bitrate, for the few who'd hear a difference. FLAC itself is no longer offered as a preferred format, since it doesn't play on every device; a library that chose it before keeps it.\u003c/p>\n\u003cp>\u003cstrong>A shared library holds only files every device can play:\u003c/strong> whatever the settings, files of other kinds are converted as they come in (or are copied in from another library), to Standard if the library had chosen FLAC. When a library starts sharing, 37 Player offers to convert its tracks of other kinds first (\u003cstrong>Convert, then share\u003c/strong>), so each file goes up once, already converted.\u003c/p>\n\u003cp>A converted track's original can be kept, for a later export (37 Player asks after converting; Library → Show → \u003cstrong>Kept originals\u003c/strong> lists them). It stays on that device only. In a library kept in a folder (the desktop app), originals are in the folder's \u003cstrong>originals\u003c/strong> folder, named like the tracks in \u003cstrong>music\u003c/strong>.\u003c/p>\n\u003cp>The page says what the settings would mean for the library as it is (\"12 tracks would be converted…\"). Converting them is in Settings → \u003cstrong>Library cleanup\u003c/strong> → Convert to the preferred format, with \u003cstrong>Convert them now\u003c/strong> and the list of those tracks (name, album, type, size, sample rate, bit rate, channels). Any tracks can be converted too, whatever the settings: select them in 'Library' → Table and click \u003cstrong>Convert\u003c/strong> (see 'Audio playback problems'). In a shared library these settings belong to the library, so a change on one device applies on all of them, and a file about to be converted is never sent before its converted version is ready.\u003c/p>\n\u003cp>Videos (a recorded teaching, say) can come in too: 37 Player asks whether to take their sound as audio tracks. The video itself isn't kept, and isn't moved or put in the Trash by \u003cstrong>Move into the library\u003c/strong>: it stays where it is.\u003c/p>"
   },
   {
     "id": "importing-playlists",
@@ -52821,7 +52872,11 @@ async function buildZipBlob(entries, onProgress){
 // What the file pickers offer ("All supported types"): every audio format
 // 37 Player plays or converts (the converter decodes the ones browsers
 // can't), and videos, whose sound is taken out (see isVideoFile).
-const AUDIO_EXTENSIONS = "mp3 wav m4a m4b aac ogg oga opus flac webm aif aiff aifc wma ape wv tta caf amr mka mp2 ac3 eac3 dts au snd voc w64 spx ra 3ga".split(" ");
+// (2.10.007, kr37 17 Dec 2026: "37 Player would read any file that ffmpeg can
+// make playable", by the name's extension, never by ffmpeg looking: RF64,
+// DSD, Musepack, TAK, Shorten, ringtones, GSM, QCELP, ATRAC, MLP and TrueHD,
+// NIST SPHERE.)
+const AUDIO_EXTENSIONS = "mp3 wav m4a m4b aac ogg oga opus flac webm aif aiff aifc wma ape wv tta caf amr mka mp2 ac3 eac3 dts au snd voc w64 spx ra 3ga rf64 dsf dff mpc mpp tak shn m4r gsm qcp oma aa3 at3 mlp thd sph".split(" ");
 const VIDEO_EXTENSIONS = "mp4 m4v mov mkv avi wmv flv mpg mpeg 3gp mts m2ts ts vob".split(" ");
 const AUDIO_ACCEPT = "audio/*," + AUDIO_EXTENSIONS.map(e=> "." + e).join(",");
 const IMPORT_ACCEPT = AUDIO_ACCEPT + ",video/*," + VIDEO_EXTENSIONS.map(e=> "." + e).join(",");
