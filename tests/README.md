@@ -288,6 +288,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | mp3turnshell | MP3s turned up by the desktop app as it serves them (2.8.000, shell 2.8.0), through the stand-in shell: the player gets the track's address with "/.p37gain.8.mp3" on the end (and the next track's, made ready ahead), no copy in the page, no Web Audio, the volume trimming the rest, `fs_mp3_turnable` asked once a track, the Library's player too; the shell saying no, and a shell before 2.8.0: the page's own copy |
 | byteshttp | Android's file bytes by the shell's file server (2.11.004, `__fakeBytesHttp`): writes are PUTs and reads GETs there; a refusal fails with the shell's reason; a missing file asked of `fs_read`; without it nothing changes |
 | saveout | Saving a file the page made in the Android app (2.11.005, `__fakeSaveOut`): into the shell's outbox in pieces, then Android's Save to…: saved, backed out of, refused; no download |
+| busy | The Android app's busy notification (2.11.006, `__fakeBusy`): the page tells the app what its operation bar says, or that nothing is under way, at most every 2 s; nothing asked of an app without it |
 
 ### screens
 

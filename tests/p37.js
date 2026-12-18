@@ -54,7 +54,10 @@ async function open(b){
   const mergeBack = async (choice)=>{
     await A.evaluate(()=>{ document.getElementById('importFile').value = ''; });
     await (await A.$('#importFile')).uploadFile(path.join(A.dl, name));
-    for(let i=0; i<40 && !(await A.$('#mergeGo')); i++){ await clickText(A, '.modal button', '^Revert to this backup$'); await sleep(200); } // "older than your library" comes first for a backup
+    for(let i=0; i<40 && !(await A.$('#mergeGo')); i++) await sleep(200);
+    if(choice === '^Keep this library'){ // (2.11.007) Merge is offered at once; "Revert to this backup?" only after Restore exactly
+      ok(!/Revert to this backup/.test(await A.evaluate(()=> document.querySelector('.modal-backdrop.show .modal')?.innerText || '')), 'an older backup offers Merge at once, with no "Revert to this backup?" first');
+    }
     await A.evaluate(()=> document.getElementById('mergeGo').click()); await sleep(800);
     const q = await A.evaluate(()=> document.querySelector('.modal-backdrop.show .modal')?.innerText || '');
     await clickText(A, '.modal button', choice); await sleep(2500);
@@ -64,6 +67,17 @@ async function open(b){
   let m = await mergeBack('^Keep this library');
   ok(/A track here is different in the file/.test(m.q) && /Renamed after the backup/.test(m.q) && new RegExp('in the file: .*' + track.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(m.q), 'merging an older backup asks about the track that differs (' + m.q.replace(/\n+/g, ' | ').slice(0, 120) + ')');
   ok(m.name === 'Renamed after the backup', '"Keep this library\'s": the new name stays (' + m.name + ')');
+  // Restore exactly over it (2.11.007): the revert question comes now, after
+  // the choice; Cancel leaves the library as it is.
+  await A.evaluate(()=>{ document.getElementById('importFile').value = ''; });
+  await (await A.$('#importFile')).uploadFile(path.join(A.dl, name));
+  for(let i=0; i<40 && !(await A.$('#replaceGo')); i++) await sleep(200);
+  const before = await A.evaluate(()=> JSON.stringify(window.__dbg.getRoot().library.map(t=> t.name)));
+  await A.evaluate(()=> document.getElementById('replaceGo').click()); await sleep(800);
+  const rq = await A.evaluate(()=> document.querySelector('.modal-backdrop.show .modal')?.innerText || '');
+  ok(/older than your library|differs from your library/.test(rq) && /Revert to this backup|Restore anyway/.test(rq), 'Restore exactly over a newer library asks first: ' + rq.slice(0, 60));
+  await clickText(A, '.modal button', '^Cancel$'); await sleep(1000);
+  ok(await A.evaluate(()=> JSON.stringify(window.__dbg.getRoot().library.map(t=> t.name))) === before, 'and Cancel leaves the library as it was');
   m = await mergeBack('^Take the file');
   ok(m.name === track, '"Take the file\'s": the file\'s name comes back (' + m.name + ')');
   // Opened with 37 Player

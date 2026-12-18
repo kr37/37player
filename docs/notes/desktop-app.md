@@ -116,8 +116,9 @@ A change here can reach these; read the other file's part first.
   `append_range`, `typed_path`, `opened`, `slow_route`, `close_seen`,
   `silence`, `append_at`, `page_progress`, `update_progress`, `mp3_gain`,
   `system` (the Mac's version), `files_http` (Linux's server) and
-  `bytes_http` (the Android app's server, for file bytes) and `save_out`
-  (the Android app's Save to… screen). The page
+  `bytes_http` (the Android app's server, for file bytes), `save_out`
+  (the Android app's Save to… screen) and `busy` (the Android app's
+  notification while busy). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -248,6 +249,17 @@ A change here can reach these; read the other file's part first.
   screen, which puts it where the person picks and removes it from the
   outbox. "Saved: <name>" is said; backing out says nothing, and a backup
   backed out of doesn't count as made. [2.11.005]
+- **Busy off screen, on Android** (2.11.006, the `android` branch's shell):
+  hidden, a page is frozen by the web view a minute after the app leaves
+  the screen, so an import waited while kr37 looked at folders in the
+  Files app. Where the shell says `busy`, `desktopSayBusy` tells it what
+  the operation bar says (at most every 2 s, `BUSY_SAY_MS`), or that
+  nothing is under way, by `p37_busy`. While busy, the app shows a quiet
+  notification ("37 Player · Imported 3 of 40…", which opens the app) and
+  keeps the page shown to its web view when it leaves the screen, so it
+  isn't frozen; when the work ends off screen, the page is hidden again.
+  Android won't start this for an app already off screen, so work that
+  starts there (a shared library's sending) can still wait. [2.11.006]
 - **Big files** are `DiskBlob`s over 32 MB (`DISK_BLOB_MIN`), read from the
   shell in pieces of at most 8 MB only when read; writes over 8 MB go in
   8 MB pieces into `.p37part`, renamed on at the end once its size is

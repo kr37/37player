@@ -249,6 +249,7 @@ copymissing     libraries
 moreformats     import-and-files
 byteshttp       desktop-app
 saveout         desktop-app
+busy            desktop-app
 dlgfast         screens
 emptyplay       screens
 fullowned       libraries
