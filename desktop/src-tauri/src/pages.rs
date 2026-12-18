@@ -489,6 +489,9 @@ impl<R: tauri::Runtime> tauri::Assets<R> for NoAssets {
 /// The app's data folder, as Tauri's app_data_dir makes it, worked out
 /// before the app exists (the assets are set before it's built).
 pub fn data_dir(identifier: &str) -> Option<PathBuf> {
+    // Android (the android branch): the app's own private folder, which is
+    // what Tauri's app_data_dir is there (the activity's dataDir); no HOME.
+    if cfg!(target_os = "android") { return Some(PathBuf::from("/data/data").join(identifier)); }
     let base = if cfg!(windows) {
         std::env::var_os("APPDATA").map(PathBuf::from)
     } else if cfg!(any(target_os = "macos", target_os = "ios")) {

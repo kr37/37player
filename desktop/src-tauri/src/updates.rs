@@ -29,18 +29,18 @@
 //
 // iOS: no updater there (a new shell comes through the App Store). The page isn't offered shell updates
 // (p37_shell_info's `updates`), and the commands answer "none".
-#![cfg_attr(target_os = "ios", allow(unused_imports, dead_code))]
+#![cfg_attr(mobile, allow(unused_imports, dead_code))]
 use serde::Serialize;
 use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use tauri::{Emitter, Manager};
-#[cfg(not(target_os = "ios"))]
+#[cfg(desktop)]
 use tauri_plugin_updater::UpdaterExt;
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(desktop)]
 #[derive(Default)]
 pub struct Pending(pub Mutex<Option<tauri_plugin_updater::Update>>);
-#[cfg(target_os = "ios")]
+#[cfg(mobile)]
 #[derive(Default)]
 pub struct Pending;
 
@@ -66,14 +66,14 @@ pub fn endpoint(channel: &str) -> String {
     format!("https://github.com/kr37/37player/releases/download/{release}/latest.json")
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(mobile)]
 #[tauri::command]
 pub async fn p37_shell_update_check() -> Result<Option<ShellUpdate>, String> { Ok(None) }
-#[cfg(target_os = "ios")]
+#[cfg(mobile)]
 #[tauri::command]
-pub async fn p37_shell_update_install() -> Result<(), String> { Err("no updates on iOS".into()) }
+pub async fn p37_shell_update_install() -> Result<(), String> { Err("no updates here".into()) }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn p37_shell_update_check(app: tauri::AppHandle) -> Result<Option<ShellUpdate>, String> {
     let url = tauri::Url::parse(&endpoint(crate::PAGE_CHANNEL)).map_err(|e| e.to_string())?;
@@ -84,7 +84,7 @@ pub async fn p37_shell_update_check(app: tauri::AppHandle) -> Result<Option<Shel
     Ok(out)
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn p37_shell_update_install(app: tauri::AppHandle) -> Result<(), String> {
     let update = app.state::<Pending>().0.lock().unwrap().take().ok_or("no update was found to install (check first)")?;

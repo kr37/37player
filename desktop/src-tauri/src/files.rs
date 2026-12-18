@@ -512,9 +512,9 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
     if !may_trash(&p, home.as_deref()) { return Err("not a library's folder".into()); }
     let (bytes, files) = tree_size(&p);
     // iOS has no Trash.
-    #[cfg(target_os = "ios")]
-    if !dry { return Err("no Trash on iOS".into()); }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(mobile)]
+    if !dry { return Err("no Trash on a phone or tablet".into()); }
+    #[cfg(desktop)]
     if !dry {
         to_trash(&p)?;
         r.forget(id)?;
@@ -532,12 +532,12 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
 // refused there before Windows is asked (`has_recycle_bin`).
 pub fn to_trash(p: &Path) -> Result<(), String> {
     // iOS has no Trash (shell_info's trash_files says so).
-    #[cfg(target_os = "ios")]
-    { let _ = p; return Err("no Trash on iOS".into()); }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(mobile)]
+    { let _ = p; return Err("no Trash on a phone or tablet".into()); }
+    #[cfg(desktop)]
     { to_trash_here(p) }
 }
-#[cfg(not(target_os = "ios"))]
+#[cfg(desktop)]
 fn to_trash_here(p: &Path) -> Result<(), String> {
     #[cfg(windows)]
     if !has_recycle_bin(p) { return Err("no Recycle Bin on this drive".into()); }
@@ -649,9 +649,9 @@ fn root_rename(app: &tauri::AppHandle, id: &str, name: &str) -> Result<String, S
 pub const MARKER: &str = "37 Player library.json";
 fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     // On iOS only the app's Documents (and Library) can be written.
-    #[cfg(target_os = "ios")]
+    #[cfg(mobile)]
     let music = app.path().document_dir().map_err(|e| e.to_string())?;
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(desktop)]
     let music = app.path().audio_dir().or_else(|_| app.path().home_dir().map(|h| h.join("Music"))).map_err(|e| e.to_string())?;
     Ok(music.join("37 Player Libraries"))
 }
@@ -821,9 +821,9 @@ pub async fn fs_root_use_found(app: tauri::AppHandle, id: String, path: String) 
 #[tauri::command]
 pub async fn fs_root_choose_library(app: tauri::AppHandle, title: String) -> Result<Option<Found>, String> {
     // No folder chooser on iOS.
-    #[cfg(target_os = "ios")]
-    { let _ = (app, title); return Err("no folder chooser on iOS".into()); }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(mobile)]
+    { let _ = (app, title); return Err("no folder chooser here".into()); }
+    #[cfg(desktop)]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
         let Some(p) = app.dialog().file().set_title(title).blocking_pick_folder() else { return Ok(None) };
@@ -876,7 +876,10 @@ pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) ->
             Ok(Some(p))
         }).await;
     }
-    #[cfg(not(target_os = "ios"))]
+    // Android (the android branch): no folder picker yet.
+    #[cfg(target_os = "android")]
+    { let _ = (app, id, title); return Err("no folder chooser on Android yet".into()); }
+    #[cfg(desktop)]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
         let picked = app.dialog().file().set_title(title).blocking_pick_folder();
@@ -903,9 +906,9 @@ pub struct ChosenFile { pub at: String, pub size: u64, pub modified: f64 }
 pub struct ChosenFiles { pub path: String, pub files: Vec<ChosenFile> }
 #[tauri::command]
 pub async fn fs_files_choose(app: tauri::AppHandle, id: String, title: String, filter: String, exts: Vec<String>) -> Result<Option<ChosenFiles>, String> {
-    #[cfg(target_os = "ios")]
-    { let _ = (app, id, title, filter, exts); return Err("no file chooser here on iOS".into()); }
-    #[cfg(not(target_os = "ios"))]
+    #[cfg(mobile)]
+    { let _ = (app, id, title, filter, exts); return Err("no file chooser here".into()); }
+    #[cfg(desktop)]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
         let mut d = app.dialog().file().set_title(title);
