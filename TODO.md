@@ -30,8 +30,12 @@ when it finishes, and brings the rest up to date.
   `android` branch off `desktop` (18 Dec), on kr37's Pixel 6a by cable.
   The app's own player (Kotlin, Media3, a media service; the iOS player's
   calls) plays on with the phone locked; files' bytes go by the shell's
-  server (2.11.004). Next: the page's words for a phone ("this computer",
-  "iPad"). Touches desktop/ (`cfg(mobile)`, `cfg(target_os = "android")`).
+  server (2.11.004); a file the page made is saved by Android's Save to…
+  screen (2.11.005); the libraries in Android › media, Import → A folder
+  and Show (shell only). Next: the page's words for a phone ("this
+  computer", "iPad"); Playing's Playlists tab covers a row's play button on
+  a phone (kr37: another conversation). Touches desktop/ (`cfg(mobile)`,
+  `cfg(target_os = "android")`).
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards; File conversion in boxes; Playback's switch first),
   16 Dec. Earlier ones: docs/history/2.9.md.

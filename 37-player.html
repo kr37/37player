@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.004">
+<meta name="app-version" content="2.11.005">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -7053,6 +7053,8 @@ const STRINGS = {
     "exportStageCompressing": "Compressing…",
     "genericProgressCount": "{done} of {total}…",
     "exportFailedAlert": "Export failed: {error}",
+    "savedOutToast": "Saved: {name}",
+    "saveOutFailed": "Couldn't save {name}: {error}",
     "exportProgressCombined": "Exporting: {done} of {total}…",
     "viewingDifferentPlaylistBanner": "Viewing a different playlist — {name} is playing",
     "jumpToPlayingBtn": "Return to active playlist",
@@ -9430,6 +9432,8 @@ const STRINGS = {
     "exportStageCompressing": "Comprimiendo…",
     "genericProgressCount": "{done} de {total}…",
     "exportFailedAlert": "Exportación fallida: {error}",
+    "savedOutToast": "Guardado: {name}",
+    "saveOutFailed": "No se pudo guardar {name}: {error}",
     "exportProgressCombined": "Exportando: {done} de {total}…",
     "viewingDifferentPlaylistBanner": "Viendo una lista de reproducción diferente — {name} se está reproduciendo",
     "jumpToPlayingBtn": "Volver a la lista activa",
@@ -11806,6 +11810,8 @@ const STRINGS = {
     "exportStageCompressing": "Compression…",
     "genericProgressCount": "{done} sur {total}…",
     "exportFailedAlert": "Échec de l'exportation : {error}",
+    "savedOutToast": "Enregistré : {name}",
+    "saveOutFailed": "Impossible d'enregistrer {name} : {error}",
     "exportProgressCombined": "Exportation : {done} sur {total}…",
     "viewingDifferentPlaylistBanner": "Vous consultez une autre playlist — {name} est en cours de lecture",
     "jumpToPlayingBtn": "Retour à la playlist active",
@@ -14182,6 +14188,8 @@ const STRINGS = {
     "exportStageCompressing": "Compactando…",
     "genericProgressCount": "{done} de {total}…",
     "exportFailedAlert": "Falha na exportação: {error}",
+    "savedOutToast": "Salvo: {name}",
+    "saveOutFailed": "Não foi possível salvar {name}: {error}",
     "exportProgressCombined": "Exportando: {done} de {total}…",
     "viewingDifferentPlaylistBanner": "Visualizando uma playlist diferente — {name} está tocando",
     "jumpToPlayingBtn": "Voltar à playlist ativa",
@@ -16558,6 +16566,8 @@ const STRINGS = {
     "exportStageCompressing": "Wird komprimiert…",
     "genericProgressCount": "{done} von {total}…",
     "exportFailedAlert": "Export fehlgeschlagen: {error}",
+    "savedOutToast": "Gespeichert: {name}",
+    "saveOutFailed": "{name} konnte nicht gespeichert werden: {error}",
     "exportProgressCombined": "Wird exportiert: {done} von {total}…",
     "viewingDifferentPlaylistBanner": "Sie betrachten eine andere Playlist — {name} wird gerade abgespielt",
     "jumpToPlayingBtn": "Zur aktiven Playlist zurückkehren",
@@ -18934,6 +18944,8 @@ const STRINGS = {
     "exportStageCompressing": "正在压缩…",
     "genericProgressCount": "{done} / {total}…",
     "exportFailedAlert": "导出失败：{error}",
+    "savedOutToast": "已保存：{name}",
+    "saveOutFailed": "无法保存 {name}：{error}",
     "exportProgressCombined": "正在导出：{done} / {total}…",
     "viewingDifferentPlaylistBanner": "正在查看另一个播放列表 — {name} 正在播放",
     "jumpToPlayingBtn": "返回正在播放的列表",
@@ -21310,6 +21322,8 @@ const STRINGS = {
     "exportStageCompressing": "Đang nén…",
     "genericProgressCount": "{done} / {total}…",
     "exportFailedAlert": "Xuất thất bại: {error}",
+    "savedOutToast": "Đã lưu: {name}",
+    "saveOutFailed": "Không thể lưu {name}: {error}",
     "exportProgressCombined": "Đang xuất: {done} / {total}…",
     "viewingDifferentPlaylistBanner": "Đang xem một danh sách phát khác — {name} đang phát",
     "jumpToPlayingBtn": "Quay lại danh sách phát đang hoạt động",
@@ -23686,6 +23700,8 @@ const STRINGS = {
     "exportStageCompressing": "Συμπίεση…",
     "genericProgressCount": "{done} από {total}…",
     "exportFailedAlert": "Η εξαγωγή απέτυχε: {error}",
+    "savedOutToast": "Αποθηκεύτηκε: {name}",
+    "saveOutFailed": "Δεν ήταν δυνατή η αποθήκευση του {name}: {error}",
     "exportProgressCombined": "Γίνεται εξαγωγή: {done} από {total}…",
     "viewingDifferentPlaylistBanner": "Προβολή διαφορετικής λίστας αναπαραγωγής — αναπαράγεται η {name}",
     "jumpToPlayingBtn": "Επιστροφή στην ενεργή λίστα αναπαραγωγής",
@@ -26062,6 +26078,8 @@ const STRINGS = {
     "exportStageCompressing": "Compressione…",
     "genericProgressCount": "{done} di {total}…",
     "exportFailedAlert": "Esportazione non riuscita: {error}",
+    "savedOutToast": "Salvato: {name}",
+    "saveOutFailed": "Impossibile salvare {name}: {error}",
     "exportProgressCombined": "Esportazione: {done} di {total}…",
     "viewingDifferentPlaylistBanner": "Stai visualizzando un'altra playlist — {name} è in riproduzione",
     "jumpToPlayingBtn": "Torna alla playlist attiva",
@@ -40247,11 +40265,7 @@ async function openEditLibraryTrack(track, ctx){
     if(!blob) return;
     const ext = blob.type==="image/png" ? "png" : "jpg";
     const safeName = (track.name||"artwork").replace(/[\\/:*?"<>|]/g,"_");
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = `${safeName}.${ext}`;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, `${safeName}.${ext}`);
   });
   // An image copied from anywhere outside the app (a file manager, a
   // browser, a screenshot tool) — plain Ctrl+V while this dialog is open,
@@ -45393,12 +45407,45 @@ function renderHelpScreen(){
     setupBtn.addEventListener("click", setupLocally);
   }
 }
+// A file the page made (an export, a backup, a log, a picture), saved: a
+// download, or in the Android app by Android's Save to… screen
+// (saveOutOnAndroid). Answers false only if the person backed out there.
 function downloadBlob(blob, filename){
+  if(desktopSavesOut()) return saveOutOnAndroid(blob, filename);
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(()=> URL.revokeObjectURL(url), 8000);
+  return Promise.resolve(true);
+}
+/* The Android app's web view takes no downloads: an export was made, then
+   nothing, nowhere (kr37's Pixel 6a, 18 Dec 2026). There (2.11.005, the
+   android branch's shell: p37_shell_info's `save_out`) the file is written
+   into the shell's "outbox", a folder of its own emptied at each start, by
+   the file server (desktopPutBytes, in pieces), and p37_save_out opens
+   Android's Save to… screen, which puts it where the person picks
+   (Downloads, a folder, Drive) and removes it from the outbox. */
+function desktopSavesOut(){ try{ return !!(IN_DESKTOP_APP && desktopShell && desktopShell.save_out && desktopBytesHttp()); }catch(err){ return false; } }
+const SAVE_OUT_PIECE = 32 * 1048576; // a test can make it smaller (window.__saveOutPiece)
+async function saveOutOnAndroid(blob, fileName){
+  const path = "out-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  try{
+    const piece = window.__saveOutPiece || SAVE_OUT_PIECE;
+    for(let i = 0; i === 0 || i < blob.size; i += piece){
+      const headers = {"p37-root": "outbox", "p37-path": encodeURIComponent(path)};
+      if(i){ headers["p37-append"] = "1"; headers["p37-at"] = String(i); }
+      await desktopInvoke("fs_write", blob.slice(i, i + piece), {headers});
+    }
+    const r = await window.__TAURI_INTERNALS__.invoke("p37_save_out", {path, name: fileName, mime: blob.type || null});
+    if(!r || !r.saved) return false;
+    showToast(t("savedOutToast", {name: r.name || fileName}));
+    return true;
+  }catch(err){
+    try{ await desktopInvoke("fs_remove", {root: "outbox", path, recursive: false}); }catch(e){}
+    alert(t("saveOutFailed", {name: fileName, error: (err && err.message) || String(err)}));
+    return false;
+  }
 }
 // "Set up locally" — writes a working local copy of the app (and, if
 // there's anything to export, the current library) either directly into a
@@ -46513,12 +46560,7 @@ function showUnplayableFilesWarningNow(filenames){
   });
   document.getElementById("unplayableDownloadList").addEventListener("click", ()=>{
     const text = filenames.join("\n");
-    const blob = new Blob([text], {type:"text/plain"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "37player-unplayable-files.txt";
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadBlob(new Blob([text], {type:"text/plain"}), "37player-unplayable-files.txt");
   });
 }
 
@@ -52106,13 +52148,9 @@ async function exportScope(scope, label, opts){
     sayExportSkipped();
     return done;
   }
-  const url = URL.createObjectURL(zipBlob);
-  const a = document.createElement("a");
-  a.href = url; a.download = opts.fileName || exportFileName("native", scope);
-  a.click();
-  setTimeout(()=> URL.revokeObjectURL(url), 8000);
+  const saved = await downloadBlob(zipBlob, opts.fileName || exportFileName("native", scope));
   sayExportSkipped();
-  return true;
+  return saved !== false;
 }
 // An iPad or iPhone: a downloaded file opens in Safari's preview, and is
 // only kept once the person taps Open in… → Save to Files there (closing
@@ -53294,11 +53332,7 @@ async function doUniversalExport(scope, label, opts){
   closeModal();
   clearActiveOperation(opStop);
 
-  const url = URL.createObjectURL(zipBlob);
-  const a = document.createElement("a");
-  a.href = url; a.download = exportFileName("portable", scope);
-  a.click();
-  setTimeout(()=> URL.revokeObjectURL(url), 8000);
+  await downloadBlob(zipBlob, exportFileName("portable", scope));
   sayExportSkipped();
 }
 // Saves export entries as plain files: one download, or each into the
@@ -53312,9 +53346,7 @@ async function saveUnzipped(entries, opts, cancelled){
     if(!e) return;
     const blob = e.blob ? await realBlob(e.blob) : new Blob([e.data]);
     if((await blobReadableBytes(blob)) !== blob.size){ zipSkippedEarly.push(base(e.name)); return; }
-    const url = URL.createObjectURL(blob), a = document.createElement("a");
-    a.href = url; a.download = base(e.name); a.click();
-    setTimeout(()=> URL.revokeObjectURL(url), 8000);
+    await downloadBlob(blob, base(e.name));
     return;
   }
   const dir = opts.dir, used = new Set();

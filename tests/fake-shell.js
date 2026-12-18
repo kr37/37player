@@ -57,8 +57,22 @@
       if(!['fs_stat', 'fs_read', 'fs_copy', 'fs_append_range'].includes(cmd) || rel !== only) throw new Error('only the opened file can be read through ' + args.root);
     }
     for(const k of ['toRoot', 'to_root']) if(args[k] != null && opened[args[k]] != null) throw new Error('no folder called ' + args[k] + ' on the list');
+    // Android's Save to… (saveout.js; shell's p37_save_out): the file the
+    // page put in the outbox is taken as __fakeSaveOut says ('save', 'cancel'
+    // or 'fail') and kept in __fakeSavedOut ({name, mime, size, bytes}).
+    if(cmd === 'p37_save_out'){
+      if(!window.__fakeSaveOut) throw new Error('unknown command');
+      const box = window.__fakeOutbox || {}, u8 = box[args.path];
+      if(!u8) throw new Error('no file called ' + args.path + ' in the outbox');
+      delete box[args.path];
+      if(window.__fakeSaveOut === 'cancel') return {saved: false};
+      if(window.__fakeSaveOut === 'fail') throw new Error('the place picked can\'t be written to');
+      (window.__fakeSavedOut = window.__fakeSavedOut || []).push({name: args.name, mime: args.mime, size: u8.length, bytes: u8});
+      return {saved: true, name: args.name};
+    }
+    if(cmd === 'fs_remove' && args.root === 'outbox' && window.__fakeSaveOut){ delete (window.__fakeOutbox || {})[args.path]; return null; }
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
       case 'p37_zoom': if(!window.__fakeShellZoom) throw new Error('unknown command'); (window.__fakeZooms = window.__fakeZooms || []).push(args.scale); return null;
@@ -280,6 +294,12 @@
           window.__fakeBytesPuts = (window.__fakeBytesPuts || 0) + 1;
           let body = init.body; if(body instanceof Blob) body = await body.arrayBuffer();
           const u8 = body instanceof Uint8Array ? body : new Uint8Array(body);
+          if(root === 'outbox' && window.__fakeSaveOut){ // the shell's outbox (Android's Save to…), kept here in memory
+            const box = window.__fakeOutbox = window.__fakeOutbox || {}, at = h['p37-append'] ? +h['p37-at'] : 0, old = h['p37-append'] ? (box[path] || new Uint8Array(0)) : new Uint8Array(0);
+            if(at !== old.length) return new Response('the file is ' + old.length + ' bytes, not ' + at, {status: 500});
+            const n = new Uint8Array(old.length + u8.length); n.set(old); n.set(u8, old.length); box[path] = n;
+            return new Response(null, {status: 204});
+          }
           const headers = {'p37-root': encodeURIComponent(root), 'p37-path': encodeURIComponent(path)};
           if(h['p37-append']) headers['p37-append'] = h['p37-append'];
           if(h['p37-at'] != null) headers['p37-at'] = h['p37-at'];

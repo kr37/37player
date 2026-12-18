@@ -116,7 +116,8 @@ A change here can reach these; read the other file's part first.
   `append_range`, `typed_path`, `opened`, `slow_route`, `close_seen`,
   `silence`, `append_at`, `page_progress`, `update_progress`, `mp3_gain`,
   `system` (the Mac's version), `files_http` (Linux's server) and
-  `bytes_http` (the Android app's server, for file bytes). The page
+  `bytes_http` (the Android app's server, for file bytes) and `save_out`
+  (the Android app's Save to… screen). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -237,6 +238,16 @@ A change here can reach these; read the other file's part first.
   (`desktopGetBytes`); a read the server refuses is asked of fs_read, so
   its error is the shell's. Measured on the Pixel: writes about 20 MB a
   second, reads about 300. [2.11.004]
+- **Saving a file the page made, on Android** (2.11.005, the `android`
+  branch's shell): its web view takes no downloads, so an export, a backup,
+  a log's Save as a file or a cover picture was made and dropped (kr37's
+  Pixel 6a). Every such file goes through `downloadBlob`; where the shell
+  says `save_out`, `saveOutOnAndroid` writes it into the shell's "outbox"
+  (a folder of its own, emptied at each start) by the file server, in
+  pieces (`SAVE_OUT_PIECE`), and `p37_save_out` opens Android's Save to…
+  screen, which puts it where the person picks and removes it from the
+  outbox. "Saved: <name>" is said; backing out says nothing, and a backup
+  backed out of doesn't count as made. [2.11.005]
 - **Big files** are `DiskBlob`s over 32 MB (`DISK_BLOB_MIN`), read from the
   shell in pieces of at most 8 MB only when read; writes over 8 MB go in
   8 MB pieces into `.p37part`, renamed on at the end once its size is
