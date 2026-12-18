@@ -66,7 +66,7 @@ when it finishes, and brings the rest up to date.
   track Playing was on whose file is gone can't stop the start; reports
   2026-12-18-064239-4bbdff, -141228-fbaa7a) and 2.11.000 with shell
   2.11.0 (Choose audio files…: Copy or Move by path, no Use in place),
-  18 Dec.
+  and 2.11.001 (Play on that missing track says so), 18 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page

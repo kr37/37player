@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.000">
+<meta name="app-version" content="2.11.001">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -44833,6 +44833,12 @@ function togglePlay(){
       });
       return;
     }
+    // Nothing loaded for it (put back at the start with its file gone,
+    // restoreSession): started as any press of a track is, which says the
+    // recording is missing. Before 2.10.009 play() ran on the empty player,
+    // which "played" at 0:00 with no progress and refused each later press
+    // with an AbortError (report 2026-12-18-150502-d829e3).
+    if(ctx && ctx.item.refId && !audioEl.getAttribute("src")){ playItem(currentItemId); return; }
     // A track that failed to load: read again, from where it was (playerReadAgain).
     if(audioEl.error && ctx && ctx.item.refId && !placeOfTrack(ctx.item.refId)){ playerReadAgain(ctx.item.refId, {play: true, at: audioEl.currentTime || 0, why: "Play pressed"}); return; }
     // (A track used in place: its drive may have gone, or come back.)

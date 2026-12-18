@@ -74,6 +74,11 @@ const removeFile = (p, at)=> p.evaluate(async (at)=>{ let d = await (await navig
   const started = await p.evaluate(()=> (window.__fakePageOk || []).length);
   ok(started >= 1, 'the desktop app is told the page started (p37_page_ok ' + started + ')');
   ok(await p.evaluate(()=> !!document.querySelector('#playingScreen, .playing')), 'Playing is there');
+  // Play pressed: it says the recording is missing, and doesn't pretend to play (2.11.001).
+  await p.evaluate(()=> window.__disk.togglePlay()); await sleep(2500);
+  const st = await p.evaluate(()=> ({modal: [...document.querySelectorAll('.modal')].filter(m=> m.offsetParent !== null).map(m=> m.textContent).join(' | '), paused: document.querySelector('audio') ? [...document.querySelectorAll('audio')].every(a=> a.paused) : true}));
+  ok(/missing|isn't here|not here|can't be found|no audio/i.test(st.modal), 'Play says the recording is missing (' + st.modal.replace(/\s+/g, ' ').slice(0, 120) + ')');
+  ok(st.paused, 'and nothing plays');
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'all ok'); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error(e); process.exit(1); });
