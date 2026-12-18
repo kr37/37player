@@ -273,6 +273,10 @@ Topics: desktop-app, libraries, import-and-files
   - **Stability:** 3 (the dialog waits on a thread of its own and answers once); 6 (nothing held on the main thread or the shared pool); 8.
   - **Tests:** cargo test (`chosen_files_folder`: one file, two in nested folders, three across folders, a path outside the folder, none).
 
+### Shell 2.11.1 · 18 Dec 2026 · The Android app merged in; 37 Player's own icons on the iPad and Android
+- **What:** the `android` branch merged into `desktop` (kr37, 18 Dec 2026: "Yes, I think your plan is good"), with the iPad's icon set from the `ios` branch: everything in the three entries below. For the Mac, Windows and Linux apps nothing changes but the number: what's shared is fenced to Android (`target_os = "android"`) or to both phones and tablets (`mobile`, where it was `target_os = "ios"`), and the file server's writes (`answer_put`) are only where the Android app asks for them.
+- **Tried before the merge:** cargo test on the Mac; the iPad built from it (start, play, Show, an import; the icon and 2.11.1); kr37's Pixel 6a. Android's "Keep app data" at uninstall (`hasFragileUserData`), tried by kr37 with the box ticked: the app's private data (59 MB, the size the question shows: the web view's storage and a cache) and the libraries in Android › media (3.3 GB, which Android doesn't count as app data) were both kept; 2.11.1 installed afterwards opened with the library, its import folder, Playing as it was, and no first-run questions.
+
 ### The android branch · 18 Dec 2026 · An Android test: the app's own player, and files' bytes by the server
 Topics: desktop-app, playback, import-and-files
 
