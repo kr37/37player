@@ -100,6 +100,7 @@ const modalText = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.sh
   await clickText(p, '.modal button', '^OK$'); await sleep(300);
   m = await check({status: 'ready', version: '9.9.004'});
   ok(/9\.9\.004 is available/.test(m), 'a newer page downloaded: offered (' + m.replace(/\n+/g, ' | ').slice(0, 60) + ')');
+  ok(new RegExp('You have version ' + version.replace(/\./g, '\\.') + ' now\\.').test(m), 'and says which version this is now (2.11.002)');
   await p.evaluate(()=> sessionStorage.removeItem('__calls'));
   const nav = p.waitForNavigation({waitUntil: 'networkidle0', timeout: 20000}).catch(()=>{});
   await clickText(p, '.modal button', '^Update to 9\\.9\\.004$'); await nav; await sleep(1500);
