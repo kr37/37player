@@ -55,6 +55,9 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std"
 # WebView2's ProcessFailed (shell 2.7.13): the same version wry uses.
 [target.'cfg(windows)'.dependencies]
 webview2-com = "0.39"
+# Whether a drive has a Recycle Bin (files::has_recycle_bin, shell 2.10.1):
+# the version already in the build (Cargo.lock), with one more feature.
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
 
 # WebKitGTK's web-process-terminated (shell 2.7.14): the same version wry uses.
 [target.'cfg(target_os = "linux")'.dependencies]

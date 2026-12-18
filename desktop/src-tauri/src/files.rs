@@ -513,14 +513,87 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
     if !dry { return Err("no Trash on iOS".into()); }
     #[cfg(not(target_os = "ios"))]
     if !dry {
-        #[allow(unused_mut)]
-        let mut ctx = trash::TrashContext::default();
-        #[cfg(target_os = "macos")]
-        { use trash::macos::{DeleteMethod, TrashContextExtMacos}; ctx.set_delete_method(DeleteMethod::NsFileManager); }
-        ctx.delete(&p).map_err(|e| e.to_string())?;
+        to_trash(&p)?;
         r.forget(id)?;
     }
     Ok(TrashInfo { present: true, bytes, files })
+}
+// The one way anything goes to the Trash (fs_root_trash, fs_trash): the
+// Trash, the Recycle Bin on Windows, the desktop's trash on Linux; on the Mac
+// by NSFileManager (no permission to ask for), which refuses a volume with no
+// Trash; on Linux the crate moves it into the volume's trash or the home
+// one, never deleting. Windows: only a fixed drive has a Recycle Bin, and on
+// any other Windows deletes outright when told not to ask (shell 2.10.1:
+// kr37's USB stick, 17 Dec 2026, with shell 2.10.0: seven files gone, not in
+// the Recycle Bin, though the crate passes FOF_WANTNUKEWARNING), so it's
+// refused there before Windows is asked (`has_recycle_bin`).
+pub fn to_trash(p: &Path) -> Result<(), String> {
+    // iOS has no Trash (the ios branch; shell_info's trash_files says so).
+    #[cfg(target_os = "ios")]
+    { let _ = p; return Err("no Trash on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
+    { to_trash_here(p) }
+}
+#[cfg(not(target_os = "ios"))]
+fn to_trash_here(p: &Path) -> Result<(), String> {
+    #[cfg(windows)]
+    if !has_recycle_bin(p) { return Err("no Recycle Bin on this drive".into()); }
+    #[allow(unused_mut)]
+    let mut ctx = trash::TrashContext::default();
+    #[cfg(target_os = "macos")]
+    { use trash::macos::{DeleteMethod, TrashContextExtMacos}; ctx.set_delete_method(DeleteMethod::NsFileManager); }
+    ctx.delete(p).map_err(|e| e.to_string())
+}
+
+// Windows: is the volume holding p a fixed drive (GetDriveTypeW, from its
+// root as GetVolumePathNameW finds it, a drive letter or a folder a volume is
+// mounted on)? A USB stick or memory card (removable), a network drive
+// (remote), a CD or a RAM disk has no Recycle Bin. A USB hard disk that says
+// it's fixed has one. Not known: no.
+#[cfg(windows)]
+pub fn has_recycle_bin(p: &Path) -> bool {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::{GetDriveTypeW, GetVolumePathNameW};
+    const DRIVE_FIXED: u32 = 3;
+    let wide: Vec<u16> = p.as_os_str().encode_wide().chain(Some(0)).collect();
+    let mut root = vec![0u16; 1024];
+    if unsafe { GetVolumePathNameW(wide.as_ptr(), root.as_mut_ptr(), root.len() as u32) } == 0 { return false; }
+    unsafe { GetDriveTypeW(root.as_ptr()) == DRIVE_FIXED }
+}
+
+// ---- A file or folder of the person's to the Trash (shell 2.10.0; kr37,
+// 17 Dec 2026: "maybe everything should be Move to trash"). What Move into
+// the library takes away from a folder used in place: each original once
+// its copy is in the library, files identical to one the library has, and
+// the folders that leaves empty; to the Trash, never deleted outright, so
+// it can be undone. Only inside a folder used in place ("in-…"). A folder,
+// or the folder itself (path ""), only when it holds nothing but empty
+// folders and the system's leftovers (`only_empty`), so nothing of the
+// person's goes with it; never a link, the home folder or a drive's top.
+// Ok(false): it isn't there. Err: refused, or no Trash where it is (the page
+// leaves it in place and says so). The folder itself gone, it's forgotten.
+pub fn trash_target(base: &Path, rel: &str, home: Option<&Path>) -> Result<Option<PathBuf>, String> {
+    let p = if rel.is_empty() { base.to_path_buf() } else { resolve(base, rel)? };
+    let md = match fs::symlink_metadata(&p) { Ok(m) => m, Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None), Err(e) => return Err(e.to_string()) };
+    if md.file_type().is_symlink() { return Err("a link".into()); }
+    if md.is_dir() {
+        if !only_empty(&p) { return Err("something is still in it".into()); }
+        if p.parent().is_none() || p.parent().and_then(|q| q.parent()).is_none() { return Err("a drive's top".into()); }
+        if let Some(h) = home { if p == h || h.starts_with(&p) { return Err("the home folder".into()); } }
+    }
+    Ok(Some(p))
+}
+#[tauri::command]
+pub async fn fs_trash(app: tauri::AppHandle, root: String, path: String) -> Result<bool, String> {
+    crate::blocking(move || {
+        if !root.starts_with("in-") { return Err("only in a folder used in place".into()); }
+        let r = roots(&app);
+        let home = app.path().home_dir().ok();
+        let Some(p) = trash_target(&r.get(&root)?, &path, home.as_deref())? else { return Ok(false) };
+        to_trash(&p)?;
+        if path.is_empty() { r.forget(&root)?; }
+        Ok(true)
+    }).await
 }
 
 // ---- A library's folder follows its name (kr37, 7 Nov 2026): renamed
@@ -1350,6 +1423,31 @@ mod tests {
         assert!(only_empty(&d.join("A")));
         write(&d, "A/C/left.mp3", b"x").unwrap();
         assert!(!only_empty(&d.join("A")));
+    }
+    #[test]
+    fn what_may_go_to_the_trash() {
+        let d = tmp("trashtarget");
+        write(&d, "Talks/A/01.mp3", b"x").unwrap();
+        write(&d, "Talks/B/.DS_Store", b"x").unwrap(); fs::create_dir_all(d.join("Talks/B/C")).unwrap();
+        write(&d, "Talks/notes.txt", b"x").unwrap();
+        let t = d.join("Talks");
+        // a file: yes; one not there: Ok(None); outside: refused
+        assert_eq!(trash_target(&t, "A/01.mp3", None).unwrap(), Some(t.join("A/01.mp3")));
+        assert_eq!(trash_target(&t, "A/02.mp3", None).unwrap(), None);
+        assert!(trash_target(&t, "../x", None).is_err());
+        // a folder with something of the person's in it: refused; one with only leftovers and empty folders: yes
+        assert!(trash_target(&t, "A", None).is_err());
+        assert_eq!(trash_target(&t, "B", None).unwrap(), Some(t.join("B")));
+        // the folder itself only when it's empty
+        assert!(trash_target(&t, "", None).is_err());
+        fs::remove_dir_all(t.join("A")).unwrap(); fs::remove_file(t.join("notes.txt")).unwrap();
+        assert_eq!(trash_target(&t, "", None).unwrap(), Some(t.clone()));
+        // never the home folder, or one holding it
+        assert!(trash_target(&t, "", Some(&t)).is_err());
+        assert!(trash_target(&t, "B", Some(&t.join("B/C"))).is_err());
+        // never a link
+        #[cfg(unix)]
+        { std::os::unix::fs::symlink(d.join("Talks/B"), t.join("L")).unwrap(); assert!(trash_target(&t, "L", None).is_err()); }
     }
     #[test]
     fn a_folder_follows_its_library_s_name() {
