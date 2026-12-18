@@ -559,12 +559,18 @@ A change here can reach these; read the other file's part first.
 - **iOS (an iPad app, built from `desktop`; tried on kr37's iPad from 16
   Dec 2026; for the App Store, kr37: "Apple's review is the direction"):**
   the same shell. Switched off there under `cfg(target_os = "ios")`: the
-  Trash (`trash_files` false), the dialog and updater plugins, the watch
-  and the start watch. The app can't update itself (Apple's rule: a new
-  shell comes through the App Store); its pages update as a d or m build's
-  do (since shell 2.10.3; the page's iOS parts since 2.10.003). Libraries
-  in the app's Documents, whose saved paths follow the app's folder after a
-  reinstall (`rehome`). Its own player plays Playing's playlist
+  Trash (`trash_files` false), the updater plugin, and the watch. The app
+  can't update itself (Apple's rule: a new shell comes through the App
+  Store); its pages update as a d or m build's do (since shell 2.10.3; the
+  page's iOS parts since 2.10.003), and the start watch counts only time
+  the app is in front. The dialog plugin is on there for
+  its message boxes, so the page's `alert()` shows (shell 2.10.4; WebKit on
+  iOS dropped it silently). Libraries in the app's Documents, whose saved
+  paths follow the app's folder after a reinstall (`rehome`), shown in the
+  Files app as On My iPad › 37 Player; Show opens a library's folder there
+  (shell 2.10.4; kr37 kept it, 17 Dec 2026: "Respect and trust the user and
+  give them what's theirs"). A library's README there says it's backed up
+  with the iPad, not how to move it (`FOLDER_README`, 2.10.005). Its own player plays Playing's playlist
   (`window.__p37NativeAudio`, set by its Swift plugin; playback.md). Back on
   screen, the plugin has WebKit lay the page out and draw it afresh (iOS's
   snapshots had left it squashed). Google's sign-in opens in Apple's

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.004">
+<meta name="app-version" content="2.10.005">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3795,15 +3795,19 @@ const FOLDER_README = "This folder is a 37 Player library: 37 Player keeps every
   + "The recordings are in \"music\", in a folder for each artist, then each album,\r\n"
   + "named after their details (\"music/Artist/Album/01 Title.mp3\"); you can play\r\n"
   + "them or copy them elsewhere. \"originals\" has, the same way, the original files of\r\n"
-  + "tracks 37 Player converted, when you chose to keep them (on this computer only).\r\n"
+  + "tracks 37 Player converted, when you chose to keep them (on this " + (window.__p37NativeAudio ? "iPad" : "computer") + " only).\r\n"
   + "\"playlists\" has each playlist as an .m3u8 file\r\n"
   + "for other players (37 Player keeps them up to date but doesn't read them).\r\n"
   + "37 Player's own record of playlists, artwork and settings is in\r\n"
   + "\"37 Player's own files\".\r\n"
   + "Please don't rename, move, add or remove files here yourself: 37 Player keeps\r\n"
-  + "the names in step with the details you edit in it. To keep it safe, back up this\r\n"
-  + "folder along with the rest of your computer, or export a .37p from 37 Player.\r\n"
-  + "To move it, move the whole folder, then open 37 Player and choose \"Find the folder\".\r\n";
+  + "the names in step with the details you edit in it. "
+  // The iOS app (2.10.005): the folder is in the Files app (shell 2.10.4), where it isn't moved and found again.
+  + (window.__p37NativeAudio
+    ? "It's backed up with the rest of\r\nthis iPad; to keep a copy elsewhere, export a .37p from 37 Player.\r\n"
+    : "To keep it safe, back up this\r\n"
+      + "folder along with the rest of your computer, or export a .37p from 37 Player.\r\n"
+      + "To move it, move the whole folder, then open 37 Player and choose \"Find the folder\".\r\n");
 // Copies this library into a folder the person chooses, then runs it from
 // there (after a reload). The browser's copy stays until the person removes
 // it (offerRemoveBrowserCopy), so nothing is lost if anything goes wrong.
