@@ -404,7 +404,12 @@ fn root_show(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     let p = roots(app).get(id)?;
     if !p.is_dir() { return Err("the folder isn't there".into()); }
     // iOS: in the Files app (the app's Documents are shown there: Info.ios.plist).
-    // Android (the android branch): in the Files app (the plugin's showFolder).
+    // Android (the android branch): in the Files app (the plugin's showFolder),
+    // a library's at "37 Player Libraries", one level up, where the libraries
+    // are side by side (kr37, 18 Dec 2026: "Our actual library structure
+    // takes a little looking and thinking").
+    #[cfg(target_os = "android")]
+    let p = if id.starts_with("lib-") { p.parent().map(Path::to_path_buf).unwrap_or(p) } else { p };
     #[cfg(mobile)]
     return crate::ios_native::run(app, "showFolder", serde_json::json!({"path": p.to_string_lossy()})).map(|_| ());
     #[cfg(target_os = "macos")]

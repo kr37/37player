@@ -114,3 +114,15 @@ pub async fn p37_save_out(app: tauri::AppHandle, path: String, name: String, mim
     #[cfg(not(target_os = "android"))]
     { let _ = (app, path, name, mime); Err("only in the Android app".into()) }
 }
+
+// What the page is busy with (an import, an export, converting, sending), or
+// None when nothing: the Android app keeps going off screen meanwhile, with a
+// notification saying so (the plugin's `busy`, BusyService; the android
+// branch). Only when p37_shell_info says `busy`.
+#[tauri::command]
+pub async fn p37_busy(app: tauri::AppHandle, text: Option<String>) -> Result<(), String> {
+    #[cfg(target_os = "android")]
+    { crate::blocking(move || run(&app, "busy", serde_json::json!({ "text": text })).map(|_| ())).await }
+    #[cfg(not(target_os = "android"))]
+    { let _ = (app, text); Err("only in the Android app".into()) }
+}

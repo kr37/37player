@@ -35,6 +35,13 @@
 package com.player37.nativeaudio
 
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.IBinder
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -135,6 +142,11 @@ class SaveArgs {
   var file: String = ""
   var name: String = ""
   var mime: String? = null
+}
+
+@InvokeArg
+class BusyArgs {
+  var text: String? = null
 }
 
 @InvokeArg
@@ -294,6 +306,35 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.reject("couldn't save it there: " + e.message)
       } finally { File(a.file).delete() }
     }.start()
+  }
+
+  // What 37 Player is busy with (an import, an export, converting, the
+  // shared library's sending), or null when nothing: the page says so as its
+  // operation bar changes. While busy, BusyService runs with a notification
+  // saying what it's doing, so Android treats the app as in use and doesn't
+  // freeze its page off screen (kr37's Pixel, 18 Dec 2026: an import waited
+  // four minutes while he looked at folders in the Files app). The first
+  // time, Android's question whether 37 Player may show notifications; the
+  // service runs either way, its notification shown only if allowed.
+  private var askedNotify = false
+
+  @Command
+  fun busy(invoke: Invoke) {
+    val a = invoke.parseArgs(BusyArgs::class.java)
+    P37.main.post {
+      try {
+        if (a.text != null && Build.VERSION.SDK_INT >= 33 && !askedNotify &&
+            activity.checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+          askedNotify = true
+          activity.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 3701)
+        }
+        BusyService.say(activity, a.text)
+        invoke.resolve()
+      } catch (e: Exception) {
+        android.util.Log.i("p37", "busy: $e")
+        invoke.reject("couldn't say it: " + e.message)
+      }
+    }
   }
 
   // Import → A folder: Android's folder picker, then the folder's path, so
@@ -758,4 +799,73 @@ class GainProcessor : BaseAudioProcessor() {
     inputBuffer.position(inputBuffer.limit())
     out.flip()
   }
+}
+
+// Keeps 37 Player going while it's busy off screen (the plugin's `busy`): a
+// foreground service with a quiet notification, "37 Player" and what it's
+// doing ("Importing 3 of 40…"), which opens the app when touched. Started
+// when the page says it's busy, its words changed as they change, stopped
+// when it says it's done. Android doesn't let an app off screen start one,
+// so work that begins off screen (the shared library's sending) goes
+// without it (logged).
+class BusyService : Service() {
+  companion object {
+    private const val ID = 3702
+    private const val CHANNEL = "p37-busy"
+    @Volatile private var running = false
+    @Volatile var text: String? = null
+    // Told when busy starts or ends (MainActivity: the page kept shown off
+    // screen while busy).
+    @Volatile var onChange: ((Boolean) -> Unit)? = null
+
+    fun say(ctx: Context, what: String?) {
+      val was = text != null
+      text = what
+      if (was != (what != null)) try { onChange?.invoke(what != null) } catch (e: Exception) {}
+      if (what == null) {
+        if (running) ctx.stopService(Intent(ctx, BusyService::class.java))
+        return
+      }
+      if (running) { notifyNow(ctx); return }
+      try { ctx.startForegroundService(Intent(ctx, BusyService::class.java)) }
+      catch (e: Exception) { android.util.Log.i("p37", "busy: not started ($e)") }
+    }
+
+    private fun build(ctx: Context): Notification {
+      val nm = ctx.getSystemService(NotificationManager::class.java)
+      if (nm.getNotificationChannel(CHANNEL) == null)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Importing and other work", NotificationManager.IMPORTANCE_LOW))
+      val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+      val pi = open?.let { PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
+      return Notification.Builder(ctx, CHANNEL)
+        .setSmallIcon(ctx.applicationInfo.icon)
+        .setContentTitle("37 Player")
+        .setContentText(text ?: "")
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setContentIntent(pi)
+        .build()
+    }
+
+    private fun notifyNow(ctx: Context) {
+      try { ctx.getSystemService(NotificationManager::class.java).notify(ID, build(ctx)) } catch (e: Exception) {}
+    }
+  }
+
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    running = true
+    try {
+      if (Build.VERSION.SDK_INT >= 29) startForeground(ID, build(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+      else startForeground(ID, build(this))
+    } catch (e: Exception) { android.util.Log.i("p37", "busy: $e"); running = false; stopSelf() }
+    if (text == null) stopSelf()
+    return START_NOT_STICKY
+  }
+
+  // Android 15 on: a data-sync service's time is up after 6 hours in a day.
+  override fun onTimeout(startId: Int, fgsType: Int) { stopSelf() }
+
+  override fun onDestroy() { running = false; super.onDestroy() }
 }

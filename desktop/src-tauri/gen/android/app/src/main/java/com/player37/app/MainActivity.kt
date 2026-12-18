@@ -56,6 +56,42 @@ class MainActivity : TauriActivity() {
     window.decorView.post { showPage() }
   }
 
+  // Off screen while busy (an import, an export, converting: the plugin's
+  // BusyService, with its notification), the page is kept shown to the web
+  // view. Hidden, Chromium froze it 60 s after it left the screen, notification
+  // or not (kr37's Pixel 6a, 18 Dec 2026: an import waited four minutes
+  // while he looked at folders in the Files app). When the work ends off
+  // screen, the page is hidden again, as it would have been.
+  private var offScreen = false
+
+  override fun onStop() {
+    super.onStop()
+    offScreen = true
+    if (com.player37.nativeaudio.BusyService.text != null) keepShownOffScreen()
+    com.player37.nativeaudio.BusyService.onChange = { busy ->
+      runOnUiThread { if (offScreen) { if (busy) keepShownOffScreen() else hideOffScreen() } }
+    }
+  }
+
+  override fun onStart() {
+    super.onStart()
+    offScreen = false
+  }
+
+  private fun keepShownOffScreen() {
+    val wv = findWebView(window.decorView) ?: made ?: return
+    Log.i("p37", "off screen while busy: the page kept shown")
+    wv.onResume()
+    wv.dispatchWindowVisibilityChanged(View.VISIBLE)
+  }
+
+  private fun hideOffScreen() {
+    val wv = findWebView(window.decorView) ?: made ?: return
+    Log.i("p37", "no longer busy, off screen: the page hidden")
+    wv.dispatchWindowVisibilityChanged(View.GONE)
+    wv.onPause()
+  }
+
   override fun onWindowFocusChanged(hasFocus: Boolean) {
     super.onWindowFocusChanged(hasFocus)
     if (hasFocus) showPage()

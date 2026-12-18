@@ -5,11 +5,19 @@
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <!-- BusyService: an import, export, conversion or the shared library's
+       sending keeps going with 37 Player off screen, with a notification. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Import → A folder (chooseFolder): its recordings read where they are,
        by their paths, to be copied in. -->
   <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
   <application>
+    <service
+      android:name="com.player37.nativeaudio.BusyService"
+      android:exported="false"
+      android:foregroundServiceType="dataSync" />
     <service
       android:name="com.player37.nativeaudio.P37Service"
       android:exported="true"
