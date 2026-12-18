@@ -173,7 +173,11 @@ A change here can reach these; read the other file's part first.
   board calls the offer once `safeToClose` is true
   (`desktopIpcOfferSoon`, then `desktopIpcOfferRestart` in its turn among
   the dialogs; Not now asks again after 10 minutes; a 5 s clock before
-  2.9.055). Never seen in a log; insurance. [2.6-2.7 · 2.7.000]
+  2.9.055). Never seen in a log on a computer; insurance. On Android it's
+  the only route (Tauri never uses its own there: Android's web view can't
+  hand a request's body to the app), so the page only logs it, once, and
+  offers no restart (`desktopIpcOnlyRoute`, by the user agent).
+  [2.6-2.7 · 2.7.000 · 2.11.003]
 
 ### Files: roots, commands and addresses
 

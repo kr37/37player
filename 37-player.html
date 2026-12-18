@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.002">
+<meta name="app-version" content="2.11.003">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4995,7 +4995,10 @@ function desktopInvokeMoving(cmd, args){ return desktopNoteRoute(cmd, window.__T
    nothing would stop (nothing playing, or at a stop; nothing being sent or
    copied) the window offers to restart: a reload, which keeps the playlist's
    place. Playback that still works is never interrupted for it (kr37,
-   23 Nov 2026). */
+   23 Nov 2026). On Android (2.11.003, the android branch's test app) the
+   slower route is the only one: Tauri never uses its own there, because
+   Android's web view can't hand a request's body to the app. So it's logged
+   once and no restart is offered: a restart wouldn't change it. */
 // The app's calls not yet answered, for a save running long (saveWaitingOn).
 const desktopCallsUnderWay = new Set();
 function desktopNoteRoute(cmd, p){
@@ -5016,9 +5019,11 @@ let desktopIpcSwitch = null; // {at, cmd, askedAt}, once noticed
 const DESKTOP_IPC_ASK_AGAIN_MS = 10 * 60 * 1000;
 let desktopIpcAsking = false;
 function desktopIpcCanSave(){ try{ return !!(desktopShell && desktopShell.slow_route); }catch(err){ return false; } }
+function desktopIpcOnlyRoute(){ return /\bAndroid\b/.test(navigator.userAgent || ""); }
 function desktopIpcSwitched(cmd){
   if(desktopIpcSwitch) return;
   desktopIpcSwitch = {at: Date.now(), cmd, askedAt: 0};
+  if(desktopIpcOnlyRoute()){ playLog("the app's messages go by Tauri's slower route, its only one on Android (noticed on " + cmd + ")"); return; }
   let v = "?"; try{ v = (desktopShell && desktopShell.version) || "?"; }catch(err){}
   playLog("the app's messages now go by Tauri's slower route (noticed on " + cmd + ")" + (desktopIpcCanSave() ? ": saves go on, more slowly, until the window restarts" : ": this app (" + v + ") can't save that way, so saves fail until the window restarts"));
   desktopIpcOfferSoon();

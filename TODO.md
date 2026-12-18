@@ -27,9 +27,10 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **In progress:** an Android test of the shell (Tauri 2), on the
-  `android` branch off `desktop` (18 Dec): the page on kr37's Pixel 6a by
-  cable, then the app's own player (Kotlin, ExoPlayer, a foreground
-  service), answering the iOS player's calls. Touches desktop/ (under
+  `android` branch off `desktop` (18 Dec): the page runs on kr37's Pixel
+  6a by cable (2.11.002); its sound stops when the phone locks or the file
+  picker covers it, so next is the app's own player (Kotlin, Media3, a
+  media service), answering the iOS player's calls. Touches desktop/ (under
   `cfg(target_os = "android")`) and maybe the page's native-player calls.
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards; File conversion in boxes; Playback's switch first),
@@ -55,7 +56,9 @@ when it finishes, and brings the rest up to date.
   track Playing was on whose file is gone can't stop the start; reports
   2026-12-18-064239-4bbdff, -141228-fbaa7a) and 2.11.000 with shell
   2.11.0 (Choose audio files…: Copy or Move by path, no Use in place),
-  and 2.11.001 (Play on that missing track says so), 18 Dec.
+  and 2.11.001 (Play on that missing track says so), 18 Dec. And 2.11.003
+  (Android: no offer to restart for Tauri's slower route, its only one
+  there), 18 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
