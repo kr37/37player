@@ -103,16 +103,6 @@ impl Roots {
         self.save()
     }
     pub fn forget(&self, id: &str) -> Result<(), String> { self.map.lock().unwrap().remove(id); self.save() }
-    // Every root inside `old` moved to the same place inside `new` (Android's
-    // libraries moved, android_move_libraries).
-    #[allow(dead_code)]
-    pub fn follow(&self, old: &Path, new: &Path) {
-        let mut changed = false;
-        for v in self.map.lock().unwrap().values_mut() {
-            if let Ok(rest) = v.strip_prefix(old) { *v = if rest.as_os_str().is_empty() { new.to_path_buf() } else { new.join(rest) }; changed = true; }
-        }
-        if changed { let _ = self.save(); }
-    }
     pub fn get(&self, id: &str) -> Result<PathBuf, String> {
         if let Some(p) = self.map.lock().unwrap().get(id) { return Ok(p.clone()); }
         self.temp.lock().unwrap().get(id).cloned().ok_or_else(|| format!("no folder called {:?} on the list", id))
@@ -704,43 +694,9 @@ fn media_home_of(docs: &Path) -> Option<PathBuf> {
     let id = s[at + mark.len()..].split('/').next().filter(|x| !x.is_empty())?;
     Some(PathBuf::from(format!("{}/Android/media/{}", &s[..at], id)))
 }
-// At the start, libraries still in the old place are moved to the new one,
-// whole (a rename, or a copy that's then checked and the old taken away),
-// and every root inside the old place follows. Nothing is moved if the new
-// place has its libraries folder already or the copy fails.
-#[cfg(target_os = "android")]
-pub fn android_move_libraries(app: &tauri::AppHandle) {
-    let (Ok(docs), Some(home)) = (app.path().document_dir(), android_home(app)) else { return };
-    let (old, new) = (docs.join("37 Player Libraries"), home.join("37 Player Libraries"));
-    match move_tree(&old, &new) {
-        Ok(true) => { roots(app).follow(&old, &new); println!("p37: libraries moved from {} to {}", old.display(), new.display()); }
-        Ok(false) => {}
-        Err(e) => println!("p37: libraries not moved from {}: {}", old.display(), e),
-    }
-}
-// Ok(true) if moved, Ok(false) if there was nothing to move (or the new
-// place has its folder already).
-#[allow(dead_code)]
-fn move_tree(old: &Path, new: &Path) -> Result<bool, String> {
-    if !old.is_dir() || new.exists() { return Ok(false); }
-    if let Some(parent) = new.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
-    if fs::rename(old, new).is_ok() { return Ok(true); }
-    fn copy_all(from: &Path, to: &Path) -> std::io::Result<u64> {
-        fs::create_dir_all(to)?;
-        let mut n = 0;
-        for e in fs::read_dir(from)? {
-            let e = e?;
-            let (f, t) = (e.path(), to.join(e.file_name()));
-            if e.file_type()?.is_dir() { n += copy_all(&f, &t)?; }
-            else { let k = fs::copy(&f, &t)?; if k != e.metadata()?.len() { return Err(std::io::Error::other("a file came over short")); } n += k; }
-        }
-        Ok(n)
-    }
-    match copy_all(old, new) {
-        Ok(_) => { let _ = fs::remove_dir_all(old); Ok(true) }
-        Err(e) => { let _ = fs::remove_dir_all(new); Err(e.to_string()) }
-    }
-}
+// Libraries still in the old place are moved to the new one before Tauri
+// starts, by the app's first screen (StartActivity.kt): Android won't rename
+// between the two, so they're copied, with their progress shown.
 
 // iOS (shell 2.10.5): a README at the top of the app's folder in the Files
 // app (On My iPad › 37 Player, the app's Documents), where it's seen first;
@@ -1830,22 +1786,9 @@ mod tests {
         assert_eq!(again.get("lib1").unwrap(), d.join("one"));
         again.forget("lib1").unwrap();
         assert!(Roots::load(d.join("roots.json")).get("lib1").is_err());
-        // Android's libraries: the media folder beside the data folder, and roots following a move.
+        // Android's libraries: the media folder beside the data folder.
         assert_eq!(media_home_of(Path::new("/storage/emulated/0/Android/data/com.player37.app/files/Documents")), Some(PathBuf::from("/storage/emulated/0/Android/media/com.player37.app")));
         assert_eq!(media_home_of(Path::new("/data/user/0/x/files")), None);
-        let (old, new) = (d.join("old/37 Player Libraries"), d.join("new/37 Player Libraries"));
-        fs::create_dir_all(old.join("Kadampa/music/A")).unwrap();
-        fs::write(old.join("Kadampa/music/A/t.mp3"), b"abc").unwrap();
-        let r = Roots::load(d.join("roots2.json"));
-        r.set("lib-k", old.join("Kadampa")).unwrap();
-        r.set("in-k-1", d.join("elsewhere")).unwrap();
-        assert_eq!(move_tree(&old, &new), Ok(true));
-        r.follow(&old, &new);
-        assert_eq!(fs::read(new.join("Kadampa/music/A/t.mp3")).unwrap(), b"abc");
-        assert!(!old.exists());
-        assert_eq!(Roots::load(d.join("roots2.json")).get("lib-k").unwrap(), new.join("Kadampa"), "the list follows, and is saved");
-        assert_eq!(r.get("in-k-1").unwrap(), d.join("elsewhere"), "a root outside stays");
-        assert_eq!(move_tree(&old, &new), Ok(false), "nothing left to move");
         // Android's outbox: found like a root, never listed or saved.
         let r = Roots::load(d.join("roots.json"));
         r.set_temp("outbox", d.join("out"));
