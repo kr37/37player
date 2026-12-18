@@ -233,23 +233,30 @@ does off screen has to be tried on the phone, with the playback log.
   pieces decoded at their edges differ by up to ~1.3% (m4apieces, 2%
   allowed outside Chrome); WebKit won't tell the adapter a Blob upload's
   size (e2e's "files still on their way" isn't measured there).
-- **Where they stand** (pull requests #46 and #48, 28–30 Nov 2026): the
-  long-standing failures, last listed one by one on 16 Nov (2.5.027; hist,
-  table, levelwatch and hookin have since been the tests' and are fixed):
-  in WebKit, undo and undofiles (WebKit can't read a Blob kept from a
-  deleted record; deleted recordings have been put aside since 2.8.004,
-  which may have ended it), some playback tests that pass in one run and
-  fail in the next, and newer tests whose timing GitHub's machine doesn't
-  give (playablehere, endwatch, silenceshell, lockguard's 10 s step). In
-  Firefox, Drive's sign-in round trip (drive), plays its autoplay rule
-  blocks, playaddr in the stand-in shell, and netlimits, a real
-  difference: a body that stops ends as an `AbortError` there, not with
-  "given up" (it's still tried again). stopimport is flaky in both (it presses Stop at a moment
-  set by timing); noloop fails now and then in WebKit with real playback
-  (the same track again after a 2 s silence, off screen, won't load from
-  the address that just played it). kr37 merges once the engine tests
-  have run, reading past these.
-  [2.6-2.7 · 28 Nov, "Released"; 2.8 · 30 Nov, "Released"; 2.5 · 2.5.055]
+- **Where they stand** (18 Dec 2026, on PR #74, sorted one by one; the
+  run of 28–30 Nov is in [2.6-2.7 · 28 Nov, "Released"]). About 30 failed
+  in each engine. Fixed: the adapter (requests only watched, Back, media
+  emulation, a chooser's cancel) and tests out of date in every browser
+  (board, putbackgone, choosefiles); endwatch, keepplace and printapp now
+  allow the engine's way. Marked Chrome only: see above. Left, in TODO.md:
+  - **Real, in the page:** readagain (WebKit, Firefox: a recording that
+    fails twice leaves the player not paused, with its error); undofiles and
+    absentrace (WebKit: a Blob read from a record since replaced or deleted
+    is "not found", so an Undo that puts back a kept file fails in Safari);
+    netlimits (Firefox: a body that stops ends as an `AbortError`, not with
+    "given up"; it's still tried again); pausesync (WebKit: the lock
+    screen still says playing after a pause; to confirm on an iPad).
+  - **The engine's, the test to allow it:** stopimport (presses Stop at a
+    moment set by timing), silenceshell and hiddenwave (a starved or
+    headless page's clocks), scanevents (WebKit's GStreamer refuses the
+    preview's MP3 address), conv3 (WebKit: an export's kept original, to
+    look at); in Firefox only: importlog, pickerhold, missreplace and
+    bkcheck (Playwright's file chooser there), drive (the sign-in round
+    trip), noloop (localStorage stood in for), playaddr (the stand-in
+    shell's reads), presslog (Firefox stamps a held event when it's
+    handled), nativerate (a stage too quick to see).
+  noloop fails now and then in WebKit with real playback; twolog in WebKit
+  (TODO.md). kr37 merges once the engine tests have run, reading past these.
 
 ### Full runs
 

@@ -250,10 +250,16 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
-- Firefox: netlimits' "a body that stops" ends as an `AbortError`, not
-  with 37 Player's "given up" wording (it's still tried again). Seen in
-  the engine tests on #46, "to look at". [2.6-2.7 · 28 Nov, "Released";
-  docs/notes/testing.md]
+- **Found by the engine tests, real** (18 Dec, the test cleanup; each
+  passes in Chrome): a recording that fails twice leaves the player not
+  paused, with its error, in WebKit and Firefox (readagain; likely what
+  report 2026-12-18-150502-d829e3 saw); in WebKit an Undo that puts back a
+  kept file fails, a Blob read from a record since replaced or deleted
+  being "not found" (undofiles, absentrace: Safari); the lock screen still
+  says playing after a pause in WebKit (pausesync; to confirm on an iPad);
+  Firefox's netlimits wording (an `AbortError`, not "given up"; still tried
+  again). Plus the tests that should allow their engine's way.
+  [docs/notes/testing.md, "Where they stand"]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
