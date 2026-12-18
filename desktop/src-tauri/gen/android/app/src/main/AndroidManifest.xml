@@ -21,14 +21,6 @@
             android:label="@string/main_activity_title"
             android:name=".MainActivity"
             android:exported="true">
-        </activity>
-        <!-- The first screen: straight on to MainActivity, or once, moving the
-             libraries into Android › media (StartActivity.kt). -->
-        <activity
-            android:name=".StartActivity"
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
-            android:label="@string/main_activity_title"
-            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

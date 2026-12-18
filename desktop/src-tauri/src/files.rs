@@ -694,9 +694,10 @@ fn media_home_of(docs: &Path) -> Option<PathBuf> {
     let id = s[at + mark.len()..].split('/').next().filter(|x| !x.is_empty())?;
     Some(PathBuf::from(format!("{}/Android/media/{}", &s[..at], id)))
 }
-// Libraries still in the old place are moved to the new one before Tauri
-// starts, by the app's first screen (StartActivity.kt): Android won't rename
-// between the two, so they're copied, with their progress shown.
+// The one phone with libraries in the old place (kr37's Pixel, the only one
+// the test app had been on) had them moved by a first screen that copied
+// them before Tauri started (Android won't rename between the two); it was
+// taken out after (the android branch's history).
 
 // iOS (shell 2.10.5): a README at the top of the app's folder in the Files
 // app (On My iPad › 37 Player, the app's Documents), where it's seen first;

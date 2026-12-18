@@ -131,6 +131,13 @@ class UrlArgs {
 }
 
 @InvokeArg
+class SaveArgs {
+  var file: String = ""
+  var name: String = ""
+  var mime: String? = null
+}
+
+@InvokeArg
 class PathArgs {
   var path: String = ""
 }
@@ -139,13 +146,6 @@ class PathArgs {
   Permission(strings = ["android.permission.READ_MEDIA_AUDIO"], alias = "audio"),
   Permission(strings = ["android.permission.READ_EXTERNAL_STORAGE"], alias = "storage"),
 ])
-@InvokeArg
-class SaveArgs {
-  var file: String = ""
-  var name: String = ""
-  var mime: String? = null
-}
-
 class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   private var signinWaiting: Invoke? = null
 
@@ -307,13 +307,21 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun chooseFolder(invoke: Invoke) {
     P37.main.post {
-      if (getPermissionState(readAlias()) == PermissionState.GRANTED) pickTree(invoke)
-      else requestPermissionForAlias(readAlias(), invoke, "readAnswered")
+      try {
+        val st = getPermissionState(readAlias())
+        android.util.Log.i("p37", "chooseFolder: ${readAlias()} is $st")
+        if (st == PermissionState.GRANTED) pickTree(invoke)
+        else requestPermissionForAlias(readAlias(), invoke, "readAnswered")
+      } catch (e: Throwable) {
+        android.util.Log.i("p37", "chooseFolder failed: $e")
+        invoke.reject("couldn't open the folder picker: " + e.message)
+      }
     }
   }
 
   @PermissionCallback
   fun readAnswered(invoke: Invoke) {
+    android.util.Log.i("p37", "chooseFolder: answered, ${readAlias()} is ${getPermissionState(readAlias())}")
     if (getPermissionState(readAlias()) == PermissionState.GRANTED) pickTree(invoke)
     else invoke.reject("37 Player needs to be allowed Music and audio to read a folder. You can allow it in Settings › Apps › 37 Player › Permissions.")
   }
@@ -364,12 +372,17 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
       }
       if (docId == null) { invoke.reject("that folder isn't on the phone's storage"); return@post }
       val uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", docId)
+      // (No FLAG_GRANT_READ_URI_PERMISSION: the app has no access to that
+      // address to pass on, and asking for it made Android refuse to open it.)
       val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, DocumentsContract.Document.MIME_TYPE_DIR)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      for (pkg in listOf(null, "com.google.android.documentsui", "com.android.documentsui")) {
+      var why = ""
+      // Android's own Files app first (no question which app, when another
+      // file manager also offers, as Solid Explorer did on kr37's Pixel); any app after.
+      for (pkg in listOf("com.google.android.documentsui", "com.android.documentsui", null)) {
         try { activity.startActivity(Intent(view).apply { if (pkg != null) setPackage(pkg) }); invoke.resolve(); return@post }
-        catch (e: Exception) {}
+        catch (e: Exception) { if (why.isEmpty()) why = e.toString() }
       }
+      android.util.Log.i("p37", "showFolder: $why")
       invoke.reject("no app here can show a folder")
     }
   }
