@@ -43294,6 +43294,7 @@ function snapshotPlaybackPosition(){
 // further to capture until something else happens (which itself would go
 // through snapshotPlaybackPosition() directly, not this gate).
 function snapshotIfProgressing(){
+  if(document.hidden && iosNativeOn()){ iosNativeSnapshot(); return; } // the iOS app, off screen: the app's player says where it is
   if(!currentItemId) return;
   const ctx = findItemContext(currentItemId);
   if(!ctx) return;
@@ -61212,25 +61213,34 @@ async function iosNativeFollow(n){
   root.session = root.session || {};
   root.session.positionSeconds = n.position || 0; saveSessionOnly();
 }
+// The iOS app off screen, at the 5 s save (snapshotIfProgressing): the page
+// doesn't follow the app's player there (iosNativeSync waits for the
+// screen), so its own clock counted on through the lock screen's skips and
+// pauses, and the place saved for a restart was that clock's, on the item
+// the page had, though the player had moved on (kr37's long session, report
+// 2026-12-17-151716-46f441: 115:00 shown on return). Now the player is
+// asked: the page's clock is put right when they're on the same track, and
+// the player's item and place are what's saved, while it plays or when they
+// changed (a pause on the lock screen). Its log lines are taken on screen.
+async function iosNativeSnapshot(){
+  if(iosNative.busy || iosNative.pending) return;
+  iosNative.busy = true;
+  try{
+    const n = await iosNativeCmd("state", iosNative.logTo).catch(()=> null);
+    if(!n || iosNative.pending || !document.hidden) return;
+    iosNative.state = Object.assign({}, n, {log: []});
+    if(!n.has || n.atEnd || !n.id) return;
+    if(n.kind === "track" && n.id === String(currentItemId)) audioEl._p37nativeFrom(n);
+    const pos = Math.round((n.position || 0) * 10) / 10, key = n.id + "@" + Math.round(pos);
+    if(!n.playing && key === iosNative.savedKey) return; // nothing new to save
+    iosNative.savedKey = key;
+    root.session = root.session || {};
+    root.session.currentItemId = n.id; root.session.positionSeconds = pos;
+    saveSessionOnly();
+  } finally { iosNative.busy = false; }
+}
 async function iosNativeSync(){
-  if(!iosNativeOn() || iosNative.busy || iosNative.pending) return;
-  // Off screen, only the clock, every 10 s: the place the page shows and
-  // logs ("still playing at …") follows the app's player through the lock
-  // screen's skips and pauses; it had counted on by itself (kr37's long
-  // session, report 2026-12-17-151716-46f441: 115:00 shown on return).
-  // Following to another item waits for the screen, as before.
-  if(document.hidden){
-    if(performance.now() - (iosNative.hiddenAt || 0) < 10000) return;
-    iosNative.hiddenAt = performance.now();
-    iosNative.busy = true;
-    try{
-      const n = await iosNativeCmd("state", iosNative.logTo).catch(()=> null);
-      if(!n || iosNative.pending || !document.hidden) return;
-      iosNative.state = Object.assign({}, n, {log: []}); // (its lines are taken on screen, from logTo)
-      if(n.has && !n.atEnd && n.kind === "track" && n.id === String(currentItemId)) audioEl._p37nativeFrom(n);
-    } finally { iosNative.busy = false; }
-    return;
-  }
+  if(!iosNativeOn() || document.hidden || iosNative.busy || iosNative.pending) return; // (off screen: iosNativeSnapshot, every 5 s)
   iosNative.busy = true;
   try{
     let n;

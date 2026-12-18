@@ -124,12 +124,19 @@ const st = p=> p.evaluate(()=> window.__st());
   await p.evaluate(()=> window.__nat.resume());
   ok(await waitFor(p, ()=> window.__st().cur === 'c' && !window.__st().paused, 3000), 'the lock screen\'s Play at the stop: the page follows to the next track, playing');
   await p.evaluate(()=>{ window.__nat.trackLen = 60; }); // (time for what follows)
-  // Off screen, the page's clock follows the app's player, every 10 s (report 2026-12-17-151716-46f441).
+  // Off screen, the 5 s save asks the app's player (report 2026-12-17-151716-46f441): the page's
+  // clock follows it, and its item and place are what's saved for a restart.
   await hide(p, true); await sleep(500);
   await p.evaluate(()=>{ window.__nat.pos = 30; }); // the lock screen's forward, three times
-  await sleep(11500);
-  const hc = await p.evaluate(()=> ({t: document.getElementById('audioEl').currentTime, n: window.__nat.pos}));
+  await sleep(6000);
+  const hc = await p.evaluate(()=>{ const s = window.__dbg.getRoot().session || {}; return {t: document.getElementById('audioEl').currentTime, n: window.__nat.pos, item: s.currentItemId, saved: s.positionSeconds}; });
   ok(Math.abs(hc.t - hc.n) < 1.5, 'off screen, the page\'s clock follows the app\'s player after a skip on the lock screen (page ' + hc.t.toFixed(1) + ', player ' + hc.n.toFixed(1) + ')');
+  ok(hc.item === 'c' && Math.abs(hc.saved - hc.n) < 6, 'and the place saved for a restart is the player\'s (' + hc.item + ' at ' + hc.saved + ', player ' + hc.n.toFixed(1) + ')');
+  const moved = await p.evaluate(()=>{ const N = window.__nat; const i = N.items.findIndex(x=> x.id !== 'c' && x.kind === 'track'); N.go(i, 0, true); return N.items[N.index].id; });
+  await sleep(6000);
+  const hs = await p.evaluate(()=>{ const s = window.__dbg.getRoot().session || {}; return {item: s.currentItemId, saved: s.positionSeconds, page: String(window.__st().cur)}; });
+  ok(hs.item === moved && hs.page === 'c', 'the player moved on off screen: its item is saved, though the page waits for the screen to follow (' + JSON.stringify(hs) + ', player on ' + moved + ')');
+  await p.evaluate(()=>{ const N = window.__nat; N.go(N.items.findIndex(x=> x.id === 'c'), 31, true); }); // (back on c for what follows)
   await hide(p, false); await sleep(800);
 
   // The page's own buttons press the app's player's.
