@@ -34,7 +34,9 @@ A change here can reach these; read the other file's part first.
   iPad (`handOverFileOnIos`).
 - **Sync** (sync.md): received files typed by their content
   (`typedAudioBlob`); files received in pieces, and a file that closed the
-  page not received again (`sharedDownloadCrashed`).
+  page not received again (`sharedDownloadCrashed`); sending's check of a
+  recording's first bytes read as a stream in Chromium (`recordingBytes`,
+  below).
 - **Google Drive** (google-drive.md): WebKit before Safari 16.4 has no
   DecompressionStream, so a Drive library's state is unpacked by the
   page's own code (`driveGunzip`, `inflateRawBytes`).
@@ -143,9 +145,14 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   first bytes of the whole original: re-tagged files (1.4.016) and the
   tracks of an imported .zip (1.4.173). So on WebKit `IdbLibraryStore.put`
   first copies a recording or artwork into bytes of its own
-  (`webkitOwnBytes`, in 32 MB pieces): everything up to 256 MB, and
-  anything known to be a .zip's slice (`webkitSlices`) up to 1.5 GB; a
-  bigger File is one that was picked, which WebKit stores fine.
+  (`webkitOwnBytes`): everything up to 256 MB, and anything else up to
+  1.5 GB that isn't a picked File (a received file put together from
+  pieces, a .zip's slice, `webkitSlices`); a bigger File is one that was
+  picked, which WebKit stores fine. The copy is read as a stream through
+  one 32 MB buffer, each full buffer made a Blob of its own, so the page
+  holds 32 MB whatever the size (2.9.049: until then every 32 MB read was
+  kept to the end, and an iPad was closed putting together a 637 MB WAV it
+  had received, reports 2026-12-11-183407-1cb23e, -183556-d8694b).
   `putRewrittenAudio` reads a re-tagged file into one piece, stores it,
   reads it back and puts the old file back if it's wrong. Damage from
   before is found by its pattern (`looksDoubled`: a second RIFF header at
@@ -208,14 +215,22 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 
 ### The iPad and the iPhone
 
-- **Touch:** no hover, so a row's icons show once it's selected. Touch
+- **Touch:** no hover, so a row's ⋯ shows once it's selected (its hover
+  rule is under `(hover:hover)`: Safari would otherwise take a first tap as
+  a hover, 2.9.064). Touch
   browsers don't drag rows themselves: a long press picks one up and the
   usual drag handlers are fed what a mouse would send (`setupTouchTreeDrag`
   for folders and playlists in Edit Playlists' first column and on Playing,
-  `setupTouchEditing` for tracks and items). Native `draggable` is off on a coarse pointer. Column
+  `setupTouchEditing` for tracks and items: Edit Playlists' B and D, the
+  Library's Tracks in Browse and its Table, where only selecting applies;
+  the Table draws only the rows near the view, so its range comes from
+  `libTableIds` and the finger's events are listened for on the element
+  first touched, which a scroll can take out of the page, 2.9.074). Native `draggable` is off on a coarse pointer. Column
   widths have a wider grip.
-- **The page can't set a player's volume** (`VOLUME_CONTROLLABLE` false),
-  so an MP3 is turned down in a copy. [playback.md]
+- **The page can't set a player's volume** (`VOLUME_CONTROLLABLE` false,
+  from `APPLE_TOUCH`: a desktop-mode iPad says "Macintosh" and reads a set
+  volume back as set, while ignoring it), so an MP3 is turned down in a
+  copy and nothing else is turned down. [playback.md; 2.9 · 2.9.057]
 - **Playing off screen** needs the silent loop, made ready by a tap.
   [playback.md]
 - **A download goes to a preview page,** not Downloads, in a Home Screen
@@ -237,6 +252,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   per device.
 - **Not there:** folder access; Open with and Share to 37 Player; any web
   page's use of Bluetooth.
+- **The screen's left edge is the phone's:** a swipe from it is Safari's
+  back (not in a Home Screen app), and Android's back with gesture
+  navigation, which no page can claim. So Playing's drawer is pulled from
+  its tab, never by an edge swipe (screens.md; 2.9.062).
 
 ### Chromium: Chrome, Edge, Brave, WebView2, Android
 
@@ -248,6 +267,23 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 - **Copy a file input's files before clearing its value:** Chromium 141
   empties the input's FileList in place when its value is cleared
   (`Array.from()` first).
+- **A slice of a blob read from IndexedDB can end the page** ("Bad blob
+  references in BlobRegistry::Register", Chrome 158, Dec 2026), now and
+  then, when many stored recordings are sliced while other reads of them
+  come and go: a join sending 2,400 small recordings did it about 1 try in
+  5. Chrome's own fault: a page with no 37 Player code does it
+  (`tests/timing/idbslice.js`). So in Chromium with a library in browser
+  storage (`storedSlicesEndPage`), the first bytes of a recording, up to
+  4 MB in (`STREAMED_HEAD_MAX`), are read as a stream from the start and
+  never sliced (`recordingBytes`): `sniffAudioFormat`, `looksLikeZipStart`,
+  `audioLooksWrong` (sending), `looksDoubled` (Check library) and the
+  header reader (`readNativeAudioParams`). Reads further in (tags at the
+  end, an M4A's index, splitting, the scans) and sending in pieces still
+  slice: they go one recording at a time, and pieces held up at 200
+  slices a second. The loudness and waveform scans stay slices too (kr37,
+  10 Dec: "reasonable enough to leave alone"): a few slices of 1–4 MB a
+  second, each followed by decoding, against the join's hundreds of tiny
+  ones; the probe hasn't run them. [2.9 · 2.9.044]
 - **Installing:** Chrome and Edge offer it (`beforeinstallprompt`,
   `promptInstall`), and move the open tab into the app's window without
   reloading it, so the top bar follows the display mode
@@ -264,6 +300,12 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   sign of earlier use only in WebKit (1.4.181). [1.x · 1.4.060]
 - **Pickers:** Brave's hid a .gif under `image/*`, so the artwork pickers
   name the extensions too. [1.x · 1.4.166, "Artwork pickers"]
+- **A sideways two-finger swipe is Back** on a Mac's trackpad (and a
+  touch swipe in WebView2) once nothing under the pointer scrolls that
+  way, and Back leaves 37 Player in a tab. `overscroll-behavior-x: none`
+  on `html` and `body` stops it in Chromium and Firefox; Safari ignores
+  it, and the Mac app's WebKit view has no swipe. kr62's "crashes" in
+  Chrome, 8 Dec 2026, each landing on Chrome's home page. [2.9 · 2.9.016]
 - **WebView2** played everything like Chrome in the Windows spike:
   minimised, covered, asleep, media keys, a 1.2 GB WAV. [1.x · 4 Nov,
   "v2.0: Tauri 2 for storage"]
@@ -481,6 +523,8 @@ Run the ones for what you changed (tests/README.md).
 - Older WebKit: drive, in its run without DecompressionStream. The Blob
   fill-in, `dvh` under `@supports` and the Web Audio refusal before Safari
   15 have no test: they were tried on the Mac mini.
+- The swipe that goes Back (the style only; no trackpad headless):
+  swipeback.
 - Firefox's reload: switchsend. The Splitter seeking: splreplay. A passing
   error: stuckpause. An unexpected end: endwatch.
 - **In WebKit and Firefox:** the engines workflow runs these same tests

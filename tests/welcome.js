@@ -82,7 +82,10 @@ const libCount = p=> p.evaluate(()=> window.__dbg.getRoot().library.length);
   const big = await anim('btnStartPlaylist');
   ok(big === 'firstGlow' || big === 'hidden', 'the big ▶ Play glows too, while ▶ does (' + big + ')');
   await p.evaluate(()=>{ window.__dbg.setMode('library'); }); await sleep(300);
-  ok(await anim('tabLibrary') !== 'firstGlow' && await anim('btnImportExport') === 'firstGlow', 'in Library: the tab stops, Import / Export glows');
+  ok(await anim('tabLibrary') !== 'firstGlow' && await anim('railToggle') === 'firstGlow', 'in Library: the tab stops, ☰ glows (Import / Export is in its menu, 2.9.063)');
+  await p.click('#railToggle'); await sleep(250);
+  ok(await p.evaluate(()=> getComputedStyle(document.querySelector('#mainMenu .mm-item[data-act="import"]')).animationName) === 'firstGlow', 'and in the menu, Import / Export glows');
+  await p.keyboard.press('Escape'); await sleep(200);
   // 2.8.012: the glow ends 24 hours after the first run, pressed or not.
   const since = await p.evaluate(()=> backupInfoForTest().glowSince || 0);
   ok(since > Date.now() - 10 * 60000 && since <= Date.now(), 'the first run records when the glow started');
@@ -92,7 +95,7 @@ const libCount = p=> p.evaluate(()=> window.__dbg.getRoot().library.length);
   await p.evaluate(async()=>{ backupInfoForTest().glowSince = Date.now() - 25 * 3600000; await saveBackupInfoForTest(); });
   await p.reload({waitUntil: 'networkidle0'}); await sleep(800);
   ok(!(await p.evaluate(()=> document.body.dataset.glow)) && (await p.evaluate(()=> backupInfoForTest().glow)).length === 0, 'after 24 hours: no glow, and none again: ' + await p.evaluate(()=> JSON.stringify(backupInfoForTest().glow)));
-  ok(await anim('btnImportExport') !== 'firstGlow', 'Import / Export no longer glows');
+  ok(await anim('railToggle') !== 'firstGlow', '☰ (Import / Export) no longer glows');
   // A glow from before 2.8.012 (no start recorded): its 24 hours start now.
   await p.evaluate(async()=>{ const b = backupInfoForTest(); b.glow = ['display']; delete b.glowSince; await saveBackupInfoForTest(); });
   await p.reload({waitUntil: 'networkidle0'}); await sleep(800);

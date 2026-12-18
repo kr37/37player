@@ -9,10 +9,10 @@ On 'Edit Playlists' and 'Library', the ↶ button beside Settings takes back you
 - **What counts as a change:** anything you do to tracks, playlists and folders: renaming, editing a track's details, moving, reordering, adding or removing items, silences and stops, deleting, splitting, importing, a new picture for a track, and **Replace file**. Changes made within a second or so of each other count as one.
 - **Hold the pointer over ↶** to see what it will undo, for example "Undo: changed “Morning”". After undoing, a short message at the bottom says what was undone.
 - **Hold ↶ down, or right-click it,** to open History.
-- **Up to 30 steps** are kept, for each library, and they're still there after closing and reopening 37 Player.
+- **Every change of the last 36 hours** is kept, for each library, however many there are, and they're still there after closing and reopening 37 Player.
 - **An older change asks first.** When the next thing to undo was done more than 2 hours ago, 37 Player says so and asks: **Undo it**, **Cancel**, or **View detailed history**, which opens History so you can see what you'd be taking back. Once you've said Undo it, the undos that follow don't ask again, until you change something or reopen 37 Player.
 - **Deleting tracks that playlists use:** after **Delete**, 37 Player asks one more thing, before anything is deleted: whether to delete the playlists and folders this leaves empty (selected to begin with), and the playlists that used the tracks but still have others (not selected). Both are listed. Playlists and folders that were empty before are left alone. One Undo brings back the tracks and the playlists together.
-- **A deleted track comes back** in the playlists it was in, with its sound. Its audio is kept on this device for a day after it's deleted, so Undo can bring it back; the same goes for a picture or a recording you replaced. In a shared library, a deleted track whose audio is no longer here comes back from the shared library instead.
+- **A deleted track comes back** in the playlists it was in, with its sound. Its audio is kept on this device for 36 hours after it's deleted, so Undo can bring it back; the same goes for a picture or a recording you replaced. In a shared library, a deleted track whose audio is no longer here comes back from the shared library instead.
 - **In a shared library, Undo takes back only your own change.** If another device has changed the same thing since (renamed the same playlist again, say), that is left as it is, and the message says so. Undoing is itself a change like any other, so the other devices get it at their next sync.
 - **Not undone:** changes that arrive from other devices (use History for those), work 37 Player does by itself (waveforms, evening out loudness), and converting a file to another format.
 
@@ -69,7 +69,7 @@ The buttons are in the box:
 - **Bring this back:** for something deleted. A playlist comes back with its folder and any tracks it needs; a track comes back with its recording, which is downloaded again (its size is shown).
 - **Replace the current track with this:** the track as it was then: its name and details, and its recording or picture too where those differ.
 
-Each one is saved as a new version of the shared library, and the other devices get it at their next sync. If someone saves while you're choosing, it says so and asks you to look again. A device set to Receive updates only can look, but has no buttons.
+Each one is saved as a new version of the shared library, and the other devices get it at their next sync. History stays open where you were, with the same playlist or track chosen, so you can go on to the next one. If someone saves while you're choosing, it says so and asks you to look again. A device set to Receive updates only can look, but has no buttons.
 
 **Build list from history (slow)** appears when some versions were saved before 37 Player noted what each one changed. It goes through them once, on this device, so they're listed too.
 

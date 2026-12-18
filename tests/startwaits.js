@@ -84,14 +84,14 @@ const modalText = p=> p.evaluate(()=> document.getElementById('modalBackdrop')?.
   });
   ok(q && q.pending, 'the iPad has a playlist whose recordings are still on their way, one of them queued (' + JSON.stringify(q) + ')');
   // Its next start: the screen is drawn without the download.
-  const logOf = ()=> B.evaluate(()=> JSON.parse(localStorage.getItem('37player.playLog') || '[]')).catch(()=> []);
+  const logOf = ()=> B.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).catch(()=> []); // "started:" is in the background log (2.9.052)
   const startsBefore = (await logOf()).filter(l=> /started: the page ran/.test(l)).length;
   netB.downloads = 0; netB.help = 0; netB.mode = 'hold'; // from now on, never answered until let go
   const t0 = Date.now();
   await B.reload({waitUntil: 'domcontentloaded'});
   let started = false, took = 0;
   for(let k = 0; k < 150 && !started; k++){ await sleep(100); started = (await logOf()).filter(l=> /started: the page ran/.test(l)).length > startsBefore; if(started) took = Date.now() - t0; }
-  const after = await B.evaluate(()=> ({cur: window.__dbg.getRoot().session.currentItemId, log: JSON.parse(localStorage.getItem('37player.playLog') || '[]').slice(-20).filter(l=> /put back/.test(l))}));
+  const after = await B.evaluate(()=> ({cur: window.__dbg.getRoot().session.currentItemId, log: JSON.parse(localStorage.getItem('37player.playLog') || '[]').map(e=> e.l || e).slice(-20).filter(l=> /put back/.test(l))}));
   ok(started && took < 15000, 'the start draws its screen with downloads never answering (' + took + ' ms; ' + netB.downloads + ' asked for meanwhile)');
   ok(after.cur === q.item, 'the same item is still the one queued');
   ok(after.log.some(l=> /still on its way, so Play fetches it/.test(l)), 'the playback log says so: ' + after.log.slice(-1));

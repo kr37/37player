@@ -42,7 +42,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     ok(/Thank you/.test(await p.evaluate(()=> document.querySelector('.modal')?.innerText || '')), 'sent: "Thank you"');
     ok(sentIn < 2500, 'answered before the mail went (' + sentIn + ' ms; mail takes 3 s here)');
     for(let i = 0; i < 40 && !(fs.existsSync(mail) && /filename=/.test(fs.readFileSync(mail, 'utf8'))); i++) await sleep(200);
-    ok((await p.evaluate(()=> window.__log().filter(l=> /feedback: sent in \d+\.\d s/.test(l)).length)) === 1, 'the playback log says how long it took');
+    ok((await p.evaluate(()=> window.__bglog().filter(l=> /feedback: sent in \d+\.\d s/.test(l)).length)) === 1, 'the background log says how long it took');
     ok(await p.evaluate(()=> document.querySelector('.modal').scrollTop) === 0, '"Thank you" starts at the top of its dialog');
     await p.evaluate(()=>{ document.querySelector('.modal').style.maxHeight = ''; });
     const dirs = fs.readdirSync(path.join(data, 'feedback')).filter(d=> d !== 'rate');

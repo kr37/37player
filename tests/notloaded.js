@@ -4,6 +4,8 @@
 // Now an empty library with signs of earlier use gets one dialog that can't
 // be dismissed and nothing is written; a library meant to be new is left
 // alone; and storage that doesn't answer at all is said after 8 seconds.
+// The look that brings the dialog back runs only once its flag is set
+// (2.9.036, the timing audit's fix 12).
 // Simulated by deleting the database (keeping localStorage), by pretending
 // storage is persistent, and by making indexedDB.open never answer.
 const puppeteer = require('puppeteer-core');
@@ -47,6 +49,7 @@ const rootRecord = p=> p.evaluate(()=> new Promise(res=>{ const q = indexedDB.op
   let p = await context(b);
   await p.goto(URL, {waitUntil:'networkidle0'}); await sleep(800); await settle(p);
   ok(!/didn't load/.test(await dialog(p)), 'a first visit is just a first visit');
+  ok(!await p.evaluate(()=> window.__notLoadedLook()), 'and no look for the dialog runs (2.9.036)');
   await p.evaluate((b64)=>{ const f = new File([Uint8Array.from(atob(b64), c=>c.charCodeAt(0))], 'starter.mp3', {type:'audio/mpeg'}); Object.defineProperty(f,'webkitRelativePath',{value: 'Set/starter.mp3'}); window.__dbg.bulkImportFolder([f]); }, STARTER);
   for(let i=0; i<60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
   await p.click('#folderImportGo').catch(()=>{});
@@ -59,6 +62,7 @@ const rootRecord = p=> p.evaluate(()=> new Promise(res=>{ const q = indexedDB.op
   let dt = await dialog(p);
   ok(/Your library didn't load/.test(dt) && /Don't import, join a shared library or restore a backup now/.test(dt), 'the database empty, the list remembering tracks: "Your library didn\'t load", with the warning: ' + JSON.stringify(dt.slice(0, 90)));
   ok(!/Welcome/.test(dt), 'no welcome instead');
+  ok(await p.evaluate(()=> window.__notLoadedLook()), 'the look for the dialog runs, now its flag is set');
   await p.mouse.click(10, 880); await p.keyboard.press('Escape'); await sleep(400);
   ok(/didn't load/.test(await dialog(p)), 'tapping outside or Escape doesn\'t close it');
   await p.evaluate(()=> window.__dbg.saveState().catch(()=>{})); await sleep(500);
@@ -83,6 +87,7 @@ const rootRecord = p=> p.evaluate(()=> new Promise(res=>{ const q = indexedDB.op
   ok(await rootRecord(p) === 'present', 'and the new, empty library is saved');
   await p.reload({waitUntil:'networkidle0'}); await sleep(1500);
   ok(!/didn't load/.test(await dialog(p)), 'opened again: nothing to warn about');
+  ok(!await p.evaluate(()=> window.__notLoadedLook()), 'and no look runs');
   await p.browserContext().close();
 
   // --- 2. Persistent storage around a database just created (the list gone too)

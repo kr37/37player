@@ -19,7 +19,7 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
     window.__dbg.setMode('editing');
   });
   await sleep(800);
-  await p.evaluate(()=>{ const row = [...document.querySelectorAll('.playlist-row')].find(r=> /Morning/.test(r.textContent)); row.querySelector('[data-act="rename"]').click(); });
+  await p.evaluate(()=>{ const row = [...document.querySelectorAll('.playlist-row')].find(r=> /Morning/.test(r.textContent)); row.querySelector('[data-act="menu"]').click(); document.querySelector('#rowMenu [data-act="rename"]').click(); });
   await sleep(400);
   const box = await p.evaluate(()=>{ const ta = document.getElementById('pdNotes'), nm = document.getElementById('pdName'); return ta && {h: Math.round(ta.getBoundingClientRect().height), win: innerHeight, same: getComputedStyle(ta).backgroundColor === getComputedStyle(nm).backgroundColor, notes: ta.value}; });
   ok(box && box.h < 220 && box.notes === 'A note', 'the notes box is a few lines high (' + (box && box.h) + ' px in a ' + (box && box.win) + ' px window)');

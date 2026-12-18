@@ -16,19 +16,25 @@
 // - with "Turn it up through Web Audio" (the default), w goes through Web
 //   Audio as before;
 // - copies don't pile up.
-// As on an iPad (the player's volume can't be set): l plays from a copy
-// turned down 4 steps; q up 8; no Web Audio.
+// As on an iPad (told by what it is: a desktop-mode iPad's user agent says
+// "Macintosh", with a touch screen; its players keep the volume they're given
+// and ignore it, as a Center's iPad did, 12 Dec 2026): l plays from a copy
+// turned down 4 steps; q up 8; no Web Audio; m (loud, not an MP3) plays at
+// its own level and the log and its details say it can't be turned down;
+// Playing's volume slider is hidden.
 //   node mp3turnup.js     (needs only the page server; www/ten.mp3 from make-fixtures.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 async function open(b, ipad){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
+  if(ipad) await p.setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15');
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message)); p.on('dialog', d=> d.dismiss());
   await p.evaluateOnNewDocument((ipad)=>{
     window.__noAutoConverter = true; window.__playableCheckMs = 600000; window.__nextReadyMs = 500; window.__mp3GainMaxBytes = 50 * 1048576;
-    // An iPad's players: a page can't set their volume (it stays at 1).
-    if(ipad) Object.defineProperty(HTMLMediaElement.prototype, 'volume', {get(){ return 1; }, set(v){}, configurable: true});
+    // A desktop-mode iPad: a touch screen (its players' volume reads back what
+    // it's given, as on the real one).
+    if(ipad) Object.defineProperty(Navigator.prototype, 'maxTouchPoints', {get(){ return 5; }, configurable: true});
   }, !!ipad);
   await p.goto('http://localhost:8861/37-player.html', {waitUntil: 'networkidle0'}); await sleep(800);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
@@ -37,9 +43,9 @@ async function open(b, ipad){
     const r = window.__dbg.getRoot(); const blob = await (await fetch('ten.mp3')).blob(), big = await (await fetch('long2h.mp3')).blob();
     const peaks = Array.from({length: 720}, (_, i)=> 0.2 + (i % 5) / 10);
     const tr = (id, name, ext, i, size)=> ({id, name, filename: id + '.' + ext, fileType: ext, fileSize: size || blob.size, duration: 600, peaks, loudness: {i, peak: 0.3}});
-    r.library = [tr('q', 'Quiet', 'mp3', -30), tr('l', 'Loud', 'mp3', -12), tr('w', 'Quiet, not an MP3', 'wav', -30), tr('b', 'Quiet and big', 'mp3', -30, big.size)];
+    r.library = [tr('q', 'Quiet', 'mp3', -30), tr('l', 'Loud', 'mp3', -12), tr('w', 'Quiet, not an MP3', 'wav', -30), tr('b', 'Quiet and big', 'mp3', -30, big.size), tr('m', 'Loud, not an MP3', 'm4a', -12)];
     for(const t of r.library) await window.__dbg3.put('audio', {id: t.id, blob: t.id === 'b' ? big : blob});
-    r.tree = [{id: 'pl', kind: 'playlist', name: 'P', items: ['l', 'q', 'b', 'w'].map((x, k)=> ({id: 'i' + x, kind: 'track', refId: x, order: k}))}];
+    r.tree = [{id: 'pl', kind: 'playlist', name: 'P', items: ['l', 'q', 'b', 'w', 'm'].map((x, k)=> ({id: 'i' + x, kind: 'track', refId: x, order: k}))}];
     r.settings.levelMode = 'track';
     await window.__dbg.saveState();
     window.__dbg.setMode('playing');
@@ -120,6 +126,14 @@ const rmsDb = (p, url)=> p.evaluate(async(url)=>{
   await p.evaluate(()=> window.__play('iq')); await sleep(1500);
   s = await state(p);
   ok(!s.paused && s.gain && s.gain.steps === 8 && !s.routed, 'the quiet one from a copy turned up, no Web Audio');
+  await p.evaluate(()=> window.__play('im')); await sleep(1500);
+  s = await state(p);
+  ok(!s.paused && !s.gain && !s.routed, 'loud and not an MP3: its own file, no copy, no Web Audio');
+  ok(await logHas(p, /“Loud, not an MP3” can't be turned down on this device \(M4A, not an MP3\): it plays at its own level, 6 dB louder than wanted/), 'the log says it can\'t be turned down here');
+  ok(await p.evaluate(()=> document.body.classList.contains('no-volume-control')), 'Playing\'s volume slider is hidden (no-volume-control)');
+  await p.evaluate(()=>{ document.getElementById('audioEl').pause(); window.__dbg.setMode('library'); }); await sleep(500);
+  const note = await p.evaluate(async()=>{ window.__editTrack('m'); await new Promise(r=> setTimeout(r, 800)); const e = document.getElementById('editVolumeLimited'); return e ? e.textContent : null; });
+  ok(/only MP3s can be turned down/.test(note || ''), 'its details say so: ' + note);
   await p.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close(); process.exit(fails ? 1 : 0);

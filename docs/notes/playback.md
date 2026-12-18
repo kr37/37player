@@ -13,7 +13,19 @@ A change here can reach these; read the other file's part first.
 
 - **Sync** (sync.md): sending and receiving wait while anything plays
   (`sharedTransferHold`, `sharedWaitWhilePlaying`), by the same switch as
-  converting and waveforms. A track pressed while its audio is still in
+  converting and waveforms.
+- **The notice board** (screens.md, "Redraws"): whatever waits for
+  playing to stop is called by it, and this file's code is what tells it.
+  "Playing" has one meaning there (2.9.055; kr37, 12 Dec 2026): any of
+  the four players (Playing's, Library's, Edit Playlists', the
+  Splitter's: `playingHere`), a silence, the wait between two items off
+  screen (`playBridge`), in any window (`playingAnywhere`), and the 2 s
+  after (`playingLately`). `sayPlaying` must be called wherever that
+  changes: each player's events (`playerSaysPlaying`), a silence
+  starting, pausing and ending, the bridge. A change it isn't told of is
+  found by its 4 s clock (which runs only while this window plays) or the
+  board's net, and logged ("the notice board wasn't told: playing …").
+  "still playing" has its minute only while Playing's player plays. A track pressed while its audio is still in
   the shared library is fetched first (one put back at a start, only when
   Play is pressed). "Keep syncing with the screen off"
   lives by the same phone rules about a page that makes no sound.
@@ -22,7 +34,10 @@ A change here can reach these; read the other file's part first.
   how it can be turned up (an MP3 by its frames, the rest through Web
   Audio); what a device can play is found once with samples (2.7.013), so
   a kind it can't decode gets the can't-be-played dialog and not silence.
-  The Splitter's pieces copy the original's loudness.
+  The Splitter's pieces copy the original's loudness. New details aren't
+  written into the file of the track in the player until it has left it
+  (`trackInThePlayer`, 2.9.004): in WebKit that file went from under the
+  player.
 - **The desktop app** (desktop-app.md): recordings, silences and turned-up
   MP3s all come from the shell's addresses (p37lib on the Mac and Windows,
   http://127.0.0.1 on Linux). A change to how the shell serves a file is a
@@ -50,6 +65,16 @@ A change here can reach these; read the other file's part first.
 - **Only the latest press counts.** If a track's audio must be fetched
   first, a press still waiting is dropped when another is made. Playing
   never starts by itself minutes later.
+- **The read before playing has a limit** (`PLAY_READ_MS`, 10 s;
+  `playReadWithin`, `playReadLate`; the timing audit's fix 11, 2.9.023): a
+  press, Next or a track's end reads the recording's record, its first
+  byte and an MP3's turned-up copy before anything is stopped. Storage
+  that doesn't answer in 10 s changes nothing (what plays carries on), the
+  log says so, and a dialog says the storage didn't answer
+  (`playReadStuckBody`); a read that answers later is dropped. A track
+  still on its way gets its 10 s to arrive and 10 s more for the reads.
+  Only Playing's player: the previews are as they were (kr37, 9 Dec 2026).
+  [2.9 · 2.9.023]
 - **A track still on its way, pressed** (`queueComing`, 2.8.019): a press
   to play it, ⏭ to it or the end of the track before means "this one is
   done": what plays stops, it becomes the one queued at 0:00 (or where a
@@ -120,8 +145,17 @@ A change here can reach these; read the other file's part first.
 - **Even out loudness:** By album (the default, "recommended"), Off, or By
   track (`levelKind`, `setLevelMode`), to a reference of −18 LUFS
   (`LEVEL_REFERENCE_LUFS`). By album is one gain for the album (its name
-  and artist). A track's own Volume (✎, `volumeDb`) is added on top in
-  either mode, and with evening out off.
+  and artist), from its tracks' loudness averaged by energy and length,
+  leaving out any track more than 10 LU below that average
+  (`albumLoudness`, `ALBUM_RELATIVE_GATE_LU`): a sadhana's silence tracks,
+  whose soft bell measures about −48 LUFS, would otherwise make the album
+  look quieter and its chanting play louder; they still take the album's
+  gain, so their bells stay soft. Silence inside a track doesn't lower an
+  album (a track's level is measured without it); its length only weighs
+  that level against the album's other tracks. Albums are gathered once
+  per task (`albumTracksByKey`). A track's own Volume (✎, `volumeDb`) is
+  added on top in either mode, and with evening out off. [2.9 · 2.9.011,
+  2.9.012]
 - **No limit at the peak** (`trackLevel`, `over`): evening out and a
   track's own boost go past the peak if that's what it takes; the details
   say how far, and loud moments clip.
@@ -129,7 +163,15 @@ A change here can reach these; read the other file's part first.
   the duplicates page's players all follow the setting and Playing's
   slider (`applyLevel`, `setMainVolume`).
 - **Turning down** is the player's own volume. Where a page can't set it
-  (iPhone, iPad: `VOLUME_CONTROLLABLE`), an MP3 is turned down in a copy.
+  (iPhone, iPad: `VOLUME_CONTROLLABLE`), an MP3 is turned down in a copy,
+  to the nearest 1.5 dB step; anything else plays at its own level there,
+  and the log (once per track) and its details say so (`levelCantDownSaid`,
+  `editVolumeCantDown`). An iPhone or iPad is told by what it is
+  (`APPLE_TOUCH`: its name, or "Macintosh" with a touch screen), not by
+  reading a set volume back: iPadOS 16 on a Center's iPad kept the value
+  and ignored it, so until 2.9.057 nothing was turned down there (kr37,
+  12 Dec 2026: "-22 sounds the same as -2"). Playing's slider is hidden
+  there (`no-volume-control`). [2.9 · 2.9.057]
 - **Turning an MP3 up** changes each frame's global gain, in steps of
   1.5 dB, to the step at or above what's wanted (`mp3GainSteps`); the
   volume trims the rest. Nothing is decoded and the file itself never
@@ -166,8 +208,11 @@ A change here can reach these; read the other file's part first.
     `crossOrigin = "anonymous"` before routing (`isP37libUrl`,
     `isDesktopHttpUrl`), or Web Audio may give silence. [2.5 · 2.5.057]
   - While a routed track plays, the engine is looked at every second and
-    restarted from any state but running (`levelRoutedPlaying`).
-    [1.x · 1.4.188]
+    restarted from any state but running (`levelRoutedPlaying`,
+    `levelWatchTick`). The watch runs only then: a routed player's "play"
+    starts it (`levelWatchArm`) and it stops at the first look that finds
+    none playing (2.9.037, the timing audit's fix 12). [1.x · 1.4.188;
+    2.9 · 2.9.037]
   - No routing at all in Safari before 15, or a web view as old
     (`LEVEL_ROUTE_ALLOWED`): tracks play at their own level there.
     [2.6-2.7 · 2.7.022]
@@ -268,8 +313,13 @@ set, it's "Only when not playing" on phones and tablets.
 Settings → Playback (`playLog()`, 400 lines): track starts, the app
 leaving and returning to the screen, pauses the phone made, lock-screen
 presses, the sound engine's states, what was turned up and how, a "still
-playing" line each minute, and the page's own script errors. Keep it. Ask
-for it first whenever playback misbehaves on a device.
+playing" line each minute, the page opening, closing and freezing, and the
+page's own script errors. Keep it. Ask for it first whenever playback
+misbehaves on a device. Since 2.9.052 (kr37, 11 Dec 2026) it holds only
+that: what goes on behind playing (sync, imports, conversions, backups,
+the start's jobs) is in the device's background log (testing.md, "The
+logs"). A line that names a track carries the library
+(`playLog(msg, LIBRARY_ID)`), so a shared library is sent only its own.
 
 ## Decisions, and why
 
@@ -374,7 +424,7 @@ for it first whenever playback misbehaves on a device.
 Run the ones for what you changed (tests/README.md).
 
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
-  stuckpause, delplaying, deltidy, readagain, presscoming.
+  stuckpause, delplaying, deltidy, readagain, presscoming, playread.
 - Silences: silclock (no animation frames or timeupdates from page load),
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,

@@ -35,7 +35,9 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=>{ window.__fakeOut = false; }); await sleep(17000);
   ok(!(await p.evaluate(()=> window.__aw())), 'everything done: stops by itself');
   ok(await p.evaluate(()=> window.__dbg.getRoot().settings.sharedLibrary.keepAwake === true), 'setting stays on');
-  await p.evaluate(()=>{ window.__fakeOut = true; }); await sleep(6000);
-  ok(await p.evaluate(()=> window.__aw()), 'new work later: starts again');
+  // New work is found by a sync round, and the round's end asks whether the
+  // loop should start (2.9.055: a 5 s clock asked before, with no event).
+  await p.evaluate(()=>{ window.__fakeOut = true; return window.__dbg3.sync(); }); await sleep(1500);
+  ok(await p.evaluate(()=> window.__aw()), 'new work later (a sync round finds it): starts again');
   console.log(fails? fails+' FAILED':'ALL OK'); await b.close();
 })();

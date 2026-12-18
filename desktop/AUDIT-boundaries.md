@@ -870,6 +870,12 @@ sure these checks are run for future features and fixes. To discuss then.
 The Wi-Fi share work (WebRTC between devices) is an example of a new kind of
 crossing that would want the same questions asked.
 
+**Settled (kr37, 12 Dec 2026, "Cleanup 10"):** both audits' goals, condensed
+to eight questions, are in NOTES.md, "Stability: the questions every change
+answers"; CLAUDE.md asks every change to go through them and its history
+entry to say which it touched. A new audit is for a new kind of crossing or
+when reports show freezes again.
+
 ## Checked and found sound
 
 So the coverage is clear, these were read and need nothing:

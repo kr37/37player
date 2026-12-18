@@ -27,7 +27,7 @@ const tone = path.join(__dirname, 'fixtures', 'tone.mp3');
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(400);
-  const lines = async (re)=> (await p.evaluate(()=> window.__log())).filter(l=> re.test(l)).map(l=> l.replace(/^.*?(import|picker): /, ''));
+  const lines = async (re)=> (await p.evaluate(()=> window.__bglog())).filter(l=> re.test(l)).map(l=> l.replace(/^.*?(import|picker): /, '').replace(/  \[\d+ MB\]$/, ''));
   const inputsInPage = ()=> p.evaluate(()=> [...document.body.querySelectorAll('input[type=file]')].filter(i=> !i.id).map(i=> i.dataset.what));
   const closeAll = async ()=>{ await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await p.keyboard.press('Escape'); await sleep(400);
     await p.evaluate(()=>{ document.querySelectorAll('.modal').forEach(m=>{ const c = [...m.querySelectorAll('button')].find(b=> /^Cancel$/.test(b.textContent.trim())); if(c && m.offsetParent) c.click(); }); }); await sleep(400); };

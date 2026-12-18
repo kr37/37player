@@ -1,14 +1,14 @@
-// The record of slow presses and a busy page (2.8.029; the timing audit's
-// fix 3, finding 2.9): two lines for the playback log, only when slow.
+// The record of slow presses (2.8.029; the timing audit's fix 3, finding
+// 2.9): a line for the playback log, only when slow.
 // - a real click on Play, Pause and Next, the page free: nothing logged;
 // - a click on Next while the page's thread is held 1.6 s: logged, with how
 //   long before 37 Player saw it;
 // - a press counted from 1.5 s before (as a busy page would): "took 1.5 s
 //   (playing)", what was under way; a Pause the same, "(paused)";
 // - a second press ends the first ("another press came first");
-// - the busy watch: a 2.5 s hold of the page's thread is logged once,
-//   "busy for 2.5 s"; a second within the minute isn't, until the minute is
-//   up; the watch doesn't run while the window is hidden.
+// - no busy watch (taken out in 2.9.035, the audit's fix 12): a 2.5 s hold
+//   of the page's thread with no press logs nothing, and no timer runs
+//   once a second for it.
 //   node presslog.js     (needs only the page server; www/ten.mp3 from make-fixtures.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -72,21 +72,8 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   l = await lines(/a press of Next took 2\.\d s \(another press came first\)/);
   ok(l.length === 1 && !(await lines(/a press of Previous/)).length, 'a second press ends the first, and a quick one says nothing (' + JSON.stringify(l) + ')');
 
-  // The busy watch.
-  ok(await p.evaluate(()=> window.__presslog.watchOn()), 'the busy watch runs while on screen');
-  await p.evaluate(()=> window.__presslog.busyFlush());
+  // No busy watch (2.9.035): a hold with no press says nothing.
   await p.evaluate(()=> setTimeout(()=>{ const t = performance.now(); while(performance.now() - t < 2500); }, 10)); await sleep(4000);
-  l = await lines(/the page was busy/);
-  ok(l.length === 1 && /^the page was busy for [12]\.\d s \(a once-a-second watch ran that late; under way: /.test(l[0]), 'a 2.5 s hold: logged once (' + JSON.stringify(l) + ')');
-  await p.evaluate(()=> setTimeout(()=>{ const t = performance.now(); while(performance.now() - t < 3000); }, 10)); await sleep(4500);
-  ok((await lines(/the page was busy/)).length === 1, 'a second within the minute: not yet');
-  await p.evaluate(()=> window.__presslog.busyFlush()); await sleep(1500);
-  l = await lines(/the page was busy/);
-  ok(l.length === 2 && /busy for [23]\.\d s/.test(l[1]), 'the next line has it (' + JSON.stringify(l.slice(1)) + ')');
-  // Hidden: no watch.
-  await p.evaluate(()=>{ Object.defineProperty(document, 'hidden', {configurable: true, get: ()=> true}); document.dispatchEvent(new Event('visibilitychange')); });
-  ok(!await p.evaluate(()=> window.__presslog.watchOn()), 'hidden: the watch stops');
-  await p.evaluate(()=>{ Object.defineProperty(document, 'hidden', {configurable: true, get: ()=> false}); document.dispatchEvent(new Event('visibilitychange')); });
-  ok(await p.evaluate(()=> window.__presslog.watchOn()), 'shown: it runs again');
+  ok(!(await lines(/the page was busy/)).length, 'a 2.5 s hold with no press: nothing logged');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

@@ -2,7 +2,8 @@
 // audit's fix 14, G): each step and each call to the shell that comes back
 // counts, at most every 2 s, until the library has loaded; then nothing
 // more. A start stuck at one step says nothing; the stuck message at the
-// app's steps no longer counts the page as started. Through the stand-in shell.
+// app's steps no longer counts the page as started. A question open for the
+// person counts (2.9.006). Through the stand-in shell.
 //   node pageprogress.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -24,6 +25,10 @@ const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i
   }, SHELL);
   await p.goto(APP, {waitUntil: 'domcontentloaded'});
   await waitModal(p, /Where should your libraries live/);
+  // A question open for the person counts as progress (2.9.006): the shell's minute doesn't run out while someone decides.
+  { const n0 = await p.evaluate(()=> (window.__fakeProgress || []).length); await sleep(6500);
+    const got = await p.evaluate(()=> (window.__fakeProgress || []).slice()), n = got.length - n0, gaps = got.slice(n0).map((t, i, a)=> i ? t - a[i - 1] : 2000);
+    ok(n >= 2 && gaps.every(g=> g >= 1900), 'a question open at the start: progress said while it waits, at most every 2 s (' + n + ' times in 6.5 s)'); }
   await clickText(p, '.modal button', '^Use this place$'); await sleep(1500);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());

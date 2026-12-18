@@ -54,7 +54,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     const reads = window.__fakeShellPaths.filter(x=> x === 'fs_read talk.wav').length;
     const ctx = new OfflineAudioContext(2, 44100, 44100);
     const buf = await ctx.decodeAudioData(await out.blob.arrayBuffer());
-    return {reads, mp3: out.blob.size, type: out.blob.type, duration: Math.round(buf.duration * 10) / 10, ms: Math.round(ms), off: L.off(), log: window.__log().join('\n')};
+    return {reads, mp3: out.blob.size, type: out.blob.type, duration: Math.round(buf.duration * 10) / 10, ms: Math.round(ms), off: L.off(), log: window.__bglog().join('\n')};
   });
 
   // 1. By its address.

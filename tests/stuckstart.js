@@ -26,7 +26,7 @@ const dialog = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.show 
 const buttons = p=> p.evaluate(()=> [...document.querySelectorAll('.modal-backdrop.show .modal button')].filter(b=> b.offsetParent!==null).map(b=> b.textContent.trim()));
 const settle = async p=>{ for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); } await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=>b.click())); await sleep(300); };
 const waitFor = async (p, fn, ms)=>{ const end = Date.now() + ms; while(Date.now() < end){ if(await p.evaluate(fn).catch(()=> false)) return true; await sleep(250); } return false; };
-const log = p=> p.evaluate(()=> window.__log ? window.__log().join('\n') : '');
+const log = p=> p.evaluate(()=> window.__bglog ? window.__bglog().join('\n') : '');
 // From the start of every page (localStorage flags, so a reload keeps them):
 // __foldersHang: "37player-folders" never answers; __foldersLate: it answers
 // after that many ms; __stuck: the libraries' databases never answer.
@@ -97,7 +97,7 @@ const lastOf = p=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.lib
   ok(await waitFor(p, ()=> /hasn't answered/.test(document.querySelector('.modal-backdrop.show .modal')?.innerText || ''), 8000), 'Cancel: the folder question comes back');
   await clickText(p, '.modal button', '^Open another library$'); await sleep(400);
   await clickText(p, '.modal button', '^Home$');
-  ok(await waitFor(p, ()=> window.__lib && window.__lib.id() === 'home' && /started:/.test(JSON.parse(localStorage.getItem('37player.playLog') || '[]').slice(-3).join('\n')), 15000), 'Home opens, and starts');
+  ok(await waitFor(p, ()=> window.__lib && window.__lib.id() === 'home' && /started:/.test(JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).slice(-3).join('\n')), 15000), 'Home opens, and starts');
   ok(await lastOf(p) === 'home', 'and it\'s the library a new start opens (the list\'s last: ' + await lastOf(p) + ')');
   // A new start (the app closed and opened again: sessionStorage gone).
   await p.evaluate(()=> sessionStorage.clear());
@@ -110,7 +110,7 @@ const lastOf = p=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.lib
   await p.goto(URL, {waitUntil:'domcontentloaded'});
   ok(await waitFor(p, ()=> /hasn't answered/.test(document.querySelector('.modal-backdrop.show .modal')?.innerText || ''), 7000), 'a folder that answers late: asked first');
   ok(await waitFor(p, ()=> !document.getElementById('folderSlowAsk'), 6000), 'then the question closes by itself');
-  ok(await waitFor(p, ()=> window.__lib && window.__lib.id() === 'center' && /started:/.test(JSON.parse(localStorage.getItem('37player.playLog') || '[]').slice(-4).join('\n')), 15000), 'and the library in the folder opens');
+  ok(await waitFor(p, ()=> window.__lib && window.__lib.id() === 'center' && /started:/.test(JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).slice(-4).join('\n')), 15000), 'and the library in the folder opens');
   ok(/the library's folder answered/.test(await log(p)), 'said in the playback log');
 
   // --- 3. Storage that doesn't answer: another library offered
@@ -132,7 +132,7 @@ const lastOf = p=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.lib
   await p.evaluate(()=> localStorage.removeItem('__stuck'));
   await p.click('#storageStuckOther'); await sleep(400);
   await clickText(p, '.modal button', '^Center$');
-  ok(await waitFor(p, ()=> window.__lib && window.__lib.id() === 'center' && /started:/.test(JSON.parse(localStorage.getItem('37player.playLog') || '[]').slice(-4).join('\n')), 15000), 'picked: Center opens');
+  ok(await waitFor(p, ()=> window.__lib && window.__lib.id() === 'center' && /started:/.test(JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e).slice(-4).join('\n')), 15000), 'picked: Center opens');
   ok(await lastOf(p) === 'center', 'and becomes the list\'s last (' + await lastOf(p) + ')');
 
   // --- 4. Switching before the library was read

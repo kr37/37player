@@ -110,7 +110,7 @@ The desktop app has Find a library folder…; Chrome and Edge have nothing like 
 
 ## 7. Questions for kr37
 
-1. **Gen Palden's backup prompts.** The desktop app (2.0 on) never offers a backup folder, and its web view can't ask for folder permission. Was he on Chrome, or an older desktop build? It changes whether there's a bug to find.
+1. **kp's backup prompts.** The desktop app (2.0 on) never offers a backup folder, and its web view can't ask for folder permission. Was he on Chrome, or an older desktop build? It changes whether there's a bug to find.
 2. **Automatic backup folders.** Keep them as a Settings option for browser-storage libraries (this plan), or retire them once Chrome can open and keep libraries in folders?
 3. **Safari and Firefox on Mac and Windows**: desktop app first, Chrome/Edge second, as proposed?
 
@@ -121,7 +121,7 @@ The desktop app has Find a library folder…; Chrome and Edge have nothing like 
 3. **Safari in a tab (Mac, iPad, iPhone): say "This arrangement is for testing only. Safari will delete the library."** Claude: yes, with the condition stated so it stays true: "…if 7 days pass without opening 37 Player here."
 4. **Android, Chrome: what resilience can be built, as for the desktop app?** Claude: a web page on Android can't keep files in a folder the person chooses, so the recordings themselves can only be protected by a shared library. What can survive the browser clearing its storage is the way back: Automatic restore (1.4.093, Settings → Backups, the website only) already keeps each library's shared library or backups in a cookie the page can't read, and offers to bring the library back. Proposed: on a phone or tablet, turning it on is offered at the moment of joining or creating a shared library, not left in Settings; and installing is pressed harder there, since Chrome keeps an installed app's storage. To check on a real phone: that the cookie outlives Chrome clearing storage for space.
 
-## 9. Question 1 answered (11 Nov 2026, from Gen Palden's feedback reports)
+## 9. Question 1 answered (11 Nov 2026, from kp's feedback reports)
 
 He is in the desktop app (page 2.2.002). What keeps asking for permission is macOS itself ("allow access to…"), not a backup folder. The test builds aren't signed with a Developer ID, so macOS doesn't keep his answer the way it does for a signed app. His MacBook has also failed to send 15 of its 21 recordings to his Drive library since 10 Nov, most likely because the app can't read them; 2.2.017 makes that visible in the sync log. For the table: the desktop app's row needs "signed, so macOS asks once" before it can be recommended to Centers.
 
@@ -143,7 +143,7 @@ He is in the desktop app (page 2.2.002). What keeps asking for permission is mac
 3. *Undo's time limit.* There isn't an hour's limit: Undo keeps the last 30 changes, across restarts. What is limited is a deleted track's audio, kept one day (the hourly figure is how often old ones are cleared out). Both are fixed numbers today. Free disk space: a browser only gives a rough estimate; the desktop app's shell could report it exactly but doesn't yet. Proposed: deleted audio kept 7 days or up to a size limit, whichever comes first, with the limit set from free space in the desktop app.
 4. *Use in place in Chrome/Edge?* Possible in principle (the browser can keep permission for a folder), with the same permission prompts as a folder library; it comes naturally after "Open a library folder…" (5.2). *A used-in-place folder gone, and the device is in a shared library: fetch those tracks into the library?* Agreed as the right behaviour, with one question first, since a drive may just be unplugged: ask once, "Fetch these N tracks from the shared library (size)?". *A path column in Library → Table:* added to the to-do list.
 5. *The server lost: several devices joining the new shared library before it's rebuilt.* By the code, each device sends only files the new library doesn't list yet, and tracks are matched by ID, so nothing is duplicated in the library; two devices may send the same file at the same moment (a droplet library keeps one; Google Drive may keep two copies, which Free up space removes). **E**, not tried. *Is either side rewritten when a library that's essentially the same rejoins?* No, by the code (section 5), and now partly tried: after both wipes on the Mac mini nothing was sent or received.
-6. *A row for "the shared library is temporarily unavailable".* Added here: the round fails, the log says why, the device goes on working with what it has, and the next round (three minutes later) tries again; nothing is lost. **R**: Gen Palden's log, 11 Nov ("token.php unreachable", then rounds carrying on).
+6. *A row for "the shared library is temporarily unavailable".* Added here: the round fails, the log says why, the device goes on working with what it has, and the next round (three minutes later) tries again; nothing is lost. **R**: kp's log, 11 Nov ("token.php unreachable", then rounds carrying on).
 
 **Section 4 (rejoining):**
 

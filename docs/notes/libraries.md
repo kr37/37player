@@ -29,7 +29,10 @@ A change here can reach these; read the other file's part first.
   track's `fileSize` (Check library's size step) can make other devices
   download it again (`sharedSameAudio`). A copy into a joined library can
   fill in files it's waiting for, which `applyIncomingCopies` takes off
-  its `sharedPending`.
+  its `sharedPending`; a track with no recording here isn't copied
+  (`copyMissingHere`), since the other library would wait for it from this
+  device for ever. A folder used in place that can't be reached puts its
+  tracks on `sharedPending`, once asked (`placeFetchFromShared`).
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
   true), with the "ordinary files" notice (`maybeFilesNotice`); a
@@ -68,6 +71,9 @@ A change here can reach these; read the other file's part first.
   (`showDirectoryPicker`: Chrome and Edge on a computer; Brave with its
   flag), Safari erasing a site's storage after 7 days unused, a full iPad
   handing the page empty storage.
+- **The start** (screens.md, "Redraws"): the folders used in place (read
+  ahead, then `tidyPlaces`) and the library's files tidied run from the
+  start's list (`startJobsRun`, 2.9.046).
 
 ## How it works now
 
@@ -175,8 +181,10 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   a minute later instead, once no player here holds it (`noteSuperseded`,
   `dropSuperseded`); a deleted track's still waits its day.
   [2.0-2.4 · 2.2.033]
-- **The tidy** runs 20 s after opening and every 6 hours while open
-  (`FILES_TIDY_EVERY_MS`): it removes what has waited its day and finds
+- **The tidy** runs once from the start's list (screens.md, "Redraws";
+  20 s after opening until 2.9.046) and every 6 hours while open
+  (`FILES_TIDY_EVERY_MS`), a heavy line of housekeeping (`filesTidyAgain`,
+  2.9.051: never while anything plays or is pressed): it removes what has waited its day and finds
   leftovers of an interrupted write. It reads every record without the
   library's lock and takes the lock only to weigh and remove; if anything
   in this window took the lock meanwhile (`lockedCalls`), nothing is
@@ -186,8 +194,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   the desktop app the same run removes `.p37part` and `.p37tmp-` files
   more than a day old (`desktopTidyLeftovers`, `fs_tidy_leftovers`).
   [2.6-2.7 · 2.7.026, 2.7.008; 2.5 · 2.5.032]
-- **One writer at a time per library,** across windows (Web Locks);
-  reads unlocked, since each .json is swapped in whole.
+- **One writer at a time per library,** across windows (Web Locks,
+  through `lockWait`: a wait of a minute is logged, testing.md); reads
+  unlocked, since each .json is swapped in whole.
 - **Files kept apart from records** (2.5.021): the store keeps each
   recording's file details in memory (`recordingList`, read once;
   `noteRecording` from its own writes, `rekey` and moves), so a save
@@ -365,20 +374,65 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   a conversion) is the library's own; converting one keeps its original
   as a reference (`showKeepOriginals` leaves it out). Deleting such a
   track only forgets it. Another library's store copies it instead.
-- **Copy and Move** are the same import, then `placeIntoLibrary`: each
+- **Copy and Move** are the same import, then `placeIntoLibrary`, and
+  only then the import's conversions (`finishPlaceImport` runs
+  `convertAfterImport`, held for it), so the converter reads the
+  library's own files, never the folder (2.9.076): each
   reference made the library's own file (the shell copies it into
-  `music/`), read back at its size, and with Move the original deleted
-  (`fs_remove`). One that fails stays in place; the folder is forgotten
-  only when none is left. A Move that leaves the folder with nothing but
-  empty folders and the system's leftovers offers to remove it
-  (`fs_remove_if_empty`).
+  `music/`), read back at its size, and with Move the original taken away
+  (below). One that fails stays in place; the folder is forgotten
+  only when none is left. A conversion reading one of the folder's files
+  is waited for before the folder is forgotten (`convertReadingId`, held
+  until its result and kept original are stored; `converterFree` on the
+  notice board), and before Move deletes that file; an original kept meanwhile, itself a
+  reference into the folder, is copied too, before the folder is
+  forgotten (2.9.075).
+- **Move takes it all to the Trash** (2.10.000 with shell 2.10.0, kr37 17
+  Dec 2026: "maybe everything should be Move to trash"; "if the user is
+  choosing Move, then part of their intention is to clean up their own
+  hard drive"; decided up front, `desktopCanTrashFiles`): each original
+  once its copy is checked; the files the import found identical to one
+  the library has (the review's "already in your library": the same size,
+  then every byte, `sameFileBytes`), kept as `pendingPlaceImport.dupes` and
+  taken where the library's copy is its own and still that size, or, where
+  the library had it only as a reference into another folder used in place,
+  once the track has taken this copy as its own, the reference dropped and
+  the other folder's file left as it was (`placeTrashDupes`, 2.10.002, kr37:
+  "the user's current wishes should supersede their former wishes"); then the
+  folders that leaves empty (`placeTrashEmptied`): the folder itself when
+  nothing of the person's is left, else each topmost emptied folder
+  (`placeEmptiedFolders`, `placeLeftover`: folders that held a file taken,
+  and those above them, holding only the system's leftovers and folders
+  found empty; an empty folder of the person's keeps its parent). All
+  through the shell's `fs_trash`, which takes a folder only when it holds
+  nothing more (`only_empty`) and never deletes: where there's no Trash (a
+  network drive, many USB sticks on Windows) the file stays and is counted.
+  The review says it before ("With Move, …", `reviewMoveTrash`); nothing is
+  asked after; what went, how much space until the Trash is emptied, and
+  what stayed join the import's summary (`placeTrashReport`, `importDoneAdd`).
+  A library's own folder inside the folder chosen isn't looked in
+  (`placeListFiles`). **An older shell** (no `trash_files`) deletes the
+  originals and asks about the folders, as 2.9.079 did
+  (`fs_remove_if_empty`, `offerRemoveEmptiedFolders`).
+- **A folder used in place that can't be reached, in a shared library**
+  (2.9.080): its tracks' recordings are in the shared library too. At the
+  start, once `tidyPlaces` has found it unreachable, 37 Player asks once
+  for each folder (`placeAskFetchGone`, `fetchAsked` in its `places`
+  entry) whether to fetch the ones the shared library has in this version
+  (`placeGoneFetchable`, how many and how big); a drive may just be
+  unplugged, so Not now is never asked again, and Settings → Library's
+  line for a folder not connected offers **Fetch from the shared
+  library…** after. Fetched (`placeFetchFromShared`), they go on
+  `sharedPending` and arrive as the library's own recordings in place of
+  the references; the folder keeps its `seen` list, so if the drive comes
+  back Look for new files doesn't bring them in twice.
 - **The folders** are the library's state record `places` (root, its path,
   when added, and every file it gave the library and the track it became:
   `placeRemember`, `placeKnownPaths`). Settings → Library lists them
   (`renderPlaceFolders`): **Look for new files** (`placeLookForNew`),
   **Copy into the library**, **Move into the library**, and **Find this
-  folder…** when it can't be reached. `tidyPlaces` (a few seconds after a
-  start; not while a folder's question is open, `placeChoosing`) forgets
+  folder…** when it can't be reached. `tidyPlaces` (from the start's list,
+  screens.md, "Redraws"; not while a folder's question is open, `placeChoosing`) forgets
   folders nothing points into. [2.0-2.4 · 2.0.003, 2.0.002]
 - **A recording that can't be reached:** if its folder can't be reached,
   "On a drive that isn't connected"; if the folder can but the file is
@@ -427,6 +481,19 @@ library…" every time.
   `sharedPending` where it waits for that revision, so they aren't
   downloaded. So Undo (one step), sync and backups treat
   it as anything added there.
+- **Tracks with no recording here aren't copied** (2.9.081, TODO Next #7;
+  kr37's MacBook, 11 Dec 2026, "sending 45 files", 39 never arriving):
+  a track a shared library hasn't sent yet, or used in place from a folder
+  that can't be reached (`copyMissingHere`), arrived with no recording and
+  this device named as its sender, so the other library's shared library
+  waited for it for ever. Asked first (`copyAskMissing`): with none in the
+  copied playlists, Copy the others; otherwise, as radio buttons (kr37's
+  three): a Stop named "Not copied: …" in each one's place (the
+  suggestion), take them out, or leave out the playlists that use them,
+  with their other tracks unless the whole library is copied
+  (`copyPlacesWithout`); Cancel copies nothing. A track copied without the
+  artwork it's marked with arrives unmarked (`noArt`). The summary says
+  what was left out.
 - **Interruptions** (1.4.129): while copying (`copyRunning`), closing or
   refreshing asks first, and switching lists the copy among what would
   stop. A stopped or failed copy deletes what it wrote; a page that died
@@ -493,7 +560,10 @@ library…" every time.
   for persistence every time it opens, and a browser drops it only when it
   clears the site). One dialog that can't be dismissed: "Your library
   didn't load …" with **Try again** and **Start with an empty library
-  anyway** (asks once more). Meanwhile nothing is written (`idbPut`,
+  anyway** (asks once more). Closed by anything else, it comes back
+  within 1.5 s: a look that starts only once the flag is set
+  (`libraryNotLoadedHold`, 2.9.036; before, it ran in every session).
+  Meanwhile nothing is written (`idbPut`,
   `idbDelete`, `idbWriteLibraryIfCurrent` refuse), and there's no starter
   track, welcome or sync. A library meant to be new (New library, a
   pending join) is never warned about. [1.x · 1.4.060, "Storage that
@@ -622,14 +692,6 @@ library…" every time.
   the desktop app has it. A top-bar indicator if access is taken away
   later; never a prompt at Play. To check on real machines first.
   [2.5 · 14 Nov, "Use in place in Chrome and Edge"]
-- **A folder used in place that's gone, in a shared library:** ask once,
-  "Fetch these N tracks from the shared library (size)?" (agreed 11 Nov
-  2026; a drive may just be unplugged). [desktop/PLAN-library-backups-
-  sync.md, section 10, item 4]
-- **After a Move, offer to remove the folders it emptied,** even when the
-  top folder can't go, never one with anything of the person's in it
-  (kr37, 15 Nov 2026). Needs a shell command. [2.5 · 15 Nov, "after a
-  Move"]
 - **Importing files, not only a folder, offers Use in place / Copy /
   Move** (kr37, 11 Nov 2026). [2.0-2.4 · 11 Nov; list 11 Nov]
 - **Each stored recording records what it is** (direction to explore, 20
@@ -652,13 +714,15 @@ IndexedDB themselves.
   readnames (names, moves, nothing read when nothing moves), savefast,
   appendtwice, diskblob, bigfile, tagdisk, slowroute, sizecheck.
 - Several libraries: libs (two windows on two libraries too),
-  switchplaying, switchsend, libdel, copylib.
+  switchplaying, switchsend, libdel, copylib, copymissing.
 - Chrome and Edge folders: folderlib (moving in, refusing, opening, the
   four cases), setup.
 - The desktop app's libraries: desktoplibs (the question, found again,
   the wipe test, copies, the first library forgotten), denied, libtrash,
   copied, relink.
-- Use in place: inplace, stuckpause.
+- Use in place: inplace, stuckpause, movetrash (Move to the Trash),
+  moveempty (an older shell's questions), placefetch (a folder gone, in a
+  shared library).
 - A full device and empty storage: full, fullowned, quota, notloaded,
   interrupted, dlcrash.
 - The shell's own: files.rs's `cargo test` (`of_two_copies_the_one_that_can_be_saved_in`,

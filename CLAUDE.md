@@ -64,6 +64,9 @@
   - `node tests/notes.js` checks the sizes, that the files named exist,
     and that every function a topic file names is still in the code.
     Over a limit means something belongs in `docs/history/`.
+- **Stability:** before building, go through NOTES.md's "Stability: the
+  questions every change answers", and say in the change's history entry
+  which ones it touched (kr37, 12 Dec 2026).
 - **Every shipped change bumps** `<meta name="app-version">` in
   `37-player.html` (only that first tag; docs/history/1.x.md, "Every
   shipped change bumps").
@@ -96,6 +99,12 @@ the newest one a session has read.
 - Reports hold personal details (reply addresses, names, device and library
   names). Keep those out of this public repository; the notes can name a
   report by its ID.
+- **No people's names in this public repository** (kr37, 8 Dec 2026): not
+  in code, notes, tests, commit messages or pull requests. Write kr37 for
+  kr37, kr62 for the person who runs IKRC's playlists, kp for a friend
+  who uses the desktop app and a Drive library (kr37, 9 Dec), and otherwise a
+  report's ID or a plain description ("a Mac at a Center"). Old commits
+  keep what they said.
 
 ## The droplet is off limits
 

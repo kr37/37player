@@ -58,6 +58,10 @@ A change here can reach these; read the other file's part first.
   through feedback.php; a crash is read with the build's symbols.
 - **Version numbers** (NOTES.md): a page that calls on something new in
   the shell moves the minor number, the page's and the shell's together.
+- **The start** (screens.md, "Redraws"): the folders used in place read
+  ahead of the first Play, the device's settings mirrored to the app and
+  the check for a newer app run from the start's list (`startJobsRun`,
+  2.9.046).
 
 ## How it works now
 
@@ -165,8 +169,11 @@ A change here can reach these; read the other file's part first.
   answer too. The shell takes either (`body_bytes`) and answers a write
   "slow"; the page makes a read's numbers bytes again, logs the switch once
   (`desktopIpcSwitched`) and, when nothing would stop, offers **"37
-  Player's window should restart"** (Restart now / Not now). Never seen in
-  a log; insurance. [2.6-2.7 · 2.7.000]
+  Player's window should restart"** (Restart now / Not now): the notice
+  board calls the offer once `safeToClose` is true
+  (`desktopIpcOfferSoon`, then `desktopIpcOfferRestart` in its turn among
+  the dialogs; Not now asks again after 10 minutes; a 5 s clock before
+  2.9.055). Never seen in a log; insurance. [2.6-2.7 · 2.7.000]
 
 ### Files: roots, commands and addresses
 
@@ -295,8 +302,11 @@ A change here can reach these; read the other file's part first.
 - Tauri's updater plugin, its packages signed with the page key. Its
   channel's `latest.json`: `desktop-latest` for an m build,
   `desktop-latest-dev` for a d build.
-- **When:** 90 s after a start (`shellUpdateLater`), once a start, only when
-  nothing would stop (`closingWouldStop`) and no dialog is open: "A new
+- **When:** the start's list's last job, not before 90 s after the screen
+  is drawn (`shellUpdateAtStart`; on a start whose library didn't load, on
+  a timer of its own, `shellUpdateLater`), once a start, only when
+  nothing would stop (the notice board's `safeToClose`: nothing playing,
+  sent, copied or waiting to be saved) and in its turn among the dialogs: "A new
   version of the desktop app …" **Update and restart** / **Not now** (until
   the next start). Check for updates looks for a newer app first, since it
   brings its own page. It saves before installing. [2.0-2.4 · 2.2.040]
@@ -374,7 +384,8 @@ A change here can reach these; read the other file's part first.
   on something earlier shells don't have, the page's and the shell's go up
   together (x.y.000 and x.y.0): 2.3 (the app's update, the chosen copy),
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
-  calls), 2.8 (MP3s turned as served), 2.9 (printing the window). A shell
+  calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
+  (Move's files to the Trash, `fs_trash`). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -472,7 +483,8 @@ A change here can reach these; read the other file's part first.
   (`fs_root_trash`, `canTrashLibraries`, `trashWord`). [2.5 · 2.5.032]
 - **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
   a d build links to test.37player.com and says it's a test build
-  (`aboutTestBuild`). [2.5 · 2.5.049]
+  (`aboutTestBuild`), and, like test.37player.com, shows the version in
+  the top bar (`onTestChannel`). [2.5 · 2.5.049; 2.9 · 2.9.071]
 - **The Mac's version** (`system`, from the kernel), so the page tries
   again what this device can play after a macOS update (`playableHereKey`).
   [2.6-2.7 · 2.7.013]
@@ -493,6 +505,20 @@ A change here can reach these; read the other file's part first.
   panel's margins to 0, so the sheet's own `@page` margin is what keeps it
   off the paper's edge; on kr37's MacBook the margins came out right, and
   "Page 1 of 3" too. [2.9 · 2.9.000; report 2026-12-05-172317-aa5b39]
+  The page sets its title to the playlist's while printing (2.9.025; kept
+  until the person is back on the page, 2.9.026, `printWhenBack`), for a
+  PDF's name. The Mac's print panel takes the page's title (its Save as
+  PDF shows it as the PDF's name and Title), but WebKit hands the print
+  request over ahead of a title just changed, so print() waits
+  `PRINT_TITLE_SETTLE_MS` (300 ms) first (2.9.027). On a Mac, WebKit
+  prints the sheet larger than it's laid out, more so at a larger Size
+  (the window's zoom, `p37_zoom`); measured on kr37's Mac with
+  `tests/mac/printpdf.swift` (9 Dec 2026): 1.071 at 100% up to 1.147 at
+  145%. The print view is zoomed by 1 over 1.08 + 0.192 × (zoom − 1)
+  (`printWindowZoom`, `printPageZoom`), so the sheet prints at the sizes
+  the dialog's Fit measured (2.9.028; 2.9.027's guess, 1.25 over the zoom,
+  made it 25% larger). The playback log says the zoom used at each print.
+  The paper is the panel's, whatever the sheet asks for.
 - **The page's `alert()`** (shell 2.9.1): the dialog plugin, loaded for
   the shell's own dialogs, replaces the window's `alert` and `confirm` with
   `plugin:dialog|message`; the capability allows that (`dialog:allow-message`,
@@ -620,11 +646,16 @@ A change here can reach these; read the other file's part first.
   (23 Nov): one small step per branch, each shell step a d build for him to
   try. [2.5 · 20 Nov, "The audit of every place …"]
 - **The wry patch** (kr37, 20 Nov 2026: "build it all, including the wry
-  patch"), kept in the repo until a wry release has pull request #1856,
-  which makes the same fix; kr37 commented on wry's issue #1822 on 21 Nov,
-  after the fix held on the Mac mini. Since shell 2.8.1 it also carries the
-  picker as a sheet and the 1 MB reads, which wry 0.57 doesn't have, so it
-  stays until those are in wry too. [2.5 · 20 Nov, "Upstream"; 2.8 · 2.8.017]
+  patch"), kept in the repo; kr37 commented on wry's issue #1822 on 21 Nov,
+  after the fix held on the Mac mini. wry fixed it in pull request #1988
+  (merged into wry's `dev` 13 Dec 2026, #1856 closed in its favour): every
+  answer queued to the main thread, and a responder dropped unanswered let
+  go there too, which ours doesn't. Since shell 2.8.1 the patch also
+  carries the picker as a sheet and the 1 MB reads, which wry's `dev`
+  still doesn't have, so it stays until those are in wry too; both were
+  offered to wry on 13 Dec 2026 (the body reads as pull request #2001,
+  the picker as issue #2002).
+  [2.5 · 20 Nov, "Upstream"; 2.8 · 2.8.017]
 - **The watch records and never acts** (kr37, 18 and 23 Nov 2026): for the
   18 Nov freeze a reload would very likely meet the same stuck media
   process, and a restart by itself, perhaps mid-puja on a false alarm, is
@@ -682,8 +713,9 @@ A change here can reach these; read the other file's part first.
   and fixes; to discuss. The Wi-Fi share (WebRTC between devices) is a new
   kind of crossing that would want them. [desktop/AUDIT-boundaries.md,
   "Afterwards"]
-- **wry:** when a wry release has #1856, a sheet for WebKit's picker and
-  bodies read in big pieces, `desktop/vendor/wry` and the
+- **wry:** when a wry release has #1988, move to it (it needs Tauri 2.13
+  or later) and drop our change 1; when one also has a sheet for WebKit's
+  picker and bodies read in big pieces, `desktop/vendor/wry` and the
   `[patch.crates-io]` entry go.
 - **A .37p double-clicked in the desktop app:** needs an exported type for
   .37p on the Mac. [2.6-2.7 · 2.6.000]

@@ -14,6 +14,10 @@ window.__dbg3 = {put: (s,v)=>idbPut(s,v),
 window.__dbg4 = {settings: openSettingsPage, help: openHelpPage, section: goToSettingsSection};
 window.__rv = {rows: syncReviewRows, classify: (r,m)=>syncClassifyPartial(r,m,new Set()), def: syncDefaultChoice, set: (st)=>{ const page=document.createElement("div"); page.id="reviewPage"; page.className="settings-page rv-page"; placeOverlayPage(page, closeSharedReview); page.innerHTML='<div class="rv-scroll" id="rvScroll"></div><div class="rv-foot" id="rvFoot"></div>'; document.body.appendChild(page); sharedReviewState=st; renderSharedReview(); }};
 window.__aa = {analyze: analyzeAudio};
+// every waveform and loudness made, counted (samename.js: none while a folder is looked through)
+{ const _aa = analyzeAudio; analyzeAudio = function(){ window.__aaCalls = (window.__aaCalls || 0) + 1; return _aa.apply(this, arguments); }; }
+// album loudness (playloud.js, 2.9.011)
+window.__albumLvl = {album: albumLoudness, key: albumLevelKey, track: trackLevel};
 // files this browser can't play (conv.js)
 // a conversion under way, and its result stored; what the converter is given, and whether a folder was still known (placeconv.js)
 window.__placeConv = {reading: (id)=>{ convertReadingId = id; if(!id) boardSay("converterFree"); }, apply: applyConvertedAudio, origKey: (id)=> ORIGINAL_KEY_PREFIX + id, mp3: ()=> FORMAT_KINDS.mp3, inputs: []};
@@ -45,7 +49,8 @@ window.__st = ()=>({src: audioEl.src, paused: audioEl.paused, t: audioEl.current
   ms: navigator.mediaSession && navigator.mediaSession.playbackState, hold: loopHold, stopHold, pauseHold,
   title: navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.title,
   artist: navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.artist});
-window.__log = ()=>playLogLines.slice();
+window.__log = ()=>logLines(PLAY_LOG).slice();
+window.__bglog = ()=> logLines(BG_LOG).slice(); // the background log (2.9.052)
 window.__chk = ()=> checkLibrary(); // playablehere.js
 window.__playable = {check: (f)=> checkPlayableHere(f), here: ()=> playableHere(), cantPlay: (id)=> trackCantPlay(id), canConvert: (id)=> trackCanBeConverted(findLibraryTrack(id)), forget: ()=>{ playableCache = undefined; }};
 { const _sop = setActiveOperationProgress; setActiveOperationProgress = function(text){ (window.__opTexts = window.__opTexts || []).push(text); return _sop.apply(this, arguments); }; }
@@ -55,8 +60,8 @@ window.__levelRouteMain = ()=> levelGains.set(audioEl, levelGains.get(audioEl) |
 window.__userSkip = (d)=> userSkip(d); // lockguard.js
 window.__op = (text, key)=> text ? setActiveOperationProgress(text, null, key || 'endwatch') : clearActiveOperation(key || 'endwatch'); // endwatch.js
 window.__net = {fetchWithLimits}; // netlimits.js
-window.__dbgSaveAged = (ms)=>{ if(saveAsked.length){ saveAsked[0] -= ms; if(saveSlow) saveSlow.since -= ms; } saveSlowCheck(); }; // saveslow.js: the oldest save made older
-window.__dbgIpcAskSoon = ()=>{ if(desktopIpcSwitch) desktopIpcSwitch.askedAt = 0; }; // slowroute.js: the 10 minutes before asking again, cut short
+window.__dbgSaveAged = (ms)=>{ if(saveAsked.length){ saveAsked[0] -= ms; saveAskedAwake[0] -= ms; if(saveSlow) saveSlow.since -= ms; } saveSlowCheck(); }; // saveslow.js: the oldest save made older
+window.__dbgIpcAskSoon = ()=> desktopIpcOfferSoon(); // slowroute.js: the 10 minutes over (one timeout since 2.9.055) before asking again, cut short
 window.__editStop = (it)=> openEditStopItem(it);
 // screen-off syncing
 window.__aw = ()=> !!sharedAwake;
@@ -72,7 +77,7 @@ window.__lob = async (b)=>{ const c=new OfflineAudioContext(1,1,44100); const bu
 window.__repair = (id)=> repairStandInPeaks(findLibraryTrack(id));
 window.__flat = (id)=> isStandInPeaks(findLibraryTrack(id).peaks);
 window.__setPeaks = (id)=>{ findLibraryTrack(id).peaks = Array.from({length:720}, (_, i)=> (i%7)/7); };
-window.__slog = ()=> sharedLogLines.slice(-3);
+window.__slog = ()=> logLines(BG_LOG).slice(-3);
 window.__ver = versionFromHtml;
 // libraries on one device (libs.js)
 window.__lib = {id: ()=> LIBRARY_ID, list: readLibraryList, create: createLibrary, switchTo: switchLibrary, del: deleteLibrary, rename: renameLibrary,
@@ -88,7 +93,7 @@ window.__share = {offer: (meta)=> offerNativeImport(meta, {}, {}, null, {backupR
   noteKept: ()=>{ root.backupKeepers = Object.assign({}, root.backupKeepers, {[sharedConfig().deviceName]: Date.now()}); return saveState(); },
   label: ()=> document.getElementById("btnBackup").textContent, setup: ()=> backupInfo.setupDone};
 window.__share.manualBackup = downloadManualBackup; window.__share.judge = judgeBackupFiles; window.__share.manualPlan = manualBackupPlan;
-window.__hist = {open: openSharedHistory,
+window.__hist = {open: openSharedHistory, busy: ()=> !!(histState && histState.restoring), // bringback.js (2.9.073): a Bring back still under way
   // History drawn from two documents handed in, with no shared library (rollback.js).
   fake: (now, then, list, sel, cfg)=>{
     closeSharedHistory();
@@ -112,7 +117,7 @@ window.__split = performTrackSplit; window.__queueSplit = queueTrackSplit; windo
 window.__share.missingNote = ()=> sharedMissingNote({waiting: false, from: "Laptop"});
 window.openImportExportForTest = openImportExportDialog;
 window.__choose = {open: openSharedChoose, markAllSeen: sharedMarkAllSeen, cfg: ()=> sharedConfig()};
-window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary()};
+window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary(), forget: ()=> driveFolders.clear()};
 // the move to 37player.com (moved.js)
 window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedDialog,
   setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; }};
@@ -174,7 +179,7 @@ window.__splitter.mark = (t)=> splitAddMark(t); window.__splitter.playPiece = (k
 // devices' logs in the shared library (sharedlogs.js)
 window.__logs = {send: (force)=> sharedSendLogs(force), others: sharedOtherLogs, stem: logFileStem, feedback: openFeedbackDialog};
 // the backup folder keeping files whose audio isn't here (bkkeep.js)
-window.__bk = {run: ()=> runFolderBackupHere(), fullScan: ()=>{ backupFullScanNeeded = true; }, info: ()=> backupInfo, del: (ids)=> deleteLibraryTracks(ids)};
+window.__bk = {run: ()=> runFolderBackupHere(), fullScan: ()=>{ backupFullScanNeeded = true; }, info: ()=> backupInfo, del: (ids)=> deleteLibraryTracks(ids), perm: ()=> refreshBackupPermission().then(()=> backupPermission), busyWhat: ()=> pageBusyWhat()}; // perm: stopbk.js; busyWhat: bklog.js
 // the files store itself (filestore.js): a store in OPFS folder `name`, whatever this device uses
 window.__fs = {make: (name)=> new FolderLibraryStore(async (create)=>{ const top = await navigator.storage.getDirectory(); return folderChild(top, name, create); }, "37player-files-test~" + name, {}), makeNamed: (name, paths, canMove)=> new FolderLibraryStore(async (create)=>{ const top = await navigator.storage.getDirectory(); return folderChild(top, name, create); }, "37player-files-test~" + name, {recordingPath: (id)=> paths[id] || null, canMove: (id)=> !canMove || canMove(id)}), pathFor: (t)=> recordingPathFor(t), makeNamedDesktop: (name, paths, canMove)=> new FolderLibraryStore(async ()=> desktopRootDir(name), "37player-files-test~d~" + name, {recordingPath: (id)=> paths[id] || null, canMove: (id)=> !canMove || canMove(id)}), makeDesktop: (name)=> new FolderLibraryStore(async ()=> desktopRootDir(name), "37player-files-test~d~" + name, {}),
   keyOf: fileKeyOf, unkey: keyOfFile};
@@ -190,18 +195,19 @@ window.__driveStart = (el)=> driveStartFrom(el, {what: "connect"}); window.__inD
 window.__delAsk = (ids)=> confirmDeleteTracksFromLibrary(ids, ()=> deleteLibraryTracks(ids));
 window.__edPrev = (id)=>{ loadEditorPreview(id); document.getElementById('edPreviewPlay').click(); };
 window.__edPrevPaused = ()=> document.getElementById('edPreviewAudio').paused;
+window.__edPrevLoad = (id)=> loadEditorPreview(id);
 window.__lvl = ()=> ({ctx: levelCtx, routed: levelGains.has(audioEl), libRouted: levelGains.has(document.getElementById('libPreviewAudio')), heardUnboosted: !!audioEl._heardUnboosted}); // levelwatch.js, hookin.js
 window.__share.note = (m)=> sharedMissingNote(m); // miss.js
 window.__dbg3.trashKeys = ()=> undoTrashKeys(); // reconcile.js
 window.__dbg3.downloadPass = ()=> sharedDownloadPending(sharedConfig()); // reconcile.js
 window.__disk = {kind: ()=> STORAGE_KIND, idbPut, idbGet, DiskBlob, JoinedBlob, audioObjectUrl, writeFileTo, storageOpen, readLibraryList, writeLibraryList, libraryDbName, renameLibrary, id: ()=> LIBRARY_ID, openImportChoice, desktopImportFolder, placeFolders, placeIntoLibrary, placeLookForNew, placePathFrom, libStore: ()=> libStore, rewriteFileTagsIfPossible, tracksWithMissingAudio, showAudioMissing, confirmDeleteTracksFromLibrary, syncPlaylistFiles, placeOffline, switchLibrary, togglePlay, shell: ()=> desktopShell, idbDeleteMany, stateKeys: prefix=> libStore.keys("state", prefix), analyzeAudio}; // diskblob.js, desktoplibs.js, inplace.js, switchplaying.js
 window.__sil = {mp3: buildSilentMp3Bytes, entries: buildPlaceholderEntries, recognize: recognizePlaceholder, tags: parseAudioTags}; // silencemp3.js
-window.__big = {realBlob, sharedFetch, blobWithCurrentTags, convertTracks, trackIsBigFile, scheduleConvertResume, bigBytes: ()=> BIG_FILE_BYTES, fromDisk: ()=> bigFilesConvertFromDisk(), queue: ()=> convertQueue.slice()}; // bigfile.js
+window.__big = {realBlob, sharedFetch, blobWithCurrentTags, convertTracks, trackIsBigFile, scheduleConvertResume: convertResumeAtStart, bigBytes: ()=> BIG_FILE_BYTES, bigConvertSeconds: ()=> BIG_CONVERT_SECONDS, byLength: ()=> convertByLength(), fromDisk: ()=> bigFilesConvertFromDisk(), queue: ()=> convertQueue.slice()}; // bigfile.js
 window.__rejoin = {idbDelete, storedAudioIds, absent: ()=> [...sharedAudioAbsent], revs: ()=> root.library.map(t=> [t.id.slice(0,6), t.audioRev, t.fileSize])}; // rejoin.js
 // the Playing volume (volume.js)
 window.__vol = {set: (v)=> setMainVolume(v), get: ()=> mainVolume, gain: ()=> mainVolumeGain()};
 // the converter reading a file by its address (lazyconv.js)
-window.__lazy = {start: ()=> converterStart(), convert: (b, n, f, t)=> converterConvert(b, n, f, t), input: (b, n)=> converterInput(b, n), off: ()=> converterLazyOff, setOff: (v)=>{ converterLazyOff = v; }, stop: ()=> converterStop(), log: ()=> (typeof playLogLines !== "undefined" ? playLogLines : null)};
+window.__lazy = {start: ()=> converterStart(), convert: (b, n, f, t)=> converterConvert(b, n, f, t), input: (b, n)=> converterInput(b, n), off: ()=> converterLazyOff, setOff: (v)=>{ converterLazyOff = v; }, stop: ()=> converterStop(), log: ()=> (typeof PLAY_LOG !== "undefined" ? logLines(PLAY_LOG) : null)};
 // Settings → About → Check for updates (shellupd.js)
 window.__updates = {check: ()=> checkForUpdatesNow()};
 // A dialog closes first, then does its work (2.5.031; dlgfast.js). slowSaves
@@ -220,7 +226,7 @@ window.__kind = {check: checkLibrary, ext: (id)=> trackExt(findLibraryTrack(id))
 window.__keep = {policy: formatPolicy, kept: ()=> keptKinds(formatPolicy()), setJoining: (v)=>{ joiningShared = v; }, shareCheck: (doc)=> shareCheckConvert(doc), lossless: (info)=> losslessTarget(preferredFormat(), info), recPath: (id)=> recordingNameOpts().recordingPath(id), target: ()=> preferredFormat(), afterImport: (ids)=> convertAfterImport([], ids)}; // convkeep.js (2.5.060)
 window.__redraw = {soon: (s)=> redrawSoon(s), held: ()=> pressHeld(), down: ()=> pressDownNow()}; // redrawgate.js (2.7.036)
 window.__mp3g = {of: (el)=> el && el._mp3Gain, copies: ()=> [...mp3GainCopies.keys()], steps: (id)=> mp3GainSteps(id), max: ()=> MP3_GAIN_MAX_BYTES, forget: ()=>{ for(const c of mp3GainCopies.values()) URL.revokeObjectURL(c.url); mp3GainCopies.clear(); }, patch: (b, n)=> mp3GainPatch(b, n), shellFiles: ()=> [...shellUrlFile.values()]}; // mp3turnup.js (2.7.040); patch: the stand-in shell's turning (2.8.000, mp3turnshell.js)
-window.__sharedLog = ()=> sharedLogLines.slice(); window.__sharedBaseKnown = ()=> sharedBaseVersionKnown; // latestgone.js (2.8.002)
+window.__sharedLog = ()=> logLines(BG_LOG).slice(); window.__sharedBaseKnown = ()=> sharedBaseVersionKnown; // latestgone.js (2.8.002)
 window.__shr = {apply: (doc)=> sharedApplyDoc(doc, sharedConfig()), saveBase: (v)=> sharedSaveBase(v), loadBase: ()=> sharedLoadBase(), doc: ()=> sharedDocFromLibrary(), ledger: ()=> libStore.readLedger ? libStore.open().then(()=> libStore.readLedger()) : null, audio: (id)=> idbGet("audio", id), art: (id)=> idbGet("artwork", id), raw: (id)=> libStore.readRaw ? libStore.readRaw("audio", id) : null, tidy: ()=> libStore.tidy ? libStore.tidy() : null, kept: ()=> undoKeptIds().then(x=> [...x]), mark: (id)=> undoTrashMark(id), purge: ()=> undoTrashPurge(), prune: ()=>{ const r = undoPrune(); undoPersist(); updateUndoButtons(); return r; }, orphans: ()=> orphanAudioIds(), dropKept: async (ids)=>{ for(const k of await undoTrashKeys()){ if(ids.includes(String(k).split(":")[2])) await idbDelete("state", k); } for(const id of ids){ await idbDelete("audio", id).catch(()=>{}); await idbDelete("artwork", id).catch(()=>{}); } }}; // relink.js (2.8.003), undosync.js (2.8.004)
 window.__brake = {held: ()=> sharedBrake ? {version: sharedBrake.version, in: sharedBrake.in, by: sharedBrake.by, tracks: sharedBrake.tracks.length, playlists: sharedBrake.playlists.length, canKeep: sharedBrake.canKeep} : null, keep: ()=> !!sharedBrakeKeep, ok: ()=> sharedBrakeOk.size}; // brake.js (2.8.005)
 // file pickers and the "picker" hold (pickerhold.js, 2.8.015)
@@ -243,7 +249,10 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
   // Another version listed to fetch, this one's recording kept (a Copy from another library, say).
   newer: async (id)=>{ const p = await sharedLoadPending(); p.audio[id] = 'another-rev'; await sharedSavePending(); sharedNotOnServer.delete(id); },
   here: ()=> [...sharedPendingHere],
-  applyChoose: ()=> sharedApplySelection(chooseState.ticked), // Choose's Apply, unchanged (the button waits for a change)
+  // Choose's Apply, unchanged (the button waits for a change); the page
+  // closed after, as the button's Apply closes it (since 2.9.056 the open
+  // page holds sending and receiving)
+  applyChoose: ()=> sharedApplySelection(chooseState.ticked).then(ok=>{ if(ok === true) closeSharedChoose(); return ok; }),
   stored: ()=> storedAudioIds(),
   stale: (id)=> sharedAudioAbsent.add(id), // the last round's list, made before it arrived (2.8.021)
   applyHere: ()=> sharedApplyDoc(sharedDocFromLibrary(), sharedConfig())};
@@ -251,12 +260,105 @@ window.__press = {coming: async (id)=>{ const tr = findLibraryTrack(id); delete 
 window.__rcv = {delay: ()=> sharedReceiveDelay(), brisk: ()=> sharedReceiveBrisk(), quietSince: (msAgo)=>{ sharedReceiveLivelyAt = Date.now() - msAgo; }, lively: ()=> sharedReceiveLivelyAt,
   pass: ()=> sharedDownloadPendingHere(sharedConfig()), misses: ()=> sharedDiskMisses.size, lookAgain: (say)=> sharedDiskLookAgain(say),
   round: ()=> runSharedSync({}), del: (s, id)=> idbDelete(s, id), timer: ()=> !!sharedRetryTimer, savePending: ()=> sharedSavePending(), loadPending: ()=> sharedLoadPending()};
-// The record of slow presses and a busy page (presslog.js; 2.8.029)
+// A file's own sample rate from its header (nativerate.js; 2.9.041)
+window.__nativeRate = (blob)=> readNativeAudioParams(blob);
+// The background scans run by events, not on a clock (scanevents.js; 2.9.038)
+window.__scans = ()=> ({wanted: scans.wanted, running: scans.running, timer: !!scans.timer, free: scansFree(), onBoard: scans.onBoard});
+// The level watch runs only while a routed track plays (levelwatch.js; 2.9.037)
+window.__levelWatchOn = ()=> !!levelWatchTimer;
+// The not-loaded look runs only once its flag is set (notloaded.js; 2.9.036)
+window.__notLoadedLook = ()=> !!libraryNotLoadedWatch;
+// The record of slow presses (presslog.js; 2.8.029; the busy watch went in 2.9.035)
 window.__presslog = {timed: (ago, what, until, fn)=> pressTimed({timeStamp: performance.now() - ago}, what, until, fn), toggle: ()=> togglePlay(), skip: (d)=> userSkip(d),
-  pending: ()=> pressTiming && pressTiming.what, busyFlush: ()=>{ busyWatch.at = 0; }, busyWhat: ()=> pageBusyWhat(), watchOn: ()=> !!busyWatch.timer};
+  pending: ()=> pressTiming && pressTiming.what, busyWhat: ()=> pageBusyWhat()};
 // The library's fingerprint kept between changes (fpkept.js; 2.8.031)
 window.__fp = {now: ()=> libraryFingerprint(), made: ()=> libFpKept.made, indicator: ()=> updateBackupIndicator(), needs: ()=> libraryNeedsBackup(), of: ()=> libraryFingerprintOf(root)};
 // Review changes and What's on this device open at once (rvopen.js; 2.8.032)
-window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
+window.__rvwait = {running: (v)=>{ sharedSyncRunning = v; if(!v) boardSay("noRound"); /* as the end of a real round says it (2.9.055) */ }, choose: ()=> openSharedChoose(), review: ()=> openSharedReview(), close: ()=> closeSharedChoose(), chooseState: ()=> !!chooseState, rvState: ()=> !!sharedReviewState};
 // Printing a playlist (printapp.js; 2.9.000): Print as its button does it.
-window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node)};
+window.__print = {pl: (id)=> printPlaylistSheets(findNode(id).node),
+  // The Print dialog and the sheet it makes (printopts.js; 2.9.025).
+  dlg: (id)=> openPrintDialog(findNode(id).node), opts: ()=> printOptions(),
+  html: (id, opts, sizes)=> printSheetHtml(playlistsUnder(findNode(id).node, [], []), opts, sizes),
+  measure: (id, opts)=> printMeasure(playlistsUnder(findNode(id).node, [], []), opts), box: (paper)=> printBox(paper),
+  libSwitch: ()=> updateLibrarySwitch(), guessPaper: ()=> printGuessPaper()};
+// A sync round that finds nothing new ends early (earlyend.js; 2.9.005)
+window.__early = {round: ()=> runSharedSync({}), full: ()=> runSharedSync({force: true}), ended: ()=> sharedEndedEarly, left: ()=> sharedRoundLeft,
+  quietAgo: (ms)=>{ if(sharedQuiet) sharedQuiet.at -= ms; }, logLen: ()=> logLines(BG_LOG).length, counting: ()=> sharedQuietCounting(), // (failline.js; 2.9.020)
+  // Drive's settling: how many times the base is read, and its marker (drive.js; 2.9.009)
+  settle: async ()=>{ let n = 0; const was = sharedLoadBase; sharedLoadBase = async function(){ n++; return was.apply(this, arguments); }; try{ await sharedDriveSettleBase(sharedConfig()); } finally { sharedLoadBase = was; } return n; },
+  mark: ()=> idbGet("state", SHARED_BASE_MARK_KEY),
+  sendAgo: (ms)=>{ sharedSendLookedAt -= ms; }, uncover: ()=>{ sharedCoveredFp = null; }, // (2.9.010)
+  findAbsent: ()=> sharedFindAbsentAudio(), queueAbsent: (doc, sure)=> sharedQueueAbsentAudio(doc, sure), pend: ()=> sharedLoadPending(), savePend: ()=> sharedSavePending(), get: (st, k)=> idbGet(st, k),
+  base: ()=> sharedLoadBase(), setBase: (v)=> sharedSaveBase(v), brakeKeep: (on)=>{ sharedBrakeKeep = on ? {tracks: new Set(), nodes: new Set()} : null; },
+  log: ()=> logLines(BG_LOG).slice(-10), absent: ()=> [...sharedAudioAbsent], stored: ()=> storedAudioIds(), cancelTimer: ()=> clearTimeout(sharedSyncTimer),
+  // the base saved slowly at a round's end, so an edit can come meanwhile
+  slowBase: (ms)=>{ if(!window.__baseWas) window.__baseWas = sharedSaveBase; const was = window.__baseWas; sharedSaveBase = ms ? async function(){ window.__baseWaiting = true; await new Promise(r=> setTimeout(r, ms)); window.__baseWaiting = false; return was.apply(this, arguments); } : was; }};
+// Requests outside the sync with the sync's limits (outlimits.js; 2.9.021)
+window.__outl = {drive: ()=> driveAvailable(), check: ()=> checkForUpdatesNow(), about: ()=>{ const el = document.createElement("span"); document.body.appendChild(el); return aboutConverterLine(el).then(()=>{ const t = el.textContent; el.remove(); return t; }); },
+  progress: (u)=> fetchWithProgress(u).then(b=> b.size), slog: ()=> logLines(BG_LOG).slice(), plog: ()=> logLines(PLAY_LOG).slice()};
+// Watches that count time awake, and locks waited on (sleptwatch.js; 2.9.022)
+window.__slept = {
+  fakeSave: ()=>{ saveAsked.push(Date.now()); saveAskedAwake.push(awakeNow()); }, endFakeSave: ()=>{ saveAsked.shift(); saveAskedAwake.shift(); saveSlowCheck(); },
+  saveCheck: ()=> saveSlowCheck(), saveSlow: ()=> saveSlow && saveSlow.level,
+  fakeConvert: ()=>{ window.__convOut = null; converterPending = {watched: true, resolve: ()=>{ window.__convOut = "answered"; }, reject: (e)=>{ window.__convOut = e && e.stalled ? "stalled" : "failed"; }}; converterHeardAt = awakeNow(); },
+  convCheck: ()=>{ converterWatch(); return window.__convOut; }, convClear: ()=>{ converterPending = null; },
+  hold: (name, ms, what)=> lockWait(name, ()=> new Promise(r=> setTimeout(r, ms)), what), wait: (name, what)=> lockWait(name, ()=> "got", what),
+  log: ()=> logLines(BG_LOG).slice(-12)}; // saving and locks: the background log (2.9.052)
+// Play's read held (playread.js; 2.9.023): the recording's read never answers until let go.
+window.__pread = {hold: ()=>{ const was = getPlayableAudioUrl; let let_; const gate = new Promise(r=> let_ = r); window.__preadGo = ()=>{ getPlayableAudioUrl = was; let_(); }; getPlayableAudioUrl = async function(){ await gate; return was.apply(this, arguments); }; }, go: ()=> window.__preadGo && window.__preadGo()};
+// A sync round with no progress given up (rounddead.js; 2.9.024): the base's read held, or slowed.
+window.__rdead = {hold: ()=>{ const was = sharedLoadBase; let let_; const gate = new Promise(r=> let_ = r); window.__rdeadGo = ()=>{ sharedLoadBase = was; let_(); }; sharedLoadBase = async function(){ await gate; return was.apply(this, arguments); }; },
+  go: ()=> window.__rdeadGo && window.__rdeadGo(),
+  slow: (ms)=>{ const wb = sharedLoadBase, ws = sharedGetState; sharedLoadBase = async function(){ await new Promise(r=> setTimeout(r, ms)); return wb.apply(this, arguments); }; sharedGetState = async function(){ await new Promise(r=> setTimeout(r, ms)); return ws.apply(this, arguments); }; window.__rdeadFast = ()=>{ sharedLoadBase = wb; sharedGetState = ws; }; },
+  fast: ()=> window.__rdeadFast && window.__rdeadFast(),
+  running: ()=> sharedSyncRunning, timer: ()=> !!sharedSyncTimer, round: ()=> !!sharedRound,
+  locks: async ()=> (await navigator.locks.query()).held.map(l=> l.name)};
+// The start's list (2.9.046, fix 13's home 1; startjobs.js): what ran, when
+// after the draw, and how it ended; and the queue's waiting dialogs.
+window.__startJobs = {ran: ()=> startJobsRan.slice(), drawnAt: ()=> startDrawnAt, waiting: ()=> modalWaiting.length};
+// Housekeeping (2.9.051, fix 13 home 2): its table, a turn now, what ran.
+window.__board = {
+  recs: [],
+  when: (facts, what)=>{ const rec = {called: 0, at: 0}; rec.off = boardWhen(facts, ()=>{ rec.called++; rec.at = Date.now(); }, what || "a test"); window.__board.recs.push(rec); return window.__board.recs.length - 1; },
+  until: (facts, what, limit)=>{ const rec = {called: 0, at: 0, answer: null}; boardUntil(facts, what || "a test", limit).then(a=>{ rec.called++; rec.at = Date.now(); rec.answer = a; }); window.__board.recs.push(rec); return window.__board.recs.length - 1; },
+  rec: (i)=> ({called: window.__board.recs[i].called, at: window.__board.recs[i].at, answer: window.__board.recs[i].answer}),
+  off: (i)=> window.__board.recs[i].off(),
+  say: (name)=> boardSay(name), look: ()=> boardLook(),
+  list: ()=> boardList.map(e=> ({facts: e.facts, what: e.what})),
+  timers: ()=> ({net: !!boardNetTimer, stop: !!playingStopTimer, clock: !!playingClock}),
+  fact: (name)=> boardTrue([name]), names: ()=> Object.keys(boardFacts),
+  setFact: (name, value)=>{ boardFacts[name] = ()=> value(); },
+  netMs: BOARD_NET_MS, stoppedMs: BOARD_STOPPED_MS,
+  lately: ()=> playingLately(), anywhere: ()=> playingAnywhere(), said: ()=> playingSaid,
+  open: (html)=> openModal(html || '<h3>A test dialog</h3><div class="row end"><button class="btn" data-close>Close</button></div>'), close: ()=> closeModal(),
+  round: (on)=>{ sharedSyncRunning = !!on; }, bridge: (on)=>{ if(on) startPlayBridge("a test"); else endPlayBridge("a test"); },
+  silence: (on)=>{ silenceState.active = !!on; }, sayPlaying: ()=> sayPlaying(),
+  // a report that never comes: what the players say is dropped, only the looks (the 4 s clock, the net) get through
+  hush: (on)=>{ if(on && !window.__realSay){ window.__realSay = sayPlaying; sayPlaying = function(by){ if(by) return window.__realSay(by); }; } else if(!on && window.__realSay){ sayPlaying = window.__realSay; window.__realSay = null; sayPlaying(); } },
+  during: ()=> duringPlaybackChanged(), // as the "During playback" switch says it
+  whenThrow: (facts, what)=> boardWhen(facts, ()=>{ throw new Error("a test's error"); }, what),
+};
+window.__housekeeping = {
+  table: ()=> housekeepingTable.map(l=> ({name: l.name, every: l.every, heavy: !!l.heavy, last: housekeepingLastAt(l), running: !!l.running})),
+  setLast: (name, at)=>{ const l = housekeepingTable.find(x=> x.name === name); if(l.lastAt) throw new Error(name + " keeps its own time"); l.last = at; },
+  turn: ()=> housekeeping(), ran: ()=> housekeepingRan.slice(), started: ()=> !!housekeepingTimer, every: ()=> HOUSEKEEPING_EVERY_MS,
+  setRun: (name, fn)=>{ housekeepingTable.find(x=> x.name === name).run = fn; },
+};
+// The device's two logs (bglog.js, twowindows.js; 2.9.052).
+window.__dlogs = {
+  play: ()=> PLAY_LOG.entries.slice(), bg: ()=> BG_LOG.entries.slice(), libId: ()=> LIBRARY_ID, window: ()=> LOG_WINDOW,
+  playLog: (m, lib)=> playLog(m, lib), bgLog: (m)=> bgLog(m), bgDevice: (m)=> bgLogDevice(m), flush: ()=> playLogFlush(),
+  exportLines: (kind, onlyHere)=> logExportLines(LOG_KINDS[kind].log, onlyHere), exportText: (kind, onlyHere)=> logExportText(kind, onlyHere),
+  still: ()=> bgStillRunning(), counted: (text)=> bgLogCounted(text),
+  add: (which, text, lib)=> deviceLogAdd(which === "play" ? PLAY_LOG : BG_LOG, text, lib),
+  fetchLog: async (name)=> (await sharedFetch(sharedConfig(), {op: "log", name})).text(), stem: ()=> logFileStem(),
+};
+// a track's details (mp3turnup.js: an iPad's "can't be turned down" note)
+window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
+
+// A new device starts with Playing's Auto-hide on (2.9.062); tests start with
+// it off, so nothing folds under a long test, unless they ask (railhide.js).
+if(!window.__p37WantAutoHideDefault) window.__p37NoAutoHideDefault = true;
+window.__renderVersion = ()=> renderVersionButton();
+window.__libSel = ()=> [...libSelectedTracks].sort((a, b)=> a.localeCompare(b, undefined, {numeric: true})); // tabletouch.js (2.9.074)

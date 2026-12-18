@@ -53,6 +53,8 @@ A change here can reach these; read the other file's part first.
   with the one deployed. The privacy page (privacy.html) says what goes
   where: a change to what 37 Player sends to Google or the droplet changes
   it in the same commit.
+- **The start** (screens.md, "Redraws"): `driveNoteAccount` runs from the
+  start's list (2.9.046).
 
 ## How it works now
 
@@ -181,8 +183,8 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   at sign-in, not the browser's default account.
 - **A library remembers its account** (`cfg.account`, from
   `driveAccountEmail`: Drive's `about`, which `drive.file` may ask;
-  libraries joined before 1.4.124 learn it once a start,
-  `driveNoteAccount`). Signing in again passes it as `hint` (Google's
+  libraries joined before 1.4.124 learn it once a start, from the
+  start's list, `driveNoteAccount`). Signing in again passes it as `hint` (Google's
   `login_hint`), so it's offered first; if another account comes back,
   nothing is kept and "A different Google account" names both
   (`driveSameAccount`: unknown on either side counts as the same). The
@@ -219,7 +221,7 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   it `driveFull`, so it isn't taken for this device being full
   (`isQuotaError` says no). Nothing is written, so no half-written
   version. The status says "The Google Drive of <account> is full…"
-  (`sharedFailDriveFull`), the sync log "(Google Drive is full)", and
+  (`sharedFailDriveFull`), the background log "(Google Drive is full)", and
   sending waits half an hour between tries (`sharedDriveFullAt`,
   `DRIVE_FULL_RETRY_MS`), or until Sync now. Sync rounds go on: a small
   save can still get through on a full Drive (Google's refusal isn't
@@ -273,8 +275,17 @@ wrong"; 2.8 · 2.8.006]
   counts; the other device's base then names a document that isn't the
   shared one, and its next merge would take its own changes for removed
   elsewhere. Each sync first asks which file counts for this device's
-  base (`sharedDriveSettleBase`, "stateid"). The same file, a minute
-  (`DRIVE_BASE_SETTLE_MS`) after the save: settled, no more asking.
+  base (`sharedDriveSettleBase`, "stateid"), while a small record beside
+  the base says it's this device's own save still to settle
+  (`SHARED_BASE_MARK_KEY`, written and removed by `sharedSaveBase`;
+  2.9.009: before, every round read the whole base to see). The base
+  itself is looked at once a session, for a base marked without its
+  record: by a page before 2.9.009, or because the two are saved one
+  after the other and the second didn't happen (37 Player stopped between
+  them, a full device). Kept for that, not to be taken out later (kr37,
+  7 Dec 2026). The same
+  file, a minute (`DRIVE_BASE_SETTLE_MS`) after the save: settled, no
+  more asking.
   Another: the base goes back to the version before, which both saves came
   from, so the merge keeps both devices' changes; if that version is no
   longer kept, or the device holds part (its base is its part), no base:
@@ -297,11 +308,16 @@ wrong"; 2.8 · 2.8.006]
 - **Drive full:** above. **Access removed or six months unused:** sign in
   again, nothing changed meanwhile. **Signed in as another account:**
   refused.
-- **The library's folder deleted while joined:** the sync log says "not a
-  37 Player library (or in the trash)", but Settings → Shared library says
-  "Google needs you to sign in again" (`sharedRejectedText` says that for
-  every refusal on Drive), and the person isn't signed out. A to-do in
-  TODO.md. [1.x · 1.4.148, "A deleted Drive library says sign in again"]
+- **The library's folder deleted while joined** (trashed, deleted for
+  good, or no longer shared with the account): `driveLibrary` marks it
+  (`driveLibraryGone`; Drive answers a deleted or unshared folder with
+  404), and `sharedRejectedText` says the folder is no longer on Drive, to
+  restore it from Drive's trash or Leave (`driveLibraryGone`'s words). A
+  real sign-out (`driveNeedsSignIn`) still says sign in again. Until
+  2.9.068 it always said sign in again. The page knows the folder for the
+  session, so a list that went back on Drive first looks at the folder
+  again (`sharedGetState`): a folder trashed while the page was open says
+  it's gone, not "gone back" (2.9.069). [1.x · 1.4.148; 2.9 · 2.9.068]
 
 ## Decisions, and why
 

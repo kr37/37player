@@ -47,6 +47,9 @@ A change here can reach these; read the other file's part first.
   for both.
 - **Screens** (screens.md): the backup button in the top bar, Settings →
   Backups, the Install button, the glow, the setup guide's step boxes.
+  The watchdog at the top of the page takes the dialogs' backdrop shown
+  (`#modalBackdrop.show`) for a question open for the person (2.9.006):
+  renamed, its minute would run on through every question again.
 - **Platforms** (platforms.md): only Chromium can write to a folder
   (`showDirectoryPicker`); Safari's 7-day erasure; an iPhone's or iPad's
   Home Screen app has storage of its own; Brave's flag.
@@ -54,6 +57,8 @@ A change here can reach these; read the other file's part first.
   (`restore.key`). What 37 Player keeps or sends anywhere is in
   `privacy.html`, which changes in the same commit. [1.x · 1.4.010,
   "The privacy page"]
+- **The start** (screens.md, "Redraws"): the spare copy after a start
+  (`spareAtStart`) runs from the start's list (2.9.046).
 
 ## How it works now
 
@@ -86,14 +91,27 @@ Chrome and Edge on a computer (`backupFolderSupported`), for a library in
 the browser's storage. Settings → Backups → Choose folder…
 (`chooseBackupFolder` → `pickBackupFolder`, which writes and deletes a test
 file first). A folder that holds a backup already asks **Restore this
-backup** or **Replace that backup**; otherwise it's adopted
-(`adoptBackupFolder`), 37-player.html is written at once, and a backup
-runs.
+backup** or **Replace that backup**, unless it's this library's own (its
+`ownerCopyId` is this library's `copyId`): that one is taken back unasked,
+or, if it still holds tracks the library no longer has, after **Update
+this backup folder?** (Update the folder / Restore this backup / Cancel;
+2.9.030). Otherwise it's adopted (`adoptBackupFolder`), 37-player.html is
+written at once, and a backup runs.
 
 - **When:** 4 s after any change (`scheduleBackupCheck`,
   `BACKUP_DEBOUNCE_MS` → `checkBackupState` → `runFolderBackup`, under the
   lock `37player-backup`, per library). While converting swaps tracks in,
   at most every two minutes.
+- **Or only when pressed** (2.9.030; kr62, 9 Dec 2026): Settings → Backups
+  → When to back up, Automatically / Only when I press Back up now
+  (`setBackupWhen`, `backupInfo.manualOnly`, `backupFolderManual`).
+  `autoBackupActive` is then false, so `checkBackupState` never writes and
+  the library counts as unprotected: the top-bar button turns red with
+  changes (never "Resume backups"; permission is asked when pressed), the
+  daily prompt reminds (without offering automatic backups), and either
+  writes to the folder (`performUserBackup`). A pressed backup that meets
+  another window's backup tries again itself. Back to Automatically
+  catches up at once.
 - **What it writes** (`runFolderBackupHere`): under "Library - do not
   touch" (`BACKUP_LIB_DIR`), `audio/` and `artwork/` named by track ID, then
   `meta.json` (the native archive's, `buildNativeMeta`, with
@@ -106,9 +124,13 @@ runs.
   (`buildBackupReadme`), `contents.csv` (every track, its playlists and its
   file, with a byte-order mark so spreadsheets read Tibetan or Greek:
   `buildBackupContentsCsv`), and 37-player.html (below).
+- **In the background log** (2.9.014; the playback log until 2.9.052): a window's first run says it started
+  and how it ended (files written, how long); a failure always; any run
+  that wrote something or took over 5 s. One with nothing to do writes
+  nothing (testing.md, "What the watches write into the logs").
 - **A track still in the library keeps its file** even when this browser
   has lost the audio (`backupFileFor`): only a track leaving the library
-  frees its file. The playback log says how many were kept.
+  frees its file. The background log says how many were kept.
   [1.x · 1.4.150]
 - **One folder, one copy of the app:** a folder whose `meta.json` names
   another copy (`ownerCopyId`) is never written over: the button says
@@ -121,6 +143,26 @@ runs.
   it asks (`requestBackupPermission`, which needs the click). A failed
   backup says **Backup failed** with the error, and the next one looks at
   everything.
+- **Stopping** (2.9.013; renamed 2.9.030): Settings → Backups → **Stop
+  using this folder** (`stopBackupFolder`), offered while there's a folder
+  and backups aren't held after a rebuilt library. It asks first, then
+  forgets the folder, and Only when pressed with it, under the backup lock
+  (a backup under way finishes first), and tells the library's other
+  windows ("backup" on the sync channel). Nothing in the folder is
+  touched. The library's backups are then by hand, as before a folder was
+  chosen: Back up now asks for a folder or saves a file, and the daily
+  prompt reminds. Choose folder… on the same folder takes it back, unasked
+  (above). It was "Stop automatic backups" until kr62 took that to mean
+  "still to the folder, but by hand" and her next backup went to Downloads
+  (9 Dec 2026).
+- **In the background log:** stopping, a change of When to back up, and
+  taking back the library's own folder (2.9.030).
+- **A backup by hand** (`downloadManualBackup`, 2.9.054; report
+  2026-12-12-033148-6c5057) is in the background log too: "backup by hand:
+  making a full backup of N tracks (size), <file name>", saved at once
+  before the file is made (a big zip on an iPad takes minutes), then
+  "handed to the browser to save", "failed: …" or "not made", with how long
+  it took.
 - A folder in an older layout (meta.json at the top, or `app/index.html`)
   is rewritten into this one and the old pieces removed.
 
@@ -171,8 +213,34 @@ library asks: a folder, or one file now; `performUserBackup`).
   device"]
 - Anyone can back up, without the PIN: a backup never changes the library.
 
+**Settings → Backups** (laid out in 2.9.031; kr37, 9 Dec 2026: "at
+first I totally overlooked 'When to back up'"): History…, Back up now and
+Run setup again in one row; a short explanation (`backupsIntro`: a
+backup folder kept up to date as ordinary files, or without one a .37p
+file from Back up now; Export makes .37p files too); **Status** in a box
+(`.bk-status`: the folder and mode, the last backup, the last full one);
+then numbered steps (`stepBox`, as in the Heads-up): **Where to back up**
+(the folder, Choose folder…, Stop using this folder; where folders work),
+**When to back up** (only with a folder; "When really follows where",
+kr37, 9 Dec 2026), and **Automatic restore** in its own box, numbered on
+(`renderAutoRestoreSetting(holder, n)`: its note, the switch labelled "Set
+a cookie to enable this", the cookie's note); then **Check my backup
+files** (.37p files) under its own heading. History's note is shown only
+for a shared library. A library kept in a folder (`libraryIsFolder`) gets
+instead `backupsFolderLibIntro` (the folder is the library; back it up with
+the computer, or Back up now for a .37p), "Library folder:" in Status, no
+Where or When, and "Last backup file:" only (`lastFileBackupAt`, set by
+`downloadManualBackup` with `lastFileKind`; before 2.9.034 the last full
+file's `manualBase.at` stands in), never a backup folder's time from
+before the move, nor "No backup yet"; its Back up now
+(`performUserBackup`) goes straight to a backup file, never offering a
+backup folder (2.9.033).
+
 **Check my backup files** (Settings → Backups; a folder too, on
-computers, `checkBackupsFolderOk`) reads only each picked file's table of
+computers, `checkBackupsFolderOk`). Choose backup files… opens, where the
+browser has `showOpenFilePicker` (Chrome, Edge), in the backup folder, or
+in Downloads without one, where backup files land; elsewhere the plain
+picker, which the page can't point anywhere. It reads only each picked file's table of
 contents and meta.json (`readBackupMetas`) and judges them
 (`judgeBackupFiles`, `showBackupCheck`): the pair a restore would use is
 kept; older fulls and changes can be deleted (the total shown); a changes
@@ -208,7 +276,11 @@ that fits:
   working, or joined and not stuck. A protected library is never asked.
 - **Sync not finishing** (`noteSyncPending`, `syncStuck`): the time a
   joined library first wasn't covered is kept in localStorage; after 3
-  days (`SYNC_STUCK_AFTER_MS`), red, and `openSyncStuckDialog`.
+  days (`SYNC_STUCK_AFTER_MS`), red, and `openSyncStuckDialog`. What
+  changes on the button with time alone (this, and a trial's quiet days
+  ending) is looked at hourly, a line of housekeeping (2.9.051; every
+  minute before; kr37, 10 and 11 Dec); everything else that changes the
+  button calls `updateBackupIndicator` itself.
 - **Once a day** (`maybeDailyPrompt`, the first time that day Edit
   Playlists or Library opens, not in a quick job or before setup is done):
   the stuck-sync dialog; or **Time for a backup** when not protected,
@@ -302,7 +374,8 @@ name only, or the last file's name, with the date) whenever that changes
     once and taken out of the address). An installed app goes straight to
     the guide. Closing it asks again at the next start.
 - **First run's end** (`firstRunDone`): the glow on ▶, Import / Export and
-  the display button until each is clicked, and for 24 hours at most
+  the display button (on ☰ and their rows in its menu, since 2.9.063) until
+  each is clicked, and for 24 hours at most
   (`applyFirstGlow`, `glowSince`), only for a device's first
   library; Even out loudness starts By album unless the library is shared
   (playback.md). [1.x · 1.4.092; 2.0-2.4 · 2.2.029]
@@ -378,11 +451,16 @@ never touches the rest of the site.
 - **"Up":** the page says it started (`signalAppUp`, once the screen is
   drawn; also from "storage isn't responding"), and that version becomes
   "good". **The watchdog**, a small script at the top of the page that
-  runs even when the main script can't, says "failed" after 60 s without
-  "up": a fresh version with a different good copy behind it is refused
-  (its hash kept, the last 10) and the page reloads into the good one,
-  with a toast (`swReverted`). A different file on the server is tried
-  afresh.
+  runs even when the main script can't, says "failed" after a minute
+  without "up", counting only time on screen with no question open (a
+  dialog's backdrop shown), or after ten minutes on screen in all,
+  questions included (2.9.006: a start held behind another app, or
+  waiting on a person, isn't a failed version; a question that can't be
+  answered is still no way for a broken one to stay). Each half-second
+  counts 2 s at most, so sleep isn't counted. A fresh version with a
+  different good copy behind it is refused (its hash kept, the last 10)
+  and the page reloads into the good one, with a toast (`swReverted`). A
+  different file on the server is tried afresh. [2.9 · 2.9.006]
 - **A hard reload** skips the worker; when that version starts and is
   what the server has, it becomes the good copy.
 - State: `__37player-sw-state` ({good, fresh, bad, reverted}); cache
@@ -516,6 +594,14 @@ never touches the rest of the site.
 - **The saved copy opens first** (1.4.104, row 6 of kr37's 28 Oct list):
   no wait for the server; an update shows as Update now or at the next
   start. [1.x · 1.4.104]
+- **A slow start isn't a failed version** (the timing audit's fix 10,
+  agreed by kr37 on 1 Dec 2026; time off screen added 6 Dec, after the
+  Pixel's starts held behind another app, report 2026-12-06-220451): the
+  watchdog's minute counts only time on screen with no question open. Ten
+  minutes on screen in all, as the desktop app's shell already had
+  (kr37, 23 Nov), keeps a broken version from staying behind a question
+  nobody can answer, which is what the watchdog is for. [2.9 · 2.9.006;
+  desktop/AUDIT-timing.md, 2.11]
 - **Choices carried into the Home Screen app** (kr37, 19 Nov 2026: he
   watched someone on an iPhone asked the language again there, and think
   something had gone wrong). Never a sign-in in the address: it stays in
@@ -577,6 +663,7 @@ Run the ones for what you changed (tests/README.md).
   Screen app, manifest.php), moved.
 - The saved copies: swfallback (404, 500, no answer, cut off, a version
   that doesn't start, Update now; it waits out a server that doesn't
-  answer, so it's slow).
+  answer, so it's slow); watchdog (the watchdog's minute: off screen, a
+  question open, ten minutes in all).
 - Not covered by a test: the spare and the recovery dialog, the rebuild,
   `writeAppCopyIfNeeded`, the copy in the folder updating itself.

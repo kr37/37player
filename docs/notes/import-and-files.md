@@ -38,7 +38,10 @@ A change here can reach these; read the other file's part first.
   file in the converter's queue or being sent isn't moved (`canMove`,
   `trackFileReaders`); kept originals live under `originals/` in a folder
   library; Copy to another library converts what a shared library can't
-  hold (`applyIncomingCopies` → `convertAfterImport`).
+  hold (`applyIncomingCopies` → `convertAfterImport`). With Move, the
+  review says what goes to the Trash, and the files it finds already in
+  the library (`dedupe-skip`) go too (`pendingPlaceImport.dupes`, 2.10.000),
+  so that test must stay byte for byte: never a guess from names or sizes.
 - **The desktop app** (desktop-app.md): big files are `DiskBlob`s read
   where they lie; the converter reads them through the shell's address
   (`lazyInput`); tag writes copy the sound on disk (`fs_append_range`);
@@ -55,9 +58,14 @@ A change here can reach these; read the other file's part first.
   (`UNDO_FILE_AUDIO`).
 - **Screens** (screens.md): the status bar's jobs (`activeOps`), dialogs
   that wait their turn (`showWhenFree`), Library → Table and its Convert,
-  Settings → File conversion and Library cleanup, the Splitter's page.
+  Settings → File conversion and Library cleanup, the Splitter's page; the
+  rows' small pictures (`getArtworkThumbUrl`) are drawn from the artwork
+  stored here.
 - **Backups** (backups.md): the Native export is a .37p; a re-tagged file
   is noticed by its size.
+- **The start** (screens.md, "Redraws"): what this device can play, the
+  converter's fetch and conversions left unfinished run from the start's
+  list (`startJobsRun`), after the first press or 20 s (2.9.046).
 
 ## How it works now
 
@@ -78,6 +86,18 @@ A change here can reach these; read the other file's part first.
 - **Artwork:** a folder's cover image; the artwork pickers
   (`ARTWORK_ACCEPT`) take `image/*` and the extensions by name, since some
   pickers hide a .gif otherwise. [1.x · 1.4.166]
+- **Artwork is kept small** (2.9.057, kr37, 12 Dec 2026: "artwork needs to
+  be shrunk at import", about 1000 px "with decent compression on a
+  jpeg"): a picture over `ARTWORK_SMALL_BYTES` (300 KB) coming in from a
+  file's tags, a folder's cover, Edit (one track or several) or Replace
+  file is stored as a JPEG at most `ARTWORK_MAX_PX` (1000 px), quality 0.85
+  (`artworkToStore`, `shrinkArtworkBlob`; kept as it is if that isn't
+  smaller). One that came from the recording's own tags is then written
+  back into the recording, one at a time (`artworkRetag`). Native archives,
+  backups and received artwork are stored as they are. A whole album with
+  a 15.6 MB picture in every recording had made each start 2–4 s on a
+  Center's iPad (reports 2026-12-12-174340-07dcb1, 2026-12-13-004012-dd206d).
+  [2.9 · 2.9.057]
 - **A .zip:** each track is a slice of the .zip (`readZipEntriesFromFile`);
   on WebKit it gets bytes of its own before it's stored (below).
 
@@ -138,13 +158,26 @@ A change here can reach these; read the other file's part first.
   piece at a time (`sameFileBytes`, 4 MB of each, stopping at the first
   difference). The very same file is left out; if that track has no
   artwork, the picture this one brings can be added. A file named like a
-  track here but different has its tags read and its sound decoded then,
-  so the review shows what it would become; a very different length marks
-  it as another track. [2.5 · 2.5.037]
+  track here but different has its tags read and its length taken from
+  its header (`getDurationViaAudioElement`), so the review shows what it
+  would become; a very different length (over twice, or under half)
+  marks it as another track, imported without asking. **Nothing is
+  decoded before the review:** the waveform and loudness of a file that
+  comes in are made after Import (report 2026-12-10-231334: a folder of
+  long teachings, all named like tracks a library listed, took 20-30
+  minutes to reach the review, 25-50 s each). [2.5 · 2.5.037; 2.9 · 2.9.045]
 - **The looking-through can be clicked away:** it goes on in the status
   bar ("Checking what to import: n of N…", `analyzingBar`), and clicking
   the bar brings the dialog back. Stop ends it with nothing imported.
   [2.0-2.4 · 2.2.037]
+- **The 10-minute revert waits for it** (report 2026-12-10-204037: 18
+  long teachings took about ten minutes to look through): no return to
+  Playing while a folder is looked through, a full 10 minutes for the
+  review once it opens, and if those run out, the review is put aside and
+  comes back on Library or Edit Playlists (screens.md, "The 10-minute
+  revert"). Its commit looks the tracks and playlists it found up again
+  by their IDs, since the library may have been read again meanwhile.
+  [2.9 · 2.9.043]
 - **The review:** what will come in, the playlists (all / only complete /
   none when some lack audio). Stop during the import offers to carry on,
   or to finish with complete, all or no playlists. Stop takes effect only
@@ -179,13 +212,23 @@ A change here can reach these; read the other file's part first.
   `blobWithCurrentTags` → `writeTagsForKind`), for the kinds with a writer
   (`TAG_WRITABLE_KINDS`: MP3, M4A, FLAC, Ogg, WAV, AIFF, WebM). The sound
   is never decoded or re-encoded: each writer builds the new file from the
-  new details and slices of the old one. The format is found from the
+  new details and slices of the old one. The Library is redrawn after, for
+  its Size and Bit rate (2.9.058). The format is found from the
   first 40 bytes, so a file with no writer is never read.
   - **In the desktop app,** an MP3, M4A, FLAC, WAV or AIFF read where it
     lies stays there: the result is a `JoinedBlob` (`joinedFile`) and the
     shell copies the sound on disk (`fs_append_range`) into a `.p37part`
     renamed onto the file. Ogg and WebM are read whole.
     [2.5 · 2.5.035, "New details are written"; 2.5 · 2.5.038]
+  - **Not while its track is in the player** (2.9.004): the track in
+    the main player (playing, or paused partway) or made ready ahead
+    while still next (`trackInThePlayer`) keeps its file. Its details are saved at once;
+    the file is written a few seconds after another item starts or the
+    track ends (`retagWaiting`, `retagWhenFreeSoon`). In memory only: if
+    37 Player closes first, the next edit or an export writes it. In
+    WebKit's browser storage, replacing the file took the player's copy
+    with it and the track ended early (report 2026-12-07-035308). The
+    previews and other windows aren't counted. [2.9 · 2.9.004]
   - **Not written:** a recording used in place (its details live in the
     library and go into exported copies); a desktop file over
     `BIG_FILE_BYTES` (500 MB); a recording over `BIG_REWRITE_BYTES`
@@ -193,11 +236,20 @@ A change here can reach these; read the other file's part first.
     folder's file names and exports are current; other players reading the
     file see its old details. [1.x · 1.4.187, "Very big recordings";
     1.x · 1.4.199]
+  - **Nor when the file already holds these details** (2.9.019,
+    `tagMetaInFile`): title, artist, album, track number and picture
+    compared with the file's own, and if nothing differs it's left as it
+    is, with no new revision. In a shared library every rewrite is a new
+    revision sent whole, so a recording received with the details already
+    in it (the same title chosen on another device) isn't rewritten and
+    sent back. Exports and converting still write. [2.9 · 2.9.019]
   - **In WebKit's browser storage,** `putRewrittenAudio` reads the new file
     into one piece before storing it, reads it back, and puts the old one
-    back if it's wrong (platforms.md). An M4A damaged by the writer before
-    1.1.089 is repaired before it's re-tagged (`repairDamagedMp4`; once per
-    library, `repairDamagedMp4Library`). [1.x · 1.4.016]
+    back if it's wrong (platforms.md). [1.x · 1.4.016]
+  - **No repair of M4As damaged by the writer before 1.1.089** since
+    2.9.047: every such file had been repaired, and only 37 Player's own
+    writer of September 2026 made them (kr37, 11 Dec 2026: "Every file that
+    was damaged by that has been fixed"). [2.9 · 2.9.047]
   - The new file is a new revision: a shared library gets it again.
 
 ### What a track's file is
@@ -222,8 +274,9 @@ A change here can reach these; read the other file's part first.
 `PLAYABLE_SAMPLES` holds a tiny sample of each kind not every device plays
 (WAV, AIFF, FLAC, Ogg Opus, Ogg Vorbis, WebM Opus; about 17 KB).
 `checkPlayableHere` loads each from memory in a hidden, muted player:
-once on a device, 15 s after the library opens while nothing plays
-(`schedulePlayableCheck`), again only when `playableHereKey` changes (the
+once on a device, from the start's list while nothing plays (if something
+does, the notice board calls it when it has stopped:
+`playableCheckAtStart`; screens.md, "Redraws"), again only when `playableHereKey` changes (the
 user agent, the shell's version, and the Mac's system version from shell
 2.7.8), or from Check library. The answers are kept per device (localStorage
 `37player.playable`) and logged. A track of a kind this device can't play
@@ -237,7 +290,10 @@ macOS 12's WebKit says "probably" to WebM Opus and plays it silent.
 ### File conversion (the settings)
 
 Settings → File conversion (`formatPolicy`, stored in `root.formatPolicy`,
-shared as `doc.policy`):
+shared as `doc.policy`, so both settings below are the shared library's;
+one note above both says so, `fmtSharedNote`). The explanation and When
+are in an info box, each setting in a box of its own (screens.md, "A
+page's layout"; 2.9.077):
 
 - **Preferred format** (`preferredFormat`, `FORMAT_PRESETS`): Standard, MP3
   192k, 44.1 kHz, stereo (the default); Best for Apple, AAC 192k; Very
@@ -283,7 +339,8 @@ shared as `doc.policy`):
 - **ffmpeg.wasm 0.12.10, built without SIMD** (`scripts/get_ffmpeg.sh`
   fetches it from the repo's release `ffmpeg-core-0.12.10-nosimd` and checks
   it; about 26 MB in the site's `ffmpeg/`, not in git). A device downloads
-  it quietly ahead of need (`fetchConverterWhenIdle`, `ensureConverter`)
+  it quietly ahead of need (`fetchConverterWhenIdle`, `ensureConverter`;
+  not while anything plays or offline: the notice board calls it then)
   and keeps it in the first library's state (record `converter`), so it
   works offline. One that won't compile is fetched again, once a session
   (`converterRefetched`). About names its version (`aboutConverterLine`).
@@ -298,18 +355,23 @@ shared as `doc.policy`):
   [2.0-2.4 · 2.2.039]
 - **One queue** (`convertTracks` → `runConvertQueue`), one window at a time
   (lock `37player-convert`). It waits while anything plays in any window
-  (`anyWindowPlaying`) when "During playback" says so; a conversion under
-  way when playing starts is dropped and done again. The converter starts
+  (`convertShouldWait`, `playingLately`) when "During playback" says so,
+  on the notice board with no timer (`convertWaitForPlaying`; Stop takes
+  it off, `convertWaitStop`); a conversion under way when playing starts
+  is dropped (`convertWatchPlaying`) and done again. The setting changed
+  tells both (`duringPlaybackChanged`). [2.9 · 2.9.055] The converter starts
   afresh every 8 files (`CONVERTER_FRESH_EVERY`) and after each big one; a
   file it crashes on is tried once more with a fresh one. A question that
-  hears nothing for 2 minutes (`CONVERTER_SILENT_MS`, `converterWatch`) is
+  hears nothing for 2 minutes awake (`CONVERTER_SILENT_MS`, `converterWatch`,
+  `awakeNow`: a computer asleep isn't counted, 2.9.022) is
   given up: the file is passed over, kept for the next start
   (`CONVERT_RETRY_KEY`), and only if it stalls again is it said it
   couldn't be converted. [1.x · 1.4.024; 2.6-2.7 · 2.7.003]
 - **The queue carries on** after a reload, a switch of library or a crash
-  (state record `convertQueue`), a minute after the library opens
-  (`CONVERT_RESUME_AFTER_MS`, `scheduleConvertResume`); Stop ends it.
-  [1.x · 1.4.099; 2.0-2.4 · 2.2.010]
+  (state record `convertQueue`), from the start's list, right after
+  the converter (`convertResumeAtStart`; a minute's wait until 2.9.047:
+  kr37, "more important to do if there are conversions waiting"); Stop
+  ends it. [1.x · 1.4.099; 2.0-2.4 · 2.2.010; 2.9 · 2.9.046, 2.9.047]
 - **The result** (`converterConvert`, `applyConvertedAudio`): tags and
   picture carried over (`-map_metadata`), the library's details written
   in, `fileType` set, a new revision. A lossy preset leans the file to
@@ -322,19 +384,36 @@ shared as `doc.policy`):
   place keeps its original where it is. A Portable export can take a kept
   original; Library cleanup can discard them. [1.x · 1.3.053;
   2.5 · 2.5.060 (8)]
-- **Big files** (over `BIG_FILE_BYTES`, 500 MB): in a browser, a conversion
-  37 Player starts itself (`convertTracks(ids, {auto: true})`) leaves them
-  as they are; asked for by a person, they get a warning first
-  (`convertBigBody`: the device may stop responding or restart; one at a
-  time; not during a session) with Convert anyway / Convert only the
-  smaller ones / Cancel, remembered for the session (`convertBigOk`). A
-  carried-over queue never takes one up by itself. In the desktop app,
-  where the converter reads from the disk (`bigFilesConvertFromDisk`), big
-  files convert like any other, without the warning; if this webview
-  can't read that way, one nobody was asked about is left alone
-  (`converterBigUnasked`). [2.0-2.4 · 2.2.010; 2.5 · 2.5.001]
+- **Long recordings** (`trackIsBigFile`, `convertByLength`; kr37, 11 Dec
+  2026, 2.9.050: "I'd go with 4 hours all around"): in a browser, on any
+  device, a recording over 4 hours (`BIG_CONVERT_SECONDS`), or one whose
+  length isn't known yet and is over 2 GB, isn't converted by a conversion
+  37 Player starts itself (`convertTracks(ids, {auto: true})`). It goes by
+  length because the converter reads its input in place (WORKERFS, since
+  1.3.049) and holds only the converted file until it's stored: a 192k MP3
+  is about 1.4 MB a minute, 4 hours about 350 MB. kr37's iPad (iPadOS 26)
+  converted a 637.7 MB WAV and a 1.35 GB, 255:47 one from Library cleanup
+  without trouble (report 2026-12-11-193853-433c16). The 500 MB of 2.2.010
+  (`BIG_FILE_BYTES`) came from the desktop app reading its input whole,
+  before 2.2.039; 2.9.048's 1.1 GB for a computer's browser went by size on
+  the same mistaken idea. Asked for by a person, they get a warning first
+  (`convertLongBody`: the converted file held in memory, the device may
+  stop responding or 37 Player close, "just open it again"; one at a time;
+  not during a session) with Convert anyway / Convert only the shorter ones
+  / Cancel, remembered for the session (`convertBigOk`). A carried-over
+  queue never takes one up by itself. In the desktop app, where the
+  converter reads from the disk (`bigFilesConvertFromDisk`), files of any
+  size or length convert like any other, without the warning; if its
+  webview can't read that way, it reads the file whole, so there a file
+  over `BIG_FILE_BYTES` that nobody was asked about is left alone
+  (`converterBigUnasked`, the warning `convertBigBody`).
+  [2.0-2.4 · 2.2.010; 2.5 · 2.5.001; 2.9 · 2.9.048, 2.9.050]
 - **Meanwhile:** a file waiting to be converted isn't sent to a shared
-  library, only its result (`convertSoon`); a file being converted isn't
+  library, only its result (`convertSoon`, `convertQueue`). kr37, 15 Dec
+  2026: "if any file is due to be converted, then don't send it up yet, as
+  long as there are no obstacles to converting": a file not converted
+  by itself (over 4 hours, the converter not to be had, a failed
+  conversion) goes up as it is. A file being converted isn't
   moved to its readable name (`canMove`, `trackFileReaders`), which once
   made a conversion fail with "reading the file: HTTP 404".
   [2.6-2.7 · 2.6.001]
@@ -359,7 +438,29 @@ shared as `doc.policy`):
   [2.5 · 2.5.035, "Less of a recording in memory"]
 - **Tracks without a loudness** are measured in the background, one at a
   time, while nothing plays (`measureMissingLoudness`); a file that can't
-  be decoded is marked so it isn't tried again.
+  be decoded is marked so it isn't tried again. A track with only the
+  stand-in waveform gets the shared library's, or one made here, once
+  (`repairStandInPeaks`). Not only old imports: a measurement can fail
+  today, and a recording too long for one device is tried on one that can
+  take more. Old tracks' sample rates are Check library's (step 8) since
+  2.9.040.
+- **These background scans run by events, not on a clock** (2.9.038; the
+  timing audit's fix 12): when a recording is written (`idbPut`'s
+  "audio": imported, received, converted, replaced, brought back, split),
+  when a shared library's recording is found on this device
+  (`sharedLinkKeptRecordings`), when another window's change is taken in,
+  and once after the start (`scansSoon`). While there's work, one step
+  every 2.5 s, as before; with none left, nothing runs. Only on screen,
+  with nothing playing in any window (`scansFree`; a silence counts as
+  playing, a stop doesn't), on Playing too since 2.9.039 (kr37, 10 Dec:
+  "let's allow our functions to work on a device that is more of a drone
+  device just accepting changes from elsewhere"; the work comes from a
+  change someone made, most likely for the event at hand, and he's never
+  heard the scratchiness since the first tests). Off screen they wait with
+  no timer, woken by the window coming on screen; held by something
+  playing, with no timer either: the notice board wakes them 2 s after
+  the last player stops (`scansWaitForPlaying`, `nothingPlaying`;
+  screens.md, "Redraws"). [2.9 · 2.9.038, 2.9.039, 2.9.055]
 - **Waveforms are kept in a record of their own** (`waveforms`, beside
   `root`; `splitLibraryWaveforms`, `mergeLibraryWaveforms` in the two
   stores), written only when one is a new array. In `root`, a track whose
@@ -394,11 +495,28 @@ shared as `doc.policy`):
 Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
-  changes"; new checks go at its end): (1) undated tracks get today's
+  changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
+  in Library cleanup lists the nine steps, each line beginning with its
+  switch, then its name, when it last ran on this device and
+  "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
+  switched on, a person's own choice lasts while the page is open
+  (`chkChosen`), and the button runs only those switched on, off with none
+  (2.9.078, kr37 16 Dec 2026). Each step's last run is the library's state
+  record `checkLibrary` (`checkLibraryRecord`: version 2, `runs` by step;
+  version 1's single date counts for every step). Recommended
+  (`checkLibraryRecommended`): a step whose tracks are cheap to count while
+  there are any (no date; to read again, less those still lacking after
+  the last run, its `left`; no kind; no size; artwork listed, not here and
+  not on its way); the rest until they've run once here; what this device
+  can play also when the browser has changed. The steps: (1) undated tracks get today's
   `addedAt`; (2) every stored file checked for damage; (3) tracks that look
   wrong (no length, loudness or sample rate, a stand-in waveform, marked
   unplayable) read again (`recheckStoredAudio`), a reading that gives a
-  stand-in or failed loudness never replacing a real one; (4) what each
+  stand-in or failed loudness never replacing a real one, and counted as
+  fixed only when what it was picked for is there; one still without a
+  length, sample rate or loudness is counted on its own line
+  (`chkIncomplete`, 2.9.041; a WebM with no sample rate had been "fixed"
+  at every run, kr37's M6, 10 Dec); (4) what each
   track's file is, for tracks without a record (`recordTrackKind`); (5)
   what this device can play, tried again, and the tracks it can't, with
   Convert them now; (6) the size check (below); (7) a track marked with
@@ -406,15 +524,36 @@ Settings → Library cleanup, in order:
   the one in its recording's tags, if its artwork was never changed since
   its import (version 0; a changed one is counted, since the file may hold
   the older picture), saved under a new version so a shared library sends
-  it (2.8.027). Otherwise it never touches names, artists, albums, artwork
-  or track numbers. The status names the stage, the track and the task;
+  it (2.8.027); (8) each track's sample rate read from the start of its
+  file, once on each device (`rescanNativeSampleRates`; tracks added before
+  1.2.018 had the sound card's; the header reader, `readNativeAudioParams`,
+  knows MP3, WAV, AIFF, FLAC, Ogg, M4A, and since 2.9.041 WebM and plain
+  AAC: a reading a piece at a time, as in the desktop app, takes the rate
+  from the header only, since the pieces are decoded at a fixed rate), and
+  conversion attempts an old browser's
+  missing AAC encoder used up given back; (9) artwork over 300 KB made
+  smaller as an import now makes it, saved under a new version (so a
+  shared library sends it) and written into its recording
+  (`shrinkLibraryArtwork`, 2.9.057). Until 2.9.040 a background scan
+  did (8), 40 at a time, reading each file whole in the desktop app; kr37,
+  10 Dec: the old tracks' fixes belong in Check library, "likely, there is
+  nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
+  or track numbers. The status names the stage, starting with which of
+  the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
+  chosen ones since 2.9.078), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
   2.6-2.7 · 2.7.013]
 - **Missing audio,** in groups that fold (`renderMissingGroups`,
   `sharedTrackMissing`): missing with nothing on its way; waiting to
   download; waiting for “X” to send them, one group per device. Remove all
-  for the first and last only. [2.5 · 2.5.053]
+  for the first and last only. Removing one takes only its row away, and
+  Remove all its group (the count, Remove all's number and the rows' "Used
+  in" kept up to date), so the rest stays where it was and nothing is
+  checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
+  disappear and have to get reoriented"); the other sections, Tracks that
+  can't be played among them, are still drawn again after a removal.
+  [2.5 · 2.5.053; 2.9 · 2.9.073]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
   with different track numbers are never one group; the copy suggested
@@ -532,7 +671,7 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   marked; a file needs converting once, anywhere, and the result syncs.
   Phones and iPads turned out as capable converters as computers (MP3 at
   40–79× real time). [1.x · 1.3.048, "File formats and converting"]
-- **Every file playable everywhere** (kr37, 20 Nov 2026, from Rak-ma's
+- **Every file playable everywhere** (kr37, 20 Nov 2026, from kr62's
   WebMs reaching the breezeway Mac and the temple's iPad; 37 Player is
   first a player for Centers): only MP3 and AAC in M4A, by an allow-list,
   so a kind never met before is converted too (his idea). **The importing
@@ -596,8 +735,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   exception (kr37, 3 Dec 2026, choosing it over reading every track
   without artwork): artwork the library says is there, that no device can
   supply and that was never changed since its import, is read from the
-  recording (step 7). kr37 sees Check library one day split into separate
-  checks, each with its own button.
+  recording (step 7). kr37 saw Check library one day split into separate
+  checks; since 2.9.078 each has its own switch, its last run and whether
+  it's recommended, and the one button runs those chosen (TODO Next #8).
   [2.5 · 20 Nov, "kr37's rule for repairs"; 1.x · 1.4.103]
 - **Edit Playlists' imports stay questionless** (kr37, 7 Nov 2026): every
   obstacle to making a playlist is removed there. [2.0-2.4 · 2.0.004]
@@ -676,7 +816,7 @@ Run the ones for what you changed (tests/README.md). With the converter in
 converted: a test that needs one kept sets `when: 'untouched'`.
 
 - Import: dropfolder, folderpl, analyzebar, importlog, pickerhold, stopimport, samefile,
-  openwith, dialogq, plmiss.
+  openwith, dialogq, plmiss, idleimport.
 - Tags: id3read, tagdisk, webkitstore.
 - What a file is: extfix, typedpath, playablehere.
 - Converting: conv, conv2 to conv6, convask, convkeep, convbroken,

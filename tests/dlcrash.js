@@ -12,7 +12,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
 const STARTER = fs.readFileSync(path.join(__dirname, 'fixtures', 'starter.mp3')).toString('base64');
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const settle = async p=>{ for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); } await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=>b.click())); await sleep(300); };
-const log = p=> p.evaluate(()=> (JSON.parse(localStorage.getItem('37player.sharedLog') || '[]')).join('\n'));
+const log = p=> p.evaluate(()=> (JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).join('\n'));
 const waitIdle = async (p)=>{ for(let k=0;k<300;k++){ const s = await p.evaluate(()=>({st: window.__dbg3.status().state, tr: window.__dbg3.status().transfer})); if(s.st!=='syncing' && !s.tr) return s; await sleep(200); } return 'timeout'; };
 // From the start of every page: while localStorage __hang is set, an audio
 // download's body never finishes arriving (as a huge file on a small device).

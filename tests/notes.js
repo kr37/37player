@@ -13,7 +13,7 @@ const size = f => fs.statSync(path.join(root, f)).size;
 const limit = (f, kb) => { const s = size(f); if(s > kb * KB) bad.push(f + ' is ' + Math.round(s / KB) + ' KB (limit ' + kb + ')'); };
 limit('CLAUDE.md', 10);
 limit('NOTES.md', 40);
-limit('TODO.md', 20);
+limit('TODO.md', 30); // 20 until 10 Dec 2026 (kr37: "Let's bump TODO.md's limit up to 30kb")
 const notes = fs.readdirSync(path.join(root, 'docs', 'notes')).filter(f => f.endsWith('.md'));
 notes.forEach(f => limit('docs/notes/' + f, 60));
 // every topic file that NOTES.md or CLAUDE.md names exists, unless NOTES.md says it isn't written yet

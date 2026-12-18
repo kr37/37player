@@ -62,6 +62,62 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const alb = await p.evaluate(()=> document.querySelector('#libColAlbums .lib-row-album .lloud')?.textContent);
   ok(alb === wantTxt + ' dB', 'Library\'s albums show the By album change with Loudness on: ' + alb);
   await p.screenshot({path: 'shots/playloud-lib.png'});
+
+  // By album leaves out tracks more than 10 LU below the album (2.9.011): the
+  // Vajrasattva retreat's tracks (7 Dec 2026), chanting and long silence
+  // tracks whose soft bell measures -48 LUFS. Without the gate the album
+  // read -17.0 (turned down 1 dB); gated, -14.4 (down 3.6 dB).
+  const g = await p.evaluate(()=>{
+    const r = window.__dbg.getRoot(), add = [];
+    const rows = [[126,-15.9],[226,-14.7],[120,-48],[36,-13.2],[74,-13.2],[37,-13.2],[20,-14.8],[120,-48],[20,-13.1],[20,-13.1],[7,-48],[240,-48],[27,-14.9]];
+    rows.forEach(([d, i], n)=> add.push({id: 'vj' + n, name: 'Vajrasattva ' + n, album: 'Solitary Vajrasattva', artist: 'NKT', duration: d, loudness: {i, peak: 0.5}}));
+    r.library.push(...add);
+    const key = window.__albumLvl.key(add[0]);
+    const out = {album: window.__albumLvl.album(key), chant: window.__albumLvl.track(add[1], 'album').db, bell: window.__albumLvl.track(add[2], 'album').db};
+    // an album of one silence track: nothing to leave out, measured as it is
+    const lone = {id: 'vjs', name: 'Bell', album: 'Only a bell', artist: 'NKT', duration: 120, loudness: {i: -48, peak: 0.1}};
+    r.library.push(lone); out.lone = window.__albumLvl.album(window.__albumLvl.key(lone));
+    // a quieter track within 10 LU of the album still counts
+    const q = [{id: 'q1', album: 'Mixed', artist: 'A', duration: 100, loudness: {i: -14}}, {id: 'q2', album: 'Mixed', artist: 'A', duration: 100, loudness: {i: -20}}];
+    r.library.push(...q); out.mixed = window.__albumLvl.album(window.__albumLvl.key(q[0]));
+    r.library = r.library.filter(t=> !/^(vj|q\d)/.test(t.id));
+    return out;
+  });
+  ok(Math.abs(g.album - -14.37) < 0.05, 'the silence tracks leave the album\'s loudness alone: ' + g.album.toFixed(2) + ' (ungated it was -16.99)');
+  ok(Math.abs(g.chant - -3.63) < 0.05 && Math.abs(g.bell - -3.63) < 0.05, 'chanting and bells alike take the album\'s gain, so the bells stay soft: ' + g.chant.toFixed(2) + ', ' + g.bell.toFixed(2));
+  ok(g.lone === -48, 'an album of only a silence track: its own loudness, ' + g.lone);
+  ok(Math.abs(g.mixed - 10 * Math.log10((Math.pow(10, -1.4) + Math.pow(10, -2)) / 2)) < 0.01, 'a track within 10 LU still counts: ' + g.mixed.toFixed(2));
+
+  // Albums gathered once per task (2.9.012): the same figures as going
+  // through the library for each album, an edit seen in the next task, and a
+  // track added in the same task seen at once.
+  const c = await p.evaluate(()=>{
+    const r = window.__dbg.getRoot(), L = window.__albumLvl, keep = r.library, lib = [];
+    for(let i = 0; i < 2800; i++) lib.push({id: 'b' + i, name: 'b' + i, album: 'Album ' + (i % 300), artist: 'A', duration: 60 + (i % 13) * 20, loudness: {i: -12 - (i % 7) * 2 - (i % 50 === 0 ? 30 : 0)}});
+    lib.push({id: 'nl', album: 'Album 1', artist: 'A', duration: 100}, {id: 'na', album: '', artist: 'A', duration: 100, loudness: {i: -10}});
+    r.library = lib;
+    const keys = [...new Set(lib.map(L.key).filter(Boolean))];
+    const avg = list=>{ let e = 0, d = 0; for(const tr of list){ e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration; } return d ? 10 * Math.log10(e / d) : null; };
+    const plain = key=>{ const ts = r.library.filter(tr=> L.key(tr) === key && tr.loudness && tr.loudness.i != null && tr.duration > 0); const all = avg(ts); if(all == null) return null; const g = ts.filter(tr=> tr.loudness.i >= all - 10); return g.length ? avg(g) : all; };
+    let t = performance.now(); const want = keys.map(plain); const tPlain = performance.now() - t;
+    t = performance.now(); const got = keys.map(L.album); const tGathered = performance.now() - t;
+    const same = want.every((v, k)=> Math.abs(v - got[k]) < 1e-9);
+    lib.push({id: 'add', album: 'Album 0', artist: 'A', duration: 10000, loudness: {i: -5}});
+    const added = L.album(L.key(lib[0])), addedWant = plain(L.key(lib[0]));
+    window.__keepLib = keep; window.__plainAlbum = plain;
+    return {albums: keys.length, same, tPlain, tGathered, added, addedWant, before: got[0]};
+  });
+  ok(c.same, 'gathered once: the same figures for all ' + c.albums + ' albums (' + c.tPlain.toFixed(1) + ' ms the old way, ' + c.tGathered.toFixed(1) + ' ms gathered)');
+  ok(Math.abs(c.added - c.addedWant) < 1e-9 && c.added > c.before + 1, 'a track added in the same task counts at once: ' + c.before.toFixed(2) + ' → ' + c.added.toFixed(2));
+  await sleep(20);
+  const ed = await p.evaluate(()=>{
+    const r = window.__dbg.getRoot(), L = window.__albumLvl, tr = r.library.find(t=> t.id === 'add');
+    tr.loudness.i = -40; // an edit to a track already there: same length, same library
+    const v = {got: L.album(L.key(tr)), want: window.__plainAlbum(L.key(tr))};
+    r.library = window.__keepLib; delete window.__keepLib; delete window.__plainAlbum;
+    return v;
+  });
+  ok(Math.abs(ed.got - ed.want) < 1e-9 && Math.abs(ed.got - c.added) > 1, 'a change to a track in a later task is seen: ' + c.added.toFixed(2) + ' → ' + ed.got.toFixed(2));
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);

@@ -57,7 +57,7 @@
     }
     for(const k of ['toRoot', 'to_root']) if(args[k] != null && opened[args[k]] != null) throw new Error('no folder called ' + args[k] + ' on the list');
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
       case 'p37_zoom': if(!window.__fakeShellZoom) throw new Error('unknown command'); (window.__fakeZooms = window.__fakeZooms || []).push(args.scale); return null;
@@ -146,6 +146,26 @@
         await walk(d);
         if(!args.dry){ const segs = parts(r[args.id]), nm = segs.pop(); await (await pathDir(segs.join('/'))).removeEntry(nm, {recursive: true}); (window.__fakeTrash = window.__fakeTrash || []).push(r[args.id]); delete r[args.id]; await writeRoots(r); }
         return {present: true, bytes, files};
+      }
+      // A file or emptied folder of a folder used in place to the Trash (shell
+      // 2.10.0). Gone from the stand-in disk and noted in __fakeTrashed (its full
+      // path); __fakeNoTrash (a list of full paths' starts): "no Trash there".
+      case 'fs_trash': {
+        if(!String(args.root).startsWith('in-')) throw new Error('only in a folder used in place');
+        const r = await readRoots(); if(!(args.root in r)) throw new Error('no folder called ' + args.root + ' on the list');
+        const full = args.path ? r[args.root] + '/' + args.path : r[args.root];
+        if((window.__fakeNoTrash || []).some(x=> full.startsWith(x))) throw new Error('no Trash on this drive');
+        const segs = parts(full), nm = segs.pop(), parent = await pathDir(segs.join('/'));
+        if(!parent) return false;
+        let h = null; try{ h = await parent.getDirectoryHandle(nm); }catch(e){ try{ h = await parent.getFileHandle(nm); }catch(e2){ return false; } }
+        if(h.kind === 'directory'){
+          const empty = async d=>{ for await (const [n2, x] of d.entries()){ if(x.kind === 'directory'){ if(!(await empty(x))) return false; } else if(!/^(\.ds_store|thumbs\.db|desktop\.ini|\._.*)$/i.test(n2)) return false; } return true; };
+          if(!(await empty(h))) throw new Error('something is still in it');
+        }
+        await parent.removeEntry(nm, {recursive: true});
+        (window.__fakeTrashed = window.__fakeTrashed || []).push(full);
+        if(!args.path){ delete r[args.root]; await writeRoots(r); }
+        return true;
       }
       case 'fs_remove_if_empty': {
         const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list');

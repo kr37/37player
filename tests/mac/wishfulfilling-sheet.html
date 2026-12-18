@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Wishfulfilling Jewel with Tsog</title><style>
+    @page { size: letter; margin: 14mm 14mm 16mm;
+      @bottom-center { content: "Page " counter(page) " of " counter(pages); font-family: system-ui, sans-serif; font-size: 9pt; color: #555; } }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; color: #000; margin: 0; }
+    /* Line heights set, not the font's "normal" (which screen and paper
+       can round differently), and nothing's margin escaping the section,
+       so the height measured for Fit is the height printed. */
+    section.sheet { --fs: 15pt; line-height: 1.2; display: flow-root; }
+    section.newpage { break-before: page; }
+    .path { font-size: max(6pt, calc(var(--fs) * 10 / 15)); color: #555; }
+    h1 { font-size: calc(var(--fs) * 20 / 15); margin: 2pt 0 2pt; }
+    .summary { font-size: max(6pt, calc(var(--fs) * 10 / 15)); color: #444; margin-bottom: calc(var(--fs) * 10 / 15); }
+    table { width: 100%; border-collapse: collapse; }
+    th { font-size: max(6pt, calc(var(--fs) * 9 / 15)); font-weight: 600; color: #555; text-align: left; border-bottom: 1.5pt solid #000; padding: 2pt 4pt; }
+    td { padding: calc(var(--fs) * 5 / 15) 4pt; border-bottom: 0.5pt solid #bbb; vertical-align: top; }
+    tr { break-inside: avoid; }
+    td.title { font-size: var(--fs); line-height: 1.2; position: relative; }
+    td.title .wave { position: absolute; left: 4pt; right: 4pt; bottom: 2pt; width: calc(100% - 8pt); height: 70%; object-fit: fill; z-index: 0; }
+    td.title .txt { position: relative; z-index: 1; }
+    .album { font-size: max(5pt, calc(var(--fs) * 9 / 15)); color: #555; margin-top: 1pt; }
+    .len { font-size: var(--fs); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; padding-right: calc(var(--fs) * 14 / 15); }
+    th.len { font-size: max(6pt, calc(var(--fs) * 9 / 15)); text-align: right; }
+    /* The row's place in the playlist: small, blue (gray on a black and
+       white printer), at the far left (kr62, 9 Dec 2026).
+       The cell has the title's size and line height, the number a smaller
+       span in it, so the number sits on the title's baseline (a cell
+       aligned by baseline did on screen, not in Chrome's PDF). */
+    td.num { font-size: var(--fs); line-height: 1.2; text-align: right; white-space: nowrap; width: 1%; padding-right: 0; }
+    td.num span { font-size: max(5pt, calc(var(--fs) * 9 / 15)); color: #2f62a8; font-variant-numeric: tabular-nums; font-weight: 400; font-style: normal; }
+    td.extra { font-size: max(5pt, calc(var(--fs) * 11 / 15)); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; width: 1%; padding-left: calc(var(--fs) * 14 / 15); font-weight: 600; }
+    td.extra .faint { font-size: max(5pt, calc(var(--fs) * 8.5 / 15)); font-weight: 400; color: #8a8a8a; }
+    tr.stop td { border-top: 2pt solid #000; border-bottom: 2pt solid #000; font-weight: 700; }
+    tr.stop td.write { font-size: calc(var(--fs) * 12 / 15); font-weight: 400; color: #444; }
+    tr.silence td { font-style: italic; color: #333; border-bottom-style: dotted; }
+    .tag { font-size: max(6pt, calc(var(--fs) * 9 / 15)); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-style: normal; margin-right: 4pt; }
+    /* An ordinary last row, not a table footer — browsers repeat a footer
+       at the bottom of every page, which looks like the playlist ends there. */
+    tr.totalrow td { border-top: 1.5pt solid #000; border-bottom: none; font-weight: 700; }
+    tr.totalrow { break-before: avoid; page-break-before: avoid; }
+    .printed { font-size: max(6pt, calc(var(--fs) * 8 / 15)); color: #777; margin-top: 8pt; }
+  </style></head><body><section class="sheet" style="--fs: 24pt">
+      
+      <h1>Wishfulfilling Jewel with Tsog</h1>
+      <div class="summary">Tracks: 23 · Stops: 2</div>
+      <table>
+        <thead><tr><th></th><th class="len">Length</th><th></th><th></th></tr></thead>
+        <tbody><tr><td class="num"><span>1</span></td><td class="len">2:06</td><td class="title"><div class="txt">Guru Founder</div></td><td class="extra"><span class="faint">0:00 elapsed · 1:01:29 to go</span></td></tr><tr class="silence"><td class="num"><span>2</span></td><td class="len">1:00</td><td class="title"><span class="tag">Silence</span> Silence to sit down - 1 minute</td><td class="extra"><span class="faint">2:06 elapsed · 59:23 to go</span></td></tr><tr><td class="num"><span>3</span></td><td class="len">3:46</td><td class="title"><div class="txt">Liberating Prayer</div></td><td class="extra"><span class="faint">3:06 elapsed · 58:23 to go</span></td></tr><tr><td class="num"><span>4</span></td><td class="len">1:12</td><td class="title"><div class="txt">Going for Refuge &amp; Generating Bodhichitta</div></td><td class="extra"><span class="faint">6:52 elapsed · 54:37 to go</span></td></tr><tr><td class="num"><span>5</span></td><td class="len">3:28</td><td class="title"><div class="txt">Inviting Je Tsongkhapa / 7 Limbs / Mandala Offering</div></td><td class="extra"><span class="faint">8:04 elapsed · 53:25 to go</span></td></tr><tr><td class="num"><span>6</span></td><td class="len">1:23</td><td class="title"><div class="txt">Migtsema Prayer</div></td><td class="extra"><span class="faint">11:32 elapsed · 49:57 to go</span></td></tr><tr><td class="num"><span>7</span></td><td class="len">4:29</td><td class="title"><div class="txt">Prayer of the Stages of the Path</div></td><td class="extra"><span class="faint">12:55 elapsed · 48:34 to go</span></td></tr><tr><td class="num"><span>8</span></td><td class="len">0:31</td><td class="title"><div class="txt">Receiving Blessings</div></td><td class="extra"><span class="faint">17:24 elapsed · 44:05 to go</span></td></tr><tr><td class="num"><span>9</span></td><td class="len">1:25</td><td class="title"><div class="txt">Requests to Receive the Guru&#39;s Blessing</div></td><td class="extra"><span class="faint">17:55 elapsed · 43:34 to go</span></td></tr><tr><td class="num"><span>10</span></td><td class="len">0:21</td><td class="title"><div class="txt">11. Dedication</div></td><td class="extra"><span class="faint">19:20 elapsed · 42:09 to go</span></td></tr><tr><td class="num"><span>11</span></td><td class="len">1:41</td><td class="title"><div class="txt">Inviting Dorje Shugden and his Retinue</div></td><td class="extra"><span class="faint">19:41 elapsed · 41:48 to go</span></td></tr><tr><td class="num"><span>12</span></td><td class="len">2:43</td><td class="title"><div class="txt">Making Offerings and Requests</div></td><td class="extra"><span class="faint">21:22 elapsed · 40:07 to go</span></td></tr><tr><td class="num"><span>13</span></td><td class="len">1:36</td><td class="title"><div class="txt">Mantra Recitation</div></td><td class="extra"><span class="faint">24:05 elapsed · 37:24 to go</span></td></tr><tr><td class="num"><span>14</span></td><td class="len">3:59</td><td class="title"><div class="txt">Tormas &amp; Offerings</div></td><td class="extra"><span class="faint">25:41 elapsed · 35:48 to go</span></td></tr><tr><td class="num"><span>15</span></td><td class="len">1:10</td><td class="title"><div class="txt">Special Request to Dorje Shugdan</div></td><td class="extra"><span class="faint">29:40 elapsed · 31:49 to go</span></td></tr><tr><td class="num"><span>16</span></td><td class="len">5:16</td><td class="title"><div class="txt">Tsog Offering</div></td><td class="extra"><span class="faint">30:50 elapsed · 30:39 to go</span></td></tr><tr><td class="num"><span>17</span></td><td class="len">9:55</td><td class="title"><div class="txt">Complete Request to the Holy Spiritual Guide, our Venerable Teacher, from his Faithful Disciples</div></td><td class="extra"><span class="faint">36:06 elapsed · 25:23 to go</span></td></tr><tr class="stop"><td class="num"><span>18</span></td><td class="len write">____ min</td><td class="title"><span class="tag">Stop</span> Stop for dedication</td><td class="extra">46:01 elapsed</td></tr><tr><td class="num"><span>19</span></td><td class="len">3:46</td><td class="title"><div class="txt">Offering the Golden Drink</div></td><td class="extra">15:28 to go</td></tr><tr><td class="num"><span>20</span></td><td class="len">3:51</td><td class="title"><div class="txt">Requesting the fulfilment of wishes</div></td><td class="extra"><span class="faint">49:47 elapsed · 11:42 to go</span></td></tr><tr><td class="num"><span>21</span></td><td class="len">0:40</td><td class="title"><div class="txt">Spirit Offering</div></td><td class="extra"><span class="faint">53:38 elapsed · 7:51 to go</span></td></tr><tr class="stop"><td class="num"><span>22</span></td><td class="len write">____ min</td><td class="title"><span class="tag">Stop</span> Stop for Reading</td><td class="extra">54:18 elapsed</td></tr><tr><td class="num"><span>23</span></td><td class="len">0:33</td><td class="title"><div class="txt">Dedication [2]</div></td><td class="extra">7:11 to go</td></tr><tr><td class="num"><span>24</span></td><td class="len">0:26</td><td class="title"><div class="txt">Auspicious Prayer</div></td><td class="extra"><span class="faint">54:51 elapsed · 6:38 to go</span></td></tr><tr><td class="num"><span>25</span></td><td class="len">0:53</td><td class="title"><div class="txt">Prayers for the Virtuous Tradition</div></td><td class="extra"><span class="faint">55:17 elapsed · 6:12 to go</span></td></tr><tr><td class="num"><span>26</span></td><td class="len">5:19</td><td class="title"><div class="txt">The Nine-line Migtsema Prayer</div></td><td class="extra"><span class="faint">56:10 elapsed · 5:19 to go</span></td></tr><tr class="totalrow"><td class="num"><span></span></td><td class="len">1:01:29</td><td class="title">Total</td><td></td></tr></tbody>
+      </table>
+      <div class="printed">Printed 12/9/2026 by 37 Player</div>
+    </section></body></html>

@@ -80,7 +80,8 @@ A change here can reach these; read the other file's part first.
   within 1.2 s join one step (`UNDO_JOIN_MS`), never onto a step from the
   shared library. A new step empties Redo. [1.x · 1.4.084]
 - **Kept 36 hours, however many** (`UNDO_KEEP_MS`, `undoPrune`, at the
-  start and hourly), in the library's own state record `undo`, so steps
+  start and hourly, a heavy line of housekeeping, `undoHourly`: screens.md,
+  "Redraws"), in the library's own state record `undo`, so steps
   survive a reload; each library has its own. [2.8 · 2.8.004]
 - **A deleted track's whole record is kept in the step** (`step.full`,
   without its waveform: `undoFullTrack`), and its recording, kept
@@ -255,9 +256,14 @@ A change here can reach these; read the other file's part first.
   something deleted (a playlist with its folder and the tracks it needs; a
   track with how much audio comes down again); **Replace the current track
   with this**. A playlist's folder that has since gone comes back with it.
-  Each is a new version, checked against a save meanwhile, then History
-  closes, a sync runs, and a toast says "Brought back “…”". No question
-  first: the current state is itself a version. A receive-only device sees
+  Each is a new version, checked against a save meanwhile; a toast says
+  "Brought back “…”", a sync runs, and History stays open where it was
+  (`bbAfterApply`: "now", the list and the index take in the new version,
+  column A is drawn again with its scroll and what's open, and the item
+  stays chosen, its states looked up again). Until 2.9.073 History
+  closed after each one; kr37 (report 2026-12-13-082139-4ff4bc): finding
+  the spot again for every track "is a drag". No question first: the
+  current state is itself a version. A receive-only device sees
   the states but no buttons. [2.5 · 2.5.018, 2.5.022, 2.5.025, 2.5.026]
 - **"Build list from history (slow)"** shows while kept versions have no
   record (saved before 2.5.015, by an older 37 Player, or under the

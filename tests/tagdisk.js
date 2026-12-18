@@ -61,7 +61,7 @@ const id3End = b=> b.slice(0, 3).toString('latin1') === 'ID3' ? 10 + ((b[6] << 2
       out.size = after.blob.size; out.fileSize = R.library.find(t=> t.id === id).fileSize;
       const u = new Uint8Array(await after.blob.arrayBuffer()); let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
       out.b64 = btoa(s);
-      out.log = window.__log().join('\n');
+      out.log = window.__bglog().join('\n');
       return out;
     }, b64, file, type, id, newName, !!noRanges);
   };

@@ -32,13 +32,19 @@ A change here can reach these; read the other file's part first.
 - **Files** (import-and-files.md): the status bar carries every import,
   conversion and split; Library → Browse and Table, Show, Convert and
   Library cleanup's lists are drawn here; an import's summary and
-  questions wait their turn as dialogs (`showWhenFree`).
+  questions wait their turn as dialogs (`showWhenFree`); the 10-minute
+  revert waits for an import's looking-through and puts its review aside.
+  The rows' small pictures are drawn from the stored artwork, which an
+  import now keeps at most 1000 px (`getArtworkThumbUrl`, `artworkToStore`).
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
   (`PLACE_KEY`); Remove from list's wording.
 - **Backups** (backups.md): the first run's language step, the glow on ▶,
-  Import / Export and ◐, the top bar's backup button and its colours, the
+  Import / Export and ◐ (shown on ☰ and on their rows in its menu), the top
+  bar's backup button and its colours, the
   Heads-up and daily prompts (`maybeDailyPrompt` runs from `applyAppMode`).
+  The watchdog at the top of the page reads the dialogs' backdrop
+  (`modalBackdrop`, its `show`) as "a question is open" (2.9.006).
 - **The desktop app** (desktop-app.md): the Size setting is the webview's
   zoom there (`p37_zoom`); the device's settings are kept by the shell too
   (`DEVICE_MIRROR_KEYS`); About names the channel; a drag must carry data
@@ -49,22 +55,54 @@ A change here can reach these; read the other file's part first.
   scroll event and kept dialog scroll, scrollbars only with a mouse, the
   iPad's touch, very small windows.
 - **Testing** (testing.md): the playback log gets a line for a slow
-  background redraw, the page's start-up timings and the status bar's jobs
-  at an unexpected end (`endWatchNote`).
+  background redraw and the status bar's jobs at an unexpected end
+  (`endWatchNote`); the background log, the page's start-up timings, the
+  start's jobs and housekeeping's lines. Settings → About shows the
+  background log.
+- **The start's list** (`startJobsRun`, below, "Redraws") runs jobs of
+  libraries.md (`tidyPlaces`, the files tidy), import-and-files.md (what
+  this device can play, the converter, conversions left unfinished),
+  desktop-app.md (the folders used in place read ahead, the device's
+  settings, the newer app), backups.md (the spare copy) and
+  google-drive.md (`driveNoteAccount`); its questions take turns in the
+  dialog queue (2.9.046).
+- **Housekeeping** (`housekeeping`, below, "Redraws") runs lines of
+  history-and-undo.md (`undoHourly`), libraries.md (`filesTidyAgain`),
+  sync.md and testing.md (`sharedSendLogs`, `bgStillRunning`) and
+  backups.md (`updateBackupIndicator`'s hourly look) (2.9.051).
+- **The notice board** (`boardWhen`, below, "Redraws") calls the second
+  parts of sync.md (a round put off, sending and receiving, sending's
+  turn, Review and History waiting for a round), import-and-files.md
+  (conversions, the scans, the converter, what this device can play) and
+  desktop-app.md (the restart offer, the newer app); playback.md reports
+  playing to it (`sayPlaying`, `playingLook`). A new fact needs its
+  report at every place where it changes (2.9.055).
 - **Every string** goes into all nine languages (below, Translations).
 
 ## How it works now
 
 ### The frame: top bar, three tabs, the PIN
 
-- **The top bar** (never redrawn as a whole): ☰ (on Playing the playlist
-  drawer, `rail`; elsewhere a small About card, `toggleAboutPopover`), the
-  tabs **Playing**, **Edit Playlists**, **Library** (`.mode-tab`), ? (Help),
-  on the two editing tabs ↶ ↷, Import / Export and ⚙ (`editOnlyActions`),
-  the library's name once there's more than one, the indicator buttons
-  (Not saving, Moved, Update, shared changes, the backup button that also
-  reads In sync / In a folder / Still saving, Install), and ◐ (Display).
-  ? and ⚙ close their page when it's open.
+- **The top bar** (never redrawn as a whole), the same on every tab and
+  screen: **☰** at the far left (46×42, for a thumb), the name, the tabs
+  **Playing**, **Edit Playlists**, **Library** (`.mode-tab`), ? (Help), and
+  the indicator buttons (Not saving, Moved, Update, shared changes, the
+  backup button that also reads In sync / In a folder / Still saving,
+  Install). On a phone, two rows: ☰ with the indicators at its right, then
+  the tabs and ?. ↶ ↷ live in the toolbars.
+- **The ☰ menu** (`toggleMainMenu`; kr37, 13 Dec 2026: "move other things
+  into it to clean up the top bar"): the version and where it runs from;
+  the open library (once there's more than one; opens the switcher);
+  Display; Import / Export and Settings, which ask for the PIN on Playing
+  (`withPin`); Help, About (Help's), Send feedback, Check for updates (or
+  Update now, when a version waits), Refresh. Escape, ☰ again or a press
+  elsewhere closes it. The old top bar buttons (the version, the library's
+  name, Import / Export, ⚙, ◐) stay in the page, hidden (`topbar-retired`),
+  and the menu presses them, so each keeps its handler (on a test copy the
+  version shows again, right of ☰ at every size: `onTestChannel`, 2.9.071); the display
+  settings and the switcher open under ☰ (`displayAnchor`). ☰ no longer
+  opens the playlists on a phone (their tab does). ? and Settings close
+  their page when it's open. [2.9 · 2.9.063]
 - **The tabs:** `appMode` is "playing", "editing" or "library";
   `applyAppMode` shows one screen and draws it; `editMode` is true on the
   two editing tabs. Leaving Playing ends the overlay; leaving Library stops
@@ -73,13 +111,22 @@ A change here can reach these; read the other file's part first.
   (`requestAppMode`), and so do actions on Playing that lead into settings
   (`withPin`: Playing's Playback button, Library cleanup links from
   dialogs, Replace file). Once given it holds for 21 minutes
-  (`PIN_UNLOCK_MS`), in memory only. "please" always works
+  (`PIN_UNLOCK_MS`), in memory only. Both PIN dialogs are the same
+  translated words (`enterPinTitle`, `pinProtectsBody`, `unlockBtn`). "please" always works
   (`PIN_BACKDOOR`). Settings opens only from the editing tabs, so About is
   also in Help.
 - **The 10-minute revert:** Edit Playlists or Library untouched for 10
   minutes (`EDIT_INACTIVITY_TIMEOUT_MS`, `resetEditInactivityTimer`)
   closes any dialog and Help, locks the PIN again and goes back to
-  Playing, without playing anything.
+  Playing, without playing anything. An import is the exception
+  (report 2026-12-10-204037): while a folder is looked through the clock
+  doesn't run (`folderImportLooking`), and it starts again, a full 10
+  minutes, when that ends and when the review opens. Run out with the
+  review open, the review is put aside, not closed
+  (`setImportReviewAside`): the status bar says it's waiting, with Open,
+  and it comes back, its choices kept, the next time Library or Edit
+  Playlists opens, after the PIN (`bringBackImportReview`, from
+  `applyAppMode`). [2.9 · 2.9.043]
 - **A reload keeps the look and the place** (1.4.052): a script right
   after `<body>` sets the theme from localStorage before the first paint;
   on `pagehide` the tab, the Settings section or the Help topic go into
@@ -133,7 +180,9 @@ A change here can reach these; read the other file's part first.
 
 - **Green** is what's playing now (the row, its playlist's name in the
   trees, the bars icon `ICON_PLAYING`). **Amber** is what's selected, and
-  the Jump to target. **Brown** (`--active-bg`) is the chosen option in a
+  the Jump to target, and links (`a`, the bare element so a link with a
+  class of its own keeps that; 2.9.053: the browser's blue was hard to read
+  in dark mode). **Brown** (`--active-bg`) is the chosen option in a
   toolbar or segmented group, the page tabs (`.mode-tabs`, also History's
   and Library's Browse | Table) and Play: a rounded square with a white
   triangle, everywhere (Playing, Edit Playlists' preview, the overlay, the
@@ -143,7 +192,8 @@ A change here can reach these; read the other file's part first.
   chevron, never the other way round: folders in the trees have no
   triangle (the line down from an open folder shows what's in it,
   `addTreeLine`); Settings' sections have a big chevron and its logs a
-  small one; every other `<details>` has the logs' chevron and a line down
+  small one (the playback log is always shown, under a heading, since
+  2.9.077); every other `<details>` has the logs' chevron and a line down
   the left of what opens. Previous and next are our own bar-and-triangle
   icons (`ICON_SKIP_BACK`, `ICON_SKIP_FORWARD`). Icons are inline SVG in
   the Lucide/Feather style. [as-of, "Chat branch toolbar"]
@@ -181,12 +231,20 @@ A change here can reach these; read the other file's part first.
   icon on Edit Playlists and at 600px or narrower. A bar too narrow drops
   its words, some first (`fitCtxInline`; Table's lower bar,
   `fitLibTableView`); the words stay as tooltips.
-- **Playing** (`buildPlayingCtxBar`): Wrap, Album, Loudness as icons |
-  **Loudness**, a drop-down with By album (recommended), Off, By track
+- **Playing** (`buildPlayingCtxBar`): Wrap, Album, Loudness, **Auto-hide**
+  | **Loudness**, a drop-down with By album (recommended), Off, By track
   (`playingLevelControl`, the same control in Settings → Playback) |
   Playback (behind the PIN). A centred chevron folds the bar away, kept
-  per browser (`37player.playingToolbarCollapsed`). [1.x · 1.4.128;
-  2.0-2.4 · 2.2.005]
+  per browser (`37player.playingToolbarCollapsed`,
+  `setPlayingToolbarCollapsed`). **Auto-hide** (kr37, 13 Dec 2026; kept per
+  browser, `37player.playingAutoHide`): after 60 s with no press, key or
+  wheel (`PLAYING_AUTO_HIDE_MS`), the bar folds and the playlists column
+  hides (and the ☰ drawer closes). One timeout, started again by each press
+  and by coming to Playing (`resetPlayingAutoHide`), only while it's on and
+  Playing shows; it never starts itself again and never touches playing.
+  On for a new device (`autoHideOnForNewDevice`, at its first run, if
+  nothing was chosen); a device updating keeps it off (kr37, 13 Dec 2026).
+  [1.x · 1.4.128; 2.0-2.4 · 2.2.005; 2.9 · 2.9.059, 2.9.062]
 - **Edit Playlists** (`#edCtxBar`, across all four columns): Undo, Redo |
   Wrap, Waveforms, Player (`showEdPreviewBar`) | Edit, Split | Copy,
   Paste (n), Delete | Silence, Stop.
@@ -206,7 +264,24 @@ A change here can reach these; read the other file's part first.
 
 - **The rail** (`renderRail`): the playlists, folders with only their
   icon and no triangle, spaced so a wrapped title reads as one, and a line
-  down from each open folder. **The player** (`renderPlayer`): the
+  down from each open folder. It folds away by a tab on its right edge,
+  the toolbar's tab on its side, saying Playlists down it (`#railTab`,
+  `setPlayingRailHidden`, kept per browser as `37player.playingRailHidden`;
+  kr37, 13 Dec 2026); its line goes with it and its width comes back with
+  it. It slides out to the left and back (`RAIL_SLIDE_MS`, a negative
+  margin, so the player widens as it goes), not when less motion is asked
+  for. The tab is a drag point for the width too: a press that moves
+  drives the line's own drag (the handle's `_drag`); one that doesn't is a
+  click. The tab's strip lets presses through to the line. **On a phone**
+  (the ☰ drawer layout, max-width 760px or max-height 520px,
+  `isDrawerLayout`) the tab floats over the list's left edge, halfway down,
+  and rides on the drawer's edge: a tap opens or closes the drawer, a drag
+  pulls it out with the finger (a third or more: open), and pushing the
+  open drawer left, or tapping the dimmed layer behind it (`#railScrim`),
+  closes it (`setRailDrawerOpen`, `railDrawerFollow`; slides by a
+  transform). The drawer is 78% of the real screen, at most 300 px before
+  the display scale (`--ui-scale`; it had covered a scaled phone's whole
+  width). [2.9 · 2.9.059, 2.9.061, 2.9.062] **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
   Playlists”." (`noPlaylistsYetToBegin`). [2.5 · 2.5.032]
@@ -242,6 +317,32 @@ A change here can reach these; read the other file's part first.
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
   [1.x · 1.4.095]
+- **The preview** (Player in the bar): its own player for the track last
+  selected in B or D, paused when the main one starts. It loads only on
+  Play or a click in its waveform (`ensureEditorPreviewSource`), and waits
+  for the track's length at most 5 s (`ED_PREVIEW_WAIT_MS`), then goes on
+  and logs it; a click made meanwhile seeks once the length is known
+  (2.9.017, the timing audit's fix 15).
+- **A row's ⋯ menu** (`openRowMenu`, `rowMenuBtnHtml`; kr37, 13 Dec 2026),
+  on Edit Playlists' columns A, B and C and on Library (artists, albums,
+  tracks in Browse and Table): one ⋯ at the row's right end, in place of
+  Print, ⧉, ✎ and ✕. Its place is kept on every row (`visibility`), so a
+  name never wraps or moves; it shows on hover under `(hover:hover)`, on
+  the chosen row (a folder's once tapped, on touch) and while its menu is
+  open. The menu opens under the ⋯ at its right edge (above it when
+  there's no room below), the deleting or removing item last, under a
+  line, in rust: a folder (`edFolderMenu`): Print…, Rename…, Delete…; a
+  playlist (`edPlaylistMenu`): Name and notes…, Duplicate, Print…,
+  Delete…; an item in B (`edItemMenu`): Edit…, Show in Library (a track),
+  Remove from this playlist; an artist or album (`libGroupMenu`): Rename
+  … everywhere…, Delete all of its tracks…; a track (`libTrackMenu`):
+  Edit details… (all the selected, on one of several), Duplicate,
+  Delete…. Items hold IDs and find their things when chosen. Escape (back
+  to the ⋯), Tab, a press elsewhere, the ⋯ again, a scroll, a resize, a
+  dialog, a tab change, or a redraw that takes its ⋯ away (a
+  `MutationObserver` on the list) close it. While it's open, ↑ ↓ Home End
+  move through it and no other key reaches the screen behind it.
+  [2.9 · 2.9.064]
 - **Every drag carries data:** column A's carries the playlist's or
   folder's name, an item drag the item's name; without it the Linux app
   (WebKitGTK) offered the drag to no one. [2.6-2.7 · 2.7.033]
@@ -249,6 +350,24 @@ A change here can reach these; read the other file's part first.
   copied in. [2.0-2.4 · 2.0.004]
 - Playlist details: the notes box is six lines, can be dragged taller;
   Enter in the name saves. [2.0-2.4 · 2.2.038]
+- **Print** (in a playlist's or a folder's ⋯ in A) opens 37 Player's own
+  dialog first (`openPrintDialog`): text size (8–24 pt; the titles' and
+  lengths', the rest a fixed fraction of it, `--fs`), paper (Letter or A4,
+  first guessed from the language, `printGuessPaper`; the sheet asks the
+  browser for it with @page size), fit each playlist on one page, number
+  the rows, waveforms, albums, kept for the device (`printOptions`,
+  `root.settings.printSheet`) when Print is pressed, with a preview of the
+  first page and a page count. Fit only ever makes text smaller, to no
+  less than 7 pt, to 95% of the height the paper leaves (`printFitSizesIn`,
+  `printBox`; 97% laid out for the smaller of both papers still spilled a
+  line on kr37's Letter page). Row numbers are each item's place, stops
+  and silences included (kr62: something to say aloud). From Print until
+  the person is back on the page (`printWhenBack`), the window's title is
+  the playlist's or folder's (`printUseTitle`, `printTitleNow`, kept by
+  `updateLibrarySwitch`), so a PDF is named after it; made a name a file
+  can have (`printFileTitle`: / \ : as " - ", * ? " < > | left out), since
+  the Mac's Save dialog read "HJ / WFJ / MD / OSG" as folders. [2.9 · 2.9.025,
+  2.9.026]
 
 ### Library
 
@@ -285,22 +404,38 @@ A change here can reach these; read the other file's part first.
   (`SETTINGS_SECTIONS`): **Undo history** (not a section: it opens History
   and closes Settings), **Library** (id `info`: All libraries folded at the
   top, `libsMoreOpen`, then this library and Where this library lives),
-  **Shared library** (the less used switches and the sync log under a
-  closed **More**, `sharedMoreOpen`), **Playback**, **Library cleanup**,
+  **Shared library** (the less used switches under a closed **More**,
+  `sharedMoreOpen`), **Playback**, **Library cleanup**,
   **File conversion** (id `standardization`), **Backups**, **PIN**, **All
   settings**, **About**. Drawn by `renderSettingsSection`.
   [1.x · 1.4.132; 2.5 · 2.5.013]
+- **A page's layout** (kr37, 16 Dec 2026, TODO Next #4a): an explanation
+  goes in a soft box with an info icon (`.settings-info`); a setting of its
+  own, with what belongs to it, in a white box under a bigger heading
+  (`.settings-box`, `.settings-box-h`); a main drop-down is
+  `.settings-select` (the page's text size, not the browser's small
+  default; `.small` for the lesser ones beside it). So far File
+  conversion. **Playback** begins with Allow background processes during
+  playing (`idleSwitchHtml(true)`), then loudness, a quiet track, the
+  lock screen, and the playback log, always shown (TODO Next #4c).
+  [2.9 · 2.9.077]
 - **All settings** (`renderAllSettings`, `allSettingsRows`): a table,
   Setting / Value / What it does, grouped This device / This library /
   Everyone in the shared library. Display settings, language, the
   lock-screen switch, work during playback and loudness change in the
   table (the display ones by working the menu's own controls); the rest
   link to their page (`goToSettingsSection`). [1.x · 1.4.031]
-- **About** (`aboutSectionInto`, shared with Help's): the page's version,
-  the desktop app's, the converter's (`aboutConverterLine`), where it runs
-  from, Check for updates, and the site of its own channel
-  (`aboutShowSite`; a d build says it's a test build, `aboutTestBuild`).
-  [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049]
+- **About** (`aboutSectionInto`, shared with Help's), in this order (kr37,
+  11 Dec 2026): the page's version, where it runs from (the desktop app's
+  version), the converter's (`aboutConverterLine`), a d build's note that
+  it's a test build (`aboutTestBuild`), the site of its own channel
+  (`aboutShowSite`), then Check for updates and Send feedback as plain
+  `.btn`s, like Settings → Library's Rename (2.9.054; 2.9.053 had them
+  between two lines, not what kr37 meant).
+  In Settings only, the background log, folded (kr37, 11 Dec 2026: under
+  Shared library it was "multiple steps, opening two dropdowns, and then
+  needing to scroll"; testing.md, "The logs").
+  [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049; 2.9 · 2.9.052, 2.9.053]
 
 ### Help
 
@@ -330,7 +465,23 @@ A change here can reach these; read the other file's part first.
   dialog is open and none has opened for 600 ms, one at a time, in order;
   meanwhile the status bar says "…: waiting until the open dialog is
   closed". A task's own dialog isn't in the way, and work finishing closes
-  only its own dialog (`closeOwnModal`). Not a stack. [2.0-2.4 · 2.2.028]
+  only its own dialog (`closeOwnModal`). Not a stack. The queue
+  (`pumpModalQueue`) has no clock: with a dialog in the way it waits on the
+  notice board for `noDialog`, which `dialogClosed` reports from
+  `closeModal` and from an import's review put aside
+  (`setImportReviewAside`); the 600 ms are one timeout, counted from the
+  last closing. The brake, "went back", files opened over a dialog and
+  the "ordinary files" notice take their turn in it too.
+  [2.0-2.4 · 2.2.028; 2.9 · 2.9.055]
+- **The start's questions take turns in it** (`startQuestions`, 2.9.046):
+  a restore or rejoin that didn't finish, the browser's copy of a library
+  now in a folder (`offerRemoveBrowserCopy`), the Install guide carried on
+  or the trial's end (`setupOnStart`), "Is this another device?"
+  (`askSharedDeviceCopy`), and last the libraries the app found
+  (`showDesktopStartNote`), each after whatever the start opened itself
+  (the welcome, a recovery). Before, the first two opened straight over
+  whatever was there at 0.8 and 1.5 s, and the last two looked every
+  700 ms. [2.9 · 2.9.046]
 - **A dialog closes first, then does its work**
   (`afterDialog(textKey, failKey, work)`): the change shows at once, the
   jobs run one at a time in order, and the status bar says "Saving…"
@@ -365,8 +516,8 @@ A change here can reach these; read the other file's part first.
   at its top. [1.x · 1.4.102, "The bar at the bottom"; 2.0-2.4 · 2.2.037]
 - **Saving shows in the top bar:** a failing save turns the backup button
   red, Not saving (`noteSaveFailed`); one that hasn't finished after 30 s
-  reads **Still saving** in amber, red at 2 minutes (`saveSlowCheck`).
-  [2.6-2.7 · 2.7.002]
+  reads **Still saving** in amber, red at 2 minutes (`saveSlowCheck`),
+  counted in time awake (2.9.022). [2.6-2.7 · 2.7.002]
 - **An unexpected end is said at the next start** in a browser: while on
   screen the page keeps a record of what it was doing (`endWatchNote`, the
   status bar's jobs and the track playing), and a record left behind is
@@ -379,7 +530,10 @@ A change here can reach these; read the other file's part first.
 - **Each screen redraws whole:** Playing (`renderRail`, `renderPlayer`),
   Edit Playlists (`renderEditorScreen`), Library (`renderLibraryScreen`).
   The top bar is never rebuilt; Play/Pause, the times, the waveform and
-  the volume update in place. A language change redraws what's showing
+  the volume update in place. Playing's waveform (`drawWaveform`, at each
+  timeupdate and each step of a silence) isn't drawn while the window is
+  hidden, and is drawn once when it's shown (2.9.015, the timing audit's
+  fix 14); the times and the lock screen's position go on. A language change redraws what's showing
   (`refreshCurrentView`), with no reload. Measured on 2,800 tracks in
   Chrome: Playing 20–35 ms, Edit Playlists 55 ms, Table 25 ms, Browse
   38 ms (it was 350 ms before its rows were filled as they're seen).
@@ -396,17 +550,96 @@ A change here can reach these; read the other file's part first.
   forgotten after 10 s, a drag after 60 s. `activateItem` still draws at
   once, unless something is pressed or the window is hidden.
   [2.6-2.7 · 2.7.036]
+- **The start's jobs wait for a press too** (`startJobsRun`, 2.9.046; the
+  timing audit's fix 13, home 1): once the screen is drawn, the folders
+  used in place are read ahead of the first Play at once; the other ten run
+  one after another once the first press has been answered, or 20 s with
+  no press (`START_JOBS_AFTER_MS`), both counted from the draw while the
+  first job runs (2.9.048), each after nothing is pressed
+  (`pressHeld`) or taking effect (`pressTiming`). **The order is what
+  matters most first** (`startJobsList`, 2.9.047, kr37, 11 Dec): what this
+  device can play (it decides what needs converting), the converter,
+  conversions left unfinished (no minute's wait), the spare copy, the
+  scans, the device's settings to the app, Drive's account note, the
+  folders used in place tidied, the library's files tidied, and the newer
+  app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
+  pop in your face the first instant"). **Each job has its own wait**
+  (`wait`: 10 s for the quick ones, 20 s what this device can play, 30 s
+  the spare copy and the newer app, 1 minute the folders used in place, 2
+  minutes conversions, for the converter's download, 3 minutes the files
+  tidy, two minutes on a Surface): past it the list goes on and logs it, so
+  nothing waits forever; a job's error is logged with its name. Only a
+  job's own part is waited for: the scans, the converter's download and
+  the conversions go on at their own pace once started, and a files tidy
+  while converting removes nothing that time (`lockedCalls`), as before.
+  The first sync round keeps its own 3 s (kr37, 10 Dec). Before 2.9.046,
+  each had a timer of its own (2.5 to 90 s). A start whose library didn't
+  load runs none of it, but offers a newer app and mirrors the device's
+  settings. [2.9 · 2.9.046, 2.9.047]
+- **Periodic work has one home** (`housekeeping`, 2.9.051; the timing
+  audit's fix 13, home 2; kr37's rule of 31 Oct): one call on one timer
+  every 5 minutes (`HOUSEKEEPING_EVERY_MS`), and a table
+  (`housekeepingTable`) of each line's name, how often and when it last
+  ran: Undo's old steps and kept files (hourly, heavy), the library's
+  files tidied (6 hours, heavy), the logs sent to the shared library
+  (half-hourly; when they last went stays in localStorage,
+  `sharedLogsSentAt`, so a reload doesn't send them again), "still
+  running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
+  (hourly, for what changes there with time alone; kr37, 10 Dec). A turn
+  runs the lines that are due, one at a time. **A heavy line never runs
+  while anything plays** in any window (`anyWindowPlaying`) **or is
+  pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
+  light line runs whenever it's due, the logs too, as after a round
+  before. A line's error is logged with its name; past its wait (10 s to
+  3 minutes) the turn goes on and logs it, and the line isn't started
+  again while it runs. Each line's time begins when housekeeping does. A
+  start whose library didn't load has none (kr37, 11 Dec). Before
+  2.9.051 these were five timers of their own, set in four places. Not
+  in it, on purpose: the keeper's note (`noteBackupKept`, set off by a
+  backup written), the spare copy after a save, the glow's end.
+  [2.9 · 2.9.051]
+- **Whatever has to wait, waits on the notice board** ("when it's free",
+  the audit's fix 13, home 3; kr37's design, 12 Dec 2026: no waiting and
+  checking, "two functions for things that presently wait"). The first
+  part ends with `boardWhen(facts, secondPart, what)`; nothing of it runs
+  until the board calls the second part. In the middle of a long job the
+  same is one function that stops at `await boardUntil(facts, what,
+  limit)`. The board keeps only the list of who waits. A fact
+  (`boardFacts`) is read from the real state each time, and
+  `boardSay(name)`, at the one place where it changes, makes the board
+  read the facts of those waiting on it and call the ones whose facts are
+  all true. The facts: `noDialog`, `noRound`, `noReview`, `noChoose`,
+  `playing`,
+  `nothingPlaying` (2 s after the last player in any window stopped, so
+  the gap between two tracks isn't a stop), `freeOfPlaying` (nothing
+  playing, or "During playback" lets work run), `noHolds`, `sendingsTurn`,
+  `safeToClose` (nothing playing, sent, copied or waiting to be saved),
+  `noOperation`, `online`; where each is reported is listed in the
+  board's comment in the code. With nobody waiting the board does
+  nothing and has no timer. **The safety net** (`boardLook`, 30 s, only
+  while something waits) reads everyone's facts: one found free was never
+  told, is called, and the background log says "the notice board wasn't
+  told: …", which is a missing report to fix. kr37, 12 Dec: 30 s for now;
+  if the log stays clean, less often, then perhaps no net. Time limits
+  (a hold's, sending's hour, 10 s for a round) are single timeouts that
+  report their fact. Screen-off syncing's start is not on it (sync.md).
+  [2.9 · 2.9.055]
 - **A redraw keeps the list's place:** `listAnchor` notes the first row in
   view and its offset, `listAnchorRestore` puts the same row back in the
   same place, in Browse, Playing and the overlay (`overlaySavePlace`;
   only for the same playlist, else it starts at the top).
   [2.6-2.7 · 2.7.037, 2.7.038]
 - **Thumbnails without the blink:** a picture already loaded
-  (`artworkUrlCache`, `artworkUrlCached`) goes in at once
+  (`artworkThumbCache`, `artworkThumbCached`) goes in at once
   (`putArtworkThumb`); others load as their row nears the view
   (`fillArtworkThumb`). Browse's observer has the column as its root, so
   pictures start a screen ahead (`artworkThumbObservers`). The cache keeps
   300, the one used longest ago going first. [2.6-2.7 · 2.7.035]
+- **Rows show small pictures** (2.9.057): each picture is drawn once at
+  `ARTWORK_THUMB_PX` (160 px) and kept in memory (`getArtworkThumbUrl`; one
+  drawing per picture, however many tracks share it), so a list never
+  decodes full-size pictures. Edit and the lock screen still use the
+  stored picture (`getArtworkUrl`). [2.9 · 2.9.057; import-and-files.md]
 
 ### Translations
 
@@ -430,6 +663,13 @@ A change here can reach these; read the other file's part first.
   screen copies Playing's buttons rather than inventing its own; reuse the
   theme variables. kr37 asked for Play's rounded square in the overlay and
   the splitter too (1.4.164). [1.x · 1.4.149]
+- **One ⋯ for a row's actions** (kr37, 13 Dec 2026): the icons that came
+  with hover made column A "quite wiggly" (a folder's name wrapping as
+  they appeared), sat so close that he removed a track in column B
+  meaning to edit it, and left no room for more. Its place is kept, so
+  nothing moves; an accidental press only opens a menu. It replaced 1.x's
+  rule that playlist rows in A and C show their icons only once selected
+  (hover icons had caught fast clicks). [2.9 · 2.9.064]
 - **Folders have no triangle** (kr37: too many icons in a row); the line
   down from an open folder shows the structure. A stop's square is in the
   row's text colour, since red looked pressable. [1.x · 1.4.149, 1.4.130]
@@ -536,9 +776,10 @@ A change here can reach these; read the other file's part first.
 - **Drag an album onto column A** to start a new playlist with its name,
   at the place dropped (kr37, 6 Nov 2026). Touch drags from column C
   aren't wired at all yet. [1.x · 6 Nov, "drag an album"]
-- **A ⋯ menu on track rows** with several buttons, with Show in Finder /
-  Explorer / file manager, Convert, Check for duplicates, and "Send this
-  file with feedback" (kr37, 17–20 Nov 2026). [2.5 · 17 Nov]
+- **More in the rows' ⋯ menus** (built in 2.9.064 with the actions the
+  rows had): Show in Finder / Explorer / file manager, Convert, Check for
+  duplicates, and "Send this file with feedback" (kr37, 17–20 Nov and
+  13 Dec 2026). [2.5 · 17 Nov; 2.9 · 2.9.064]
 - **Edit several tracks at once on Edit Playlists,** never changing the
   titles and with no track number (kr37, 20 Nov 2026). [2.5 · 20 Nov]
 - **The Mac app's menu bar:** a Settings… item; Undo and Redo there only
@@ -560,12 +801,21 @@ Run the ones for what you changed (tests/README.md).
 - The frame and display: shellzoom, phonecols, emptyplay, restoreview,
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
-  pldetails, delplaying.
+  pldetails, delplaying, printopts and printapp (Print), railhide
+  (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
+  mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog
   starts at its top), analyzebar, saveslow, endwatch, setup (questions'
   buttons, the guide redrawn).
-- Redraws: redrawgate, keepplace, browsefill, thumbs; browsefill and
+- Redraws: redrawgate, keepplace, browsefill, thumbs, hiddenwave (the
+  waveform while hidden), previewwait (Edit Playlists' preview's wait),
+  startjobs (the start's list), housekeeping (its table: due and not
+  before, heavy lines held while playing or pressed, errors by name, the
+  logs' time kept through a reload), board (the notice board: each report
+  calls its waiters, the 2 s after playing, the net and its log line,
+  nothing running with nobody waiting);
+  browsefill and
   redrawgate also run in WebKit and Firefox through the engines workflow.
 - One name space: names.
 - Headless Chrome hides scrollbars and can't simulate a WebKitGTK drag:
