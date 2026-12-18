@@ -642,11 +642,14 @@ pub fn run() {
     // The iOS app's own player (ios_native.rs, native-audio/).
     #[cfg(target_os = "ios")]
     { builder = builder.plugin(tauri_plugin_p37_native_audio::init()); }
-    // The dialogs and the shell's own updates: not on iOS.
+    // The dialogs: the page's alert() is one (the plugin's init script). On
+    // iOS too (shell 2.10.4): without it WebKit there drops alert() silently,
+    // and every message the page showed that way went unseen on the iPad.
+    builder = builder.plugin(tauri_plugin_dialog::init());
+    // The shell's own updates: not on iOS.
     #[cfg(not(target_os = "ios"))]
     {
         builder = builder
-            .plugin(tauri_plugin_dialog::init())
             // The shell updating itself (updates.rs): its signatures checked with
             // the key that signs the pages.
             .plugin(tauri_plugin_updater::Builder::new().pubkey(PAGE_KEY.trim()).build());

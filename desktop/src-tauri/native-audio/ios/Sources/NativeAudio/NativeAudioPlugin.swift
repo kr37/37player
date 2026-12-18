@@ -680,6 +680,21 @@ class NativeAudioPlugin: Plugin {
     DispatchQueue.main.async { UIApplication.shared.open(u); invoke.resolve() }
   }
 
+  // A folder of the app's own (its Documents, shown in the Files app) opened
+  // there: Settings → Library → Library folder → Show (files::root_show).
+  @objc public func showFolder(_ invoke: Invoke) throws {
+    struct Args: Decodable { let path: String }
+    let args = try invoke.parseArgs(Args.self)
+    let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].resolvingSymlinksInPath().path
+    let p = URL(fileURLWithPath: args.path).resolvingSymlinksInPath().path
+    guard p == docs || p.hasPrefix(docs + "/") else { invoke.reject("only the app's own folders"); return }
+    var c = URLComponents(); c.scheme = "shareddocuments"; c.host = ""; c.path = p  // shareddocuments:///…
+    guard let u = c.url else { invoke.reject("no address for that folder"); return }
+    DispatchQueue.main.async {
+      UIApplication.shared.open(u) { ok in if ok { invoke.resolve() } else { invoke.reject("the Files app didn't open it") } }
+    }
+  }
+
   // Answers once the sheet has gone (signed in and closed by signinClose,
   // or cancelled by the person).
   @objc public func signin(_ invoke: Invoke) throws {

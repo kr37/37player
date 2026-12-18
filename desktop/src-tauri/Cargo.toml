@@ -22,6 +22,9 @@ serde_json = "1"
 minisign-verify = "0.2"
 base64 = "0.22"
 ureq = "3"
+# Message boxes, and the page's alert() as one (its init script); on iOS too
+# (shell 2.10.4: without it WebKit there drops alert() silently).
+tauri-plugin-dialog = "2"
 
 [profile.release]
 # Symbols in a separate .dSYM on the Mac (attached to each test build), so a
@@ -34,12 +37,11 @@ opt-level = 3
 panic = "abort"
 strip = true
 
-# Not on iOS: no Trash, dialogs, second instances or self-updates there.
+# Not on iOS: no Trash, second instances or self-updates there.
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # A library's folder to the Trash / Recycle Bin (fs_root_trash, shell 2.5.2).
 trash = "5"
 tauri-plugin-single-instance = "2"
-tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 
 # The iOS app's own player: AVPlayer and the lock screen, in Swift.
