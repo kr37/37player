@@ -44,8 +44,9 @@ trash = "5"
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"
 
-# The iOS app's own player: AVPlayer and the lock screen, in Swift.
-[target.'cfg(target_os = "ios")'.dependencies]
+# The iOS and Android apps' own player and the lock screen: Swift there,
+# Kotlin and Media3 on Android.
+[target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
 tauri-plugin-p37-native-audio = { path = "native-audio" }
 
 # The window's occlusion state, for the start watch (shell 2.9.2): the same

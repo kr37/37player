@@ -1,3 +1,5 @@
 /.tauri
 /target
 /Cargo.lock
+/android/build
+/android/.tauri

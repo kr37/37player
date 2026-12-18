@@ -398,15 +398,17 @@ fn root_show(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     let p = roots(app).get(id)?;
     if !p.is_dir() { return Err("the folder isn't there".into()); }
     // iOS: in the Files app (the app's Documents are shown there: Info.ios.plist).
-    #[cfg(target_os = "ios")]
+    // Android (the android branch): the plugin says it can't yet.
+    #[cfg(mobile)]
     return crate::ios_native::run(app, "showFolder", serde_json::json!({"path": p.to_string_lossy()})).map(|_| ());
     #[cfg(target_os = "macos")]
     let r = std::process::Command::new("open").arg(&p).spawn();
     #[cfg(windows)]
     let r = std::process::Command::new("explorer").arg(&p).spawn();
-    #[cfg(all(unix, not(target_os = "macos")))]
+    #[cfg(target_os = "linux")]
     let r = std::process::Command::new("xdg-open").arg(&p).spawn();
-    r.map(|_| ()).map_err(|e| e.to_string())
+    #[cfg(desktop)]
+    { r.map(|_| ()).map_err(|e| e.to_string()) }
 }
 
 // ---- Folders used in place, put back (kr37's wipe test on the HP,

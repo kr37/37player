@@ -185,8 +185,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         update_progress: true,
         // mp3_gain: an MP3's frames turned up or down as it's served, at its address with "/.p37gain.<n>.mp3" on the end, when fs_mp3_turnable says so (mp3gain.rs, shell 2.8.0).
         mp3_gain: true,
-        // native_audio: the iOS app's own player, which plays everything there (p37_native_play, p37_native_update, p37_native_cmd; ios_native.rs).
-        native_audio: cfg!(target_os = "ios"),
+        // native_audio: the iOS and Android apps' own player, which plays everything there (p37_native_play, p37_native_update, p37_native_cmd; ios_native.rs).
+        native_audio: cfg!(mobile),
         // system: the system's name and version ("macOS 12.7.6"), only on a Mac, where the web view's user agent stays "10_15_7" through every macOS update though an update can change what WebKit plays: the page tries again what this device can play when it changes (shell 2.7.8).
         system: system_version(),
         // files_http: where recordings are also served, on Linux (fileserver.rs, shell 2.5.0).
@@ -641,8 +641,8 @@ pub fn run() {
         let wv = webview.clone();
         page_process_ended(webview.app_handle(), Arc::new(move || { let _ = wv.reload(); }), true);
     }); }
-    // The iOS app's own player (ios_native.rs, native-audio/).
-    #[cfg(target_os = "ios")]
+    // The iOS and Android apps' own player (ios_native.rs, native-audio/).
+    #[cfg(mobile)]
     { builder = builder.plugin(tauri_plugin_p37_native_audio::init()); }
     // The dialogs: the page's alert() is one (the plugin's init script). On
     // iOS too (shell 2.10.4): without it WebKit there drops alert() silently,

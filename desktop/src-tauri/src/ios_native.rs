@@ -1,4 +1,6 @@
-// The iOS app's own player (shell 2.10.3). On iOS the
+// The iOS app's own player (shell 2.10.3), and the Android app's (the
+// android branch: the same calls, answered by native-audio/android/, Kotlin
+// and Media3, as the Swift player answers them). On iOS the
 // page's main player is the Swift player (native-audio/, AVAudioEngine, the
 // lock screen) all the time: the page gives it the playing playlist from
 // the item to play (p37_native_play), keeps it up to date as the playlist,
@@ -31,14 +33,14 @@ pub struct Item {
     db: Option<f64>,
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(mobile)]
 pub(crate) fn run(app: &tauri::AppHandle, cmd: &'static str, payload: serde_json::Value) -> Result<serde_json::Value, String> {
     use tauri::Manager;
     let Some(na) = app.try_state::<tauri_plugin_p37_native_audio::NativeAudio<tauri::Wry>>() else { return Err("the app's player isn't there".into()) };
     na.0.run_mobile_plugin::<serde_json::Value>(cmd, payload).map_err(|e| e.to_string())
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(mobile)]
 fn with_files(app: &tauri::AppHandle, items: Vec<Item>) -> Vec<serde_json::Value> {
     items.into_iter().map(|it| {
         let file = match (&it.root, &it.path) {
@@ -53,36 +55,36 @@ fn with_files(app: &tauri::AppHandle, items: Vec<Item>) -> Vec<serde_json::Value
 // Plays the playlist from item `index`, `position` seconds in (or queues it there).
 #[tauri::command]
 pub async fn p37_native_play(app: tauri::AppHandle, items: Vec<Item>, index: usize, position: f64, playing: bool) -> Result<(), String> {
-    #[cfg(target_os = "ios")]
+    #[cfg(mobile)]
     {
         crate::blocking(move || {
             let list = with_files(&app, items);
             run(&app, "play", serde_json::json!({ "items": list, "index": index, "position": position, "playing": playing })).map(|_| ())
         }).await
     }
-    #[cfg(not(target_os = "ios"))]
-    { let _ = (app, items, index, position, playing); Err("only in the iOS app".into()) }
+    #[cfg(desktop)]
+    { let _ = (app, items, index, position, playing); Err("only in the iOS and Android apps".into()) }
 }
 
 // The same playlist changed (an edit, its loudness, the slider): what plays
 // carries on, as item `index` of the new list when it's still there.
 #[tauri::command]
 pub async fn p37_native_update(app: tauri::AppHandle, items: Vec<Item>, index: i64) -> Result<(), String> {
-    #[cfg(target_os = "ios")]
+    #[cfg(mobile)]
     {
         crate::blocking(move || {
             let list = with_files(&app, items);
             run(&app, "update", serde_json::json!({ "items": list, "index": index })).map(|_| ())
         }).await
     }
-    #[cfg(not(target_os = "ios"))]
-    { let _ = (app, items, index); Err("only in the iOS app".into()) }
+    #[cfg(desktop)]
+    { let _ = (app, items, index); Err("only in the iOS and Android apps".into()) }
 }
 
 // The player's buttons, and where it is ("state", with its log lines after `value`).
 #[tauri::command]
 pub async fn p37_native_cmd(app: tauri::AppHandle, cmd: String, value: Option<f64>) -> Result<serde_json::Value, String> {
-    #[cfg(target_os = "ios")]
+    #[cfg(mobile)]
     {
         let name: &'static str = match cmd.as_str() {
             "state" => "state", "pause" => "pause", "resume" => "resume", "seek" => "seek",
@@ -91,6 +93,6 @@ pub async fn p37_native_cmd(app: tauri::AppHandle, cmd: String, value: Option<f6
         };
         crate::blocking(move || run(&app, name, serde_json::json!({ "value": value.unwrap_or(0.0) }))).await
     }
-    #[cfg(not(target_os = "ios"))]
-    { let _ = (app, cmd, value); Err("only in the iOS app".into()) }
+    #[cfg(desktop)]
+    { let _ = (app, cmd, value); Err("only in the iOS and Android apps".into()) }
 }

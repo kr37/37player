@@ -63,7 +63,7 @@ pub fn wait_for_signin(listener: TcpListener, limit: Duration) -> Result<String,
 
 // url: token.php's start address, with "{return}" where the address to come
 // back to goes. Returns what came after # ("p37auth=…" or "p37auth_error=…").
-#[cfg(not(target_os = "ios"))]
+#[cfg(desktop)]
 #[tauri::command]
 pub async fn p37_google_signin(url: String) -> Result<String, String> {
     if !url.starts_with("https://") || !url.contains("/token.php?") || !url.contains("{return}") { return Err("not a sign-in address".into()); }
@@ -75,7 +75,7 @@ pub async fn p37_google_signin(url: String) -> Result<String, String> {
 }
 
 // A web page the person asked for (help, the website), in their browser.
-#[cfg(not(target_os = "ios"))]
+#[cfg(desktop)]
 #[tauri::command]
 pub fn p37_open_url(url: String) -> Result<(), String> { open_in_browser(&url) }
 
@@ -88,13 +88,17 @@ pub fn p37_open_url(url: String) -> Result<(), String> { open_in_browser(&url) }
 // address hears the answer. Then the sheet is closed (`signinClose`). If the
 // person closes the sheet first, the address is told so itself
 // ("p37auth_error=cancelled"), and the page says sign-in didn't finish.
-#[cfg(target_os = "ios")]
+// Android (the android branch): the same calls; the plugin opens the
+// browser, an app in the background there goes on running, so the address
+// hears the answer, and `signin` answers once `signinClose` brings the app
+// back (or after the address's ten minutes).
+#[cfg(mobile)]
 #[tauri::command]
 pub async fn p37_open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     if !url.starts_with("https://") { return Err("only https addresses".into()); }
     crate::blocking(move || crate::ios_native::run(&app, "openUrl", serde_json::json!({ "url": url })).map(|_| ())).await
 }
-#[cfg(target_os = "ios")]
+#[cfg(mobile)]
 #[tauri::command]
 pub async fn p37_google_signin(app: tauri::AppHandle, url: String) -> Result<String, String> {
     if !url.starts_with("https://") || !url.contains("/token.php?") || !url.contains("{return}") { return Err("not a sign-in address".into()); }
