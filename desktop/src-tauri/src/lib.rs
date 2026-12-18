@@ -693,6 +693,9 @@ pub fn run() {
         .setup(move |app| {
             let roots_file = app.path().app_data_dir().map(|d| d.join("roots.json")).unwrap_or_else(|_| std::path::PathBuf::from("roots.json"));
             app.manage(files::Roots::load(roots_file));
+            // Android's libraries into the app's folder in Android › media (files::android_home).
+            #[cfg(target_os = "android")]
+            files::android_move_libraries(app.handle());
             // Android's outbox (ios_native::p37_save_out): a file the page made
             // waits here to be saved where the person says. Emptied at each start.
             #[cfg(target_os = "android")]

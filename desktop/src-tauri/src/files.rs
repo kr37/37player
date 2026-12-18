@@ -103,6 +103,16 @@ impl Roots {
         self.save()
     }
     pub fn forget(&self, id: &str) -> Result<(), String> { self.map.lock().unwrap().remove(id); self.save() }
+    // Every root inside `old` moved to the same place inside `new` (Android's
+    // libraries moved, android_move_libraries).
+    #[allow(dead_code)]
+    pub fn follow(&self, old: &Path, new: &Path) {
+        let mut changed = false;
+        for v in self.map.lock().unwrap().values_mut() {
+            if let Ok(rest) = v.strip_prefix(old) { *v = if rest.as_os_str().is_empty() { new.to_path_buf() } else { new.join(rest) }; changed = true; }
+        }
+        if changed { let _ = self.save(); }
+    }
     pub fn get(&self, id: &str) -> Result<PathBuf, String> {
         if let Some(p) = self.map.lock().unwrap().get(id) { return Ok(p.clone()); }
         self.temp.lock().unwrap().get(id).cloned().ok_or_else(|| format!("no folder called {:?} on the list", id))
@@ -404,7 +414,7 @@ fn root_show(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     let p = roots(app).get(id)?;
     if !p.is_dir() { return Err("the folder isn't there".into()); }
     // iOS: in the Files app (the app's Documents are shown there: Info.ios.plist).
-    // Android (the android branch): the plugin says it can't yet.
+    // Android (the android branch): in the Files app (the plugin's showFolder).
     #[cfg(mobile)]
     return crate::ios_native::run(app, "showFolder", serde_json::json!({"path": p.to_string_lossy()})).map(|_| ());
     #[cfg(target_os = "macos")]
@@ -656,6 +666,10 @@ fn root_rename(app: &tauri::AppHandle, id: &str, name: &str) -> Result<String, S
 // Music/37 Player Libraries. A library's folder is the root "lib-<id>".
 pub const MARKER: &str = "37 Player library.json";
 fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    // Android (the android branch): the app's folder in Android › media,
+    // which the Files app and other file managers show (android_home).
+    #[cfg(target_os = "android")]
+    if let Some(h) = android_home(app) { return Ok(h.join("37 Player Libraries")); }
     // On iOS only the app's Documents (and Library) can be written.
     #[cfg(mobile)]
     let music = app.path().document_dir().map_err(|e| e.to_string())?;
@@ -664,6 +678,69 @@ fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     Ok(music.join("37 Player Libraries"))
 }
 fn place(app: &tauri::AppHandle) -> Result<PathBuf, String> { roots(app).get("place").or_else(|_| default_place(app)) }
+
+// ---- Android's libraries (the android branch; kr37, 18 Dec 2026). They
+// were in the app's folder in Android › data (Tauri's document folder),
+// which the Files app and other file managers can't open. Now they're in
+// its folder in Android › media ("/storage/emulated/0/Android/media/
+// com.player37.app/37 Player Libraries"), which they show, and Show opens.
+// Like an iPad's, it goes when the app is uninstalled, but Android asks
+// first whether to keep the app's data (hasFragileUserData in the app's
+// manifest). No folder elsewhere: a folder of the person's choosing needs
+// "All files access", which Google Play allows only some kinds of app, or
+// Android's slower document access for every file. The folder is made by
+// MainActivity (Android makes an app's own folder there when asked).
+#[cfg(target_os = "android")]
+pub fn android_home(app: &tauri::AppHandle) -> Option<PathBuf> {
+    let docs = app.path().document_dir().ok()?;
+    media_home_of(&docs)
+}
+// ".../Android/data/<id>/files/Documents" → ".../Android/media/<id>".
+#[allow(dead_code)]
+fn media_home_of(docs: &Path) -> Option<PathBuf> {
+    let s = docs.to_str()?;
+    let mark = "/Android/data/";
+    let at = s.find(mark)?;
+    let id = s[at + mark.len()..].split('/').next().filter(|x| !x.is_empty())?;
+    Some(PathBuf::from(format!("{}/Android/media/{}", &s[..at], id)))
+}
+// At the start, libraries still in the old place are moved to the new one,
+// whole (a rename, or a copy that's then checked and the old taken away),
+// and every root inside the old place follows. Nothing is moved if the new
+// place has its libraries folder already or the copy fails.
+#[cfg(target_os = "android")]
+pub fn android_move_libraries(app: &tauri::AppHandle) {
+    let (Ok(docs), Some(home)) = (app.path().document_dir(), android_home(app)) else { return };
+    let (old, new) = (docs.join("37 Player Libraries"), home.join("37 Player Libraries"));
+    match move_tree(&old, &new) {
+        Ok(true) => { roots(app).follow(&old, &new); println!("p37: libraries moved from {} to {}", old.display(), new.display()); }
+        Ok(false) => {}
+        Err(e) => println!("p37: libraries not moved from {}: {}", old.display(), e),
+    }
+}
+// Ok(true) if moved, Ok(false) if there was nothing to move (or the new
+// place has its folder already).
+#[allow(dead_code)]
+fn move_tree(old: &Path, new: &Path) -> Result<bool, String> {
+    if !old.is_dir() || new.exists() { return Ok(false); }
+    if let Some(parent) = new.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+    if fs::rename(old, new).is_ok() { return Ok(true); }
+    fn copy_all(from: &Path, to: &Path) -> std::io::Result<u64> {
+        fs::create_dir_all(to)?;
+        let mut n = 0;
+        for e in fs::read_dir(from)? {
+            let e = e?;
+            let (f, t) = (e.path(), to.join(e.file_name()));
+            if e.file_type()?.is_dir() { n += copy_all(&f, &t)?; }
+            else { let k = fs::copy(&f, &t)?; if k != e.metadata()?.len() { return Err(std::io::Error::other("a file came over short")); } n += k; }
+        }
+        Ok(n)
+    }
+    match copy_all(old, new) {
+        Ok(_) => { let _ = fs::remove_dir_all(old); Ok(true) }
+        Err(e) => { let _ = fs::remove_dir_all(new); Err(e.to_string()) }
+    }
+}
 
 // iOS (shell 2.10.5): a README at the top of the app's folder in the Files
 // app (On My iPad › 37 Player, the app's Documents), where it's seen first;
@@ -767,7 +844,8 @@ pub struct Place { path: String, chosen: bool }
 
 #[tauri::command]
 pub fn fs_place(app: tauri::AppHandle) -> Result<Place, String> {
-    let chosen = roots(&app).get("place").is_ok();
+    // Android: the app's own folder, never asked (android_home).
+    let chosen = cfg!(target_os = "android") || roots(&app).get("place").is_ok();
     Ok(Place { path: place(&app)?.to_string_lossy().into_owned(), chosen })
 }
 
@@ -884,9 +962,21 @@ pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) ->
             Ok(Some(p))
         }).await;
     }
-    // Android (the android branch): no folder picker yet.
+    // Android (the android branch): Android's folder picker (the plugin's
+    // chooseFolder, which asks for Music and audio the first time), only
+    // for a folder to import from ("in-…"): its recordings are copied in,
+    // as on an iPad. The libraries stay in the app's own folder (android_home).
     #[cfg(target_os = "android")]
-    { let _ = (app, id, title); return Err("no folder chooser on Android yet".into()); }
+    {
+        let _ = title;
+        if !id.starts_with("in-") { return Err("On Android, 37 Player keeps its libraries in its own folder".into()); }
+        return crate::blocking(move || {
+            let v = crate::ios_native::run(&app, "chooseFolder", serde_json::json!({}))?;
+            let Some(p) = v.get("path").and_then(|x| x.as_str()).map(str::to_string) else { return Ok(None) };
+            roots(&app).set(&id, PathBuf::from(&p))?;
+            Ok(Some(p))
+        }).await;
+    }
     #[cfg(desktop)]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
@@ -1740,6 +1830,22 @@ mod tests {
         assert_eq!(again.get("lib1").unwrap(), d.join("one"));
         again.forget("lib1").unwrap();
         assert!(Roots::load(d.join("roots.json")).get("lib1").is_err());
+        // Android's libraries: the media folder beside the data folder, and roots following a move.
+        assert_eq!(media_home_of(Path::new("/storage/emulated/0/Android/data/com.player37.app/files/Documents")), Some(PathBuf::from("/storage/emulated/0/Android/media/com.player37.app")));
+        assert_eq!(media_home_of(Path::new("/data/user/0/x/files")), None);
+        let (old, new) = (d.join("old/37 Player Libraries"), d.join("new/37 Player Libraries"));
+        fs::create_dir_all(old.join("Kadampa/music/A")).unwrap();
+        fs::write(old.join("Kadampa/music/A/t.mp3"), b"abc").unwrap();
+        let r = Roots::load(d.join("roots2.json"));
+        r.set("lib-k", old.join("Kadampa")).unwrap();
+        r.set("in-k-1", d.join("elsewhere")).unwrap();
+        assert_eq!(move_tree(&old, &new), Ok(true));
+        r.follow(&old, &new);
+        assert_eq!(fs::read(new.join("Kadampa/music/A/t.mp3")).unwrap(), b"abc");
+        assert!(!old.exists());
+        assert_eq!(Roots::load(d.join("roots2.json")).get("lib-k").unwrap(), new.join("Kadampa"), "the list follows, and is saved");
+        assert_eq!(r.get("in-k-1").unwrap(), d.join("elsewhere"), "a root outside stays");
+        assert_eq!(move_tree(&old, &new), Ok(false), "nothing left to move");
         // Android's outbox: found like a root, never listed or saved.
         let r = Roots::load(d.join("roots.json"));
         r.set_temp("outbox", d.join("out"));

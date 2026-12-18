@@ -12,6 +12,10 @@ import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
+    // The app's folder in Android › media, where the libraries live
+    // (files.rs, android_home): Android makes it when it's asked for, and the
+    // shell, which starts in super.onCreate, can't make it itself.
+    try { externalMediaDirs } catch (e: Exception) {}
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     // Tauri makes the page's one web view for the first screen of a run and

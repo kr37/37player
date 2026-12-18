@@ -30,7 +30,8 @@
 // `signin` / `signinClose` (Google's sign-in in the browser: an app in the
 // background on Android goes on running, so the shell's 127.0.0.1 address
 // hears the answer); `saveAs` (a file the page made, by Android's Save to…
-// screen). Not yet: `chooseFolder`, `showFolder`.
+// screen); `chooseFolder` (Import → A folder, Android's folder picker) and
+// `showFolder` (a library's folder in the Files app).
 package com.player37.nativeaudio
 
 import android.app.Activity
@@ -39,7 +40,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.os.Handler
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import androidx.activity.result.ActivityResult
 import android.os.Looper
@@ -70,6 +74,9 @@ import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionToken
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
+import app.tauri.annotation.Permission
+import app.tauri.annotation.PermissionCallback
+import app.tauri.PermissionState
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
@@ -123,7 +130,15 @@ class UrlArgs {
   lateinit var url: String
 }
 
-@TauriPlugin
+@InvokeArg
+class PathArgs {
+  var path: String = ""
+}
+
+@TauriPlugin(permissions = [
+  Permission(strings = ["android.permission.READ_MEDIA_AUDIO"], alias = "audio"),
+  Permission(strings = ["android.permission.READ_EXTERNAL_STORAGE"], alias = "storage"),
+])
 @InvokeArg
 class SaveArgs {
   var file: String = ""
@@ -281,8 +296,83 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
     }.start()
   }
 
-  @Command fun chooseFolder(invoke: Invoke) = invoke.reject("no folder chooser on Android yet")
-  @Command fun showFolder(invoke: Invoke) = invoke.reject("not on Android yet")
+  // Import → A folder: Android's folder picker, then the folder's path, so
+  // the shell reads it as on a computer and the page copies its recordings
+  // in (as on an iPad). Reading the person's folders by path needs "Music
+  // and audio" (Android 13 on; before, storage), asked the first time;
+  // with it, a folder shows its recordings and folders. Answers {path}, or
+  // {} if the person backed out.
+  private fun readAlias() = if (Build.VERSION.SDK_INT >= 33) "audio" else "storage"
+
+  @Command
+  fun chooseFolder(invoke: Invoke) {
+    P37.main.post {
+      if (getPermissionState(readAlias()) == PermissionState.GRANTED) pickTree(invoke)
+      else requestPermissionForAlias(readAlias(), invoke, "readAnswered")
+    }
+  }
+
+  @PermissionCallback
+  fun readAnswered(invoke: Invoke) {
+    if (getPermissionState(readAlias()) == PermissionState.GRANTED) pickTree(invoke)
+    else invoke.reject("37 Player needs to be allowed Music and audio to read a folder. You can allow it in Settings › Apps › 37 Player › Permissions.")
+  }
+
+  private fun pickTree(invoke: Invoke) {
+    try { startActivityForResult(invoke, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), "treePicked") }
+    catch (e: Exception) { invoke.reject("couldn't open the folder picker: " + e.message) }
+  }
+
+  @ActivityCallback
+  fun treePicked(invoke: Invoke, result: ActivityResult) {
+    val uri = result.data?.data
+    if (result.resultCode != Activity.RESULT_OK || uri == null) { invoke.resolve(JSObject()); return }
+    val path = treePath(uri)
+    if (path == null || !File(path).isDirectory) {
+      invoke.reject("That place can't be read as a folder. Choose a folder on the phone's own storage or its SD card.")
+      return
+    }
+    invoke.resolve(JSObject().put("path", path))
+  }
+
+  // "primary:Music/Talks" → the phone's storage's Music/Talks; "1A2B-3C4D:Talks" → that SD card's.
+  private fun treePath(uri: Uri): String? {
+    val id = try { DocumentsContract.getTreeDocumentId(uri) } catch (e: Exception) { return null }
+    if (id.startsWith("raw:")) return id.removePrefix("raw:")
+    if (uri.authority != "com.android.externalstorage.documents") return null
+    val colon = id.indexOf(':')
+    if (colon < 0) return null
+    val vol = id.substring(0, colon); val rel = id.substring(colon + 1)
+    val base = if (vol == "primary") Environment.getExternalStorageDirectory().absolutePath else "/storage/$vol"
+    return if (rel.isEmpty()) base else "$base/$rel"
+  }
+
+  // Settings → Library → Library folder → Show: the folder in Android's
+  // Files app (the libraries are in Android › media › com.player37.app,
+  // which it shows).
+  @Command
+  fun showFolder(invoke: Invoke) {
+    val a = invoke.parseArgs(PathArgs::class.java)
+    P37.main.post {
+      val root = Environment.getExternalStorageDirectory().absolutePath
+      val p = a.path.trimEnd('/')
+      val docId = when {
+        p == root -> "primary:"
+        p.startsWith("$root/") -> "primary:" + p.removePrefix("$root/")
+        p.startsWith("/storage/") -> p.removePrefix("/storage/").let { r -> r.substringBefore('/') + ":" + r.substringAfter('/', "") }
+        else -> null
+      }
+      if (docId == null) { invoke.reject("that folder isn't on the phone's storage"); return@post }
+      val uri = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", docId)
+      val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, DocumentsContract.Document.MIME_TYPE_DIR)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      for (pkg in listOf(null, "com.google.android.documentsui", "com.android.documentsui")) {
+        try { activity.startActivity(Intent(view).apply { if (pkg != null) setPackage(pkg) }); invoke.resolve(); return@post }
+        catch (e: Exception) {}
+      }
+      invoke.reject("no app here can show a folder")
+    }
+  }
 }
 
 // The player: one for the app, kept while the app's process lives (the page
