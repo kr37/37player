@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.007">
+<meta name="app-version" content="2.10.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -43481,7 +43481,11 @@ async function getAudioUrl(libraryId){
   await sharedEnsureAudio(libraryId); // a shared-library track whose audio hasn't arrived yet: fetch it now
   if(objectUrlCache[libraryId]) return objectUrlCache[libraryId];
   const rec = await audioRecordForPlay(libraryId);
-  if(!rec) return null;
+  // A record whose file is gone from the disk comes back with no blob (the
+  // store's revive): no audio here. Given on, WebKit refused it with a bare
+  // "TypeError: Type error" (URL.createObjectURL(null)), which stopped the
+  // start when Playing put such a track back (2.10.008).
+  if(!rec || !rec.blob) return null;
   const url = await audioObjectUrl(rec.blob, trackFileName(libraryId));
   if(!isDesktopHttpUrl(url)) objectUrlCache[libraryId] = url;
   return url;
@@ -63083,7 +63087,12 @@ function housekeepingStart(){
   // as it loads (or, if the engine starts a moment later, as it does:
   // hookInLoadedPlayers). In a browser the first click still starts it.
   if((IN_DESKTOP_APP || window.__engineAtStart) && !libraryNotLoaded) ensureLevelCtx();
-  await restoreSession();
+  // Putting back what Playing was on can never stop the start: before
+  // 2.10.008 a throw here left the theme and Playing undrawn and never told
+  // the desktop app the page had started, so it put a good update aside a
+  // minute later (reports 2026-12-18-064239-4bbdff, -141228-fbaa7a).
+  try{ await restoreSession(); }
+  catch(err){ playLog("putting back what was playing failed (" + ((err && err.message) || err) + "); the start goes on without it", LIBRARY_ID); console.warn("restoreSession", err); }
   initEditorDropTargets();
   initResizableColumns();
   requestPersistentStorage();

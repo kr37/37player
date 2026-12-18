@@ -104,7 +104,11 @@ A change here can reach these; read the other file's part first.
   used to, before drawing the screen, with no limit): the item stays the
   one queued, and Play fetches it as Play does anywhere, 3 s then "Not
   here yet", and starts it where it was (`sessionAudioWaiting`). [2.8 ·
-  2.8.013]
+  2.8.013] If its file is gone from the disk, nothing is loaded (the
+  record comes back with no blob, and `getAudioUrl` gives null), and a
+  failure in putting it back is logged and the start goes on: it can't
+  leave the theme and Playing undrawn, or keep the desktop app from being
+  told the page started. [2.10 · 2.10.008]
 - **Play inside the click.** In the desktop app the first Play doesn't
   wait to learn which tracks are used in place: it starts, then looks.
   Only a track used in place there is ever marked "stuck"
