@@ -115,7 +115,8 @@ A change here can reach these; read the other file's part first.
   since: `pages`, `device`, `updates`, `zoom`, `trash`, `watch`,
   `append_range`, `typed_path`, `opened`, `slow_route`, `close_seen`,
   `silence`, `append_at`, `page_progress`, `update_progress`, `mp3_gain`,
-  `system` (the Mac's version) and `files_http` (Linux's server). The page
+  `system` (the Mac's version), `files_http` (Linux's server) and
+  `bytes_http` (the Android app's server, for file bytes). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -225,6 +226,17 @@ A change here can reach these; read the other file's part first.
   `files_http`; the page uses it for every recording in a library folder
   (`desktopHttpUrlFor`, `isDesktopHttpUrl`) and doesn't keep such an
   address between plays (it names the file's place). [2.5 · 2.5.000]
+- **Android's file bytes** (2.11.004, the `android` branch's shell): Tauri
+  never uses its own route on Android, so `fs_write`'s and `fs_read`'s bytes
+  went as JSON lists of numbers, about 1.5 MB a second (571 MB in 388 s on
+  kr37's Pixel 6a, the library's files held meanwhile). There the same
+  server takes writes too, and the shell says where in `bytes_http` (not
+  `files_http`: the app's own player plays there). `desktopInvoke` sends
+  fs_write's pieces as PUTs, with the same headers, as a Blob
+  (`desktopPutBytes`), and fs_read as a GET with a Range
+  (`desktopGetBytes`); a read the server refuses is asked of fs_read, so
+  its error is the shell's. Measured on the Pixel: writes about 20 MB a
+  second, reads about 300. [2.11.004]
 - **Big files** are `DiskBlob`s over 32 MB (`DISK_BLOB_MIN`), read from the
   shell in pieces of at most 8 MB only when read; writes over 8 MB go in
   8 MB pieces into `.p37part`, renamed on at the end once its size is

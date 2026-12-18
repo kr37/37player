@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.003">
+<meta name="app-version" content="2.11.004">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4977,7 +4977,42 @@ function desktopChangedRoots(cmd, args, options){
 function desktopInvoke(cmd, args, options){
   const roots = desktopChangedRoots(cmd, args, options);
   if(roots && roots.some(id=> typeof id !== "string" || !id || id.startsWith("in-"))) return Promise.reject(new Error("37 Player doesn't change a folder used in place (" + cmd + ")."));
+  if(cmd === "fs_write" && desktopBytesHttp()) return desktopNoteRoute(cmd, desktopPutBytes(args, options));
+  if(cmd === "fs_read" && desktopBytesHttp()) return desktopNoteRoute(cmd, desktopGetBytes(args));
   return desktopNoteRoute(cmd, window.__TAURI_INTERNALS__.invoke(cmd, args, options));
+}
+/* Android's file bytes by the shell's file server (2.11.004, the android
+   branch's shell: p37_shell_info's `bytes_http`). Tauri never uses its own
+   route on Android, so fs_write's and fs_read's bytes went as JSON lists of
+   numbers: a recording of 571 MB took 388 s to write, and the library's
+   files waited meanwhile (kr37's Pixel 6a, 18 Dec 2026). There a write is a
+   PUT of the same piece with the same headers (p37-append, p37-at), and a
+   read a GET with a Range, the bytes as they are; the shell checks them as
+   it checks fs_write and fs_read. A read the server refuses (a file not
+   there, say) is asked again of fs_read, so its error is the shell's own. */
+function desktopBytesHttp(){ try{ return (IN_DESKTOP_APP && desktopShell && desktopShell.bytes_http) || ""; }catch(err){ return ""; } }
+async function desktopPutBytes(bytes, options){
+  const h = (options && options.headers) || {};
+  const extra = {};
+  if(h["p37-append"]) extra["p37-append"] = h["p37-append"];
+  if(h["p37-at"] != null) extra["p37-at"] = String(h["p37-at"]);
+  // As a Blob: the web view sends one about twice as fast as the same bytes in an array (8 MB in 0.2 s, not 0.4 s, on kr37's Pixel 6a).
+  const body = bytes instanceof Blob ? bytes : new Blob([bytes]);
+  const r = await fetch(desktopBytesHttp() + "/" + h["p37-root"] + "/" + h["p37-path"], {method: "PUT", headers: extra, body});
+  if(!r.ok) throw new Error((await r.text().catch(()=> "")) || ("the app's file server said " + r.status));
+  return null;
+}
+async function desktopGetBytes(args){
+  const {root, path, start, end} = args;
+  const headers = {};
+  if(start != null || end != null){
+    const s = start || 0;
+    if(end != null && end <= s) return new ArrayBuffer(0);
+    headers.Range = "bytes=" + s + "-" + (end != null ? end - 1 : "");
+  }
+  const r = await fetch(desktopBytesHttp() + "/" + [root].concat(String(path).split("/")).map(encodeURIComponent).join("/"), {headers}).catch(()=> null);
+  if(!r || (r.status !== 200 && r.status !== 206)) return window.__TAURI_INTERNALS__.invoke("fs_read", args);
+  return r.arrayBuffer();
 }
 function desktopInvokeMoving(cmd, args){ return desktopNoteRoute(cmd, window.__TAURI_INTERNALS__.invoke(cmd, args)); }
 /* Tauri's switch to its slower route (2.7.000, shell 2.7.0;
@@ -62506,7 +62541,7 @@ if(IN_DESKTOP_APP){
   window.addEventListener("resize", fitHeight);
 }
 const DESKTOP_BRIDGE_NEEDED = +((document.querySelector('meta[name="desktop-bridge"]') || {}).content || 1);
-let desktopShell = null; // {version, bridge, pages, device, updates, zoom, trash (2.5.2), watch (2.5.3), append_range (2.5.3), files_http, typed_path (2.5.6), opened (2.6.0), slow_route (2.7.0), close_seen (2.7.1), silence (2.7.4), append_at (2.7.5), page_progress (2.7.6), update_progress (2.7.7), system (2.7.8: the system's name and version, "macOS 12.7.6"; only on a Mac), mp3_gain (2.8.0: fs_mp3_turnable, and an MP3 turned as it's served at its address with "/.p37gain.<n>.mp3"), trash_files (2.10.0: fs_trash), files_choose (2.11.0: fs_files_choose, Choose files… by path)}
+let desktopShell = null; // {version, bridge, pages, device, updates, zoom, trash (2.5.2), watch (2.5.3), append_range (2.5.3), files_http, bytes_http (Android, 2.11.004: fs_read and fs_write by the file server), typed_path (2.5.6), opened (2.6.0), slow_route (2.7.0), close_seen (2.7.1), silence (2.7.4), append_at (2.7.5), page_progress (2.7.6), update_progress (2.7.7), system (2.7.8: the system's name and version, "macOS 12.7.6"; only on a Mac), mp3_gain (2.8.0: fs_mp3_turnable, and an MP3 turned as it's served at its address with "/.p37gain.<n>.mp3"), trash_files (2.10.0: fs_trash), files_choose (2.11.0: fs_files_choose, Choose files… by path)}
 async function desktopShellCheck(){
   if(!IN_DESKTOP_APP || !window.__TAURI__ || !window.__TAURI__.core) return;
   try{ desktopShell = await window.__TAURI__.core.invoke("p37_shell_info"); }catch(err){ desktopShell = {version: "?", bridge: 0}; }

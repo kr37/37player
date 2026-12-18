@@ -27,11 +27,11 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **In progress:** an Android test of the shell (Tauri 2), on the
-  `android` branch off `desktop` (18 Dec): the page runs on kr37's Pixel
-  6a by cable (2.11.002); its sound stops when the phone locks or the file
-  picker covers it, so next is the app's own player (Kotlin, Media3, a
-  media service), answering the iOS player's calls. Touches desktop/ (under
-  `cfg(target_os = "android")`) and maybe the page's native-player calls.
+  `android` branch off `desktop` (18 Dec), on kr37's Pixel 6a by cable.
+  The app's own player (Kotlin, Media3, a media service; the iOS player's
+  calls) plays on with the phone locked; files' bytes go by the shell's
+  server (2.11.004). Next: the page's words for a phone ("this computer",
+  "iPad"). Touches desktop/ (`cfg(mobile)`, `cfg(target_os = "android")`).
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards; File conversion in boxes; Playback's switch first),
   16 Dec. Earlier ones: docs/history/2.9.md.

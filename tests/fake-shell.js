@@ -45,6 +45,7 @@
   const folderName = (n)=> (n || '').replace(/[\/\\:*?"<>|]/g, '-').trim() || 'My library';
   window.__fakeShellCalls = []; window.__fakeShellPaths = [];
   const invoke = async (cmd, args, opts)=>{
+    if((cmd === 'fs_write' && !(opts && opts.__fakeFromServer)) || (cmd === 'fs_read' && !(args && args.__fakeFromServer))) window.__fakeDirectBytes = (window.__fakeDirectBytes || 0) + 1;
     window.__fakeShellCalls.push(cmd);
     // startwatch.js: a command that doesn't answer until window.__fakeHang no longer names it.
     while(window.__fakeHang && window.__fakeHang.includes(cmd)) await new Promise(r=> setTimeout(r, 100));
@@ -57,7 +58,7 @@
     }
     for(const k of ['toRoot', 'to_root']) if(args[k] != null && opened[args[k]] != null) throw new Error('no folder called ' + args[k] + ' on the list');
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
       case 'p37_zoom': if(!window.__fakeShellZoom) throw new Error('unknown command'); (window.__fakeZooms = window.__fakeZooms || []).push(args.scale); return null;
@@ -263,6 +264,36 @@
     throw new Error('no such command in the stand-in shell: ' + cmd);
   };
   window.__TAURI_INTERNALS__ = {invoke};
+  // Android's file server for the page's bytes (byteshttp.js; shell's
+  // fileserver.rs on Android): with __fakeBytesHttp set, a PUT or GET to
+  // bytes_http is done by fs_write or fs_read here, as the shell does them,
+  // and counted (__fakeBytesPuts, __fakeBytesGets).
+  if(window.__fakeBytesHttp){
+    const base = 'http://127.0.0.1:1/f4ke/', realFetch = window.fetch.bind(window);
+    window.fetch = async (url, init)=>{
+      if(typeof url !== 'string' || !url.startsWith(base)) return realFetch(url, init);
+      const rest = url.slice(base.length), cut = rest.indexOf('/');
+      const root = decodeURIComponent(rest.slice(0, cut)), path = decodeURIComponent(rest.slice(cut + 1));
+      const h = (init && init.headers) || {};
+      try{
+        if(init && init.method === 'PUT'){
+          window.__fakeBytesPuts = (window.__fakeBytesPuts || 0) + 1;
+          let body = init.body; if(body instanceof Blob) body = await body.arrayBuffer();
+          const u8 = body instanceof Uint8Array ? body : new Uint8Array(body);
+          const headers = {'p37-root': encodeURIComponent(root), 'p37-path': encodeURIComponent(path)};
+          if(h['p37-append']) headers['p37-append'] = h['p37-append'];
+          if(h['p37-at'] != null) headers['p37-at'] = h['p37-at'];
+          await invoke('fs_write', u8, {headers, __fakeFromServer: true});
+          return new Response(null, {status: 204});
+        }
+        window.__fakeBytesGets = (window.__fakeBytesGets || 0) + 1;
+        const m = /^bytes=(\d+)-(\d*)$/.exec(h.Range || '');
+        const args = {root, path, __fakeFromServer: true}; if(m){ args.start = +m[1]; if(m[2] !== '') args.end = +m[2] + 1; }
+        const b = await invoke('fs_read', args);
+        return new Response(b, {status: m ? 206 : 200});
+      }catch(err){ return new Response(String(err && err.message || err), {status: init && init.method === 'PUT' ? 500 : 404}); }
+    };
+  }
   const listeners = {};
   window.__fakeEmit = (name, payload)=>{ for(const fn of listeners[name] || []) fn({payload}); };
   window.__TAURI__ = {core: {invoke, convertFileSrc: (path, scheme)=> scheme + '://localhost/' + path}, event: {listen: async (name, fn)=>{ (listeners[name] = listeners[name] || []).push(fn); return ()=>{}; }}};
