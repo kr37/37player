@@ -96,3 +96,21 @@ pub async fn p37_native_cmd(app: tauri::AppHandle, cmd: String, value: Option<f6
     #[cfg(desktop)]
     { let _ = (app, cmd, value); Err("only in the iOS and Android apps".into()) }
 }
+
+// A file the page made (an export, a log, a picture) saved where the person
+// says (the android branch): the page can't download in Android's web view,
+// so it writes the file into the "outbox" root (a folder of the app's cache,
+// emptied at each start; lib.rs) and asks here; Android's Save to… screen
+// (the plugin's `saveAs`) copies it to what was picked and removes it.
+// Answers {saved, name}, or {saved: false} if the person backed out.
+#[tauri::command]
+pub async fn p37_save_out(app: tauri::AppHandle, path: String, name: String, mime: Option<String>) -> Result<serde_json::Value, String> {
+    #[cfg(target_os = "android")]
+    {
+        let file = crate::files::file_for(&app, "outbox", &path)?;
+        let name = name.replace(['/', '\\'], "_");
+        crate::blocking(move || run(&app, "saveAs", serde_json::json!({ "file": file.to_string_lossy(), "name": name, "mime": mime }))).await
+    }
+    #[cfg(not(target_os = "android"))]
+    { let _ = (app, path, name, mime); Err("only in the Android app".into()) }
+}

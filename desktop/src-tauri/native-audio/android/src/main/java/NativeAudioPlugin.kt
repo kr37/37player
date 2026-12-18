@@ -29,7 +29,8 @@
 // Also here, for the shell: `openUrl` (a web page in the browser) and
 // `signin` / `signinClose` (Google's sign-in in the browser: an app in the
 // background on Android goes on running, so the shell's 127.0.0.1 address
-// hears the answer). Not yet: `chooseFolder`, `showFolder`.
+// hears the answer); `saveAs` (a file the page made, by Android's Save to…
+// screen). Not yet: `chooseFolder`, `showFolder`.
 package com.player37.nativeaudio
 
 import android.app.Activity
@@ -39,6 +40,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Handler
+import android.provider.OpenableColumns
+import androidx.activity.result.ActivityResult
 import android.os.Looper
 import android.webkit.WebView
 import androidx.annotation.OptIn
@@ -65,6 +68,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionToken
+import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -120,6 +124,13 @@ class UrlArgs {
 }
 
 @TauriPlugin
+@InvokeArg
+class SaveArgs {
+  var file: String = ""
+  var name: String = ""
+  var mime: String? = null
+}
+
 class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   private var signinWaiting: Invoke? = null
 
@@ -219,6 +230,55 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
       } catch (e: Exception) {}
       invoke.resolve()
     }
+  }
+
+  // A file the page made (an export, a log) put where the person says, by
+  // Android's own Save to… screen (Downloads, a folder, Drive): the page
+  // can't download in Tauri's web view, which has nothing to take a
+  // download. The page has written the file into the app's outbox
+  // (`file`, a path the shell checked); it's copied to what was picked,
+  // and removed either way. Answers {saved, name} (name: what it's called
+  // there), or {saved: false} if the person backed out.
+  private var saving: SaveArgs? = null
+
+  @Command
+  fun saveAs(invoke: Invoke) {
+    val a = invoke.parseArgs(SaveArgs::class.java)
+    saving = a
+    P37.main.post {
+      try {
+        val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+          .setType(a.mime ?: "application/octet-stream").putExtra(Intent.EXTRA_TITLE, a.name)
+        startActivityForResult(invoke, i, "savedAs")
+      } catch (e: Exception) { File(a.file).delete(); invoke.reject("couldn't open the Save to screen: " + e.message) }
+    }
+  }
+
+  @ActivityCallback
+  fun savedAs(invoke: Invoke, result: ActivityResult) {
+    val a = saving ?: return invoke.reject("nothing to save")
+    saving = null
+    val uri = result.data?.data
+    if (result.resultCode != Activity.RESULT_OK || uri == null) {
+      File(a.file).delete()
+      invoke.resolve(JSObject().put("saved", false))
+      return
+    }
+    Thread {
+      try {
+        val out = activity.contentResolver.openOutputStream(uri, "wt") ?: throw Exception("the place picked can't be written to")
+        out.use { o -> File(a.file).inputStream().use { it.copyTo(o, 1 shl 20) } }
+        var name = a.name
+        try {
+          activity.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0)?.let { name = it }
+          }
+        } catch (e: Exception) {}
+        invoke.resolve(JSObject().put("saved", true).put("name", name))
+      } catch (e: Exception) {
+        invoke.reject("couldn't save it there: " + e.message)
+      } finally { File(a.file).delete() }
+    }.start()
   }
 
   @Command fun chooseFolder(invoke: Invoke) = invoke.reject("no folder chooser on Android yet")

@@ -285,3 +285,12 @@ Topics: desktop-app, playback, import-and-files
   - **Seen once:** the first start after an install showed "Webpage not available" (net::ERR_CONNECTION_REFUSED for https://tauri.localhost): the page asked before the shell answered. The next start was fine. Watch for it.
   - **Stability:** 1 (the app's own player: playing goes on with the phone locked); 6 (big files no longer hold the library's files for minutes); 8.
   - **Tests:** cargo test (`takes_a_write_only_with_the_secret_and_only_where_asked`: a write and an append at the right size, refused at the wrong one, without the secret, at an unknown root, and where writes weren't asked for; read back by GET). Builds for Android, iOS and the Mac.
+
+### The android branch · 18 Dec 2026 · Saving a file the page made: Android's Save to… screen
+
+Topics: desktop-app, import-and-files, platforms
+
+  - **Found by kr37** (18 Dec 2026, the Pixel 6a): Export made its zip, "quickly iterating over tracks", then nothing: no question where to save it, nothing in Download. Tauri's Android web view has nothing to take a download (no DownloadListener, and a `blob:` address can't be fetched from outside the page), so every file the page "downloads" was dropped: exports, backups, a log's Save as a file, a cover picture, the list of unplayable files.
+  - **Changed:** the shell keeps an "outbox" (the app's cache, `outbox/`, emptied at each start; `Roots::set_temp`, a root found like any other but never listed or saved) that the page writes the finished file into by the file server; `p37_save_out` (ios_native.rs) then asks the plugin's `saveAs`, which opens Android's own Save to… screen (`ACTION_CREATE_DOCUMENT`; Downloads, a folder, Drive), copies the file to what was picked, and removes it either way. Answers {saved, name}, or {saved: false} if the person backed out. `p37_shell_info` says `save_out` on Android only. The page's part is 2.11.005 (dev).
+  - **Why not sharing:** Android's web view has no `navigator.share`, and Save to… is what other apps offer for "export"; sharing could come as a second button later.
+  - **Tests:** cargo test 89 passed (the roots test: the outbox found, not listed, not saved); the page's saveout.js.

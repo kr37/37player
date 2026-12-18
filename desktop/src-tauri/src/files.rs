@@ -68,7 +68,7 @@ pub fn resolve(root: &Path, rel: &str) -> Result<PathBuf, String> {
 // through which only that one file can be read (`get_read`), and nothing
 // written, listed or removed (`get` doesn't know them).
 #[derive(Default)]
-pub struct Roots { map: Mutex<BTreeMap<String, PathBuf>>, file: Mutex<Option<PathBuf>>, opened: Mutex<BTreeMap<String, PathBuf>> }
+pub struct Roots { map: Mutex<BTreeMap<String, PathBuf>>, file: Mutex<Option<PathBuf>>, opened: Mutex<BTreeMap<String, PathBuf>>, temp: Mutex<BTreeMap<String, PathBuf>> }
 
 impl Roots {
     pub fn load(file: PathBuf) -> Roots {
@@ -81,7 +81,7 @@ impl Roots {
             Some(home) => rehome_all(map, Path::new(&home)),
             None => (map, false),
         };
-        let r = Roots { map: Mutex::new(map), file: Mutex::new(Some(file)), opened: Mutex::new(BTreeMap::new()) };
+        let r = Roots { map: Mutex::new(map), file: Mutex::new(Some(file)), opened: Mutex::new(BTreeMap::new()), temp: Mutex::new(BTreeMap::new()) };
         #[cfg(target_os = "ios")]
         if moved { let _ = r.save(); }
         r
@@ -104,8 +104,14 @@ impl Roots {
     }
     pub fn forget(&self, id: &str) -> Result<(), String> { self.map.lock().unwrap().remove(id); self.save() }
     pub fn get(&self, id: &str) -> Result<PathBuf, String> {
-        self.map.lock().unwrap().get(id).cloned().ok_or_else(|| format!("no folder called {:?} on the list", id))
+        if let Some(p) = self.map.lock().unwrap().get(id) { return Ok(p.clone()); }
+        self.temp.lock().unwrap().get(id).cloned().ok_or_else(|| format!("no folder called {:?} on the list", id))
     }
+    // A folder of the app's own for this run, used like a root but never
+    // saved or listed: Android's "outbox" (lib.rs), where the page puts a
+    // file it made before it's saved where the person says.
+    #[allow(dead_code)]
+    pub fn set_temp(&self, id: &str, path: PathBuf) { self.temp.lock().unwrap().insert(id.to_string(), path); }
     pub fn list(&self) -> BTreeMap<String, String> {
         self.map.lock().unwrap().iter().map(|(k, v)| (k.clone(), v.to_string_lossy().into_owned())).collect()
     }
@@ -1734,6 +1740,13 @@ mod tests {
         assert_eq!(again.get("lib1").unwrap(), d.join("one"));
         again.forget("lib1").unwrap();
         assert!(Roots::load(d.join("roots.json")).get("lib1").is_err());
+        // Android's outbox: found like a root, never listed or saved.
+        let r = Roots::load(d.join("roots.json"));
+        r.set_temp("outbox", d.join("out"));
+        r.set("lib2", d.join("two")).unwrap();
+        assert_eq!(r.get("outbox").unwrap(), d.join("out"));
+        assert!(!r.list().contains_key("outbox"), "not listed");
+        assert!(Roots::load(d.join("roots.json")).get("outbox").is_err(), "not saved");
         assert_eq!(percent_decode("kr37%27s%20library%2F%E2%80%93"), "kr37's library/–");
     }
 }
