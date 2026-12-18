@@ -1,10 +1,9 @@
-// The iOS app's own player as the page's main player (the ios branch): the
+// The iOS app's own player as the page's main player (2.10.003): the
 // page, marked by the plugin (window.__p37NativeAudio), plays through a
 // stand-in for its audio element; the app's player holds the playlist and
 // is the only thing that moves on; the page follows it, also after being
 // off screen. A fake app's player here (its own clock: a track lasts 3 s)
-// on top of the stand-in shell, the page as an iPad. Needs dev's tests/
-// (fake-shell.js, debug-hooks.js) and www/ten.mp3.
+// on top of the stand-in shell, the page as an iPad. Needs www/ten.mp3.
 //   node iosnative.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');

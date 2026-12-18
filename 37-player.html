@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.002">
+<meta name="app-version" content="2.10.003">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4267,7 +4267,7 @@ async function desktopImportFolderSteps(){
   // Already used in place here: look for what's new in it.
   const known = (await placeFolders()).find(f=> norm(f.label) === norm(info.path));
   if(known && known.root in roots){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} return placeLookForNew(known.root); }
-  // The iOS app may read a folder from the Files app only while it runs (the ios branch): its recordings are copied in.
+  // The iOS app may read a folder from the Files app only while it runs: its recordings are copied in.
   const mode = window.__p37NativeAudio ? "copy" : await askPlaceMode(info);
   if(!mode){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null; return; }
   const topName = info.path.replace(/\\/g, "/").replace(/\/+$/, "").split("/").pop() || "Folder";
@@ -31031,7 +31031,7 @@ document.getElementById("editorTabAlbums").addEventListener("click", ()=>{ edito
 /* ===================== Player pane ===================== */
 const playerEl = document.getElementById("player");
 const audioEl = document.getElementById("audioEl");
-if(window.__p37NativeAudio) iosNativeElement(audioEl); // the iOS app: its own player behind this element (the ios branch)
+if(window.__p37NativeAudio) iosNativeElement(audioEl); // the iOS app: its own player behind this element (iosNativeElement)
 let peaksForCurrent = null;
 
 // Unified play-state so a "silence" item can drive the same transport as an audio track.
@@ -41075,7 +41075,7 @@ function fillPlayLoudCell(cell, tr, showEven){
   cell.title = tips.join("\n");
 }
 function levelBoostPossible(){
-  if(window.__p37NativeAudio) return false; // the iOS app's player turns tracks up itself; no Web Audio beside it (the ios branch)
+  if(window.__p37NativeAudio) return false; // the iOS app's player turns tracks up itself; no Web Audio beside it
   return levelMode() !== "off" || root.library.some(tr=> (Number(tr.volumeDb) || 0) > 0);
 }
 // Made at the first click or key press (browsers only let audio start from
@@ -44382,7 +44382,7 @@ function useSilenceClock(){ return !(navigator.maxTouchPoints > 0 && /iPad|iPhon
 // in a day and a half; one of those stops hung the Mac's media process
 // inside pause(), and the page, waiting on that process to switch audio
 // on, froze for good.
-function silentLoopUsed(){ return !useSilenceClock() && !window.__p37NativeAudio; } // (the iOS app's own player keeps the app awake itself: the ios branch)
+function silentLoopUsed(){ return !useSilenceClock() && !window.__p37NativeAudio; } // (the iOS app's own player keeps the app awake itself)
 let silenceClockEl = null, silenceClockUrl = null;
 function silentWavBlob(seconds){
   const rate = 8000, n = Math.max(1, Math.round(seconds * rate));
@@ -50482,7 +50482,7 @@ function setupEnvironment(){
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const android = /Android/i.test(ua);
   const mq = q=> !!(window.matchMedia && window.matchMedia(q).matches);
-  // The iOS app (the ios branch): named so in reports and logs, as installed (kr37, 16 Dec 2026: its report said "?, in a browser tab").
+  // The iOS app: named so in reports and logs, as installed (kr37, 16 Dec 2026: its report said "?, in a browser tab").
   const iosApp = !!window.__p37NativeAudio;
   const standalone = iosApp || navigator.standalone === true || mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || mq("(display-mode: minimal-ui)") || mq("(display-mode: window-controls-overlay)");
   let shellV = ""; try{ shellV = desktopShell && desktopShell.version ? " (shell " + desktopShell.version + ")" : ""; }catch(err){} // (before the shell has answered)
@@ -62224,7 +62224,7 @@ function desktopWatchTell(){
 }
 // (Set up once, before the first ask; desktopWatchTell does nothing until desktopShell.watch.)
 document.addEventListener("visibilitychange", ()=> desktopWatchTell());
-/* ---- The iOS app's own player (the ios branch, a test on an iPad) ----
+/* ---- The iOS app's own player (2.10.003; tried on kr37's iPad from 16 Dec 2026) ----
    In the iOS app a page off screen is suspended by WebKit once nothing of
    its own plays, so the page's clocks (a silence's time, the move on at a
    track's end, a stop's lock-screen Play) can't be relied on with the
@@ -62505,15 +62505,18 @@ async function iosNativeSync(){
     }
   } finally { iosNative.busy = false; }
 }
-setInterval(iosNativeSync, 500);
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) iosNativeSync(); });
-// iOS test: kr37's iPad drew only its left half after the Google sign-in
+// Only in the iOS app: a computer or a browser starts no clock for it (Stability #4).
+if(window.__p37NativeAudio){
+  setInterval(iosNativeSync, 500);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) iosNativeSync(); });
+}
+// The iOS app: kr37's iPad drew only its left half after the Google sign-in
 // dialog (16 Dec 2026), and later after each trip to another app. The log
 // says how big the page thought it was: full width each time (report
 // 2026-12-17-151716-46f441), so it was WebKit's drawing that lagged. After
 // a resize the app's view is laid out and drawn afresh (`relayout`), as it
 // is when the app comes back on screen.
-{
+if(window.__p37NativeAudio){
   let iosSizeT = 0, iosSizeLast = "";
   const iosSizeNote = (why)=>{
     if(!iosNativeOn()) return;
