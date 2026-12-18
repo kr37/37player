@@ -56,7 +56,8 @@ when it finishes, and brings the rest up to date.
   track Playing was on whose file is gone can't stop the start; reports
   2026-12-18-064239-4bbdff, -141228-fbaa7a) and 2.11.000 with shell
   2.11.0 (Choose audio files…: Copy or Move by path, no Use in place),
-  and 2.11.001 (Play on that missing track says so), 18 Dec. And 2.11.003
+  2.11.001–2.11.003 (Play on that missing track says so; the update
+  question names your version; a page put aside is said again), 18 Dec. And 2.11.003
   (Android: no offer to restart for Tauri's slower route, its only one
   there), 18 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
@@ -401,9 +402,6 @@ section above, or deletes it.
     - …
 
 ### Next #8, 5, 6, 7 (16 Dec 2026)
-- tests/desktop.js fails "a page the shell put aside: it says so" (no
-  toast) with dev's page as it was on 17 Dec too: not from this work; to
-  look at.
 - From the Inbox (kr37): "What message could I give to pCloud developers
   asking them to fix their service so that we could use it?" Not drafted
   yet: what pCloud would have to change is in [1.x · 1 Nov, "pCloud"]

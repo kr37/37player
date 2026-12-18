@@ -283,7 +283,9 @@ A change here can reach these; read the other file's part first.
   so, `desktopSwitchFailed`, and stops offering it). [1.x · 6 Nov, "The
   desktop app's page updates itself"]
 - **A page that doesn't start** is put aside and the one before it opens
-  (`swReverted` says so): a new page says it started (`p37_page_ok`, from
+  (`swReverted` says so, and the background log; the shell says it once,
+  so every ask of `p37_page_info` goes through `notePageInfo`, 2.11.003):
+  a new page says it started (`p37_page_ok`, from
   `signalAppUp`, once its library has loaded) and that its start is getting
   on (`p37_page_progress` at each step, `desktopStartProgress`; and while
   a question is open for the person, from the start watch's tick, since

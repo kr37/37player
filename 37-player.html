@@ -4264,7 +4264,7 @@ async function askPlaceMode(info){
     <ul class="review-summary">
       ${files ? "" : `<li><b>${escapeHtmlText(t("placeModePlaceBtn"))}</b>: ${escapeHtmlText(t("placeModePlace"))}</li>`}
       <li><b>${escapeHtmlText(t("placeModeCopyBtn"))}</b>: ${escapeHtmlText(t("placeModeCopy"))}</li>
-      <li><b>${escapeHtmlText(t("placeModeMoveBtn"))}</b>: ${escapeHtmlText(t(files ? "placeModeMoveFiles" : "placeModeMove"))}</li>
+      <li><b>${escapeHtmlText(t("placeModeMoveBtn"))}</b>: ${escapeHtmlText(desktopCanTrashFiles() ? trashWord(files ? "placeModeMoveFiles" : "placeModeMove") : t("placeModeMoveOld"))}</li>
     </ul>${files ? `<p class="settings-note">${escapeHtmlText(t("placeModeFilesNote"))}</p>` : other ? `<p class="settings-note">${escapeHtmlText(t("placeModeOtherDrive"))}</p>` : ""}`;
   return askChoice(t("placeModeTitle"), body, [
     ...(files ? [] : [{label: t("placeModePlaceBtn"), value: "place", kind: other ? "" : "primary"}]),
@@ -4348,7 +4348,7 @@ async function desktopImportFilesSteps(){
   const libs = Object.entries(await desktopRoots(true)).filter(([id])=> id.startsWith("lib-")).map(([, p])=> norm(p));
   const inLib = at=>{ const full = norm(got.path) + "/" + norm(at); return libs.some(l=> full === l || full.startsWith(l + "/")); };
   const chosen = got.files.filter(x=> !inLib(x.at));
-  if(!chosen.length){ await forget(); alert(t("placeIsLibrary")); return; }
+  if(!chosen.length){ await forget(); alert(t("placeFilesInLibrary")); return; }
   const files = [];
   for(const x of chosen){
     const name = x.at.split("/").pop();
@@ -5808,7 +5808,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Choose recordings to import",
     "placeFilesFilter": "Recordings and videos",
     "placeModeFilesIntro": "The files you chose ({n}), from {path}:",
-    "placeModeMoveFiles": "as Copy, then each file you chose goes to the Trash once its copy is checked. Its folder, and anything else in it, stays as it is.",
     "placeModeFilesNote": "To use recordings where they are, choose their folder instead (Use in place).",
     "placeModeTitle": "How should 37 Player take these recordings?",
     "placeModeIntro": "From {path}:",
@@ -5817,9 +5816,14 @@ const STRINGS = {
     "placeModeMoveBtn": "Move into the library",
     "placeModePlace": "they stay where they are, and the library points to them. 37 Player never changes, moves or deletes them; your edits (names, artists, artwork…) are kept in the library only. Exports and shared libraries get copies with your edits.",
     "placeModeCopy": "the library keeps its own copies, in its folder; the originals stay as they are.",
-    "placeModeMove": "as Copy, then each original is deleted from the folder once its copy is checked.",
+    "placeModeMove": "as Copy, then each original goes to the Trash once its copy is checked.",
+    "placeModeMoveWin": "as Copy, then each original goes to the Recycle Bin once its copy is checked.",
+    "placeModeMoveFiles": "as Copy, then each file you chose goes to the Trash once its copy is checked. Its folder, and anything else in it, stays as it is.",
+    "placeModeMoveFilesWin": "as Copy, then each file you chose goes to the Recycle Bin once its copy is checked. Its folder, and anything else in it, stays as it is.",
+    "placeModeMoveOld": "as Copy, then each original is deleted from the folder once its copy is checked.",
     "placeModeOtherDrive": "This folder is on another drive. If it isn't always connected, Copy is safer: tracks used in place can't play while their drive is unplugged.",
     "placeIsLibrary": "That's a library's own folder. Choose a folder of recordings instead.",
+    "placeFilesInLibrary": "Those files are in a library's own folder, so they're already a library's. Choose recordings from somewhere else.",
     "placeLooking": "Looking through {path}…",
     "placeCopying": "Copying recordings into the library: {done} of {total}…",
     "placeMoving": "Moving recordings into the library: {done} of {total}…",
@@ -8196,7 +8200,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Elige grabaciones para importar",
     "placeFilesFilter": "Grabaciones y vídeos",
     "placeModeFilesIntro": "Los archivos que elegiste ({n}), de {path}:",
-    "placeModeMoveFiles": "como Copiar, y luego cada archivo que elegiste va a la Papelera una vez comprobada su copia. Su carpeta, y lo demás que contenga, queda como está.",
     "placeModeFilesNote": "Para usar grabaciones donde están, elige su carpeta (Usar en su sitio).",
     "placeModeTitle": "¿Cómo debe tomar 37 Player estas grabaciones?",
     "placeModeIntro": "De {path}:",
@@ -8205,9 +8208,14 @@ const STRINGS = {
     "placeModeMoveBtn": "Mover a la biblioteca",
     "placeModePlace": "se quedan donde están y la biblioteca apunta a ellas. 37 Player nunca las cambia, mueve ni borra; tus cambios (nombres, artistas, carátulas…) se guardan solo en la biblioteca. Las exportaciones y las bibliotecas compartidas reciben copias con tus cambios.",
     "placeModeCopy": "la biblioteca guarda sus propias copias, en su carpeta; los originales quedan como están.",
-    "placeModeMove": "como Copiar, y luego cada original se borra de la carpeta una vez comprobada su copia.",
+    "placeModeMove": "como Copiar, y luego cada original va a la Papelera una vez comprobada su copia.",
+    "placeModeMoveWin": "como Copiar, y luego cada original va a la Papelera de reciclaje una vez comprobada su copia.",
+    "placeModeMoveFiles": "como Copiar, y luego cada archivo que elegiste va a la Papelera una vez comprobada su copia. Su carpeta, y lo demás que contenga, queda como está.",
+    "placeModeMoveFilesWin": "como Copiar, y luego cada archivo que elegiste va a la Papelera de reciclaje una vez comprobada su copia. Su carpeta, y lo demás que contenga, queda como está.",
+    "placeModeMoveOld": "como Copiar, y luego cada original se borra de la carpeta una vez comprobada su copia.",
     "placeModeOtherDrive": "Esta carpeta está en otro disco. Si no está siempre conectado, Copiar es más seguro: las pistas usadas en su sitio no se pueden reproducir mientras su disco está desconectado.",
     "placeIsLibrary": "Esa es la carpeta de una biblioteca. Elige en su lugar una carpeta de grabaciones.",
+    "placeFilesInLibrary": "Esos archivos están en la carpeta propia de una biblioteca, así que ya son de una biblioteca. Elige grabaciones de otro sitio.",
     "placeLooking": "Revisando {path}…",
     "placeCopying": "Copiando grabaciones a la biblioteca: {done} de {total}…",
     "placeMoving": "Moviendo grabaciones a la biblioteca: {done} de {total}…",
@@ -10568,7 +10576,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Choisissez des enregistrements à importer",
     "placeFilesFilter": "Enregistrements et vidéos",
     "placeModeFilesIntro": "Les fichiers choisis ({n}), de {path} :",
-    "placeModeMoveFiles": "comme Copier, puis chaque fichier choisi va à la Corbeille une fois sa copie vérifiée. Son dossier, et tout ce qu'il contient d'autre, reste tel quel.",
     "placeModeFilesNote": "Pour utiliser des enregistrements là où ils sont, choisissez plutôt leur dossier (Utiliser sur place).",
     "placeModeTitle": "Comment 37 Player doit-il prendre ces enregistrements ?",
     "placeModeIntro": "De {path} :",
@@ -10577,9 +10584,14 @@ const STRINGS = {
     "placeModeMoveBtn": "Déplacer dans la bibliothèque",
     "placeModePlace": "ils restent où ils sont, et la bibliothèque pointe vers eux. 37 Player ne les modifie, ne les déplace et ne les supprime jamais ; vos modifications (noms, artistes, pochettes…) sont gardées dans la bibliothèque seulement. Les exports et les bibliothèques partagées en reçoivent des copies avec vos modifications.",
     "placeModeCopy": "la bibliothèque garde ses propres copies, dans son dossier ; les originaux restent tels quels.",
-    "placeModeMove": "comme Copier, puis chaque original est supprimé du dossier une fois sa copie vérifiée.",
+    "placeModeMove": "comme Copier, puis chaque original va à la Corbeille une fois sa copie vérifiée.",
+    "placeModeMoveWin": "comme Copier, puis chaque original va à la Corbeille une fois sa copie vérifiée.",
+    "placeModeMoveFiles": "comme Copier, puis chaque fichier choisi va à la Corbeille une fois sa copie vérifiée. Son dossier, et tout ce qu'il contient d'autre, reste tel quel.",
+    "placeModeMoveFilesWin": "comme Copier, puis chaque fichier choisi va à la Corbeille une fois sa copie vérifiée. Son dossier, et tout ce qu'il contient d'autre, reste tel quel.",
+    "placeModeMoveOld": "comme Copier, puis chaque original est supprimé du dossier une fois sa copie vérifiée.",
     "placeModeOtherDrive": "Ce dossier est sur un autre disque. S'il n'est pas toujours branché, Copier est plus sûr : les pistes utilisées sur place ne peuvent pas être lues tant que leur disque est débranché.",
     "placeIsLibrary": "C'est le dossier d'une bibliothèque. Choisissez plutôt un dossier d'enregistrements.",
+    "placeFilesInLibrary": "Ces fichiers sont dans le dossier propre d'une bibliothèque : ils appartiennent déjà à une bibliothèque. Choisissez des enregistrements ailleurs.",
     "placeLooking": "Examen de {path}…",
     "placeCopying": "Copie des enregistrements dans la bibliothèque : {done} sur {total}…",
     "placeMoving": "Déplacement des enregistrements dans la bibliothèque : {done} sur {total}…",
@@ -12940,7 +12952,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Escolha gravações para importar",
     "placeFilesFilter": "Gravações e vídeos",
     "placeModeFilesIntro": "Os arquivos que você escolheu ({n}), de {path}:",
-    "placeModeMoveFiles": "como Copiar, e depois cada arquivo escolhido vai para a Lixeira assim que a cópia for verificada. A pasta, e o que mais houver nela, fica como está.",
     "placeModeFilesNote": "Para usar gravações onde estão, escolha a pasta delas (Usar no lugar).",
     "placeModeTitle": "Como deve o 37 Player tomar estas gravações?",
     "placeModeIntro": "De {path}:",
@@ -12949,9 +12960,14 @@ const STRINGS = {
     "placeModeMoveBtn": "Mover para a biblioteca",
     "placeModePlace": "ficam onde estão e a biblioteca aponta para elas. O 37 Player nunca as altera, move ou apaga; as suas edições (nomes, artistas, capas…) ficam só na biblioteca. Exportações e bibliotecas partilhadas recebem cópias com as suas edições.",
     "placeModeCopy": "a biblioteca guarda as suas próprias cópias, na sua pasta; os originais ficam como estão.",
-    "placeModeMove": "como Copiar, e depois cada original é apagado da pasta assim que a sua cópia é verificada.",
+    "placeModeMove": "como Copiar, e depois cada original vai para o Lixo assim que a sua cópia é verificada.",
+    "placeModeMoveWin": "como Copiar, e depois cada original vai para a Lixeira assim que a sua cópia é verificada.",
+    "placeModeMoveFiles": "como Copiar, e depois cada arquivo escolhido vai para o Lixo assim que a sua cópia é verificada. A pasta, e o que mais houver nela, fica como está.",
+    "placeModeMoveFilesWin": "como Copiar, e depois cada arquivo escolhido vai para a Lixeira assim que a sua cópia é verificada. A pasta, e o que mais houver nela, fica como está.",
+    "placeModeMoveOld": "como Copiar, e depois cada original é apagado da pasta assim que a sua cópia é verificada.",
     "placeModeOtherDrive": "Esta pasta está noutro disco. Se nem sempre estiver ligado, Copiar é mais seguro: as faixas usadas no lugar não tocam enquanto o disco estiver desligado.",
     "placeIsLibrary": "Essa é a pasta de uma biblioteca. Escolha antes uma pasta de gravações.",
+    "placeFilesInLibrary": "Esses arquivos estão na pasta de uma biblioteca, por isso já são de uma biblioteca. Escolha gravações de outro lugar.",
     "placeLooking": "A percorrer {path}…",
     "placeCopying": "A copiar gravações para a biblioteca: {done} de {total}…",
     "placeMoving": "A mover gravações para a biblioteca: {done} de {total}…",
@@ -15312,7 +15328,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Aufnahmen zum Importieren wählen",
     "placeFilesFilter": "Aufnahmen und Videos",
     "placeModeFilesIntro": "Die gewählten Dateien ({n}), aus {path}:",
-    "placeModeMoveFiles": "wie Kopieren, dann kommt jede gewählte Datei in den Papierkorb, sobald ihre Kopie geprüft ist. Ihr Ordner und alles andere darin bleibt, wie es ist.",
     "placeModeFilesNote": "Um Aufnahmen dort zu nutzen, wo sie liegen, wählen Sie stattdessen ihren Ordner (Am Ort verwenden).",
     "placeModeTitle": "Wie soll 37 Player diese Aufnahmen übernehmen?",
     "placeModeIntro": "Aus {path}:",
@@ -15321,9 +15336,14 @@ const STRINGS = {
     "placeModeMoveBtn": "In die Bibliothek verschieben",
     "placeModePlace": "Sie bleiben, wo sie sind, und die Bibliothek verweist auf sie. 37 Player ändert, verschiebt oder löscht sie nie; Ihre Änderungen (Namen, Künstler, Cover…) werden nur in der Bibliothek gespeichert. Exporte und geteilte Bibliotheken erhalten Kopien mit Ihren Änderungen.",
     "placeModeCopy": "Die Bibliothek behält eigene Kopien in ihrem Ordner; die Originale bleiben, wie sie sind.",
-    "placeModeMove": "Wie Kopieren, danach wird jedes Original aus dem Ordner gelöscht, sobald seine Kopie geprüft ist.",
+    "placeModeMove": "Wie Kopieren, danach kommt jedes Original in den Papierkorb, sobald seine Kopie geprüft ist.",
+    "placeModeMoveWin": "Wie Kopieren, danach kommt jedes Original in den Papierkorb, sobald seine Kopie geprüft ist.",
+    "placeModeMoveFiles": "Wie Kopieren, danach kommt jede gewählte Datei in den Papierkorb, sobald ihre Kopie geprüft ist. Ihr Ordner und alles andere darin bleibt, wie es ist.",
+    "placeModeMoveFilesWin": "Wie Kopieren, danach kommt jede gewählte Datei in den Papierkorb, sobald ihre Kopie geprüft ist. Ihr Ordner und alles andere darin bleibt, wie es ist.",
+    "placeModeMoveOld": "Wie Kopieren, danach wird jedes Original aus dem Ordner gelöscht, sobald seine Kopie geprüft ist.",
     "placeModeOtherDrive": "Dieser Ordner liegt auf einem anderen Laufwerk. Ist es nicht immer angeschlossen, ist Kopieren sicherer: Titel am Ort können nicht abgespielt werden, solange ihr Laufwerk getrennt ist.",
     "placeIsLibrary": "Das ist der Ordner einer Bibliothek. Wählen Sie stattdessen einen Ordner mit Aufnahmen.",
+    "placeFilesInLibrary": "Diese Dateien liegen im eigenen Ordner einer Bibliothek, gehören also schon einer Bibliothek. Wählen Sie Aufnahmen von anderswo.",
     "placeLooking": "{path} wird durchgesehen…",
     "placeCopying": "Aufnahmen werden in die Bibliothek kopiert: {done} von {total}…",
     "placeMoving": "Aufnahmen werden in die Bibliothek verschoben: {done} von {total}…",
@@ -17684,7 +17704,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "选择要导入的录音",
     "placeFilesFilter": "录音和视频",
     "placeModeFilesIntro": "你选择的文件（{n} 个），来自 {path}：",
-    "placeModeMoveFiles": "与复制相同，然后每个所选文件在其副本核对无误后移到废纸篓。它所在的文件夹及其中的其他内容保持不变。",
     "placeModeFilesNote": "要在原位置使用录音，请改为选择它们所在的文件夹（原地使用）。",
     "placeModeTitle": "37 Player 应如何处理这些录音？",
     "placeModeIntro": "来自 {path}：",
@@ -17693,9 +17712,14 @@ const STRINGS = {
     "placeModeMoveBtn": "移入曲库",
     "placeModePlace": "录音留在原处，曲库指向它们。37 Player 从不修改、移动或删除它们；你的编辑（名称、艺术家、封面…）只保存在曲库中。导出和共享曲库会得到带有你编辑的副本。",
     "placeModeCopy": "曲库在自己的文件夹中保存自己的副本；原文件保持不变。",
-    "placeModeMove": "与复制相同，然后在每个副本检查无误后，从文件夹中删除原文件。",
+    "placeModeMove": "与复制相同，然后在每个副本检查无误后，原文件移到废纸篓。",
+    "placeModeMoveWin": "与复制相同，然后在每个副本检查无误后，原文件移到回收站。",
+    "placeModeMoveFiles": "与复制相同，然后每个所选文件在其副本检查无误后移到废纸篓。它所在的文件夹及其中的其他内容保持不变。",
+    "placeModeMoveFilesWin": "与复制相同，然后每个所选文件在其副本检查无误后移到回收站。它所在的文件夹及其中的其他内容保持不变。",
+    "placeModeMoveOld": "与复制相同，然后在每个副本检查无误后，从文件夹中删除原文件。",
     "placeModeOtherDrive": "这个文件夹在另一个磁盘上。如果它不总是连接着，复制更安全：原地使用的曲目在磁盘拔出时无法播放。",
     "placeIsLibrary": "这是某个曲库自己的文件夹。请改选一个录音文件夹。",
+    "placeFilesInLibrary": "这些文件在某个曲库自己的文件夹里，已经属于曲库。请从别处选择录音。",
     "placeLooking": "正在查看 {path}…",
     "placeCopying": "正在把录音复制到曲库：{done} / {total}…",
     "placeMoving": "正在把录音移入曲库：{done} / {total}…",
@@ -20056,7 +20080,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Chọn bản ghi để nhập",
     "placeFilesFilter": "Bản ghi và video",
     "placeModeFilesIntro": "Các tệp bạn đã chọn ({n}), từ {path}:",
-    "placeModeMoveFiles": "như Sao chép, rồi mỗi tệp bạn chọn được chuyển vào Thùng rác khi bản sao đã được kiểm tra. Thư mục của nó và mọi thứ khác trong đó vẫn giữ nguyên.",
     "placeModeFilesNote": "Để dùng bản ghi tại chỗ, hãy chọn thư mục của chúng (Dùng tại chỗ).",
     "placeModeTitle": "37 Player nên nhận các bản ghi này thế nào?",
     "placeModeIntro": "Từ {path}:",
@@ -20065,9 +20088,14 @@ const STRINGS = {
     "placeModeMoveBtn": "Chuyển vào thư viện",
     "placeModePlace": "chúng ở nguyên chỗ cũ, và thư viện trỏ tới chúng. 37 Player không bao giờ sửa, chuyển hay xoá chúng; những chỉnh sửa của bạn (tên, nghệ sĩ, ảnh bìa…) chỉ được giữ trong thư viện. Bản xuất và thư viện chia sẻ nhận bản sao có chỉnh sửa của bạn.",
     "placeModeCopy": "thư viện giữ bản sao riêng, trong thư mục của nó; bản gốc vẫn như cũ.",
-    "placeModeMove": "như Sao chép, rồi mỗi bản gốc bị xoá khỏi thư mục sau khi bản sao của nó được kiểm tra.",
+    "placeModeMove": "như Sao chép, rồi mỗi bản gốc được chuyển vào Thùng rác sau khi bản sao của nó được kiểm tra.",
+    "placeModeMoveWin": "như Sao chép, rồi mỗi bản gốc được chuyển vào Thùng rác sau khi bản sao của nó được kiểm tra.",
+    "placeModeMoveFiles": "như Sao chép, rồi mỗi tệp bạn chọn được chuyển vào Thùng rác khi bản sao đã được kiểm tra. Thư mục của nó và mọi thứ khác trong đó vẫn giữ nguyên.",
+    "placeModeMoveFilesWin": "như Sao chép, rồi mỗi tệp bạn chọn được chuyển vào Thùng rác khi bản sao đã được kiểm tra. Thư mục của nó và mọi thứ khác trong đó vẫn giữ nguyên.",
+    "placeModeMoveOld": "như Sao chép, rồi mỗi bản gốc bị xoá khỏi thư mục sau khi bản sao của nó được kiểm tra.",
     "placeModeOtherDrive": "Thư mục này nằm trên ổ khác. Nếu ổ không luôn được cắm, Sao chép an toàn hơn: bài dùng tại chỗ không phát được khi ổ của chúng bị rút ra.",
     "placeIsLibrary": "Đó là thư mục của một thư viện. Hãy chọn một thư mục bản ghi.",
+    "placeFilesInLibrary": "Các tệp đó nằm trong thư mục riêng của một thư viện, nên đã thuộc về thư viện. Hãy chọn bản ghi từ nơi khác.",
     "placeLooking": "Đang xem qua {path}…",
     "placeCopying": "Đang sao chép bản ghi vào thư viện: {done}/{total}…",
     "placeMoving": "Đang chuyển bản ghi vào thư viện: {done}/{total}…",
@@ -22428,7 +22456,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Επιλέξτε ηχογραφήσεις για εισαγωγή",
     "placeFilesFilter": "Ηχογραφήσεις και βίντεο",
     "placeModeFilesIntro": "Τα αρχεία που επιλέξατε ({n}), από {path}:",
-    "placeModeMoveFiles": "όπως η Αντιγραφή, και μετά κάθε επιλεγμένο αρχείο πηγαίνει στον Κάδο μόλις ελεγχθεί το αντίγραφό του. Ο φάκελός του, και ό,τι άλλο περιέχει, μένει ως έχει.",
     "placeModeFilesNote": "Για να χρησιμοποιήσετε ηχογραφήσεις εκεί που βρίσκονται, επιλέξτε τον φάκελό τους (Χρήση στη θέση τους).",
     "placeModeTitle": "Πώς να πάρει το 37 Player αυτές τις ηχογραφήσεις;",
     "placeModeIntro": "Από {path}:",
@@ -22437,9 +22464,14 @@ const STRINGS = {
     "placeModeMoveBtn": "Μεταφορά στη βιβλιοθήκη",
     "placeModePlace": "μένουν εκεί που είναι και η βιβλιοθήκη δείχνει σε αυτές. Το 37 Player δεν τις αλλάζει, δεν τις μετακινεί και δεν τις σβήνει ποτέ· οι αλλαγές σας (ονόματα, καλλιτέχνες, εξώφυλλα…) κρατιούνται μόνο στη βιβλιοθήκη. Οι εξαγωγές και οι κοινόχρηστες βιβλιοθήκες παίρνουν αντίγραφα με τις αλλαγές σας.",
     "placeModeCopy": "η βιβλιοθήκη κρατά δικά της αντίγραφα, στον φάκελό της· τα πρωτότυπα μένουν όπως είναι.",
-    "placeModeMove": "όπως η Αντιγραφή, και μετά κάθε πρωτότυπο σβήνεται από τον φάκελο μόλις ελεγχθεί το αντίγραφό του.",
+    "placeModeMove": "όπως η Αντιγραφή, και μετά κάθε πρωτότυπο πηγαίνει στον Κάδο μόλις ελεγχθεί το αντίγραφό του.",
+    "placeModeMoveWin": "όπως η Αντιγραφή, και μετά κάθε πρωτότυπο πηγαίνει στον Κάδο Ανακύκλωσης μόλις ελεγχθεί το αντίγραφό του.",
+    "placeModeMoveFiles": "όπως η Αντιγραφή, και μετά κάθε επιλεγμένο αρχείο πηγαίνει στον Κάδο μόλις ελεγχθεί το αντίγραφό του. Ο φάκελός του, και ό,τι άλλο περιέχει, μένει ως έχει.",
+    "placeModeMoveFilesWin": "όπως η Αντιγραφή, και μετά κάθε επιλεγμένο αρχείο πηγαίνει στον Κάδο Ανακύκλωσης μόλις ελεγχθεί το αντίγραφό του. Ο φάκελός του, και ό,τι άλλο περιέχει, μένει ως έχει.",
+    "placeModeMoveOld": "όπως η Αντιγραφή, και μετά κάθε πρωτότυπο σβήνεται από τον φάκελο μόλις ελεγχθεί το αντίγραφό του.",
     "placeModeOtherDrive": "Αυτός ο φάκελος είναι σε άλλο δίσκο. Αν δεν είναι πάντα συνδεδεμένος, η Αντιγραφή είναι ασφαλέστερη: τα κομμάτια στη θέση τους δεν παίζουν όσο ο δίσκος τους είναι αποσυνδεδεμένος.",
     "placeIsLibrary": "Αυτός είναι ο φάκελος μιας βιβλιοθήκης. Επιλέξτε αντ' αυτού έναν φάκελο ηχογραφήσεων.",
+    "placeFilesInLibrary": "Αυτά τα αρχεία είναι στον φάκελο μιας βιβλιοθήκης, άρα ανήκουν ήδη σε βιβλιοθήκη. Επιλέξτε ηχογραφήσεις από αλλού.",
     "placeLooking": "Εξέταση του {path}…",
     "placeCopying": "Αντιγραφή ηχογραφήσεων στη βιβλιοθήκη: {done} από {total}…",
     "placeMoving": "Μεταφορά ηχογραφήσεων στη βιβλιοθήκη: {done} από {total}…",
@@ -24800,7 +24832,6 @@ const STRINGS = {
     "placeChooseFilesTitle": "Scegli le registrazioni da importare",
     "placeFilesFilter": "Registrazioni e video",
     "placeModeFilesIntro": "I file scelti ({n}), da {path}:",
-    "placeModeMoveFiles": "come Copia, poi ogni file scelto va nel Cestino una volta verificata la sua copia. La sua cartella, e tutto il resto che contiene, resta com'è.",
     "placeModeFilesNote": "Per usare le registrazioni dove sono, scegli invece la loro cartella (Usa sul posto).",
     "placeModeTitle": "Come deve prendere 37 Player queste registrazioni?",
     "placeModeIntro": "Da {path}:",
@@ -24809,9 +24840,14 @@ const STRINGS = {
     "placeModeMoveBtn": "Sposta nella libreria",
     "placeModePlace": "restano dove sono e la libreria punta a loro. 37 Player non le modifica, sposta o cancella mai; le tue modifiche (nomi, artisti, copertine…) restano solo nella libreria. Esportazioni e librerie condivise ne ricevono copie con le tue modifiche.",
     "placeModeCopy": "la libreria tiene copie sue, nella sua cartella; gli originali restano come sono.",
-    "placeModeMove": "come Copia, poi ogni originale viene cancellato dalla cartella appena la sua copia è controllata.",
+    "placeModeMove": "come Copia, poi ogni originale va nel Cestino appena la sua copia è controllata.",
+    "placeModeMoveWin": "come Copia, poi ogni originale va nel Cestino appena la sua copia è controllata.",
+    "placeModeMoveFiles": "come Copia, poi ogni file scelto va nel Cestino una volta verificata la sua copia. La sua cartella, e tutto il resto che contiene, resta com'è.",
+    "placeModeMoveFilesWin": "come Copia, poi ogni file scelto va nel Cestino una volta verificata la sua copia. La sua cartella, e tutto il resto che contiene, resta com'è.",
+    "placeModeMoveOld": "come Copia, poi ogni originale viene cancellato dalla cartella appena la sua copia è controllata.",
     "placeModeOtherDrive": "Questa cartella è su un altro disco. Se non è sempre collegato, Copia è più sicuro: le tracce usate sul posto non si possono riprodurre mentre il loro disco è scollegato.",
     "placeIsLibrary": "Quella è la cartella di una libreria. Scegli invece una cartella di registrazioni.",
+    "placeFilesInLibrary": "Quei file sono nella cartella di una libreria, quindi sono già di una libreria. Scegli registrazioni da un'altra parte.",
     "placeLooking": "Esame di {path}…",
     "placeCopying": "Copia delle registrazioni nella libreria: {done} di {total}…",
     "placeMoving": "Spostamento delle registrazioni nella libreria: {done} di {total}…",
@@ -45714,6 +45750,28 @@ const APP_VERSION = (document.querySelector('meta[name="app-version"]')||{}).con
 let siteUpdateReady = null; // the version waiting, or null
 let desktopPageChannel = null; // the desktop app's page channel ("test" or ""), asked once
 let desktopChannelAsked = false;
+// What the shell says of its pages (p37_page_info), whoever asks first. The
+// shell says a page it put aside only once (pages.rs info: `reverted` taken),
+// so every asker passes the answer here. From 2.9.07x the top bar's version
+// asked first (renderVersionButton, for the channel) and took the notice,
+// so the start's ask (desktopPageUp) never saw it and nothing said a newer
+// page had been put aside: kr37's MacBook, 18 Dec 2026, where 2.10.006 and
+// 2.10.007 each gave way to 2.10.005 a minute after opening, unexplained
+// (reports 2026-12-18-064239-4bbdff, -141228-fbaa7a; 2.11.003). Also into
+// the background log now, which never said it.
+let desktopRevertedSaid = false;
+function notePageInfo(info){
+  if(!info) return;
+  if(typeof info.channel === "string") desktopPageChannel = info.channel;
+  const r = info.reverted;
+  if(r && !desktopRevertedSaid){
+    desktopRevertedSaid = true;
+    setTimeout(()=>{
+      bgLogDevice("the desktop app put page " + r.from + " aside (it didn't say it had started) and opened " + r.to + " instead");
+      showToast(t("swReverted", {from: r.from, to: r.to}));
+    }, 1500);
+  }
+}
 // A test copy (test.37player.com, or the desktop app on the test channel)
 // shows the version in the top bar, as before 2.9.063, phones too: kr37,
 // 15 Dec 2026: "quite valuable ... to keep track of what version we're
@@ -45729,7 +45787,7 @@ function renderVersionButton(){
   try{
     if(IN_DESKTOP_APP && desktopPages() && desktopPageChannel == null && !desktopChannelAsked){
       desktopChannelAsked = true;
-      desktopCall("p37_page_info").then(info=>{ desktopPageChannel = (info && info.channel) || ""; if(desktopPageChannel === "test") renderVersionButton(); }, ()=>{ desktopPageChannel = ""; });
+      desktopCall("p37_page_info").then(info=>{ notePageInfo(info); desktopPageChannel = (info && info.channel) || ""; if(desktopPageChannel === "test") renderVersionButton(); }, ()=>{ desktopPageChannel = ""; });
     }
   }catch(err){} // (asked at a later render)
   el.textContent = "v" + APP_VERSION;
@@ -48006,7 +48064,7 @@ async function renderSettingsSection(fromTimer){
 async function aboutShowSite(body){
   let url = "https://37player.com/", test = false;
   if(IN_DESKTOP_APP){ // first: on Windows its page's own address is http://tauri.localhost
-    if(desktopPages() && desktopPageChannel == null){ try{ const info = await desktopCall("p37_page_info"); desktopPageChannel = (info && info.channel) || ""; }catch(err){ desktopPageChannel = ""; } }
+    if(desktopPages() && desktopPageChannel == null){ try{ const info = await desktopCall("p37_page_info"); notePageInfo(info); desktopPageChannel = (info && info.channel) || ""; }catch(err){ desktopPageChannel = ""; } }
     test = desktopPageChannel === "test";
     if(test) url = "https://test.37player.com/";
   }
@@ -62885,8 +62943,7 @@ async function desktopPageUp(){
   try{ await desktopCall("p37_page_ok", {version: APP_VERSION}); }catch(err){}
   try{
     const info = await desktopCall("p37_page_info");
-    if(info && typeof info.channel === "string") desktopPageChannel = info.channel;
-    if(info && info.reverted) setTimeout(()=> showToast(t("swReverted", {from: info.reverted.from, to: info.reverted.to})), 1500);
+    notePageInfo(info);
     if(info && info.ready) noteSiteUpdate(info.ready);
   }catch(err){}
 }
