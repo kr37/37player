@@ -123,25 +123,33 @@ A change here can reach these; read the other file's part first.
 ### Running them
 
 - `CHROME=<Chrome or Chromium> LANG=C.UTF-8 ./run-all.sh name …` runs the
-  named tests; with no names, the whole list (the full run). It builds
+  named tests; `--topic sync` (or `sync,playback`) one topic's batch;
+  `--quick` the quick set; with no names, the whole list (the full run). It builds
   the test copy, starts both servers, runs the merge engine's eight tests
   in plain Node (filled-test, rev-test, part-test, part2, keepers-test,
   hist-test, brake-test, doc-test), then each browser test with two new join codes as
   arguments and a limit of 10 minutes. One line per test: `ALL OK`, `N
-  FAILED`, or no result (a crash). Each test's output and screenshots go
-  to `tests/shots/<name>.out`.
+  FAILED`, or no result (a crash), and how many seconds it took. Each
+  test's output and screenshots go to `tests/shots/<name>.out`.
 - **A UTF-8 locale** (`LANG=C.UTF-8`): tests with non-ASCII file names fail
   without it. [1.x · 24 Oct, "Full test run"]
 - **Arguments:** every test gets two join codes, so a test that picks
   things by `process.argv` must not; morepieces and convpieces take `ONLY=`
   instead. [as-of]
-- **The list:** run-all.sh names 203 browser tests. Not in it: `mp3gain`
-  and `opusgain` (test pages, not the app; opusgain runs in the engines),
-  `notes` (the notes' sizes and names, plain Node), `convert-page` (the
-  converter test page, headless). Also not in it, with nothing said why:
-  dlgfast, emptyplay, fullowned and libtrash, so neither the full run nor
-  the engines workflow runs them (a line in TODO.md). waveforms passed
-  alone and went in with 2.9.015.
+- **The list is `tests/topics.txt`** (18 Dec 2026): every test, the topic
+  it guards (one of docs/notes' topic files) and its marks: `quick`,
+  `chrome` (with why) and `apart` (not run by run-all.sh: `notes`,
+  `mp3gain`, `opusgain` and `convert-page`, which aren't tests of the app
+  in a browser). run-all.sh reads it, in its order, and names any test file
+  missing from it, so a new test can't drop out of every run unseen, as
+  dlgfast, emptyplay, fullowned, libtrash, artshrink, iosnative and
+  placeconv had (all passed alone on 18 Dec and went in). tests/README.md's
+  table has every test, by topic.
+- **The quick set** (the tests marked `quick`): the main paths, one or a
+  few per topic, about 10 minutes: run on every pull request to main
+  (`.github/workflows/tests-quick.yml`, in Chrome and WebKit), and the
+  thing to run in a session after a change that reaches several areas.
+  The full run stays for before a release, asked of kr37 first.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up
@@ -183,7 +191,11 @@ does off screen has to be tried on the phone, with the playback log.
   and Firefox"): both engines when asked (Run workflow, with a list of
   tests or none), once a pull request is ready to merge; not on every
   push since 18 Dec 2026 (kr37: each push cancelled the run before, and a
-  whole run hit its 2-hour limit). Free on GitHub's
+  whole run hit its 2-hour limit). Since then each engine runs in five
+  batches of topics, each a job of its own, side by side, about 20–30
+  minutes each (sync and google-drive; import-and-files and platforms;
+  screens and playback; libraries and desktop-app; backups,
+  history-and-undo and testing); tests named by hand run as one job. Free on GitHub's
   standard Linux machines (a public repository). A sound device is made
   first (PulseAudio's null sink): without one, audio never left 0 s. The
   summary shows each test's line, and the log what each failing test said;
@@ -199,12 +211,18 @@ does off screen has to be tried on the phone, with the playback log.
     skipped;
   - `"ontouchend"` is faked for a touch screen, so an emulated iPad gets
     the silent loop;
-  - also `waitForFileChooser`, `setOfflineMode` (as `context.setOffline`),
-    double clicks (`count: 2`), `mouse.wheel`, `emulate`.
+  - also `waitForFileChooser` (its cancel sends the input "cancel", as a
+    browser's chooser does when backed out of), `setOfflineMode` (as
+    `context.setOffline`), double clicks (`count: 2`), `mouse.wheel`,
+    `emulate`, `goBack`, `emulateMediaType` and `emulateMediaFeatures`.
   [as-of, "In WebKit and Firefox too"; 2.5 · 2.5.055; 2.8 · 2.8.001]
-- **Chrome only** (`SKIP` in `run-engines.sh`): ipad and phonecols, whose
-  touch gestures only Chrome's emulation gives a desktop browser. The iPad
-  itself is tried by hand.
+- **Chrome only** (marked `chrome` in topics.txt, which run-engines.sh
+  skips): ipad, phonecols and tabletouch, whose touch gestures only
+  Chrome's emulation gives a desktop browser (the iPad itself is tried by
+  hand); stopbk, bkmanual and bklog, the backup folder, which only Chrome
+  and Edge offer (`showDirectoryPicker`); printopts, whose PDFs come from
+  Chrome's own printing; webkitbig, which measures memory with Chrome's
+  DevTools; rowmenu, whose mouse hover comes from a Blink setting.
 - **Where engines really differ** (the tests allow it, and say so):
   WebKit's MP3 decoder keeps the encoder's ~25 ms delay (splitter); AAC
   pieces decoded at their edges differ by up to ~1.3% (m4apieces, 2%
@@ -642,8 +660,7 @@ were tried by hand. The details are in the entries.
   inventory of the dozen repeating timers, measured on his MacBook and the
   iPad, then each kept, slowed, woken by an event or paused while hidden.
   [2.6-2.7 · 26 Nov, "Planned"; TODO.md, Next]
-- These are in TODO.md, with the open findings (the engines' failures,
-  the five tests run-all.sh leaves out).
+- These are in TODO.md, with the open findings (the engines' failures).
 
 ## Tests
 
@@ -653,7 +670,7 @@ names:
 
 - The notes: notes (sizes, the files named, every topic file's names still
   in the code, every history entry's Topics line). The page: names (no
-  top-level name declared twice).
+  top-level name declared twice). Every test's topic: tests/topics.txt.
 - The record of slow presses: presslog.
 - The logs: logs (Copy all, Share…, the header; the background log in
   About), bglog (a device with no shared library: the background log, "still
@@ -677,4 +694,4 @@ names:
   a playlist, the next item is selected).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: goBack, emulateMediaType, emulateMediaFeatures, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

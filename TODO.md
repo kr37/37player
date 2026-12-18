@@ -200,14 +200,10 @@ Agreed work. kr37 orders and numbers these.
   9r": "one of these days we'll need to investigate them"). The full run
   of 11 Dec on 2.9.054: 221 of 228 pass. brake.js, leaveunsent.js and
   missdel.js had one cause, fixed in 2.9.060 (a track deleted elsewhere
-  kept for details a device filled in). Still:
-  - clocklead.js: no result (the clock is never held, so it fails reading
-    the samples, line 38), since 6 Dec at least; likely the session's
-    audio timing. [2.9 · 2.9.002]
-  - Not in that run's failures, but seen before: relink.js fails about 1
-    run in 3 (Dedication's recording not found after it's brought back;
-    2.9.037 too, 10 Dec, [2.9 · 2.9.038]); welcome.js's 3 daily-prompt
-    checks failed on main on 9 Dec and passed on 2.9.046 and in this run.
+  kept for details a device filled in); clocklead.js and relink.js were
+  the tests' own (18 Dec, the tests branch). Still: welcome.js's 3
+  daily-prompt checks failed on main on 9 Dec, on 2.9.030 and 2.9.050–051;
+  passed on 2.9.046, in that run, and 8 runs of 18 Dec.
 
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
@@ -257,13 +253,6 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
-- Four browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
-  emptyplay, fullowned, libtrash; 2.5.031–2.5.044), with nothing saying
-  why, so neither a full run nor the engines workflow runs them. Run each
-  once, then add them. Found 30 Nov; waveforms went in with 2.9.015.
-  [docs/notes/testing.md, "Running them"]
-- `tests/README.md`'s table has no line for 68 of the tests (each test's
-  opening comment says what it checks). Found 30 Nov.
 - Firefox: netlimits' "a body that stops" ends as an `AbortError`, not
   with 37 Player's "given up" wording (it's still tried again). Seen in
   the engine tests on #46, "to look at". [2.6-2.7 · 28 Nov, "Released";
@@ -444,7 +433,6 @@ section above, or deletes it.
 ### Cleanup 9m (10 Dec 2026)
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:
   long on a big folder library. Could it read less?
-- `chkIncomplete` has no test (no file found that needs it).
 - The M6's 2,813 newly dated tracks: do the Pixel and HKBC get the dates?
 
 

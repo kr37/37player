@@ -832,6 +832,9 @@ converted: a test that needs one kept sets `when: 'untouched'`.
   desktopmem, sizecheck, savefast.
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, miss2, missreplace, dup, table.
+- Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
+  chkincomplete (a track read again that still lacks a detail goes on its
+  own line, not among the fixed).
 - The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice: 2.5.037's `sameBytes` once

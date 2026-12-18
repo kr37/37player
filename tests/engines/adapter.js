@@ -108,9 +108,20 @@ class Page {
     });
   }
   // Puppeteer's file chooser (missreplace.js): Playwright's, with accept().
+  // Playwright has no cancel: the input is sent "cancel", as the browser's own
+  // chooser does when backed out of (Safari 16.4, Firefox 91, Chrome 113), so
+  // a cancel reaches the page as it does in Chrome (pickerhold, importlog).
   async waitForFileChooser(opts){
     const fc = await this.p.waitForEvent('filechooser', {timeout: (opts && opts.timeout) || 30000});
-    return {accept: (files)=> fc.setFiles(files), cancel: async ()=>{}, isMultiple: ()=> fc.isMultiple()};
+    return {accept: (files)=> fc.setFiles(files), cancel: ()=> fc.element().evaluate(el=> el.dispatchEvent(new Event('cancel'))).catch(()=>{}), isMultiple: ()=> fc.isMultiple()};
+  }
+  // Back (swipeback), the media type and features (printapp, railhide).
+  goBack(o){ return this.p.goBack(waitOpts(o)); }
+  emulateMediaType(t){ return this.p.emulateMedia({media: t || null}); }
+  emulateMediaFeatures(fs){
+    const o = {};
+    for(const f of fs || []){ if(f.name === 'prefers-reduced-motion') o.reducedMotion = f.value || null; if(f.name === 'prefers-color-scheme') o.colorScheme = f.value || null; }
+    return this.p.emulateMedia(o);
   }
   // Puppeteer's request interception, on Playwright's routes.
   async setRequestInterception(on){

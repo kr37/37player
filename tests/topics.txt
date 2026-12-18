@@ -4,8 +4,8 @@
 # lines; --quick the lines marked quick. run-engines.sh skips the lines marked
 # chrome. A test file missing here is named when run-all.sh starts.
 #   quick   in the quick set, run on every pull request (about 10 minutes)
-#   chrome  Chrome only: touch gestures only Chrome's emulation gives a desktop
-#           browser (docs/notes/testing.md, "In WebKit and Firefox too")
+#   chrome  Chrome only, with why after the # (docs/notes/testing.md, "In
+#           WebKit and Firefox too"): run-engines.sh skips it
 #   apart   not run by run-all.sh: not a test of the app in a browser
 #           (tests/README.md says how each runs)
 # test            topic              marks
@@ -15,11 +15,11 @@ checkwave       import-and-files
 m4apieces       import-and-files
 morepieces      import-and-files
 convpieces      import-and-files
-fold            sync               quick
+fold            sync
 rev             sync
-part            sync               quick
+part            sync
 dup             sync
-ipad            platforms          chrome
+ipad            platforms          chrome        # touch gestures
 miss            sync
 miss2           sync
 play            playback
@@ -49,21 +49,21 @@ convbroken      import-and-files
 convbytes       import-and-files
 zipwebkit       platforms          quick
 libs            libraries          quick
-welcome         backups            quick
+welcome         backups
 setup           backups
 share           backups
 choose          sync
 drive           google-drive       quick
 moved           backups
 emptyshared     sync
-webkitstore     platforms          quick
+webkitstore     platforms
 damaged         import-and-files
 starter         backups
 openwith        import-and-files
-openshell       desktop-app        quick
+openshell       desktop-app
 exportfile      import-and-files
 allsettings     screens            quick
-table           screens            quick
+table           screens
 folderpl        import-and-files   quick
 samename        import-and-files
 dropfolder      import-and-files   quick
@@ -82,9 +82,9 @@ bigfile         desktop-app
 rejoin          sync
 copied          sync
 leave           sync
-dialogq         screens            quick
-desktoplibs     desktop-app        quick
-inplace         libraries          quick
+dialogq         screens
+desktoplibs     desktop-app
+inplace         libraries
 switchplaying   libraries
 silencemp3      import-and-files
 libdel          libraries
@@ -100,15 +100,15 @@ convkeep        import-and-files   quick
 folderlib       libraries
 desktop         desktop-app        quick
 place           screens            quick
-phonecols       screens            chrome
+phonecols       screens            chrome        # touch gestures
 manualbk        backups
-logs            testing            quick
+logs            testing
 bkcheck         backups
-split           import-and-files   quick
+split           import-and-files
 splitter        import-and-files
 dbl             sync
 hist            history-and-undo
-rollback        history-and-undo   quick
+rollback        history-and-undo
 undohist        history-and-undo
 undofiles       history-and-undo
 changes         history-and-undo
@@ -136,7 +136,7 @@ pldetails       screens
 volume          playback
 lazyconv        import-and-files
 shellupd        desktop-app
-denied          libraries          quick
+denied          libraries
 stuckpause      playback
 wakeplay        playback
 wrapalbum       screens
@@ -197,7 +197,7 @@ pageerrorlog    testing            quick
 restoreview     playback
 startwaits      screens
 pickerhold      import-and-files
-readagain       playback           quick
+readagain       playback
 opbar           screens
 presscoming     playback
 chooseorder     sync
@@ -209,9 +209,9 @@ retagplaying    import-and-files
 earlyend        sync
 watchdog        backups
 absentrace      sync
-stopbk          backups
-bkmanual        backups
-bklog           backups
+stopbk          backups            chrome        # the backup folder (showDirectoryPicker: Chrome and Edge)
+bkmanual        backups            chrome        # the backup folder (showDirectoryPicker: Chrome and Edge)
+bklog           backups            chrome        # the backup folder (showDirectoryPicker: Chrome and Edge)
 waveforms       libraries
 swipeback       platforms
 retagsame       import-and-files
@@ -220,13 +220,14 @@ outlimits       sync
 sleptwatch      testing
 playread        playback
 rounddead       sync
-printopts       screens
+printopts       screens            chrome        # PDFs from Chrome's own printing (page.pdf)
 scanevents      import-and-files
 nativerate      import-and-files
+chkincomplete   import-and-files
 idleimport      import-and-files
 startjobs       screens
 bigsize         import-and-files
-webkitbig       platforms
+webkitbig       platforms          chrome        # memory measured with Chrome's DevTools
 housekeeping    screens
 bglog           testing
 twolog          testing
@@ -234,9 +235,9 @@ board           screens
 railhide        screens
 phonetab        screens
 mainmenu        screens            quick
-rowmenu         screens
+rowmenu         screens            chrome        # a mouse's hover from Blink's settings flag
 cleanrow        import-and-files
-tabletouch      screens
+tabletouch      screens            chrome        # touch gestures
 fmtpage         screens
 chksteps        import-and-files
 moveempty       libraries

@@ -58,7 +58,7 @@ jobs:
           echo "### quick · ${{ matrix.engine }}" >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/    /' quick.txt | grep -v -E '^\s*$' >> "$GITHUB_STEP_SUMMARY" || true
           for t in $(grep -E '^[a-z0-9-]+ +' quick.txt | grep -v -E 'ALL OK|skipped' | awk '{print $1}'); do
-            echo "::group::$t"; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | grep -E '^(FAIL|PAGE ERROR|console)|Error|rror:|^[a-zA-Z]+\.[a-zA-Z]+: |at .*\.js:[0-9]+' | head -40; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | tail -12; echo "::endgroup::"
+            echo "::group::$t"; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | grep -E '^(FAIL|PAGE ERROR|console)|Error|rror:|^[a-zA-Z]+\.[a-zA-Z]+: |at .*\.js:[0-9]+' | head -40 || true; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | tail -12 || true; echo "::endgroup::"
           done
           ! grep -E '^[a-z0-9-]+ +' quick.txt | grep -v -E 'ALL OK|skipped'
       - name: Keep the output

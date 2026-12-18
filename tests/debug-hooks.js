@@ -15,7 +15,8 @@ window.__dbg4 = {settings: openSettingsPage, help: openHelpPage, section: goToSe
 window.__rv = {rows: syncReviewRows, classify: (r,m)=>syncClassifyPartial(r,m,new Set()), def: syncDefaultChoice, set: (st)=>{ const page=document.createElement("div"); page.id="reviewPage"; page.className="settings-page rv-page"; placeOverlayPage(page, closeSharedReview); page.innerHTML='<div class="rv-scroll" id="rvScroll"></div><div class="rv-foot" id="rvFoot"></div>'; document.body.appendChild(page); sharedReviewState=st; renderSharedReview(); }};
 window.__aa = {analyze: analyzeAudio};
 // every waveform and loudness made, counted (samename.js: none while a folder is looked through)
-{ const _aa = analyzeAudio; analyzeAudio = function(){ window.__aaCalls = (window.__aaCalls || 0) + 1; return _aa.apply(this, arguments); }; }
+// window.__aaAfter, when set, may change what a reading found (chkincomplete.js: a file whose header gives no rate)
+{ const _aa = analyzeAudio; analyzeAudio = function(){ window.__aaCalls = (window.__aaCalls || 0) + 1; const r = _aa.apply(this, arguments); return window.__aaAfter ? Promise.resolve(r).then(a=> window.__aaAfter(a, arguments[0])) : r; }; }
 // album loudness (playloud.js, 2.9.011)
 window.__albumLvl = {album: albumLoudness, key: albumLevelKey, track: trackLevel};
 // files this browser can't play (conv.js)

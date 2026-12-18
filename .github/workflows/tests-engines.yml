@@ -68,9 +68,11 @@ jobs:
           echo "### ${{ matrix.engine }} · ${{ matrix.batch.name }}" >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/    /' engine-${{ matrix.engine }}.txt | grep -v -E '^\s*$' >> "$GITHUB_STEP_SUMMARY" || true
           # Each test that didn't pass: what it said (the artifact isn't always
-          # reachable, the log is).
+          # reachable, the log is). "|| true": the step runs with pipefail, so
+          # a test whose output matched nothing ended the step there, and the
+          # tests after it said nothing (18 Dec 2026).
           for t in $(grep -E '^[a-z0-9-]+ +' engine-${{ matrix.engine }}.txt | grep -v -E 'ALL OK|skipped' | awk '{print $1}'); do
-            echo "::group::$t"; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | grep -E '^(FAIL|PAGE ERROR|console)|Error|rror:|^[a-zA-Z]+\.[a-zA-Z]+: |at .*\.js:[0-9]+' | head -40; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | tail -12; echo "::endgroup::"
+            echo "::group::$t"; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | grep -E '^(FAIL|PAGE ERROR|console)|Error|rror:|^[a-zA-Z]+\.[a-zA-Z]+: |at .*\.js:[0-9]+' | head -40 || true; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | tail -12 || true; echo "::endgroup::"
           done
           # Every test's line must end ALL OK (a crash leaves something else there).
           ! grep -E '^[a-z0-9-]+ +' engine-${{ matrix.engine }}.txt | grep -v -E 'ALL OK|skipped'
