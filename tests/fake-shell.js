@@ -57,7 +57,7 @@
     }
     for(const k of ['toRoot', 'to_root']) if(args[k] != null && opened[args[k]] != null) throw new Error('no folder called ' + args[k] + ' on the list');
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
       case 'p37_zoom': if(!window.__fakeShellZoom) throw new Error('unknown command'); (window.__fakeZooms = window.__fakeZooms || []).push(args.scale); return null;
@@ -100,6 +100,18 @@
         const pick = window.__fakeShellPick; window.__fakeShellPicked = (window.__fakeShellPicked || 0) + 1;
         if(pick == null) return null;
         const r = await readRoots(); r[args.id] = pick; await writeRoots(r); await pathDir(pick, true); return pick;
+      }
+      // Shell 2.11.0: Choose files… (files.rs fs_files_choose): window.__fakeShellPickFiles, paths on the stand-in disk; their nearest common folder goes on the list as args.id, each file by its path inside it.
+      case 'fs_files_choose': {
+        if(window.__fakeShellFilesChoose === false) throw new Error('unknown command');
+        window.__fakeFilesChooseArgs = args;
+        const pick = window.__fakeShellPickFiles; if(!pick || !pick.length) return null;
+        let base = null;
+        for(const f of pick){ const dir = parts(f).slice(0, -1); if(!base){ base = dir; continue; } let i = 0; while(i < base.length && i < dir.length && base[i] === dir[i]) i++; base = base.slice(0, i); }
+        const r = await readRoots(); r[args.id] = base.join('/'); await writeRoots(r);
+        const files = [];
+        for(const f of pick){ const at = parts(f).slice(base.length).join('/'); const st = await statOf(args.id, at); if(st && st.kind === 'file') files.push({at, size: st.size, modified: st.modified}); }
+        return {path: base.join('/'), files};
       }
       // A folder used in place: where, there now, on another drive (Volumes/…).
       case 'fs_root_info': { const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list'); return {path: r[args.id], present: !!(await pathDir(r[args.id])), other_drive: /^Volumes\//.test(r[args.id])}; }

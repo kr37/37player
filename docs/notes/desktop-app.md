@@ -385,7 +385,8 @@ A change here can reach these; read the other file's part first.
   together (x.y.000 and x.y.0): 2.3 (the app's update, the chosen copy),
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
   calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
-  (Move's files to the Trash, `fs_trash`). A shell
+  (Move's files to the Trash, `fs_trash`), 2.11 (Choose audio files… by
+  path, `fs_files_choose`). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -559,7 +560,9 @@ A change here can reach these; read the other file's part first.
 - **iOS (an iPad app, built from `desktop`; tried on kr37's iPad from 16
   Dec 2026; for the App Store, kr37: "Apple's review is the direction"):**
   the same shell. Switched off there under `cfg(target_os = "ios")`: the
-  Trash (`trash_files` false), the updater plugin, and the watch. The app
+  Trash (`trash_files` false), Choose files by path (`files_choose`
+  false: the page's file input, copied in), the updater plugin, and the
+  watch. The app
   can't update itself (Apple's rule: a new shell comes through the App
   Store); its pages update as a d or m build's do (since shell 2.10.3; the
   page's iOS parts since 2.10.003), and the start watch counts only time

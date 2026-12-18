@@ -60,7 +60,7 @@ A change here can reach these; read the other file's part first.
   (`FILES_GRACE_MS`); a copy into another library is one Undo step there.
 - **The desktop app** (desktop-app.md): every file command (`fs_read`,
   `fs_write`, `fs_copy`, `fs_append_range`, `fs_find_libraries`,
-  `fs_root_trash`, …), the roots a library or a folder used in place is
+  `fs_root_trash`, `fs_files_choose`, …), the roots a library or a folder used in place is
   known by, the `p37lib://` address, the slow route (`desktopNoteRoute`).
   A change to the shell's files.rs is a change here.
 - **Screens** (screens.md): Settings → Library and All libraries, the
@@ -363,8 +363,26 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   (`fs_root_info`'s `other_drive`) makes Copy the suggestion and says why.
   Its files are listed through the shell (`placeListFiles`), then the usual
   import review. [1.x · 1.4.199]
-- **Only that import is in place:** dropped or picked files, and anything
-  imported on Edit Playlists, are copied. [2.0-2.4 · 2.0.004]
+- **Only that import is in place:** dropped files, files picked in a
+  browser or by an older shell, and anything imported on Edit Playlists,
+  are copied. [2.0-2.4 · 2.0.004]
+- **Choose audio files…** in an app whose shell can (`desktopCanChooseFiles`,
+  shell 2.11.0's `fs_files_choose`; `desktopImportFiles`) uses the app's
+  own file dialog, by path: the nearest folder holding every file chosen
+  goes on the shell's list as an `in-` root for the import (marked `files`
+  on the page's list while it's there), and the question offers **Copy**
+  or **Move** only (`askPlaceMode`'s `files`). Move takes only the files
+  chosen (and those identical to the library's) to the Trash: no folder
+  is taken (`placeTrashEmptied`) or looked through (`placeLeftInFolder`),
+  and `placeIntoLibrary`'s `filesOnly` says so; Settings shows no Look for
+  new files for such a folder, kept only while a recording that failed to
+  copy points into it. Videos among them are offered for their sound and
+  never moved, as from a folder. kr37, 18 Dec 2026: choosing files
+  "implies that we're not interested in the folder structure"; no Use in
+  place for files ("if we're adding complication, maybe best not to give
+  that option": it would be a second kind of folder used in place);
+  "dropping files is always just copy in - they could come from all
+  manner of locations". [2.11 · 2.11.000]
 - **Used in place, a recording is a reference:** this window's store
   (`keepsPlaces`) writes it as `{$place, $at}` in any record (audio, a kept
   original, Undo's trash); it's never orphaned, renamed or deleted, and
@@ -699,8 +717,6 @@ library…" every time.
   the desktop app has it. A top-bar indicator if access is taken away
   later; never a prompt at Play. To check on real machines first.
   [2.5 · 14 Nov, "Use in place in Chrome and Edge"]
-- **Importing files, not only a folder, offers Use in place / Copy /
-  Move** (kr37, 11 Nov 2026). [2.0-2.4 · 11 Nov; list 11 Nov]
 - **Each stored recording records what it is** (direction to explore, 20
   Nov 2026): the `audioRev` it was stored as, in the record beside it;
   then Check library's size step (out of the start since 2.8.013)

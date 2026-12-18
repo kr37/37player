@@ -126,7 +126,9 @@ A change here can reach these; read the other file's part first.
   backups.md says) or a portable export, whose silence and stop files
   become silences and stops again.
 - **The desktop app's Choose a folder…:** Use in place, Copy or Move
-  (libraries.md). Only that import can be in place.
+  (libraries.md). Only that import can be in place. Its **Choose audio
+  files…** (shell 2.11.0) offers Copy or Move for the files chosen, by
+  path; dropped files are copied in by their contents. [2.11 · 2.11.000]
 - **Opening files with 37 Player:** "Open with" on a computer
   (`manifest.webmanifest`'s `file_handlers`, Chromium), Android's Share
   (`share_target`, kept by `sw.js` and read by `takeSharedFiles`), and the
@@ -801,9 +803,6 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   of them; a silence becomes that much silence. Open: stops in the
   selection, and the new track's details (probably the first track's).
   [2.5 · 17 Nov, "Stitch"]
-- **Importing files, not only a folder, offers Use in place / Copy /
-  Move;** **after a Move, offer to remove the folders it emptied**
-  (libraries.md).
 - **Whole files still pass through the page** in exports, the Splitter
   and Damaged files' check, and a browser's converter holds its input
   whole. [2.5 · 2.5.035, "Less of a recording in memory"]
