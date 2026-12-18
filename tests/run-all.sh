@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs tests, each against fresh shared libraries, and prints one line each.
 #   CHROME=/usr/bin/google-chrome ./run-all.sh          (the full run: over an hour; ask kr37 first)
-#   ./run-all.sh --quick                                 (the quick set, about 10 minutes)
+#   ./run-all.sh --quick                                 (the quick set, about 15 minutes)
 #   ./run-all.sh --topic sync                            (one topic's batch; several: --topic sync,playback)
 #   ./run-all.sh miss play stoplock                      (just these)
 # Which tests there are, each one's topic and the quick set: topics.txt.

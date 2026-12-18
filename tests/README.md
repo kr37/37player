@@ -20,7 +20,7 @@ npm install                 # puppeteer-core only; it uses your own Chrome
 
 ```
 CHROME=/usr/bin/google-chrome ./run-all.sh            # everything, over an hour (ask kr37 first)
-CHROME=/usr/bin/google-chrome ./run-all.sh --quick    # the quick set, about 10 minutes
+CHROME=/usr/bin/google-chrome ./run-all.sh --quick    # the quick set, about 15 minutes
 CHROME=/usr/bin/google-chrome ./run-all.sh --topic sync   # one topic's batch (several: sync,playback)
 CHROME=/usr/bin/google-chrome ./run-all.sh miss play  # some
 ```
@@ -95,9 +95,9 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | Test | What it checks |
 |---|---|
 | e2e ⚡ | Joining from Settings, two devices syncing, a second library |
-| fold | Folders and playlists moving and deleting across devices |
+| fold ⚡ | Folders and playlists moving and deleting across devices |
 | rev | Review changes: arrows, dependencies, applying |
-| part | Partial sync: what comes, what stays, deleting |
+| part ⚡ | Partial sync: what comes, what stays, deleting |
 | dup | The same recordings imported on two devices are matched; since 2.2.025 the joining device's copies, being the same files, are kept under the shared IDs and none is downloaded |
 | miss, miss2 | Tracks not arrived yet: banner, "waiting for (device)", Library cleanup's "Waiting for (device)" then "Waiting to download" groups, clearing when they land; miss2 in the order an import writes |
 | pk2 | Waveforms on the server: flat ones never sent, real ones replace flat ones |
@@ -146,7 +146,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | quota | Storage filling up during a folder import: stops at once, says why, never hangs |
 | full | A full device: a failed save shows in the top bar (and once as a dialog), is retried and clears once there's room, nothing lost; a failed audio write keeps the track's revision; receiving stops at a file it can't store, says so, and resumes at Sync now |
 | notloaded | Storage that comes back empty on a device that had a library: "Your library didn't load", can't be dismissed, nothing written, Try again / Start empty; a library just made isn't warned about; storage that never answers is said after 8 seconds; the look that brings the dialog back runs only once it's needed (2.9.036) |
-| inplace | Use in place (2.0, the desktop app): Import → Choose a folder… asks Use in place, Copy or Move; used in place, the files play and edits and deletes leave them; Look for new files; a drive unplugged and found again; Copy into the library later; a library's own folder refused |
+| inplace ⚡ | Use in place (2.0, the desktop app): Import → Choose a folder… asks Use in place, Copy or Move; used in place, the files play and edits and deletes leave them; Look for new files; a drive unplugged and found again; Copy into the library later; a library's own folder refused |
 | switchplaying | Switching to another library while something plays asks first, whichever player it is (Playing, Library's, Edit Playlists'); nothing playing, no question. In the desktop app |
 | libdel | New library → Start empty skips the sharing question; deleting a library deletes its backup folder only if asked, only 37 Player's files, only while it's that library's |
 | filestore ⚡ | The files store (1.4.152): records and files round-trip; a replaced or deleted file stays readable until its grace is over; unused files tidied; the library record written only at the expected revision, a damaged one reported; odd keys round-trip |
@@ -171,7 +171,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 
 | Test | What it checks |
 |---|---|
-| welcome | The first run (language, then only whether to join), the glowing buttons (ending after 24 hours, 2.8.012), the Heads-up at the first import on Chrome, Firefox, iPad Safari (Are you sure?, a quick job), the iPad Home Screen app and Android (Install), the red backup button, nothing asking on leaving, the daily prompt, a sync that doesn't finish |
+| welcome ⚡ | The first run (language, then only whether to join), the glowing buttons (ending after 24 hours, 2.8.012), the Heads-up at the first import on Chrome, Firefox, iPad Safari (Are you sure?, a quick job), the iPad Home Screen app and Android (Install), the red backup button, nothing asking on leaving, the daily prompt, a sync that doesn't finish |
 | setup | Setting up (2.2.023): the welcome's Try it out / Install; the guide's way on Windows (the desktop app, its warnings, "I can't install apps" → Chrome's way), Mac Safari (Try it out: Chrome suggested, testing only; quiet for four imports; the fifth: "Done trying it out?" with the Mac app and bringing the library along), Linux Chrome after two days, Linux Firefox (Chrome or Edge only), iPad tab (Home Screen), iPad Home Screen app (Google Drive or by hand), installed Linux Chrome (the folder step); the top bar's Install; #setup and #try |
 | share | The welcome's sharing question, "In sync", who keeps backups, restoring on a joined device |
 | moved | The move to 37player.com: a new browser goes straight there, a used one stays with "37 Player has moved" and the way across; saved addresses follow |
@@ -296,7 +296,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | stop | The list of earlier names sits under the field on a touch screen |
 | af | Autofill off on text fields; viewport resizes for the keyboard |
 | allsettings ⚡ | Settings → All settings: grouped by whose setting it is; theme, a switch, loudness and language changed in the table take effect; PIN links to its page |
-| table | Library → Table: switching views, sorting both ways, search and chips, selecting (click, Shift, Ctrl-A), Delete asking, double-click playing, ✎ (from the ⋯), Columns, kept after a reload, an iPad's width with the name pinned |
+| table ⚡ | Library → Table: switching views, sorting both ways, search and chips, selecting (click, Shift, Ctrl-A), Delete asking, double-click playing, ✎ (from the ⋯), Columns, kept after a reload, an iPad's width with the name pinned |
 | dialogq | Dialogs wait their turn (2.2.028): the person's own dialog opened during a folder import is neither replaced nor closed when it ends; the status bar says the summary is waiting; closing the dialog brings it; on its own, the summary replaces the progress dialog straight away |
 | place ⚡ | Reloads keep the theme (no dark flash) and the place: Settings section, Help topic, tab; a PIN is still asked |
 | phonecols | Phone: dragging the line between columns with a finger, portrait and landscape, kept after a reload |

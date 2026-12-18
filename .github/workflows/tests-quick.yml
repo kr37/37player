@@ -1,5 +1,5 @@
 # The quick set (the tests marked quick in tests/topics.txt: the main paths,
-# about 10 minutes) on every push to a pull request to main, in Chrome and in
+# about 15 minutes) on every push to a pull request to main, in Chrome and in
 # WebKit (Safari's engine: iPads, Safari, the Mac desktop app). The whole
 # suite, in WebKit and Firefox by batches, runs by hand once a pull request is
 # ready (tests-engines.yml). kr37, 18 Dec 2026. Free: standard Linux

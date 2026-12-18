@@ -3,7 +3,7 @@
 # in this order (the full run); --topic <topic>[,<topic>…] runs those topics'
 # lines; --quick the lines marked quick. run-engines.sh skips the lines marked
 # chrome. A test file missing here is named when run-all.sh starts.
-#   quick   in the quick set, run on every pull request (about 10 minutes)
+#   quick   in the quick set, run on every pull request (about 15 minutes)
 #   chrome  Chrome only, with why after the # (docs/notes/testing.md, "In
 #           WebKit and Firefox too"): run-engines.sh skips it
 #   apart   not run by run-all.sh: not a test of the app in a browser
@@ -15,9 +15,9 @@ checkwave       import-and-files
 m4apieces       import-and-files
 morepieces      import-and-files
 convpieces      import-and-files
-fold            sync
+fold            sync               quick
 rev             sync
-part            sync
+part            sync               quick
 dup             sync
 ipad            platforms          chrome        # touch gestures
 miss            sync
@@ -49,7 +49,7 @@ convbroken      import-and-files
 convbytes       import-and-files
 zipwebkit       platforms          quick
 libs            libraries          quick
-welcome         backups
+welcome         backups            quick
 setup           backups
 share           backups
 choose          sync
@@ -63,7 +63,7 @@ openwith        import-and-files
 openshell       desktop-app
 exportfile      import-and-files
 allsettings     screens            quick
-table           screens
+table           screens            quick
 folderpl        import-and-files   quick
 samename        import-and-files
 dropfolder      import-and-files   quick
@@ -84,7 +84,7 @@ copied          sync
 leave           sync
 dialogq         screens
 desktoplibs     desktop-app
-inplace         libraries
+inplace         libraries          quick
 switchplaying   libraries
 silencemp3      import-and-files
 libdel          libraries

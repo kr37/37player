@@ -146,8 +146,11 @@ A change here can reach these; read the other file's part first.
   placeconv had (all passed alone on 18 Dec and went in). tests/README.md's
   table has every test, by topic.
 - **The quick set** (the tests marked `quick`): the main paths, one or a
-  few per topic, about 10 minutes: run on every pull request to main
-  (`.github/workflows/tests-quick.yml`, in Chrome and WebKit), and the
+  few per topic, about 15 minutes: run on every pull request to main
+  (`.github/workflows/tests-quick.yml`, in Chrome and WebKit: Macs and
+  iPads, the first two platforms, run WebKit; Firefox, a minor one, waits
+  for the engines run before a merge; kr37 left the choice to the session,
+  18 Dec 2026), and the
   thing to run in a session after a change that reaches several areas.
   The full run stays for before a release, asked of kr37 first.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
