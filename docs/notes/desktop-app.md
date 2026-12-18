@@ -569,8 +569,11 @@ A change here can reach these; read the other file's part first.
   paths follow the app's folder after a reinstall (`rehome`), shown in the
   Files app as On My iPad › 37 Player; Show opens a library's folder there
   (shell 2.10.4; kr37 kept it, 17 Dec 2026: "Respect and trust the user and
-  give them what's theirs"). A library's README there says it's backed up
-  with the iPad, not how to move it (`FOLDER_README`, 2.10.005). Its own player plays Playing's playlist
+  give them what's theirs"). Uninstalling the app deletes them (they're
+  the app's own folder, not a folder of On My iPad's own); a README at the
+  top (shell 2.10.5) and each library's (`FOLDER_README`, 2.10.006) say so,
+  with Export for a copy, and nothing about backups. No reminders to
+  export (kr37, 17 Dec 2026; backups.md). Its own player plays Playing's playlist
   (`window.__p37NativeAudio`, set by its Swift plugin; playback.md). Back on
   screen, the plugin has WebKit lay the page out and draw it afresh (iOS's
   snapshots had left it squashed). Google's sign-in opens in Apple's

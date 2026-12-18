@@ -520,7 +520,10 @@ never touches the rest of the site.
   7 Nov 2026: don't interrupt a first import with a shared library; and in
   v2, "no continuous backups": one stable, readable library, plus a .37p
   export). Whether to encourage a backup or a shared library there at all
-  is open (TODO.md, Ideas). The button never says "Backed up" for a
+  is open (TODO.md, Ideas). Not in the iOS app either, though deleting the
+  app deletes its libraries: iOS warns then, and the READMEs say so (kr37,
+  17 Dec 2026: reminders to export are "too much pestering, and we should
+  just go with the warnings that presently exist"; 2.10.006). The button never says "Backed up" for a
   desktop library (the Mac mini, 11 Nov: it said so while joined and not
   yet covered; 2.2.012). [2.0-2.4 · 2.0.002, 2.2.009; 1.x · 4 Nov, "v2.0:
   Tauri 2 for storage"]

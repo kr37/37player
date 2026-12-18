@@ -40,7 +40,7 @@ when it finishes, and brings the rest up to date.
   desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯
   menu; no "tick" in English; the PIN's words; Help 128's 36 hours), 14
   Dec. Earlier ones: docs/history/2.9.md.
-  `desktop` has shell 2.10.4 (17 Dec, with the iOS build) of its own and
+  `desktop` has shell 2.10.5 (17 Dec, with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
 - **Open:** #74, 2.9.078–2.9.081 (Check library's steps chosen, each
@@ -54,9 +54,10 @@ when it finishes, and brings the rest up to date.
   build after the merge carries shell 2.10.0. And 2.10.003 (the iOS
   app's own player, in the page; nothing changes elsewhere) with shell
   2.10.3 on `desktop` (the iOS build, its pages updating), 17 Dec. And
-  2.10.005 (a library's README on the iPad says what's true there) with
-  shell 2.10.4 (the iPad's libraries in the Files app, Show, and `alert()`
-  seen there), 17 Dec.
+  2.10.005–2.10.006 (a library's README on the iPad says what's true
+  there: uninstalling deletes it), with shell 2.10.4 (the iPad's
+  libraries in the Files app, Show, and `alert()` seen there) and 2.10.5
+  (a README at the top of the app's folder), 17 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page

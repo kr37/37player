@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.10.005">
+<meta name="app-version" content="2.10.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3803,8 +3803,11 @@ const FOLDER_README = "This folder is a 37 Player library: 37 Player keeps every
   + "Please don't rename, move, add or remove files here yourself: 37 Player keeps\r\n"
   + "the names in step with the details you edit in it. "
   // The iOS app (2.10.005): the folder is in the Files app (shell 2.10.4), where it isn't moved and found again.
+  // Nothing about backups there (2.10.006): an iPad's are made only with iCloud Backup on, or to a computer.
+  // kr37's words, as in the shell's README at the top of the app's folder (TOP_README, shell 2.10.5).
   + (window.__p37NativeAudio
-    ? "It's backed up with the rest of\r\nthis iPad; to keep a copy elsewhere, export a .37p from 37 Player.\r\n"
+    ? "If you uninstall\r\n37 Player, these files will be deleted. To keep a copy, use 37 Player's Export:\r\n"
+      + "Portable for other players, Native to bring the library back into 37 Player.\r\n"
     : "To keep it safe, back up this\r\n"
       + "folder along with the rest of your computer, or export a .37p from 37 Player.\r\n"
       + "To move it, move the whole folder, then open 37 Player and choose \"Find the folder\".\r\n");
