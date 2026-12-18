@@ -25,8 +25,10 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.click('#folderImportGo').catch(()=>{});
   for(let i=0; i<80; i++){ await sleep(250); if(await p.evaluate(()=> window.__dbg.getRoot().library.length && !document.getElementById('bulkImportStatus'))) break; }
   await sleep(1000); await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
-  // Turned up 6 dB, so it plays through Web Audio; a click makes the context.
-  await p.evaluate(async()=>{ window.__dbg.getRoot().library[0].volumeDb = 6; await window.__dbg.saveState(); });
+  // Turned up 6 dB and taken for an M4A, so it plays through Web Audio (an
+  // MP3 is turned up in a copy since 2.7.040, with no Web Audio, so no hold:
+  // this test had given no result since then); a click makes the context.
+  await p.evaluate(async()=>{ const t = window.__dbg.getRoot().library[0]; t.volumeDb = 6; t.fileType = 'm4a'; await window.__dbg.saveState(); });
   await p.mouse.click(5, 5); await sleep(300);
   await p.evaluate(()=>{ window.__dbg.setMode('playing'); const f = ns=>{ for(const n of ns){ if(n.kind==='playlist' && n.items.length) return n; if(n.children){ const x=f(n.children); if(x) return x; } } }; window.__play(f(window.__dbg.getRoot().tree).items[0].id); });
   const rates = []; const t0 = Date.now();
@@ -35,7 +37,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(held.length >= 8 && held.length <= 20, 'the clock is held for about as long as it was ahead (' + held.length * 60 + ' ms of 900)');
   ok(held.every(x=> !x.p), 'without pausing the player (the sound goes on, the button stays as it is)');
   ok(held.length && Math.abs(held[held.length - 1].t - held[0].t) < 0.05, 'the time stands still meanwhile');
-  ok(rates[rates.length - 1].r === 1 && rates[rates.length - 1].t > rates[last].t + 0.3, 'then it runs at normal speed again');
+  ok(held.length && rates[rates.length - 1].r === 1 && rates[rates.length - 1].t > rates[last].t + 0.3, 'then it runs at normal speed again');
   const log = await p.evaluate(()=> window.__log().join('\n'));
   ok(/the clock was 0\.9 s ahead of the sound: held until the sound caught up/.test(log), 'and the playback log says so');
   // Not twice for one start; again after a seek; and a pause during a hold lets go.

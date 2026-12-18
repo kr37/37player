@@ -5,15 +5,18 @@
 # Firefox" → Run workflow, once this file is on main): once a pull request is
 # ready to merge. It ran on every push to a pull request to main until 18 Dec
 # 2026 (kr37): each push cancelled the run before, and a whole run hit the
-# 2-hour limit, so it only ever showed red. Free: standard Linux machines,
-# public repository. The screenshots and each test's output are kept as an
-# artifact for a week.
+# 2-hour limit, so it only ever showed red. Since then the tests run in
+# batches of topics (tests/topics.txt), each engine and batch a job of its
+# own, side by side: each well under its limit, and a failure shows under its
+# batch's name. The quick set runs on every pull request instead
+# (tests-quick.yml). Free: standard Linux machines, public repository. The
+# screenshots and each test's output are kept as an artifact for a week.
 name: Tests in WebKit and Firefox
 on:
   workflow_dispatch:
     inputs:
       tests:
-        description: "Tests to run (empty: all)"
+        description: "Tests to run, by name (empty: every batch)"
         required: false
         default: ""
 # A newer push to the same pull request replaces a run still going.
@@ -26,8 +29,13 @@ jobs:
       fail-fast: false
       matrix:
         engine: [webkit, firefox]
+        # Batches of topics (tests/topics.txt), each about 20–30 minutes in
+        # either engine (the run of 18 Dec 2026 on PR #74). Tests named by
+        # hand run as one batch instead.
+        batch: ${{ fromJSON(github.event.inputs.tests != '' && '[{"name":"named","topics":""}]' || '[{"name":"sync","topics":"sync,google-drive"},{"name":"import","topics":"import-and-files,platforms"},{"name":"screens-playback","topics":"screens,playback"},{"name":"libraries-desktop","topics":"libraries,desktop-app"},{"name":"backups-history-testing","topics":"backups,history-and-undo,testing"}]') }}
+    name: ${{ matrix.engine }} · ${{ matrix.batch.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,12 +59,13 @@ jobs:
           pactl load-module module-null-sink sink_name=silent
           pactl set-default-sink silent
           pactl info | grep -i "default sink"
-      - name: Run the tests in ${{ matrix.engine }}
+      - name: Run the tests in ${{ matrix.engine }}, ${{ matrix.batch.name }}
         run: |
           cd tests
           set -o pipefail
-          LANG=C.UTF-8 ./run-engines.sh ${{ matrix.engine }} ${{ github.event.inputs.tests }} 2>&1 | tee engine-${{ matrix.engine }}.txt || true
-          echo "### ${{ matrix.engine }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${{ matrix.batch.topics }}" ]; then WHICH="--topic ${{ matrix.batch.topics }}"; else WHICH="${{ github.event.inputs.tests }}"; fi
+          LANG=C.UTF-8 ./run-engines.sh ${{ matrix.engine }} $WHICH 2>&1 | tee engine-${{ matrix.engine }}.txt || true
+          echo "### ${{ matrix.engine }} · ${{ matrix.batch.name }}" >> "$GITHUB_STEP_SUMMARY"
           sed 's/^/    /' engine-${{ matrix.engine }}.txt | grep -v -E '^\s*$' >> "$GITHUB_STEP_SUMMARY" || true
           # Each test that didn't pass: what it said (the artifact isn't always
           # reachable, the log is).
@@ -69,7 +78,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: engine-${{ matrix.engine }}
+          name: engine-${{ matrix.engine }}-${{ matrix.batch.name }}
           path: |
             tests/engine-${{ matrix.engine }}.txt
             tests/shots/

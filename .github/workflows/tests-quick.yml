@@ -1,0 +1,72 @@
+# The quick set (the tests marked quick in tests/topics.txt: the main paths,
+# about 10 minutes) on every push to a pull request to main, in Chrome and in
+# WebKit (Safari's engine: iPads, Safari, the Mac desktop app). The whole
+# suite, in WebKit and Firefox by batches, runs by hand once a pull request is
+# ready (tests-engines.yml). kr37, 18 Dec 2026. Free: standard Linux
+# machines, public repository. Each test's output and screenshots are kept as
+# an artifact for a week.
+name: Quick tests
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+# A newer push to the same pull request replaces a run still going.
+concurrency:
+  group: quick-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chrome, webkit]
+    name: quick · ${{ matrix.engine }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: What the tests need
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg php-cli pulseaudio > /dev/null
+          cd tests
+          npm install --no-audit --no-fund
+          if [ "${{ matrix.engine }}" = webkit ]; then
+            npm install --no-save --no-audit --no-fund playwright@1.65.0
+            npx playwright install --with-deps webkit
+          fi
+          ./make-fixtures.sh
+      # No sound card on GitHub's machines: a silent one, or audio never
+      # gets past 0 s in WebKit.
+      - name: A sound device
+        run: |
+          pulseaudio -D --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=silent
+          pactl set-default-sink silent
+      - name: The quick set in ${{ matrix.engine }}
+        run: |
+          cd tests
+          set -o pipefail
+          if [ "${{ matrix.engine }}" = chrome ]; then
+            CHROME=$(which google-chrome) LANG=C.UTF-8 ./run-all.sh --quick 2>&1 | tee quick.txt || true
+          else
+            LANG=C.UTF-8 ./run-engines.sh webkit --quick 2>&1 | tee quick.txt || true
+          fi
+          echo "### quick · ${{ matrix.engine }}" >> "$GITHUB_STEP_SUMMARY"
+          sed 's/^/    /' quick.txt | grep -v -E '^\s*$' >> "$GITHUB_STEP_SUMMARY" || true
+          for t in $(grep -E '^[a-z0-9-]+ +' quick.txt | grep -v -E 'ALL OK|skipped' | awk '{print $1}'); do
+            echo "::group::$t"; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | grep -E '^(FAIL|PAGE ERROR|console)|Error|rror:|^[a-zA-Z]+\.[a-zA-Z]+: |at .*\.js:[0-9]+' | head -40; grep -v -E 'ALSA lib|^\[pid=' "shots/$t.out" | tail -12; echo "::endgroup::"
+          done
+          ! grep -E '^[a-z0-9-]+ +' quick.txt | grep -v -E 'ALL OK|skipped'
+      - name: Keep the output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quick-${{ matrix.engine }}
+          path: |
+            tests/quick.txt
+            tests/shots/
+          retention-days: 7
