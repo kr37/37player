@@ -46905,7 +46905,6 @@ async function checkLibrary(chosen){
       await ran("playable", {ua: navigator.userAgent});
     }
     // 6. The recorded sizes.
-    stage = 6;
     const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}};
     if(begin("sizes")){
       const sizeIds = root.library.filter(tr=> pend.audio[tr.id] === undefined && !damagedAudio.ids.has(tr.id)).map(tr=> tr.id);
@@ -59691,8 +59690,6 @@ async function bbApply(st, how, btn){
     const res = await sharedPostState(cfg, st.nowVersion, doc, st.nowDoc, {rs: s.time});
     if(res.status === 409){ bb.notice = t("bbChangedMeanwhile"); bb.idx = null; bb.sel = null; renderSharedHistory(); return; }
     bgLog("brought back " + (k === "t" ? "track " : "playlist ") + id + " as of version " + s.v + " (" + how + ")");
-    closeSharedHistory();
-    await runSharedSync({force: true});
     showToast(t("bbDone", {name}));
     // The page stays, at the same place, with the same item chosen, so the
     // next can be brought back without finding the spot again (2.9.073;
