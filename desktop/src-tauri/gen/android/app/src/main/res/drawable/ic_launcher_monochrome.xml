@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 37 Player's icon (art/37player-icon.svg), drawn for Android: see docs/history/shell.md, "37 Player's own icons". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="108dp" android:height="108dp"
+  android:viewportWidth="108" android:viewportHeight="108">
+  <path android:fillColor="#FFFFFFFF" android:pathData="M0.000,53.156h54.000v1.688h-54.000z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M54.000,53.156h54.000v1.688h-54.000z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M29.602,41.766h0.000a3.305,3.305 0,0 1,3.305,3.305v18.000a3.305,3.305 0,0 1,-3.305,3.305h-0.000a3.305,3.305 0,0 1,-3.305,-3.305v-18.000a3.305,3.305 0,0 1,3.305,-3.305z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M41.836,31.781h0.000a3.305,3.305 0,0 1,3.305,3.305v37.969a3.305,3.305 0,0 1,-3.305,3.305h-0.000a3.305,3.305 0,0 1,-3.305,-3.305v-37.969a3.305,3.305 0,0 1,3.305,-3.305z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M66.305,28.125h0.000a3.305,3.305 0,0 1,3.305,3.305v45.281a3.305,3.305 0,0 1,-3.305,3.305h-0.000a3.305,3.305 0,0 1,-3.305,-3.305v-45.281a3.305,3.305 0,0 1,3.305,-3.305z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M78.539,39.656h0.000a3.305,3.305 0,0 1,3.305,3.305v22.219a3.305,3.305 0,0 1,-3.305,3.305h-0.000a3.305,3.305 0,0 1,-3.305,-3.305v-22.219a3.305,3.305 0,0 1,3.305,-3.305z"/>
+  <path android:fillColor="#FFFFFFFF" android:pathData="M50.766,0.000h6.609v108.000h-6.609z"/>
+</vector>

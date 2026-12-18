@@ -838,7 +838,7 @@ class BusyService : Service() {
       val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
       val pi = open?.let { PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
       return Notification.Builder(ctx, CHANNEL)
-        .setSmallIcon(ctx.applicationInfo.icon)
+        .setSmallIcon(R.drawable.ic_p37_notify) // one colour: Android draws only its shape
         .setContentTitle("37 Player")
         .setContentText(text ?: "")
         .setOngoing(true)
