@@ -887,6 +887,69 @@ pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) ->
     }).await
 }
 
+// Import → Choose files…: the person picks recordings in the system's file
+// dialog (shell 2.11.0; kr37, 18 Dec 2026, Copy or Move for chosen files as
+// for a folder). The folder holding them all, their nearest common folder
+// (a Mac's Recents or a search can hold files from several), goes on the
+// list as `id`; each file comes back by its path inside it ("/" between
+// folders), with its size and time. Only the files chosen are listed, but
+// the page may read any file in that folder while the import runs, and
+// forgets it after. Links are followed first, so a file is always inside
+// the folder `resolve` checks against. `exts`: the kinds offered (none: any
+// file). None if they cancel.
+#[derive(serde::Serialize)]
+pub struct ChosenFile { pub at: String, pub size: u64, pub modified: f64 }
+#[derive(serde::Serialize)]
+pub struct ChosenFiles { pub path: String, pub files: Vec<ChosenFile> }
+#[tauri::command]
+pub async fn fs_files_choose(app: tauri::AppHandle, id: String, title: String, filter: String, exts: Vec<String>) -> Result<Option<ChosenFiles>, String> {
+    #[cfg(target_os = "ios")]
+    { let _ = (app, id, title, filter, exts); return Err("no file chooser here on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
+    crate::blocking(move || {
+        use tauri_plugin_dialog::DialogExt;
+        let mut d = app.dialog().file().set_title(title);
+        if !exts.is_empty() { let e: Vec<&str> = exts.iter().map(|x| x.as_str()).collect(); d = d.add_filter(filter, &e); }
+        let Some(picked) = d.blocking_pick_files() else { return Ok(None) };
+        let mut paths = vec![];
+        for p in picked { if let Ok(x) = p.into_path() { if let Ok(r) = fs::canonicalize(&x) { if r.is_file() { paths.push(r); } } } }
+        let Some(base) = common_folder(&paths) else { return Ok(None) };
+        let mut files = vec![];
+        for p in &paths {
+            let Some(at) = rel_under(&base, p) else { continue };
+            let Ok(md) = fs::metadata(p) else { continue };
+            let e = entry_of(String::new(), &md);
+            files.push(ChosenFile { at, size: e.size, modified: e.modified });
+        }
+        if files.is_empty() { return Ok(None); }
+        roots(&app).set(&id, base.clone())?;
+        Ok(Some(ChosenFiles { path: base.to_string_lossy().into_owned(), files }))
+    }).await
+}
+// The nearest folder holding every one of these files.
+pub fn common_folder(files: &[PathBuf]) -> Option<PathBuf> {
+    let mut base: Option<PathBuf> = None;
+    for f in files {
+        let dir = f.parent()?.to_path_buf();
+        base = Some(match base {
+            None => dir,
+            Some(b) => {
+                let mut out = PathBuf::new();
+                for (x, y) in b.components().zip(dir.components()) { if x != y { break; } out.push(x.as_os_str()); }
+                if out.as_os_str().is_empty() { return None; } // (different drives)
+                out
+            }
+        });
+    }
+    base
+}
+// A file's path inside a folder, "/" between its parts.
+pub fn rel_under(base: &Path, file: &Path) -> Option<String> {
+    let rel = file.strip_prefix(base).ok()?;
+    let parts: Vec<String> = rel.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+    if parts.is_empty() { None } else { Some(parts.join("/")) }
+}
+
 #[tauri::command]
 pub async fn fs_root_forget(app: tauri::AppHandle, id: String) -> Result<(), String> { crate::blocking(move || roots(&app).forget(&id)).await }
 
@@ -1260,6 +1323,18 @@ pub fn mime_for(rel: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn chosen_files_folder() {
+        let a = PathBuf::from("/u/me/Downloads/a.mp3");
+        let b = PathBuf::from("/u/me/Downloads/talks/b.mp3");
+        let c = PathBuf::from("/u/me/Music/c.mp3");
+        assert_eq!(common_folder(&[a.clone()]), Some(PathBuf::from("/u/me/Downloads")));
+        assert_eq!(common_folder(&[a.clone(), b.clone()]), Some(PathBuf::from("/u/me/Downloads")));
+        assert_eq!(common_folder(&[b.clone(), a.clone(), c.clone()]), Some(PathBuf::from("/u/me")));
+        assert_eq!(rel_under(Path::new("/u/me"), &b).as_deref(), Some("Downloads/talks/b.mp3"));
+        assert_eq!(rel_under(Path::new("/u/me/Downloads"), &c), None);
+        assert_eq!(common_folder(&[]), None);
+    }
     #[test]
     fn the_top_readme_is_written_once_and_kept_in_step() {
         let d = std::env::temp_dir().join(format!("p37-readme-{}", std::process::id()));

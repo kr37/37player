@@ -264,3 +264,11 @@ Topics: desktop-app, libraries
   - **No reminders to export** (kr37, 17 Dec 2026): iOS gives an app no word before it's deleted, so a warning would have to come while it's open (a red backup button, a daily nudge for a library that isn't shared). kr37: "too much pestering, and we should just go with the warnings that presently exist": iOS's own when an app is deleted, and these READMEs. The page can't write there (its roots are the libraries), so it's the shell's; its words follow the page's `FOLDER_README` on the iPad (2.10.005).
   - **Stability:** 6 (written off the main thread); 8.
   - **Tests:** cargo test (`the_top_readme_is_written_once_and_kept_in_step`: written, not again while it's the same, put right when it isn't, no temporary file left). On kr37's iPad: README.txt in the app's Documents, as above.
+
+### Shell 2.11.0 · 18 Dec 2026 · Choose files by path: `fs_files_choose`
+Topics: desktop-app, libraries, import-and-files
+
+  - **Asked by kr37** (18 Dec 2026): Copy and Move for chosen files, as for a folder (page 2.11.000, whose entry in docs/history/2.11.md has the talk). The page's file input gives contents only, never where a file lives.
+  - **Changed:** `fs_files_choose(id, title, filter, exts)` opens the system's file dialog (several files, one filter of the kinds offered) on the dialog's own thread, as the folder choosers do, and returns `{path, files: [{at, size, modified}]}`: the files' nearest common folder (`common_folder`; a Mac's Recents can mix folders), put on the list as `id`, and each file by its path inside it (`rel_under`, "/" between parts), links followed first so `resolve` finds them inside. None if cancelled or nothing usable. ShellInfo's `files_choose` says so (false on iOS, where the command refuses). The page reads and takes the files through the root as for a folder used in place, and forgets it after.
+  - **Stability:** 3 (the dialog waits on a thread of its own and answers once); 6 (nothing held on the main thread or the shared pool); 8.
+  - **Tests:** cargo test (`chosen_files_folder`: one file, two in nested folders, three across folders, a path outside the folder, none).
