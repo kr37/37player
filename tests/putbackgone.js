@@ -80,5 +80,5 @@ const removeFile = (p, at)=> p.evaluate(async (at)=>{ let d = await (await navig
   ok(/missing|isn't here|not here|can't be found|no audio/i.test(st.modal), 'Play says the recording is missing (' + st.modal.replace(/\s+/g, ' ').slice(0, 120) + ')');
   ok(st.paused, 'and nothing plays');
   await b.close();
-  console.log(fails ? fails + ' FAILED' : 'all ok'); process.exit(fails ? 1 : 0);
+  console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error(e); process.exit(1); });

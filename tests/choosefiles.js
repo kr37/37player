@@ -134,5 +134,5 @@ const goReview = async (p, mode)=>{
   await p.evaluate(()=>{ window.__disk.shell().files_choose = false; });
   ok(await p.evaluate(()=> window.__disk.desktopCanChooseFiles()) === false, 'a shell without it: the page\'s file input (desktopCanChooseFiles false)');
   await b.close();
-  console.log(fails ? fails + ' FAILED' : 'all ok'); process.exit(fails ? 1 : 0);
+  console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error(e); process.exit(1); });
