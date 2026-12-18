@@ -557,12 +557,15 @@ A change here can reach these; read the other file's part first.
   not yet in a library (an import's check, the Splitter's source) still
   plays as a blob there. [2.5 · 2.5.000, 2.5.005; 2.6-2.7 · 2.7.033]
 - **iOS (the `ios` branch only, a test; 16 Dec 2026):** the same shell built
-  for an iPad. Switched off there under `cfg(target_os = "ios")`: the Trash,
-  folder choosers, the dialog and updater plugins, the watch and the start
-  watch, page updates (it runs the page it was built with). Libraries in
+  for an iPad. Switched off there under `cfg(target_os = "ios")`: the Trash
+  (`trash_files` false), the dialog and updater plugins, the watch and the
+  start watch, page updates (it runs the page it was built with, until the
+  page's iOS parts are released). Libraries in
   the app's Documents, whose saved paths follow the app's folder after a
   reinstall (`rehome`). Its own player plays Playing's playlist
-  (`native_audio`, `window.__p37NativeAudio`; playback.md). Google's sign-in opens
+  (`window.__p37NativeAudio`, set by its Swift plugin; playback.md). Back on
+  screen, the plugin has WebKit lay the page out and draw it afresh (iOS's
+  snapshots had left it squashed). Google's sign-in opens
   in Apple's sign-in sheet (ASWebAuthenticationSession) and web pages in
   Safari, through the same Swift plugin. Import → A folder uses the Files
   app's folder picker (`chooseFolder`), and its recordings are copied in
