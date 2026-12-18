@@ -63,6 +63,7 @@ pub fn wait_for_signin(listener: TcpListener, limit: Duration) -> Result<String,
 
 // url: token.php's start address, with "{return}" where the address to come
 // back to goes. Returns what came after # ("p37auth=…" or "p37auth_error=…").
+#[cfg(not(target_os = "ios"))]
 #[tauri::command]
 pub async fn p37_google_signin(url: String) -> Result<String, String> {
     if !url.starts_with("https://") || !url.contains("/token.php?") || !url.contains("{return}") { return Err("not a sign-in address".into()); }
@@ -74,8 +75,49 @@ pub async fn p37_google_signin(url: String) -> Result<String, String> {
 }
 
 // A web page the person asked for (help, the website), in their browser.
+#[cfg(not(target_os = "ios"))]
 #[tauri::command]
 pub fn p37_open_url(url: String) -> Result<(), String> { open_in_browser(&url) }
+
+// iOS: no program to open a browser with, and an app in the
+// background is suspended, so it couldn't hear the answer from Safari (kr37's
+// iPad, 16 Dec 2026: Safari never opened). The page opens in Safari through
+// the Swift plugin (`openUrl`); Google's sign-in opens in Apple's sheet for
+// it (ASWebAuthenticationSession, `signin`), which Google accepts as the
+// system's browser and which keeps the app in front, so the same 127.0.0.1
+// address hears the answer. Then the sheet is closed (`signinClose`). If the
+// person closes the sheet first, the address is told so itself
+// ("p37auth_error=cancelled"), and the page says sign-in didn't finish.
+#[cfg(target_os = "ios")]
+#[tauri::command]
+pub async fn p37_open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    if !url.starts_with("https://") { return Err("only https addresses".into()); }
+    crate::blocking(move || crate::ios_native::run(&app, "openUrl", serde_json::json!({ "url": url })).map(|_| ())).await
+}
+#[cfg(target_os = "ios")]
+#[tauri::command]
+pub async fn p37_google_signin(app: tauri::AppHandle, url: String) -> Result<String, String> {
+    if !url.starts_with("https://") || !url.contains("/token.php?") || !url.contains("{return}") { return Err("not a sign-in address".into()); }
+    let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
+    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
+    let start = url.replace("{return}", &percent_encode(&format!("http://127.0.0.1:{}/p37auth", port)));
+    crate::blocking(move || {
+        // Some(answer) from the address; None when the sheet has gone.
+        let (tx, rx) = std::sync::mpsc::channel::<Option<Result<String, String>>>();
+        let tx2 = tx.clone();
+        std::thread::spawn(move || { let _ = tx.send(Some(wait_for_signin(listener, Duration::from_secs(600)))); });
+        let app2 = app.clone();
+        std::thread::spawn(move || { let _ = crate::ios_native::run(&app2, "signin", serde_json::json!({ "url": start })); let _ = tx2.send(None); });
+        match rx.recv().map_err(|e| e.to_string())? {
+            Some(answer) => { let _ = crate::ios_native::run(&app, "signinClose", serde_json::json!({})); answer }
+            None => {
+                // Closed by the person: the address hears it from here.
+                if let Ok(mut s) = TcpStream::connect(("127.0.0.1", port)) { let _ = write!(s, "GET /done?h=p37auth_error%3Dcancelled HTTP/1.0\r\n\r\n"); }
+                loop { if let Some(answer) = rx.recv().map_err(|e| e.to_string())? { return answer; } }
+            }
+        }
+    }).await
+}
 
 #[cfg(test)]
 mod tests {

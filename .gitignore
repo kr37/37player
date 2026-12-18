@@ -7,3 +7,6 @@
 /desktop/src-tauri/target/
 /desktop/node_modules/
 /desktop/dist/
+
+# iOS (the ios branch): your Apple team ID for signing, kept off GitHub
+/desktop/.ios-team

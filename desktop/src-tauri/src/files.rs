@@ -76,7 +76,15 @@ impl Roots {
             .and_then(|s| serde_json::from_str::<BTreeMap<String, String>>(&s).ok())
             .map(|m| m.into_iter().map(|(k, v)| (k, PathBuf::from(v))).collect())
             .unwrap_or_default();
-        Roots { map: Mutex::new(map), file: Mutex::new(Some(file)), opened: Mutex::new(BTreeMap::new()) }
+        #[cfg(target_os = "ios")]
+        let (map, moved) = match std::env::var_os("HOME") {
+            Some(home) => rehome_all(map, Path::new(&home)),
+            None => (map, false),
+        };
+        let r = Roots { map: Mutex::new(map), file: Mutex::new(Some(file)), opened: Mutex::new(BTreeMap::new()) };
+        #[cfg(target_os = "ios")]
+        if moved { let _ = r.save(); }
+        r
     }
     // One save at a time, each writing the list as it is when its turn
     // comes (shell 2.6.1): with the commands that change the list on threads
@@ -128,6 +136,32 @@ impl Roots {
         }
         self.get(id)
     }
+}
+
+// iOS: an app's own folder moves each time the app is
+// installed again ("/…/Containers/Data/Application/<a new id>/"), so a
+// folder saved on the list would be lost after every update (kr37's iPad,
+// 16 Dec 2026: "Where is this library's folder?" after a reinstall). A path
+// inside an older app folder is moved into this one (`home`, the app's
+// folder: HOME on iOS) when it isn't there as saved.
+pub fn rehome(path: &Path, home: &Path) -> Option<PathBuf> {
+    if path.exists() { return None; }
+    let s = path.to_str()?;
+    let mark = "/Containers/Data/Application/";
+    let at = s.find(mark)? + mark.len();
+    let rest = &s[at..];
+    let slash = rest.find('/').unwrap_or(rest.len());
+    let moved = home.join(rest[slash..].trim_start_matches('/'));
+    if moved == path { None } else { Some(moved) }
+}
+#[allow(dead_code)]
+fn rehome_all(map: BTreeMap<String, PathBuf>, home: &Path) -> (BTreeMap<String, PathBuf>, bool) {
+    let mut moved = false;
+    let map = map.into_iter().map(|(k, v)| match rehome(&v, home) {
+        Some(n) => { moved = true; (k, n) }
+        None => (k, v),
+    }).collect();
+    (map, moved)
 }
 
 // A folder name from a library's name: what Windows and the Mac refuse
@@ -474,6 +508,10 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
     let home = app.path().home_dir().ok();
     if !may_trash(&p, home.as_deref()) { return Err("not a library's folder".into()); }
     let (bytes, files) = tree_size(&p);
+    // iOS has no Trash.
+    #[cfg(target_os = "ios")]
+    if !dry { return Err("no Trash on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
     if !dry {
         to_trash(&p)?;
         r.forget(id)?;
@@ -490,6 +528,14 @@ fn root_trash(app: &tauri::AppHandle, id: &str, dry: bool) -> Result<TrashInfo, 
 // the Recycle Bin, though the crate passes FOF_WANTNUKEWARNING), so it's
 // refused there before Windows is asked (`has_recycle_bin`).
 pub fn to_trash(p: &Path) -> Result<(), String> {
+    // iOS has no Trash (shell_info's trash_files says so).
+    #[cfg(target_os = "ios")]
+    { let _ = p; return Err("no Trash on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
+    { to_trash_here(p) }
+}
+#[cfg(not(target_os = "ios"))]
+fn to_trash_here(p: &Path) -> Result<(), String> {
     #[cfg(windows)]
     if !has_recycle_bin(p) { return Err("no Recycle Bin on this drive".into()); }
     #[allow(unused_mut)]
@@ -599,6 +645,10 @@ fn root_rename(app: &tauri::AppHandle, id: &str, name: &str) -> Result<String, S
 // Music/37 Player Libraries. A library's folder is the root "lib-<id>".
 pub const MARKER: &str = "37 Player library.json";
 fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
+    // On iOS only the app's Documents (and Library) can be written.
+    #[cfg(target_os = "ios")]
+    let music = app.path().document_dir().map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "ios"))]
     let music = app.path().audio_dir().or_else(|_| app.path().home_dir().map(|h| h.join("Music"))).map_err(|e| e.to_string())?;
     Ok(music.join("37 Player Libraries"))
 }
@@ -731,6 +781,10 @@ pub async fn fs_root_use_found(app: tauri::AppHandle, id: String, path: String) 
 // the app is running, `runModal()` only before that.
 #[tauri::command]
 pub async fn fs_root_choose_library(app: tauri::AppHandle, title: String) -> Result<Option<Found>, String> {
+    // No folder chooser on iOS.
+    #[cfg(target_os = "ios")]
+    { let _ = (app, title); return Err("no folder chooser on iOS".into()); }
+    #[cfg(not(target_os = "ios"))]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
         let Some(p) = app.dialog().file().set_title(title).blocking_pick_folder() else { return Ok(None) };
@@ -766,6 +820,24 @@ pub async fn fs_root_default(app: tauri::AppHandle, id: String, name: String) ->
 // `id`. None if they cancel.
 #[tauri::command]
 pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) -> Result<Option<String>, String> {
+    // iOS: the Files app's folder picker, through the Swift
+    // plugin, which keeps the app's access to the folder open while it runs
+    // (not across a restart: the page copies such a folder into the library).
+    // Files still in iCloud are asked for and waited on a little; if some
+    // haven't come, nothing is chosen and the person is told to try again.
+    #[cfg(target_os = "ios")]
+    {
+        let _ = title;
+        return crate::blocking(move || {
+            let v = crate::ios_native::run(&app, "chooseFolder", serde_json::json!({}))?;
+            let Some(p) = v.get("path").and_then(|x| x.as_str()).map(str::to_string) else { return Ok(None) };
+            let cloud = v.get("cloud").and_then(|x| x.as_u64()).unwrap_or(0);
+            if cloud > 0 { return Err(format!("{} of its files are still in iCloud, and coming now: choose the folder again in a little while", cloud)); }
+            roots(&app).set(&id, PathBuf::from(&p))?;
+            Ok(Some(p))
+        }).await;
+    }
+    #[cfg(not(target_os = "ios"))]
     crate::blocking(move || {
         use tauri_plugin_dialog::DialogExt;
         let picked = app.dialog().file().set_title(title).blocking_pick_folder();
@@ -1512,6 +1584,14 @@ mod tests {
         r.set("lib1", d.join("one")).unwrap();
         assert!(r.set("a/b", d.clone()).is_err());
         let again = Roots::load(d.join("roots.json"));
+        // iOS: an older app folder's path moves into this one.
+        let home = d.join("Containers/Data/Application/NEW");
+        let old = PathBuf::from("/private/var/mobile/Containers/Data/Application/OLD-1234/Documents/37 Player Libraries/My library");
+        assert_eq!(rehome(&old, &home), Some(home.join("Documents/37 Player Libraries/My library")));
+        assert_eq!(rehome(&d, &home), None, "a folder that's there stays");
+        assert_eq!(rehome(Path::new("/Users/x/Music/lib"), &home), None, "not in an app folder");
+        let (m, moved) = rehome_all(BTreeMap::from([("lib1".to_string(), old.clone())]), &home);
+        assert!(moved && m["lib1"] == home.join("Documents/37 Player Libraries/My library"));
         assert_eq!(again.get("lib1").unwrap(), d.join("one"));
         again.forget("lib1").unwrap();
         assert!(Roots::load(d.join("roots.json")).get("lib1").is_err());
