@@ -26,6 +26,11 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** an Android test of the shell (Tauri 2), on the
+  `android` branch off `desktop` (18 Dec): the page on kr37's Pixel 6a by
+  cable, then the app's own player (Kotlin, ExoPlayer, a foreground
+  service), answering the iOS player's calls. Touches desktop/ (under
+  `cfg(target_os = "android")`) and maybe the page's native-player calls.
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards, and Copy waits for a conversion reading the folder;
   File conversion in boxes; Playback's switch first, its log always
