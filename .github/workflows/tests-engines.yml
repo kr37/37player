@@ -1,14 +1,15 @@
 # The browser tests in WebKit (Safari's engine: iPads, Safari, the Mac desktop
 # app) and Firefox, as well as Chrome, through Playwright (tests/engines/).
 # The .zip fault of 5 Nov 2026 lived only in WebKit; tests run only in Chrome
-# couldn't see it. Runs on a pull request to main, and when asked (Actions →
-# "Tests in WebKit and Firefox" → Run workflow, once this file is on main).
-# Free: standard Linux machines, public repository. The screenshots and each
-# test's output are kept as an artifact for a week.
+# couldn't see it. Runs only when asked (Actions → "Tests in WebKit and
+# Firefox" → Run workflow, once this file is on main): once a pull request is
+# ready to merge. It ran on every push to a pull request to main until 18 Dec
+# 2026 (kr37): each push cancelled the run before, and a whole run hit the
+# 2-hour limit, so it only ever showed red. Free: standard Linux machines,
+# public repository. The screenshots and each test's output are kept as an
+# artifact for a week.
 name: Tests in WebKit and Firefox
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
       tests:

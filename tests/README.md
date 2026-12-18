@@ -286,7 +286,7 @@ app) and Firefox:
 
 `./run-engines.sh chromium` runs them through the adapter in Chrome, to check
 the adapter itself. On GitHub, `.github/workflows/tests-engines.yml` runs both
-engines on each pull request to main, and when asked; free there (public
+engines when asked (once a pull request is ready to merge); free there (public
 repository). Not every test can pass in every engine: some exercise Chrome-only
 things (folder access, CDP); the list of those is kept in docs/notes/testing.md.
 

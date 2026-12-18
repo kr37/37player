@@ -177,8 +177,10 @@ does off screen has to be tried on the phone, with the playback log.
   `./run-engines.sh webkit|firefox [tests]`; `chromium` runs them through
   the adapter in Chrome, to check the adapter itself.
 - **On GitHub** (`.github/workflows/tests-engines.yml`, "Tests in WebKit
-  and Firefox"): both engines on every pull request to main, and when
-  asked (Run workflow, with a list of tests or none). Free on GitHub's
+  and Firefox"): both engines when asked (Run workflow, with a list of
+  tests or none), once a pull request is ready to merge; not on every
+  push since 18 Dec 2026 (kr37: each push cancelled the run before, and a
+  whole run hit its 2-hour limit). Free on GitHub's
   standard Linux machines (a public repository). A sound device is made
   first (PulseAudio's null sink): without one, audio never left 0 s. The
   summary shows each test's line, and the log what each failing test said;
@@ -567,7 +569,8 @@ were tried by hand. The details are in the entries.
   things first. [as-of, "Ask kr37 before running the full suite"]
 - **Never on the shipped file:** the hooks go into a test copy only, so
   nothing a test needs can reach a device. [as-of, "Environment"]
-- **The engines on every pull request to main** (6 Nov 2026), after
+- **The engines before a merge** (6 Nov 2026, on every pull request to
+  main; by hand from 18 Dec 2026, run once a pull request is ready), after
   WebKit's .zip fault went unseen by tests run only in Chrome. It runs on
   GitHub's machines, at no cost, rather than in a session.
   [as-of, "In WebKit and Firefox too"]
