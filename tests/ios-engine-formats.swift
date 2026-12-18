@@ -1,4 +1,4 @@
-// The iOS player's sound engine through changes of file format (the ios branch;
+// The iOS player's sound engine through changes of file format (shell 2.10.3;
 // NativeAudioPlugin.swift, "connect"). Runs on a Mac: the old wiring (the EQ
 // reconnected with each format) throws at the first change, as on kr37's iPad
 // (16 Dec 2026); the new one (a mixer node takes the format) plays them all.
