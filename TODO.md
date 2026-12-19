@@ -28,9 +28,10 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **On `dev`, to try:** #13.5, one window at a time, 2.11.015–2.11.018
-  (19 Dec): the guard, then the mitigations for several windows taken out
-  (not in a pull request yet).
+- **In progress:** #13.5, one window at a time, on `dev` (19 Dec):
+  2.11.015–2.11.018 (the guard, the mitigations for several windows taken
+  out; not in a pull request yet); now the version banner put back for
+  windows from before the guard (2.11.019).
 - **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
   failed recording leaves the player paused; WebKit's kept files as bytes
   of their own, and stored files keep their names; the lock screen paused
