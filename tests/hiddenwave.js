@@ -23,10 +23,12 @@ const setHidden = (p, h)=> p.evaluate((h)=>{ Object.defineProperty(document,'hid
   await p.evaluate(()=> window.__play('a'));
   for(let i = 0; i < 50 && !(await p.evaluate(()=> isFinite(document.getElementById('audioEl').duration) && document.getElementById('audioEl').duration > 1 && !document.getElementById('audioEl').paused)); i++) await sleep(100);
 
-  // On screen: drawn as it plays.
-  await p.evaluate(()=>{ window.__draws = 0; }); await sleep(2000);
+  // On screen: drawn as it plays. (4 s and twice at least: headless WebKit
+  // and Firefox on GitHub draw only about once in 2 s, Chrome 4 times or
+  // more; what counts is drawn here and not when hidden, below.)
+  await p.evaluate(()=>{ window.__draws = 0; }); await sleep(4000);
   const shown = await p.evaluate(()=> window.__draws);
-  ok(shown >= 4, 'on screen, playing: drawn ' + shown + ' times in 2 s');
+  ok(shown >= 2, 'on screen, playing: drawn ' + shown + ' times in 4 s');
   const attrs = await p.evaluate(()=> document.getElementById('waveform').getContext('2d').getContextAttributes());
   ok(!attrs.willReadFrequently, 'the canvas isn\'t asked for willReadFrequently');
 

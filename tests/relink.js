@@ -54,8 +54,11 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   await p.evaluate(()=> window.__dbg3.sync()); await sleep(1500); await waitIdle(p);
   const before = await p.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, name: t.name, size: t.fileSize})));
   ok(before.length === 4, 'a library of 4 tracks, joined: ' + before.map(t=> t.name).join(', '));
-  // The loss: the shared list with only the first track, applied here.
-  const keep = before[0].id;
+  // The loss: the shared list with only one track, applied here: the longer
+  // Migtsema. (It was the library's first track, which is in no set order:
+  // when that was Dedication, the test then moved the kept track's own
+  // recording into audio/, and it "failed" about 1 run in 3.)
+  const keep = before.filter(t=> t.name === 'Migtsema').sort((a, b)=> b.size - a.size)[0].id;
   await p.evaluate(async(keep)=>{
     const full = window.__shr.doc(), base = await window.__shr.loadBase();
     const small = JSON.parse(JSON.stringify(full));

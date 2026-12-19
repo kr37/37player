@@ -5,7 +5,8 @@
 // put back the scroll distance, so what was in view moved. Now the first row
 // in view stays where it was.
 // - Library → Browse, 2,800 tracks, the first 400 with a note: scrolled
-//   down, the notes go, a redraw: the same first row, in the same place;
+//   down, the notes go, a redraw: the same first row, in the same place
+//   (within 2 px: WebKit rounds rows' heights, 1.3 px seen on GitHub);
 // - and at the top, the list stays at the top;
 // - Playing, a 200-item playlist, the first 60 with a note: the same;
 // - the overlay (another playlist looked at while one is loaded), scrolled
@@ -49,7 +50,7 @@ const N = 2800;
   await clearNotes(400);
   await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(300);
   const b2 = await first('#libColTracks', '.lib-row[data-id]');
-  ok(b1.id === b2.id && Math.abs(b1.off - b2.off) <= 1, 'Browse: the notes above the view gone, a redraw: the same first row (' + b1.id + ' → ' + b2.id + '), in the same place (' + b1.off + ' → ' + b2.off + ' px)');
+  ok(b1.id === b2.id && Math.abs(b1.off - b2.off) <= 2, 'Browse: the notes above the view gone, a redraw: the same first row (' + b1.id + ' → ' + b2.id + '), in the same place (' + b1.off + ' → ' + b2.off + ' px)');
   ok(b2.scrollTop < b1.scrollTop - 100, 'and the list scrolled up by what the rows above lost (' + b1.scrollTop + ' → ' + b2.scrollTop + ')');
   await p.evaluate(()=>{ window.__dbg.getRoot().library.slice(0, 400).forEach(t=>{ t.needsConvert = '?'; }); document.getElementById('libColTracks').scrollTop = 0; }); await sleep(300);
   await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(300);
@@ -64,7 +65,7 @@ const N = 2800;
   await clearNotes(60);
   await p.evaluate(()=> window.__dbg.render()); await sleep(300);
   const p2 = await first('.scroll-area', '#playingTrackList .item-row[data-id]');
-  ok(notedP >= 50 && p1.id === p2.id && Math.abs(p1.off - p2.off) <= 1, 'Playing: ' + notedP + ' notes above the view gone, a redraw: the same first row (' + p1.id + ' → ' + p2.id + '), in the same place (' + p1.off + ' → ' + p2.off + ' px)');
+  ok(notedP >= 50 && p1.id === p2.id && Math.abs(p1.off - p2.off) <= 2, 'Playing: ' + notedP + ' notes above the view gone, a redraw: the same first row (' + p1.id + ' → ' + p2.id + '), in the same place (' + p1.off + ' → ' + p2.off + ' px)');
   // --- the overlay: 'Session' (a long silence) loaded, 'Long' looked at over it
   await p.evaluate(()=>{ window.__dbg.getRoot().library.slice(0, 60).forEach(t=>{ t.needsConvert = '?'; }); });
   await p.evaluate(()=>{ const r = [...document.querySelectorAll('#rail .playlist-row')].find(x=> /Session/.test(x.textContent)); r.click(); }); await sleep(600);

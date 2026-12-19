@@ -19,7 +19,6 @@ only one that can be definitive"). `main`'s is as of the last merge.
 kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
-- What message could I give to pCloud developers asking them to fix their service so that we could use it?
 
 ## Right now (16 Dec 2026)
 
@@ -27,23 +26,36 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
+  on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
-  converts afterwards, and Copy waits for a conversion reading the folder;
-  File conversion in boxes; Playback's switch first, its log always
-  shown), 16 Dec. #72, 2.9.074 (the Table by touch: hold, then slide;
-  tried by kr37 on the iPad), 16 Dec. #71, 2.9.072–2.9.073 (OK on What's on this device
-  straight after a join; Bring back stays open; Library cleanup's
-  missing-audio rows go one at a time), 16 Dec. #70, 2.9.068–2.9.071 (a Drive library's folder gone says
-  so, not "sign in again" or "gone back"; "Not syncing" in the main window
-  and Settings' error in bold rust; the version in the top bar on a test
-  copy; the home page's characters), 15 Dec. #69, 2.9.067 (Playing's
-  playlists tab 37% wider; TODO's #12–#15 moved to
-  desktop/TODO-2026-12-14.md), 15 Dec. #68, 2.9.064–2.9.066 (a row's ⋯
-  menu; no "tick" in English; the PIN's words; Help 128's 36 hours), 14
-  Dec. Earlier ones: docs/history/2.9.md.
-  `desktop` has shell 2.9.3 (11 Dec) of its own and `main` as of shell
-  2.8.0; the shell's own log is in docs/history/shell.md there.
-- **Open:** nothing.
+  converts afterwards; File conversion in boxes; Playback's switch first),
+  16 Dec. Earlier ones: docs/history/2.9.md.
+  `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
+  `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
+  there.
+- **Open:** #74, 2.9.078–2.9.081 (Check library's steps chosen, each
+  with its last run and "(recommended)"; after a Move, the folders it
+  emptied; a folder used in place that's gone, in a shared library, asked
+  once whether to fetch its tracks; Copy to another library leaves out
+  tracks with no audio here, with a Stop, taken out, or their playlists
+  left out), 16 Dec; and 2.10.000–2.10.002, 2.10.004 and 2.10.007 with shell 2.10.1 on `desktop` (Move
+  takes originals, files the library has already and emptied folders to
+  the Trash, decided up front), 17 Dec; for kr37 to try (below). The m
+  build after the merge carries shell 2.10.0. And 2.10.003 (the iOS
+  app's own player, in the page; nothing changes elsewhere) with shell
+  2.10.3 on `desktop` (the iOS build, its pages updating), 17 Dec. And
+  2.10.005–2.10.006 (a library's README on the iPad says what's true
+  there: uninstalling deletes it), with shell 2.10.4 (the iPad's
+  libraries in the Files app, Show, and `alert()` seen there) and 2.10.5
+  (a README at the top of the app's folder), 17 Dec. And 2.10.008 (a
+  track Playing was on whose file is gone can't stop the start; reports
+  2026-12-18-064239-4bbdff, -141228-fbaa7a) and 2.11.000 with shell
+  2.11.0 (Choose audio files…: Copy or Move by path, no Use in place),
+  2.11.001–2.11.003 (Play on that missing track says so; the update
+  question names your version; a page put aside is said again), 18 Dec. And 2.11.003
+  (Android: no offer to restart for Tauri's slower route, its only one
+  there), 18 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -54,7 +66,9 @@ when it finishes, and brings the rest up to date.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing known to be waiting on them).
+  `ffmpeg-nosimd` (old; nothing known to be waiting on them). `ios` and
+  `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
+  keeps `ios` step by step.
 
 ## Next
 
@@ -69,28 +83,8 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-#1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-  **Where it stands (16 Dec):** built on `ios` (pushed; its log in docs/history/shell.md there): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, all tried by kr37 on the iPad. **Left:** the page squashed into the left half after going to the Home Screen and another app, then back (kr37: every time); long sessions (kr37's own; calls and outputs changing don't matter at temples). Then split the branch: the shell's part to `desktop`, the page's to `dev`. kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction".
-
-#5. A folder used in place that's gone, in a shared library: ask once
-  whether to fetch its tracks from the shared library. Agreed 11 Nov.
-  [desktop/PLAN-library-backups-sync.md, section 10, item 4;
-  docs/notes/libraries.md] --When would we notice this - just when playing?
-
-#6. After a Move, offer to remove the folders it emptied. kr37, 15 Nov.
-  [2.5 · 15 Nov]
-
-#7. **Copy to another library makes tracks no device can fill:** a track
-  copied without its recording keeps `hasArtwork` with no picture
-  (`copyToLibraryNow`, `trackForCopy`), so in the target's shared library
-  this device tries to send artwork it hasn't got every round and all wait
-  for a recording only the source's shared library has. kr37's MacBook,
-  11 Dec ("sending 45 files", 39 never arriving). Likely 2.8.020's
-  question too. To decide: skip, fetch first, or not count it as ours to
-  send. [2.8 · 2.8.027]. It seems that at Copy to another library, if there are incomplete tracks, we should give a dialog asking the user what to do:
-  "Some tracks you are copying haven't reached this library yet. They have no audio, and cannot be sent." If the tracks are in playlists, give the choice: A) Replace tracks with Stop markers OR B) Just remove the tracks from playlists, or C) Don't send playlists that are missing tracks.  Is that logical?
-
-#8. For Check library, allow the user to decide which checks, and give info on when the check was last completed and whether we recommend doing the check. So each line starts with the switch, then the title of the check, and then last run: ..., and (recommended). Then the check library button just does those checks. Put a line(box) around the whole section to make it clear.
+#1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop` (now tag `ios-archive`), with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
+  **Where it stands (17 Dec):** split from `ios` into page 2.10.003 (dev) and shell 2.10.3 (`desktop`): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, the page no longer squashed after another app, all tried by kr37 on the iPad; his long session: "Playback perfect." Its pages now update like a d build's; the app itself only through the App Store. Built at a desk with desktop/ios-run.sh. **Left:** the App Store (kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction"): Apple's rule on a page that updates itself, read before submitting; the listing, screenshots, privacy answers.
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
@@ -108,8 +102,17 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing, assessed together:** the Wi-Fi share, sharing a playlist folder by link (read-only), and the other sharing ideas in the notes, for overlap. kr37, 14 Dec. [list 14 Dec]
 
+(Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
+
 
 ## For kr37: to do, to try, to decide
+
+- To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
+  only they get a date); in a shared library, a stick used in place, then
+  out at a start: asked once to fetch; Copy to another library from a
+  Drive library with tracks still coming: asked first; Move from a folder
+  with copies of the library's tracks and a file of yours: the review says
+  what goes, the summary what went and what stayed. [2.9 · 2.9.078; 2.10]
 
 - To try (2.9.060): nothing should look different. In a shared library, a
   track deleted on one device is no longer kept by another just because
@@ -175,6 +178,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **What's on this device, from Library** (kr37, report 2026-12-17-152044-cf914e, on the iPad): "On Library, shrink the search bar to allow a What's on this device button (for partial sync libraries)." Only in a shared library joined with Only what I choose; it opens the same page as Settings and the top bar (`openSharedChoose`).
+
 - **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
 
 
@@ -182,14 +187,10 @@ Agreed work. kr37 orders and numbers these.
   9r": "one of these days we'll need to investigate them"). The full run
   of 11 Dec on 2.9.054: 221 of 228 pass. brake.js, leaveunsent.js and
   missdel.js had one cause, fixed in 2.9.060 (a track deleted elsewhere
-  kept for details a device filled in). Still:
-  - clocklead.js: no result (the clock is never held, so it fails reading
-    the samples, line 38), since 6 Dec at least; likely the session's
-    audio timing. [2.9 · 2.9.002]
-  - Not in that run's failures, but seen before: relink.js fails about 1
-    run in 3 (Dedication's recording not found after it's brought back;
-    2.9.037 too, 10 Dec, [2.9 · 2.9.038]); welcome.js's 3 daily-prompt
-    checks failed on main on 9 Dec and passed on 2.9.046 and in this run.
+  kept for details a device filled in); clocklead.js and relink.js were
+  the tests' own (18 Dec, the tests branch). Still: welcome.js's 3
+  daily-prompt checks failed on main on 9 Dec, on 2.9.030 and 2.9.050–051;
+  passed on 2.9.046, in that run, and 8 runs of 18 Dec.
 
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
@@ -239,17 +240,17 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
-- Four browser tests aren't in `tests/run-all.sh`'s list (dlgfast,
-  emptyplay, fullowned, libtrash; 2.5.031–2.5.044), with nothing saying
-  why, so neither a full run nor the engines workflow runs them. Run each
-  once, then add them. Found 30 Nov; waveforms went in with 2.9.015.
-  [docs/notes/testing.md, "Running them"]
-- `tests/README.md`'s table has no line for 68 of the tests (each test's
-  opening comment says what it checks). Found 30 Nov.
-- Firefox: netlimits' "a body that stops" ends as an `AbortError`, not
-  with 37 Player's "given up" wording (it's still tried again). Seen in
-  the engine tests on #46, "to look at". [2.6-2.7 · 28 Nov, "Released";
-  docs/notes/testing.md]
+- **Found by the engine tests, real** (18 Dec, the test cleanup; each
+  passes in Chrome): a recording that fails twice leaves the player not
+  paused, with its error, in WebKit and Firefox (readagain; likely what
+  report 2026-12-18-150502-d829e3 saw); in WebKit a Blob read from a record
+  since replaced or deleted is "not found", so an Undo that puts back a
+  kept file fails and an export gives the converted file, not the kept
+  original (undofiles, absentrace, conv3: Safari); the lock screen still
+  says playing after a pause in WebKit (pausesync; to confirm on an iPad);
+  Firefox's netlimits wording (an `AbortError`, not "given up"; still tried
+  again). Not yet known: silenceshell in WebKit.
+  [docs/notes/testing.md, "Where they stand"]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
@@ -368,6 +369,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## Ideas, not decided
 
+- From a .37p, only its recordings, waveforms and pictures, no playlists
+  (Merge brings both). kr37, 18 Dec. [2.11.007]
+- Rename a library's "37 Player's own files" folder (kr37: perhaps
+  "Database"). [2.11.006]
 - Other libraries' playlists on Playing, read-only. kr37, 5 Nov. [1.x · 5 Nov]
 - Other storage for shared libraries: Dropbox; pCloud (it can't serve
   files back to a web page; kr37: "not worth much", the desktop app only
@@ -392,6 +397,12 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
+
+### Next #8, 5, 6, 7 (16 Dec 2026)
+- From the Inbox (kr37): "What message could I give to pCloud developers
+  asking them to fix their service so that we could use it?" Not drafted
+  yet: what pCloud would have to change is in [1.x · 1 Nov, "pCloud"]
+  (it can't serve files back to a web page).
 
 ### Cleanup 9p (11 Dec 2026)
 - **Big files on a phone or tablet, the import's side** (agreed with kr37,
@@ -420,7 +431,6 @@ section above, or deletes it.
 ### Cleanup 9m (10 Dec 2026)
 - Check library's stage 2 (`checkStoredFiles`) reads every file whole:
   long on a big folder library. Could it read less?
-- `chkIncomplete` has no test (no file found that needs it).
 - The M6's 2,813 newly dated tracks: do the Pixel and HKBC get the dates?
 
 

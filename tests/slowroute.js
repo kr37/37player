@@ -7,7 +7,9 @@
 //  - the window offers to restart only when nothing plays; Not now waits;
 //    Restart now reloads;
 //  - with an older shell the write is refused and the offer says changes
-//    can't be saved until then.
+//    can't be saved until then;
+//  - on Android (2.11.003), where it's Tauri's only route, saves go on, it's
+//    logged once, and no restart is offered.
 //   node slowroute.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -18,8 +20,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
 const modalText = (p)=> p.evaluate(()=> [...document.querySelectorAll('.modal')].filter(m=> m.offsetParent !== null).map(m=> m.innerText).join(' | '));
 const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i++){ const tx = await modalText(p).catch(()=> ''); if(re.test(tx)) return tx; await sleep(200); } return ''; };
 const log = (p)=> p.evaluate(()=> window.__log().join('\n'));
-async function start(b, newShell){
+async function start(b, newShell, ua){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
+  if(ua) await p.setUserAgent(ua);
   p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
   p.on('dialog', async d=> d.accept());
   await p.evaluateOnNewDocument((shell, newShell)=>{
@@ -94,5 +97,15 @@ const roundTrip = (p, id, n)=> p.evaluate(async(id, n)=>{
   ok(/Tauri's slower route \(noticed on fs_write\): this app \(2\.0\.000\) can't save that way, so saves fail until the window restarts/.test(L), 'logged: saves fail until the window restarts');
   m = await waitModal(p, /37 Player's window should restart/, 10000);
   ok(/Until it does, changes can't be saved/.test(m), 'the offer says changes can\'t be saved until then');
+  // ---- Android: the slower route is the only one
+  p = await start(b, true, 'Mozilla/5.0 (Linux; Android 16; Pixel 6a Build/BP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36');
+  await p.evaluate(()=>{ window.__fakeSlowRoute = true; });
+  r = await roundTrip(p, 'android', 3000);
+  ok(r.same, 'Android: saving goes on by the slower route (' + JSON.stringify(r) + ')');
+  await roundTrip(p, 'android2', 100);
+  L = await log(p);
+  ok((L.match(/Tauri's slower route, its only one on Android \(noticed on fs_(write|read)\)/g) || []).length === 1 && !/until the window restarts/.test(L), 'Android: logged once, as its only route');
+  await sleep(8000);
+  ok(!/window should restart/.test(await modalText(p)), 'Android: no restart is offered');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

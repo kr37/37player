@@ -104,7 +104,12 @@ A change here can reach these; read the other file's part first.
   used to, before drawing the screen, with no limit): the item stays the
   one queued, and Play fetches it as Play does anywhere, 3 s then "Not
   here yet", and starts it where it was (`sessionAudioWaiting`). [2.8 ·
-  2.8.013]
+  2.8.013] If its file is gone from the disk, nothing is loaded (the
+  record comes back with no blob, and `getAudioUrl` gives null), and a
+  failure in putting it back is logged and the start goes on: it can't
+  leave the theme and Playing undrawn, or keep the desktop app from being
+  told the page started; Play on it then goes through `playItem`, which
+  says the recording is missing. [2.10 · 2.10.008; 2.11 · 2.11.001]
 - **Play inside the click.** In the desktop app the first Play doesn't
   wait to learn which tracks are used in place: it starts, then looks.
   Only a track used in place there is ever marked "stuck"
@@ -287,6 +292,16 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
   browser's storage plays from there. A way back without a new page:
   `window.__playFromMemory = true` in the console, until the next start.
   [2.6-2.7 · 2.7.014]
+- **The iOS app (2.10.003, shell 2.10.3):** off screen, WebKit
+  suspends the page once nothing of its own plays, so the app's own player
+  (AVAudioEngine) is Playing's player all the time: the page's `audioEl` is
+  a stand-in for it (`iosNativeElement`), and only it moves from one item
+  to the next; the page follows it (`iosNativeSync`, `iosNativeFollow`). A
+  track's level and the slider go with the playlist in dB, so it turns
+  tracks up without Web Audio. No silent loop, no Web Audio there, and the
+  page's clocks for it start only there. Off screen, the 5 s save
+  (`snapshotIfProgressing`) asks the player where it is
+  (`iosNativeSnapshot`). [2.10 · 2.10.003; shell · "A bare iOS test"]
 - **Its known cost:** a kind the Mac can't decode runs its time in silence
   from an address, where from memory it would fail. The check of what this
   device can play marks such a kind first.

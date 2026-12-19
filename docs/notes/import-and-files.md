@@ -38,7 +38,10 @@ A change here can reach these; read the other file's part first.
   file in the converter's queue or being sent isn't moved (`canMove`,
   `trackFileReaders`); kept originals live under `originals/` in a folder
   library; Copy to another library converts what a shared library can't
-  hold (`applyIncomingCopies` → `convertAfterImport`).
+  hold (`applyIncomingCopies` → `convertAfterImport`). With Move, the
+  review says what goes to the Trash, and the files it finds already in
+  the library (`dedupe-skip`) go too (`pendingPlaceImport.dupes`, 2.10.000),
+  so that test must stay byte for byte: never a guess from names or sizes.
 - **The desktop app** (desktop-app.md): big files are `DiskBlob`s read
   where they lie; the converter reads them through the shell's address
   (`lazyInput`); tag writes copy the sound on disk (`fs_append_range`);
@@ -70,10 +73,18 @@ A change here can reach these; read the other file's part first.
 
 - **Audio:** `AUDIO_EXTENSIONS`, everything browsers play plus what the
   converter decodes (WMA, ALAC, AC-3, DTS, WavPack, TTA, CAF, MP2,
-  RealAudio…; each checked to import and play, 21 Oct 2026). **Video**
-  (`VIDEO_EXTENSIONS`): asked about; the sound is taken out (AAC or MP3
-  copied as it is, anything else to the preferred format), the picture
-  not kept. Both feed the pickers (`IMPORT_ACCEPT`). Audio is picked by
+  RealAudio…; each checked to import and play, 21 Oct 2026; since 2.10.007
+  also RF64, DSD, Musepack, TAK, Shorten, .m4r, GSM, QCELP, ATRAC, MLP,
+  TrueHD and NIST SPHERE, kr37 17 Dec 2026: "any file that ffmpeg can make
+  playable", by the extension, never by ffmpeg looking; RF64, MLP, TrueHD,
+  .m4r and GSM checked by moreformats.js, the rest trusted to ffmpeg's
+  decoders). **Video** (`VIDEO_EXTENSIONS`): asked about; the sound is taken
+  out (AAC or MP3 copied as it is, anything else to the preferred format),
+  the picture not kept. In a folder on disk (the desktop app) a video goes
+  by its name (`placeListFiles`; before 2.10.007 an .mp4 came in whole as a
+  recording), is read where it lies (`converterInput`), and is offered once
+  the import is done, the folder held until then (`placeHeldRoots`); it's
+  never referred to, copied, moved or put in the Trash. Both feed the pickers (`IMPORT_ACCEPT`). Audio is picked by
   extension, never by type (a `.m3u8` reports itself as audio).
   [1.x · 21 Oct, "What can be imported"; 1.x · 1.3.054]
 - **Playlists:** `.m3u8` (and other playlist files), `.xspf`
@@ -115,7 +126,9 @@ A change here can reach these; read the other file's part first.
   backups.md says) or a portable export, whose silence and stop files
   become silences and stops again.
 - **The desktop app's Choose a folder…:** Use in place, Copy or Move
-  (libraries.md). Only that import can be in place.
+  (libraries.md). Only that import can be in place. Its **Choose audio
+  files…** (shell 2.11.0) offers Copy or Move for the files chosen, by
+  path; dropped files are copied in by their contents. [2.11 · 2.11.000]
 - **Opening files with 37 Player:** "Open with" on a computer
   (`manifest.webmanifest`'s `file_handlers`, Chromium), Android's Share
   (`share_target`, kept by `sw.js` and read by `takeSharedFiles`), and the
@@ -151,6 +164,10 @@ A change here can reach these; read the other file's part first.
 
 ### Looking through, and the review
 
+- **In the review's order:** the files are gone through sorted by path, as
+  the review lists them, whatever order the browser gave (WebKit didn't
+  give them by folder), so a Stop part-way leaves the first folders
+  complete. [2.11 · 2.11.009]
 - **What's already here:** a file the same size as a track is compared a
   piece at a time (`sameFileBytes`, 4 MB of each, stopping at the first
   difference). The very same file is left out; if that track has no
@@ -492,7 +509,20 @@ page's layout"; 2.9.077):
 Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
-  changes"; new checks go at its end): (1) undated tracks get today's
+  changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
+  in Library cleanup lists the nine steps, each line beginning with its
+  switch, then its name, when it last ran on this device and
+  "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
+  switched on, a person's own choice lasts while the page is open
+  (`chkChosen`), and the button runs only those switched on, off with none
+  (2.9.078, kr37 16 Dec 2026). Each step's last run is the library's state
+  record `checkLibrary` (`checkLibraryRecord`: version 2, `runs` by step;
+  version 1's single date counts for every step). Recommended
+  (`checkLibraryRecommended`): a step whose tracks are cheap to count while
+  there are any (no date; to read again, less those still lacking after
+  the last run, its `left`; no kind; no size; artwork listed, not here and
+  not on its way); the rest until they've run once here; what this device
+  can play also when the browser has changed. The steps: (1) undated tracks get today's
   `addedAt`; (2) every stored file checked for damage; (3) tracks that look
   wrong (no length, loudness or sample rate, a stand-in waveform, marked
   unplayable) read again (`recheckStoredAudio`), a reading that gives a
@@ -523,8 +553,8 @@ Settings → Library cleanup, in order:
   10 Dec: the old tracks' fixes belong in Check library, "likely, there is
   nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
   or track numbers. The status names the stage, starting with which of
-  the 9 it is, "3 of 9 – " (2.9.042, kr37; `STAGES` counts them, so a new
-  check goes up the count), the track and the task;
+  the chosen steps it is, "3 of 5 – " (2.9.042, kr37; `STAGES` counts the
+  chosen ones since 2.9.078), the track and the task;
   Stop works; a summary at the end, with tracks still without a waveform
   listed by name and why (`chkNoWave`, `whyNoWaveform`). [1.x · 1.4.103;
   2.6-2.7 · 2.7.013]
@@ -719,8 +749,9 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   exception (kr37, 3 Dec 2026, choosing it over reading every track
   without artwork): artwork the library says is there, that no device can
   supply and that was never changed since its import, is read from the
-  recording (step 7). kr37 sees Check library one day split into separate
-  checks, each with its own button.
+  recording (step 7). kr37 saw Check library one day split into separate
+  checks; since 2.9.078 each has its own switch, its last run and whether
+  it's recommended, and the one button runs those chosen (TODO Next #8).
   [2.5 · 20 Nov, "kr37's rule for repairs"; 1.x · 1.4.103]
 - **Edit Playlists' imports stay questionless** (kr37, 7 Nov 2026): every
   obstacle to making a playlist is removed there. [2.0-2.4 · 2.0.004]
@@ -776,9 +807,6 @@ happens by itself. [1.x · 1.4.194; 2.0-2.4 · 2.2.010]
   of them; a silence becomes that much silence. Open: stops in the
   selection, and the new track's details (probably the first track's).
   [2.5 · 17 Nov, "Stitch"]
-- **Importing files, not only a folder, offers Use in place / Copy /
-  Move;** **after a Move, offer to remove the folders it emptied**
-  (libraries.md).
 - **Whole files still pass through the page** in exports, the Splitter
   and Damaged files' check, and a browser's converter holds its input
   whole. [2.5 · 2.5.035, "Less of a recording in memory"]
@@ -807,7 +835,10 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Waveforms and loudness: waveforms, checkwave, wav, long, m4apieces,
   desktopmem, sizecheck, savefast.
 - Damaged files: damaged, dbl, zipwebkit.
-- Library cleanup: miss, miss2, missreplace, dup, table.
+- Library cleanup: miss, missreplace, dup, table.
+- Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
+  chkincomplete (a track read again that still lacks a detail goes on its
+  own line, not among the fixed).
 - The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice: 2.5.037's `sameBytes` once

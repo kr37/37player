@@ -46,7 +46,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
 
   // Held by something playing (the Library's preview): no timer, on the notice board.
   await add('c');
-  await p.evaluate(async()=>{ const a = document.getElementById('libPreviewAudio'); a.src = 'ten.mp3'; a.muted = true; await a.play(); });
+  // From a blob, as every recording plays: WebKit on GitHub refused the
+  // file's own address (NotSupportedError), 18 Dec 2026.
+  await p.evaluate(async()=>{ const a = document.getElementById('libPreviewAudio'); a.src = URL.createObjectURL(await (await fetch('ten.mp3')).blob()); a.muted = true; await a.play(); });
   await write('c'); await sleep(4000);
   s = await scans();
   ok(!(await track('c')) && s.wanted && !s.timer && s.onBoard && !s.running, 'held by the preview playing: wanted, no timer, waiting on the notice board (' + JSON.stringify(s) + ')');

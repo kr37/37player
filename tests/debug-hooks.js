@@ -15,7 +15,8 @@ window.__dbg4 = {settings: openSettingsPage, help: openHelpPage, section: goToSe
 window.__rv = {rows: syncReviewRows, classify: (r,m)=>syncClassifyPartial(r,m,new Set()), def: syncDefaultChoice, set: (st)=>{ const page=document.createElement("div"); page.id="reviewPage"; page.className="settings-page rv-page"; placeOverlayPage(page, closeSharedReview); page.innerHTML='<div class="rv-scroll" id="rvScroll"></div><div class="rv-foot" id="rvFoot"></div>'; document.body.appendChild(page); sharedReviewState=st; renderSharedReview(); }};
 window.__aa = {analyze: analyzeAudio};
 // every waveform and loudness made, counted (samename.js: none while a folder is looked through)
-{ const _aa = analyzeAudio; analyzeAudio = function(){ window.__aaCalls = (window.__aaCalls || 0) + 1; return _aa.apply(this, arguments); }; }
+// window.__aaAfter, when set, may change what a reading found (chkincomplete.js: a file whose header gives no rate)
+{ const _aa = analyzeAudio; analyzeAudio = function(){ window.__aaCalls = (window.__aaCalls || 0) + 1; const r = _aa.apply(this, arguments); return window.__aaAfter ? Promise.resolve(r).then(a=> window.__aaAfter(a, arguments[0])) : r; }; }
 // album loudness (playloud.js, 2.9.011)
 window.__albumLvl = {album: albumLoudness, key: albumLevelKey, track: trackLevel};
 // files this browser can't play (conv.js)
@@ -129,7 +130,7 @@ window.__dmg = {ids: ()=> [...damagedAudio.ids], get: async (id)=> (await idbGet
   // This browser stores files properly, so "damaged" is pretended: a stored
   // WAV whose second RIFF header starts at byte 12 (the Safari pattern).
   pretend: ()=>{ storedAudioDamaged = async (id)=>{ const r = await idbGet("audio", id); if(!r || !r.blob) return false; const h = new Uint8Array(await r.blob.slice(0, 16).arrayBuffer()); return String.fromCharCode(...h.subarray(12, 16)) === "RIFF"; }; }};
-window.__starter = {just: ()=> libraryIsJustStarter(), check: (meta)=> checkRestoreAgainstLibrary(meta), label: ()=> { const b = document.getElementById("btnBackup"); return b.style.display === "none" ? "" : b.textContent; }, update: ()=> updateBackupIndicator()};
+window.__starter = {just: ()=> libraryIsJustStarter(), check: (meta)=> checkRestoreAgainstLibrary(meta), replaceOk: (meta)=> restoreReplaceOk(meta), /* the older-backup question, at Restore exactly since 2.11.007 */ label: ()=> { const b = document.getElementById("btnBackup"); return b.style.display === "none" ? "" : b.textContent; }, update: ()=> updateBackupIndicator()};
 // files opened with 37 Player (openwith.js)
 window.__open = {take: (files)=> takeOpenedFiles(files), lastImport: ()=> [...(lastImportIds() || [])], preview: ()=> libPreviewTrackId};
 // the converter crashing once (conv5.js): the next conversion throws as ffmpeg.wasm did
@@ -200,7 +201,7 @@ window.__lvl = ()=> ({ctx: levelCtx, routed: levelGains.has(audioEl), libRouted:
 window.__share.note = (m)=> sharedMissingNote(m); // miss.js
 window.__dbg3.trashKeys = ()=> undoTrashKeys(); // reconcile.js
 window.__dbg3.downloadPass = ()=> sharedDownloadPending(sharedConfig()); // reconcile.js
-window.__disk = {kind: ()=> STORAGE_KIND, idbPut, idbGet, DiskBlob, JoinedBlob, audioObjectUrl, writeFileTo, storageOpen, readLibraryList, writeLibraryList, libraryDbName, renameLibrary, id: ()=> LIBRARY_ID, openImportChoice, desktopImportFolder, placeFolders, placeIntoLibrary, placeLookForNew, placePathFrom, libStore: ()=> libStore, rewriteFileTagsIfPossible, tracksWithMissingAudio, showAudioMissing, confirmDeleteTracksFromLibrary, syncPlaylistFiles, placeOffline, switchLibrary, togglePlay, shell: ()=> desktopShell, idbDeleteMany, stateKeys: prefix=> libStore.keys("state", prefix), analyzeAudio}; // diskblob.js, desktoplibs.js, inplace.js, switchplaying.js
+window.__disk = {kind: ()=> STORAGE_KIND, idbPut, idbGet, DiskBlob, JoinedBlob, audioObjectUrl, writeFileTo, storageOpen, readLibraryList, writeLibraryList, libraryDbName, renameLibrary, id: ()=> LIBRARY_ID, openImportChoice, desktopImportFolder, placeFolders, placeIntoLibrary, placeLookForNew, placePathFrom, libStore: ()=> libStore, rewriteFileTagsIfPossible, tracksWithMissingAudio, showAudioMissing, confirmDeleteTracksFromLibrary, syncPlaylistFiles, placeOffline, switchLibrary, togglePlay, shell: ()=> desktopShell, idbDeleteMany, stateKeys: prefix=> libStore.keys("state", prefix), analyzeAudio, desktopCanChooseFiles}; // diskblob.js, desktoplibs.js, inplace.js, switchplaying.js, choosefiles.js
 window.__sil = {mp3: buildSilentMp3Bytes, entries: buildPlaceholderEntries, recognize: recognizePlaceholder, tags: parseAudioTags}; // silencemp3.js
 window.__big = {realBlob, sharedFetch, blobWithCurrentTags, convertTracks, trackIsBigFile, scheduleConvertResume: convertResumeAtStart, bigBytes: ()=> BIG_FILE_BYTES, bigConvertSeconds: ()=> BIG_CONVERT_SECONDS, byLength: ()=> convertByLength(), fromDisk: ()=> bigFilesConvertFromDisk(), queue: ()=> convertQueue.slice()}; // bigfile.js
 window.__rejoin = {idbDelete, storedAudioIds, absent: ()=> [...sharedAudioAbsent], revs: ()=> root.library.map(t=> [t.id.slice(0,6), t.audioRev, t.fileSize])}; // rejoin.js
@@ -362,3 +363,7 @@ window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
 if(!window.__p37WantAutoHideDefault) window.__p37NoAutoHideDefault = true;
 window.__renderVersion = ()=> renderVersionButton();
 window.__libSel = ()=> [...libSelectedTracks].sort((a, b)=> a.localeCompare(b, undefined, {numeric: true})); // tabletouch.js (2.9.074)
+// a string's own words for where 37 Player runs (devicewords.js)
+window.__dbgT = {t, key: tDeviceKey, strings: ()=> STRINGS, device: ()=> T_DEVICE};
+// a change no sync round has taken yet (leavesend.js)
+window.__dbgLeave = {waiting: ()=> sharedChangeWaiting};

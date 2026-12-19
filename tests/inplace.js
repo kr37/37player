@@ -239,13 +239,15 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   await putFile(p, 'Users/Me/Music/Chants/Prayers/Migtsema.mp3', TONE, 4096);
   await importFolder(p, 'Users/Me/Music/Chants', 'Move into the library');
   await waitFor(p, ()=> window.__dbg.getRoot().library.length === 3, null, 30000);
-  const emptyQ = await waitModal(p, /The folder is empty now/, 30000);
-  ok(/The folder is empty now/.test(emptyQ) && /Users\/Me\/Music\/Chants/.test(emptyQ), 'moved, the folder left empty: 37 Player offers to remove it');
-  await clickText(p, '.modal button', '^Remove it$'); await sleep(1200);
-  ok(await p.evaluate(async()=>{ try{ let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('fake-shell'); for(const x of ['Users', 'Me', 'Music', 'Chants']) d = await d.getDirectoryHandle(x); return false; }catch(e){ return true; } }), 'and Remove it removes it');
+  // (2.10.000: decided up front; the folder, left empty, goes to the Trash with
+  // its original, and a summary says so: movetrash.js has the rest.)
+  const emptyQ = await waitModal(p, /library's own now/, 30000);
+  ok(/One recording from Users\/Me\/Music\/Chants is the library's own now/.test(emptyQ) && /Files gone to the Trash: 1\. Folders: 1\./.test(emptyQ), 'moved, no question after: a summary, the original and the emptied folder gone to the Trash (' + emptyQ.replace(/\s+/g, ' ').slice(0, 200) + ')');
+  await clickText(p, '.modal button', '^OK$'); await sleep(600);
+  ok(await p.evaluate(async()=>{ try{ let d = await (await navigator.storage.getDirectory()).getDirectoryHandle('fake-shell'); for(const x of ['Users', 'Me', 'Music', 'Chants']) d = await d.getDirectoryHandle(x); return false; }catch(e){ return true; } }) && await p.evaluate(()=> (window.__fakeTrashed || []).includes('Users/Me/Music/Chants')), 'and the folder is in the Trash');
   await waitFor(p, async()=> (await window.__disk.libStore().placeRefs()).size === 0, null, 30000); await sleep(1500); await closeModals(p);
   const mv = await p.evaluate(async()=>{ const D = window.__disk, tr = window.__dbg.getRoot().library.find(t=> /Migtsema/.test(t.filename)); const rec = tr && await D.idbGet('audio', tr.id); return {have: !!(rec && rec.blob && rec.blob.size), inPlace: !!(rec && rec.blob && rec.blob.inPlace)}; });
-  ok(mv.have && !mv.inPlace && await fileSize(p, 'Users/Me/Music/Chants/Prayers/Migtsema.mp3') === -1 && (await shellFiles(p)).some(f=> /\/music\/.*Migtsema\.mp3$/.test(f)), 'Move into the library: the recording is the library\'s own, the original deleted (' + JSON.stringify(mv) + ')');
+  ok(mv.have && !mv.inPlace && await fileSize(p, 'Users/Me/Music/Chants/Prayers/Migtsema.mp3') === -1 && (await shellFiles(p)).some(f=> /\/music\/.*Migtsema\.mp3$/.test(f)), 'Move into the library: the recording is the library\'s own, the original gone (' + JSON.stringify(mv) + ')');
 
   // ---- Another drive suggests Copy; a library's own folder is refused.
   await putFile(p, 'Volumes/USB/Talks/x.mp3', STARTER, 512);

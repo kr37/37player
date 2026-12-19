@@ -49,7 +49,11 @@ A change here can reach these; read the other file's part first.
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
   (`askSharedDeviceCopy`); a full device. Copy to another library can give
   a joined library recordings and artwork it's waiting for, and
-  `applyIncomingCopies` takes them off `sharedPending` (2.9.001).
+  `applyIncomingCopies` takes them off `sharedPending` (2.9.001); it
+  copies no track whose recording isn't here (`copyMissingHere`, 2.9.081),
+  which would arrive with this device named as its sender. A folder used
+  in place that can't be reached has its tracks fetched from the shared
+  library, once asked (`placeFetchFromShared`, 2.9.080).
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
   (`trackMatchesPolicy`, `shareCheckConvert`); what a file is travels with
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
@@ -134,6 +138,10 @@ A change here can reach these; read the other file's part first.
   (`SHARED_AFTER_CHANGE_MS`), every 3 minutes (`SHARED_SYNC_EVERY_MS`),
   1.5 s after the window comes back on screen or back online, and at Sync
   now (`runSharedSync` with `force`, which also clears the waits below).
+  In the Android app, leaving the screen with a change no round has
+  taken yet (`sharedChangeWaiting`; a round's own saves don't count)
+  starts the round at once, under the busy notification
+  (`sharedSendOnLeaving`; desktop-app.md, Busy off screen). [2.11.010]
   One window at a time: the lock `37player-sharedsync`, and a window that
   can't have it skips the round.
 - **Not run:** in a window that has heard of a newer 37 Player in another
@@ -948,13 +956,14 @@ served and a new library, `new-library.sh`).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
   rejoin, copied, carry.
 - Partial and review: part, choose, rev, rvopen.
-- Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
+- Tracks not arrived: miss, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent; engine/filled-test (a track deleted
   elsewhere isn't kept for its filled-in details).
 - Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
-- The guards: latestgone, wentback, brake, undosync, notmod, twowin.
+- The guards: latestgone, wentback, brake, undosync, twowin; earlyend
+  (a round with nothing new: one request, "not modified").
 - A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.

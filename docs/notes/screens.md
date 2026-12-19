@@ -274,8 +274,9 @@ A change here can reach these; read the other file's part first.
   drives the line's own drag (the handle's `_drag`); one that doesn't is a
   click. The tab's strip lets presses through to the line. **On a phone**
   (the ☰ drawer layout, max-width 760px or max-height 520px,
-  `isDrawerLayout`) the tab floats over the list's left edge, halfway down,
-  and rides on the drawer's edge: a tap opens or closes the drawer, a drag
+  `isDrawerLayout`) the tab floats at the screen's left edge, halfway down,
+  Playing starting where it ends (`main.player`'s 28 px, so it covers no
+  row's play button; 2.11.008), and rides on the drawer's edge: a tap opens or closes the drawer, a drag
   pulls it out with the finger (a third or more: open), and pushing the
   open drawer left, or tapping the dimmed layer behind it (`#railScrim`),
   closes it (`setRailDrawerOpen`, `railDrawerFollow`; slides by a
@@ -647,6 +648,11 @@ A change here can reach these; read the other file's part first.
   table of strings (`STRINGS`); on 2.8.011 each has all 2,205 of
   English's keys. `t(key, vars)` looks a key up in the language chosen,
   then English, then gives the key itself, and fills `{placeholders}`.
+  Where it runs can have its own words (`tDeviceKey`, `T_DEVICE`):
+  `<key>Android` on any Android (its Settings → Storage, not an iPad's),
+  `<key>Mobile` in the phone or tablet app ("this device", "the 37 Player
+  app", a copy away from it by a shared library), used wherever English
+  has one. [2.11.008]
   Markup carries `data-i18n`, `data-i18n-title` and
   `data-i18n-placeholder`, filled by `applyStaticTranslations`.
 - **The language** is the device's (`DEVICE_SETTING_KEYS`), from the

@@ -1,0 +1,264 @@
+# Every test in tests/: the topic it guards (docs/notes/<topic>.md) and its marks.
+# run-all.sh reads this file: with no names it runs every line without "apart",
+# in this order (the full run); --topic <topic>[,<topic>…] runs those topics'
+# lines; --quick the lines marked quick. run-engines.sh skips the lines marked
+# chrome. A test file missing here is named when run-all.sh starts.
+#   quick   in the quick set, run on every pull request (about 15 minutes)
+#   chrome  Chrome only, with why after the # (docs/notes/testing.md, "In
+#           WebKit and Firefox too"): run-engines.sh skips it
+#   nofirefox  the same, in Firefox only
+#   apart   not run by run-all.sh: not a test of the app in a browser
+#           (tests/README.md says how each runs)
+# test            topic              marks
+e2e             sync               quick
+convresume      import-and-files
+checkwave       import-and-files
+m4apieces       import-and-files
+morepieces      import-and-files
+convpieces      import-and-files
+fold            sync               quick
+rev             sync
+part            sync               quick
+dup             sync
+ipad            platforms          chrome        # touch gestures
+miss            sync
+play            playback
+bridge3         playback           quick
+silclock        playback           quick
+stoplock        playback           quick
+ph              playback
+pausesync       playback
+noloop          playback
+awk2            playback
+pk2             sync
+crash           platforms
+retry2          import-and-files
+wav             import-and-files
+long            import-and-files
+stop            screens
+af              screens
+big413          sync
+twowin          sync
+conv            import-and-files   quick
+conv2           import-and-files
+conv3           import-and-files
+conv4           import-and-files
+conv5           import-and-files
+conv6           import-and-files
+convbroken      import-and-files
+convbytes       import-and-files
+zipwebkit       platforms          quick
+libs            libraries          quick
+welcome         backups            quick
+setup           backups
+share           backups
+choose          sync
+drive           google-drive       quick
+moved           backups
+emptyshared     sync
+webkitstore     platforms
+damaged         import-and-files
+starter         backups
+openwith        import-and-files
+openshell       desktop-app
+exportfile      import-and-files
+allsettings     screens            quick
+table           screens            quick
+folderpl        import-and-files   quick
+samename        import-and-files
+dropfolder      import-and-files   quick
+plmiss          import-and-files
+stopimport      import-and-files
+quota           libraries
+full            libraries
+notloaded       libraries
+interrupted     backups
+dlcrash         sync
+pieces          sync
+piecesup        sync
+reconcile       sync
+diskblob        desktop-app        quick
+bigfile         desktop-app
+rejoin          sync
+copied          sync
+leave           sync
+dialogq         screens
+desktoplibs     desktop-app
+inplace         libraries          quick
+switchplaying   libraries
+silencemp3      import-and-files
+libdel          libraries
+bkkeep          backups            quick
+filestore       libraries          quick
+readnames       libraries          quick
+extfix          import-and-files
+typedpath       desktop-app
+carry           backups
+missreplace     import-and-files   nofirefox     # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (real Firefox imports fine, kr37 18 Dec)
+convask         import-and-files
+convkeep        import-and-files   quick
+folderlib       libraries
+desktop         desktop-app        quick
+place           screens            quick
+phonecols       screens            chrome        # touch gestures
+manualbk        backups
+logs            testing
+bkcheck         backups            nofirefox     # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (real Firefox imports fine, kr37 18 Dec)
+split           import-and-files
+splitter        import-and-files
+dbl             sync
+hist            history-and-undo
+rollback        history-and-undo
+undohist        history-and-undo
+undofiles       history-and-undo
+changes         history-and-undo
+bringback       history-and-undo
+undo            history-and-undo   quick
+delplaying      playback
+deltidy         history-and-undo
+switchsend      sync
+swfallback      backups            quick
+p37             backups            quick
+restore         backups
+copylib         libraries
+playloud        playback           quick
+levelwatch      playback
+hookin          playback
+edtree          screens
+splreplay       import-and-files
+mp3crc          import-and-files
+feedback        testing            quick
+sharedlogs      testing
+id3read         import-and-files   quick
+savefast        libraries
+analyzebar      import-and-files
+pldetails       screens
+volume          playback
+lazyconv        import-and-files
+shellupd        desktop-app
+denied          libraries
+stuckpause      playback
+wakeplay        playback
+wrapalbum       screens
+shellzoom       desktop-app
+leaveunsent     sync
+fileshttp       desktop-app
+firstplay       desktop-app
+clocklead       playback
+helpabout       screens
+tagdisk         desktop-app
+watchlog        testing
+piecesdisk      desktop-app
+desktopmem      desktop-app
+nextready       playback           quick
+samefile        import-and-files   quick
+names           testing            quick
+sizecheck       libraries
+editdel         screens
+missdel         sync
+slowroute       desktop-app
+closeseen       desktop-app
+saveslow        testing
+convstall       import-and-files
+startwatch      testing
+silenceshell    desktop-app
+appendtwice     desktop-app
+netlimits       sync
+pageprogress    desktop-app
+shellupdprog    desktop-app
+soundinterrupt  playback
+playablehere    platforms          chrome        # needs a kind the browser can't play: Chrome can't play AIFF, WebKit can
+playaddr        desktop-app
+endwatch        testing
+libpreviewcalm  screens
+browsefill      screens
+thumbs          screens
+redrawgate      screens
+keepplace       screens
+importlog       testing            nofirefox     # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (real Firefox imports fine, kr37 18 Dec)
+mp3turnup       playback
+mp3turnshell    desktop-app
+latestgone      sync
+relink          libraries
+receivepace     sync
+presslog        testing
+hiddenwave      screens
+previewwait     screens
+fpkept          backups
+rvopen          sync
+undosync        history-and-undo
+brake           sync               quick
+wentback        sync
+sendyield       sync
+libmerge        screens
+lockguard       playback
+pageerrorlog    testing            quick
+restoreview     playback
+startwaits      screens
+pickerhold      import-and-files   nofirefox     # Playwright's file chooser in Firefox: a file chosen arrives as nothing chosen (real Firefox imports fine, kr37 18 Dec)
+readagain       playback
+opbar           screens
+presscoming     playback
+chooseorder     sync
+artnothere      sync
+chkart          import-and-files
+stuckstart      libraries
+printapp        screens
+retagplaying    import-and-files
+earlyend        sync               quick
+watchdog        backups
+absentrace      sync
+stopbk          backups            chrome        # the backup folder (showDirectoryPicker: Chrome and Edge)
+bkmanual        backups            chrome        # the backup folder (showDirectoryPicker: Chrome and Edge)
+bklog           backups            chrome        # the backup folder (showDirectoryPicker: Chrome and Edge)
+waveforms       libraries
+swipeback       platforms
+retagsame       import-and-files
+failline        sync
+outlimits       sync
+sleptwatch      testing
+playread        playback
+rounddead       sync
+printopts       screens            chrome        # PDFs from Chrome's own printing (page.pdf)
+scanevents      import-and-files
+nativerate      import-and-files
+chkincomplete   import-and-files
+idleimport      import-and-files
+startjobs       screens
+bigsize         import-and-files
+webkitbig       platforms          chrome        # memory measured with Chrome's DevTools
+housekeeping    screens
+bglog           testing
+twolog          testing
+board           screens
+railhide        screens
+phonetab        screens
+mainmenu        screens            quick
+rowmenu         screens            chrome        # a mouse's hover from Blink's settings flag
+cleanrow        import-and-files
+tabletouch      screens            chrome        # touch gestures
+fmtpage         screens
+chksteps        import-and-files
+moveempty       libraries
+movetrash       libraries
+putbackgone     playback
+choosefiles     import-and-files
+placefetch      libraries
+copymissing     libraries
+moreformats     import-and-files
+byteshttp       desktop-app
+saveout         desktop-app
+busy            desktop-app
+devicewords     screens
+leavesend       sync
+dlgfast         screens
+emptyplay       screens
+fullowned       libraries
+libtrash        libraries
+artshrink       import-and-files
+iosnative       playback
+placeconv       libraries
+notes           testing            apart
+mp3gain         playback           apart
+opusgain        playback           apart
+convert-page    import-and-files   apart

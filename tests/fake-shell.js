@@ -45,6 +45,7 @@
   const folderName = (n)=> (n || '').replace(/[\/\\:*?"<>|]/g, '-').trim() || 'My library';
   window.__fakeShellCalls = []; window.__fakeShellPaths = [];
   const invoke = async (cmd, args, opts)=>{
+    if((cmd === 'fs_write' && !(opts && opts.__fakeFromServer)) || (cmd === 'fs_read' && !(args && args.__fakeFromServer))) window.__fakeDirectBytes = (window.__fakeDirectBytes || 0) + 1;
     window.__fakeShellCalls.push(cmd);
     // startwatch.js: a command that doesn't answer until window.__fakeHang no longer names it.
     while(window.__fakeHang && window.__fakeHang.includes(cmd)) await new Promise(r=> setTimeout(r, 100));
@@ -56,8 +57,29 @@
       if(!['fs_stat', 'fs_read', 'fs_copy', 'fs_append_range'].includes(cmd) || rel !== only) throw new Error('only the opened file can be read through ' + args.root);
     }
     for(const k of ['toRoot', 'to_root']) if(args[k] != null && opened[args[k]] != null) throw new Error('no folder called ' + args[k] + ' on the list');
+    // Android's Save to… (saveout.js; shell's p37_save_out): the file the
+    // page put in the outbox is taken as __fakeSaveOut says ('save', 'cancel'
+    // or 'fail') and kept in __fakeSavedOut ({name, mime, size, bytes}).
+    if(cmd === 'p37_save_out'){
+      if(!window.__fakeSaveOut) throw new Error('unknown command');
+      const box = window.__fakeOutbox || {}, u8 = box[args.path];
+      if(!u8) throw new Error('no file called ' + args.path + ' in the outbox');
+      delete box[args.path];
+      if(window.__fakeSaveOut === 'cancel') return {saved: false};
+      if(window.__fakeSaveOut === 'fail') throw new Error('the place picked can\'t be written to');
+      (window.__fakeSavedOut = window.__fakeSavedOut || []).push({name: args.name, mime: args.mime, size: u8.length, bytes: u8});
+      return {saved: true, name: args.name};
+    }
+    // The Android app's busy notification (busy.js; shell's p37_busy): each
+    // thing said kept in __fakeBusySaid (a text, or null for nothing under way).
+    if(cmd === 'p37_busy'){
+      if(!window.__fakeBusy) throw new Error('unknown command');
+      (window.__fakeBusySaid = window.__fakeBusySaid || []).push(args.text);
+      return null;
+    }
+    if(cmd === 'fs_remove' && args.root === 'outbox' && window.__fakeSaveOut){ delete (window.__fakeOutbox || {})[args.path]; return null; }
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null};
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
       case 'p37_zoom': if(!window.__fakeShellZoom) throw new Error('unknown command'); (window.__fakeZooms = window.__fakeZooms || []).push(args.scale); return null;
@@ -100,6 +122,18 @@
         const pick = window.__fakeShellPick; window.__fakeShellPicked = (window.__fakeShellPicked || 0) + 1;
         if(pick == null) return null;
         const r = await readRoots(); r[args.id] = pick; await writeRoots(r); await pathDir(pick, true); return pick;
+      }
+      // Shell 2.11.0: Choose files… (files.rs fs_files_choose): window.__fakeShellPickFiles, paths on the stand-in disk; their nearest common folder goes on the list as args.id, each file by its path inside it.
+      case 'fs_files_choose': {
+        if(window.__fakeShellFilesChoose === false) throw new Error('unknown command');
+        window.__fakeFilesChooseArgs = args;
+        const pick = window.__fakeShellPickFiles; if(!pick || !pick.length) return null;
+        let base = null;
+        for(const f of pick){ const dir = parts(f).slice(0, -1); if(!base){ base = dir; continue; } let i = 0; while(i < base.length && i < dir.length && base[i] === dir[i]) i++; base = base.slice(0, i); }
+        const r = await readRoots(); r[args.id] = base.join('/'); await writeRoots(r);
+        const files = [];
+        for(const f of pick){ const at = parts(f).slice(base.length).join('/'); const st = await statOf(args.id, at); if(st && st.kind === 'file') files.push({at, size: st.size, modified: st.modified}); }
+        return {path: base.join('/'), files};
       }
       // A folder used in place: where, there now, on another drive (Volumes/…).
       case 'fs_root_info': { const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list'); return {path: r[args.id], present: !!(await pathDir(r[args.id])), other_drive: /^Volumes\//.test(r[args.id])}; }
@@ -146,6 +180,26 @@
         await walk(d);
         if(!args.dry){ const segs = parts(r[args.id]), nm = segs.pop(); await (await pathDir(segs.join('/'))).removeEntry(nm, {recursive: true}); (window.__fakeTrash = window.__fakeTrash || []).push(r[args.id]); delete r[args.id]; await writeRoots(r); }
         return {present: true, bytes, files};
+      }
+      // A file or emptied folder of a folder used in place to the Trash (shell
+      // 2.10.0). Gone from the stand-in disk and noted in __fakeTrashed (its full
+      // path); __fakeNoTrash (a list of full paths' starts): "no Trash there".
+      case 'fs_trash': {
+        if(!String(args.root).startsWith('in-')) throw new Error('only in a folder used in place');
+        const r = await readRoots(); if(!(args.root in r)) throw new Error('no folder called ' + args.root + ' on the list');
+        const full = args.path ? r[args.root] + '/' + args.path : r[args.root];
+        if((window.__fakeNoTrash || []).some(x=> full.startsWith(x))) throw new Error('no Trash on this drive');
+        const segs = parts(full), nm = segs.pop(), parent = await pathDir(segs.join('/'));
+        if(!parent) return false;
+        let h = null; try{ h = await parent.getDirectoryHandle(nm); }catch(e){ try{ h = await parent.getFileHandle(nm); }catch(e2){ return false; } }
+        if(h.kind === 'directory'){
+          const empty = async d=>{ for await (const [n2, x] of d.entries()){ if(x.kind === 'directory'){ if(!(await empty(x))) return false; } else if(!/^(\.ds_store|thumbs\.db|desktop\.ini|\._.*)$/i.test(n2)) return false; } return true; };
+          if(!(await empty(h))) throw new Error('something is still in it');
+        }
+        await parent.removeEntry(nm, {recursive: true});
+        (window.__fakeTrashed = window.__fakeTrashed || []).push(full);
+        if(!args.path){ delete r[args.root]; await writeRoots(r); }
+        return true;
       }
       case 'fs_remove_if_empty': {
         const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list');
@@ -231,6 +285,42 @@
     throw new Error('no such command in the stand-in shell: ' + cmd);
   };
   window.__TAURI_INTERNALS__ = {invoke};
+  // Android's file server for the page's bytes (byteshttp.js; shell's
+  // fileserver.rs on Android): with __fakeBytesHttp set, a PUT or GET to
+  // bytes_http is done by fs_write or fs_read here, as the shell does them,
+  // and counted (__fakeBytesPuts, __fakeBytesGets).
+  if(window.__fakeBytesHttp){
+    const base = 'http://127.0.0.1:1/f4ke/', realFetch = window.fetch.bind(window);
+    window.fetch = async (url, init)=>{
+      if(typeof url !== 'string' || !url.startsWith(base)) return realFetch(url, init);
+      const rest = url.slice(base.length), cut = rest.indexOf('/');
+      const root = decodeURIComponent(rest.slice(0, cut)), path = decodeURIComponent(rest.slice(cut + 1));
+      const h = (init && init.headers) || {};
+      try{
+        if(init && init.method === 'PUT'){
+          window.__fakeBytesPuts = (window.__fakeBytesPuts || 0) + 1;
+          let body = init.body; if(body instanceof Blob) body = await body.arrayBuffer();
+          const u8 = body instanceof Uint8Array ? body : new Uint8Array(body);
+          if(root === 'outbox' && window.__fakeSaveOut){ // the shell's outbox (Android's Save to…), kept here in memory
+            const box = window.__fakeOutbox = window.__fakeOutbox || {}, at = h['p37-append'] ? +h['p37-at'] : 0, old = h['p37-append'] ? (box[path] || new Uint8Array(0)) : new Uint8Array(0);
+            if(at !== old.length) return new Response('the file is ' + old.length + ' bytes, not ' + at, {status: 500});
+            const n = new Uint8Array(old.length + u8.length); n.set(old); n.set(u8, old.length); box[path] = n;
+            return new Response(null, {status: 204});
+          }
+          const headers = {'p37-root': encodeURIComponent(root), 'p37-path': encodeURIComponent(path)};
+          if(h['p37-append']) headers['p37-append'] = h['p37-append'];
+          if(h['p37-at'] != null) headers['p37-at'] = h['p37-at'];
+          await invoke('fs_write', u8, {headers, __fakeFromServer: true});
+          return new Response(null, {status: 204});
+        }
+        window.__fakeBytesGets = (window.__fakeBytesGets || 0) + 1;
+        const m = /^bytes=(\d+)-(\d*)$/.exec(h.Range || '');
+        const args = {root, path, __fakeFromServer: true}; if(m){ args.start = +m[1]; if(m[2] !== '') args.end = +m[2] + 1; }
+        const b = await invoke('fs_read', args);
+        return new Response(b, {status: m ? 206 : 200});
+      }catch(err){ return new Response(String(err && err.message || err), {status: init && init.method === 'PUT' ? 500 : 404}); }
+    };
+  }
   const listeners = {};
   window.__fakeEmit = (name, payload)=>{ for(const fn of listeners[name] || []) fn({payload}); };
   window.__TAURI__ = {core: {invoke, convertFileSrc: (path, scheme)=> scheme + '://localhost/' + path}, event: {listen: async (name, fn)=>{ (listeners[name] = listeners[name] || []).push(fn); return ()=>{}; }}};

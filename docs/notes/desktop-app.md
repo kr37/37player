@@ -1,6 +1,7 @@
 # The desktop app
 
-The desktop app for Mac, Windows and Linux: the shell around the page, how
+The desktop app for Mac, Windows and Linux, and the iPad and Android apps
+built from the same shell: the shell around the page, how
 the two talk, how recordings are served, the page's updates and the app's
 own, builds and channels, signing, the wry patch, the watch, closing, and
 what differs on each system. As of 2.8.011 (30 Nov 2026; shell 2.8.0). The
@@ -115,7 +116,10 @@ A change here can reach these; read the other file's part first.
   since: `pages`, `device`, `updates`, `zoom`, `trash`, `watch`,
   `append_range`, `typed_path`, `opened`, `slow_route`, `close_seen`,
   `silence`, `append_at`, `page_progress`, `update_progress`, `mp3_gain`,
-  `system` (the Mac's version) and `files_http` (Linux's server). The page
+  `system` (the Mac's version), `files_http` (Linux's server) and
+  `bytes_http` (the Android app's server, for file bytes), `save_out`
+  (the Android app's Save to… screen) and `busy` (the Android app's
+  notification while busy). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -173,7 +177,11 @@ A change here can reach these; read the other file's part first.
   board calls the offer once `safeToClose` is true
   (`desktopIpcOfferSoon`, then `desktopIpcOfferRestart` in its turn among
   the dialogs; Not now asks again after 10 minutes; a 5 s clock before
-  2.9.055). Never seen in a log; insurance. [2.6-2.7 · 2.7.000]
+  2.9.055). Never seen in a log on a computer; insurance. On Android it's
+  the only route (Tauri never uses its own there: Android's web view can't
+  hand a request's body to the app), so the page only logs it, once, and
+  offers no restart (`desktopIpcOnlyRoute`, by the user agent).
+  [2.6-2.7 · 2.7.000 · 2.11.003]
 
 ### Files: roots, commands and addresses
 
@@ -221,6 +229,44 @@ A change here can reach these; read the other file's part first.
   `files_http`; the page uses it for every recording in a library folder
   (`desktopHttpUrlFor`, `isDesktopHttpUrl`) and doesn't keep such an
   address between plays (it names the file's place). [2.5 · 2.5.000]
+- **Android's file bytes** (2.11.004, the `android` branch's shell): Tauri
+  never uses its own route on Android, so `fs_write`'s and `fs_read`'s bytes
+  went as JSON lists of numbers, about 1.5 MB a second (571 MB in 388 s on
+  kr37's Pixel 6a, the library's files held meanwhile). There the same
+  server takes writes too, and the shell says where in `bytes_http` (not
+  `files_http`: the app's own player plays there). `desktopInvoke` sends
+  fs_write's pieces as PUTs, with the same headers, as a Blob
+  (`desktopPutBytes`), and fs_read as a GET with a Range
+  (`desktopGetBytes`); a read the server refuses is asked of fs_read, so
+  its error is the shell's. Measured on the Pixel: writes about 20 MB a
+  second, reads about 300. [2.11.004]
+- **Saving a file the page made, on Android** (2.11.005, the `android`
+  branch's shell): its web view takes no downloads, so an export, a backup,
+  a log's Save as a file or a cover picture was made and dropped (kr37's
+  Pixel 6a). Every such file goes through `downloadBlob`; where the shell
+  says `save_out`, `saveOutOnAndroid` writes it into the shell's "outbox"
+  (a folder of its own, emptied at each start) by the file server, in
+  pieces (`SAVE_OUT_PIECE`), and `p37_save_out` opens Android's Save to…
+  screen, which puts it where the person picks and removes it from the
+  outbox. "Saved: <name>" is said; backing out says nothing, and a backup
+  backed out of doesn't count as made. [2.11.005]
+- **Busy off screen, on Android** (2.11.006, the `android` branch's shell):
+  hidden, a page is frozen by the web view a minute after the app leaves
+  the screen, so an import waited while kr37 looked at folders in the
+  Files app. Where the shell says `busy`, `desktopSayBusy` tells it what
+  the operation bar says (at most every 2 s, `BUSY_SAY_MS`), or that
+  nothing is under way, by `p37_busy`. While busy, the app shows a quiet
+  notification ("37 Player · Imported 3 of 40…", which opens the app) and
+  keeps the page shown to its web view when it leaves the screen, so it
+  isn't frozen; when the work ends off screen, the page is hidden again.
+  [2.11.006] Android won't start the notification for an app already off
+  screen ("Background started FGS: Disallowed" five seconds after leaving,
+  kr37's Pixel 6a), and then freezes the whole app about 70 s after it
+  left, keeping the page shown or not; at the moment of leaving it still
+  allows it. So a shared library's change not yet sent goes at once on
+  leaving (`sharedSendOnLeaving`, sync.md), and off screen "nothing under
+  way" waits 3 s (`BUSY_END_HIDDEN_MS`), lest one job ending as the next
+  begins stop the notification for good. [2.11.010]
 - **Big files** are `DiskBlob`s over 32 MB (`DISK_BLOB_MIN`), read from the
   shell in pieces of at most 8 MB only when read; writes over 8 MB go in
   8 MB pieces into `.p37part`, renamed on at the end once its size is
@@ -279,7 +325,9 @@ A change here can reach these; read the other file's part first.
   so, `desktopSwitchFailed`, and stops offering it). [1.x · 6 Nov, "The
   desktop app's page updates itself"]
 - **A page that doesn't start** is put aside and the one before it opens
-  (`swReverted` says so): a new page says it started (`p37_page_ok`, from
+  (`swReverted` says so, and the background log; the shell says it once,
+  so every ask of `p37_page_info` goes through `notePageInfo`, 2.11.003):
+  a new page says it started (`p37_page_ok`, from
   `signalAppUp`, once its library has loaded) and that its start is getting
   on (`p37_page_progress` at each step, `desktopStartProgress`; and while
   a question is open for the person, from the start watch's tick, since
@@ -355,6 +403,16 @@ A change here can reach these; read the other file's part first.
   `tauri-spike` until 13 Nov 2026. A push there changing anything under
   `desktop/` makes a build, so plans live in `docs/`.
   [2.0-2.4 · 13 Nov, "The branch `desktop`"]
+- **The iPad and Android apps are built at a desk,** not on GitHub:
+  desktop/ios-run.sh (an iPad or iPhone by cable; Xcode and the team's ID)
+  and desktop/android-run.sh (an Android phone by USB, USB debugging on;
+  Android Studio's JDK, the SDK and an NDK), each a debug build put straight
+  on the device and started. Both carry dev's newest page and follow dev's
+  pages, as a d build does; `P37_PAGE_BRANCH=` (set, empty) builds with the
+  checkout's own page, for one not yet pushed. testing.md, "On a real phone
+  or tablet", says how to watch and drive what's on the device. Neither has
+  a release build or a store's signing yet. [shell · 2.10.3; 18 Dec 2026,
+  "desktop/android-run.sh"]
 
 ### Signing
 
@@ -384,7 +442,9 @@ A change here can reach these; read the other file's part first.
   on something earlier shells don't have, the page's and the shell's go up
   together (x.y.000 and x.y.0): 2.3 (the app's update, the chosen copy),
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
-  calls), 2.8 (MP3s turned as served), 2.9 (printing the window). A shell
+  calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
+  (Move's files to the Trash, `fs_trash`), 2.11 (Choose audio files… by
+  path, `fs_files_choose`). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -474,7 +534,11 @@ A change here can reach these; read the other file's part first.
 
 - **Size** is the webview's zoom (`p37_zoom`, between 1 and 2;
   `desktopShellZooms`), so everything grows together and stays sharp.
-  [2.0-2.4 · 2.4.000]
+  [2.0-2.4 · 2.4.000] Not on Android, whose web view can't zoom (wry's
+  zoom there does nothing): the page sizes itself, as in a browser; a
+  shell saying `save_out` (only Android's) is never taken as zooming
+  (`desktopShellZoomsReally`), as shells to 2.11.1 said `zoom` there too.
+  [2.11.008]
 - **Google sign-in** in the person's browser, back to a one-time address on
   127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
   [1.x · 1.4.200; google-drive.md]
@@ -555,6 +619,64 @@ A change here can reach these; read the other file's part first.
   .rpm; doesn't update itself; not signed; Open with not registered. A file
   not yet in a library (an import's check, the Splitter's source) still
   plays as a blob there. [2.5 · 2.5.000, 2.5.005; 2.6-2.7 · 2.7.033]
+- **iOS (an iPad app, built from `desktop`; tried on kr37's iPad from 16
+  Dec 2026; for the App Store, kr37: "Apple's review is the direction"):**
+  the same shell. Switched off there under `cfg(target_os = "ios")`: the
+  Trash (`trash_files` false), Choose files by path (`files_choose`
+  false: the page's file input, copied in), the updater plugin, and the
+  watch. The app
+  can't update itself (Apple's rule: a new shell comes through the App
+  Store); its pages update as a d or m build's do (since shell 2.10.3; the
+  page's iOS parts since 2.10.003), and the start watch counts only time
+  the app is in front. The dialog plugin is on there for
+  its message boxes, so the page's `alert()` shows (shell 2.10.4; WebKit on
+  iOS dropped it silently). Libraries in the app's Documents, whose saved
+  paths follow the app's folder after a reinstall (`rehome`), shown in the
+  Files app as On My iPad › 37 Player; Show opens a library's folder there
+  (shell 2.10.4; kr37 kept it, 17 Dec 2026: "Respect and trust the user and
+  give them what's theirs"). Uninstalling the app deletes them (they're
+  the app's own folder, not a folder of On My iPad's own); a README at the
+  top (shell 2.10.5) and each library's (`FOLDER_README`, 2.10.006) say so,
+  with Export for a copy, and nothing about backups. No reminders to
+  export (kr37, 17 Dec 2026; backups.md). Its own player plays Playing's playlist
+  (`window.__p37NativeAudio`, set by its Swift plugin; playback.md). Back on
+  screen, the plugin has WebKit lay the page out and draw it afresh (iOS's
+  snapshots had left it squashed). Google's sign-in opens in Apple's
+  sign-in sheet (ASWebAuthenticationSession) and web pages in Safari,
+  through the same Swift plugin. Import → A folder uses the Files app's
+  folder picker (`chooseFolder`), and its recordings are copied in (no Use
+  in place: the app may read the folder only while it runs). How to build
+  and sign it, and what was learned: [shell · "A bare iOS test"];
+  desktop/ios-run.sh.
+- **Android (built from `desktop` since shell 2.11.1; tried on kr37's
+  Pixel 6a from 18 Dec 2026; not on Google Play yet: Agreed, not built):**
+  the same shell. Off as on iOS, because a phone isn't a computer
+  (`cfg(mobile)`): the updater, the Trash, choosing files by path, the
+  watch, offering to quit. Its pages update as a d build's do. Its own
+  player plays Playing's playlist (`window.__p37NativeAudio`, the Kotlin
+  plugin in native-audio/android; playback.md), so playing goes on locked
+  or under another app. Tauri's own route isn't used on Android, so files'
+  bytes go by the shell's file server (`bytes_http`; page 2.11.004). The
+  web view can't zoom (wry's `zoom` does nothing there), so the page does
+  Size (`zoom` false, shell 2.11.2; `desktopShellZoomsReally`). Libraries
+  live in the app's folder in Android › media, "37 Player Libraries"
+  (`android_home`), seen in the Files app; Show opens it there, one level
+  above a library (Files itself first, not another file manager).
+  Uninstalling deletes them unless "Keep app data" is ticked
+  (`hasFragileUserData`; kr37 tried it: the library, Playing and its place
+  were back after a reinstall). Import → A folder uses Android's folder
+  picker, asks once for access to files, and copies in. Export and every
+  other file the page makes go through Android's Save to… screen
+  (`save_out`: an outbox in the app's cache; page 2.11.005). Off screen
+  and not playing, Android freezes the whole app about 70 s after it
+  leaves; while the operation bar shows work, a quiet notification keeps
+  it going (`busy`, `BusyService`; Busy off screen, above), which Android
+  lets start only while 37 Player is on screen or just leaving. The page
+  has words of its own for a phone (`T_DEVICE`; screens.md, Translations).
+  37 Player's own icons (adaptive, with a monochrome layer, and the
+  notification's). How it came about and what was tried: [shell · "The
+  android branch" (three entries), Shell 2.11.1, 2.11.2]; built and put on
+  a phone by desktop/android-run.sh.
 
 ## Decisions, and why
 
@@ -712,6 +834,17 @@ A change here can reach these; read the other file's part first.
 - **Command-line options** (sketched 6 Nov 2026, nothing decided):
   `--bundled-page`, `--list-libraries`, `--library <name>`, or a small window
   with the list. [desktop/PAGE-UPDATES.md, "Command-line options"]
+- **Google Play for the Android app** (kr37, 18 Dec 2026: "It seems that
+  the Play Store would be best. How much does that cost?"). What it takes,
+  as found that day: a developer account (a one-time registration fee,
+  US$25 as last known, and a check of who you are); a release signing key
+  kept safe (android-run.sh's builds are debug builds) and an Android App
+  Bundle; and, for a personal account made after 13 Nov 2023, a closed
+  test with at least 12 testers opted in for the 14 days before asking to
+  publish (Google's Play Console Help, "App testing requirements for new
+  personal developer accounts"). An organization's account is said to
+  skip the closed test but needs a D-U-N-S number, which can take up to
+  30 days. Play also asks for a privacy policy and its data-safety form.
 - Ideas not decided (whether the app encourages a backup or a shared
   library) and things to try on a device (the .rpm on Fedora, an m build
   for the home page) are in TODO.md.
@@ -744,4 +877,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of -->
+<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->

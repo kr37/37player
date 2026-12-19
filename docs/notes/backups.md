@@ -303,13 +303,16 @@ that fits:
 - **From a folder** (`restoreFromBackupHandle`): meta.json and the files
   beside it, either layout.
 - **Against the library here** (`checkRestoreAgainstLibrary`): the same
-  content says it's up to date (and a folder can still be taken over); a
-  backup older than the library asks **Revert to the backup?**; an empty
-  library, the starter prayer, or a backup of part, restores straight
-  away.
-- **Restore exactly** (Replace: everything here goes first, nothing is
-  merged) or **Merge into the current library** (`offerNativeImportNow`);
-  merging asks about tracks whose details or recording differ: **Keep this
+  content says it's up to date (and a folder can still be taken over);
+  otherwise the choice below comes straight away.
+- **Restore exactly** (Replace: everything here goes first, Undo's steps
+  and kept files with it, nothing is merged) or **Merge into the current
+  library** (`offerNativeImportNow`). Only Restore exactly then asks, of
+  a backup older than the library, **Revert to this backup?**, or of one
+  that differs, Restore anyway (`restoreReplaceOk`); an empty library,
+  the starter prayer, or a backup of part, restores straight away. Asked
+  before the choice, declining it hid Merge (kr37, 18 Dec 2026). [2.11.007]
+  Merging asks about tracks whose details or recording differ: **Keep this
   library's** (suggested) or **Take the file's**. [1.x · 1.4.187]
 - **On a joined device** a whole restore offers **Get the current shared
   library** first, or leaves; joined to an empty shared library, it
@@ -520,7 +523,10 @@ never touches the rest of the site.
   7 Nov 2026: don't interrupt a first import with a shared library; and in
   v2, "no continuous backups": one stable, readable library, plus a .37p
   export). Whether to encourage a backup or a shared library there at all
-  is open (TODO.md, Ideas). The button never says "Backed up" for a
+  is open (TODO.md, Ideas). Not in the iOS app either, though deleting the
+  app deletes its libraries: iOS warns then, and the READMEs say so (kr37,
+  17 Dec 2026: reminders to export are "too much pestering, and we should
+  just go with the warnings that presently exist"; 2.10.006). The button never says "Backed up" for a
   desktop library (the Mac mini, 11 Nov: it said so while joined and not
   yet covered; 2.2.012). [2.0-2.4 · 2.0.002, 2.2.009; 1.x · 4 Nov, "v2.0:
   Tauri 2 for storage"]

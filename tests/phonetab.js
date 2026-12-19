@@ -26,6 +26,17 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.reload({waitUntil:'networkidle0'}); await sleep(1200);
   await p.evaluate(()=>{ document.querySelector('.modal [data-close]')?.click(); window.__dbg.setMode('playing'); });
   await sleep(500);
+  // (2.11.008) The tab covers nothing of Playing: everything in it, a row's
+  // play button included, starts where the tab ends (kr37's Pixel 6a: the
+  // tab covered the row's little play button).
+  const room = await p.evaluate(()=>{
+    const tab = document.getElementById('railTab').getBoundingClientRect();
+    const vis = el=>{ const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+    const els = [...document.querySelectorAll('#player *')].filter(vis);
+    const under = els.filter(el=>{ const r = el.getBoundingClientRect(); return r.left < tab.right - 0.5 && r.bottom > tab.top && r.top < tab.bottom; });
+    return {tabRight: Math.round(tab.right), n: els.length, under: under.slice(0, 3).map(el=> el.tagName + '.' + el.className + ' @' + Math.round(el.getBoundingClientRect().left))};
+  });
+  ok(room.n > 5 && room.under.length === 0, 'nothing on Playing lies under the tab (its right edge at ' + room.tabRight + ' px; under it: ' + (room.under.join(', ') || 'nothing') + ')');
   const look = ()=> p.evaluate(()=>{
     const vis = el=> !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
     const rail = document.getElementById('rail'), tab = document.getElementById('railTab'), tr = tab.getBoundingClientRect(), rr = rail.getBoundingClientRect();

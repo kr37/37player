@@ -79,7 +79,7 @@ async function launch(withShell, system, zoom){
   });
   ok(printed.host === 'block' && printed.othersShown.length === 0, 'when printing: the view shown, everything else hidden (' + printed.othersShown.join(', ') + ')');
   ok(printed.bg === 'rgb(255, 255, 255)' && printed.color === 'rgb(0, 0, 0)', 'when printing: black on white, whatever the theme (' + printed.bg + ', ' + printed.color + ')');
-  ok(printed.h1 === '26.6667px' && /system-ui/.test(printed.font) && printed.margin === '0px', "the sheet's own styles apply in the view (" + printed.h1 + ', ' + printed.font.slice(0, 20) + ')');
+  ok(Math.abs(parseFloat(printed.h1) - 26.6667) < 0.01 && /* WebKit writes 26.666666px */ /system-ui/.test(printed.font) && printed.margin === '0px', "the sheet's own styles apply in the view (" + printed.h1 + ', ' + printed.font.slice(0, 20) + ')');
   await p.emulateMediaType('screen');
   await p.evaluate(()=> window.__print.pl("plPrint")); await sleep(600);
   calls = await p.evaluate(()=> window.__printCalls);

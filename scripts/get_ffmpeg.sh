@@ -22,8 +22,11 @@ WASM_SHA256=153b85030fc924a0a767ca2a59cdccdaf8d29e0a2c1c72bbae837bb74d11ed06
 BASE="https://github.com/kr37/37player/releases/download/$TAG"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-curl -fsSL "$BASE/ffmpeg-core.js" -o "$tmp/ffmpeg-core.js"
-curl -fsSL "$BASE/ffmpeg-core.wasm" -o "$tmp/ffmpeg-core.wasm"
+# Tried again on a failed connection (a GitHub machine's download once waited
+# 5 minutes and gave up, 18 Dec 2026, and the converter's tests failed).
+get(){ curl -fsSL --retry 4 --retry-all-errors --connect-timeout 30 --max-time 300 "$1" -o "$2"; }
+get "$BASE/ffmpeg-core.js" "$tmp/ffmpeg-core.js"
+get "$BASE/ffmpeg-core.wasm" "$tmp/ffmpeg-core.wasm"
 printf '%s  %s\n' "$JS_SHA256" ffmpeg-core.js "$WASM_SHA256" ffmpeg-core.wasm > "$tmp/SHA256SUMS"
 (cd "$tmp" && sha256sum -c --quiet SHA256SUMS)
 mkdir -p ffmpeg

@@ -48,11 +48,13 @@ The desktop app keeps every library in a folder of its own on the computer, wher
 
 - **Use in place:** they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.
 - **Copy into the library:** the library keeps its own copies; the originals stay as they are.
-- **Move into the library:** as Copy, then each original is deleted once its copy is checked.
+- **Move into the library:** as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.
 
-Files dropped on 37 Player or picked one by one are always copied. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say "on a drive that isn't connected" and come back when it is.
+**Choosing files** (Import / Export → **Choose audio files…**) asks the same, without Use in place: **Copy into the library**, or **Move into the library**, which takes only the files you chose to the Trash once their copies are checked. Their folder, and anything else in it, stays as it is. To use recordings where they are, choose their folder instead. Videos among them are offered for their sound, as from a folder, and stay where they are.
 
-Settings → **Library** lists the folders used in place, with **Look for new files** (for recordings added to the folder since), **Copy into the library** and **Move into the library** (to make them the library's own after all), and **Find this folder…** if one has moved. The library's playlists in "playlists" point to recordings used in place where they are, so other players find them too.
+Files dropped on 37 Player are always copied, and so are files picked in a browser. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say "on a drive that isn't connected" and come back when it is.
+
+Settings → **Library** lists the folders used in place, with **Look for new files** (for recordings added to the folder since), **Copy into the library** and **Move into the library** (to make them the library's own after all), and **Find this folder…** if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has **Fetch from the shared library…**. Fetched, they become the library's own, and no longer need the folder. The library's playlists in "playlists" point to recordings used in place where they are, so other players find them too.
 
 ### Merging a backup or export into a library
 
@@ -67,6 +69,7 @@ On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording 
 To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → **Copy to another library** (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at **Choose a library…** every time, so nothing goes to the wrong one out of habit.
 
 - **Playlists go into folders of the same names** in the other library, made there if they're missing.
+- **Tracks whose audio isn't on this device yet** (still to come from a shared library, say) **aren't copied**, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.
 - **Tracks the other library already has are left as they are there.** Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.
 - **A different playlist with the same name** in that folder is kept, and the copy gets the source library's name added, such as "Acoustic (My library)".
 - **Nothing stays linked:** later changes on either side stay where they're made.

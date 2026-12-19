@@ -99,7 +99,11 @@ A change here can reach these; read the other file's part first.
   never answers (`__fakeHang`, startwatch), writes held (`__fakeWriteHold`,
   closeseen), what the watch reports (`__fakeWatch`, watchlog), a read-only
   folder (`__fakeReadOnly`, denied), a piece that lands twice
-  (`__fakeLandTwice`, appendtwice), the slower route (`__fakeSlowRoute`).
+  (`__fakeLandTwice`, appendtwice), the slower route (`__fakeSlowRoute`),
+  Android's file server for bytes (`__fakeBytesHttp`, byteshttp.js),
+  Android's Save to… (`__fakeSaveOut`: 'save', 'cancel' or 'fail'; what
+  arrived in `__fakeSavedOut`; saveout.js), the Android app's busy
+  notification (`__fakeBusy`; what was said in `__fakeBusySaid`; busy.js).
 - **Servers** (`serve.sh`, or `run-all.sh` itself): the page and the test
   audio on port 8861 (`python3 -m http.server` in tests/www); sync.php on
   8870 with its data in tests/syncdata (`SYNC37_DATA_DIR`). Each test gets
@@ -120,25 +124,42 @@ A change here can reach these; read the other file's part first.
 ### Running them
 
 - `CHROME=<Chrome or Chromium> LANG=C.UTF-8 ./run-all.sh name …` runs the
-  named tests; with no names, the whole list (the full run). It builds
+  named tests; `--topic sync` (or `sync,playback`) one topic's batch;
+  `--quick` the quick set; with no names, the whole list (the full run). It builds
   the test copy, starts both servers, runs the merge engine's eight tests
   in plain Node (filled-test, rev-test, part-test, part2, keepers-test,
   hist-test, brake-test, doc-test), then each browser test with two new join codes as
   arguments and a limit of 10 minutes. One line per test: `ALL OK`, `N
-  FAILED`, or no result (a crash). Each test's output and screenshots go
-  to `tests/shots/<name>.out`.
+  FAILED`, or no result (a crash), and how many seconds it took. Each
+  test's output and screenshots go to `tests/shots/<name>.out`.
 - **A UTF-8 locale** (`LANG=C.UTF-8`): tests with non-ASCII file names fail
   without it. [1.x · 24 Oct, "Full test run"]
 - **Arguments:** every test gets two join codes, so a test that picks
   things by `process.argv` must not; morepieces and convpieces take `ONLY=`
   instead. [as-of]
-- **The list:** run-all.sh names 203 browser tests. Not in it: `mp3gain`
-  and `opusgain` (test pages, not the app; opusgain runs in the engines),
-  `notes` (the notes' sizes and names, plain Node), `convert-page` (the
-  converter test page, headless). Also not in it, with nothing said why:
-  dlgfast, emptyplay, fullowned and libtrash, so neither the full run nor
-  the engines workflow runs them (a line in TODO.md). waveforms passed
-  alone and went in with 2.9.015.
+- **The list is `tests/topics.txt`** (18 Dec 2026): every test, the topic
+  it guards (one of docs/notes' topic files) and its marks: `quick`,
+  `chrome` (with why) and `apart` (not run by run-all.sh: `notes`,
+  `mp3gain`, `opusgain` and `convert-page`, which aren't tests of the app
+  in a browser). run-all.sh reads it, in its order, and names any test file
+  missing from it, so a new test can't drop out of every run unseen, as
+  dlgfast, emptyplay, fullowned, libtrash, artshrink, iosnative and
+  placeconv had (all passed alone on 18 Dec and went in). tests/README.md's
+  table has every test, by topic.
+- **Retired** (kr37's OK for each, from 18 Dec 2026), and why:
+  - miss2: miss as it was in November, the new track made in an import's
+    order; miss makes it that way now, and has every other check of it.
+  - notmod: "not modified" twice, a change from elsewhere still arriving,
+    then "not modified" again; earlyend checks all three (counting the
+    requests) and more, and took its place in the quick set.
+- **The quick set** (the tests marked `quick`): the main paths, one or a
+  few per topic, about 15 minutes: run on every pull request to main
+  (`.github/workflows/tests-quick.yml`, in Chrome and WebKit: Macs and
+  iPads, the first two platforms, run WebKit; Firefox, a minor one, waits
+  for the engines run before a merge; kr37 left the choice to the session,
+  18 Dec 2026), and the
+  thing to run in a session after a change that reaches several areas.
+  The full run stays for before a release, asked of kr37 first.
 - **Measuring, not testing** (`tests/timing/`, 1 Dec 2026): `run.sh` there
   measures what the page does left alone (timers fired, the main thread's
   time, requests) and how long its library-wide work takes, on a made-up
@@ -168,6 +189,39 @@ the screen is simulated by overriding `document.hidden` and sending
 does off screen has to be tried on the phone, with the playback log.
 [as-of, "Simulating the screen off"; 2.5 · 2.5.055]
 
+### On a real phone or tablet
+
+- **Android** (kr37's Pixel 6a, since 18 Dec 2026): desktop/android-run.sh
+  builds the app and puts it on the phone by USB (desktop-app.md, Builds).
+  The page is read and driven from the Mac through the web view's DevTools
+  socket: `adb forward tcp:9333 localabstract:<socket>`, the socket being
+  the newest `webview_devtools_remote_<n>` in `adb shell cat
+  /proc/net/unix`, then Puppeteer's `connect({browserURL:
+  "http://127.0.0.1:9333"})` (or chrome://inspect). The page's functions
+  aren't on `window` there (the test hooks are only in tests/www's copy):
+  press its buttons, read its logs from localStorage
+  (`37player.backgroundLog`, `37player.playLog`), and call the shell with
+  `window.__TAURI_INTERNALS__.invoke`. `adb logcat` shows the shell's
+  plugin (tag `p37`) and what Android does to the app: "Background started
+  FGS: Allowed" or "Disallowed" for the busy notification, "freezing <pid>
+  com.player37.app" when it's frozen off screen. `adb exec-out screencap
+  -p` takes a screenshot.
+- **A shared library on the phone without the droplet** (2.11.010's test):
+  a sync server on the Mac, as tests/serve.sh starts one but on its own
+  port and data folder, with `PHP_CLI_SERVER_WORKERS=6` (one PHP worker
+  failed the phone's parallel uploads, "Failed to fetch"); a library made
+  on it by `SYNC37_DATA_DIR=<folder> php sync.php create <name> "<title>"
+  "<a passphrase>"`, which prints the join code; `adb reverse tcp:<port>
+  tcp:<port>`, so the phone reaches it at 127.0.0.1; and Settings → Shared
+  library → Join with a code, its Server address
+  `http://127.0.0.1:<port>/sync.php` (a debug build may use plain http). A
+  router script given to `php -S` can slow each upload (`sleep`), to make
+  sending outlast the 70 s after which Android freezes an app off screen.
+- **The iPad:** desktop/ios-run.sh; the playback log and device.json are
+  read off it with `xcrun devicectl device copy from --domain-type
+  appDataContainer --domain-identifier com.player37.app`. [shell · "A bare
+  iOS test"]
+
 ### In WebKit and Firefox too
 
 - **The adapter** (`tests/engines/adapter.js`): a Puppeteer-shaped wrapper
@@ -177,8 +231,14 @@ does off screen has to be tried on the phone, with the playback log.
   `./run-engines.sh webkit|firefox [tests]`; `chromium` runs them through
   the adapter in Chrome, to check the adapter itself.
 - **On GitHub** (`.github/workflows/tests-engines.yml`, "Tests in WebKit
-  and Firefox"): both engines on every pull request to main, and when
-  asked (Run workflow, with a list of tests or none). Free on GitHub's
+  and Firefox"): both engines when asked (Run workflow, with a list of
+  tests or none), once a pull request is ready to merge; not on every
+  push since 18 Dec 2026 (kr37: each push cancelled the run before, and a
+  whole run hit its 2-hour limit). Since then each engine runs in five
+  batches of topics, each a job of its own, side by side, about 20–30
+  minutes each (sync and google-drive; import-and-files and platforms;
+  screens and playback; libraries and desktop-app; backups,
+  history-and-undo and testing); tests named by hand run as one job. Free on GitHub's
   standard Linux machines (a public repository). A sound device is made
   first (PulseAudio's null sink): without one, audio never left 0 s. The
   summary shows each test's line, and the log what each failing test said;
@@ -194,34 +254,56 @@ does off screen has to be tried on the phone, with the playback log.
     skipped;
   - `"ontouchend"` is faked for a touch screen, so an emulated iPad gets
     the silent loop;
-  - also `waitForFileChooser`, `setOfflineMode` (as `context.setOffline`),
-    double clicks (`count: 2`), `mouse.wheel`, `emulate`.
+  - also `waitForFileChooser` (its cancel sends the input "cancel", as a
+    browser's chooser does when backed out of), `setOfflineMode` (as
+    `context.setOffline`), double clicks (`count: 2`), `mouse.wheel`,
+    `emulate`, `goBack`, `emulateMediaType` and `emulateMediaFeatures`.
   [as-of, "In WebKit and Firefox too"; 2.5 · 2.5.055; 2.8 · 2.8.001]
-- **Chrome only** (`SKIP` in `run-engines.sh`): ipad and phonecols, whose
-  touch gestures only Chrome's emulation gives a desktop browser. The iPad
-  itself is tried by hand.
+- **Chrome only** (marked `chrome` in topics.txt, which run-engines.sh
+  skips): ipad, phonecols and tabletouch, whose touch gestures only
+  Chrome's emulation gives a desktop browser (the iPad itself is tried by
+  hand); stopbk, bkmanual and bklog, the backup folder, which only Chrome
+  and Edge offer (`showDirectoryPicker`); printopts, whose PDFs come from
+  Chrome's own printing; webkitbig, which measures memory with Chrome's
+  DevTools; rowmenu, whose mouse hover comes from a Blink setting;
+  playablehere, which needs a kind the browser can't play (AIFF in Chrome).
+  In Firefox, the desktop-app topic too: the apps run in WebKit or
+  Chromium, never Firefox (run-engines.sh); and, marked `nofirefox`,
+  importlog, pickerhold, missreplace and bkcheck: Playwright's file chooser
+  there hands over a file the page takes as nothing chosen, while real
+  Firefox imports fine (kr37, 18 Dec 2026).
 - **Where engines really differ** (the tests allow it, and say so):
   WebKit's MP3 decoder keeps the encoder's ~25 ms delay (splitter); AAC
   pieces decoded at their edges differ by up to ~1.3% (m4apieces, 2%
   allowed outside Chrome); WebKit won't tell the adapter a Blob upload's
   size (e2e's "files still on their way" isn't measured there).
-- **Where they stand** (pull requests #46 and #48, 28–30 Nov 2026): the
-  long-standing failures, last listed one by one on 16 Nov (2.5.027; hist,
-  table, levelwatch and hookin have since been the tests' and are fixed):
-  in WebKit, undo and undofiles (WebKit can't read a Blob kept from a
-  deleted record; deleted recordings have been put aside since 2.8.004,
-  which may have ended it), some playback tests that pass in one run and
-  fail in the next, and newer tests whose timing GitHub's machine doesn't
-  give (playablehere, endwatch, silenceshell, lockguard's 10 s step). In
-  Firefox, Drive's sign-in round trip (drive), plays its autoplay rule
-  blocks, playaddr in the stand-in shell, and netlimits, a real
-  difference: a body that stops ends as an `AbortError` there, not with
-  "given up" (it's still tried again). stopimport is flaky in both (it presses Stop at a moment
-  set by timing); noloop fails now and then in WebKit with real playback
-  (the same track again after a 2 s silence, off screen, won't load from
-  the address that just played it). kr37 merges once the engine tests
-  have run, reading past these.
-  [2.6-2.7 · 28 Nov, "Released"; 2.8 · 30 Nov, "Released"; 2.5 · 2.5.055]
+- **Where they stand** (18 Dec 2026, on PR #74, sorted one by one; the
+  run of 28–30 Nov is in [2.6-2.7 · 28 Nov, "Released"]). About 30 failed
+  in each engine. Fixed: the adapter (requests only watched, Back, media
+  emulation, a chooser's cancel), tests out of date in every browser
+  (board, putbackgone, choosefiles), tests allowing the engine's way
+  (endwatch, keepplace, printapp, hiddenwave, scanevents, nativerate,
+  noloop, presslog, drive's Escape), and one in the page (2.11.009: a
+  folder import in the review's order; stopimport). Skipped: the Chrome-only
+  ones (above), and in Firefox the desktop-app topic, since no app runs in
+  Firefox. Left, in TODO.md:
+  - **Real, in the page:** readagain (WebKit, Firefox: a recording that
+    fails twice leaves the player not paused, with its error); undofiles,
+    absentrace and conv3 (WebKit: a Blob read from a record since replaced
+    or deleted is "not found", so an Undo that puts back a kept file fails,
+    and an export gives the converted file, not the kept original);
+    netlimits (Firefox: a body that stops ends as an `AbortError`, not with
+    "given up"; it's still tried again); pausesync (WebKit: the lock screen
+    still says playing after a pause; to confirm on an iPad).
+  - **Not yet known:** silenceshell in WebKit (each starved silence ends
+    at about 5 s, the page's own too, through the stand-in shell); drive in
+    Firefox (the sign-in round trip); now and then by timing, piecesup and
+    busy in WebKit.
+  - **The whole run in batches** (19 Dec 2026, run 50436202640): 34
+    minutes in all, each job 17–34 minutes. WebKit 225 passed, 10 skipped,
+    12 not; Firefox 205 passed, 34 skipped, 9 not. starter and wrapalbum
+    then failed in every browser, out of date since 2.11.007 and 2.11.008:
+    brought up to date.
 
 ### Full runs
 
@@ -567,7 +649,8 @@ were tried by hand. The details are in the entries.
   things first. [as-of, "Ask kr37 before running the full suite"]
 - **Never on the shipped file:** the hooks go into a test copy only, so
   nothing a test needs can reach a device. [as-of, "Environment"]
-- **The engines on every pull request to main** (6 Nov 2026), after
+- **The engines before a merge** (6 Nov 2026, on every pull request to
+  main; by hand from 18 Dec 2026, run once a pull request is ready), after
   WebKit's .zip fault went unseen by tests run only in Chrome. It runs on
   GitHub's machines, at no cost, rather than in a session.
   [as-of, "In WebKit and Firefox too"]
@@ -636,8 +719,7 @@ were tried by hand. The details are in the entries.
   inventory of the dozen repeating timers, measured on his MacBook and the
   iPad, then each kept, slowed, woken by an event or paused while hidden.
   [2.6-2.7 · 26 Nov, "Planned"; TODO.md, Next]
-- These are in TODO.md, with the open findings (the engines' failures,
-  the five tests run-all.sh leaves out).
+- These are in TODO.md, with the open findings (the engines' failures).
 
 ## Tests
 
@@ -647,7 +729,7 @@ names:
 
 - The notes: notes (sizes, the files named, every topic file's names still
   in the code, every history entry's Topics line). The page: names (no
-  top-level name declared twice).
+  top-level name declared twice). Every test's topic: tests/topics.txt.
 - The record of slow presses: presslog.
 - The logs: logs (Copy all, Share…, the header; the background log in
   About), bglog (a device with no shared library: the background log, "still
@@ -671,4 +753,4 @@ names:
   a playlist, the next item is selected).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
