@@ -28,20 +28,19 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #74, 2.9.078–2.11.010 (Check library's steps chosen;
+- **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
+  failed recording leaves the player paused; WebKit's kept files as bytes
+  of their own, and stored files keep their names; the lock screen paused
+  while syncing; Firefox's "given up"), 19 Dec. #74, 2.9.078–2.11.010 (Check library's steps chosen;
   Move to the Trash, decided up front; more formats; a gone folder in a
   shared library; Copy without audio; Choose audio files with Copy or Move;
   the Android app's page side; Merge first on restore; a folder import in
   the review's order; the test suite by topic, with a quick set on every
-  pull request), 18 Dec: the first pull request with green checks. #73,
-  2.9.075–2.9.077, 16 Dec. Earlier ones: docs/history/2.9.md.
+  pull request), 18 Dec: the first pull request with green checks. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a failed
-  recording leaves the player paused; WebKit's kept files as bytes of their
-  own, and stored files keep their names; the lock screen paused while
-  syncing; Firefox's "given up"), 19 Dec.
+- **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
