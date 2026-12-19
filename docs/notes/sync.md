@@ -908,14 +908,14 @@ and its play resumes the track.
   - **Sharing by link** (kr37: *precise* offering is the priority):
     select, Share by link, a name, how (Link to my library `.37share` /
     Full copy `.37p` / For other players `.zip`), an expiry (30 days, 1
-    year, none), Copy link. Static snapshots, not living links (kr37: no
-    upkeep after every sync). The taker's **Borrow from a library** keeps
-    track IDs, puts playlists in a Borrowed folder and writes nothing to
-    the supplier. On Drive an Offerings folder holds the shares, each file
-    shared "anyone with the link" one by one, never the folder, and read
-    with the app's API key, so a taker needs no Google account; on the
-    droplet sync.php keeps each share's list of files. Cleanups keep what a
-    current share lists. A Shares screen in Settings.
+    year, none), Copy link. Static, not living (kr37: no upkeep after
+    every sync); published again, it keeps its link (19 Dec). The taker
+    gets a library of its own to copy from (#14), no Borrow screen. On
+    Drive an Offerings folder holds the shares, each file shared "anyone
+    with the link" one by one, never the folder, read with the API key
+    and no Google account; on the droplet sync.php keeps each share's
+    files. Cleanups keep what a current share lists. A Shares screen.
+    The kinds of sharing, together: desktop/PLAN-sharing.md.
   - **Housekeeping,** one home for periodic work (kr37: no "subsequent
     tasks for random things"): **built** (2.9.051, the timing audit's fix
     13, home 2; screens.md, "Redraws"), on its own 5-minute timer rather
