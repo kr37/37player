@@ -235,7 +235,10 @@ does off screen has to be tried on the phone, with the playback log.
   DevTools; rowmenu, whose mouse hover comes from a Blink setting;
   playablehere, which needs a kind the browser can't play (AIFF in Chrome).
   In Firefox, the desktop-app topic too: the apps run in WebKit or
-  Chromium, never Firefox (run-engines.sh).
+  Chromium, never Firefox (run-engines.sh); and, marked `nofirefox`,
+  importlog, pickerhold, missreplace and bkcheck: Playwright's file chooser
+  there hands over a file the page takes as nothing chosen, while real
+  Firefox imports fine (kr37, 18 Dec 2026).
 - **Where engines really differ** (the tests allow it, and say so):
   WebKit's MP3 decoder keeps the encoder's ~25 ms delay (splitter); AAC
   pieces decoded at their edges differ by up to ~1.3% (m4apieces, 2%
@@ -260,10 +263,14 @@ does off screen has to be tried on the phone, with the playback log.
     "given up"; it's still tried again); pausesync (WebKit: the lock screen
     still says playing after a pause; to confirm on an iPad).
   - **Not yet known:** silenceshell in WebKit (each starved silence ends
-    at about 5 s, the page's own too, through the stand-in shell); in
-    Firefox, importlog and pickerhold (a file chosen in Playwright's
-    chooser is taken as nothing chosen: to try by hand in Firefox) and
-    drive (the sign-in round trip).
+    at about 5 s, the page's own too, through the stand-in shell); drive in
+    Firefox (the sign-in round trip); now and then by timing, piecesup and
+    busy in WebKit.
+  - **The whole run in batches** (19 Dec 2026, run 50436202640): 34
+    minutes in all, each job 17–34 minutes. WebKit 225 passed, 10 skipped,
+    12 not; Firefox 205 passed, 34 skipped, 9 not. starter and wrapalbum
+    then failed in every browser, out of date since 2.11.007 and 2.11.008:
+    brought up to date.
 
 ### Full runs
 

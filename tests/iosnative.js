@@ -163,7 +163,7 @@ const st = p=> p.evaluate(()=> window.__st());
   await sleep(600); n = await nat(p);
   ok(n.id === 'c' && n.pos < 2 && n.calls.slice(-1)[0] === 'p37_native_play@4+', 'pressing the track playing plays it again from its start (' + n.pos.toFixed(1) + ', ' + JSON.stringify(n.calls.slice(-2)) + ')');
   await waitFor(p, ()=> window.__nat.items[window.__nat.index].id === 'c' && window.__nat.playing && window.__nat.pos > 5 && window.__st().t > 4.5, 10000);
-  await p.evaluate(async()=>{ const a = document.getElementById('edPreviewAudio'); a.src = '/ten.mp3'; const t0 = performance.now(); await a.play(); window.__prevPlayedAt = t0; window.__prevAfterRelease = window.__nat.releasedAt != null; });
+  await p.evaluate(async()=>{ const a = document.getElementById('edPreviewAudio'); a.src = URL.createObjectURL(await (await fetch('/ten.mp3')).blob()); /* from a blob: WebKit on GitHub refuses the address */ const t0 = performance.now(); await a.play(); window.__prevPlayedAt = t0; window.__prevAfterRelease = window.__nat.releasedAt != null; });
   await sleep(900); n = await nat(p); s = await st(p);
   const prev = await p.evaluate(()=> ({after: window.__prevAfterRelease, playing: !document.getElementById('edPreviewAudio').paused}));
   ok(n.calls.slice(-1)[0] === 'release' && prev.after && prev.playing, 'a preview asks the app\'s player to let go before it plays, and plays (' + JSON.stringify(n.calls.slice(-2)) + ')');

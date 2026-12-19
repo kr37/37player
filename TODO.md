@@ -36,7 +36,7 @@ when it finishes, and brings the rest up to date.
   tests-quick.yml on every pull request), the engines in batches, fixes to
   eight tests and the engines adapter, miss2 and notmod retired, the
   engine-only failures sorted (2.11.009, the rest in "Found by the engine
-  tests" below). Left: one whole engines run in batches, to confirm.
+  tests" below), the whole engines run in batches done (34 minutes).
   Touches tests/, .github/workflows/ and docs/notes/testing.md.
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards; File conversion in boxes; Playback's switch first),
@@ -258,8 +258,7 @@ Agreed work. kr37 orders and numbers these.
   original (undofiles, absentrace, conv3: Safari); the lock screen still
   says playing after a pause in WebKit (pausesync; to confirm on an iPad);
   Firefox's netlimits wording (an `AbortError`, not "given up"; still tried
-  again). Not yet known: silenceshell in WebKit; a file import in Firefox
-  (importlog, pickerhold: to try by hand in Firefox).
+  again). Not yet known: silenceshell in WebKit.
   [docs/notes/testing.md, "Where they stand"]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]

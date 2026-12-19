@@ -53,6 +53,8 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   // The row chosen next (its title always in full): the album wraps with it.
   const c = await measure(false, true, 1.3);
   console.log('wrap off, the row chosen next:', JSON.stringify(c));
-  ok(c && c.tn > c.al && c.tn >= 100 && c.al <= c.row * 0.22 + 1, 'in the row playing or chosen next, the album wraps with its title, which keeps the larger share (' + (c && c.tn) + 'px to ' + (c && c.al) + 'px)');
+  // (Since 2.11.008 the drawer layout keeps 28 px for the Playlists tab, so
+  // the title here is about 80 px, not 100: still the larger share.)
+  ok(c && c.tn > c.al && c.tn >= 70 && c.al <= c.row * 0.22 + 1, 'in the row playing or chosen next, the album wraps with its title, which keeps the larger share (' + (c && c.tn) + 'px to ' + (c && c.al) + 'px)');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

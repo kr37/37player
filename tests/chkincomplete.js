@@ -27,13 +27,14 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     const R = window.__dbg.getRoot(); R.tree = []; R.library = []; delete R.settings.starterPlaylistId;
     const blob = await (await fetch('/ten.mp3')).blob();
     for(const id of ['gets', 'noloud']){
-      const f = new File([blob.slice(0, 400000)], id + '.mp3', {type: 'audio/mpeg'});
+      // Told apart by size (WebKit's stored copy keeps no name): 400,000 and 400,417 bytes.
+      const f = new File([blob.slice(0, id === 'noloud' ? 400417 : 400000)], id + '.mp3', {type: 'audio/mpeg'});
       await window.__dbg3.put('audio', {id, blob: f});
       R.library.push({id, name: id, filename: id + '.mp3', fileType: 'mp3', fileSize: f.size, duration: 10, peaks: new Array(720).fill(0.5), sampleRate: 44100, addedAt: Date.now()});
     }
     await window.__dbg.saveState();
     // The reading of noloud.mp3 finds no loudness.
-    window.__aaAfter = (a, blob)=> blob && blob.name === 'noloud.mp3' ? Object.assign({}, a, {loudness: null}) : a;
+    window.__aaAfter = (a, blob)=> blob && blob.size === 400417 ? Object.assign({}, a, {loudness: null}) : a;
   });
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
   const run = async()=>{

@@ -42,8 +42,8 @@ async function open(b){
   ok(await B.evaluate(()=> window.__starter.just()), 'a new library with only the starter prayer counts as not yet the person\'s: ' + tree);
   ok(await B.evaluate(()=> window.__starter.label()) === '', 'no "Back up library" for it');
   // what restoring from a backup folder or file asks first
-  const verdict = await B.evaluate((m)=> Promise.race([window.__starter.check(m), new Promise(r=> setTimeout(()=> r('asked: ' + (document.querySelector('.modal')?.innerText || '').replace(/\s+/g, ' ').slice(0, 80)), 1500))]), meta);
-  ok(verdict === 'restore', 'restoring a backup older than the starter library: no "older than your library" warning (' + verdict + ')');
+  const verdict = await B.evaluate((m)=> Promise.race([window.__starter.replaceOk(m), new Promise(r=> setTimeout(()=> r('asked: ' + (document.querySelector('.modal')?.innerText || '').replace(/\s+/g, ' ').slice(0, 80)), 1500))]), meta);
+  ok(verdict === true, 'restoring a backup older than the starter library: no "older than your library" warning (' + verdict + ')');
   await B.evaluate((m)=>{ window.__share.offer(m); }, meta); await sleep(600);
   await B.evaluate(()=> document.getElementById('replaceGo').click()); await sleep(1500);
   ok(/Morning/.test(await B.evaluate(()=> JSON.stringify(window.__dbg.getRoot().tree))) && await B.evaluate(()=> window.__dbg.getRoot().library.length) === 1, 'and the backup replaces it');
@@ -53,7 +53,8 @@ async function open(b){
   await importAs(C, 'w_mono48.wav', 'My own talk.wav');
   await C.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.modifiedAt = Date.now(); await window.__dbg.saveState(); window.__starter.update(); });
   ok(!(await C.evaluate(()=> window.__starter.just())) && /Back up library/.test(await C.evaluate(()=> window.__starter.label())), 'with a track of their own added, it\'s their library: "' + await C.evaluate(()=> window.__starter.label()) + '"');
-  C.evaluate((m)=>{ window.__starter.check(m); }, meta); await sleep(800);
+  // (Asked at Restore exactly since 2.11.007, `restoreReplaceOk`.)
+  C.evaluate((m)=>{ window.__starter.replaceOk(m); }, meta); await sleep(800);
   const mc = await modal(C);
   ok(/older/i.test(mc), 'and restoring an older backup over it warns, as before: ' + mc.replace(/\s+/g, ' ').slice(0, 100));
   // A brand-new device: the starter track is fetched from the site's own libraries/starter.mp3 into Archive → Acoustic
