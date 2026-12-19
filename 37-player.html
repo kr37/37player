@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.012">
+<meta name="app-version" content="2.11.013">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -57105,6 +57105,11 @@ function sharedAwakeStart(){
   if(sharedAwake || sharedPlaybackBusy()) return;
   const el = new Audio(silentKeepAlive().src);
   el.loop = true;
+  // WebKit's media session sets itself "playing" once this player really
+  // starts (about 50 ms after play(); iPadOS's lock screen then showed ⏸
+  // over a paused track): what the lock screen shows is said again then
+  // (2.11.013, pausesync in WebKit).
+  el.addEventListener("playing", ()=>{ if(sharedAwake && sharedAwake.el === el) sharedAwakeUpdate(); });
   el.play().catch(err=>{ bgLog("screen-off syncing couldn't start: " + (err && err.name)); sharedAwakeStop(); });
   sharedAwake = {el, idleChecks: 0};
   sharedAwake.timer = setInterval(()=>{

@@ -687,7 +687,9 @@ playing stopping, the window hidden or shown, the setting. It isn't on
 the notice board: it never finishes waiting. The lock
 screen's pause holds it off until the app is next on screen or plays. A
 track paused part-way stays on the lock screen ("Paused · Receiving 2 of
-5"), and its play resumes the track.
+5"), shown paused, and its play resumes the track. WebKit's media session
+sets itself "playing" once the loop's player really starts, so the page
+says it again then (`sharedAwakeUpdate` on the loop's `playing`; 2.11.013).
 
 ### Messages and logs
 
