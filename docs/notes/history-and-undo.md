@@ -116,8 +116,8 @@ A change here can reach these; read the other file's part first.
   (`syncBuildDoc`), the starting point moves (`undoRebase`), and the save
   that follows is this device's change like any other, sent on at the next
   sync. Redo is the same the other way.
-- **Not steps:** what arrives from another window
-  (`reloadLibraryFromStorage`: its Undo, not this one's), what a device
+- **Not steps:** what another writer saved, taken in after this window's
+  save was refused as out of date (`reloadLibraryFromStorage`), what a device
   holding part or only receiving gets from a sync, waveforms, loudness,
   tags written into files, conversions ("Keep the originals?" is for
   those), and Undo itself. Each moves the starting point.

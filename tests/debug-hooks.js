@@ -329,7 +329,7 @@ window.__board = {
   off: (i)=> window.__board.recs[i].off(),
   say: (name)=> boardSay(name), look: ()=> boardLook(),
   list: ()=> boardList.map(e=> ({facts: e.facts, what: e.what})),
-  timers: ()=> ({net: !!boardNetTimer, stop: !!playingStopTimer, clock: !!playingClock}),
+  timers: ()=> ({net: !!boardNetTimer, stop: !!playingStopTimer}),
   fact: (name)=> boardTrue([name]), names: ()=> Object.keys(boardFacts),
   setFact: (name, value)=>{ boardFacts[name] = ()=> value(); },
   netMs: BOARD_NET_MS, stoppedMs: BOARD_STOPPED_MS,
@@ -337,7 +337,7 @@ window.__board = {
   open: (html)=> openModal(html || '<h3>A test dialog</h3><div class="row end"><button class="btn" data-close>Close</button></div>'), close: ()=> closeModal(),
   round: (on)=>{ sharedSyncRunning = !!on; }, bridge: (on)=>{ if(on) startPlayBridge("a test"); else endPlayBridge("a test"); },
   silence: (on)=>{ silenceState.active = !!on; }, sayPlaying: ()=> sayPlaying(),
-  // a report that never comes: what the players say is dropped, only the looks (the 4 s clock, the net) get through
+  // a report that never comes: what the players say is dropped, only the looks (the net) get through
   hush: (on)=>{ if(on && !window.__realSay){ window.__realSay = sayPlaying; sayPlaying = function(by){ if(by) return window.__realSay(by); }; } else if(!on && window.__realSay){ sayPlaying = window.__realSay; window.__realSay = null; sayPlaying(); } },
   during: ()=> duringPlaybackChanged(), // as the "During playback" switch says it
   whenThrow: (facts, what)=> boardWhen(facts, ()=>{ throw new Error("a test's error"); }, what),
@@ -348,7 +348,7 @@ window.__housekeeping = {
   turn: ()=> housekeeping(), ran: ()=> housekeepingRan.slice(), started: ()=> !!housekeepingTimer, every: ()=> HOUSEKEEPING_EVERY_MS,
   setRun: (name, fn)=>{ housekeepingTable.find(x=> x.name === name).run = fn; },
 };
-// The device's two logs (bglog.js, twowindows.js; 2.9.052).
+// The device's two logs (bglog.js, twolog.js; 2.9.052).
 window.__dlogs = {
   play: ()=> PLAY_LOG.entries.slice(), bg: ()=> BG_LOG.entries.slice(), libId: ()=> LIBRARY_ID, window: ()=> LOG_WINDOW,
   playLog: (m, lib)=> playLog(m, lib), bgLog: (m)=> bgLog(m), bgDevice: (m)=> bgLogDevice(m), flush: ()=> playLogFlush(),
@@ -369,3 +369,8 @@ window.__libSel = ()=> [...libSelectedTracks].sort((a, b)=> a.localeCompare(b, u
 window.__dbgT = {t, key: tDeviceKey, strings: ()=> STRINGS, device: ()=> T_DEVICE};
 // a change no sync round has taken yet (leavesend.js)
 window.__dbgLeave = {waiting: ()=> sharedChangeWaiting};
+// one window at a time (onewindow.js, 2.11.015): the window's part, whether
+// its library was read, a copy under way stood in for
+window.__ow = {role: ()=> oneWindowRole, read: ()=> libraryWasRead, locks: ()=> oneWindowLocks(),
+  copying: (on)=>{ copyRunning = on ? {name: "Other", stop(){}, done: Promise.resolve()} : null; },
+  ask: (ms)=> oneWindowAsk(ms || 1000).then(m=> m && m.kind)}; // "who has it?": "here", or null with no answer

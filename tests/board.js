@@ -13,9 +13,9 @@
 // - playing: this window starting calls who waits for "playing" at once;
 //   stopping calls who waits for nothing playing 2 s later, not before; the
 //   gap between two tracks (under 2 s) calls nobody; the wait between two
-//   items off screen counts as playing; another window's playing and
-//   stopping the same; a silence counts;
-// - the 4 s clock runs only while this window plays;
+//   items off screen counts as playing; a silence counts;
+// - no clock runs while playing (the 4 s clock went in 2.11.018, with other
+//   windows' playing: one window at a time);
 // - the safety net: a fact that turned true with no report is found within
 //   30 s, its waiter called, and the background log says which; the net
 //   stops when the list is empty again;
@@ -49,7 +49,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     // 1. Nobody waiting.
     ok(await quiet(), 'nothing on the list once the start has settled (' + JSON.stringify(await list()) + ')');
     let t = await timers();
-    ok(!t.net && !t.stop && !t.clock, 'nobody waiting, nothing playing: no safety net, no 2 s timeout, no 4 s clock (' + JSON.stringify(t) + ')');
+    ok(!t.net && !t.stop, 'nobody waiting, nothing playing: no safety net, no 2 s timeout (' + JSON.stringify(t) + ')');
     ok(JSON.stringify(await B(()=> window.__board.names())) === JSON.stringify(['noDialog', 'noRound', 'noReview', 'noChoose', 'playing', 'nothingPlaying', 'freeOfPlaying', 'noHolds', 'sendingsTurn', 'safeToClose', 'noOperation', 'converterFree', 'online']), 'the board\'s facts, as listed in its comment');
     await B(()=>{ window.__board.say('noDialog'); window.__board.say('nothingPlaying'); window.__board.say('noRound'); }); await sleep(100);
     t = await timers();
@@ -112,14 +112,14 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     await play(); await sleep(150);
     ok((await rec(startW)).called === 1 && (await rec(startW)).at - tPlay < 600, 'this window starts: called at once');
     t = await timers();
-    ok(t.clock, 'the 4 s clock runs while this window plays');
+    ok(!t.net && !t.stop && !('clock' in t), 'playing, with nobody waiting: nothing runs (no 4 s clock since 2.11.018): ' + JSON.stringify(t));
     ok(await B(()=> window.__board.lately() && !window.__board.fact('nothingPlaying')), 'playing: "nothing playing" is false');
     const stopW = await when('nothingPlaying', 'waits for playing to stop');
     // The gap between two tracks: stopped for 0.8 s, then playing again.
     await pause(); await sleep(800);
     ok((await rec(stopW)).called === 0, '0.8 s after a stop: not called yet');
     t = await timers();
-    ok(t.stop && !t.clock, 'the 2 s timeout is set, and the 4 s clock has stopped');
+    ok(t.stop, 'the 2 s timeout is set');
     await play(); await sleep(2600);
     ok((await rec(stopW)).called === 0, 'playing again within 2 s (the gap between two tracks): nobody was called');
     const tStop = Date.now();
@@ -129,7 +129,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     const sw = await rec(stopW);
     ok(sw.called === 1 && sw.at - tStop >= 1950 && sw.at - tStop < 2700, 'called 2 s after playing stopped (' + (sw.at - tStop) + ' ms)');
     t = await timers();
-    ok(!t.stop && !t.net && !t.clock && !(await list()).length, 'and then nothing runs: no timeout, no net, no clock, an empty list');
+    ok(!t.stop && !t.net && !(await list()).length, 'and then nothing runs: no timeout, no net, an empty list');
     // Stopped with nobody waiting: no 2 s timeout; someone who asks within the 2 s is called when they have passed.
     await play(); await sleep(200); await pause(); await sleep(300);
     t = await timers();
@@ -145,18 +145,6 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     ok((await rec(br)).called === 0, 'the track ended, the next not started for 2.8 s, "between items": not a stop');
     await B(()=> window.__board.bridge(false)); await sleep(2400);
     ok((await rec(br)).called === 1, 'the wait between items over with nothing playing: called 2 s later');
-    // Another window.
-    const ow = await when('playing', 'another window starting');
-    await B(()=>{ window.__otherWin = new BroadcastChannel('37player-playing'); window.__otherWin.postMessage({id: 'another-window', playing: true}); }); await sleep(300);
-    ok((await rec(ow)).called === 1, 'another window starts playing: called');
-    const os = await when('nothingPlaying', 'another window stopping');
-    await sleep(500);
-    ok((await rec(os)).called === 0, 'while the other window plays: waits');
-    const tOther = Date.now();
-    await B(()=> window.__otherWin.postMessage({id: 'another-window', playing: false})); await sleep(1000);
-    ok((await rec(os)).called === 0, '1 s after it stopped: not yet');
-    await sleep(1400);
-    ok((await rec(os)).called === 1 && (await rec(os)).at - tOther >= 1950, 'called 2 s after the other window stopped (' + ((await rec(os)).at - tOther) + ' ms)');
     // A silence counts, and is said where it starts and ends (no clock finds it).
     const sil = await when('playing', 'a silence starting');
     await B(()=>{ window.__board.silence(true); window.__board.sayPlaying(); }); await sleep(100);
@@ -184,8 +172,13 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     await B(()=>{ window.__board.hush(true); document.getElementById('audioEl').pause(); }); await sleep(600);
     ok(await B(()=> window.__board.said()) === true, '(a pause whose report is held back: the board still thinks this window plays)');
     for(let k = 0; k < 80 && !(await rec(ms)).called; k++) await sleep(500);
-    ok((await rec(ms)).called === 1, 'the 4 s clock (or the net) finds the stop, and the waiter is called 2 s later');
-    ok((await bglog(/wasn't told: playing stopped \((its own clock|the safety net) found it\)/)).length === 1, 'and the log says playing stopped without a report');
+    ok((await rec(ms)).called === 1, 'the safety net finds the stop, and the waiter is called 2 s later');
+    // (The net's look calls the waiter at once and says "stopped" 0.3 s later,
+    // giving a report on its way time to come first: until 2.11.018 the 4 s
+    // clock usually found the stop before the net.)
+    let told = [];
+    for(let k = 0; k < 10 && !(told = await bglog(/wasn't told: playing/)).length; k++) await sleep(200);
+    ok(told.length === 1 && /wasn't told: playing stopped \(the safety net found it\)/.test(told[0]), 'and the log says playing stopped without a report (' + JSON.stringify(told).slice(0, 300) + ')');
     await B(()=> window.__board.hush(false));
 
     // 7. A second part that throws.

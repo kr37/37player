@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (16 Dec 2026)
+## Right now (19 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -28,20 +28,22 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #74, 2.9.078–2.11.010 (Check library's steps chosen;
+- **On `dev`, to try:** #13.5, one window at a time, 2.11.015–2.11.019
+  (19 Dec): the guard, the mitigations for several windows taken out, the
+  version banner kept for windows from before it. In pull request #76.
+- **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
+  failed recording leaves the player paused; WebKit's kept files as bytes
+  of their own, and stored files keep their names; the lock screen paused
+  while syncing; Firefox's "given up"), 19 Dec. #74, 2.9.078–2.11.010 (Check library's steps chosen;
   Move to the Trash, decided up front; more formats; a gone folder in a
   shared library; Copy without audio; Choose audio files with Copy or Move;
   the Android app's page side; Merge first on restore; a folder import in
   the review's order; the test suite by topic, with a quick set on every
-  pull request), 18 Dec: the first pull request with green checks. #73,
-  2.9.075–2.9.077, 16 Dec. Earlier ones: docs/history/2.9.md.
+  pull request), 18 Dec: the first pull request with green checks. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a failed
-  recording leaves the player paused; WebKit's kept files as bytes of their
-  own, and stored files keep their names; the lock screen paused while
-  syncing; Firefox's "given up"), 19 Dec.
+- **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -84,16 +86,20 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#13.5. **One window at a time:** a second tab or window doesn't open the library ("Use it here instead"); then the mitigations for several windows go, one at a time. Before #14. kr37, 19 Dec. [desktop/PLAN-one-window.md]
+#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Waits for the engine-test bugs (the same playback functions); one window at a time (#13.5) is on `dev`, 2.11.015–018. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
 
-#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Waits for the engine-test bugs (the same playback functions) and #13.5. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
-
-#15. **Ways of sharing, assessed together:** the Wi-Fi share, sharing a playlist folder by link (read-only), and the other sharing ideas in the notes, for overlap. kr37, 14 Dec. [list 14 Dec]
+#15. **Ways of sharing:** assessed 19 Dec ("Library Sharing 1") into three kinds: Give a copy, Follow (read-only, a share republished under one link, one playlist or folder to begin with), Share (two-way, the whole library). Nothing built, and no rush (kr37); it leans on #14. Open questions at the plan's end. kr37, 14 and 19 Dec. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, "Sharing a library by its Drive link"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
 
 ## For kr37: to do, to try, to decide
+
+- To try (2.11.019, test.37player.com): with a second tab standing
+  aside, reload the first (or switch library there): it stays in the
+  first. Close the first tab: the one shown next should now open by
+  itself. A window beside it still needs a click. Playing, converting and
+  syncing as before. [2.11 · 2.11.018–019]
 
 - To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
   only they get a date); in a shared library, a stick used in place, then
@@ -166,6 +172,33 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **Two pages saving a log at once lose one's lines** (twolog, about one
+  run in five in Chrome under load, and in WebKit before; the same on the
+  page from before 2.11.015, so not the storage event's going in
+  2.11.018). A save reads what's stored, merges and writes; two at the
+  same moment each read before the other wrote. With one window at a
+  time only a window standing aside can race the one that has it, and it
+  writes few lines. A lock around the read and write (Web Locks) would
+  close it. [testing.md; 2.9.052]
+- **busy fails in Chrome too** (19 Dec, full run): "once done, nothing
+  under way is said"; the same on the page from before 2.11.015.
+
+- **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
+  50531313836 and 50533246474): the Ogg copy with its header gain raised
+  decodes 6.02 dB louder but its player gets "stuck"; the original plays.
+  The same from an app page as from a blank one, so not the page; it
+  passed in Linux's WebKit on 29 Nov. The test page's Opus way, not the
+  app's playback. [testing.md; 2.8, "Opus on the test page"]
+
+- **The version banner, once windows from before the guard are gone**
+  (kr37, 19 Dec 2026; 2.11.019): a few months after one window at a time
+  reaches `main`, take out `versionAnnounceStart`, `newerVersionElsewhere`,
+  `showNewerVersionBanner`, the strings `newerVersionOpen` and `reloadBtn`,
+  twowin and `old.html`, as 2.11.018 did once ("the version announcement
+  goes"). [libraries.md, "One window at a time"]
+
+- **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
+
 - **What's on this device, from Library** (kr37, report 2026-12-17-152044-cf914e, on the iPad): "On Library, shrink the search bar to allow a What's on this device button (for partial sync libraries)." Only in a shared library joined with Only what I choose; it opens the same page as Settings and the top bar (`openSharedChoose`).
 
 - **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
@@ -186,16 +219,6 @@ Agreed work. kr37 orders and numbers these.
   that had never received it from the shared library (another device
   hadn't sent it), are in Undo's history but the History page has no way
   to show them. [history-and-undo.md]
-- twolog.js fails now and then in WebKit (GitHub's run): one window's
-  lines missing from the other's view of a log ("0 + 6"), the playback
-  log one time, the background log another. On `dev` after 2.9.055 it
-  failed 2 of 6 WebKit runs; on 2.9.054 it passed 5 of 5; Chrome and
-  Firefox always pass. Lines lost only with two windows in Safari.
-  Found 13 Dec. [2.9 · 2.9.055]
-- A dialog left open holds back another window's library change
-  (`applyPendingSync`), and a conversion finishing in that window then
-  can't be saved ("out of date", its result lost). Seen in conv4.js,
-  which now answers "Keep the originals?". Found 12 Dec. [2.9 · 2.9.055]
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).

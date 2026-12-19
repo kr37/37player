@@ -66,7 +66,11 @@ A change here can reach these; read the other file's part first.
 - **Screens** (screens.md): Settings → Library and All libraries, the
   library's name in the top bar (`updateLibrarySwitch`), the In a folder
   button, the questions at a start (they wait their turn:
-  `myModalTurn`).
+  `myModalTurn`); the page of a window standing aside for another
+  (`oneWindowAsidePage`, below, One window at a time).
+- **Playback** and **sync** again: a window asked to let go stays while
+  anything plays (`oneWindowPlayingHere`); a window standing aside says no
+  version (`versionAnnounceStart`).
 - **Platforms** (platforms.md): which browsers can keep a folder
   (`showDirectoryPicker`: Chrome and Edge on a computer; Brave with its
   flag), Safari erasing a site's storage after 7 days unused, a full iPad
@@ -126,11 +130,13 @@ A change here can reach these; read the other file's part first.
   `indexedDB.databases()` (`rediscoverLibraries`). Every browser's first
   library is `main`. [as-of, "Several libraries on one device"]
 - **Switching reloads the page** into the other library (`switchLibrary`),
-  so nothing in memory carries over. Which library a window has open is
-  per window (sessionStorage `37player.library`): two windows can have two
-  libraries open. Switching while something plays, while audio is being
-  sent (1.4.087) or while a copy runs asks first, in words, and Switch
-  anyway skips the browser's own "Leave this page?"
+  so nothing in memory carries over. The page opens the library last
+  chosen, the list's "last" (`pickLibrary`); until 2.11.018 each window
+  kept its own (sessionStorage), from when two windows could have two
+  libraries open (below, One window at a time). Switching while something
+  plays, while audio is being sent (1.4.087) or while a copy runs asks
+  first, in words, and Switch anyway skips the browser's own "Leave this
+  page?"
   (`leavingOnPurpose`). It saves first only a library that was read
   (`libraryWasRead`), and waits on that save 8 s at most, then asks
   (Cancel / Switch anyway). [1.x · 1.4.087; 2.0-2.4 · 2.0.002; 2.8 · 2.8.033]
@@ -145,14 +151,91 @@ A change here can reach these; read the other file's part first.
   converter stays in the first library's database (`mainStateGet`); in the
   desktop app the device's own records are in the webview's database
   `37player-device` (a cache, fetched again when missing). Device-wide
-  channels: `37player-playing`, `37player-version`, `37player-convert`,
-  `37player-libraries`.
+  channels: `37player-window`, and `37player-version` for windows from
+  before 2.11.015 (`37player-playing` and `37player-libraries` went in
+  2.11.018; `37player-convert` is a lock).
 - **A new library** starts empty (the starter prayer is only for the
   first). New library → Join a shared library joins at once after the
   reload (sessionStorage `37player.pendingJoin`; Google Drive too,
   `runPendingLibraryJoin`) and takes the shared library's name. Joining
   from a library that already has tracks offers a new library first.
   [1.x · 1.4.027]
+
+### One window at a time
+
+kr37, 19 Dec 2026: "very few people will ever think to have multiple
+windows open, and I'd really prefer everyone be using an app with a stable
+DB instead of browser windows." Built in 2.11.015. The mitigations for
+several windows went in 2.11.018 (kr37, 19 Dec: "Go ahead with a full
+cleanup"): live updates of the library, library changes and device
+settings and playing heard from other windows, each window's own
+library, the logs' storage event, the unexpected end's 15 s wait (the
+version announcement too, back in 2.11.019 for windows from before the
+guard).
+Kept, as cheap guards: a library write needs this window's copy current
+(`idbWriteLibraryIfCurrent`), a log save merges what's stored
+(`deviceLogMerge`), a database asked to close closes (`onversionchange`).
+(desktop/PLAN-one-window.md.) [2.11 · 2.11.015, 2.11.018]
+
+- **The start's first step** (`oneWindowFirst`, before anything of the
+  library is read): the window takes the device's window lock (Web Locks,
+  `ONE_WINDOW_LOCK`, for every library), which the browser lets go of when
+  the window closes, crashes or reloads. One that can't have it asks
+  (BroadcastChannel of the same name) and stands aside: a page of its own
+  (`oneWindowAsidePage`, over everything, in the device's language and
+  theme) says 37 Player is open in another tab or window, with **Use it
+  here instead**, and the start waits until this window has it. Nothing of
+  the library is read, and the other windows' channels are ignored
+  meanwhile (`oneWindowRole`). A reload's own page, not quite gone, is
+  waited for a moment in the lock's queue (`ONE_WINDOW_ASK_MS`), so a reload
+  shows no page.
+- **Use it here instead** (`oneWindowUseHere`) asks the window that has it
+  to let go (`oneWindowRelease`). If anything plays there
+  (`oneWindowPlayingHere`: any of its players, a silence, the wait between
+  two items), or a copy into another library runs (`copyRunning`: it can't
+  carry on later), it stays, and this page says why; nothing there is
+  stopped (stability question 1). Otherwise it saves within a switch's wait
+  (`oneWindowStandAside`; a save that doesn't finish, or a device that
+  isn't saving, keeps it there too), reloads into the same page standing
+  aside ("now open in another tab or window"), and the lock goes to the
+  window that asked (it waits in the lock's queue for this, and only this,
+  `ONE_WINDOW_RELEASE_MS` at most: `oneWindowLockWithin`). Sending and
+  converting carry on there, as after a switch of library. No answer within
+  `ONE_WINDOW_ANSWER_MS`: the other may be asleep in the background, so go
+  and close it.
+- **A window standing aside doesn't wait in the lock's queue** (2.11.016):
+  the window that has 37 Player reloads now and then (Update now, a switch
+  of library, a refresh), and a tab left standing aside, next in the queue,
+  took the lock at that moment, leaving the person's own window aside. It
+  looks for itself instead when it's shown again or given the focus, and at
+  its button (`oneWindowLook`, `oneWindowTryTake`): a lock that's free by
+  then is its, so it opens once the other has closed and you come back to
+  it. Found taken, it waits for it a moment while asking
+  (`oneWindowLockOrAnswer`): closing the tab in front shows the one beside
+  it before the closing tab lets go (2.11.017); the other's "here" ends the
+  wait at once; a window leaving (pagehide) no longer answers "here"
+  (`oneWindowLeaving`, 2.11.018), so it waits for the lock rather than
+  standing aside for a window that's going. A window that has just given
+  37 Player away doesn't ask for it at its next start (2.11.017).
+- **The library last used:** a window that takes over opens the list's
+  "last", reloading into it if the other had switched library since this
+  page chose (`oneWindowOpenLast`).
+- **Safari before 15.4** (no Web Locks, no BroadcastChannel): the windows
+  ask through localStorage (`oneWindowSay`, the storage event). The window
+  that has it answers; with no answer the asking window takes it and says
+  so (`oneWindowClaim`, the owner record); one that has it says "gone" as it
+  closes. A window that was asleep and finds another took it stands aside
+  once nothing plays there (`oneWindowOwnerLook`). platforms.md.
+- **Not in the apps:** the desktop, iOS and Android apps run one copy of
+  themselves, so none of it runs there (`IN_DESKTOP_APP`).
+- **A window from before 2.11.015** takes no lock; the window that has the
+  library still tells it it's older, and it stops syncing (NOTES.md, "Old
+  windows"; sync.md). Only a window that has the library says its version
+  (`versionAnnounceStart`). Taken out in 2.11.018, back in 2.11.019 for
+  the windows open when the guard reaches main (kr37, 19 Dec 2026); to go
+  once those are gone (TODO.md).
+- **The start's watchdog** doesn't count time standing aside
+  (`window.__37aside`; backups.md, "The saved copies").
 
 ### A library kept as files (`FolderLibraryStore`)
 
@@ -200,8 +283,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 - **Files kept apart from records** (2.5.021): the store keeps each
   recording's file details in memory (`recordingList`, read once;
   `noteRecording` from its own writes, `rekey` and moves), so a save
-  doesn't read every audio record. Another window's "library" message
-  resets it (`forgetRecordings`). [as-of, "Read once"]
+  doesn't read every audio record. With one window nothing else writes
+  them (another window's "library" message reset it until 2.11.018).
+  [as-of, "Read once"]
 
 ### Readable names, and playlists/
 
@@ -249,8 +333,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   then the state records last, holding the sync, transfer, backup,
   standardize and incoming locks; checks every key arrived and the
   revision didn't move; marks the list entry `folder`, keeps the folder's
-  handle in its own database `37player-folders`, tells other windows
-  (`moved`) and reloads. Then `offerRemoveBrowserCopy` offers to delete
+  handle in its own database `37player-folders`, and reloads (other
+  windows were told, `moved`, until 2.11.018: one window at a time). Then `offerRemoveBrowserCopy` offers to delete
   the browser's copy. A stopped or failed copy leaves the browser's
   library as it was; choosing the same place again carries on.
 - **A folder that already holds a library is never written into**
@@ -501,8 +585,9 @@ library…" every time.
   state record `incomingCopies` (with `filled`: the files given to tracks
   it had); it never writes the other library's library record or its list
   of files to fetch. The other library applies it with its own code
-  (`applyIncomingCopies`): at once in a window that has it open, else at
-  its next start, under a lock; the files filled in come off its
+  (`applyIncomingCopies`) at its next start, under a lock (it's never open
+  in another window: one window at a time; until 2.11.018 a window that
+  had it open was told, "incoming", and applied it at once); the files filled in come off its
   `sharedPending` where it waits for that revision, so they aren't
   downloaded. So Undo (one step), sync and backups treat
   it as anything added there.
@@ -529,8 +614,9 @@ library…" every time.
 
 - **A library in the browser's storage is deleted** (Settings → Library →
   All libraries → Delete…; `deleteLibrary`): its database goes; the first
-  library's is emptied instead, as it holds the converter. Windows on it
-  are told, close it at once and reload into another. Deleting can delete
+  library's is emptied instead, as it holds the converter. The open
+  library can't be deleted, and with one window at a time no other window
+  has it open (windows on it were told until 2.11.018). Deleting can delete
   its backup folder too, but only 37 Player's files, and only while the
   folder still holds that library's backup. [1.x · 1.4.051]
 - **A library kept in a folder is only forgotten** (2.4.003): **Remove
@@ -724,8 +810,7 @@ library…" every time.
   size check"]
 - Several libraries on Playing, and copying by dragging from another
   library on Edit Playlists: agreed, TODO.md #14
-  (desktop/PLAN-playing-libraries.md). One window at a time, which ends
-  two windows on two libraries: TODO.md #13.5 (desktop/PLAN-one-window.md).
+  (desktop/PLAN-playing-libraries.md).
 - Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 
@@ -739,8 +824,12 @@ IndexedDB themselves.
 - The storage layer and the files store: filestore (the tidy, the lock),
   readnames (names, moves, nothing read when nothing moves), savefast,
   appendtwice, diskblob, bigfile, tagdisk, slowroute, sizecheck.
-- Several libraries: libs (two windows on two libraries too),
-  switchplaying, switchsend, libdel, copylib, copymissing.
+- Several libraries: libs (the library last used, across a reload and in
+  a new window), switchplaying, switchsend, libdel, copylib,
+  copymissing.
+- One window at a time: onewindow (standing aside, Use it here instead
+  while playing, during a copy and not, opening by itself, a reload, a
+  window that doesn't answer, Safari before 15.4, the warn mode).
 - Chrome and Edge folders: folderlib (moving in, refusing, opening, the
   four cases), setup.
 - The desktop app's libraries: desktoplibs (the question, found again,

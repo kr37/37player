@@ -13,7 +13,7 @@ const code = html.slice(html.indexOf('/* MP3GAIN:BEGIN */'), html.indexOf('/* MP
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
   const p = await b.newPage(); p.on('pageerror', e=> console.log('PAGE ERROR:', e.message));
-  await p.goto('http://localhost:8861/old.html', {waitUntil: 'domcontentloaded'}); // any page of the server's (Firefox downloads the manifest instead of opening it)
+  await p.goto('http://localhost:8861/blank.html', {waitUntil: 'domcontentloaded'}); // any page of the server's (Firefox downloads the manifest instead of opening it)
   await p.evaluate((code)=>{ window.MP3Gain = new Function(code + '\nreturn MP3Gain;')(); }, code);
   for(const [f, type] of [['longfmt/x.opus', 'audio/ogg'], ['longfmt/x.webm', 'audio/webm']]){
     const r = await p.evaluate(async(f, type)=>{

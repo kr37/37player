@@ -24,14 +24,23 @@ elif os.environ.get('STORE'):
 # Converting carries on a minute after opening (2.2.010); the tests don't wait
 # that long: six seconds, as it was, unless a test sets its own.
 src = src.replace('<head>', '<head><script>window.__convertResumeMs = window.__convertResumeMs || 6000;</script>', 1)
+# One window at a time (2.11.015): the test copy has the real guard, as the
+# app does (2.11.018; from 2.11.015 to 2.11.017 its default was "warn"). A test
+# whose second page must open its library too sets window.__p37WindowGuard =
+# "warn" before the page loads (docs/notes/testing.md).
 os.makedirs(os.path.join(here, 'www'), exist_ok=True)
 open(os.path.join(here, 'www', '37-player.html'), 'w', encoding='utf-8').write(src)
-# old.html: the same, claiming to be an old version (for twowin.js)
+# blank.html: a page of the server's that runs nothing (opusgain.js).
+open(os.path.join(here, 'www', 'blank.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><title>blank</title>\n')
+# old.html: the same page claiming to be an old version, with the guard off:
+# a window from before one window at a time (2.11.015), which takes no lock
+# and opens its library beside the new one (twowin.js).
 import re
 old = re.sub(r'<meta name="app-version" content="[^"]+"', '<meta name="app-version" content="1.0.000"', src, count=1)
+old = old.replace('<head>', '<head><script>window.__p37WindowGuard = "off";</script>', 1)
 open(os.path.join(here, 'www', 'old.html'), 'w', encoding='utf-8').write(old)
 # the manifest, so the test copy links a real one (openwith.js); not sw.js,
 # whose caching would change what the other tests see
 import shutil
 shutil.copyfile(os.path.join(here, '..', 'manifest.webmanifest'), os.path.join(here, 'www', 'manifest.webmanifest'))
-print('tests/www/37-player.html and old.html written')
+print('tests/www/37-player.html, blank.html and old.html written')

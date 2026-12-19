@@ -152,7 +152,7 @@ const wipeWebview = (p)=> p.evaluate(async()=>{
     const there = await (await top.getDirectoryHandle('USB', {create: true})).getDirectoryHandle('Teachings', {create: true});
     await copy(lib, there);
     await (await (await top.getDirectoryHandle('Music')).getDirectoryHandle('37 Player Libraries')).removeEntry('Teachings', {recursive: true});
-    sessionStorage.setItem('37player.library', 'teach1');
+    const reg = JSON.parse(localStorage.getItem('37player.libraries')); reg.last = 'teach1'; localStorage.setItem('37player.libraries', JSON.stringify(reg)); // the library last used (a window's own until 2.11.018)
   });
   await p.reload({waitUntil: 'domcontentloaded'});
   const m3 = await waitModal(p, /Where is this library's folder/);
@@ -183,7 +183,7 @@ const wipeWebview = (p)=> p.evaluate(async()=>{
   // ---- Taking a library off the list (2.4.003): the wording says its folder
   // and recordings stay, and they do.
   await p.evaluate(()=>{ window.__dbg.setMode('editing'); window.__dbg4.settings(); }); await sleep(300);
-  await p.evaluate(()=> window.__dbg4.section('library')); await sleep(800);
+  await p.evaluate(()=> window.__dbg4.section('info')); await sleep(800);
   const rowBtn = await p.evaluate(()=>{ const b = [...document.querySelectorAll('button[data-act="delete"]')]; if(b[0]) b[0].click(); return b.map(x=> x.textContent.trim()).join('|'); });
   const mf = await waitModal(p, /from the list\?/);
   ok(/^Remove from list…/.test(rowBtn) && /forgets this library/.test(mf) && /recordings included, stay on this computer/.test(mf) && !/removed from this device/.test(mf), 'a library is "removed from the list", and the question says its folder and recordings stay (' + mf.replace(/\n+/g, ' | ').slice(0, 200) + ')');

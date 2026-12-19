@@ -368,7 +368,7 @@ page's layout"; 2.9.077):
   log says which. The output is held whole until stored.
   [2.0-2.4 · 2.2.039]
 - **One queue** (`convertTracks` → `runConvertQueue`), one window at a time
-  (lock `37player-convert`). It waits while anything plays in any window
+  (lock `37player-convert`). It waits while anything plays
   (`convertShouldWait`, `playingLately`) when "During playback" says so,
   on the notice board with no timer (`convertWaitForPlaying`; Stop takes
   it off, `convertWaitStop`); a conversion under way when playing starts
@@ -462,10 +462,10 @@ page's layout"; 2.9.077):
   timing audit's fix 12): when a recording is written (`idbPut`'s
   "audio": imported, received, converted, replaced, brought back, split),
   when a shared library's recording is found on this device
-  (`sharedLinkKeptRecordings`), when another window's change is taken in,
-  and once after the start (`scansSoon`). While there's work, one step
+  (`sharedLinkKeptRecordings`), when the library is reloaded after a save
+  refused as out of date, and once after the start (`scansSoon`). While there's work, one step
   every 2.5 s, as before; with none left, nothing runs. Only on screen,
-  with nothing playing in any window (`scansFree`; a silence counts as
+  with nothing playing (`scansFree`; a silence counts as
   playing, a stop doesn't), on Playing too since 2.9.039 (kr37, 10 Dec:
   "let's allow our functions to work on a device that is more of a drone
   device just accepting changes from elsewhere"; the work comes from a

@@ -78,8 +78,15 @@ A change here can reach these; read the other file's part first.
   the page (`tests/www/37-player.html`), never the shipped file.
   `make-debug-copy.py` builds it: the hooks from `debug-hooks.js`, the
   switch `window.__fakeOut` (it overrides "is there anything to sync?"),
-  converting carrying on 6 s after opening instead of a minute, and
-  `old.html`, the same page claiming version 1.0.000 (twowin). Top-level
+  converting carrying on 6 s after opening instead of a minute,
+  `blank.html`, a page that runs nothing (opusgain), and `old.html`, the
+  same page claiming version 1.0.000 with the guard off
+  (`window.__p37WindowGuard = "off"`): a window from before the guard, for
+  twowin. One window at a time is the real guard there, as in the app
+  (2.11.018; "warn" from 2.11.015): a test whose second page must open its
+  library too sets `window.__p37WindowGuard = "warn"` before it loads
+  (copylib, copymissing, twolog, onewindow's own check), and that page
+  counts in `__p37WouldStandAside` that it would have stood aside. Top-level
   functions aren't on `window`, so tests reach them through the hooks
   (`window.__dbg`, `__dbg3`, `__conv`, `__st` …).
 - **What the hooks turn off,** so tests aren't interrupted by things they
@@ -325,6 +332,7 @@ does off screen has to be tried on the phone, with the playback log.
 | 12 Nov 2026 | 2.2.029 | 110 | all pass |
 | 16 Nov 2026 | 2.5.027 | 131, and the engine's | 128; three were the tests' |
 | 27 Nov 2026 | 2.7.025 | all | all pass after two tests were updated |
+| 19 Dec 2026 | 2.11.019 | 257 | 255; busy and twolog fail on the page from before 2.11.015 too (TODO.md); readnames was out of date (fixed) |
 | 11 Dec 2026 | 2.9.054 | 228 (221 and the engine's 7) | 221; drive and reconcile were the tests' (fixed); brake, leaveunsent, missdel and clocklead fail on 2.9.051 too (TODO.md); bkmanual passes but isn't read |
 
 A full run took 15 minutes in October; it takes over an hour now. What the
@@ -350,11 +358,13 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   the library's ID for a line that concerns a library (it names a track, a
   file or a folder, or carries an error that may). Saved 0.3 s after the
   last line (`playLogFlush` saves both at once, for a line written just
-  before something that may hold or end the page). **Two windows** don't
+  before something that may hold or end the page). **Two pages** don't
   wipe out each other's lines: a save reads what's stored, puts in this
-  window's new or changed lines by id, sorts by time and writes that, and
-  another window's save reaches this one by the storage event (found
-  8 Dec, 2.9.014: each window had written its whole copy). A playback log
+  window's new or changed lines by id, sorts by time and writes that (found
+  8 Dec, 2.9.014: each window had written its whole copy). With one window
+  at a time the other is a window standing aside, which still writes its
+  own; the views, the exports and the counted line take in what's stored
+  (`deviceLogFresh`; the storage event did until 2.11.018). A playback log
   kept as plain text (before 2.9.052) is still read, its lines first.
 - **The playback log** (Settings → Playback, `playLog()`, `PLAY_LOG`, key
   `37player.playLog`): the last 400 lines. What playing did: the audio
@@ -389,7 +399,7 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008), and so do failed
   rounds in a row with the same words ("sync failed: token.php
   unreachable, 12 times, …", 2.9.020; both through `bgLogCounted`); a new
-  one starts after anything else (in any window), other words, or 10
+  one starts after anything else (from any page), other words, or 10
   minutes without a count, and the plain "still running" isn't written
   while it's being counted. Until 2.9.052 this was the sync log, per
   library (`libScoped`) and only once joined, and the playback log held
@@ -440,8 +450,10 @@ locks, backups and files in the background log.
   `endWatchNote`): when, the status bar's jobs and the track playing,
   written on the existing 5-second position timer (no timer of its own) and
   taken away when the page is hidden or closed. A record found at the next
-  start is a page that ended in front of someone: said once, in a dialog
-  and the log (`endWatchSay`); on an iPad, that this usually means the
+  start is a page that ended in front of someone: said once, at once, in
+  a dialog and the log (`endWatchSay`; another window's record waited
+  15 s in case it was open and busy, until 2.11.018: one window at a
+  time); on an iPad, that this usually means the
   system ended it for memory. [2.6-2.7 · 2.7.015]
 - **The desktop app's watch** (shell 2.5.3 on): the shell counts the main
   thread held up over 2 s as a stall, keeps `running.json` while it runs,
@@ -745,8 +757,8 @@ names:
   About), bglog (a device with no shared library: the background log, "still
   running", About, Send feedback's two boxes; the tags, another library's
   lines named or left out; the old sync log removed, a plain-text playback
-  log read; 1,000 lines), twolog (two windows keep each other's lines, in
-  both logs, in order; a counted line), sharedlogs (each device's logs in
+  log read; 1,000 lines), twolog (two pages keep each other's lines, in
+  both logs, in order; each export has the other's; a counted line), sharedlogs (each device's logs in
   the shared library, only that library's lines and the untagged ones; Send
   feedback lists the others, none chosen), pageerrorlog, importlog.
 - Feedback: feedback (the real feedback.php under `php -S`, its mail
@@ -758,9 +770,12 @@ names:
   retry2 (flat stand-in waveforms repaired; Check for updates), af
   (autofill off; the viewport and the keyboard), big413 (a file the server
   refuses as too big isn't sent again each sync), conv4 (converting waits
-  while another window plays), conv5 (the File format settings),
+  while playing; another window's until 2.11.018), conv5 (the File format settings),
   openshell (a file opened with the desktop app), editdel (after Delete in
   a playlist, the next item is selected).
+- One window at a time: onewindow (libraries.md lists what it checks;
+  `__owDeaf` stands in for a window asleep in the background, `__owAskMs`,
+  `__owAnswerMs` and `__owReleaseMs` shorten the waits).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

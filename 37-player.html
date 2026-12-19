@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.014">
+<meta name="app-version" content="2.11.019">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -47,7 +47,9 @@
 // be answered is no way for a broken version to stay. Each half-second
 // counts 2 s at most, so time asleep doesn't count either. (Since 2.8.013
 // the start waits on no request from the network, so there's no fetch to
-// allow for.)
+// allow for.) Time spent standing aside for another window (2.11.015,
+// window.__37aside) counts for neither: the start hasn't begun, and the
+// page waits on a person for as long as the other window is open.
 (function(){
   try{
     if(!navigator.serviceWorker || !navigator.serviceWorker.controller) return;
@@ -59,7 +61,7 @@
       const now = performance.now(), d = Math.min(now - last, 2000);
       last = now;
       if(window.__37up){ clearInterval(tick); return; }
-      if(document.hidden) return;
+      if(document.hidden || window.__37aside) return; // (__37aside: standing aside for another window, waiting on a person; 2.11.015)
       const bd = document.getElementById("modalBackdrop");
       shown += d;
       if(!(bd && bd.classList.contains("show"))) quiet += d;
@@ -1386,6 +1388,12 @@
     border-radius:7px; color:var(--text); font-size:15px; margin-bottom:14px;
   }
   .modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
+  /* A window standing aside for another (2.11.015, oneWindowAsidePage): over
+     everything, the app's own screen unread behind it. */
+  #oneWindowPage{ position:fixed; inset:0; z-index:3000; display:flex; align-items:center; justify-content:center; padding:20px; background:var(--bg-deep); color:var(--text); font-family:var(--font-ui); }
+  #oneWindowPage .modal{ width:460px; }
+  #oneWindowPage .ow-state{ color:var(--text); font-weight:600; }
+  #oneWindowPage .ow-hint{ margin:16px 0 0 0; font-size:13px; }
   .modal label, .settings-page label:not(.switch){ font-size:13px; color:var(--text-dim); display:block; margin-bottom:6px; }
   .modal .row{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .switch{ position:relative; width:38px; height:22px; flex-shrink:0; }
@@ -2196,10 +2204,11 @@ const ICON_PLAYLIST = `<svg class="icon" viewBox="0 0 20 20" fill="none" xmlns="
    sharing. The first is the original database, "temple-sound-library", so
    nobody's library moves; the others are "temple-sound-library~<id>". A
    window opens one library; switching saves and reloads the page into the
-   other, so nothing in memory can carry over from one to the other. Which
-   library a window has open is kept per window (sessionStorage), so two
-   windows can have two libraries open, and the list remembers the last one
-   chosen for new windows. Only the open library syncs.
+   other, so nothing in memory can carry over from one to the other. The
+   page opens the library last chosen on the device (the list's "last"):
+   with one window of 37 Player at a time (2.11.015) there is no other.
+   Until 2.11.018 each window kept its own (sessionStorage), so two windows
+   could have two libraries open. Only the open library syncs.
    What belongs to the device rather than a library — the language, display
    and screen-off settings, the default device name, the converter, and the
    "something is playing" and version channels — is shared by all of them
@@ -2255,7 +2264,6 @@ if(window.__TAURI_INTERNALS__){
   // An app that had none yet gets the current values: the start's list
   // (startJobsList), once the start's first press is answered or 20 s.
 }
-const LIBRARY_WINDOW_KEY = "37player.library";
 const LIBRARY_PENDING_JOIN_KEY = "37player.pendingJoin";
 const LIBRARY_NEW_EMPTY_KEY = "37player.newEmpty";
 const DEVICE_SETTINGS_KEY = "37player.device";
@@ -2274,22 +2282,16 @@ function readLibraryList(){
 function writeLibraryList(reg){
   try{ localStorage.setItem(LIBRARY_LIST_KEY, JSON.stringify(reg)); }catch(err){}
   if(document.getElementById("btnLibrary")) updateLibrarySwitch();
-  try{ if(typeof librariesChannel !== "undefined" && librariesChannel) librariesChannel.postMessage({type: "list"}); }catch(err){}
 }
-function pickWindowLibrary(){
+function pickLibrary(){
   const reg = readLibraryList();
-  let id = null;
-  try{ id = sessionStorage.getItem(LIBRARY_WINDOW_KEY); }catch(err){}
-  if(!id || !reg.list.some(l=> l.id === id)) id = reg.last;
-  if(!id || !reg.list.some(l=> l.id === id)) id = reg.list[0].id;
-  try{ sessionStorage.setItem(LIBRARY_WINDOW_KEY, id); }catch(err){}
-  return id;
+  return reg.last && reg.list.some(l=> l.id === reg.last) ? reg.last : reg.list[0].id;
 }
 // No list of libraries at all as the page starts: a new install, or the
 // desktop app's storage and its own data folder both emptied (desktop
 // app: its libraries are looked for in their place; desktopLibrariesAtStart).
 const LIBRARY_LIST_WAS_EMPTY = (()=>{ try{ return localStorage.getItem(LIBRARY_LIST_KEY) === null; }catch(err){ return true; } })();
-const LIBRARY_ID = pickWindowLibrary();
+const LIBRARY_ID = pickLibrary();
 function libScoped(name){ return LIBRARY_ID === MAIN_LIBRARY_ID ? name : name + "~" + LIBRARY_ID; }
 /* ---- Time awake (2.9.022; the timing audit's fix 11, the first report's
    2.11) ----
@@ -2395,9 +2397,6 @@ async function libraryMirrorRestore(){
 // 37 Player's old addresses, and where each moved (see "The move to 37player.com").
 const OLD_HOSTS = {"player.37dakinis.net": "37player.com", "playertest.37dakinis.net": "test.37player.com"};
 const MOVED_TO = window.__p37MovedTo || OLD_HOSTS[location.hostname] || null;
-// Set when this library is deleted from another window: from then on this
-// window mustn't open its database again (that would make a new, empty one).
-let libraryGone = false;
 
 /* ===================== Storage layer =====================
    Everything 37 Player keeps for a library goes through a library store,
@@ -2611,12 +2610,9 @@ function mergeLibraryWaveforms(value, rec, last){
   return cache;
 }
 class IdbLibraryStore {
-  // opts.gone(): this library was deleted from another window, so its
-  // database mustn't be opened again (that would make a new, empty one).
   // opts.onCreated(): the database didn't exist until now.
   constructor(name, opts){ this.name = name; this.opts = opts || {}; this.d = null; this.wavesCache = null; /* see splitLibraryWaveforms */ }
   open(){
-    if(this.opts.gone && this.opts.gone()) return Promise.reject(new DOMException("This library was deleted", "InvalidStateError"));
     return new Promise((resolve, reject)=>{
       const req = indexedDB.open(this.name, DB_VERSION);
       req.onupgradeneeded = (e)=>{
@@ -2633,8 +2629,9 @@ class IdbLibraryStore {
         // storage is cleared; without this, every later save would fail with
         // "The database connection is closing" until the page was reloaded.
         d.onclose = ()=>{ if(this.d === d) this.d = null; };
-        // Another window deleting this library (or a newer version upgrading
-        // the database) needs this connection out of the way.
+        // Anything that needs this database deleted or upgraded needs this
+        // connection out of the way (with one window of 37 Player at a time,
+        // 2.11.015, only a window from before then would ask).
         d.onversionchange = ()=>{ try{ d.close(); }catch(err){} if(this.d === d) this.d = null; };
         resolve(d);
       };
@@ -2644,7 +2641,6 @@ class IdbLibraryStore {
   // Runs one operation, reconnecting first if the browser closed the
   // connection (and once more if it turns out to be closing right now).
   async run(op){
-    if(this.opts.gone && this.opts.gone()) throw new DOMException("This library was deleted", "AbortError");
     if(!this.d) await this.open();
     try{ return await op(this.d); }
     catch(err){
@@ -2969,7 +2965,6 @@ class FolderLibraryStore {
   // and create is false. opts as for IdbLibraryStore.
   constructor(getDir, lockName, opts){ this.getDir = getDir; this.lockName = lockName; this.opts = opts || {}; this.dir = null; this.subs = {}; this.tidied = false; this.wavesCache = null; /* see splitLibraryWaveforms */ }
   async open(){
-    if(this.opts.gone && this.opts.gone()) throw new DOMException("This library was deleted", "InvalidStateError");
     if(!this.dir){
       let dir = await this.getDir(false);
       if(!dir){ dir = await this.getDir(true); if(this.opts.onCreated) this.opts.onCreated(); }
@@ -3041,7 +3036,6 @@ class FolderLibraryStore {
     }
   }
   async run(fn){
-    if(this.opts.gone && this.opts.gone()) throw new DOMException("This library was deleted", "AbortError");
     await this.open();
     return fn();
   }
@@ -3444,8 +3438,8 @@ class FolderLibraryStore {
      for most of a minute, so the next edit's Save waited that long (15 Nov
      2026, pasting artwork into several tracks). Now the records are read
      once, and this window's own writes keep the list current
-     (noteRecording). Another window's writes reset it (forgetRecordings,
-     on its "library" message). A list read while something was written, or
+     (noteRecording): with one window of 37 Player at a time (2.11.015)
+     nothing else writes them. A list read while something was written, or
      with a record that couldn't be read, isn't kept. */
   async recordingList(){
     if(this.recordings) return this.recordings;
@@ -3463,7 +3457,6 @@ class FolderLibraryStore {
     if(!this.recordings) return;
     if(ph === undefined) this.recordings.delete(id); else this.recordings.set(id, ph);
   }
-  forgetRecordings(){ this.recordings = null; this.recordingsGen = (this.recordingsGen || 0) + 1; }
   // A track's recording already in this folder with nothing pointing at it
   // (2.8.003): found by its name in audio/ (an older library's, or an
   // import's: "<id>.<tag>.<ext>") or at its readable path ("music/Artist/
@@ -3806,7 +3799,6 @@ function chooseOtherLibrary(){
 // again doesn't land on the stuck one (kr37's Pixel, 4 Dec 2026: swiping the
 // app away brought the same library back each time).
 async function openLibraryInstead(id){
-  try{ sessionStorage.setItem(LIBRARY_WINDOW_KEY, id); }catch(err){}
   try{ const reg = readLibraryList(); if(reg.list.some(l=> l.id === id)){ reg.last = id; writeLibraryList(reg); } }catch(err){}
   leavingOnPurpose = true;
   location.reload();
@@ -3961,7 +3953,6 @@ async function moveLibraryToFolder(){
   const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
   if(e){ e.folder = dir.name; writeLibraryList(reg); }
   try{ localStorage.setItem("37player.movedToFolder." + LIBRARY_ID, String(Date.now())); }catch(err){}
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "moved", id: LIBRARY_ID}); }catch(err){}
   leavingOnPurpose = true;
   location.reload();
 }
@@ -4043,9 +4034,6 @@ async function openLibraryFolder(given){
   reg.deleted = (reg.deleted || []).filter(x=> x !== id);
   e.folder = h.name;
   writeLibraryList(reg);
-  // A window that has this library open from the browser's storage stops
-  // writing there and starts again from the folder.
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "moved", id}); }catch(err){}
   return e;
 }
 /* ---- The desktop app's libraries at its start (2.0, step 4) ----
@@ -5629,7 +5617,7 @@ async function storageRemove(id){
   });
 }
 // This window's library.
-const libStore = storageOpen(LIBRARY_ID, {gone: ()=> libraryGone, onCreated: ()=>{ dbJustCreated = true; }, tidies: true}); // dbJustCreated: see storageLooksUsedBefore
+const libStore = storageOpen(LIBRARY_ID, {onCreated: ()=>{ dbJustCreated = true; }, tidies: true}); // dbJustCreated: see storageLooksUsedBefore
 function idbGet(store, key){ return libStore.get(store, key); }
 // Each track's audio and artwork carry a revision tag that changes whenever
 // either is replaced (Standardize, Replace audio, new artwork, …). Shared-
@@ -5764,6 +5752,21 @@ let root = { library: [], tree: [], settings: { pin: "", theme: "light", uiScale
 /* ===================== i18n ===================== */
 const STRINGS = {
   "en": {
+    "owTitle": "37 Player is open in another tab or window",
+    "owBody": "It opens in one tab or window at a time, so its library is kept safe. Carry on there, or use it here instead.",
+    "owMovedTitle": "37 Player is now open in another tab or window",
+    "owMovedBody": "“Use it here instead” was chosen there. 37 Player opens in one tab or window at a time, so its library is kept safe.",
+    "owUseHere": "Use it here instead",
+    "owAutoOpen": "Once it's closed there, 37 Player opens here as soon as you come back to this tab or window.",
+    "owPlayingThere": "It's playing there, and goes on playing.",
+    "owAsking": "Asking the other one…",
+    "owOpening": "Opening here…",
+    "owBusyPlaying": "It's playing there, so it stays there: nothing that plays is stopped. When playing has stopped there, press “Use it here instead” again.",
+    "owBusyCopying": "It's copying to another library there. When that's done, press “Use it here instead” again.",
+    "owBusySaving": "It's still saving there. Press “Use it here instead” again in a moment.",
+    "owBusyNotSaving": "It can't save there just now (that window says why), so it stays open there and nothing of it is lost.",
+    "owNoAnswer": "The other one didn't answer: it may be asleep in the background. Go to it and close it, then come back here.",
+    "owStillThere": "It's still open there. Press “Use it here instead” again in a moment.",
     "deletePlayingNow": "This track, “{name}”, is playing right now. Deleting it stops it.",
     "infoRunningDesktop": "the desktop app's own storage (IndexedDB)",
     "infoAppLabel": "37 Player",
@@ -5998,7 +6001,6 @@ const STRINGS = {
     "folderLibIndicator": "In a folder",
     "folderLibIndicatorTip": "Kept as files in “{name}”. Back it up as you back up the computer, or export a .37p.",
     "folderLibDeleteNote": "Its folder “{name}” stays on this computer; delete it yourself if you don't need it.",
-    "folderLibMovedElsewhere": "This library has moved to a folder. This window opens it from there.",
     "dlgCancel": "Cancel",
     "dlgDelete": "Delete",
     "deleteFolderTitle": "Delete folder \"{name}\"?",
@@ -7727,7 +7729,6 @@ const STRINGS = {
     "libSwitchBtn": "Stop and switch",
     "libSwitchTooltip": "The library that’s open. Click to switch.",
     "libManageBtn": "Manage libraries…",
-    "libDeletedElsewhere": "This library was deleted in another window. Opening another one.",
     "libJoinNewTitle": "Join in a new library?",
     "libJoinNewBody": "“{name}” already has {n} tracks. Joining here would combine them with the shared library, for everyone in it to see. A new library keeps them apart, and you can switch between the two.",
     "libJoinNewBtn": "Make a new library for it (recommended)",
@@ -8160,6 +8161,21 @@ const STRINGS = {
     "manualFirstBackupBody": "This saves a full backup of your library as a file. Keep it — and all your later backup files — together in one folder, such as \"37 Player backups\" in your Music folder.",
   },
   "es": {
+    "owTitle": "37 Player está abierto en otra pestaña o ventana",
+    "owBody": "Se abre en una sola pestaña o ventana a la vez, para que su biblioteca esté a salvo. Siga allí, o úselo aquí en su lugar.",
+    "owMovedTitle": "37 Player está abierto ahora en otra pestaña o ventana",
+    "owMovedBody": "Allí se eligió «Usarlo aquí». 37 Player se abre en una sola pestaña o ventana a la vez, para que su biblioteca esté a salvo.",
+    "owUseHere": "Usarlo aquí",
+    "owAutoOpen": "Cuando se cierre allí, 37 Player se abrirá aquí en cuanto vuelva a esta pestaña o ventana.",
+    "owPlayingThere": "Allí está reproduciendo, y sigue reproduciendo.",
+    "owAsking": "Preguntando a la otra…",
+    "owOpening": "Abriendo aquí…",
+    "owBusyPlaying": "Allí está reproduciendo, así que se queda allí: no se detiene nada que se esté reproduciendo. Cuando allí haya dejado de reproducir, pulse «Usarlo aquí» otra vez.",
+    "owBusyCopying": "Allí está copiando a otra biblioteca. Cuando termine, pulse «Usarlo aquí» otra vez.",
+    "owBusySaving": "Allí todavía está guardando. Pulse «Usarlo aquí» otra vez dentro de un momento.",
+    "owBusyNotSaving": "Allí no puede guardar ahora mismo (esa ventana dice por qué), así que sigue abierto allí y no se pierde nada.",
+    "owNoAnswer": "La otra no respondió: puede que esté dormida en segundo plano. Vaya a ella, ciérrela y vuelva aquí.",
+    "owStillThere": "Sigue abierto allí. Pulse «Usarlo aquí» otra vez dentro de un momento.",
     "plovBrowsing": "Explorando",
     "plovUse": "Usar esta lista",
     "plovReadyHint": "Lista en la primera pista. No inicia la reproducción.",
@@ -8410,7 +8426,6 @@ const STRINGS = {
     "folderLibIndicator": "En una carpeta",
     "folderLibIndicatorTip": "Guardada como archivos en “{name}”. Haga copia de ella como del resto del ordenador, o exporte un .37p.",
     "folderLibDeleteNote": "Su carpeta “{name}” se queda en este ordenador; bórrela usted si no la necesita.",
-    "folderLibMovedElsewhere": "Esta biblioteca se ha trasladado a una carpeta. Esta ventana la abre desde allí.",
     "dlgCancel": "Cancelar",
     "dlgDelete": "Eliminar",
     "deleteFolderTitle": "¿Eliminar la carpeta \"{name}\"?",
@@ -10124,7 +10139,6 @@ const STRINGS = {
     "libSwitchBtn": "Detener y cambiar",
     "libSwitchTooltip": "La biblioteca abierta. Haz clic para cambiar.",
     "libManageBtn": "Gestionar bibliotecas…",
-    "libDeletedElsewhere": "Esta biblioteca se eliminó en otra ventana. Se abre otra.",
     "libJoinNewTitle": "¿Unirse en una biblioteca nueva?",
     "libJoinNewBody": "«{name}» ya tiene {n} pistas. Unirse aquí las combinaría con la biblioteca compartida, a la vista de todos los que la usan. Una biblioteca nueva las mantiene aparte, y puedes cambiar entre las dos.",
     "libJoinNewBtn": "Crear una biblioteca nueva para ella (recomendado)",
@@ -10556,6 +10570,21 @@ const STRINGS = {
     "manualFirstBackupBody": "Esto guarda una copia completa de tu biblioteca en un archivo. Guárdalo, junto con todas tus copias posteriores, en una misma carpeta, como \"37 Player backups\" dentro de tu carpeta Música.",
   },
   "fr": {
+    "owTitle": "37 Player est ouvert dans un autre onglet ou une autre fenêtre",
+    "owBody": "Il s'ouvre dans un seul onglet ou une seule fenêtre à la fois, pour que sa bibliothèque reste en sécurité. Continuez là-bas, ou utilisez-le plutôt ici.",
+    "owMovedTitle": "37 Player est maintenant ouvert dans un autre onglet ou une autre fenêtre",
+    "owMovedBody": "« L'utiliser ici » a été choisi là-bas. 37 Player s'ouvre dans un seul onglet ou une seule fenêtre à la fois, pour que sa bibliothèque reste en sécurité.",
+    "owUseHere": "L'utiliser ici",
+    "owAutoOpen": "Une fois qu'il est fermé là-bas, 37 Player s'ouvre ici dès que vous revenez dans cet onglet ou cette fenêtre.",
+    "owPlayingThere": "Il est en train de lire là-bas, et continue.",
+    "owAsking": "Demande à l'autre…",
+    "owOpening": "Ouverture ici…",
+    "owBusyPlaying": "Il est en train de lire là-bas, donc il y reste : rien de ce qui joue n'est arrêté. Quand la lecture s'y sera arrêtée, appuyez de nouveau sur « L'utiliser ici ».",
+    "owBusyCopying": "Il copie vers une autre bibliothèque là-bas. Quand ce sera fait, appuyez de nouveau sur « L'utiliser ici ».",
+    "owBusySaving": "Il enregistre encore là-bas. Appuyez de nouveau sur « L'utiliser ici » dans un instant.",
+    "owBusyNotSaving": "Il ne peut pas enregistrer là-bas pour le moment (cette fenêtre dit pourquoi) ; il y reste donc ouvert, et rien n'en est perdu.",
+    "owNoAnswer": "L'autre n'a pas répondu : il est peut-être en veille en arrière-plan. Allez-y, fermez-le, puis revenez ici.",
+    "owStillThere": "Il est toujours ouvert là-bas. Appuyez de nouveau sur « L'utiliser ici » dans un instant.",
     "plovBrowsing": "Consultation",
     "plovUse": "Utiliser cette playlist",
     "plovReadyHint": "Prête au premier morceau. Ne lance pas la lecture.",
@@ -10806,7 +10835,6 @@ const STRINGS = {
     "folderLibIndicator": "Dans un dossier",
     "folderLibIndicatorTip": "Conservée en fichiers dans « {name} ». Sauvegardez-la comme le reste de l'ordinateur, ou exportez un .37p.",
     "folderLibDeleteNote": "Son dossier « {name} » reste sur cet ordinateur ; supprimez-le vous-même si vous n'en avez plus besoin.",
-    "folderLibMovedElsewhere": "Cette bibliothèque a été déplacée dans un dossier. Cette fenêtre l'ouvre depuis là.",
     "dlgCancel": "Annuler",
     "dlgDelete": "Supprimer",
     "deleteFolderTitle": "Supprimer le dossier « {name} » ?",
@@ -12520,7 +12548,6 @@ const STRINGS = {
     "libSwitchBtn": "Arrêter et changer",
     "libSwitchTooltip": "La bibliothèque ouverte. Cliquez pour changer.",
     "libManageBtn": "Gérer les bibliothèques…",
-    "libDeletedElsewhere": "Cette bibliothèque a été supprimée dans une autre fenêtre. Ouverture d’une autre.",
     "libJoinNewTitle": "Rejoindre dans une nouvelle bibliothèque ?",
     "libJoinNewBody": "« {name} » contient déjà {n} pistes. Rejoindre ici les combinerait avec la bibliothèque partagée, visibles par tous ceux qui l’utilisent. Une nouvelle bibliothèque les garde à part, et vous pouvez passer de l’une à l’autre.",
     "libJoinNewBtn": "Créer une nouvelle bibliothèque pour elle (recommandé)",
@@ -12952,6 +12979,21 @@ const STRINGS = {
     "manualFirstBackupBody": "Cela enregistre une sauvegarde complète de votre bibliothèque dans un fichier. Gardez-le — ainsi que toutes vos sauvegardes suivantes — dans un même dossier, par exemple « 37 Player backups » dans votre dossier Musique.",
   },
   "pt": {
+    "owTitle": "O 37 Player está aberto noutro separador ou janela",
+    "owBody": "Abre-se num só separador ou janela de cada vez, para que a sua biblioteca fique segura. Continue lá, ou use-o aqui.",
+    "owMovedTitle": "O 37 Player está agora aberto noutro separador ou janela",
+    "owMovedBody": "Lá foi escolhido “Usá-lo aqui”. O 37 Player abre-se num só separador ou janela de cada vez, para que a sua biblioteca fique segura.",
+    "owUseHere": "Usá-lo aqui",
+    "owAutoOpen": "Depois de ser fechado lá, o 37 Player abre-se aqui assim que voltar a este separador ou janela.",
+    "owPlayingThere": "Está a reproduzir lá, e continua a reproduzir.",
+    "owAsking": "A perguntar ao outro…",
+    "owOpening": "A abrir aqui…",
+    "owBusyPlaying": "Está a reproduzir lá, por isso fica lá: nada do que está a tocar é parado. Quando a reprodução lá tiver parado, prima “Usá-lo aqui” de novo.",
+    "owBusyCopying": "Está a copiar para outra biblioteca lá. Quando terminar, prima “Usá-lo aqui” de novo.",
+    "owBusySaving": "Ainda está a guardar lá. Prima “Usá-lo aqui” de novo daqui a um momento.",
+    "owBusyNotSaving": "Não consegue guardar lá neste momento (essa janela diz porquê), por isso continua aberto lá e nada se perde.",
+    "owNoAnswer": "O outro não respondeu: pode estar adormecido em segundo plano. Vá até ele, feche-o e volte aqui.",
+    "owStillThere": "Ainda está aberto lá. Prima “Usá-lo aqui” de novo daqui a um momento.",
     "plovBrowsing": "A explorar",
     "plovUse": "Usar esta lista",
     "plovReadyHint": "Pronta na primeira faixa. Não inicia a reprodução.",
@@ -13202,7 +13244,6 @@ const STRINGS = {
     "folderLibIndicator": "Numa pasta",
     "folderLibIndicatorTip": "Guardada como arquivos em “{name}”. Faça backup dela como do resto do computador, ou exporte um .37p.",
     "folderLibDeleteNote": "A pasta “{name}” continua neste computador; apague-a você mesmo se não precisar dela.",
-    "folderLibMovedElsewhere": "Esta biblioteca foi movida para uma pasta. Esta janela abre-a a partir de lá.",
     "dlgCancel": "Cancelar",
     "dlgDelete": "Excluir",
     "deleteFolderTitle": "Excluir a pasta \"{name}\"?",
@@ -14916,7 +14957,6 @@ const STRINGS = {
     "libSwitchBtn": "Parar e trocar",
     "libSwitchTooltip": "A biblioteca aberta. Clique para trocar.",
     "libManageBtn": "Gerenciar bibliotecas…",
-    "libDeletedElsewhere": "Esta biblioteca foi excluída em outra janela. Abrindo outra.",
     "libJoinNewTitle": "Entrar numa nova biblioteca?",
     "libJoinNewBody": "“{name}” já tem {n} faixas. Entrar aqui as combinaria com a biblioteca compartilhada, à vista de todos que a usam. Uma nova biblioteca as mantém separadas, e você pode alternar entre as duas.",
     "libJoinNewBtn": "Criar uma nova biblioteca para ela (recomendado)",
@@ -15348,6 +15388,21 @@ const STRINGS = {
     "manualFirstBackupBody": "Isto salva um backup completo da sua biblioteca num arquivo. Guarde-o — e todos os backups seguintes — numa mesma pasta, como \"37 Player backups\" na sua pasta Música.",
   },
   "de": {
+    "owTitle": "37 Player ist in einem anderen Tab oder Fenster geöffnet",
+    "owBody": "Es öffnet sich immer nur in einem Tab oder Fenster, damit seine Bibliothek sicher bleibt. Machen Sie dort weiter, oder verwenden Sie es stattdessen hier.",
+    "owMovedTitle": "37 Player ist jetzt in einem anderen Tab oder Fenster geöffnet",
+    "owMovedBody": "Dort wurde „Stattdessen hier verwenden“ gewählt. 37 Player öffnet sich immer nur in einem Tab oder Fenster, damit seine Bibliothek sicher bleibt.",
+    "owUseHere": "Stattdessen hier verwenden",
+    "owAutoOpen": "Sobald es dort geschlossen ist, öffnet sich 37 Player hier, wenn Sie zu diesem Tab oder Fenster zurückkehren.",
+    "owPlayingThere": "Dort wird gerade abgespielt, und es spielt weiter.",
+    "owAsking": "Das andere wird gefragt…",
+    "owOpening": "Wird hier geöffnet…",
+    "owBusyPlaying": "Dort wird gerade abgespielt, deshalb bleibt es dort: Nichts, was spielt, wird angehalten. Wenn die Wiedergabe dort aufgehört hat, wählen Sie erneut „Stattdessen hier verwenden“.",
+    "owBusyCopying": "Dort wird gerade in eine andere Bibliothek kopiert. Wenn das fertig ist, wählen Sie erneut „Stattdessen hier verwenden“.",
+    "owBusySaving": "Dort wird noch gespeichert. Wählen Sie gleich noch einmal „Stattdessen hier verwenden“.",
+    "owBusyNotSaving": "Dort kann gerade nicht gespeichert werden (das Fenster sagt, warum); es bleibt daher dort geöffnet, und nichts davon geht verloren.",
+    "owNoAnswer": "Das andere hat nicht geantwortet: Vielleicht schläft es im Hintergrund. Gehen Sie dorthin, schließen Sie es und kommen Sie hierher zurück.",
+    "owStillThere": "Es ist dort noch geöffnet. Wählen Sie gleich noch einmal „Stattdessen hier verwenden“.",
     "plovBrowsing": "Durchsehen",
     "plovUse": "Diese Playlist verwenden",
     "plovReadyHint": "Beim ersten Titel bereit. Startet keine Wiedergabe.",
@@ -15598,7 +15653,6 @@ const STRINGS = {
     "folderLibIndicator": "In einem Ordner",
     "folderLibIndicatorTip": "Als Dateien in „{name}“ gespeichert. Sichern Sie sie wie den Rest des Computers, oder exportieren Sie eine .37p.",
     "folderLibDeleteNote": "Ihr Ordner „{name}“ bleibt auf diesem Computer; löschen Sie ihn selbst, wenn Sie ihn nicht brauchen.",
-    "folderLibMovedElsewhere": "Diese Bibliothek ist in einen Ordner umgezogen. Dieses Fenster öffnet sie von dort.",
     "dlgCancel": "Abbrechen",
     "dlgDelete": "Löschen",
     "deleteFolderTitle": "Ordner „{name}“ löschen?",
@@ -17312,7 +17366,6 @@ const STRINGS = {
     "libSwitchBtn": "Anhalten und wechseln",
     "libSwitchTooltip": "Die geöffnete Bibliothek. Zum Wechseln klicken.",
     "libManageBtn": "Bibliotheken verwalten…",
-    "libDeletedElsewhere": "Diese Bibliothek wurde in einem anderen Fenster gelöscht. Eine andere wird geöffnet.",
     "libJoinNewTitle": "In einer neuen Bibliothek beitreten?",
     "libJoinNewBody": "„{name}“ hat schon {n} Titel. Hier beizutreten würde sie mit der geteilten Bibliothek zusammenführen, sichtbar für alle, die sie nutzen. Eine neue Bibliothek hält sie getrennt, und du kannst zwischen beiden wechseln.",
     "libJoinNewBtn": "Eine neue Bibliothek dafür anlegen (empfohlen)",
@@ -17744,6 +17797,21 @@ const STRINGS = {
     "manualFirstBackupBody": "Damit wird eine vollständige Sicherung Ihrer Bibliothek als Datei gespeichert. Bewahren Sie sie – und alle späteren Sicherungen – zusammen in einem Ordner auf, etwa „37 Player backups“ in Ihrem Musik-Ordner.",
   },
   "zh": {
+    "owTitle": "37 Player 已在另一个标签页或窗口中打开",
+    "owBody": "它一次只在一个标签页或窗口中打开，以保证曲库的安全。可以在那边继续使用，也可以改在这里使用。",
+    "owMovedTitle": "37 Player 现已在另一个标签页或窗口中打开",
+    "owMovedBody": "那边选择了“改在这里使用”。37 Player 一次只在一个标签页或窗口中打开，以保证曲库的安全。",
+    "owUseHere": "改在这里使用",
+    "owAutoOpen": "那边关闭后，只要你回到这个标签页或窗口，37 Player 就会在这里打开。",
+    "owPlayingThere": "那边正在播放，并会继续播放。",
+    "owAsking": "正在询问另一个…",
+    "owOpening": "正在这里打开…",
+    "owBusyPlaying": "那边正在播放，所以它留在那边：正在播放的内容不会被停止。等那边停止播放后，再按一次“改在这里使用”。",
+    "owBusyCopying": "那边正在复制到另一个曲库。完成后，再按一次“改在这里使用”。",
+    "owBusySaving": "那边仍在保存。请稍后再按一次“改在这里使用”。",
+    "owBusyNotSaving": "那边暂时无法保存（那个窗口会说明原因），所以它在那边保持打开，什么都不会丢失。",
+    "owNoAnswer": "另一个没有回应：它可能在后台休眠。请前往那边将其关闭，然后回到这里。",
+    "owStillThere": "它在那边仍然打开着。请稍后再按一次“改在这里使用”。",
     "plovBrowsing": "正在浏览",
     "plovUse": "使用此播放列表",
     "plovReadyHint": "停在第一首，等待播放。不会开始播放。",
@@ -17994,7 +18062,6 @@ const STRINGS = {
     "folderLibIndicator": "在文件夹中",
     "folderLibIndicatorTip": "以文件形式保存在“{name}”中。请像备份电脑其他内容一样备份它，或导出一个 .37p。",
     "folderLibDeleteNote": "它的文件夹“{name}”会留在这台电脑上；如不需要，请自行删除。",
-    "folderLibMovedElsewhere": "这个曲库已移到一个文件夹中。此窗口将从那里打开它。",
     "dlgCancel": "取消",
     "dlgDelete": "删除",
     "deleteFolderTitle": "删除文件夹“{name}”？",
@@ -19708,7 +19775,6 @@ const STRINGS = {
     "libSwitchBtn": "停止并切换",
     "libSwitchTooltip": "当前打开的曲库。点击切换。",
     "libManageBtn": "管理曲库…",
-    "libDeletedElsewhere": "此曲库已在另一个窗口中删除，正在打开其他曲库。",
     "libJoinNewTitle": "在新曲库中加入？",
     "libJoinNewBody": "“{name}”已有 {n} 首曲目。在此加入会把它们合并到共享曲库中，所有使用者都能看到。新建一个曲库可以把它们分开，你可以在两者之间切换。",
     "libJoinNewBtn": "为它新建一个曲库（推荐）",
@@ -20140,6 +20206,21 @@ const STRINGS = {
     "manualFirstBackupBody": "这会将曲库的完整备份保存为一个文件。请把它和之后的所有备份文件放在同一个文件夹中，例如“音乐”文件夹里的“37 Player backups”。",
   },
   "vi": {
+    "owTitle": "37 Player đang mở ở một thẻ hoặc cửa sổ khác",
+    "owBody": "37 Player chỉ mở ở một thẻ hoặc cửa sổ mỗi lúc, để thư viện được an toàn. Hãy tiếp tục ở đó, hoặc dùng ở đây thay vào đó.",
+    "owMovedTitle": "37 Player hiện đang mở ở một thẻ hoặc cửa sổ khác",
+    "owMovedBody": "Bên đó đã chọn “Dùng ở đây”. 37 Player chỉ mở ở một thẻ hoặc cửa sổ mỗi lúc, để thư viện được an toàn.",
+    "owUseHere": "Dùng ở đây",
+    "owAutoOpen": "Khi bên đó đã đóng, 37 Player sẽ mở ở đây ngay khi bạn quay lại thẻ hoặc cửa sổ này.",
+    "owPlayingThere": "Bên đó đang phát, và sẽ tiếp tục phát.",
+    "owAsking": "Đang hỏi bên kia…",
+    "owOpening": "Đang mở ở đây…",
+    "owBusyPlaying": "Bên đó đang phát, nên nó ở lại bên đó: không có gì đang phát bị dừng. Khi bên đó đã ngừng phát, hãy nhấn “Dùng ở đây” lần nữa.",
+    "owBusyCopying": "Bên đó đang sao chép sang một thư viện khác. Khi xong, hãy nhấn “Dùng ở đây” lần nữa.",
+    "owBusySaving": "Bên đó vẫn đang lưu. Hãy nhấn “Dùng ở đây” lần nữa sau giây lát.",
+    "owBusyNotSaving": "Bên đó tạm thời không lưu được (cửa sổ đó cho biết lý do), nên nó vẫn mở ở đó và không mất gì.",
+    "owNoAnswer": "Bên kia không trả lời: có thể nó đang ngủ ở chế độ nền. Hãy đến đó, đóng nó, rồi quay lại đây.",
+    "owStillThere": "Bên đó vẫn đang mở. Hãy nhấn “Dùng ở đây” lần nữa sau giây lát.",
     "plovBrowsing": "Đang xem",
     "plovUse": "Dùng danh sách này",
     "plovReadyHint": "Sẵn sàng ở bài đầu tiên. Không bắt đầu phát.",
@@ -20390,7 +20471,6 @@ const STRINGS = {
     "folderLibIndicator": "Trong thư mục",
     "folderLibIndicatorTip": "Lưu dưới dạng tệp trong “{name}”. Hãy sao lưu nó như phần còn lại của máy tính, hoặc xuất một tệp .37p.",
     "folderLibDeleteNote": "Thư mục “{name}” của nó vẫn ở trên máy tính này; hãy tự xóa nếu không cần.",
-    "folderLibMovedElsewhere": "Thư viện này đã chuyển vào một thư mục. Cửa sổ này sẽ mở nó từ đó.",
     "dlgCancel": "Hủy",
     "dlgDelete": "Xóa",
     "deleteFolderTitle": "Xóa thư mục \"{name}\"?",
@@ -22104,7 +22184,6 @@ const STRINGS = {
     "libSwitchBtn": "Dừng và chuyển",
     "libSwitchTooltip": "Thư viện đang mở. Nhấn để chuyển.",
     "libManageBtn": "Quản lý thư viện…",
-    "libDeletedElsewhere": "Thư viện này đã bị xóa ở một cửa sổ khác. Đang mở thư viện khác.",
     "libJoinNewTitle": "Tham gia trong một thư viện mới?",
     "libJoinNewBody": "“{name}” đã có {n} bài. Tham gia ở đây sẽ gộp chúng vào thư viện chia sẻ, mọi người dùng nó đều thấy. Một thư viện mới giữ chúng riêng, và bạn có thể chuyển qua lại giữa hai thư viện.",
     "libJoinNewBtn": "Tạo thư viện mới cho nó (khuyên dùng)",
@@ -22536,6 +22615,21 @@ const STRINGS = {
     "manualFirstBackupBody": "Thao tác này lưu bản sao lưu đầy đủ của thư viện thành một tệp. Hãy giữ nó — cùng mọi bản sao lưu sau này — trong cùng một thư mục, ví dụ \"37 Player backups\" trong thư mục Nhạc.",
   },
   "el": {
+    "owTitle": "Το 37 Player είναι ανοιχτό σε άλλη καρτέλα ή άλλο παράθυρο",
+    "owBody": "Ανοίγει σε μία μόνο καρτέλα ή ένα παράθυρο κάθε φορά, ώστε η βιβλιοθήκη του να μένει ασφαλής. Συνεχίστε εκεί ή χρησιμοποιήστε το εδώ.",
+    "owMovedTitle": "Το 37 Player είναι τώρα ανοιχτό σε άλλη καρτέλα ή άλλο παράθυρο",
+    "owMovedBody": "Εκεί επιλέχθηκε «Χρήση εδώ». Το 37 Player ανοίγει σε μία μόνο καρτέλα ή ένα παράθυρο κάθε φορά, ώστε η βιβλιοθήκη του να μένει ασφαλής.",
+    "owUseHere": "Χρήση εδώ",
+    "owAutoOpen": "Αφού κλείσει εκεί, το 37 Player ανοίγει εδώ μόλις επιστρέψετε σε αυτή την καρτέλα ή αυτό το παράθυρο.",
+    "owPlayingThere": "Εκεί παίζει, και συνεχίζει να παίζει.",
+    "owAsking": "Ερώτηση στο άλλο…",
+    "owOpening": "Άνοιγμα εδώ…",
+    "owBusyPlaying": "Εκεί παίζει, οπότε μένει εκεί: τίποτα από όσα παίζουν δεν σταματά. Όταν σταματήσει η αναπαραγωγή εκεί, πατήστε ξανά «Χρήση εδώ».",
+    "owBusyCopying": "Εκεί γίνεται αντιγραφή σε άλλη βιβλιοθήκη. Όταν τελειώσει, πατήστε ξανά «Χρήση εδώ».",
+    "owBusySaving": "Εκεί γίνεται ακόμη αποθήκευση. Πατήστε ξανά «Χρήση εδώ» σε λίγο.",
+    "owBusyNotSaving": "Εκεί δεν μπορεί να αποθηκεύσει αυτή τη στιγμή (το παράθυρο εκείνο λέει γιατί), οπότε μένει ανοιχτό εκεί και δεν χάνεται τίποτα.",
+    "owNoAnswer": "Το άλλο δεν απάντησε: ίσως είναι σε αδράνεια στο παρασκήνιο. Μεταβείτε σε αυτό, κλείστε το και επιστρέψτε εδώ.",
+    "owStillThere": "Είναι ακόμη ανοιχτό εκεί. Πατήστε ξανά «Χρήση εδώ» σε λίγο.",
     "plovBrowsing": "Περιήγηση",
     "plovUse": "Χρήση αυτής της λίστας",
     "plovReadyHint": "Έτοιμη στο πρώτο κομμάτι. Δεν ξεκινά η αναπαραγωγή.",
@@ -22786,7 +22880,6 @@ const STRINGS = {
     "folderLibIndicator": "Σε φάκελο",
     "folderLibIndicatorTip": "Φυλάσσεται ως αρχεία στο «{name}». Κρατήστε αντίγραφο όπως και του υπόλοιπου υπολογιστή, ή εξάγετε ένα .37p.",
     "folderLibDeleteNote": "Ο φάκελός της «{name}» μένει σε αυτόν τον υπολογιστή· διαγράψτε τον εσείς αν δεν τον χρειάζεστε.",
-    "folderLibMovedElsewhere": "Αυτή η βιβλιοθήκη μεταφέρθηκε σε φάκελο. Αυτό το παράθυρο την ανοίγει από εκεί.",
     "dlgCancel": "Ακύρωση",
     "dlgDelete": "Διαγραφή",
     "deleteFolderTitle": "Διαγραφή του φακέλου «{name}»;",
@@ -24500,7 +24593,6 @@ const STRINGS = {
     "libSwitchBtn": "Διακοπή και εναλλαγή",
     "libSwitchTooltip": "Η ανοιχτή βιβλιοθήκη. Πατήστε για εναλλαγή.",
     "libManageBtn": "Διαχείριση βιβλιοθηκών…",
-    "libDeletedElsewhere": "Αυτή η βιβλιοθήκη διαγράφηκε σε άλλο παράθυρο. Ανοίγει άλλη.",
     "libJoinNewTitle": "Σύνδεση σε νέα βιβλιοθήκη;",
     "libJoinNewBody": "Η «{name}» έχει ήδη {n} κομμάτια. Η σύνδεση εδώ θα τα συνδύαζε με την κοινή βιβλιοθήκη, ορατά σε όλους όσους τη χρησιμοποιούν. Μια νέα βιβλιοθήκη τα κρατά χωριστά, και μπορείτε να εναλλάσσετε τις δύο.",
     "libJoinNewBtn": "Νέα βιβλιοθήκη γι’ αυτήν (προτείνεται)",
@@ -24932,6 +25024,21 @@ const STRINGS = {
     "manualFirstBackupBody": "Αυτό αποθηκεύει ένα πλήρες αντίγραφο της βιβλιοθήκης σας σε αρχείο. Κρατήστε το — μαζί με όλα τα επόμενα αντίγραφα — στον ίδιο φάκελο, π.χ. «37 Player backups» μέσα στον φάκελο Μουσική.",
   },
   "it": {
+    "owTitle": "37 Player è aperto in un’altra scheda o finestra",
+    "owBody": "Si apre in una sola scheda o finestra alla volta, così la sua libreria resta al sicuro. Continua lì, oppure usalo qui.",
+    "owMovedTitle": "37 Player ora è aperto in un’altra scheda o finestra",
+    "owMovedBody": "Lì è stato scelto «Usalo qui». 37 Player si apre in una sola scheda o finestra alla volta, così la sua libreria resta al sicuro.",
+    "owUseHere": "Usalo qui",
+    "owAutoOpen": "Una volta chiuso lì, 37 Player si apre qui appena torni in questa scheda o finestra.",
+    "owPlayingThere": "Lì sta riproducendo, e continua.",
+    "owAsking": "Chiedo all’altra…",
+    "owOpening": "Apertura qui…",
+    "owBusyPlaying": "Lì sta riproducendo, quindi resta lì: niente di ciò che suona viene fermato. Quando lì la riproduzione si sarà fermata, premi di nuovo «Usalo qui».",
+    "owBusyCopying": "Lì sta copiando in un’altra libreria. Quando ha finito, premi di nuovo «Usalo qui».",
+    "owBusySaving": "Lì sta ancora salvando. Premi di nuovo «Usalo qui» tra un momento.",
+    "owBusyNotSaving": "Lì al momento non riesce a salvare (quella finestra dice perché), quindi resta aperto lì e non si perde nulla.",
+    "owNoAnswer": "L’altra non ha risposto: forse è sospesa in background. Vai lì, chiudila e torna qui.",
+    "owStillThere": "Lì è ancora aperto. Premi di nuovo «Usalo qui» tra un momento.",
     "plovBrowsing": "Esplorazione",
     "plovUse": "Usa questa playlist",
     "plovReadyHint": "Pronta al primo brano. Non avvia la riproduzione.",
@@ -25182,7 +25289,6 @@ const STRINGS = {
     "folderLibIndicator": "In una cartella",
     "folderLibIndicatorTip": "Conservata come file in “{name}”. Fanne il backup come del resto del computer, o esporta un .37p.",
     "folderLibDeleteNote": "La sua cartella “{name}” resta su questo computer; eliminala tu se non ti serve.",
-    "folderLibMovedElsewhere": "Questa libreria è stata spostata in una cartella. Questa finestra la apre da lì.",
     "dlgCancel": "Annulla",
     "dlgDelete": "Elimina",
     "deleteFolderTitle": "Eliminare la cartella \"{name}\"?",
@@ -26896,7 +27002,6 @@ const STRINGS = {
     "libSwitchBtn": "Interrompi e cambia",
     "libSwitchTooltip": "La libreria aperta. Clicca per cambiare.",
     "libManageBtn": "Gestisci librerie…",
-    "libDeletedElsewhere": "Questa libreria è stata eliminata in un'altra finestra. Se ne apre un'altra.",
     "libJoinNewTitle": "Unirsi in una nuova libreria?",
     "libJoinNewBody": "«{name}» ha già {n} brani. Unirsi qui li unirebbe alla libreria condivisa, visibili a tutti quelli che la usano. Una nuova libreria li tiene separati, e puoi passare dall'una all'altra.",
     "libJoinNewBtn": "Crea una nuova libreria per essa (consigliato)",
@@ -27399,7 +27504,7 @@ function migrateLegacyItemKinds(nodes){
     }
   }
 }
-/* ===================== Saving: library vs. view, and several windows =====================
+/* ===================== Saving: library vs. view =====================
    What's stored is split in two:
      "root" — the library itself (tracks, playlists, the standardize target,
               storageRev), plus a revision number. Changes only on real edits.
@@ -27411,27 +27516,26 @@ function migrateLegacyItemKinds(nodes){
    changing a display setting can never write the library — whatever
    function it happens in, including ones added later.
 
-   Several windows of the same site share one library. Each keeps its own
-   copy in memory, so:
-     - A library write only succeeds if this window's copy is still the
-       current revision (checked and written in one IndexedDB transaction,
-       so two windows can't both pass the check). A stale window's write is
-       refused; it reloads the current library and says so, instead of
-       silently undoing another window's edits.
-     - After a successful write, the other windows are told (BroadcastChannel)
-       and reload the library — holding off while a dialog is open, since a
-       half-finished edit in a dialog mustn't have its data swapped out from
-       under it.
+   One window of 37 Player has the library at a time (2.11.015: a second
+   one stands aside). A library write still only succeeds if this window's
+   copy is the current revision (checked and written in one IndexedDB
+   transaction): a cheap guard kept for the rare second writer (a window
+   from before 2.11.015, or Safari before 15.4 for a moment after a tab
+   asleep wakes, or the tests' warn mode). Its write is refused; it reloads
+   the current library and says so, instead of silently undoing the other's
+   edits. Until 2.11.018 the other windows were told of each save and
+   reloaded the library (BroadcastChannel "37player-sync", held off while a
+   dialog was open); with one window that went.
    Consequence for all future code: root.library / root.tree can be replaced
-   at any moment. Keep IDs, never long-lived references to track, playlist,
-   or entry objects — look them up again when needed.
+   at any moment (a shared library's changes arrive, Undo, a restore). Keep
+   IDs, never long-lived references to track, playlist, or entry objects —
+   look them up again when needed.
 
    Saves within one window run strictly one after another (saveChain): many
    callers don't await saveState(), and two overlapping library writes from
    the same window would otherwise make the second look stale. */
 let libraryRev = 0;           // revision of the library this window last loaded or wrote
 let lastLibraryHash = null;   // fingerprint of the library part, as last loaded or written
-let lastSettingsHash = null;
 let saveChain = Promise.resolve();
 function hashString(s){
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -27744,7 +27848,6 @@ async function loadState(){
     applyDeviceSettings(root.settings);
     root.session = {};
     lastLibraryHash = libraryHashOf(root);
-    lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
     return;
   }
   if(rec && rec.value) root = rec.value; // before the split, this also carried settings and session
@@ -27755,7 +27858,6 @@ async function loadState(){
     console.warn("The library came back empty, but this device had one: treated as not loaded");
     root.session = {};
     lastLibraryHash = libraryHashOf(root);
-    lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
     return;
   }
   else { await saveState(); return; }
@@ -27781,7 +27883,6 @@ async function loadState(){
     root.session.updatedAt = sessionRec.value.updatedAt;
   }
   lastLibraryHash = libraryHashOf(root);
-  lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
   if(recoveredFromSpareAt){ lastLibraryHash = null; await saveState(); }
   else spareAtStartWanted = true; // written by the start's list (spareAtStart)
 }
@@ -27930,7 +28031,7 @@ function noteSaveFailed(err){
   if(st && st.textContent) st.textContent = t("notSavingStill");
   clearTimeout(saveRetryTimer);
   saveRetryTimer = setTimeout(()=> saveState(), SAVE_RETRY_MS);
-  let playing = true; try{ playing = anyWindowPlaying(); }catch(e){}
+  let playing = true; try{ playing = playingHere(); }catch(e){}
   if(first && !saveFailExplained && !playing && !backdrop.classList.contains("show")){ saveFailExplained = true; openNotSavingDialog(); }
 }
 // Not allowed to write (2.2.041): a read-only folder (EACCES, EROFS, from the
@@ -28001,8 +28102,6 @@ async function doSaveState(){
   saveStep = "writing the settings and the playback place";
   await idbPut("state", {key:"view", value:{settings: root.settings, session: root.session||{}}});
   saveDeviceSettings(root.settings);
-  const settingsHash = hashString(JSON.stringify(root.settings||{}));
-  if(settingsHash!==lastSettingsHash){ lastSettingsHash = settingsHash; broadcastSync({type:"settings"}); }
   const libHash = libraryHashOf(root);
   if(libHash===lastLibraryHash) return; // library untouched — nothing more to write
   if(libraryUnreadable) return; // nothing is written over the damaged record until a recovery is chosen
@@ -28021,7 +28120,6 @@ async function doSaveState(){
   if(replacingMarked){ replacingMarked = false; libStore.del("state", REPLACING_KEY).catch(()=>{}); }
   undoNoteSaved();
   scheduleSpareLibrary(value, res.rev);
-  broadcastSync({type:"library", rev: libraryRev});
   noteLibraryStats();
   scheduleBackupCheck();
   scheduleSharedSync(); // a change here: send it to the shared library shortly
@@ -28483,7 +28581,9 @@ function showToast(text){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=> el.classList.remove("show"), 4500);
 }
-// Replaces this window's copy of the library with what's in storage.
+// Replaces this window's copy of the library with what's in storage: after
+// a library write refused as out of date (doSaveState), when something else
+// wrote it (a second window, which one window at a time makes rare).
 async function reloadLibraryFromStorage(){
   let rec = null;
   try{ rec = await idbGet("state","root"); }catch(err){ console.error("Library record unreadable:", err); return; }
@@ -28507,47 +28607,12 @@ async function reloadLibraryFromStorage(){
   updateBackupIndicator();
   scansSoon(); // another window's tracks may need their loudness or waveform
 }
-const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(libScoped("37player-sync")) : null;
-const pendingSync = {library:false, settings:false};
-function broadcastSync(msg){ try{ if(syncChannel) syncChannel.postMessage(msg); }catch(err){} }
-if(syncChannel) syncChannel.onmessage = (e)=>{
-  const m = e.data || {};
-  if(m.type==="library" || m.type==="backup") backupFullScanNeeded = true; // their writes aren't in this window's list
-  if(m.type==="library" && libStore && libStore.forgetRecordings) libStore.forgetRecordings(); // nor in its list of recordings
-  if(m.type==="library" && m.rev>libraryRev) pendingSync.library = true;
-  else if(m.type==="settings") pendingSync.settings = true;
-  else if(m.type==="backup"){ idbGet("state","backup").then(b=>{ if(b){ backupInfo = b; refreshBackupPermission().then(updateBackupIndicator); } }); return; }
-  else return;
-  applyPendingSync();
-};
-async function applyPendingSync(){
-  if(backdrop.classList.contains("show")) return; // a dialog is open — closeModal() calls back in
-  if(pendingSync.settings){
-    pendingSync.settings = false;
-    const v = await idbGet("state","view");
-    if(v && v.value && v.value.settings){
-      root.settings = v.value.settings;
-      applyDeviceSettings(root.settings);
-      duringPlaybackChanged(); // another window may have changed "During playback" (the notice board, 2.9.055)
-      lastSettingsHash = hashString(JSON.stringify(root.settings));
-      applyStaticTranslations();
-      applyDisplaySettings();
-    }
-  }
-  if(pendingSync.library){ pendingSync.library = false; await reloadLibraryFromStorage(); }
-  refreshAllLevels(); // another window may have changed evening out or a track's volume
-}
-
 // Used only for playback-position snapshots — writes just the session slice,
-// never the shared library/tree, so this can run freely (from any tab, at
-// any time, including one you've forgotten is still open) with zero risk of
-// overwriting someone else's library edits with a stale copy of everything
-// else. Deliberately a single shared record, not one per tab: the only
-// tabs that ever write to it are ones actually producing sound (or a
-// silence actively ticking) right now, in this tab — and only one tab
-// should ever genuinely be doing that at a time. A second tab opened to
-// browse or edit a different playlist never touches this at all, however
-// long it stays open, however it gets closed.
+// never the library, so this can run at any time with no risk to library
+// edits. Written only while something actually produces sound (or a silence
+// actively ticks), not while browsing or queuing: first so a forgotten second
+// tab could never roll the place back (before one window at a time,
+// 2.11.015), and still the moments that matter.
 async function saveSessionOnly(){
   root.session.updatedAt = Date.now();
   await idbPut("state", {key:"session", value:{currentItemId: root.session.currentItemId, positionSeconds: root.session.positionSeconds, updatedAt: root.session.updatedAt}});
@@ -31289,7 +31354,7 @@ function renderEditorPlaylistNode(pl, siblings, depth, opts){
 // The ⋯ menus of Edit Playlists' rows (columns A and C: a folder, a
 // playlist; column B: an item). Each item finds its folder, playlist or
 // item again by ID when chosen, and again when its question is answered:
-// the tree can be replaced meanwhile (a sync, another window), and an object
+// the tree can be replaced meanwhile (a sync, the library read again), and an object
 // held from the draw would be an old copy (NOTES.md, the rule for all code).
 function edFolderMenu(id){
   const here = ()=> findNode(id);
@@ -35128,9 +35193,8 @@ async function converterConvert(blob, sourceName, onFraction, target){
      noReview        closeSharedReview (Review changes)
      noChoose        closeSharedReview too: What's on this device closes
                      through it, and holds sending and receiving while open
-     playing         playingLook, when something starts in any window
-     nothingPlaying  playingLook, 2 s after the last player in any window
-                     stopped (BOARD_STOPPED_MS: the gap between two tracks
+     playing         playingLook, when something starts
+     nothingPlaying  playingLook, 2 s after the last player stopped (BOARD_STOPPED_MS: the gap between two tracks
                      isn't a stop)
      freeOfPlaying   background work needn't wait for playing: nothing
                      plays, or the "During playback" setting lets it run
@@ -35678,8 +35742,9 @@ function convertWatchEnd(){
   convertUnderWay = false;
   if(convertDropOff){ convertDropOff(); convertDropOff = null; }
 }
-// "During playback" changed (Settings, or another window): what waited for
-// playing may go on, and a conversion under way may have to stop.
+// "During playback" changed (Settings; another window's change too until
+// 2.11.018): what waited for playing may go on, and a conversion under way
+// may have to stop.
 function duringPlaybackChanged(){ boardSay("freeOfPlaying"); convertWatchPlaying(); }
 // At the end of a run: the converted files' originals are kept for now;
 // keep them for a later export, or discard them? Asked once for the whole
@@ -40985,7 +41050,7 @@ function standardizeOnlyWhenIdle(){
   if(v === true || v === false) return v;
   return setupEnvironment().mobile;
 }
-function standardizeShouldYield(){ return (standardizeOnlyWhenIdle() && (appMode==="playing" || anyWindowPlaying())) || document.visibilityState!=="visible"; }
+function standardizeShouldYield(){ return (standardizeOnlyWhenIdle() && (appMode==="playing" || playingHere())) || document.visibilityState!=="visible"; }
 function standardizeInterruption(){ const e = new Error("interrupted"); e.interrupted = true; return e; }
 async function decodeBlobToBuffer(blob){
   const arrBuf = await blob.arrayBuffer();
@@ -41074,43 +41139,36 @@ function isAnythingPlaying(){
   // A file the element couldn't play leaves it "not paused" though silent.
   return (!audioEl.paused && !audioEl.ended && !audioEl.error) || (libAudioEl && !libAudioEl.paused && !libAudioEl.error);
 }
-// ---- Playing in any window on this computer
-// Converting, Standardize and background analysis keep out of a session's
-// way, and a second window is the same computer: each window says when it
-// starts and stops playing (BroadcastChannel "37player-playing", repeated
-// every few seconds while it plays, so a window closed mid-track stops
-// counting after a moment), and anyWindowPlaying() counts them all. A
-// silence under way counts as playing, as do the Library and Edit
-// Playlists players and the Splitter's (2.9.055: one meaning of "playing"
-// for everything that waits for it; kr37, 12 Dec 2026).
+// ---- Playing, in this window
+// Converting, background analysis, sending and receiving, and housekeeping's
+// heavy lines keep out of a session's way. A silence under way counts as
+// playing, as do the Library and Edit Playlists players and the Splitter's
+// (2.9.055: one meaning of "playing" for everything that waits for it; kr37,
+// 12 Dec 2026). Other windows playing counted too until 2.11.018
+// (BroadcastChannel "37player-playing", repeated every 4 s while playing);
+// with one window of 37 Player at a time there are none.
 function playingHere(){
   const ed = document.getElementById("edPreviewAudio"), sp = document.getElementById("spAudio");
   return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error) || !!(sp && !sp.paused && !sp.ended && !sp.error);
 }
-const playingElsewhere = new Map(); // window id → time last heard playing
-const PLAYING_HEARD_MS = 10000;
-let playingChannel = null, playingWindowId = uid(), playingSaid = false, playingClock = null;
-/* Says what this window is doing, to the other windows and to the notice
-   board (2.9.055). Called where it changes: each player's own events
-   (playerSaysPlaying), where a silence starts, pauses and ends, and where
-   the wait between two items off screen (playBridge) starts and ends; that
-   wait counts as playing, so a next track that is slow to start isn't
-   taken for a stop. While this window plays, and only then, it repeats
-   itself every 4 s, so that a window closed mid-track stops counting in
-   the others (it ran all day until 2.9.055). `by` names a caller that
-   only looks (that clock, the board's safety net): a change it is the
-   first to see was never reported, and the background log says so. */
+let playingSaid = false;
+/* Tells the notice board what this window is doing (2.9.055). Called where
+   it changes: each player's own events (playerSaysPlaying), where a silence
+   starts, pauses and ends, and where the wait between two items off screen
+   (playBridge) starts and ends; that wait counts as playing, so a next
+   track that is slow to start isn't taken for a stop. `by` names a caller
+   that only looks (the board's safety net): a change it is the first to see
+   was never reported, and the background log says so. (A 4 s clock while
+   playing, first for the other windows, also looked until 2.11.018; the
+   net covers it.) */
 function sayPlaying(by){
   const now = playingHere() || playBridge;
-  if(playingChannel && (now || playingSaid)) try{ playingChannel.postMessage({id: playingWindowId, playing: now}); }catch(err){}
   if(by && now !== playingSaid) try{ bgLogCounted("the notice board wasn't told: playing " + (now ? "started" : "stopped") + " (" + by + " found it)"); }catch(err){}
   if(playingSaid && !now) setTimeout(()=>{ try{ sharedAwakeCheck(); }catch(err){} }, 300); // stopped here: screen-off syncing may carry on
   playingSaid = now;
-  if(now && !playingClock) playingClock = setInterval(()=> playingCheck("its own clock"), 4000);
-  else if(!now && playingClock){ clearInterval(playingClock); playingClock = null; }
   playingLook();
 }
-// A look, not a report (the 4 s clock, the safety net). A change found here
+// A look, not a report (the safety net). A change found here
 // is given a moment for its own report, already on its way, to come first.
 function playingCheck(by){
   if((playingHere() || playBridge) === playingSaid){ sayPlaying(); return; }
@@ -41143,28 +41201,17 @@ function stopWhenUnplayable(el, pause){
     try{ (pause || (()=> el.pause()))(); }catch(err){}
   });
 }
-if("BroadcastChannel" in window){
-  playingChannel = new BroadcastChannel("37player-playing");
-  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else playingElsewhere.delete(m.id); playingLook(); };
-  window.addEventListener("pagehide", ()=>{ try{ playingChannel.postMessage({id: playingWindowId, playing: false}); }catch(err){} });
-}
-function otherWindowPlaying(){
-  const now = Date.now();
-  for(const [id, at] of playingElsewhere){ if(now - at < PLAYING_HEARD_MS) return true; playingElsewhere.delete(id); }
-  return false;
-}
-function anyWindowPlaying(){ return playingHere() || otherWindowPlaying(); }
 /* What the notice board goes by (2.9.055). playingAnywhere: something plays
-   right now, in any window, or this window is between two items.
+   right now, or this window is between two items (any window, until
+   2.11.018).
    playingLately: that, or it did within the last 2 s (BOARD_STOPPED_MS).
    Whatever waits for playing to stop asks playingLately, so nothing is
    started in the gap between two tracks only to be dropped a moment later.
-   playingLook is called at every change (sayPlaying, the other windows'
-   channel): it reports "playing" to the board when something starts, and
+   playingLook is called at every change (sayPlaying): it reports "playing" to the board when something starts, and
    "nothingPlaying" once 2 s have passed with nothing playing: one timeout,
    set only while someone is on the board's list. */
 let playingAnyWas = false, playingLastAt = 0, playingStopTimer = null, playingQuietSaid = false;
-function playingAnywhere(){ return playingHere() || playBridge || otherWindowPlaying(); }
+function playingAnywhere(){ return playingHere() || playBridge; }
 function playingLately(){ return playingAnywhere() || Date.now() - playingLastAt < BOARD_STOPPED_MS; }
 function playingLook(){
   const now = playingAnywhere();
@@ -41200,7 +41247,7 @@ async function runStandardizeStepHere(){
   // session is exactly the scenario where this otherwise bites silently.
   if(document.visibilityState!=="visible") return;
   if(!root.settings.standardizeLibrary || standardizeRunning || standardizeShouldStop) return;
-  if(standardizeOnlyWhenIdle() && (anyWindowPlaying() || appMode==="playing")) return; // see standardizeShouldYield
+  if(standardizeOnlyWhenIdle() && (playingHere() || appMode==="playing")) return; // see standardizeShouldYield
   const queue = buildStandardizeQueue();
   if(!queue.length) return;
   const track = queue[0];
@@ -41474,8 +41521,8 @@ async function measureMissingLoudness(){
    - While there's work, a run every SCANS_PACE_MS, one step each (one
      track's loudness or waveform), as before.
      Nothing left: it stops until the next scansSoon().
-   - Only while it's free (scansFree): on screen, nothing playing in any
-     window (a silence under way counts as playing; a stop doesn't),
+   - Only while it's free (scansFree): on screen, nothing playing (a
+     silence under way counts as playing; a stop doesn't),
      Standardize not running. On Playing too, since 2.9.039 (kr37, 10 Dec:
      the work comes from a change someone made, most likely for the event
      at hand, and a few moments' scratchiness if Play is pressed during a
@@ -44831,14 +44878,16 @@ setInterval(()=>{ snapshotIfProgressing(); endWatchNote(); }, 5000); // (endWatc
    (visibilitychange, pagehide). Locking the screen, switching apps, swiping
    37 Player away and reloading all hide the page first.
    At the next start a record still there means a page that ended while in
-   front of someone. This window's own (its id is kept in sessionStorage, so
-   a reload of the same window finds it): at once. Another window's: only
-   if it hasn't been written again 15 s later, since that window may still
-   be open and busy. Said in a dialog and the playback log (so in feedback
+   front of someone, this window's own or another's: said at once, the
+   newest, and the others' records taken away. With one window of 37 Player
+   at a time (2.11.015) no other window is open and busy as this one starts;
+   until 2.11.018 another window's record was said only if it hadn't been
+   written again 15 s later. (The record is still kept by window, its id in
+   sessionStorage.) Said in a dialog and the playback log (so in feedback
    too), once. On an iPad or iPhone that's almost always the system ending a
    page that used too much memory, so the wording says "usually"; no browser
    says why. A flat battery with the screen on looks the same: rare. */
-const END_WATCH_PREFIX = "37player.onscreen.", END_WATCH_STALE_MS = window.__endWatchStaleMs || 15000;
+const END_WATCH_PREFIX = "37player.onscreen.";
 var endWatchId = null, endWatchOn = false; // (var: endWatchNote can be called by the status bar before this line has run)
 function endWatchKey(){
   if(!endWatchId){
@@ -44872,19 +44921,13 @@ function endWatchRecords(){
 function endWatchStart(){
   if(IN_DESKTOP_APP || endWatchOn) return;
   const mine = endWatchKey(), found = endWatchRecords();
-  const own = found.find(x=> x.key === mine), others = found.filter(x=> x.key !== mine);
+  found.forEach(x=>{ if(x.key !== mine) try{ localStorage.removeItem(x.key); }catch(err){} });
   endWatchOn = true;
   endWatchNote();
   document.addEventListener("visibilitychange", endWatchNote);
   window.addEventListener("pagehide", ()=>{ try{ localStorage.removeItem(endWatchKey()); }catch(err){} });
   window.addEventListener("pageshow", endWatchNote);
-  if(own){ endWatchSay(own.rec); return; }
-  if(!others.length) return;
-  setTimeout(()=>{
-    const ended = others.filter(x=>{ let now = null; try{ now = JSON.parse(localStorage.getItem(x.key)); }catch(err){} return now && now.at === x.rec.at; });
-    ended.forEach(x=>{ try{ localStorage.removeItem(x.key); }catch(err){} });
-    if(ended.length) endWatchSay(ended.sort((a, b)=> (b.rec.at || 0) - (a.rec.at || 0))[0].rec);
-  }, END_WATCH_STALE_MS);
+  if(found.length) endWatchSay(found.sort((a, b)=> (b.rec.at || 0) - (a.rec.at || 0))[0].rec);
 }
 function endWatchSay(rec){
   const at = rec.at ? new Date(rec.at) : null;
@@ -45509,7 +45552,6 @@ function setImportReviewAside(){
   backdrop.classList.remove("show");
   modalBody.replaceChildren();
   modalBody.scrollTop = 0;
-  if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0); // as closeModal does: another window's changes needn't wait
   dialogClosed(); // and the notice board is told, as closeModal tells it (2.9.055)
   setActiveOperationProgress(t("importReviewWaiting", {what: t("folderImportReviewTitle")}), null, IMPORT_REVIEW_ASIDE_KEY, {waiting: true, links: [{label: t("openBtn"), fn: bringBackImportReview}]});
   bgLog("import: its review put aside by the 10-minute return to Playing");
@@ -45568,7 +45610,7 @@ const HELP_TOPICS = [
   {
     "id": "multiple-instances",
     "title": "Multiple instances",
-    "bodyHtml": "\u003cp>37 Player's library lives inside the browser, and the browser keeps a separate storage area for each website address. So whether two copies of 37 Player share one library or have two different libraries depends on where they're running.\u003c/p>\n\u003ch3>Several windows or tabs, same website, same browser\u003c/h3>\n\u003cp>Windows and tabs that open 37 Player from the same website address (for example 37player.com) in the same browser all use \u003cstrong>one and the same library\u003c/strong>. So do the website and an installed 37 Player app in Chrome or Edge. They also share the same backup folder.\u003c/p>\n\u003cp>They stay in step with each other: a change made in one window — renaming a playlist, adding a prayer, deleting a track — appears in the others within a moment. If a window has a dialog open at the time, it catches up as soon as the dialog closes. So it's fine to play in one window and edit the same playlist in another, even mid-session: whatever is playing carries on, and the changes take effect when it finishes.\u003c/p>\n\u003cp>In the rare case that two windows change the library at almost the same instant, the second one is told its change couldn't be saved and shows the current library, so you can simply redo it — nothing is silently overwritten.\u003c/p>\n\u003cp>Each window plays its own audio, so playing in two windows at once means two sounds at once.\u003c/p>\n\u003ch3>Different browsers\u003c/h3>\n\u003cp>Chrome, Edge, Firefox, and Safari each keep their own storage, so each has its \u003cstrong>own separate library\u003c/strong>, even on the same computer and at the same website address. The same goes for:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>different browser profiles\u003c/strong> (for example two people's profiles in Chrome);\u003c/li>\n\u003cli>\u003cstrong>private or incognito windows\u003c/strong> — their library is also erased when the window closes;\u003c/li>\n\u003cli>\u003cstrong>different computers;\u003c/strong>\u003c/li>\n\u003cli>\u003cstrong>a copy opened from a file\u003c/strong>, such as \u003cstrong>app/index.html\u003c/strong> in the backup folder;\u003c/li>\n\u003cli>\u003cstrong>an app added to the Home Screen on an iPhone or iPad\u003c/strong>, which is kept separate from Safari;\u003c/li>\n\u003cli>\u003cstrong>a slightly different address\u003c/strong>, such as with or without \"www\", or \"http\" instead of \"https\".\u003c/li>\n\u003c/ul>\n\u003cp>Changes in one of these never appear in another.\u003c/p>\n\u003ch3>Moving a library from one to another\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>With a backup folder:\u003c/strong> in the copy you want to use, choose that backup folder in setup (or Settings) and pick \u003cstrong>Restore this backup\u003c/strong>. The folder then belongs to that copy, and backups continue there.\u003c/li>\n\u003cli>\u003cstrong>Without one:\u003c/strong> in the old copy use 'Import / Export' → Export, then in the new copy 'Import / Export' → Import.\u003c/li>\n\u003c/ul>\n\u003cp>Each separate library needs its own backup folder. If two of them are set to the same folder, 37 Player notices and shows \u003cstrong>Backup paused\u003c/strong> rather than letting them overwrite each other — see the 'Backing up' topic.\u003c/p>"
+    "bodyHtml": "\u003cp>37 Player opens in \u003cstrong>one tab or window at a time\u003c/strong>. Where its library lives decides which copies of 37 Player share one library and which have libraries of their own.\u003c/p>\n\u003ch3>A second tab or window\u003c/h3>\n\u003cp>If 37 Player is already open and you open it again in the same browser, at the same website address, the new tab or window doesn't open the library. It says \u003cstrong>37 Player is open in another tab or window\u003c/strong>, and offers \u003cstrong>Use it here instead\u003c/strong>.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use it here instead\u003c/strong> moves 37 Player to the new tab or window. The first one saves what it has, then says that 37 Player is now open in another tab or window. You can move it back the same way.\u003c/li>\n\u003cli>If something is playing in the first one, it stays there: nothing that plays is ever stopped this way. The new one says so. Once playing has stopped there, press \u003cstrong>Use it here instead\u003c/strong> again.\u003c/li>\n\u003cli>If you close the first one, 37 Player opens in the new one as soon as you go back to it.\u003c/li>\n\u003cli>If the first one doesn't answer, it may be asleep in the background (a Safari tab on an iPad, say). Go to it, close it, and come back.\u003c/li>\n\u003c/ul>\n\u003cp>This way one library is never changed from two places at once. The website and an installed 37 Player app in Chrome or Edge count as the same: while one is open, the other stands aside. The desktop app only ever opens one window.\u003c/p>\n\u003ch3>Different browsers\u003c/h3>\n\u003cp>Chrome, Edge, Firefox, and Safari each keep their own storage, so each has its \u003cstrong>own separate library\u003c/strong>, even on the same computer and at the same website address. Each can have 37 Player open at the same time as the others. The same goes for:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>different browser profiles\u003c/strong> (for example two people's profiles in Chrome);\u003c/li>\n\u003cli>\u003cstrong>private or incognito windows\u003c/strong> — their library is also erased when the window closes;\u003c/li>\n\u003cli>\u003cstrong>different computers;\u003c/strong>\u003c/li>\n\u003cli>\u003cstrong>a copy opened from a file\u003c/strong>, such as \u003cstrong>37-player.html\u003c/strong> in the backup folder;\u003c/li>\n\u003cli>\u003cstrong>an app added to the Home Screen on an iPhone or iPad\u003c/strong>, which is kept separate from Safari;\u003c/li>\n\u003cli>\u003cstrong>a slightly different address\u003c/strong>, such as with or without \"www\", or \"http\" instead of \"https\".\u003c/li>\n\u003c/ul>\n\u003cp>Changes in one of these never appear in another, unless they're joined to the same shared library (see the 'Shared library' topic).\u003c/p>\n\u003ch3>Moving a library from one to another\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>With a backup folder:\u003c/strong> in the copy you want to use, choose that backup folder in Settings → Backups and pick \u003cstrong>Restore this backup\u003c/strong>. The folder then belongs to that copy, and backups continue there.\u003c/li>\n\u003cli>\u003cstrong>Without one:\u003c/strong> in the old copy use 'Import / Export' → Export, then in the new copy 'Import / Export' → Import.\u003c/li>\n\u003c/ul>\n\u003cp>Each separate library needs its own backup folder. If two of them are set to the same folder, 37 Player notices and shows \u003cstrong>Backup paused\u003c/strong> rather than letting them overwrite each other — see the 'Backing up' topic.\u003c/p>"
   },
   {
     "id": "setup",
@@ -45598,7 +45640,7 @@ const HELP_TOPICS = [
   {
     "id": "libraries",
     "title": "Libraries",
-    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>Two windows can have two different libraries open at the same time. A new window opens the library chosen most recently.\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Choosing files\u003c/strong> (Import / Export → \u003cstrong>Choose audio files…\u003c/strong>) asks the same, without Use in place: \u003cstrong>Copy into the library\u003c/strong>, or \u003cstrong>Move into the library\u003c/strong>, which takes only the files you chose to the Trash once their copies are checked. Their folder, and anything else in it, stays as it is. To use recordings where they are, choose their folder instead. Videos among them are offered for their sound, as from a folder, and stay where they are.\u003c/p>\n\u003cp>Files dropped on 37 Player are always copied, and so are files picked in a browser. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has \u003cstrong>Fetch from the shared library…\u003c/strong>. Fetched, they become the library's own, and no longer need the folder. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks whose audio isn't on this device yet\u003c/strong> (still to come from a shared library, say) \u003cstrong>aren't copied\u003c/strong>, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears at once in a window that has the other library open, and otherwise the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
+    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>37 Player opens the library chosen most recently. It's open in one tab or window at a time, so only one library is open at once (see 'Multiple instances').\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Choosing files\u003c/strong> (Import / Export → \u003cstrong>Choose audio files…\u003c/strong>) asks the same, without Use in place: \u003cstrong>Copy into the library\u003c/strong>, or \u003cstrong>Move into the library\u003c/strong>, which takes only the files you chose to the Trash once their copies are checked. Their folder, and anything else in it, stays as it is. To use recordings where they are, choose their folder instead. Videos among them are offered for their sound, as from a folder, and stay where they are.\u003c/p>\n\u003cp>Files dropped on 37 Player are always copied, and so are files picked in a browser. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has \u003cstrong>Fetch from the shared library…\u003c/strong>. Fetched, they become the library's own, and no longer need the folder. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks whose audio isn't on this device yet\u003c/strong> (still to come from a shared library, say) \u003cstrong>aren't copied\u003c/strong>, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears in the other library the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
   },
   {
     "id": "history-and-undo",
@@ -45975,7 +46017,7 @@ document.getElementById("railToggle").addEventListener("click", (e)=>{ e.stopPro
    Send this file with feedback). The ⋯ keeps its place on every row,
    hidden until hover or selection, so nothing moves; the item that
    deletes or removes comes last, under a line, in rust.
-   The rows are drawn again whole at any moment (a sync, another window),
+   The rows are drawn again whole at any moment (a sync, the library read again),
    so a menu's items hold IDs and find their things when chosen
    (edFolderMenu and the rest), and the menu closes when its ⋯ leaves the
    page, on a scroll, a press elsewhere, Escape, a dialog or a tab. While
@@ -46412,7 +46454,7 @@ document.getElementById("albumColumnToggle").addEventListener("change",(e)=>{
     if(toggle.checked) acquire(); else release();
   });
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) acquire(); });
-  // Settings may arrive after this runs (loaded state, another window).
+  // Settings may arrive after this runs (loaded state).
   setTimeout(()=>{ toggle.checked = !!root.settings.keepScreenOn; acquire(); }, 1500);
   document.addEventListener("pointerdown", ()=> acquire(), {passive:true}); // some browsers want a tap first
 })();
@@ -46914,7 +46956,6 @@ function closeModal(){
   modalBody.scrollTop = 0;
   modalCloseCallbacks.forEach(fn=>{ try{ fn(); }catch(err){ console.error(err); } });
   modalCloseCallbacks = [];
-  if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0);
   dialogClosed(); // the notice board: whoever waits for no dialog (2.9.055)
 }
 // Closes only on a click that both started and ended on the dim area around
@@ -48059,7 +48100,7 @@ async function renderSettingsSection(fromTimer){
       playLog("a quiet track that can't be turned up by itself: " + (r.value === "own" ? "plays at its own level" : "turned up through Web Audio") + " (Settings → Playback)");
     }));
     wireIdleSwitch();
-    deviceLogShow(PLAY_LOG);
+    deviceLogShow(deviceLogFresh(PLAY_LOG));
     const c = loudnessMeasuredCounts();
     document.getElementById("levelMeasured").textContent = c.measured >= c.total ? t("levelMeasuredAll") : t("levelMeasuredSome", {n: c.measured, total: c.total});
   }
@@ -48458,7 +48499,7 @@ function aboutSectionInto(body, withFeedback){
       <div class="settings-log-body"><p class="settings-note" style="margin:0;">${escapeHtmlText(t("bgLogNote"))}</p>${logActionsHtml("background")}
       <pre id="bgLog" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre></div></details>` : "" /* the background log: here only (kr37, 11 Dec 2026: under Shared library it was two folds and a scroll away) */}`;
   aboutShowSite(body);
-  deviceLogShow(BG_LOG);
+  deviceLogShow(deviceLogFresh(BG_LOG));
   const afb = body.querySelector("#aboutFeedback"); if(afb) afb.addEventListener("click", openFeedbackDialog);
   body.querySelector("#aboutVersion").textContent = t("aboutVersion",{version: APP_VERSION});
   body.querySelector("#aboutRunning").textContent = IN_DESKTOP_APP ? t("aboutRunningDesktop", {version: desktopShell ? desktopShell.version : "?"}) : local ? t("aboutRunningLocal") : t("aboutRunningWebsite", {host: location.host});
@@ -49149,7 +49190,7 @@ let feedbackDraft = {message: "", reply: ""};
 function openFeedbackDialog(){
   if(!feedbackAvailable()) return;
   // This device's two logs, whole (2.9.052): the background log on every device, joined or not.
-  const nPlay = PLAY_LOG.entries.length, nBg = BG_LOG.entries.length;
+  const nPlay = deviceLogFresh(PLAY_LOG).entries.length, nBg = deviceLogFresh(BG_LOG).entries.length;
   const logs = [{kind: "play", n: nPlay, label: t("fbLogPlay", {n: nPlay})}, {kind: "background", n: nBg, label: t("fbLogBg", {n: nBg})}];
   const sent = feedbackSentList();
   openModal(`<h3>${escapeHtmlText(t("fbTitle"))}</h3>
@@ -50081,7 +50122,6 @@ async function runFolderBackupHere(){
     await refreshBackupPermission(); // a revoked permission shows up here as a failure
   }
   await saveBackupInfo();
-  broadcastSync({type:"backup"});
   backupRunning = false;
   backupProgress = null;
   updateBackupIndicator();
@@ -50627,8 +50667,8 @@ async function chooseBackupFolder(){
 // "Choose a backup folder (automatic from now on)" says true. Renamed in
 // 2.9.030: kr62 took "Stop automatic backups" to mean "still to the folder,
 // but by hand" and her next backup went to Downloads. Under the backup
-// lock, so a backup under way finishes first; the other windows of the
-// library read the record again ("backup" on the sync channel). Not
+// lock, so a backup under way finishes first (other windows were told, on
+// the sync channel, until 2.11.018). Not
 // offered while backups are held after a rebuilt library: that folder is
 // the good copy, and its question comes first (resolveHeldBackup).
 async function stopBackupFolder(){
@@ -50650,7 +50690,6 @@ async function stopBackupFolder(){
   await lockWait(libScoped("37player-backup"), forget, "stopping backups to a folder");
   clearTimeout(backupCheckTimer);
   bgLog("backup: stopped using the folder “" + name + "”");
-  broadcastSync({type: "backup"});
   updateBackupIndicator();
   return true;
 }
@@ -50662,7 +50701,6 @@ async function setBackupWhen(manual){
   backupInfo.manualOnly = !!manual;
   await saveBackupInfo();
   bgLog("backup: to the folder " + (manual ? "only when Back up now is pressed" : "automatically"));
-  broadcastSync({type: "backup"});
   if(manual) clearTimeout(backupCheckTimer);
   else { await refreshBackupPermission(); scheduleBackupCheck(); }
   updateBackupIndicator();
@@ -55361,11 +55399,13 @@ function sharedConfig(){ return !SHARED_OFF && root.settings && root.settings.sh
    its own lines and the untagged ones (sharedSendLogs): never another
    library's names. Send feedback carries everything.
    Two windows (found 8 Dec, 2.9.014): each window kept its own copy and
-   wrote the whole of it, so one window's lines wiped out the other's. Now a
+   wrote the whole of it, so one window's lines wiped out the other's. A
    save reads what's stored, puts this window's new or changed lines into it
-   by id, sorts by time and writes that; another window's save reaches this
-   one by the storage event. Nothing to ask of the person, and windows still
-   work as before (kr37 had wondered whether to allow only one). */
+   by id, sorts by time and writes that. Kept with one window at a time
+   (2.11.015): a window standing aside still writes its own lines. Where the
+   log is shown or exported, what's stored is taken in (deviceLogFresh);
+   until 2.11.018 another window's save reached this one by the storage
+   event. */
 const LOG_WINDOW = Math.random().toString(36).slice(2, 7);
 let logSeq = 0;
 function logStamp(ms){ const d = new Date(ms); return d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + d.toLocaleTimeString(); }
@@ -55386,9 +55426,11 @@ function deviceLogMerge(log, stored){
 function deviceLog(key, max, elId){
   const log = {key, max, elId, entries: [], pending: new Map(), timer: null};
   log.entries = deviceLogRead(log);
-  window.addEventListener("storage", e=>{ if(e.key === key){ log.entries = deviceLogMerge(log, deviceLogRead(log)); deviceLogShow(log); } });
   return log;
 }
+// What's stored, with this window's lines not yet saved: lines another page
+// wrote since this one last saved (a window standing aside) are in it.
+function deviceLogFresh(log){ log.entries = deviceLogMerge(log, deviceLogRead(log)); return log; }
 function deviceLogAdd(log, text, lib){
   const now = Date.now(), e = {i: LOG_WINDOW + "." + (++logSeq), t: now, l: logStamp(now) + "  " + text};
   if(lib) e.b = lib;
@@ -55506,7 +55548,7 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
    that, without adding another line?"). Now the rounds that follow one
    another with nothing new share its line, counted: "checked: nothing new
    (version 1151), 40 times, the last at 11:00:12 PM". A new line starts
-   when anything else is written (in any window), the version changes, or
+   when anything else is written (from any page), the version changes, or
    the last count is over 10 minutes old (SHARED_QUIET_GAP_MS), so a gap,
    the page stopped or asleep, still shows. While the line is being
    counted, the plain "still running" every 10 minutes isn't written: the
@@ -55521,8 +55563,12 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
    back online or on screen. */
 const SHARED_QUIET_GAP_MS = 10 * 60 * 1000;
 let sharedQuiet = null; // {text, n, first, at, id, head}: the line being counted
+// (What's stored is taken in first: a line written by a window standing
+// aside starts a new count, as another window's did by the storage event
+// until 2.11.018.)
 function sharedQuietCounting(){
-  const q = sharedQuiet, last = BG_LOG.entries[BG_LOG.entries.length - 1];
+  const q = sharedQuiet; if(!q) return false;
+  const entries = deviceLogFresh(BG_LOG).entries, last = entries[entries.length - 1];
   return !!q && !!last && last.i === q.id && Date.now() - q.at < SHARED_QUIET_GAP_MS;
 }
 // A background line that the same line next to it counts: "text, N times, the last at …".
@@ -55601,7 +55647,7 @@ function logLibraryLabel(id){ const e = libraryEntry(id); return e ? libraryDisp
 // only this library's and the untagged ones (onlyHere: what a shared
 // library is sent). A line of another library says which.
 function logExportLines(log, onlyHere){
-  return log.entries.filter(e=> !onlyHere || !e.b || e.b === LIBRARY_ID).map(e=>{
+  return deviceLogFresh(log).entries.filter(e=> !onlyHere || !e.b || e.b === LIBRARY_ID).map(e=>{
     if(!e.b || e.b === LIBRARY_ID) return e.l;
     const at = e.l.indexOf("  ");
     return at < 0 ? e.l : e.l.slice(0, at + 2) + "[" + logLibraryLabel(e.b) + "] " + e.l.slice(at + 2);
@@ -57174,7 +57220,7 @@ function sharedPlaybackBusy(){ return isAnythingPlaying() || silenceState.active
 function sharedTransferHold(){
   // "Convert any time" (Settings → File conversion) lets transfers go on during
   // playback too; "Only when not playing", the default, holds them.
-  // (Any player in any window, a silence, and the 2 s after: the notice
+  // (Any player, a silence, and the 2 s after: the notice
   // board's one meaning of "playing" since 2.9.055; it was this window's
   // Playing and Library players before.)
   if(convertShouldWait()) return "playing";
@@ -61629,6 +61675,415 @@ function renderSharedStatusInto(){
   conf.textContent = still.length ? t("sharedConflictNote", {names: still.join(", ")}) : "";
 }
 
+/* ---- One window of 37 Player at a time (2.11.015; TODO.md #13.5) ----
+   kr37, 19 Dec 2026: "very few people will ever think to have multiple
+   windows open, and I'd really prefer everyone be using an app with a
+   stable DB instead of browser windows." A browser can't stop a second tab
+   from opening, but that tab can keep out of the library. Before anything
+   of the library is read (the start's first step, oneWindowFirst), a window
+   takes the device's one window lock (Web Locks, ONE_WINDOW_LOCK), which
+   the browser lets go of when the window closes, crashes or reloads. A
+   window that can't have it stands aside: a page of its own says 37 Player
+   is open in another tab or window, with "Use it here instead", and nothing
+   of the library is opened (the start waits until this window has it).
+   - "Use it here instead" asks the window that has it (BroadcastChannel
+     ONE_WINDOW_LOCK) to close its library: it saves, then reloads into the
+     same page standing aside ("now open in another tab or window"), and the
+     lock goes to the one that asked. If anything plays there it stays
+     (stability question 1): the asking window says so and offers nothing
+     that would stop it. So does a copy into another library (it can't carry
+     on later), and a save that doesn't finish. Sending and converting carry
+     on in the window that opens it, as after a switch of library.
+   - A window standing aside doesn't wait in the lock's queue (2.11.016):
+     the window that has 37 Player reloads now and then (Update now, a
+     switch of library, a refresh), and a tab left standing aside would get
+     the lock at that moment, leaving the person's own window standing
+     aside. So it looks for itself when it's shown again or given the focus,
+     and when its button is pressed (oneWindowLook): a lock that's free by
+     then (the other closed) is its, with no clock. Only "Use it here
+     instead", once the other has said it lets go, waits in the queue, for
+     ONE_WINDOW_RELEASE_MS at most.
+   - The window that gets it this way opens the library last used on the
+     device (the list's "last"), reloading into it when the other window had
+     switched library since this page chose its own (oneWindowOpenLast).
+   - Safari before 15.4 has neither Web Locks nor BroadcastChannel. There the
+     windows ask each other through localStorage (the storage event): "who
+     has it?" is answered by the one that does; with no answer within
+     ONE_WINDOW_ASK_MS this window takes it, and says so in the owner record.
+     A window that didn't answer (asleep in the background) finds, when it's
+     shown again, that another took it, and stands aside once nothing plays
+     there.
+   - The desktop, iOS and Android apps run one copy of themselves (the
+     shell), so none of this runs there (IN_DESKTOP_APP).
+   - A window from before 2.11.015 doesn't know of it; the version
+     announcement (versionAnnounceStart) still makes it stand down. It
+     went in 2.11.018 and came back in 2.11.019 (kr37, 19 Dec 2026), for
+     the windows left open from before the guard; TODO.md has it going
+     once those are gone.
+   - A test may ask for "warn" mode (window.__p37WindowGuard), where a
+     second window says so in the console and opens its library anyway, for
+     the few tests that need two pages open, or "off", where it doesn't run
+     at all: twowin's stand-in for a window from before the guard
+     (docs/notes/testing.md). The test copy has the real guard since
+     2.11.018. */
+const ONE_WINDOW_LOCK = "37player-window", ONE_WINDOW_KEY = "37player.window";
+const ONE_WINDOW_ASK_MS = window.__owAskMs || 1000, ONE_WINDOW_ANSWER_MS = window.__owAnswerMs || 4000, ONE_WINDOW_RELEASE_MS = window.__owReleaseMs || 15000;
+const oneWindowId = uid();
+// "holder": this window has 37 Player's library; "aside": it stands aside;
+// null: not decided yet, or the guard doesn't run here. (var: the channels'
+// handlers above read it.)
+var oneWindowRole = null;
+let oneWindowChannel = null, oneWindowListening = false, oneWindowReleasing = false, oneWindowTake = null, oneWindowLetGo = null, oneWindowWaitStop = null, oneWindowAskingNow = false, oneWindowLooking = false, oneWindowLeaving = false;
+const oneWindowWaits = new Set();
+function oneWindowLocks(){ return !!(navigator.locks && navigator.locks.request && "BroadcastChannel" in window); }
+function oneWindowSay(msg){
+  msg = Object.assign({from: oneWindowId}, msg);
+  if(oneWindowChannel){ try{ oneWindowChannel.postMessage(msg); }catch(err){} return; }
+  try{ localStorage.setItem(ONE_WINDOW_KEY + ".say", JSON.stringify(Object.assign({n: uid()}, msg))); }catch(err){}
+}
+function oneWindowListen(){
+  if(oneWindowListening) return;
+  oneWindowListening = true;
+  if("BroadcastChannel" in window){ oneWindowChannel = new BroadcastChannel(ONE_WINDOW_LOCK); oneWindowChannel.onmessage = (e)=> oneWindowOn(e.data || {}); }
+  window.addEventListener("storage", (e)=>{
+    if(e.key === ONE_WINDOW_KEY + ".say" && e.newValue && !oneWindowChannel){ let m = null; try{ m = JSON.parse(e.newValue); }catch(err){} if(m) oneWindowOn(m); }
+    else if(e.key === ONE_WINDOW_KEY + ".owner" && !oneWindowLocks() && oneWindowRole === "holder") oneWindowOwnerLook();
+  });
+  // Shown again or given the focus: a window standing aside looks whether
+  // it can have 37 Player now (the other closed); without locks, the one
+  // that has it checks no other took it meanwhile.
+  window.addEventListener("focus", oneWindowLook);
+  document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ oneWindowLook(); oneWindowOwnerLook(); } });
+  // Closing (or reloading): it no longer answers "here", so the tab shown
+  // next as this one closes waits for the lock it's about to let go instead
+  // of standing aside for a window that's going (kr37, 19 Dec 2026: in
+  // Chrome on the Mac the second window seemed always to need Use it here
+  // instead after the first tab was closed). Back from the back-forward
+  // cache it answers again (with locks it reloads anyway).
+  window.addEventListener("pagehide", ()=>{ oneWindowLeaving = true; });
+  window.addEventListener("pageshow", (e)=>{ if(e.persisted) oneWindowLeaving = false; });
+  if(oneWindowLocks()){
+    // A page kept in the back-forward cache mustn't keep the lock, or a
+    // place in its queue: it lets go, and comes back through the start, as
+    // a new page would.
+    window.addEventListener("pagehide", (e)=>{
+      if(!e.persisted) return;
+      if(oneWindowLetGo){ oneWindowLetGo(); oneWindowLetGo = null; }
+      if(oneWindowWaitStop){ oneWindowWaitStop(); oneWindowWaitStop = null; }
+    });
+    window.addEventListener("pageshow", (e)=>{ if(e.persisted && oneWindowRole){ leavingOnPurpose = true; location.reload(); } });
+  } else {
+    window.addEventListener("pageshow", (e)=>{ if(e.persisted) oneWindowOwnerLook(); });
+    window.addEventListener("pagehide", ()=>{
+      if(oneWindowRole !== "holder") return;
+      oneWindowSay({kind: "gone"});
+      try{ const r = JSON.parse(localStorage.getItem(ONE_WINDOW_KEY + ".owner") || "null"); if(r && r.id === oneWindowId) localStorage.removeItem(ONE_WINDOW_KEY + ".owner"); }catch(err){}
+    });
+  }
+}
+function oneWindowOn(m){
+  if(!m || m.from === oneWindowId || (m.to && m.to !== oneWindowId)) return;
+  if(window.__owDeaf) return; // (the tests: a window asleep in the background)
+  if(oneWindowRole === "holder"){
+    if(oneWindowLeaving) return;
+    if(m.kind === "who") oneWindowSay({kind: "here", to: m.from, playing: oneWindowPlayingHere()});
+    else if(m.kind === "release") oneWindowRelease(m.from);
+    return;
+  }
+  if(oneWindowRole !== "aside") return;
+  oneWindowWaits.forEach(f=> f(m));
+  if(!document.getElementById("oneWindowPage")) return;
+  if(m.kind === "here" && m.playing) oneWindowState(t("owPlayingThere"));
+  else if(m.kind === "busy" && !oneWindowAskingNow) oneWindowState(oneWindowBusyWords(m.reasons));
+}
+// Sends a question to the window that has 37 Player and gives its first
+// answer, or null after `ms`.
+function oneWindowAsk(ms, kind){
+  kind = kind || "who";
+  const want = kind === "who" ? ["here"] : ["busy", "releasing"];
+  return new Promise(res=>{
+    let timer = null;
+    const on = (m)=>{ if(want.includes(m.kind)) finish(m); };
+    const finish = (m)=>{ clearTimeout(timer); oneWindowWaits.delete(on); res(m); };
+    oneWindowWaits.add(on);
+    timer = setTimeout(()=> finish(null), ms);
+    oneWindowSay({kind});
+  });
+}
+function oneWindowPlayingHere(){ return playingHere() || !!playBridge; }
+function oneWindowBusy(){
+  const out = [];
+  if(oneWindowPlayingHere()) out.push("playing");
+  if(copyRunning) out.push("copying");
+  return out;
+}
+function oneWindowBusyWords(reasons){
+  reasons = reasons || [];
+  return t(reasons.includes("playing") ? "owBusyPlaying" : reasons.includes("copying") ? "owBusyCopying" : reasons.includes("saving") ? "owBusySaving" : reasons.includes("notSaving") ? "owBusyNotSaving" : "owStillThere");
+}
+// The start's first step: it returns once this window may open the library.
+async function oneWindowFirst(){
+  if(IN_DESKTOP_APP) return; // the app runs one copy of itself
+  if(window.__p37WindowGuard === "off") return; // (the tests: a window from before the guard, twowin)
+  oneWindowListen();
+  let movedAway = false;
+  try{ movedAway = sessionStorage.getItem(ONE_WINDOW_KEY + ".aside") === "1"; sessionStorage.removeItem(ONE_WINDOW_KEY + ".aside"); }catch(err){}
+  if(oneWindowLocks()) await oneWindowByLock(movedAway);
+  else await oneWindowByAsking(movedAway);
+}
+// Asks for the lock: "held" once it's this window's (held for the page's
+// life, or until oneWindowLetGo), "taken" if it wasn't free (ifAvailable),
+// "failed" if the request itself failed or was given up (`signal`).
+function oneWindowLockRequest(opts){
+  return new Promise(res=>{
+    try{
+      navigator.locks.request(ONE_WINDOW_LOCK, opts, (lock)=>{
+        if(!lock){ res("taken"); return null; }
+        res("held");
+        return new Promise(letGo=>{ oneWindowLetGo = letGo; });
+      }).catch(()=> res("failed"));
+    }catch(err){ res("failed"); }
+  });
+}
+// Waits in the lock's queue for `ms` at most; stop() gives up sooner. A
+// grant that comes just as it gives up still counts ("held").
+function oneWindowLockWithin(ms){
+  if(!("AbortController" in window)) return Object.assign(oneWindowLockRequest({ifAvailable: true}), {stop(){}});
+  const ctl = new AbortController();
+  const timer = setTimeout(()=> ctl.abort(), ms);
+  const p = oneWindowLockRequest({signal: ctl.signal}).then(r=>{ clearTimeout(timer); return r; });
+  p.stop = ()=> ctl.abort();
+  return p;
+}
+async function oneWindowByLock(movedAway){
+  // Just given away ("Use it here instead" there): not asked for again at
+  // this start, where the window that has it now may be reloading into its
+  // library (oneWindowOpenLast) and would lose it to this page (seen in
+  // Firefox). It's taken back only as any window standing aside takes it.
+  if(movedAway){ oneWindowRole = "aside"; return oneWindowWaitAside(true, null); }
+  const first = await oneWindowLockRequest({ifAvailable: true});
+  if(first === "held"){ oneWindowRole = "holder"; return; }
+  // Locks that don't work here after all: carry on as before the guard,
+  // rather than never open (the mitigations for several windows are there).
+  if(first === "failed"){ bgLogDevice("one window: the window lock can't be had in this browser; opening as before"); return; }
+  oneWindowRole = "aside";
+  const here = await oneWindowLockOrAnswer();
+  if(here === "lock"){ oneWindowRole = "holder"; return; }
+  return oneWindowWaitAside(false, here);
+}
+/* The lock was taken, but the window that has it may be letting go this
+   moment: this window's own page before a reload, or a tab closing, which
+   shows the one beside it before it lets go (seen in Chrome). So wait for
+   it in the queue a moment while asking; an answer ("here") means the other
+   is still there, and the queue is left at once (never left waiting: see
+   above). Gives "lock", that answer, or null. */
+async function oneWindowLockOrAnswer(){
+  const queued = oneWindowLockWithin(ONE_WINDOW_ASK_MS + 500);
+  const here = await Promise.race([queued.then(r=> r === "held" ? "lock" : null), oneWindowAsk(ONE_WINDOW_ASK_MS)]);
+  if(here === "lock") return "lock";
+  queued.stop();
+  return await queued === "held" ? "lock" : here;
+}
+async function oneWindowByAsking(movedAway){
+  oneWindowRole = "aside";
+  const here = movedAway ? null : await oneWindowAsk(ONE_WINDOW_ASK_MS);
+  if(!here && !movedAway){ oneWindowClaim(); return; }
+  return oneWindowWaitAside(movedAway, here);
+}
+// Stands aside on its page until it has 37 Player (oneWindowGrant), then
+// opens the library last used.
+async function oneWindowWaitAside(movedAway, here){
+  if(oneWindowWarnOnly()) return;
+  oneWindowAsidePage(movedAway, here);
+  await new Promise(res=>{ oneWindowTake = res; });
+  if(oneWindowOpenLast()) return new Promise(()=>{});
+  oneWindowAsideEnd();
+}
+// The test copy's "warn" mode: a second window opens the library anyway.
+function oneWindowWarnOnly(){
+  if(window.__p37WindowGuard !== "warn") return false;
+  oneWindowRole = null;
+  window.__p37WouldStandAside = (window.__p37WouldStandAside || 0) + 1;
+  console.warn("37 Player is open in another window: this one would stand aside (the test copy's warn mode)");
+  return true;
+}
+// Safari before 15.4: this window says it has 37 Player now.
+function oneWindowClaim(){
+  oneWindowRole = "holder";
+  try{ localStorage.setItem(ONE_WINDOW_KEY + ".owner", JSON.stringify({id: oneWindowId, at: Date.now()})); }catch(err){}
+}
+// A window standing aside has it now: the start goes on.
+function oneWindowGrant(){
+  if(oneWindowRole !== "aside" || !oneWindowTake) return;
+  if(oneWindowLocks()) oneWindowRole = "holder"; else oneWindowClaim();
+  const go = oneWindowTake; oneWindowTake = null; go();
+}
+/* The library last used on this device, which the other window may have
+   switched to while this one stood aside: LIBRARY_ID was chosen as this
+   page loaded. Reloads into it (true) when it's another; this window holds
+   37 Player until the reload, and has nobody to give way to after it. */
+function oneWindowOpenLast(){
+  const reg = readLibraryList();
+  if(!reg.last || reg.last === LIBRARY_ID || !reg.list.some(l=> l.id === reg.last)) return false;
+  bgLogDevice("one window: opening the library last used here, not the one this page had chosen");
+  leavingOnPurpose = true;
+  location.reload();
+  return true;
+}
+// A window standing aside, shown again or given the focus: is 37 Player
+// free now? With locks, the lock if it's free; without, nobody answering
+// "who has it?". Returns true once it's this window's.
+async function oneWindowTryTake(){
+  if(oneWindowRole !== "aside" || !oneWindowTake) return false;
+  if(oneWindowLocks()){
+    const r = await oneWindowLockRequest({ifAvailable: true});
+    if(r === "held" || (r === "taken" && await oneWindowLockOrAnswer() === "lock")){ oneWindowGrant(); return true; }
+    return false;
+  }
+  const m = await oneWindowAsk(ONE_WINDOW_ASK_MS);
+  if(!m && oneWindowRole === "aside"){ oneWindowGrant(); return true; }
+  return false;
+}
+function oneWindowLook(){
+  if(oneWindowRole !== "aside" || !oneWindowTake || document.hidden || oneWindowAskingNow || oneWindowLooking) return;
+  oneWindowLooking = true;
+  oneWindowTryTake().catch(()=>{}).finally(()=>{ oneWindowLooking = false; });
+}
+// Safari before 15.4: shown again, or the owner record changed in another
+// window. The one that has it checks no other took it while it wasn't
+// answering (asleep in the background).
+function oneWindowOwnerLook(){
+  if(oneWindowLocks() || oneWindowRole !== "holder") return;
+  let rec = null; try{ rec = JSON.parse(localStorage.getItem(ONE_WINDOW_KEY + ".owner") || "null"); }catch(err){}
+  if(!rec) oneWindowClaim(); // back from the back-forward cache, with nobody else: still this one's
+  else if(rec.id !== oneWindowId && !oneWindowReleasing){
+    bgLog("one window: another tab or window took 37 Player while this one wasn't answering (asleep in the background?); this one stands aside" + (oneWindowPlayingHere() ? " once nothing plays here" : ""));
+    boardWhen(["nothingPlaying"], ()=> oneWindowStandAside(), "another window has 37 Player now");
+  }
+}
+/* The window that has it, asked by another for 37 Player ("Use it here
+   instead"): stays if something plays or a copy runs, else saves and stands
+   aside. */
+async function oneWindowRelease(from){
+  const busy = oneWindowBusy();
+  if(busy.length){
+    oneWindowSay({kind: "busy", to: from, reasons: busy});
+    bgLog("one window: another tab or window asked for 37 Player; this one stays (" + busy.join(", ") + ")");
+    return;
+  }
+  oneWindowSay({kind: "releasing", to: from});
+  if(oneWindowReleasing) return;
+  bgLog("one window: another tab or window asked for 37 Player (“Use it here instead”); saving, then standing aside");
+  const why = await oneWindowStandAside();
+  if(why) oneWindowSay({kind: "busy", to: from, reasons: [why]});
+}
+// Saves (as a switch of library does, within its wait) and reloads into the
+// page that stands aside. Returns why it didn't, if it didn't.
+async function oneWindowStandAside(){
+  if(oneWindowReleasing) return null;
+  oneWindowReleasing = true;
+  const within = (p)=>{ let timer; return Promise.race([p.then(()=> true, ()=> true), new Promise(r=>{ timer = setTimeout(()=> r(false), SWITCH_SAVE_WAIT_MS); })]).finally(()=> clearTimeout(timer)); };
+  let why = null;
+  if(afterDialogPending && !await within(afterDialogIdle())) why = "saving";
+  if(!why && libraryWasRead && !await within(saveState())) why = "saving";
+  if(!why && saveFailing) why = "notSaving"; // what isn't saved would be lost
+  if(!why && oneWindowPlayingHere()) why = "playing"; // pressed meanwhile
+  if(why){
+    oneWindowReleasing = false;
+    bgLog("one window: didn't stand aside after all (" + why + (why === "saving" ? ": waiting on " + saveWaitingOn() : "") + ")");
+    return why;
+  }
+  try{ sessionStorage.setItem(ONE_WINDOW_KEY + ".aside", "1"); }catch(err){}
+  bgLog("one window: stood aside; 37 Player is open in another tab or window now");
+  playLogFlush();
+  leavingOnPurpose = true;
+  location.reload();
+  return null;
+}
+/* The page of a window standing aside: over everything, in the device's
+   language and theme (the library's own settings aren't read). */
+function oneWindowAsidePage(movedAway, here){
+  window.__37aside = true; // the watchdog at the top: waiting on a person isn't a version that failed to start
+  applyDeviceSettings(root.settings);
+  document.body.classList.toggle("theme-light", effectiveTheme() === "light");
+  document.body.classList.toggle("more-contrast", effectiveMoreContrast());
+  const el = document.createElement("div");
+  el.id = "oneWindowPage";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.innerHTML = `<div class="modal"><h3></h3><p class="ow-body"></p><p class="ow-state" aria-live="polite"></p><div class="modal-actions"><button class="btn primary" type="button" id="owUseHere"></button></div><p class="ow-hint"></p></div>`;
+  el.querySelector("h3").textContent = t(movedAway ? "owMovedTitle" : "owTitle");
+  el.querySelector(".ow-body").textContent = t(movedAway ? "owMovedBody" : "owBody");
+  el.querySelector(".ow-hint").textContent = t("owAutoOpen");
+  const btn = el.querySelector("#owUseHere");
+  btn.textContent = t("owUseHere");
+  btn.addEventListener("click", oneWindowUseHere);
+  document.body.appendChild(el);
+  oneWindowState(here && here.playing ? t("owPlayingThere") : "");
+  window.addEventListener("keydown", oneWindowKeys, true);
+  try{ btn.focus(); }catch(err){}
+  bgLogDevice("one window: 37 Player is open in another tab or window; this one stands aside" + (movedAway ? " (it moved there)" : "") + (here && here.playing ? " (playing there)" : ""));
+}
+function oneWindowState(text){
+  const s = document.querySelector("#oneWindowPage .ow-state");
+  if(s){ s.textContent = text || ""; s.style.display = text ? "" : "none"; }
+}
+// Keys stay on this page: the app's shortcuts (Space plays) are behind it.
+function oneWindowKeys(e){
+  const page = document.getElementById("oneWindowPage");
+  if(page && !page.contains(e.target)){ e.stopImmediatePropagation(); if(e.key !== "Tab") e.preventDefault(); }
+}
+function oneWindowAsideEnd(){
+  window.__37aside = false;
+  window.removeEventListener("keydown", oneWindowKeys, true);
+  const el = document.getElementById("oneWindowPage");
+  if(el) el.remove();
+  oneWindowWaits.forEach(f=> f({kind: "opened"}));
+  bgLogDevice("one window: the other tab or window let go; this one opens 37 Player");
+}
+async function oneWindowUseHere(){
+  if(oneWindowAskingNow) return;
+  oneWindowAskingNow = true;
+  const btn = document.getElementById("owUseHere");
+  if(btn) btn.disabled = true;
+  oneWindowState(t("owAsking"));
+  try{
+    // Closed there meanwhile (or, without locks, nobody answering): this
+    // window's at once.
+    if(await oneWindowTryTake()) return;
+    const m = await oneWindowAsk(ONE_WINDOW_ANSWER_MS, "release");
+    if(oneWindowRole !== "aside") return;
+    if(!m){ oneWindowState(t("owNoAnswer")); return; }
+    if(m.kind === "busy"){ oneWindowState(oneWindowBusyWords(m.reasons)); return; }
+    // It saves and reloads. With locks, this window waits in the queue for
+    // it (only now, and only so long); without, for its "gone".
+    oneWindowState(t("owOpening"));
+    let busy = null;
+    if(oneWindowLocks()){
+      const req = oneWindowLockWithin(ONE_WINDOW_RELEASE_MS);
+      oneWindowWaitStop = req.stop;
+      const on = (x)=>{ if(x.kind === "busy"){ busy = x; req.stop(); } };
+      oneWindowWaits.add(on);
+      const r = await req;
+      oneWindowWaits.delete(on); oneWindowWaitStop = null;
+      if(r === "held"){ oneWindowGrant(); return; }
+    } else {
+      const x = await new Promise(res=>{
+        const on = (x)=>{ if(x.kind === "busy" || x.kind === "gone") done(x); };
+        const done = (x)=>{ clearTimeout(timer); oneWindowWaits.delete(on); res(x); };
+        const timer = setTimeout(()=> done(null), ONE_WINDOW_RELEASE_MS);
+        oneWindowWaits.add(on);
+      });
+      if(x && x.kind === "gone"){ oneWindowGrant(); return; }
+      busy = x;
+    }
+    if(oneWindowRole === "aside") oneWindowState(busy ? oneWindowBusyWords(busy.reasons) : t("owStillThere"));
+  } finally {
+    oneWindowAskingNow = false;
+    if(btn) btn.disabled = false;
+  }
+}
+
 /* ---- An older copy of 37 Player in another window ----
    Two windows on one computer share one library. If one of them is an old
    version (a window on another desktop, never reloaded), it syncs by its
@@ -61636,9 +62091,18 @@ function renderSharedStatusInto(){
    other's work at every sync (seen Oct 2026: a 1.3.021 window and a 1.3.045
    window re-saving the library every few minutes all night). So each window
    says which version it is; one that hears of a newer version elsewhere
-   stops syncing and asks to be reloaded. */
+   stops syncing and asks to be reloaded. Since 2.11.015 only a window that
+   has the library says so (it starts after oneWindowFirst): a window
+   standing aside has no library to stop syncing for. A window from before
+   2.11.015 doesn't take the window lock, so the one that has it still
+   tells it to stand down: that's what this is kept for now. Taken out with
+   the other mitigations in 2.11.018, put back in 2.11.019 (kr37, 19 Dec
+   2026: "I just wonder if I was too strong in saying that nobody would be
+   using two windows"): on the day the guard reaches main, every window
+   open anywhere is from before it. Windows from 2.11.015 on never run side
+   by side, so it can go once those older ones are gone (TODO.md). */
 let newerVersionElsewhere = null;
-(function(){
+function versionAnnounceStart(){
   if(!("BroadcastChannel" in window)) return;
   const ch = new BroadcastChannel("37player-version");
   const say = (kind)=> ch.postMessage({kind, version: APP_VERSION});
@@ -61654,7 +62118,7 @@ let newerVersionElsewhere = null;
     if(cmp < 0 && m.kind === "hello") say("reply"); // tell a newly opened older window
   };
   say("hello");
-})();
+}
 function showNewerVersionBanner(version){
   let el = document.getElementById("newerVersionBanner");
   if(!el){
@@ -61977,7 +62441,6 @@ async function copyToLibraryNow(scope, target){
   }
   try{ d.close(); }catch(e){}
   clearActiveOperation("copyLib");
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "incoming", id: target.id}); }catch(err){}
   let body = `<p>${escapeHtmlText(t("copyLibDoneBody", {name, tracks: fresh.length, playlists}))}</p>`;
   if(known) body += `<p>${escapeHtmlText(t("copyLibKnown", {n: known}))}</p>`;
   if(leftOut) body += `<p>${escapeHtmlText(t(how === "stop" ? "copyMissingDoneStop" : how === "remove" ? "copyMissingDoneRemove" : how === "skip" ? "copyMissingDoneSkip" : "copyMissingDone", {n: leftOut, pls: skipped}))}</p>`;
@@ -62024,7 +62487,7 @@ function mergeIncomingNode(siblings, node, from){
   return 1;
 }
 async function applyIncomingCopies(){
-  if(!root || libraryNotLoaded || libraryUnreadable || libraryGone) return;
+  if(!root || libraryNotLoaded || libraryUnreadable) return;
   const run = async ()=>{
     // Taken out in the same transaction that reads it, so a copy arriving
     // meanwhile waits for the next round instead of being lost.
@@ -62098,41 +62561,13 @@ async function cleanUpDeadCopy(){
    See "Libraries on this device" at the top of the script for how they're
    stored. Everything here works on the list (readLibraryList) and, for the
    open library, on root as usual. */
-const librariesChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("37player-libraries") : null;
-if(librariesChannel) librariesChannel.onmessage = (e)=>{
-  const m = e.data || {};
-  if(m.type === "incoming"){ if(m.id === LIBRARY_ID) applyIncomingCopies(); return; } // see copyToLibrary
-  if(m.type === "moved" && m.id === LIBRARY_ID){
-    // Another window moved this library to a folder: this one mustn't write
-    // to the browser's copy any more.
-    libraryGone = true;
-    libStore.close();
-    alert(t("folderLibMovedElsewhere"));
-    location.reload();
-    return;
-  }
-  if(m.type === "deleted" && m.id === LIBRARY_ID){
-    // Out of the way at once, so the other window's delete can go ahead.
-    libraryGone = true;
-    libStore.close();
-    alert(t("libDeletedElsewhere"));
-    location.reload();
-    return;
-  }
-  updateLibrarySwitch();
-  if(settingsPageOpen() && settingsSection === "info") renderSettingsSection();
-};
-// Device settings changed in another window (on any library): take them, so
-// this window's next save doesn't put the old ones back.
-window.addEventListener("storage", (e)=>{
-  if(e.key === DEVICE_SETTINGS_KEY && root && root.settings){
-    const before = root.settings.language;
-    applyDeviceSettings(root.settings);
-    lastDeviceSettingsJson = e.newValue;
-    applyDisplaySettings();
-    if(root.settings.language !== before){ applyStaticTranslations(); redrawSoon(); }
-  } else if(e.key === LIBRARY_LIST_KEY) updateLibrarySwitch();
-});
+/* Until 2.11.018 other windows were told here of a library moved to a
+   folder or deleted while open in them, of a copy arriving in one, of a
+   change to the list, and of device settings changed (BroadcastChannel
+   "37player-libraries", the storage event). With one window of 37 Player at
+   a time (2.11.015) the library being moved or deleted is never open
+   elsewhere, and a copy into another library is taken in at its next start
+   (applyIncomingCopies). */
 function libraryDisplayName(entry){ return (entry && entry.name && entry.name.trim()) || t("libDefaultName"); }
 function currentLibraryName(){ return libraryDisplayName(libraryEntry(LIBRARY_ID)); }
 function newLibraryId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -62210,7 +62645,6 @@ async function switchLibrary(id){
   const reg = readLibraryList();
   reg.last = id;
   writeLibraryList(reg);
-  try{ sessionStorage.setItem(LIBRARY_WINDOW_KEY, id); }catch(err){}
   location.reload();
 }
 // Makes a library and opens it. join: {url, code, device} to join a shared
@@ -62445,9 +62879,6 @@ async function deleteLibrary(id, opts){
   writeLibraryList(reg);
   // Deleted on purpose: nothing to bring back (automatic restore).
   if(autoRestoreOn()) autoRestoreFetch("put", {id, entry: null}).catch(()=>{});
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "deleted", id}); }catch(err){}
-  // Other windows on that library close it as soon as they hear; give them a moment.
-  await new Promise(r=> setTimeout(r, 400));
   const scoped = name=> id === MAIN_LIBRARY_ID ? name : name + "~" + id;
   try{ localStorage.removeItem(scoped("37player.analyzing")); localStorage.removeItem(scoped("37player.sharedLog")); }catch(err){}
   // The desktop app only forgets a library, the first one too: its folder,
@@ -63555,8 +63986,7 @@ function startQuestions(){
    housekeeping(), on one timer (HOUSEKEEPING_EVERY_MS), and one table
    (housekeepingTable): each line's name, how often, when it last ran. A
    turn runs the lines that are due, one at a time. A heavy line never runs
-   while anything plays, in any window (anyWindowPlaying: Playing, the
-   previews, a silence), or while something is pressed or a press is taking
+   while anything plays (playingHere: Playing, the previews, a silence), or while something is pressed or a press is taking
    effect (pressHeld, pressTiming): it waits for the next turn. A light line
    (a line in a log, a label, two small requests) runs whenever it's due.
    A line's error goes into the background log with its name; one that runs
@@ -63587,7 +64017,7 @@ let housekeepingTimer = null, housekeepingBusy = false;
 const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests
 function housekeepingLastAt(line){ return line.lastAt ? line.lastAt() : line.last; }
 function housekeepingDue(line, now){ return !line.running && now - housekeepingLastAt(line) >= line.every - HOUSEKEEPING_SLACK_MS; }
-function housekeepingHeld(){ return anyWindowPlaying() || pressHeld() || !!pressTiming; }
+function housekeepingHeld(){ return playingHere() || pressHeld() || !!pressTiming; }
 async function housekeepingLine(line){
   line.running = true;
   const at = Date.now();
@@ -63628,6 +64058,10 @@ function housekeepingStart(){
 (async function init(){
   const driveSignInResult = driveTakeSignInResult(); // first, so the tokens leave the address at once
   if(MOVED_TO && !driveSignInResult && await neverUsedHere()){ location.replace(movedUrl() + location.hash); return; }
+  // One window at a time (2.11.015): a second tab or window stands aside
+  // here, before anything of the library is read, until the other lets go.
+  await oneWindowFirst();
+  versionAnnounceStart(); // only a window that has the library says its version
   const startWatchEnd = startWatchBegin(); // before the first wait (2.7.004)
   startStepIs("shell");
   await desktopShellCheck();

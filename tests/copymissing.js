@@ -20,7 +20,15 @@ async function page(ctx, name, lib){
   const p = await ctx.newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=>{ console.log(name,'PAGE ERROR:', e.message); fails++; });
   p.on('dialog', d=>{ alerts.push(name+': '+d.message()); d.dismiss(); });
-  if(lib) await p.evaluateOnNewDocument(id=>{ if(!sessionStorage.getItem('37player.library')) sessionStorage.setItem('37player.library', id); }, lib);
+  // Two pages at once in one browser: one keeps the first library open while
+  // another looks into the library copied into, so the test copy's warn mode
+  // lets the second open its library too (one window at a time, 2.11.015;
+  // onewindow.js tests the guard itself).
+  await p.evaluateOnNewDocument(()=>{ window.__p37WindowGuard = 'warn'; });
+  // Opens `lib`: the library last used on the device (the list's "last"; each
+  // window kept its own in sessionStorage until 2.11.018). Once per page, so
+  // a switch in it and its reload aren't undone.
+  if(lib) await p.evaluateOnNewDocument(id=>{ if(sessionStorage.getItem('__testLib')) return; sessionStorage.setItem('__testLib', '1'); try{ const reg = JSON.parse(localStorage.getItem('37player.libraries') || 'null'); if(reg && Array.isArray(reg.list) && reg.list.some(l=> l.id === id)){ reg.last = id; localStorage.setItem('37player.libraries', JSON.stringify(reg)); } }catch(e){} }, lib);
   return p;
 }
 const settle = async p=>{ for(const x of ['^English$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(250); } await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click()); };

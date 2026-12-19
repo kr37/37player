@@ -38,7 +38,11 @@ A change here can reach these; read the other file's part first.
   import now keeps at most 1000 px (`getArtworkThumbUrl`, `artworkToStore`).
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
-  (`PLACE_KEY`); Remove from list's wording.
+  (`PLACE_KEY`); Remove from list's wording. A second window of 37 Player stands
+  aside on a page of its own (`oneWindowAsidePage`, 2.11.015: over
+  everything, `#oneWindowPage`, the `.modal` look, the device's language
+  and theme; the app's keys don't reach behind it, `oneWindowKeys`), not a
+  dialog: the app behind it never started.
 - **Backups** (backups.md): the first run's language step, the glow on ▶,
   Import / Export and ◐ (shown on ☰ and on their rows in its menu), the top
   bar's backup button and its colours, the
@@ -498,6 +502,10 @@ A change here can reach these; read the other file's part first.
   **Never `confirm()`:** the app's returns a Promise, which reads as yes;
   a question is `askChoice` (the Splitter's leave, 2.9.001).
   [2.9 · 2.9.001; report 2026-12-06-042753-82e043]
+- **A window standing aside for another** (2.11.015; libraries.md, "One
+  window at a time") isn't a dialog: the app hasn't started behind it, so
+  its page (`oneWindowAsidePage`) is its own, over everything, built from
+  the dialogs' look (`.modal`, `.modal-actions`, `.btn.primary`).
 - **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
 - **The status bar** (`#globalOperationBar`) shows every job on a line of
   its own (`activeOps`, keyed; `setActiveOperationProgress`,
@@ -539,11 +547,11 @@ A change here can reach these; read the other file's part first.
   Chrome: Playing 20–35 ms, Edit Playlists 55 ms, Table 25 ms, Browse
   38 ms (it was 350 ms before its rows were filled as they're seen).
 - **Redraws nobody pressed for go through one gate** (`redrawSoon`): a
-  file received, the shared library's changes, another window's save,
-  each conversion, Standardize, the missing-audio recount, the split
-  queue, the "what can this device play" check, files opened from
-  outside, the language changed in another window. It waits while a
-  mouse button, a finger or a drag is down (`pressDownNow`) and 350 ms
+  file received, the shared library's changes, a library reloaded after a
+  save refused as out of date, each conversion, Standardize, the
+  missing-audio recount, the split queue, the "what can this device play"
+  check, files opened from outside. It waits while a mouse button, a
+  finger or a drag is down (`pressDownNow`) and 350 ms
   after the release (`pressHeld`); merges asks into one; waits for a
   frame, so a hidden window draws once when shown; after a redraw that
   took T waits 9 T before the next (at most 5 s); and logs one over
@@ -588,8 +596,8 @@ A change here can reach these; read the other file's part first.
   running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
   (hourly, for what changes there with time alone; kr37, 10 Dec). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
-  while anything plays** in any window (`anyWindowPlaying`) **or is
-  pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
+  while anything plays** (`playingHere`; in any window until 2.11.018)
+  **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
   light line runs whenever it's due, the logs too, as after a round
   before. A line's error is logged with its name; past its wait (10 s to
   3 minutes) the turn goes on and logs it, and the line isn't started
@@ -611,7 +619,7 @@ A change here can reach these; read the other file's part first.
   read the facts of those waiting on it and call the ones whose facts are
   all true. The facts: `noDialog`, `noRound`, `noReview`, `noChoose`,
   `playing`,
-  `nothingPlaying` (2 s after the last player in any window stopped, so
+  `nothingPlaying` (2 s after the last player stopped, so
   the gap between two tracks isn't a stop), `freeOfPlaying` (nothing
   playing, or "During playback" lets work run), `noHolds`, `sendingsTurn`,
   `safeToClose` (nothing playing, sent, copied or waiting to be saved),
