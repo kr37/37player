@@ -28,34 +28,17 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
-  converts afterwards; File conversion in boxes; Playback's switch first),
-  16 Dec. Earlier ones: docs/history/2.9.md.
+- **Released:** #74, 2.9.078–2.11.010 (Check library's steps chosen;
+  Move to the Trash, decided up front; more formats; a gone folder in a
+  shared library; Copy without audio; Choose audio files with Copy or Move;
+  the Android app's page side; Merge first on restore; a folder import in
+  the review's order; the test suite by topic, with a quick set on every
+  pull request), 18 Dec: the first pull request with green checks. #73,
+  2.9.075–2.9.077, 16 Dec. Earlier ones: docs/history/2.9.md.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** #74, 2.9.078–2.9.081 (Check library's steps chosen, each
-  with its last run and "(recommended)"; after a Move, the folders it
-  emptied; a folder used in place that's gone, in a shared library, asked
-  once whether to fetch its tracks; Copy to another library leaves out
-  tracks with no audio here, with a Stop, taken out, or their playlists
-  left out), 16 Dec; and 2.10.000–2.10.002, 2.10.004 and 2.10.007 with shell 2.10.1 on `desktop` (Move
-  takes originals, files the library has already and emptied folders to
-  the Trash, decided up front), 17 Dec; for kr37 to try (below). The m
-  build after the merge carries shell 2.10.0. And 2.10.003 (the iOS
-  app's own player, in the page; nothing changes elsewhere) with shell
-  2.10.3 on `desktop` (the iOS build, its pages updating), 17 Dec. And
-  2.10.005–2.10.006 (a library's README on the iPad says what's true
-  there: uninstalling deletes it), with shell 2.10.4 (the iPad's
-  libraries in the Files app, Show, and `alert()` seen there) and 2.10.5
-  (a README at the top of the app's folder), 17 Dec. And 2.10.008 (a
-  track Playing was on whose file is gone can't stop the start; reports
-  2026-12-18-064239-4bbdff, -141228-fbaa7a) and 2.11.000 with shell
-  2.11.0 (Choose audio files…: Copy or Move by path, no Use in place),
-  2.11.001–2.11.003 (Play on that missing track says so; the update
-  question names your version; a page put aside is said again), 18 Dec. And 2.11.003
-  (Android: no offer to restart for Tauri's slower route, its only one
-  there), 18 Dec.
+- **Open:** nothing.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
