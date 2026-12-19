@@ -34,7 +34,7 @@ async function open(ctx, name, opts){
     window.__owAskMs = 600; window.__owAnswerMs = 2000; window.__owReleaseMs = 8000;
     window.__noAutoConverter = true; window.__playableCheckMs = 600000;
     if(noLocks){ Object.defineProperty(Navigator.prototype, 'locks', {get: ()=> undefined, configurable: true}); delete window.BroadcastChannel; }
-  }, !!opts.noLocks, opts.guard === undefined ? 'on' : opts.guard);
+  }, !!opts.noLocks, opts.guard || null); // (the test copy's own is the real guard since 2.11.018)
   await p.goto(APP, {waitUntil: 'domcontentloaded'});
   await sleep(1500);
   if(opts.welcome !== false){
@@ -185,8 +185,8 @@ const libId = (p)=> p.evaluate(()=> window.__lib.id());
 
   // ---- The test copy's warn mode ----
   const ctx3 = await b.createBrowserContext();
-  const A3 = await open(ctx3, 'A3', {guard: null});
-  const B3 = await open(ctx3, 'B3', {guard: null});
+  const A3 = await open(ctx3, 'A3', {guard: 'warn'});
+  const B3 = await open(ctx3, 'B3', {guard: 'warn'});
   ok(await B3.evaluate(()=> window.__p37WindowGuard === 'warn' && window.__p37WouldStandAside === 1 && window.__ow.read() && !document.getElementById('oneWindowPage')), 'warn mode: a second window opens the library, and counts that it would have stood aside');
   ok(await role(A3) === 'holder', 'the first still has the lock');
   await ctx3.close();

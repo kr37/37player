@@ -78,13 +78,13 @@ A change here can reach these; read the other file's part first.
   the page (`tests/www/37-player.html`), never the shipped file.
   `make-debug-copy.py` builds it: the hooks from `debug-hooks.js`, the
   switch `window.__fakeOut` (it overrides "is there anything to sync?"),
-  converting carrying on 6 s after opening instead of a minute, one
-  window at a time in "warn" mode (`window.__p37WindowGuard`, 2.11.015: a
-  second window of the same browser opens the library anyway, counting in
-  `__p37WouldStandAside` that it would have stood aside, so the tests of
-  several windows still run while their mitigations are in the page; a
-  test sets "on" for the real guard, as onewindow does), and
-  `blank.html`, a page that runs nothing (opusgain). Top-level
+  converting carrying on 6 s after opening instead of a minute, and
+  `blank.html`, a page that runs nothing (opusgain). One window at a time
+  is the real guard there, as in the app (2.11.018; "warn" from 2.11.015):
+  a test whose second page must open its library too sets
+  `window.__p37WindowGuard = "warn"` before it loads (copylib,
+  copymissing, twolog, onewindow's own check), and that page counts in
+  `__p37WouldStandAside` that it would have stood aside. Top-level
   functions aren't on `window`, so tests reach them through the hooks
   (`window.__dbg`, `__dbg3`, `__conv`, `__st` …).
 - **What the hooks turn off,** so tests aren't interrupted by things they

@@ -2,7 +2,8 @@
 // (2.9.052; found 8 Dec 2026, 2.9.014: each window kept its own copy of the
 // playback log and wrote the whole of it). With one window at a time
 // (2.11.015) the other is a window standing aside, which still writes its
-// own lines (in the test copy's warn mode both pages open here). A save puts
+// own lines (both pages open their library here, in the test copy's warn
+// mode). A save puts
 // the page's new lines into what's stored, by id; what's shown or exported
 // takes in what's stored (the storage event told the other window until
 // 2.11.018). A counted line (quiet rounds) starts again once the other page
@@ -15,6 +16,10 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const APP = 'http://localhost:8861/37-player.html';
 async function open(b, name){
   const p = await b.newPage(); await p.setViewport({width:1200,height:850});
+  // Both pages open the library (the test copy's warn mode), as two windows
+  // did before one window at a time; the other page is otherwise a window
+  // standing aside, which writes fewer lines.
+  await p.evaluateOnNewDocument(()=>{ window.__p37WindowGuard = 'warn'; });
   p.on('pageerror', e=>{ console.log(name, 'PAGE ERROR:', e.message); fails++; });
   p.on('dialog', d=> d.dismiss());
   await p.goto(APP,{waitUntil:'networkidle0'}); await sleep(800);

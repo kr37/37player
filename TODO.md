@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (16 Dec 2026)
+## Right now (19 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -28,9 +28,9 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **In progress:** #13.5, one window at a time (19 Dec), on `dev`: the
-  guard is 2.11.015–016 (not in a pull request yet); now the mitigations
-  for several windows, proposed to kr37 one at a time.
+- **On `dev`, to try:** #13.5, one window at a time, 2.11.015–2.11.018
+  (19 Dec): the guard, then the mitigations for several windows taken out
+  (not in a pull request yet).
 - **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
   failed recording leaves the player paused; WebKit's kept files as bytes
   of their own, and stored files keep their names; the lock screen paused
@@ -86,9 +86,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#13.5. **One window at a time:** the guard is built (2.11.015: a second tab or window stands aside, "Use it here instead"). Left: the mitigations for several windows go, one at a time, each with kr37's OK. Before #14. kr37, 19 Dec. [desktop/PLAN-one-window.md]
-
-#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Waits for the engine-test bugs (the same playback functions) and #13.5. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
+#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Waits for the engine-test bugs (the same playback functions); one window at a time (#13.5) is on `dev`, 2.11.015–018. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
 
 #15. **Ways of sharing, assessed together:** the Wi-Fi share, sharing a playlist folder by link (read-only), and the other sharing ideas in the notes, for overlap. kr37, 14 Dec. [list 14 Dec]
   **Asked again 19 Dec** ("Library Sharing 1"), with a friend waiting for a retreat's playlists: give someone a link to a folder of playlists, and they (1) "very simply open a browser on any device and start playing", (2) enter the link in their installed 37 Player, where "it shows up as a library that they can copy from", perhaps (3) asked there "Import into the active library, or treat as a separate read-only library?" They have no right to alter what's on kr37's Drive, but may need to adjust the playlists for their own use. **First priority:** a Drive library's own sharing link (Anyone with the link: Viewer), pasted into a join dialog, joined read-only. Listing someone's libraries from their email isn't possible: Google lists nothing by email, and a folder shared by link is found only by its link. Proposed in that conversation, nothing decided: a small library made for the purpose, joined by its link with the API key and no sign-in, as a mirror that sends nothing (no Offerings folder, no file-by-file permissions); beside the person's own libraries by #14; copied from with Copy to another library. Mind: link sharing on the folder that holds the libraries opens every library in it. [2.9 · 5 Dec, "Sharing by link: the API key"; 1.x · 31 Oct, "Planned…"; docs/notes/sync.md, "Agreed, not built"]
@@ -98,10 +96,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.11.016, test.37player.com): with a second tab standing
+- To try (2.11.018, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
-  first. Close the first: the second opens when you go back to it.
-  [2.11 · 2.11.016]
+  first. Close the first tab: the one shown next should now open by
+  itself. A window beside it still needs a click. Playing, converting and
+  syncing as before. [2.11 · 2.11.018]
 
 - To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
   only they get a date); in a shared library, a stick used in place, then

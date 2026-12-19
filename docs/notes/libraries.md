@@ -163,9 +163,15 @@ A change here can reach these; read the other file's part first.
 
 kr37, 19 Dec 2026: "very few people will ever think to have multiple
 windows open, and I'd really prefer everyone be using an app with a stable
-DB instead of browser windows." Built in 2.11.015; the mitigations for
-several windows go afterwards, one at a time, each with kr37's OK
-(desktop/PLAN-one-window.md). [2.11 · 2.11.015]
+DB instead of browser windows." Built in 2.11.015. The mitigations for
+several windows went in 2.11.018 (kr37, 19 Dec: "Go ahead with a full
+cleanup"): live updates of the library, library changes and device
+settings, playing and the version heard from other windows, each window's
+own library, the logs' storage event, the unexpected end's 15 s wait.
+Kept, as cheap guards: a library write needs this window's copy current
+(`idbWriteLibraryIfCurrent`), a log save merges what's stored
+(`deviceLogMerge`), a database asked to close closes (`onversionchange`).
+(desktop/PLAN-one-window.md.) [2.11 · 2.11.015, 2.11.018]
 
 - **The start's first step** (`oneWindowFirst`, before anything of the
   library is read): the window takes the device's window lock (Web Locks,
@@ -797,10 +803,6 @@ library…" every time.
 - Several libraries on Playing, and copying by dragging from another
   library on Edit Playlists: agreed, TODO.md #14
   (desktop/PLAN-playing-libraries.md).
-- The mitigations for several windows, now that a second window stands
-  aside (live updates between windows, two windows on two libraries, the
-  shared logs, most of "playing in any window"): each to go with kr37's OK,
-  TODO.md #13.5 (desktop/PLAN-one-window.md).
 - Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 

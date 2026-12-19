@@ -31336,7 +31336,7 @@ function renderEditorPlaylistNode(pl, siblings, depth, opts){
 // The ⋯ menus of Edit Playlists' rows (columns A and C: a folder, a
 // playlist; column B: an item). Each item finds its folder, playlist or
 // item again by ID when chosen, and again when its question is answered:
-// the tree can be replaced meanwhile (a sync, another window), and an object
+// the tree can be replaced meanwhile (a sync, the library read again), and an object
 // held from the draw would be an old copy (NOTES.md, the rule for all code).
 function edFolderMenu(id){
   const here = ()=> findNode(id);
@@ -45999,7 +45999,7 @@ document.getElementById("railToggle").addEventListener("click", (e)=>{ e.stopPro
    Send this file with feedback). The ⋯ keeps its place on every row,
    hidden until hover or selection, so nothing moves; the item that
    deletes or removes comes last, under a line, in rust.
-   The rows are drawn again whole at any moment (a sync, another window),
+   The rows are drawn again whole at any moment (a sync, the library read again),
    so a menu's items hold IDs and find their things when chosen
    (edFolderMenu and the rest), and the menu closes when its ⋯ leaves the
    page, on a scroll, a press elsewhere, Escape, a dialog or a tab. While
@@ -46436,7 +46436,7 @@ document.getElementById("albumColumnToggle").addEventListener("change",(e)=>{
     if(toggle.checked) acquire(); else release();
   });
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) acquire(); });
-  // Settings may arrive after this runs (loaded state, another window).
+  // Settings may arrive after this runs (loaded state).
   setTimeout(()=>{ toggle.checked = !!root.settings.keepScreenOn; acquire(); }, 1500);
   document.addEventListener("pointerdown", ()=> acquire(), {passive:true}); // some browsers want a tap first
 })();
@@ -50649,8 +50649,8 @@ async function chooseBackupFolder(){
 // "Choose a backup folder (automatic from now on)" says true. Renamed in
 // 2.9.030: kr62 took "Stop automatic backups" to mean "still to the folder,
 // but by hand" and her next backup went to Downloads. Under the backup
-// lock, so a backup under way finishes first; the other windows of the
-// library read the record again ("backup" on the sync channel). Not
+// lock, so a backup under way finishes first (other windows were told, on
+// the sync channel, until 2.11.018). Not
 // offered while backups are held after a rebuilt library: that folder is
 // the good copy, and its question comes first (resolveHeldBackup).
 async function stopBackupFolder(){
@@ -55530,7 +55530,7 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
    that, without adding another line?"). Now the rounds that follow one
    another with nothing new share its line, counted: "checked: nothing new
    (version 1151), 40 times, the last at 11:00:12 PM". A new line starts
-   when anything else is written (in any window), the version changes, or
+   when anything else is written (from any page), the version changes, or
    the last count is over 10 minutes old (SHARED_QUIET_GAP_MS), so a gap,
    the page stopped or asleep, still shows. While the line is being
    counted, the plain "still running" every 10 minutes isn't written: the
@@ -61698,9 +61698,10 @@ function renderSharedStatusInto(){
      shell), so none of this runs there (IN_DESKTOP_APP).
    - A window from before 2.11.015 doesn't know of it, and isn't told
      (the version announcement went in 2.11.018).
-   - The test copy runs it in "warn" mode (window.__p37WindowGuard), where a
-     second window says so in the console and opens the library anyway, for
-     the tests of several windows still here (docs/notes/testing.md). */
+   - A test may ask for "warn" mode (window.__p37WindowGuard), where a
+     second window says so in the console and opens its library anyway, for
+     the few tests that need two pages open (docs/notes/testing.md). The
+     test copy has the real guard since 2.11.018. */
 const ONE_WINDOW_LOCK = "37player-window", ONE_WINDOW_KEY = "37player.window";
 const ONE_WINDOW_ASK_MS = window.__owAskMs || 1000, ONE_WINDOW_ANSWER_MS = window.__owAnswerMs || 4000, ONE_WINDOW_RELEASE_MS = window.__owReleaseMs || 15000;
 const oneWindowId = uid();

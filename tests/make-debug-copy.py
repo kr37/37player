@@ -24,11 +24,10 @@ elif os.environ.get('STORE'):
 # Converting carries on a minute after opening (2.2.010); the tests don't wait
 # that long: six seconds, as it was, unless a test sets its own.
 src = src.replace('<head>', '<head><script>window.__convertResumeMs = window.__convertResumeMs || 6000;</script>', 1)
-# One window at a time (2.11.015): in the test copy a second window of the
-# same browser only warns ("would stand aside") and opens the library, so the
-# tests of several windows still run while the mitigations for them are here
-# (docs/notes/testing.md). onewindow.js sets "on" for the real guard.
-src = src.replace('<head>', '<head><script>window.__p37WindowGuard = window.__p37WindowGuard || "warn";</script>', 1)
+# One window at a time (2.11.015): the test copy has the real guard, as the
+# app does (2.11.018; from 2.11.015 to 2.11.017 its default was "warn"). A test
+# whose second page must open its library too sets window.__p37WindowGuard =
+# "warn" before the page loads (docs/notes/testing.md).
 os.makedirs(os.path.join(here, 'www'), exist_ok=True)
 open(os.path.join(here, 'www', '37-player.html'), 'w', encoding='utf-8').write(src)
 # blank.html: a page of the server's that runs nothing (opusgain.js). (old.html,

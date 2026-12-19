@@ -20,6 +20,11 @@ async function page(ctx, name, lib){
   const p = await ctx.newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=>{ console.log(name,'PAGE ERROR:', e.message); fails++; });
   p.on('dialog', d=>{ alerts.push(name+': '+d.message()); d.dismiss(); });
+  // Two pages at once in one browser: one keeps the first library open while
+  // another looks into the library copied into, so the test copy's warn mode
+  // lets the second open its library too (one window at a time, 2.11.015;
+  // onewindow.js tests the guard itself).
+  await p.evaluateOnNewDocument(()=>{ window.__p37WindowGuard = 'warn'; });
   // Opens `lib`: the library last used on the device (the list's "last"; each
   // window kept its own in sessionStorage until 2.11.018). Once per page, so
   // a switch in it and its reload aren't undone.
