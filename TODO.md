@@ -38,7 +38,10 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** nothing.
+- **Open:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a failed
+  recording leaves the player paused; WebKit's kept files as bytes of their
+  own, and stored files keep their names; the lock screen paused while
+  syncing; Firefox's "given up"), 19 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -81,7 +84,9 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. kr37, 14 Dec. [list 14 Dec]
+#13.5. **One window at a time:** a second tab or window doesn't open the library ("Use it here instead"); then the mitigations for several windows go, one at a time. Before #14. kr37, 19 Dec. [desktop/PLAN-one-window.md]
+
+#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Waits for the engine-test bugs (the same playback functions) and #13.5. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
 
 #15. **Ways of sharing, assessed together:** the Wi-Fi share, sharing a playlist folder by link (read-only), and the other sharing ideas in the notes, for overlap. kr37, 14 Dec. [list 14 Dec]
 
@@ -223,16 +228,11 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
-- **Found by the engine tests, real** (18 Dec, the test cleanup; each
-  passes in Chrome): a recording that fails twice leaves the player not
-  paused, with its error, in WebKit and Firefox (readagain; likely what
-  report 2026-12-18-150502-d829e3 saw); in WebKit a Blob read from a record
-  since replaced or deleted is "not found", so an Undo that puts back a
-  kept file fails and an export gives the converted file, not the kept
-  original (undofiles, absentrace, conv3: Safari); the lock screen still
-  says playing after a pause in WebKit (pausesync; to confirm on an iPad);
-  Firefox's netlimits wording (an `AbortError`, not "given up"; still tried
-  again). Not yet known: silenceshell in WebKit.
+- **Engine tests, not yet known** (18–19 Dec; each passes in Chrome):
+  silenceshell in WebKit; stoplock and bridge3 in WebKit now and then (a
+  track starting off screen refused, code 4; each passed when run again,
+  on 2.11.010 too). The four real ones
+  found on 18 Dec are fixed (2.11.011–2.11.014).
   [docs/notes/testing.md, "Where they stand"]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
@@ -356,15 +356,11 @@ Agreed work. kr37 orders and numbers these.
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - Rename a library's "37 Player's own files" folder (kr37: perhaps
   "Database"). [2.11.006]
-- Other libraries' playlists on Playing, read-only. kr37, 5 Nov. [1.x · 5 Nov]
 - Other storage for shared libraries: Dropbox; pCloud (it can't serve
   files back to a web page; kr37: "not worth much", the desktop app only
   if ever); iCloud and MEGA put aside.
   [1.x · 20 Oct, "Other storage"; 1.x · 1 Nov, "pCloud";
   desktop/RESEARCH-icloud-mega.md]
-- Only one window of 37 Player at a time, as some apps allow one
-  instance. kr37, 12 Dec, musing: several windows are probably rare, and
-  not during critical sessions. [2.9 · 2.9.055]
 - A QR join code. [1.x · "Sync"]
 - Whether, and how, the desktop app encourages a backup or a shared
   library. kr37, 7 Nov. [2.0-2.4 · 7 Nov; list 11 Nov]

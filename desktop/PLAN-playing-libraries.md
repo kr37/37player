@@ -1,0 +1,134 @@
+# Several libraries on Playing (TODO.md #14)
+
+Talked through with kr37, 18–19 Dec 2026; his first note is #14 in
+desktop/TODO-2026-12-14.md, his idea of 5 Nov in docs/history/1.x.md
+("other libraries on Playing, read-only"). Not built.
+
+**Waits for:** the engine-test bugs conversation to finish (it works in the
+same playback functions: `playItem`, the lock screen), and the one-window
+guard (#13.5, desktop/PLAN-one-window.md), which makes this simpler.
+
+## What it is (kr37)
+
+- On Playing's rail, every library on this device, each under a header bar
+  with a chevron. One open at a time: opening one closes the other. Any
+  playlist of any library plays from there.
+- Only the active library is edited and syncs, as now. Edit Playlists and
+  Library don't change (until step 2, below).
+- The headers stay on screen; the open library's folders and playlists
+  scroll between them (kr37's sketch, 18 Dec: a header, its list, the other
+  headers below it).
+- Why (kr37, 19 Dec): "It's not so critical, really", but handy with
+  several libraries, and helpful for the sharing to come (#15): a library
+  made from a share link plays at once, without switching. "I would hope
+  this doesn't make 37 Player obtuse for people."
+
+## Agreed details (19 Dec)
+
+- **One library: no headers at all.** A device with one library (a temple
+  iPad) looks as now.
+- **The active library on top,** the others in the library list's order.
+  No extra mark on the active one to begin with: being on top, and the
+  other libraries' playlists having no Edit button on Playing (kr37, 14
+  Dec), should do. To watch: someone going to Edit Playlists while another
+  library plays and not finding that playlist there.
+- **At a start** the open header is the library whose playlist is queued,
+  else the active one.
+- **A closed header whose library is playing** shows the green bars
+  (`ICON_PLAYING`), so what's playing is never hidden.
+- **Another library's playlist while something plays** opens in the
+  overlay (`openPlaylistOverlay`): Use this playlist, Play from here, as now.
+- **Other libraries are as of their last sync** (kr37 accepted: they don't
+  sync while not open). A track whose recording isn't on this device is
+  passed by, never fetched: only the active library talks to its shared
+  library, so `sharedEnsureAudio`, `sharedTrackComing` and the rest don't
+  run for another library's track.
+- **A library that can't be read now** (an unplugged drive; a folder
+  library in a browser tab that needs its permission again): its header
+  stays, greyed, with a line saying why. In a browser, a press on it asks
+  for the folder's permission.
+- **On a phone** (the drawer) the headers stay fixed while they fit
+  comfortably, about half the drawer's height; past that the whole drawer
+  scrolls as one list, headers included (kr37: "maybe we have to let the
+  headers flow down off the screen").
+- **Playing's toolbar** (Wrap, Album, Loudness, Auto-hide) stays the
+  window's and applies to whatever plays.
+- **Switching to the library that's playing** still reloads, so it still
+  asks first while playing (`switchLibrary`, `playingHere`).
+- **The playback log:** a line about another library's track carries that
+  library's ID (`playLog(msg, lib)`), so its track names stay marked as
+  that library's when logs are sent from a shared library.
+
+## How (as far as seen, 19 Dec)
+
+- **Storage is ready.** `storageOpen(id)` opens another library's store
+  (Copy to another library uses it). In the desktop, iPad and Android apps
+  the shell serves a recording from any library's folder (a `DiskBlob`
+  with its own `p37root`); desktop/FILES-DESIGN.md named a root in every
+  call partly for this (5 Nov).
+- **Playback is the work.** Playing reads the playlist and the next item,
+  the track's details, waveform, loudness and recording, whether it's on
+  its way from the shared library, a folder used in place, the deletion
+  snapshot (`playingSnapshot`) and the session put back at a start
+  (`restoreSession`), all from `root`. Give Playing its own "playing
+  library": the active one's `root`, or a read-only copy of another's.
+  Edit Playlists, Library and sync keep reading `root`.
+- **IDs:** copied tracks and playlists keep their IDs, so one ID can be in
+  two libraries. What's queued or playing is a library and an item
+  (`currentItemId` with its library), and the address cache
+  (`objectUrlCache`) is kept per library too.
+- **At most three library records loaded:** the active one (always), the
+  one playing (while it plays), and the one open in the rail (if it's
+  neither). The rail's is let go when another header opens, unless it's
+  playing; the playing one when the session moves to another library.
+  "Loaded" means its library record: the tracks' details and waveforms,
+  the playlists and folders. Recordings and artwork are read one at a
+  time, as now. Closed headers' names come from the library list
+  (`readLibraryList`), with nothing read. If an old iPad struggles,
+  waveforms are most of a record.
+- **With one window (#13.5)** a library that isn't active can't change
+  while it's played from, so nothing needs reading again at a track's end.
+  (Without the guard, a quick look at its revision at each track's end
+  would be needed.)
+- **The session** (what's queued, and where) is kept with its library's ID,
+  so a start puts back another library's playlist too; if that library is
+  gone, nothing is put back.
+- **Removing a library** (Settings → All libraries) whose playlist is
+  playing asks first.
+- **Stability questions:** 1 above all (playback); 5 (nothing is read
+  until a header opens); 3 (a library record that can't be read has an
+  end).
+- **Tests:** playing from another library kept in IndexedDB, in a folder
+  and in the desktop app; the next item; a track with no recording here
+  passed by; the session put back; the log's marking; one library shows no
+  headers.
+
+## Step 2: copying by dragging, on Edit Playlists (kr37, 19 Dec)
+
+kr37: "showing playlists and tracks from other libraries might lend itself
+to a more natural version of copy to another library."
+
+- Column C can show another library's playlists and albums, and D their
+  tracks (a library choice at C's top, the active library first). Dragging
+  a track into a playlist copies it into the active library in that
+  moment.
+- The active library writes with its own code, as a merge does: tracks
+  keep their IDs, one already here is used, it's one Undo step, and a
+  shared library sends them on. Copy to another library's rules
+  (libraries.md, "Copy to another library"): version marks dropped
+  (`COPY_DROP_TRACK_FIELDS`); a track whose recording isn't on this device
+  asks first; a file that doesn't play everywhere, going into a shared
+  library, is converted as at import.
+- **A whole playlist dragged in** when the active library already has one
+  with its ID: a dialog asks whether to update that one or make a new one
+  (kr37, 19 Dec).
+- A drop that copies a long recording can't be instant: the entry appears
+  at once, marked as being copied, and copes with Cancel and failure
+  (stability questions 2 and 3).
+- If dragging covers what people use Copy to another library for, Copy
+  could retire, and with it the half-done copies (`COPY_PARTIAL_KEY`), the
+  entries applied later (`applyIncomingCopies`) and the tidying of a copy
+  that died (`cleanUpDeadCopy`).
+- With #15: a share opened as a library, browsed in C and dragged from, is
+  Borrow without a screen of its own.
+- After step 1, which writes nothing to any library but the active one.

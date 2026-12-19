@@ -462,7 +462,8 @@ Every request to the shared library goes through `fetchWithLimits`: 30 s
 until the answer starts for the small ones (`NET_SMALL_MS`), an upload 60 s
 plus its time at 32 KB/s, and a download given up only after 60 s with
 nothing more arriving (`NET_QUIET_MS`), never for its length. Given up, it
-fails as a network failure does, is tried again, and the log says why.
+fails as a network failure does (Firefox too, 2.11.014), is tried again,
+and the log says why.
 Before 2.7.009 a silent server held the sync lock and sync simply stopped.
 [2.6-2.7 · 2.7.009] The page's other requests have the same limits
 through `fetchLimited` (`fetchWithLimits` with `outside`), logged in the
@@ -687,7 +688,8 @@ playing stopping, the window hidden or shown, the setting. It isn't on
 the notice board: it never finishes waiting. The lock
 screen's pause holds it off until the app is next on screen or plays. A
 track paused part-way stays on the lock screen ("Paused · Receiving 2 of
-5"), and its play resumes the track.
+5"), shown paused (said again once the loop plays: WebKit, 2.11.013),
+and its play resumes the track.
 
 ### Messages and logs
 

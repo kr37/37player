@@ -14,6 +14,10 @@ own on this; everything here comes from the entries tagged
 
 A change here can reach these; read the other file's part first.
 
+- **Platforms** (platforms.md): in WebKit's browser storage a Blob read
+  from a record and stored again goes with that record, so a file kept
+  aside (`undoFileAside`, joining's kept recording) is stored as bytes of
+  its own (`recordBlobSlots`, `webkitRecordOwnBytes`).
 - **Sync** (sync.md): History is built on the merge engine: `syncReviewRows`
   compares any two documents, `syncRestore` and `syncApplyDependencies`
   make the new document for Roll back and Bring back. Undo's steps are the
@@ -102,7 +106,10 @@ A change here can reach these; read the other file's part first.
   Redo swap them (`undoFileSwap`), any number of times; the file put back
   gets a new revision, so a shared library sends it on as the newest. Kept
   36 hours like the rest; after that Undo leaves the track as it is and
-  says so. [2.5 · 2.5.012; 2.5 · 2.5.059]
+  says so. In WebKit's browser storage the kept file is stored as bytes of
+  its own, not as the record it came from, which WebKit would otherwise
+  drop with that record (platforms.md; 2.11.012). [2.5 · 2.5.012;
+  2.5 · 2.5.059]
 - **Undoing** (`undoApply`, which runs `undoPlan`): only records still as
   the step left them are put back; one changed since (on another device,
   say) stays. A track a playlist still uses is kept. The tree is rebuilt
