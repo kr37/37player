@@ -287,13 +287,14 @@ does off screen has to be tried on the phone, with the playback log.
   folder import in the review's order; stopimport). Skipped: the Chrome-only
   ones (above), and in Firefox the desktop-app topic, since no app runs in
   Firefox. Left, in TODO.md:
-  - **Real, in the page:** netlimits (Firefox: a body that stops ends as an `AbortError`, not with
-    "given up"; it's still tried again); pausesync (WebKit: the lock screen
-    still says playing after a pause; to confirm on an iPad).
+  - **Real, in the page:** netlimits (Firefox: a body that stops ends as
+    an `AbortError`, not with "given up"; it's still tried again).
   - **Fixed since:** readagain (2.11.011: a recording that failed left
     the player not paused in WebKit and Firefox); undofiles, absentrace
     and conv3 (2.11.012: WebKit stored a Blob read from a record, stored
-    again, as that record's file, and a stored file without its name).
+    again, as that record's file, and a stored file without its name); pausesync (2.11.013: WebKit's
+    media session set itself "playing" when the screen-off syncing loop
+    started over a paused track).
   - **WebKit here:** Ubuntu's WebKitGTK (`gir1.2-webkit2-4.1`, with
     `xvfb` and Python 3.12's `gi`) opens a page under Xvfb when
     Playwright's browsers can't be downloaded; its persistent storage
