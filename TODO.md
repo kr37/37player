@@ -28,10 +28,10 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **On `dev`, to try:** #13.5, one window at a time, 2.11.015–2.11.019
-  (19 Dec): the guard, the mitigations for several windows taken out, the
-  version banner kept for windows from before it. In pull request #76.
-- **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
+- **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time:
+  a second tab or window stands aside; the mitigations for several windows
+  taken out, the version banner kept for windows from before it), 19 Dec.
+  #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
   failed recording leaves the player paused; WebKit's kept files as bytes
   of their own, and stored files keep their names; the lock screen paused
   while syncing; Firefox's "given up"), 19 Dec. #74, 2.9.078–2.11.010 (Check library's steps chosen;
