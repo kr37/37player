@@ -154,8 +154,8 @@ struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, upda
 #[tauri::command]
 fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
     // updates: it can update itself (updates.rs, shell 2.2.3).
-    // zoom: it sizes the page itself (p37_zoom, shell 2.4.0).
-    ShellInfo { version: app.package_info().version.to_string(), bridge: BRIDGE, pages: app.state::<Arc<pages::Pages>>().enabled(), device: true, updates: can_update_itself(), zoom: true,
+    // zoom: it sizes the page itself (p37_zoom, shell 2.4.0); not on Android, where wry's zoom does nothing (2.11.2).
+    ShellInfo { version: app.package_info().version.to_string(), bridge: BRIDGE, pages: app.state::<Arc<pages::Pages>>().enabled(), device: true, updates: can_update_itself(), zoom: !cfg!(target_os = "android"),
         // trash: a library's folder can go to the Trash (fs_root_trash, shell 2.5.2).
         trash: true,
         // trash_files: a file or emptied folder in a folder used in place to the Trash (fs_trash, shell 2.10.0).
