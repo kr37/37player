@@ -79,24 +79,14 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   await addPlaylist(A, 'Lamrim');
   await sleep(500);
   ok(await tree(W) === 'Poker Face', 'an edit in one library doesn\'t reach a window on the other');
-  // language: device-wide, reaching the other window
-  await A.evaluate(async()=>{ window.__dbg.getRoot().settings.language = 'es'; await window.__dbg.saveState(); });
-  await sleep(500);
-  ok(await W.evaluate(()=> window.__dbg.getRoot().settings.language) === 'es', 'a language change reaches the window on the other library');
-  await W.evaluate(async()=>{ await window.__dbg.saveState(); });
-  await A.evaluate(async()=>{ window.__dbg.getRoot().settings.language = 'en'; await window.__dbg.saveState(); }); await sleep(400);
-  ok(await W.evaluate(()=> window.__dbg.getRoot().settings.language) === 'en', 'and back');
+  await W.close();
 
-  // ---- deleting the other library while a window has it open
-  const navW = W.waitForNavigation({waitUntil:'networkidle0', timeout: 20000});
-  await A.evaluate((id)=> window.__lib.del(id), idB);
-  await navW; await sleep(900);
-  ok(alerts.some(a=> /deleted in another window/.test(a)), 'the window on it is told');
-  ok(await W.evaluate(()=> window.__lib.id()) === 'main', 'and opens another library');
+  // ---- deleting the other library (one window at a time since 2.11.015:
+  // it isn't open anywhere, so no window is told, 2.11.018)
+  await A.evaluate((id)=> window.__lib.del(id), idB); await sleep(900);
   const dbs = await A.evaluate(async()=> (await indexedDB.databases()).map(d=> d.name));
   ok(!dbs.some(n=> n.includes('~' )), 'its database is gone: ' + dbs.join(', '));
   ok(await menuLib(A) === null, 'one library again: no library in the ☰ menu');
-  await W.close();
 
   // ---- joining a shared library into a new library
   if(CODE){

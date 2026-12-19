@@ -321,8 +321,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   then the state records last, holding the sync, transfer, backup,
   standardize and incoming locks; checks every key arrived and the
   revision didn't move; marks the list entry `folder`, keeps the folder's
-  handle in its own database `37player-folders`, tells other windows
-  (`moved`) and reloads. Then `offerRemoveBrowserCopy` offers to delete
+  handle in its own database `37player-folders`, and reloads (other
+  windows were told, `moved`, until 2.11.018: one window at a time). Then `offerRemoveBrowserCopy` offers to delete
   the browser's copy. A stopped or failed copy leaves the browser's
   library as it was; choosing the same place again carries on.
 - **A folder that already holds a library is never written into**
@@ -573,8 +573,9 @@ library…" every time.
   state record `incomingCopies` (with `filled`: the files given to tracks
   it had); it never writes the other library's library record or its list
   of files to fetch. The other library applies it with its own code
-  (`applyIncomingCopies`): at once in a window that has it open, else at
-  its next start, under a lock; the files filled in come off its
+  (`applyIncomingCopies`) at its next start, under a lock (it's never open
+  in another window: one window at a time; until 2.11.018 a window that
+  had it open was told, "incoming", and applied it at once); the files filled in come off its
   `sharedPending` where it waits for that revision, so they aren't
   downloaded. So Undo (one step), sync and backups treat
   it as anything added there.
@@ -601,8 +602,9 @@ library…" every time.
 
 - **A library in the browser's storage is deleted** (Settings → Library →
   All libraries → Delete…; `deleteLibrary`): its database goes; the first
-  library's is emptied instead, as it holds the converter. Windows on it
-  are told, close it at once and reload into another. Deleting can delete
+  library's is emptied instead, as it holds the converter. The open
+  library can't be deleted, and with one window at a time no other window
+  has it open (windows on it were told until 2.11.018). Deleting can delete
   its backup folder too, but only 37 Player's files, and only while the
   folder still holds that library's backup. [1.x · 1.4.051]
 - **A library kept in a folder is only forgotten** (2.4.003): **Remove

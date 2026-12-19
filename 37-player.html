@@ -2282,7 +2282,6 @@ function readLibraryList(){
 function writeLibraryList(reg){
   try{ localStorage.setItem(LIBRARY_LIST_KEY, JSON.stringify(reg)); }catch(err){}
   if(document.getElementById("btnLibrary")) updateLibrarySwitch();
-  try{ if(typeof librariesChannel !== "undefined" && librariesChannel) librariesChannel.postMessage({type: "list"}); }catch(err){}
 }
 function pickWindowLibrary(){
   const reg = readLibraryList();
@@ -2403,9 +2402,6 @@ async function libraryMirrorRestore(){
 // 37 Player's old addresses, and where each moved (see "The move to 37player.com").
 const OLD_HOSTS = {"player.37dakinis.net": "37player.com", "playertest.37dakinis.net": "test.37player.com"};
 const MOVED_TO = window.__p37MovedTo || OLD_HOSTS[location.hostname] || null;
-// Set when this library is deleted from another window: from then on this
-// window mustn't open its database again (that would make a new, empty one).
-let libraryGone = false;
 
 /* ===================== Storage layer =====================
    Everything 37 Player keeps for a library goes through a library store,
@@ -2619,12 +2615,9 @@ function mergeLibraryWaveforms(value, rec, last){
   return cache;
 }
 class IdbLibraryStore {
-  // opts.gone(): this library was deleted from another window, so its
-  // database mustn't be opened again (that would make a new, empty one).
   // opts.onCreated(): the database didn't exist until now.
   constructor(name, opts){ this.name = name; this.opts = opts || {}; this.d = null; this.wavesCache = null; /* see splitLibraryWaveforms */ }
   open(){
-    if(this.opts.gone && this.opts.gone()) return Promise.reject(new DOMException("This library was deleted", "InvalidStateError"));
     return new Promise((resolve, reject)=>{
       const req = indexedDB.open(this.name, DB_VERSION);
       req.onupgradeneeded = (e)=>{
@@ -2641,8 +2634,9 @@ class IdbLibraryStore {
         // storage is cleared; without this, every later save would fail with
         // "The database connection is closing" until the page was reloaded.
         d.onclose = ()=>{ if(this.d === d) this.d = null; };
-        // Another window deleting this library (or a newer version upgrading
-        // the database) needs this connection out of the way.
+        // Anything that needs this database deleted or upgraded needs this
+        // connection out of the way (with one window of 37 Player at a time,
+        // 2.11.015, only a window from before then would ask).
         d.onversionchange = ()=>{ try{ d.close(); }catch(err){} if(this.d === d) this.d = null; };
         resolve(d);
       };
@@ -2652,7 +2646,6 @@ class IdbLibraryStore {
   // Runs one operation, reconnecting first if the browser closed the
   // connection (and once more if it turns out to be closing right now).
   async run(op){
-    if(this.opts.gone && this.opts.gone()) throw new DOMException("This library was deleted", "AbortError");
     if(!this.d) await this.open();
     try{ return await op(this.d); }
     catch(err){
@@ -2977,7 +2970,6 @@ class FolderLibraryStore {
   // and create is false. opts as for IdbLibraryStore.
   constructor(getDir, lockName, opts){ this.getDir = getDir; this.lockName = lockName; this.opts = opts || {}; this.dir = null; this.subs = {}; this.tidied = false; this.wavesCache = null; /* see splitLibraryWaveforms */ }
   async open(){
-    if(this.opts.gone && this.opts.gone()) throw new DOMException("This library was deleted", "InvalidStateError");
     if(!this.dir){
       let dir = await this.getDir(false);
       if(!dir){ dir = await this.getDir(true); if(this.opts.onCreated) this.opts.onCreated(); }
@@ -3049,7 +3041,6 @@ class FolderLibraryStore {
     }
   }
   async run(fn){
-    if(this.opts.gone && this.opts.gone()) throw new DOMException("This library was deleted", "AbortError");
     await this.open();
     return fn();
   }
@@ -3968,7 +3959,6 @@ async function moveLibraryToFolder(){
   const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
   if(e){ e.folder = dir.name; writeLibraryList(reg); }
   try{ localStorage.setItem("37player.movedToFolder." + LIBRARY_ID, String(Date.now())); }catch(err){}
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "moved", id: LIBRARY_ID}); }catch(err){}
   leavingOnPurpose = true;
   location.reload();
 }
@@ -4050,9 +4040,6 @@ async function openLibraryFolder(given){
   reg.deleted = (reg.deleted || []).filter(x=> x !== id);
   e.folder = h.name;
   writeLibraryList(reg);
-  // A window that has this library open from the browser's storage stops
-  // writing there and starts again from the folder.
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "moved", id}); }catch(err){}
   return e;
 }
 /* ---- The desktop app's libraries at its start (2.0, step 4) ----
@@ -5636,7 +5623,7 @@ async function storageRemove(id){
   });
 }
 // This window's library.
-const libStore = storageOpen(LIBRARY_ID, {gone: ()=> libraryGone, onCreated: ()=>{ dbJustCreated = true; }, tidies: true}); // dbJustCreated: see storageLooksUsedBefore
+const libStore = storageOpen(LIBRARY_ID, {onCreated: ()=>{ dbJustCreated = true; }, tidies: true}); // dbJustCreated: see storageLooksUsedBefore
 function idbGet(store, key){ return libStore.get(store, key); }
 // Each track's audio and artwork carry a revision tag that changes whenever
 // either is replaced (Standardize, Replace audio, new artwork, …). Shared-
@@ -6020,7 +6007,6 @@ const STRINGS = {
     "folderLibIndicator": "In a folder",
     "folderLibIndicatorTip": "Kept as files in “{name}”. Back it up as you back up the computer, or export a .37p.",
     "folderLibDeleteNote": "Its folder “{name}” stays on this computer; delete it yourself if you don't need it.",
-    "folderLibMovedElsewhere": "This library has moved to a folder. This window opens it from there.",
     "dlgCancel": "Cancel",
     "dlgDelete": "Delete",
     "deleteFolderTitle": "Delete folder \"{name}\"?",
@@ -7749,7 +7735,6 @@ const STRINGS = {
     "libSwitchBtn": "Stop and switch",
     "libSwitchTooltip": "The library that’s open. Click to switch.",
     "libManageBtn": "Manage libraries…",
-    "libDeletedElsewhere": "This library was deleted in another window. Opening another one.",
     "libJoinNewTitle": "Join in a new library?",
     "libJoinNewBody": "“{name}” already has {n} tracks. Joining here would combine them with the shared library, for everyone in it to see. A new library keeps them apart, and you can switch between the two.",
     "libJoinNewBtn": "Make a new library for it (recommended)",
@@ -8447,7 +8432,6 @@ const STRINGS = {
     "folderLibIndicator": "En una carpeta",
     "folderLibIndicatorTip": "Guardada como archivos en “{name}”. Haga copia de ella como del resto del ordenador, o exporte un .37p.",
     "folderLibDeleteNote": "Su carpeta “{name}” se queda en este ordenador; bórrela usted si no la necesita.",
-    "folderLibMovedElsewhere": "Esta biblioteca se ha trasladado a una carpeta. Esta ventana la abre desde allí.",
     "dlgCancel": "Cancelar",
     "dlgDelete": "Eliminar",
     "deleteFolderTitle": "¿Eliminar la carpeta \"{name}\"?",
@@ -10161,7 +10145,6 @@ const STRINGS = {
     "libSwitchBtn": "Detener y cambiar",
     "libSwitchTooltip": "La biblioteca abierta. Haz clic para cambiar.",
     "libManageBtn": "Gestionar bibliotecas…",
-    "libDeletedElsewhere": "Esta biblioteca se eliminó en otra ventana. Se abre otra.",
     "libJoinNewTitle": "¿Unirse en una biblioteca nueva?",
     "libJoinNewBody": "«{name}» ya tiene {n} pistas. Unirse aquí las combinaría con la biblioteca compartida, a la vista de todos los que la usan. Una biblioteca nueva las mantiene aparte, y puedes cambiar entre las dos.",
     "libJoinNewBtn": "Crear una biblioteca nueva para ella (recomendado)",
@@ -10858,7 +10841,6 @@ const STRINGS = {
     "folderLibIndicator": "Dans un dossier",
     "folderLibIndicatorTip": "Conservée en fichiers dans « {name} ». Sauvegardez-la comme le reste de l'ordinateur, ou exportez un .37p.",
     "folderLibDeleteNote": "Son dossier « {name} » reste sur cet ordinateur ; supprimez-le vous-même si vous n'en avez plus besoin.",
-    "folderLibMovedElsewhere": "Cette bibliothèque a été déplacée dans un dossier. Cette fenêtre l'ouvre depuis là.",
     "dlgCancel": "Annuler",
     "dlgDelete": "Supprimer",
     "deleteFolderTitle": "Supprimer le dossier « {name} » ?",
@@ -12572,7 +12554,6 @@ const STRINGS = {
     "libSwitchBtn": "Arrêter et changer",
     "libSwitchTooltip": "La bibliothèque ouverte. Cliquez pour changer.",
     "libManageBtn": "Gérer les bibliothèques…",
-    "libDeletedElsewhere": "Cette bibliothèque a été supprimée dans une autre fenêtre. Ouverture d’une autre.",
     "libJoinNewTitle": "Rejoindre dans une nouvelle bibliothèque ?",
     "libJoinNewBody": "« {name} » contient déjà {n} pistes. Rejoindre ici les combinerait avec la bibliothèque partagée, visibles par tous ceux qui l’utilisent. Une nouvelle bibliothèque les garde à part, et vous pouvez passer de l’une à l’autre.",
     "libJoinNewBtn": "Créer une nouvelle bibliothèque pour elle (recommandé)",
@@ -13269,7 +13250,6 @@ const STRINGS = {
     "folderLibIndicator": "Numa pasta",
     "folderLibIndicatorTip": "Guardada como arquivos em “{name}”. Faça backup dela como do resto do computador, ou exporte um .37p.",
     "folderLibDeleteNote": "A pasta “{name}” continua neste computador; apague-a você mesmo se não precisar dela.",
-    "folderLibMovedElsewhere": "Esta biblioteca foi movida para uma pasta. Esta janela abre-a a partir de lá.",
     "dlgCancel": "Cancelar",
     "dlgDelete": "Excluir",
     "deleteFolderTitle": "Excluir a pasta \"{name}\"?",
@@ -14983,7 +14963,6 @@ const STRINGS = {
     "libSwitchBtn": "Parar e trocar",
     "libSwitchTooltip": "A biblioteca aberta. Clique para trocar.",
     "libManageBtn": "Gerenciar bibliotecas…",
-    "libDeletedElsewhere": "Esta biblioteca foi excluída em outra janela. Abrindo outra.",
     "libJoinNewTitle": "Entrar numa nova biblioteca?",
     "libJoinNewBody": "“{name}” já tem {n} faixas. Entrar aqui as combinaria com a biblioteca compartilhada, à vista de todos que a usam. Uma nova biblioteca as mantém separadas, e você pode alternar entre as duas.",
     "libJoinNewBtn": "Criar uma nova biblioteca para ela (recomendado)",
@@ -15680,7 +15659,6 @@ const STRINGS = {
     "folderLibIndicator": "In einem Ordner",
     "folderLibIndicatorTip": "Als Dateien in „{name}“ gespeichert. Sichern Sie sie wie den Rest des Computers, oder exportieren Sie eine .37p.",
     "folderLibDeleteNote": "Ihr Ordner „{name}“ bleibt auf diesem Computer; löschen Sie ihn selbst, wenn Sie ihn nicht brauchen.",
-    "folderLibMovedElsewhere": "Diese Bibliothek ist in einen Ordner umgezogen. Dieses Fenster öffnet sie von dort.",
     "dlgCancel": "Abbrechen",
     "dlgDelete": "Löschen",
     "deleteFolderTitle": "Ordner „{name}“ löschen?",
@@ -17394,7 +17372,6 @@ const STRINGS = {
     "libSwitchBtn": "Anhalten und wechseln",
     "libSwitchTooltip": "Die geöffnete Bibliothek. Zum Wechseln klicken.",
     "libManageBtn": "Bibliotheken verwalten…",
-    "libDeletedElsewhere": "Diese Bibliothek wurde in einem anderen Fenster gelöscht. Eine andere wird geöffnet.",
     "libJoinNewTitle": "In einer neuen Bibliothek beitreten?",
     "libJoinNewBody": "„{name}“ hat schon {n} Titel. Hier beizutreten würde sie mit der geteilten Bibliothek zusammenführen, sichtbar für alle, die sie nutzen. Eine neue Bibliothek hält sie getrennt, und du kannst zwischen beiden wechseln.",
     "libJoinNewBtn": "Eine neue Bibliothek dafür anlegen (empfohlen)",
@@ -18091,7 +18068,6 @@ const STRINGS = {
     "folderLibIndicator": "在文件夹中",
     "folderLibIndicatorTip": "以文件形式保存在“{name}”中。请像备份电脑其他内容一样备份它，或导出一个 .37p。",
     "folderLibDeleteNote": "它的文件夹“{name}”会留在这台电脑上；如不需要，请自行删除。",
-    "folderLibMovedElsewhere": "这个曲库已移到一个文件夹中。此窗口将从那里打开它。",
     "dlgCancel": "取消",
     "dlgDelete": "删除",
     "deleteFolderTitle": "删除文件夹“{name}”？",
@@ -19805,7 +19781,6 @@ const STRINGS = {
     "libSwitchBtn": "停止并切换",
     "libSwitchTooltip": "当前打开的曲库。点击切换。",
     "libManageBtn": "管理曲库…",
-    "libDeletedElsewhere": "此曲库已在另一个窗口中删除，正在打开其他曲库。",
     "libJoinNewTitle": "在新曲库中加入？",
     "libJoinNewBody": "“{name}”已有 {n} 首曲目。在此加入会把它们合并到共享曲库中，所有使用者都能看到。新建一个曲库可以把它们分开，你可以在两者之间切换。",
     "libJoinNewBtn": "为它新建一个曲库（推荐）",
@@ -20502,7 +20477,6 @@ const STRINGS = {
     "folderLibIndicator": "Trong thư mục",
     "folderLibIndicatorTip": "Lưu dưới dạng tệp trong “{name}”. Hãy sao lưu nó như phần còn lại của máy tính, hoặc xuất một tệp .37p.",
     "folderLibDeleteNote": "Thư mục “{name}” của nó vẫn ở trên máy tính này; hãy tự xóa nếu không cần.",
-    "folderLibMovedElsewhere": "Thư viện này đã chuyển vào một thư mục. Cửa sổ này sẽ mở nó từ đó.",
     "dlgCancel": "Hủy",
     "dlgDelete": "Xóa",
     "deleteFolderTitle": "Xóa thư mục \"{name}\"?",
@@ -22216,7 +22190,6 @@ const STRINGS = {
     "libSwitchBtn": "Dừng và chuyển",
     "libSwitchTooltip": "Thư viện đang mở. Nhấn để chuyển.",
     "libManageBtn": "Quản lý thư viện…",
-    "libDeletedElsewhere": "Thư viện này đã bị xóa ở một cửa sổ khác. Đang mở thư viện khác.",
     "libJoinNewTitle": "Tham gia trong một thư viện mới?",
     "libJoinNewBody": "“{name}” đã có {n} bài. Tham gia ở đây sẽ gộp chúng vào thư viện chia sẻ, mọi người dùng nó đều thấy. Một thư viện mới giữ chúng riêng, và bạn có thể chuyển qua lại giữa hai thư viện.",
     "libJoinNewBtn": "Tạo thư viện mới cho nó (khuyên dùng)",
@@ -22913,7 +22886,6 @@ const STRINGS = {
     "folderLibIndicator": "Σε φάκελο",
     "folderLibIndicatorTip": "Φυλάσσεται ως αρχεία στο «{name}». Κρατήστε αντίγραφο όπως και του υπόλοιπου υπολογιστή, ή εξάγετε ένα .37p.",
     "folderLibDeleteNote": "Ο φάκελός της «{name}» μένει σε αυτόν τον υπολογιστή· διαγράψτε τον εσείς αν δεν τον χρειάζεστε.",
-    "folderLibMovedElsewhere": "Αυτή η βιβλιοθήκη μεταφέρθηκε σε φάκελο. Αυτό το παράθυρο την ανοίγει από εκεί.",
     "dlgCancel": "Ακύρωση",
     "dlgDelete": "Διαγραφή",
     "deleteFolderTitle": "Διαγραφή του φακέλου «{name}»;",
@@ -24627,7 +24599,6 @@ const STRINGS = {
     "libSwitchBtn": "Διακοπή και εναλλαγή",
     "libSwitchTooltip": "Η ανοιχτή βιβλιοθήκη. Πατήστε για εναλλαγή.",
     "libManageBtn": "Διαχείριση βιβλιοθηκών…",
-    "libDeletedElsewhere": "Αυτή η βιβλιοθήκη διαγράφηκε σε άλλο παράθυρο. Ανοίγει άλλη.",
     "libJoinNewTitle": "Σύνδεση σε νέα βιβλιοθήκη;",
     "libJoinNewBody": "Η «{name}» έχει ήδη {n} κομμάτια. Η σύνδεση εδώ θα τα συνδύαζε με την κοινή βιβλιοθήκη, ορατά σε όλους όσους τη χρησιμοποιούν. Μια νέα βιβλιοθήκη τα κρατά χωριστά, και μπορείτε να εναλλάσσετε τις δύο.",
     "libJoinNewBtn": "Νέα βιβλιοθήκη γι’ αυτήν (προτείνεται)",
@@ -25324,7 +25295,6 @@ const STRINGS = {
     "folderLibIndicator": "In una cartella",
     "folderLibIndicatorTip": "Conservata come file in “{name}”. Fanne il backup come del resto del computer, o esporta un .37p.",
     "folderLibDeleteNote": "La sua cartella “{name}” resta su questo computer; eliminala tu se non ti serve.",
-    "folderLibMovedElsewhere": "Questa libreria è stata spostata in una cartella. Questa finestra la apre da lì.",
     "dlgCancel": "Annulla",
     "dlgDelete": "Elimina",
     "deleteFolderTitle": "Eliminare la cartella \"{name}\"?",
@@ -27038,7 +27008,6 @@ const STRINGS = {
     "libSwitchBtn": "Interrompi e cambia",
     "libSwitchTooltip": "La libreria aperta. Clicca per cambiare.",
     "libManageBtn": "Gestisci librerie…",
-    "libDeletedElsewhere": "Questa libreria è stata eliminata in un'altra finestra. Se ne apre un'altra.",
     "libJoinNewTitle": "Unirsi in una nuova libreria?",
     "libJoinNewBody": "«{name}» ha già {n} brani. Unirsi qui li unirebbe alla libreria condivisa, visibili a tutti quelli che la usano. Una nuova libreria li tiene separati, e puoi passare dall'una all'altra.",
     "libJoinNewBtn": "Crea una nuova libreria per essa (consigliato)",
@@ -62479,7 +62448,6 @@ async function copyToLibraryNow(scope, target){
   }
   try{ d.close(); }catch(e){}
   clearActiveOperation("copyLib");
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "incoming", id: target.id}); }catch(err){}
   let body = `<p>${escapeHtmlText(t("copyLibDoneBody", {name, tracks: fresh.length, playlists}))}</p>`;
   if(known) body += `<p>${escapeHtmlText(t("copyLibKnown", {n: known}))}</p>`;
   if(leftOut) body += `<p>${escapeHtmlText(t(how === "stop" ? "copyMissingDoneStop" : how === "remove" ? "copyMissingDoneRemove" : how === "skip" ? "copyMissingDoneSkip" : "copyMissingDone", {n: leftOut, pls: skipped}))}</p>`;
@@ -62526,7 +62494,7 @@ function mergeIncomingNode(siblings, node, from){
   return 1;
 }
 async function applyIncomingCopies(){
-  if(!root || libraryNotLoaded || libraryUnreadable || libraryGone) return;
+  if(!root || libraryNotLoaded || libraryUnreadable) return;
   const run = async ()=>{
     // Taken out in the same transaction that reads it, so a copy arriving
     // meanwhile waits for the next round instead of being lost.
@@ -62600,42 +62568,13 @@ async function cleanUpDeadCopy(){
    See "Libraries on this device" at the top of the script for how they're
    stored. Everything here works on the list (readLibraryList) and, for the
    open library, on root as usual. */
-const librariesChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("37player-libraries") : null;
-if(librariesChannel) librariesChannel.onmessage = (e)=>{
-  if(oneWindowRole === "aside") return; // standing aside: no library here (2.11.015)
-  const m = e.data || {};
-  if(m.type === "incoming"){ if(m.id === LIBRARY_ID) applyIncomingCopies(); return; } // see copyToLibrary
-  if(m.type === "moved" && m.id === LIBRARY_ID){
-    // Another window moved this library to a folder: this one mustn't write
-    // to the browser's copy any more.
-    libraryGone = true;
-    libStore.close();
-    alert(t("folderLibMovedElsewhere"));
-    location.reload();
-    return;
-  }
-  if(m.type === "deleted" && m.id === LIBRARY_ID){
-    // Out of the way at once, so the other window's delete can go ahead.
-    libraryGone = true;
-    libStore.close();
-    alert(t("libDeletedElsewhere"));
-    location.reload();
-    return;
-  }
-  updateLibrarySwitch();
-  if(settingsPageOpen() && settingsSection === "info") renderSettingsSection();
-};
-// Device settings changed in another window (on any library): take them, so
-// this window's next save doesn't put the old ones back.
-window.addEventListener("storage", (e)=>{
-  if(e.key === DEVICE_SETTINGS_KEY && root && root.settings){
-    const before = root.settings.language;
-    applyDeviceSettings(root.settings);
-    lastDeviceSettingsJson = e.newValue;
-    applyDisplaySettings();
-    if(root.settings.language !== before){ applyStaticTranslations(); redrawSoon(); }
-  } else if(e.key === LIBRARY_LIST_KEY) updateLibrarySwitch();
-});
+/* Until 2.11.018 other windows were told here of a library moved to a
+   folder or deleted while open in them, of a copy arriving in one, of a
+   change to the list, and of device settings changed (BroadcastChannel
+   "37player-libraries", the storage event). With one window of 37 Player at
+   a time (2.11.015) the library being moved or deleted is never open
+   elsewhere, and a copy into another library is taken in at its next start
+   (applyIncomingCopies). */
 function libraryDisplayName(entry){ return (entry && entry.name && entry.name.trim()) || t("libDefaultName"); }
 function currentLibraryName(){ return libraryDisplayName(libraryEntry(LIBRARY_ID)); }
 function newLibraryId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -62948,9 +62887,6 @@ async function deleteLibrary(id, opts){
   writeLibraryList(reg);
   // Deleted on purpose: nothing to bring back (automatic restore).
   if(autoRestoreOn()) autoRestoreFetch("put", {id, entry: null}).catch(()=>{});
-  try{ if(librariesChannel) librariesChannel.postMessage({type: "deleted", id}); }catch(err){}
-  // Other windows on that library close it as soon as they hear; give them a moment.
-  await new Promise(r=> setTimeout(r, 400));
   const scoped = name=> id === MAIN_LIBRARY_ID ? name : name + "~" + id;
   try{ localStorage.removeItem(scoped("37player.analyzing")); localStorage.removeItem(scoped("37player.sharedLog")); }catch(err){}
   // The desktop app only forgets a library, the first one too: its folder,

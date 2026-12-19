@@ -1,6 +1,7 @@
 // Copy to another library (1.4.126): Import/Export → Copy to another library,
-// into a library open in another window (arrives at once) and into one that
-// isn't open (arrives when it's opened); copying again finds what's there.
+// into one that isn't open (arrives when it's opened: with one window of 37
+// Player at a time, 2.11.015, the library copied into is never open
+// elsewhere, 2.11.018); copying again finds what's there.
 //   node copylib.js        (needs only the http server of serve.sh)
 // The starter track is what these tests play with: put in place for this
 // test only (other tests, share.js for one, expect a library without it).
@@ -61,32 +62,34 @@ async function copy(p, whatRe, toName){
   ok(!(await A.evaluate(()=> !!document.getElementById('ieCopyLib'))), 'with one library, Import/Export has no Copy to another library');
   await A.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
 
-  // a second library, "Two", open in A; the first library in B
+  // a second library, "Two", made in A, then closed; the first library in B
   await reloading(A, ()=> window.__lib.create('Two')); await settle(A);
   const idTwo = await A.evaluate(()=> window.__lib.id());
   // something of its own in Two: a different playlist called "Acoustic" in a folder "Archive"
   await A.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree.push({id: 'twoArchive', kind: 'folder', name: 'Archive', order: 0, children: [{id: 'twoAcoustic', kind: 'playlist', name: 'Acoustic', order: 0, items: []}]}); await window.__dbg.saveState(); });
+  await A.close();
   const B = await page(ctx, 'B', 'main');
   await B.goto(APP, {waitUntil:'networkidle0'}); await sleep(900); await settle(B);
   ok(await B.evaluate(()=> window.__lib.id()) === 'main', 'B has the first library open');
 
-  // whole library, into Two (open in A): arrives at once
+  // whole library, into Two (not open): arrives when Two is opened
   const c1 = await copy(B, 'Entire library', 'Two');
   ok(c1.row, 'with two libraries, Import/Export offers Copy to another library');
   ok(c1.first === 'Choose a library…' && c1.disabledFirst, 'the library starts at "Choose a library…", Copy greyed out: ' + c1.first);
   ok(c1.toOptions.length === 2 && !c1.toOptions.includes('My library'), 'only the other library is offered: ' + c1.toOptions.join(' | '));
   ok(c1.enabled, 'Copy is enabled once a library is chosen');
   ok(/Tracks: 1\. Playlists: 1\./.test(c1.body), 'done: says what was copied: ' + c1.body.replace(/\n/g, ' / '));
-  await sleep(1500);
-  let two = await R(A);
-  ok(two.lib.some(t=> t.id === starter), 'the track arrived in Two, with the same ID');
+  const A1 = await page(ctx, 'A1', idTwo);
+  await A1.goto(APP, {waitUntil:'networkidle0'}); await sleep(1500); await settle(A1);
+  let two = await R(A1);
+  ok(two.lib.some(t=> t.id === starter), 'opening Two, the track arrived, with the same ID');
   ok(two.lib.find(t=> t.id === starter)?.addedAt > 0, 'Added is stamped there');
-  ok(await A.evaluate(id=> window.__copyLib.audioIn(window.__lib.id(), id), starter), 'its audio is in Two\'s storage');
+  ok(await A1.evaluate(id=> window.__copyLib.audioIn(window.__lib.id(), id), starter), 'its audio is in Two\'s storage');
   ok(names(two.tree).join('|') === 'Archive|Archive/Acoustic|Archive/Acoustic (My library)', 'into the folder of the same name; a different playlist of the same name gets the library\'s name: ' + names(two.tree).join('|'));
 
   // again, after renaming the playlist in the first library, with Two closed
   await B.evaluate(async()=>{ const r = window.__dbg.getRoot(); const pl = r.tree[0].children[0]; pl.name = 'Acoustic prayers'; await window.__dbg.saveState(); });
-  await A.close();
+  await A1.close();
   const c2 = await copy(B, 'All playlists', 'Two');
   ok(/Tracks already in that library, left as they are: 1\./.test(c2.body), 'copying again: the track already there is said and left alone: ' + c2.body.replace(/\n/g, ' / '));
   const A2 = await page(ctx, 'A2', idTwo);

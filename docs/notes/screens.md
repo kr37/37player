@@ -547,11 +547,11 @@ A change here can reach these; read the other file's part first.
   Chrome: Playing 20–35 ms, Edit Playlists 55 ms, Table 25 ms, Browse
   38 ms (it was 350 ms before its rows were filled as they're seen).
 - **Redraws nobody pressed for go through one gate** (`redrawSoon`): a
-  file received, the shared library's changes, a library reloaded after
-  a save refused as out of date, each conversion, Standardize, the missing-audio recount, the split
-  queue, the "what can this device play" check, files opened from
-  outside, the language changed in another window. It waits while a
-  mouse button, a finger or a drag is down (`pressDownNow`) and 350 ms
+  file received, the shared library's changes, a library reloaded after a
+  save refused as out of date, each conversion, Standardize, the
+  missing-audio recount, the split queue, the "what can this device play"
+  check, files opened from outside. It waits while a mouse button, a
+  finger or a drag is down (`pressDownNow`) and 350 ms
   after the release (`pressHeld`); merges asks into one; waits for a
   frame, so a hidden window draws once when shown; after a redraw that
   took T waits 9 T before the next (at most 5 s); and logs one over
