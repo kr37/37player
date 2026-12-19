@@ -722,8 +722,11 @@ library…" every time.
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Ideas not decided (other libraries' playlists on Playing, read-only;
-  two import modes; a path column in Library → Table; encouraging a backup
+- Several libraries on Playing, and copying by dragging from another
+  library on Edit Playlists: agreed, TODO.md #14
+  (desktop/PLAN-playing-libraries.md). One window at a time, which ends
+  two windows on two libraries: TODO.md #13.5 (desktop/PLAN-one-window.md).
+- Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 
 ## Tests

@@ -795,8 +795,12 @@ A change here can reach these; read the other file's part first.
   dozen repeating timers wake the page a few times a second; an
   inventory, then keep, slow or wake on an event (TODO.md, "Next").
   [2.6-2.7 · 26 Nov]
-- **Other libraries' playlists on Playing,** read-only, folded (an idea,
-  kr37, 5 Nov 2026). [1.x · 5 Nov]
+- **Several libraries on Playing** (agreed, kr37, 14 and 19 Dec 2026;
+  TODO.md #14): every library's playlists on the rail under fixed headers,
+  one open at a time, playable; only the active one edits; with one
+  library, no headers. Then copying by dragging from another library in
+  Edit Playlists' columns C and D. desktop/PLAN-playing-libraries.md.
+  [1.x · 5 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
 
