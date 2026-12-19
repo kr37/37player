@@ -26,20 +26,18 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** Several libraries on Playing (#14), step 1, on `dev`:
+  Playing's own "playing library", then the rail's headers, then one PIN
+  per library. Touches playback (`playItem`, the session, the playback
+  log), Playing's rail, Settings → Library and PIN, `deleteLibrary`, Copy
+  to another library. Edit Playlists, Library and sync aren't touched.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time:
-  a second tab or window stands aside; the mitigations for several windows
-  taken out, the version banner kept for windows from before it), 19 Dec.
-  #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
-  failed recording leaves the player paused; WebKit's kept files as bytes
-  of their own, and stored files keep their names; the lock screen paused
-  while syncing; Firefox's "given up"), 19 Dec. #74, 2.9.078–2.11.010 (Check library's steps chosen;
-  Move to the Trash, decided up front; more formats; a gone folder in a
-  shared library; Copy without audio; Choose audio files with Copy or Move;
-  the Android app's page side; Merge first on restore; a folder import in
-  the review's order; the test suite by topic, with a quick set on every
-  pull request), 18 Dec: the first pull request with green checks. Earlier ones: docs/history/2.9.md.
+- **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
+  19 Dec. #75, 2.11.011–2.11.014 (the engine tests' four bugs), 19 Dec.
+  #74, 2.9.078–2.11.010 (Check library's steps, Move to the Trash, more
+  formats, the Android app's page side, the test suite by topic), 18 Dec.
+  Earlier ones, and what each held: docs/history/.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
@@ -86,7 +84,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Waits for the engine-test bugs (the same playback functions); one window at a time (#13.5) is on `dev`, 2.11.015–018. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
+#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Step 1 in progress (Right now). kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
 
 #15. **Ways of sharing:** assessed 19 Dec ("Library Sharing 1") into three kinds: Give a copy, Follow (read-only, a share republished under one link, one playlist or folder to begin with), Share (two-way, the whole library). Nothing built, and no rush (kr37); it leans on #14. Open questions at the plan's end. kr37, 14 and 19 Dec. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, "Sharing a library by its Drive link"]
 

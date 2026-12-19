@@ -2,11 +2,11 @@
 
 Talked through with kr37, 18–19 Dec 2026; his first note is #14 in
 desktop/TODO-2026-12-14.md, his idea of 5 Nov in docs/history/1.x.md
-("other libraries on Playing, read-only"). Not built.
+("other libraries on Playing, read-only"). Step 1 in progress.
 
-**Waits for:** the engine-test bugs conversation to finish (it works in the
-same playback functions: `playItem`, the lock screen), and the one-window
-guard (#13.5, desktop/PLAN-one-window.md), which makes this simpler.
+**Waits for:** nothing. The engine-test bugs (2.11.011–014) and one window
+at a time (#13.5, 2.11.015–019, desktop/PLAN-one-window.md) are released;
+step 1 is being built on `dev` (TODO.md, "Right now").
 
 ## What it is (kr37)
 
