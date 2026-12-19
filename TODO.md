@@ -66,8 +66,9 @@ when it finishes, and brings the rest up to date.
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing known to be waiting on them). `ios` is
-  merged into dev and `desktop` (17 Dec): to be deleted.
+  `ffmpeg-nosimd` (old; nothing known to be waiting on them). `ios` and
+  `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
+  keeps `ios` step by step.
 
 ## Next
 
@@ -82,7 +83,7 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-#1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop`, with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
+#1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop` (now tag `ios-archive`), with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
   **Where it stands (17 Dec):** split from `ios` into page 2.10.003 (dev) and shell 2.10.3 (`desktop`): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, the page no longer squashed after another app, all tried by kr37 on the iPad; his long session: "Playback perfect." Its pages now update like a d build's; the app itself only through the App Store. Built at a desk with desktop/ios-run.sh. **Left:** the App Store (kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction"): Apple's rule on a page that updates itself, read before submitting; the listing, screenshots, privacy answers.
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
