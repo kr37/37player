@@ -1,6 +1,6 @@
 Libraries
 
-One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.
+One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are put aside until you open them again, though their playlists can still be played from 'Playing' (below).
 
 ### Making one
 
@@ -20,6 +20,14 @@ Once there's more than one library, the open library's name is shown in the top 
 If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.
 
 37 Player opens the library chosen most recently. It's open in one tab or window at a time, so only one library is open at once (see 'Multiple instances').
+
+### Playing from another library
+
+Once there's more than one library, 'Playing' lists them all: each library has a heading bar above its playlists, with the open library on top. Press a heading to see that library's playlists (one heading is open at a time), and play any of them as usual. A heading that's closed while its library plays shows the green playing bars.
+
+Only the open library can be edited, and only it syncs. Another library's playlists are as they were when that library was last open; they have no **Edit** button, and a track whose recording isn't on this device is marked "Not on this device" and passed by when the playlist comes to it. To change anything in that library, or to fetch what's missing, switch to it.
+
+A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Playing' looks as it always has, with no headings.
 
 ### Keeping a library in a folder (Chrome and Edge on a computer)
 

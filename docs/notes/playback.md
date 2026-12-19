@@ -74,7 +74,8 @@ A change here can reach these; read the other file's part first.
   changes for it. Its track with no recording on this device is never
   fetched: come to by a track's end, Next or Previous it's passed by
   (`passByNotHere`, `activateItem`'s `opts.passBy`); pressed itself, a
-  dialog says where it is. [2.11 · 2.11.020; libraries.md]
+  dialog says where it is. Reached from the rail's library headers
+  (2.11.021; screens.md). [2.11 · 2.11.020; libraries.md]
 - **Each step is looked up fresh.** When an item ends (`audioEl` "ended" →
   `skip(1)` → `activateItem`), the next is found then, so edits made
   mid-session take effect.

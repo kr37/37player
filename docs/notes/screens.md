@@ -286,7 +286,35 @@ A change here can reach these; read the other file's part first.
   closes it (`setRailDrawerOpen`, `railDrawerFollow`; slides by a
   transform). The drawer is 78% of the real screen, at most 300 px before
   the display scale (`--ui-scale`; it had covered a scaled phone's whole
-  width). [2.9 · 2.9.059, 2.9.061, 2.9.062] **The player** (`renderPlayer`): the
+  width). [2.9 · 2.9.059, 2.9.061, 2.9.062]
+- **Several libraries on the rail** (2.11.021; kr37, 18–19 Dec 2026, TODO
+  #14; `renderRailLibraries`): with more than one library on the device,
+  a header bar for each (`.rail-lib-head`, a chevron and the name; the
+  active library on top, the others in the list's order, `railLibraries`),
+  one open at a time (`railOpenLib`, `railPressLibrary`): pressing a header
+  opens it and closes the other, and the open one stays open. The open
+  library's folders and playlists scroll between the headers
+  (`.rail-lib-body`); any of them plays, another library's from its
+  read-only copy (libraries.md, "Playing's own library"), with no Edit on
+  Playing and its tracks with no recording here marked "Not on this
+  device" (`markRowNotHere`, `otherTrackAway`). **With one library there
+  are no headers at all.** Nothing of a library is read until its header
+  is pressed; the press opens it at once with "Reading…". A closed header
+  whose library is queued or playing shows the playing bars. At a start
+  the open header is the library of what was put back, else the active
+  one (`restoreSession`). A library that can't be read keeps its header,
+  greyed, with a line saying why (`railUnreadable`, `railWhy`), and a
+  press tries again; for a folder library in a browser tab that needs its
+  permission again, the browser asks inside that press. The headers stay
+  put while they take no more than half the rail's height; past that the
+  whole rail scrolls as one list (`.flow`, `railFitHeads`: after a
+  drawing, when the drawer opens, at a resize), on a phone's drawer too
+  (kr37: "maybe we have to let the headers flow down off the screen").
+  Another library's playlist chosen while something plays opens in the
+  overlay, as any other. Playing's toolbar stays the window's. A header's
+  row has room at its right for one quiet mark (sharing's "a newer
+  version waits"). [2.11 · 2.11.021]
+- **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
   Playlists”." (`noPlaylistsYetToBegin`). [2.5 · 2.5.032]
@@ -808,9 +836,11 @@ A change here can reach these; read the other file's part first.
   one open at a time, playable; only the active one edits; with one
   library, no headers. Then copying by dragging from another library in
   Edit Playlists' columns C and D. desktop/PLAN-playing-libraries.md.
-  Built so far (2.11.020): Playing plays another library's playlist from
-  a read-only copy (libraries.md, "Playing's own library"), with no Edit
-  button for it (`libraryCanBeEdited`). [1.x · 5 Nov]
+  Built: Playing's own library (2.11.020; libraries.md) and the rail's
+  headers (2.11.021; above, Playing). Left: one PIN per library, then
+  step 2, the copying. To watch (kr37): someone going to Edit Playlists
+  while another library plays and not finding that playlist there.
+  [1.x · 5 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
 
@@ -821,7 +851,8 @@ Run the ones for what you changed (tests/README.md).
 - The frame and display: shellzoom, phonecols, emptyplay, restoreview,
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
-  pldetails, delplaying, printopts and printapp (Print), railhide
+  pldetails, delplaying, printopts and printapp (Print), railhide,
+  raillibs (the rail's library headers)
   (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.

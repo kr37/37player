@@ -203,13 +203,17 @@ know only the active library (`root`), as before. [2.11 · 2.11.020]
   stops the playlist there, as in the active library, with no Convert or
   Library cleanup offered (they are its own library's).
 - **At most three library records:** the active one, the one playing, the
-  one looked at. A copy nothing points to (`otherLibsInUse`) is let go
+  one looked at (the rail's open header, `railOpenLib`: screens.md,
+  "Several libraries on the rail"; a playlist shown). A copy nothing
+  points to (`otherLibsInUse`) is let go when another header opens, or
   when Playing is next drawn, after one drawing's grace (`otherLibsTidy`:
   no clock of its own); the background log says when one is read, how
   long it took, and when it's let go.
 - **A library that can't be read** (off the list, its folder not known to
-  the desktop app, no answer within `OTHER_LIB_READ_MS`, 10 s, or
-  `OTHER_LIB_START_MS`, 4 s, at a start) rejects, and nothing changes. With
+  the desktop app, no database of its name, which the read would
+  otherwise make, empty, to be "found again" at the next start; no answer
+  within `OTHER_LIB_READ_MS`, 10 s, or `OTHER_LIB_START_MS`, 4 s, at a
+  start) rejects, and nothing changes but its header on the rail. With
   one window at a time a library that isn't active can't change while
   it's played from, so its copy isn't read again.
 - **The session** is kept with its library (the ID says it): a start reads
@@ -674,6 +678,12 @@ library…" every time.
 
 ### Taking a library off the list
 
+- **A library Playing plays from or shows** (2.11.021): the question says
+  first, in the colours of what's playing, that its playlist is playing
+  and that removing it stops it (`libRemovePlaying`); `deleteLibrary`
+  then has Playing let go of it before anything is removed
+  (`otherLibRelease`: what's queued from it ends, its copy and store are
+  closed, the player lets go of its file).
 - **A library in the browser's storage is deleted** (Settings → Library →
   All libraries → Delete…; `deleteLibrary`): its database goes; the first
   library's is emptied instead, as it holds the converter. The open
@@ -870,11 +880,10 @@ library…" every time.
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Several libraries on Playing: the rail's headers and one PIN per
-  library (step 1's other parts), then copying by dragging from another
-  library on Edit Playlists (step 2): agreed, TODO.md #14
-  (desktop/PLAN-playing-libraries.md). Playing's own library is built
-  (above).
+- Several libraries on Playing: one PIN per library (step 1's last part),
+  then copying by dragging from another library on Edit Playlists (step
+  2): agreed, TODO.md #14 (desktop/PLAN-playing-libraries.md). Playing's
+  own library and the rail's headers are built (above; screens.md).
 - Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 
@@ -892,7 +901,8 @@ IndexedDB themselves.
   a new window), switchplaying, switchsend, libdel, copylib,
   copymissing; playlib (Playing's own library: another library's copy,
   its IDs, playing from it, passed by, the session, let go; also with
-  `STORE=opfs` and `STORE=desktop`).
+  `STORE=opfs` and `STORE=desktop`); raillibs (the rail's headers, a
+  library removed while it plays).
 - One window at a time: onewindow (standing aside, Use it here instead
   while playing, during a copy and not, opening by itself, a reload, a
   window that doesn't answer, Safari before 15.4, the warn mode).

@@ -383,3 +383,5 @@ window.__playLib = {load: otherLibLoad, id: otherId, parts: otherIdParts, loaded
   node: (id)=>{ const f = findNode(id); return f ? f.node.name : null; }, urls: ()=> Object.keys(objectUrlCache), level: (id)=> trackLevel(findLibraryTrack(id)).db,
   cantPlay: (id)=> trackCantPlay(id), missing: (id)=> showAudioMissing(id), here: (lib)=>{ const o = otherLibs.get(lib); return o && o.here ? [...o.here].sort() : null; },
   entries: ()=> PLAY_LOG.entries.map(e=> ({l: e.l, b: e.b || null})), canEdit: libraryCanBeEdited, session: ()=> Object.assign({}, root.session)};
+// the rail's library headers (raillibs.js, 2.11.021)
+Object.assign(window.__playLib, {railOpen: ()=> railOpenLib, unreadable: ()=> [...railUnreadable.keys()], press: railPressLibrary, fit: railFitHeads});

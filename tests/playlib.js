@@ -87,7 +87,7 @@ const errors = [];
   await p.evaluate((pl, it)=>{ window.__playLib.view(pl); return window.__playLib.play(it); }, Q('plM'), Q('i1'));
   await until(p, ()=> !window.__st().paused && window.__st().t > 0.15);
   const s1 = await p.evaluate(()=>({st: window.__st(), cur: window.__playLib.cur(), title: (document.querySelector('.now-playing-title') || {}).textContent || '', track: (document.querySelector('.now-playing-current-track') || {}).textContent || '',
-    edit: !!document.getElementById('btnEditThisPlaylist'), rows: [...document.querySelectorAll('#playingTrackList .item-row .tn')].map(x=> x.textContent), urls: window.__playLib.urls(), sess: window.__playLib.session(), banner: !!document.querySelector('.mismatch-banner'),
+    edit: !!document.getElementById('btnEditThisPlaylist'), rows: [...document.querySelectorAll('#playingTrackList .item-row .tn')].map(x=> x.firstChild.textContent), urls: window.__playLib.urls(), sess: window.__playLib.session(), banner: !!document.querySelector('.mismatch-banner'),
     log: window.__playLib.entries().filter(e=> /start “/.test(e.l)).slice(-1)[0]}));
   console.log(JSON.stringify(s1));
   ok(s1.cur === Q('i1') && !s1.st.paused, 'another library\'s item is the one playing (' + s1.cur + ')');
@@ -138,6 +138,8 @@ const errors = [];
   await p.evaluate(()=>{ window.__playLib.view('plM'); return window.__playLib.play('i1'); });
   await until(p, ()=> !window.__st().paused && window.__st().t > 0.15);
   await p.evaluate(()=>{ window.__dbg.render(); window.__dbg.render(); });
+  ok((await p.evaluate(()=> window.__playLib.loaded())).join() === two && await p.evaluate(()=> window.__playLib.railOpen()) === two, 'its copy stays while its header is the open one on the rail (2.11.021)');
+  await p.evaluate(()=> window.__playLib.press('main')); await sleep(300);
   const s5 = await p.evaluate(()=>({cur: window.__playLib.cur(), loaded: window.__playLib.loaded(), d: window.__st().d, edit: !!document.getElementById('btnEditThisPlaylist'), urls: window.__playLib.urls(), log: window.__playLib.entries().filter(e=> /start “Main tone”/.test(e.l)).slice(-1)[0], bg: window.__bglog().filter(l=> /Playing: /.test(l)).slice(-2)}));
   console.log(JSON.stringify(s5));
   ok(s5.cur === 'i1' && Math.abs(s5.d - 6) < 0.3 && s5.edit, 'the active library\'s own playlist plays its own recording (6 s), with Edit');
