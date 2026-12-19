@@ -228,9 +228,7 @@ Agreed work. kr37 orders and numbers these.
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
 - **Found by the engine tests, real** (18 Dec, the test cleanup; each
-  passes in Chrome): a recording that fails twice leaves the player not
-  paused, with its error, in WebKit and Firefox (readagain; likely what
-  report 2026-12-18-150502-d829e3 saw); in WebKit a Blob read from a record
+  passes in Chrome): in WebKit a Blob read from a record
   since replaced or deleted is "not found", so an Undo that puts back a
   kept file fails and an export gives the converted file, not the kept
   original (undofiles, absentrace, conv3: Safari); the lock screen still

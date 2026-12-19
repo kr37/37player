@@ -287,14 +287,15 @@ does off screen has to be tried on the phone, with the playback log.
   folder import in the review's order; stopimport). Skipped: the Chrome-only
   ones (above), and in Firefox the desktop-app topic, since no app runs in
   Firefox. Left, in TODO.md:
-  - **Real, in the page:** readagain (WebKit, Firefox: a recording that
-    fails twice leaves the player not paused, with its error); undofiles,
+  - **Real, in the page:** undofiles,
     absentrace and conv3 (WebKit: a Blob read from a record since replaced
     or deleted is "not found", so an Undo that puts back a kept file fails,
     and an export gives the converted file, not the kept original);
     netlimits (Firefox: a body that stops ends as an `AbortError`, not with
     "given up"; it's still tried again); pausesync (WebKit: the lock screen
     still says playing after a pause; to confirm on an iPad).
+  - **Fixed since:** readagain (2.11.011: a recording that failed left
+    the player not paused in WebKit and Firefox).
   - **Not yet known:** silenceshell in WebKit (each starved silence ends
     at about 5 s, the page's own too, through the stand-in shell); drive in
     Firefox (the sign-in round trip); now and then by timing, piecesup and
