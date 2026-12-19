@@ -329,7 +329,7 @@ window.__board = {
   off: (i)=> window.__board.recs[i].off(),
   say: (name)=> boardSay(name), look: ()=> boardLook(),
   list: ()=> boardList.map(e=> ({facts: e.facts, what: e.what})),
-  timers: ()=> ({net: !!boardNetTimer, stop: !!playingStopTimer, clock: !!playingClock}),
+  timers: ()=> ({net: !!boardNetTimer, stop: !!playingStopTimer}),
   fact: (name)=> boardTrue([name]), names: ()=> Object.keys(boardFacts),
   setFact: (name, value)=>{ boardFacts[name] = ()=> value(); },
   netMs: BOARD_NET_MS, stoppedMs: BOARD_STOPPED_MS,
@@ -337,7 +337,7 @@ window.__board = {
   open: (html)=> openModal(html || '<h3>A test dialog</h3><div class="row end"><button class="btn" data-close>Close</button></div>'), close: ()=> closeModal(),
   round: (on)=>{ sharedSyncRunning = !!on; }, bridge: (on)=>{ if(on) startPlayBridge("a test"); else endPlayBridge("a test"); },
   silence: (on)=>{ silenceState.active = !!on; }, sayPlaying: ()=> sayPlaying(),
-  // a report that never comes: what the players say is dropped, only the looks (the 4 s clock, the net) get through
+  // a report that never comes: what the players say is dropped, only the looks (the net) get through
   hush: (on)=>{ if(on && !window.__realSay){ window.__realSay = sayPlaying; sayPlaying = function(by){ if(by) return window.__realSay(by); }; } else if(!on && window.__realSay){ sayPlaying = window.__realSay; window.__realSay = null; sayPlaying(); } },
   during: ()=> duringPlaybackChanged(), // as the "During playback" switch says it
   whenThrow: (facts, what)=> boardWhen(facts, ()=>{ throw new Error("a test's error"); }, what),

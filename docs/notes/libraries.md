@@ -151,8 +151,8 @@ A change here can reach these; read the other file's part first.
   converter stays in the first library's database (`mainStateGet`); in the
   desktop app the device's own records are in the webview's database
   `37player-device` (a cache, fetched again when missing). Device-wide
-  channels: `37player-playing`, `37player-version`, `37player-convert`,
-  `37player-libraries`.
+  channels: `37player-version`, `37player-window` (`37player-playing`
+  and `37player-libraries` went in 2.11.018; `37player-convert` is a lock).
 - **A new library** starts empty (the starter prayer is only for the
   first). New library → Join a shared library joins at once after the
   reload (sessionStorage `37player.pendingJoin`; Google Drive too,

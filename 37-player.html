@@ -28037,7 +28037,7 @@ function noteSaveFailed(err){
   if(st && st.textContent) st.textContent = t("notSavingStill");
   clearTimeout(saveRetryTimer);
   saveRetryTimer = setTimeout(()=> saveState(), SAVE_RETRY_MS);
-  let playing = true; try{ playing = anyWindowPlaying(); }catch(e){}
+  let playing = true; try{ playing = playingHere(); }catch(e){}
   if(first && !saveFailExplained && !playing && !backdrop.classList.contains("show")){ saveFailExplained = true; openNotSavingDialog(); }
 }
 // Not allowed to write (2.2.041): a read-only folder (EACCES, EROFS, from the
@@ -35199,9 +35199,8 @@ async function converterConvert(blob, sourceName, onFraction, target){
      noReview        closeSharedReview (Review changes)
      noChoose        closeSharedReview too: What's on this device closes
                      through it, and holds sending and receiving while open
-     playing         playingLook, when something starts in any window
-     nothingPlaying  playingLook, 2 s after the last player in any window
-                     stopped (BOARD_STOPPED_MS: the gap between two tracks
+     playing         playingLook, when something starts
+     nothingPlaying  playingLook, 2 s after the last player stopped (BOARD_STOPPED_MS: the gap between two tracks
                      isn't a stop)
      freeOfPlaying   background work needn't wait for playing: nothing
                      plays, or the "During playback" setting lets it run
@@ -35749,8 +35748,9 @@ function convertWatchEnd(){
   convertUnderWay = false;
   if(convertDropOff){ convertDropOff(); convertDropOff = null; }
 }
-// "During playback" changed (Settings, or another window): what waited for
-// playing may go on, and a conversion under way may have to stop.
+// "During playback" changed (Settings; another window's change too until
+// 2.11.018): what waited for playing may go on, and a conversion under way
+// may have to stop.
 function duringPlaybackChanged(){ boardSay("freeOfPlaying"); convertWatchPlaying(); }
 // At the end of a run: the converted files' originals are kept for now;
 // keep them for a later export, or discard them? Asked once for the whole
@@ -41056,7 +41056,7 @@ function standardizeOnlyWhenIdle(){
   if(v === true || v === false) return v;
   return setupEnvironment().mobile;
 }
-function standardizeShouldYield(){ return (standardizeOnlyWhenIdle() && (appMode==="playing" || anyWindowPlaying())) || document.visibilityState!=="visible"; }
+function standardizeShouldYield(){ return (standardizeOnlyWhenIdle() && (appMode==="playing" || playingHere())) || document.visibilityState!=="visible"; }
 function standardizeInterruption(){ const e = new Error("interrupted"); e.interrupted = true; return e; }
 async function decodeBlobToBuffer(blob){
   const arrBuf = await blob.arrayBuffer();
@@ -41145,43 +41145,36 @@ function isAnythingPlaying(){
   // A file the element couldn't play leaves it "not paused" though silent.
   return (!audioEl.paused && !audioEl.ended && !audioEl.error) || (libAudioEl && !libAudioEl.paused && !libAudioEl.error);
 }
-// ---- Playing in any window on this computer
-// Converting, Standardize and background analysis keep out of a session's
-// way, and a second window is the same computer: each window says when it
-// starts and stops playing (BroadcastChannel "37player-playing", repeated
-// every few seconds while it plays, so a window closed mid-track stops
-// counting after a moment), and anyWindowPlaying() counts them all. A
-// silence under way counts as playing, as do the Library and Edit
-// Playlists players and the Splitter's (2.9.055: one meaning of "playing"
-// for everything that waits for it; kr37, 12 Dec 2026).
+// ---- Playing, in this window
+// Converting, background analysis, sending and receiving, and housekeeping's
+// heavy lines keep out of a session's way. A silence under way counts as
+// playing, as do the Library and Edit Playlists players and the Splitter's
+// (2.9.055: one meaning of "playing" for everything that waits for it; kr37,
+// 12 Dec 2026). Other windows playing counted too until 2.11.018
+// (BroadcastChannel "37player-playing", repeated every 4 s while playing);
+// with one window of 37 Player at a time there are none.
 function playingHere(){
   const ed = document.getElementById("edPreviewAudio"), sp = document.getElementById("spAudio");
   return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error) || !!(sp && !sp.paused && !sp.ended && !sp.error);
 }
-const playingElsewhere = new Map(); // window id → time last heard playing
-const PLAYING_HEARD_MS = 10000;
-let playingChannel = null, playingWindowId = uid(), playingSaid = false, playingClock = null;
-/* Says what this window is doing, to the other windows and to the notice
-   board (2.9.055). Called where it changes: each player's own events
-   (playerSaysPlaying), where a silence starts, pauses and ends, and where
-   the wait between two items off screen (playBridge) starts and ends; that
-   wait counts as playing, so a next track that is slow to start isn't
-   taken for a stop. While this window plays, and only then, it repeats
-   itself every 4 s, so that a window closed mid-track stops counting in
-   the others (it ran all day until 2.9.055). `by` names a caller that
-   only looks (that clock, the board's safety net): a change it is the
-   first to see was never reported, and the background log says so. */
+let playingSaid = false;
+/* Tells the notice board what this window is doing (2.9.055). Called where
+   it changes: each player's own events (playerSaysPlaying), where a silence
+   starts, pauses and ends, and where the wait between two items off screen
+   (playBridge) starts and ends; that wait counts as playing, so a next
+   track that is slow to start isn't taken for a stop. `by` names a caller
+   that only looks (the board's safety net): a change it is the first to see
+   was never reported, and the background log says so. (A 4 s clock while
+   playing, first for the other windows, also looked until 2.11.018; the
+   net covers it.) */
 function sayPlaying(by){
   const now = playingHere() || playBridge;
-  if(playingChannel && (now || playingSaid)) try{ playingChannel.postMessage({id: playingWindowId, playing: now}); }catch(err){}
   if(by && now !== playingSaid) try{ bgLogCounted("the notice board wasn't told: playing " + (now ? "started" : "stopped") + " (" + by + " found it)"); }catch(err){}
   if(playingSaid && !now) setTimeout(()=>{ try{ sharedAwakeCheck(); }catch(err){} }, 300); // stopped here: screen-off syncing may carry on
   playingSaid = now;
-  if(now && !playingClock) playingClock = setInterval(()=> playingCheck("its own clock"), 4000);
-  else if(!now && playingClock){ clearInterval(playingClock); playingClock = null; }
   playingLook();
 }
-// A look, not a report (the 4 s clock, the safety net). A change found here
+// A look, not a report (the safety net). A change found here
 // is given a moment for its own report, already on its way, to come first.
 function playingCheck(by){
   if((playingHere() || playBridge) === playingSaid){ sayPlaying(); return; }
@@ -41214,28 +41207,17 @@ function stopWhenUnplayable(el, pause){
     try{ (pause || (()=> el.pause()))(); }catch(err){}
   });
 }
-if("BroadcastChannel" in window){
-  playingChannel = new BroadcastChannel("37player-playing");
-  playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else playingElsewhere.delete(m.id); playingLook(); };
-  window.addEventListener("pagehide", ()=>{ try{ playingChannel.postMessage({id: playingWindowId, playing: false}); }catch(err){} });
-}
-function otherWindowPlaying(){
-  const now = Date.now();
-  for(const [id, at] of playingElsewhere){ if(now - at < PLAYING_HEARD_MS) return true; playingElsewhere.delete(id); }
-  return false;
-}
-function anyWindowPlaying(){ return playingHere() || otherWindowPlaying(); }
 /* What the notice board goes by (2.9.055). playingAnywhere: something plays
-   right now, in any window, or this window is between two items.
+   right now, or this window is between two items (any window, until
+   2.11.018).
    playingLately: that, or it did within the last 2 s (BOARD_STOPPED_MS).
    Whatever waits for playing to stop asks playingLately, so nothing is
    started in the gap between two tracks only to be dropped a moment later.
-   playingLook is called at every change (sayPlaying, the other windows'
-   channel): it reports "playing" to the board when something starts, and
+   playingLook is called at every change (sayPlaying): it reports "playing" to the board when something starts, and
    "nothingPlaying" once 2 s have passed with nothing playing: one timeout,
    set only while someone is on the board's list. */
 let playingAnyWas = false, playingLastAt = 0, playingStopTimer = null, playingQuietSaid = false;
-function playingAnywhere(){ return playingHere() || playBridge || otherWindowPlaying(); }
+function playingAnywhere(){ return playingHere() || playBridge; }
 function playingLately(){ return playingAnywhere() || Date.now() - playingLastAt < BOARD_STOPPED_MS; }
 function playingLook(){
   const now = playingAnywhere();
@@ -41271,7 +41253,7 @@ async function runStandardizeStepHere(){
   // session is exactly the scenario where this otherwise bites silently.
   if(document.visibilityState!=="visible") return;
   if(!root.settings.standardizeLibrary || standardizeRunning || standardizeShouldStop) return;
-  if(standardizeOnlyWhenIdle() && (anyWindowPlaying() || appMode==="playing")) return; // see standardizeShouldYield
+  if(standardizeOnlyWhenIdle() && (playingHere() || appMode==="playing")) return; // see standardizeShouldYield
   const queue = buildStandardizeQueue();
   if(!queue.length) return;
   const track = queue[0];
@@ -41545,8 +41527,8 @@ async function measureMissingLoudness(){
    - While there's work, a run every SCANS_PACE_MS, one step each (one
      track's loudness or waveform), as before.
      Nothing left: it stops until the next scansSoon().
-   - Only while it's free (scansFree): on screen, nothing playing in any
-     window (a silence under way counts as playing; a stop doesn't),
+   - Only while it's free (scansFree): on screen, nothing playing (a
+     silence under way counts as playing; a stop doesn't),
      Standardize not running. On Playing too, since 2.9.039 (kr37, 10 Dec:
      the work comes from a change someone made, most likely for the event
      at hand, and a few moments' scratchiness if Play is pressed during a
@@ -57240,7 +57222,7 @@ function sharedPlaybackBusy(){ return isAnythingPlaying() || silenceState.active
 function sharedTransferHold(){
   // "Convert any time" (Settings → File conversion) lets transfers go on during
   // playback too; "Only when not playing", the default, holds them.
-  // (Any player in any window, a silence, and the 2 s after: the notice
+  // (Any player, a silence, and the 2 s after: the notice
   // board's one meaning of "playing" since 2.9.055; it was this window's
   // Playing and Library players before.)
   if(convertShouldWait()) return "playing";
@@ -63994,8 +63976,7 @@ function startQuestions(){
    housekeeping(), on one timer (HOUSEKEEPING_EVERY_MS), and one table
    (housekeepingTable): each line's name, how often, when it last ran. A
    turn runs the lines that are due, one at a time. A heavy line never runs
-   while anything plays, in any window (anyWindowPlaying: Playing, the
-   previews, a silence), or while something is pressed or a press is taking
+   while anything plays (playingHere: Playing, the previews, a silence), or while something is pressed or a press is taking
    effect (pressHeld, pressTiming): it waits for the next turn. A light line
    (a line in a log, a label, two small requests) runs whenever it's due.
    A line's error goes into the background log with its name; one that runs
@@ -64026,7 +64007,7 @@ let housekeepingTimer = null, housekeepingBusy = false;
 const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests
 function housekeepingLastAt(line){ return line.lastAt ? line.lastAt() : line.last; }
 function housekeepingDue(line, now){ return !line.running && now - housekeepingLastAt(line) >= line.every - HOUSEKEEPING_SLACK_MS; }
-function housekeepingHeld(){ return anyWindowPlaying() || pressHeld() || !!pressTiming; }
+function housekeepingHeld(){ return playingHere() || pressHeld() || !!pressTiming; }
 async function housekeepingLine(line){
   line.running = true;
   const at = Date.now();

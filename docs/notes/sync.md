@@ -20,7 +20,7 @@ A change here can reach these; read the other file's part first.
 - **Playback** (playback.md): sending and receiving wait while anything
   plays, by the switch that also holds converting and waveforms
   (`standardizeOnlyWhenIdle`, `sharedTransferHold`,
-  `sharedWaitWhilePlaying`): any player in any window, a silence and the
+  `sharedWaitWhilePlaying`): any player, a silence and the
   2 s after (`playingLately`, 2.9.055; before, this window's Playing and
   Library players only). What waits here waits on the notice board
   (screens.md, "Redraws"). A track pressed while its recording is still

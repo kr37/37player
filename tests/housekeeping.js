@@ -6,9 +6,10 @@
 //   first two heavy;
 // - a line runs when it's due and not before, and isn't run again until
 //   it's due again;
-// - a heavy line waits while this window plays, while another window plays,
-//   and while something is pressed, and runs at the next turn after; a light
-//   line due at the same turn runs meanwhile;
+// - a heavy line waits while this window plays and while something is
+//   pressed, and runs at the next turn after; a light line due at the same
+//   turn runs meanwhile (another window playing counted too until 2.11.018:
+//   one window at a time);
 // - "still running" goes into the background log (on every device, joined
 //   or not, since 2.9.052; bglog.js has the device with no shared library);
 // - a line's error is logged with its name and the rest go on; one that runs
@@ -108,11 +109,6 @@ const plog = (p, re)=> p.evaluate((src)=> window.__bglog().filter(l=> new RegExp
     await heldTurn('this window playing');
     await p.evaluate(()=> document.getElementById('audioEl').pause()); await sleep(200);
     await afterTurn('stopped');
-    // Another window plays (its channel).
-    await p.evaluate(()=>{ window.__otherWin = new BroadcastChannel('37player-playing'); window.__otherWin.postMessage({id: 'another-window', playing: true}); }); await sleep(300);
-    await heldTurn('another window playing');
-    await p.evaluate(()=> window.__otherWin.postMessage({id: 'another-window', playing: false})); await sleep(300);
-    await afterTurn('the other window stopped');
     // A press held down.
     await p.mouse.move(650, 860); await p.mouse.down();
     await heldTurn('a press held');

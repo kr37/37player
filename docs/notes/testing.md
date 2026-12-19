@@ -763,7 +763,7 @@ names:
   retry2 (flat stand-in waveforms repaired; Check for updates), af
   (autofill off; the viewport and the keyboard), big413 (a file the server
   refuses as too big isn't sent again each sync), conv4 (converting waits
-  while another window plays), conv5 (the File format settings),
+  while playing; another window's until 2.11.018), conv5 (the File format settings),
   openshell (a file opened with the desktop app), editdel (after Delete in
   a playlist, the next item is selected).
 - One window at a time: onewindow (libraries.md lists what it checks;

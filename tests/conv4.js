@@ -1,6 +1,7 @@
-// Converting keeps out of the way of playback in ANOTHER window on the same
-// computer, and the "Only when nothing is playing" switch (Settings → Library
-// standardization) lets it run during playback when turned off.
+// Converting keeps out of the way of playback, and the "Only when nothing is
+// playing" switch (Settings → File conversion) lets it run during playback
+// when turned off. (Until 2.11.018 the playing was in another window; with
+// one window of 37 Player at a time it's this one's.)
 //   node conv4.js     (servers from serve.sh; www/ffmpeg/ and www/conv/ as for conv3.js)
 const puppeteer = require('puppeteer-core');
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -18,28 +19,30 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
     return p;
   };
-  const A = await open('A');
-  // A has no converter, so what it imports stays unconverted for B to do.
-  await A.setRequestInterception(true); A.on('request', r=> r.url().includes('/ffmpeg/') ? r.abort() : r.continue());
+  const A = await open('A'), B = A;
+  // No converter while it imports, so what it imports stays unconverted until
+  // it's asked (until 2.11.018 the second window did the converting).
+  let noConverter = true;
+  await A.setRequestInterception(true); A.on('request', r=> noConverter && r.url().includes('/ffmpeg/') ? r.abort() : r.continue());
   await A.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.library = []; r.tree = [{id:'pl1', kind:'playlist', name:'Session', items:[]}]; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
   await A.evaluate(async()=>{
     for(const n of ['playme.mp3','longtalk.wma','talk.wma']){ const blob = await (await fetch('/conv/' + n)).blob(); await window.__conv.importFiles([new File([blob], n)], window.__dbg.getRoot().tree[0], null, true); document.querySelectorAll('.modal [data-close]').forEach(b=> b.click()); }
   });
   await sleep(500);
   const ids = await A.evaluate(()=>{ const r = window.__dbg.getRoot(); const f = n=> r.library.find(t=> t.filename === n).id; return {play: r.tree[0].items.find(it=> it.refId === f('playme.mp3')).id, long: f('longtalk.wma'), talk: f('talk.wma')}; });
-  const B = await open('B');
-  ok(await B.evaluate(()=> window.__dbg.getRoot().library.length) === 3, 'the second window has the same library');
+  ok(await A.evaluate(()=> window.__dbg.getRoot().library.length) === 3, 'three tracks imported, unconverted');
+  noConverter = false;
 
-  // A plays; B is asked to convert.
+  // It plays; it's asked to convert.
   await B.evaluate(()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = true; }); // "Only when not playing" (a computer's default is now "Any time")
-  await A.bringToFront(); await A.evaluate((id)=>{ window.__play(id); }, ids.play); await sleep(5000);
-  await B.bringToFront(); await B.evaluate((id)=>{ window.__conv.convert([id]); }, ids.talk); await sleep(600);
+  await A.evaluate((id)=>{ window.__play(id); }, ids.play); await sleep(5000);
+  await B.evaluate((id)=>{ window.__conv.convert([id]); }, ids.talk); await sleep(600);
   await clickText(B, '.modal button', '^Download and convert$');
   await sleep(6000);
   const s1 = await B.evaluate(()=> window.__conv.state());
-  console.log('B while A plays:', JSON.stringify(s1));
-  ok(!(await A.evaluate(()=> window.__st().paused)), 'A is playing');
-  ok(s1.queue.length === 1 && !s1.worker && /once nothing is playing/.test(s1.bar || ''), 'B waits, saying so, because A is playing');
+  console.log('while it plays:', JSON.stringify(s1));
+  ok(!(await A.evaluate(()=> window.__st().paused)), 'it is playing');
+  ok(s1.queue.length === 1 && !s1.worker && /once nothing is playing/.test(s1.bar || ''), 'converting waits, saying so, because it is playing');
   // The converting line has Settings and Help after Stop (2.2.038, kr37).
   const btns = await B.evaluate(()=> [...document.querySelectorAll('#globalOperationBar .op-part button')].map(b=> b.textContent.trim()));
   ok(btns.join(',') === 'Stop,Settings,Help', 'the converting line has Stop, Settings and Help (' + btns.join(', ') + ')');
@@ -53,32 +56,28 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await A.evaluate(()=>{ window.__pause(); });
   for(let k=0; k<120; k++){ const s = await B.evaluate(()=> window.__conv.state()); if(!s.running && !s.queue.length) break; await sleep(250); }
   const talk = await B.evaluate((id)=> window.__dbg.getRoot().library.find(t=> t.id === id), ids.talk);
-  ok(talk.filename === 'talk.mp3' && !talk.needsConvert, 'after A pauses, B converts it');
-  // B asks whether to keep the original: answered, as a person would. Left
-  // open, the dialog holds back what the other window saves next (A's play,
-  // below), and B's next conversion then can't be saved ("out of date"): a
-  // race this test lost about one run in four once the dialog queue opened
-  // its dialog exactly 0.6 s after the run (2.9.055), not 0.6 to 0.75 s.
+  ok(talk.filename === 'talk.mp3' && !talk.needsConvert, 'once paused, it converts it');
+  // It asks whether to keep the original: answered, as a person would.
   for(let k=0; k<20 && !(await B.$('#keepOrigDiscard')); k++) await sleep(250);
   await B.evaluate(()=> document.querySelector('.modal [data-close]')?.click()); await sleep(300);
 
-  // The switch off: B converts while A plays.
+  // The switch off: it converts while playing.
   await B.evaluate(async()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = false; await window.__dbg.saveState(); });
-  await A.bringToFront(); await A.evaluate((id)=>{ window.__play(id); }, ids.play); await sleep(5000);
+  await A.evaluate((id)=>{ window.__play(id); }, ids.play); await sleep(5000);
   await B.evaluate((id)=>{ window.__conv.convert([id]); }, ids.long); await sleep(5000);
   const s2 = await B.evaluate(()=> window.__conv.state());
-  console.log('B with the switch off:', JSON.stringify(s2));
-  ok(!(await A.evaluate(()=> window.__st().paused)) && s2.worker && /^Converting/.test(s2.bar || ''), 'with "Only when nothing is playing" off, B converts while A plays');
+  console.log('with the switch off:', JSON.stringify(s2));
+  ok(!(await A.evaluate(()=> window.__st().paused)) && s2.worker && /^Converting/.test(s2.bar || ''), 'with "Only when nothing is playing" off, it converts while playing');
   // (Told as the switch in Settings tells it: until 2.9.055 a 1 s watch noticed the setting by itself.)
   await B.evaluate(()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = true; window.__board.during(); });
   await sleep(2500);
   const s3 = await B.evaluate(()=> window.__conv.state());
-  console.log('B with the switch back on:', JSON.stringify(s3));
-  ok(!s3.worker && /once nothing is playing/.test(s3.bar || ''), 'turned back on, B stops and waits again');
+  console.log('with the switch back on:', JSON.stringify(s3));
+  ok(!s3.worker && /once nothing is playing/.test(s3.bar || ''), 'turned back on, it stops and waits again');
   await A.evaluate(()=>{ window.__pause(); });
   for(let k=0; k<600; k++){ const s = await B.evaluate(()=> window.__conv.state()); if(!s.running && !s.queue.length) break; await sleep(250); }
   const lt = await B.evaluate((id)=> window.__dbg.getRoot().library.find(t=> t.id === id), ids.long);
-  ok(lt.filename === 'longtalk.mp3', 'and finishes once A pauses');
+  ok(lt.filename === 'longtalk.mp3', 'and finishes once paused');
 
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');

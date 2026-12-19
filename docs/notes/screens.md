@@ -596,8 +596,8 @@ A change here can reach these; read the other file's part first.
   running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
   (hourly, for what changes there with time alone; kr37, 10 Dec). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
-  while anything plays** in any window (`anyWindowPlaying`) **or is
-  pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
+  while anything plays** (`playingHere`; in any window until 2.11.018)
+  **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
   light line runs whenever it's due, the logs too, as after a round
   before. A line's error is logged with its name; past its wait (10 s to
   3 minutes) the turn goes on and logs it, and the line isn't started
@@ -619,7 +619,7 @@ A change here can reach these; read the other file's part first.
   read the facts of those waiting on it and call the ones whose facts are
   all true. The facts: `noDialog`, `noRound`, `noReview`, `noChoose`,
   `playing`,
-  `nothingPlaying` (2 s after the last player in any window stopped, so
+  `nothingPlaying` (2 s after the last player stopped, so
   the gap between two tracks isn't a stop), `freeOfPlaying` (nothing
   playing, or "During playback" lets work run), `noHolds`, `sendingsTurn`,
   `safeToClose` (nothing playing, sent, copied or waiting to be saved),
