@@ -287,15 +287,19 @@ does off screen has to be tried on the phone, with the playback log.
   folder import in the review's order; stopimport). Skipped: the Chrome-only
   ones (above), and in Firefox the desktop-app topic, since no app runs in
   Firefox. Left, in TODO.md:
-  - **Real, in the page:** undofiles,
-    absentrace and conv3 (WebKit: a Blob read from a record since replaced
-    or deleted is "not found", so an Undo that puts back a kept file fails,
-    and an export gives the converted file, not the kept original);
-    netlimits (Firefox: a body that stops ends as an `AbortError`, not with
+  - **Real, in the page:** netlimits (Firefox: a body that stops ends as an `AbortError`, not with
     "given up"; it's still tried again); pausesync (WebKit: the lock screen
     still says playing after a pause; to confirm on an iPad).
   - **Fixed since:** readagain (2.11.011: a recording that failed left
-    the player not paused in WebKit and Firefox).
+    the player not paused in WebKit and Firefox); undofiles, absentrace
+    and conv3 (2.11.012: WebKit stored a Blob read from a record, stored
+    again, as that record's file, and a stored file without its name).
+  - **WebKit here:** Ubuntu's WebKitGTK (`gir1.2-webkit2-4.1`, with
+    `xvfb` and Python 3.12's `gi`) opens a page under Xvfb when
+    Playwright's browsers can't be downloaded; its persistent storage
+    showed 2.11.012's fault, but its private storage can't hold a Blob at
+    all. A few lines of Python (a WebView, a script injected after load,
+    `window.__out` polled) were enough (2.11.012's entry).
   - **Not yet known:** silenceshell in WebKit (each starved silence ends
     at about 5 s, the page's own too, through the stand-in shell); drive in
     Firefox (the sign-in round trip); now and then by timing, piecesup and

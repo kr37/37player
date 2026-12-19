@@ -30,8 +30,8 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **In progress:** the four real bugs found by the engine tests (TODO.md,
   "Found by the engine tests"), on `dev`, one version each: readagain
-  (playback), the kept Blobs in WebKit (Undo, converting, artwork),
-  pausesync (the lock screen), netlimits in Firefox (sync).
+  (2.11.011) and the kept Blobs in WebKit (2.11.012) done; next pausesync
+  (the lock screen), netlimits in Firefox (sync).
 - **Released:** #74, 2.9.078–2.11.010 (Check library's steps chosen;
   Move to the Trash, decided up front; more formats; a gone folder in a
   shared library; Copy without audio; Choose audio files with Copy or Move;
@@ -228,10 +228,7 @@ Agreed work. kr37 orders and numbers these.
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
 - **Found by the engine tests, real** (18 Dec, the test cleanup; each
-  passes in Chrome): in WebKit a Blob read from a record
-  since replaced or deleted is "not found", so an Undo that puts back a
-  kept file fails and an export gives the converted file, not the kept
-  original (undofiles, absentrace, conv3: Safari); the lock screen still
+  passes in Chrome): the lock screen still
   says playing after a pause in WebKit (pausesync; to confirm on an iPad);
   Firefox's netlimits wording (an `AbortError`, not "given up"; still tried
   again). Not yet known: silenceshell in WebKit.
