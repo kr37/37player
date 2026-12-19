@@ -30,11 +30,10 @@ src = src.replace('<head>', '<head><script>window.__convertResumeMs = window.__c
 # "warn" before the page loads (docs/notes/testing.md).
 os.makedirs(os.path.join(here, 'www'), exist_ok=True)
 open(os.path.join(here, 'www', '37-player.html'), 'w', encoding='utf-8').write(src)
-# blank.html: a page of the server's that runs nothing (opusgain.js).
-open(os.path.join(here, 'www', 'blank.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><title>blank</title>\n')
 # old.html: the same page claiming to be an old version, with the guard off:
 # a window from before one window at a time (2.11.015), which takes no lock
-# and opens its library beside the new one (twowin.js).
+# and opens its library beside the new one (twowin.js). opusgain.js opens it
+# too, as a page of the server's.
 import re
 old = re.sub(r'<meta name="app-version" content="[^"]+"', '<meta name="app-version" content="1.0.000"', src, count=1)
 old = old.replace('<head>', '<head><script>window.__p37WindowGuard = "off";</script>', 1)
@@ -43,4 +42,4 @@ open(os.path.join(here, 'www', 'old.html'), 'w', encoding='utf-8').write(old)
 # whose caching would change what the other tests see
 import shutil
 shutil.copyfile(os.path.join(here, '..', 'manifest.webmanifest'), os.path.join(here, 'www', 'manifest.webmanifest'))
-print('tests/www/37-player.html, blank.html and old.html written')
+print('tests/www/37-player.html and old.html written')
