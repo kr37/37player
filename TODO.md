@@ -28,6 +28,11 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
+- **In progress:** #13.5, one window at a time (19 Dec), on `dev`: the
+  guard in the page (the start, the library's opening, the
+  BroadcastChannels, a localStorage fallback for Safari before 15.4),
+  help 060, NOTES.md; then the mitigations for several windows proposed
+  one at a time. [desktop/PLAN-one-window.md]
 - **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
   failed recording leaves the player paused; WebKit's kept files as bytes
   of their own, and stored files keep their names; the lock screen paused
