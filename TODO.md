@@ -174,6 +174,13 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
+  50531313836 and 50533246474): the Ogg copy with its header gain raised
+  decodes 6.02 dB louder but its player gets "stuck"; the original plays.
+  The same from an app page as from a blank one, so not the page; it
+  passed in Linux's WebKit on 29 Nov. The test page's Opus way, not the
+  app's playback. [testing.md; 2.8, "Opus on the test page"]
+
 - **The version banner, once windows from before the guard are gone**
   (kr37, 19 Dec 2026; 2.11.019): a few months after one window at a time
   reaches `main`, take out `versionAnnounceStart`, `newerVersionElsewhere`,
