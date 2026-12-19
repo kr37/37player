@@ -50,6 +50,9 @@ A change here can reach these; read the other file's part first.
   The watchdog at the top of the page takes the dialogs' backdrop shown
   (`#modalBackdrop.show`) for a question open for the person (2.9.006):
   renamed, its minute would run on through every question again.
+- **Libraries** (libraries.md, "One window at a time"): a window standing
+  aside for another sets `window.__37aside`, and the watchdog doesn't count
+  that time (2.11.015).
 - **Platforms** (platforms.md): only Chromium can write to a folder
   (`showDirectoryPicker`); Safari's 7-day erasure; an iPhone's or iPad's
   Home Screen app has storage of its own; Brave's flag.
@@ -460,7 +463,9 @@ never touches the rest of the site.
   questions included (2.9.006: a start held behind another app, or
   waiting on a person, isn't a failed version; a question that can't be
   answered is still no way for a broken one to stay). Each half-second
-  counts 2 s at most, so sleep isn't counted. A fresh version with a
+  counts 2 s at most, so sleep isn't counted. Time standing aside for
+  another window (`window.__37aside`, 2.11.015; libraries.md, "One window
+  at a time") counts for neither: that start hasn't begun. A fresh version with a
   different good copy behind it is refused (its hash kept, the last 10)
   and the page reloads into the good one, with a toast (`swReverted`). A
   different file on the server is tried afresh. [2.9 · 2.9.006]

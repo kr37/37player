@@ -38,7 +38,11 @@ A change here can reach these; read the other file's part first.
   import now keeps at most 1000 px (`getArtworkThumbUrl`, `artworkToStore`).
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
-  (`PLACE_KEY`); Remove from list's wording.
+  (`PLACE_KEY`); Remove from list's wording. A second window of 37 Player stands
+  aside on a page of its own (`oneWindowAsidePage`, 2.11.015: over
+  everything, `#oneWindowPage`, the `.modal` look, the device's language
+  and theme; the app's keys don't reach behind it, `oneWindowKeys`), not a
+  dialog: the app behind it never started.
 - **Backups** (backups.md): the first run's language step, the glow on ▶,
   Import / Export and ◐ (shown on ☰ and on their rows in its menu), the top
   bar's backup button and its colours, the
@@ -498,6 +502,10 @@ A change here can reach these; read the other file's part first.
   **Never `confirm()`:** the app's returns a Promise, which reads as yes;
   a question is `askChoice` (the Splitter's leave, 2.9.001).
   [2.9 · 2.9.001; report 2026-12-06-042753-82e043]
+- **A window standing aside for another** (2.11.015; libraries.md, "One
+  window at a time") isn't a dialog: the app hasn't started behind it, so
+  its page (`oneWindowAsidePage`) is its own, over everything, built from
+  the dialogs' look (`.modal`, `.modal-actions`, `.btn.primary`).
 - **Toasts** (`showToast`): one line at the bottom, 4.5 s, `role=status`.
 - **The status bar** (`#globalOperationBar`) shows every job on a line of
   its own (`activeOps`, keyed; `setActiveOperationProgress`,

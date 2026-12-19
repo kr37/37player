@@ -48,7 +48,11 @@ A change here can reach these; read the other file's part first.
   overlay for another playlist, All settings; a redraw must never lose a
   press on Play (desktop/PLAN-redraws.md).
 - **Libraries** (libraries.md): a track used in place whose drive is gone
-  (`placeAwarePlay`); deleting a track that's playing.
+  (`placeAwarePlay`); deleting a track that's playing. One window at a
+  time (2.11.015): a window asked to let go of 37 Player for another stays
+  while anything plays in it (`oneWindowPlayingHere`: any player, a
+  silence, the wait between two items), so "Use it here instead" never
+  stops playing.
 - **Diagnosis:** the playback log (below) is the first thing to ask for.
 
 ## How it works now

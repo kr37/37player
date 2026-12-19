@@ -1,33 +1,34 @@
 Multiple instances
 
-37 Player's library lives inside the browser, and the browser keeps a separate storage area for each website address. So whether two copies of 37 Player share one library or have two different libraries depends on where they're running.
+37 Player opens in **one tab or window at a time**. Where its library lives decides which copies of 37 Player share one library and which have libraries of their own.
 
-### Several windows or tabs, same website, same browser
+### A second tab or window
 
-Windows and tabs that open 37 Player from the same website address (for example 37player.com) in the same browser all use **one and the same library**. So do the website and an installed 37 Player app in Chrome or Edge. They also share the same backup folder.
+If 37 Player is already open and you open it again in the same browser, at the same website address, the new tab or window doesn't open the library. It says **37 Player is open in another tab or window**, and offers **Use it here instead**.
 
-They stay in step with each other: a change made in one window — renaming a playlist, adding a prayer, deleting a track — appears in the others within a moment. If a window has a dialog open at the time, it catches up as soon as the dialog closes. So it's fine to play in one window and edit the same playlist in another, even mid-session: whatever is playing carries on, and the changes take effect when it finishes.
+- **Use it here instead** moves 37 Player to the new tab or window. The first one saves what it has, then says that 37 Player is now open in another tab or window. You can move it back the same way.
+- If something is playing in the first one, it stays there: nothing that plays is ever stopped this way. The new one says so. Once playing has stopped there, press **Use it here instead** again.
+- If you close the first one, the new one opens 37 Player by itself.
+- If the first one doesn't answer, it may be asleep in the background (a Safari tab on an iPad, say). Go to it and close it.
 
-In the rare case that two windows change the library at almost the same instant, the second one is told its change couldn't be saved and shows the current library, so you can simply redo it — nothing is silently overwritten.
-
-Each window plays its own audio, so playing in two windows at once means two sounds at once.
+This way one library is never changed from two places at once. The website and an installed 37 Player app in Chrome or Edge count as the same: while one is open, the other stands aside. The desktop app only ever opens one window.
 
 ### Different browsers
 
-Chrome, Edge, Firefox, and Safari each keep their own storage, so each has its **own separate library**, even on the same computer and at the same website address. The same goes for:
+Chrome, Edge, Firefox, and Safari each keep their own storage, so each has its **own separate library**, even on the same computer and at the same website address. Each can have 37 Player open at the same time as the others. The same goes for:
 
 - **different browser profiles** (for example two people's profiles in Chrome);
 - **private or incognito windows** — their library is also erased when the window closes;
 - **different computers;**
-- **a copy opened from a file**, such as **app/index.html** in the backup folder;
+- **a copy opened from a file**, such as **37-player.html** in the backup folder;
 - **an app added to the Home Screen on an iPhone or iPad**, which is kept separate from Safari;
 - **a slightly different address**, such as with or without "www", or "http" instead of "https".
 
-Changes in one of these never appear in another.
+Changes in one of these never appear in another, unless they're joined to the same shared library (see the 'Shared library' topic).
 
 ### Moving a library from one to another
 
-- **With a backup folder:** in the copy you want to use, choose that backup folder in setup (or Settings) and pick **Restore this backup**. The folder then belongs to that copy, and backups continue there.
+- **With a backup folder:** in the copy you want to use, choose that backup folder in Settings → Backups and pick **Restore this backup**. The folder then belongs to that copy, and backups continue there.
 - **Without one:** in the old copy use 'Import / Export' → Export, then in the new copy 'Import / Export' → Import.
 
 Each separate library needs its own backup folder. If two of them are set to the same folder, 37 Player notices and shows **Backup paused** rather than letting them overwrite each other — see the 'Backing up' topic.

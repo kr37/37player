@@ -78,7 +78,12 @@ A change here can reach these; read the other file's part first.
   the page (`tests/www/37-player.html`), never the shipped file.
   `make-debug-copy.py` builds it: the hooks from `debug-hooks.js`, the
   switch `window.__fakeOut` (it overrides "is there anything to sync?"),
-  converting carrying on 6 s after opening instead of a minute, and
+  converting carrying on 6 s after opening instead of a minute, one
+  window at a time in "warn" mode (`window.__p37WindowGuard`, 2.11.015: a
+  second window of the same browser opens the library anyway, counting in
+  `__p37WouldStandAside` that it would have stood aside, so the tests of
+  several windows still run while their mitigations are in the page; a
+  test sets "on" for the real guard, as onewindow does), and
   `old.html`, the same page claiming version 1.0.000 (twowin). Top-level
   functions aren't on `window`, so tests reach them through the hooks
   (`window.__dbg`, `__dbg3`, `__conv`, `__st` …).
@@ -761,6 +766,9 @@ names:
   while another window plays), conv5 (the File format settings),
   openshell (a file opened with the desktop app), editdel (after Delete in
   a playlist, the next item is selected).
+- One window at a time: onewindow (libraries.md lists what it checks;
+  `__owDeaf` stands in for a window asleep in the background, `__owAskMs`,
+  `__owAnswerMs` and `__owReleaseMs` shorten the waits).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

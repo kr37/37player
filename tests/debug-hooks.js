@@ -369,3 +369,7 @@ window.__libSel = ()=> [...libSelectedTracks].sort((a, b)=> a.localeCompare(b, u
 window.__dbgT = {t, key: tDeviceKey, strings: ()=> STRINGS, device: ()=> T_DEVICE};
 // a change no sync round has taken yet (leavesend.js)
 window.__dbgLeave = {waiting: ()=> sharedChangeWaiting};
+// one window at a time (onewindow.js, 2.11.015): the window's part, whether
+// its library was read, a copy under way stood in for
+window.__ow = {role: ()=> oneWindowRole, read: ()=> libraryWasRead, locks: ()=> oneWindowLocks(),
+  copying: (on)=>{ copyRunning = on ? {name: "Other", stop(){}, done: Promise.resolve()} : null; }};

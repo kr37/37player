@@ -45,7 +45,10 @@ By hand: `./serve.sh` in one terminal (servers on ports 8861 and 8870), then
   If the app renames something a hook uses, the test copy fails to load: fix
   the hook here.
 - `make-debug-copy.py` — app + hooks → `www/37-player.html`. Also lets a test
-  pretend there's something to sync (`window.__fakeOut`).
+  pretend there's something to sync (`window.__fakeOut`). One window at a time
+  runs in "warn" mode there (`window.__p37WindowGuard`): a second window of
+  the same browser opens the library anyway, so the tests of several
+  windows still run; onewindow.js sets "on".
 - `engine/` — the sync merge engine's tests, in plain Node, after
   `extract-engine.py` pulls the `SYNC-MERGE:BEGIN/END` block out of the app.
 - The phone/tablet tests emulate a touch screen and simulate the app leaving
@@ -141,7 +144,8 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 
 | Test | What it checks |
 |---|---|
-| libs ⚡ | Several libraries on one device: making, switching, two windows, deleting, joining into a new library |
+| libs ⚡ | Several libraries on one device: making, switching, two windows (in the test copy's warn mode for one window at a time), deleting, joining into a new library |
+| onewindow ⚡ | One window at a time (2.11.015): a second window stands aside, reading nothing of the library; Use it here instead while the first plays (it stays, still playing), during a copy (it stays), and paused (it saves and stands aside, the second opens the library with Playing's place); the one standing aside opens it by itself once the other closes; a reload shows no page; a window that doesn't answer is said to be asleep; no shortcut keys behind the page; as Safari before 15.4 (localStorage: "gone", a window asleep standing aside once another took it); the test copy's warn mode |
 | quota | Storage filling up during a folder import: stops at once, says why, never hangs |
 | full | A full device: a failed save shows in the top bar (and once as a dialog), is retried and clears once there's room, nothing lost; a failed audio write keeps the track's revision; receiving stops at a file it can't store, says so, and resumes at Sync now |
 | notloaded | Storage that comes back empty on a device that had a library: "Your library didn't load", can't be dismissed, nothing written, Try again / Start empty; a library just made isn't warned about; storage that never answers is said after 8 seconds; the look that brings the dialog back runs only once it's needed (2.9.036) |

@@ -657,7 +657,8 @@ took version 0 for a shared library someone had emptied. Its merge removed
   syncing (`sharedSaveTimes`, `sharedHalted`) until Sync now.
 - **Old windows:** a window that hears of a newer 37 Player
   (BroadcastChannel `37player-version`) stops syncing and asks to be
-  reloaded (NOTES.md, "Old windows").
+  reloaded (NOTES.md, "Old windows"); only one with the library says it
+  (2.11.015, libraries.md).
 - Drive's own cases (two saves of one version, an empty list when
   joining): google-drive.md.
 

@@ -9,11 +9,13 @@ instead of browser windows." (Earlier, musing, 12 Dec: several windows are
 probably rare, and not during critical sessions; docs/history/2.9.md,
 2.9.055.)
 
-Decided; not built. Before #14, which it makes simpler
-(desktop/PLAN-playing-libraries.md). When it's built, the standing decision
-goes into NOTES.md, and help 060 ("Multiple instances") changes.
+Decided. Before #14, which it makes simpler
+(desktop/PLAN-playing-libraries.md). **The guard is built** (2.11.015: how
+it works is in docs/notes/libraries.md, "One window at a time"; the
+standing decision is in NOTES.md; help 060 says it). What can go
+afterwards, below, waits for kr37's OK, one at a time.
 
-## The guard
+## The guard (built in 2.11.015)
 
 - The desktop app already runs one copy of itself (the shell's
   single-instance plugin), so this is for browsers and Home Screen apps.

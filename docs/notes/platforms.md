@@ -27,6 +27,10 @@ A change here can reach these; read the other file's part first.
 - **Undo** (history-and-undo.md): in WebKit's browser storage a kept file
   must be stored as bytes of its own, or it goes with the record it came
   from (`recordBlobSlots`, `webkitRecordOwnBytes`, `webkitFromRecords`).
+- **One window at a time** (libraries.md): Safari before 15.4 has no Web
+  Locks or BroadcastChannel, so its windows ask each other through
+  localStorage (`oneWindowByAsking`); a window asleep in the background
+  doesn't answer, and stands aside once it finds another took it.
 - **Libraries** (libraries.md): which browsers can keep a folder
   (`backupFolderSupported`: Chrome and Edge on a computer, Brave with its
   flag); a full device, and Safari handing the page empty storage
@@ -134,6 +138,7 @@ came with, so the Mac app can be older than that Mac's Safari.
 | Safari 14.1: Blob's `arrayBuffer()`, `text()`, `stream()` | filled in from `new Response(blob)` at the top of the main script, only where missing (2.7.023; Catalina's own WebKit) |
 | Safari 15: a good route from a player into Web Audio | no route at all (`LEVEL_ROUTE_ALLOWED`); tracks play at their own level, cuts still apply (2.7.022) |
 | Safari 15.4: `dvh` | `#app`'s `100dvh` height under `@supports (height: 100dvh)`, after a plain `100vh` (2.7.021) |
+| Safari 15.4: Web Locks, BroadcastChannel | one window at a time: the windows ask each other through localStorage instead (`oneWindowByAsking`; libraries.md, "One window at a time", 2.11.015); the other windows' live updates and "playing in any window" don't reach across |
 | Safari 16.4: DecompressionStream | a .zip's and Drive's packed files unpacked by the page's own code (`inflateRawBytes`, `driveGunzip`) |
 | Safari 16.4: WebAssembly SIMD | the converter is built without SIMD, for every device (1.4.166) |
 
