@@ -147,6 +147,12 @@ to a more natural version of copy to another library."
   (`COPY_DROP_TRACK_FIELDS`); a track whose recording isn't on this device
   asks first; a file that doesn't play everywhere, going into a shared
   library, is converted as at import.
+- **A whole playlist or a folder brought in, by a button too** (kr37,
+  19 Dec, "Library Sharing 1": "we'll need to add the ability to simply
+  transfer whole playlists or folder from other libraries into the active
+  one, but that can just be a button"). His case: kr62 opens the small
+  library she keeps for sharing and pulls things over from her main one,
+  seeing there what it has and what she forgot.
 - **A whole playlist dragged in** when the active library already has one
   with its ID: a dialog asks whether to update that one or make a new one
   (kr37, 19 Dec).
