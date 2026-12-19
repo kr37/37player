@@ -45,6 +45,39 @@ In the middle column only the recordings stay off the cloud: the library's
 records, and the noticeboard devices meet through, are still on the droplet
 or Drive.
 
+## kr37's four, and a reading of them (later on 19 Dec)
+
+kr37: with a link, Give "seems not very different from Follow, except
+that Follow is a semi-live (hibernating?) link", and "the link/token for
+Follow could be pasted into something that accepts a Give token, and the
+user could simply import from the Follow, and not have the tie. For
+personal libraries, this is more useful. For a drone iPad at IKRC, the
+read-only follow might be more desired." His list of what's useful:
+
+1. Give
+2. Follow, static and read-only, "hibernating"
+3. Follow, live and read-only ("enforceable read-only share")
+4. Two-way share
+
+Proposed reading, not yet confirmed by kr37: a giver makes one of two
+things, and each can be taken two ways. So the kind is chosen on the
+taker's side, which is his first question again ("Import into the active
+library, or treat as a separate read-only library?").
+
+| The giver makes | Taken as | It is |
+|---|---|---|
+| **A published share:** part of a library, as it was when published, under a link | imported, no tie | 1, Give |
+| | followed: a read-only library that changes when the giver publishes again | 2 |
+| **A shared library:** the whole of it, live | joined to read only (a code or link that can't save) | 3 |
+| | joined to read and write | 4, today's |
+
+Beside these, Give has its file: a .37p of many MB or GB, carried by
+anything, needing no shared library at all (31 Oct's "Full copy"). 3 is
+mostly there already as Receive updates only; what's new in it is only
+that the giver can enforce it (on the droplet, a join code that reads but
+can't save: 31 Oct, "would be small if ever wanted"; on Drive, the
+folder's Viewer link).
+
 ## Follow: a share republished under one link
 
 The 31 Oct gesture stays: select, Share by link, a link to text or email.
@@ -91,6 +124,9 @@ What changed on 19 Dec:
 With #14 a followed share is a library of its own beside the taker's: they
 play from it on Playing, and copy what they want into their own library to
 adjust (step 2's dragging, and the button for a whole playlist or folder).
+That copy is one-time and asks nothing of the owner, who doesn't see it;
+the copy stays as the taker changed it while the followed library goes on
+bringing the owner's later versions, so the two can be compared.
 So Borrow needs no screen of its own, and kr37's question for an installed
 37 Player ("Import into the active library, or treat as a separate
 read-only library?") is Give a copy or Follow. In a browser with no
@@ -113,6 +149,33 @@ purpose.
   PIN is one per library in #14's plan). Until either exists, she keeps a
   small library for sharing and copies into it.
 
+## Decided on the way (kr37, 19 Dec)
+
+- **No sharing "without the recordings".** The idea was playlists alone,
+  matched to tracks the taker already has, since most Centers hold the
+  same prayers. kr37: "I love the idea, but anticipate that, while for
+  some people using unadulterated tracks, that could work, for the more
+  intricate playlists, important tracks have been chopped up in various
+  ways, and only a careful comparison of the audio to the written prayers
+  can be sure." A match by name and length could put an uncut original
+  where a cut track belongs. Instead a share always carries its
+  recordings, and the taker's device skips only what it already holds
+  exactly: the same track ID (31 Oct), or the very same file (same size,
+  same first and last 64 KB, as `sharedAdoptSameFiles` compares when
+  joining). A cut track is another file, so it always comes. The worst
+  case is downloading something needlessly, never a wrong track.
+- **A note to buy the originals.** kr37: "I'd like import dialogs from
+  shared libraries to advise the importer that they should purchase the
+  originals, because it is bad karma to take what isn't offered. It's a
+  Buddhist app, after all." (His words of 14 Dec are in
+  desktop/TODO-2026-12-14.md, #15.) Where it shows isn't settled: "I'm
+  not sure whether it should be on the copy between libraries or the
+  initial linking of the library - that will need some thought."
+  Suggested: once, where something first comes from another person's
+  offering (a link opened or joined; a .37p made as a share, which would
+  have to say so), and not on copies between a person's own libraries,
+  which kr62's case does often.
+
 ## Open
 
 - A link join needs: `driveCall` with the key in place of a token; the
@@ -121,9 +184,7 @@ purpose.
   still sends its logs and a waveform it made); the key works only from
   37player.com and test.37player.com, so the desktop, iOS and Android apps
   need their own arrangement; Google may limit a much-downloaded file.
-- With or without the recordings: playlists alone, matched to tracks the
-  taker already has (most Centers hold the same prayers), raised 19 Dec,
-  not discussed.
+- Where the note about buying the originals is shown (below).
 - Expiry, and many takers at once (a retreat's set going to many Centers).
 - kr37's note for a first connection (14 Dec): buy copyrighted recordings
   yourself.
