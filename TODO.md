@@ -35,9 +35,10 @@ when it finishes, and brings the rest up to date.
   then retirements one at a time with kr37's OK. On `dev` since 18 Dec
   (part of #74): topics.txt, the quick set (36 tests, Chrome and WebKit,
   tests-quick.yml on every pull request), the engines in batches, fixes to
-  eight tests and the engines adapter. Left: the WebKit/Firefox-only
-  failures, then retirements. Touches tests/, .github/workflows/ and
-  docs/notes/testing.md only.
+  eight tests and the engines adapter, miss2 and notmod retired, the
+  engine-only failures sorted (2.11.009, the rest in "Found by the engine
+  tests" below). Left: one whole engines run in batches, to confirm.
+  Touches tests/, .github/workflows/ and docs/notes/testing.md.
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards; File conversion in boxes; Playback's switch first),
   16 Dec. Earlier ones: docs/history/2.9.md.
