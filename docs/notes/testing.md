@@ -300,9 +300,11 @@ does off screen has to be tried on the phone, with the playback log.
     showed 2.11.012's fault, but its private storage can't hold a Blob at
     all. A few lines of Python (a WebView, a script injected after load,
     `window.__out` polled) were enough (2.11.012's entry).
-  - **Not yet known:** stoplock in WebKit (19 Dec, run 50460353838: the
-    track after a stop refused to load twice, code 4; the next run passed,
-    and WebKitGTK here plays it on 2.11.010 and 2.11.013 alike);
+  - **Not yet known:** stoplock and bridge3 in WebKit, now and then (19
+    Dec: stoplock in run 50460353838, both in #75's quick set: a track
+    starting off screen refused by the player, code 4. Each passed when
+    run again, and on 2.11.010 in the same run, 50463871190; WebKitGTK
+    here plays them on 2.11.010 and 2.11.013 alike);
     silenceshell in WebKit (each starved silence ends
     at about 5 s, the page's own too, through the stand-in shell); drive in
     Firefox (the sign-in round trip); now and then by timing, piecesup and

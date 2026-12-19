@@ -95,11 +95,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try on the iPad (2.11.013, test.37player.com): in a shared library
-  with something to send or receive, pause a track part-way from the lock
-  screen: the lock screen keeps the track with "Paused · …" and shows ▶
-  (it showed ⏸), which resumes it. [2.11 · 2.11.013]
-
 - To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
   only they get a date); in a shared library, a stick used in place, then
   out at a start: asked once to fetch; Copy to another library from a
@@ -234,8 +229,9 @@ Agreed work. kr37 orders and numbers these.
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
 - **Engine tests, not yet known** (18–19 Dec; each passes in Chrome):
-  silenceshell in WebKit, and stoplock in WebKit once (the track after a
-  stop refused to load twice; passed the next run). The four real ones
+  silenceshell in WebKit; stoplock and bridge3 in WebKit now and then (a
+  track starting off screen refused, code 4; each passed when run again,
+  on 2.11.010 too). The four real ones
   found on 18 Dec are fixed (2.11.011–2.11.014).
   [docs/notes/testing.md, "Where they stand"]
 - The first run's "Keeping it safe" step: the choices named for what they
