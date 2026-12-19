@@ -363,3 +363,5 @@ window.__editTrack = (id)=> openEditLibraryTrack(findLibraryTrack(id));
 if(!window.__p37WantAutoHideDefault) window.__p37NoAutoHideDefault = true;
 window.__renderVersion = ()=> renderVersionButton();
 window.__libSel = ()=> [...libSelectedTracks].sort((a, b)=> a.localeCompare(b, undefined, {numeric: true})); // tabletouch.js (2.9.074)
+// a string's own words for where 37 Player runs (devicewords.js)
+window.__dbgT = {t, key: tDeviceKey, strings: ()=> STRINGS, device: ()=> T_DEVICE};

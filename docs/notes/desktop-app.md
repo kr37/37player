@@ -517,7 +517,11 @@ A change here can reach these; read the other file's part first.
 
 - **Size** is the webview's zoom (`p37_zoom`, between 1 and 2;
   `desktopShellZooms`), so everything grows together and stays sharp.
-  [2.0-2.4 · 2.4.000]
+  [2.0-2.4 · 2.4.000] Not on Android, whose web view can't zoom (wry's
+  zoom there does nothing): the page sizes itself, as in a browser; a
+  shell saying `save_out` (only Android's) is never taken as zooming
+  (`desktopShellZoomsReally`), as shells to 2.11.1 said `zoom` there too.
+  [2.11.008]
 - **Google sign-in** in the person's browser, back to a one-time address on
   127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
   [1.x · 1.4.200; google-drive.md]

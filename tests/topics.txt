@@ -249,6 +249,7 @@ moreformats     import-and-files
 byteshttp       desktop-app
 saveout         desktop-app
 busy            desktop-app
+devicewords     screens
 dlgfast         screens
 emptyplay       screens
 fullowned       libraries

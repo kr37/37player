@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.007">
+<meta name="app-version" content="2.11.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1937,6 +1937,12 @@
   .rail-scrim{ display:none; }
   @media (max-width:760px), (max-height:520px){
     .rail-tab-strip{ display:flex; position:fixed; left:0; top:var(--topbar-h, 53px); bottom:0; margin:0; z-index:31; }
+    /* Room for the tab (2.11.008): floating over the list's left edge, it
+       covered a row's play button on a phone (kr37's Pixel 6a, 18 Dec 2026:
+       "I can't start Guru Founder from the track's little play button").
+       On any screen in this layout, the narrow ones it happens on, Playing
+       starts where the tab ends: its 27 px and its 1 px edge. */
+    main.player{ padding-left:28px; }
     nav.rail{ touch-action:pan-y; }
     .rail-scrim.show{ display:block; position:fixed; left:0; right:0; top:var(--topbar-h, 53px); bottom:0; z-index:29; background:rgba(0,0,0,0.28); }
   }
@@ -5733,6 +5739,23 @@ const STRINGS = {
     "infoStorageDesktop": "In the library's folder: {own}. Used in place, in their own folders: {place}.",
     "folderLibDesktopApp": "the desktop app's own storage",
     "aboutRunningDesktop": "Running in the desktop app (version {version}).",
+    "aboutRunningDesktopMobile": "Running in the 37 Player app (version {version}).",
+    "infoAppDesktopMobile": "the 37 Player app, version {version}",
+    "infoBackupsDesktopMobile": "None needed from 37 Player: the library's folder is ordinary files. For a copy away from this device, join a shared library, or export a .37p now and then.",
+    "folderLibIndicatorTipMobile": "Kept as files in “{name}”. For a copy away from this device, join a shared library or export a .37p.",
+    "filesNoticeBodyMobile": "It's kept in {path}, and 37 Player makes no second copy of it. So it's as safe as this device: for a copy away from it, join a shared library or export a .37p now and then.",
+    "sgDesktopHereMobile": "<strong>You're in the 37 Player app.</strong> The library is ordinary files on this device: for a copy away from it, join a shared library.",
+    "backupsFolderLibIntroMobile": "This library is kept as files in its own folder, not in a browser, so nothing a browser does can erase it, and it needs no backup folder: the folder is the library. For a copy away from this device, join a shared library, or press Back up now for a backup file (.37p) now and then.",
+    "idleAlsoConvertNoteMobile": "The same switch applies to converting tracks that can't be played.",
+    "startStuckAppBodyMobile": "It's waiting for the app: {step}. Try again starts it afresh.",
+    "folderLibDeleteNoteMobile": "Its folder “{name}” stays on this device; delete it yourself if you don't need it.",
+    "libForgetBodyMobile": "37 Player forgets this library. Its folder and everything in it, recordings included, stay on this device; the shared library, if it’s joined to one, isn’t touched. Find a library folder… brings it back.",
+    "libTrashWhatMobile": "Its folder goes, with everything in it: {playlists}, {tracks}, {size} on this device.",
+    "libTrashSharedMobile": "Everything in it is also in the shared library “{shared}”: joining that library again brings it back to this device.",
+    "libTrashFailedMobile": "“{name}” is off the list, but its folder couldn't be moved to the Trash: {error}. It's still on this device; Find a library folder… brings it back.",
+    "notLoadedFreeAndroid": "Free up some space (on Android: Settings → Storage), then tap Try again.",
+    "storageStuckBodyAndroid": "37 Player is waiting for this device's storage, where your library is kept. This usually means the device is full. Free up some space (on Android: Settings → Storage), then tap Try again. Don't import or join a shared library until your library shows.",
+    "exportWhileFullBodyAndroid": "This device is full, so the exported file most likely can't be saved either, and you may not be told. Free up some space first (on Android: Settings → Storage).",
     "aboutTestBuild": "A test build: it gets the versions being tried, as test.37player.com has them.",
     "carryJoinTitle": "Join your shared library here?",
     "carryJoinBody": "In Safari, this device was in the shared library “{name}”. Join it here too? Everything in it then arrives here by itself.",
@@ -8127,6 +8150,23 @@ const STRINGS = {
     "infoStorageDesktop": "En la carpeta de la biblioteca: {own}. Usadas en su sitio, en sus propias carpetas: {place}.",
     "folderLibDesktopApp": "el almacenamiento propio de la aplicación de escritorio",
     "aboutRunningDesktop": "Funcionando en la aplicación de escritorio (versión {version}).",
+    "aboutRunningDesktopMobile": "Funcionando en la app de 37 Player (versión {version}).",
+    "infoAppDesktopMobile": "la app de 37 Player, versión {version}",
+    "infoBackupsDesktopMobile": "37 Player no necesita hacer ninguna: la carpeta de la biblioteca son archivos normales. Para tener una copia fuera de este dispositivo, únase a una biblioteca compartida o exporte un .37p de vez en cuando.",
+    "folderLibIndicatorTipMobile": "Guardada como archivos en “{name}”. Para tener una copia fuera de este dispositivo, únase a una biblioteca compartida o exporte un .37p.",
+    "filesNoticeBodyMobile": "Se guarda en {path}, y 37 Player no hace una segunda copia. Así que está tan segura como este dispositivo: para tener una copia fuera de él, únase a una biblioteca compartida o exporte un .37p de vez en cuando.",
+    "sgDesktopHereMobile": "<strong>Está en la app de 37 Player.</strong> La biblioteca son archivos normales en este dispositivo: para tener una copia fuera de él, únase a una biblioteca compartida.",
+    "backupsFolderLibIntroMobile": "Esta biblioteca se guarda como archivos en su propia carpeta, no en un navegador, así que nada de lo que haga un navegador puede borrarla, y no necesita carpeta de copias: la carpeta es la biblioteca. Para tener una copia fuera de este dispositivo, únase a una biblioteca compartida o pulse Hacer copia ahora de vez en cuando para un archivo de copia (.37p).",
+    "idleAlsoConvertNoteMobile": "El mismo interruptor se aplica a la conversión de pistas que no se pueden reproducir.",
+    "startStuckAppBodyMobile": "Está esperando a la app: {step}. «Intentar de nuevo» la vuelve a empezar.",
+    "folderLibDeleteNoteMobile": "Su carpeta “{name}” se queda en este dispositivo; bórrela usted si no la necesita.",
+    "libForgetBodyMobile": "37 Player olvida esta biblioteca. Su carpeta y todo lo que contiene, incluidas las grabaciones, se quedan en este dispositivo; la biblioteca compartida, si está unida a una, no se toca. Buscar la carpeta de una biblioteca… la recupera.",
+    "libTrashWhatMobile": "Su carpeta se va, con todo lo que contiene: {playlists}, {tracks}, {size} en este dispositivo.",
+    "libTrashSharedMobile": "Todo lo que contiene está también en la biblioteca compartida «{shared}»: unirse de nuevo a esa biblioteca lo trae de vuelta a este dispositivo.",
+    "libTrashFailedMobile": "«{name}» ya no está en la lista, pero su carpeta no se pudo mover a la Papelera: {error}. Sigue en este dispositivo; Buscar la carpeta de una biblioteca… la recupera.",
+    "notLoadedFreeAndroid": "Libera algo de espacio (en Android: Ajustes → Almacenamiento) y toca Intentar de nuevo.",
+    "storageStuckBodyAndroid": "37 Player está esperando al almacenamiento de este dispositivo, donde se guarda tu biblioteca. Normalmente significa que el dispositivo está lleno. Libera algo de espacio (en Android: Ajustes → Almacenamiento) y toca Intentar de nuevo. No importes ni te unas a una biblioteca compartida hasta que aparezca tu biblioteca.",
+    "exportWhileFullBodyAndroid": "Este dispositivo está lleno, así que lo más probable es que el archivo exportado tampoco se pueda guardar, y puede que no se te avise. Libera algo de espacio primero (en Android: Ajustes → Almacenamiento).",
     "aboutTestBuild": "Una versión de prueba: recibe las versiones en prueba, como test.37player.com.",
     "carryJoinTitle": "¿Unirte aquí a tu biblioteca compartida?",
     "carryJoinBody": "En Safari, este dispositivo estaba en la biblioteca compartida “{name}”. ¿Unirte también aquí? Todo lo que contiene llegará aquí por sí solo.",
@@ -10505,6 +10545,23 @@ const STRINGS = {
     "infoStorageDesktop": "Dans le dossier de la bibliothèque : {own}. Utilisés sur place, dans leurs propres dossiers : {place}.",
     "folderLibDesktopApp": "le stockage propre à l'application de bureau",
     "aboutRunningDesktop": "Fonctionne dans l'application de bureau (version {version}).",
+    "aboutRunningDesktopMobile": "Fonctionne dans l'application 37 Player (version {version}).",
+    "infoAppDesktopMobile": "l'application 37 Player, version {version}",
+    "infoBackupsDesktopMobile": "Aucune nécessaire de la part de 37 Player : le dossier de la bibliothèque est fait de fichiers ordinaires. Pour en avoir une copie hors de cet appareil, rejoignez une bibliothèque partagée ou exportez de temps en temps un .37p.",
+    "folderLibIndicatorTipMobile": "Conservée en fichiers dans « {name} ». Pour en avoir une copie hors de cet appareil, rejoignez une bibliothèque partagée ou exportez un .37p.",
+    "filesNoticeBodyMobile": "Elle est gardée dans {path}, et 37 Player n'en fait pas de seconde copie. Elle est donc aussi sûre que cet appareil : pour en avoir une copie ailleurs, rejoignez une bibliothèque partagée ou exportez de temps en temps un .37p.",
+    "sgDesktopHereMobile": "<strong>Vous êtes dans l'application 37 Player.</strong> La bibliothèque est faite de fichiers ordinaires sur cet appareil : pour en avoir une copie ailleurs, rejoignez une bibliothèque partagée.",
+    "backupsFolderLibIntroMobile": "Cette bibliothèque est gardée sous forme de fichiers dans son propre dossier, pas dans un navigateur : rien de ce que fait un navigateur ne peut l'effacer, et elle n'a pas besoin de dossier de sauvegarde, puisque le dossier est la bibliothèque. Pour en avoir une copie hors de cet appareil, rejoignez une bibliothèque partagée, ou appuyez de temps en temps sur Sauvegarder maintenant pour un fichier de sauvegarde (.37p).",
+    "idleAlsoConvertNoteMobile": "Le même interrupteur s'applique à la conversion des pistes illisibles.",
+    "startStuckAppBodyMobile": "Il attend l'application : {step}. « Réessayer » la relance.",
+    "folderLibDeleteNoteMobile": "Son dossier « {name} » reste sur cet appareil ; supprimez-le vous-même si vous n'en avez plus besoin.",
+    "libForgetBodyMobile": "37 Player oublie cette bibliothèque. Son dossier et tout ce qu’il contient, enregistrements compris, restent sur cet appareil ; la bibliothèque partagée, si elle y est reliée, n’est pas touchée. Retrouver le dossier d’une bibliothèque… la fait revenir.",
+    "libTrashWhatMobile": "Son dossier s'en va, avec tout ce qu'il contient : {playlists}, {tracks}, {size} sur cet appareil.",
+    "libTrashSharedMobile": "Tout ce qu'il contient est aussi dans la bibliothèque partagée « {shared} » : la rejoindre à nouveau le ramène sur cet appareil.",
+    "libTrashFailedMobile": "« {name} » n'est plus dans la liste, mais son dossier n'a pas pu être mis à la Corbeille : {error}. Il est toujours sur cet appareil ; Retrouver le dossier d’une bibliothèque… le ramène.",
+    "notLoadedFreeAndroid": "Libérez un peu d'espace (sur Android : Paramètres → Stockage), puis touchez Réessayer.",
+    "storageStuckBodyAndroid": "37 Player attend le stockage de cet appareil, où votre bibliothèque est conservée. Cela signifie généralement que l'appareil est plein. Libérez un peu d'espace (sur Android : Paramètres → Stockage), puis touchez Réessayer. N'importez rien et ne rejoignez pas de bibliothèque partagée avant que votre bibliothèque apparaisse.",
+    "exportWhileFullBodyAndroid": "Cet appareil est plein : le fichier exporté ne pourra très probablement pas être enregistré non plus, peut-être sans avertissement. Libérez d'abord un peu d'espace (sur Android : Paramètres → Stockage).",
     "aboutTestBuild": "Une version de test : elle reçoit les versions à l'essai, comme test.37player.com.",
     "carryJoinTitle": "Rejoindre ici votre bibliothèque partagée ?",
     "carryJoinBody": "Dans Safari, cet appareil faisait partie de la bibliothèque partagée « {name} ». La rejoindre ici aussi ? Tout son contenu arrivera alors ici de lui-même.",
@@ -12883,6 +12940,23 @@ const STRINGS = {
     "infoStorageDesktop": "Na pasta da biblioteca: {own}. Usadas no lugar, nas suas próprias pastas: {place}.",
     "folderLibDesktopApp": "o armazenamento próprio do aplicativo de computador",
     "aboutRunningDesktop": "Rodando no aplicativo de computador (versão {version}).",
+    "aboutRunningDesktopMobile": "Rodando no aplicativo 37 Player (versão {version}).",
+    "infoAppDesktopMobile": "o aplicativo 37 Player, versão {version}",
+    "infoBackupsDesktopMobile": "O 37 Player não precisa fazer nenhuma: a pasta da biblioteca são arquivos normais. Para ter uma cópia fora deste dispositivo, entre em uma biblioteca compartilhada ou exporte um .37p de vez em quando.",
+    "folderLibIndicatorTipMobile": "Guardada como arquivos em “{name}”. Para ter uma cópia fora deste dispositivo, entre em uma biblioteca compartilhada ou exporte um .37p.",
+    "filesNoticeBodyMobile": "Está guardada em {path}, e o 37 Player não faz uma segunda cópia. Por isso está tão segura quanto este dispositivo: para ter uma cópia fora dele, entre em uma biblioteca compartilhada ou exporte um .37p de vez em quando.",
+    "sgDesktopHereMobile": "<strong>Você está no aplicativo 37 Player.</strong> A biblioteca são arquivos normais neste dispositivo: para ter uma cópia fora dele, entre em uma biblioteca compartilhada.",
+    "backupsFolderLibIntroMobile": "Esta biblioteca é guardada como arquivos na sua própria pasta, não em um navegador, então nada do que um navegador fizer pode apagá-la, e ela não precisa de pasta de backup: a pasta é a biblioteca. Para ter uma cópia fora deste dispositivo, entre em uma biblioteca compartilhada ou toque em Fazer backup agora de vez em quando para um arquivo de backup (.37p).",
+    "idleAlsoConvertNoteMobile": "O mesmo interruptor vale para a conversão de faixas que não podem ser reproduzidas.",
+    "startStuckAppBodyMobile": "Está esperando o aplicativo: {step}. «Tentar de novo» o inicia outra vez.",
+    "folderLibDeleteNoteMobile": "A pasta “{name}” continua neste dispositivo; apague-a você mesmo se não precisar dela.",
+    "libForgetBodyMobile": "O 37 Player esquece esta biblioteca. A pasta e tudo o que contém, incluindo as gravações, ficam neste dispositivo; a biblioteca partilhada, se estiver ligada a uma, não é tocada. Procurar a pasta de uma biblioteca… trá-la de volta.",
+    "libTrashWhatMobile": "A pasta vai embora, com tudo o que tem: {playlists}, {tracks}, {size} neste dispositivo.",
+    "libTrashSharedMobile": "Tudo nela também está na biblioteca partilhada “{shared}”: entrar nela de novo traz tudo de volta a este dispositivo.",
+    "libTrashFailedMobile": "“{name}” saiu da lista, mas a pasta não pôde ser movida para o Lixo: {error}. Ela continua neste dispositivo; Procurar a pasta de uma biblioteca… a traz de volta.",
+    "notLoadedFreeAndroid": "Libere algum espaço (no Android: Configurações → Armazenamento) e toque em Tentar de novo.",
+    "storageStuckBodyAndroid": "O 37 Player está esperando o armazenamento deste dispositivo, onde sua biblioteca fica guardada. Normalmente isso significa que o dispositivo está cheio. Libere algum espaço (no Android: Configurações → Armazenamento) e toque em Tentar de novo. Não importe nem entre em uma biblioteca compartilhada até sua biblioteca aparecer.",
+    "exportWhileFullBodyAndroid": "Este dispositivo está cheio, então o arquivo exportado provavelmente também não poderá ser salvo, e talvez nenhum aviso apareça. Libere algum espaço primeiro (no Android: Configurações → Armazenamento).",
     "aboutTestBuild": "Uma versão de teste: recebe as versões em teste, como test.37player.com.",
     "carryJoinTitle": "Entrar aqui na sua biblioteca compartilhada?",
     "carryJoinBody": "No Safari, este dispositivo estava na biblioteca compartilhada “{name}”. Entrar nela aqui também? Tudo o que ela contém chegará aqui sozinho.",
@@ -15261,6 +15335,23 @@ const STRINGS = {
     "infoStorageDesktop": "Im Ordner der Bibliothek: {own}. Am Ort verwendet, in ihren eigenen Ordnern: {place}.",
     "folderLibDesktopApp": "dem eigenen Speicher der Desktop-App",
     "aboutRunningDesktop": "Läuft in der Desktop-App (Version {version}).",
+    "aboutRunningDesktopMobile": "Läuft in der 37-Player-App (Version {version}).",
+    "infoAppDesktopMobile": "die 37-Player-App, Version {version}",
+    "infoBackupsDesktopMobile": "Von 37 Player keine nötig: Der Ordner der Bibliothek besteht aus gewöhnlichen Dateien. Für eine Kopie außerhalb dieses Geräts treten Sie einer gemeinsamen Bibliothek bei oder exportieren Sie ab und zu eine .37p.",
+    "folderLibIndicatorTipMobile": "Als Dateien in „{name}“ gespeichert. Für eine Kopie außerhalb dieses Geräts treten Sie einer gemeinsamen Bibliothek bei oder exportieren Sie eine .37p.",
+    "filesNoticeBodyMobile": "Sie liegt in {path}, und 37 Player macht keine zweite Kopie davon. Sie ist also so sicher wie dieses Gerät: Für eine Kopie außerhalb davon treten Sie einer gemeinsamen Bibliothek bei oder exportieren Sie ab und zu eine .37p.",
+    "sgDesktopHereMobile": "<strong>Sie sind in der 37-Player-App.</strong> Die Bibliothek besteht aus gewöhnlichen Dateien auf diesem Gerät: Für eine Kopie außerhalb davon treten Sie einer gemeinsamen Bibliothek bei.",
+    "backupsFolderLibIntroMobile": "Diese Mediathek liegt als Dateien in ihrem eigenen Ordner, nicht in einem Browser. Nichts, was ein Browser tut, kann sie löschen, und sie braucht keinen Sicherungsordner: Der Ordner ist die Mediathek. Für eine Kopie außerhalb dieses Geräts treten Sie einer gemeinsamen Bibliothek bei, oder drücken Sie ab und zu „Jetzt sichern“ für eine Sicherungsdatei (.37p).",
+    "idleAlsoConvertNoteMobile": "Derselbe Schalter gilt auch für das Umwandeln von Titeln, die sich nicht abspielen lassen.",
+    "startStuckAppBodyMobile": "Es wartet auf die App: {step}. „Erneut versuchen“ startet sie neu.",
+    "folderLibDeleteNoteMobile": "Ihr Ordner „{name}“ bleibt auf diesem Gerät; löschen Sie ihn selbst, wenn Sie ihn nicht brauchen.",
+    "libForgetBodyMobile": "37 Player vergisst diese Bibliothek. Ihr Ordner und alles darin, auch die Aufnahmen, bleiben auf diesem Gerät; die gemeinsame Bibliothek, falls sie einer beigetreten ist, wird nicht berührt. „Ordner einer Bibliothek suchen…“ holt sie zurück.",
+    "libTrashWhatMobile": "Der Ordner geht mit allem, was darin ist: {playlists}, {tracks}, {size} auf diesem Gerät.",
+    "libTrashSharedMobile": "Alles darin ist auch in der gemeinsamen Bibliothek „{shared}“: Wenn du ihr wieder beitrittst, kommt es auf dieses Gerät zurück.",
+    "libTrashFailedMobile": "„{name}“ ist nicht mehr in der Liste, aber der Ordner konnte nicht in den Papierkorb gelegt werden: {error}. Er ist noch auf diesem Gerät; „Ordner einer Bibliothek suchen…“ holt ihn zurück.",
+    "notLoadedFreeAndroid": "Gib etwas Speicherplatz frei (unter Android: Einstellungen → Speicher) und tippe dann auf Erneut versuchen.",
+    "storageStuckBodyAndroid": "37 Player wartet auf den Speicher dieses Geräts, in dem deine Bibliothek liegt. Meist ist das Gerät dann voll. Gib etwas Speicherplatz frei (unter Android: Einstellungen → Speicher) und tippe dann auf Erneut versuchen. Importiere nichts und tritt keiner gemeinsamen Bibliothek bei, bis deine Bibliothek erscheint.",
+    "exportWhileFullBodyAndroid": "Dieses Gerät ist voll, daher kann die exportierte Datei höchstwahrscheinlich auch nicht gespeichert werden, womöglich ohne Hinweis. Gib zuerst etwas Speicherplatz frei (unter Android: Einstellungen → Speicher).",
     "aboutTestBuild": "Eine Testversion: Sie bekommt die Versionen, die gerade erprobt werden, wie test.37player.com.",
     "carryJoinTitle": "Hier deiner geteilten Bibliothek beitreten?",
     "carryJoinBody": "In Safari war dieses Gerät in der geteilten Bibliothek „{name}“. Auch hier beitreten? Alles darin kommt dann von selbst hierher.",
@@ -17639,6 +17730,23 @@ const STRINGS = {
     "infoStorageDesktop": "曲库文件夹中：{own}。原地使用（在各自的文件夹中）：{place}。",
     "folderLibDesktopApp": "桌面应用自己的存储空间",
     "aboutRunningDesktop": "在桌面应用中运行（版本 {version}）。",
+    "aboutRunningDesktopMobile": "在 37 Player 应用中运行（版本 {version}）。",
+    "infoAppDesktopMobile": "37 Player 应用，版本 {version}",
+    "infoBackupsDesktopMobile": "37 Player 无需另做备份：曲库文件夹就是普通文件。如需在这台设备之外保留一份副本，请加入共享曲库，或不时导出一个 .37p。",
+    "folderLibIndicatorTipMobile": "以文件形式保存在“{name}”中。如需在这台设备之外保留一份副本，请加入共享曲库或导出一个 .37p。",
+    "filesNoticeBodyMobile": "它保存在 {path}，37 Player 不会另做副本。所以它和这台设备一样安全：如需在设备之外保留一份副本，请加入共享曲库，或不时导出一个 .37p。",
+    "sgDesktopHereMobile": "<strong>您正在使用 37 Player 应用。</strong>曲库是这台设备上的普通文件：如需在设备之外保留一份副本，请加入共享曲库。",
+    "backupsFolderLibIntroMobile": "这个资料库以文件形式保存在它自己的文件夹中，而不是在浏览器里，所以浏览器做什么都无法清除它；它也不需要备份文件夹：这个文件夹就是资料库。如需在这台设备之外保留一份副本，请加入共享曲库，或不时按“立即备份”生成一个备份文件（.37p）。",
+    "idleAlsoConvertNoteMobile": "同一开关也适用于转换无法播放的曲目。",
+    "startStuckAppBodyMobile": "它正在等待应用：{step}。“重试”会重新启动它。",
+    "folderLibDeleteNoteMobile": "它的文件夹“{name}”会留在这台设备上；如不需要，请自行删除。",
+    "libForgetBodyMobile": "37 Player 会忘记这个曲库。它的文件夹和其中的一切（包括录音）都留在这台设备上；如果它加入了共享曲库，共享曲库不受影响。用“查找曲库文件夹…”可以把它找回来。",
+    "libTrashWhatMobile": "其文件夹及其中所有内容将被移走：{playlists}、{tracks}，在这台设备上占 {size}。",
+    "libTrashSharedMobile": "其中所有内容也都在共享曲库“{shared}”中：再次加入该曲库即可将其带回这台设备。",
+    "libTrashFailedMobile": "“{name}”已从列表中移除，但其文件夹无法移到废纸篓：{error}。它仍在这台设备上；“查找曲库文件夹…”可将其带回。",
+    "notLoadedFreeAndroid": "请释放一些空间（Android 上：设置 → 存储），然后点按“重试”。",
+    "storageStuckBodyAndroid": "37 Player 正在等待此设备的存储，你的曲库保存在那里。这通常表示设备已满。请释放一些空间（Android 上：设置 → 存储），然后点按“重试”。在曲库出现之前，不要导入或加入共享曲库。",
+    "exportWhileFullBodyAndroid": "此设备已满，导出的文件很可能也无法保存，而且可能不会有任何提示。请先释放一些空间（Android 上：设置 → 存储）。",
     "aboutTestBuild": "测试版：它获取正在试用的版本，与 test.37player.com 相同。",
     "carryJoinTitle": "在这里加入你的共享资料库？",
     "carryJoinBody": "在 Safari 中，这台设备在共享资料库“{name}”里。也在这里加入吗？其中的一切会自动来到这里。",
@@ -20017,6 +20125,23 @@ const STRINGS = {
     "infoStorageDesktop": "Trong thư mục thư viện: {own}. Dùng tại chỗ, trong thư mục riêng của chúng: {place}.",
     "folderLibDesktopApp": "bộ nhớ riêng của ứng dụng máy tính",
     "aboutRunningDesktop": "Đang chạy trong ứng dụng máy tính (phiên bản {version}).",
+    "aboutRunningDesktopMobile": "Đang chạy trong ứng dụng 37 Player (phiên bản {version}).",
+    "infoAppDesktopMobile": "ứng dụng 37 Player, phiên bản {version}",
+    "infoBackupsDesktopMobile": "37 Player không cần sao lưu riêng: thư mục thư viện là các tệp bình thường. Để có một bản sao ở ngoài thiết bị này, hãy tham gia một thư viện dùng chung, hoặc thỉnh thoảng xuất một tệp .37p.",
+    "folderLibIndicatorTipMobile": "Lưu dưới dạng tệp trong “{name}”. Để có một bản sao ở ngoài thiết bị này, hãy tham gia một thư viện dùng chung hoặc xuất một tệp .37p.",
+    "filesNoticeBodyMobile": "Nó được giữ trong {path}, và 37 Player không tạo bản sao thứ hai. Vì vậy nó chỉ an toàn bằng thiết bị này: để có một bản sao ở ngoài thiết bị, hãy tham gia một thư viện dùng chung hoặc thỉnh thoảng xuất một tệp .37p.",
+    "sgDesktopHereMobile": "<strong>Bạn đang dùng ứng dụng 37 Player.</strong> Thư viện là các tệp bình thường trên thiết bị này: để có một bản sao ở ngoài thiết bị, hãy tham gia một thư viện dùng chung.",
+    "backupsFolderLibIntroMobile": "Thư viện này được giữ dưới dạng các tệp trong thư mục riêng của nó, không nằm trong trình duyệt, nên trình duyệt không thể xóa nó, và nó không cần thư mục sao lưu: chính thư mục đó là thư viện. Để có một bản sao ở ngoài thiết bị này, hãy tham gia một thư viện dùng chung, hoặc thỉnh thoảng bấm Sao lưu ngay để có một tệp sao lưu (.37p).",
+    "idleAlsoConvertNoteMobile": "Công tắc này cũng áp dụng cho việc chuyển đổi các bài không phát được.",
+    "startStuckAppBodyMobile": "Nó đang chờ ứng dụng: {step}. “Thử lại” sẽ khởi động lại nó.",
+    "folderLibDeleteNoteMobile": "Thư mục “{name}” của nó vẫn ở trên thiết bị này; hãy tự xóa nếu không cần.",
+    "libForgetBodyMobile": "37 Player quên thư viện này. Thư mục của nó và mọi thứ bên trong, kể cả các bản ghi, vẫn ở trên thiết bị này; thư viện chung, nếu nó đã tham gia, không bị đụng đến. Tìm thư mục của một thư viện… sẽ đưa nó trở lại.",
+    "libTrashWhatMobile": "Thư mục sẽ đi, cùng mọi thứ trong đó: {playlists}, {tracks}, {size} trên thiết bị này.",
+    "libTrashSharedMobile": "Mọi thứ trong đó cũng có trong thư viện chung “{shared}”: tham gia lại thư viện đó sẽ đưa chúng về thiết bị này.",
+    "libTrashFailedMobile": "“{name}” đã khỏi danh sách, nhưng không chuyển được thư mục vào Thùng rác: {error}. Nó vẫn ở trên thiết bị này; Tìm thư mục của một thư viện… sẽ đưa nó trở lại.",
+    "notLoadedFreeAndroid": "Hãy giải phóng bớt dung lượng (trên Android: Cài đặt → Bộ nhớ), rồi chạm Thử lại.",
+    "storageStuckBodyAndroid": "37 Player đang chờ bộ nhớ của thiết bị này, nơi lưu thư viện của bạn. Điều này thường có nghĩa là thiết bị đã đầy. Hãy giải phóng bớt dung lượng (trên Android: Cài đặt → Bộ nhớ), rồi chạm Thử lại. Đừng nhập tệp hay tham gia thư viện dùng chung cho đến khi thư viện của bạn hiện ra.",
+    "exportWhileFullBodyAndroid": "Thiết bị này đã đầy, nên tệp xuất ra nhiều khả năng cũng không lưu được, và có thể không có thông báo nào. Hãy giải phóng bớt dung lượng trước (trên Android: Cài đặt → Bộ nhớ).",
     "aboutTestBuild": "Bản thử nghiệm: nhận các phiên bản đang được thử, giống test.37player.com.",
     "carryJoinTitle": "Tham gia thư viện dùng chung của bạn tại đây?",
     "carryJoinBody": "Trong Safari, thiết bị này thuộc thư viện dùng chung “{name}”. Tham gia cả ở đây? Mọi thứ trong đó sẽ tự đến đây.",
@@ -22395,6 +22520,23 @@ const STRINGS = {
     "infoStorageDesktop": "Στον φάκελο της βιβλιοθήκης: {own}. Στη θέση τους, στους δικούς τους φακέλους: {place}.",
     "folderLibDesktopApp": "τον δικό αποθηκευτικό χώρο της εφαρμογής υπολογιστή",
     "aboutRunningDesktop": "Λειτουργεί στην εφαρμογή υπολογιστή (έκδοση {version}).",
+    "aboutRunningDesktopMobile": "Λειτουργεί στην εφαρμογή 37 Player (έκδοση {version}).",
+    "infoAppDesktopMobile": "η εφαρμογή 37 Player, έκδοση {version}",
+    "infoBackupsDesktopMobile": "Δεν χρειάζεται κανένα από το 37 Player: ο φάκελος της βιβλιοθήκης είναι κανονικά αρχεία. Για αντίγραφο εκτός αυτής της συσκευής, συμμετάσχετε σε κοινόχρηστη βιβλιοθήκη ή εξάγετε πότε πότε ένα .37p.",
+    "folderLibIndicatorTipMobile": "Φυλάσσεται ως αρχεία στο «{name}». Για αντίγραφο εκτός αυτής της συσκευής, συμμετάσχετε σε κοινόχρηστη βιβλιοθήκη ή εξάγετε ένα .37p.",
+    "filesNoticeBodyMobile": "Φυλάσσεται στο {path}, και το 37 Player δεν κάνει δεύτερο αντίγραφο. Άρα είναι τόσο ασφαλής όσο αυτή η συσκευή: για αντίγραφο εκτός της, συμμετάσχετε σε κοινόχρηστη βιβλιοθήκη ή εξάγετε πότε πότε ένα .37p.",
+    "sgDesktopHereMobile": "<strong>Είστε στην εφαρμογή 37 Player.</strong> Η βιβλιοθήκη είναι συνηθισμένα αρχεία σε αυτή τη συσκευή: για αντίγραφο εκτός της, συμμετάσχετε σε κοινόχρηστη βιβλιοθήκη.",
+    "backupsFolderLibIntroMobile": "Αυτή η βιβλιοθήκη φυλάσσεται ως αρχεία στον δικό της φάκελο, όχι σε πρόγραμμα περιήγησης, οπότε τίποτα από όσα κάνει ένα πρόγραμμα περιήγησης δεν μπορεί να τη σβήσει, και δεν χρειάζεται φάκελο αντιγράφων: ο φάκελος είναι η βιβλιοθήκη. Για αντίγραφο εκτός αυτής της συσκευής, συμμετάσχετε σε κοινόχρηστη βιβλιοθήκη ή πατάτε πότε πότε «Αντίγραφο τώρα» για ένα αρχείο αντιγράφου (.37p).",
+    "idleAlsoConvertNoteMobile": "Ο ίδιος διακόπτης ισχύει και για τη μετατροπή κομματιών που δεν παίζουν.",
+    "startStuckAppBodyMobile": "Περιμένει την εφαρμογή: {step}. Το «Δοκιμή ξανά» την ξεκινά ξανά.",
+    "folderLibDeleteNoteMobile": "Ο φάκελός της «{name}» μένει σε αυτή τη συσκευή· διαγράψτε τον εσείς αν δεν τον χρειάζεστε.",
+    "libForgetBodyMobile": "Το 37 Player ξεχνά αυτή τη βιβλιοθήκη. Ο φάκελός της και ό,τι περιέχει, μαζί με τις ηχογραφήσεις, μένουν σε αυτή τη συσκευή· η κοινόχρηστη βιβλιοθήκη, αν έχει ενταχθεί σε κάποια, δεν αγγίζεται. Η Εύρεση φακέλου βιβλιοθήκης… τη φέρνει πίσω.",
+    "libTrashWhatMobile": "Ο φάκελός της φεύγει, με ό,τι περιέχει: {playlists}, {tracks}, {size} σε αυτή τη συσκευή.",
+    "libTrashSharedMobile": "Όλα όσα περιέχει υπάρχουν και στην κοινόχρηστη βιβλιοθήκη «{shared}»: αν συμμετάσχετε ξανά, επιστρέφουν σε αυτή τη συσκευή.",
+    "libTrashFailedMobile": "Η «{name}» βγήκε από τη λίστα, αλλά ο φάκελός της δεν μπόρεσε να μεταφερθεί στον Κάδο: {error}. Είναι ακόμη σε αυτή τη συσκευή· η Εύρεση φακέλου βιβλιοθήκης… τη φέρνει πίσω.",
+    "notLoadedFreeAndroid": "Ελευθερώστε λίγο χώρο (σε Android: Ρυθμίσεις → Αποθηκευτικός χώρος) και πατήστε Δοκιμή ξανά.",
+    "storageStuckBodyAndroid": "Το 37 Player περιμένει τον αποθηκευτικό χώρο αυτής της συσκευής, όπου φυλάσσεται η βιβλιοθήκη σας. Συνήθως αυτό σημαίνει ότι η συσκευή είναι γεμάτη. Ελευθερώστε λίγο χώρο (σε Android: Ρυθμίσεις → Αποθηκευτικός χώρος) και πατήστε Δοκιμή ξανά. Μην κάνετε εισαγωγή ούτε σύνδεση σε κοινόχρηστη βιβλιοθήκη μέχρι να εμφανιστεί η βιβλιοθήκη σας.",
+    "exportWhileFullBodyAndroid": "Αυτή η συσκευή είναι γεμάτη, οπότε το αρχείο εξαγωγής πιθανότατα δεν θα μπορέσει να αποθηκευτεί κι αυτό, ίσως χωρίς καμία ειδοποίηση. Ελευθερώστε πρώτα λίγο χώρο (σε Android: Ρυθμίσεις → Αποθηκευτικός χώρος).",
     "aboutTestBuild": "Δοκιμαστική έκδοση: λαμβάνει τις εκδόσεις υπό δοκιμή, όπως το test.37player.com.",
     "carryJoinTitle": "Συμμετοχή εδώ στην κοινόχρηστη βιβλιοθήκη σας;",
     "carryJoinBody": "Στο Safari, αυτή η συσκευή ήταν στην κοινόχρηστη βιβλιοθήκη «{name}». Να συμμετέχει και εδώ; Όλα όσα περιέχει θα έρθουν εδώ από μόνα τους.",
@@ -24773,6 +24915,23 @@ const STRINGS = {
     "infoStorageDesktop": "Nella cartella della libreria: {own}. Usate sul posto, nelle loro cartelle: {place}.",
     "folderLibDesktopApp": "lo spazio di archiviazione dell'app per computer",
     "aboutRunningDesktop": "In esecuzione nell'app per computer (versione {version}).",
+    "aboutRunningDesktopMobile": "In esecuzione nell'app 37 Player (versione {version}).",
+    "infoAppDesktopMobile": "l'app 37 Player, versione {version}",
+    "infoBackupsDesktopMobile": "Nessuno necessario da 37 Player: la cartella della libreria è fatta di file normali. Per una copia fuori da questo dispositivo, unisciti a una libreria condivisa o esporta ogni tanto un .37p.",
+    "folderLibIndicatorTipMobile": "Conservata come file in “{name}”. Per una copia fuori da questo dispositivo, unisciti a una libreria condivisa o esporta un .37p.",
+    "filesNoticeBodyMobile": "È tenuta in {path}, e 37 Player non ne fa una seconda copia. Quindi è al sicuro quanto questo dispositivo: per una copia fuori da esso, unisciti a una libreria condivisa o esporta ogni tanto un .37p.",
+    "sgDesktopHereMobile": "<strong>Sei nell'app 37 Player.</strong> La libreria è fatta di file normali su questo dispositivo: per una copia fuori da esso, unisciti a una libreria condivisa.",
+    "backupsFolderLibIntroMobile": "Questa libreria è conservata come file nella sua cartella, non in un browser, quindi nulla di ciò che fa un browser può cancellarla, e non le serve una cartella di backup: la cartella è la libreria. Per una copia fuori da questo dispositivo, unisciti a una libreria condivisa, oppure premi ogni tanto «Fai il backup ora» per un file di backup (.37p).",
+    "idleAlsoConvertNoteMobile": "Lo stesso interruttore vale per la conversione delle tracce che non si possono riprodurre.",
+    "startStuckAppBodyMobile": "Sta aspettando l'app: {step}. «Riprova» la riavvia.",
+    "folderLibDeleteNoteMobile": "La sua cartella “{name}” resta su questo dispositivo; eliminala tu se non ti serve.",
+    "libForgetBodyMobile": "37 Player dimentica questa libreria. La sua cartella e tutto ciò che contiene, registrazioni comprese, restano su questo dispositivo; la libreria condivisa, se è unita a una, non viene toccata. Trova la cartella di una libreria… la riporta.",
+    "libTrashWhatMobile": "La sua cartella se ne va, con tutto ciò che contiene: {playlists}, {tracks}, {size} su questo dispositivo.",
+    "libTrashSharedMobile": "Tutto ciò che contiene è anche nella libreria condivisa “{shared}”: unirti di nuovo a quella libreria lo riporta su questo dispositivo.",
+    "libTrashFailedMobile": "“{name}” non è più nella lista, ma la sua cartella non si è potuta spostare nel Cestino: {error}. È ancora su questo dispositivo; Trova la cartella di una libreria… la riporta.",
+    "notLoadedFreeAndroid": "Libera un po' di spazio (su Android: Impostazioni → Spazio di archiviazione), poi tocca Riprova.",
+    "storageStuckBodyAndroid": "37 Player sta aspettando la memoria di questo dispositivo, dove è conservata la tua libreria. Di solito significa che il dispositivo è pieno. Libera un po' di spazio (su Android: Impostazioni → Spazio di archiviazione), poi tocca Riprova. Non importare e non unirti a una libreria condivisa finché la tua libreria non compare.",
+    "exportWhileFullBodyAndroid": "Questo dispositivo è pieno, quindi molto probabilmente nemmeno il file esportato potrà essere salvato, forse senza alcun avviso. Libera prima un po' di spazio (su Android: Impostazioni → Spazio di archiviazione).",
     "aboutTestBuild": "Una versione di prova: riceve le versioni in prova, come test.37player.com.",
     "carryJoinTitle": "Entrare qui nella tua libreria condivisa?",
     "carryJoinBody": "In Safari, questo dispositivo era nella libreria condivisa “{name}”. Entrarci anche qui? Tutto ciò che contiene arriverà qui da solo.",
@@ -27141,8 +27300,27 @@ function detectDefaultLanguage(){
 // had caught up), and finally to the key itself as a last resort so a typo
 // never crashes anything, just shows an ugly-but-harmless raw key.
 // `vars`, if given, fills in {placeholder} tokens in the string.
+// A string's own words for where 37 Player runs (2.11.008): "<key>Android"
+// on any Android (its Settings, not an iPad's), "<key>Mobile" in the phone
+// or tablet app (iOS or Android: window.__p37NativeAudio, set before the
+// page's scripts), wherever English has one: the desktop app's words ("this
+// computer", "the desktop app", back it up "with the rest of the computer")
+// were all the Android and iPad apps had (kr37, 18 Dec 2026). The first that
+// exists wins. (window.__tDevice: a test's own list.)
+const T_DEVICE = (()=>{ try{
+  if(Array.isArray(window.__tDevice)) return window.__tDevice;
+  const out = [];
+  if(/Android/i.test(navigator.userAgent)) out.push("Android");
+  if(window.__p37NativeAudio) out.push("Mobile");
+  return out;
+}catch(err){ return []; } })();
+function tDeviceKey(key){
+  for(const suffix of T_DEVICE) if(STRINGS.en[key + suffix] !== undefined) return key + suffix;
+  return key;
+}
 function t(key, vars){
   const lang = root.settings.language || detectDefaultLanguage();
+  if(T_DEVICE.length) key = tDeviceKey(key);
   let str = (STRINGS[lang] && STRINGS[lang][key]) || (STRINGS.en && STRINGS.en[key]) || key;
   if(vars) Object.keys(vars).forEach(k=> { str = str.split("{"+k+"}").join(vars[k]); });
   return str;
@@ -45964,11 +46142,16 @@ function effectiveMoreContrast(){ const v = root.settings.moreContrast; return v
 // room there really is. Whether the shell can is known once it has answered
 // (desktopShellCheck); until then, what it said last time (kept, so the
 // page doesn't start magnified and then change).
+// (2.11.008) Android's web view can't zoom (wry's zoom there does nothing,
+// and answers as if it had): Size did nothing on kr37's Pixel. Shells up to
+// 2.11.1 said `zoom` there all the same (2.11.2 doesn't), so a shell that
+// says `save_out` (only Android's does) sizes nothing: the page's own way.
 const SHELL_ZOOM_KEY = "37player.shellZoom";
+function desktopShellZoomsReally(info){ return !!info.zoom && !info.save_out; }
 function desktopShellZooms(){
   try{ // (also when called before the desktop app's own variables exist, further down the page)
     if(!IN_DESKTOP_APP || !(window.__TAURI__ && window.__TAURI__.core)) return false;
-    if(desktopShell) return !!desktopShell.zoom;
+    if(desktopShell) return desktopShellZoomsReally(desktopShell);
     return localStorage.getItem(SHELL_ZOOM_KEY) === "1";
   }catch(err){ return false; }
 }
@@ -62614,7 +62797,7 @@ async function desktopShellCheck(){
   if(!IN_DESKTOP_APP || !window.__TAURI__ || !window.__TAURI__.core) return;
   try{ desktopShell = await window.__TAURI__.core.invoke("p37_shell_info"); }catch(err){ desktopShell = {version: "?", bridge: 0}; }
   // Whether it sizes the page itself (the Size setting): kept for the next start, and applied now.
-  try{ if(desktopShell.zoom) localStorage.setItem(SHELL_ZOOM_KEY, "1"); else localStorage.removeItem(SHELL_ZOOM_KEY); }catch(err){}
+  try{ if(desktopShellZoomsReally(desktopShell)) localStorage.setItem(SHELL_ZOOM_KEY, "1"); else localStorage.removeItem(SHELL_ZOOM_KEY); }catch(err){}
   try{ applyDisplaySettings(); }catch(err){}
   try{ desktopPlayerDiagnostics(); }catch(err){}
   if(desktopShell.watch) desktopWatchPoll();
