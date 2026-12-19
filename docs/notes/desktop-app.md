@@ -1,6 +1,7 @@
 # The desktop app
 
-The desktop app for Mac, Windows and Linux: the shell around the page, how
+The desktop app for Mac, Windows and Linux, and the iPad and Android apps
+built from the same shell: the shell around the page, how
 the two talk, how recordings are served, the page's updates and the app's
 own, builds and channels, signing, the wry patch, the watch, closing, and
 what differs on each system. As of 2.8.011 (30 Nov 2026; shell 2.8.0). The
@@ -402,6 +403,16 @@ A change here can reach these; read the other file's part first.
   `tauri-spike` until 13 Nov 2026. A push there changing anything under
   `desktop/` makes a build, so plans live in `docs/`.
   [2.0-2.4 · 13 Nov, "The branch `desktop`"]
+- **The iPad and Android apps are built at a desk,** not on GitHub:
+  desktop/ios-run.sh (an iPad or iPhone by cable; Xcode and the team's ID)
+  and desktop/android-run.sh (an Android phone by USB, USB debugging on;
+  Android Studio's JDK, the SDK and an NDK), each a debug build put straight
+  on the device and started. Both carry dev's newest page and follow dev's
+  pages, as a d build does; `P37_PAGE_BRANCH=` (set, empty) builds with the
+  checkout's own page, for one not yet pushed. testing.md, "On a real phone
+  or tablet", says how to watch and drive what's on the device. Neither has
+  a release build or a store's signing yet. [shell · 2.10.3; 18 Dec 2026,
+  "desktop/android-run.sh"]
 
 ### Signing
 
@@ -637,6 +648,35 @@ A change here can reach these; read the other file's part first.
   in place: the app may read the folder only while it runs). How to build
   and sign it, and what was learned: [shell · "A bare iOS test"];
   desktop/ios-run.sh.
+- **Android (built from `desktop` since shell 2.11.1; tried on kr37's
+  Pixel 6a from 18 Dec 2026; not on Google Play yet: Agreed, not built):**
+  the same shell. Off as on iOS, because a phone isn't a computer
+  (`cfg(mobile)`): the updater, the Trash, choosing files by path, the
+  watch, offering to quit. Its pages update as a d build's do. Its own
+  player plays Playing's playlist (`window.__p37NativeAudio`, the Kotlin
+  plugin in native-audio/android; playback.md), so playing goes on locked
+  or under another app. Tauri's own route isn't used on Android, so files'
+  bytes go by the shell's file server (`bytes_http`; page 2.11.004). The
+  web view can't zoom (wry's `zoom` does nothing there), so the page does
+  Size (`zoom` false, shell 2.11.2; `desktopShellZoomsReally`). Libraries
+  live in the app's folder in Android › media, "37 Player Libraries"
+  (`android_home`), seen in the Files app; Show opens it there, one level
+  above a library (Files itself first, not another file manager).
+  Uninstalling deletes them unless "Keep app data" is ticked
+  (`hasFragileUserData`; kr37 tried it: the library, Playing and its place
+  were back after a reinstall). Import → A folder uses Android's folder
+  picker, asks once for access to files, and copies in. Export and every
+  other file the page makes go through Android's Save to… screen
+  (`save_out`: an outbox in the app's cache; page 2.11.005). Off screen
+  and not playing, Android freezes the whole app about 70 s after it
+  leaves; while the operation bar shows work, a quiet notification keeps
+  it going (`busy`, `BusyService`; Busy off screen, above), which Android
+  lets start only while 37 Player is on screen or just leaving. The page
+  has words of its own for a phone (`T_DEVICE`; screens.md, Translations).
+  37 Player's own icons (adaptive, with a monochrome layer, and the
+  notification's). How it came about and what was tried: [shell · "The
+  android branch" (three entries), Shell 2.11.1, 2.11.2]; built and put on
+  a phone by desktop/android-run.sh.
 
 ## Decisions, and why
 
@@ -794,6 +834,17 @@ A change here can reach these; read the other file's part first.
 - **Command-line options** (sketched 6 Nov 2026, nothing decided):
   `--bundled-page`, `--list-libraries`, `--library <name>`, or a small window
   with the list. [desktop/PAGE-UPDATES.md, "Command-line options"]
+- **Google Play for the Android app** (kr37, 18 Dec 2026: "It seems that
+  the Play Store would be best. How much does that cost?"). What it takes,
+  as found that day: a developer account (a one-time registration fee,
+  US$25 as last known, and a check of who you are); a release signing key
+  kept safe (android-run.sh's builds are debug builds) and an Android App
+  Bundle; and, for a personal account made after 13 Nov 2023, a closed
+  test with at least 12 testers opted in for the 14 days before asking to
+  publish (Google's Play Console Help, "App testing requirements for new
+  personal developer accounts"). An organization's account is said to
+  skip the closed test but needs a D-U-N-S number, which can take up to
+  30 days. Play also asks for a privacy policy and its data-safety form.
 - Ideas not decided (whether the app encourages a backup or a shared
   library) and things to try on a device (the .rpm on Fedora, an m build
   for the home page) are in TODO.md.
@@ -826,4 +877,4 @@ Run the ones for what you changed (tests/README.md).
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of -->
+<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->

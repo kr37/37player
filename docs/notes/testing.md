@@ -189,6 +189,39 @@ the screen is simulated by overriding `document.hidden` and sending
 does off screen has to be tried on the phone, with the playback log.
 [as-of, "Simulating the screen off"; 2.5 · 2.5.055]
 
+### On a real phone or tablet
+
+- **Android** (kr37's Pixel 6a, since 18 Dec 2026): desktop/android-run.sh
+  builds the app and puts it on the phone by USB (desktop-app.md, Builds).
+  The page is read and driven from the Mac through the web view's DevTools
+  socket: `adb forward tcp:9333 localabstract:<socket>`, the socket being
+  the newest `webview_devtools_remote_<n>` in `adb shell cat
+  /proc/net/unix`, then Puppeteer's `connect({browserURL:
+  "http://127.0.0.1:9333"})` (or chrome://inspect). The page's functions
+  aren't on `window` there (the test hooks are only in tests/www's copy):
+  press its buttons, read its logs from localStorage
+  (`37player.backgroundLog`, `37player.playLog`), and call the shell with
+  `window.__TAURI_INTERNALS__.invoke`. `adb logcat` shows the shell's
+  plugin (tag `p37`) and what Android does to the app: "Background started
+  FGS: Allowed" or "Disallowed" for the busy notification, "freezing <pid>
+  com.player37.app" when it's frozen off screen. `adb exec-out screencap
+  -p` takes a screenshot.
+- **A shared library on the phone without the droplet** (2.11.010's test):
+  a sync server on the Mac, as tests/serve.sh starts one but on its own
+  port and data folder, with `PHP_CLI_SERVER_WORKERS=6` (one PHP worker
+  failed the phone's parallel uploads, "Failed to fetch"); a library made
+  on it by `SYNC37_DATA_DIR=<folder> php sync.php create <name> "<title>"
+  "<a passphrase>"`, which prints the join code; `adb reverse tcp:<port>
+  tcp:<port>`, so the phone reaches it at 127.0.0.1; and Settings → Shared
+  library → Join with a code, its Server address
+  `http://127.0.0.1:<port>/sync.php` (a debug build may use plain http). A
+  router script given to `php -S` can slow each upload (`sleep`), to make
+  sending outlast the 70 s after which Android freezes an app off screen.
+- **The iPad:** desktop/ios-run.sh; the playback log and device.json are
+  read off it with `xcrun devicectl device copy from --domain-type
+  appDataContainer --domain-identifier com.player37.app`. [shell · "A bare
+  iOS test"]
+
 ### In WebKit and Firefox too
 
 - **The adapter** (`tests/engines/adapter.js`): a Puppeteer-shaped wrapper
