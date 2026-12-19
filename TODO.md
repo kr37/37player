@@ -28,6 +28,10 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
+- **In progress:** the four real bugs found by the engine tests (TODO.md,
+  "Found by the engine tests"), on `dev`, one version each: readagain
+  (playback), the kept Blobs in WebKit (Undo, converting, artwork),
+  pausesync (the lock screen), netlimits in Firefox (sync).
 - **Released:** #74, 2.9.078–2.11.010 (Check library's steps chosen;
   Move to the Trash, decided up front; more formats; a gone folder in a
   shared library; Copy without audio; Choose audio files with Copy or Move;
