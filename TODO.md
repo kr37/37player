@@ -38,7 +38,10 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** nothing.
+- **Open:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a failed
+  recording leaves the player paused; WebKit's kept files as bytes of their
+  own, and stored files keep their names; the lock screen paused while
+  syncing; Firefox's "given up"), 19 Dec.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
   2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
@@ -91,6 +94,11 @@ Agreed work. kr37 orders and numbers these.
 
 
 ## For kr37: to do, to try, to decide
+
+- To try on the iPad (2.11.013, test.37player.com): in a shared library
+  with something to send or receive, pause a track part-way from the lock
+  screen: the lock screen keeps the track with "Paused · …" and shows ▶
+  (it showed ⏸), which resumes it. [2.11 · 2.11.013]
 
 - To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
   only they get a date); in a shared library, a stick used in place, then
