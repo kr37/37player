@@ -30,8 +30,7 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **On `dev`, to try:** #13.5, one window at a time, 2.11.015–2.11.019
   (19 Dec): the guard, the mitigations for several windows taken out, the
-  version banner kept for windows from before it (not in a pull request
-  yet).
+  version banner kept for windows from before it. In pull request #76.
 - **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
   failed recording leaves the player paused; WebKit's kept files as bytes
   of their own, and stored files keep their names; the lock screen paused
