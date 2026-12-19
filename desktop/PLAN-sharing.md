@@ -78,6 +78,40 @@ that the giver can enforce it (on the droplet, a join code that reads but
 can't save: 31 Oct, "would be small if ever wanted"; on Drive, the
 folder's Viewer link).
 
+kr37, on the table: "OK, I love your table." How he sees a person using
+it (19 Dec):
+
+1. **Particular things, to someone:** "without dealing with a large .37p
+   file theirself", they make a share ("I think a different name from
+   share would be helpful"); 37 Player gives a link, "which they can
+   WhatsApp to their friend. Friend then gets the option to import or
+   follow as read-only." The recordings are already in the shared library,
+   so nothing is sent again; a library that isn't shared anywhere has
+   nothing to link to, and gives a .37p.
+2. **Their whole library, to someone, by trust:**
+   - **Not trusted: read-only.** 37 Player gives a link or code, the
+     friend enters it, "and it creates a new local library and begins
+     downloading." On Drive kr37 expected the giver would be "walked
+     through setting up the access"; 37 Player can probably do it itself,
+     setting "Anyone with the link: Viewer" on the library's own folder
+     and taking it off again (it may change the permissions of files it
+     made, `drive.file`: 31 Oct; to confirm on a real account). Turning it
+     off cuts off everyone with the link, and a link can be passed on.
+   - **Trusted: two-way.** kr37 wondered about a read-write link, so
+     nobody shares a sign-in ("security through obscurity!", the same
+     steps as read-only). On Drive it can't be done: the API key only
+     reads, and a friend signed in as themselves sees nothing of a library
+     another account made (google-drive.md, "One account per library",
+     the test of 29–30 Oct). So on Drive two-way stays as now, the same
+     Google account on every device. On the droplet a join code already
+     is that: read-only and two-way would differ only in the code given.
+
+**A name for the published share** (open): "shared library" is taken.
+Suggested: an **offering** (the 31 Oct plan's Offerings folder, and
+kr37's own word then, "precise offering"; it sits well with his note
+that one takes only what is offered), with the doubt that the word
+already means something in a puja; otherwise a collection or a set.
+
 ## Follow: a share republished under one link
 
 The 31 Oct gesture stays: select, Share by link, a link to text or email.
