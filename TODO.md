@@ -194,12 +194,6 @@ Agreed work. kr37 orders and numbers these.
   that had never received it from the shared library (another device
   hadn't sent it), are in Undo's history but the History page has no way
   to show them. [history-and-undo.md]
-- twolog.js fails now and then in WebKit (GitHub's run): one window's
-  lines missing from the other's view of a log ("0 + 6"), the playback
-  log one time, the background log another. On `dev` after 2.9.055 it
-  failed 2 of 6 WebKit runs; on 2.9.054 it passed 5 of 5; Chrome and
-  Firefox always pass. Lines lost only with two windows in Safari.
-  Found 13 Dec. [2.9 · 2.9.055]
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).

@@ -355,11 +355,13 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   the library's ID for a line that concerns a library (it names a track, a
   file or a folder, or carries an error that may). Saved 0.3 s after the
   last line (`playLogFlush` saves both at once, for a line written just
-  before something that may hold or end the page). **Two windows** don't
+  before something that may hold or end the page). **Two pages** don't
   wipe out each other's lines: a save reads what's stored, puts in this
-  window's new or changed lines by id, sorts by time and writes that, and
-  another window's save reaches this one by the storage event (found
-  8 Dec, 2.9.014: each window had written its whole copy). A playback log
+  window's new or changed lines by id, sorts by time and writes that (found
+  8 Dec, 2.9.014: each window had written its whole copy). With one window
+  at a time the other is a window standing aside, which still writes its
+  own; the views, the exports and the counted line take in what's stored
+  (`deviceLogFresh`; the storage event did until 2.11.018). A playback log
   kept as plain text (before 2.9.052) is still read, its lines first.
 - **The playback log** (Settings → Playback, `playLog()`, `PLAY_LOG`, key
   `37player.playLog`): the last 400 lines. What playing did: the audio
@@ -394,7 +396,7 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   last at 11:00:12 PM", `sharedLogNothingNew`, 2.9.008), and so do failed
   rounds in a row with the same words ("sync failed: token.php
   unreachable, 12 times, …", 2.9.020; both through `bgLogCounted`); a new
-  one starts after anything else (in any window), other words, or 10
+  one starts after anything else (from any page), other words, or 10
   minutes without a count, and the plain "still running" isn't written
   while it's being counted. Until 2.9.052 this was the sync log, per
   library (`libScoped`) and only once joined, and the playback log held
@@ -750,8 +752,8 @@ names:
   About), bglog (a device with no shared library: the background log, "still
   running", About, Send feedback's two boxes; the tags, another library's
   lines named or left out; the old sync log removed, a plain-text playback
-  log read; 1,000 lines), twolog (two windows keep each other's lines, in
-  both logs, in order; a counted line), sharedlogs (each device's logs in
+  log read; 1,000 lines), twolog (two pages keep each other's lines, in
+  both logs, in order; each export has the other's; a counted line), sharedlogs (each device's logs in
   the shared library, only that library's lines and the untagged ones; Send
   feedback lists the others, none chosen), pageerrorlog, importlog.
 - Feedback: feedback (the real feedback.php under `php -S`, its mail

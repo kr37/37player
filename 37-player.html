@@ -48104,7 +48104,7 @@ async function renderSettingsSection(fromTimer){
       playLog("a quiet track that can't be turned up by itself: " + (r.value === "own" ? "plays at its own level" : "turned up through Web Audio") + " (Settings → Playback)");
     }));
     wireIdleSwitch();
-    deviceLogShow(PLAY_LOG);
+    deviceLogShow(deviceLogFresh(PLAY_LOG));
     const c = loudnessMeasuredCounts();
     document.getElementById("levelMeasured").textContent = c.measured >= c.total ? t("levelMeasuredAll") : t("levelMeasuredSome", {n: c.measured, total: c.total});
   }
@@ -48503,7 +48503,7 @@ function aboutSectionInto(body, withFeedback){
       <div class="settings-log-body"><p class="settings-note" style="margin:0;">${escapeHtmlText(t("bgLogNote"))}</p>${logActionsHtml("background")}
       <pre id="bgLog" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre></div></details>` : "" /* the background log: here only (kr37, 11 Dec 2026: under Shared library it was two folds and a scroll away) */}`;
   aboutShowSite(body);
-  deviceLogShow(BG_LOG);
+  deviceLogShow(deviceLogFresh(BG_LOG));
   const afb = body.querySelector("#aboutFeedback"); if(afb) afb.addEventListener("click", openFeedbackDialog);
   body.querySelector("#aboutVersion").textContent = t("aboutVersion",{version: APP_VERSION});
   body.querySelector("#aboutRunning").textContent = IN_DESKTOP_APP ? t("aboutRunningDesktop", {version: desktopShell ? desktopShell.version : "?"}) : local ? t("aboutRunningLocal") : t("aboutRunningWebsite", {host: location.host});
@@ -49194,7 +49194,7 @@ let feedbackDraft = {message: "", reply: ""};
 function openFeedbackDialog(){
   if(!feedbackAvailable()) return;
   // This device's two logs, whole (2.9.052): the background log on every device, joined or not.
-  const nPlay = PLAY_LOG.entries.length, nBg = BG_LOG.entries.length;
+  const nPlay = deviceLogFresh(PLAY_LOG).entries.length, nBg = deviceLogFresh(BG_LOG).entries.length;
   const logs = [{kind: "play", n: nPlay, label: t("fbLogPlay", {n: nPlay})}, {kind: "background", n: nBg, label: t("fbLogBg", {n: nBg})}];
   const sent = feedbackSentList();
   openModal(`<h3>${escapeHtmlText(t("fbTitle"))}</h3>
@@ -55403,11 +55403,13 @@ function sharedConfig(){ return !SHARED_OFF && root.settings && root.settings.sh
    its own lines and the untagged ones (sharedSendLogs): never another
    library's names. Send feedback carries everything.
    Two windows (found 8 Dec, 2.9.014): each window kept its own copy and
-   wrote the whole of it, so one window's lines wiped out the other's. Now a
+   wrote the whole of it, so one window's lines wiped out the other's. A
    save reads what's stored, puts this window's new or changed lines into it
-   by id, sorts by time and writes that; another window's save reaches this
-   one by the storage event. Nothing to ask of the person, and windows still
-   work as before (kr37 had wondered whether to allow only one). */
+   by id, sorts by time and writes that. Kept with one window at a time
+   (2.11.015): a window standing aside still writes its own lines. Where the
+   log is shown or exported, what's stored is taken in (deviceLogFresh);
+   until 2.11.018 another window's save reached this one by the storage
+   event. */
 const LOG_WINDOW = Math.random().toString(36).slice(2, 7);
 let logSeq = 0;
 function logStamp(ms){ const d = new Date(ms); return d.toLocaleDateString(undefined, {month: "short", day: "numeric"}) + " " + d.toLocaleTimeString(); }
@@ -55428,9 +55430,11 @@ function deviceLogMerge(log, stored){
 function deviceLog(key, max, elId){
   const log = {key, max, elId, entries: [], pending: new Map(), timer: null};
   log.entries = deviceLogRead(log);
-  window.addEventListener("storage", e=>{ if(e.key === key){ log.entries = deviceLogMerge(log, deviceLogRead(log)); deviceLogShow(log); } });
   return log;
 }
+// What's stored, with this window's lines not yet saved: lines another page
+// wrote since this one last saved (a window standing aside) are in it.
+function deviceLogFresh(log){ log.entries = deviceLogMerge(log, deviceLogRead(log)); return log; }
 function deviceLogAdd(log, text, lib){
   const now = Date.now(), e = {i: LOG_WINDOW + "." + (++logSeq), t: now, l: logStamp(now) + "  " + text};
   if(lib) e.b = lib;
@@ -55563,8 +55567,12 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
    back online or on screen. */
 const SHARED_QUIET_GAP_MS = 10 * 60 * 1000;
 let sharedQuiet = null; // {text, n, first, at, id, head}: the line being counted
+// (What's stored is taken in first: a line written by a window standing
+// aside starts a new count, as another window's did by the storage event
+// until 2.11.018.)
 function sharedQuietCounting(){
-  const q = sharedQuiet, last = BG_LOG.entries[BG_LOG.entries.length - 1];
+  const q = sharedQuiet; if(!q) return false;
+  const entries = deviceLogFresh(BG_LOG).entries, last = entries[entries.length - 1];
   return !!q && !!last && last.i === q.id && Date.now() - q.at < SHARED_QUIET_GAP_MS;
 }
 // A background line that the same line next to it counts: "text, N times, the last at …".
@@ -55643,7 +55651,7 @@ function logLibraryLabel(id){ const e = libraryEntry(id); return e ? libraryDisp
 // only this library's and the untagged ones (onlyHere: what a shared
 // library is sent). A line of another library says which.
 function logExportLines(log, onlyHere){
-  return log.entries.filter(e=> !onlyHere || !e.b || e.b === LIBRARY_ID).map(e=>{
+  return deviceLogFresh(log).entries.filter(e=> !onlyHere || !e.b || e.b === LIBRARY_ID).map(e=>{
     if(!e.b || e.b === LIBRARY_ID) return e.l;
     const at = e.l.indexOf("  ");
     return at < 0 ? e.l : e.l.slice(0, at + 2) + "[" + logLibraryLabel(e.b) + "] " + e.l.slice(at + 2);
