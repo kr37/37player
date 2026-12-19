@@ -26,10 +26,9 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** Android (Tauri 2), merged into `desktop` as shell
-  2.11.1 (18 Dec), tried on kr37's Pixel 6a; the `android` branch goes on.
-  Next: words for a phone ("this computer", "iPad"); the Playlists tab
-  over a row's play button (later); release signing, Play.
+- **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1
+  (2.11.2: Size), on kr37's Pixel 6a; its shell work goes on in
+  `desktop`. Next: release signing; Play (a closed test of 12 first).
 - **In progress:** the test suite cleaned up (kr37, 18 Dec): each test
   labelled with its topic, run-all.sh by topic and a quick set for pull
   requests, the engines workflow in batches, the tests' TODO lines below,
