@@ -28,16 +28,6 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **In progress:** the test suite cleaned up (kr37, 18 Dec): each test
-  labelled with its topic, run-all.sh by topic and a quick set for pull
-  requests, the engines workflow in batches, the tests' TODO lines below,
-  then retirements one at a time with kr37's OK. On `dev` since 18 Dec
-  (part of #74): topics.txt, the quick set (36 tests, Chrome and WebKit,
-  tests-quick.yml on every pull request), the engines in batches, fixes to
-  eight tests and the engines adapter, miss2 and notmod retired, the
-  engine-only failures sorted (2.11.009, the rest in "Found by the engine
-  tests" below), the whole engines run in batches done (34 minutes).
-  Touches tests/, .github/workflows/ and docs/notes/testing.md.
 - **Released:** #73, 2.9.075–2.9.077 (an import that copies or moves
   converts afterwards; File conversion in boxes; Playback's switch first),
   16 Dec. Earlier ones: docs/history/2.9.md.
