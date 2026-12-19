@@ -41,9 +41,12 @@ const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate
   const plName = await A.evaluate(async()=>{
     const r = window.__dbg.getRoot(); const t0 = r.library[0];
     const blob = await (await fetch('/ovt/' + (t0.filename || ''))).blob().catch(()=>null);
-    const nt = Object.assign({}, t0, {id:'newtrk', name:'New Talk'});
-    r.library.push(nt);
+    // As an import makes it: audio stored first, then the record, with no
+    // audioFrom or audioRev of its own yet (miss2.js did it this way; it
+    // was retired on 18 Dec 2026 when this test took it up).
+    const nt = Object.assign({}, t0, {id:'newtrk', name:'New Talk'}); delete nt.audioFrom; delete nt.audioRev;
     await window.__dbg3.put('audio', {id:'newtrk', blob: blob && blob.size > 1000 ? blob : new Blob([new Uint8Array(5000)])});
+    r.library.push(nt);
     const findPl = nodes=>{ for(const n of nodes){ if(n.kind==='playlist') return n; if(n.children){ const x=findPl(n.children); if(x) return x; } } };
     const pl = findPl(r.tree); pl.items.push({id:'ni1', kind:'track', refId:'newtrk', order: 99});
     await window.__dbg.saveState(); return pl.name; });

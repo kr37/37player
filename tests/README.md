@@ -99,7 +99,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | rev | Review changes: arrows, dependencies, applying |
 | part ⚡ | Partial sync: what comes, what stays, deleting |
 | dup | The same recordings imported on two devices are matched; since 2.2.025 the joining device's copies, being the same files, are kept under the shared IDs and none is downloaded |
-| miss, miss2 | Tracks not arrived yet: banner, "waiting for (device)", Library cleanup's "Waiting for (device)" then "Waiting to download" groups, clearing when they land; miss2 in the order an import writes |
+| miss | Tracks not arrived yet, made in the order an import writes: banner, "waiting for (device)", Library cleanup's "Waiting for (device)" then "Waiting to download" groups, clearing when they land |
 | pk2 | Waveforms on the server: flat ones never sent, real ones replace flat ones |
 | big413 | A file the server refuses as too big isn't sent again at every sync, and the status says so |
 | twowin | An older copy in another window is told a newer one is open, stops syncing and asks to be reloaded |

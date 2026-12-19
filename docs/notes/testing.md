@@ -146,6 +146,9 @@ A change here can reach these; read the other file's part first.
   dlgfast, emptyplay, fullowned, libtrash, artshrink, iosnative and
   placeconv had (all passed alone on 18 Dec and went in). tests/README.md's
   table has every test, by topic.
+- **Retired** (kr37's OK for each, from 18 Dec 2026), and why:
+  - miss2: miss as it was in November, the new track made in an import's
+    order; miss makes it that way now, and has every other check of it.
 - **The quick set** (the tests marked `quick`): the main paths, one or a
   few per topic, about 15 minutes: run on every pull request to main
   (`.github/workflows/tests-quick.yml`, in Chrome and WebKit: Macs and

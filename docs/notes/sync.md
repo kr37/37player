@@ -952,7 +952,7 @@ served and a new library, `new-library.sh`).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
   rejoin, copied, carry.
 - Partial and review: part, choose, rev, rvopen.
-- Tracks not arrived: miss, miss2, missdel, missreplace, plmiss.
+- Tracks not arrived: miss, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent; engine/filled-test (a track deleted
   elsewhere isn't kept for its filled-in details).
 - Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,

@@ -21,7 +21,6 @@ part            sync               quick
 dup             sync
 ipad            platforms          chrome        # touch gestures
 miss            sync
-miss2           sync
 play            playback
 bridge3         playback           quick
 silclock        playback           quick

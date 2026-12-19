@@ -831,7 +831,7 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Waveforms and loudness: waveforms, checkwave, wav, long, m4apieces,
   desktopmem, sizecheck, savefast.
 - Damaged files: damaged, dbl, zipwebkit.
-- Library cleanup: miss, miss2, missreplace, dup, table.
+- Library cleanup: miss, missreplace, dup, table.
 - Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
   chkincomplete (a track read again that still lacks a detail goes on its
   own line, not among the fixed).
