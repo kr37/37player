@@ -365,3 +365,5 @@ window.__renderVersion = ()=> renderVersionButton();
 window.__libSel = ()=> [...libSelectedTracks].sort((a, b)=> a.localeCompare(b, undefined, {numeric: true})); // tabletouch.js (2.9.074)
 // a string's own words for where 37 Player runs (devicewords.js)
 window.__dbgT = {t, key: tDeviceKey, strings: ()=> STRINGS, device: ()=> T_DEVICE};
+// a change no sync round has taken yet (leavesend.js)
+window.__dbgLeave = {waiting: ()=> sharedChangeWaiting};

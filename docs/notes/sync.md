@@ -138,6 +138,10 @@ A change here can reach these; read the other file's part first.
   (`SHARED_AFTER_CHANGE_MS`), every 3 minutes (`SHARED_SYNC_EVERY_MS`),
   1.5 s after the window comes back on screen or back online, and at Sync
   now (`runSharedSync` with `force`, which also clears the waits below).
+  In the Android app, leaving the screen with a change no round has
+  taken yet (`sharedChangeWaiting`; a round's own saves don't count)
+  starts the round at once, under the busy notification
+  (`sharedSendOnLeaving`; desktop-app.md, Busy off screen). [2.11.010]
   One window at a time: the lock `37player-sharedsync`, and a window that
   can't have it skips the round.
 - **Not run:** in a window that has heard of a newer 37 Player in another

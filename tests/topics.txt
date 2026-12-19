@@ -249,6 +249,7 @@ byteshttp       desktop-app
 saveout         desktop-app
 busy            desktop-app
 devicewords     screens
+leavesend       sync
 dlgfast         screens
 emptyplay       screens
 fullowned       libraries

@@ -258,8 +258,14 @@ A change here can reach these; read the other file's part first.
   notification ("37 Player · Imported 3 of 40…", which opens the app) and
   keeps the page shown to its web view when it leaves the screen, so it
   isn't frozen; when the work ends off screen, the page is hidden again.
-  Android won't start this for an app already off screen, so work that
-  starts there (a shared library's sending) can still wait. [2.11.006]
+  [2.11.006] Android won't start the notification for an app already off
+  screen ("Background started FGS: Disallowed" five seconds after leaving,
+  kr37's Pixel 6a), and then freezes the whole app about 70 s after it
+  left, keeping the page shown or not; at the moment of leaving it still
+  allows it. So a shared library's change not yet sent goes at once on
+  leaving (`sharedSendOnLeaving`, sync.md), and off screen "nothing under
+  way" waits 3 s (`BUSY_END_HIDDEN_MS`), lest one job ending as the next
+  begins stop the notification for good. [2.11.010]
 - **Big files** are `DiskBlob`s over 32 MB (`DISK_BLOB_MIN`), read from the
   shell in pieces of at most 8 MB only when read; writes over 8 MB go in
   8 MB pieces into `.p37part`, renamed on at the end once its size is
