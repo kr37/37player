@@ -958,7 +958,8 @@ served and a new library, `new-library.sh`).
 - Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
-- The guards: latestgone, wentback, brake, undosync, notmod, twowin.
+- The guards: latestgone, wentback, brake, undosync, twowin; earlyend
+  (a round with nothing new: one request, "not modified").
 - A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.

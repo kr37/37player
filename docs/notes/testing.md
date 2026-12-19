@@ -149,6 +149,9 @@ A change here can reach these; read the other file's part first.
 - **Retired** (kr37's OK for each, from 18 Dec 2026), and why:
   - miss2: miss as it was in November, the new track made in an import's
     order; miss makes it that way now, and has every other check of it.
+  - notmod: "not modified" twice, a change from elsewhere still arriving,
+    then "not modified" again; earlyend checks all three (counting the
+    requests) and more, and took its place in the quick set.
 - **The quick set** (the tests marked `quick`): the main paths, one or a
   few per topic, about 15 minutes: run on every pull request to main
   (`.github/workflows/tests-quick.yml`, in Chrome and WebKit: Macs and

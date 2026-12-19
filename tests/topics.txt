@@ -155,7 +155,6 @@ names           testing            quick
 sizecheck       libraries
 editdel         screens
 missdel         sync
-notmod          sync               quick
 slowroute       desktop-app
 closeseen       desktop-app
 saveslow        testing
@@ -205,7 +204,7 @@ chkart          import-and-files
 stuckstart      libraries
 printapp        screens
 retagplaying    import-and-files
-earlyend        sync
+earlyend        sync               quick
 watchdog        backups
 absentrace      sync
 stopbk          backups            chrome        # the backup folder (showDirectoryPicker: Chrome and Edge)
