@@ -50,7 +50,9 @@ async function importSome(p){
   ok(said.length === 1 && said[0] === null, 'at the start, nothing under way is said once (' + JSON.stringify(said) + ')');
   await p.evaluate(()=>{ window.__fakeBusySaid = []; const real = window.__TAURI_INTERNALS__.invoke; window.__TAURI_INTERNALS__.invoke = (cmd, args, o)=>{ if(cmd === 'p37_busy') (window.__fakeBusyAt = window.__fakeBusyAt || []).push(Date.now()); return real(cmd, args, o); }; });
   ok(await importSome(p), 'an import of three recordings finished');
-  await sleep(2500);
+  // (off screen, as a headless WebKit page may be, "nothing" waits 3 s: 2.11.010)
+  for(let k = 0; k < 30 && (await p.evaluate(()=> window.__fakeBusySaid.slice(-1)[0])) !== null; k++) await sleep(200);
+  await sleep(500);
   said = await p.evaluate(()=> window.__fakeBusySaid.slice());
   const at = await p.evaluate(()=> window.__fakeBusyAt.slice());
   const words = said.filter(x=> x !== null);
