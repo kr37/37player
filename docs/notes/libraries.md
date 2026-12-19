@@ -53,7 +53,9 @@ A change here can reach these; read the other file's part first.
   player holds is copied, not moved, when its name changes
   (`trackHeldByAPlayer`, which counts the track loaded ahead); switching
   library while something plays asks (`playingHere`). In the desktop app
-  every recording plays from the shell's address.
+  every recording plays from the shell's address. Playing can play from a
+  library that isn't the active one (below, "Playing's own library"): what
+  is queued, shown or in the player may carry another library's ID.
 - **History and Undo** (history-and-undo.md): Undo moves a recording back
   to its old name; a deleted track's recording is kept aside 36 hours for
   Undo (`undoTrashPut`), longer than the files store's day
@@ -160,6 +162,66 @@ A change here can reach these; read the other file's part first.
   `runPendingLibraryJoin`) and takes the shared library's name. Joining
   from a library that already has tracks offers a new library first.
   [1.x · 1.4.027]
+
+### Playing's own library
+
+Playing can play from a library that isn't the active one (2.11.020; TODO
+#14, desktop/PLAN-playing-libraries.md). Edit Playlists, Library and sync
+know only the active library (`root`), as before. [2.11 · 2.11.020]
+
+- **A read-only copy.** What Playing has of another library is a copy of
+  its library record (the tracks' details and waveforms, the folders and
+  playlists), read once from that library's own store (`otherLibLoad`,
+  `otherLibRead`: `storageOpen(id)`; which recordings are on this device
+  comes from the store's keys), kept in `otherLibs` and never saved.
+  Nothing writes another library: `idbPut` and `idbDelete` refuse its IDs.
+- **An ID from another library carries its library:** `~<library>~<id>`
+  (`otherId`, `otherIdParts`, `isOtherId`, `libOfId`), given to its tracks,
+  folders, playlists and items as the copy is read. Copied tracks and
+  playlists keep their IDs, so one ID can be in two libraries; with its
+  library in front it names one thing. `findNode`, `findItemContext`,
+  `findLibraryTrack`, `findAncestorFolderIds` and `breadcrumbFor` find
+  such an ID in its library's copy (`treeOfId`, `otherLibOf`);
+  `trackCantPlay` and By album's loudness (`albumLoudness`'s list) go by
+  its own library. So `currentItemId`, `viewedPlaylistId`, the session,
+  the address cache (`objectUrlCache`) and an MP3's turned-up copy each
+  name a library and an item with no second variable beside them, and an
+  ID of the active library takes the same steps through the same code as
+  before this existed.
+- **Its recordings and artwork** are read from its own store, one at a
+  time (`idbGet` for audio and artwork, `audioRecordForPlay`,
+  `otherStoreGet`); in the desktop app the shell serves them from that
+  library's folder, and a track used in place from where it lies.
+- **Never fetched.** Only the active library talks to its shared library:
+  `sharedTrackComing`, `sharedEnsureAudio`, `sharedEnsureAudioWithin`,
+  `sharedEnsureArtwork`, `sharedTrackMissing`, `sharedNewerComing` and
+  `sharedFetchTracksNow` answer nothing for another library's ID. Its
+  track with no recording here is passed by when come to by a track's
+  end, Next or Previous (`passByNotHere`; the log says so); pressed
+  itself, nothing changes and a dialog names its library
+  (`showAudioMissing`, `otherLibNotHereBody`). One that can't be played
+  stops the playlist there, as in the active library, with no Convert or
+  Library cleanup offered (they are its own library's).
+- **At most three library records:** the active one, the one playing, the
+  one looked at. A copy nothing points to (`otherLibsInUse`) is let go
+  when Playing is next drawn, after one drawing's grace (`otherLibsTidy`:
+  no clock of its own); the background log says when one is read, how
+  long it took, and when it's let go.
+- **A library that can't be read** (off the list, its folder not known to
+  the desktop app, no answer within `OTHER_LIB_READ_MS`, 10 s, or
+  `OTHER_LIB_START_MS`, 4 s, at a start) rejects, and nothing changes. With
+  one window at a time a library that isn't active can't change while
+  it's played from, so its copy isn't read again.
+- **The session** is kept with its library (the ID says it): a start reads
+  that library's copy first (`restoreSession`); gone or unreadable,
+  nothing is put back, the log says so, and the start goes on.
+- **May a library be edited from here?** `libraryCanBeEdited`, asked of
+  the library (today only the active one may), decides Playing's Edit
+  button; a followed library will say no even when it's the active one
+  (the plan, "What sharing will ask of this").
+- **Not covered:** a file used in place by two libraries, taken by Move
+  in the active one while the other library's track plays from it (the
+  players are asked by the active library's IDs).
 
 ### One window at a time
 
@@ -808,9 +870,11 @@ library…" every time.
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Several libraries on Playing, and copying by dragging from another
-  library on Edit Playlists: agreed, TODO.md #14
-  (desktop/PLAN-playing-libraries.md).
+- Several libraries on Playing: the rail's headers and one PIN per
+  library (step 1's other parts), then copying by dragging from another
+  library on Edit Playlists (step 2): agreed, TODO.md #14
+  (desktop/PLAN-playing-libraries.md). Playing's own library is built
+  (above).
 - Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 
@@ -826,7 +890,9 @@ IndexedDB themselves.
   appendtwice, diskblob, bigfile, tagdisk, slowroute, sizecheck.
 - Several libraries: libs (the library last used, across a reload and in
   a new window), switchplaying, switchsend, libdel, copylib,
-  copymissing.
+  copymissing; playlib (Playing's own library: another library's copy,
+  its IDs, playing from it, passed by, the session, let go; also with
+  `STORE=opfs` and `STORE=desktop`).
 - One window at a time: onewindow (standing aside, Use it here instead
   while playing, during a copy and not, opening by itself, a reload, a
   window that doesn't answer, Safari before 15.4, the warn mode).

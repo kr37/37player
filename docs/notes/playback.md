@@ -49,7 +49,10 @@ A change here can reach these; read the other file's part first.
   overlay for another playlist, All settings; a redraw must never lose a
   press on Play (desktop/PLAN-redraws.md).
 - **Libraries** (libraries.md): a track used in place whose drive is gone
-  (`placeAwarePlay`); deleting a track that's playing. One window at a
+  (`placeAwarePlay`); deleting a track that's playing. Playing can play
+  from a library that isn't the active one (libraries.md, "Playing's own
+  library"): every lookup here may be given an ID that carries another
+  library. One window at a
   time (2.11.015): a window asked to let go of 37 Player for another stays
   while anything plays in it (`oneWindowPlayingHere`: any player, a
   silence, the wait between two items), so "Use it here instead" never
@@ -64,6 +67,14 @@ A change here can reach these; read the other file's part first.
   screen only. "Queued or playing" (`currentItemId`) changes only through
   `activateItem()`. A click highlights; a double-click or Enter plays from
   the start.
+- **A library and an item** (2.11.020): what's queued or playing may be
+  another library's, its ID carrying the library (`~<library>~<id>`,
+  `isOtherId`), found in that library's read-only copy by the same
+  lookups (`findItemContext`, `findLibraryTrack`); nothing else here
+  changes for it. Its track with no recording on this device is never
+  fetched: come to by a track's end, Next or Previous it's passed by
+  (`passByNotHere`, `activateItem`'s `opts.passBy`); pressed itself, a
+  dialog says where it is. [2.11 · 2.11.020; libraries.md]
 - **Each step is looked up fresh.** When an item ends (`audioEl` "ended" →
   `skip(1)` → `activateItem`), the next is found then, so edits made
   mid-session take effect.
@@ -336,8 +347,9 @@ page's own script errors. Keep it. Ask for it first whenever playback
 misbehaves on a device. Since 2.9.052 (kr37, 11 Dec 2026) it holds only
 that: what goes on behind playing (sync, imports, conversions, backups,
 the start's jobs) is in the device's background log (testing.md, "The
-logs"). A line that names a track carries the library
-(`playLog(msg, LIBRARY_ID)`), so a shared library is sent only its own.
+logs"). A line that names a track carries the track's library
+(`playLog(msg, libOfId(id))`: on Playing it may be another than the open
+one), so a shared library is sent only its own.
 
 ## Decisions, and why
 
@@ -442,7 +454,8 @@ logs"). A line that names a track carries the library
 Run the ones for what you changed (tests/README.md).
 
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
-  stuckpause, delplaying, deltidy, readagain, presscoming, playread.
+  stuckpause, delplaying, deltidy, readagain, presscoming, playread;
+  another library's playlist: playlib.
 - Silences: silclock (no animation frames or timeupdates from page load),
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,

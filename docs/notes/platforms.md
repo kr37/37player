@@ -389,6 +389,12 @@ the engine's.
 
 ### Memory and long recordings
 
+- **Library records in memory:** the active library's, and up to two
+  more while Playing plays from or shows another library (libraries.md,
+  "Playing's own library"): each is its tracks' details and waveforms
+  (720 numbers a track, most of a record), read only when asked for and
+  let go when nothing points to it. If an old iPad struggles, the
+  waveforms of a copy are what to leave out first.
 - **Decoding a whole file holds all of it as raw samples:** a 2-hour
   stereo teaching is about 2.5 GB. That crashed a phone's tab and made a
   laptop give up with a flat stand-in waveform.

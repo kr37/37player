@@ -374,3 +374,12 @@ window.__dbgLeave = {waiting: ()=> sharedChangeWaiting};
 window.__ow = {role: ()=> oneWindowRole, read: ()=> libraryWasRead, locks: ()=> oneWindowLocks(),
   copying: (on)=>{ copyRunning = on ? {name: "Other", stop(){}, done: Promise.resolve()} : null; },
   ask: (ms)=> oneWindowAsk(ms || 1000).then(m=> m && m.kind)}; // "who has it?": "here", or null with no answer
+// Playing's own library (playlib.js, 2.11.020): another library's copy, its IDs, what's queued and what the log's lines carry
+window.__playLib = {load: otherLibLoad, id: otherId, parts: otherIdParts, loaded: ()=> [...otherLibs.keys()], loading: ()=> otherLibsLoading.size, tidy: otherLibsTidy,
+  play: (id, opts)=> playItem(id, opts), queue: (id)=> queueItem(id), skip: (d)=> skip(d), userSkip: (d)=> userSkip(d), cur: ()=> currentItemId, viewed: ()=> viewedPlaylistId,
+  view: (plId)=>{ viewedPlaylistId = plId; root.session = root.session || {}; root.session.viewedPlaylistId = plId; renderRail(); renderPlayer(); },
+  track: (id)=>{ const tr = findLibraryTrack(id); return tr ? {id: tr.id, name: tr.name} : null; },
+  ctx: (id)=>{ const c = findItemContext(id); return c ? {pl: c.playlist.id, plName: c.playlist.name, item: c.item.id, ref: c.item.refId || null} : null; },
+  node: (id)=>{ const f = findNode(id); return f ? f.node.name : null; }, urls: ()=> Object.keys(objectUrlCache), level: (id)=> trackLevel(findLibraryTrack(id)).db,
+  cantPlay: (id)=> trackCantPlay(id), missing: (id)=> showAudioMissing(id), here: (lib)=>{ const o = otherLibs.get(lib); return o && o.here ? [...o.here].sort() : null; },
+  entries: ()=> PLAY_LOG.entries.map(e=> ({l: e.l, b: e.b || null})), canEdit: libraryCanBeEdited, session: ()=> Object.assign({}, root.session)};

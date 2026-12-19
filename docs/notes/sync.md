@@ -21,8 +21,7 @@ A change here can reach these; read the other file's part first.
   plays, by the switch that also holds converting and waveforms
   (`standardizeOnlyWhenIdle`, `sharedTransferHold`,
   `sharedWaitWhilePlaying`): any player, a silence and the
-  2 s after (`playingLately`, 2.9.055; before, this window's Playing and
-  Library players only). What waits here waits on the notice board
+  2 s after (`playingLately`, 2.9.055). What waits here waits on the notice board
   (screens.md, "Redraws"). A track pressed while its recording is still
   in the shared library is fetched first, past every hold
   (`sharedEnsureAudioWithin`, `sharedFetchFile`'s now; ⏭ to one stops
@@ -43,8 +42,9 @@ A change here can reach these; read the other file's part first.
   lists again; two saves of one version; an empty list; Free up space) is
   there.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
-  keys of its own (`libScoped`); joining from a library that has tracks
-  offers a new library first; a folder library receives straight onto disk
+  keys of its own (`libScoped`); another library's track
+  on Playing is never fetched (libraries.md, "Playing's own library");
+  joining from a library that has tracks offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
   (`askSharedDeviceCopy`); a full device. Copy to another library can give

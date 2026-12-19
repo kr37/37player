@@ -56,7 +56,8 @@ A change here can reach these; read the other file's part first.
   2.9.052).
 - **Every area that writes a line:** choose the log by what the line is
   about (playing and the page's own life, or work behind it) and tag it
-  when it names anything in a library (`playLog(msg, LIBRARY_ID)`,
+  when it names anything in a library (`playLog(msg, LIBRARY_ID)`, or
+  `libOfId(id)` for a track Playing may have from another library;
   `bgLog`); an untagged line goes to every shared library the device is
   in (`bgLogDevice`).
 - **Platforms** (platforms.md): the engines workflow's WebKit is Linux's,
@@ -379,7 +380,9 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   a return from the back/forward cache (2.9.016); the page's own errors; a
   slow press or redraw; the print dialog; the desktop app's watch; quitting
   during a save, Update now, the window restarting. A line naming a track
-  carries the library (`playLog(msg, LIBRARY_ID)`).
+  carries the track's library (`playLog(msg, libOfId(id))`; another
+  library's track on Playing is tagged with its own, 2.11.020, and an
+  unexpected end names such a track on a line of its own).
 - **The background log** (Settings → About, `bgLog()`, `BG_LOG`, key
   `37player.backgroundLog`): the last 1,000 lines, with the page's memory
   at the end of each where the browser tells it (Chrome). Everything behind

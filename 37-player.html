@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.019">
+<meta name="app-version" content="2.11.020">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5618,7 +5618,10 @@ async function storageRemove(id){
 }
 // This window's library.
 const libStore = storageOpen(LIBRARY_ID, {onCreated: ()=>{ dbJustCreated = true; }, tidies: true}); // dbJustCreated: see storageLooksUsedBefore
-function idbGet(store, key){ return libStore.get(store, key); }
+// (A recording or artwork of another library, for Playing: its ID carries its
+// library, and the read goes to that library's own store. "Playing's own
+// library", below.)
+function idbGet(store, key){ return (store === "audio" || store === "artwork") && isOtherId(key) ? otherStoreGet(store, key) : libStore.get(store, key); }
 // Each track's audio and artwork carry a revision tag that changes whenever
 // either is replaced (Standardize, Replace audio, new artwork, …). Shared-
 // library sync uses it to tell which file is which version, so a replaced
@@ -5629,6 +5632,7 @@ let syncWritingFiles = false;
 function newFileRev(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function idbPut(store, value){
   if(libraryNotLoaded) return Promise.reject(notLoadedError());
+  if(value && isOtherId(value.id)) return Promise.reject(new Error("Another library's files aren't changed from here")); // read-only (Playing's own library)
   if((store==="audio" || store==="artwork") && root) root.storageRev = (root.storageRev||0) + 1;
   // A write that fails (a full device) takes back the new revision it gave
   // the track: otherwise the old file would sync under the new revision's
@@ -5673,6 +5677,7 @@ function markBackupDirty(id){ if(id != null) backupDirtyIds.add(id); }
 // ORIGINAL_KEY_PREFIX).
 function idbDelete(store, key){
   if(libraryNotLoaded) return Promise.reject(notLoadedError());
+  if(isOtherId(key)) return Promise.reject(new Error("Another library's files aren't changed from here"));
   if(store==="audio" || store==="artwork") markBackupDirty(key);
   return libStore.del(store, store==="audio" && typeof key==="string" && !key.startsWith(ORIGINAL_KEY_PREFIX) ? [key, ORIGINAL_KEY_PREFIX + key] : key);
 }
@@ -8143,6 +8148,7 @@ const STRINGS = {
     "restoringKeepOpen": "Please keep this window open until it's finished — a large library can take several minutes.",
     "audioMissingTitle": "This track can't be played",
     "audioMissingBody": "“{name}” can't be played: its audio is missing from this library, or this browser can't read it. Nothing else was changed — anything that was playing carries on. Settings → Library cleanup lists every track like this, with a way to replace its file.",
+    "otherLibNotHereBody": "“{name}” has no recording on this device. It belongs to “{library}”, which isn't the open library, so nothing is fetched for it. Nothing else was changed — anything that was playing carries on. Switch to “{library}” to fetch it or replace its file.",
     "playbackHelpLink": "Plays on some devices but not on this one? Help: Audio playback problems",
     "missingAudioTitle": "Tracks with missing audio",
     "missingAudioBody": "These tracks are in the library, but their audio isn't — or this browser can't read it, for example after an import that was blocked partway. Replace the file to keep the track and its place in playlists, or restore from a backup that has it.",
@@ -10552,6 +10558,7 @@ const STRINGS = {
     "restoringKeepOpen": "Mantenga esta ventana abierta hasta que termine; una biblioteca grande puede tardar varios minutos.",
     "audioMissingTitle": "No se puede reproducir esta pista",
     "audioMissingBody": "«{name}» no se puede reproducir: su audio falta en esta biblioteca o este navegador no puede leerlo. No se ha cambiado nada más; lo que se estaba reproduciendo continúa. Ajustes → Limpieza de la biblioteca muestra todas las pistas así, con la opción de reemplazar el archivo.",
+    "otherLibNotHereBody": "«{name}» no tiene grabación en este dispositivo. Pertenece a «{library}», que no es la biblioteca abierta, así que no se descarga nada para ella. No se ha cambiado nada más; lo que se estaba reproduciendo continúa. Cambia a «{library}» para descargarla o reemplazar su archivo.",
     "playbackHelpLink": "¿Se reproduce en otros dispositivos pero no en este? Ayuda: «Audio playback problems»",
     "missingAudioTitle": "Pistas sin audio",
     "missingAudioBody": "Estas pistas están en la biblioteca, pero su audio no (o este navegador no puede leerlo), por ejemplo tras una importación bloqueada a medias. Reemplace el archivo para conservar la pista y su lugar en las listas, o restaure desde una copia que lo tenga.",
@@ -12961,6 +12968,7 @@ const STRINGS = {
     "restoringKeepOpen": "Gardez cette fenêtre ouverte jusqu'à la fin — une grande bibliothèque peut prendre plusieurs minutes.",
     "audioMissingTitle": "Impossible de lire cette piste",
     "audioMissingBody": "« {name} » ne peut pas être lue : son audio manque dans cette bibliothèque, ou ce navigateur ne peut pas le lire. Rien d'autre n'a changé — ce qui était en lecture continue. Réglages → Nettoyage de la bibliothèque liste toutes ces pistes, avec un moyen de remplacer le fichier.",
+    "otherLibNotHereBody": "« {name} » n'a pas d'enregistrement sur cet appareil. Elle appartient à « {library} », qui n'est pas la bibliothèque ouverte : rien n'est donc téléchargé pour elle. Rien d'autre n'a changé — ce qui était en lecture continue. Passez à « {library} » pour la télécharger ou remplacer son fichier.",
     "playbackHelpLink": "Se lit sur d'autres appareils mais pas sur celui-ci ? Aide : « Audio playback problems »",
     "missingAudioTitle": "Pistes sans audio",
     "missingAudioBody": "Ces pistes sont dans la bibliothèque, mais pas leur audio — ou ce navigateur ne peut pas le lire, par exemple après une importation bloquée en cours de route. Remplacez le fichier pour garder la piste et sa place dans les playlists, ou restaurez une sauvegarde qui le contient.",
@@ -15370,6 +15378,7 @@ const STRINGS = {
     "restoringKeepOpen": "Mantenha esta janela aberta até terminar — uma biblioteca grande pode levar vários minutos.",
     "audioMissingTitle": "Não é possível reproduzir esta faixa",
     "audioMissingBody": "“{name}” não pode ser reproduzida: o áudio falta nesta biblioteca ou este navegador não consegue lê-lo. Nada mais foi alterado — o que estava tocando continua. Configurações → Limpeza da biblioteca lista todas as faixas assim, com a opção de substituir o arquivo.",
+    "otherLibNotHereBody": "“{name}” não tem gravação neste dispositivo. Pertence a “{library}”, que não é a biblioteca aberta, então nada é baixado para ela. Nada mais foi alterado — o que estava tocando continua. Troque para “{library}” para baixá-la ou substituir o arquivo.",
     "playbackHelpLink": "Toca em outros dispositivos, mas não neste? Ajuda: “Audio playback problems”",
     "missingAudioTitle": "Faixas sem áudio",
     "missingAudioBody": "Estas faixas estão na biblioteca, mas o áudio não (ou este navegador não consegue lê-lo), por exemplo após uma importação bloqueada no meio. Substitua o arquivo para manter a faixa e seu lugar nas playlists, ou restaure de um backup que o tenha.",
@@ -17779,6 +17788,7 @@ const STRINGS = {
     "restoringKeepOpen": "Bitte lassen Sie dieses Fenster geöffnet, bis es fertig ist – eine große Bibliothek kann einige Minuten dauern.",
     "audioMissingTitle": "Dieser Titel kann nicht abgespielt werden",
     "audioMissingBody": "„{name}“ kann nicht abgespielt werden: Das Audio fehlt in dieser Bibliothek, oder dieser Browser kann es nicht lesen. Sonst wurde nichts geändert – was gerade spielt, läuft weiter. Einstellungen → Bibliothek aufräumen listet alle solchen Titel auf, mit der Möglichkeit, die Datei zu ersetzen.",
+    "otherLibNotHereBody": "„{name}“ hat auf diesem Gerät keine Aufnahme. Der Titel gehört zu „{library}“, die nicht die geöffnete Bibliothek ist, daher wird nichts dafür geladen. Sonst wurde nichts geändert – was gerade spielt, läuft weiter. Wechsle zu „{library}“, um die Aufnahme zu laden oder die Datei zu ersetzen.",
     "playbackHelpLink": "Spielt auf anderen Geräten, aber nicht auf diesem? Hilfe: „Audio playback problems“",
     "missingAudioTitle": "Titel ohne Audio",
     "missingAudioBody": "Diese Titel sind in der Bibliothek, ihr Audio aber nicht – oder dieser Browser kann es nicht lesen, etwa nach einem teilweise blockierten Import. Ersetzen Sie die Datei, um den Titel und seinen Platz in Playlists zu behalten, oder stellen Sie eine Sicherung wieder her, die ihn enthält.",
@@ -20188,6 +20198,7 @@ const STRINGS = {
     "restoringKeepOpen": "请保持此窗口打开直到完成——较大的曲库可能需要几分钟。",
     "audioMissingTitle": "无法播放此曲目",
     "audioMissingBody": "“{name}”无法播放：此曲库中缺少它的音频，或此浏览器无法读取。其他内容均未更改——正在播放的内容会继续。设置 → 曲库清理会列出所有此类曲目，并可替换其文件。",
+    "otherLibNotHereBody": "“{name}”在此设备上没有录音。它属于“{library}”，而该曲库不是当前打开的曲库，所以不会为它下载任何内容。其他内容均未更改——正在播放的内容会继续。切换到“{library}”即可下载它或替换其文件。",
     "playbackHelpLink": "在其他设备上能播放，在这台上不能？帮助：“Audio playback problems”",
     "missingAudioTitle": "缺少音频的曲目",
     "missingAudioBody": "这些曲目在曲库中，但其音频不在（或此浏览器无法读取），例如在导入中途被阻止之后。替换文件可保留曲目及其在播放列表中的位置，也可从包含它的备份中恢复。",
@@ -22597,6 +22608,7 @@ const STRINGS = {
     "restoringKeepOpen": "Vui lòng để cửa sổ này mở cho đến khi xong — thư viện lớn có thể mất vài phút.",
     "audioMissingTitle": "Không phát được bài này",
     "audioMissingBody": "Không phát được “{name}”: âm thanh của bài bị thiếu trong thư viện này, hoặc trình duyệt này không đọc được. Không có gì khác bị thay đổi — thứ đang phát vẫn tiếp tục. Cài đặt → Dọn dẹp thư viện liệt kê mọi bài như vậy, kèm cách thay tệp.",
+    "otherLibNotHereBody": "“{name}” không có bản ghi trên thiết bị này. Bài thuộc về “{library}”, không phải thư viện đang mở, nên không có gì được tải về cho bài. Không có gì khác bị thay đổi — thứ đang phát vẫn tiếp tục. Hãy chuyển sang “{library}” để tải bài về hoặc thay tệp của bài.",
     "playbackHelpLink": "Phát được trên thiết bị khác nhưng không phát được trên thiết bị này? Trợ giúp: “Audio playback problems”",
     "missingAudioTitle": "Bài bị thiếu âm thanh",
     "missingAudioBody": "Các bài này có trong thư viện nhưng âm thanh thì không (hoặc trình duyệt này không đọc được), ví dụ sau một lần nhập bị chặn giữa chừng. Thay tệp để giữ bài và vị trí của nó trong danh sách phát, hoặc khôi phục từ bản sao lưu có tệp đó.",
@@ -25006,6 +25018,7 @@ const STRINGS = {
     "restoringKeepOpen": "Κρατήστε αυτό το παράθυρο ανοιχτό μέχρι να τελειώσει — μια μεγάλη βιβλιοθήκη μπορεί να πάρει αρκετά λεπτά.",
     "audioMissingTitle": "Αυτό το κομμάτι δεν μπορεί να παίξει",
     "audioMissingBody": "Το «{name}» δεν μπορεί να παίξει: ο ήχος του λείπει από αυτή τη βιβλιοθήκη ή αυτό το πρόγραμμα περιήγησης δεν μπορεί να τον διαβάσει. Τίποτε άλλο δεν άλλαξε — ό,τι έπαιζε συνεχίζει. Οι Ρυθμίσεις → Καθαρισμός βιβλιοθήκης δείχνουν όλα αυτά τα κομμάτια, με δυνατότητα αντικατάστασης του αρχείου.",
+    "otherLibNotHereBody": "Το «{name}» δεν έχει ηχογράφηση σε αυτή τη συσκευή. Ανήκει στη «{library}», που δεν είναι η ανοιχτή βιβλιοθήκη, οπότε δεν κατεβαίνει τίποτα γι' αυτό. Τίποτε άλλο δεν άλλαξε — ό,τι έπαιζε συνεχίζει. Μεταβείτε στη «{library}» για να το κατεβάσετε ή να αντικαταστήσετε το αρχείο του.",
     "playbackHelpLink": "Παίζει σε άλλες συσκευές αλλά όχι σε αυτήν; Βοήθεια: «Audio playback problems»",
     "missingAudioTitle": "Κομμάτια χωρίς ήχο",
     "missingAudioBody": "Αυτά τα κομμάτια είναι στη βιβλιοθήκη, αλλά ο ήχος τους όχι (ή το πρόγραμμα περιήγησης δεν μπορεί να τον διαβάσει), π.χ. μετά από εισαγωγή που μπλοκαρίστηκε στη μέση. Αντικαταστήστε το αρχείο για να κρατήσετε το κομμάτι και τη θέση του στις λίστες, ή επαναφέρετε από αντίγραφο που το έχει.",
@@ -27415,6 +27428,7 @@ const STRINGS = {
     "restoringKeepOpen": "Tenete aperta questa finestra fino alla fine: una libreria grande può richiedere diversi minuti.",
     "audioMissingTitle": "Impossibile riprodurre questa traccia",
     "audioMissingBody": "«{name}» non può essere riprodotta: il suo audio manca da questa libreria, oppure questo browser non riesce a leggerlo. Nient'altro è stato modificato: ciò che era in riproduzione continua. Impostazioni → Pulizia della libreria elenca tutte queste tracce, con la possibilità di sostituirne il file.",
+    "otherLibNotHereBody": "«{name}» non ha una registrazione su questo dispositivo. Appartiene a «{library}», che non è la libreria aperta, quindi non viene scaricato nulla per essa. Nient'altro è stato modificato: ciò che era in riproduzione continua. Passa a «{library}» per scaricarla o sostituirne il file.",
     "playbackHelpLink": "Si riproduce su altri dispositivi ma non su questo? Guida: «Audio playback problems»",
     "missingAudioTitle": "Tracce senza audio",
     "missingAudioBody": "Queste tracce sono nella libreria, ma il loro audio no (o questo browser non riesce a leggerlo), per esempio dopo un'importazione bloccata a metà. Sostituite il file per conservare la traccia e il suo posto nelle playlist, oppure ripristinate da un backup che lo contiene.",
@@ -28618,8 +28632,144 @@ async function saveSessionOnly(){
   await idbPut("state", {key:"session", value:{currentItemId: root.session.currentItemId, positionSeconds: root.session.positionSeconds, updatedAt: root.session.updatedAt}});
 }
 
+/* ===================== Playing's own library (2.11.020; TODO #14) =====================
+   Playing can play from a library that isn't the active one (kr37, 18-19
+   Dec 2026; desktop/PLAN-playing-libraries.md). Edit Playlists, Library
+   and sync know only the active library, `root`, as before. What Playing
+   has of another library is a read-only copy of its library record (its
+   tracks' details and waveforms, its folders and playlists), read once
+   from that library's own storage (otherLibLoad) and never saved: nothing
+   here writes another library.
+
+   An ID from another library carries its library: "~<library ID>~<the ID
+   there>" (otherId), for its tracks, folders, playlists and items alike,
+   given as the copy is read. Copied tracks and playlists keep their IDs,
+   so one ID can be in two libraries; with its library in front it names
+   one thing. So what's queued or playing (currentItemId), the playlist
+   shown (viewedPlaylistId), the session kept for the next start, and a
+   track in a player (its address and its turned-up copy are kept under its
+   ID) are each a library and an item with no second variable beside them,
+   and the lookups below (findNode, findItemContext, findLibraryTrack) find
+   such an ID in its library's copy. An ID of the active library is as it
+   always was and takes the same steps through the same code as before
+   this existed.
+
+   Only the active library talks to its shared library: the shared*
+   functions answer nothing for another library's ID, and a track of
+   another library whose recording isn't on this device is passed by,
+   never fetched (activateItem, passByNotHere). Recordings and artwork are
+   read from that library's own store, one at a time (idbGet,
+   audioRecordForPlay). With one window of 37 Player at a time (2.11.015)
+   a library that isn't the active one can't change while it's played
+   from, so its copy isn't read again.
+
+   At most the active library, the one playing and the one looked at are
+   loaded: a copy nothing points to any more is let go when Playing is
+   next drawn (otherLibsTidy). */
+const otherLibs = new Map();        // library ID → {id, name, library, tree, byId, store, here}
+const otherLibsLoading = new Map(); // library ID → the promise of its copy
+const OTHER_LIB_READ_MS = window.__otherLibReadMs || 10000;
+const OTHER_LIB_START_MS = window.__otherLibStartMs || 4000; // at a start, under the start's own 8 s watch
+function isOtherId(id){ return typeof id === "string" && id.charCodeAt(0) === 126; } // "~": no ID 37 Player makes begins with it
+function otherIdParts(id){
+  if(!isOtherId(id)) return null;
+  const i = id.indexOf("~", 1);
+  return i > 1 ? {lib: id.slice(1, i), id: id.slice(i + 1)} : null;
+}
+function otherId(lib, id){ return lib === LIBRARY_ID || id == null ? id : "~" + lib + "~" + id; }
+function libOfId(id){ const p = otherIdParts(id); return p ? p.lib : LIBRARY_ID; }
+function otherLibOf(id){ const p = otherIdParts(id); return p ? otherLibs.get(p.lib) || null : null; }
+function treeOfId(id){ if(!isOtherId(id)) return root.tree; const o = otherLibOf(id); return o ? o.tree : []; }
+// May this library be changed from here? Asked of the library (a library
+// that's followed, read-only, will say no even when it's the active one:
+// desktop/PLAN-playing-libraries.md, "What sharing will ask of this").
+function libraryCanBeEdited(libId){ return libId === LIBRARY_ID; }
+// A record of another library (a recording, artwork), by its ID with the library in front.
+function otherStoreGet(store, id, opts){
+  const p = otherIdParts(id), o = p && otherLibs.get(p.lib);
+  return o ? o.store.get(store, p.id, opts) : Promise.resolve(undefined);
+}
+// Another library's copy for Playing: the one loaded, or read now (once,
+// however many ask). Rejects when it can't be read: no longer on this
+// device, its folder or drive away, no permission for its folder (a
+// browser tab), or its storage not answering within the limit (stability
+// question 3: a library that can't be read has an end).
+function otherLibLoad(libId, ms){
+  if(libId === LIBRARY_ID) return Promise.resolve(null);
+  const have = otherLibs.get(libId);
+  if(have){ have.idle = false; return Promise.resolve(have); }
+  let p = otherLibsLoading.get(libId);
+  if(!p){
+    p = otherLibRead(libId, ms || OTHER_LIB_READ_MS).finally(()=> otherLibsLoading.delete(libId));
+    otherLibsLoading.set(libId, p);
+  }
+  return p;
+}
+async function otherLibRead(libId, ms){
+  const entry = libraryEntry(libId);
+  if(!entry) throw new Error("that library isn't on this device any more");
+  const store = storageOpen(libId), t0 = performance.now();
+  let got = null;
+  try{
+    got = await playReadWithin((async ()=>{
+      // (The desktop app: a folder that isn't on the app's list is never made
+      // here; storageOpen would make one, as for a new library.)
+      if(STORAGE_KIND === "desktop" && !(desktopRootOf(libId) in await desktopRoots())) throw new Error("its folder isn't known to the app");
+      const rec = await store.get("state", "root");
+      // Which recordings are on this device (their records' keys, no file read).
+      let keys = null; try{ keys = await store.keys("audio"); }catch(err){}
+      return {rec, keys};
+    })(), ms);
+  }catch(err){ try{ store.close(); }catch(e){} throw err; }
+  if(got === PLAY_READ_LATE){ try{ store.close(); }catch(e){} throw new Error("its storage didn't answer within " + Math.round(ms / 1000) + " s"); }
+  const value = got.rec && got.rec.value;
+  if(!value || !Array.isArray(value.library)){ try{ store.close(); }catch(e){} throw new Error("it has no library record"); }
+  // Every ID gets its library in front, in this copy only (see above).
+  const q = id=> "~" + libId + "~" + id, byId = new Map();
+  for(const tr of value.library){ if(tr && tr.id != null){ tr.id = q(tr.id); byId.set(tr.id, tr); } }
+  const tree = Array.isArray(value.tree) ? value.tree : [];
+  migrateLegacyItemKinds(tree);
+  (function walk(nodes){
+    for(const n of nodes || []){
+      n.id = q(n.id);
+      if(n.kind === "playlist"){ n.items = n.items || []; for(const it of n.items){ it.id = q(it.id); if(it.kind === "track" && it.refId != null) it.refId = q(it.refId); } }
+      else { n.children = n.children || []; walk(n.children); }
+    }
+  })(tree);
+  const o = {id: libId, name: entry.name || t("libDefaultName"), library: value.library, tree, byId, store, here: otherLibHere(got.keys), idle: false};
+  otherLibs.set(libId, o);
+  bgLog("Playing: “" + o.name + "” read to play from (" + value.library.length + " tracks, " + ((performance.now() - t0) / 1000).toFixed(2) + " s); libraries loaded beside the open one: " + otherLibs.size);
+  return o;
+}
+function otherLibHere(keys){ return Array.isArray(keys) ? new Set(keys.filter(k=> typeof k === "string" && !k.startsWith(ORIGINAL_KEY_PREFIX))) : null; }
+// The libraries Playing still points into: what's queued or playing, what's
+// shown, the overlay, a session waiting for its recording, the next track
+// made ready.
+function otherLibsInUse(){
+  const used = new Set(), add = id=>{ const p = otherIdParts(id); if(p) used.add(p.lib); };
+  add(currentItemId); add(viewedPlaylistId); add(nextReadyId);
+  if(overlayPl) add(overlayPl.id);
+  if(sessionAudioWaiting) add(sessionAudioWaiting.itemId);
+  if(playingSnapshot && currentItemId) add(playingSnapshot.playlistId);
+  return used;
+}
+// Lets go of the copies nothing points to: from Playing's drawing, so there's
+// no clock for it. A copy found unused once is kept until the next look (one
+// just read, a moment before it's used).
+function otherLibsTidy(){
+  if(!otherLibs.size) return;
+  const used = otherLibsInUse();
+  for(const [id, o] of otherLibs){
+    if(used.has(id)){ o.idle = false; continue; }
+    if(!o.idle){ o.idle = true; continue; }
+    otherLibs.delete(id);
+    try{ o.store.close(); }catch(err){}
+    bgLog("Playing: “" + o.name + "” let go (nothing of it queued or shown)");
+  }
+}
+
 function findNode(id, nodes){
-  nodes = nodes || root.tree;
+  nodes = nodes || treeOfId(id);
   for(const n of nodes){
     if(n.id===id) return {node:n, siblings:nodes};
     if(n.kind==="folder"){
@@ -28633,7 +28783,7 @@ function findNode(id, nodes){
 // unfold exactly the path needed to reveal a node deep in the tree, rather
 // than expanding everything or leaving the tree collapsed around it.
 function findAncestorFolderIds(targetId, nodes, path){
-  nodes = nodes || root.tree;
+  nodes = nodes || treeOfId(targetId);
   path = path || [];
   for(const n of nodes){
     if(n.id===targetId) return path;
@@ -28644,7 +28794,10 @@ function findAncestorFolderIds(targetId, nodes, path){
   }
   return null;
 }
-function findLibraryTrack(id){ return root.library.find(t=>t.id===id); }
+function findLibraryTrack(id){
+  if(isOtherId(id)){ const o = otherLibOf(id); return o ? o.byId.get(id) : undefined; } // another library's track, for Playing
+  return root.library.find(t=>t.id===id);
+}
 function viewedPlaylist(){ const f = viewedPlaylistId ? findNode(viewedPlaylistId) : null; return f ? f.node : null; }
 // Finds which playlist owns a given item id, wherever it lives in the tree —
 // item ids are globally unique, so this works regardless of what's being browsed.
@@ -28658,7 +28811,7 @@ function findItemContext(itemId){
       else walk(n.children||[]);
     }
   }
-  walk(root.tree);
+  walk(treeOfId(itemId));
   return result;
 }
 // Where the playing entry sat in its playlist, as of the last time it was
@@ -31719,13 +31872,14 @@ function breadcrumbFor(id){
     }
     return null;
   }
-  const trail = walk(root.tree, []);
+  const trail = walk(treeOfId(id), []);
   return trail ? trail.slice(0,-1) : [];
 }
 
 let lastFollowedItemId = null;
 function renderPlayer(){
   snapshotPlayingOrder();
+  otherLibsTidy(); // another library's copy nothing points to any more is let go
   // Every re-render wipes and rebuilds the whole panel, including a brand
   // new .scroll-area element — which naturally starts at scrollTop 0. Without
   // capturing and restoring the previous position, any re-render (a track
@@ -31774,6 +31928,9 @@ function renderPlayer(){
   const fixedPl = playingCtx ? playingCtx.playlist : browsedPl;
   const curItem = playingCtx ? playingCtx.item : null;
   const isStopped = !!(curItem && curItem.kind==="stop");
+  // Edit, only for a playlist of a library that can be edited from here
+  // (another library's playlists have no Edit on Playing: kr37, 14 Dec 2026).
+  const editBtn = libraryCanBeEdited(libOfId(fixedPl.id)) ? `<button class="btn ghost now-playing-edit-btn" id="btnEditThisPlaylist" title="${t('editThisPlaylistTooltip')}">${t("edit")}</button>` : "";
 
   const fixed = document.createElement("div");
   fixed.className = "now-playing-fixed" + (mismatched ? " mismatch" : "");
@@ -31782,7 +31939,7 @@ function renderPlayer(){
 
   if(isStopped){
     fixed.innerHTML = `
-      <h1 class="now-playing-title">${fixedPl.name}<button class="btn ghost now-playing-edit-btn" id="btnEditThisPlaylist" title="${t('editThisPlaylistTooltip')}">${t("edit")}</button></h1>
+      <h1 class="now-playing-title">${fixedPl.name}${editBtn}</h1>
       <div class="now-playing-meta">${metaHtml}</div>
       <div class="stop-panel">
         <div class="stop-name">${curItem.name}</div>
@@ -31805,7 +31962,7 @@ function renderPlayer(){
         <div class="now-playing-heading">
           <div style="display:flex; align-items:center; gap:6px; min-width:0;">
             <h1 class="now-playing-title compact" style="flex:0 1 auto; min-width:0;">${fixedPl.name}</h1>
-            <button class="btn ghost now-playing-edit-btn" id="btnEditThisPlaylist" title="${t('editThisPlaylistTooltip')}">${t("edit")}</button>
+            ${editBtn}
           </div>
           <div class="now-playing-meta compact">${metaHtml}</div>
           <div class="now-playing-current-track"></div>
@@ -31825,7 +31982,7 @@ function renderPlayer(){
   } else {
     // A playlist is selected but nothing has been started yet.
     fixed.innerHTML = `
-      <h1 class="now-playing-title">${fixedPl.name}<button class="btn ghost now-playing-edit-btn" id="btnEditThisPlaylist" title="${t('editThisPlaylistTooltip')}">${t("edit")}</button></h1>
+      <h1 class="now-playing-title">${fixedPl.name}${editBtn}</h1>
       <div class="now-playing-meta">${metaHtml}</div>
       <div class="stop-panel">
         <div class="stop-sub">${t("nothingPlayingYetSub")}</div>
@@ -31833,7 +31990,7 @@ function renderPlayer(){
       </div>`;
   }
   playerEl.appendChild(fixed);
-  document.getElementById("btnEditThisPlaylist").addEventListener("click", ()=>{
+  document.getElementById("btnEditThisPlaylist")?.addEventListener("click", ()=>{
     const targetId = fixedPl.id;
     requestAppMode("editing", ()=>{
       editingPlaylistId = targetId;
@@ -34663,8 +34820,12 @@ function playableCheckAtStart(){
 let cantPlayIndex = null, cantPlayIndexOf = null, cantPlayIndexLen = -1;
 function trackCantPlay(id){
   const lib = root.library;
-  if(cantPlayIndexOf !== lib || cantPlayIndexLen !== lib.length){ cantPlayIndex = new Map(lib.map(x=> [x.id, x])); cantPlayIndexOf = lib; cantPlayIndexLen = lib.length; }
-  const tr = cantPlayIndex.get(id) || lib.find(x=> x.id === id);
+  let tr;
+  if(isOtherId(id)) tr = findLibraryTrack(id); // another library's track, for Playing
+  else {
+    if(cantPlayIndexOf !== lib || cantPlayIndexLen !== lib.length){ cantPlayIndex = new Map(lib.map(x=> [x.id, x])); cantPlayIndexOf = lib; cantPlayIndexLen = lib.length; }
+    tr = cantPlayIndex.get(id) || lib.find(x=> x.id === id);
+  }
   if(!tr) return null;
   if(tr.needsConvert === NEEDS_CONVERT_PLAYLIST) return {note: t("cantPlayPlaylistFile")};
   if(tr.needsConvert) return {note: tr.needsConvert === "?" ? t("cantPlayNeedsConvertAny") : t("cantPlayNeedsConvert", {format: tr.needsConvert})};
@@ -36003,7 +36164,7 @@ function cantPlayBanner(pl){
   if(!cantPlay.length) return null;
   const banner = document.createElement("div");
   banner.className = "mismatch-banner not-here-banner";
-  const convertible = cantPlay.filter(id=> trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
+  const convertible = cantPlay.filter(id=> !isOtherId(id) && trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
   banner.innerHTML = `<span></span>${convertible.length ? `<button class="btn ghost">${escapeHtmlText(t(convertible.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}`;
   banner.querySelector("span").textContent = t(cantPlay.length === 1 ? "playlistCantPlayOne" : "playlistCantPlayMany", {n: cantPlay.length});
   const btn = banner.querySelector("button");
@@ -41197,7 +41358,7 @@ function stopWhenUnplayable(el, pause){
   el.addEventListener("error", ()=>{
     const e = el.error;
     if(!e || (e.code !== 3 && e.code !== 4) || el.paused) return;
-    if(el === audioEl) playLog("the player failed (code " + e.code + ") and was left playing: paused", LIBRARY_ID);
+    if(el === audioEl) playLog("the player failed (code " + e.code + ") and was left playing: paused", libOfId(currentItemId));
     try{ (pause || (()=> el.pause()))(); }catch(err){}
   });
 }
@@ -41646,8 +41807,8 @@ function albumLevelKey(tr){ const a = (tr.album || "").trim().toLowerCase(); ret
 // Library's albums asks for hundreds of them in one go, and going through
 // the whole library for each took 40-70 ms for 300 albums of 2,800 tracks
 // (2-4 ms gathered), more on an older iPad or Mac.
-function albumLoudness(key){
-  const tracks = albumTracksByKey().get(key) || [];
+function albumLoudness(key, list){
+  const tracks = albumTracksByKey(list).get(key) || [];
   const average = list=>{
     let e = 0, d = 0;
     for(const tr of list){ e += tr.duration * Math.pow(10, tr.loudness.i / 10); d += tr.duration; }
@@ -41663,9 +41824,11 @@ const ALBUM_RELATIVE_GATE_LU = 10;
 // once per task and dropped when it ends, so an edit, a measurement or a
 // sync is always seen by the next one; a track added within the same task
 // (the length changes) or a library replaced gathers them again.
+// `list`: another library's tracks, for one of them on Playing (its album
+// is that library's album, whatever the active library has under the name).
 let albumTracksCache = null;
-function albumTracksByKey(){
-  const lib = root.library;
+function albumTracksByKey(list){
+  const lib = Array.isArray(list) ? list : root.library;
   if(albumTracksCache && albumTracksCache.lib === lib && albumTracksCache.n === lib.length) return albumTracksCache.map;
   const map = new Map();
   for(const tr of lib){
@@ -41689,7 +41852,7 @@ function trackLevel(tr, mode){
   const L = tr.loudness && tr.loudness.i != null ? tr.loudness.i : null;
   if(mode === "album" && L != null){
     const key = albumLevelKey(tr);
-    const A = key ? albumLoudness(key) : null;
+    const A = key ? albumLoudness(key, isOtherId(tr.id) ? (otherLibOf(tr.id) || {}).library : null) : null;
     db = LEVEL_REFERENCE_LUFS - (A != null ? A : L);
   } else if(mode === "track" && L != null){
     db = LEVEL_REFERENCE_LUFS - L;
@@ -41894,7 +42057,7 @@ function hookInLoadedPlayers(gesture){
       // (Not if another track has been loaded meanwhile.)
       el.addEventListener("loadedmetadata", ()=>{ el.removeEventListener("seeking", mark); if(!moved && el.src === u){ try{ el.currentTime = pos; }catch(err){} } }, {once: true});
     }
-    if(levelGains.has(el) && el === audioEl) playLog("player hooked in to turn “" + ((findLibraryTrack(el._levelTrack) || {}).name || "?") + "” up, as the engine started", LIBRARY_ID);
+    if(levelGains.has(el) && el === audioEl) playLog("player hooked in to turn “" + ((findLibraryTrack(el._levelTrack) || {}).name || "?") + "” up, as the engine started", libOfId(el._levelTrack));
   }
 }
 // Evening out is followed every time, never by chance (2.6.008, kr37: "If
@@ -41935,8 +42098,8 @@ function guardLevelOnPlay(el){
         const pos = el.currentTime, co = el.crossOrigin;
         applyLevel(el, track, true);
         const go = ()=>{
-          if(!levelGains.has(el)){ el._levelGiveUp = track; if(el === audioEl) playLog("couldn't hook the player in to turn “" + name + "” up: it plays as it is", LIBRARY_ID); }
-          else if(el === audioEl) playLog("held “" + name + "” a moment to start the sound engine: it plays turned up", LIBRARY_ID);
+          if(!levelGains.has(el)){ el._levelGiveUp = track; if(el === audioEl) playLog("couldn't hook the player in to turn “" + name + "” up: it plays as it is", libOfId(track)); }
+          else if(el === audioEl) playLog("held “" + name + "” a moment to start the sound engine: it plays turned up", libOfId(track));
           levelHeld.delete(el);
           el.play().catch(()=>{});
         };
@@ -41946,7 +42109,7 @@ function guardLevelOnPlay(el){
       }
       if(Date.now() - started > LEVEL_HOLD_MS){
         levelHeld.delete(el);
-        if(el === audioEl) playLog("“" + name + "” waits for a click in the window: evening out needs the sound engine, which hasn't started", LIBRARY_ID);
+        if(el === audioEl) playLog("“" + name + "” waits for a click in the window: evening out needs the sound engine, which hasn't started", libOfId(track));
         showToast(t("levelNeedsClick"));
         return;
       }
@@ -42047,7 +42210,7 @@ async function playerSourceFor(trackId, url){
   if(served) return {url: served, steps, mp3: true};
   if((tr.fileSize || 0) > MP3_GAIN_MAX_BYTES){
     const said = trackId + "|" + levelRouteAllowed(); // said again if the choice changes
-    if(!mp3GainTooBigSaid.has(said)){ mp3GainTooBigSaid.add(said); playLog("“" + tr.name + "” is too big to turn " + (steps > 0 ? "up" : "down") + " in a copy (" + Math.round(tr.fileSize / 1048576) + " MB): " + (steps > 0 && levelRouteAllowed() ? "through Web Audio" : "at its own level"), LIBRARY_ID); }
+    if(!mp3GainTooBigSaid.has(said)){ mp3GainTooBigSaid.add(said); playLog("“" + tr.name + "” is too big to turn " + (steps > 0 ? "up" : "down") + " in a copy (" + Math.round(tr.fileSize / 1048576) + " MB): " + (steps > 0 && levelRouteAllowed() ? "through Web Audio" : "at its own level"), libOfId(trackId)); }
     return {url, steps: 0, mp3: false};
   }
   const hit = mp3GainCopies.get(trackId);
@@ -42064,7 +42227,7 @@ async function playerSourceFor(trackId, url){
       mp3GainCopies.set(trackId, made);
       if(old){ if(mp3GainInUse(old.url)) retiredAudioUrls.push(old.url); else URL.revokeObjectURL(old.url); } // one still playing goes when it's let go
       mp3GainTidy();
-      playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB in a copy (no Web Audio; " + ((performance.now() - t0) / 1000).toFixed(2) + " s)", LIBRARY_ID);
+      playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB in a copy (no Web Audio; " + ((performance.now() - t0) / 1000).toFixed(2) + " s)", libOfId(trackId));
       return made;
     })().catch(err=>{ console.warn("Couldn't turn the MP3 up in a copy:", err); return null; }).finally(()=> mp3GainMaking.delete(key));
     mp3GainMaking.set(key, making);
@@ -42089,13 +42252,13 @@ async function mp3ShellGainUrl(trackId, tr, url, steps){
   if(ok === undefined){
     try{ ok = (await desktopInvoke("fs_mp3_turnable", {root: at.root, path: at.path})) === true; mp3ShellTurnable.set(url, ok); }
     catch(err){ return ""; } // asked again next time
-    if(!ok) playLog("the app can't find the frames of “" + tr.name + "” to turn it as it serves it: turned in a copy", LIBRARY_ID);
+    if(!ok) playLog("the app can't find the frames of “" + tr.name + "” to turn it as it serves it: turned in a copy", libOfId(trackId));
   }
   if(!ok) return "";
   const tail = at.tail + "/.p37gain." + steps + ".mp3";
   const served = at.http ? desktopHttpUrlOf(at.root, at.path + tail) : await shellFileUrl(at.root, at.path + tail);
   const said = trackId + "|" + steps;
-  if(!mp3ShellSaid.has(said)){ mp3ShellSaid.add(said); playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB as the app serves it (no Web Audio, no copy)", LIBRARY_ID); }
+  if(!mp3ShellSaid.has(said)){ mp3ShellSaid.add(said); playLog("“" + tr.name + "” turned " + (steps > 0 ? "up" : "down") + " " + Math.abs(steps * MP3_GAIN_STEP_DB).toFixed(1) + " dB as the app serves it (no Web Audio, no copy)", libOfId(trackId)); }
   return served;
 }
 const mp3GainPlayers = ()=> [audioEl, ...levelPreviewEls()];
@@ -42169,7 +42332,7 @@ function applyLevel(el, trackId, atStart, gesture){
   // to be turned down plays at its own level there. Said once per track.
   if(!gain && !mg && g < 0.917 && atStart && el === audioEl && !VOLUME_CONTROLLABLE){
     const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase();
-    if(ext !== "MP3" && !levelCantDownSaid.has(trackId)){ levelCantDownSaid.add(trackId); playLog("“" + (tr.name || "?") + "” can't be turned down on this device (" + (ext || "?") + ", not an MP3): it plays at its own level, " + (Math.round(-200 * Math.log10(g)) / 10) + " dB" + " louder than wanted", LIBRARY_ID); }
+    if(ext !== "MP3" && !levelCantDownSaid.has(trackId)){ levelCantDownSaid.add(trackId); playLog("“" + (tr.name || "?") + "” can't be turned down on this device (" + (ext || "?") + ", not an MP3): it plays at its own level, " + (Math.round(-200 * Math.log10(g)) / 10) + " dB" + " louder than wanted", libOfId(trackId)); }
   }
   if(!gain && !mg && g * base > 1.001 && atStart && levelRouteAllowed() && levelCtxReady(gesture)){
     try{
@@ -42180,7 +42343,7 @@ function applyLevel(el, trackId, atStart, gesture){
       // Which track, and why it couldn't be turned up by itself (2.7.042: on
       // kr37's iPad the line came after a track was queued, not started, so
       // nothing near it said which).
-      if(el === audioEl){ const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase(); playLog("player now turns tracks up through Web Audio (until reloaded), for “" + (tr.name || "?") + "”" + (ext === "MP3" ? " (an MP3 too big for a copy)" : ext ? " (" + ext + ", not an MP3)" : ""), LIBRARY_ID); }
+      if(el === audioEl){ const tr = findLibraryTrack(trackId) || {}, ext = (trackExt(tr) || "").toUpperCase(); playLog("player now turns tracks up through Web Audio (until reloaded), for “" + (tr.name || "?") + "”" + (ext === "MP3" ? " (an MP3 too big for a copy)" : ext ? " (" + ext + ", not an MP3)" : ""), libOfId(trackId)); }
       if(desktopFilesHttp() || window.__clockLeadTest) holdClockForSound(el);
       el.addEventListener("play", ()=>{ if(levelCtx.state !== "running") levelCtx.resume().catch(()=>{}); levelWatchArm(); });
       levelWatchArm(); // hooked in while it plays
@@ -44019,7 +44182,9 @@ function logPlayableFormats(){
    as before; only playing (the player, the Library's preview) asks for the
    address. */
 function audioRecordForPlay(libraryId){
-  return IN_DESKTOP_APP && !window.__playFromMemory ? libStore.get("audio", libraryId, {whereItLies: true}) : idbGet("audio", libraryId);
+  const whereItLies = IN_DESKTOP_APP && !window.__playFromMemory;
+  if(isOtherId(libraryId)) return otherStoreGet("audio", libraryId, whereItLies ? {whereItLies: true} : undefined); // another library's, from its own store
+  return whereItLies ? libStore.get("audio", libraryId, {whereItLies: true}) : idbGet("audio", libraryId);
 }
 async function getAudioUrl(libraryId){
   await sharedEnsureAudio(libraryId); // a shared-library track whose audio hasn't arrived yet: fetch it now
@@ -44053,6 +44218,15 @@ async function getPlayableAudioUrl(libraryId){
 }
 function showAudioMissing(libraryId, why){
   const tr = findLibraryTrack(libraryId);
+  if(isOtherId(libraryId)){
+    // Another library's track (Playing's own library): nothing to fetch or
+    // replace from here; its own library does that when it's the open one.
+    const o = otherLibOf(libraryId);
+    if(document.getElementById("audioMissingBody")) closeModal(); // one dialog, however many presses
+    openModal(`<h3>${t("audioMissingTitle")}</h3><p id="audioMissingBody"></p><div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`);
+    document.getElementById("audioMissingBody").textContent = t("otherLibNotHereBody", {name: tr ? tr.name : "?", library: o ? o.name : "?"});
+    return;
+  }
   const place = placeOfTrack(libraryId);
   if(place && placeOffline.has(place.root)){
     if(document.getElementById("audioMissingBody")) closeModal();
@@ -44126,10 +44300,11 @@ function wireOpenCleanup(){
 }
 function showCantPlay(libraryId, cant){
   const tr = findLibraryTrack(libraryId);
-  const canConvert = trackCanBeConverted(tr) && !convertQueue.includes(libraryId);
+  const other = isOtherId(libraryId); // another library's track: converting and Library cleanup are its own library's
+  const canConvert = !other && trackCanBeConverted(tr) && !convertQueue.includes(libraryId);
   if(document.getElementById("audioMissingBody")) closeModal(); // one dialog, however many presses
   openModal(`<h3>${t("audioMissingTitle")}</h3><p><strong id="cantPlayName"></strong></p><p id="audioMissingBody"></p>
-    <div class="modal-actions"><button class="btn ghost" id="openCleanup" type="button">${escapeHtmlText(t("settingsSecCleanup"))}</button><button class="btn ${canConvert ? "ghost" : "primary"}" data-close>${t(canConvert ? "convertLaterBtn" : "ok")}</button>
+    <div class="modal-actions">${other ? "" : `<button class="btn ghost" id="openCleanup" type="button">${escapeHtmlText(t("settingsSecCleanup"))}</button>`}<button class="btn ${canConvert ? "ghost" : "primary"}" data-close>${t(canConvert ? "convertLaterBtn" : "ok")}</button>
     ${canConvert ? `<button class="btn primary" id="cantPlayConvert">${t("convertItNowBtn")}</button>` : ""}</div>`);
   wireOpenCleanup();
   document.getElementById("cantPlayName").textContent = tr ? tr.name : "?";
@@ -44330,7 +44505,7 @@ function playReadWithin(p, ms){
 function playReadLate(id){
   const tr = findLibraryTrack(id), name = tr ? tr.name : "?";
   endPlayBridge("storage not answering");
-  playLog("“" + name + "”: the library's storage didn't answer within " + Math.round(PLAY_READ_MS / 1000) + " s; not started" + (currentItemId && !audioEl.paused ? " (what plays carries on)" : "") + "; under way: " + pageBusyWhat(), LIBRARY_ID);
+  playLog("“" + name + "”: the library's storage didn't answer within " + Math.round(PLAY_READ_MS / 1000) + " s; not started" + (currentItemId && !audioEl.paused ? " (what plays carries on)" : "") + "; under way: " + pageBusyWhat(), libOfId(id));
   if(document.getElementById("audioMissingBody")) closeModal(); // one dialog, however many presses
   openModal(`<h3>${escapeHtmlText(t("storageStuckTitle"))}</h3><p id="audioMissingBody"></p><div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`);
   document.getElementById("audioMissingBody").textContent = t("playReadStuckBody", {name, s: Math.round(PLAY_READ_MS / 1000)});
@@ -44345,7 +44520,7 @@ let activateSeq = 0;
 // The track put back at the start whose recording hadn't arrived
 // (restoreSession): {itemId, pos} until a track is loaded into the player.
 let sessionAudioWaiting = null;
-async function activateItem(itemId, autoplay){
+async function activateItem(itemId, autoplay, opts){
   const ctx = findItemContext(itemId); if(!ctx) return;
   // Only the latest press counts: one still waiting for its audio when
   // another is made is dropped, rather than starting (or restarting) later.
@@ -44371,13 +44546,13 @@ async function activateItem(itemId, autoplay){
       queueComing(itemId, item.refId);
       if(!autoplay){ sharedFetchFile(sharedConfig(), "audio", item.refId, {now: true}).catch(()=>{}); renderPlayer(); return; } // queued: Play waits for it
       const name = (findLibraryTrack(item.refId) || {}).name || "?", t0 = Date.now();
-      playLog("“" + name + "” isn't here yet: fetched first, and it starts if it comes within " + Math.round(PRESS_WAIT_MS / 1000) + " s", LIBRARY_ID);
+      playLog("“" + name + "” isn't here yet: fetched first, and it starts if it comes within " + Math.round(PRESS_WAIT_MS / 1000) + " s", libOfId(itemId));
       renderPlayer();
       const came = await playReadWithin(sharedEnsureAudioWithin(item.refId, PRESS_WAIT_MS), PRESS_WAIT_MS + PLAY_READ_MS);
       if(seq !== activateSeq) return;
       if(came === PLAY_READ_LATE){ playReadLate(item.refId); return; }
       if(came !== "here"){ endPlayBridge("audio not here"); showAudioMissing(item.refId, came); return; }
-      playLog("“" + name + "” came in " + ((Date.now() - t0) / 1000).toFixed(1) + " s", LIBRARY_ID);
+      playLog("“" + name + "” came in " + ((Date.now() - t0) / 1000).toFixed(1) + " s", libOfId(itemId));
     }
     // The recording read (its record, its first byte, an MP3's turned-up
     // copy): within PLAY_READ_MS in all (2.9.023, below).
@@ -44392,13 +44567,16 @@ async function activateItem(itemId, autoplay){
     if(read === PLAY_READ_LATE){ playReadLate(item.refId); return; }
     if(read.got !== "here"){ endPlayBridge("audio not here"); showAudioMissing(item.refId, read.got); return; }
     url = read.url;
+    // Another library's track with no recording on this device, come to by a
+    // track's end or by Next or Previous: passed by (2.11.020).
+    if(!url && opts && opts.passBy && isOtherId(item.refId)) return passByNotHere(itemId, autoplay, opts);
     if(!url){ endPlayBridge("audio missing"); showAudioMissing(item.refId); return; }
     src = read.src;
   }
   // (How the recording reaches the player, for the Linux app's troubles: never the address itself, which holds a secret.)
   const reach = !url ? "" : isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""; // (Windows: http://p37lib.localhost/, 2.7.014)
   const ready = item.kind === "track" && nextReadyId === item.refId && nextReadyUrl === url ? ", ready ahead" : "";
-  if(autoplay) playLog("start " + (item.kind === "track" ? "“" + ((findLibraryTrack(item.refId) || {}).name || "?") + "”" + (IN_DESKTOP_APP ? reach : "") + ready : item.kind) + (document.hidden ? " (app not on screen)" : ""), LIBRARY_ID);
+  if(autoplay) playLog("start " + (item.kind === "track" ? "“" + ((findLibraryTrack(item.refId) || {}).name || "?") + "”" + (IN_DESKTOP_APP ? reach : "") + ready : item.kind) + (document.hidden ? " (app not on screen)" : ""), libOfId(itemId));
   stopPlayback();
   currentItemId = itemId;
   retagWhenFreeSoon(); // a track edited while it was in the player (2.9.004)
@@ -44468,7 +44646,25 @@ async function activateItem(itemId, autoplay){
 // The one function that actually starts audio — stops whatever was playing
 // and loads/plays the new item. This, and queueItem below, are the only
 // paths that ever touch audioEl or currentItemId; mere selection never does.
-async function playItem(itemId){ return activateItem(itemId, true); }
+// opts.passBy (1 or -1): the item was come to by a track's end, Next or
+// Previous, not chosen itself (see passByNotHere).
+async function playItem(itemId, opts){ return activateItem(itemId, true, opts); }
+/* Another library's track whose recording isn't on this device (2.11.020;
+   kr37, 19 Dec 2026: other libraries "are as of their last sync"): only the
+   active library talks to its shared library, so such a track is never
+   fetched. Come to by a track's end, Next or Previous, it's passed by: the
+   item after it (before it, for Previous) is taken instead, and the log
+   says so. Past the playlist's last item, playing ends as at any playlist's
+   end. Pressed itself (a row, Enter), nothing changes and a dialog says
+   where it is (showAudioMissing). A track that can't be played at all
+   still stops the playlist there, as in the active library. */
+function passByNotHere(itemId, autoplay, opts){
+  const c = findItemContext(itemId); if(!c) return;
+  playLog("passed by “" + ((findLibraryTrack(c.item.refId) || {}).name || "?") + "”: its recording isn't on this device, and its library isn't the open one", libOfId(itemId));
+  const items = sortedItems(c.playlist), next = items[items.findIndex(x=> x.id === itemId) + opts.passBy];
+  if(next) return activateItem(next.id, autoplay, opts);
+  if(opts.passBy > 0){ endPlayBridge("end of playlist"); stopPlayback(); currentItemId = null; renderPlayer(); }
+}
 /* A track still on its way, pressed (2.8.019; kr37, 3 Dec 2026): ⏭ to it,
    during his MacBook's long catch-up, played on the track before ("if the
    user clicks to go to the next track, continuing to play from where we are
@@ -44489,7 +44685,7 @@ async function playItem(itemId){ return activateItem(itemId, true); }
 const PRESS_WAIT_MS = window.__pressWaitMs || 10000; // (tests: shorter)
 async function sharedTrackComing(id){
   const cfg = sharedConfig();
-  if(!cfg) return false;
+  if(!cfg || isOtherId(id)) return false; // (another library's track is never fetched: Playing's own library)
   const pending = await sharedLoadPending();
   if(pending.audio[id] !== undefined) return !sharedNotOnServer.has(id) && !(await sharedRecordingHere(id));
   // Not on the list, and no recording here (2.8.020): the list hasn't
@@ -44551,7 +44747,7 @@ async function playerReadAgain(trackId, opts){
   let stored = -1;
   try{ const rec = await audioRecordForPlay(trackId); stored = rec && rec.blob ? rec.blob.size : 0; }catch(err){}
   const mb = n=> (n / 1e6).toFixed(1) + " MB";
-  playLog("“" + name + "” wouldn't load" + (code ? " (code " + code + ")" : "") + ": " + (opts.why ? opts.why + ", " : "") + "read again from this device (the stored file " + (stored < 0 ? "unreadable" : mb(stored)) + (wasCopy && copy ? ", the copy turned " + (copy.steps > 0 ? "up" : "down") + " " + mb(copy.bytes || 0) : "") + ")", LIBRARY_ID);
+  playLog("“" + name + "” wouldn't load" + (code ? " (code " + code + ")" : "") + ": " + (opts.why ? opts.why + ", " : "") + "read again from this device (the stored file " + (stored < 0 ? "unreadable" : mb(stored)) + (wasCopy && copy ? ", the copy turned " + (copy.steps > 0 ? "up" : "down") + " " + mb(copy.bytes || 0) : "") + ")", libOfId(trackId));
   // Its address and copy go (the player lets go of the old ones as it loads the new).
   if(objectUrlCache[trackId]){ retiredAudioUrls.push(objectUrlCache[trackId]); delete objectUrlCache[trackId]; }
   if(copy){ mp3GainCopies.delete(trackId); retiredAudioUrls.push(copy.url); }
@@ -44578,7 +44774,7 @@ audioEl.addEventListener("error", ()=>{
   if(!ctx || ctx.item.kind !== "track" || placeOfTrack(ctx.item.refId)) return;
   const id = ctx.item.refId;
   if(audioEl._p37readAgain){
-    playLog("“" + ((findLibraryTrack(id) || {}).name || "?") + "” still wouldn't load after reading it again (code " + e.code + ")", LIBRARY_ID);
+    playLog("“" + ((findLibraryTrack(id) || {}).name || "?") + "” still wouldn't load after reading it again (code " + e.code + ")", libOfId(id));
     if(audioEl._p37wantPlay){ endPlayBridge("audio unreadable"); showAudioMissing(id); }
     return;
   }
@@ -44594,7 +44790,7 @@ audioEl.addEventListener("error", ()=>{
 // theory that choosing either one specifically means "we're done with
 // whatever was going on, ready to begin this at the top," not "quietly
 // prepare this without disturbing anything."
-async function queueItem(itemId){ return activateItem(itemId, false); }
+async function queueItem(itemId, opts){ return activateItem(itemId, false, opts); }
 // Queues (see above) the first item of a playlist — backs both
 // "double-click a playlist in the rail" and "click the browsed playlist's
 // own heading when it differs from what's queued". Also switches to
@@ -44669,7 +44865,7 @@ let mainWantsPlaying = false;
   audioEl.addEventListener("play", ()=>{
     if(mainWantsPlaying) return;
     let what = "?"; try{ what = playerStateNote(); }catch(err){}
-    playLog("the player started without 37 Player asking (" + (document.hidden ? "off screen" : "on screen") + "): paused again. " + what, LIBRARY_ID);
+    playLog("the player started without 37 Player asking (" + (document.hidden ? "off screen" : "on screen") + "): paused again. " + what, libOfId(currentItemId));
     pause.call(audioEl); // not through the wrapper: 37 Player still wants it paused
   });
 })();
@@ -44903,7 +45099,9 @@ function endWatchNote(){
     const doing = [...activeOps.values()].filter(o=> !o.waiting && o.text).map(o=> String(o.text)).join("; ").slice(0, 300);
     let playing = "";
     try{ const ctx = currentItemId && findItemContext(currentItemId); if(ctx && ctx.item.kind === "track" && !audioEl.paused) playing = (findLibraryTrack(ctx.item.refId) || {}).name || ""; }catch(err){}
-    localStorage.setItem(endWatchKey(), JSON.stringify({at: Date.now(), doing, playing, v: APP_VERSION, lib: LIBRARY_ID})); // lib: its line names what that library was doing (2.9.052)
+    const rec = {at: Date.now(), doing, playing, v: APP_VERSION, lib: LIBRARY_ID}; // lib: its line names what that library was doing (2.9.052)
+    if(playing && isOtherId(currentItemId)) rec.playLib = libOfId(currentItemId); // the track was another library's: named under that library (2.11.020)
+    localStorage.setItem(endWatchKey(), JSON.stringify(rec));
   }catch(err){}
 }
 function endWatchRecords(){
@@ -44934,7 +45132,9 @@ function endWatchSay(rec){
   const sameDay = at && at.toDateString() === new Date().toDateString();
   const time = !at ? "?" : sameDay ? at.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}) : at.toLocaleString([], {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
   const ua = navigator.userAgent, phone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  playLog("37 Player ended unexpectedly last time, at " + (at ? at.toISOString() : "?") + ", while on screen" + (rec.doing ? ", doing: " + rec.doing : "") + (rec.playing ? ", playing “" + rec.playing + "”" : "") + (rec.v ? " (" + rec.v + ")" : ""), rec.lib || LIBRARY_ID);
+  const otherPlaying = !!(rec.playing && rec.playLib && rec.playLib !== (rec.lib || LIBRARY_ID));
+  playLog("37 Player ended unexpectedly last time, at " + (at ? at.toISOString() : "?") + ", while on screen" + (rec.doing ? ", doing: " + rec.doing : "") + (otherPlaying ? ", playing a track of another library" : rec.playing ? ", playing “" + rec.playing + "”" : "") + (rec.v ? " (" + rec.v + ")" : ""), rec.lib || LIBRARY_ID);
+  if(otherPlaying) playLog("the track playing when it ended: “" + rec.playing + "”", rec.playLib);
   const lines = [t("endedAt", {time})];
   if(rec.doing) lines.push(t("endedDoing", {doing: rec.doing}));
   if(rec.playing) lines.push(t("endedPlaying", {track: rec.playing}));
@@ -45286,7 +45486,7 @@ function skip(dir){
     const idx = items.findIndex(x=>x.id===currentItemId);
     next = items[idx+dir];
   }
-  if(next) playItem(next.id); else { endPlayBridge("end of playlist"); stopPlayback(); currentItemId=null; renderPlayer(); }
+  if(next) playItem(next.id, {passBy: dir}); else { endPlayBridge("end of playlist"); stopPlayback(); currentItemId=null; renderPlayer(); }
 }
 // The ⏮ / ⏭ buttons (and a keyboard's or headset's media keys). Unlike
 // skip() — which is also the automatic move on at the end of a track —
@@ -45328,7 +45528,7 @@ function userSkip(dir){
     if(dir < 0) return; // already at the first item, at its start
     stopPlayback(); currentItemId = null; renderPlayer(); return; // past the last, as before
   }
-  if(wasPlaying) playItem(next.id); else queueItem(next.id);
+  if(wasPlaying) playItem(next.id, {passBy: dir}); else queueItem(next.id, {passBy: dir});
 }
 function updatePlayIcon(){
   const btn = document.getElementById("btnPlay");
@@ -54310,6 +54510,15 @@ function fmtDate(ms){
    re-hunt through folders during a live session. */
 async function restoreSession(){
   const sess = root.session || {};
+  // Another library's playlist was queued or shown (2.11.020): its copy is
+  // read first, within OTHER_LIB_START_MS. If that library is gone or can't
+  // be read now, nothing of it is put back, and the start goes on.
+  for(const id of [sess.currentItemId, sess.viewedPlaylistId]){
+    const p = otherIdParts(id);
+    if(!p || otherLibs.has(p.lib)) continue;
+    try{ await otherLibLoad(p.lib, OTHER_LIB_START_MS); }
+    catch(err){ playLog("nothing put back from another library (" + ((libraryEntry(p.lib) || {}).name || p.lib) + "): " + ((err && err.message) || err)); break; }
+  }
   if(sess.viewedPlaylistId && findNode(sess.viewedPlaylistId)) viewedPlaylistId = sess.viewedPlaylistId;
   // Something put back to play: its own playlist is the one shown (2.7.028).
   // A different one kept from before came back as "Viewing a different
@@ -54328,7 +54537,7 @@ async function restoreSession(){
       }
       return null;
     }
-    const trail = walk(root.tree, []);
+    const trail = walk(treeOfId(viewedPlaylistId), []);
     if(trail) trail.slice(0,-1).forEach(n=> openFolders.add(n.id));
   }
   if(sess.currentItemId){
@@ -54345,14 +54554,14 @@ async function restoreSession(){
         const cfg = sharedConfig();
         if(cfg && (await sharedLoadPending()).audio[ctx.item.refId] !== undefined){
           sessionAudioWaiting = {itemId: sess.currentItemId, pos: sess.positionSeconds || 0};
-          playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”: its recording is still on its way, so Play fetches it", LIBRARY_ID);
+          playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”: its recording is still on its way, so Play fetches it", libOfId(sess.currentItemId));
           return;
         }
         const url = await getAudioUrl(ctx.item.refId);
         if(url){
           loadPlayerSource(audioEl, ctx.item.refId, await playerSourceFor(ctx.item.refId, url));
           applyLevel(audioEl, ctx.item.refId, true);
-          if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""), LIBRARY_ID);
+          if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""), libOfId(sess.currentItemId));
           const pos = sess.positionSeconds || 0;
           audioEl.addEventListener("loadedmetadata", function onMeta(){
             try{ audioEl.currentTime = Math.min(pos, audioEl.duration||pos); }catch(e){}
@@ -57064,7 +57273,7 @@ function sharedSetStatus(patch){
 // has the file; otherwise it's waiting for the device that has it to send it.
 let sharedNotOnServer = new Set(); // audio IDs the server didn't have at the last check
 function sharedTrackMissing(id){
-  if(!sharedConfig() || !sharedPending || sharedPending.audio[id] === undefined) return null;
+  if(isOtherId(id) || !sharedConfig() || !sharedPending || sharedPending.audio[id] === undefined) return null;
   if(sharedPendingHere.has(id)) return null; // here, and plays: another version is coming (sharedNewerComing)
   const tr = findLibraryTrack(id);
   return {waiting: sharedNotOnServer.has(id), from: (tr && tr.audioFrom) || ""};
@@ -57082,7 +57291,7 @@ function sharedMissingNote(m){
 // Bolds the row's name and adds the explanation under it.
 // Also for a track that can't be played at all (trackCantPlay): that's the
 // more lasting problem, so it's the one said when both apply.
-function sharedNewerComing(id){ return !!(sharedConfig() && sharedPending && sharedPending.audio[id] !== undefined && sharedPendingHere.has(id)); }
+function sharedNewerComing(id){ return !!(!isOtherId(id) && sharedConfig() && sharedPending && sharedPending.audio[id] !== undefined && sharedPendingHere.has(id)); }
 function markRowNotHere(row, trackId, nameSel){
   const c = trackCantPlay(trackId);
   const m = c ? null : sharedTrackMissing(trackId);
@@ -57115,6 +57324,7 @@ async function sharedFetchTracksNow(ids){
   const cfg = sharedConfig();
   if(!cfg) return;
   for(const id of ids){
+    if(isOtherId(id)) continue;
     try{ await sharedFetchFile(cfg, "audio", id, {now: true}); }catch(err){ console.warn("Couldn't fetch now:", id, err); }
   }
   sharedRefreshSoon();
@@ -58950,7 +59160,7 @@ async function sharedFetchFileOnce(cfg, kind, id){
 // Called before playing: if this track's audio is still on its way, fetch it now.
 async function sharedEnsureAudio(id){
   const cfg = sharedConfig();
-  if(!cfg) return;
+  if(!cfg || isOtherId(id)) return;
   const pending = await sharedLoadPending();
   if(pending.audio[id] === undefined) return;
   if(await sharedRecordingHere(id)) return; // it plays what's here; the shared library's version comes in its turn
@@ -58962,7 +59172,7 @@ async function sharedEnsureAudio(id){
 // press play again), "absent" (not on the server yet) or "failed".
 async function sharedEnsureAudioWithin(id, ms){
   const cfg = sharedConfig();
-  if(!cfg) return "here";
+  if(!cfg || isOtherId(id)) return "here"; // (another library's: what's on this device is all there is)
   const pending = await sharedLoadPending();
   if(pending.audio[id] === undefined) return "here";
   if(await sharedRecordingHere(id)) return "here"; // another version is coming: this one plays
@@ -58974,7 +59184,7 @@ async function sharedEnsureAudioWithin(id, ms){
 }
 async function sharedEnsureArtwork(id){
   const cfg = sharedConfig();
-  if(!cfg) return;
+  if(!cfg || isOtherId(id)) return;
   const pending = await sharedLoadPending();
   if(pending.art[id] === undefined) return;
   try{ await sharedFetchFile(cfg, "art", id); }catch(err){}
@@ -63423,7 +63633,7 @@ function iosNativeCmd(cmd, value){
   return desktopInvoke("p37_native_cmd", value === undefined ? {cmd} : {cmd, value}).then(st=>{
     if(st && cmd !== "state" && typeof st === "object") iosNative.state = Object.assign({}, iosNative.state || {}, st, {log: []});
     return st;
-  }, err=>{ playLog("app's player: " + cmd + " refused (" + ((err && err.message) || err) + ")", LIBRARY_ID); throw err; });
+  }, err=>{ playLog("app's player: " + cmd + " refused (" + ((err && err.message) || err) + ")", libOfId(currentItemId)); throw err; });
 }
 // What the queue depends on: the playlist's entries, each track's recording and level, the slider.
 function iosNativeKey(ctx){
@@ -63470,7 +63680,7 @@ async function iosNativePlayFrom(id, position, playing){
     setTimeout(iosNativeSync, 150);
   }
 }
-function iosNativeSays(err){ playLog("app's player: " + ((err && err.message) || err), LIBRARY_ID); }
+function iosNativeSays(err){ playLog("app's player: " + ((err && err.message) || err), libOfId(currentItemId)); }
 // The page's main player, standing in for the app's player (above).
 function iosNativeElement(el){
   // Any other player of the page's (the previews, the Splitter's) asks the app's player to let go of the
@@ -63592,7 +63802,7 @@ function iosNativeSilenceSeek(to){
 // The page starts the item the player has moved on to, without touching the player.
 async function iosNativeFollow(n){
   const st = audioEl._p37native;
-  if(!findItemContext(n.id)){ if(iosNative.failedSaid !== n.id){ iosNative.failedSaid = n.id; playLog("app's player: at an item this page doesn't have", LIBRARY_ID); } return; }
+  if(!findItemContext(n.id)){ if(iosNative.failedSaid !== n.id){ iosNative.failedSaid = n.id; playLog("app's player: at an item this page doesn't have", libOfId(currentItemId)); } return; }
   st.adopt = n.id;
   try{ await activateItem(n.id, !!n.playing); }
   finally{ if(st.adopt === n.id) st.adopt = null; }
@@ -63638,7 +63848,7 @@ async function iosNativeSync(){
     try{ n = await iosNativeCmd("state", iosNative.logTo); }catch(err){ return; }
     if(!n || iosNative.pending) return; // (a play went out meanwhile)
     iosNative.state = n;
-    for(const line of (n.log || [])) playLog("app's player: " + line, LIBRARY_ID);
+    for(const line of (n.log || [])) playLog("app's player: " + line, libOfId(currentItemId));
     if(typeof n.logTo === "number") iosNative.logTo = n.logTo;
     if(!n.has) return;
     const st = audioEl._p37native;

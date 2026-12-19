@@ -808,7 +808,9 @@ A change here can reach these; read the other file's part first.
   one open at a time, playable; only the active one edits; with one
   library, no headers. Then copying by dragging from another library in
   Edit Playlists' columns C and D. desktop/PLAN-playing-libraries.md.
-  [1.x · 5 Nov]
+  Built so far (2.11.020): Playing plays another library's playlist from
+  a read-only copy (libraries.md, "Playing's own library"), with no Edit
+  button for it (`libraryCanBeEdited`). [1.x · 5 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
 
