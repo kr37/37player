@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.013">
+<meta name="app-version" content="2.11.014">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -55903,7 +55903,17 @@ async function fetchWithLimits(url, init, how){
     },
     cancel(reason){ clearTimeout(quiet); return reader.cancel(reason).catch(()=>{}); },
   }, {highWaterMark: 0});
-  return new Response(body, {status: res.status, statusText: res.statusText, headers: res.headers});
+  // The reader's own methods give the reason too (2.11.014): Firefox's
+  // arrayBuffer(), json() and the rest end with "The operation was
+  // aborted." (an AbortError) when the stream errors, not with the stream's
+  // error, so the caller saw no "given up" (netlimits in Firefox). Once
+  // given up, whatever the browser says, the reason is what's thrown.
+  const out = new Response(body, {status: res.status, statusText: res.statusText, headers: res.headers});
+  for(const m of ["arrayBuffer", "blob", "json", "text", "formData"]){
+    const f = out[m];
+    if(typeof f === "function") out[m] = function(){ return f.call(out).catch(err=>{ throw given || err; }); };
+  }
+  return out;
 }
 async function sharedFetch(cfg, params, init){
   // A file of the desktop app's read where it lies goes as real bytes (whole

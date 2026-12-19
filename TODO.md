@@ -28,10 +28,6 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **In progress:** the four real bugs found by the engine tests (TODO.md,
-  "Found by the engine tests"), on `dev`, one version each: readagain
-  (2.11.011), the kept Blobs in WebKit (2.11.012) and pausesync (2.11.013)
-  done; next netlimits in Firefox (sync).
 - **Released:** #74, 2.9.078–2.11.010 (Check library's steps chosen;
   Move to the Trash, decided up front; more formats; a gone folder in a
   shared library; Copy without audio; Choose audio files with Copy or Move;
@@ -229,9 +225,10 @@ Agreed work. kr37 orders and numbers these.
   `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
   makes it again inline. One name would do. Found 30 Nov.
   [docs/notes/platforms.md]
-- **Found by the engine tests, real** (18 Dec, the test cleanup; each
-  passes in Chrome): Firefox's netlimits wording (an `AbortError`, not "given up"; still tried
-  again). Not yet known: silenceshell in WebKit.
+- **Engine tests, not yet known** (18–19 Dec; each passes in Chrome):
+  silenceshell in WebKit, and stoplock in WebKit once (the track after a
+  stop refused to load twice; passed the next run). The four real ones
+  found on 18 Dec are fixed (2.11.011–2.11.014).
   [docs/notes/testing.md, "Where they stand"]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
