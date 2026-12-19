@@ -317,3 +317,9 @@ Topics: libraries, desktop-app, import-and-files, platforms
 - **Changed:** `p37_shell_info`'s `zoom` is false on Android, so the page scales itself as it does in a browser. The page (2.11.008) also never takes a shell saying `save_out` as zooming, so 2.11.1 on a phone gets Size from the page's update alone.
 - **Tests:** cargo test; the page's side in devicewords.js' run and its own notes (2.11.md).
 
+### 18 Dec 2026 · desktop/android-run.sh: the Android app built and put on a phone
+Topics: desktop-app, testing
+- **Asked by kr37** (18 Dec 2026), who works mostly in Cowork: "is everything you've done documented well for other conversations to find in GitHub?", then "Yes, go ahead and write it all up". The Android app had no paragraph in desktop-app.md's "What differs on each system", and how to build it, put it on a phone and watch it lived only in one conversation.
+- **Added:** desktop/android-run.sh, as ios-run.sh for the iPad: finds Android Studio's JDK, the SDK and its newest NDK, builds the debug APK for arm64 (`npx tauri android build --debug --apk --target aarch64`), installs it by adb and starts it; dev's newest page by default, the checkout's with `P37_PAGE_BRANCH=` set empty; a phone's serial as its argument if several are connected. The notes on dev: desktop-app.md (Android under "What differs on each system", desk builds under Builds, Google Play under "Agreed, not built"), testing.md ("On a real phone or tablet": the web view's DevTools socket, logcat, a sync server on the Mac by `adb reverse`).
+- **Tried:** run with no Android settings in the environment, on kr37's Pixel 6a: bundled dev's 2.11.010, installed and started it.
+
