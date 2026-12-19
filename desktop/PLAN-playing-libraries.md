@@ -166,3 +166,33 @@ to a more natural version of copy to another library."
 - With #15: a share opened as a library, browsed in C and dragged from, is
   Borrow without a screen of its own.
 - After step 1, which writes nothing to any library but the active one.
+
+## What sharing will ask of this (#15, 19 Dec)
+
+From "Library Sharing 1", the same day; the whole of it is
+desktop/PLAN-sharing.md. Nothing here is built with #14. It's what #14's
+build should leave room for, so the sharing work that follows doesn't
+have to undo any of it.
+
+- **What a person follows is a library of its own on this rail.** An
+  offering (part of someone's library, published under a link) or a whole
+  library joined to read only sits beside the person's own libraries, is
+  played from like any other, and is copied from by step 2. That's why
+  sharing needs no screen of its own, and why it's built after this.
+- **A library that can't be edited even when it's the active one.** A
+  followed library has no Edit link and takes no changes, whichever
+  library is active. So "may this library be edited?" is asked of the
+  library, not worked out from "is it the active one?".
+- **A library that isn't the active one may have a newer version
+  waiting.** kr37: a followed library updates "just like any other
+  library - only if they switch into it", and `housekeeping` would now
+  and then peek at each shared library that isn't active and mark its
+  header ("putting an asterisk [on] their header bar on the Playing rail?
+  Then they know there's an update, but still need to switch into the
+  library"). So a header has room for one quiet mark, in the look the top
+  bar's "new in the shared library" has; the peek itself comes with
+  sharing. Switching into a library is then what brings it up to date,
+  so what Playing holds of that library (its read-only copy) is read
+  again after the switch.
+- **Whole playlists and folders, by a button** (step 2, above): kr62's
+  small library for sharing is filled this way from her main one.

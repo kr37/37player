@@ -210,14 +210,16 @@ purpose.
   have to say so), and not on copies between a person's own libraries,
   which kr62's case does often.
 
-- **Offerings come from a person's own storage, not from 37 Player's**
-  (kr37, 19 Dec: "I'm OK with individuals sharing, just not that it comes
-  from 37 Player specifically"). So offerings are for Drive libraries: the
-  recordings go from the giver's Drive to the taker's device, and
-  37player.com serves only the page. A library on the droplet makes no
-  offerings (it gives a .37p). Taken to follow from it, for kr37 to
-  confirm: a join code that reads but can't save, for a Center's own
-  devices, is no different from today's join codes and stays possible.
+- **Offerings from Drive libraries and from the droplet's.** Asked
+  whether his server should hand out recordings by a link (server
+  libraries were removed for hosting recordings publicly), kr37, 19 Dec:
+  "I'm OK with individuals sharing, just not that it comes from 37 Player
+  specifically", and then, to be clear: "allow offerings from the droplet
+  as well. It might only ever hold a few libraries from my friends." So
+  both, as 31 Oct planned: on Drive, files shared one by one and read with
+  the API key; on the droplet, sync.php serving an offering's files and
+  nothing else. What isn't wanted is 37 Player itself offering libraries.
+  A join code that reads but can't save stays possible too.
 - **A followed library updates like any other: when it's the active one**
   (kr37: "I'm OK with it being just like any other library - only if they
   switch into it. Maybe later we can work out a nice method for libraries
