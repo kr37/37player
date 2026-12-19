@@ -28,7 +28,10 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
     const tr = window.__dbg.getRoot().library[0], id = tr.id, rev = '1abc';
     tr.audioRev = rev;
     const doc = {tracks: [JSON.parse(JSON.stringify(tr))]};
-    const rec = await window.__early.get('audio', id);
+    // The recording's bytes taken first: in WebKit a Blob read from a record
+    // can't be read once that record is deleted (2.11.012), and the page's
+    // receiving pass stores a file it downloaded, never one read back.
+    const got = await window.__early.get('audio', id), rec = Object.assign({}, got, {blob: new File([await got.blob.arrayBuffer()], got.blob.name || 'tone.mp3', {type: got.blob.type})});
     const pend = await window.__early.pend();
     const lines = ()=> window.__sharedLog().filter(l=> /have no audio/.test(l)).length;
     const out = {};

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.011">
+<meta name="app-version" content="2.11.012">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2460,16 +2460,32 @@ function settleTx(tx, resolve, reject, value){
 // stored, in pieces, so no single read is huge; bigger only when it's known
 // to come from a .zip (webkitSlices), up to 1.5 GB. A bigger File is taken
 // to be one that was picked, and stored as it is.
+//
+// WebKit also stores again a Blob it read from IndexedDB by pointing at the
+// same file, not a copy of it (2.11.012; the engine tests of 18 Dec, and
+// WebKitGTK 2.52 here: a 20 MB recording read from one record, stored in
+// another and the first record deleted, came back unreadable 8 times in 10,
+// "NotFoundError: The object can not be found here"; with bytes of its own,
+// 0 in 30). Recordings and pictures were already copied up to 256 MB, but
+// Undo's kept copies (a state record's "file") and joining's kept recording
+// ("audio") weren't: Undo or Redo that put one back failed. So every Blob a
+// record holds (recordBlobSlots) is copied, in any store; and one read from
+// a record (webkitFromRecords, noted as it's read) counts as made from
+// another, like a .zip's piece, so a big one isn't taken for a file picked
+// as it is. A move inside one transaction (rekey) keeps its file: 0 in 40.
+// The copy keeps a File's name and date (a converted track's kept original
+// lost its name, so an export named a WMA ".mp3").
 const WEBKIT_ENGINE = (()=>{
   if(window.__p37WebKit != null) return !!window.__p37WebKit;
   const ua = navigator.userAgent || "";
   return /AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg)\//.test(ua);
 })();
-const webkitOwnedBlobs = new WeakSet(), webkitSlices = new WeakSet();
+const webkitOwnedBlobs = new WeakSet(), webkitSlices = new WeakSet(), webkitFromRecords = new WeakSet();
+const WEBKIT_OWN_ALWAYS = window.__wkOwnAlways || 256 * 1048576; // (a test sets it lower: webkitkeep.js)
 function webkitNeedsOwnBytes(blob){
   if(!WEBKIT_ENGINE || !(blob instanceof Blob) || webkitOwnedBlobs.has(blob)) return false;
-  if(blob.size <= 256 * 1048576) return true;
-  if(!webkitSlices.has(blob) && blob instanceof File) return false; // picked as it is
+  if(blob.size <= WEBKIT_OWN_ALWAYS) return true;
+  if(!webkitSlices.has(blob) && !webkitFromRecords.has(blob) && blob instanceof File) return false; // picked as it is
   if(blob.size > 1536 * 1048576){ console.warn("Stored as it is (too big to copy first):", blob.size, "bytes"); return false; }
   return true;
 }
@@ -2498,10 +2514,31 @@ async function webkitOwnBytes(blob){
     }
   }
   if(fill) parts.push(new Blob([buf.subarray(0, fill)]));
-  const own = new Blob(parts, {type: blob.type || ""});
+  const own = blob instanceof File ? new File(parts, blob.name, {type: blob.type || "", lastModified: blob.lastModified}) : new Blob(parts, {type: blob.type || ""});
   if(own.size !== blob.size) throw new Error("a copy came out " + own.size + " bytes instead of " + blob.size);
   webkitOwnedBlobs.add(own);
   return own;
+}
+// The Blobs a record holds, as [holder, key]: a recording's or a picture's
+// own, and in a state record those of the records kept inside it (Undo's
+// kept file, "file"; joining's kept recording, "audio" and "art"). The
+// library record ("root") has none: a glance at its three fields.
+function recordBlobSlots(store, record){
+  if(!record || typeof record !== "object") return [];
+  if(store === "audio" || store === "artwork") return record.blob instanceof Blob ? [[record, "blob"]] : [];
+  if(store !== "state") return [];
+  const out = [];
+  for(const k of Object.keys(record)){ const v = record[k]; if(v && typeof v === "object" && v.blob instanceof Blob) out.push([v, "blob"]); }
+  return out;
+}
+// A record as it's to be stored in WebKit: each Blob that needs it copied
+// into bytes of its own (the record and the records inside it copied, never
+// changed: the caller may still hold them).
+async function webkitRecordOwnBytes(store, record){
+  if(store === "audio" || store === "artwork") return Object.assign({}, record, {blob: await webkitOwnBytes(record.blob)});
+  const out = Object.assign({}, record);
+  for(const k of Object.keys(out)){ const v = out[k]; if(v && typeof v === "object" && webkitNeedsOwnBytes(v.blob)) out[k] = Object.assign({}, v, {blob: await webkitOwnBytes(v.blob)}); }
+  return out;
 }
 
 const ROOT_REV_KEY = "rootRev"; // the library record's revision on its own (IdbLibraryStore.keepRootRev)
@@ -2622,7 +2659,7 @@ class IdbLibraryStore {
     if(store === "state" && key === "root") return this.getRoot();
     return this.run(d=> new Promise((resolve, reject)=>{
       const r = d.transaction(store, "readonly").objectStore(store).get(key);
-      r.onsuccess = ()=> resolve(r.result);
+      r.onsuccess = ()=>{ if(WEBKIT_ENGINE) for(const [h, k] of recordBlobSlots(store, r.result)) webkitFromRecords.add(h[k]); resolve(r.result); };
       r.onerror = ()=> reject(r.error);
     }));
   }
@@ -2645,10 +2682,12 @@ class IdbLibraryStore {
   put(store, record){
     // WebKit stores a blob made from a slice of another (a recording inside
     // an imported .zip, a re-tagged file) as the wrong bytes: the start of
-    // the whole original. So there, a recording or artwork that isn't a file
-    // picked as it is gets its own bytes first (1.4.173; see webkitOwnBytes).
-    if((store === "audio" || store === "artwork") && record && record.blob && webkitNeedsOwnBytes(record.blob))
-      return webkitOwnBytes(record.blob).then(blob=> this.putNow(store, Object.assign({}, record, {blob})));
+    // the whole original; and one read from a record, stored again, as that
+    // record's file. So there, every Blob a record holds that isn't a file
+    // picked as it is gets its own bytes first (1.4.173, 2.11.012; see
+    // webkitOwnBytes and the note above WEBKIT_ENGINE).
+    if(WEBKIT_ENGINE && recordBlobSlots(store, record).some(([h, k])=> webkitNeedsOwnBytes(h[k])))
+      return webkitRecordOwnBytes(store, record).then(rec=> this.putNow(store, rec));
     return this.putNow(store, record);
   }
   putNow(store, record){
@@ -35851,6 +35890,7 @@ async function applyConvertedAudio(id, blob, original, kind){
     let kept;
     if(isDiskBlob(original)){ kept = original.slice(0, original.size, original.type); kept.name = name; } // copied on disk
     else kept = new File([original], name, {type: original.type || ""});
+    if(webkitFromRecords.has(original)) webkitFromRecords.add(kept); // the stored file's bytes, not a file picked (see WEBKIT_ENGINE)
     await idbPut("audio", {id: ORIGINAL_KEY_PREFIX + id, blob: kept});
     // What it was, for comparing in Show → Kept originals (1.4.115).
     tr.original = {filename: name, size: original.size, detailed: 1};

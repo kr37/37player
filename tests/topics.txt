@@ -57,6 +57,7 @@ drive           google-drive       quick
 moved           backups
 emptyshared     sync
 webkitstore     platforms
+webkitkeep      platforms
 damaged         import-and-files
 starter         backups
 openwith        import-and-files

@@ -24,6 +24,9 @@ A change here can reach these; read the other file's part first.
   (`looksDoubled`); the converter's build without SIMD; Apple Lossless
   converted at import; what this device can play (`checkPlayableHere`);
   the waveform and loudness made a piece at a time (below, Memory).
+- **Undo** (history-and-undo.md): in WebKit's browser storage a kept file
+  must be stored as bytes of its own, or it goes with the record it came
+  from (`recordBlobSlots`, `webkitRecordOwnBytes`, `webkitFromRecords`).
 - **Libraries** (libraries.md): which browsers can keep a folder
   (`backupFolderSupported`: Chrome and Edge on a computer, Brave with its
   flag); a full device, and Safari handing the page empty storage
@@ -158,6 +161,22 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   before is found by its pattern (`looksDoubled`: a second RIFF header at
   byte 12, or ID3 then ID3; `looksLikeZipStart`: "PK" at the start).
   [1.x · 1.4.016, 1.4.018, 1.4.173]
+- **Storage keeps a Blob read from it, stored again, as the same file.**
+  A Blob read from an IndexedDB record and stored in another record points
+  at the first record's file: once that record was replaced or deleted,
+  the copy read "NotFoundError: The object can not be found here", now
+  and then (WebKitGTK 2.52, persistent storage: a 20 MB recording, 8 times
+  in 10; Playwright's private contexts on GitHub every time). Undo's kept
+  copies and joining's kept recording, state records holding a recording,
+  weren't copied, so an Undo or Redo putting one back failed. So every
+  Blob a record holds, in any store (`recordBlobSlots`), gets bytes of its
+  own first (`webkitRecordOwnBytes`); one read from a record is noted
+  (`webkitFromRecords`) and copied up to 1.5 GB like a .zip's slice, not
+  taken for a picked File. The copy keeps a File's name and date (before,
+  every recording stored in WebKit came back nameless). A move inside one
+  transaction (`rekey`, joining) keeps its file. Not the desktop and iOS
+  apps: their libraries are folders, where every record's Blob is a file
+  of its own. [2.11 · 2.11.012]
 - **A recording over 256 MB isn't re-tagged** in WebKit's browser storage
   (`BIG_REWRITE_BYTES`): that read it all into memory and, in a shared
   library, sent all of it again. The library's details are current; other

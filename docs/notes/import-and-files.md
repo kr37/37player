@@ -487,8 +487,11 @@ page's layout"; 2.9.077):
 - **WebKit's slices:** WebKit's browser storage stored a blob made from
   slices as the start of the whole original (re-tagged files; a .zip's
   tracks). Everything stored there now gets bytes of its own first
-  (`webkitOwnBytes`: up to 256 MB, and a .zip's slices up to 1.5 GB).
-  [1.x · 1.4.016; 1.x · 1.4.173]
+  (`webkitOwnBytes`: up to 256 MB, and a .zip's slices and anything read
+  from a record up to 1.5 GB), keeping a File's name: a converted track's
+  kept original had come back nameless, so a portable export named a WMA
+  by the track's ".mp3" (2.11.012). [1.x · 1.4.016; 1.x · 1.4.173;
+  2.11 · 2.11.012]
 - **Found and repaired:** Library cleanup → Damaged files ("Check stored
   files", `checkStoredFiles`) reads every stored file (`blobReadableBytes`)
   and lists those whose readable length isn't their size, or that show
