@@ -44878,14 +44878,16 @@ setInterval(()=>{ snapshotIfProgressing(); endWatchNote(); }, 5000); // (endWatc
    (visibilitychange, pagehide). Locking the screen, switching apps, swiping
    37 Player away and reloading all hide the page first.
    At the next start a record still there means a page that ended while in
-   front of someone. This window's own (its id is kept in sessionStorage, so
-   a reload of the same window finds it): at once. Another window's: only
-   if it hasn't been written again 15 s later, since that window may still
-   be open and busy. Said in a dialog and the playback log (so in feedback
+   front of someone, this window's own or another's: said at once, the
+   newest, and the others' records taken away. With one window of 37 Player
+   at a time (2.11.015) no other window is open and busy as this one starts;
+   until 2.11.018 another window's record was said only if it hadn't been
+   written again 15 s later. (The record is still kept by window, its id in
+   sessionStorage.) Said in a dialog and the playback log (so in feedback
    too), once. On an iPad or iPhone that's almost always the system ending a
    page that used too much memory, so the wording says "usually"; no browser
    says why. A flat battery with the screen on looks the same: rare. */
-const END_WATCH_PREFIX = "37player.onscreen.", END_WATCH_STALE_MS = window.__endWatchStaleMs || 15000;
+const END_WATCH_PREFIX = "37player.onscreen.";
 var endWatchId = null, endWatchOn = false; // (var: endWatchNote can be called by the status bar before this line has run)
 function endWatchKey(){
   if(!endWatchId){
@@ -44919,19 +44921,13 @@ function endWatchRecords(){
 function endWatchStart(){
   if(IN_DESKTOP_APP || endWatchOn) return;
   const mine = endWatchKey(), found = endWatchRecords();
-  const own = found.find(x=> x.key === mine), others = found.filter(x=> x.key !== mine);
+  found.forEach(x=>{ if(x.key !== mine) try{ localStorage.removeItem(x.key); }catch(err){} });
   endWatchOn = true;
   endWatchNote();
   document.addEventListener("visibilitychange", endWatchNote);
   window.addEventListener("pagehide", ()=>{ try{ localStorage.removeItem(endWatchKey()); }catch(err){} });
   window.addEventListener("pageshow", endWatchNote);
-  if(own){ endWatchSay(own.rec); return; }
-  if(!others.length) return;
-  setTimeout(()=>{
-    const ended = others.filter(x=>{ let now = null; try{ now = JSON.parse(localStorage.getItem(x.key)); }catch(err){} return now && now.at === x.rec.at; });
-    ended.forEach(x=>{ try{ localStorage.removeItem(x.key); }catch(err){} });
-    if(ended.length) endWatchSay(ended.sort((a, b)=> (b.rec.at || 0) - (a.rec.at || 0))[0].rec);
-  }, END_WATCH_STALE_MS);
+  if(found.length) endWatchSay(found.sort((a, b)=> (b.rec.at || 0) - (a.rec.at || 0))[0].rec);
 }
 function endWatchSay(rec){
   const at = rec.at ? new Date(rec.at) : null;

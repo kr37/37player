@@ -447,8 +447,10 @@ locks, backups and files in the background log.
   `endWatchNote`): when, the status bar's jobs and the track playing,
   written on the existing 5-second position timer (no timer of its own) and
   taken away when the page is hidden or closed. A record found at the next
-  start is a page that ended in front of someone: said once, in a dialog
-  and the log (`endWatchSay`); on an iPad, that this usually means the
+  start is a page that ended in front of someone: said once, at once, in
+  a dialog and the log (`endWatchSay`; another window's record waited
+  15 s in case it was open and busy, until 2.11.018: one window at a
+  time); on an iPad, that this usually means the
   system ended it for memory. [2.6-2.7 · 2.7.015]
 - **The desktop app's watch** (shell 2.5.3 on): the shell counts the main
   thread held up over 2 s as a stall, keeps `running.json` while it runs,

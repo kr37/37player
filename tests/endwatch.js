@@ -1,9 +1,10 @@
 // An unexpected end noticed at the next start (2.7.015; the audit's fix T,
 // 21): while on screen the page keeps a record of what it's doing; hidden or
 // closed, it takes it away. At the next start a record still there is said,
-// with the time, what it was doing and playing: this window's own at once,
-// another window's only if it hasn't been written again a while later (it
-// may be open and busy). A reload doesn't count. The "ended" is made by
+// with the time, what it was doing and playing, at once: this window's own or
+// another window's (one window at a time since 2.11.015; another window's
+// waited 15 s until 2.11.018, in case it was open and busy). A reload
+// doesn't count. The "ended" is made by
 // keeping the page from taking its record away, or by crashing the tab.
 //   node endwatch.js     (needs www/ten.mp3)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -63,7 +64,7 @@ async function open(ctx, first){
   await waitFor(p, ()=> window.__st().t > 1, 15000); await sleep(5500);
   r = await records(p);
   ok(r.length === 1 && r[0].playing === 'Long Life Prayer' && r[0].doing === '', 'while it plays, the 5-second timer keeps what\'s playing (' + JSON.stringify(r[0]) + ')');
-  // The tab crashes: another window, opened later, says it, once it's sure the first isn't just busy.
+  // The tab crashes: another window, opened later, says it at once.
   await p.evaluate(()=> window.__dropHide = true);
   await p.bringToFront();
   // (Crashing a tab is a DevTools command only Chrome has: in WebKit and
@@ -72,23 +73,13 @@ async function open(ctx, first){
   else { const cdp = await p.createCDPSession(); cdp.send('Page.crash').catch(()=>{}); }
   await sleep(1500);
   const q = await open(ctx, false);
-  await sleep(3000);
-  ok(!/closed unexpectedly/.test(await modal(q)), 'a new window waits before saying another window ended (it may only be busy)');
-  ok(await waitFor(q, ()=> /closed unexpectedly/.test(document.querySelector('.modal')?.innerText || ''), 20000), 'then says it');
+  ok(await waitFor(q, ()=> /closed unexpectedly/.test(document.querySelector('.modal')?.innerText || ''), 8000), 'a new window says another window ended, at once');
   m = await modal(q);
   ok(/It was playing “Long Life Prayer”\. Its place in the playlist is kept\./.test(m), 'with what was playing');
   await q.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   r = await records(q);
   ok(r.length === 1, 'the ended window\'s record is gone; only this one\'s is left (' + r.length + ')');
-  // A window that's open, and so writes again: not said. (Stood in for by a
-  // record written every few seconds: in headless Chrome a tab behind is hidden.)
-  const stamp = ()=> q.evaluate(()=> localStorage.setItem('37player.onscreen.another', JSON.stringify({at: Date.now(), doing: 'Converting 3 of 9', playing: '', v: 'x'})));
-  await stamp();
-  const keep = setInterval(()=> stamp().catch(()=>{}), 3000);
-  const w = await open(ctx, false);
-  await w.bringToFront(); await sleep(18000);
-  clearInterval(keep);
-  ok(!/closed unexpectedly/.test(await modal(w)), 'another window still open (its record written again) isn\'t said to have ended');
-  ok((await records(w)).some(x=> x.doing === 'Converting 3 of 9'), 'and its record is left alone');
+  // (Another window still open, and so writing its record again, was left
+  // alone until 2.11.018: with one window at a time there is none.)
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();
