@@ -19,7 +19,7 @@ Once there's more than one library, the open library's name is shown in the top 
 
 If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.
 
-Two windows can have two different libraries open at the same time. A new window opens the library chosen most recently.
+37 Player opens the library chosen most recently. It's open in one tab or window at a time, so only one library is open at once (see 'Multiple instances').
 
 ### Keeping a library in a folder (Chrome and Edge on a computer)
 
@@ -73,7 +73,7 @@ To copy tracks or playlists from the open library into another one on this devic
 - **Tracks the other library already has are left as they are there.** Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.
 - **A different playlist with the same name** in that folder is kept, and the copy gets the source library's name added, such as "Acoustic (My library)".
 - **Nothing stays linked:** later changes on either side stay where they're made.
-- The copy appears at once in a window that has the other library open, and otherwise the next time it's opened. There it's one step that **Undo** can take back, and in a shared library it's sent to the other devices like anything else you add.
+- The copy appears in the other library the next time it's opened. There it's one step that **Undo** can take back, and in a shared library it's sent to the other devices like anything else you add.
 - While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.
 
 ### What belongs to each library, and what to the device

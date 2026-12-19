@@ -1,5 +1,6 @@
 // Several libraries on one device: making one, switching, what follows the
-// library and what stays with the device, two windows on two libraries,
+// library and what stays with the device, the library last used (across a
+// reload, and in a new window; two windows on two libraries until 2.11.018),
 // deleting, and joining a shared library into a new library.
 //   node libs.js "$(./new-library.sh)"
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -26,7 +27,7 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox', ...(process.env.CHROME_ARGS||'').split(' ').filter(Boolean)]});
   const ctx = await b.createBrowserContext();
-  const A = await page(ctx, 'A');
+  let A = await page(ctx, 'A');
   await A.goto(APP, {waitUntil:'networkidle0'}); await sleep(800); await settle(A);
   ok(await A.evaluate(()=> window.__lib.id()) === 'main', 'the first library is the original database');
   // The open library's name is in the ☰ menu (2.9.063; the top bar's until then).
@@ -68,18 +69,19 @@ const addPlaylist = (p, name)=> p.evaluate(async (name)=>{ const r = window.__db
   await A.screenshot({path:'shots/libs-settings.png'});
   await A.evaluate(()=> document.getElementById('settingsClose').click());
 
-  // ---- two windows, two libraries
-  const W = await page(ctx, 'W');
-  await W.goto(APP, {waitUntil:'networkidle0'}); await sleep(800); await settle(W);
-  ok(await W.evaluate(()=> window.__lib.id()) === 'main', 'a new window opens the library chosen last');
-  await reloading(W, (id)=> window.__lib.switchTo(id), idB);
-  ok(await W.evaluate(()=> window.__lib.id()) === idB && await tree(W) === 'Poker Face', 'the second window switches on its own');
+  // ---- the library last used: across a reload, and in a new window (one
+  // window at a time since 2.11.015; until 2.11.018 each window kept its own)
+  await reloading(A, (id)=> window.__lib.switchTo(id), idB);
+  ok(await A.evaluate(()=> window.__lib.id()) === idB && await tree(A) === 'Poker Face', 'switched to the other library');
   await A.reload({waitUntil:'networkidle0'}); await sleep(800);
-  ok(await A.evaluate(()=> window.__lib.id()) === 'main', 'and the first window keeps its library across a reload');
-  await addPlaylist(A, 'Lamrim');
-  await sleep(500);
-  ok(await tree(W) === 'Poker Face', 'an edit in one library doesn\'t reach a window on the other');
-  await W.close();
+  ok(await A.evaluate(()=> window.__lib.id()) === idB, 'a reload keeps it');
+  ok(!(await A.evaluate(()=> sessionStorage.getItem('37player.library'))), 'and the window keeps no library of its own');
+  await A.close();
+  A = await page(ctx, 'A2');
+  await A.goto(APP, {waitUntil:'networkidle0'}); await sleep(800); await settle(A);
+  ok(await A.evaluate(()=> window.__lib.id()) === idB, 'a new window opens the library last used');
+  await reloading(A, ()=> window.__lib.switchTo('main'));
+  ok(await A.evaluate(()=> window.__lib.id()) === 'main' && await tree(A) === 'Dharma', 'and switching back shows the first library\'s playlists');
 
   // ---- deleting the other library (one window at a time since 2.11.015:
   // it isn't open anywhere, so no window is told, 2.11.018)

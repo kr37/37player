@@ -130,10 +130,10 @@ A change here can reach these; read the other file's part first.
   `indexedDB.databases()` (`rediscoverLibraries`). Every browser's first
   library is `main`. [as-of, "Several libraries on one device"]
 - **Switching reloads the page** into the other library (`switchLibrary`),
-  so nothing in memory carries over. Which library a window has open is
-  kept per window (sessionStorage `37player.library`), from when two
-  windows could have two libraries open; since 2.11.015 a second window
-  stands aside (below, One window at a time). Switching while something
+  so nothing in memory carries over. The page opens the library last
+  chosen, the list's "last" (`pickLibrary`); until 2.11.018 each window
+  kept its own (sessionStorage), from when two windows could have two
+  libraries open (below, One window at a time). Switching while something
   plays, while audio is being sent (1.4.087) or while a copy runs asks
   first, in words, and Switch anyway skips the browser's own "Leave this
   page?"
@@ -206,10 +206,9 @@ several windows go afterwards, one at a time, each with kr37's OK
   it before the closing tab lets go (2.11.017); the other's "here" ends the
   wait at once. A window that has just given 37 Player away doesn't ask for
   it at its next start (2.11.017).
-- **The library last used:** the window that has 37 Player makes its
-  library the list's "last" (`oneWindowNoteLast`), and a window that takes
-  over later opens that one, reloading into it if the other had switched
-  library since this page chose its own (`oneWindowOpenLast`).
+- **The library last used:** a window that takes over opens the list's
+  "last", reloading into it if the other had switched library since this
+  page chose (`oneWindowOpenLast`).
 - **Safari before 15.4** (no Web Locks, no BroadcastChannel): the windows
   ask through localStorage (`oneWindowSay`, the storage event). The window
   that has it answers; with no answer the asking window takes it and says
@@ -816,8 +815,8 @@ IndexedDB themselves.
 - The storage layer and the files store: filestore (the tidy, the lock),
   readnames (names, moves, nothing read when nothing moves), savefast,
   appendtwice, diskblob, bigfile, tagdisk, slowroute, sizecheck.
-- Several libraries: libs (two windows on two libraries too, in the test
-  copy's warn mode), switchplaying, switchsend, libdel, copylib,
+- Several libraries: libs (the library last used, across a reload and in
+  a new window), switchplaying, switchsend, libdel, copylib,
   copymissing.
 - One window at a time: onewindow (standing aside, Use it here instead
   while playing, during a copy and not, opening by itself, a reload, a
