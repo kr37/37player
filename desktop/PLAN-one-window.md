@@ -14,7 +14,9 @@ Decided. Before #14, which it makes simpler
 it works is in docs/notes/libraries.md, "One window at a time"; the
 standing decision is in NOTES.md; help 060 says it). **The mitigations
 went in 2.11.018** (kr37, 19 Dec 2026: "Go ahead with a full cleanup";
-docs/history/2.11.md, 2.11.018). Done: this plan is kept as the record.
+docs/history/2.11.md, 2.11.018), all but the version announcement, back in
+2.11.019 for windows from before the guard (TODO.md has it going later).
+Done: this plan is kept as the record.
 
 ## The guard (built in 2.11.015)
 
@@ -27,16 +29,16 @@ docs/history/2.11.md, 2.11.018). Done: this plan is kept as the record.
   doesn't close (stability question 1): the new tab says so and offers
   nothing that would stop it.
 - A precedent: an older window stood down for a newer version
-  (BroadcastChannel `37player-version`, gone in 2.11.018; NOTES.md, "Old
-  windows").
+  (BroadcastChannel `37player-version`; NOTES.md, "Old windows").
 - Web Locks and BroadcastChannel need Safari 15.4; 37 Player supports 13.1,
   so older Safari needs a localStorage check (the `storage` event, or a
   heartbeat).
 - A window from before the guard doesn't know of it; the version
-  announcement covered that until 2.11.018 (kr37: "Don't worry too much
-  about people running old windows beside up-to-date versions").
+  announcement covers that until such pages are gone (taken out in
+  2.11.018, back in 2.11.019: kr37, 19 Dec 2026, "I just wonder if I was
+  too strong in saying that nobody would be using two windows").
 
-## What could go afterwards (all gone in 2.11.018)
+## What could go afterwards (gone in 2.11.018)
 
 - Live updates of the library between windows (`37player-sync`) and their
   hold while a dialog is open (`applyPendingSync`); the lost conversion in

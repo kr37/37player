@@ -38,6 +38,7 @@ long            import-and-files
 stop            screens
 af              screens
 big413          sync
+twowin          sync
 conv            import-and-files   quick
 conv2           import-and-files
 conv3           import-and-files

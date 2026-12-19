@@ -68,8 +68,9 @@ A change here can reach these; read the other file's part first.
   button, the questions at a start (they wait their turn:
   `myModalTurn`); the page of a window standing aside for another
   (`oneWindowAsidePage`, below, One window at a time).
-- **Playback** again: a window asked to let go stays while anything plays
-  (`oneWindowPlayingHere`).
+- **Playback** and **sync** again: a window asked to let go stays while
+  anything plays (`oneWindowPlayingHere`); a window standing aside says no
+  version (`versionAnnounceStart`).
 - **Platforms** (platforms.md): which browsers can keep a folder
   (`showDirectoryPicker`: Chrome and Edge on a computer; Brave with its
   flag), Safari erasing a site's storage after 7 days unused, a full iPad
@@ -150,8 +151,9 @@ A change here can reach these; read the other file's part first.
   converter stays in the first library's database (`mainStateGet`); in the
   desktop app the device's own records are in the webview's database
   `37player-device` (a cache, fetched again when missing). Device-wide
-  channel: `37player-window` (`37player-playing`, `37player-libraries`
-  and `37player-version` went in 2.11.018; `37player-convert` is a lock).
+  channels: `37player-window`, and `37player-version` for windows from
+  before 2.11.015 (`37player-playing` and `37player-libraries` went in
+  2.11.018; `37player-convert` is a lock).
 - **A new library** starts empty (the starter prayer is only for the
   first). New library → Join a shared library joins at once after the
   reload (sessionStorage `37player.pendingJoin`; Google Drive too,
@@ -166,8 +168,10 @@ windows open, and I'd really prefer everyone be using an app with a stable
 DB instead of browser windows." Built in 2.11.015. The mitigations for
 several windows went in 2.11.018 (kr37, 19 Dec: "Go ahead with a full
 cleanup"): live updates of the library, library changes and device
-settings, playing and the version heard from other windows, each window's
-own library, the logs' storage event, the unexpected end's 15 s wait.
+settings and playing heard from other windows, each window's own
+library, the logs' storage event, the unexpected end's 15 s wait (the
+version announcement too, back in 2.11.019 for windows from before the
+guard).
 Kept, as cheap guards: a library write needs this window's copy current
 (`idbWriteLibraryIfCurrent`), a log save merges what's stored
 (`deviceLogMerge`), a database asked to close closes (`onversionchange`).
@@ -224,8 +228,12 @@ Kept, as cheap guards: a library write needs this window's copy current
   once nothing plays there (`oneWindowOwnerLook`). platforms.md.
 - **Not in the apps:** the desktop, iOS and Android apps run one copy of
   themselves, so none of it runs there (`IN_DESKTOP_APP`).
-- **A window from before 2.11.015** takes no lock, and since 2.11.018
-  isn't told it's older (NOTES.md, "Old windows").
+- **A window from before 2.11.015** takes no lock; the window that has the
+  library still tells it it's older, and it stops syncing (NOTES.md, "Old
+  windows"; sync.md). Only a window that has the library says its version
+  (`versionAnnounceStart`). Taken out in 2.11.018, back in 2.11.019 for
+  the windows open when the guard reaches main (kr37, 19 Dec 2026); to go
+  once those are gone (TODO.md).
 - **The start's watchdog** doesn't count time standing aside
   (`window.__37aside`; backups.md, "The saved copies").
 

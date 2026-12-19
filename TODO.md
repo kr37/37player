@@ -28,10 +28,10 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **In progress:** #13.5, one window at a time, on `dev` (19 Dec):
-  2.11.015–2.11.018 (the guard, the mitigations for several windows taken
-  out; not in a pull request yet); now the version banner put back for
-  windows from before the guard (2.11.019).
+- **On `dev`, to try:** #13.5, one window at a time, 2.11.015–2.11.019
+  (19 Dec): the guard, the mitigations for several windows taken out, the
+  version banner kept for windows from before it (not in a pull request
+  yet).
 - **Released:** #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
   failed recording leaves the player paused; WebKit's kept files as bytes
   of their own, and stored files keep their names; the lock screen paused
@@ -97,11 +97,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.11.018, test.37player.com): with a second tab standing
+- To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
   first. Close the first tab: the one shown next should now open by
   itself. A window beside it still needs a click. Playing, converting and
-  syncing as before. [2.11 · 2.11.018]
+  syncing as before. [2.11 · 2.11.018–019]
 
 - To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
   only they get a date); in a shared library, a stick used in place, then
@@ -173,6 +173,13 @@ Agreed work. kr37 orders and numbers these.
   with questions at its end: desktop/PLAN-details-alone.md.
 
 ## Fixes and small changes
+
+- **The version banner, once windows from before the guard are gone**
+  (kr37, 19 Dec 2026; 2.11.019): a few months after one window at a time
+  reaches `main`, take out `versionAnnounceStart`, `newerVersionElsewhere`,
+  `showNewerVersionBanner`, the strings `newerVersionOpen` and `reloadBtn`,
+  twowin and `old.html`, as 2.11.018 did once ("the version announcement
+  goes"). [libraries.md, "One window at a time"]
 
 - **What's on this device, from Library** (kr37, report 2026-12-17-152044-cf914e, on the iPad): "On Library, shrink the search bar to allow a What's on this device button (for partial sync libraries)." Only in a shared library joined with Only what I choose; it opens the same page as Settings and the top bar (`openSharedChoose`).
 
