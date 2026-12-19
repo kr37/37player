@@ -348,7 +348,7 @@ window.__housekeeping = {
   turn: ()=> housekeeping(), ran: ()=> housekeepingRan.slice(), started: ()=> !!housekeepingTimer, every: ()=> HOUSEKEEPING_EVERY_MS,
   setRun: (name, fn)=>{ housekeepingTable.find(x=> x.name === name).run = fn; },
 };
-// The device's two logs (bglog.js, twowindows.js; 2.9.052).
+// The device's two logs (bglog.js, twolog.js; 2.9.052).
 window.__dlogs = {
   play: ()=> PLAY_LOG.entries.slice(), bg: ()=> BG_LOG.entries.slice(), libId: ()=> LIBRARY_ID, window: ()=> LOG_WINDOW,
   playLog: (m, lib)=> playLog(m, lib), bgLog: (m)=> bgLog(m), bgDevice: (m)=> bgLogDevice(m), flush: ()=> playLogFlush(),

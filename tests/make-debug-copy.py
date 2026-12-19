@@ -31,12 +31,11 @@ src = src.replace('<head>', '<head><script>window.__convertResumeMs = window.__c
 src = src.replace('<head>', '<head><script>window.__p37WindowGuard = window.__p37WindowGuard || "warn";</script>', 1)
 os.makedirs(os.path.join(here, 'www'), exist_ok=True)
 open(os.path.join(here, 'www', '37-player.html'), 'w', encoding='utf-8').write(src)
-# old.html: the same, claiming to be an old version (for twowin.js)
-import re
-old = re.sub(r'<meta name="app-version" content="[^"]+"', '<meta name="app-version" content="1.0.000"', src, count=1)
-open(os.path.join(here, 'www', 'old.html'), 'w', encoding='utf-8').write(old)
+# blank.html: a page of the server's that runs nothing (opusgain.js). (old.html,
+# this page claiming version 1.0.000, was for twowin.js until 2.11.018.)
+open(os.path.join(here, 'www', 'blank.html'), 'w', encoding='utf-8').write('<!DOCTYPE html><meta charset="utf-8"><title>blank</title>\n')
 # the manifest, so the test copy links a real one (openwith.js); not sw.js,
 # whose caching would change what the other tests see
 import shutil
 shutil.copyfile(os.path.join(here, '..', 'manifest.webmanifest'), os.path.join(here, 'www', 'manifest.webmanifest'))
-print('tests/www/37-player.html and old.html written')
+print('tests/www/37-player.html and blank.html written')

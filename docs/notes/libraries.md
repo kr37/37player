@@ -68,9 +68,8 @@ A change here can reach these; read the other file's part first.
   button, the questions at a start (they wait their turn:
   `myModalTurn`); the page of a window standing aside for another
   (`oneWindowAsidePage`, below, One window at a time).
-- **Playback** and **sync** again: a window asked to let go stays while
-  anything plays (`oneWindowPlayingHere`); a window standing aside ignores
-  the sync channel and says no version (`versionAnnounceStart`).
+- **Playback** again: a window asked to let go stays while anything plays
+  (`oneWindowPlayingHere`).
 - **Platforms** (platforms.md): which browsers can keep a folder
   (`showDirectoryPicker`: Chrome and Edge on a computer; Brave with its
   flag), Safari erasing a site's storage after 7 days unused, a full iPad
@@ -151,8 +150,8 @@ A change here can reach these; read the other file's part first.
   converter stays in the first library's database (`mainStateGet`); in the
   desktop app the device's own records are in the webview's database
   `37player-device` (a cache, fetched again when missing). Device-wide
-  channels: `37player-version`, `37player-window` (`37player-playing`
-  and `37player-libraries` went in 2.11.018; `37player-convert` is a lock).
+  channel: `37player-window` (`37player-playing`, `37player-libraries`
+  and `37player-version` went in 2.11.018; `37player-convert` is a lock).
 - **A new library** starts empty (the starter prayer is only for the
   first). New library → Join a shared library joins at once after the
   reload (sessionStorage `37player.pendingJoin`; Google Drive too,
@@ -217,10 +216,8 @@ several windows go afterwards, one at a time, each with kr37's OK
   once nothing plays there (`oneWindowOwnerLook`). platforms.md.
 - **Not in the apps:** the desktop, iOS and Android apps run one copy of
   themselves, so none of it runs there (`IN_DESKTOP_APP`).
-- **A window from before 2.11.015** takes no lock; the window that has the
-  library still tells it it's older, and it stops syncing (NOTES.md, "Old
-  windows"; sync.md). Only a window that has the library says its version
-  (`versionAnnounceStart`).
+- **A window from before 2.11.015** takes no lock, and since 2.11.018
+  isn't told it's older (NOTES.md, "Old windows").
 - **The start's watchdog** doesn't count time standing aside
   (`window.__37aside`; backups.md, "The saved copies").
 

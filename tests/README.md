@@ -105,7 +105,6 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | miss | Tracks not arrived yet, made in the order an import writes: banner, "waiting for (device)", Library cleanup's "Waiting for (device)" then "Waiting to download" groups, clearing when they land |
 | pk2 | Waveforms on the server: flat ones never sent, real ones replace flat ones |
 | big413 | A file the server refuses as too big isn't sent again at every sync, and the status says so |
-| twowin | An older copy in another window is told a newer one is open, stops syncing and asks to be reloaded |
 | choose | What's on this device: unticking, New, ticking, albums, back to Everything |
 | emptyshared | A shared library with nothing in it yet: joining it sends everything up without "use the shared library or combine", and restoring a backup on a device joined to it restores straight in and stays joined |
 | dlcrash | A download that closes the page: noted first, named at the next start, not received again by itself, received at Sync now |

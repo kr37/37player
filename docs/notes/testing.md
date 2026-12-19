@@ -84,7 +84,7 @@ A change here can reach these; read the other file's part first.
   `__p37WouldStandAside` that it would have stood aside, so the tests of
   several windows still run while their mitigations are in the page; a
   test sets "on" for the real guard, as onewindow does), and
-  `old.html`, the same page claiming version 1.0.000 (twowin). Top-level
+  `blank.html`, a page that runs nothing (opusgain). Top-level
   functions aren't on `window`, so tests reach them through the hooks
   (`window.__dbg`, `__dbg3`, `__conv`, `__st` …).
 - **What the hooks turn off,** so tests aren't interrupted by things they

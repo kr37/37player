@@ -144,9 +144,7 @@ A change here can reach these; read the other file's part first.
   (`sharedSendOnLeaving`; desktop-app.md, Busy off screen). [2.11.010]
   One window at a time: the lock `37player-sharedsync`, and a window that
   can't have it skips the round.
-- **Not run:** in a window that has heard of a newer 37 Player in another
-  (`newerVersionElsewhere`: it asks to be reloaded); on an install not
-  confirmed as this device (`sharedDeviceUnconfirmed`); after the save
+- **Not run:** on an install not confirmed as this device (`sharedDeviceUnconfirmed`); after the save
   brake; while Review changes or any dialog is open (`sharedSyncPutOff`:
   set up again 1.5 s after both are closed, by the notice board; it came
   back every 5 s before 2.9.055); with `?nosync` in the address (that
@@ -655,10 +653,8 @@ took version 0 for a shared library someone had emptied. Its merge removed
   [2.8 · 2.8.002]
 - **The save brake:** a device that saves 30 times in 2 minutes stops
   syncing (`sharedSaveTimes`, `sharedHalted`) until Sync now.
-- **Old windows:** a window that hears of a newer 37 Player
-  (BroadcastChannel `37player-version`) stops syncing and asks to be
-  reloaded (NOTES.md, "Old windows"); only one with the library says it
-  (2.11.015, libraries.md).
+- **Old windows:** not told of a newer one since 2.11.018 (NOTES.md,
+  "Old windows").
 - Drive's own cases (two saves of one version, an empty list when
   joining): google-drive.md.
 
@@ -965,7 +961,7 @@ served and a new library, `new-library.sh`).
 - Transfers: presscoming, receivepace, pieces, piecesup, piecesdisk, dlcrash, dbl, netlimits, outlimits,
   sendyield, relink, switchsend, bigfile, pickerhold.
 - A full device: full, fullowned.
-- The guards: latestgone, wentback, brake, undosync, twowin; earlyend
+- The guards: latestgone, wentback, brake, undosync; earlyend
   (a round with nothing new: one request, "not modified").
 - A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
