@@ -106,11 +106,11 @@ it (19 Dec):
      Google account on every device. On the droplet a join code already
      is that: read-only and two-way would differ only in the code given.
 
-**A name for the published share** (open): "shared library" is taken.
-Suggested: an **offering** (the 31 Oct plan's Offerings folder, and
-kr37's own word then, "precise offering"; it sits well with his note
-that one takes only what is offered), with the doubt that the word
-already means something in a puja; otherwise a collection or a set.
+**The published share is called an offering** (kr37, 19 Dec: "Yes
+offering is good. We use that word for things other than pujas."). The
+31 Oct plan's Offerings folder and Shares screen are its folder and its
+screen; "shared library" keeps its meaning. Below, "share" in the
+sections written earlier the same day means an offering.
 
 ## Follow: a share republished under one link
 
@@ -210,7 +210,60 @@ purpose.
   have to say so), and not on copies between a person's own libraries,
   which kr62's case does often.
 
-## Open
+## To settle before building (after #14)
+
+Listed for kr37 on 19 Dec; none settled yet.
+
+For kr37 to decide:
+
+- **The droplet handing out recordings by a link.** Server libraries were
+  removed because hosting recordings publicly isn't something he can do
+  (NOTES.md, "Tried and abandoned"); an offering from a Center's library
+  on the droplet is his server giving recordings to anyone with the link.
+  On 31 Oct he assumed Drive's plan could work for the droplet too.
+  Offerings on Drive only, or on both?
+- **How a followed library gets its updates when it isn't the active
+  one.** Only the active library syncs (20 Oct; #14 keeps that). A friend
+  who follows an offering beside their own library would never see a new
+  version without switching to it. An offering changes rarely and its
+  check is one small read: when its header is opened on Playing, once a
+  day from `housekeeping`, or only when asked?
+- **Words.** The giver offers; the taker imports or follows. Does a
+  device that only receives a whole library also "follow" it, in place of
+  31 Oct's "Mirror" for Receive updates only? Is the taker's folder still
+  "Borrowed"?
+- **The taker's first moment.** What a link opens: on a phone, a link
+  tapped in WhatsApp opens a browser tab, not the installed 37 Player
+  (31 Oct's trap). The words of Import or Follow. Where an import lands.
+- **A followed library:** it refuses edits plainly (Receive updates only
+  lets a change be made and puts it back); what it says when the offering
+  is turned off or runs out (it stays as it was, never removed here).
+- **Expiry.** 31 Oct: 30 days to begin with. A follower would lose the
+  offering after a month; none to begin with, for one that may be
+  followed?
+- **The giver's side:** the Offerings screen (Publish again, Copy link,
+  Turn off); how an offered folder shows that it has changed since it
+  was published; tracks still being sent can't be offered yet (31 Oct).
+- **Dropping from 31 Oct:** an offering stored as a full .37p or a .zip
+  on Drive. Give by file is plain Export, sent by any means.
+- **The whole library, read-only:** before or after offerings; 31 Oct's
+  joining fixes go with it.
+- **The note about buying the originals:** where, and its words.
+
+To try first (small):
+
+- 37 Player setting and removing "Anyone with the link" on files and a
+  folder it made, on a real account; how long it takes for an offering of
+  some hundreds of files (batches of 100).
+- The API key from the desktop, iOS and Android apps (their pages aren't
+  at 37player.com): a second key, or the shell asking.
+- Whether the key is told a folder's parent.
+
+For #14's build to leave room for: a library that isn't the active one
+may be replaced underneath (a followed offering brought up to date); a
+library that can't be edited even when it's the active one.
+
+## Open, later
 
 - A link join needs: `driveCall` with the key in place of a token; the
   share's files named in the share itself (`appProperties` aren't visible
