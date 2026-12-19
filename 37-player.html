@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.016">
+<meta name="app-version" content="2.11.017">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -61945,28 +61945,43 @@ function oneWindowLockWithin(ms){
   return p;
 }
 async function oneWindowByLock(movedAway){
+  // Just given away ("Use it here instead" there): not asked for again at
+  // this start, where the window that has it now may be reloading into its
+  // library (oneWindowOpenLast) and would lose it to this page (seen in
+  // Firefox). It's taken back only as any window standing aside takes it.
+  if(movedAway){ oneWindowRole = "aside"; return oneWindowWaitAside(true, null); }
   const first = await oneWindowLockRequest({ifAvailable: true});
   if(first === "held"){ oneWindowRole = "holder"; return; }
   // Locks that don't work here after all: carry on as before the guard,
   // rather than never open (the mitigations for several windows are there).
   if(first === "failed"){ bgLogDevice("one window: the window lock can't be had in this browser; opening as before"); return; }
-  // Taken: by another window, or by this window's own page before a reload,
-  // which may not quite have let go. So wait for it a moment, and ask.
   oneWindowRole = "aside";
+  const here = await oneWindowLockOrAnswer();
+  if(here === "lock"){ oneWindowRole = "holder"; return; }
+  return oneWindowWaitAside(false, here);
+}
+/* The lock was taken, but the window that has it may be letting go this
+   moment: this window's own page before a reload, or a tab closing, which
+   shows the one beside it before it lets go (seen in Chrome). So wait for
+   it in the queue a moment while asking; an answer ("here") means the other
+   is still there, and the queue is left at once (never left waiting: see
+   above). Gives "lock", that answer, or null. */
+async function oneWindowLockOrAnswer(){
   const queued = oneWindowLockWithin(ONE_WINDOW_ASK_MS + 500);
   const here = await Promise.race([queued.then(r=> r === "held" ? "lock" : null), oneWindowAsk(ONE_WINDOW_ASK_MS)]);
-  if(here !== "lock") queued.stop(); // not left in the queue (see above)
-  if(here === "lock" || await queued === "held"){ oneWindowRole = "holder"; return; }
-  if(oneWindowWarnOnly()) return;
-  oneWindowAsidePage(movedAway, here);
-  await new Promise(res=>{ oneWindowTake = res; });
-  if(oneWindowOpenLast()) return new Promise(()=>{});
-  oneWindowAsideEnd();
+  if(here === "lock") return "lock";
+  queued.stop();
+  return await queued === "held" ? "lock" : here;
 }
 async function oneWindowByAsking(movedAway){
   oneWindowRole = "aside";
   const here = movedAway ? null : await oneWindowAsk(ONE_WINDOW_ASK_MS);
   if(!here && !movedAway){ oneWindowClaim(); return; }
+  return oneWindowWaitAside(movedAway, here);
+}
+// Stands aside on its page until it has 37 Player (oneWindowGrant), then
+// opens the library last used.
+async function oneWindowWaitAside(movedAway, here){
   if(oneWindowWarnOnly()) return;
   oneWindowAsidePage(movedAway, here);
   await new Promise(res=>{ oneWindowTake = res; });
@@ -62012,7 +62027,7 @@ async function oneWindowTryTake(){
   if(oneWindowRole !== "aside" || !oneWindowTake) return false;
   if(oneWindowLocks()){
     const r = await oneWindowLockRequest({ifAvailable: true});
-    if(r === "held"){ oneWindowGrant(); return true; }
+    if(r === "held" || (r === "taken" && await oneWindowLockOrAnswer() === "lock")){ oneWindowGrant(); return true; }
     return false;
   }
   const m = await oneWindowAsk(ONE_WINDOW_ASK_MS);

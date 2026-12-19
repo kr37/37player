@@ -201,7 +201,11 @@ several windows go afterwards, one at a time, each with kr37's OK
   looks for itself instead when it's shown again or given the focus, and at
   its button (`oneWindowLook`, `oneWindowTryTake`): a lock that's free by
   then is its, so it opens once the other has closed and you come back to
-  it.
+  it. Found taken, it waits for it a moment while asking
+  (`oneWindowLockOrAnswer`): closing the tab in front shows the one beside
+  it before the closing tab lets go (2.11.017); the other's "here" ends the
+  wait at once. A window that has just given 37 Player away doesn't ask for
+  it at its next start (2.11.017).
 - **The library last used:** the window that has 37 Player makes its
   library the list's "last" (`oneWindowNoteLast`), and a window that takes
   over later opens that one, reloading into it if the other had switched

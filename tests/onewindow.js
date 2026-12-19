@@ -99,9 +99,14 @@ const libId = (p)=> p.evaluate(()=> window.__lib.id());
   ok(/stood aside/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'its log says it stood aside');
 
   // The one that has it closed: the one standing aside opens it once it's shown again.
-  await B.close(); await sleep(500);
-  ok(await role(A) === 'aside', 'the other closed: nothing happens while the first isn\'t shown');
-  await focus(A);
+  // Closing the page in front shows the one beside it, which opens the
+  // library itself: shown before the closing page has let go of the lock,
+  // it waits for it a moment (2.11.017). Chrome only; the others are given
+  // the focus.
+  await B.close();
+  const byItself = await waitFor(A, ()=> window.__ow.role() === 'holder', 3000);
+  if(!process.env.ENGINE || process.env.ENGINE === 'chromium') ok(byItself, 'closing the page in front shows the first, which opens the library by itself');
+  if(!byItself) await focus(A);
   ok(await waitFor(A, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'shown again, the first opens the library');
   ok(await tracks(A) === 1, 'with its track');
 
@@ -154,8 +159,7 @@ const libId = (p)=> p.evaluate(()=> window.__lib.id());
   await useHere(B2);
   ok(await waitFor(B2, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 15000), 'Use it here instead: the second opens the library');
   ok(await waitFor(A2, ()=> !!document.getElementById('oneWindowPage') && window.__ow.role() === 'aside' && !window.__ow.read(), 8000), 'and the first stands aside, its library unread');
-  await B2.close(); await sleep(800);
-  ok(await role(A2) === 'aside', 'the other closed ("gone"): nothing taken while the first isn\'t shown');
+  await B2.close(); await sleep(300);
   await focus(A2);
   ok(await waitFor(A2, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'shown again, nobody answers: the first opens the library');
   // A reload of the one that has it, another standing aside: it keeps it ("gone" isn't taken as a turn).
