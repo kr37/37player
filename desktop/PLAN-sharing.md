@@ -210,31 +210,50 @@ purpose.
   have to say so), and not on copies between a person's own libraries,
   which kr62's case does often.
 
+- **Offerings come from a person's own storage, not from 37 Player's**
+  (kr37, 19 Dec: "I'm OK with individuals sharing, just not that it comes
+  from 37 Player specifically"). So offerings are for Drive libraries: the
+  recordings go from the giver's Drive to the taker's device, and
+  37player.com serves only the page. A library on the droplet makes no
+  offerings (it gives a .37p). Taken to follow from it, for kr37 to
+  confirm: a join code that reads but can't save, for a Center's own
+  devices, is no different from today's join codes and stays possible.
+- **A followed library updates like any other: when it's the active one**
+  (kr37: "I'm OK with it being just like any other library - only if they
+  switch into it. Maybe later we can work out a nice method for libraries
+  to update."). **And a peek** (his idea, the same message): "if we
+  occasionally checked all the libraries that are shared - peeking into
+  their shared library to see if there's been a version change, and then
+  putting an asterisk [on] their header bar on the Playing rail? Then they
+  know there's an update, but still need to switch into the library." It
+  fits the plan: one small read for each shared or followed library that
+  isn't active (the newest version's number; an offering's own file), a
+  line of `housekeeping`, changing nothing in that library; a library
+  whose sign-in has run out is passed over quietly (as 31 Oct's Drive
+  tidy would). The mark on #14's header should use what the top bar's
+  "new in the shared library" already looks like. Never a dialog.
+- **A link is a 37player.com address** (kr37: "https://37player.com/link.php?link=...
+  Or else https://37player.com/37-player.html?link=..."). Suggested, not
+  settled: what names the offering goes after a `#` (as `#p37auth=` does),
+  so it's never sent to the droplet or kept in its logs; and a short
+  address of its own for links (say `37player.com/offering#…`, served as
+  the app's page) rather than the app's, so the iOS and Android apps can
+  later be the ones to open it (the 31 Oct trap: a link tapped in
+  WhatsApp opens a browser tab, not where the library is). In a tab with
+  no library it plays there, and offers the link to copy into 37 Player.
+
 ## To settle before building (after #14)
 
-Listed for kr37 on 19 Dec; none settled yet.
+Listed for kr37 on 19 Dec. The three he took first (the droplet, a
+followed library's updates, what a link is) are above, in "Decided on the
+way"; the rest are open.
 
 For kr37 to decide:
 
-- **The droplet handing out recordings by a link.** Server libraries were
-  removed because hosting recordings publicly isn't something he can do
-  (NOTES.md, "Tried and abandoned"); an offering from a Center's library
-  on the droplet is his server giving recordings to anyone with the link.
-  On 31 Oct he assumed Drive's plan could work for the droplet too.
-  Offerings on Drive only, or on both?
-- **How a followed library gets its updates when it isn't the active
-  one.** Only the active library syncs (20 Oct; #14 keeps that). A friend
-  who follows an offering beside their own library would never see a new
-  version without switching to it. An offering changes rarely and its
-  check is one small read: when its header is opened on Playing, once a
-  day from `housekeeping`, or only when asked?
 - **Words.** The giver offers; the taker imports or follows. Does a
   device that only receives a whole library also "follow" it, in place of
   31 Oct's "Mirror" for Receive updates only? Is the taker's folder still
   "Borrowed"?
-- **The taker's first moment.** What a link opens: on a phone, a link
-  tapped in WhatsApp opens a browser tab, not the installed 37 Player
-  (31 Oct's trap). The words of Import or Follow. Where an import lands.
 - **A followed library:** it refuses edits plainly (Receive updates only
   lets a change be made and puts it back); what it says when the offering
   is turned off or runs out (it stays as it was, never removed here).
