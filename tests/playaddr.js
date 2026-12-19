@@ -52,7 +52,7 @@ async function play(p){
   ok(r.playing, 'a small recording plays');
   ok(r.paths.some(x=> /\.mp3$/.test(x)), 'from its address, as the shell serves it (' + JSON.stringify(r.paths) + ')');
   ok(r.blobs === 0, 'no blob made of it (' + r.blobs + ')');
-  ok(r.read < SIZE / 2, 'not read into the page: ' + r.read + ' of ' + SIZE + ' bytes read');
+  ok(r.read < SIZE / 2, 'not read into the page: ' + r.read + ' of ' + SIZE + ' bytes read' + (r.read < SIZE / 2 ? '' : ' (the log: ' + JSON.stringify(r.log.split('\n').filter(l=> /address|whole|memory|read|play/i.test(l)).slice(-6)) + ')'));
   await p.evaluate(()=> window.__dbg.stop ? window.__dbg.stop() : document.getElementById('audioEl').pause());
   // The Library's preview.
   await p.evaluate(()=> window.__dbg.setMode('library'));

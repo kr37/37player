@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.008">
+<meta name="app-version" content="2.11.009">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -37823,6 +37823,11 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
     closeOwnModal("#analyzingFolderFile");
   }
   async function analyzeFolderImportSteps(){
+  // In the order the review lists them, whatever order the browser handed
+  // them over in (WebKit gave a folder's B before its A, 18 Dec 2026), so
+  // the import goes folder by folder as listed and a Stop part-way leaves
+  // the first ones complete.
+  audioFiles = audioFiles.slice().sort((a, b)=> (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name));
   const suffixIndex = buildSuffixIndex(audioFiles);
   if(xmlFiles && xmlFiles.length){
     const rootName = ((audioFiles[0] && audioFiles[0].webkitRelativePath) || "").split("/")[0] || "Music";

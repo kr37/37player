@@ -329,6 +329,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | fmtpage | Settings → File conversion and Playback laid out (2.9.077): the explanation in an info box, Preferred format and Which files to convert in boxes of their own under bigger headings, the preferred format's drop-down as big as the text, one shared-library note above both; Playback beginning with Allow background processes, its log always shown; "Change in Playback" landing on the switch |
 | dlgfast | A dialog closes first, then does its work (2.5.031): Edit details, Delete and Edit several close at once with saving held up; "Saving…" only after half a second; closing asks while one waits; Undo waits for it; a failure says so |
 | emptyplay | Playing with nothing chosen: with no playlists it says where to make one, otherwise to choose one |
+| devicewords | The phone and tablet apps' own words (2.11.008, `tDeviceKey`): no variant elsewhere; Mobile, Android and both; German; every variant in all nine languages with English's placeholders |
 
 ### platforms
 

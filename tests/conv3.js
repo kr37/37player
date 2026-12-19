@@ -60,7 +60,7 @@ const import_ = (p, names)=> p.evaluate(async(names)=>{
   ok(await A.evaluate(()=> window.__dbg.getRoot().tree[0].items.length) === 3, 'the playlist still has all three');
   const entries = await A.evaluate(async(id)=> (await window.__conv.musicEntries([id])).zipEntries.map(e=> e.name), talk.id);
   console.log('export:', JSON.stringify(entries));
-  ok(entries.length === 1 && /\.wma$/.test(entries[0]), 'a portable export takes the kept original');
+  ok(entries.length === 1 && /\.wma$/.test(entries[0]), 'a portable export takes the kept original (' + JSON.stringify(entries) + ')');
 
   // B gets the MP3s through sync; the original stays on A.
   await A.evaluate(()=>window.__dbg3.sync()); await waitIdle(A); await sleep(1500); await waitIdle(A);

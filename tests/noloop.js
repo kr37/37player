@@ -57,7 +57,9 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await q.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
   await q.evaluate(()=>{ localStorage.setItem('37player.install', 'abc'); localStorage.setItem('37player.playLog', JSON.stringify(['a line'])); }); await sleep(2000);
   const r = await q.evaluate(()=> ({refused: window.__refused, last: window.__puts[window.__puts.length - 1] || null}));
-  ok(r.last && r.last['37player.playLog'] === JSON.stringify(['a line']) && !('37player.install' in r.last), 'a refused key is left out and the rest still written (' + JSON.stringify({refused: r.refused, keys: r.last && Object.keys(r.last)}) + ')');
+  // (The log's line among others: in Firefox the page had logged a line of
+  // its own by then, 18 Dec 2026.)
+  ok(r.last && String(r.last['37player.playLog'] || '').includes('a line') && !('37player.install' in r.last), 'a refused key is left out and the rest still written (' + JSON.stringify({refused: r.refused, keys: r.last && Object.keys(r.last)}) + ')');
   await q.evaluate(()=> localStorage.setItem('37player.playLog', JSON.stringify(['a line', 'another']))); await sleep(1500);
   const r2 = await q.evaluate(()=> ({refused: window.__refused, last: window.__puts[window.__puts.length - 1]}));
   ok(r2.refused === r.refused && /another/.test(r2.last['37player.playLog']), 'and it isn\'t tried again');

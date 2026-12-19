@@ -54,7 +54,10 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await sleep(150);
   await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await sleep(2500);
   let l = await lines(/a press of Next/);
-  ok(l.length === 1 && /^a press of Next took [12]\.\d s \(playing\); 37 Player saw it 1\.\d s after the press/.test(l[0]), 'Next pressed while the page was busy: logged, and when it was seen (' + JSON.stringify(l) + ')');
+  // Firefox under Playwright: the click is made inside the page once its
+  // thread is free, stamped then, so there's no wait to see (18 Dec 2026).
+  if(process.env.ENGINE === 'firefox') console.log('skip Next pressed while the page was busy: Firefox stamps an automated click when the page takes it (' + JSON.stringify(l) + ')');
+  else ok(l.length === 1 && /^a press of Next took [12]\.\d s \(playing\); 37 Player saw it 1\.\d s after the press/.test(l[0]), 'Next pressed while the page was busy: logged, and when it was seen (' + JSON.stringify(l) + ')');
 
   // A press counted from 1.5 s before: Play, then Pause.
   await p.evaluate(()=> window.__presslog.toggle()); await sleep(600);

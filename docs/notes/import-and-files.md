@@ -164,6 +164,10 @@ A change here can reach these; read the other file's part first.
 
 ### Looking through, and the review
 
+- **In the review's order:** the files are gone through sorted by path, as
+  the review lists them, whatever order the browser gave (WebKit didn't
+  give them by folder), so a Stop part-way leaves the first folders
+  complete. [2.11 · 2.11.009]
 - **What's already here:** a file the same size as a track is compared a
   piece at a time (`sameFileBytes`, 4 MB of each, stopping at the first
   difference). The very same file is left out; if that track has no

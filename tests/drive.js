@@ -329,7 +329,7 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     await C.evaluate(()=> document.getElementById('btnBackup').click()); await sleep(800);
     const shErr = await C.evaluate(()=>{ const p = document.getElementById('shStatus'); return p ? {err: p.classList.contains('sh-error'), weight: getComputedStyle(p).fontWeight, text: p.textContent} : null; });
     ok(shErr && shErr.err && +shErr.weight >= 600 && /no longer on Google Drive/.test(shErr.text), 'pressing it opens Settings → Shared library, where the words stand out: ' + JSON.stringify(shErr));
-    await C.evaluate(()=> closeSettingsPage()); await sleep(300);
+    await C.keyboard.press('Escape'); await sleep(300); // (closeSettingsPage isn't a global in Firefox)
     for(const f of g.files.values()) if('__wasTrashed' in f){ f.trashed = f.__wasTrashed; delete f.__wasTrashed; }
     ok(/no longer on Google Drive/.test((await goneMsg(true)).message), 'and so after a new start');
     g.files.delete(topF.id);
