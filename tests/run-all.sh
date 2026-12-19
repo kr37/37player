@@ -41,7 +41,7 @@ sleep 1.5
 START=$SECONDS
 for t in $TESTS; do
   printf "%-10s " "$t"
-  case " $SKIP " in *" $t "*) echo "skipped (Chrome only)"; continue;; esac
+  case " $SKIP " in *" $t "*) echo "skipped (not for this browser: topics.txt)"; continue;; esac
   T0=$SECONDS
   timeout 600 node $t.js "$(./new-library.sh)" "$(./new-library.sh)" > "shots/$t.out" 2>&1
   r=$(grep -E "ALL OK|FAILED" "shots/$t.out" | tail -1)

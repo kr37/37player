@@ -252,12 +252,14 @@ Agreed work. kr37 orders and numbers these.
 - **Found by the engine tests, real** (18 Dec, the test cleanup; each
   passes in Chrome): a recording that fails twice leaves the player not
   paused, with its error, in WebKit and Firefox (readagain; likely what
-  report 2026-12-18-150502-d829e3 saw); in WebKit an Undo that puts back a
-  kept file fails, a Blob read from a record since replaced or deleted
-  being "not found" (undofiles, absentrace: Safari); the lock screen still
+  report 2026-12-18-150502-d829e3 saw); in WebKit a Blob read from a record
+  since replaced or deleted is "not found", so an Undo that puts back a
+  kept file fails and an export gives the converted file, not the kept
+  original (undofiles, absentrace, conv3: Safari); the lock screen still
   says playing after a pause in WebKit (pausesync; to confirm on an iPad);
   Firefox's netlimits wording (an `AbortError`, not "given up"; still tried
-  again). Plus the tests that should allow their engine's way.
+  again). Not yet known: silenceshell in WebKit; a file import in Firefox
+  (importlog, pickerhold: to try by hand in Firefox).
   [docs/notes/testing.md, "Where they stand"]
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]

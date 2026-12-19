@@ -13,5 +13,10 @@ engine="$1"; shift
 # Tests that only Chrome can run: marked "chrome" in topics.txt, which says why
 # (also docs/notes/testing.md).
 [ "$engine" = chromium ] || export SKIP="$(grep -v -E '^\s*(#|$)' topics.txt | awk '$3 == "chrome" || $4 == "chrome" {print $1}' | tr '\n' ' ')"
+# The desktop and phone apps run in WebKit (Mac, Linux, iOS) or Chromium
+# (Windows' WebView2, Android), never in Firefox: their tests (topic
+# desktop-app) are skipped there (18 Dec 2026; playaddr and silenceshell
+# failed there over the stand-in shell, which no real app would meet).
+[ "$engine" = firefox ] && export SKIP="$SKIP $(grep -v -E '^\s*(#|$)' topics.txt | awk '$2 == "desktop-app" {print $1}' | tr '\n' ' ')"
 export ENGINE="$engine" NODE_OPTIONS="--require $PWD/engines/hook.js"
 exec ./run-all.sh "$@"

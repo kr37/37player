@@ -234,6 +234,8 @@ does off screen has to be tried on the phone, with the playback log.
   Chrome's own printing; webkitbig, which measures memory with Chrome's
   DevTools; rowmenu, whose mouse hover comes from a Blink setting;
   playablehere, which needs a kind the browser can't play (AIFF in Chrome).
+  In Firefox, the desktop-app topic too: the apps run in WebKit or
+  Chromium, never Firefox (run-engines.sh).
 - **Where engines really differ** (the tests allow it, and say so):
   WebKit's MP3 decoder keeps the encoder's ~25 ms delay (splitter); AAC
   pieces decoded at their edges differ by up to ~1.3% (m4apieces, 2%
@@ -242,27 +244,26 @@ does off screen has to be tried on the phone, with the playback log.
 - **Where they stand** (18 Dec 2026, on PR #74, sorted one by one; the
   run of 28–30 Nov is in [2.6-2.7 · 28 Nov, "Released"]). About 30 failed
   in each engine. Fixed: the adapter (requests only watched, Back, media
-  emulation, a chooser's cancel) and tests out of date in every browser
-  (board, putbackgone, choosefiles); endwatch, keepplace and printapp now
-  allow the engine's way. Marked Chrome only: see above. Left, in TODO.md:
+  emulation, a chooser's cancel), tests out of date in every browser
+  (board, putbackgone, choosefiles), tests allowing the engine's way
+  (endwatch, keepplace, printapp, hiddenwave, scanevents, nativerate,
+  noloop, presslog, drive's Escape), and one in the page (2.11.009: a
+  folder import in the review's order; stopimport). Skipped: the Chrome-only
+  ones (above), and in Firefox the desktop-app topic, since no app runs in
+  Firefox. Left, in TODO.md:
   - **Real, in the page:** readagain (WebKit, Firefox: a recording that
-    fails twice leaves the player not paused, with its error); undofiles and
-    absentrace (WebKit: a Blob read from a record since replaced or deleted
-    is "not found", so an Undo that puts back a kept file fails in Safari);
+    fails twice leaves the player not paused, with its error); undofiles,
+    absentrace and conv3 (WebKit: a Blob read from a record since replaced
+    or deleted is "not found", so an Undo that puts back a kept file fails,
+    and an export gives the converted file, not the kept original);
     netlimits (Firefox: a body that stops ends as an `AbortError`, not with
-    "given up"; it's still tried again); pausesync (WebKit: the lock
-    screen still says playing after a pause; to confirm on an iPad).
-  - **The engine's, the test to allow it:** stopimport (presses Stop at a
-    moment set by timing), silenceshell and hiddenwave (a starved or
-    headless page's clocks), scanevents (WebKit's GStreamer refuses the
-    preview's MP3 address), conv3 (WebKit: an export's kept original, to
-    look at); in Firefox only: importlog, pickerhold, missreplace and
-    bkcheck (Playwright's file chooser there), drive (the sign-in round
-    trip), noloop (localStorage stood in for), playaddr (the stand-in
-    shell's reads), presslog (Firefox stamps a held event when it's
-    handled), nativerate (a stage too quick to see).
-  noloop fails now and then in WebKit with real playback; twolog in WebKit
-  (TODO.md). kr37 merges once the engine tests have run, reading past these.
+    "given up"; it's still tried again); pausesync (WebKit: the lock screen
+    still says playing after a pause; to confirm on an iPad).
+  - **Not yet known:** silenceshell in WebKit (each starved silence ends
+    at about 5 s, the page's own too, through the stand-in shell); in
+    Firefox, importlog and pickerhold (a file chosen in Playwright's
+    chooser is taken as nothing chosen: to try by hand in Firefox) and
+    drive (the sign-in round trip).
 
 ### Full runs
 
