@@ -59,6 +59,34 @@ guard (#13.5, desktop/PLAN-one-window.md), which makes this simpler.
   library's ID (`playLog(msg, lib)`), so its track names stay marked as
   that library's when logs are sent from a shared library.
 
+## The PIN, one per library (kr37, 19 Dec)
+
+From kr62's case: people on a meditation room's Mac change things all the
+time; kr62 made a new, nearly bare library with a few of her playlists and
+shared that to it, so as not to give access to her own. kr37: "the PIN
+should become a per-local-library setting such that if multiple people's
+libraries are on a public (meditation room) device, each could have its
+own pin, but on their own devices, they don't need to have a pin on that
+same shared library."
+
+- **Already so in part:** the PIN (`root.settings.pin`) is kept per library
+  on each device and doesn't travel (All settings lists it under This
+  library). What changes:
+  - Settings → PIN moves into Settings → Library.
+  - With several libraries on one device, whatever changes another library
+    asks for that library's PIN. Today Delete… or Remove in All libraries
+    (`deleteLibrary`) needs only the open library's, so an unlocked
+    library, or a new one, could delete a locked one. The same for Copy to
+    another library into a locked one.
+  - Switching into a locked library asks nothing (editing it still asks),
+    nor does playing its playlists on Playing, where nothing is edited.
+  - Reading isn't guarded: step 2 can copy a locked library's playlists
+    into a fresh library for editing, which kr37 wants. The PIN guards
+    against changes, as now.
+- For a device like that Mac, Receive updates only (sync.md) already keeps
+  its changes from reaching the shared library and puts them back at the
+  next round; the PIN stops them in between.
+
 ## How (as far as seen, 19 Dec)
 
 - **Storage is ready.** `storageOpen(id)` opens another library's store
