@@ -125,7 +125,13 @@ A change here can reach these; read the other file's part first.
   report 2026-12-03-224745-559cfb). A failure mid-track isn't read again
   by itself, so a session doesn't start over; a track used in place keeps
   its own way. The log line gives the stored file's and the copy's sizes:
-  why that first read was bad isn't known yet. [2.8 · 2.8.016]
+  why that first read was bad isn't known yet.
+  A player whose source fails (code 3, won't decode; 4, can't be used) is
+  paused by the page itself (`stopWhenUnplayable`, all four players):
+  WebKit and Firefox, as the standard says, leave it "not paused" with its
+  error, and Play then showed ⏸ and the lock screen said playing. Not a
+  network error (2), whose buffered sound may still be playing.
+  [2.8 · 2.8.016; 2.11 · 2.11.011]
 
 ### Silences and stops
 

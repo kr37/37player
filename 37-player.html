@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.010">
+<meta name="app-version" content="2.11.011">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -36747,6 +36747,7 @@ async function openSplitter(track, opts){
     <audio id="spAudio" preload="auto"></audio>`;
   document.body.appendChild(page);
   playerSaysPlaying(document.getElementById("spAudio")); // counts as playing, like the other players (2.9.055)
+  stopWhenUnplayable(document.getElementById("spAudio"));
   page.querySelector("#spTitle").textContent = t("splitPageTitle", {name: track.name});
   page.querySelector("#spSub").textContent = [track.artist, track.album, fmtTimeLong(dur)].filter(Boolean).join(" · ");
   const a = page.querySelector("#spAudio");
@@ -41083,6 +41084,25 @@ function playerSaysPlaying(el){
   // for anything that asks in between)
   ["play", "pause", "ended", "error", "emptied"].forEach(ev=> el.addEventListener(ev, ()=>{ if(playingSaid) playingLastAt = Date.now(); setTimeout(sayPlaying, 0); }));
 }
+/* A player whose recording fails is stopped by the page (2.11.011; the
+   engine tests of 18 Dec, readagain). When a source won't decode (code 3)
+   or can't be used at all (4), Chrome sets the player paused, but WebKit
+   and Firefox, as the standard says, leave it "not paused", holding its
+   error: Play showed ⏸, the lock screen said playing, and Play then paused
+   a player that had never sounded. Nothing more can come from that source,
+   so the page pauses it itself. A network error (2) isn't one of these: the
+   sound already buffered may still be playing. The players' own read-again
+   (playerReadAgain) and dialogs are as they were. */
+function stopWhenUnplayable(el, pause){
+  if(!el || el._p37stopsOnFailure) return;
+  el._p37stopsOnFailure = true;
+  el.addEventListener("error", ()=>{
+    const e = el.error;
+    if(!e || (e.code !== 3 && e.code !== 4) || el.paused) return;
+    if(el === audioEl) playLog("the player failed (code " + e.code + ") and was left playing: paused", LIBRARY_ID);
+    try{ (pause || (()=> el.pause()))(); }catch(err){}
+  });
+}
 if("BroadcastChannel" in window){
   playingChannel = new BroadcastChannel("37player-playing");
   playingChannel.onmessage = (e)=>{ const m = e.data || {}; if(!m.id) return; if(m.playing) playingElsewhere.set(m.id, Date.now()); else playingElsewhere.delete(m.id); playingLook(); };
@@ -44464,6 +44484,7 @@ async function playerReadAgain(trackId, opts){
   return true;
 }
 audioEl.addEventListener("playing", ()=>{ audioEl._p37played = true; });
+stopWhenUnplayable(audioEl, pauseMain); // first: a failed track isn't "playing" while it's read again
 audioEl.addEventListener("error", ()=>{
   const e = audioEl.error, ctx = findItemContext(currentItemId);
   if(!e || (e.code !== 3 && e.code !== 4) || !audioEl.src || audioEl._p37played) return; // a network error (2) is the network's; mid-track: not by itself
@@ -45235,6 +45256,7 @@ function updatePlayIcon(){
 audioEl.addEventListener("play", updatePlayIcon);
 // Each player says when it starts and stops (the Splitter's when its page is built: openSplitter).
 [audioEl, document.getElementById("libPreviewAudio"), document.getElementById("edPreviewAudio")].forEach(playerSaysPlaying);
+[document.getElementById("libPreviewAudio"), document.getElementById("edPreviewAudio")].forEach(el=> stopWhenUnplayable(el));
 audioEl.addEventListener("pause", updatePlayIcon);
 audioEl.addEventListener("play", updateMediaSessionPlaybackState);
 audioEl.addEventListener("pause", updateMediaSessionPlaybackState);
