@@ -1,14 +1,18 @@
-// One window of 37 Player at a time (2.11.015; TODO.md #13.5, kr37 19 Dec
-// 2026). A second tab or window doesn't open the library: it stands aside,
-// with "Use it here instead". Asked while the first plays, the first stays
-// and keeps playing; not playing, it saves, reloads standing aside, and the
-// second opens the library. A window standing aside opens it by itself once
-// the other closes. A reload isn't taken for another window. A window that
-// doesn't answer (asleep) is said to be so. Then as Safari before 15.4 (no
-// Web Locks, no BroadcastChannel): the windows ask each other through
-// localStorage, and one that was asleep stands aside when another has taken
-// it. Last, the test copy's warn mode: a second window opens the library
-// anyway, and says it would have stood aside.
+// One window of 37 Player at a time (2.11.015, 2.11.016; TODO.md #13.5,
+// kr37 19 Dec 2026). A second tab or window doesn't open the library: it
+// stands aside, with "Use it here instead". Asked while the first plays, the
+// first stays and keeps playing; not playing, it saves, reloads standing
+// aside, and the second opens the library. A window standing aside opens it
+// once the other has closed and it's shown or given the focus. A reload of
+// the window that has it, with another standing aside, keeps it there
+// (2.11.016: a tab standing aside no longer waits in the lock's queue). A
+// window that takes over opens the library last used, after a switch of
+// library in the other. A window that doesn't answer (asleep) is said to be
+// so. Then as Safari before 15.4 (no Web Locks, no BroadcastChannel): the
+// windows ask each other through localStorage, and one that was asleep
+// stands aside when another has taken it. Last, the test copy's warn mode:
+// a second window opens the library anyway, and says it would have stood
+// aside.
 //   node onewindow.js     (needs www/ten.mp3; only the page server)
 const puppeteer = require('puppeteer-core');
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -40,6 +44,10 @@ async function open(ctx, name, opts){
   return p;
 }
 const useHere = (p)=> p.evaluate(()=> document.getElementById('owUseHere').click());
+// Shown again or given the focus (headless Chrome doesn't hand the focus about, so the event is sent too).
+const focus = async (p)=>{ await p.bringToFront().catch(()=>{}); await p.evaluate(()=> window.dispatchEvent(new Event('focus'))); };
+const reloading = async (p, fn, arg)=>{ const nav = p.waitForNavigation({waitUntil: 'domcontentloaded', timeout: 20000}); await p.evaluate(fn, arg).catch(()=>{}); await nav; await sleep(1500); };
+const libId = (p)=> p.evaluate(()=> window.__lib.id());
 
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
@@ -90,31 +98,49 @@ const useHere = (p)=> p.evaluate(()=> document.getElementById('owUseHere').click
   ok(pg && pg.title === '37 Player is now open in another tab or window' && await tracks(A) === 0 && !(await A.evaluate(()=> window.__ow.read())), 'it says it moved, and holds no library (' + (pg && pg.title) + ')');
   ok(/stood aside/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'its log says it stood aside');
 
-  // The one that has it closed: the one standing aside opens it by itself.
-  await B.close();
-  ok(await waitFor(A, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'the other closed: the first opens the library by itself');
+  // The one that has it closed: the one standing aside opens it once it's shown again.
+  await B.close(); await sleep(500);
+  ok(await role(A) === 'aside', 'the other closed: nothing happens while the first isn\'t shown');
+  await focus(A);
+  ok(await waitFor(A, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'shown again, the first opens the library');
   ok(await tracks(A) === 1, 'with its track');
 
-  // A reload isn't another window.
+  // A reload isn't another window, and doesn't hand 37 Player to a tab standing aside (2.11.016).
+  const C = await open(ctx, 'C', {welcome: false});
+  ok(!!(await page(C)) && await role(C) === 'aside', 'a third window stands aside');
+  await A.bringToFront().catch(()=>{});
   await A.reload({waitUntil: 'domcontentloaded'}); await sleep(1500);
-  ok(await role(A) === 'holder' && !(await page(A)) && await A.evaluate(()=> window.__ow.read()), 'a reload opens the library again, with no page in between');
+  ok(await role(A) === 'holder' && !(await page(A)) && await A.evaluate(()=> window.__ow.read()), 'a reload of the one that has it opens the library again, with no page in between');
+  ok(await role(C) === 'aside' && !!(await page(C)) && !(await C.evaluate(()=> window.__ow.read())), 'and the tab standing aside is still aside');
+
+  // A switch of library there; the one standing aside, taking over, opens the library last used.
+  await reloading(A, ()=> window.__lib.create('Second'));
+  await A.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())).catch(()=>{});
+  const second = await libId(A);
+  ok(second !== 'main' && await role(A) === 'holder' && await role(C) === 'aside', 'a switch of library keeps it in the same window (' + second + ')');
+  await useHere(C);
+  ok(await waitFor(C, (id)=> window.__ow && window.__ow.role() === 'holder' && window.__ow.read() && window.__lib.id() === id && !document.getElementById('oneWindowPage'), 20000, second), 'the window taking over opens the library last used, not the one it had when it loaded (' + await libId(C).catch(()=> '?') + ')');
+  ok(/library last used/.test(await C.evaluate(()=> window.__bglog().join('\n'))), 'and its log says so');
+  ok(await waitFor(A, ()=> !!document.getElementById('oneWindowPage') && window.__ow.role() === 'aside', 8000), 'the other stood aside');
 
   // A window that doesn't answer (asleep in the background): said so.
-  await A.evaluate(()=>{ window.__owDeaf = true; });
-  const C = await open(ctx, 'C', {welcome: false});
-  ok(!!(await page(C)) && await role(C) === 'aside', 'beside a window that doesn\'t answer, a new one still stands aside');
-  await useHere(C);
-  ok(await waitFor(C, ()=> /didn't answer/.test(document.querySelector('#oneWindowPage .ow-state').textContent), 5000), 'and says the other didn\'t answer (' + (await page(C) || {}).state + ')');
-  await A.close();
-  ok(await waitFor(C, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'once it\'s closed, the new one opens the library');
-  // Keys stay on the page: the third window, standing aside, takes no Space.
+  await C.evaluate(()=>{ window.__owDeaf = true; });
+  const C2w = await open(ctx, 'C2w', {welcome: false});
+  ok(!!(await page(C2w)) && await role(C2w) === 'aside', 'beside a window that doesn\'t answer, a new one still stands aside');
+  await useHere(C2w);
+  ok(await waitFor(C2w, ()=> /didn't answer/.test(document.querySelector('#oneWindowPage .ow-state').textContent), 5000), 'and says the other didn\'t answer (' + (await page(C2w) || {}).state + ')');
+  await C.close(); await A.close();
+  await focus(C2w);
+  ok(await waitFor(C2w, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'once it\'s closed, the new one opens the library when shown');
+  ok(await libId(C2w) === second, 'the library last used');
+  // Keys stay on the page: another window, standing aside, takes no Space.
   const D = await open(ctx, 'D', {welcome: false});
   await D.screenshot({path: 'shots/onewindow-aside.png'});
   ok(await D.evaluate(()=> document.activeElement && document.activeElement.id === 'owUseHere'), 'the button has the focus');
   await D.evaluate(()=>{ document.activeElement.blur(); window.__keysSeen = 0; document.addEventListener('keydown', ()=> window.__keysSeen++); });
   await D.keyboard.press('Space'); await D.keyboard.press('KeyE'); await sleep(300);
   ok(!!(await page(D)) && await D.evaluate(()=> window.__keysSeen === 0 && document.getElementById('audioEl').paused), 'a window standing aside takes no shortcut keys');
-  await C.close(); await D.close();
+  await C2w.close(); await D.close();
   await ctx.close();
 
   // ---- Safari before 15.4: no Web Locks, no BroadcastChannel ----
@@ -128,8 +154,16 @@ const useHere = (p)=> p.evaluate(()=> document.getElementById('owUseHere').click
   await useHere(B2);
   ok(await waitFor(B2, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 15000), 'Use it here instead: the second opens the library');
   ok(await waitFor(A2, ()=> !!document.getElementById('oneWindowPage') && window.__ow.role() === 'aside' && !window.__ow.read(), 8000), 'and the first stands aside, its library unread');
-  await B2.close();
-  ok(await waitFor(A2, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'the other closed ("gone"): the first opens the library by itself');
+  await B2.close(); await sleep(800);
+  ok(await role(A2) === 'aside', 'the other closed ("gone"): nothing taken while the first isn\'t shown');
+  await focus(A2);
+  ok(await waitFor(A2, ()=> !document.getElementById('oneWindowPage') && window.__ow.role() === 'holder' && window.__ow.read(), 8000), 'shown again, nobody answers: the first opens the library');
+  // A reload of the one that has it, another standing aside: it keeps it ("gone" isn't taken as a turn).
+  const X2 = await open(ctx2, 'X2', {noLocks: true, welcome: false});
+  ok(await role(X2) === 'aside', 'another window stands aside');
+  await A2.reload({waitUntil: 'domcontentloaded'}); await sleep(2000);
+  ok(await role(A2) === 'holder' && !(await page(A2)) && await role(X2) === 'aside', 'a reload of the one that has it keeps it there');
+  await X2.close();
   // A window asleep: another takes it, and the sleeper stands aside.
   await A2.evaluate(()=>{ window.__owDeaf = true; });
   const C2 = await open(ctx2, 'C2', {noLocks: true, welcome: false});

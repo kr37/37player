@@ -8,8 +8,8 @@ If 37 Player is already open and you open it again in the same browser, at the s
 
 - **Use it here instead** moves 37 Player to the new tab or window. The first one saves what it has, then says that 37 Player is now open in another tab or window. You can move it back the same way.
 - If something is playing in the first one, it stays there: nothing that plays is ever stopped this way. The new one says so. Once playing has stopped there, press **Use it here instead** again.
-- If you close the first one, the new one opens 37 Player by itself.
-- If the first one doesn't answer, it may be asleep in the background (a Safari tab on an iPad, say). Go to it and close it.
+- If you close the first one, 37 Player opens in the new one as soon as you go back to it.
+- If the first one doesn't answer, it may be asleep in the background (a Safari tab on an iPad, say). Go to it, close it, and come back.
 
 This way one library is never changed from two places at once. The website and an installed 37 Player app in Chrome or Edge count as the same: while one is open, the other stands aside. The desktop app only ever opens one window.
 

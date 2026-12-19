@@ -175,10 +175,11 @@ several windows go afterwards, one at a time, each with kr37's OK
   (BroadcastChannel of the same name) and stands aside: a page of its own
   (`oneWindowAsidePage`, over everything, in the device's language and
   theme) says 37 Player is open in another tab or window, with **Use it
-  here instead**, and the start waits in the lock's queue, with no clock.
-  Nothing of the library is read, and the other windows' channels are
-  ignored meanwhile (`oneWindowRole`). A reload's own page, not quite gone,
-  is waited for a moment (`ONE_WINDOW_ASK_MS`), so a reload shows no page.
+  here instead**, and the start waits until this window has it. Nothing of
+  the library is read, and the other windows' channels are ignored
+  meanwhile (`oneWindowRole`). A reload's own page, not quite gone, is
+  waited for a moment in the lock's queue (`ONE_WINDOW_ASK_MS`), so a reload
+  shows no page.
 - **Use it here instead** (`oneWindowUseHere`) asks the window that has it
   to let go (`oneWindowRelease`). If anything plays there
   (`oneWindowPlayingHere`: any of its players, a silence, the wait between
@@ -188,11 +189,23 @@ several windows go afterwards, one at a time, each with kr37's OK
   (`oneWindowStandAside`; a save that doesn't finish, or a device that
   isn't saving, keeps it there too), reloads into the same page standing
   aside ("now open in another tab or window"), and the lock goes to the
-  window that asked. Sending and converting carry on there, as after a
-  switch of library. No answer within `ONE_WINDOW_ANSWER_MS`: the other may
-  be asleep in the background, so go and close it.
-- **A window standing aside opens the library by itself** once the other
-  closes: it was next in the lock's queue.
+  window that asked (it waits in the lock's queue for this, and only this,
+  `ONE_WINDOW_RELEASE_MS` at most: `oneWindowLockWithin`). Sending and
+  converting carry on there, as after a switch of library. No answer within
+  `ONE_WINDOW_ANSWER_MS`: the other may be asleep in the background, so go
+  and close it.
+- **A window standing aside doesn't wait in the lock's queue** (2.11.016):
+  the window that has 37 Player reloads now and then (Update now, a switch
+  of library, a refresh), and a tab left standing aside, next in the queue,
+  took the lock at that moment, leaving the person's own window aside. It
+  looks for itself instead when it's shown again or given the focus, and at
+  its button (`oneWindowLook`, `oneWindowTryTake`): a lock that's free by
+  then is its, so it opens once the other has closed and you come back to
+  it.
+- **The library last used:** the window that has 37 Player makes its
+  library the list's "last" (`oneWindowNoteLast`), and a window that takes
+  over later opens that one, reloading into it if the other had switched
+  library since this page chose its own (`oneWindowOpenLast`).
 - **Safari before 15.4** (no Web Locks, no BroadcastChannel): the windows
   ask through localStorage (`oneWindowSay`, the storage event). The window
   that has it answers; with no answer the asking window takes it and says
