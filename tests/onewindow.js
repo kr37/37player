@@ -117,6 +117,13 @@ const libId = (p)=> p.evaluate(()=> window.__lib.id());
   await A.reload({waitUntil: 'domcontentloaded'}); await sleep(1500);
   ok(await role(A) === 'holder' && !(await page(A)) && await A.evaluate(()=> window.__ow.read()), 'a reload of the one that has it opens the library again, with no page in between');
   ok(await role(C) === 'aside' && !!(await page(C)) && !(await C.evaluate(()=> window.__ow.read())), 'and the tab standing aside is still aside');
+  // Leaving (pagehide), it no longer answers "who has it?": the tab shown
+  // next as it closes waits for the lock instead (2.11.018; kr37, 19 Dec 2026).
+  ok(await C.evaluate(()=> window.__ow.ask(1000)) === 'here', 'the one that has it answers "who has it?"');
+  await A.evaluate(()=> window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted: false})));
+  ok(await C.evaluate(()=> window.__ow.ask(1000)) === null, 'once it\'s leaving (pagehide), it doesn\'t');
+  await A.reload({waitUntil: 'domcontentloaded'}); await sleep(1500);
+  ok(await role(A) === 'holder' && await C.evaluate(()=> window.__ow.ask(1000)) === 'here', 'reloaded, it answers again');
 
   // A switch of library there; the one standing aside, taking over, opens the library last used.
   await reloading(A, ()=> window.__lib.create('Second'));

@@ -203,8 +203,10 @@ several windows go afterwards, one at a time, each with kr37's OK
   it. Found taken, it waits for it a moment while asking
   (`oneWindowLockOrAnswer`): closing the tab in front shows the one beside
   it before the closing tab lets go (2.11.017); the other's "here" ends the
-  wait at once. A window that has just given 37 Player away doesn't ask for
-  it at its next start (2.11.017).
+  wait at once; a window leaving (pagehide) no longer answers "here"
+  (`oneWindowLeaving`, 2.11.018), so it waits for the lock rather than
+  standing aside for a window that's going. A window that has just given
+  37 Player away doesn't ask for it at its next start (2.11.017).
 - **The library last used:** a window that takes over opens the list's
   "last", reloading into it if the other had switched library since this
   page chose (`oneWindowOpenLast`).

@@ -372,4 +372,5 @@ window.__dbgLeave = {waiting: ()=> sharedChangeWaiting};
 // one window at a time (onewindow.js, 2.11.015): the window's part, whether
 // its library was read, a copy under way stood in for
 window.__ow = {role: ()=> oneWindowRole, read: ()=> libraryWasRead, locks: ()=> oneWindowLocks(),
-  copying: (on)=>{ copyRunning = on ? {name: "Other", stop(){}, done: Promise.resolve()} : null; }};
+  copying: (on)=>{ copyRunning = on ? {name: "Other", stop(){}, done: Promise.resolve()} : null; },
+  ask: (ms)=> oneWindowAsk(ms || 1000).then(m=> m && m.kind)}; // "who has it?": "here", or null with no answer

@@ -61708,7 +61708,7 @@ const oneWindowId = uid();
 // null: not decided yet, or the guard doesn't run here. (var: the channels'
 // handlers above read it.)
 var oneWindowRole = null;
-let oneWindowChannel = null, oneWindowListening = false, oneWindowReleasing = false, oneWindowTake = null, oneWindowLetGo = null, oneWindowWaitStop = null, oneWindowAskingNow = false, oneWindowLooking = false;
+let oneWindowChannel = null, oneWindowListening = false, oneWindowReleasing = false, oneWindowTake = null, oneWindowLetGo = null, oneWindowWaitStop = null, oneWindowAskingNow = false, oneWindowLooking = false, oneWindowLeaving = false;
 const oneWindowWaits = new Set();
 function oneWindowLocks(){ return !!(navigator.locks && navigator.locks.request && "BroadcastChannel" in window); }
 function oneWindowSay(msg){
@@ -61729,6 +61729,14 @@ function oneWindowListen(){
   // that has it checks no other took it meanwhile.
   window.addEventListener("focus", oneWindowLook);
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden){ oneWindowLook(); oneWindowOwnerLook(); } });
+  // Closing (or reloading): it no longer answers "here", so the tab shown
+  // next as this one closes waits for the lock it's about to let go instead
+  // of standing aside for a window that's going (kr37, 19 Dec 2026: in
+  // Chrome on the Mac the second window seemed always to need Use it here
+  // instead after the first tab was closed). Back from the back-forward
+  // cache it answers again (with locks it reloads anyway).
+  window.addEventListener("pagehide", ()=>{ oneWindowLeaving = true; });
+  window.addEventListener("pageshow", (e)=>{ if(e.persisted) oneWindowLeaving = false; });
   if(oneWindowLocks()){
     // A page kept in the back-forward cache mustn't keep the lock, or a
     // place in its queue: it lets go, and comes back through the start, as
@@ -61752,6 +61760,7 @@ function oneWindowOn(m){
   if(!m || m.from === oneWindowId || (m.to && m.to !== oneWindowId)) return;
   if(window.__owDeaf) return; // (the tests: a window asleep in the background)
   if(oneWindowRole === "holder"){
+    if(oneWindowLeaving) return;
     if(m.kind === "who") oneWindowSay({kind: "here", to: m.from, playing: oneWindowPlayingHere()});
     else if(m.kind === "release") oneWindowRelease(m.from);
     return;
