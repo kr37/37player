@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.017">
+<meta name="app-version" content="2.11.018">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -3452,8 +3452,8 @@ class FolderLibraryStore {
      for most of a minute, so the next edit's Save waited that long (15 Nov
      2026, pasting artwork into several tracks). Now the records are read
      once, and this window's own writes keep the list current
-     (noteRecording). Another window's writes reset it (forgetRecordings,
-     on its "library" message). A list read while something was written, or
+     (noteRecording): with one window of 37 Player at a time (2.11.015)
+     nothing else writes them. A list read while something was written, or
      with a record that couldn't be read, isn't kept. */
   async recordingList(){
     if(this.recordings) return this.recordings;
@@ -3471,7 +3471,6 @@ class FolderLibraryStore {
     if(!this.recordings) return;
     if(ph === undefined) this.recordings.delete(id); else this.recordings.set(id, ph);
   }
-  forgetRecordings(){ this.recordings = null; this.recordingsGen = (this.recordingsGen || 0) + 1; }
   // A track's recording already in this folder with nothing pointing at it
   // (2.8.003): found by its name in audio/ (an older library's, or an
   // import's: "<id>.<tag>.<ext>") or at its readable path ("music/Artist/
@@ -27542,7 +27541,7 @@ function migrateLegacyItemKinds(nodes){
     }
   }
 }
-/* ===================== Saving: library vs. view, and several windows =====================
+/* ===================== Saving: library vs. view =====================
    What's stored is split in two:
      "root" — the library itself (tracks, playlists, the standardize target,
               storageRev), plus a revision number. Changes only on real edits.
@@ -27554,27 +27553,26 @@ function migrateLegacyItemKinds(nodes){
    changing a display setting can never write the library — whatever
    function it happens in, including ones added later.
 
-   Several windows of the same site share one library. Each keeps its own
-   copy in memory, so:
-     - A library write only succeeds if this window's copy is still the
-       current revision (checked and written in one IndexedDB transaction,
-       so two windows can't both pass the check). A stale window's write is
-       refused; it reloads the current library and says so, instead of
-       silently undoing another window's edits.
-     - After a successful write, the other windows are told (BroadcastChannel)
-       and reload the library — holding off while a dialog is open, since a
-       half-finished edit in a dialog mustn't have its data swapped out from
-       under it.
+   One window of 37 Player has the library at a time (2.11.015: a second
+   one stands aside). A library write still only succeeds if this window's
+   copy is the current revision (checked and written in one IndexedDB
+   transaction): a cheap guard kept for the rare second writer (a window
+   from before 2.11.015, or Safari before 15.4 for a moment after a tab
+   asleep wakes, or the tests' warn mode). Its write is refused; it reloads
+   the current library and says so, instead of silently undoing the other's
+   edits. Until 2.11.018 the other windows were told of each save and
+   reloaded the library (BroadcastChannel "37player-sync", held off while a
+   dialog was open); with one window that went.
    Consequence for all future code: root.library / root.tree can be replaced
-   at any moment. Keep IDs, never long-lived references to track, playlist,
-   or entry objects — look them up again when needed.
+   at any moment (a shared library's changes arrive, Undo, a restore). Keep
+   IDs, never long-lived references to track, playlist, or entry objects —
+   look them up again when needed.
 
    Saves within one window run strictly one after another (saveChain): many
    callers don't await saveState(), and two overlapping library writes from
    the same window would otherwise make the second look stale. */
 let libraryRev = 0;           // revision of the library this window last loaded or wrote
 let lastLibraryHash = null;   // fingerprint of the library part, as last loaded or written
-let lastSettingsHash = null;
 let saveChain = Promise.resolve();
 function hashString(s){
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -27887,7 +27885,6 @@ async function loadState(){
     applyDeviceSettings(root.settings);
     root.session = {};
     lastLibraryHash = libraryHashOf(root);
-    lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
     return;
   }
   if(rec && rec.value) root = rec.value; // before the split, this also carried settings and session
@@ -27898,7 +27895,6 @@ async function loadState(){
     console.warn("The library came back empty, but this device had one: treated as not loaded");
     root.session = {};
     lastLibraryHash = libraryHashOf(root);
-    lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
     return;
   }
   else { await saveState(); return; }
@@ -27924,7 +27920,6 @@ async function loadState(){
     root.session.updatedAt = sessionRec.value.updatedAt;
   }
   lastLibraryHash = libraryHashOf(root);
-  lastSettingsHash = hashString(JSON.stringify(root.settings||{}));
   if(recoveredFromSpareAt){ lastLibraryHash = null; await saveState(); }
   else spareAtStartWanted = true; // written by the start's list (spareAtStart)
 }
@@ -28144,8 +28139,6 @@ async function doSaveState(){
   saveStep = "writing the settings and the playback place";
   await idbPut("state", {key:"view", value:{settings: root.settings, session: root.session||{}}});
   saveDeviceSettings(root.settings);
-  const settingsHash = hashString(JSON.stringify(root.settings||{}));
-  if(settingsHash!==lastSettingsHash){ lastSettingsHash = settingsHash; broadcastSync({type:"settings"}); }
   const libHash = libraryHashOf(root);
   if(libHash===lastLibraryHash) return; // library untouched — nothing more to write
   if(libraryUnreadable) return; // nothing is written over the damaged record until a recovery is chosen
@@ -28164,7 +28157,6 @@ async function doSaveState(){
   if(replacingMarked){ replacingMarked = false; libStore.del("state", REPLACING_KEY).catch(()=>{}); }
   undoNoteSaved();
   scheduleSpareLibrary(value, res.rev);
-  broadcastSync({type:"library", rev: libraryRev});
   noteLibraryStats();
   scheduleBackupCheck();
   scheduleSharedSync(); // a change here: send it to the shared library shortly
@@ -28626,7 +28618,9 @@ function showToast(text){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=> el.classList.remove("show"), 4500);
 }
-// Replaces this window's copy of the library with what's in storage.
+// Replaces this window's copy of the library with what's in storage: after
+// a library write refused as out of date (doSaveState), when something else
+// wrote it (a second window, which one window at a time makes rare).
 async function reloadLibraryFromStorage(){
   let rec = null;
   try{ rec = await idbGet("state","root"); }catch(err){ console.error("Library record unreadable:", err); return; }
@@ -28650,48 +28644,12 @@ async function reloadLibraryFromStorage(){
   updateBackupIndicator();
   scansSoon(); // another window's tracks may need their loudness or waveform
 }
-const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel(libScoped("37player-sync")) : null;
-const pendingSync = {library:false, settings:false};
-function broadcastSync(msg){ try{ if(syncChannel) syncChannel.postMessage(msg); }catch(err){} }
-if(syncChannel) syncChannel.onmessage = (e)=>{
-  if(oneWindowRole === "aside") return; // standing aside: no library here (2.11.015)
-  const m = e.data || {};
-  if(m.type==="library" || m.type==="backup") backupFullScanNeeded = true; // their writes aren't in this window's list
-  if(m.type==="library" && libStore && libStore.forgetRecordings) libStore.forgetRecordings(); // nor in its list of recordings
-  if(m.type==="library" && m.rev>libraryRev) pendingSync.library = true;
-  else if(m.type==="settings") pendingSync.settings = true;
-  else if(m.type==="backup"){ idbGet("state","backup").then(b=>{ if(b){ backupInfo = b; refreshBackupPermission().then(updateBackupIndicator); } }); return; }
-  else return;
-  applyPendingSync();
-};
-async function applyPendingSync(){
-  if(backdrop.classList.contains("show")) return; // a dialog is open — closeModal() calls back in
-  if(pendingSync.settings){
-    pendingSync.settings = false;
-    const v = await idbGet("state","view");
-    if(v && v.value && v.value.settings){
-      root.settings = v.value.settings;
-      applyDeviceSettings(root.settings);
-      duringPlaybackChanged(); // another window may have changed "During playback" (the notice board, 2.9.055)
-      lastSettingsHash = hashString(JSON.stringify(root.settings));
-      applyStaticTranslations();
-      applyDisplaySettings();
-    }
-  }
-  if(pendingSync.library){ pendingSync.library = false; await reloadLibraryFromStorage(); }
-  refreshAllLevels(); // another window may have changed evening out or a track's volume
-}
-
 // Used only for playback-position snapshots — writes just the session slice,
-// never the shared library/tree, so this can run freely (from any tab, at
-// any time, including one you've forgotten is still open) with zero risk of
-// overwriting someone else's library edits with a stale copy of everything
-// else. Deliberately a single shared record, not one per tab: the only
-// tabs that ever write to it are ones actually producing sound (or a
-// silence actively ticking) right now, in this tab — and only one tab
-// should ever genuinely be doing that at a time. A second tab opened to
-// browse or edit a different playlist never touches this at all, however
-// long it stays open, however it gets closed.
+// never the library, so this can run at any time with no risk to library
+// edits. Written only while something actually produces sound (or a silence
+// actively ticks), not while browsing or queuing: first so a forgotten second
+// tab could never roll the place back (before one window at a time,
+// 2.11.015), and still the moments that matter.
 async function saveSessionOnly(){
   root.session.updatedAt = Date.now();
   await idbPut("state", {key:"session", value:{currentItemId: root.session.currentItemId, positionSeconds: root.session.positionSeconds, updatedAt: root.session.updatedAt}});
@@ -45653,7 +45611,6 @@ function setImportReviewAside(){
   backdrop.classList.remove("show");
   modalBody.replaceChildren();
   modalBody.scrollTop = 0;
-  if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0); // as closeModal does: another window's changes needn't wait
   dialogClosed(); // and the notice board is told, as closeModal tells it (2.9.055)
   setActiveOperationProgress(t("importReviewWaiting", {what: t("folderImportReviewTitle")}), null, IMPORT_REVIEW_ASIDE_KEY, {waiting: true, links: [{label: t("openBtn"), fn: bringBackImportReview}]});
   bgLog("import: its review put aside by the 10-minute return to Playing");
@@ -47058,7 +47015,6 @@ function closeModal(){
   modalBody.scrollTop = 0;
   modalCloseCallbacks.forEach(fn=>{ try{ fn(); }catch(err){ console.error(err); } });
   modalCloseCallbacks = [];
-  if(pendingSync.library || pendingSync.settings) setTimeout(applyPendingSync, 0);
   dialogClosed(); // the notice board: whoever waits for no dialog (2.9.055)
 }
 // Closes only on a click that both started and ended on the dim area around
@@ -50225,7 +50181,6 @@ async function runFolderBackupHere(){
     await refreshBackupPermission(); // a revoked permission shows up here as a failure
   }
   await saveBackupInfo();
-  broadcastSync({type:"backup"});
   backupRunning = false;
   backupProgress = null;
   updateBackupIndicator();
@@ -50794,7 +50749,6 @@ async function stopBackupFolder(){
   await lockWait(libScoped("37player-backup"), forget, "stopping backups to a folder");
   clearTimeout(backupCheckTimer);
   bgLog("backup: stopped using the folder “" + name + "”");
-  broadcastSync({type: "backup"});
   updateBackupIndicator();
   return true;
 }
@@ -50806,7 +50760,6 @@ async function setBackupWhen(manual){
   backupInfo.manualOnly = !!manual;
   await saveBackupInfo();
   bgLog("backup: to the folder " + (manual ? "only when Back up now is pressed" : "automatically"));
-  broadcastSync({type: "backup"});
   if(manual) clearTimeout(backupCheckTimer);
   else { await refreshBackupPermission(); scheduleBackupCheck(); }
   updateBackupIndicator();

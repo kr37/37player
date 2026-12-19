@@ -271,8 +271,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 - **Files kept apart from records** (2.5.021): the store keeps each
   recording's file details in memory (`recordingList`, read once;
   `noteRecording` from its own writes, `rekey` and moves), so a save
-  doesn't read every audio record. Another window's "library" message
-  resets it (`forgetRecordings`). [as-of, "Read once"]
+  doesn't read every audio record. With one window nothing else writes
+  them (another window's "library" message reset it until 2.11.018).
+  [as-of, "Read once"]
 
 ### Readable names, and playlists/
 

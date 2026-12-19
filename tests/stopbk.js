@@ -2,8 +2,9 @@
 // "Is there any way to change the mode from 'backing up automatically' to
 // 'manual'?"). A folder, once chosen, could only be swapped for another.
 // Stopping forgets the folder without touching it: no more writes there,
-// the status says backups are manual, another window of the library hears
-// it, and Choose folder… is still there to take one up again.
+// the status says backups are manual, and Choose folder… is still there to
+// take one up again. (Another window of the library heard it too until
+// 2.11.018: one window of 37 Player at a time.)
 // The folder is a stand-in in the browser's private file system (OPFS).
 const puppeteer = require('puppeteer-core');
 const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -51,13 +52,6 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   const t0 = await metaTime();
   ok(t0 > 0, 'the first backup wrote meta.json');
 
-  // A second window of the same library, to hear the change.
-  const q = await b.newPage();
-  q.on('pageerror', e=>console.log('PAGE ERROR (2):', e.message));
-  await q.goto(APP, {waitUntil:'networkidle0'}); await sleep(1200);
-  await q.evaluate(()=> document.querySelector('.modal [data-close]')?.click()).catch(()=>{});
-  ok(await q.evaluate(()=> !!window.__bk.info().handle), 'the second window has the folder too');
-
   // Settings → Backups.
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('backups'); }); await sleep(600);
   const status = ()=> p.evaluate(()=> document.getElementById('bkStatus')?.textContent || '');
@@ -79,13 +73,10 @@ const settle = async p=>{ for(const x of ['^English$','^Start a library on this 
   ok(await p.$('#setBackupFolderBtn') !== null, 'Choose folder… is still there');
   const stored = await p.evaluate(async()=>{ const r = await window.__idbGet('state', 'backup'); return r ? !!r.handle : 'none'; });
   ok(stored === false, 'the stored record has no folder (' + stored + ')');
-  await sleep(500);
-  ok(await q.evaluate(()=> !window.__bk.info().handle), 'the other window has let the folder go too');
-
-  // A change: nothing written to the folder any more, in either window.
+  // A change: nothing written to the folder any more.
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.library[0].name = r.library[0].name + ' (renamed)'; await window.__dbg.saveState(); });
   await sleep(6000);
-  await p.evaluate(()=> window.__bk.run()); await q.evaluate(()=> window.__bk.run());
+  await p.evaluate(()=> window.__bk.run());
   ok(await metaTime() === t0, 'a change afterwards writes nothing to the folder');
   ok(await p.evaluate(async()=>{ const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('bk'); let n = 0; for await (const _ of d.entries()) n++; return n > 0; }), 'the folder and its backup are left as they were');
 

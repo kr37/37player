@@ -462,8 +462,8 @@ page's layout"; 2.9.077):
   timing audit's fix 12): when a recording is written (`idbPut`'s
   "audio": imported, received, converted, replaced, brought back, split),
   when a shared library's recording is found on this device
-  (`sharedLinkKeptRecordings`), when another window's change is taken in,
-  and once after the start (`scansSoon`). While there's work, one step
+  (`sharedLinkKeptRecordings`), when the library is reloaded after a save
+  refused as out of date, and once after the start (`scansSoon`). While there's work, one step
   every 2.5 s, as before; with none left, nothing runs. Only on screen,
   with nothing playing in any window (`scansFree`; a silence counts as
   playing, a stop doesn't), on Playing too since 2.9.039 (kr37, 10 Dec:

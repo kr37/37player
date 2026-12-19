@@ -200,10 +200,6 @@ Agreed work. kr37 orders and numbers these.
   failed 2 of 6 WebKit runs; on 2.9.054 it passed 5 of 5; Chrome and
   Firefox always pass. Lines lost only with two windows in Safari.
   Found 13 Dec. [2.9 · 2.9.055]
-- A dialog left open holds back another window's library change
-  (`applyPendingSync`), and a conversion finishing in that window then
-  can't be saved ("out of date", its result lost). Seen in conv4.js,
-  which now answers "Keep the originals?". Found 12 Dec. [2.9 · 2.9.055]
 - An update's reload in the middle of a track's analysis is taken for a
   crash (`skipTrackThatCrashed`), so the version it reloaded into never
   makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
