@@ -183,8 +183,8 @@ recording is copied first and the track and entry follow in one save, so
 an entry in the library. A whole playlist or folder dragged into column A
 lands where it's dropped; by its "Copy into this library" it goes into
 folders of the same names. A track already in the active library with no
-recording there isn't given the other library's (Copy to another library
-does that). Copy to another library is unchanged, and stays (kr37, 19
+recording there is given the other library's when it's the same file
+(2.11.031, as Copy to another library does). Copy to another library is unchanged, and stays (kr37, 19
 Dec 2026, after trying step 2: "I'm hesitant to remove Copy to another
 library, as we don't have complete replication of its abilities. What's
 missing is being able to copy raw tracks without creating playlists."):

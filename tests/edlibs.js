@@ -14,7 +14,9 @@
 // - Stop ends it at once and what was written is taken out; a failure says
 //   so in a dialog; either way nothing was added;
 // - a track with no recording on this device asks first, the others come;
-// - a track already here (the same ID) is used as it is, at once;
+// - a track already here (the same ID) is used as it is, at once; one of
+//   those with no recording on this device is given the other library's when
+//   it's the same file, with no new version mark (2.11.031);
 // - an album dragged from C, and Copy then Paste (even after C went back to
 //   the open library), copy in the same way;
 // - a library that can't be read says why in C; a library removed from this
@@ -63,7 +65,7 @@ const dragStart = (p, col, name)=> p.evaluate((col, name)=>{
   return window.__edLib.dragging();
 }, col, name);
 const libNow = p=> p.evaluate(()=>{ const R = window.__dbg.getRoot(); const pl = id=>{ let hit = null; (function w(a){ a.forEach(n=>{ if(n.id === id) hit = n; if(n.children) w(n.children); }); })(R.tree); return hit ? hit.items.slice().sort((a, b)=> a.order - b.order).map(it=> it.refId || it.kind) : null; };
-  return {tracks: R.library.map(t=> t.id).sort(), plA: pl('plA'), plB: pl('plB'), jobs: window.__edLib.jobs().length}; });
+  return {tracks: R.library.map(t=> t.id).filter(id=> id[0] !== 'f').sort(), plA: pl('plA'), plB: pl('plB'), jobs: window.__edLib.jobs().length}; });
 const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean)]});
@@ -95,7 +97,8 @@ const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
   await mk([{id: 't0', name: 'Two tone', d: 8, b64: T0, album: 'First album', more: {hasArtwork: true, audioRev: 'r1', artRev: 'r2', audioFrom: 'Another device', peaksTried: 3, nativeRateChecked: true, loudness: -18}},
             {id: 't1', name: 'Gone', d: 5, b64: null, album: 'First album'}, {id: 't2', name: 'Second', d: 6, b64: T2, album: 'Second album', more: {trackNo: 1}},
             {id: 't3', name: 'Third', d: 5, b64: T3, album: 'Second album', more: {trackNo: 2}}, {id: 't4', name: 'Fourth', d: 4, b64: T4, album: 'Third album'},
-            {id: 's1', name: 'Shared, as two has it', d: 3, b64: S1, album: 'Third album'}],
+            {id: 's1', name: 'Shared, as two has it', d: 3, b64: S1, album: 'Third album'},
+            {id: 'f1', name: 'Fill me', d: 4, b64: T4, album: 'Zed album', more: {fileSize: 4321, hasArtwork: true, audioRev: 'two-a', artRev: 'ar1'}}, {id: 'f2', name: 'Another file', d: 4, b64: T3, album: 'Zed album', more: {fileSize: 999}}],
     [{id: 'fT', kind: 'folder', name: 'Retreat', order: 0, children: [{id: 'plT', kind: 'playlist', name: 'Session one', order: 0, items: [{id: 'i1', kind: 'track', refId: 't0', order: 1}, {id: 'i2', kind: 'track', refId: 't1', order: 2}, {id: 'i3', kind: 'silence', seconds: 30, name: 'Sit', order: 3}, {id: 'i4', kind: 'track', refId: 's1', order: 4}]}]},
      {id: 'plU', kind: 'playlist', name: 'Loose', order: 1, items: [{id: 'u1', kind: 'track', refId: 't2', order: 1}, {id: 'u2', kind: 'track', refId: 't3', order: 2}, {id: 'u3', kind: 'track', refId: 't4', order: 3}]}]);
   await reloading(p, ()=> window.__lib.switchTo('main')); await settle(p);
@@ -158,7 +161,7 @@ const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
   await idle(p); await sleep(700);
   const l2b = await libNow(p);
   ok(l2b.tracks.join() === 'm0,s1,t0' && l2b.plA.join() === 'm0,t0' && (await p.evaluate(async()=>{ const a = await window.__undo.get('audio', 't0'); return !!(a && a.blob); })), 'and it can be copied in again');
-  ok((await p.evaluate((two)=> window.__playLib.track('~' + two + '~t0').name, two)) === 'Two tone' && (await p.evaluate(()=> window.__playLib.here(window.__edLib.cur()).join())) === 's1,t0,t2,t3,t4', 'the other library is as it was');
+  ok((await p.evaluate((two)=> window.__playLib.track('~' + two + '~t0').name, two)) === 'Two tone' && (await p.evaluate(()=> window.__playLib.here(window.__edLib.cur()).join())) === 'f1,f2,s1,t0,t2,t3,t4', 'the other library is as it was');
 
   // A slow copy: the row at its place, nothing in the library yet, Playing plays on.
   await p.evaluate(()=>{ window.__dbg.setMode('playing'); }); await sleep(300);
@@ -242,10 +245,27 @@ const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
   ok(l8.plB.join() === 't3,s1,silence,t0' && l8.jobs === 0 && s1 === 'Shared, as main has it', 'tracks already here (the same IDs) are used as they are, at once, with nothing copied');
   await p.evaluate(()=> window.__edLib.fast());
 
+  // A track already here with no recording on this device: given the other library's, when it's the same file (2.11.031).
+  await p.evaluate(async(q)=>{ const R = window.__dbg.getRoot(), theirs = window.__edLib.otherTrack(q); // (its artwork's mark as the other library has it: the same artwork)
+    R.library.push({id: 'f1', name: 'Fill me, here', album: 'Alb', artist: 'Art', filename: 'f1.mp3', duration: 4, fileSize: 4321, hasArtwork: true, audioRev: 'here-a', artRev: theirs.artRev, addedAt: 1});
+    R.library.push({id: 'f2', name: 'Another file, here', album: 'Alb', artist: 'Art', filename: 'f2.mp3', duration: 4, fileSize: 555, addedAt: 1});
+    await window.__dbg.saveState(); }, Q('f1'));
+  await p.evaluate((ids)=> window.__edLib.drop('plB', null, ids.map(id=> ({kind: 'track', refId: id}))), [Q('f1'), Q('f2')]);
+  const lf0 = await p.evaluate(()=> window.__dbg.getRoot().tree.find(n=> n.id === 'plB').items.map(it=> it.refId).slice(-2).join());
+  await p.evaluate(()=> window.__edLib.settled()); await sleep(300);
+  const lf = await p.evaluate(async()=>{ const g = async (s, id)=>{ const r = await window.__undo.get(s, id); return r && r.blob ? r.blob.size : 0; }; const tr = window.__dbg.getRoot().library.find(t=> t.id === 'f1');
+    return {a1: await g('audio', 'f1'), art1: await g('artwork', 'f1'), a2: await g('audio', 'f2'), rev: tr.audioRev, name: tr.name, log: window.__playLib.bgEntries().map(e=> e.l).filter(l=> /given to tracks already here/.test(l)).join(' | ')}; });
+  console.log(lf0, JSON.stringify(lf));
+  ok(lf0 === 'f1,f2', 'tracks already here are used at once, recording or not');
+  ok(lf.a1 > 1000 && lf.art1 > 20 && lf.rev === 'here-a' && lf.name === 'Fill me, here', 'one with no recording here is given the other library\'s (the same file, by its size), and its artwork, with no new version mark');
+  ok(lf.a2 === 0, 'one whose file isn\'t the same (another size) is left as it is');
+  ok(/1 recording and 1 artwork given to tracks already here, from another library: not downloaded/.test(lf.log), 'and the background log says so: ' + lf.log);
+  await p.evaluate(async()=>{ const R = window.__dbg.getRoot(); R.library = R.library.filter(t=> t.id[0] !== 'f'); R.tree.forEach(n=>{ if(n.items) n.items = n.items.filter(it=> !/^f\d$/.test(it.refId || '')); }); await window.__dbg.saveState(); });
+
   // An album dragged from C.
   await p.evaluate(()=> window.__edLib.tab('albums')); await sleep(300);
   const e11 = await edNow(p);
-  ok(e11.c.join() === 'First album,Second album,Third album', 'Albums shows the other library\'s albums: ' + e11.c.join());
+  ok(e11.c.join() === 'First album,Second album,Third album,Zed album', 'Albums shows the other library\'s albums: ' + e11.c.join());
   const adrag = await dragStart(p, 'editorColCList', 'Third album');
   ok(adrag && adrag.join() === [Q('t4'), Q('s1')].join(), 'an album dragged carries its tracks: ' + adrag);
   await p.evaluate(()=> window.__edLib.drop('plB', 0)); await idle(p); await sleep(600);

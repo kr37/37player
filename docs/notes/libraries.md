@@ -918,8 +918,8 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
   being written is noted in `COPY_PARTIAL_KEY` (`bringInUnmark`), so a
   start after the page died takes the recordings out
   (`cleanUpDeadCopy`). Closing asks first (`closingWouldStop`).
-- **Not done:** a track already here with no recording here isn't given
-  the other library's (Copy to another library fills those in).
+- **A track here with no recording here** is given the other library's
+  when it's the same file (`bringInFill`, 2.11.031), as Copy does.
 
 ## Agreed, not built
 
