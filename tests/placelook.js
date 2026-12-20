@@ -9,7 +9,11 @@
 //  - a dialog opened meanwhile isn't closed at its end: the review waits;
 //  - Stop (in the bar) ends it at once: nothing imported, the folder
 //    forgotten, and it says so;
-//  - Look for new files the same.
+//  - Look for new files the same;
+//  - its end is always said (2.11.030): nothing to import, in a dialog of the
+//    app's with the folders looked through and what couldn't be read (a
+//    picture that can't be read doesn't end it); a folder that can't be
+//    listed at all, with why.
 //   node placelook.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -133,6 +137,40 @@ const startImport = async (p, pick, mode)=>{
   await p.evaluate(()=>{ window.__fakeListDelay = 0; });
   p.evaluate((root)=> window.__disk.placeLookForNew(root), root).catch(()=>{});
   ok(await waitFor(p, ()=> !!document.getElementById('folderImportGo'), null, 20000), 'not stopped, on a quick disk, it finds the new recording and offers it');
+
+  await sleep(500); await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(700);
+
+  // ---- Nothing to import: said, in a dialog of the app's (2.11.030).
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const D = 'Users/Me/Design';
+  await putFile(p, D + '/Posters/poster one.png', PNG); await putFile(p, D + '/Posters/poster two.png', PNG, 10);
+  await putFile(p, D + '/Flyers/Spring/flyer.jpg', PNG, 20); await putFile(p, D + '/Flyers/broken.png', PNG, 30); await putFile(p, D + '/notes.txt', PNG);
+  await p.evaluate(()=>{ window.__fakeReadFail = /broken/; });
+  const rn0 = Object.keys(await roots(p)).filter(k=> k.startsWith('in-')).length, alerts0 = alerts.length;
+  await startImport(p, D, 'Use in place');
+  ok(await waitFor(p, ()=> /Nothing to import/.test((document.querySelector('#modalBody h3') || {}).textContent || ''), null, 20000), 'a folder with nothing to import: a dialog says so');
+  const n1 = await p.evaluate(()=> document.getElementById('modalBody').textContent.replace(/\s+/g, ' ').trim());
+  console.log(n1);
+  ok(/No audio files, playlists or videos were found in .*Users\/Me\/Design\./.test(n1) && /Folders looked through: 4\./.test(n1), 'naming the folder and how many folders were looked through');
+  ok(/couldn't be read: 1\./.test(n1), 'a picture that couldn\'t be read is counted, and didn\'t end the look');
+  ok(alerts.length === alerts0, 'not the system\'s alert()');
+  await clickText(p, '.modal button', '^OK$'); await sleep(300);
+  ok(Object.keys(await roots(p)).filter(k=> k.startsWith('in-')).length === rn0 && (await now(p)).tracks === 10, 'the folder is forgotten, nothing imported');
+
+  // ---- A folder that can't be listed at all: said too.
+  await p.evaluate(()=>{ window.__fakeReadFail = null; });
+  await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, D);
+  await sleep(400); await clickText(p, '.modal button', '^Choose a folder');
+  await waitFor(p, ()=> /How should 37 Player take these recordings/.test(document.getElementById('modalBody').textContent));
+  await p.evaluate(()=>{ window.__fakeListFail = 'the drive went away'; });
+  await clickText(p, '.modal button', '^Use in place$');
+  ok(await waitFor(p, ()=> /Couldn't look through the folder/.test((document.querySelector('#modalBody h3') || {}).textContent || ''), null, 20000), 'a folder that can\'t be listed: a dialog says so');
+  const n2 = await p.evaluate(()=> document.getElementById('modalBody').textContent.replace(/\s+/g, ' ').trim());
+  console.log(n2);
+  ok(/the drive went away/.test(n2) && /Nothing was imported/.test(n2) && alerts.length === alerts0, 'with why, and that nothing was imported');
+  await p.evaluate(()=>{ window.__fakeListFail = null; });
+  await clickText(p, '.modal button', '^OK$'); await sleep(300);
+  ok(Object.keys(await roots(p)).filter(k=> k.startsWith('in-')).length === rn0, 'and the folder is forgotten');
 
   ok(errors.length === 0, 'no page errors: ' + errors.join(' | '));
   await b.close();

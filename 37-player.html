@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.029">
+<meta name="app-version" content="2.11.030">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4281,7 +4281,8 @@ async function placeListFiles(rootId, topName, onlyAudio, ctl){
   const walk = async (dir, rel)=>{
     if(ctl && ctl.stopped) return;
     let list;
-    try{ list = await desktopInvoke("fs_list", {root: rootId, path: rel}); }catch(err){ return; }
+    try{ list = await desktopInvoke("fs_list", {root: rootId, path: rel}); }
+    catch(err){ if(!rel) throw err; if(ctl) ctl.unread++; return; } // the folder itself can't be listed: said (placeLookThrough); one inside it: counted
     if(ctl){ ctl.folders++; ctl.onStep(); }
     // A library's own folder inside the one chosen (~/Music holding "37 Player
     // Libraries", say) isn't a folder of recordings: its files are a library's,
@@ -4294,7 +4295,10 @@ async function placeListFiles(rootId, topName, onlyAudio, ctl){
       if(e.kind === "directory"){ await walk(dir, at); continue; }
       const shown = topName + "/" + at;
       if(isMacJunkPath(shown)) continue;
-      const f = await placeFileAt(rootId, at, e, onlyAudio);
+      // A cover or playlist is read here: one that can't be is left out
+      // and counted, not the end of the whole look (2.11.030).
+      let f = null;
+      try{ f = await placeFileAt(rootId, at, e, onlyAudio); }catch(err){ if(ctl) ctl.unread++; console.warn("Couldn't read", shown, err); continue; }
       if(!f) continue;
       Object.defineProperty(f, "webkitRelativePath", {value: shown, configurable: true});
       out.push(f);
@@ -4320,7 +4324,15 @@ async function placeListFiles(rootId, topName, onlyAudio, ctl){
    brings it back; Stop, in either, ends it at once with nothing imported,
    whatever the disk is doing (the walk itself ends at its next step). At
    its end only its own dialog is closed, and what follows waits for one
-   opened meanwhile. Returns the files, or null when stopped. */
+   opened meanwhile. Returns the files, or null when stopped.
+   Its end is always said (2.11.030; kr37, 19 Dec 2026, a designer's folders
+   with no recordings: "It is ending without fanfare… It'd be nice if, upon
+   finding nothing, it did say, 'Didn't find anything to import in these
+   folders'"): nothing to import is a dialog of the app's (placeSayNothing:
+   the folder, how many folders were looked through, what couldn't be read),
+   where it was the system's alert(); a folder that can't be listed at all,
+   or any other failure, says so too, where the import just ended. The files
+   carry what was looked through (p37looked). */
 async function placeLookThrough(rootId, topName, label, onlyAudio){
   openModal(`<h3>${t("analyzingFolderTitle")}</h3><p id="placeLookingPath" style="overflow-wrap:anywhere;"></p><p id="placeLookingCount"></p><div class="modal-actions"><button class="btn ghost" id="placeLookingStop" type="button">${t("stopBtn")}</button></div>`, "wide");
   document.getElementById("placeLookingPath").textContent = t("placeLooking", {path: label});
@@ -4328,7 +4340,7 @@ async function placeLookThrough(rootId, topName, label, onlyAudio){
   const key = "look:" + uid();
   let stopNow = null;
   const stopped = new Promise(r=>{ stopNow = r; });
-  const ctl = {stopped: false, folders: 0, files: 0, onStep: ()=>{ const now = performance.now(); if(now - said > 250){ said = now; say(); } }};
+  const ctl = {stopped: false, folders: 0, files: 0, unread: 0, onStep: ()=>{ const now = performance.now(); if(now - said > 250){ said = now; say(); } }};
   let said = performance.now();
   const stop = ()=>{ if(ctl.stopped) return; ctl.stopped = true; markOperationStopping(key); stopNow(null); };
   const say = ()=>{
@@ -4341,11 +4353,13 @@ async function placeLookThrough(rootId, topName, label, onlyAudio){
   say();
   folderImportLooking++; // the 10-minute return to Playing waits (resetEditInactivityTimer)
   const t0 = performance.now();
-  let files = null, other = false;
+  let files = null, other = false, failed = null;
   try{
     await new Promise(r=> setTimeout(r, 30));
     files = await Promise.race([placeListFiles(rootId, topName, onlyAudio, ctl), stopped]);
     if(ctl.stopped) files = null;
+  } catch(err){
+    failed = err || new Error("?"); files = null;
   } finally {
     folderImportLooking--;
     resetEditInactivityTimer();
@@ -4353,10 +4367,24 @@ async function placeLookThrough(rootId, topName, label, onlyAudio){
     other = backdrop.classList.contains("show") && !modalIsOwn("#placeLookingCount");
     closeOwnModal("#placeLookingCount");
   }
-  bgLog("a folder looked through: " + ctl.folders + " folder" + (ctl.folders === 1 ? "" : "s") + ", " + ctl.files + " file" + (ctl.files === 1 ? "" : "s") + " for 37 Player, " + ((performance.now() - t0) / 1000).toFixed(1) + " s" + (ctl.stopped ? "; stopped" : ""));
+  bgLog("a folder looked through: " + ctl.folders + " folder" + (ctl.folders === 1 ? "" : "s") + ", " + ctl.files + " file" + (ctl.files === 1 ? "" : "s") + " for 37 Player, " + ((performance.now() - t0) / 1000).toFixed(1) + " s" + (ctl.unread ? "; " + ctl.unread + " couldn't be read" : "") + (ctl.stopped ? "; stopped" : "") + (failed ? "; failed: " + ((failed && failed.message) || failed) : ""));
+  if(failed && !ctl.stopped){
+    console.error(failed);
+    await myModalTurn(t("placeLookFailedTitle"));
+    await askChoice(t("placeLookFailedTitle"), `<p style="overflow-wrap:anywhere;">${escapeHtmlText(t("placeLookFailedBody", {path: label, error: (failed && failed.message) || String(failed)}))}</p>`, [{label: t("ok"), value: "ok", kind: "primary"}]);
+    return null;
+  }
   if(ctl.stopped){ showToast(t("placeLookingStopped")); return null; }
   if(other) await myModalTurn(t("analyzingFolderTitle")); // a dialog opened meanwhile: what follows waits for it
+  files.p37looked = {folders: ctl.folders, unread: ctl.unread};
   return files;
+}
+// The look found nothing to import: said in a dialog of the app's.
+async function placeSayNothing(label, looked){
+  looked = looked || {folders: 0, unread: 0};
+  await myModalTurn(t("placeNothingTitle"));
+  await askChoice(t("placeNothingTitle"), `<p style="overflow-wrap:anywhere;">${escapeHtmlText(t("placeNothingBody", {path: label}))}</p><p>${escapeHtmlText(t("placeNothingLooked", {folders: looked.folders.toLocaleString()}) + (looked.unread ? " " + t("placeNothingUnread", {n: looked.unread.toLocaleString()}) : ""))}</p>`,
+    [{label: t("ok"), value: "ok", kind: "primary"}]);
 }
 // One file of a folder on disk as the import takes it, or null: a recording
 // or a video read where it lies, a cover, playlist or meta.json read here.
@@ -4438,7 +4466,8 @@ async function desktopImportFolderSteps(){
     // Only videos: their sound offered, the folder forgotten after (2.10.007).
     const videos = files.filter(f=> isVideoFile(f));
     if(videos.length){ try{ await offerVideoAudio(videos, null); } finally{ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null; } return; }
-    try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} alert(t("alertNoAudioFound")); return;
+    try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null;
+    await placeSayNothing(info.path, files.p37looked); return;
   }
   pendingPlaceImport = {root: rid, label: info.path, mode};
   await bulkImportFolder(files);
@@ -6027,6 +6056,12 @@ const STRINGS = {
     "placeLookingSoFar": "Folders looked through: {folders}. Files found so far: {files}.",
     "placeLookingBar": "Looking through “{name}”… Folders: {folders}. Files found: {files}.",
     "placeLookingStopped": "Stopped. Nothing was imported.",
+    "placeNothingTitle": "Nothing to import",
+    "placeNothingBody": "No audio files, playlists or videos were found in {path}.",
+    "placeNothingLooked": "Folders looked through: {folders}.",
+    "placeNothingUnread": "Files or folders that couldn't be read: {n}.",
+    "placeLookFailedTitle": "Couldn't look through the folder",
+    "placeLookFailedBody": "{path} couldn't be looked through: {error}. Nothing was imported.",
     "placeCopying": "Copying recordings into the library: {done} of {total}…",
     "placeMoving": "Moving recordings into the library: {done} of {total}…",
     "placeCopyDone": "{n} recordings are now the library's own, in its folder.",
@@ -8487,6 +8522,12 @@ const STRINGS = {
     "placeLookingSoFar": "Carpetas revisadas: {folders}. Archivos encontrados hasta ahora: {files}.",
     "placeLookingBar": "Revisando «{name}»… Carpetas: {folders}. Archivos encontrados: {files}.",
     "placeLookingStopped": "Detenido. No se importó nada.",
+    "placeNothingTitle": "Nada que importar",
+    "placeNothingBody": "No se encontraron archivos de audio, listas ni vídeos en {path}.",
+    "placeNothingLooked": "Carpetas revisadas: {folders}.",
+    "placeNothingUnread": "Archivos o carpetas que no se pudieron leer: {n}.",
+    "placeLookFailedTitle": "No se pudo revisar la carpeta",
+    "placeLookFailedBody": "No se pudo revisar {path}: {error}. No se importó nada.",
     "placeCopying": "Copiando grabaciones a la biblioteca: {done} de {total}…",
     "placeMoving": "Moviendo grabaciones a la biblioteca: {done} de {total}…",
     "placeCopyDone": "{n} grabaciones son ahora de la biblioteca, en su carpeta.",
@@ -10931,6 +10972,12 @@ const STRINGS = {
     "placeLookingSoFar": "Dossiers examinés : {folders}. Fichiers trouvés jusqu'ici : {files}.",
     "placeLookingBar": "Examen de « {name} »… Dossiers : {folders}. Fichiers trouvés : {files}.",
     "placeLookingStopped": "Arrêté. Rien n'a été importé.",
+    "placeNothingTitle": "Rien à importer",
+    "placeNothingBody": "Aucun fichier audio, aucune liste ni vidéo n'a été trouvé dans {path}.",
+    "placeNothingLooked": "Dossiers examinés : {folders}.",
+    "placeNothingUnread": "Fichiers ou dossiers illisibles : {n}.",
+    "placeLookFailedTitle": "Impossible d'examiner le dossier",
+    "placeLookFailedBody": "{path} n'a pas pu être examiné : {error}. Rien n'a été importé.",
     "placeCopying": "Copie des enregistrements dans la bibliothèque : {done} sur {total}…",
     "placeMoving": "Déplacement des enregistrements dans la bibliothèque : {done} sur {total}…",
     "placeCopyDone": "{n} enregistrements appartiennent maintenant à la bibliothèque, dans son dossier.",
@@ -13375,6 +13422,12 @@ const STRINGS = {
     "placeLookingSoFar": "Pastas percorridas: {folders}. Arquivos encontrados até agora: {files}.",
     "placeLookingBar": "Percorrendo “{name}”… Pastas: {folders}. Arquivos encontrados: {files}.",
     "placeLookingStopped": "Interrompido. Nada foi importado.",
+    "placeNothingTitle": "Nada para importar",
+    "placeNothingBody": "Nenhum arquivo de áudio, playlist ou vídeo foi encontrado em {path}.",
+    "placeNothingLooked": "Pastas percorridas: {folders}.",
+    "placeNothingUnread": "Arquivos ou pastas que não puderam ser lidos: {n}.",
+    "placeLookFailedTitle": "Não foi possível percorrer a pasta",
+    "placeLookFailedBody": "Não foi possível percorrer {path}: {error}. Nada foi importado.",
     "placeCopying": "A copiar gravações para a biblioteca: {done} de {total}…",
     "placeMoving": "A mover gravações para a biblioteca: {done} de {total}…",
     "placeCopyDone": "{n} gravações são agora da biblioteca, na sua pasta.",
@@ -15819,6 +15872,12 @@ const STRINGS = {
     "placeLookingSoFar": "Durchgesehene Ordner: {folders}. Bisher gefundene Dateien: {files}.",
     "placeLookingBar": "„{name}“ wird durchgesehen… Ordner: {folders}. Gefundene Dateien: {files}.",
     "placeLookingStopped": "Angehalten. Nichts wurde importiert.",
+    "placeNothingTitle": "Nichts zu importieren",
+    "placeNothingBody": "In {path} wurden keine Audiodateien, Playlists oder Videos gefunden.",
+    "placeNothingLooked": "Durchgesehene Ordner: {folders}.",
+    "placeNothingUnread": "Dateien oder Ordner, die nicht gelesen werden konnten: {n}.",
+    "placeLookFailedTitle": "Der Ordner konnte nicht durchgesehen werden",
+    "placeLookFailedBody": "{path} konnte nicht durchgesehen werden: {error}. Nichts wurde importiert.",
     "placeCopying": "Aufnahmen werden in die Bibliothek kopiert: {done} von {total}…",
     "placeMoving": "Aufnahmen werden in die Bibliothek verschoben: {done} von {total}…",
     "placeCopyDone": "{n} Aufnahmen gehören jetzt der Bibliothek, in ihrem Ordner.",
@@ -18263,6 +18322,12 @@ const STRINGS = {
     "placeLookingSoFar": "已查看的文件夹：{folders}。目前找到的文件：{files}。",
     "placeLookingBar": "正在查看“{name}”… 文件夹：{folders}。找到的文件：{files}。",
     "placeLookingStopped": "已停止。没有导入任何内容。",
+    "placeNothingTitle": "没有可导入的内容",
+    "placeNothingBody": "在 {path} 中没有找到音频文件、播放列表或视频。",
+    "placeNothingLooked": "已查看的文件夹：{folders}。",
+    "placeNothingUnread": "无法读取的文件或文件夹：{n}。",
+    "placeLookFailedTitle": "无法查看该文件夹",
+    "placeLookFailedBody": "无法查看 {path}：{error}。没有导入任何内容。",
     "placeCopying": "正在把录音复制到曲库：{done} / {total}…",
     "placeMoving": "正在把录音移入曲库：{done} / {total}…",
     "placeCopyDone": "{n} 个录音现在归曲库所有，在它的文件夹中。",
@@ -20707,6 +20772,12 @@ const STRINGS = {
     "placeLookingSoFar": "Số thư mục đã xem: {folders}. Số tệp tìm thấy đến giờ: {files}.",
     "placeLookingBar": "Đang xem qua “{name}”… Thư mục: {folders}. Tệp tìm thấy: {files}.",
     "placeLookingStopped": "Đã dừng. Không có gì được nhập.",
+    "placeNothingTitle": "Không có gì để nhập",
+    "placeNothingBody": "Không tìm thấy tệp âm thanh, danh sách phát hay video nào trong {path}.",
+    "placeNothingLooked": "Số thư mục đã xem: {folders}.",
+    "placeNothingUnread": "Số tệp hoặc thư mục không đọc được: {n}.",
+    "placeLookFailedTitle": "Không xem qua được thư mục",
+    "placeLookFailedBody": "Không xem qua được {path}: {error}. Không có gì được nhập.",
     "placeCopying": "Đang sao chép bản ghi vào thư viện: {done}/{total}…",
     "placeMoving": "Đang chuyển bản ghi vào thư viện: {done}/{total}…",
     "placeCopyDone": "{n} bản ghi giờ thuộc về thư viện, trong thư mục của nó.",
@@ -23151,6 +23222,12 @@ const STRINGS = {
     "placeLookingSoFar": "Φάκελοι που εξετάστηκαν: {folders}. Αρχεία που βρέθηκαν ως τώρα: {files}.",
     "placeLookingBar": "Εξέταση του «{name}»… Φάκελοι: {folders}. Αρχεία που βρέθηκαν: {files}.",
     "placeLookingStopped": "Διακόπηκε. Δεν εισήχθη τίποτα.",
+    "placeNothingTitle": "Τίποτα για εισαγωγή",
+    "placeNothingBody": "Δεν βρέθηκαν αρχεία ήχου, λίστες ή βίντεο στο {path}.",
+    "placeNothingLooked": "Φάκελοι που εξετάστηκαν: {folders}.",
+    "placeNothingUnread": "Αρχεία ή φάκελοι που δεν διαβάστηκαν: {n}.",
+    "placeLookFailedTitle": "Δεν ήταν δυνατή η εξέταση του φακέλου",
+    "placeLookFailedBody": "Δεν ήταν δυνατή η εξέταση του {path}: {error}. Δεν εισήχθη τίποτα.",
     "placeCopying": "Αντιγραφή ηχογραφήσεων στη βιβλιοθήκη: {done} από {total}…",
     "placeMoving": "Μεταφορά ηχογραφήσεων στη βιβλιοθήκη: {done} από {total}…",
     "placeCopyDone": "{n} ηχογραφήσεις ανήκουν πλέον στη βιβλιοθήκη, στον φάκελό της.",
@@ -25595,6 +25672,12 @@ const STRINGS = {
     "placeLookingSoFar": "Cartelle esaminate: {folders}. File trovati finora: {files}.",
     "placeLookingBar": "Esame di «{name}»… Cartelle: {folders}. File trovati: {files}.",
     "placeLookingStopped": "Interrotto. Non è stato importato nulla.",
+    "placeNothingTitle": "Niente da importare",
+    "placeNothingBody": "In {path} non sono stati trovati file audio, playlist o video.",
+    "placeNothingLooked": "Cartelle esaminate: {folders}.",
+    "placeNothingUnread": "File o cartelle che non è stato possibile leggere: {n}.",
+    "placeLookFailedTitle": "Impossibile esaminare la cartella",
+    "placeLookFailedBody": "Impossibile esaminare {path}: {error}. Non è stato importato nulla.",
     "placeCopying": "Copia delle registrazioni nella libreria: {done} di {total}…",
     "placeMoving": "Spostamento delle registrazioni nella libreria: {done} di {total}…",
     "placeCopyDone": "{n} registrazioni ora sono della libreria, nella sua cartella.",

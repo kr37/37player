@@ -26,7 +26,7 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **On `dev`:** #14, 2.11.020–029, tried by kr37 (below). No pull
+- **On `dev`:** #14, 2.11.020–030, tried by kr37 (below). No pull
   request yet.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
@@ -90,13 +90,11 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- Tried (#14, 2.11.020–028; kr37, 19 Dec, his Pixel, iPad and
+- Tried (#14, 2.11.020–029; kr37, 19 Dec, his Pixel, iPad and
   MacBook): the headers, playing from any library, the PIN questions,
-  copying in tracks, playlists and folders, already here, missing
-  audio: all as wanted. Not tried: step 2 on a phone or iPad (select,
-  then Add to; ⋯ for playlists). To try: looking through a big folder
-  in the desktop app now counts, with Stop (2.11.029).
-  [2.11 · 2.11.020–2.11.029]
+  copying in tracks (Add to, too), playlists and folders, already here,
+  missing audio, the folder look-through's count and Stop: all as
+  wanted. [2.11 · 2.11.020–2.11.030]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
@@ -175,6 +173,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **The desktop app's folder look-through reads every picture** under
+  64 MB as it goes (`placeFileAt`, for covers): a folder of images is
+  slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **Redo loses a track it added** (found 19 Dec, 2.11.026's entry): add a
   track with its playlist entry (an import, a drag in), Undo, Redo: the
   entry is back, the track isn't (`undoPlan`, `step.full`).

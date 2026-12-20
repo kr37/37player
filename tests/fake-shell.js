@@ -261,8 +261,10 @@
       case 'fs_mp3_turnable': { if(!window.__fakeShellMp3Gain) throw new Error('unknown command'); window.__fakeTurnableAsked = (window.__fakeTurnableAsked || 0) + 1; const f = await fileOf(args.root, args.path); return window.__mp3g.patch(new Uint8Array(await f.slice(0, 65536).arrayBuffer()), 0) > 0; }
       case 'fs_mkdir': await dirOf(args.root, args.path, true); return null;
       case 'fs_list': { if(window.__fakeListDelay) await new Promise(r=> setTimeout(r, window.__fakeListDelay)); // (a slow disk: placelook.js)
+        if(window.__fakeListFail) throw new Error(window.__fakeListFail); // (a disk that can't be listed)
         const d = await dirOf(args.root, args.path, false), out = []; for await (const [n] of d.entries()){ const st = await statOf(args.root, args.path ? args.path + '/' + n : n); if(st) out.push(st); } return out.sort((a, b)=> a.name < b.name ? -1 : 1); }
-      case 'fs_read': { const f = await fileOf(args.root, args.path); const s = args.start || 0, e = args.end == null ? f.size : Math.min(args.end, f.size); window.__fakeShellReadBytes = (window.__fakeShellReadBytes || 0) + Math.max(0, e - s); const buf = await f.slice(s, e).arrayBuffer(); return window.__fakeSlowRoute ? Array.from(new Uint8Array(buf)) : buf; }
+      case 'fs_read': { if(window.__fakeReadFail && window.__fakeReadFail.test(args.path)) throw new Error('unreadable'); // (a file that can't be read: placelook.js)
+        const f = await fileOf(args.root, args.path); const s = args.start || 0, e = args.end == null ? f.size : Math.min(args.end, f.size); window.__fakeShellReadBytes = (window.__fakeShellReadBytes || 0) + Math.max(0, e - s); const buf = await f.slice(s, e).arrayBuffer(); return window.__fakeSlowRoute ? Array.from(new Uint8Array(buf)) : buf; }
       case 'fs_tidy_leftovers': if(!window.__fakeShellAppendAt) throw new Error('unknown command'); window.__fakeTidied = (window.__fakeTidied || 0) + 1; return {files: 0, bytes: 0};
       case 'fs_remove': { if(!(await statOf(args.root, args.path))) return false; const {dir, name} = split(args.path); await (await dirOf(args.root, dir, false)).removeEntry(name, {recursive: !!args.recursive}); return true; }
       // A stretch of one file on the end of another (shell 2.5.3), counted in __fakeRangeCopies.

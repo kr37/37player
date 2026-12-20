@@ -196,8 +196,15 @@ A change here can reach these; read the other file's part first.
   forgotten; the walk itself ends at its next step. At its end only its
   own dialog is closed, and what follows waits for one opened meanwhile
   (kr37, 19 Dec 2026: "Could we have a status bar for Import's analyzing
-  stage? … I thought it gave up when I clicked away"). A browser has the
-  folder's list from its own chooser at once. [2.11 · 2.11.029]
+  stage? … I thought it gave up when I clicked away"). Its end is always
+  said: nothing to import is a dialog of the app's (`placeSayNothing`: the
+  folder, the folders looked through, what couldn't be read), a folder
+  that can't be listed at all says why; a cover or playlist that can't be
+  read is left out and counted, not the end of the look (2.11.030). A
+  browser has the folder's list from its own chooser at once. Covers and
+  playlists are read as they're met (`placeFileAt`: every picture under
+  64 MB), so a folder of pictures is slow to look through (TODO.md).
+  [2.11 · 2.11.029, 2.11.030]
 - **The 10-minute revert waits for it** (report 2026-12-10-204037: 18
   long teachings took about ten minutes to look through): no return to
   Playing while a folder is looked through, a full 10 minutes for the
