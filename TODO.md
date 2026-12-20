@@ -185,11 +185,6 @@ Agreed work. kr37 orders and numbers these.
   close it. [testing.md; 2.9.052]
 - **busy fails in Chrome too** (19 Dec, full run): "once done, nothing
   under way is said"; the same on the page from before 2.11.015.
-- **A folder library in Chrome on Android: the start's tidy failed once**
-  (report 2026-12-20-020934-77e1f4, 2.11.024): "the library's files
-  tidied failed: … 'getDirectoryHandle' … Name is not allowed". Which
-  name, and whether Android's folders refuse names the tidy uses, isn't
-  looked into. [libraries.md]
 
 - **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
   50531313836 and 50533246474): the Ogg copy with its header gain raised
