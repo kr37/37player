@@ -26,15 +26,11 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **On `dev`:** #14, 2.11.020–030, tried by kr37 (below); 2.11.031–035
-  (a drag in fills a missing recording; Edit Playlists' drags, Select
-  all, filters, drag scrolling), tried in part (20 Dec); 2.11.036 (the
-  phone taking the sound). Full run 20 Dec. Pull request #77.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
-  19 Dec. #75, 2.11.011–2.11.014, 19 Dec.
-  #74, 2.9.078–2.11.010, 18 Dec.
+- **Released:** #77, 2.11.020–2.11.036 (#14's steps 1 and 2, Edit
+  Playlists' drags and filters, the phone taking the sound), 20 Dec.
+  #76, 2.11.015–2.11.019 (#13.5), 19 Dec. #75, 2.11.011–2.11.014.
   Earlier ones, and what each held: docs/history/.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
@@ -149,6 +145,8 @@ Agreed work. kr37 orders and numbers these.
   says how many were given their audio or artwork from here, and the Drive
   library's sync log says they weren't downloaded. [2.9 · 2.9.001]
 
+- To try, an iPhone (kp): paused off screen, record a WhatsApp voice
+  message: 37 Player stays quiet. [2.11 · 2.11.036]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
