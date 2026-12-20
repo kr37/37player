@@ -385,3 +385,5 @@ window.__playLib = {load: otherLibLoad, id: otherId, parts: otherIdParts, loaded
   entries: ()=> PLAY_LOG.entries.map(e=> ({l: e.l, b: e.b || null})), canEdit: libraryCanBeEdited, session: ()=> Object.assign({}, root.session)};
 // the rail's library headers (raillibs.js, 2.11.021)
 Object.assign(window.__playLib, {railOpen: ()=> railOpenLib, unreadable: ()=> [...railUnreadable.keys()], press: railPressLibrary, fit: railFitHeads});
+// one PIN per library (libpin.js, 2.11.022)
+window.__libPin = {of: otherLibraryPin, ask: (id)=> askOtherLibraryPin(libraryEntry(id)), there: libraryStorageThere};

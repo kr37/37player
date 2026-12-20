@@ -625,7 +625,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 Import / Export → Copy to another library, shown with more than one
 library (`openCopyToLibraryDialog`, `copyToLibrary`, 1.4.126): what to
 copy as for Export, then a library list that starts at "Choose a
-library…" every time.
+library…" every time. A library with a PIN of its own is asked for it
+before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
 
 - **Version marks stay behind** (2.9.003, `COPY_DROP_TRACK_FIELDS`):
   `audioRev` and `artRev` are this library's shared library's own, and
@@ -678,6 +679,10 @@ library…" every time.
 
 ### Taking a library off the list
 
+- **Another library's own PIN first** (2.11.022): Delete…, Remove from
+  list… and Rename in All libraries ask for the PIN of the library they
+  change, if it has one (`askOtherLibraryPin`; screens.md, "The frame");
+  before, an unlocked library could delete a locked one.
 - **A library Playing plays from or shows** (2.11.021): the question says
   first, in the colours of what's playing, that its playlist is playing
   and that removing it stops it (`libRemovePlaying`); `deleteLibrary`
@@ -880,10 +885,11 @@ library…" every time.
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Several libraries on Playing: one PIN per library (step 1's last part),
-  then copying by dragging from another library on Edit Playlists (step
-  2): agreed, TODO.md #14 (desktop/PLAN-playing-libraries.md). Playing's
-  own library and the rail's headers are built (above; screens.md).
+- Several libraries on Playing, step 2: copying by dragging from another
+  library on Edit Playlists' columns C and D, and a button for whole
+  playlists and folders: agreed, TODO.md #14
+  (desktop/PLAN-playing-libraries.md). Step 1 is built: Playing's own
+  library, the rail's headers, one PIN per library (above; screens.md).
 - Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 
@@ -902,7 +908,8 @@ IndexedDB themselves.
   copymissing; playlib (Playing's own library: another library's copy,
   its IDs, playing from it, passed by, the session, let go; also with
   `STORE=opfs` and `STORE=desktop`); raillibs (the rail's headers, a
-  library removed while it plays).
+  library removed while it plays); libpin (another library's PIN asked
+  before Delete, Rename and Copy into it).
 - One window at a time: onewindow (standing aside, Use it here instead
   while playing, during a copy and not, opening by itself, a reload, a
   window that doesn't answer, Safari before 15.4, the warn mode).

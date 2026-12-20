@@ -26,11 +26,8 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** Several libraries on Playing (#14), step 1, on `dev`:
-  Playing's own "playing library", then the rail's headers, then one PIN
-  per library. Touches playback (`playItem`, the session, the playback
-  log), Playing's rail, Settings → Library and PIN, `deleteLibrary`, Copy
-  to another library. Edit Playlists, Library and sync aren't touched.
+- **For kr37 to try:** #14 step 1 (several libraries on Playing), on
+  `dev`, 2.11.020–2.11.022; step 2 (copying) when he says.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
@@ -84,7 +81,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Step 1 in progress (Right now). kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
+#14. **Several libraries on Playing:** step 1 is built (2.11.020–022: the rail's headers, playing from any library, one PIN per library), for kr37 to try (below). **Left, when he says:** step 2, copy by dragging from another library in Edit Playlists' columns C and D, and a button for whole playlists and folders. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md; 2.11 · 2.11.020]
 
 #15. **Ways of sharing:** assessed 19 Dec ("Library Sharing 1") into three kinds: Give a copy, Follow (read-only, a share republished under one link, one playlist or folder to begin with), Share (two-way, the whole library). Nothing built, and no rush (kr37); it leans on #14. Open questions at the plan's end. kr37, 14 and 19 Dec. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, "Sharing a library by its Drive link"]
 
@@ -92,6 +89,19 @@ Agreed work. kr37 orders and numbers these.
 
 
 ## For kr37: to do, to try, to decide
+
+- To try (2.11.020–022, #14 step 1; test.37player.com and the d app's
+  page). With two libraries or more: Playing's rail has a header for
+  each; press one to open it and play its playlists (no Edit there; a
+  track not on this device is marked and passed by);
+  with something playing, another library's playlist opens in the
+  overlay; a closed header whose library plays shows the green bars; a
+  reload opens the header of what was queued. The same in the iPad's and
+  the phone's drawer. With one library nothing looks different. The PIN
+  is in Settings → Library: give a second library one, then from the
+  first try Delete…, Rename and Copy to another library into it (each
+  asks for that library's PIN; switching to it and playing it don't).
+  [2.11 · 2.11.020–2.11.022]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the

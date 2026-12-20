@@ -89,6 +89,8 @@ To copy tracks or playlists from the open library into another one on this devic
 - **Each library has its own:** tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.
 - **The device keeps for all of them:** the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.
 
+**The PIN** is set in Settings → **Library**, for the open library on this device; the same library can have another PIN, or none, on another device. A library with a PIN asks for it before it's renamed, removed or copied into from another library, so an unlocked library can't change a locked one. Switching to it and playing its playlists from 'Playing' never ask; editing it asks, as always.
+
 ### Syncing
 
 Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.

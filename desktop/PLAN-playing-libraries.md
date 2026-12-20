@@ -2,11 +2,11 @@
 
 Talked through with kr37, 18–19 Dec 2026; his first note is #14 in
 desktop/TODO-2026-12-14.md, his idea of 5 Nov in docs/history/1.x.md
-("other libraries on Playing, read-only"). Step 1 in progress.
-
-**Waits for:** nothing. The engine-test bugs (2.11.011–014) and one window
-at a time (#13.5, 2.11.015–019, desktop/PLAN-one-window.md) are released;
-step 1 is being built on `dev` (TODO.md, "Right now").
+("other libraries on Playing, read-only"). **Step 1 is built**
+(2.11.020–2.11.022, 19 Dec 2026: docs/history/2.11.md; how it works now is
+in docs/notes/libraries.md, "Playing's own library", and screens.md,
+"Several libraries on the rail" and the PIN). Step 2 is not built: it comes
+when kr37 says, after he has tried step 1 on his devices.
 
 ## What it is (kr37)
 
@@ -88,6 +88,12 @@ same shared library."
   next round; the PIN stops them in between.
 
 ## How (as far as seen, 19 Dec)
+
+As built (2.11.020), "a library and an item" is one ID: an ID from another
+library carries its library, `~<library>~<id>`, so `currentItemId`, the
+session and the address cache needed no second variable, and the playing
+code is unchanged under new lookups. Rename in All libraries asks for the
+other library's PIN too (2.11.022). The rest is as written here.
 
 - **Storage is ready.** `storageOpen(id)` opens another library's store
   (Copy to another library uses it). In the desktop, iPad and Android apps

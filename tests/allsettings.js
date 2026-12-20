@@ -37,10 +37,10 @@ const row = (p, name)=> p.evaluate((name)=>{ const tr = [...document.querySelect
   await p.evaluate(()=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Language'); const s = tr.querySelector('select'); s.value = 'es'; s.dispatchEvent(new Event('change')); }); await sleep(600);
   ok(await p.evaluate(()=> document.querySelector('.settings-h2')?.textContent) === 'Todos los ajustes', 'Language changed here: the page itself is in Spanish now');
   await p.evaluate(()=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Idioma'); const s = tr.querySelector('select'); s.value = 'en'; s.dispatchEvent(new Event('change')); }); await sleep(600);
-  // the PIN: a link to its page
+  // the PIN: a link to Library, where it is since 2.11.022 (it had a page of its own)
   r = await row(p, 'PIN');
-  ok(r && !r.sel && !r.sw && r.value === 'Not set' && /Change in PIN/.test(r.about), 'PIN: shown, changed on its own page: ' + JSON.stringify(r));
+  ok(r && !r.sel && !r.sw && r.value === 'Not set' && /Change in Library/.test(r.about), 'PIN: shown, changed in Library: ' + JSON.stringify(r));
   await p.evaluate(()=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'PIN'); tr.querySelector('a').click(); }); await sleep(500);
-  ok(await p.evaluate(()=> document.querySelector('#settingsNav .active')?.textContent) === 'PIN', 'and the link opens it');
+  ok(await p.evaluate(()=> document.querySelector('#settingsNav .active')?.textContent === 'Library' && !!document.getElementById('pinSetting') && ![...document.querySelectorAll('#settingsNav .settings-nav-item')].some(x=> x.textContent === 'PIN')), 'and the link opens Library, with the PIN in it and no PIN page');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

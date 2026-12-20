@@ -111,14 +111,24 @@ A change here can reach these; read the other file's part first.
   `applyAppMode` shows one screen and draws it; `editMode` is true on the
   two editing tabs. Leaving Playing ends the overlay; leaving Library stops
   its preview. Playing never lets anything be edited.
-- **The PIN** (Settings → PIN): Edit Playlists and Library ask for it
+- **The PIN** (Settings → Library since 2.11.022; it had a page of its
+  own): Edit Playlists and Library ask for it
   (`requestAppMode`), and so do actions on Playing that lead into settings
   (`withPin`: Playing's Playback button, Library cleanup links from
   dialogs, Replace file). Once given it holds for 21 minutes
   (`PIN_UNLOCK_MS`), in memory only. Both PIN dialogs are the same
   translated words (`enterPinTitle`, `pinProtectsBody`, `unlockBtn`). "please" always works
   (`PIN_BACKDOOR`). Settings opens only from the editing tabs, so About is
-  also in Help.
+  also in Help. **One PIN per library** (kr37, 19 Dec 2026): each
+  library's is its own on each device (`root.settings.pin`, never sent),
+  and whatever changes another library from the open one asks for that
+  library's (`askOtherLibraryPin`, `otherLibraryPin`: Rename, Delete… and
+  Remove from list… in All libraries, Copy to another library into it;
+  asked each time, "please" works). Switching into a locked library asks
+  nothing, nor does playing its playlists on Playing; reading isn't
+  guarded. A library whose storage isn't there to read has no PIN to ask
+  for (`libraryStorageThere`, which also keeps the look from making
+  storage). [2.11 · 2.11.022]
 - **The 10-minute revert:** Edit Playlists or Library untouched for 10
   minutes (`EDIT_INACTIVITY_TIMEOUT_MS`, `resetEditInactivityTimer`)
   closes any dialog and Help, locks the PIN again and goes back to
@@ -439,8 +449,12 @@ A change here can reach these; read the other file's part first.
   top, `libsMoreOpen`, then this library and Where this library lives),
   **Shared library** (the less used switches under a closed **More**,
   `sharedMoreOpen`), **Playback**, **Library cleanup**,
-  **File conversion** (id `standardization`), **Backups**, **PIN**, **All
-  settings**, **About**. Drawn by `renderSettingsSection`.
+  **File conversion** (id `standardization`), **Backups**, **All
+  settings**, **About**. Drawn by `renderSettingsSection`. The PIN is in
+  Library, after this library's counts (`#pinBox`; what's typed there is
+  kept across a redraw, `pinDraft`), with a note that it's this
+  library's on this device; All settings' PIN row links there, and a
+  place kept as "pin" opens Library (2.11.022).
   [1.x · 1.4.132; 2.5 · 2.5.013]
 - **A page's layout** (kr37, 16 Dec 2026, TODO Next #4a): an explanation
   goes in a soft box with an info icon (`.settings-info`); a setting of its
@@ -836,9 +850,9 @@ A change here can reach these; read the other file's part first.
   one open at a time, playable; only the active one edits; with one
   library, no headers. Then copying by dragging from another library in
   Edit Playlists' columns C and D. desktop/PLAN-playing-libraries.md.
-  Built: Playing's own library (2.11.020; libraries.md) and the rail's
-  headers (2.11.021; above, Playing). Left: one PIN per library, then
-  step 2, the copying. To watch (kr37): someone going to Edit Playlists
+  Built: Playing's own library (2.11.020; libraries.md), the rail's
+  headers (2.11.021; above, Playing) and one PIN per library (2.11.022;
+  above, the frame). Left: step 2, the copying. To watch (kr37): someone going to Edit Playlists
   while another library plays and not finding that playlist there.
   [1.x · 5 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
@@ -852,7 +866,7 @@ Run the ones for what you changed (tests/README.md).
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying, printopts and printapp (Print), railhide,
-  raillibs (the rail's library headers)
+  raillibs (the rail's library headers), libpin (one PIN per library)
   (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.
