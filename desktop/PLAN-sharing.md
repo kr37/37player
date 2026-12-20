@@ -348,10 +348,19 @@ on the Mac, 100 files; the page then changed for a second run):
   straight after sharing, failed in Safari with "Load failed". The page
   now asks for up to 30 s and says more about a failure; this is the
   result an offering depends on.
-- **The key from the Mac app** (`tauri://localhost`): refused, HTTP 403
-  "Permission denied on the service" (ACCESS_DENIED); the part of the
-  answer that says what Google saw was cut off, and is being asked for
-  again.
+- **The key from the Mac app** (`tauri://localhost`, page 2.11.028):
+  refused, and Google doesn't say what it saw. The whole answer is HTTP
+  403, "Permission denied on the service." (`PERMISSION_DENIED`, reason
+  `ACCESS_DENIED`, service drive.googleapis.com), with no referer named,
+  unlike the "Requests from referer … are blocked" a website gets.
+  Google's key restrictions are written for http and https addresses
+  (and a special form for file:), so an address to add for
+  `tauri://localhost` isn't expected to exist; not tried in Google Cloud.
+  So in the Mac, Linux and iPad apps a read with the key can't come from
+  the page as it stands: either the shell makes those requests, or the
+  apps get a key of their own (kept out of the public page). Windows and
+  Android (`https://tauri.localhost`) should only need that address added
+  to the key; not tried.
 - The parent of a library whose folder only inherits its sharing: not
   run yet.
 
