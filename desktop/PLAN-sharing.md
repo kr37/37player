@@ -349,8 +349,8 @@ Mac, twice with 100 files; in full in docs/history/2.11.md, 19 Dec,
   the shell makes these reads, or the apps get a key of their own.
   Windows and Android (`https://tauri.localhost`) should only need their
   address added; not tried.
-- **Still to run:** the parent of a library whose folder only inherits
-  its sharing ("Read it", with that library's own link).
+- **A link to one library doesn't lead up:** asked for the parent of a
+  library whose folder only inherits its sharing, the key is told none.
 
 For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
 "What sharing will ask of this".
@@ -367,7 +367,6 @@ For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
 - Expiry, and many takers at once (a retreat's set going to many Centers).
 - kr37's note for a first connection (14 Dec): buy copyrighted recordings
   yourself.
-- Whether the key is told a folder's parent (the test page could ask).
 - The order of building, against #14 and the 31 Oct order (the joining
   fixes, Mirror, housekeeping's Drive tidy, sharing on Drive, then the
   droplet).
