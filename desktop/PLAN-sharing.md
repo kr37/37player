@@ -322,12 +322,13 @@ purpose.
     Home Screen app, which no link can open.
   Step 1 has the second and third; the first comes with the shell build.
   With 37 Player already open in another tab of that browser, the link's
-  tab stands aside (#13.5) and must pass the offering on. The link's
-  address: `37player.com/offering#…` proposed (one rewrite line in
-  Apache; the phone apps can claim it), or the app's own address with
-  `#offering=…` (no server change). After `#`, so no server sees which
-  offering; a messenger's preview then shows 37 Player's own title.
-- **The giver's side** (proposed 20 Dec, not yet confirmed): an offering
+  tab stands aside (#13.5) and must pass the offering on. **The link's
+  address is `37player.com/offering#…`** (kr37, 20 Dec: "Yes,
+  37player.com/offering#"): one rewrite line in Apache, which he adds
+  when step 1 is tried, and an address the phone apps can claim later.
+  After `#`, so no server sees which offering; a messenger's preview
+  then shows 37 Player's own title.
+- **The giver's side** (agreed, kr37, 20 Dec: "Yes"): an offering
   is made from Export, a third choice beside Native and Portable ("A
   link (an offering)") after its list of what to export; a line of
   progress while the files are opened, then the link with Copy; before a
@@ -339,16 +340,15 @@ purpose.
   changed. Tracks still being sent can't be offered yet (31 Oct).
 - **A followed library refuses edits plainly** (Receive updates only lets
   a change be made and puts it back).
-- **The words of the note about buying the originals** (drafts, 20 Dec,
-  for kr37 to choose or rewrite; shown when an offering is imported or
-  followed): (a) "Please buy your own copy of any recording here that is
-  for sale. Its makers offered it for sale, not for free." (b) "A friend
-  is offering you these playlists. Where a recording is for sale, please
-  buy your own copy: taking what isn't offered brings no good." And for
-  the giver, before a first offering: "Anyone who has the link can copy
-  these recordings. Offer only what is yours to offer."
-- Still his to confirm: the giver's side as proposed, and the link's
-  address (`37player.com/offering#…`).
+- **The note about buying the originals, in kr37's words** (20 Dec),
+  shown when an offering is imported or followed: "Please buy your own
+  copy of any recording here that is for sale. Stealing creates the
+  karma for poverty." (He chose the first sentence from two drafts and
+  wrote the second.) It goes into the app's nine languages with care for
+  the second sentence.
+- Not yet confirmed: the giver's sentence before a first offering
+  (draft: "Anyone who has the link can copy these recordings. Offer only
+  what is yours to offer.").
 
 ## To try first (three small things)
 
