@@ -397,6 +397,17 @@ A change here can reach these; read the other file's part first.
   it, `addDrag`, `addRootEndDropZone`): libraries.md, "Copying in from
   another library". What C had chosen in each library is kept for the
   visit (`edLibSpots`). [2.11 · 2.11.026, 2.11.027]
+- **Columns A and B scroll while a mouse drags near their edges**
+  (2.11.033; kr37, 19 Dec 2026, the Mac app, whose WebKit scrolls
+  nothing for a drag): while one of 37 Player's own drags is under way,
+  a pointer within `DRAG_SCROLL_EDGE` (40px) of a column's top or
+  bottom, or up to 70px past it (over its heading or the bar above),
+  scrolls it, faster the further in (`dragScrollStep`, from the
+  document's `dragover`; frames only while it's in such a place; it stops
+  at the drop, at the drag's end, and when the pointer isn't heard for
+  0.4 s). The drag's end also clears `dragCtx`, which a tree row dragged
+  and let go nowhere used to leave set. Touch drags scroll by their own
+  code. [2.11 · 2.11.033]
 - Where one track is needed and several are selected, Edit, the preview
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
@@ -900,7 +911,8 @@ Run the ones for what you changed (tests/README.md).
   raillibs (the rail's library headers), libpin (one PIN per library),
   edlibs and edbring (another library in Edit Playlists' C and D;
   tracks, playlists and folders copied in), eddrag (a playlist or album
-  dragged into a playlist or onto an empty B, mouse and touch)
+  dragged into a playlist or onto an empty B, mouse and touch),
+  dragscroll (columns A and B scrolling under a mouse's drag)
   (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.

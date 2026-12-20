@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.032">
+<meta name="app-version" content="2.11.033">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -31287,6 +31287,51 @@ function wireContainerDropTarget(containerEl, getTargetPlaylist, disallowSelfReo
 // Wired once, against the persistent column elements, rather than per-render —
 // each closure reads current selection state fresh at drop-time, so it never
 // goes stale, and we never risk stacking duplicate listeners on re-render.
+/* Columns A and B scroll while something is dragged near their top or bottom
+   (2.11.033; kr37, 19 Dec 2026: "On Macbook, column A, drag a playlist or
+   folder up, and have it scroll the list up, if I hover slightly above the
+   list (seems to be broken on MacBook - works on iPad)"). A touch drag has
+   scrolled its column since it was made (setupTouchEditing, the tree's own);
+   a mouse's drag is the browser's, and the Mac app's WebKit scrolls nothing
+   for it. So while one of 37 Player's own drags is under way (a row of the
+   tree, entries, another library's playlist), a pointer within DRAG_SCROLL_EDGE
+   of a column's top or bottom, or up to DRAG_SCROLL_BEYOND past it (over
+   the column's heading or the bar above: "slightly above the list"), scrolls
+   that column, faster the further in. No clock: it steps with the screen's
+   frames only while a drag is in such a place, and stops by itself when the
+   pointer's place hasn't been heard for 0.4 s, at the drop, and at the
+   drag's end. */
+const DRAG_SCROLL_EDGE = 40, DRAG_SCROLL_BEYOND = 70, DRAG_SCROLL_MAX = 14;
+let dragScrollAt = null, dragScrollFrame = 0; // {x, y, at}: where the drag was last heard
+function dragScrollSpeed(col){
+  const r = col.getBoundingClientRect();
+  if(!dragScrollAt || dragScrollAt.x < r.left || dragScrollAt.x > r.right) return 0;
+  const head = col.querySelector(":scope > .col-head"), top = r.top + (head ? head.offsetHeight : 0), y = dragScrollAt.y;
+  if(y < top + DRAG_SCROLL_EDGE && y > r.top - DRAG_SCROLL_BEYOND && col.scrollTop > 0) return -Math.min(DRAG_SCROLL_MAX, 3 + (top + DRAG_SCROLL_EDGE - y) / 6);
+  if(y > r.bottom - DRAG_SCROLL_EDGE && y < r.bottom + DRAG_SCROLL_BEYOND && col.scrollTop < col.scrollHeight - col.clientHeight - 1) return Math.min(DRAG_SCROLL_MAX, 3 + (y - (r.bottom - DRAG_SCROLL_EDGE)) / 6);
+  return 0;
+}
+function dragScrollStep(){
+  dragScrollFrame = 0;
+  if(!dragScrollAt || performance.now() - dragScrollAt.at > 400 || !(dragCtx || crossDragItems || bringDrag)){ dragScrollAt = null; return; }
+  let moved = false;
+  for(const id of ["editorColA", "editorColB"]){
+    const col = document.getElementById(id);
+    const v = col && col.offsetParent !== null ? dragScrollSpeed(col) : 0;
+    if(v){ col.scrollTop += v; moved = true; }
+  }
+  if(moved) dragScrollFrame = requestAnimationFrame(dragScrollStep); // (out of the edges: the next dragover starts it again)
+}
+function dragScrollEnd(){ dragScrollAt = null; if(dragScrollFrame){ cancelAnimationFrame(dragScrollFrame); dragScrollFrame = 0; } }
+document.addEventListener("dragover", (e)=>{
+  if(!(dragCtx || crossDragItems || bringDrag)) return; // (not a file dragged in from outside)
+  dragScrollAt = {x: e.clientX, y: e.clientY, at: performance.now()};
+  if(!dragScrollFrame) dragScrollFrame = requestAnimationFrame(dragScrollStep);
+}, true);
+// (A tree row's drag that ended with no drop used to leave dragCtx as it
+// was; the drop's own handlers have run by now.)
+document.addEventListener("dragend", ()=>{ dragScrollEnd(); dragCtx = null; }, true);
+document.addEventListener("drop", dragScrollEnd, true);
 function initEditorDropTargets(){
   wireContainerDropTarget(document.getElementById("editorColB"), ()=>{
     if(!editingPlaylistId) return null;

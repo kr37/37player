@@ -271,3 +271,4 @@ edlibs          screens            quick
 edbring         screens            quick
 placelook       import-and-files
 eddrag          screens            quick
+dragscroll      screens
