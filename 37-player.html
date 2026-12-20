@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.022">
+<meta name="app-version" content="2.11.023">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -46391,6 +46391,7 @@ function pinAccepted(val){
 async function libraryStorageThere(id){
   if(STORAGE_KIND === "desktop") return desktopRootOf(id) in await desktopRoots();
   if(STORAGE_KIND === "idb" && !libraryFolderName(id) && indexedDB.databases) return (await indexedDB.databases()).some(d=> d && d.name === libraryDbName(id));
+  if(STORAGE_KIND === "opfs"){ const r = await filesRootDir(false); return !!(r && await folderChild(r, fileKeyOf(id), false)); } // (the tests' files store)
   return true;
 }
 async function otherLibraryPin(id){

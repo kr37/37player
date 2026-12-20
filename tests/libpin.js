@@ -107,7 +107,7 @@ const errors = [];
   await rowAct(p, 'Two', 'delete'); await sleep(600);
   await typePin(p, '2468');
   m = await modal(p);
-  ok(m && !m.pin && /Delete “Two”\?/.test(m.title), 'the right PIN goes on to the question: ' + (m && m.title));
+  ok(m && !m.pin && /(Delete|Remove) “Two”/.test(m.title), 'the right PIN goes on to the question: ' + (m && m.title));
   await clickText(p, '.modal button', '^Cancel$'); await sleep(400);
   // Rename: the same, and "please" works.
   await rowAct(p, 'Two', 'rename'); await sleep(600);
@@ -125,7 +125,7 @@ const errors = [];
   // A library with no PIN: straight to the question.
   await rowAct(p, 'Three', 'delete'); await sleep(600);
   m = await modal(p);
-  ok(m && !m.pin && /Delete “Three”\?/.test(m.title), 'a library with no PIN: no PIN asked, the question at once');
+  ok(m && !m.pin && /(Delete|Remove) “Three”/.test(m.title), 'a library with no PIN: no PIN asked, the question at once');
   await clickText(p, '.modal button', '^Cancel$'); await sleep(400);
   await p.evaluate(()=> document.getElementById('settingsClose') && document.getElementById('settingsClose').click()); await sleep(300);
 
@@ -163,7 +163,7 @@ const errors = [];
   const src0 = await p.evaluate(()=> window.__st().src);
   await libsSection(p);
   await rowAct(p, 'Three', 'delete'); await sleep(600);
-  await clickText(p, '.modal button', '^Delete'); await sleep(1500);
+  await clickText(p, '.modal button', '^(Delete|Remove from the list)'); await sleep(1500);
   const after = await p.evaluate(()=>({paused: window.__st().paused, t: window.__st().t, same: null, list: window.__lib.list().list.map(l=> l.name), loaded: window.__playLib.loaded(), cur: window.__playLib.cur(), err: window.__st().err}));
   const t1 = after.t; await sleep(700);
   const t2 = await p.evaluate(()=> window.__st().t);
@@ -172,7 +172,7 @@ const errors = [];
   await p.evaluate(()=>{ document.getElementById('audioEl').pause(); document.getElementById('settingsClose') && document.getElementById('settingsClose').click(); }); await sleep(300);
 
   // A library on the list with no storage: no PIN to ask for, and none made.
-  const g = await p.evaluate(async()=>{ const reg = window.__lib.list(); reg.list.push({id: 'ghost1', name: 'Ghost'}); localStorage.setItem('37player.libraries', JSON.stringify(reg)); const pin = await window.__libPin.of('ghost1'), there = await window.__libPin.there('ghost1'); const dbs = indexedDB.databases ? (await indexedDB.databases()).map(d=> d.name) : []; return {pin, there, made: dbs.some(n=> /ghost1/.test(n))}; });
+  const g = await p.evaluate(async()=>{ const reg = window.__lib.list(); reg.list.push({id: 'ghost1', name: 'Ghost'}); localStorage.setItem('37player.libraries', JSON.stringify(reg)); const pin = await window.__libPin.of('ghost1'), there = await window.__libPin.there('ghost1'); const dbs = indexedDB.databases ? (await indexedDB.databases()).map(d=> d.name) : []; return {pin, there, made: dbs.some(n=> /ghost1/.test(n)) || (window.__disk && window.__disk.roots ? Object.keys(await window.__disk.roots()).some(k=> /ghost1/.test(k)) : false)}; });
   ok(g.pin === '' && g.there === false && !g.made, 'a library whose storage isn\'t there has no PIN to ask for, and asking makes no storage for it');
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();

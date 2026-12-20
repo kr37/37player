@@ -168,7 +168,7 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   const dq = await p.evaluate(()=>({strip: (document.querySelector('.modal .delete-playing') || {}).textContent || '', title: (document.querySelector('.modal h3') || {}).textContent || ''}));
   console.log(JSON.stringify(dq));
   ok(/playing right now/.test(dq.strip) && /Two/.test(dq.title), 'removing a library whose playlist is playing says so first: ' + dq.strip);
-  await clickText(p, '.modal button', '^Delete'); await sleep(1500);
+  await clickText(p, '.modal button', '^(Delete|Remove from the list)'); await sleep(1500); // (a library kept in a folder, the desktop app's: Remove from list)
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(500);
   const r8 = await railNow(p);
