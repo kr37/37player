@@ -138,9 +138,7 @@ A change here can reach these; read the other file's part first.
   library is `main`. [as-of, "Several libraries on one device"]
 - **Switching reloads the page** into the other library (`switchLibrary`),
   so nothing in memory carries over. The page opens the library last
-  chosen, the list's "last" (`pickLibrary`); until 2.11.018 each window
-  kept its own (sessionStorage), from when two windows could have two
-  libraries open (below, One window at a time). Switching while something
+  chosen, the list's "last" (`pickLibrary`). Switching while something
   plays, while audio is being sent (1.4.087) or while a copy runs asks
   first, in words, and Switch anyway skips the browser's own "Leave this
   page?"
@@ -171,8 +169,9 @@ A change here can reach these; read the other file's part first.
 ### Playing's own library
 
 Playing can play from a library that isn't the active one (2.11.020; TODO
-#14, desktop/PLAN-playing-libraries.md). Edit Playlists, Library and sync
-know only the active library (`root`), as before. [2.11 · 2.11.020]
+#14, desktop/PLAN-playing-libraries.md). Library and sync know only the
+active library (`root`); Edit Playlists shows another only to copy from
+it (below). [2.11 · 2.11.020]
 
 - **A read-only copy.** What Playing has of another library is a copy of
   its library record (the tracks' details and waveforms, the folders and
@@ -189,10 +188,9 @@ know only the active library (`root`), as before. [2.11 · 2.11.020]
   such an ID in its library's copy (`treeOfId`, `otherLibOf`);
   `trackCantPlay` and By album's loudness (`albumLoudness`'s list) go by
   its own library. So `currentItemId`, `viewedPlaylistId`, the session,
-  the address cache (`objectUrlCache`) and an MP3's turned-up copy each
-  name a library and an item with no second variable beside them, and an
-  ID of the active library takes the same steps through the same code as
-  before this existed.
+  the address cache (`objectUrlCache`) and an MP3's turned-up copy need
+  no second variable, and the active library's IDs go through the same
+  code as before.
 - **Its recordings and artwork** are read from its own store, one at a
   time (`idbGet` for audio and artwork, `audioRecordForPlay`,
   `otherStoreGet`); in the desktop app the shell serves them from that
@@ -355,7 +353,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   recording's file details in memory (`recordingList`, read once;
   `noteRecording` from its own writes, `rekey` and moves), so a save
   doesn't read every audio record. With one window nothing else writes
-  them (another window's "library" message reset it until 2.11.018).
+  them.
   [as-of, "Read once"]
 
 ### Readable names, and playlists/
@@ -404,8 +402,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   then the state records last, holding the sync, transfer, backup,
   standardize and incoming locks; checks every key arrived and the
   revision didn't move; marks the list entry `folder`, keeps the folder's
-  handle in its own database `37player-folders`, and reloads (other
-  windows were told, `moved`, until 2.11.018: one window at a time). Then `offerRemoveBrowserCopy` offers to delete
+  handle in its own database `37player-folders`, and reloads. Then
+  `offerRemoveBrowserCopy` offers to delete
   the browser's copy. A stopped or failed copy leaves the browser's
   library as it was; choosing the same place again carries on.
 - **A folder that already holds a library is never written into**
@@ -658,8 +656,7 @@ before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
   it had); it never writes the other library's library record or its list
   of files to fetch. The other library applies it with its own code
   (`applyIncomingCopies`) at its next start, under a lock (it's never open
-  in another window: one window at a time; until 2.11.018 a window that
-  had it open was told, "incoming", and applied it at once); the files filled in come off its
+  in another window: one window at a time); the files filled in come off its
   `sharedPending` where it waits for that revision, so they aren't
   downloaded. So Undo (one step), sync and backups treat
   it as anything added there.
@@ -686,19 +683,18 @@ before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
 
 - **Another library's own PIN first** (2.11.022): Delete…, Remove from
   list… and Rename in All libraries ask for the PIN of the library they
-  change, if it has one (`askOtherLibraryPin`; screens.md, "The frame");
-  before, an unlocked library could delete a locked one.
+  change, if it has one (`askOtherLibraryPin`; screens.md, "The frame").
 - **A library Playing plays from or shows** (2.11.021): the question says
   first, in the colours of what's playing, that its playlist is playing
   and that removing it stops it (`libRemovePlaying`); `deleteLibrary`
-  then has Playing let go of it before anything is removed
-  (`otherLibRelease`: what's queued from it ends, its copy and store are
-  closed, the player lets go of its file).
+  then has Playing and Edit Playlists let go of it first
+  (`otherLibRelease`: what's queued or being copied from it ends, its
+  copy and store are closed, the player lets go of its file).
 - **A library in the browser's storage is deleted** (Settings → Library →
   All libraries → Delete…; `deleteLibrary`): its database goes; the first
   library's is emptied instead, as it holds the converter. The open
   library can't be deleted, and with one window at a time no other window
-  has it open (windows on it were told until 2.11.018). Deleting can delete
+  has it open. Deleting can delete
   its backup folder too, but only 37 Player's files, and only while the
   folder still holds that library's backup. [1.x · 1.4.051]
 - **A library kept in a folder is only forgotten** (2.4.003): **Remove
@@ -880,35 +876,48 @@ before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
 
 Edit Playlists' columns C and D can show another library's read-only
 copy (screens.md, "Edit Playlists"), its IDs carrying its library. What
-leaves D for a playlist of the active library is copied in (TODO #14
-step 2; kr37, 19 Dec 2026). [2.11 · 2.11.026]
+leaves there for the active library is copied in (TODO #14 step 2; kr37,
+19 Dec 2026). [2.11 · 2.11.026, 2.11.027]
 
-- **Every insert goes through `insertItemsAt`:** a template naming a track
-  of another library that the active one has (the same ID) becomes that
-  track, at once; any other goes to `bringInItems`, and nothing is
-  inserted yet (it returns false: nothing to save).
+- **Tracks:** every insert goes through `insertItemsAt`. A track of
+  another library that the active one has (the same ID) is used, at
+  once; any other goes to `bringInItems`, and nothing is inserted yet
+  (false: nothing to save).
 - **The recording first, then the track, then the entry** (`bringInRun`),
   as an import does: nothing is in `root`, or sent to a shared library,
   before its recording is in the active library's store (2.9.081 was a
-  track sent on without one). Meanwhile its place in the playlist shows
-  rows marked "Copying…" (`bringIns`, `bringInRowsAt`), held by the entry
-  it was dropped before. Then the tracks and the entries go in together,
-  in one save: one Undo step. One copy at a time, in the order dropped.
+  track sent on without one). Meanwhile rows marked "Copying…" hold its
+  place (`bringIns`, `bringInRowsAt`, by the entry it was dropped
+  before). Then tracks and entries go in with one save: one Undo step.
+  One copy at a time, in the order dropped.
 - **What comes:** the recording (one used in place there is copied, not
   pointed at: `bringInBlob`), the artwork, the track's details without
   what belongs to the other library's device or shared library
   (`trackForCopy`, `COPY_DROP_TRACK_FIELDS`); in a shared library this
   device is named to send it on (`audioFrom`), and a kind the settings
   convert is converted as after an import (`convertAfterImport`).
+- **Whole playlists and folders** (2.11.027; kr37: "that can just be a
+  button"): `bringInNode`, through the same `bringInRun`. A row of C dragged into
+  column A (`bringDrag`, `wireBringDrag`, `addDrag`) lands where it's
+  dropped; "Copy into this library" (the row's ⋯ menu,
+  `edOtherNodeMenu`, and D's button for the playlist shown) puts it
+  into folders of the same names, as Copy to another library does
+  (`placeIncoming`, `mergeIncomingNode`). A playlist already here by its
+  ID is asked about: update it where it stands, or make a new one with
+  IDs of its own (kr37, 19 Dec). Its row waits at column A's end
+  (`bringInTreeRows`).
 - **No recording on this device** (the copy's keys, or the store hands
-  nothing over): asked first; the others come without it.
+  nothing over): asked first. Tracks: the others come. Playlists: Copy
+  to another library's three answers (`copyAskMissing`,
+  `copyPlacesWithout`).
 - **Its end:** a read of the other library has `BRING_IN_READ_MS` (60 s);
   Stop on the operation bar (shown once a copy has taken 0.4 s) ends it
   at once, and what was written is taken out when the write under way
   settles; a failure says so in the app's own dialog (`alert()` would
-  hold the page, and Playing). Either way nothing was added. What's being written is noted in `COPY_PARTIAL_KEY`
-  (`bringInUnmark`), so a start after the page died takes the recordings
-  out (`cleanUpDeadCopy`). Closing asks first (`closingWouldStop`).
+  hold the page, and Playing). Either way nothing was added. What's
+  being written is noted in `COPY_PARTIAL_KEY` (`bringInUnmark`), so a
+  start after the page died takes the recordings out
+  (`cleanUpDeadCopy`). Closing asks first (`closingWouldStop`).
 - **Not done:** a track already here with no recording here isn't given
   the other library's (Copy to another library fills those in).
 
@@ -926,9 +935,6 @@ step 2; kr37, 19 Dec 2026). [2.11 · 2.11.026]
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Several libraries on Playing, step 2's rest: whole playlists and
-  folders brought in from another library, by dragging and by a button
-  (TODO.md #14, desktop/PLAN-playing-libraries.md).
 - Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 
@@ -950,7 +956,9 @@ IndexedDB themselves.
   library removed while it plays); libpin (another library's PIN asked
   before Delete, Rename and Copy into it); edlibs (another library in
   Edit Playlists' C and D, tracks copied in by dragging: slow, stopped,
-  failed, no recording here; also `STORE=opfs` and `STORE=desktop`).
+  failed, no recording here) and edbring (whole playlists and folders:
+  the menu, D's button, drags into A, already here, Stop), both also
+  with `STORE=opfs` and `STORE=desktop`.
 - One window at a time: onewindow (standing aside, Use it here instead
   while playing, during a copy and not, opening by itself, a reload, a
   window that doesn't answer, Safari before 15.4, the warn mode).

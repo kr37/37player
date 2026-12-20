@@ -89,6 +89,9 @@ To copy tracks or playlists from the open library into another one on this devic
 - **While a long recording is being copied,** its place in the playlist shows "Copying…". **Stop**, in the bar at the bottom, ends it with nothing added.
 - **A track the open library already has** is simply used: nothing is copied twice.
 - **A track whose recording isn't on this device** can't be copied. 37 Player says so, and copies the others.
+- **A whole playlist or folder:** drag its row from those columns into the left column, to where you want it. Or press its ⋯ and choose **Copy into this library** (a playlist that's open in the far-right column has the button there too): it then goes into folders of the same names, made if they're missing. A row marked "Copying…" waits at the bottom of the left column until it's in.
+- **A playlist this library already has** (one copied or shared from the same playlist before): 37 Player asks whether to **Update** it, so that it's as the other library has it, or **Make new**, which adds a second playlist beside it.
+- **If a playlist uses tracks whose recording isn't on this device,** you're asked what goes in their place, as when copying to another library: a Stop for each, nothing, or leave those playlists out.
 - It's one step that **Undo** can take back, and in a shared library the tracks are sent to the other devices like anything else you add.
 
 ### What belongs to each library, and what to the device

@@ -2,7 +2,7 @@
 // by dragging (2.11.026; TODO #14, step 2).
 // - one library: no choice at C's top; two: the open one first and chosen,
 //   nothing of the other read until it's chosen;
-// - chosen, its folders and playlists are in C with no menus, its tracks in
+// - chosen, its folders and playlists are in C with no menu to change them, its tracks in
 //   D, one with no recording here marked; a track of it can be previewed but
 //   not edited; D takes no drop; nothing of it is offered to Export;
 // - a double-click copies the track into the open library: its recording and
@@ -110,7 +110,8 @@ const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
   await choose(p, 'Two'); await until(p, ()=> !!document.querySelector('#editorColCList .playlist-row'));
   const e2 = await edNow(p);
   console.log(JSON.stringify(e2));
-  ok(e2.chosen === 'Two' && e2.amber && e2.c.join() === 'Retreat,Loose' && e2.cMenus === 0, 'chosen, its folders and playlists are in C, with no menus; the choice is marked');
+  const otherMenu = await p.evaluate(()=>{ document.querySelector('#editorColCList [data-act="menu"]').click(); const l = [...document.querySelectorAll('#rowMenu .rm-item')].map(b=> b.textContent); document.body.click(); return l.join(); });
+  ok(e2.chosen === 'Two' && e2.amber && e2.c.join() === 'Retreat,Loose' && otherMenu === 'Copy into this library', 'chosen, its folders and playlists are in C, with nothing in their menus but copying them in (edbring.js); the choice is marked: ' + otherMenu);
   ok((await p.evaluate(()=> window.__playLib.loaded())).join() === two, 'its read-only copy is read');
   await clickIn(p, 'editorColCList', 'Retreat'); await sleep(250);
   await clickIn(p, 'editorColCList', 'Session one'); await sleep(300);

@@ -330,7 +330,9 @@ A change here can reach these; read the other file's part first.
   Another library's playlist chosen while something plays opens in the
   overlay, as any other. Playing's toolbar stays the window's. A header's
   row has room at its right for one quiet mark (sharing's "a newer
-  version waits"). [2.11 · 2.11.021]
+  version waits"). To watch (kr37): someone going to Edit Playlists
+  while another library plays and not finding that playlist there.
+  [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
 - **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
@@ -371,14 +373,17 @@ A change here can reach these; read the other file's part first.
   copy (`editorLibC`, `edLibOther`, `edAlbumGroups`; libraries.md,
   "Playing's own library"), "Reading…" until it's here and why when it
   can't be read (`renderEdLibWaiting`, pressed to try again). Nothing of
-  it changes from here: its rows have no ⋯ menu and take no drop, D
-  takes none, Edit, Split and L don't answer for its tracks
-  (`getSingleSelectedForEdit`; the preview does, `getSingleSelected`),
-  and Export and Copy to another library aren't offered them. What is
-  dragged, double-clicked, pasted or added from D into a playlist is
-  copied in (libraries.md, "Copying in from another library"). What C
-  had chosen in each library is kept for the visit (`edLibSpots`).
-  [2.11 · 2.11.026]
+  it changes from here: its rows take no drop and their ⋯ menu has only
+  "Copy into this library" (`edOtherNodeMenu`; the playlist D shows has
+  it as a button, `#edBringPlaylist`), D takes no drop, Edit, Split and
+  L don't answer for its tracks (`getSingleSelectedForEdit`; the preview
+  does, `getSingleSelected`), and Export and Copy to another library
+  aren't offered them. What is dragged, double-clicked, pasted or added
+  from D into a playlist is copied in, and so is a row of C dragged into
+  column A (`wireBringDrag`; column A's rows and the bar under them take
+  it, `addDrag`, `addRootEndDropZone`): libraries.md, "Copying in from
+  another library". What C had chosen in each library is kept for the
+  visit (`edLibSpots`). [2.11 · 2.11.026, 2.11.027]
 - Where one track is needed and several are selected, Edit, the preview
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
@@ -868,18 +873,6 @@ A change here can reach these; read the other file's part first.
   dozen repeating timers wake the page a few times a second; an
   inventory, then keep, slow or wake on an event (TODO.md, "Next").
   [2.6-2.7 · 26 Nov]
-- **Several libraries on Playing** (agreed, kr37, 14 and 19 Dec 2026;
-  TODO.md #14): every library's playlists on the rail under fixed headers,
-  one open at a time, playable; only the active one edits; with one
-  library, no headers. Then copying by dragging from another library in
-  Edit Playlists' columns C and D. desktop/PLAN-playing-libraries.md.
-  Built: Playing's own library (2.11.020; libraries.md), the rail's
-  headers (2.11.021; above, Playing) and one PIN per library (2.11.022;
-  above, the frame), tracks copied in by dragging (2.11.026; below,
-  Edit Playlists). Left: whole playlists and folders. To watch (kr37):
-  someone going to Edit Playlists while another library plays and not
-  finding that playlist there.
-  [1.x · 5 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
 
@@ -892,7 +885,8 @@ Run the ones for what you changed (tests/README.md).
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying, printopts and printapp (Print), railhide,
   raillibs (the rail's library headers), libpin (one PIN per library),
-  edlibs (another library in Edit Playlists' C and D)
+  edlibs and edbring (another library in Edit Playlists' C and D;
+  tracks, playlists and folders copied in)
   (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.

@@ -5,11 +5,13 @@ desktop/TODO-2026-12-14.md, his idea of 5 Nov in docs/history/1.x.md
 ("other libraries on Playing, read-only"). **Step 1 is built**
 (2.11.020–2.11.022, 19 Dec 2026: docs/history/2.11.md; how it works now is
 in docs/notes/libraries.md, "Playing's own library", and screens.md,
-"Several libraries on the rail" and the PIN). **Step 2 is being built**
-(kr37, 19 Dec: "proceed with the next part"): another library in Edit
-Playlists' columns C and D and tracks copied in by dragging are in
-2.11.026 (libraries.md, "Copying in from another library"); whole
-playlists and folders are next.
+"Several libraries on the rail" and the PIN). **Step 2 is built too**
+(2.11.026–2.11.027, 19 Dec, when kr37 said "proceed with the next
+part"): another library in Edit Playlists' columns C and D, tracks copied
+in by dragging, whole playlists and folders by dragging and by a button
+(libraries.md, "Copying in from another library"; screens.md, "Edit
+Playlists"). Left for kr37 to say after trying: whether Copy to another
+library can retire (below).
 
 ## What it is (kr37)
 
@@ -175,6 +177,15 @@ to a more natural version of copy to another library."
 - With #15: a share opened as a library, browsed in C and dragged from, is
   Borrow without a screen of its own.
 - After step 1, which writes nothing to any library but the active one.
+
+As built (2.11.026–027): step 2 writes only the active library too. The
+recording is copied first and the track and entry follow in one save, so
+"the entry appears at once" is a row marked "Copying…" at its place, not
+an entry in the library. A whole playlist or folder dragged into column A
+lands where it's dropped; by its "Copy into this library" it goes into
+folders of the same names. A track already in the active library with no
+recording there isn't given the other library's (Copy to another library
+does that). Copy to another library is unchanged.
 
 ## What sharing will ask of this (#15, 19 Dec)
 

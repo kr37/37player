@@ -268,3 +268,4 @@ playlib         libraries          quick
 raillibs        screens            quick
 libpin          screens            quick
 edlibs          screens            quick
+edbring         screens            quick
