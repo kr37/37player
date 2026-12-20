@@ -331,6 +331,30 @@ they're in.
    the Mac, Linux and iPad are `tauri://localhost`, and whether Google
    takes a pattern for that isn't known.
 
+**What the first real run showed** (kr37, 19 Dec, his own Drive, Safari
+on the Mac, 100 files; the page then changed for a second run):
+
+- 37 Player's sign-in **can** turn "Anyone with the link" on for a file
+  it made (one call, about 0.9 s), and the key reads that file's details
+  at once. The file beside it stays closed, and the key isn't told the
+  shared file's parent. Turned off, the key loses it at once.
+- **One call each, six at a time: 141 ms a file** (50 files in 7.1 s,
+  the same to unshare), and Google never said "slow down". **Batches are
+  far slower: 1.2 s a file** (49 files in 60 s), so an offering shares
+  its files with calls of their own.
+- **A folder:** one call opens everything in it, after a wait (a file in
+  it was readable 3.8 s later); closed again within a second or two.
+- **Not shown yet: reading a shared file's contents.** The one try, made
+  straight after sharing, failed in Safari with "Load failed". The page
+  now asks for up to 30 s and says more about a failure; this is the
+  result an offering depends on.
+- **The key from the Mac app** (`tauri://localhost`): refused, HTTP 403
+  "Permission denied on the service" (ACCESS_DENIED); the part of the
+  answer that says what Google saw was cut off, and is being asked for
+  again.
+- The parent of a library whose folder only inherits its sharing: not
+  run yet.
+
 For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
 "What sharing will ask of this".
 
