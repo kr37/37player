@@ -296,12 +296,47 @@ purpose.
 
 ## Still to settle before building
 
-- **The taker's first moment:** what the tab says and offers (play here,
-  Import, Follow, the link to copy into 37 Player), and the link's exact
-  address (above, "A link is a 37player.com address").
-- **The giver's side:** the Offerings screen (Publish the next edition,
-  Copy link, Turn off, the expiry); where an offered folder shows that it
-  has changed; tracks still being sent can't be offered yet (31 Oct).
+- **The taker's first moment** (talked through 20 Dec, not yet
+  confirmed). A link tapped in WhatsApp opens a browser tab, and the tab
+  can't know whether the person has 37 Player somewhere else. kr37: "I
+  assume we don't know the difference between 'No 37 player here at all'
+  and 'His library is somewhere else'. Furthermore, there's quite
+  possibly a startup library of one track there, even if he has
+  installed a .dmg/exe"; "we have to somehow get to his real instance of
+  37 Player", and Zoom gets people into its installed app or the browser
+  as they choose. Proposed, as Zoom does it: the page doesn't guess, it
+  offers. A card with the offering (name, from whom, playlists, tracks,
+  size, the note about buying the originals) and:
+  - **Open in the 37 Player app:** an address the app owns (a scheme of
+    its own on computers; on the iPhone, iPad and Android apps the link
+    itself can open the app, with a file on 37player.com saying so). A
+    page can't see whether the app is installed, so the button is always
+    there and the others stay beside it. It needs a shell build, the
+    same one that brings the apps' reading with the key.
+  - **Use it in this browser:** with what's in this browser said plainly
+    ("this browser's library: 'X', 1 track"), so a person can see whether
+    it's their real one. Imports and plays from there (tracks fetched as
+    they're pressed), not a second player that streams.
+  - **Copy the link,** with where to paste it in 37 Player elsewhere
+    (Import / Export → Open an offering): the only way into an iPhone's
+    Home Screen app, which no link can open.
+  Step 1 has the second and third; the first comes with the shell build.
+  With 37 Player already open in another tab of that browser, the link's
+  tab stands aside (#13.5) and must pass the offering on. The link's
+  address: `37player.com/offering#…` proposed (one rewrite line in
+  Apache; the phone apps can claim it), or the app's own address with
+  `#offering=…` (no server change). After `#`, so no server sees which
+  offering; a messenger's preview then shows 37 Player's own title.
+- **The giver's side** (proposed 20 Dec, not yet confirmed): an offering
+  is made from Export, a third choice beside Native and Portable ("A
+  link (an offering)") after its list of what to export; a line of
+  progress while the files are opened, then the link with Copy; before a
+  person's first offering, one sentence that anyone with the link can
+  copy these recordings. The list is Settings → Shared library →
+  Offerings, seen on every device of the library: name, what it covers,
+  edition and date, size, expiry; Copy link, Turn off (asks once), and
+  from step 2 Publish the next edition and the mark on a folder that has
+  changed. Tracks still being sent can't be offered yet (31 Oct).
 - **A followed library refuses edits plainly** (Receive updates only lets
   a change be made and puts it back).
 - The words of the note about buying the originals.
