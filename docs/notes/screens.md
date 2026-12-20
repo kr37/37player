@@ -410,28 +410,31 @@ A change here can reach these; read the other file's part first.
   code. [2.11 · 2.11.033]
 - **A filter in the heads of columns A, C and D, and Select all in D**
   (2.11.034; kr37, 19 Dec 2026). Each head ends in a magnifier
-  (`edHeadFor`; `ctxSvg`'s "find"); pressed, the head's words give way
-  to a box and the column shows only what matches as it's typed
-  (`edFilterQ`; any case, anywhere in the name): in A and C a playlist
-  or folder by its name, a folder too for what's inside it (shown open
-  with only that; one whose own name matches shows all it holds:
-  `edNodeMatches`, `renderEditorFolderNode`); C's albums by name or
-  artist; D's entries by their track's name, artist or album
-  (`edItemMatches`, `trackMatchesSearch`), silences and stops by name,
-  under their own numbers. The ✕ in the magnifier's place, or Escape,
-  empties and closes it; nothing matching says so. Filtering changes
-  nothing and isn't kept: a reload starts without it. **Select all**
-  stands at the start of D's bar when D shows more than one row
-  (`edSelectAll`, which Ctrl+A now calls too): in D it takes what the
-  filter shows (`paneOrderedIds`), and so does Shift; on a touch screen
-  it also turns on D's tap-to-select. Column B has no filter: it's the
-  playlist being put in order. **The heads stay in the page from one
-  drawing to the next** (`edClearCol` empties a column around its head;
-  `addEditorColumnHeads` only brings their words up to date), so the box
-  keeps its focus and a half-typed character while its column is drawn
-  again at each letter; a new way to empty one of these columns must
-  use `edClearCol`, not `innerHTML`. The box's keys don't reach the
-  app's shortcuts. [2.11 · 2.11.034]
+  (`edHeadFor`); pressed, the head's words give way to a box and the
+  column shows what matches as it's typed (`edFilterQ`; any case,
+  anywhere in the name): in A and C a playlist or folder by its name; a
+  folder for what's inside it is open with only that, and one whose own
+  name matches is open with all beneath it (`edNodeMatches`,
+  `renderEditorFolderNode`; no Add rows while filtered); C's albums by
+  name or artist; D's entries by track name, artist or album
+  (`edItemMatches`), silences and stops by name, under their own
+  numbers. ✕ or Escape empties and closes it, the tree as it was.
+  Filtering changes nothing and isn't kept. **Column A's filter ends at
+  the first click or tap on one of its rows** (2.11.035; kr37, 20 Dec:
+  "a graceful exit"): the playlist opens in B, or the folder opens; the
+  folders above it are opened, and A is scrolled so the row stays where
+  it was pressed, as far as the list allows (`edFilterLeave`; the
+  screen's distance divided by `currentZoom`, since Size is a
+  transform). A row's ⋯ menu and a drag don't end it; New folder and
+  New playlist under the tree do, and so does a playlist made by a drag,
+  which also scrolls A to its end to show it. C's filter stays until
+  closed. **Select all** starts D's bar when D shows more than one row
+  (`edSelectAll`, Ctrl+A too): it takes what D's filter shows
+  (`paneOrderedIds`), as Shift does; on a touch screen it turns on D's
+  tap-to-select. B has no filter. **The heads stay in the page between
+  drawings** (`edClearCol` empties a column around its head), so the box
+  keeps its focus and a half-typed character; empty these columns with
+  `edClearCol`, never `innerHTML`. [2.11 · 2.11.034, 2.11.035]
 - Where one track is needed and several are selected, Edit, the preview
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
