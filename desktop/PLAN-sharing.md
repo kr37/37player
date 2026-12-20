@@ -296,8 +296,8 @@ purpose.
 
 ## Still to settle before building
 
-- **The taker's first moment** (talked through 20 Dec, not yet
-  confirmed). A link tapped in WhatsApp opens a browser tab, and the tab
+- **The taker's first moment** (agreed 20 Dec: kr37, of the page with
+  its three ways in, "Yes, that's great"). A link tapped in WhatsApp opens a browser tab, and the tab
   can't know whether the person has 37 Player somewhere else. kr37: "I
   assume we don't know the difference between 'No 37 player here at all'
   and 'His library is somewhere else'. Furthermore, there's quite
@@ -339,7 +339,16 @@ purpose.
   changed. Tracks still being sent can't be offered yet (31 Oct).
 - **A followed library refuses edits plainly** (Receive updates only lets
   a change be made and puts it back).
-- The words of the note about buying the originals.
+- **The words of the note about buying the originals** (drafts, 20 Dec,
+  for kr37 to choose or rewrite; shown when an offering is imported or
+  followed): (a) "Please buy your own copy of any recording here that is
+  for sale. Its makers offered it for sale, not for free." (b) "A friend
+  is offering you these playlists. Where a recording is for sale, please
+  buy your own copy: taking what isn't offered brings no good." And for
+  the giver, before a first offering: "Anyone who has the link can copy
+  these recordings. Offer only what is yours to offer."
+- Still his to confirm: the giver's side as proposed, and the link's
+  address (`37player.com/offering#…`).
 
 ## To try first (three small things)
 
