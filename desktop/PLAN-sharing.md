@@ -355,7 +355,7 @@ Mac, twice with 100 files; in full in docs/history/2.11.md, 19 Dec,
 For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
 "What sharing will ask of this".
 
-## The order of building (proposed 19 Dec, for kr37 to confirm)
+## The order of building (kr37, 20 Dec: "That order seems good.")
 
 Each step is used and tried before the next, and each is a release of its
 own. It begins when #14 is finished.
@@ -390,7 +390,15 @@ small page on 37player.com shown in a hidden frame inside the app's page,
 which does the reading (its requests come from 37player.com, so the key
 is accepted) and hands the bytes to the app's page. The recordings still
 go from the giver's Drive to the device; the site serves only that page.
-The test: the test page in a frame, from the Mac app's console.
+Tried once (kr37, 20 Dec, the test page put in a frame from the Mac
+app's console): the frame stayed empty, "Refused to display … in a frame
+because it set 'X-Frame-Options' to 'sameorigin'". That's the site's own
+header on every page (a protection worth keeping), not Google or the
+app, so whether the key accepts a read made from such a frame isn't
+known yet. To find out, that one page would be served without the header
+(and the real one would name the apps' addresses as the only frames
+allowed, `Content-Security-Policy: frame-ancestors`). It decides only how
+the apps take an offering; step 1 can begin in the browser without it.
 
 Before step 1, from "Still to settle": the taker's first moment and the
 link's address, the Offerings screen, the words of the note.
