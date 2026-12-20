@@ -26,8 +26,11 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **For kr37 to try:** #14 step 1 (several libraries on Playing), on
-  `dev`, 2.11.020–2.11.025; step 2 (copying) when he says.
+- **In progress:** #14 step 2 on `dev` (kr37, 19 Dec: "proceed with the
+  next part"): on Edit Playlists, column C can show another library;
+  dragging from D copies into the active one; a button for whole
+  playlists and folders. Touches Edit Playlists' columns C and D and
+  their drags, Undo, the copy rules. Step 1 (2.11.020–025) is his to try.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
