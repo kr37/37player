@@ -117,6 +117,7 @@
     <p class="dim">This one signs in to Google (the same sign-in and the same access as 37 Player's: only files 37 Player made) and writes to that Drive: it makes a folder, "37 Player – sharing test", of empty files, shares and unshares them one by one, in a batch, and as a folder, checks each time what the key can read with nobody signed in, and puts the folder in Drive's trash when it's done. Nothing else in the Drive is touched.</p>
     <label for="count">How many files to make (100 takes a minute or two; try 300 after)</label>
     <input type="text" id="count" value="100" inputmode="numeric" style="max-width:120px">
+    <label style="color:var(--text)"><input type="checkbox" id="batches"> Also time Google's batches (slow: over a second a file on 19 Dec)</label>
     <div class="row">
       <button id="signin">Sign in to Google</button>
       <button class="primary" id="shareTest" disabled>Run the sharing test</button>
@@ -655,6 +656,32 @@ async function untilKey(id, expected){
   return -1;
 }
 const secs = (t)=> (t / 1000).toFixed(1) + " s";
+const CONTENT = "37 Player sharing test ".repeat(200); // 4.6 KB
+// A shared file's bytes with the key only, asked again each second for up
+// to 30 s. The first real run (19 Dec 2026) read the file's details at
+// once but its one try at the bytes failed in Safari with "Load failed"
+// (no answer the page could read): late to reach the server that hands
+// out contents, or something else? Each try is logged, and a last try
+// with no-cors says whether anything answered at all.
+async function untilBytes(id){
+  const t0 = performance.now(); let last = "";
+  for(let i = 0; i < 30; i++){
+    const t1 = performance.now();
+    try{
+      const res = await fetch(mediaUrl(id), {referrerPolicy: "strict-origin-when-cross-origin"});
+      if(res.ok){ const txt = await res.text(); log("  the contents with the key only: HTTP " + res.status + " in " + ms(t1) + " ms, " + txt.length + " characters (try " + (i + 1) + ")"); return {ms: ms(t0), tries: i + 1, right: txt === CONTENT}; }
+      last = "HTTP " + res.status;
+      try{ const e = (await res.json()).error || {}; last += " " + ((e.errors && e.errors[0] && e.errors[0].reason) || "") + ": " + (e.message || ""); }catch(e){}
+    }catch(err){ last = "no readable answer (" + err.message + ")"; }
+    log("  the contents with the key only: " + last + " after " + ms(t1) + " ms (try " + (i + 1) + ")");
+    await new Promise(r=> setTimeout(r, 1000));
+  }
+  let blind = "";
+  try{ const res = await fetch(mediaUrl(id), {mode: "no-cors"}); blind = "something did answer (" + res.type + "), so it's an answer the page isn't allowed to read"; }
+  catch(err){ blind = "nothing answered at all (" + err.message + ")"; }
+  log("  asked once more without reading the answer: " + blind);
+  return {ms: -1, last, blind};
+}
 const ANYONE = {type: "anyone", role: "reader"}; // Drive's "Anyone with the link: Viewer" (not findable by search: allowFileDiscovery is false unless asked for)
 
 async function shareTest(){
@@ -673,8 +700,9 @@ async function shareTest(){
     folderId = (await (await gFetch("files.create, the folder", "POST", API + "/drive/v3/files?fields=id", {json: {name: "37 Player – sharing test (safe to delete)", mimeType: FOLDER}})).json()).id;
     const ids = new Array(N);
     const mb0 = "p37part" + Date.now();
-    const first = "--" + mb0 + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({name: "0000.txt", parents: [folderId]}) +
-      "\r\n--" + mb0 + "\r\nContent-Type: text/plain\r\n\r\n37 Player sharing test\r\n--" + mb0 + "--";
+    // Named and typed as the app's recordings are (audio/mp4, "<id>.<rev>"), a few KB: the first run's 22 bytes of text/plain couldn't be read back, and this is nearer the real thing.
+    const first = "--" + mb0 + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({name: "0000-sharing-test.0", parents: [folderId], mimeType: "audio/mp4"}) +
+      "\r\n--" + mb0 + "\r\nContent-Type: audio/mp4\r\n\r\n" + CONTENT + "\r\n--" + mb0 + "--";
     ids[0] = (await (await gFetch("files.create, a file with content", "POST", API + "/upload/drive/v3/files?uploadType=multipart&fields=id", {headers: {"Content-Type": "multipart/related; boundary=" + mb0}, body: first})).json()).id;
     let r = await runMany(Array.from({length: N - 1}, (_, i)=> async ()=>{
       ids[i + 1] = (await (await gFetch("files.create", "POST", API + "/drive/v3/files?fields=id", {quiet: true, json: {name: String(i + 1).padStart(4, "0") + ".txt", parents: [folderId], mimeType: "text/plain"}})).json()).id;
@@ -699,11 +727,10 @@ async function shareTest(){
     const made = ms(t0);
     const seen = await untilKey(ids[0], true);
     step("st-one", seen < 0 ? "bad" : "ok", "37 Player's sign-in can turn link sharing on for a file it made (the permission's ID is \"" + permId + "\")" + (seen < 0 ? ", but the key still couldn't read it 30 s later" : "; the key could read it " + (seen < 1500 ? "at once" : "after " + secs(seen))), made + " ms");
-    try{
-      const res = await fetch(mediaUrl(ids[0]));
-      const txt = res.ok ? await res.text() : "";
-      step("st-bytes", res.ok && /sharing test/.test(txt) ? "ok" : "bad", res.ok ? "The key reads that file's contents too" : "The key couldn't read that file's contents: HTTP " + res.status);
-    }catch(err){ step("st-bytes", "bad", "The key couldn't read that file's contents: " + err.message); }
+    step("st-bytes", "run", "Reading that file's contents with the key only");
+    const got = await untilBytes(ids[0]);
+    step("st-bytes", got.ms >= 0 && got.right ? "ok" : "bad", got.ms < 0 ? "The key could NOT read that file's contents in 30 s: " + got.last + "; " + got.blind
+      : (got.right ? "The key reads that file's contents too" : "The key read that file, but not what was put in it") + (got.tries > 1 ? ", on try " + got.tries + " (after " + secs(got.ms) + ")" : ", at the first try"));
     const besideOpen = await keyReads(ids[1]);
     step("st-beside", besideOpen ? "bad" : "ok", besideOpen ? "Sharing one file opened the one beside it too (unexpected)" : "The file beside it stays closed: sharing is file by file");
     try{
@@ -713,7 +740,9 @@ async function shareTest(){
 
     // 4. The rest: half one call each (6 at a time), half in batches of 100.
     const rest = ids.slice(1), half = Math.ceil(rest.length / 2);
-    const single = rest.slice(0, half), batched = rest.slice(half);
+    // Batches turned out slow (19 Dec 2026: 1.2 s a file against 141 ms one call each, 6 at a time), so they're timed only when asked for.
+    const withBatches = $("batches").checked;
+    const single = withBatches ? rest.slice(0, half) : rest, batched = withBatches ? rest.slice(half) : [];
     step("st-each", "run", "Sharing " + single.length + " files, one call each");
     let before = slowDowns; t0 = performance.now();
     r = await runMany(single.map(id=> ()=> gFetch("permissions.create", "POST", API + "/drive/v3/files/" + id + "/permissions?fields=id", {quiet: true, json: ANYONE})), 6);
@@ -729,7 +758,7 @@ async function shareTest(){
         step("st-batch", okN === batched.length ? "ok" : "bad", "Shared " + okN + " of " + batched.length + " files in batches of 100" + (bad ? ": " + bad : ""), secs(ms(t0)) + " · " + Math.round(ms(t0) / batched.length) + " ms a file");
       }catch(err){ step("st-batch", "bad", "Batches didn't work from a page: " + err.message, secs(ms(t0))); }
     }
-    const probe = [ids[1], ids[half], ids[N - 1]];
+    const probe = [ids[1], ids[Math.floor(N / 2)], ids[N - 1]];
     let open = 0; for(const id of probe) if(await keyReads(id)) open++;
     step("st-probe", open === probe.length ? "ok" : "", "With the key only: " + open + " of " + probe.length + " of those (the first, the middle, the last) readable straight after");
 
@@ -788,7 +817,7 @@ function consoleSnippet(){
   if(!L || !k){ step("snippet", "bad", "Give the key and a Drive link first (the link at the top)"); return; }
   const url = API + "/drive/v3/files/" + L.id + "?fields=id,name&supportsAllDrives=true&key=" + encodeURIComponent(k);
   const code = "(async()=>{const say=(m)=>{console.log(m);try{alert(m)}catch(e){}};try{const r=await fetch(" + JSON.stringify(url) + (L.rk ? ",{headers:{'X-Goog-Drive-Resource-Keys':" + JSON.stringify(L.id + "/" + L.rk) + "}}" : "") +
-    ");say('37 Player key test\\npage: '+location.origin+'\\nHTTP '+r.status+'\\n'+(await r.text()).slice(0,600))}catch(e){say('37 Player key test\\npage: '+location.origin+'\\nfailed before any answer: '+e.message)}})()";
+    ");say('37 Player key test\\npage: '+location.origin+'\\nHTTP '+r.status+'\\n'+(await r.text()).slice(0,3000))}catch(e){say('37 Player key test\\npage: '+location.origin+'\\nfailed before any answer: '+e.message)}})()";
   $("snippet").hidden = false; $("snippet").textContent = code;
   navigator.clipboard.writeText(code).then(()=> log("(the console line is copied)"), ()=> log("(copy the console line by hand, from the box)"));
 }
