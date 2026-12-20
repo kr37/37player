@@ -435,7 +435,12 @@ wrong"; 2.8 · 2.8.006]
   link and the key enough to read a library, play and show artwork in
   Safari with nobody signed in. Found there: `appProperties` aren't
   visible to the key (a share carries what it needs in its own file), and
-  Safari can't read `Content-Range` from Google's Range answers. Free up space and the
+  Safari can't read `Content-Range` from Google's Range answers. Tried
+  19 Dec on a real account: the app's sign-in can set and remove that
+  sharing on its own files (about 140 ms a file, six at a time; Google's
+  batches are far slower), and the key is refused from the Mac app's page
+  (`tauri://localhost`), so there the shell or a key of the apps' own
+  does the reading. Free up space and the
   tidy keep what a current share lists. Housekeeping's **Drive tidy**,
   daily, by one device that sends changes, marked by a tag on the
   library's folder, this device's other two-way Drive libraries included.
@@ -444,7 +449,8 @@ wrong"; 2.8 · 2.8.006]
   Drive; "Google Drive is full" points there; deleting a device's last
   copy of a Drive library offers to delete it from Drive too.
   [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
-  "Sharing by link: the API key"]
+  "Sharing by link: the API key"; 2.11 · 19 Dec, "Sharing by link: three
+  things tried…"; desktop/PLAN-sharing.md]
 - **A full Drive keeps small changes flowing** when only big files can't
   go (the plan's part 3, after the tidy and the space line).
   [1.x · 30 Oct; 1.x · 1.4.140]

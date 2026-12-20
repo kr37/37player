@@ -331,38 +331,26 @@ they're in.
    the Mac, Linux and iPad are `tauri://localhost`, and whether Google
    takes a pattern for that isn't known.
 
-**What the first real run showed** (kr37, 19 Dec, his own Drive, Safari
-on the Mac, 100 files; the page then changed for a second run):
+**What the runs showed** (kr37, 19 Dec, his own Drive, Safari on the
+Mac, twice with 100 files; in full in docs/history/2.11.md, 19 Dec,
+"Sharing by link: three things tried on a real account"):
 
-- 37 Player's sign-in **can** turn "Anyone with the link" on for a file
-  it made (one call, about 0.9 s), and the key reads that file's details
-  at once. The file beside it stays closed, and the key isn't told the
-  shared file's parent. Turned off, the key loses it at once.
-- **One call each, six at a time: 141 ms a file** (50 files in 7.1 s,
-  the same to unshare), and Google never said "slow down". **Batches are
-  far slower: 1.2 s a file** (49 files in 60 s), so an offering shares
-  its files with calls of their own.
-- **A folder:** one call opens everything in it, after a wait (a file in
-  it was readable 3.8 s later); closed again within a second or two.
-- **Not shown yet: reading a shared file's contents.** The one try, made
-  straight after sharing, failed in Safari with "Load failed". The page
-  now asks for up to 30 s and says more about a failure; this is the
-  result an offering depends on.
-- **The key from the Mac app** (`tauri://localhost`, page 2.11.028):
-  refused, and Google doesn't say what it saw. The whole answer is HTTP
-  403, "Permission denied on the service." (`PERMISSION_DENIED`, reason
-  `ACCESS_DENIED`, service drive.googleapis.com), with no referer named,
-  unlike the "Requests from referer … are blocked" a website gets.
-  Google's key restrictions are written for http and https addresses
-  (and a special form for file:), so an address to add for
-  `tauri://localhost` isn't expected to exist; not tried in Google Cloud.
-  So in the Mac, Linux and iPad apps a read with the key can't come from
-  the page as it stands: either the shell makes those requests, or the
-  apps get a key of their own (kept out of the public page). Windows and
-  Android (`https://tauri.localhost`) should only need that address added
-  to the key; not tried.
-- The parent of a library whose folder only inherits its sharing: not
-  run yet.
+- 37 Player's sign-in **can** turn "Anyone with the link" on and off for
+  a file it made, one call of about a second; the key then reads the
+  file's details and its contents at once. The file beside it stays
+  closed; the key isn't told its parent. Off again, closed at once.
+- **One call each, six at a time: about 140 ms a file**, so some hundreds
+  of tracks in under a minute, with no "slow down" from Google.
+  **Batches are no use** (1.2 s a file).
+- **A folder** opens with one call but takes 3–4 s to show, and up to 5 s
+  to close.
+- **The key from the Mac app's page** (`tauri://localhost`) is refused,
+  with nothing to add to the key for it: in the Mac, Linux and iPad apps
+  the shell makes these reads, or the apps get a key of their own.
+  Windows and Android (`https://tauri.localhost`) should only need their
+  address added; not tried.
+- **Still to run:** the parent of a library whose folder only inherits
+  its sharing ("Read it", with that library's own link).
 
 For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
 "What sharing will ask of this".
