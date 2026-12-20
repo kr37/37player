@@ -1,6 +1,8 @@
 // Reloads keep the look and the place: the theme is on the page before the
 // app starts (no dark flash on a light theme); Settings' section, Help's topic
-// and the tab come back after a refresh or a library switch; a PIN is still asked.
+// and the tab come back after a refresh or a library switch; a PIN is still asked
+// after a refresh; a switch into a library that has a PIN opens on Playing
+// with nothing asked (2.11.025).
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const APP = 'http://localhost:8861/37-player.html';
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
@@ -53,5 +55,27 @@ const where = p=> p.evaluate(()=> ({mode: document.querySelector('.mode-tab.acti
   await reloading(p, ()=> location.reload());
   w = await where(p);
   ok(/PIN/.test(w.modal), 'with a PIN, the refresh asks for it before going back to Edit Playlists (' + JSON.stringify(w) + ')');
+
+  // Switching into a library that has a PIN, from Settings → Library: no PIN
+  // asked, the place forgotten, Playing (kr37, 19 Dec 2026). This library
+  // ("Second") has the PIN; the first one has none.
+  await p.evaluate(()=>{ document.getElementById('pinInput').value = '1234'; document.getElementById('pinGo').click(); }); await sleep(400);
+  const toLibrary = async ()=>{
+    await p.evaluate(()=>{ window.__dbg.setMode('editing'); document.getElementById('btnSettings').click(); }); await sleep(400);
+    await p.evaluate(()=> { [...document.querySelectorAll('#settingsNav .settings-nav-item')].find(e=> e.textContent.trim() === 'Library').click(); const d = document.getElementById('libsMore'); if(d) d.open = true; }); await sleep(300);
+  };
+  await toLibrary();
+  await reloading(p, ()=> [...document.querySelectorAll('.library-row:not(.current) [data-act=open]')][0].click());
+  w = await where(p);
+  ok(w.settings === 'Library' && !/PIN/.test(w.modal || ''), 'a switch into a library with no PIN still comes back to Settings → Library (' + JSON.stringify(w) + ')');
+  await reloading(p, ()=> [...document.querySelectorAll('.library-row:not(.current) [data-act=open]')][0].click());
+  w = await where(p);
+  const pin = await p.evaluate(()=> ({has: !!window.__dbg.getRoot().settings.pin, asked: !!document.getElementById('pinInput')}));
+  ok(pin.has && !pin.asked && !/PIN/.test(w.modal || '') && w.mode === 'playing' && !w.settings, 'a switch into a library with a PIN asks for nothing and opens on Playing (' + JSON.stringify(w) + ')');
+  await p.evaluate(()=> document.querySelector('.mode-tab[data-mode="editing"]').click()); await sleep(400);
+  ok(await p.evaluate(()=> !!document.getElementById('pinInput')), 'and Edit Playlists there still asks for its PIN');
+  await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(200);
+  await reloading(p, ()=> location.reload());
+  ok((await where(p)).mode === 'playing', 'a refresh after that stays on Playing: the dropped place stays dropped');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

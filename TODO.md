@@ -27,7 +27,7 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **For kr37 to try:** #14 step 1 (several libraries on Playing), on
-  `dev`, 2.11.020–2.11.022; step 2 (copying) when he says.
+  `dev`, 2.11.020–2.11.025; step 2 (copying) when he says.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
@@ -90,18 +90,13 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.11.020–022, #14 step 1; test.37player.com and the d app's
-  page). With two libraries or more: Playing's rail has a header for
-  each; press one to open it and play its playlists (no Edit there; a
-  track not on this device is marked and passed by);
-  with something playing, another library's playlist opens in the
-  overlay; a closed header whose library plays shows the green bars; a
-  reload opens the header of what was queued. The same in the iPad's and
-  the phone's drawer. With one library nothing looks different. The PIN
-  is in Settings → Library: give a second library one, then from the
-  first try Delete…, Rename and Copy to another library into it (each
-  asks for that library's PIN; switching to it and playing it don't).
-  [2.11 · 2.11.020–2.11.022]
+- To try (2.11.020–025, #14 step 1). Tried on the Pixel, 19 Dec:
+  "plays from multiple libraries nicely". Left: the headers in the
+  iPad's drawer and in the desktop app; the PIN in Settings → Library
+  (from another library, Delete…, Rename and Copy into a library with a
+  PIN ask for its PIN); switching into a library with a PIN opens on
+  Playing, nothing asked (2.11.025).
+  [2.11 · 2.11.020–2.11.025]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
@@ -190,6 +185,11 @@ Agreed work. kr37 orders and numbers these.
   close it. [testing.md; 2.9.052]
 - **busy fails in Chrome too** (19 Dec, full run): "once done, nothing
   under way is said"; the same on the page from before 2.11.015.
+- **A folder library in Chrome on Android: the start's tidy failed once**
+  (report 2026-12-20-020934-77e1f4, 2.11.024): "the library's files
+  tidied failed: … 'getDirectoryHandle' … Name is not allowed". Which
+  name, and whether Android's folders refuse names the tidy uses, isn't
+  looked into. [libraries.md]
 
 - **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
   50531313836 and 50533246474): the Ogg copy with its header gain raised

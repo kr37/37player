@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.024">
+<meta name="app-version" content="2.11.025">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -46977,6 +46977,11 @@ document.getElementById("albumColumnToggle").addEventListener("change",(e)=>{
   row.style.display = "";
   let lock = null;
   async function acquire(){
+    // (root.settings isn't there for a moment while a start reads the
+    // library: a tap then was a page error on a phone whose start took 10 s,
+    // report 2026-12-20-020934-77e1f4. 2.11.025.)
+    if(!root.settings) return;
+    toggle.checked = !!root.settings.keepScreenOn;
     if(!root.settings.keepScreenOn || document.hidden || lock) return;
     try{
       lock = await navigator.wakeLock.request("screen");
@@ -46984,15 +46989,16 @@ document.getElementById("albumColumnToggle").addEventListener("change",(e)=>{
     }catch(_){ lock = null; }
   }
   function release(){ if(lock){ lock.release().catch(()=>{}); lock = null; } }
-  toggle.checked = !!root.settings.keepScreenOn;
+  toggle.checked = !!(root.settings && root.settings.keepScreenOn);
   toggle.addEventListener("change", ()=>{
+    if(!root.settings) return;
     root.settings.keepScreenOn = toggle.checked;
     saveState();
     if(toggle.checked) acquire(); else release();
   });
   document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) acquire(); });
   // Settings may arrive after this runs (loaded state).
-  setTimeout(()=>{ toggle.checked = !!root.settings.keepScreenOn; acquire(); }, 1500);
+  setTimeout(()=> acquire(), 1500); // (acquire sets the switch from the settings)
   document.addEventListener("pointerdown", ()=> acquire(), {passive:true}); // some browsers want a tap first
 })();
 
@@ -63147,15 +63153,23 @@ function newLibraryId(){ return Date.now().toString(36) + Math.random().toString
 // Coming back to the same place after a reload (a library switch, or the
 // browser's own refresh): the tab, and Settings' section or Help's topic if
 // one was open. Kept for this browser tab only (sessionStorage). Edit
-// Playlists and Library go through requestAppMode, so a PIN is still asked.
+// Playlists and Library go through requestAppMode, so a PIN is still asked
+// after a refresh. After a switch into a library that has a PIN it isn't
+// (2.11.025; kr37, 19 Dec 2026, switching from Settings → Library: "rather
+// than prompting for a pin, I think it'd be nicer to forget about returning
+// to the same spot, and just go to Playing"): the place is dropped and the
+// library opens on Playing, where nothing asks. Its PIN is asked when
+// something of it is to be changed, as ever.
 const PLACE_KEY = "37player.place";
+let placeSwitching = false; // this leaving is switchLibrary's reload into another library
 window.addEventListener("pagehide", ()=>{
-  try{ sessionStorage.setItem(PLACE_KEY, JSON.stringify({mode: appMode, settings: settingsPageOpen() ? settingsSection : null, help: helpPageOpen() ? selectedHelpTopicId : null})); }catch(err){}
+  try{ sessionStorage.setItem(PLACE_KEY, JSON.stringify({mode: appMode, settings: settingsPageOpen() ? settingsSection : null, help: helpPageOpen() ? selectedHelpTopicId : null, switched: placeSwitching || undefined})); }catch(err){}
 });
 function restorePlace(){
   let p = null;
   try{ p = JSON.parse(sessionStorage.getItem(PLACE_KEY) || "null"); sessionStorage.removeItem(PLACE_KEY); }catch(err){}
   if(!p) return;
+  if(p.switched && (p.mode === "editing" || p.mode === "library") && root.settings && root.settings.pin) return; // a library with a PIN, switched into: Playing
   const open = ()=> setTimeout(()=>{
     if(p.settings){ settingsSection = p.settings; openSettingsPage(); }
     else if(p.help && (p.help === HELP_ABOUT_ID || HELP_TOPICS.some(x=> x.id === p.help))){ selectedHelpTopicId = p.help; openHelpPage(); }
@@ -63214,6 +63228,7 @@ async function switchLibrary(id){
     if(copyRunning){ copyRunning.stop(); await copyRunning.done; }
   }
   leavingOnPurpose = true;
+  placeSwitching = true; // (restorePlace: a library with a PIN opens on Playing)
   const reg = readLibraryList();
   reg.last = id;
   writeLibraryList(reg);

@@ -38,7 +38,7 @@ A change here can reach these; read the other file's part first.
   import now keeps at most 1000 px (`getArtworkThumbUrl`, `artworkToStore`).
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
-  (`PLACE_KEY`); Remove from list's wording. A second window of 37 Player stands
+  (`PLACE_KEY`; a library with a PIN opens on Playing); Remove from list's wording. A second window of 37 Player stands
   aside on a page of its own (`oneWindowAsidePage`, 2.11.015: over
   everything, `#oneWindowPage`, the `.modal` look, the device's language
   and theme; the app's keys don't reach behind it, `oneWindowKeys`), not a
@@ -145,8 +145,13 @@ A change here can reach these; read the other file's part first.
   after `<body>` sets the theme from localStorage before the first paint;
   on `pagehide` the tab, the Settings section or the Help topic go into
   sessionStorage (`PLACE_KEY`) and come back through `requestAppMode`, so
-  the PIN is still asked. A session put back shows its own item's
-  playlist (`restoreSession`, 2.7.028).
+  the PIN is still asked after a refresh. A switch into a library that
+  has a PIN drops the place instead and opens on Playing with nothing
+  asked (`restorePlace`, `placeSwitching`; kr37, 19 Dec 2026: "rather
+  than prompting for a pin… forget about returning to the same spot, and
+  just go to Playing"); into one with no PIN the place comes back as
+  before. A session put back shows its own item's playlist
+  (`restoreSession`, 2.7.028). [2.11 · 2.11.025]
 
 ### The display menu (◐) and the device's settings
 
