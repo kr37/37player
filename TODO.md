@@ -85,7 +85,7 @@ Agreed work. kr37 orders and numbers these.
 
 #14. **Several libraries on Playing:** built (2.11.020–027: the rail's headers, playing from any library, one PIN per library; on Edit Playlists another library in columns C and D, its tracks, playlists and folders copied in by dragging or a button), tried by kr37 on 19 Dec (below). Copy to another library stays (kr37, 19 Dec: only it copies tracks without a playlist). kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md; 2.11 · 2.11.020, 2.11.026]
 
-#15. **Ways of sharing:** assessed 19 Dec ("Library Sharing 1") into three kinds: Give a copy, Follow (read-only, a share republished under one link, one playlist or folder to begin with), Share (two-way, the whole library). Nothing built, and no rush (kr37); it leans on #14. Open questions at the plan's end. kr37, 14 and 19 Dec. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, "Sharing a library by its Drive link"]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building; tried on a real account. Nothing built; step 1 comes after #14. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, two entries]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
@@ -206,6 +206,8 @@ Agreed work. kr37 orders and numbers these.
   `showNewerVersionBanner`, the strings `newerVersionOpen` and `reloadBtn`,
   twowin and `old.html`, as 2.11.018 did once ("the version announcement
   goes"). [libraries.md, "One window at a time"]
+
+- **Inspect Element fills with a warning** in the desktop app (kr37, 20 Dec): the page's built-in manifest, "The value of \"scope\" is not a valid URL". The apps need no manifest.
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
 

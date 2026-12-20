@@ -413,6 +413,28 @@ apps can take an offering with no new build and no second key:
 Not tried: the iPad and Windows apps (the same engine and the same idea),
 and handing a whole recording across.
 
+**Which is better, the frame or the shell?** kr37, 20 Dec: "Is this small
+hidden page a hokey workaround that's in some ways unreliable, and an app
+feature would be better? … I don't have any aversion to app builds."
+The answer given, for him to decide: the shell is the better home.
+
+- The frame is a known pattern and it worked, but in the apps it makes
+  taking or following an offering depend on 37player.com being up and on
+  one server header staying off one page (hand-kept Apache files; nothing
+  says so when it breaks); a hidden page from the web doing part of the
+  app's work is the kind of thing an App Store review may question; and a
+  whole recording passes through the page's memory.
+- The shell asks Google itself: no droplet in the way, a recording
+  written straight to the library's folder with its real size and range
+  headers (Safari hides `Content-Range` from a page), one Rust command
+  for the Mac, Windows, Linux, iPad and Android. It costs a build, a
+  second way of reading beside the browser's `fetch` (both tested), and
+  a key for the apps: Google's own advice is a key for each platform, so
+  a second key, limited to the Drive API, put into the builds from a
+  GitHub secret and not into the public page or repository.
+- Step 1 doesn't wait for either: it's built and tried in the browser,
+  and the apps' taking comes with the shell command.
+
 Before step 1, from "Still to settle": the taker's first moment and the
 link's address, the Offerings screen, the words of the note.
 
