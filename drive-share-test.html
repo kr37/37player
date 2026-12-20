@@ -26,8 +26,27 @@
   key after # (never sent to any server), to open on another device or send
   to someone: that's the receiving side of a share.
 
-  Nothing here signs in, and nothing is written to Drive. Not part of the
-  app; not on dev.
+  Nothing in that first part signs in, and it writes nothing to Drive. Not
+  part of the app; not on dev.
+
+  Three more questions (kr37, 19 Dec 2026, for the sharing plan,
+  desktop/PLAN-sharing.md on dev, "To try first"):
+  1. Is the key told a shared folder's parent? "Read it" now asks, and
+     says whether a link to one library leads up to the folder holding
+     the others.
+  2. Can 37 Player itself turn "Anyone with the link" on and off for files
+     and a folder it made, and how long does that take for some hundreds
+     of files? This part SIGNS IN (through the site's own token.php, as
+     the app does, asking Google for the same drive.file access) and
+     WRITES: it makes one folder, "37 Player – sharing test", of empty
+     files in the signed-in Drive, shares and unshares them, and puts the
+     folder in Drive's trash at the end. It touches nothing else; with
+     drive.file it couldn't. Only the hour's access token is used, held in
+     memory; the refresh token that comes back with it is dropped.
+  3. Does the key work from the desktop, iOS and Android apps, whose page
+     isn't at 37player.com? This page can't be that page, so it gives a
+     line to paste into the app's own console (right-click, Inspect
+     Element; the builds have it).
 
   The key below is the 37 Player project's (kr37, 5 Dec 2026), restricted in
   Google Cloud to the Google Drive API and to https://37player.com/* and
@@ -74,7 +93,7 @@
 <body>
 <main>
   <h1>Drive share test</h1>
-  <p class="dim">Can 37 Player read a library from a Google Drive folder shared "Anyone with the link", with nobody signed in? Nothing here signs in or writes to Drive.</p>
+  <p class="dim">Can 37 Player read a library from a Google Drive folder shared "Anyone with the link", with nobody signed in? This first part signs in to nothing and writes nothing to Drive. The two cards further down are separate tests, and the second of them does both.</p>
 
   <div class="card">
     <label for="key">API key (37 Player's own is filled in)</label>
@@ -93,6 +112,28 @@
   <div class="card" id="itemCard" hidden><h2 id="itemTitle"></h2><div id="itemBody"></div></div>
   <div class="card" id="libCard" hidden><h2 id="libTitle"></h2><div id="libBody"></div></div>
   <div class="card" id="plCard" hidden><h2 id="plTitle"></h2><div id="plBody"></div></div>
+  <div class="card">
+    <h2>Can 37 Player turn link sharing on and off itself?</h2>
+    <p class="dim">This one signs in to Google (the same sign-in and the same access as 37 Player's: only files 37 Player made) and writes to that Drive: it makes a folder, "37 Player – sharing test", of empty files, shares and unshares them one by one, in a batch, and as a folder, checks each time what the key can read with nobody signed in, and puts the folder in Drive's trash when it's done. Nothing else in the Drive is touched.</p>
+    <label for="count">How many files to make (100 takes a minute or two; try 300 after)</label>
+    <input type="text" id="count" value="100" inputmode="numeric" style="max-width:120px">
+    <label style="color:var(--text)"><input type="checkbox" id="batches"> Also time Google's batches (slow: over a second a file on 19 Dec)</label>
+    <div class="row">
+      <button id="signin">Sign in to Google</button>
+      <button class="primary" id="shareTest" disabled>Run the sharing test</button>
+      <span class="dim" id="signedAs">Not signed in</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Does the key work from the apps?</h2>
+    <p class="dim">The key is restricted to 37player.com and test.37player.com, and the desktop, iPad and Android apps' page isn't there (<code>tauri://localhost</code> on the Mac, Linux and the iPad; <code>https://tauri.localhost</code> on Windows and Android). This copies one line to run inside the app: in the desktop app right-click, Inspect Element, Console, paste, Enter (for the iPad app: Safari on the Mac, Develop menu, the iPad, 37 Player). It reads the link above with the key and prints what Google answers. A refusal names the referer Google saw, which is what would have to be added to the key in Google Cloud; then run it again.</p>
+    <div class="row">
+      <button id="copySnippet">Copy the line for the app's console</button>
+    </div>
+    <pre id="snippet" hidden></pre>
+  </div>
+
   <div class="card"><h2>Log</h2><pre id="log"></pre></div>
 </main>
 <div id="player">
@@ -235,9 +276,35 @@ async function readIt(){
   step("item", "ok", "Read without signing in: " + (item.mimeType === FOLDER ? "folder" : "file") + " \"" + item.name + "\"" + (item.owners && item.owners[0] ? ", owner " + item.owners[0].displayName : ""), ms(t0) + " ms");
   step("props", item.appProperties ? "ok" : "", item.appProperties ? "37 Player's own properties are visible to the key: " + JSON.stringify(item.appProperties) : "No app properties visible on it (they may be private to signed-in 37 Player, or there are none)");
 
+  await parentCheck(item);
+
   if(item.mimeType !== FOLDER) return showFile(item);
   if(item.appProperties && item.appProperties.p37 === "library") return openLibrary(item);
   return showFolder(item);
+}
+
+// ---- 1b. Does a link to this lead up to what's beside it? (19 Dec 2026) ----
+// kr37's own Drive had link sharing on the folder that holds his libraries,
+// so each library in it only inherited it. Drive's own page for one
+// library's link shows no way up. This asks the API the same thing: is the
+// key told the item's parent, and if so, can it read and list that parent?
+async function parentCheck(item){
+  step("parent", "run", "Asking the key for this item's parent folder");
+  let parents;
+  try{
+    parents = (await apiJson("files.get, parents", "/drive/v3/files/" + item.id, {fields: "id,parents"})).parents || [];
+  }catch(err){ step("parent", "", "Couldn't ask for the parent: " + err.message); return; }
+  if(!parents.length){ step("parent", "ok", "The key isn't told this item's parent: a link to it doesn't lead up from it"); return; }
+  log("  the key is told a parent ID (" + parents[0].slice(0, 6) + "…)");
+  try{
+    const p = await apiJson("files.get, the parent", "/drive/v3/files/" + parents[0], {fields: "id,name,mimeType"});
+    let n = "";
+    try{ n = ", and lists " + (await listChildren("files.list, the parent", parents[0])).files.length + " items in it"; }
+    catch(err){ n = ", but can't list it (" + err.message + ")"; }
+    step("parent", "bad", "A link to this DOES lead up: the key is told the parent, reads it (\"" + p.name + "\")" + n + ". Whatever is in that folder is open to anyone with this link.");
+  }catch(err){
+    step("parent", "ok", "The key is told the parent's ID but can't read it (" + err.message + "): nothing beside this item is opened by its link");
+  }
 }
 
 // ---- 2. A folder: list it and find libraries ----
@@ -488,6 +555,273 @@ async function withoutKey(){
   }
 }
 
+// ---- Signed in: can 37 Player share and unshare its own files? (19 Dec 2026) ----
+// The sign-in is the app's (google-drive.md, "Signing in (token.php)"): the
+// site's own token.php sends the tab to Google and brings it back with
+// #p37auth={nonce, access_token, refresh_token, …}. token.php accepts any
+// return address on the site, so this page can be one. Only the access
+// token is kept, in this variable, for its hour; the refresh token is
+// dropped and the address is cleaned at once.
+const TOKEN_URL = new URL("token.php", location.href).toString();
+const NONCE_STORE = "p37DriveShareTestNonce";
+let TOKEN = "";
+function beginSignIn(){
+  const nonce = [...crypto.getRandomValues(new Uint8Array(16))].map(b=> b.toString(16).padStart(2, "0")).join("");
+  try{ sessionStorage.setItem(NONCE_STORE, nonce); sessionStorage.setItem(NONCE_STORE + "Link", $("link").value); }catch(e){}
+  location.href = TOKEN_URL + "?op=start&return=" + encodeURIComponent(location.origin + location.pathname) + "&nonce=" + nonce;
+}
+function takeSignIn(){
+  const m = location.hash.match(/^#(p37auth|p37auth_error)=(.*)$/);
+  if(!m) return false;
+  history.replaceState(null, "", location.pathname + location.search); // the tokens don't stay in the address bar or the history
+  try{ const l = sessionStorage.getItem(NONCE_STORE + "Link"); if(l) $("link").value = l; }catch(e){}
+  if(m[1] === "p37auth_error"){ step("signin", "bad", "Signing in didn't finish: " + decodeURIComponent(m[2])); return true; }
+  let j = null, nonce = "";
+  try{ j = JSON.parse(decodeURIComponent(m[2])); nonce = sessionStorage.getItem(NONCE_STORE) || ""; sessionStorage.removeItem(NONCE_STORE); }catch(e){}
+  if(!j || !j.access_token || !nonce || j.nonce !== nonce){ step("signin", "bad", "Signing in came back without what was expected (not this tab's sign-in?)"); return true; }
+  TOKEN = j.access_token;
+  step("signin", "ok", "Signed in; access for " + Math.round((j.expires_in || 3600) / 60) + " minutes, kept only in this tab's memory" + (j.scope ? " (" + j.scope.replace(/https:\/\/www\.googleapis\.com\/auth\//g, "") + ")" : ""));
+  $("signedAs").textContent = "Signed in";
+  $("shareTest").disabled = false;
+  return true;
+}
+
+// A signed-in request, timed and logged; `quiet` for the hundreds of the
+// same kind (their total is what's reported). Google's "slow down" answers
+// (403 with a rate-limit reason, 429, 5xx) are tried again a few times,
+// waiting longer each time, and counted: how often that happens is part of
+// what this test is for.
+let slowDowns = 0;
+async function gFetch(label, method, url, opts){
+  opts = opts || {};
+  const headers = Object.assign({Authorization: "Bearer " + TOKEN}, opts.headers || {});
+  let body = opts.body;
+  if(opts.json){ headers["Content-Type"] = "application/json; charset=UTF-8"; body = JSON.stringify(opts.json); }
+  for(let attempt = 1; ; attempt++){
+    const t0 = performance.now();
+    let res;
+    try{ res = await fetch(url, {method, headers, body}); }
+    catch(err){ log("  " + label + ": network/CORS error after " + ms(t0) + " ms: " + err.message); throw new Error("network or CORS error (" + err.message + ")"); }
+    if(res.ok){ if(!opts.quiet) log("  " + label + ": HTTP " + res.status + " in " + ms(t0) + " ms"); return res; }
+    let reason = "", message = "";
+    try{ const e = (await res.clone().json()).error || {}; reason = (e.errors && e.errors[0] && e.errors[0].reason) || ""; message = e.message || ""; }catch(e){}
+    const slow = res.status === 429 || res.status >= 500 || (res.status === 403 && /rateLimit|RateLimit/.test(reason));
+    if(slow && attempt < 5){ slowDowns++; if(slowDowns <= 5 || slowDowns % 25 === 0) log("  " + label + ": HTTP " + res.status + " " + reason + ", waiting to try again (" + slowDowns + " so far)"); await new Promise(r=> setTimeout(r, 500 * 2 ** attempt + Math.random() * 400)); continue; }
+    log("  " + label + ": HTTP " + res.status + " in " + ms(t0) + " ms · " + reason + (message ? ": " + message : ""));
+    const err = new Error("HTTP " + res.status + (reason || message ? " · " + (reason ? reason + ": " : "") + message : ""));
+    err.status = res.status; err.reason = reason;
+    throw err;
+  }
+}
+// Up to `atOnce` of `jobs` (functions returning promises) at a time; how
+// many succeeded and the first few different errors.
+async function runMany(jobs, atOnce){
+  let next = 0, ok = 0; const errors = new Map();
+  await Promise.all(Array.from({length: Math.min(atOnce, jobs.length)}, async ()=>{
+    while(next < jobs.length){
+      const job = jobs[next++];
+      try{ await job(); ok++; }catch(err){ errors.set(err.message, (errors.get(err.message) || 0) + 1); }
+    }
+  }));
+  return {ok, failed: jobs.length - ok, errors: [...errors].map(([m, n])=> n + "× " + m).slice(0, 4).join("; ")};
+}
+// Google's batch address: up to 100 calls in one request. Each part is a
+// small HTTP request of its own; the answer has a status line per part.
+async function batch(label, calls){
+  const b = "p37batch" + Date.now();
+  const body = calls.map((c, i)=> "--" + b + "\r\nContent-Type: application/http\r\nContent-ID: <" + i + ">\r\n\r\n" +
+    c.method + " " + c.path + "\r\n" + (c.json ? "Content-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(c.json) + "\r\n" : "\r\n")).join("") + "--" + b + "--";
+  const res = await gFetch(label, "POST", API + "/batch/drive/v3", {headers: {"Content-Type": "multipart/mixed; boundary=" + b}, body});
+  const text = await res.text();
+  const codes = (text.match(/^HTTP\/1\.1 (\d{3})/gm) || []).map(l=> +l.slice(9));
+  const bad = new Map();
+  codes.filter(c=> c >= 300).forEach(c=> bad.set(c, (bad.get(c) || 0) + 1));
+  const reasons = [...new Set((text.match(/"reason":\s*"([^"]+)"/g) || []))].slice(0, 3).join(" ");
+  return {ok: codes.filter(c=> c < 300).length, of: calls.length, bad: [...bad].map(([c, n])=> n + "× HTTP " + c).join(", ") + (reasons ? " " + reasons : "")};
+}
+// What the key alone can do with a file: its details, and (for a real
+// file) its bytes. No sign-in is sent with these.
+async function keyReads(id){
+  try{ await apiJson("with the key only", "/drive/v3/files/" + id, {fields: "id,name"}); return true; }
+  catch(err){ return false; }
+}
+// Ask again each second until the key's answer is what's expected, up to
+// 30 s: how long a change of sharing takes to show.
+async function untilKey(id, expected){
+  const t0 = performance.now();
+  for(let i = 0; i < 30; i++){
+    if((await keyReads(id)) === expected) return ms(t0);
+    await new Promise(r=> setTimeout(r, 1000));
+  }
+  return -1;
+}
+const secs = (t)=> (t / 1000).toFixed(1) + " s";
+const CONTENT = "37 Player sharing test ".repeat(200); // 4.6 KB
+// A shared file's bytes with the key only, asked again each second for up
+// to 30 s. The first real run (19 Dec 2026) read the file's details at
+// once but its one try at the bytes failed in Safari with "Load failed"
+// (no answer the page could read): late to reach the server that hands
+// out contents, or something else? Each try is logged, and a last try
+// with no-cors says whether anything answered at all.
+async function untilBytes(id){
+  const t0 = performance.now(); let last = "";
+  for(let i = 0; i < 30; i++){
+    const t1 = performance.now();
+    try{
+      const res = await fetch(mediaUrl(id), {referrerPolicy: "strict-origin-when-cross-origin"});
+      if(res.ok){ const txt = await res.text(); log("  the contents with the key only: HTTP " + res.status + " in " + ms(t1) + " ms, " + txt.length + " characters (try " + (i + 1) + ")"); return {ms: ms(t0), tries: i + 1, right: txt === CONTENT}; }
+      last = "HTTP " + res.status;
+      try{ const e = (await res.json()).error || {}; last += " " + ((e.errors && e.errors[0] && e.errors[0].reason) || "") + ": " + (e.message || ""); }catch(e){}
+    }catch(err){ last = "no readable answer (" + err.message + ")"; }
+    log("  the contents with the key only: " + last + " after " + ms(t1) + " ms (try " + (i + 1) + ")");
+    await new Promise(r=> setTimeout(r, 1000));
+  }
+  let blind = "";
+  try{ const res = await fetch(mediaUrl(id), {mode: "no-cors"}); blind = "something did answer (" + res.type + "), so it's an answer the page isn't allowed to read"; }
+  catch(err){ blind = "nothing answered at all (" + err.message + ")"; }
+  log("  asked once more without reading the answer: " + blind);
+  return {ms: -1, last, blind};
+}
+const ANYONE = {type: "anyone", role: "reader"}; // Drive's "Anyone with the link: Viewer" (not findable by search: allowFileDiscovery is false unless asked for)
+
+async function shareTest(){
+  KEY = $("key").value.trim();
+  if(!TOKEN){ step("st", "bad", "Sign in first"); return; }
+  if(!KEY){ step("st", "bad", "No API key given"); return; }
+  const N = Math.max(4, Math.min(1000, parseInt($("count").value, 10) || 100));
+  $("shareTest").disabled = true;
+  slowDowns = 0;
+  log("\n== The sharing test, " + N + " files ==");
+  let folderId = "";
+  try{
+    // 1. A folder of its own, and N empty files in it (the first with a little content, to read its bytes with the key).
+    step("st-make", "run", "Making the test folder and " + N + " files");
+    let t0 = performance.now();
+    folderId = (await (await gFetch("files.create, the folder", "POST", API + "/drive/v3/files?fields=id", {json: {name: "37 Player – sharing test (safe to delete)", mimeType: FOLDER}})).json()).id;
+    const ids = new Array(N);
+    const mb0 = "p37part" + Date.now();
+    // Named and typed as the app's recordings are (audio/mp4, "<id>.<rev>"), a few KB: the first run's 22 bytes of text/plain couldn't be read back, and this is nearer the real thing.
+    const first = "--" + mb0 + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({name: "0000-sharing-test.0", parents: [folderId], mimeType: "audio/mp4"}) +
+      "\r\n--" + mb0 + "\r\nContent-Type: audio/mp4\r\n\r\n" + CONTENT + "\r\n--" + mb0 + "--";
+    ids[0] = (await (await gFetch("files.create, a file with content", "POST", API + "/upload/drive/v3/files?uploadType=multipart&fields=id", {headers: {"Content-Type": "multipart/related; boundary=" + mb0}, body: first})).json()).id;
+    let r = await runMany(Array.from({length: N - 1}, (_, i)=> async ()=>{
+      ids[i + 1] = (await (await gFetch("files.create", "POST", API + "/drive/v3/files?fields=id", {quiet: true, json: {name: String(i + 1).padStart(4, "0") + ".txt", parents: [folderId], mimeType: "text/plain"}})).json()).id;
+    }), 6);
+    if(r.failed){ step("st-make", "bad", "Made " + (r.ok + 1) + " of " + N + " files: " + r.errors, secs(ms(t0))); throw new Error("couldn't make the files"); }
+    step("st-make", "ok", "Made the folder and " + N + " files (6 at a time)", secs(ms(t0)) + (slowDowns ? ", " + slowDowns + " slow-downs" : ""));
+
+    // 2. Before anything is shared, the key must see nothing.
+    const openBefore = await keyReads(ids[0]);
+    step("st-closed", openBefore ? "bad" : "ok", openBefore ? "The key can read a file that was never shared (unexpected)" : "Before sharing, the key can't read a file in it (as it should be)");
+
+    // 3. One file opened by 37 Player itself.
+    step("st-one", "run", "Turning on \"Anyone with the link\" for one file");
+    t0 = performance.now();
+    let permId = "";
+    try{
+      permId = (await (await gFetch("permissions.create, one file", "POST", API + "/drive/v3/files/" + ids[0] + "/permissions?fields=id", {json: ANYONE})).json()).id;
+    }catch(err){
+      step("st-one", "bad", "37 Player's sign-in can NOT turn link sharing on for a file it made: " + err.message, ms(t0) + " ms");
+      throw new Error("sharing refused");
+    }
+    const made = ms(t0);
+    const seen = await untilKey(ids[0], true);
+    step("st-one", seen < 0 ? "bad" : "ok", "37 Player's sign-in can turn link sharing on for a file it made (the permission's ID is \"" + permId + "\")" + (seen < 0 ? ", but the key still couldn't read it 30 s later" : "; the key could read it " + (seen < 1500 ? "at once" : "after " + secs(seen))), made + " ms");
+    step("st-bytes", "run", "Reading that file's contents with the key only");
+    const got = await untilBytes(ids[0]);
+    step("st-bytes", got.ms >= 0 && got.right ? "ok" : "bad", got.ms < 0 ? "The key could NOT read that file's contents in 30 s: " + got.last + "; " + got.blind
+      : (got.right ? "The key reads that file's contents too" : "The key read that file, but not what was put in it") + (got.tries > 1 ? ", on try " + got.tries + " (after " + secs(got.ms) + ")" : ", at the first try"));
+    const besideOpen = await keyReads(ids[1]);
+    step("st-beside", besideOpen ? "bad" : "ok", besideOpen ? "Sharing one file opened the one beside it too (unexpected)" : "The file beside it stays closed: sharing is file by file");
+    try{
+      const pj = await apiJson("with the key only, the file's parent", "/drive/v3/files/" + ids[0], {fields: "id,parents"});
+      step("st-up", (pj.parents || []).length ? "" : "ok", (pj.parents || []).length ? "The key is told the shared file's parent ID (it can't read that folder, which isn't shared)" : "The key isn't told the shared file's parent");
+    }catch(err){ step("st-up", "", "Asking the key for the shared file's parent: " + err.message); }
+
+    // 4. The rest: half one call each (6 at a time), half in batches of 100.
+    const rest = ids.slice(1), half = Math.ceil(rest.length / 2);
+    // Batches turned out slow (19 Dec 2026: 1.2 s a file against 141 ms one call each, 6 at a time), so they're timed only when asked for.
+    const withBatches = $("batches").checked;
+    const single = withBatches ? rest.slice(0, half) : rest, batched = withBatches ? rest.slice(half) : [];
+    step("st-each", "run", "Sharing " + single.length + " files, one call each");
+    let before = slowDowns; t0 = performance.now();
+    r = await runMany(single.map(id=> ()=> gFetch("permissions.create", "POST", API + "/drive/v3/files/" + id + "/permissions?fields=id", {quiet: true, json: ANYONE})), 6);
+    step("st-each", r.failed ? "bad" : "ok", "Shared " + r.ok + " of " + single.length + " files, one call each, 6 at a time" + (r.failed ? ": " + r.errors : ""), secs(ms(t0)) + " · " + Math.round(ms(t0) / Math.max(1, single.length)) + " ms a file" + (slowDowns - before ? " · " + (slowDowns - before) + " slow-downs" : ""));
+    if(batched.length){
+      step("st-batch", "run", "Sharing " + batched.length + " files in batches of 100");
+      t0 = performance.now(); let okN = 0, bad = "";
+      try{
+        for(let i = 0; i < batched.length; i += 100){
+          const b = await batch("batch, permissions.create", batched.slice(i, i + 100).map(id=> ({method: "POST", path: "/drive/v3/files/" + id + "/permissions?fields=id", json: ANYONE})));
+          okN += b.ok; if(b.bad) bad = b.bad;
+        }
+        step("st-batch", okN === batched.length ? "ok" : "bad", "Shared " + okN + " of " + batched.length + " files in batches of 100" + (bad ? ": " + bad : ""), secs(ms(t0)) + " · " + Math.round(ms(t0) / batched.length) + " ms a file");
+      }catch(err){ step("st-batch", "bad", "Batches didn't work from a page: " + err.message, secs(ms(t0))); }
+    }
+    const probe = [ids[1], ids[Math.floor(N / 2)], ids[N - 1]];
+    let open = 0; for(const id of probe) if(await keyReads(id)) open++;
+    step("st-probe", open === probe.length ? "ok" : "", "With the key only: " + open + " of " + probe.length + " of those (the first, the middle, the last) readable straight after");
+
+    // 5. And off again: the same two ways. The permission for "anyone" has the fixed ID anyoneWithLink.
+    step("st-off", "run", "Turning sharing off again");
+    t0 = performance.now();
+    r = await runMany([ids[0]].concat(single).map(id=> ()=> gFetch("permissions.delete", "DELETE", API + "/drive/v3/files/" + id + "/permissions/" + encodeURIComponent(permId || "anyoneWithLink"), {quiet: true})), 6);
+    let offText = "Unshared " + r.ok + " of " + (single.length + 1) + " one call each (" + secs(ms(t0)) + ")" + (r.failed ? ": " + r.errors : "");
+    let offBad = r.failed > 0;
+    if(batched.length){
+      const t1 = performance.now(); let okN = 0, bad = "";
+      try{
+        for(let i = 0; i < batched.length; i += 100){
+          const b = await batch("batch, permissions.delete", batched.slice(i, i + 100).map(id=> ({method: "DELETE", path: "/drive/v3/files/" + id + "/permissions/" + encodeURIComponent(permId || "anyoneWithLink")})));
+          okN += b.ok; if(b.bad) bad = b.bad;
+        }
+        offText += "; " + okN + " of " + batched.length + " in batches (" + secs(ms(t1)) + ")" + (bad ? ": " + bad : "");
+        if(okN !== batched.length) offBad = true;
+      }catch(err){ offText += "; batches failed: " + err.message; offBad = true; }
+    }
+    const gone = await untilKey(ids[0], false);
+    step("st-off", offBad || gone < 0 ? "bad" : "ok", offText + ". " + (gone < 0 ? "The key could STILL read the first file 30 s after its sharing was turned off" : "The key lost the first file " + (gone < 1500 ? "at once" : "after " + secs(gone))), secs(ms(t0)));
+
+    // 6. The folder itself: what a whole library shared read-only would be.
+    step("st-folder", "run", "Turning link sharing on for the folder");
+    t0 = performance.now();
+    try{
+      await gFetch("permissions.create, the folder", "POST", API + "/drive/v3/files/" + folderId + "/permissions?fields=id", {json: ANYONE});
+      const made2 = ms(t0), seen2 = await untilKey(ids[N - 1], true);
+      let listed = -1; try{ listed = (await listChildren("with the key only, the folder's list", folderId)).files.length; }catch(err){}
+      t0 = performance.now();
+      await gFetch("permissions.delete, the folder", "DELETE", API + "/drive/v3/files/" + folderId + "/permissions/anyoneWithLink", {});
+      const gone2 = await untilKey(ids[N - 1], false);
+      step("st-folder", seen2 < 0 || gone2 < 0 ? "bad" : "ok", "One call opens the whole folder (" + made2 + " ms): a file in it readable by the key " + (seen2 < 0 ? "NOT within 30 s" : seen2 < 1500 ? "at once" : "after " + secs(seen2)) + ", " + (listed < 0 ? "the list not readable" : listed + " listed") + "; turned off, closed again " + (gone2 < 0 ? "NOT within 30 s" : gone2 < 1500 ? "at once" : "after " + secs(gone2)));
+    }catch(err){ step("st-folder", "bad", "The folder: " + err.message); }
+    step("st-slow", "", "Google said \"slow down\" " + slowDowns + " time" + (slowDowns === 1 ? "" : "s") + " in all (each was tried again)");
+  }catch(err){
+    step("st", "bad", "The sharing test stopped: " + err.message);
+  }finally{
+    // 7. Away with it: into Drive's trash (not deleted for good), whatever happened above.
+    if(folderId){
+      try{ await gFetch("files.update, to the trash", "PATCH", API + "/drive/v3/files/" + folderId + "?fields=id", {json: {trashed: true}}); step("st-trash", "ok", "The test folder is in Drive's trash (empty the trash, or leave it: Drive removes it after 30 days)"); }
+      catch(err){ step("st-trash", "bad", "Couldn't put the test folder in the trash: " + err.message + ". It's \"37 Player – sharing test (safe to delete)\" at the top of My Drive."); }
+    }
+    $("shareTest").disabled = false;
+  }
+}
+
+// ---- The line for an app's console (19 Dec 2026) ----
+// The apps' page is 37 Player's own file at another address, so this page
+// can't stand in for it. The line asks for the link's item with the key
+// and prints the address it ran from and what Google said. The link and
+// the key are put into the line here, so neither is in the repository.
+function consoleSnippet(){
+  const L = parseLink($("link").value), k = $("key").value.trim();
+  if(!L || !k){ step("snippet", "bad", "Give the key and a Drive link first (the link at the top)"); return; }
+  const url = API + "/drive/v3/files/" + L.id + "?fields=id,name&supportsAllDrives=true&key=" + encodeURIComponent(k);
+  const code = "(async()=>{const say=(m)=>{console.log(m);try{alert(m)}catch(e){}};try{const r=await fetch(" + JSON.stringify(url) + (L.rk ? ",{headers:{'X-Goog-Drive-Resource-Keys':" + JSON.stringify(L.id + "/" + L.rk) + "}}" : "") +
+    ");say('37 Player key test\\npage: '+location.origin+'\\nHTTP '+r.status+'\\n'+(await r.text()).slice(0,3000))}catch(e){say('37 Player key test\\npage: '+location.origin+'\\nfailed before any answer: '+e.message)}})()";
+  $("snippet").hidden = false; $("snippet").textContent = code;
+  navigator.clipboard.writeText(code).then(()=> log("(the console line is copied)"), ()=> log("(copy the console line by hand, from the box)"));
+}
+
 // ---- A link to this, for another device or another person ----
 function shareLink(){
   const L = parseLink($("link").value);
@@ -510,6 +844,10 @@ $("go").addEventListener("click", readIt);
 $("nokey").addEventListener("click", withoutKey);
 $("share").addEventListener("click", shareLink);
 $("copyLog").addEventListener("click", ()=> navigator.clipboard.writeText(logLines.join("\n")).then(()=> log("(report copied)")));
+$("signin").addEventListener("click", beginSignIn);
+$("shareTest").addEventListener("click", shareTest);
+$("copySnippet").addEventListener("click", consoleSnippet);
+takeSignIn();
 $("link").addEventListener("keydown", e=>{ if(e.key === "Enter") readIt(); });
 if(h.get("f") && $("key").value) readIt();
 })();
