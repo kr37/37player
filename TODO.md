@@ -29,12 +29,12 @@ when it finishes, and brings the rest up to date.
 - **On `dev`:** #14, 2.11.020–030, tried by kr37 (below). No pull
   request yet.
 - **In progress** on `dev` (kr37, 19 Dec): Edit Playlists' columns: a
-  playlist or album dragged into a playlist or onto an empty B, Select
-  all and filters, drag scrolling; a drag in fills a missing recording.
+  playlist or album dragged into a playlist or an empty B, Select all,
+  filters, drag scrolling; a drag in fills a missing recording.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
-  19 Dec. #75, 2.11.011–2.11.014 (the engine tests' four bugs), 19 Dec.
+  19 Dec. #75, 2.11.011–2.11.014, 19 Dec.
   #74, 2.9.078–2.11.010, 18 Dec.
   Earlier ones, and what each held: docs/history/.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
@@ -178,7 +178,7 @@ Agreed work. kr37 orders and numbers these.
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
-  (report 2026-12-20-064540-f1c667). For the desktop conversation.
+  (report 2026-12-20-064540-f1c667). For the desktop work.
 - **Redo loses a track it added** (found 19 Dec, 2.11.026's entry): add a
   track with its playlist entry (an import, a drag in), Undo, Redo: the
   entry is back, the track isn't (`undoPlan`, `step.full`).
