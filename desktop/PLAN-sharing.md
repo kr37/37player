@@ -210,14 +210,16 @@ purpose.
   have to say so), and not on copies between a person's own libraries,
   which kr62's case does often.
 
-- **Offerings come from a person's own storage, not from 37 Player's**
-  (kr37, 19 Dec: "I'm OK with individuals sharing, just not that it comes
-  from 37 Player specifically"). So offerings are for Drive libraries: the
-  recordings go from the giver's Drive to the taker's device, and
-  37player.com serves only the page. A library on the droplet makes no
-  offerings (it gives a .37p). Taken to follow from it, for kr37 to
-  confirm: a join code that reads but can't save, for a Center's own
-  devices, is no different from today's join codes and stays possible.
+- **Offerings from Drive libraries and from the droplet's.** Asked
+  whether his server should hand out recordings by a link (server
+  libraries were removed for hosting recordings publicly), kr37, 19 Dec:
+  "I'm OK with individuals sharing, just not that it comes from 37 Player
+  specifically", and then, to be clear: "allow offerings from the droplet
+  as well. It might only ever hold a few libraries from my friends." So
+  both, as 31 Oct planned: on Drive, files shared one by one and read with
+  the API key; on the droplet, sync.php serving an offering's files and
+  nothing else. What isn't wanted is 37 Player itself offering libraries.
+  A join code that reads but can't save stays possible too.
 - **A followed library updates like any other: when it's the active one**
   (kr37: "I'm OK with it being just like any other library - only if they
   switch into it. Maybe later we can work out a nice method for libraries
@@ -242,45 +244,247 @@ purpose.
   WhatsApp opens a browser tab, not where the library is). In a tab with
   no library it plays there, and offers the link to copy into 37 Player.
 
-## To settle before building (after #14)
+## The smaller decisions (kr37, 19 Dec, evening)
 
-Listed for kr37 on 19 Dec. The three he took first (the droplet, a
-followed library's updates, what a link is) are above, in "Decided on the
-way"; the rest are open.
+- **Words.** kr37: "I think mirror and follow both work. Mirror implies
+  identical; follow implies keeping with." Suggested, not confirmed: both
+  are kept, by who decides. A person *follows* what someone else offers
+  (they can't change it; the giver's rule); a device of one's own shared
+  library set to Receive updates only is a *mirror* (31 Oct's name; the
+  device's own choice, and it can be changed back).
+- **"Received", not "Borrowed"** (kr37: "What's the context for when we'd
+  say borrowed? Maybe 'received' is better?"). The context: where an
+  imported offering's playlists land in the taker's own library (31 Oct's
+  Borrowed folder). Suggested: a Received folder, each import in a folder
+  with the offering's name.
+- **What a followed library says.** kr37's wording: "This library is a
+  read-only offering from elsewhere." When it ends, the follower keeps
+  its files: "Access to this library has been terminated by the offerer.
+  No more updates will arrive." Suggested for the second: words that
+  don't say who ended it, since the device can't tell an offering turned
+  off from one that ran out or whose library is gone ("This offering has
+  ended. What's here stays; no more updates will come."). kr37 then
+  asked: "Can we distinguish between a network connectivity problem and
+  an offering being ended by the offerer?" Yes: no answer at all (or a
+  server's own failure, or Google's "slow down") is the network, and
+  says nothing and changes nothing; "ended" is only Google or the droplet
+  answering that the offering isn't there (404 for the offering's own
+  file). And the kinds of ending can be told apart if the giver's side
+  leaves word: an offering carries its expiry date, so one that ran out
+  is known without asking; Turn off can leave the offering's small file
+  in place saying it was ended and when, with its recordings closed, so
+  kr37's "ended by the offerer" would be true when shown; only a library
+  or an account that's gone answers with nothing to read.
+- **Expiry is the offerer's choice when making it,** a time or none
+  (kr37: "at creation time, the offerer can set an expiration or none").
+  Which is filled in to begin with isn't settled; suggested none, since a
+  follower would lose it.
+- **Editions.** kr37: "Publish a 4th edition"? So publishing again makes
+  the next edition, numbered: the number is what the peek compares, what
+  a follower's header can say ("edition 4 is ready"), and how an offered
+  folder says it has changed since its last edition. Suggested: "edition
+  4" in the app's words, since "4th" doesn't translate evenly.
+- **An offering kept as a full .37p or .zip on Drive: dropped.** kr37:
+  "not necessary, though it might be handy on certain dialogs to simply
+  mention it as a possibility, as people don't know all the capabilities
+  of 37 Player." So the offering dialog says a copy can be given as a
+  file with Export, and Export says a link can be offered.
+- **Offerings before the whole library read-only** (kr37).
+- **The note about buying the originals** shows "when importing an
+  offering, or following another library" (kr37). Its words are still to
+  write.
 
-For kr37 to decide:
+## Still to settle before building
 
-- **Words.** The giver offers; the taker imports or follows. Does a
-  device that only receives a whole library also "follow" it, in place of
-  31 Oct's "Mirror" for Receive updates only? Is the taker's folder still
-  "Borrowed"?
-- **A followed library:** it refuses edits plainly (Receive updates only
-  lets a change be made and puts it back); what it says when the offering
-  is turned off or runs out (it stays as it was, never removed here).
-- **Expiry.** 31 Oct: 30 days to begin with. A follower would lose the
-  offering after a month; none to begin with, for one that may be
-  followed?
-- **The giver's side:** the Offerings screen (Publish again, Copy link,
-  Turn off); how an offered folder shows that it has changed since it
-  was published; tracks still being sent can't be offered yet (31 Oct).
-- **Dropping from 31 Oct:** an offering stored as a full .37p or a .zip
-  on Drive. Give by file is plain Export, sent by any means.
-- **The whole library, read-only:** before or after offerings; 31 Oct's
-  joining fixes go with it.
-- **The note about buying the originals:** where, and its words.
+- **The taker's first moment** (agreed 20 Dec: kr37, of the page with
+  its three ways in, "Yes, that's great"). A link tapped in WhatsApp opens a browser tab, and the tab
+  can't know whether the person has 37 Player somewhere else. kr37: "I
+  assume we don't know the difference between 'No 37 player here at all'
+  and 'His library is somewhere else'. Furthermore, there's quite
+  possibly a startup library of one track there, even if he has
+  installed a .dmg/exe"; "we have to somehow get to his real instance of
+  37 Player", and Zoom gets people into its installed app or the browser
+  as they choose. Proposed, as Zoom does it: the page doesn't guess, it
+  offers. A card with the offering (name, from whom, playlists, tracks,
+  size, the note about buying the originals) and:
+  - **Open in the 37 Player app:** an address the app owns (a scheme of
+    its own on computers; on the iPhone, iPad and Android apps the link
+    itself can open the app, with a file on 37player.com saying so). A
+    page can't see whether the app is installed, so the button is always
+    there and the others stay beside it. It needs a shell build, the
+    same one that brings the apps' reading with the key.
+  - **Use it in this browser:** with what's in this browser said plainly
+    ("this browser's library: 'X', 1 track"), so a person can see whether
+    it's their real one. Imports and plays from there (tracks fetched as
+    they're pressed), not a second player that streams.
+  - **Copy the link,** with where to paste it in 37 Player elsewhere
+    (Import / Export → Open an offering): the only way into an iPhone's
+    Home Screen app, which no link can open.
+  Step 1 has the second and third; the first comes with the shell build.
+  With 37 Player already open in another tab of that browser, the link's
+  tab stands aside (#13.5) and must pass the offering on. **The link's
+  address is `37player.com/offering#…`** (kr37, 20 Dec: "Yes,
+  37player.com/offering#"): one rewrite line in Apache, which he adds
+  when step 1 is tried, and an address the phone apps can claim later.
+  After `#`, so no server sees which offering; a messenger's preview
+  then shows 37 Player's own title.
+- **The giver's side** (agreed, kr37, 20 Dec: "Yes"): an offering
+  is made from Export, a third choice beside Native and Portable ("A
+  link (an offering)") after its list of what to export; a line of
+  progress while the files are opened, then the link with Copy; before a
+  person's first offering, one sentence that anyone with the link can
+  copy these recordings. The list is Settings → Shared library →
+  Offerings, seen on every device of the library: name, what it covers,
+  edition and date, size, expiry; Copy link, Turn off (asks once), and
+  from step 2 Publish the next edition and the mark on a folder that has
+  changed. Tracks still being sent can't be offered yet (31 Oct).
+- **A followed library refuses edits plainly** (Receive updates only lets
+  a change be made and puts it back).
+- **The note about buying the originals, in kr37's words** (20 Dec),
+  shown when an offering is imported or followed: "Please buy your own
+  copy of any recording here that is for sale. Stealing creates the
+  karma for poverty." (He chose the first sentence from two drafts and
+  wrote the second.) It goes into the app's nine languages with care for
+  the second sentence.
+- Not yet confirmed: the giver's sentence before a first offering
+  (draft: "Anyone who has the link can copy these recordings. Offer only
+  what is yours to offer.").
 
-To try first (small):
+## To try first (three small things)
 
-- 37 Player setting and removing "Anyone with the link" on files and a
-  folder it made, on a real account; how long it takes for an offering of
-  some hundreds of files (batches of 100).
-- The API key from the desktop, iOS and Android apps (their pages aren't
-  at 37player.com): a second key, or the shell asking.
-- Whether the key is told a folder's parent.
+All three are in `drive-share-test.html` on the `driveshare` branch
+(88dc2a7, 19 Dec), for kr37 to put on test.37player.com and run; tried
+here only against a stand-in for Google. Results go in docs/history when
+they're in.
 
-For #14's build to leave room for: a library that isn't the active one
-may be replaced underneath (a followed offering brought up to date); a
-library that can't be edited even when it's the active one.
+1. **Is the key told a folder's parent?** "Read it" now asks, and says
+   whether a link to one library leads up to the folder holding the
+   others (with link sharing still on for that folder, as it was).
+2. **Can 37 Player turn "Anyone with the link" on and off for what it
+   made?** The page signs in through the site's token.php (the app's
+   sign-in, `drive.file`), makes a folder of empty files in that Drive,
+   shares and unshares them one call each and in batches of 100, then the
+   folder with one call, checking each time what the key alone can read
+   and how soon; counts Google's "slow down" answers; puts the folder in
+   Drive's trash. 100 files to begin with, then 300.
+3. **The key from the apps.** The page copies one line for the app's
+   console (right-click, Inspect Element: the builds have it; the iPad
+   app through Safari's Develop menu). A refusal names the referer Google
+   saw, which is what the key would need added in Google Cloud. Windows
+   and Android are `https://tauri.localhost`, an ordinary address to add;
+   the Mac, Linux and iPad are `tauri://localhost`, and whether Google
+   takes a pattern for that isn't known.
+
+**What the runs showed** (kr37, 19 Dec, his own Drive, Safari on the
+Mac, twice with 100 files; in full in docs/history/2.11.md, 19 Dec,
+"Sharing by link: three things tried on a real account"):
+
+- 37 Player's sign-in **can** turn "Anyone with the link" on and off for
+  a file it made, one call of about a second; the key then reads the
+  file's details and its contents at once. The file beside it stays
+  closed; the key isn't told its parent. Off again, closed at once.
+- **One call each, six at a time: about 140 ms a file**, so some hundreds
+  of tracks in under a minute, with no "slow down" from Google.
+  **Batches are no use** (1.2 s a file).
+- **A folder** opens with one call but takes 3–4 s to show, and up to 5 s
+  to close.
+- **The key from the Mac app's page** (`tauri://localhost`) is refused,
+  with nothing to add to the key for it: in the Mac, Linux and iPad apps
+  the shell makes these reads, or the apps get a key of their own.
+  Windows and Android (`https://tauri.localhost`) should only need their
+  address added; not tried.
+- **A link to one library doesn't lead up:** asked for the parent of a
+  library whose folder only inherits its sharing, the key is told none.
+
+For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
+"What sharing will ask of this".
+
+## The order of building (kr37, 20 Dec: "That order seems good.")
+
+Each step is used and tried before the next, and each is a release of its
+own. It begins when #14 is finished.
+
+1. **An offering made and imported, on Drive** (Give, by link). The giver
+   picks one playlist or folder (Export's list), 37 Player writes the
+   offering's file (edition 1), opens it and each file it lists (one call
+   each, six at a time), and gives the link; an Offerings screen lists
+   them with Copy link and Turn off; Free up space keeps what an offering
+   lists. The taker's link opens 37 Player's page, which says what it is,
+   shows the note about buying the originals, and imports it into
+   Received (tracks already here, by ID or the very same file, aren't
+   fetched). In a browser first. This alone replaces sending a .37p.
+2. **Editions and Follow.** Publish the next edition under the same link,
+   and an offered folder showing that it has changed; the taker's choice
+   of Import or Follow, a followed offering being a library of its own on
+   #14's rail that can't be edited, comes up to date when switched into,
+   and says when its offering has ended; expiry chosen when offering.
+3. **The peek:** `housekeeping` looks at each shared or followed library
+   that isn't active, and its header on Playing is marked.
+4. **Offerings from the droplet's libraries:** sync.php serving an
+   offering's files and nothing else (kr37 deploys it).
+5. **The share picker** (What's on this device's tree), for playlists in
+   different folders.
+6. **A whole library read-only,** with 31 Oct's joining fixes.
+
+**The apps** (the key is refused from `tauri://localhost`): making an
+offering works there from step 1, since that's the signed-in side.
+Taking one needs the key, and comes with a shell command and a key of
+the apps' own (decided 20 Dec, below). What was tried first, and isn't
+being built: a third way that would have needed no new build, a
+small page on 37player.com shown in a hidden frame inside the app's page,
+which does the reading (its requests come from 37player.com, so the key
+is accepted) and hands the bytes to the app's page. The recordings still
+go from the giver's Drive to the device; the site serves only that page.
+**It works** (kr37, 20 Dec, the Mac app, page 2.11.028): the test page
+put in a frame from the app's console read the library with the key and
+nobody signed in ("Read without signing in: folder …", 197 ms). The first
+try showed an empty frame, "Refused to display … in a frame because it
+set 'X-Frame-Options' to 'sameorigin'": the droplet sends that with every
+page (a protection worth keeping), so kr37 took it off that one test page
+in the site's Apache file (`<Files "drive-share-test.html">`, `Header
+always unset` and `Header unset X-Frame-Options`) for the test. So the
+apps can take an offering with no new build and no second key:
+
+- a small page of its own on 37player.com (no screen to it), served
+  without X-Frame-Options and with `Content-Security-Policy:
+  frame-ancestors` naming only the apps' addresses (`tauri://localhost`,
+  `https://tauri.localhost`), so nothing else can frame it;
+- it answers only messages from those addresses, asks only Google's
+  Drive, and hands back the bytes (`postMessage`, the buffer handed
+  over, not copied);
+- kr37 deploys it and the Apache lines; the page must cope when it can't
+  be reached, as with token.php.
+
+Not tried: the iPad and Windows apps (the same engine and the same idea),
+and handing a whole recording across.
+
+**Which is better, the frame or the shell?** kr37, 20 Dec: "Is this small
+hidden page a hokey workaround that's in some ways unreliable, and an app
+feature would be better? … I don't have any aversion to app builds."
+The answer given: the shell is the better home. **Decided** (kr37, 20
+Dec): "Yes, I agree to do this with the app, and not risk Apple's review
+and the other reasons." So the apps read with the key from the shell,
+with a key of their own; the framed page isn't built.
+
+- The frame is a known pattern and it worked, but in the apps it makes
+  taking or following an offering depend on 37player.com being up and on
+  one server header staying off one page (hand-kept Apache files; nothing
+  says so when it breaks); a hidden page from the web doing part of the
+  app's work is the kind of thing an App Store review may question; and a
+  whole recording passes through the page's memory.
+- The shell asks Google itself: no droplet in the way, a recording
+  written straight to the library's folder with its real size and range
+  headers (Safari hides `Content-Range` from a page), one Rust command
+  for the Mac, Windows, Linux, iPad and Android. It costs a build, a
+  second way of reading beside the browser's `fetch` (both tested), and
+  a key for the apps: Google's own advice is a key for each platform, so
+  a second key, limited to the Drive API, put into the builds from a
+  GitHub secret and not into the public page or repository.
+- Step 1 doesn't wait for either: it's built and tried in the browser,
+  and the apps' taking comes with the shell command.
+
+Before step 1, from "Still to settle": the taker's first moment and the
+link's address, the Offerings screen, the words of the note.
 
 ## Open, later
 
@@ -294,7 +498,3 @@ library that can't be edited even when it's the active one.
 - Expiry, and many takers at once (a retreat's set going to many Centers).
 - kr37's note for a first connection (14 Dec): buy copyrighted recordings
   yourself.
-- Whether the key is told a folder's parent (the test page could ask).
-- The order of building, against #14 and the 31 Oct order (the joining
-  fixes, Mirror, housekeeping's Drive tidy, sharing on Drive, then the
-  droplet).

@@ -23,7 +23,10 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=> window.__ah.pause()); await sleep(500);
   await p.evaluate(()=> window.__ah.pause()); await sleep(800);
   s = await p.evaluate(()=> window.__st());
-  ok(!s.paused, 'the pause button shown while held also resumes');
+  ok(s.paused && s.pauseHold, 'a pause while held is ignored (2.11.036: it resumed; the lock screen shows play now)');
+  await p.evaluate(()=> window.__ah.play()); await sleep(800);
+  s = await p.evaluate(()=> window.__st());
+  ok(!s.paused, 'and play resumes');
   await p.evaluate(()=>{ window.__dbg.getRoot().settings.stopLockScreen = false; }); await p.evaluate(()=> window.__ah.pause()); await sleep(800);
   s = await p.evaluate(()=> window.__st());
   ok(s.paused && !s.pauseHold && !s.ka, 'setting off: nothing kept running');

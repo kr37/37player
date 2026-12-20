@@ -17,7 +17,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=>{ console.log('PAGE ERROR:', e.message); fails++; });
-  await p.evaluateOnNewDocument(()=>{ window.__noAutoConverter = true; });
+  // The background scans would measure noloud's loudness their own way (not
+  // through the reading this test changes), between the two runs: held off.
+  await p.evaluateOnNewDocument(()=>{ window.__noAutoConverter = true; window.__noScans = true; });
   await p.goto('http://localhost:8861/37-player.html', {waitUntil: 'domcontentloaded'}); await sleep(1500);
   for(const x of ['^English$', '^Start a library on this device$', '^No, just start$', '^Skip for now$', '^Finish$']){ await clickText(p, '.modal button', x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());

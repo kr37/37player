@@ -35,7 +35,9 @@ A change here can reach these; read the other file's part first.
   file's properties (`driveHistoryProps`, 124 bytes a key and value), and
   Free up space (`driveTidyPlan`) decides how far back History reaches
   there.
-- **Libraries** (libraries.md): a removed track's recording, original and
+- **Libraries** (libraries.md): tracks dragged in from another library
+  go into `root` with their entries in one save, so one step
+  (`bringInRun`); a removed track's recording, original and
   artwork stay where they are for 36 hours with a mark (`undoTrashPut`), in
   a folder library too, where the purge hands them to the files store's
   waiting list (`delOld`); Undo of a rename moves the recording back to its

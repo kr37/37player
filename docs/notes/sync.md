@@ -21,8 +21,7 @@ A change here can reach these; read the other file's part first.
   plays, by the switch that also holds converting and waveforms
   (`standardizeOnlyWhenIdle`, `sharedTransferHold`,
   `sharedWaitWhilePlaying`): any player, a silence and the
-  2 s after (`playingLately`, 2.9.055; before, this window's Playing and
-  Library players only). What waits here waits on the notice board
+  2 s after (`playingLately`, 2.9.055). What waits here waits on the notice board
   (screens.md, "Redraws"). A track pressed while its recording is still
   in the shared library is fetched first, past every hold
   (`sharedEnsureAudioWithin`, `sharedFetchFile`'s now; ⏭ to one stops
@@ -43,15 +42,17 @@ A change here can reach these; read the other file's part first.
   lists again; two saves of one version; an empty list; Free up space) is
   there.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
-  keys of its own (`libScoped`); joining from a library that has tracks
-  offers a new library first; a folder library receives straight onto disk
+  keys of its own (`libScoped`); another library's track is not
+  fetched (libraries.md, "Playing's own library");
+  joining from a library that has tracks offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
   (`askSharedDeviceCopy`); a full device. Copy to another library can give
   a joined library recordings and artwork it's waiting for, and
   `applyIncomingCopies` takes them off `sharedPending` (2.9.001); it
   copies no track whose recording isn't here (`copyMissingHere`, 2.9.081),
-  which would arrive with this device named as its sender. A folder used
+  which would name this device its sender (nor a drag in,
+  `bringInRun`). A folder used
   in place that can't be reached has its tracks fetched from the shared
   library, once asked (`placeFetchFromShared`, 2.9.080).
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A
@@ -683,14 +684,14 @@ receive and nothing plays, the silent loop keeps the page awake, with the
 progress on the lock screen (`sharedAwakeCheck`). Playing comes first: it
 stops the loop, and syncing carries on the moment playing stops (0.3 s
 after, while the page is still awake). Whether the loop should start is
-asked where the answer can change, with no clock (2.9.055; every 5 s
-before): a round ending, sending or receiving starting, this window's
-playing stopping, the window hidden or shown, the setting. It isn't on
+asked where the answer can change, with no clock (2.9.055): a round
+ending, sending or receiving starting, playing stopping, the window
+hidden or shown, the setting. It isn't on
 the notice board: it never finishes waiting. The lock
-screen's pause holds it off until the app is next on screen or plays. A
-track paused part-way stays on the lock screen ("Paused · Receiving 2 of
-5"), shown paused (said again once the loop plays: WebKit, 2.11.013),
-and its play resumes the track.
+screen's pause holds it off until the app is next on screen or plays,
+as does the phone taking the sound (2.11.036). A track
+paused part-way stays on the lock screen ("Paused · Receiving 2 of 5"),
+shown paused (said again as the loop plays: 2.11.013); play resumes it.
 
 ### Messages and logs
 

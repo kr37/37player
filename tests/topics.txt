@@ -28,6 +28,7 @@ silclock        playback           quick
 stoplock        playback           quick
 ph              playback
 pausesync       playback
+phonetakes      playback
 noloop          playback
 awk2            playback
 pk2             sync
@@ -264,3 +265,12 @@ notes           testing            apart
 mp3gain         playback           apart
 opusgain        playback           apart
 convert-page    import-and-files   apart
+playlib         libraries          quick
+raillibs        screens            quick
+libpin          screens            quick
+edlibs          screens            quick
+edbring         screens            quick
+placelook       import-and-files
+eddrag          screens            quick
+dragscroll      screens
+edfilter        screens            quick

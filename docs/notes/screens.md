@@ -38,7 +38,9 @@ A change here can reach these; read the other file's part first.
   import now keeps at most 1000 px (`getArtworkThumbUrl`, `artworkToStore`).
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
-  (`PLACE_KEY`); Remove from list's wording. A second window of 37 Player stands
+  (`PLACE_KEY`; a library with a PIN opens on Playing); Remove from list's wording;
+  Edit Playlists' C and D can show another library's read-only copy, and
+  what's dragged from it is copied in (`bringInItems`; libraries.md). A second window of 37 Player stands
   aside on a page of its own (`oneWindowAsidePage`, 2.11.015: over
   everything, `#oneWindowPage`, the `.modal` look, the device's language
   and theme; the app's keys don't reach behind it, `oneWindowKeys`), not a
@@ -111,14 +113,24 @@ A change here can reach these; read the other file's part first.
   `applyAppMode` shows one screen and draws it; `editMode` is true on the
   two editing tabs. Leaving Playing ends the overlay; leaving Library stops
   its preview. Playing never lets anything be edited.
-- **The PIN** (Settings → PIN): Edit Playlists and Library ask for it
+- **The PIN** (Settings → Library since 2.11.022; it had a page of its
+  own): Edit Playlists and Library ask for it
   (`requestAppMode`), and so do actions on Playing that lead into settings
   (`withPin`: Playing's Playback button, Library cleanup links from
   dialogs, Replace file). Once given it holds for 21 minutes
   (`PIN_UNLOCK_MS`), in memory only. Both PIN dialogs are the same
   translated words (`enterPinTitle`, `pinProtectsBody`, `unlockBtn`). "please" always works
   (`PIN_BACKDOOR`). Settings opens only from the editing tabs, so About is
-  also in Help.
+  also in Help. **One PIN per library** (kr37, 19 Dec 2026): each
+  library's is its own on each device (`root.settings.pin`, never sent),
+  and whatever changes another library from the open one asks for that
+  library's (`askOtherLibraryPin`, `otherLibraryPin`: Rename, Delete… and
+  Remove from list… in All libraries, Copy to another library into it;
+  asked each time, "please" works). Switching into a locked library asks
+  nothing, nor does playing its playlists on Playing; reading isn't
+  guarded. A library whose storage isn't there to read has no PIN to ask
+  for (`libraryStorageThere`, which also keeps the look from making
+  storage). [2.11 · 2.11.022]
 - **The 10-minute revert:** Edit Playlists or Library untouched for 10
   minutes (`EDIT_INACTIVITY_TIMEOUT_MS`, `resetEditInactivityTimer`)
   closes any dialog and Help, locks the PIN again and goes back to
@@ -135,8 +147,13 @@ A change here can reach these; read the other file's part first.
   after `<body>` sets the theme from localStorage before the first paint;
   on `pagehide` the tab, the Settings section or the Help topic go into
   sessionStorage (`PLACE_KEY`) and come back through `requestAppMode`, so
-  the PIN is still asked. A session put back shows its own item's
-  playlist (`restoreSession`, 2.7.028).
+  the PIN is still asked after a refresh. A switch into a library that
+  has a PIN drops the place instead and opens on Playing with nothing
+  asked (`restorePlace`, `placeSwitching`; kr37, 19 Dec 2026: "rather
+  than prompting for a pin… forget about returning to the same spot, and
+  just go to Playing"); into one with no PIN the place comes back as
+  before. A session put back shows its own item's playlist
+  (`restoreSession`, 2.7.028). [2.11 · 2.11.025]
 
 ### The display menu (◐) and the device's settings
 
@@ -286,7 +303,37 @@ A change here can reach these; read the other file's part first.
   closes it (`setRailDrawerOpen`, `railDrawerFollow`; slides by a
   transform). The drawer is 78% of the real screen, at most 300 px before
   the display scale (`--ui-scale`; it had covered a scaled phone's whole
-  width). [2.9 · 2.9.059, 2.9.061, 2.9.062] **The player** (`renderPlayer`): the
+  width). [2.9 · 2.9.059, 2.9.061, 2.9.062]
+- **Several libraries on the rail** (2.11.021; kr37, 18–19 Dec 2026, TODO
+  #14; `renderRailLibraries`): with more than one library on the device,
+  a header bar for each (`.rail-lib-head`, a chevron and the name; the
+  active library on top, the others in the list's order, `railLibraries`),
+  one open at a time (`railOpenLib`, `railPressLibrary`): pressing a header
+  opens it and closes the other, and the open one stays open. The open
+  library's folders and playlists scroll between the headers
+  (`.rail-lib-body`); any of them plays, another library's from its
+  read-only copy (libraries.md, "Playing's own library"), with no Edit on
+  Playing and its tracks with no recording here marked "Not on this
+  device" (`markRowNotHere`, `otherTrackAway`). **With one library there
+  are no headers at all.** Nothing of a library is read until its header
+  is pressed; the press opens it at once with "Reading…". A closed header
+  whose library is queued or playing shows the playing bars. At a start
+  the open header is the library of what was put back, else the active
+  one (`restoreSession`). A library that can't be read keeps its header,
+  greyed, with a line saying why (`railUnreadable`, `railWhy`), and a
+  press tries again; for a folder library in a browser tab that needs its
+  permission again, the browser asks inside that press. The headers stay
+  put while they take no more than half the rail's height; past that the
+  whole rail scrolls as one list (`.flow`, `railFitHeads`: after a
+  drawing, when the drawer opens, at a resize), on a phone's drawer too
+  (kr37: "maybe we have to let the headers flow down off the screen").
+  Another library's playlist chosen while something plays opens in the
+  overlay, as any other. Playing's toolbar stays the window's. A header's
+  row has room at its right for one quiet mark (sharing's "a newer
+  version waits"). To watch (kr37): someone going to Edit Playlists
+  while another library plays and not finding that playlist there.
+  [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
+- **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
   Playlists”." (`noPlaylistsYetToBegin`). [2.5 · 2.5.032]
@@ -317,7 +364,77 @@ A change here can reach these; read the other file's part first.
 - **Albums** in C are name and artist (`getAlbumGroups`): a name used by
   two artists is listed once for each, the artist small under it. An
   album dragged into B goes in whole, in D's order (`albumTracksInOrder`),
-  always a copy; mouse only. [1.x · 1.4.130]
+  always a copy. [1.x · 1.4.130]
+- **A playlist's row in C is dragged the same way** (2.11.032; kr37, 19
+  Dec 2026: "drag either a playlist or an album into any location in a
+  playlist"): it carries its entries in order, silences and stops too
+  (`wireBringDrag`; never a move within the tree, C only lends), and goes
+  in before the row it's dropped on, or at the end below the rows
+  (`performDrop`). On a touch screen a long press on a playlist's or
+  album's row picks its entries up (`setupTouchEditing` reads the row's
+  `p37drag`; no selecting in C). **Dropped on B with no playlist being
+  edited** (tracks from D too), a dialog asks the new playlist's name,
+  the dragged one's to begin with; it's made at the end of column A and
+  opened in B (`newPlaylistFromDrag`; B's empty text says so). Another
+  library's playlist row carries both: its entries for a playlist, the
+  whole of it for column A (`bringDrag`). [2.11 · 2.11.032]
+- **Another library in C and D** (2.11.026; TODO #14 step 2): with more
+  than one library, a choice at C's top ("From:", `renderEdLibPick`,
+  `edPickLibrary`; the active library first; drawn again only when what
+  it says changes, so a redraw doesn't close it). Chosen, C shows that
+  library's playlists and albums and D their tracks, from its read-only
+  copy (`editorLibC`, `edLibOther`, `edAlbumGroups`; libraries.md,
+  "Playing's own library"), "Reading…" until it's here and why when it
+  can't be read (`renderEdLibWaiting`, pressed to try again). Nothing of
+  it changes from here: its rows take no drop and their ⋯ menu has only
+  "Copy into this library" (`edOtherNodeMenu`; the playlist D shows has
+  it as a button, `#edBringPlaylist`), D takes no drop, Edit, Split and
+  L don't answer for its tracks (`getSingleSelectedForEdit`; the preview
+  does, `getSingleSelected`), and Export and Copy to another library
+  aren't offered them. What is dragged, double-clicked, pasted or added
+  from D into a playlist is copied in, and so is a row of C dragged into
+  column A (`wireBringDrag`; column A's rows and the bar under them take
+  it, `addDrag`, `addRootEndDropZone`): libraries.md, "Copying in from
+  another library". What C had chosen in each library is kept for the
+  visit (`edLibSpots`). [2.11 · 2.11.026, 2.11.027]
+- **Columns A and B scroll while a mouse drags near their edges**
+  (2.11.033; kr37, 19 Dec 2026, the Mac app, whose WebKit scrolls
+  nothing for a drag): while one of 37 Player's own drags is under way,
+  a pointer within `DRAG_SCROLL_EDGE` (40px) of a column's top or
+  bottom, or up to 70px past it (over its heading or the bar above),
+  scrolls it, faster the further in (`dragScrollStep`, from the
+  document's `dragover`; frames only while it's in such a place; it stops
+  at the drop, at the drag's end, and when the pointer isn't heard for
+  0.4 s). The drag's end also clears `dragCtx`, which a tree row dragged
+  and let go nowhere used to leave set. Touch drags scroll by their own
+  code. [2.11 · 2.11.033]
+- **A filter in the heads of columns A, C and D, and Select all in D**
+  (2.11.034; kr37, 19 Dec 2026). Each head ends in a magnifier
+  (`edHeadFor`); pressed, the head's words give way to a box and the
+  column shows what matches as it's typed (`edFilterQ`; any case,
+  anywhere in the name): in A and C a playlist or folder by its name; a
+  folder for what's inside it is open with only that, and one whose own
+  name matches is open with all beneath it (`edNodeMatches`,
+  `renderEditorFolderNode`; no Add rows while filtered); C's albums by
+  name or artist; D's entries by track name, artist or album
+  (`edItemMatches`), silences and stops by name, under their own
+  numbers. ✕ or Escape empties and closes it, the tree as it was.
+  Filtering changes nothing and isn't kept. **Column A's filter ends at
+  the first click or tap on one of its rows** (2.11.035; kr37, 20 Dec:
+  "a graceful exit"): the playlist opens in B, or the folder opens; the
+  folders above it are opened, and A is scrolled so the row stays where
+  it was pressed, as far as the list allows (`edFilterLeave`; the
+  screen's distance divided by `currentZoom`, since Size is a
+  transform). A row's ⋯ menu and a drag don't end it; New folder and
+  New playlist under the tree do, and so does a playlist made by a drag,
+  which also scrolls A to its end to show it. C's filter stays until
+  closed. **Select all** starts D's bar when D shows more than one row
+  (`edSelectAll`, Ctrl+A too): it takes what D's filter shows
+  (`paneOrderedIds`), as Shift does; on a touch screen it turns on D's
+  tap-to-select. B has no filter. **The heads stay in the page between
+  drawings** (`edClearCol` empties a column around its head), so the box
+  keeps its focus and a half-typed character; empty these columns with
+  `edClearCol`, never `innerHTML`. [2.11 · 2.11.034, 2.11.035]
 - Where one track is needed and several are selected, Edit, the preview
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
@@ -411,8 +528,12 @@ A change here can reach these; read the other file's part first.
   top, `libsMoreOpen`, then this library and Where this library lives),
   **Shared library** (the less used switches under a closed **More**,
   `sharedMoreOpen`), **Playback**, **Library cleanup**,
-  **File conversion** (id `standardization`), **Backups**, **PIN**, **All
-  settings**, **About**. Drawn by `renderSettingsSection`.
+  **File conversion** (id `standardization`), **Backups**, **All
+  settings**, **About**. Drawn by `renderSettingsSection`. The PIN is in
+  Library, after this library's counts (`#pinBox`; what's typed there is
+  kept across a redraw, `pinDraft`), with a note that it's this
+  library's on this device; All settings' PIN row links there, and a
+  place kept as "pin" opens Library (2.11.022).
   [1.x · 1.4.132; 2.5 · 2.5.013]
 - **A page's layout** (kr37, 16 Dec 2026, TODO Next #4a): an explanation
   goes in a soft box with an info icon (`.settings-info`); a setting of its
@@ -803,12 +924,6 @@ A change here can reach these; read the other file's part first.
   dozen repeating timers wake the page a few times a second; an
   inventory, then keep, slow or wake on an event (TODO.md, "Next").
   [2.6-2.7 · 26 Nov]
-- **Several libraries on Playing** (agreed, kr37, 14 and 19 Dec 2026;
-  TODO.md #14): every library's playlists on the rail under fixed headers,
-  one open at a time, playable; only the active one edits; with one
-  library, no headers. Then copying by dragging from another library in
-  Edit Playlists' columns C and D. desktop/PLAN-playing-libraries.md.
-  [1.x · 5 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
 
@@ -820,7 +935,13 @@ Run the ones for what you changed (tests/README.md).
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying, printopts and printapp (Print), railhide
-  (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
+  (Playing's column tab and Auto-hide), raillibs (the rail's library
+  headers), libpin (one PIN per library), edlibs and edbring (another
+  library in Edit Playlists' C and D; tracks, playlists and folders
+  copied in), eddrag (a playlist or album dragged into a playlist or
+  onto an empty B, mouse and touch), dragscroll (columns A and B
+  scrolling under a mouse's drag), edfilter (the columns' filters and
+  D's Select all), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog

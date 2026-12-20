@@ -81,12 +81,15 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
     const refs = await D.libStore().placeRefs(); out.refs = refs.size;
     const rec = await D.idbGet('audio', lib.find(t=> /Starter/.test(t.filename)).id);
     out.inPlace = !!(rec && rec.blob && rec.blob.inPlace); out.size = rec && rec.blob.size;
+    // (copied into another library by dragging, 2.11.026: the copy is that library's own, the original still in place)
+    const own = window.__edLib.ownBlob(rec.blob); out.own = !own.inPlace && own.whole && own.size === rec.blob.size && own.name === rec.blob.name && rec.blob.inPlace === true;
     const url = await D.audioObjectUrl(rec.blob); out.played = (await (await fetch(url)).blob()).size;
     return out;
   });
   ok(st1.n === 2 && rid && r1[rid] === T && JSON.stringify(st1.places) === JSON.stringify([T]), 'both recordings are in the library, the folder on the list (' + JSON.stringify([st1.n, rid, st1.places]) + ')');
   ok(st1.refs === 2 && st1.inPlace && !files1.some(f=> /^Music\/37 Player Libraries\/.*\.mp3$/.test(f)), 'the library points at them: no copy in its folder (' + st1.refs + ' references)');
   ok(st1.size === startSize && st1.played === startSize, 'a recording used in place plays from where it is (' + st1.played + ' bytes)');
+  ok(st1.own, 'copied into another library, it would be written there as a file of that library\'s own, not pointed at');
 
   // An edit stays in the library; the file stays as it was.
   const edit = await p.evaluate(async()=>{

@@ -15,6 +15,10 @@ window.__dbg4 = {settings: openSettingsPage, help: openHelpPage, section: goToSe
 window.__rv = {rows: syncReviewRows, classify: (r,m)=>syncClassifyPartial(r,m,new Set()), def: syncDefaultChoice, set: (st)=>{ const page=document.createElement("div"); page.id="reviewPage"; page.className="settings-page rv-page"; placeOverlayPage(page, closeSharedReview); page.innerHTML='<div class="rv-scroll" id="rvScroll"></div><div class="rv-foot" id="rvFoot"></div>'; document.body.appendChild(page); sharedReviewState=st; renderSharedReview(); }};
 window.__aa = {analyze: analyzeAudio};
 // every waveform and loudness made, counted (samename.js: none while a folder is looked through)
+// window.__noScans, when set, keeps the background scans (measureMissingLoudness)
+// from measuring anything (chkincomplete.js: they measured its "no loudness"
+// track through their own decoding, between its two runs of Check library).
+{ const _mml = measureMissingLoudness; measureMissingLoudness = function(){ return window.__noScans ? Promise.resolve(false) : _mml.apply(this, arguments); }; }
 // window.__aaAfter, when set, may change what a reading found (chkincomplete.js: a file whose header gives no rate)
 { const _aa = analyzeAudio; analyzeAudio = function(){ window.__aaCalls = (window.__aaCalls || 0) + 1; const r = _aa.apply(this, arguments); return window.__aaAfter ? Promise.resolve(r).then(a=> window.__aaAfter(a, arguments[0])) : r; }; }
 // album loudness (playloud.js, 2.9.011)
@@ -66,6 +70,11 @@ window.__dbgIpcAskSoon = ()=> desktopIpcOfferSoon(); // slowroute.js: the 10 min
 window.__editStop = (it)=> openEditStopItem(it);
 // screen-off syncing
 window.__aw = ()=> !!sharedAwake;
+// The phone taking the sound (2.11.036): its own pause of a player, not one
+// 37 Player made (through the prototype, past the page's wrapper).
+window.__phoneTakes = (which)=>{ const el = which === 'loop' ? silentKeepAliveEl : which === 'awake' ? (sharedAwake && sharedAwake.el) : audioEl; if(el) HTMLMediaElement.prototype.pause.call(el); return !!el; };
+// WebKit setting its media session "playing" as the silent loop really starts (2.11.013).
+window.__loopReallyStarts = ()=>{ navigator.mediaSession.playbackState = 'playing'; silentKeepAliveEl.dispatchEvent(new Event('playing')); return navigator.mediaSession.playbackState; };
 window.__awk = ()=>{ sharedAwakeStart(); renderSharedAwakeRow(); };
 window.__awkState = ()=> !!sharedAwake;
 window.__srv = ()=> sharedServerVersion;
@@ -216,7 +225,7 @@ window.__updates = {check: ()=> checkForUpdatesNow()};
 // A dialog closes first, then does its work (2.5.031; dlgfast.js). slowSaves
 // holds the save queue back for a while, as sync or another save would.
 window.__ad = {pending: ()=> afterDialogPending, idle: ()=> afterDialogIdle(), bar: ()=> [...activeOps.values()].map(o=> o.text).join(' | '),
-  closing: ()=> closingWouldStop(), slowSaves: (ms)=>{ const hold = new Promise(r=> setTimeout(r, ms)); saveChain = saveChain.then(()=> hold); },
+  closing: ()=> closingWouldStop(), ownBlob: bringInBlob, settled: ()=> bringInChain.then(()=> true), otherTrack: (q)=>{ const t = findLibraryTrack(q); return t ? {artRev: t.artRev || null, audioRev: t.audioRev || null, fileSize: t.fileSize || 0} : null; }, slowSaves: (ms)=>{ const hold = new Promise(r=> setTimeout(r, ms)); saveChain = saveChain.then(()=> hold); },
   edit: (id)=> openEditLibraryTrack(findLibraryTrack(id)), bulk: (ids)=> openBulkEditLibraryTracks(ids), run: (k, f, fn)=> afterDialog(k, f, fn), undo: ()=> doUndo(),
   art: (id)=> artworkUrlCache[id], copyPic: (blob)=>{ copiedArtworkBlob = blob; }};
 // Removing a library can move its folder to the Trash (2.5.032; libtrash.js).
@@ -374,3 +383,35 @@ window.__dbgLeave = {waiting: ()=> sharedChangeWaiting};
 window.__ow = {role: ()=> oneWindowRole, read: ()=> libraryWasRead, locks: ()=> oneWindowLocks(),
   copying: (on)=>{ copyRunning = on ? {name: "Other", stop(){}, done: Promise.resolve()} : null; },
   ask: (ms)=> oneWindowAsk(ms || 1000).then(m=> m && m.kind)}; // "who has it?": "here", or null with no answer
+// Playing's own library (playlib.js, 2.11.020): another library's copy, its IDs, what's queued and what the log's lines carry
+window.__playLib = {load: otherLibLoad, id: otherId, parts: otherIdParts, loaded: ()=> [...otherLibs.keys()], loading: ()=> otherLibsLoading.size, tidy: otherLibsTidy,
+  play: (id, opts)=> playItem(id, opts), queue: (id)=> queueItem(id), skip: (d)=> skip(d), userSkip: (d)=> userSkip(d), cur: ()=> currentItemId, viewed: ()=> viewedPlaylistId,
+  view: (plId)=>{ viewedPlaylistId = plId; root.session = root.session || {}; root.session.viewedPlaylistId = plId; renderRail(); renderPlayer(); },
+  track: (id)=>{ const tr = findLibraryTrack(id); return tr ? {id: tr.id, name: tr.name} : null; },
+  ctx: (id)=>{ const c = findItemContext(id); return c ? {pl: c.playlist.id, plName: c.playlist.name, item: c.item.id, ref: c.item.refId || null} : null; },
+  node: (id)=>{ const f = findNode(id); return f ? f.node.name : null; }, urls: ()=> Object.keys(objectUrlCache), level: (id)=> trackLevel(findLibraryTrack(id)).db,
+  cantPlay: (id)=> trackCantPlay(id), missing: (id)=> showAudioMissing(id), here: (lib)=>{ const o = otherLibs.get(lib); return o && o.here ? [...o.here].sort() : null; },
+  entries: ()=> PLAY_LOG.entries.map(e=> ({l: e.l, b: e.b || null})), canEdit: libraryCanBeEdited, session: ()=> Object.assign({}, root.session)};
+// the rail's library headers (raillibs.js, 2.11.021)
+Object.assign(window.__playLib, {railOpen: ()=> railOpenLib, unreadable: ()=> [...railUnreadable.keys()], press: railPressLibrary, fit: railFitHeads});
+// one PIN per library (libpin.js, 2.11.022)
+window.__libPin = {of: otherLibraryPin, ask: (id)=> askOtherLibraryPin(libraryEntry(id)), there: libraryStorageThere};
+window.__playLib.bgEntries = ()=> BG_LOG.entries.map(e=> ({l: e.l, b: e.b || null}));
+// another library in Edit Playlists' columns C and D, and copying in from it (edlibs.js, 2.11.026)
+window.__edLib = {pick: edPickLibrary, cur: ()=> editorLibC, bad: ()=> (edLibBad && edLibBad.why) || null,
+  jobs: ()=> bringIns.map(j=> ({n: j.n, pl: j.playlistId, before: j.beforeId, stopped: j.stopped})), stop: ()=> bringIns.forEach(j=> j.stop()),
+  browsing: ()=> browsingPlaylistId, editing: ()=> editingPlaylistId, tab: (x)=>{ editorTab = x; selectedD.clear(); renderEditorScreen(); },
+  // a drop as a drag ends it: what the row's own dragstart put in crossDragItems (or these templates), into a playlist of the open library
+  drop: (plId, idx, templates)=>{ if(templates){ crossDragItems = templates; dragSource = {pane: "D", sourceArray: null, ids: []}; } const pl = findNode(plId).node; performDrop(pl.items, idx == null ? pl.items.length : idx); },
+  dragging: ()=> crossDragItems ? crossDragItems.map(x=> x.refId || x.kind) : null,
+  copy: edCopy, paste: pasteIntoEditingPlaylist, clipboard: ()=> editorClipboard.map(x=> x.refId || x.kind),
+  forEdit: (pane)=> !!getSingleSelectedForEdit(pane), preview: ()=> edPreviewTrackId, release: otherLibRelease,
+  scopes: ()=> exportChoices().choices.map(c=> JSON.stringify(c.scope)),
+  closing: ()=> closingWouldStop(), ownBlob: bringInBlob, settled: ()=> bringInChain.then(()=> true), otherTrack: (q)=>{ const t = findLibraryTrack(q); return t ? {artRev: t.artRev || null, audioRev: t.audioRev || null, fileSize: t.fileSize || 0} : null; },
+  // the open library's storage made slow, or failing, for recordings (put back by the function returned to fast())
+  slow: (ms, fail)=>{ const orig = libStore.put.bind(libStore); window.__edLib.fast = ()=>{ libStore.put = orig; };
+    libStore.put = (store, rec)=> store !== "audio" ? orig(store, rec) : new Promise((res, rej)=> setTimeout(()=>{ if(fail) rej(new Error(fail)); else orig(store, rec).then(res, rej); }, ms)); }};
+// looking through a folder (placelook.js, 2.11.029): another dialog opened meanwhile
+window.__placeLook = {other: ()=>{ askChoice("Another dialog", "<p>Opened while a folder is looked through.</p>", [{label: "OK", value: "ok", kind: "primary"}]); }};
+// a playlist or album dragged into a playlist, or onto an empty column B (eddrag.js, 2.11.032)
+Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selectedB.clear(); renderEditorScreen(); }, unlocked: ()=> unlockedDrag});

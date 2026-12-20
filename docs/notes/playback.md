@@ -49,7 +49,10 @@ A change here can reach these; read the other file's part first.
   overlay for another playlist, All settings; a redraw must never lose a
   press on Play (desktop/PLAN-redraws.md).
 - **Libraries** (libraries.md): a track used in place whose drive is gone
-  (`placeAwarePlay`); deleting a track that's playing. One window at a
+  (`placeAwarePlay`); deleting a track that's playing. Playing can play
+  from a library that isn't the active one (libraries.md, "Playing's own
+  library"): every lookup here may be given an ID that carries another
+  library. One window at a
   time (2.11.015): a window asked to let go of 37 Player for another stays
   while anything plays in it (`oneWindowPlayingHere`: any player, a
   silence, the wait between two items), so "Use it here instead" never
@@ -64,6 +67,15 @@ A change here can reach these; read the other file's part first.
   screen only. "Queued or playing" (`currentItemId`) changes only through
   `activateItem()`. A click highlights; a double-click or Enter plays from
   the start.
+- **A library and an item** (2.11.020): what's queued or playing may be
+  another library's, its ID carrying the library (`~<library>~<id>`,
+  `isOtherId`), found in that library's read-only copy by the same
+  lookups (`findItemContext`, `findLibraryTrack`); nothing else here
+  changes for it. Its track with no recording on this device is never
+  fetched: come to by a track's end, Next or Previous it's passed by
+  (`passByNotHere`, `activateItem`'s `opts.passBy`); pressed itself, a
+  dialog says where it is. Reached from the rail's library headers
+  (2.11.021; screens.md). [2.11 · 2.11.020; libraries.md]
 - **Each step is looked up fresh.** When an item ends (`audioEl` "ended" →
   `skip(1)` → `activateItem`), the next is found then, so edits made
   mid-session take effect.
@@ -266,11 +278,24 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
     moment:** a `play()` right after a `pause()` doesn't happen there.
     [2.6-2.7 · 2.7.032]
 - **The lock screen's buttons:** "play" only plays and "pause" only
-  pauses (they never toggle). Back and forward 10 s move the track by the
+  pauses (they never toggle); a pause while paused is ignored, under the
+  pause hold and while syncing goes on too (it resumed until 2.11.036:
+  an iPhone sends one as another app takes the sound). Under the pause
+  hold the lock screen is told "paused" again as the loop really starts
+  (WebKit sets "playing" then), so it shows play. Back and forward 10 s move the track by the
   lock screen's `seekOffset`, or in a silence the silence's own time;
   forward past a silence's end ends it at once. A silence paused part-way
   off screen sets the pause hold (`pausedPartway()`).
   [2.6-2.7 · 2.7.030, 2.7.031, 2.7.032]
+- **The phone taking the sound lets 37 Player go** (2.11.036; report
+  2026-12-20-053053-6f1bb1, an iPhone recording a WhatsApp voice
+  message): a pause of the loop 37 Player didn't make ends the pause
+  hold, and a pause of a playing track it didn't make
+  (`mainPauseIntendedAt` older than the last `playing`) sets none, so
+  the loop isn't started into the other app; screen-off syncing is held
+  the same way. Then the lock screen may let 37 Player go, and play
+  needs the app opened. Temple first is untouched: a dedicated iPad
+  isn't recording.
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
   event the page didn't ask for, after a pause it did ask for, is paused
@@ -336,8 +361,9 @@ page's own script errors. Keep it. Ask for it first whenever playback
 misbehaves on a device. Since 2.9.052 (kr37, 11 Dec 2026) it holds only
 that: what goes on behind playing (sync, imports, conversions, backups,
 the start's jobs) is in the device's background log (testing.md, "The
-logs"). A line that names a track carries the library
-(`playLog(msg, LIBRARY_ID)`), so a shared library is sent only its own.
+logs"). A line that names a track carries the track's library
+(`playLog(msg, libOfId(id))`: on Playing it may be another than the open
+one), so a shared library is sent only its own.
 
 ## Decisions, and why
 
@@ -442,12 +468,13 @@ logs"). A line that names a track carries the library
 Run the ones for what you changed (tests/README.md).
 
 - The queue and steps: play, stop, nextready, restoreview, firstplay,
-  stuckpause, delplaying, deltidy, readagain, presscoming, playread.
+  stuckpause, delplaying, deltidy, readagain, presscoming, playread;
+  another library's playlist: playlib.
 - Silences: silclock (no animation frames or timeupdates from page load),
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,
   bridge3, lockguard (the guard, the tap, ±10 s, a silence paused off
-  screen), awk2, pausesync. Computers: noloop, wakeplay.
+  screen), awk2, pausesync, phonetakes (the phone taking the sound). Computers: noloop, wakeplay.
 - Loudness: playloud, hookin (the hold, hooking in, the engine at start),
   levelwatch, soundinterrupt, mp3turnup, mp3turnshell, mp3gain and
   opusgain (the test page, against ffmpeg), clocklead.

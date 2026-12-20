@@ -2,11 +2,15 @@
 
 Talked through with kr37, 18–19 Dec 2026; his first note is #14 in
 desktop/TODO-2026-12-14.md, his idea of 5 Nov in docs/history/1.x.md
-("other libraries on Playing, read-only"). Not built.
-
-**Waits for:** the engine-test bugs conversation to finish (it works in the
-same playback functions: `playItem`, the lock screen), and the one-window
-guard (#13.5, desktop/PLAN-one-window.md), which makes this simpler.
+("other libraries on Playing, read-only"). **Step 1 is built**
+(2.11.020–2.11.022, 19 Dec 2026: docs/history/2.11.md; how it works now is
+in docs/notes/libraries.md, "Playing's own library", and screens.md,
+"Several libraries on the rail" and the PIN). **Step 2 is built too**
+(2.11.026–2.11.027, 19 Dec, when kr37 said "proceed with the next
+part"): another library in Edit Playlists' columns C and D, tracks copied
+in by dragging, whole playlists and folders by dragging and by a button
+(libraries.md, "Copying in from another library"; screens.md, "Edit
+Playlists"). Copy to another library stays (kr37, 19 Dec, below).
 
 ## What it is (kr37)
 
@@ -89,6 +93,12 @@ same shared library."
 
 ## How (as far as seen, 19 Dec)
 
+As built (2.11.020), "a library and an item" is one ID: an ID from another
+library carries its library, `~<library>~<id>`, so `currentItemId`, the
+session and the address cache needed no second variable, and the playing
+code is unchanged under new lookups. Rename in All libraries asks for the
+other library's PIN too (2.11.022). The rest is as written here.
+
 - **Storage is ready.** `storageOpen(id)` opens another library's store
   (Copy to another library uses it). In the desktop, iPad and Android apps
   the shell serves a recording from any library's folder (a `DiskBlob`
@@ -166,3 +176,46 @@ to a more natural version of copy to another library."
 - With #15: a share opened as a library, browsed in C and dragged from, is
   Borrow without a screen of its own.
 - After step 1, which writes nothing to any library but the active one.
+
+As built (2.11.026–027): step 2 writes only the active library too. The
+recording is copied first and the track and entry follow in one save, so
+"the entry appears at once" is a row marked "Copying…" at its place, not
+an entry in the library. A whole playlist or folder dragged into column A
+lands where it's dropped; by its "Copy into this library" it goes into
+folders of the same names. A track already in the active library with no
+recording there is given the other library's when it's the same file
+(2.11.031, as Copy to another library does). Copy to another library is unchanged, and stays (kr37, 19
+Dec 2026, after trying step 2: "I'm hesitant to remove Copy to another
+library, as we don't have complete replication of its abilities. What's
+missing is being able to copy raw tracks without creating playlists."):
+a drag copies a track only into a playlist.
+
+## What sharing will ask of this (#15, 19 Dec)
+
+From "Library Sharing 1", the same day; the whole of it is
+desktop/PLAN-sharing.md. Nothing here is built with #14. It's what #14's
+build should leave room for, so the sharing work that follows doesn't
+have to undo any of it.
+
+- **What a person follows is a library of its own on this rail.** An
+  offering (part of someone's library, published under a link) or a whole
+  library joined to read only sits beside the person's own libraries, is
+  played from like any other, and is copied from by step 2. That's why
+  sharing needs no screen of its own, and why it's built after this.
+- **A library that can't be edited even when it's the active one.** A
+  followed library has no Edit link and takes no changes, whichever
+  library is active. So "may this library be edited?" is asked of the
+  library, not worked out from "is it the active one?".
+- **A library that isn't the active one may have a newer version
+  waiting.** kr37: a followed library updates "just like any other
+  library - only if they switch into it", and `housekeeping` would now
+  and then peek at each shared library that isn't active and mark its
+  header ("putting an asterisk [on] their header bar on the Playing rail?
+  Then they know there's an update, but still need to switch into the
+  library"). So a header has room for one quiet mark, in the look the top
+  bar's "new in the shared library" has; the peek itself comes with
+  sharing. Switching into a library is then what brings it up to date,
+  so what Playing holds of that library (its read-only copy) is read
+  again after the switch.
+- **Whole playlists and folders, by a button** (step 2, above): kr62's
+  small library for sharing is filled this way from her main one.

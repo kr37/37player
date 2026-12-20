@@ -23,7 +23,9 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   await p.evaluate(()=> window.__pause()); await sleep(1200);
   ok(await p.evaluate(()=> window.__aw()), 'paused: syncing carries on by itself');
   await p.evaluate(()=> window.__ah.pause()); await sleep(1200);
-  ok(!(await p.evaluate(()=> window.__aw())) && !(await p.evaluate(()=> window.__st().paused)), 'with a track paused part-way, the lock-screen button resumes it');
+  ok(!(await p.evaluate(()=> window.__aw())) && (await p.evaluate(()=> window.__st().paused)), 'with a track paused part-way, the lock screen\'s pause holds syncing off and leaves the track paused (2.11.036: it resumed it)');
+  await p.evaluate(()=> window.__ah.play()); await sleep(1200);
+  ok(!(await p.evaluate(()=> window.__aw())) && !(await p.evaluate(()=> window.__st().paused)), 'and its play resumes the track');
   await p.evaluate(()=>{ const a=document.getElementById('audioEl'); a.currentTime = a.duration - 0.3; }); await sleep(2500);
   ok(await p.evaluate(()=> window.__aw()), 'end of the playlist: syncing carries on');
   await p.evaluate(()=> window.__ah.pause()); await sleep(600);

@@ -1,6 +1,6 @@
 Libraries
 
-One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are simply put aside until you open them again.
+One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are put aside until you open them again, though their playlists can still be played from 'Playing' (below).
 
 ### Making one
 
@@ -20,6 +20,14 @@ Once there's more than one library, the open library's name is shown in the top 
 If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.
 
 37 Player opens the library chosen most recently. It's open in one tab or window at a time, so only one library is open at once (see 'Multiple instances').
+
+### Playing from another library
+
+Once there's more than one library, 'Playing' lists them all: each library has a heading bar above its playlists, with the open library on top. Press a heading to see that library's playlists (one heading is open at a time), and play any of them as usual. A heading that's closed while its library plays shows the green playing bars.
+
+Only the open library can be edited, and only it syncs. Another library's playlists are as they were when that library was last open; they have no **Edit** button, and a track whose recording isn't on this device is marked "Not on this device" and passed by when the playlist comes to it. To change anything in that library, or to fetch what's missing, switch to it.
+
+A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Playing' looks as it always has, with no headings.
 
 ### Keeping a library in a folder (Chrome and Edge on a computer)
 
@@ -76,10 +84,22 @@ To copy tracks or playlists from the open library into another one on this devic
 - The copy appears in the other library the next time it's opened. There it's one step that **Undo** can take back, and in a shared library it's sent to the other devices like anything else you add.
 - While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.
 
+**Or drag tracks in from another library, on 'Edit Playlists'.** Once there's more than one library, the right-hand columns have a **From:** choice above 'Playlists' and 'Albums'. Choose another library there and those columns show its playlists and albums and their tracks, to look through and listen to; nothing of that library can be changed from here. Drag a track into the playlist you're editing (or double-click it, or Copy and Paste it, or drag a whole album), and it's copied into the open library with its recording, artwork and details.
+
+- **While a long recording is being copied,** its place in the playlist shows "Copying…". **Stop**, in the bar at the bottom, ends it with nothing added.
+- **A track the open library already has** is simply used: nothing is copied twice. If its recording hasn't reached this device yet and the other library has the same one, it's given that, so it needn't be downloaded.
+- **A track whose recording isn't on this device** can't be copied. 37 Player says so, and copies the others.
+- **A whole playlist or folder:** drag its row from those columns into the left column, to where you want it. Or press its ⋯ and choose **Copy into this library** (a playlist that's open in the far-right column has the button there too): it then goes into folders of the same names, made if they're missing. A row marked "Copying…" waits at the bottom of the left column until it's in.
+- **A playlist this library already has** (one copied or shared from the same playlist before): 37 Player asks whether to **Update** it, so that it's as the other library has it, or **Make new**, which adds a second playlist beside it.
+- **If a playlist uses tracks whose recording isn't on this device,** you're asked what goes in their place, as when copying to another library: a Stop for each, nothing, or leave those playlists out.
+- It's one step that **Undo** can take back, and in a shared library the tracks are sent to the other devices like anything else you add.
+
 ### What belongs to each library, and what to the device
 
 - **Each library has its own:** tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.
 - **The device keeps for all of them:** the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.
+
+**The PIN** is set in Settings → **Library**, for the open library on this device; the same library can have another PIN, or none, on another device. A library with a PIN asks for it before it's renamed, removed or copied into from another library, so an unlocked library can't change a locked one. Switching to it and playing its playlists from 'Playing' never ask; editing it asks, as always.
 
 ### Syncing
 

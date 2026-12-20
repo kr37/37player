@@ -20,26 +20,22 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (19 Dec 2026)
+## Right now (20 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **On `dev`:** #14, 2.11.020–030, tried by kr37 (below); 2.11.031–035
+  (a drag in fills a missing recording; Edit Playlists' drags, Select
+  all, filters, drag scrolling), tried in part (20 Dec); 2.11.036 (the
+  phone taking the sound). Full run 20 Dec. Pull request #77.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time:
-  a second tab or window stands aside; the mitigations for several windows
-  taken out, the version banner kept for windows from before it), 19 Dec.
-  #75, 2.11.011–2.11.014 (the engine tests' four bugs: a
-  failed recording leaves the player paused; WebKit's kept files as bytes
-  of their own, and stored files keep their names; the lock screen paused
-  while syncing; Firefox's "given up"), 19 Dec. #74, 2.9.078–2.11.010 (Check library's steps chosen;
-  Move to the Trash, decided up front; more formats; a gone folder in a
-  shared library; Copy without audio; Choose audio files with Copy or Move;
-  the Android app's page side; Merge first on restore; a folder import in
-  the review's order; the test suite by topic, with a quick set on every
-  pull request), 18 Dec: the first pull request with green checks. Earlier ones: docs/history/2.9.md.
+- **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
+  19 Dec. #75, 2.11.011–2.11.014, 19 Dec.
+  #74, 2.9.078–2.11.010, 18 Dec.
+  Earlier ones, and what each held: docs/history/.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
@@ -86,14 +82,19 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#14. **Several libraries on Playing:** play any playlist of any library from the rail, one library open at a time under fixed headers; only the active one edits. Step 2: copy by dragging from another library in Edit Playlists' columns C and D. Waits for the engine-test bugs (the same playback functions); one window at a time (#13.5) is on `dev`, 2.11.015–018. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md]
+#14. **Several libraries on Playing:** built (2.11.020–027: the rail's headers, playing from any library, one PIN per library; on Edit Playlists another library in columns C and D, its tracks, playlists and folders copied in by dragging or a button), tried by kr37 on 19 Dec (below). Copy to another library stays (kr37, 19 Dec: only it copies tracks without a playlist). kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md; 2.11 · 2.11.020, 2.11.026]
 
-#15. **Ways of sharing:** assessed 19 Dec ("Library Sharing 1") into three kinds: Give a copy, Follow (read-only, a share republished under one link, one playlist or folder to begin with), Share (two-way, the whole library). Nothing built, and no rush (kr37); it leans on #14. Open questions at the plan's end. kr37, 14 and 19 Dec. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, "Sharing a library by its Drive link"]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building; tried on a real account. Nothing built; step 1 comes after #14. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, two entries]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
 
 ## For kr37: to do, to try, to decide
+
+- Tried (#14, 2.11.020–029; kr37, 19 Dec, Pixel, iPad, MacBook): the
+  headers, playing from any library, the PIN questions, copying in
+  (tracks, playlists, folders), the folder look-through: all as wanted.
+  [2.11 · 2.11.020–2.11.030]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
@@ -172,6 +173,14 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **The desktop app's folder look-through reads every picture** under
+  64 MB as it goes (`placeFileAt`, for covers): a folder of images is
+  slow. One per folder can be a cover. Found 19 Dec (2.11.030).
+- **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
+  (report 2026-12-20-064540-f1c667). For the desktop work.
+- **Redo loses a track it added** (found 19 Dec, 2.11.026's entry): add a
+  track with its playlist entry (an import, a drag in), Undo, Redo: the
+  entry is back, the track isn't (`undoPlan`, `step.full`).
 - **Two pages saving a log at once lose one's lines** (twolog, about one
   run in five in Chrome under load, and in WebKit before; the same on the
   page from before 2.11.015, so not the storage event's going in
@@ -196,6 +205,8 @@ Agreed work. kr37 orders and numbers these.
   `showNewerVersionBanner`, the strings `newerVersionOpen` and `reloadBtn`,
   twowin and `old.html`, as 2.11.018 did once ("the version announcement
   goes"). [libraries.md, "One window at a time"]
+
+- **Inspect Element fills with a warning** in the desktop app (kr37, 20 Dec): the page's built-in manifest, "The value of \"scope\" is not a valid URL". The apps need no manifest.
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
 
