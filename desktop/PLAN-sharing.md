@@ -355,6 +355,46 @@ Mac, twice with 100 files; in full in docs/history/2.11.md, 19 Dec,
 For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
 "What sharing will ask of this".
 
+## The order of building (proposed 19 Dec, for kr37 to confirm)
+
+Each step is used and tried before the next, and each is a release of its
+own. It begins when #14 is finished.
+
+1. **An offering made and imported, on Drive** (Give, by link). The giver
+   picks one playlist or folder (Export's list), 37 Player writes the
+   offering's file (edition 1), opens it and each file it lists (one call
+   each, six at a time), and gives the link; an Offerings screen lists
+   them with Copy link and Turn off; Free up space keeps what an offering
+   lists. The taker's link opens 37 Player's page, which says what it is,
+   shows the note about buying the originals, and imports it into
+   Received (tracks already here, by ID or the very same file, aren't
+   fetched). In a browser first. This alone replaces sending a .37p.
+2. **Editions and Follow.** Publish the next edition under the same link,
+   and an offered folder showing that it has changed; the taker's choice
+   of Import or Follow, a followed offering being a library of its own on
+   #14's rail that can't be edited, comes up to date when switched into,
+   and says when its offering has ended; expiry chosen when offering.
+3. **The peek:** `housekeeping` looks at each shared or followed library
+   that isn't active, and its header on Playing is marked.
+4. **Offerings from the droplet's libraries:** sync.php serving an
+   offering's files and nothing else (kr37 deploys it).
+5. **The share picker** (What's on this device's tree), for playlists in
+   different folders.
+6. **A whole library read-only,** with 31 Oct's joining fixes.
+
+**The apps** (the key is refused from `tauri://localhost`): making an
+offering works there from step 1, since that's the signed-in side.
+Taking one needs the key. A third way beside the shell and a key of the
+apps' own, to try before step 1 because it would need no new build: a
+small page on 37player.com shown in a hidden frame inside the app's page,
+which does the reading (its requests come from 37player.com, so the key
+is accepted) and hands the bytes to the app's page. The recordings still
+go from the giver's Drive to the device; the site serves only that page.
+The test: the test page in a frame, from the Mac app's console.
+
+Before step 1, from "Still to settle": the taker's first moment and the
+link's address, the Offerings screen, the words of the note.
+
 ## Open, later
 
 - A link join needs: `driveCall` with the key in place of a token; the
@@ -367,6 +407,3 @@ For #14's build to leave room for: in desktop/PLAN-playing-libraries.md,
 - Expiry, and many takers at once (a retreat's set going to many Centers).
 - kr37's note for a first connection (14 Dec): buy copyrighted recordings
   yourself.
-- The order of building, against #14 and the 31 Oct order (the joining
-  fixes, Mirror, housekeeping's Drive tidy, sharing on Drive, then the
-  droplet).
