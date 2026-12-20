@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.023">
+<meta name="app-version" content="2.11.024">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -28870,7 +28870,7 @@ async function otherLibRead(libId, ms){
   })(tree);
   const o = {id: libId, name: entry.name || t("libDefaultName"), library: value.library, tree, byId, store, here: otherLibHere(got.keys), idle: false};
   otherLibs.set(libId, o);
-  bgLog("Playing: “" + o.name + "” read to play from (" + value.library.length + " tracks, " + ((performance.now() - t0) / 1000).toFixed(2) + " s); libraries loaded beside the open one: " + otherLibs.size);
+  bgLogLib("Playing: “" + o.name + "” read to play from (" + value.library.length + " tracks, " + ((performance.now() - t0) / 1000).toFixed(2) + " s); libraries loaded beside the open one: " + otherLibs.size, libId);
   return o;
 }
 function otherLibHere(keys){ return Array.isArray(keys) ? new Set(keys.filter(k=> typeof k === "string" && !k.startsWith(ORIGINAL_KEY_PREFIX))) : null; }
@@ -28897,7 +28897,7 @@ function otherLibsTidy(now){
     if(!o.idle && !now){ o.idle = true; continue; }
     otherLibs.delete(id);
     try{ o.store.close(); }catch(err){}
-    bgLog("Playing: “" + o.name + "” let go (nothing of it queued or shown)");
+    bgLogLib("Playing: “" + o.name + "” let go (nothing of it queued or shown)", id);
   }
 }
 
@@ -29127,7 +29127,7 @@ function railPressLibrary(id){
   Promise.resolve(asked).then(()=> otherLibLoad(id)).then(()=>{ if(railOpenLib === id) renderRail(); }, err=>{
     railUnreadable.set(id, {why: railWhy(err), handle: err && err.folderProblem === "permission" ? err.handle : null});
     if(railOpenLib === id) railOpenLib = before !== id ? before : LIBRARY_ID;
-    bgLog("Playing: “" + libraryDisplayName(libraryEntry(id)) + "” can't be read now: " + ((err && err.message) || err));
+    bgLogLib("Playing: “" + libraryDisplayName(libraryEntry(id)) + "” can't be read now: " + ((err && err.message) || err), id);
     renderRail();
   });
 }
@@ -54863,7 +54863,7 @@ async function restoreSession(){
     if(!p || otherLibs.has(p.lib)) continue;
     try{ await otherLibLoad(p.lib, OTHER_LIB_START_MS); }
     catch(err){
-      playLog("nothing put back from another library (" + ((libraryEntry(p.lib) || {}).name || p.lib) + "): " + ((err && err.message) || err));
+      playLog("nothing put back from another library (" + ((libraryEntry(p.lib) || {}).name || p.lib) + "): " + ((err && err.message) || err), p.lib); // (under that library's ID: its name is its own)
       if(libraryEntry(p.lib)) railUnreadable.set(p.lib, {why: railWhy(err), handle: err && err.folderProblem === "permission" ? err.handle : null}); // its header, greyed, says why
       break;
     }
@@ -56038,6 +56038,9 @@ function playLogFlush(){ deviceLogSave(PLAY_LOG); deviceLogSave(BG_LOG); }
 function logMem(){ return performance.memory ? "  [" + Math.round(performance.memory.usedJSHeapSize / 1e6) + " MB]" : ""; }
 // What went on in the background, about this library (tagged with it).
 function bgLog(msg){ return deviceLogAdd(BG_LOG, msg + logMem(), LIBRARY_ID); }
+// A background line about another library (Playing's copy of it, 2.11.024):
+// under that library's ID, so its name is sent only with its own logs.
+function bgLogLib(msg, lib){ return deviceLogAdd(BG_LOG, msg + logMem(), lib || LIBRARY_ID); }
 // A background line that names nothing in a library: sent to every shared library.
 function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
 // The page's own errors go into the playback log too (2.7.024): on kr37's

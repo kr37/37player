@@ -208,7 +208,8 @@ know only the active library (`root`), as before. [2.11 · 2.11.020]
   points to (`otherLibsInUse`) is let go when another header opens, or
   when Playing is next drawn, after one drawing's grace (`otherLibsTidy`:
   no clock of its own); the background log says when one is read, how
-  long it took, and when it's let go.
+  long it took, and when it's let go, on lines under that library's own
+  ID (`bgLogLib`), so its name goes only with its own logs.
 - **A library that can't be read** (off the list, its folder not known to
   the desktop app, no database of its name, which the read would
   otherwise make, empty, to be "found again" at the next start; no answer

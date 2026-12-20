@@ -140,11 +140,12 @@ const errors = [];
   await p.evaluate(()=>{ window.__dbg.render(); window.__dbg.render(); });
   ok((await p.evaluate(()=> window.__playLib.loaded())).join() === two && await p.evaluate(()=> window.__playLib.railOpen()) === two, 'its copy stays while its header is the open one on the rail (2.11.021)');
   await p.evaluate(()=> window.__playLib.press('main')); await sleep(300);
-  const s5 = await p.evaluate(()=>({cur: window.__playLib.cur(), loaded: window.__playLib.loaded(), d: window.__st().d, edit: !!document.getElementById('btnEditThisPlaylist'), urls: window.__playLib.urls(), log: window.__playLib.entries().filter(e=> /start “Main tone”/.test(e.l)).slice(-1)[0], bg: window.__bglog().filter(l=> /Playing: /.test(l)).slice(-2)}));
+  const s5 = await p.evaluate(()=>({cur: window.__playLib.cur(), loaded: window.__playLib.loaded(), d: window.__st().d, edit: !!document.getElementById('btnEditThisPlaylist'), urls: window.__playLib.urls(), log: window.__playLib.entries().filter(e=> /start “Main tone”/.test(e.l)).slice(-1)[0], bg: window.__bglog().filter(l=> /Playing: /.test(l)).slice(-2), bgTags: window.__playLib.bgEntries().filter(e=> /Playing: /.test(e.l)).map(e=> e.b)}));
   console.log(JSON.stringify(s5));
   ok(s5.cur === 'i1' && Math.abs(s5.d - 6) < 0.3 && s5.edit, 'the active library\'s own playlist plays its own recording (6 s), with Edit');
   ok(s5.log && s5.log.b === 'main', 'its log line carries the active library\'s ID');
   ok(!s5.loaded.length && s5.urls.join() === 'm0', 'the other library\'s copy and its address are let go: ' + s5.bg.join(' / '));
+  ok(s5.bgTags.length > 0 && s5.bgTags.every(x=> x === two), 'the background log\'s lines about that library are under its own ID (2.11.024), so its name goes only with its own logs');
 
   // Its library removed while the session points into it: nothing put back.
   await p.evaluate(()=> document.getElementById('audioEl').pause());
