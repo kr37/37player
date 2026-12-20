@@ -145,6 +145,9 @@ const MAIN_TREE = ()=> [{id: 'plA', kind: 'playlist', name: 'Morning', order: 0,
   await p.close();
 
   // ================= a touch screen =================
+  // Chrome's only: the other engines' stand-in has no touch screen (as ipad, tabletouch, phonecols: topics.txt).
+  if(process.env.ENGINE && process.env.ENGINE !== 'chromium') console.log('(the touch part is not run in ' + process.env.ENGINE + ')');
+  else {
   const q = await start(b, true);
   await mk(q, MAIN_TRACKS, MAIN_TREE());
   await q.evaluate(()=> window.__dbg.setMode('editing')); await sleep(500);
@@ -171,6 +174,7 @@ const MAIN_TREE = ()=> [{id: 'plA', kind: 'playlist', name: 'Morning', order: 0,
   const tap1 = await center(q, 'editorColCList', 'Set'); await q.touchscreen.tap(tap1.x, tap1.y); await sleep(500);
   ok(await q.evaluate(()=> window.__edLib.browsing()) === 'plS', 'a tap on the row still chooses it for D');
   await q.screenshot({path: 'shots/eddrag-1.png'});
+  }
   ok(errors.length === 0, 'no page errors: ' + errors.join(' | '));
   await b.close();
   try{ fs.rmSync(tmp, {recursive: true, force: true}); }catch(e){}
