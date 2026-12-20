@@ -10,8 +10,7 @@ in docs/notes/libraries.md, "Playing's own library", and screens.md,
 part"): another library in Edit Playlists' columns C and D, tracks copied
 in by dragging, whole playlists and folders by dragging and by a button
 (libraries.md, "Copying in from another library"; screens.md, "Edit
-Playlists"). Left for kr37 to say after trying: whether Copy to another
-library can retire (below).
+Playlists"). Copy to another library stays (kr37, 19 Dec, below).
 
 ## What it is (kr37)
 
@@ -185,7 +184,11 @@ an entry in the library. A whole playlist or folder dragged into column A
 lands where it's dropped; by its "Copy into this library" it goes into
 folders of the same names. A track already in the active library with no
 recording there isn't given the other library's (Copy to another library
-does that). Copy to another library is unchanged.
+does that). Copy to another library is unchanged, and stays (kr37, 19
+Dec 2026, after trying step 2: "I'm hesitant to remove Copy to another
+library, as we don't have complete replication of its abilities. What's
+missing is being able to copy raw tracks without creating playlists."):
+a drag copies a track only into a playlist.
 
 ## What sharing will ask of this (#15, 19 Dec)
 

@@ -81,7 +81,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#14. **Several libraries on Playing:** built (2.11.020–027: the rail's headers, playing from any library, one PIN per library; on Edit Playlists another library in columns C and D, its tracks, playlists and folders copied in by dragging or a button), tried by kr37 on 19 Dec (below). **His to say:** whether Copy to another library can retire. kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md; 2.11 · 2.11.020, 2.11.026]
+#14. **Several libraries on Playing:** built (2.11.020–027: the rail's headers, playing from any library, one PIN per library; on Edit Playlists another library in columns C and D, its tracks, playlists and folders copied in by dragging or a button), tried by kr37 on 19 Dec (below). Copy to another library stays (kr37, 19 Dec: only it copies tracks without a playlist). kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md; 2.11 · 2.11.020, 2.11.026]
 
 #15. **Ways of sharing:** assessed 19 Dec ("Library Sharing 1") into three kinds: Give a copy, Follow (read-only, a share republished under one link, one playlist or folder to begin with), Share (two-way, the whole library). Nothing built, and no rush (kr37); it leans on #14. Open questions at the plan's end. kr37, 14 and 19 Dec. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, "Sharing a library by its Drive link"]
 
