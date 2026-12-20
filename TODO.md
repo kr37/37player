@@ -28,6 +28,13 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
+- **In progress:** #15 step 1, "Library Sharing 2 - Offerings" (20 Dec),
+  on `dev`: an offering made (Export's third choice, Settings → Shared
+  library → Offerings, Free up space) and taken (the page at /offering,
+  Import / Export → Open an offering), on Drive. Touches the Drive
+  adapter (`driveFetch`, `driveTidyPlan`), Export and Import's dialogs,
+  Settings → Shared library, the start, tests/fake-google.js.
+  [desktop/PLAN-sharing.md, "Step 1"]
 - **Released:** #77, 2.11.020–2.11.036 (#14's steps 1 and 2, Edit
   Playlists' drags and filters, the phone taking the sound), 20 Dec.
   #76, 2.11.015–2.11.019 (#13.5), 19 Dec. #75, 2.11.011–2.11.014.
