@@ -263,7 +263,18 @@ purpose.
   No more updates will arrive." Suggested for the second: words that
   don't say who ended it, since the device can't tell an offering turned
   off from one that ran out or whose library is gone ("This offering has
-  ended. What's here stays; no more updates will come.").
+  ended. What's here stays; no more updates will come."). kr37 then
+  asked: "Can we distinguish between a network connectivity problem and
+  an offering being ended by the offerer?" Yes: no answer at all (or a
+  server's own failure, or Google's "slow down") is the network, and
+  says nothing and changes nothing; "ended" is only Google or the droplet
+  answering that the offering isn't there (404 for the offering's own
+  file). And the kinds of ending can be told apart if the giver's side
+  leaves word: an offering carries its expiry date, so one that ran out
+  is known without asking; Turn off can leave the offering's small file
+  in place saying it was ended and when, with its recordings closed, so
+  kr37's "ended by the offerer" would be true when shown; only a library
+  or an account that's gone answers with nothing to read.
 - **Expiry is the offerer's choice when making it,** a time or none
   (kr37: "at creation time, the offerer can set an expiration or none").
   Which is filled in to begin with isn't settled; suggested none, since a
