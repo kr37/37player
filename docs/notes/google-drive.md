@@ -316,6 +316,77 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **While one runs** closing the window asks first (`offeringRunning`).
   Nothing of it runs by itself, holds a lock or touches a player.
 
+**Taking one** (2.11.038; the plan's "The taker", kr37, 20 Dec 2026):
+
+- **Read with the API key, nobody signed in** (`OFFERING_KEY`, public by
+  design, limited at Google to the Drive API and to 37player.com and
+  test.37player.com; `offeringKeyFetch`: `key=` on the address,
+  `fetchWithLimits`, logged without the address, since the offering's
+  file ID is its link). A taker never sends anything. Google refuses the
+  key from the apps' page, so there, and in a copy opened as a file
+  (`offeringCanTakeHere`), the card says it can't yet and offers "Open in
+  the browser" and Copy the link.
+- **The link** opens the app's page: the server answers `/offering` with
+  it (one rewrite line, GOOGLE-DRIVE-SETUP.md), or the page's own address
+  carries `#offering=g.<…>`. It's read once, before anything else looks
+  at the address (`OFFERING_AT_START`), the address becomes the app's own
+  at once (so the service worker, the sign-in's way back and the rest see
+  what they always have), and the link is kept for the tab
+  (sessionStorage `OFFERING_START_KEY`, `offeringStartToken`) until its
+  card is answered. At a first visit the welcome is answered as "Try it
+  out" (`SETUP_HASH`), after the language.
+- **The card** (`offeringOpen`, in its turn among the dialogs): the name,
+  whose library, playlists, tracks, size, edition and date; kr37's note,
+  "Please buy your own copy of any recording here that is for sale.
+  Stealing creates the karma for poverty."; **Use it in this browser**,
+  with this browser's library named and its track count, so a person can
+  see whether it's their real one (not offered where the library only
+  receives updates; a library with a PIN asks for it, `withPin`);
+  **Copy the link**, with where to paste it. Import /
+  Export → **Open an offering** (`openOfferingPaste`,
+  `offeringParseLink`) takes a pasted link to the same card.
+- **What the link's file says** (`offeringRead`): no answer, a failure of
+  Google's own or its "slow down" is "couldn't be read just now", with
+  Try again, and says nothing final; only Google answering that the file
+  isn't there, or the file saying `ended`, is an ending (kr37, 19 Dec).
+- **Use it in this browser** (`offeringImport`) copies it into the open
+  library, in one save:
+  - what was offered goes into a top-level **Received** folder
+    (`offeringReceivedFolder`: by that name in any of the nine languages),
+    by its own name (a second of that name gets " (2)"), with IDs of its
+    own for folders, playlists and entries: they're the taker's to edit;
+  - a track already here by its ID is used; one here as the very same
+    file under another ID too (the same name, album, artist and length,
+    the same size, the same first and last 64 KB: `offeringSameFile`),
+    and the received playlists point at it;
+  - the others come in at once with their details and waveforms (read six
+    at a time), and their recordings and artwork go on the library's
+    list of what's still to come, the state record "offeringPending"
+    (`offeringLoadPending`: `audio` and `art`, track ID → revision; the
+    files' Drive IDs and sizes; which offering each is from).
+- **The recordings arrive afterwards** (`offeringDownloadPending`), one at
+  a time, not while anything plays (the hold that sending and receiving
+  keep), started by the import, the start's list and a line of
+  `housekeeping` every 5 minutes while any are left. A pressed track is
+  fetched first, by the shared library's own press code
+  (`sharedTrackComing`, `sharedEnsureAudioWithin`, which ask
+  `offeringMissing` first). Each file is received by the shared library's
+  code, through `sharedFetch` with `OFFERING_CFG` (`offeringFetch`
+  answers it from Google, adding the whole size from the offering's file;
+  `offeringArrived`). Until one is here its rows say "on its way from an
+  offering".
+- **An offering that ends first** (`offeringNotThere`: a recording
+  answered "not there", and the offering's own file says ended or is
+  gone): what arrived stays, the rest is marked as not coming, the taker
+  is told once, the rows and the press say so, and Library cleanup lists
+  those tracks as missing audio.
+- **In a shared library** the new tracks are named as this device's to
+  send (`audioFrom`), aren't asked of the shared library or sent while
+  still coming, and are sent on once here (sync.md).
+- **With 37 Player open in another tab** the link's tab stands aside and
+  passes the link to the window that has the library, which shows the
+  card (`oneWindowOfferPass`; libraries.md, "One window at a time").
+
 ### What can go wrong, and what happens
 
 Gone through on 29–30 Nov 2026 after the droplet's loss (report
@@ -547,6 +618,13 @@ Run the ones for what you changed (tests/README.md).
   last; Google's "slow down" waited out; a track not on Drive yet
   refused; one interrupted, finished and removed; the list on two
   devices; Free up space keeping what an offering lists; Turn off.
+  Taking one: the link's page and its address; a first visit; the card
+  and the note; Use it in this browser (Received, waveforms at once,
+  recordings after, a pressed track first, all with the key); again by a
+  pasted link, nothing fetched twice; the very same file under another
+  ID; Google not answering; where it can't be read yet; a tab standing
+  aside; into a shared library and on to its other device; an ended
+  offering, at its link and for tracks still to come.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
   is 1 MB.
 - **netlimits:** `fetchWithLimits`, which `driveCall` and the token

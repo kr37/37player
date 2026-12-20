@@ -94,7 +94,10 @@ A change here can reach these; read the other file's part first.
   aren't about: the quiet converter download (`__noAutoConverter`), the
   Heads-up and the daily backup prompt (unless `__headsUpOn`), and the
   welcome's question, answered as "Try it out" (unless `__welcomeOn`).
-  welcome.js and setup.js turn them back on.
+  welcome.js and setup.js turn them back on. offering.js stands in for
+  the apps, where an offering can't be read, with
+  `window.__p37NoOfferingTake`, and gives the page its key, Drive and
+  link address (`__p37DriveKey`, `__p37DriveApi`, `__p37OfferingBase`).
 - **Storage:** `STORE=opfs` builds a test copy whose libraries are files in
   the browser's private file system; `STORE=desktop` runs the page as the
   desktop app against the stand-in shell. Tests that open IndexedDB

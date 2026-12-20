@@ -907,8 +907,10 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
     that isn't in it, or is changed here, is replaced." Mirror only what I
     choose allowed.
   - **Sharing by link** became offerings (desktop/PLAN-sharing.md,
-    19–20 Dec 2026): made on Drive since 2.11.037 (google-drive.md,
-    "Offerings"). Still to come: editions and Follow, the peek, the
+    19–20 Dec 2026): on Drive since 2.11.037–038 (google-drive.md,
+    "Offerings"). What a taker still awaits arrives by this file's
+    receiving code (`sharedFetchFileOnce`, `offeringMissing`), isn't
+    queued or sent meanwhile, then is sent on. Still to come: editions and Follow, the peek, the
     droplet's (sync.php keeping each offering's files), the picker, a
     whole library read-only.
   - **Housekeeping,** one home for periodic work (kr37: no "subsequent

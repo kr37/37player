@@ -232,9 +232,8 @@ it (below). [2.11 · 2.11.020]
 
 ### One window at a time
 
-kr37, 19 Dec 2026: "very few people will ever think to have multiple
-windows open, and I'd really prefer everyone be using an app with a stable
-DB instead of browser windows." Built in 2.11.015. The mitigations for
+kr37's decision of 19 Dec 2026 (his words: NOTES.md, "Standing
+decisions"). Built in 2.11.015. The mitigations for
 several windows went in 2.11.018 (kr37, 19 Dec: "Go ahead with a full
 cleanup"): live updates of the library, library changes and device
 settings and playing heard from other windows, each window's own
@@ -295,6 +294,8 @@ Kept, as cheap guards: a library write needs this window's copy current
   so (`oneWindowClaim`, the owner record); one that has it says "gone" as it
   closes. A window that was asleep and finds another took it stands aside
   once nothing plays there (`oneWindowOwnerLook`). platforms.md.
+- **A tab opened by an offering's link** passes it to the window
+  with the library (`oneWindowOfferPass`).
 - **Not in the apps:** the desktop, iOS and Android apps run one copy of
   themselves, so none of it runs there (`IN_DESKTOP_APP`).
 - **A window from before 2.11.015** takes no lock; the window that has the

@@ -139,6 +139,11 @@ A change here can reach these; read the other file's part first.
   asks Play it now (`openFilePlayer`: a player of its own, the library
   untouched) / Import / Play and import (`playAfterImport`). Not on iOS,
   iPadOS, Safari or Firefox. [1.x · 1.4.023; 2.6-2.7 · 2.6.000]
+- **An offering** (2.11.038): Import / Export → Open an offering, or its
+  link opened in a browser, copies someone's playlists into a Received
+  folder, their recordings arriving afterwards (`offeringImport`;
+  google-drive.md, "Offerings"). Tracks still coming from one aren't
+  listed as missing audio (`tracksWithMissingAudio`).
 - **Every file picker goes through `pickFiles`** (2.8.015): an `<input>`
   made in code is put in the page's body, hidden, and kept there until it
   answers or is cancelled, since WebKit could collect one that was only

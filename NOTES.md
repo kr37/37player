@@ -16,7 +16,7 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
 
 - **Repo:** `github.com/kr37/37player` (public). Layout:
   - `37-player.html` (the app), `sw.js`, `help.json`, `help/` (topics and `generate_help.py`);
-  - `sync.php` and `SYNC-SETUP.md` (shared libraries on the droplet); `token.php` and `GOOGLE-DRIVE-SETUP.md` (shared libraries on Google Drive);
+  - `sync.php` and `SYNC-SETUP.md` (shared libraries on the droplet); `token.php` and `GOOGLE-DRIVE-SETUP.md` (shared libraries on Google Drive, and the API key and `/offering` address offerings need);
   - `index.html` (the about page, not the app) and `homepage/` (its icon, logo and screenshots);
   - `scripts/` (`convert_incompatible_audio.py`, `scan_incompatible_audio.py`, `get_ffmpeg.sh`, `pull_droplet_backup.sh`);
   - `tests/` (browser tests; see tests/README.md);
@@ -52,6 +52,7 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
 - **The storage layer** (1.4.151): nothing outside it touches IndexedDB or the disk; a library's storage is a library store with one small interface, in the browser's storage or in a folder. docs/notes/libraries.md.
 - **The page and the shell:** the desktop app's shell (Tauri 2, Rust) serves the page, reads and writes the library's files, serves recordings to the player and updates itself; the page asks it through a bridge. Every place the two talk was gone through in desktop/AUDIT-boundaries.md (20–28 Nov 2026).
 - **Shared libraries:** each version of a library is one small file; devices merge three ways (this device, the shared library, the last agreed base); recordings move in the background. `sync.php` on the droplet, or Google Drive with no server of ours. docs/notes/sync.md, docs/notes/google-drive.md.
+- **Offerings** (2.11.037–038; TODO.md #15, desktop/PLAN-sharing.md): one playlist or folder of a Drive library given to other people by a link, `37player.com/offering#…`, as it was when published. The giver's device opens that playlist's files in its Drive to anyone with the link; a taker's browser reads them with an API key and nobody signed in, and copies them into its own library, under Received. Later steps (editions, Follow, the droplet) are in the plan. docs/notes/google-drive.md, "Offerings".
 
 ## Standing decisions
 

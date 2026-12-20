@@ -418,3 +418,6 @@ Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selec
 // Offerings (2.11.037): offering.js
 window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings(sharedConfig()), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
   tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)]};
+// Taking an offering (2.11.038): offering.js
+window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseLink(x), pending: ()=> offeringPending, read: (tk)=> offeringRead(tk), down: ()=> offeringDownloadPending(), downloading: ()=> offeringDownloading,
+  atStart: ()=> OFFERING_AT_START, startToken: ()=> offeringStartToken(), missing: (id)=> offeringMissing(id), paste: ()=> openOfferingPaste(), linkOf: (tk)=> offeringLinkOf(tk), get: (store, id)=> idbGet(store, id)};

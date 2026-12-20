@@ -13,7 +13,9 @@
 //   read, as Google answers Safari. srv.slowDown = n: the next n sharing
 //   calls are answered "slow down" (403 userRateLimitExceeded);
 //   srv.shareFailAfter = n: after n more sharing calls, each one fails (500).
-//   srv.keyReads: the key's reads, as "GET <path>".
+//   srv.keyReads: the key's reads, as "GET <path>"; srv.keyDown: they fail
+//   (503); srv.keyHoldParent = <folder id>: reads of its files wait for
+//   srv.keyHoldRelease().
 const http = require('http'), url = require('url'), crypto = require('crypto');
 function start(port){
   const files = new Map(); let seq = 0;
@@ -60,6 +62,7 @@ function start(port){
       const km = p.match(/^\/drive\/v3\/files\/([^/]+)$/), kf = km && files.get(decodeURIComponent(km[1]));
       if(req.method !== 'GET' || !km) return send(res, 403, {error: {code: 403, message: 'The request is missing a valid API key or sign-in for this.'}});
       srv.keyReads.push('GET ' + p + (q.alt === 'media' ? '?alt=media' : ''));
+      if(kf && q.alt === 'media' && srv.keyHoldParent && kf.parents.includes(srv.keyHoldParent)) await new Promise(r=> srv.keyHeld.push(r)); // (held until keyHoldRelease; what it then finds is answered)
       if(!kf || kf.trashed || !kf.anyone) return send(res, 404, {error: {code: 404, message: 'File not found: ' + km[1] + '.', errors: [{reason: 'notFound'}]}});
       res.setHeader('Access-Control-Expose-Headers', 'Location, Range'); // (no Content-Range)
       if(q.alt === 'media'){
@@ -149,6 +152,7 @@ function start(port){
   srv.account = 'center@example.org'; srv.forceAccount = null; srv.lastAuth = null;
   srv.files = files; srv.calls = []; srv.uploads = [];
   srv.key = 'test-key'; srv.keyReads = []; srv.shares = []; srv.slowDown = 0; srv.keyDown = false; srv.shareFailAfter = null;
+  srv.keyHoldParent = null; srv.keyHeld = []; srv.keyHoldRelease = ()=>{ srv.keyHeld.splice(0).forEach(r=> r()); }; // the key's reads of files in this folder wait
   // Everything made so far, made `ms` earlier (the tidy-up's cutoffs, drive.js).
   srv.ageAll = (ms)=>{ for(const f of files.values()) f.createdTime = new Date(Date.parse(f.createdTime) - ms).toISOString(); };
   srv.grant = (token)=> access.add(token); // a test's own access token (bigfile.js)

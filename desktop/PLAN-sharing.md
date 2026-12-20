@@ -1,9 +1,10 @@
 # Sharing: offerings, Follow and Share (TODO.md #15)
 
-Agreed with kr37 on 19–20 Dec 2026 ("Library Sharing 1"). Step 1 is being
-built ("Library Sharing 2", 20 Dec): making an offering is in 2.11.037;
-what the build settled is at the end of step 1's section, and how it works
-is docs/notes/google-drive.md, "Offerings". This file is the plan as it
+Agreed with kr37 on 19–20 Dec 2026 ("Library Sharing 1"). Step 1 is
+built ("Library Sharing 2", 20 Dec), on `dev` for kr37 to try: making an
+offering in 2.11.037, taking one in 2.11.038. What the build settled is
+at the end of step 1's section, and how it works is
+docs/notes/google-drive.md, "Offerings". Steps 2 to 6 are not built. This file is the plan as it
 stands; how it was reached, turn by turn
 and in kr37's words, is in docs/history/2.11.md: "Ways of sharing: the
 talk, in order" (19–20 Dec), "Sharing a library by its Drive link"
@@ -232,6 +233,36 @@ nine languages with care for the second sentence.
 - **Offered files are kept by their Drive IDs,** whatever state an
   offering is in; a cleanup that can't read the offerings deletes
   nothing.
+- **The one-window hand-over:** a tab opened by a link while 37 Player is
+  open in another tab stands aside as any second tab does, and passes
+  the link at once, by itself, to the window that has the library, which
+  shows the card in its turn (playing there goes on); the standing tab
+  says the offering is waiting in the other tab. It keeps the link until
+  the card is answered there, so "Use it here instead", or closing the
+  other tab, still shows it here. No button: the person asked for the
+  offering by opening its link, and the card itself asks before anything
+  is copied.
+- **The link's address becomes the app's own at once** (the link kept for
+  the tab until its card is answered), so nothing else in the page sees
+  an address it doesn't know, and the offering's name doesn't stay in
+  the address bar.
+- **A first visit by a link:** the language, then the card; the welcome's
+  question is taken as "Try it out".
+- **Where it lands:** straight into Received by its own name (a single
+  playlist isn't wrapped in a folder of the same name); a second import
+  of the same name gets " (2)". Folders, playlists and entries get IDs
+  of their own; tracks keep theirs, which is how one already here is
+  known.
+- **Recordings come after the details,** as in a shared library: a list
+  of what's still to come, a background pass that waits while anything
+  plays, a pressed track first, all by the shared library's receiving
+  code. An offering that ends first leaves those tracks marked as not
+  coming (Library cleanup lists them); nothing is taken away.
+- **A library that only receives updates** can't take one (the next
+  round would take it away again); the card says so.
+- **In the apps and in a copy opened as a file,** Open an offering shows
+  the same card, saying it can't yet, with the link to open in a browser
+  and to copy.
 
 ## The later steps: what's decided for them
 

@@ -115,7 +115,36 @@ sudo chmod 640 /etc/37player/google-config.php
   account is refused with a message saying which one the library needs.
   Several people's own accounts can't share one library this way (see 6).
 
-## 6. Several people's own accounts: tried, doesn't work
+## 6. Offerings: an API key and one address
+
+An offering (a playlist or folder given to other people by a link,
+docs/notes/google-drive.md, "Offerings") is read by whoever has its link
+with nobody signed in. That takes two things beside the sign-in above:
+
+- **An API key** in the same Google Cloud project (APIs & Services →
+  Credentials → Create credentials → API key), restricted to the **Google
+  Drive API** and, under Website restrictions, to the sites that serve
+  37 Player (`https://37player.com/*`, `https://test.37player.com/*`). It
+  is in the page (`OFFERING_KEY`) and is public by design: it can only
+  read files already shared "Anyone with the link". Google refuses it from
+  the desktop and phone apps' page, which is why they can't open an
+  offering yet.
+- **The address `/offering`** answered by the app's page. In the site's
+  Apache config, inside its `<VirtualHost>` (with `mod_rewrite` on:
+  `sudo a2enmod rewrite`):
+
+  ```
+  RewriteEngine On
+  RewriteRule ^/offering$ /37-player.html [PT,L]
+  ```
+
+  (In an `.htaccess` beside the page instead: `RewriteRule ^offering$
+  37-player.html [L]`.) Then `sudo apachectl configtest && sudo systemctl
+  reload apache2`. What names the offering comes after `#`, which no
+  browser sends, so the server's log shows only that `/offering` was
+  asked for.
+
+## 7. Several people's own accounts: tried, doesn't work
 
 Tested 30 October 2026 with a test page (since removed) and Google's folder
 picker: with `drive.file`, each account sees only what 37 Player made while

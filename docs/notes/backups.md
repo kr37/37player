@@ -377,7 +377,9 @@ name only, or the last file's name, with the date) whenever that changes
     (`setupShareStep`): it's installed already.
   - **A browser:** **Try it out** or **Install** (Install highlighted).
     The home page offers the same (`#try`, `#setup`: `SETUP_HASH`, read
-    once and taken out of the address). An installed app goes straight to
+    once and taken out of the address). A first visit by an offering's
+    link counts as `#try`, and the offering's card follows (2.11.038;
+    google-drive.md, "Offerings"). An installed app goes straight to
     the guide. Closing it asks again at the next start.
 - **First run's end** (`firstRunDone`): the glow on ▶, Import / Export and
   the display button (on ☰ and their rows in its menu, since 2.9.063) until
