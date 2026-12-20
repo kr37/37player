@@ -390,15 +390,28 @@ small page on 37player.com shown in a hidden frame inside the app's page,
 which does the reading (its requests come from 37player.com, so the key
 is accepted) and hands the bytes to the app's page. The recordings still
 go from the giver's Drive to the device; the site serves only that page.
-Tried once (kr37, 20 Dec, the test page put in a frame from the Mac
-app's console): the frame stayed empty, "Refused to display … in a frame
-because it set 'X-Frame-Options' to 'sameorigin'". That's the site's own
-header on every page (a protection worth keeping), not Google or the
-app, so whether the key accepts a read made from such a frame isn't
-known yet. To find out, that one page would be served without the header
-(and the real one would name the apps' addresses as the only frames
-allowed, `Content-Security-Policy: frame-ancestors`). It decides only how
-the apps take an offering; step 1 can begin in the browser without it.
+**It works** (kr37, 20 Dec, the Mac app, page 2.11.028): the test page
+put in a frame from the app's console read the library with the key and
+nobody signed in ("Read without signing in: folder …", 197 ms). The first
+try showed an empty frame, "Refused to display … in a frame because it
+set 'X-Frame-Options' to 'sameorigin'": the droplet sends that with every
+page (a protection worth keeping), so kr37 took it off that one test page
+in the site's Apache file (`<Files "drive-share-test.html">`, `Header
+always unset` and `Header unset X-Frame-Options`) for the test. So the
+apps can take an offering with no new build and no second key:
+
+- a small page of its own on 37player.com (no screen to it), served
+  without X-Frame-Options and with `Content-Security-Policy:
+  frame-ancestors` naming only the apps' addresses (`tauri://localhost`,
+  `https://tauri.localhost`), so nothing else can frame it;
+- it answers only messages from those addresses, asks only Google's
+  Drive, and hands back the bytes (`postMessage`, the buffer handed
+  over, not copied);
+- kr37 deploys it and the Apache lines; the page must cope when it can't
+  be reached, as with token.php.
+
+Not tried: the iPad and Windows apps (the same engine and the same idea),
+and handing a whole recording across.
 
 Before step 1, from "Still to settle": the taker's first moment and the
 link's address, the Offerings screen, the words of the note.
