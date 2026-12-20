@@ -384,8 +384,9 @@ own. It begins when #14 is finished.
 
 **The apps** (the key is refused from `tauri://localhost`): making an
 offering works there from step 1, since that's the signed-in side.
-Taking one needs the key. A third way beside the shell and a key of the
-apps' own, to try before step 1 because it would need no new build: a
+Taking one needs the key, and comes with a shell command and a key of
+the apps' own (decided 20 Dec, below). What was tried first, and isn't
+being built: a third way that would have needed no new build, a
 small page on 37player.com shown in a hidden frame inside the app's page,
 which does the reading (its requests come from 37player.com, so the key
 is accepted) and hands the bytes to the app's page. The recordings still
@@ -416,7 +417,10 @@ and handing a whole recording across.
 **Which is better, the frame or the shell?** kr37, 20 Dec: "Is this small
 hidden page a hokey workaround that's in some ways unreliable, and an app
 feature would be better? … I don't have any aversion to app builds."
-The answer given, for him to decide: the shell is the better home.
+The answer given: the shell is the better home. **Decided** (kr37, 20
+Dec): "Yes, I agree to do this with the app, and not risk Apple's review
+and the other reasons." So the apps read with the key from the shell,
+with a key of their own; the framed page isn't built.
 
 - The frame is a known pattern and it worked, but in the apps it makes
   taking or following an offering depend on 37player.com being up and on
