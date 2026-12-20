@@ -216,7 +216,7 @@ window.__updates = {check: ()=> checkForUpdatesNow()};
 // A dialog closes first, then does its work (2.5.031; dlgfast.js). slowSaves
 // holds the save queue back for a while, as sync or another save would.
 window.__ad = {pending: ()=> afterDialogPending, idle: ()=> afterDialogIdle(), bar: ()=> [...activeOps.values()].map(o=> o.text).join(' | '),
-  closing: ()=> closingWouldStop(), slowSaves: (ms)=>{ const hold = new Promise(r=> setTimeout(r, ms)); saveChain = saveChain.then(()=> hold); },
+  closing: ()=> closingWouldStop(), ownBlob: bringInBlob, slowSaves: (ms)=>{ const hold = new Promise(r=> setTimeout(r, ms)); saveChain = saveChain.then(()=> hold); },
   edit: (id)=> openEditLibraryTrack(findLibraryTrack(id)), bulk: (ids)=> openBulkEditLibraryTracks(ids), run: (k, f, fn)=> afterDialog(k, f, fn), undo: ()=> doUndo(),
   art: (id)=> artworkUrlCache[id], copyPic: (blob)=>{ copiedArtworkBlob = blob; }};
 // Removing a library can move its folder to the Trash (2.5.032; libtrash.js).
@@ -388,3 +388,17 @@ Object.assign(window.__playLib, {railOpen: ()=> railOpenLib, unreadable: ()=> [.
 // one PIN per library (libpin.js, 2.11.022)
 window.__libPin = {of: otherLibraryPin, ask: (id)=> askOtherLibraryPin(libraryEntry(id)), there: libraryStorageThere};
 window.__playLib.bgEntries = ()=> BG_LOG.entries.map(e=> ({l: e.l, b: e.b || null}));
+// another library in Edit Playlists' columns C and D, and copying in from it (edlibs.js, 2.11.026)
+window.__edLib = {pick: edPickLibrary, cur: ()=> editorLibC, bad: ()=> (edLibBad && edLibBad.why) || null,
+  jobs: ()=> bringIns.map(j=> ({n: j.n, pl: j.playlistId, before: j.beforeId, stopped: j.stopped})), stop: ()=> bringIns.forEach(j=> j.stop()),
+  browsing: ()=> browsingPlaylistId, editing: ()=> editingPlaylistId, tab: (x)=>{ editorTab = x; selectedD.clear(); renderEditorScreen(); },
+  // a drop as a drag ends it: what the row's own dragstart put in crossDragItems (or these templates), into a playlist of the open library
+  drop: (plId, idx, templates)=>{ if(templates){ crossDragItems = templates; dragSource = {pane: "D", sourceArray: null, ids: []}; } const pl = findNode(plId).node; performDrop(pl.items, idx == null ? pl.items.length : idx); },
+  dragging: ()=> crossDragItems ? crossDragItems.map(x=> x.refId || x.kind) : null,
+  copy: edCopy, paste: pasteIntoEditingPlaylist, clipboard: ()=> editorClipboard.map(x=> x.refId || x.kind),
+  forEdit: (pane)=> !!getSingleSelectedForEdit(pane), preview: ()=> edPreviewTrackId, release: otherLibRelease,
+  scopes: ()=> exportChoices().choices.map(c=> JSON.stringify(c.scope)),
+  closing: ()=> closingWouldStop(), ownBlob: bringInBlob,
+  // the open library's storage made slow, or failing, for recordings (put back by the function returned to fast())
+  slow: (ms, fail)=>{ const orig = libStore.put.bind(libStore); window.__edLib.fast = ()=>{ libStore.put = orig; };
+    libStore.put = (store, rec)=> store !== "audio" ? orig(store, rec) : new Promise((res, rej)=> setTimeout(()=>{ if(fail) rej(new Error(fail)); else orig(store, rec).then(res, rej); }, ms)); }};

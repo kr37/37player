@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.025">
+<meta name="app-version" content="2.11.026">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -674,6 +674,11 @@
   /* A track whose audio hasn't reached this device: bold, with why under it. */
   .item-row.not-here .tn, .lib-row.not-here .ln{ font-weight:700; white-space:normal; overflow:visible; overflow-wrap:anywhere; }
   .not-here-note{ display:block; font-weight:600; font-size:0.86em; color:var(--rust-bright); line-height:1.3; margin-top:1px; }
+  .ed-lib-pick{ flex-shrink:0; padding:6px calc(8px * var(--hpad)); border-bottom:1px solid var(--line); }
+  .ed-lib-pick .lib-show{ display:flex; }
+  .ed-lib-pick .lib-show select{ flex:1; min-width:0; max-width:none; }
+  .ed-lib-why{ cursor:pointer; }
+  .item-row.bringing-in{ opacity:0.6; cursor:default; }
   .newer-coming-note{ display:block; font-weight:400; font-size:0.86em; color:var(--text-dim); line-height:1.3; margin-top:1px; }
   .browsed-heading-row{ display:flex; align-items:baseline; gap:12px; margin:0.5em calc(34px * var(--hpad)) 0 calc(34px * var(--hpad)); }
   .browsed-playlist-heading{ font-family:var(--font-display); font-size:clamp(21px, 2.6vw, 29px); line-height:1.25; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -2144,6 +2149,7 @@
     <div class="editor-col editor-col-b" id="editorColB"></div>
     <div class="editor-col editor-col-c" id="editorColCWrap">
       <div class="col-head col-head-cd" id="edHeadC"></div>
+      <div class="ed-lib-pick" id="edLibPick" style="display:none;"></div>
       <div class="editor-tabs">
         <button class="editor-tab active" id="editorTabPlaylists" data-tab="playlists" data-i18n="editorTabPlaylists">Playlists</button>
         <button class="editor-tab" id="editorTabAlbums" data-tab="albums" data-i18n="editorTabAlbums">Albums</button>
@@ -5858,6 +5864,7 @@ const STRINGS = {
     "closeStopsPlaying": "what's playing",
     "closeStopsSending": "sending audio to the shared library (the other devices would wait for it)",
     "closeStopsCopy": "copying into another library",
+    "closeStopsBringIn": "copying from another library",
     "bgSaving": "Saving…",
     "bgDeleting": "Deleting…",
     "bgReplacing": "Replacing the recording…",
@@ -7728,6 +7735,16 @@ const STRINGS = {
     "railLibFolderAway": "Its folder can't be reached right now (a drive that isn't connected?). Press to try again.",
     "railLibCantRead": "It couldn't be read just now. Press to try again.",
     "otherLibTrackAway": "Not on this device",
+    "edLibPickLabel": "From:",
+    "edLibPickTip": "Which library's playlists and albums are shown here. Drag from another library into a playlist to copy tracks into this one.",
+    "bringInCopying": "Copying…",
+    "bringInProgress": "Copying from “{name}”: {done} of {total}",
+    "bringInStopped": "Copying stopped. Nothing was added.",
+    "bringInFailedTitle": "Couldn't copy",
+    "bringInFailed": "Copying from “{name}” stopped: {error}. Nothing was added to this library.",
+    "bringInLate": "the other library's storage didn't answer",
+    "bringInPlaylistGone": "the playlist they were going into is no longer there",
+    "bringInMissingTitle": "No audio on this device",
     "libCounts": "Tracks: {tracks} · Playlists: {playlists}",
     "libSharedWith": "Shared: {name}",
     "libOpenNow": "Open now",
@@ -8295,6 +8312,7 @@ const STRINGS = {
     "closeStopsPlaying": "lo que está sonando",
     "closeStopsSending": "el envío de audio a la biblioteca compartida (los otros dispositivos lo esperarían)",
     "closeStopsCopy": "la copia a otra biblioteca",
+    "closeStopsBringIn": "la copia desde otra biblioteca",
     "bgSaving": "Guardando…",
     "bgDeleting": "Eliminando…",
     "bgReplacing": "Reemplazando la grabación…",
@@ -10150,6 +10168,16 @@ const STRINGS = {
     "railLibFolderAway": "Su carpeta no está accesible ahora mismo (¿una unidad sin conectar?). Pulsa para volver a intentarlo.",
     "railLibCantRead": "No se ha podido leer ahora. Pulsa para volver a intentarlo.",
     "otherLibTrackAway": "No está en este dispositivo",
+    "edLibPickLabel": "De:",
+    "edLibPickTip": "De qué biblioteca son las listas y los álbumes que se muestran aquí. Arrastra desde otra biblioteca a una lista para copiar pistas a esta.",
+    "bringInCopying": "Copiando…",
+    "bringInProgress": "Copiando de «{name}»: {done} de {total}",
+    "bringInStopped": "Copia detenida. No se añadió nada.",
+    "bringInFailedTitle": "No se pudo copiar",
+    "bringInFailed": "La copia desde «{name}» se detuvo: {error}. No se añadió nada a esta biblioteca.",
+    "bringInLate": "el almacenamiento de la otra biblioteca no respondió",
+    "bringInPlaylistGone": "la lista a la que iban ya no existe",
+    "bringInMissingTitle": "Sin audio en este dispositivo",
     "libCounts": "Pistas: {tracks} · Listas: {playlists}",
     "libSharedWith": "Compartida: {name}",
     "libOpenNow": "Abierta",
@@ -10716,6 +10744,7 @@ const STRINGS = {
     "closeStopsPlaying": "ce qui est en lecture",
     "closeStopsSending": "l'envoi d'audio vers la bibliothèque partagée (les autres appareils l'attendraient)",
     "closeStopsCopy": "la copie vers une autre bibliothèque",
+    "closeStopsBringIn": "la copie depuis une autre bibliothèque",
     "bgSaving": "Enregistrement…",
     "bgDeleting": "Suppression…",
     "bgReplacing": "Remplacement de l'enregistrement…",
@@ -12571,6 +12600,16 @@ const STRINGS = {
     "railLibFolderAway": "Son dossier est inaccessible pour l'instant (un disque non connecté ?). Appuyez pour réessayer.",
     "railLibCantRead": "Elle n'a pas pu être lue pour l'instant. Appuyez pour réessayer.",
     "otherLibTrackAway": "Pas sur cet appareil",
+    "edLibPickLabel": "De :",
+    "edLibPickTip": "La bibliothèque dont les listes et les albums sont affichés ici. Faites glisser depuis une autre bibliothèque vers une liste pour copier des pistes dans celle-ci.",
+    "bringInCopying": "Copie…",
+    "bringInProgress": "Copie depuis « {name} » : {done} sur {total}",
+    "bringInStopped": "Copie arrêtée. Rien n'a été ajouté.",
+    "bringInFailedTitle": "Copie impossible",
+    "bringInFailed": "La copie depuis « {name} » s'est arrêtée : {error}. Rien n'a été ajouté à cette bibliothèque.",
+    "bringInLate": "le stockage de l'autre bibliothèque n'a pas répondu",
+    "bringInPlaylistGone": "la liste à laquelle elles étaient destinées n'existe plus",
+    "bringInMissingTitle": "Pas d'audio sur cet appareil",
     "libCounts": "Pistes : {tracks} · Listes : {playlists}",
     "libSharedWith": "Partagée : {name}",
     "libOpenNow": "Ouverte",
@@ -13137,6 +13176,7 @@ const STRINGS = {
     "closeStopsPlaying": "o que está tocando",
     "closeStopsSending": "o envio de áudio para a biblioteca compartilhada (os outros dispositivos ficariam esperando)",
     "closeStopsCopy": "a cópia para outra biblioteca",
+    "closeStopsBringIn": "a cópia de outra biblioteca",
     "bgSaving": "Salvando…",
     "bgDeleting": "Excluindo…",
     "bgReplacing": "Substituindo a gravação…",
@@ -14992,6 +15032,16 @@ const STRINGS = {
     "railLibFolderAway": "A pasta dela não está acessível agora (um disco não conectado?). Pressione para tentar de novo.",
     "railLibCantRead": "Não foi possível lê-la agora. Pressione para tentar de novo.",
     "otherLibTrackAway": "Não está neste dispositivo",
+    "edLibPickLabel": "De:",
+    "edLibPickTip": "De qual biblioteca são as playlists e os álbuns mostrados aqui. Arraste de outra biblioteca para uma playlist para copiar faixas para esta.",
+    "bringInCopying": "Copiando…",
+    "bringInProgress": "Copiando de “{name}”: {done} de {total}",
+    "bringInStopped": "A cópia parou. Nada foi adicionado.",
+    "bringInFailedTitle": "Não foi possível copiar",
+    "bringInFailed": "A cópia de “{name}” parou: {error}. Nada foi adicionado a esta biblioteca.",
+    "bringInLate": "o armazenamento da outra biblioteca não respondeu",
+    "bringInPlaylistGone": "a playlist para onde iam não existe mais",
+    "bringInMissingTitle": "Sem áudio neste dispositivo",
     "libCounts": "Faixas: {tracks} · Playlists: {playlists}",
     "libSharedWith": "Compartilhada: {name}",
     "libOpenNow": "Aberta",
@@ -15558,6 +15608,7 @@ const STRINGS = {
     "closeStopsPlaying": "was gerade spielt",
     "closeStopsSending": "das Senden von Audio an die gemeinsame Bibliothek (die anderen Geräte würden darauf warten)",
     "closeStopsCopy": "das Kopieren in eine andere Bibliothek",
+    "closeStopsBringIn": "das Kopieren aus einer anderen Bibliothek",
     "bgSaving": "Wird gespeichert…",
     "bgDeleting": "Wird gelöscht…",
     "bgReplacing": "Aufnahme wird ersetzt…",
@@ -17413,6 +17464,16 @@ const STRINGS = {
     "railLibFolderAway": "Ihr Ordner ist gerade nicht erreichbar (ein Laufwerk, das nicht angeschlossen ist?). Drücken, um es erneut zu versuchen.",
     "railLibCantRead": "Sie konnte gerade nicht gelesen werden. Drücken, um es erneut zu versuchen.",
     "otherLibTrackAway": "Nicht auf diesem Gerät",
+    "edLibPickLabel": "Aus:",
+    "edLibPickTip": "Aus welcher Bibliothek die Playlists und Alben hier stammen. Aus einer anderen Bibliothek in eine Playlist ziehen, um Titel in diese zu kopieren.",
+    "bringInCopying": "Wird kopiert…",
+    "bringInProgress": "Kopieren aus „{name}“: {done} von {total}",
+    "bringInStopped": "Kopieren angehalten. Nichts wurde hinzugefügt.",
+    "bringInFailedTitle": "Kopieren nicht möglich",
+    "bringInFailed": "Das Kopieren aus „{name}“ wurde abgebrochen: {error}. Dieser Bibliothek wurde nichts hinzugefügt.",
+    "bringInLate": "der Speicher der anderen Bibliothek hat nicht geantwortet",
+    "bringInPlaylistGone": "die Playlist, in die sie sollten, gibt es nicht mehr",
+    "bringInMissingTitle": "Kein Audio auf diesem Gerät",
     "libCounts": "Titel: {tracks} · Playlists: {playlists}",
     "libSharedWith": "Geteilt: {name}",
     "libOpenNow": "Geöffnet",
@@ -17979,6 +18040,7 @@ const STRINGS = {
     "closeStopsPlaying": "正在播放的内容",
     "closeStopsSending": "向共享曲库发送音频（其他设备会一直等待）",
     "closeStopsCopy": "复制到另一个曲库",
+    "closeStopsBringIn": "从另一个曲库复制",
     "bgSaving": "正在保存…",
     "bgDeleting": "正在删除…",
     "bgReplacing": "正在替换录音…",
@@ -19834,6 +19896,16 @@ const STRINGS = {
     "railLibFolderAway": "目前无法访问它的文件夹（磁盘未连接？）。按一下重试。",
     "railLibCantRead": "刚才无法读取。按一下重试。",
     "otherLibTrackAway": "不在此设备上",
+    "edLibPickLabel": "来自：",
+    "edLibPickTip": "这里显示哪个曲库的播放列表和专辑。从另一个曲库拖到播放列表，即可把曲目复制到这个曲库。",
+    "bringInCopying": "正在复制…",
+    "bringInProgress": "正在从“{name}”复制：{done} / {total}",
+    "bringInStopped": "复制已停止。没有添加任何内容。",
+    "bringInFailedTitle": "无法复制",
+    "bringInFailed": "从“{name}”复制已停止：{error}。这个曲库没有添加任何内容。",
+    "bringInLate": "另一个曲库的存储没有响应",
+    "bringInPlaylistGone": "要放入的播放列表已不存在",
+    "bringInMissingTitle": "此设备上没有音频",
     "libCounts": "曲目：{tracks} · 播放列表：{playlists}",
     "libSharedWith": "共享：{name}",
     "libOpenNow": "已打开",
@@ -20400,6 +20472,7 @@ const STRINGS = {
     "closeStopsPlaying": "những gì đang phát",
     "closeStopsSending": "việc gửi âm thanh lên thư viện dùng chung (các thiết bị khác sẽ phải chờ)",
     "closeStopsCopy": "việc sao chép sang thư viện khác",
+    "closeStopsBringIn": "việc sao chép từ thư viện khác",
     "bgSaving": "Đang lưu…",
     "bgDeleting": "Đang xóa…",
     "bgReplacing": "Đang thay bản ghi…",
@@ -22255,6 +22328,16 @@ const STRINGS = {
     "railLibFolderAway": "Hiện không truy cập được thư mục của thư viện (ổ đĩa chưa được kết nối?). Nhấn để thử lại.",
     "railLibCantRead": "Vừa rồi không đọc được thư viện. Nhấn để thử lại.",
     "otherLibTrackAway": "Không có trên thiết bị này",
+    "edLibPickLabel": "Từ:",
+    "edLibPickTip": "Danh sách phát và album của thư viện nào được hiển thị ở đây. Kéo từ thư viện khác vào một danh sách phát để sao chép bài vào thư viện này.",
+    "bringInCopying": "Đang sao chép…",
+    "bringInProgress": "Đang sao chép từ “{name}”: {done} / {total}",
+    "bringInStopped": "Sao chép đã dừng. Không có gì được thêm.",
+    "bringInFailedTitle": "Không sao chép được",
+    "bringInFailed": "Việc sao chép từ “{name}” đã dừng: {error}. Không có gì được thêm vào thư viện này.",
+    "bringInLate": "bộ nhớ của thư viện kia không phản hồi",
+    "bringInPlaylistGone": "danh sách phát đích không còn nữa",
+    "bringInMissingTitle": "Không có âm thanh trên thiết bị này",
     "libCounts": "Bài: {tracks} · Danh sách phát: {playlists}",
     "libSharedWith": "Chia sẻ: {name}",
     "libOpenNow": "Đang mở",
@@ -22821,6 +22904,7 @@ const STRINGS = {
     "closeStopsPlaying": "ό,τι παίζει",
     "closeStopsSending": "η αποστολή ήχου στην κοινόχρηστη βιβλιοθήκη (οι άλλες συσκευές θα περίμεναν)",
     "closeStopsCopy": "η αντιγραφή σε άλλη βιβλιοθήκη",
+    "closeStopsBringIn": "η αντιγραφή από άλλη βιβλιοθήκη",
     "bgSaving": "Αποθήκευση…",
     "bgDeleting": "Διαγραφή…",
     "bgReplacing": "Αντικατάσταση της ηχογράφησης…",
@@ -24676,6 +24760,16 @@ const STRINGS = {
     "railLibFolderAway": "Ο φάκελός της δεν είναι προσβάσιμος αυτή τη στιγμή (δίσκος που δεν είναι συνδεδεμένος;). Πατήστε για να δοκιμάσετε ξανά.",
     "railLibCantRead": "Δεν ήταν δυνατή η ανάγνωσή της μόλις τώρα. Πατήστε για να δοκιμάσετε ξανά.",
     "otherLibTrackAway": "Δεν βρίσκεται σε αυτή τη συσκευή",
+    "edLibPickLabel": "Από:",
+    "edLibPickTip": "Ποιας βιβλιοθήκης οι λίστες και τα άλμπουμ εμφανίζονται εδώ. Σύρετε από άλλη βιβλιοθήκη σε μια λίστα για να αντιγράψετε κομμάτια σε αυτήν.",
+    "bringInCopying": "Αντιγραφή…",
+    "bringInProgress": "Αντιγραφή από τη «{name}»: {done} από {total}",
+    "bringInStopped": "Η αντιγραφή σταμάτησε. Δεν προστέθηκε τίποτα.",
+    "bringInFailedTitle": "Η αντιγραφή απέτυχε",
+    "bringInFailed": "Η αντιγραφή από τη «{name}» σταμάτησε: {error}. Δεν προστέθηκε τίποτα σε αυτή τη βιβλιοθήκη.",
+    "bringInLate": "ο χώρος αποθήκευσης της άλλης βιβλιοθήκης δεν απάντησε",
+    "bringInPlaylistGone": "η λίστα στην οποία θα πήγαιναν δεν υπάρχει πια",
+    "bringInMissingTitle": "Δεν υπάρχει ήχος σε αυτή τη συσκευή",
     "libCounts": "Κομμάτια: {tracks} · Λίστες: {playlists}",
     "libSharedWith": "Κοινή: {name}",
     "libOpenNow": "Ανοιχτή",
@@ -25242,6 +25336,7 @@ const STRINGS = {
     "closeStopsPlaying": "ciò che sta suonando",
     "closeStopsSending": "l'invio di audio alla libreria condivisa (gli altri dispositivi resterebbero in attesa)",
     "closeStopsCopy": "la copia in un'altra libreria",
+    "closeStopsBringIn": "la copia da un'altra libreria",
     "bgSaving": "Salvataggio…",
     "bgDeleting": "Eliminazione…",
     "bgReplacing": "Sostituzione della registrazione…",
@@ -27097,6 +27192,16 @@ const STRINGS = {
     "railLibFolderAway": "La sua cartella non è raggiungibile in questo momento (un disco non collegato?). Premi per riprovare.",
     "railLibCantRead": "Non è stato possibile leggerla ora. Premi per riprovare.",
     "otherLibTrackAway": "Non su questo dispositivo",
+    "edLibPickLabel": "Da:",
+    "edLibPickTip": "Di quale libreria sono le playlist e gli album mostrati qui. Trascina da un'altra libreria in una playlist per copiare i brani in questa.",
+    "bringInCopying": "Copia in corso…",
+    "bringInProgress": "Copia da «{name}»: {done} di {total}",
+    "bringInStopped": "Copia interrotta. Non è stato aggiunto nulla.",
+    "bringInFailedTitle": "Copia non riuscita",
+    "bringInFailed": "La copia da «{name}» si è interrotta: {error}. Non è stato aggiunto nulla a questa libreria.",
+    "bringInLate": "l'archivio dell'altra libreria non ha risposto",
+    "bringInPlaylistGone": "la playlist a cui erano destinati non c'è più",
+    "bringInMissingTitle": "Nessun audio su questo dispositivo",
     "libCounts": "Brani: {tracks} · Playlist: {playlists}",
     "libSharedWith": "Condivisa: {name}",
     "libOpenNow": "Aperta",
@@ -28884,6 +28989,8 @@ function otherLibsInUse(){
   if(sessionAudioWaiting) add(sessionAudioWaiting.itemId);
   if(playingSnapshot && currentItemId) add(playingSnapshot.playlistId);
   if(railOpenLib && railOpenLib !== LIBRARY_ID) used.add(railOpenLib); // the rail's open header
+  if(editorLibC) used.add(editorLibC);                                 // Edit Playlists' columns C and D
+  bringIns.forEach(j=> j.libs.forEach(l=> used.add(l)));               // being copied from
   return used;
 }
 // Lets go of the copies nothing points to: from Playing's drawing, so there's
@@ -29150,6 +29257,12 @@ function otherLibRelease(libId){
   if(its(nextReadyId)){ nextReadyId = null; nextReadyUrl = null; }
   if(railOpenLib === libId) railOpenLib = LIBRARY_ID;
   railUnreadable.delete(libId);
+  // Edit Playlists: column C goes back to the open library; what's being
+  // copied in from it stops; nothing of it stays on the clipboard.
+  edLibSpots.delete(libId);
+  if(editorLibC === libId){ editorLibC = null; edLibBad = null; browsingPlaylistId = null; browsingAlbumKey = null; selectedD.clear(); }
+  bringIns.forEach(j=>{ if(j.libs.includes(libId)) j.stop(); });
+  editorClipboard = editorClipboard.filter(x=> !(x.kind === "track" && its(x.refId)));
   const o = otherLibs.get(libId);
   if(o){ otherLibs.delete(libId); try{ o.store.close(); }catch(err){} }
   // Only that library's addresses and turned-up copies go: a track of the
@@ -29878,6 +29991,89 @@ let editorTab = "playlists";    // "playlists" | "albums"
 let browsingAlbumKey = null;    // album name shown in Column D, Albums tab
 let editorOpenFoldersA = new Set();
 let editorOpenFoldersC = new Set();
+/* ---- Another library in columns C and D (2.11.026; TODO #14, step 2) ----
+   kr37, 19 Dec 2026: "showing playlists and tracks from other libraries
+   might lend itself to a more natural version of copy to another library."
+   Columns C and D can show another of this device's libraries: a choice at
+   C's top (the open library first; not there with one library), its
+   playlists and albums in C, their tracks in D. It's Playing's read-only
+   copy of that library (otherLibLoad), so what C and D show of it has its
+   library in front of every ID ("~<library>~<id>"), and browsingPlaylistId,
+   the selection in D, the clipboard and a drag all carry those IDs with no
+   second variable. Nothing of the other library can be changed from here:
+   its rows have no menu, D takes no drop, and Edit, Split and Show in
+   Library don't answer for a track of it (getSingleSelectedForEdit). What
+   leaves D for a playlist of the open library is copied in (bringInItems).
+   The copy is kept while the choice stands (otherLibsInUse). */
+let editorLibC = null;         // the library C and D show: null, the open one
+let edLibBad = null;           // {id, why, handle}: the chosen library couldn't be read
+const edLibSpots = new Map();  // library ID ("" the open one) → what C had chosen in it: {pl, album}
+function edLibOther(){ return editorLibC ? otherLibs.get(editorLibC) || null : null; }
+function edLibTracks(){ const o = edLibOther(); return editorLibC ? (o ? o.library : []) : undefined; }
+function edAlbumGroups(){ return getAlbumGroups(edLibTracks()); }
+function edPickLibrary(id){
+  id = id && id !== LIBRARY_ID && libraryEntry(id) ? id : null;
+  // A folder library in a browser tab that needs its permission again: the
+  // browser asks only inside a press, so it's asked here (as railPressLibrary).
+  let asked = null;
+  if(id && edLibBad && edLibBad.id === id && edLibBad.handle && edLibBad.handle.requestPermission){ try{ asked = edLibBad.handle.requestPermission({mode: "readwrite"}).catch(()=> null); }catch(err){} }
+  if(id !== editorLibC){
+    edLibSpots.set(editorLibC || "", {pl: browsingPlaylistId, album: browsingAlbumKey});
+    const spot = edLibSpots.get(id || "") || {};
+    browsingPlaylistId = spot.pl || null; browsingAlbumKey = spot.album != null ? spot.album : null;
+    selectedD.clear(); lastAnchorD = null; touchSelectMode.D = false;
+    if(lastActivePane === "D") lastActivePane = null;
+  }
+  edLibBad = null;
+  editorLibC = id;
+  otherLibsTidy(true); // the library C showed before is let go, unless something else holds it
+  if(appMode === "editing") renderEditorScreen(); // at once: "Reading…" until its copy is here
+  if(id && !otherLibs.has(id)) edLibLoad(id, asked);
+}
+function edLibLoad(id, asked){
+  Promise.resolve(asked).then(()=> otherLibLoad(id)).then(()=>{ if(editorLibC === id && appMode === "editing") renderEditorScreen(); }, err=>{
+    bgLogLib("Edit Playlists: “" + libraryDisplayName(libraryEntry(id)) + "” can't be read now: " + ((err && err.message) || err), id);
+    if(editorLibC !== id) return;
+    edLibBad = {id, why: railWhy(err), handle: err && err.folderProblem === "permission" ? err.handle : null};
+    if(appMode === "editing") renderEditorScreen();
+  });
+}
+// The choice itself: drawn again only when what it says changed, so a
+// redraw of the screen doesn't close it under the person's finger.
+function renderEdLibPick(){
+  const host = document.getElementById("edLibPick");
+  if(!host) return;
+  const libs = railLibraries();
+  if(editorLibC && !libs.some(l=> l.id === editorLibC)){ editorLibC = null; edLibBad = null; browsingPlaylistId = null; browsingAlbumKey = null; selectedD.clear(); }
+  const sig = libs.length < 2 ? "" : JSON.stringify([libs.map(l=> [l.id, libraryDisplayName(l)]), editorLibC || LIBRARY_ID, t("edLibPickLabel")]);
+  if(host.dataset.sig === sig) return;
+  host.dataset.sig = sig;
+  host.innerHTML = "";
+  host.style.display = sig ? "" : "none";
+  if(!sig) return;
+  const wrap = document.createElement("label");
+  wrap.className = "lib-show" + (editorLibC ? " filtering" : "");
+  wrap.title = t("edLibPickTip");
+  wrap.innerHTML = `<span></span><select id="edLibSelect"></select>`;
+  wrap.firstChild.textContent = t("edLibPickLabel");
+  const sel = wrap.lastChild;
+  libs.forEach(l=>{ const o = document.createElement("option"); o.value = l.id; o.textContent = libraryDisplayName(l); o.selected = l.id === (editorLibC || LIBRARY_ID); sel.appendChild(o); });
+  sel.addEventListener("change", ()=> edPickLibrary(sel.value));
+  host.appendChild(wrap);
+}
+// C and D while the chosen library's copy isn't here: being read, or why not
+// (pressed, it's tried again).
+function renderEdLibWaiting(colCList, colD){
+  colCList.innerHTML = "";
+  const p = document.createElement("p");
+  const bad = edLibBad && edLibBad.id === editorLibC ? edLibBad : null;
+  p.className = "rail-lib-note" + (bad ? " ed-lib-why" : "");
+  p.textContent = bad ? bad.why : t("railLibReading");
+  if(bad){ p.setAttribute("role", "button"); p.tabIndex = 0; p.addEventListener("click", ()=> edPickLibrary(editorLibC)); }
+  colCList.appendChild(p);
+  colD.innerHTML = ""; colD.classList.remove("editor-drop-target");
+  if(!bad && !otherLibsLoading.has(editorLibC)) edLibLoad(editorLibC, null); // (let go meanwhile: read again)
+}
 
 // Multi-select + clipboard + cross-panel drag state.
 let selectedB = new Set();      // item ids selected within Column B's current playlist
@@ -30019,10 +30215,10 @@ function redrawRun(){
 // many albums (1.4.131, as loudness counts them: albumLevelKey), each with
 // its artist under the name (byArtist); its key is name + "\u0001" + artist.
 // Otherwise the key is just the name, as before. {key, album, name, artist, byArtist, tracks}
-function getAlbumGroups(){
+function getAlbumGroups(list){ // list: another library's tracks (edAlbumGroups); none, the open library's
   const byName = new Map();
   const noAlbumLabel = t("noAlbumSet"); // computed once, outside the loop below, since its own parameter is also named t
-  root.library.forEach(t=>{ const a = t.album || ""; if(!byName.has(a)) byName.set(a, []); byName.get(a).push(t); });
+  (Array.isArray(list) ? list : root.library).forEach(t=>{ const a = t.album || ""; if(!byName.has(a)) byName.set(a, []); byName.get(a).push(t); });
   const out = [];
   byName.forEach((tracks, a)=>{
     const artists = new Map();
@@ -30047,10 +30243,222 @@ function instantiateTemplate(t){
   if(t.kind==="stop") return {id:uid(), kind:"stop", name:t.name, order:0};
   return {id:uid(), kind:"track", refId:t.refId, order:0};
 }
+// Returns false when nothing went in yet: the templates name tracks of
+// another library that aren't in this one, so they're copied in first and
+// the entries follow (bringInItems; the caller has nothing to save).
 function insertItemsAt(arr, idx, templates){
+  if(templates.some(x=> x.kind === "track" && isOtherId(x.refId))){
+    // One already here is used: the same track, by its ID.
+    templates = templates.map(x=>{ const p = x.kind === "track" && otherIdParts(x.refId); return p && root.library.some(tr=> tr.id === p.id) ? {kind: "track", refId: p.id} : x; });
+    if(templates.some(x=> x.kind === "track" && isOtherId(x.refId))){ bringInItems(arr, idx, templates); return false; }
+  }
+  insertItemsNow(arr, idx, templates);
+  return true;
+}
+function insertItemsNow(arr, idx, templates){
   const fresh = templates.map(instantiateTemplate);
   arr.splice(idx, 0, ...fresh);
   arr.forEach((x,i)=> x.order=i);
+}
+/* ===================== Copying in from another library (2.11.026; TODO #14, step 2) =====================
+   A track of another library, dragged from column D into a playlist of the
+   open one (or double-clicked, pasted, added on a touch screen, or an album
+   dragged), is copied into the open library in that moment (kr37, 19 Dec
+   2026). The open library writes it with its own code:
+   - The recording first, then the track, then the entry, as an import does:
+     nothing is in the library (or sent to a shared library) before its
+     recording is here. A track sent on without one is what 2.9.081 was.
+   - So the entry can't be there at once: its place in the playlist shows a
+     row "Copying…" (bringIns, drawn by renderEditorPlaylistPane), held by
+     the entry it was dropped before, and the real entries go in when the
+     recordings are here: the tracks and the entries in one save, so one Undo
+     step. Until then nothing of it is in root.
+   - Tracks keep their IDs, so one already here is used (insertItemsAt), and
+     a track copied in twice is one track. What belongs to the other
+     library's device or shared library is left behind (trackForCopy); in a
+     shared library this device is the one to send the recording on.
+   - A track with no recording on this device can't come: asked first, and
+     the others come without it (kr37's choices for a whole playlist are in
+     2.11.027's part).
+   - A file that doesn't play everywhere, in a shared library, is converted
+     as after an import (convertAfterImport).
+   - Stop (the operation bar, shown once a copy has taken 0.4 s) ends it at
+     once whatever storage is doing: the row goes, and what was written is
+     taken out when the write under way has settled. A read of the other
+     library has BRING_IN_READ_MS; a failure says so in a dialog of the
+     app's (not alert(), which would hold the page, and Playing with it).
+     Either way nothing was added.
+   - If the page ends during it, the recordings written are named in
+     COPY_PARTIAL_KEY, as Copy to another library names them, and the next
+     start takes them out (cleanUpDeadCopy).
+   One at a time, in the order dropped (bringInChain). Nothing here touches
+   Playing's player; no clock, no lock, one save at the end. */
+const BRING_IN_READ_MS = window.__bringInReadMs || 60000;
+const BRING_IN_STOPPED = {stopped: true};
+let bringIns = [];                       // being copied in, oldest first: {n, libs, playlistId, beforeId, templates, stopped, stop}
+let bringInChain = Promise.resolve(), bringInSeq = 0;
+function bringInPlaylistOf(arr){
+  let hit = null;
+  (function walk(nodes){ for(const n of nodes || []){ if(hit) return; if(n.kind === "playlist"){ if(n.items === arr) hit = n; } else walk(n.children); } })(root.tree);
+  return hit;
+}
+function bringInItems(arr, idx, templates){
+  const pl = bringInPlaylistOf(arr);
+  if(!pl) return;
+  const job = {n: ++bringInSeq, playlistId: pl.id, beforeId: arr[idx] ? arr[idx].id : null, templates: templates.map(x=> Object.assign({}, x)), stopped: false, stop: ()=>{}};
+  job.libs = [...new Set(job.templates.filter(x=> x.kind === "track" && isOtherId(x.refId)).map(x=> libOfId(x.refId)))];
+  bringIns.push(job);
+  bringInChain = bringInChain.then(()=> bringInRun(job)).catch(err=> console.error(err));
+}
+// A recording used in place in the other library is copied here, not pointed
+// at: the place is that library's.
+// Takes these recordings off the note of what's being written (COPY_PARTIAL_KEY).
+function bringInUnmark(ids){
+  return libStore.update("state", [COPY_PARTIAL_KEY], ([mark])=>{
+    const left = (mark && mark.value && mark.value.ids || []).filter(id=> !ids.includes(id));
+    return left.length ? {put: [{key: COPY_PARTIAL_KEY, value: {ids: left, at: Date.now()}}]} : {del: [COPY_PARTIAL_KEY]};
+  });
+}
+function bringInBlob(b){
+  if(!isDiskBlob(b) || !b.inPlace) return b;
+  const c = b.slice(0, b.size, b.type); c.name = b.name; c.lastModified = b.lastModified; c.inPlace = false;
+  return c;
+}
+async function bringInRun(job){
+  const written = {audio: [], artwork: []};
+  let marked = null, inflight = null, barTimer = null, barShown = false, total = 0, at = 0; // marked: the IDs noted in COPY_PARTIAL_KEY
+  const fromName = libraryDisplayName(libraryEntry(job.libs[0]));
+  const stopped = new Promise(r=>{ job.stop = ()=>{ if(job.stopped) return; job.stopped = true; markOperationStopping("bringIn"); r(BRING_IN_STOPPED); }; });
+  // One step across a boundary: over when it answers, when its time is up, or at Stop.
+  const step = async (p, ms)=>{
+    inflight = p; p.catch(()=>{});
+    const r = await Promise.race([ms ? playReadWithin(p, ms) : p, stopped]);
+    if(r === BRING_IN_STOPPED || job.stopped) throw BRING_IN_STOPPED;
+    if(r === PLAY_READ_LATE) throw new Error(t("bringInLate"));
+    return r;
+  };
+  const bar = ()=> setActiveOperationProgress(t("bringInProgress", {name: fromName, done: workingOn(at, total), total}), job.stop, "bringIn");
+  const over = ()=>{ bringIns = bringIns.filter(j=> j !== job); clearTimeout(barTimer); clearActiveOperation("bringIn"); };
+  const redraw = ()=>{ if(appMode === "editing") renderEditorScreen(); };
+  try{
+    for(const lib of job.libs) await step(otherLibLoad(lib, OTHER_LIB_READ_MS)); // (pasted later: its copy may have been let go)
+    // Which tracks are wanted, and which aren't here.
+    const here = new Set(root.library.map(tr=> tr.id)), need = new Map();
+    job.templates.forEach(x=>{ if(x.kind === "track" && isOtherId(x.refId)) need.set(x.refId, otherIdParts(x.refId).id); });
+    const fresh = [...need].filter(([q, p])=> !here.has(p));
+    // Their recordings, as the other library hands them over (nothing read yet).
+    const recs = new Map(), missing = new Set();
+    for(const [q, p] of fresh){
+      const o = otherLibOf(q), tr = o && o.byId.get(q);
+      if(!tr || (o.here && !o.here.has(p))){ missing.add(q); continue; }
+      const a = await step(otherStoreGet("audio", q), BRING_IN_READ_MS);
+      if(a && a.blob) recs.set(q, a.blob); else missing.add(q);
+    }
+    let templates = job.templates;
+    if(missing.size){
+      templates = templates.filter(x=> !(x.kind === "track" && missing.has(x.refId)));
+      const names = [...missing].map(q=> (findLibraryTrack(q) || {}).name || "").filter(Boolean);
+      const eg = names.slice(0, 4).map(n=> "“" + n + "”").join(", ") + (names.length > 4 ? ", …" : "");
+      const body = `<p>${escapeHtmlText(t(missing.size === 1 ? "copyMissingBodyOne" : "copyMissingBody", {n: missing.size, eg}))}</p>`;
+      await myModalTurn(t("bringInMissingTitle"));
+      const go = templates.length
+        ? await askChoice(t("bringInMissingTitle"), body + `<p>${escapeHtmlText(t("copyMissingOthers"))}</p>`, [{label: t("cancel"), value: null}, {label: t("copyMissingCopyOthers"), value: "go", kind: "primary"}])
+        : (await askChoice(t("bringInMissingTitle"), body, [{label: t("ok"), value: null, kind: "primary"}]), null);
+      if(!go || job.stopped) throw Object.assign(new Error("cancelled"), {cancelled: true});
+    }
+    const toCopy = fresh.filter(([q])=> recs.has(q));
+    const noArt = new Set();
+    total = toCopy.length;
+    if(total){
+      barTimer = setTimeout(()=>{ barShown = true; bar(); }, 400);
+      // What's about to be written, noted first (see COPY_PARTIAL_KEY).
+      await step(libStore.update("state", [COPY_PARTIAL_KEY], ([mark])=>{
+        const ids = new Set(mark && mark.value && mark.value.ids || []); toCopy.forEach(([q, p])=> ids.add(p));
+        return {put: [{key: COPY_PARTIAL_KEY, value: {ids: [...ids], at: Date.now()}}]};
+      }));
+      marked = toCopy.map(([q, p])=> p);
+      for(at = 0; at < total; at++){
+        const [q, p] = toCopy[at];
+        if(barShown) bar();
+        if(findLibraryTrack(p)) continue; // here meanwhile by another way (a sync): its files are its own
+        written.audio.push(p);
+        await step(idbPut("audio", {id: p, blob: bringInBlob(recs.get(q))}));
+        if(otherLibOf(q).byId.get(q).hasArtwork){
+          const art = await step(otherStoreGet("artwork", q), BRING_IN_READ_MS);
+          if(art && art.blob){ written.artwork.push(p); await step(idbPut("artwork", {id: p, blob: art.blob})); }
+          else noArt.add(q); // (not marked here: it would be waited for, for ever)
+        }
+      }
+    }
+    // In: the tracks, then the entries, in one save. Nothing is awaited from
+    // here to the save, so nothing else sees the half of it.
+    const f = findNode(job.playlistId);
+    if(!f || f.node.kind !== "playlist") throw new Error(t("bringInPlaylistGone"));
+    const cfg = sharedConfig(), arrived = [];
+    toCopy.forEach(([q, p])=>{
+      if(findLibraryTrack(p)) return;
+      const c = trackForCopy(otherLibOf(q).byId.get(q));
+      c.id = p;
+      if(noArt.has(q)) c.hasArtwork = false;
+      if(cfg) c.audioFrom = cfg.deviceName || ""; // this device has its recording: it sends it on
+      root.library.push(c);
+      arrived.push(p);
+    });
+    const arr = f.node.items, shown = sortedItems(f.node);
+    arr.length = 0; shown.forEach(x=> arr.push(x)); // in shown order, so the place means what it showed
+    let idx = job.beforeId ? arr.findIndex(x=> x.id === job.beforeId) : -1;
+    if(idx < 0) idx = arr.length; // dropped at the end, or the entry it was dropped before has gone
+    insertItemsNow(arr, idx, templates.map(x=> x.kind === "track" && isOtherId(x.refId) ? {kind: "track", refId: otherIdParts(x.refId).id} : x).filter(x=> x.kind !== "track" || findLibraryTrack(x.refId)));
+    over();
+    bgLog("Edit Playlists: " + arrived.length + " track" + (arrived.length === 1 ? "" : "s") + " copied in from another library" + (need.size - fresh.length ? ", " + (need.size - fresh.length) + " already here" : "") + (missing.size ? ", " + missing.size + " left out (no recording on this device)" : ""));
+    const saved = saveState();
+    refreshCurrentView();
+    // The note of what was being written goes once the tracks are kept (if
+    // that save never lands, the next start takes the recordings out).
+    if(marked) saved.then(()=> bringInUnmark(marked)).catch(()=>{});
+    if(arrived.length) saved.then(()=> convertAfterImport([], arrived)).catch(()=>{});
+  }catch(err){
+    over();
+    // What was written goes, once the write under way has settled (Stop
+    // doesn't wait for it; a write that lands afterwards is taken out too).
+    Promise.resolve(inflight).catch(()=>{}).then(async ()=>{
+      for(const id of written.audio){ if(!findLibraryTrack(id)){ try{ await idbDelete("audio", id); }catch(e){} } }
+      for(const id of written.artwork){ if(!findLibraryTrack(id)){ try{ await idbDelete("artwork", id); }catch(e){} } }
+      if(marked){ try{ await bringInUnmark(marked); }catch(e){} }
+    });
+    redraw();
+    if(err === BRING_IN_STOPPED){ showToast(t("bringInStopped")); return; }
+    if(err && err.cancelled) return;
+    console.error(err);
+    const why = isQuotaError(err) ? t("copyLibFull") : (err && err.message) || String(err);
+    bgLog("Edit Playlists: copying in from another library failed: " + why);
+    await myModalTurn(t("bringInFailedTitle"));
+    await askChoice(t("bringInFailedTitle"), `<p>${escapeHtmlText(t("bringInFailed", {name: fromName, error: why}))}</p>`, [{label: t("ok"), value: "ok", kind: "primary"}]);
+  }
+}
+// The rows of what's being copied into a playlist, for the place they were
+// dropped at: before the entry with this ID, or (null) at the end, where
+// those whose entry has gone are shown too.
+function bringInRowsAt(pl, beforeId){
+  const rows = [];
+  bringIns.forEach(job=>{
+    if(job.playlistId !== pl.id) return;
+    const at = job.beforeId && pl.items.some(x=> x.id === job.beforeId) ? job.beforeId : null;
+    if(at !== beforeId) return;
+    job.templates.forEach(x=>{
+      const row = document.createElement("div");
+      row.className = "item-row bringing-in" + (x.kind === "silence" ? " silence-row" : x.kind === "stop" ? " stop-row" : "");
+      row.dataset.bringIn = job.n;
+      const tr = x.kind === "track" ? findLibraryTrack(x.refId) : null;
+      const label = x.kind === "silence" ? x.name || t("silenceFallbackLabel") : x.kind === "stop" ? x.name || t("stopFallbackLabel") : tr ? tr.name : "…";
+      row.innerHTML = `<span class="idx">…</span><span class="tn"></span><span class="tdur">${x.kind === "silence" ? fmtTime(x.seconds) : x.kind === "stop" ? "" : fmtTime(tr ? tr.duration : 0)}</span>`;
+      row.querySelector(".tn").textContent = label;
+      const note = document.createElement("span"); note.className = "newer-coming-note"; note.textContent = t("bringInCopying");
+      row.querySelector(".tn").appendChild(note);
+      rows.push(row);
+    });
+  });
+  return rows;
 }
 
 // Resolves whichever list Column D is currently showing (another playlist's
@@ -30061,7 +30469,7 @@ function paneOrderedIds(pane){
   const arr = getPaneItemsArray(pane);
   if(arr) return sortedItems({items: arr}).map(it=> it.id);
   if(pane==="D" && editorTab==="albums"){
-    const g = getAlbumGroups().find(x=> x.key===browsingAlbumKey);
+    const g = edAlbumGroups().find(x=> x.key===browsingAlbumKey);
     if(g) return g.tracks.slice().sort((a,b)=>{
       if(a.trackNo!=null && b.trackNo!=null) return a.trackNo-b.trackNo;
       if(a.trackNo!=null) return -1;
@@ -30087,7 +30495,7 @@ function getSelectedTemplates(pane){
   if(arr){
     arr.slice().sort((a,b)=>a.order-b.order).forEach(it=>{ if(selSet.has(it.id)) templates.push(itemTemplate(it)); });
   } else if(pane==="D" && editorTab==="albums"){
-    const g = getAlbumGroups().find(x=>x.key===browsingAlbumKey);
+    const g = edAlbumGroups().find(x=>x.key===browsingAlbumKey);
     if(g) g.tracks.slice().sort((a,b)=>{
       if(a.trackNo!=null && b.trackNo!=null) return a.trackNo-b.trackNo;
       if(a.trackNo!=null) return -1;
@@ -30112,7 +30520,10 @@ function selectionFocus(pane){
   const c = selectionCursor.get(selSet);
   return c!=null && selSet.has(c) ? c : null;
 }
-function getSingleSelectedForEdit(pane){
+// For Edit, Split and their keys: nothing of another library's (shown in D)
+// is changed from here. The preview goes by getSingleSelected.
+function getSingleSelectedForEdit(pane){ return pane === "D" && editorLibC ? null : getSingleSelected(pane); }
+function getSingleSelected(pane){
   const id = selectionFocus(pane);
   if(id==null) return null;
   const arr = getPaneItemsArray(pane);
@@ -30122,7 +30533,7 @@ function getSingleSelectedForEdit(pane){
     return {kind:item.kind, item, libTrack: item.kind==="track" ? findLibraryTrack(item.refId) : null};
   }
   if(pane==="D" && editorTab==="albums"){
-    const g = getAlbumGroups().find(x=>x.key===browsingAlbumKey);
+    const g = edAlbumGroups().find(x=>x.key===browsingAlbumKey);
     const libTrack = g ? g.tracks.find(t=>t.id===id) : null;
     if(!libTrack) return null;
     return {kind:"track", item:null, libTrack};
@@ -30179,8 +30590,8 @@ function pasteIntoEditingPlaylist(){
   const arr = getPaneItemsArray("B");
   if(!arr) return;
   resolveInsertIndex(arr, (idx)=>{
-    insertItemsAt(arr, idx, editorClipboard);
-    saveState(); renderEditorScreen();
+    if(insertItemsAt(arr, idx, editorClipboard)) saveState();
+    renderEditorScreen();
   });
 }
 
@@ -30212,8 +30623,12 @@ function performDrop(targetItemsArray, insertIdx){
     // used to make the player lose track of it and stop.
     targetItemsArray.splice(Math.max(0,insertIdx), 0, ...moved);
     targetItemsArray.forEach((x,i)=> x.order=i);
-  } else {
-    insertItemsAt(targetItemsArray, Math.max(0,insertIdx), crossDragItems);
+  } else if(!insertItemsAt(targetItemsArray, Math.max(0,insertIdx), crossDragItems)){
+    // Another library's tracks: copied in first (bringInItems); nothing to save yet.
+    selectedB.clear(); selectedD.clear();
+    crossDragItems = null; dragSource = null;
+    renderEditorScreen();
+    return;
   }
   saveState();
   selectedB.clear(); selectedD.clear();
@@ -30243,8 +30658,8 @@ function insertTemplatesFromD(templates){
   const firstSel = sorted.find(x=> selectedB.has(x.id));
   const idx = firstSel ? sorted.indexOf(firstSel) : sorted.length;
   arr.length = 0; sorted.forEach(x=> arr.push(x)); // in shown order, so the index means what it shows
-  insertItemsAt(arr, idx, templates);
-  saveState(); renderEditorScreen();
+  if(insertItemsAt(arr, idx, templates)) saveState();
+  renderEditorScreen();
 }
 function handleRowSelectClick(e, pane, id, orderedIds){
   lastActivePane = pane;
@@ -30275,7 +30690,7 @@ function handleRowSelectClick(e, pane, id, orderedIds){
   }
   renderEditorScreen();
   // The bottom preview bar follows the single selected track in B or D.
-  const sel = getSingleSelectedForEdit(pane);
+  const sel = getSingleSelected(pane);
   if(sel && sel.kind==="track" && sel.libTrack) loadEditorPreview(sel.libTrack.id);
 }
 
@@ -30413,7 +30828,7 @@ function initEditorDropTargets(){
     return found ? found.node : null;
   });
   wireContainerDropTarget(document.getElementById("editorColD"), ()=>{
-    if(editorTab!=="playlists" || !browsingPlaylistId) return null;
+    if(editorLibC || editorTab!=="playlists" || !browsingPlaylistId) return null;
     const found = findNode(browsingPlaylistId);
     return found ? found.node : null;
   }, true);
@@ -31163,12 +31578,17 @@ function renderEditorScreen(){
   const colCList = document.getElementById("editorColCList");
   const colD = document.getElementById("editorColD");
 
-  if(editorTab==="playlists"){
+  renderEdLibPick();
+  const otherC = edLibOther();
+  if(editorLibC && !otherC) renderEdLibWaiting(colCList, colD);
+  else if(editorTab==="playlists"){
     renderEditorFolderTree(colCList, {
       selectedId: browsingPlaylistId,
       openSet: editorOpenFoldersC,
       showAddButtons: false,
       allowDrag: false,
+      nodes: otherC ? otherC.tree : null, // another library's: read-only rows
+      readOnly: !!otherC,
       onSelect: (id)=>{ browsingPlaylistId = id; selectedD.clear(); lastAnchorD=null; renderEditorScreen(); }
     });
     renderEditorPlaylistPane(colD, browsingPlaylistId, false);
@@ -31184,7 +31604,9 @@ function renderEditorFolderTree(containerEl, opts){
   containerEl.innerHTML = "";
   renderTimePlayingPlaylistId = findPlayingContext()?.playlist?.id || null;
   const wrap = document.createElement("div");
-  renderEditorTreeInto(wrap, root.tree, 0, opts);
+  const nodes = opts.nodes || root.tree;
+  renderEditorTreeInto(wrap, nodes, 0, opts);
+  if(opts.readOnly && !nodes.length) wrap.innerHTML = `<p class="rail-lib-note">${escapeHtmlText(t("railLibNoPlaylists"))}</p>`;
   containerEl.appendChild(wrap);
   if(opts.showAddButtons!==false){
     const addBar = document.createElement("div");
@@ -31726,7 +32148,7 @@ function renderEditorFolderNode(folder, siblings, depth, opts){
   head.style.paddingLeft = "calc(14px * var(--hpad) + " + (depth*14) + "px)";
   head.draggable = dragAllowed && !COARSE_POINTER; // touch: see setupTouchTreeDrag
   head.innerHTML = `${opts.allowDrag!==false ? '<span class="drag-handle">⠿</span>' : ''}${ICON_FOLDER}<span class="fname"></span>
-    <span class="row-actions">${rowMenuBtnHtml()}</span>`;
+    ${opts.readOnly ? "" : `<span class="row-actions">${rowMenuBtnHtml()}</span>`}`;
   head.querySelector(".fname").textContent = folder.name;
   head.addEventListener("click",(e)=>{
     if(e.target.closest("[data-act]")) return;
@@ -31734,8 +32156,10 @@ function renderEditorFolderNode(folder, siblings, depth, opts){
     if(COARSE_POINTER) touchFocusFolderId = focusKey;
     renderEditorScreen();
   });
-  head.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, edFolderMenu(folder.id)); });
-  addDrag(head, siblings, folder.id, false, folder);
+  if(!opts.readOnly){ // (another library's row: no menu, and nothing is dropped on it)
+    head.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, edFolderMenu(folder.id)); });
+    addDrag(head, siblings, folder.id, false, folder);
+  }
   wrap.appendChild(head);
   if(isOpen){
     const childWrap = document.createElement("div");
@@ -31765,16 +32189,18 @@ function renderEditorPlaylistNode(pl, siblings, depth, opts){
   const dragAllowed = opts.allowDrag!==false && unlockedDrag;
   row.draggable = dragAllowed && !COARSE_POINTER;
   row.innerHTML = `${opts.allowDrag!==false ? '<span class="drag-handle">⠿</span>' : ''}${pl.id===renderTimePlayingPlaylistId ? `<span class="playing-marker" title="${t('currentlyPlayingTooltip')}">${ICON_PLAYING}</span>` : ""}${pl.needsAttention ? `<span class="needs-attention-marker" title="${t('needsAttentionTooltip')}">⚠</span>` : ""}<span class="pname"></span>
-    <span class="row-actions">${rowMenuBtnHtml()}</span>`;
+    ${opts.readOnly ? "" : `<span class="row-actions">${rowMenuBtnHtml()}</span>`}`;
   row.querySelector(".pname").textContent = pl.name;
   const attentionMarker = row.querySelector(".needs-attention-marker");
-  if(attentionMarker) attentionMarker.addEventListener("click",(e)=>{ e.stopPropagation(); openPlaylistDetails(pl); });
+  if(attentionMarker && !opts.readOnly) attentionMarker.addEventListener("click",(e)=>{ e.stopPropagation(); openPlaylistDetails(pl); });
   row.addEventListener("click",(e)=>{
     if(e.target.closest("[data-act]")) return;
     opts.onSelect(pl.id);
   });
-  row.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, edPlaylistMenu(pl.id)); });
-  addDrag(row, siblings, pl.id);
+  if(!opts.readOnly){
+    row.querySelector('[data-act="menu"]').addEventListener("click",(e)=>{ e.stopPropagation(); openRowMenu(e.currentTarget, edPlaylistMenu(pl.id)); });
+    addDrag(row, siblings, pl.id);
+  }
   return row;
 }
 // The ⋯ menus of Edit Playlists' rows (columns A and C: a folder, a
@@ -31903,7 +32329,9 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
   const orderedIds = items.map(x=>x.id);
   const selSet = pane==="B" ? selectedB : selectedD;
   const albumColors = buildAlbumColorMap(items);
+  const copying = bringIns.length && !isOtherId(pl.id); // what's being copied in from another library (bringInRowsAt)
   items.forEach((it,i)=>{
+    if(copying) bringInRowsAt(pl, it.id).forEach(r=> containerEl.appendChild(r));
     const row = document.createElement("div");
     const kindClass = it.kind==="silence" ? " silence-row" : (it.kind==="stop" ? " stop-row" : "");
     row.className = "item-row" + kindClass + (selSet.has(it.id) ? " selected" : "") + (selSet.size===1 && selSet.has(it.id) ? " name-full" : "") + (selSet.size>1 && selectionFocus(pane)===it.id ? " sel-focus" : "") + (pane!==lastActivePane ? " pane-unfocused" : "");
@@ -31944,6 +32372,7 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
     wireDragSource(row, { pane, itemId: it.id, template: itemTemplate(it), sourceArray: pl.items });
     containerEl.appendChild(row);
   });
+  if(copying) bringInRowsAt(pl, null).forEach(r=> containerEl.appendChild(r));
 
   if(editable){
     // Insert silence and Insert a stop are in the Edit Playlists bar; tracks
@@ -32000,7 +32429,7 @@ function albumTracksInOrder(g){
 }
 function renderEditorAlbumList(containerEl){
   containerEl.innerHTML = "";
-  const groups = getAlbumGroups();
+  const groups = edAlbumGroups();
   if(!groups.length){ containerEl.innerHTML = `<div class="editor-empty">${t("noAlbumsYet")}</div>`; return; }
   groups.forEach(g=>{
     const row = document.createElement("div");
@@ -32008,12 +32437,12 @@ function renderEditorAlbumList(containerEl){
     row.innerHTML = `${ICON_PLAYLIST}<span class="pname"></span>`;
     row.querySelector(".pname").textContent = g.name;
     if(g.byArtist){ const ar = document.createElement("span"); ar.className = "album-artist-line"; ar.textContent = g.artist || t("noArtistSet"); row.querySelector(".pname").appendChild(ar); }
-    row.title = t("albumOpenInLibraryTip");
+    if(!editorLibC) row.title = t("albumOpenInLibraryTip");
     row.addEventListener("click", (e)=>{
       // A second click on the same album soon after opens it in Library,
       // where there's room to tidy it (see openAlbumInLibrary).
       const now = Date.now();
-      if(lastAlbumClick.key === g.key && now - lastAlbumClick.at < 400){ lastAlbumClick = {key:null, at:0}; openAlbumInLibrary(g.album); return; }
+      if(!editorLibC && lastAlbumClick.key === g.key && now - lastAlbumClick.at < 400){ lastAlbumClick = {key:null, at:0}; openAlbumInLibrary(g.album); return; }
       lastAlbumClick = {key: g.key, at: now};
       browsingAlbumKey = g.key; selectedD.clear(); lastAnchorD=null; renderEditorScreen();
     });
@@ -32039,7 +32468,7 @@ function renderEditorAlbumTracks(containerEl, albumKey){
     containerEl.innerHTML = `<div class="editor-empty">${t("chooseAlbumDot")}</div>`;
     return;
   }
-  const groups = getAlbumGroups();
+  const groups = edAlbumGroups();
   const g = groups.find(x=>x.key===albumKey);
   if(!g){ containerEl.innerHTML = `<div class="editor-empty">${t("chooseAlbumDot")}</div>`; return; }
   const heading = document.createElement("div");
@@ -46113,7 +46542,7 @@ const HELP_TOPICS = [
   {
     "id": "libraries",
     "title": "Libraries",
-    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are put aside until you open them again, though their playlists can still be played from 'Playing' (below).\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>37 Player opens the library chosen most recently. It's open in one tab or window at a time, so only one library is open at once (see 'Multiple instances').\u003c/p>\n\u003ch3>Playing from another library\u003c/h3>\n\u003cp>Once there's more than one library, 'Playing' lists them all: each library has a heading bar above its playlists, with the open library on top. Press a heading to see that library's playlists (one heading is open at a time), and play any of them as usual. A heading that's closed while its library plays shows the green playing bars.\u003c/p>\n\u003cp>Only the open library can be edited, and only it syncs. Another library's playlists are as they were when that library was last open; they have no \u003cstrong>Edit\u003c/strong> button, and a track whose recording isn't on this device is marked \"Not on this device\" and passed by when the playlist comes to it. To change anything in that library, or to fetch what's missing, switch to it.\u003c/p>\n\u003cp>A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Playing' looks as it always has, with no headings.\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Choosing files\u003c/strong> (Import / Export → \u003cstrong>Choose audio files…\u003c/strong>) asks the same, without Use in place: \u003cstrong>Copy into the library\u003c/strong>, or \u003cstrong>Move into the library\u003c/strong>, which takes only the files you chose to the Trash once their copies are checked. Their folder, and anything else in it, stays as it is. To use recordings where they are, choose their folder instead. Videos among them are offered for their sound, as from a folder, and stay where they are.\u003c/p>\n\u003cp>Files dropped on 37 Player are always copied, and so are files picked in a browser. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has \u003cstrong>Fetch from the shared library…\u003c/strong>. Fetched, they become the library's own, and no longer need the folder. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks whose audio isn't on this device yet\u003c/strong> (still to come from a shared library, say) \u003cstrong>aren't copied\u003c/strong>, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears in the other library the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>The PIN\u003c/strong> is set in Settings → \u003cstrong>Library\u003c/strong>, for the open library on this device; the same library can have another PIN, or none, on another device. A library with a PIN asks for it before it's renamed, removed or copied into from another library, so an unlocked library can't change a locked one. Switching to it and playing its playlists from 'Playing' never ask; editing it asks, as always.\u003c/p>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
+    "bodyHtml": "\u003cp>One device can hold more than one library: a Center's library and your own, say, or your Dharma recordings and everything else. Each library has its own tracks, playlists, backups, PIN and sharing. Only one is open at a time, and switching never loses anything: the others are put aside until you open them again, though their playlists can still be played from 'Playing' (below).\u003c/p>\n\u003ch3>Making one\u003c/h3>\n\u003cp>In Settings → \u003cstrong>Library\u003c/strong>, open \u003cstrong>All libraries\u003c/strong> and choose \u003cstrong>New library…\u003c/strong>, give it a name, and choose how it starts:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Start empty:\u003c/strong> a new, empty library. Fill it as usual, with Import / Export.\u003c/li>\n\u003cli>\u003cstrong>Join a shared library:\u003c/strong> enter the join code and this device's name, and the new library joins straight away. Leave the name empty and it takes the shared library's own name, such as \"IKRC Library\".\u003c/li>\n\u003c/ul>\n\u003cp>In Chrome or Edge on a computer it also asks \u003cstrong>where the library should be kept\u003c/strong>. \u003cstrong>In a folder\u003c/strong> is chosen already: the library is ordinary files in a folder you choose, backed up with the rest of the computer, and 37 Player makes no second copy of it. \u003cstrong>In this browser's storage\u003c/strong> keeps it inside the browser, as before.\u003c/p>\n\u003cp>Joining a shared library from a library that already has tracks asks first whether to make a new library for it instead. That's usually the right choice: joining with an existing library would add all its tracks and playlists to the shared library, for everyone in it to see.\u003c/p>\n\u003ch3>Switching\u003c/h3>\n\u003cp>Once there's more than one library, the open library's name is shown in the top bar, so it's clear which one a session is about to play from. Click it to see the others and switch. Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> can switch too, and it's where libraries are renamed and deleted. Below it, the same page shows the open library: its tracks and playlists, where it lives (the browser it runs in, the shared library it syncs with, where it's backed up), its file types, and the storage all libraries use together.\u003c/p>\n\u003cp>If something is playing, switching asks first, because it stops playback. Each library remembers its own place: the playlist you had open and where the session had got to.\u003c/p>\n\u003cp>37 Player opens the library chosen most recently. It's open in one tab or window at a time, so only one library is open at once (see 'Multiple instances').\u003c/p>\n\u003ch3>Playing from another library\u003c/h3>\n\u003cp>Once there's more than one library, 'Playing' lists them all: each library has a heading bar above its playlists, with the open library on top. Press a heading to see that library's playlists (one heading is open at a time), and play any of them as usual. A heading that's closed while its library plays shows the green playing bars.\u003c/p>\n\u003cp>Only the open library can be edited, and only it syncs. Another library's playlists are as they were when that library was last open; they have no \u003cstrong>Edit\u003c/strong> button, and a track whose recording isn't on this device is marked \"Not on this device\" and passed by when the playlist comes to it. To change anything in that library, or to fetch what's missing, switch to it.\u003c/p>\n\u003cp>A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Playing' looks as it always has, with no headings.\u003c/p>\n\u003ch3>Keeping a library in a folder (Chrome and Edge on a computer)\u003c/h3>\n\u003cp>Normally a library lives inside the browser, where the browser can erase it (see 'Reliability'), so most people also keep a backup folder: two copies of everything, three counting the music you imported from. In Chrome or Edge on a computer, a library can live in an ordinary folder instead: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>Kept in\u003c/strong> → \u003cstrong>Keep it in a folder…\u003c/strong>\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>You choose where,\u003c/strong> for example in Music. 37 Player makes a folder named after the library there and copies the whole library into it. If you've already made an empty folder for this library, choose that folder: 37 Player asks whether to use it as it is. That needs as much free space as the library takes, for a while.\u003c/li>\n\u003cli>\u003cstrong>Then it runs from the folder.\u003c/strong> The browser's copy is no longer used, and 37 Player offers to remove it to free the space.\u003c/li>\n\u003cli>\u003cstrong>The folder is the library,\u003c/strong> not a backup of it, so automatic backups stop and the button at the top says \u003cstrong>In a folder\u003c/strong>. Back the folder up as you back up the rest of the computer, or export a .37p now and then. Please don't rename, move, add or remove files in it yourself.\u003c/li>\n\u003cli>\u003cstrong>Readable names:\u003c/strong> the recordings are in \"music\", in a folder for each artist, then each album, named after their details, such as \"music/Tharpa/Prayers for Meditation/01 Liberating Prayer.mp3\". \"playlists\" has each playlist as an .m3u8 file that other players (VLC, foobar2000, Music.app) can open; 37 Player keeps them up to date but doesn't use them itself. You can play them or copy them elsewhere with any other program. Edit a track's details in 37 Player and its file is renamed to match (Undo puts the name back). Playlists, artwork and settings are in the folder \"37 Player's own files\". A folder library made before version 1.4.174 has its recordings moved into the readable names by itself, the first time it's opened.\u003c/li>\n\u003cli>\u003cstrong>Permission:\u003c/strong> an installed 37 Player keeps permission to the folder. In a browser tab, Chrome may ask again after a restart: choose \u003cstrong>Open it\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Moving the folder:\u003c/strong> move the whole folder, then open 37 Player and choose \u003cstrong>Find the folder…\u003c/strong>. It knows its own folder again by the file \"37 Player library.json\" inside it.\u003c/li>\n\u003cli>\u003cstrong>A library folder that's already there\u003c/strong> (the browser's data was cleared, or the folder was copied from another computer, by USB stick, say): Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong> puts it on your list, running from where it is. Opening it changes nothing in it. \u003cstrong>Keep it in a folder…\u003c/strong> never copies a library over a folder that already holds one; it offers to open that one instead.\u003c/li>\n\u003cli>\u003cstrong>Every browser's first library counts as the same library,\u003c/strong> so a folder made from one opens here only in place of this browser's first library, and only while that's still empty (just the starter track). If yours already has tracks or playlists, the folder isn't opened and nothing changes.\u003c/li>\n\u003cli>\u003cstrong>A copied folder is still joined\u003c/strong> to its shared library, so nothing is sent or received again. The first time it's opened by another copy of 37 Player (on another device, or in another browser), it asks whether this is another device before it syncs. If it is, give it a name of its own, so the devices' messages, such as \"waiting for … to send it\", don't mix the two up.\u003c/li>\n\u003c/ul>\n\u003ch3>In the desktop app\u003c/h3>\n\u003cp>The desktop app keeps every library in a folder of its own on the computer, where no cleaning program can erase it.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Where:\u003c/strong> the first time, it asks where your libraries should live, suggesting \u003cstrong>Music/37 Player Libraries\u003c/strong>. Choose another place if you like; each library gets its own folder inside it, with the same readable names as above.\u003c/li>\n\u003cli>\u003cstrong>Its name:\u003c/strong> the folder takes the library's name (rename the library and the folder follows the next time 37 Player starts). Settings → \u003cstrong>Library\u003c/strong> shows where it is, with \u003cstrong>Show\u003c/strong> to open it.\u003c/li>\n\u003cli>\u003cstrong>Backups:\u003c/strong> 37 Player doesn't make its own here, and doesn't ask: the folder is ordinary files, so back it up with the rest of the computer, or share the library.\u003c/li>\n\u003cli>\u003cstrong>Found again:\u003c/strong> if the app's own settings are ever lost (a reinstall, a cleaning program), it looks in that place and finds its libraries by their \"37 Player library.json\". A library kept anywhere else: Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Find a library folder…\u003c/strong>. If a library's folder can't be found (a drive that isn't plugged in, a folder moved), the app asks where it is rather than starting it again empty.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Importing a folder\u003c/strong> (Import / Export → \u003cstrong>Choose a folder…\u003c/strong>) asks how to take its recordings:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Use in place:\u003c/strong> they stay where they are (your Music folder, say, or Music.app's), and the library only points to them. 37 Player never changes, moves or deletes those files. Your edits (names, artists, artwork, cuts) are kept in the library; exports, .37p files and shared libraries get copies with your edits. Deleting such a track from the library leaves its file alone.\u003c/li>\n\u003cli>\u003cstrong>Copy into the library:\u003c/strong> the library keeps its own copies; the originals stay as they are.\u003c/li>\n\u003cli>\u003cstrong>Move into the library:\u003c/strong> as Copy, then each original goes to the Trash (the Recycle Bin on Windows) once its copy is checked. So do files the library already has, identical to the byte, and the folders that leaves empty; a folder with anything else of yours in it stays. Nothing is deleted outright, and the review says what Move will do before it starts. On a drive with no Trash, the files stay where they are and the summary says so.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Choosing files\u003c/strong> (Import / Export → \u003cstrong>Choose audio files…\u003c/strong>) asks the same, without Use in place: \u003cstrong>Copy into the library\u003c/strong>, or \u003cstrong>Move into the library\u003c/strong>, which takes only the files you chose to the Trash once their copies are checked. Their folder, and anything else in it, stays as it is. To use recordings where they are, choose their folder instead. Videos among them are offered for their sound, as from a folder, and stay where they are.\u003c/p>\n\u003cp>Files dropped on 37 Player are always copied, and so are files picked in a browser. A folder on another drive (a USB stick, an external disk) suggests Copy, because tracks used in place can't play while their drive is unplugged: they say \"on a drive that isn't connected\" and come back when it is.\u003c/p>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> lists the folders used in place, with \u003cstrong>Look for new files\u003c/strong> (for recordings added to the folder since), \u003cstrong>Copy into the library\u003c/strong> and \u003cstrong>Move into the library\u003c/strong> (to make them the library's own after all), and \u003cstrong>Find this folder…\u003c/strong> if one has moved. In a shared library, a folder that can't be reached (a drive unplugged, or the folder moved or deleted) can have its tracks fetched from the shared library instead: 37 Player asks once, when it starts, and after that its line in Settings → Library has \u003cstrong>Fetch from the shared library…\u003c/strong>. Fetched, they become the library's own, and no longer need the folder. The library's playlists in \"playlists\" point to recordings used in place where they are, so other players find them too.\u003c/p>\n\u003ch3>Merging a backup or export into a library\u003c/h3>\n\u003cp>Importing a .37p (a backup or a library export) into a library that already has things offers \u003cstrong>Merge\u003c/strong> or \u003cstrong>Replace\u003c/strong>. Merging adds what's new. If some of the file's tracks are already here with other details (a different name, artist, album or number) or another copy of the recording, 37 Player lists them first and asks: \u003cstrong>Keep this library's\u003c/strong> (the usual choice: an older file shouldn't undo newer changes) or \u003cstrong>Take the file's\u003c/strong>.\u003c/p>\n\u003ch3>Very big recordings\u003c/h3>\n\u003cp>On a Mac, iPad or iPhone (Safari's engine), changing the details of a recording over 256 MB changes them in the library, and in a folder library the file's name, but not the details stored inside the file itself. Rewriting a file that big there means reading all of it into memory, and in a shared library sending all of it again. Exports always carry the current details. Other programs that open the stored file directly see the details it had when it was imported.\u003c/p>\n\u003ch3>Copying between libraries\u003c/h3>\n\u003cp>To copy tracks or playlists from the open library into another one on this device, use 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> (it's there once you have more than one library). Choose what to copy, as for Export (the selected tracks, a playlist, a folder, an album, all playlists or the whole library), then the library to copy into. That list starts at \u003cstrong>Choose a library…\u003c/strong> every time, so nothing goes to the wrong one out of habit.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Playlists go into folders of the same names\u003c/strong> in the other library, made there if they're missing.\u003c/li>\n\u003cli>\u003cstrong>Tracks whose audio isn't on this device yet\u003c/strong> (still to come from a shared library, say) \u003cstrong>aren't copied\u003c/strong>, since they would arrive with nothing to play. 37 Player asks first, and if the playlists being copied use them, what goes in their place: a Stop named for each, so playing stops there and says what's missing; nothing (they're taken out); or those playlists are left out.\u003c/li>\n\u003cli>\u003cstrong>Tracks the other library already has are left as they are there.\u003c/strong> Tracks keep their identity, so copying the same thing again doesn't make duplicates, and a playlist copied before is brought up to date.\u003c/li>\n\u003cli>\u003cstrong>A different playlist with the same name\u003c/strong> in that folder is kept, and the copy gets the source library's name added, such as \"Acoustic (My library)\".\u003c/li>\n\u003cli>\u003cstrong>Nothing stays linked:\u003c/strong> later changes on either side stay where they're made.\u003c/li>\n\u003cli>The copy appears in the other library the next time it's opened. There it's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library it's sent to the other devices like anything else you add.\u003c/li>\n\u003cli>While copying, closing or refreshing the window asks first, and switching libraries says the copy would stop. A copy that's stopped leaves nothing half-copied behind.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>Or drag tracks in from another library, on 'Edit Playlists'.\u003c/strong> Once there's more than one library, the right-hand columns have a \u003cstrong>From:\u003c/strong> choice above 'Playlists' and 'Albums'. Choose another library there and those columns show its playlists and albums and their tracks, to look through and listen to; nothing of that library can be changed from here. Drag a track into the playlist you're editing (or double-click it, or Copy and Paste it, or drag a whole album), and it's copied into the open library with its recording, artwork and details.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>While a long recording is being copied,\u003c/strong> its place in the playlist shows \"Copying…\". \u003cstrong>Stop\u003c/strong>, in the bar at the bottom, ends it with nothing added.\u003c/li>\n\u003cli>\u003cstrong>A track the open library already has\u003c/strong> is simply used: nothing is copied twice.\u003c/li>\n\u003cli>\u003cstrong>A track whose recording isn't on this device\u003c/strong> can't be copied. 37 Player says so, and copies the others.\u003c/li>\n\u003cli>It's one step that \u003cstrong>Undo\u003c/strong> can take back, and in a shared library the tracks are sent to the other devices like anything else you add.\u003c/li>\n\u003c/ul>\n\u003ch3>What belongs to each library, and what to the device\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Each library has its own:\u003c/strong> tracks and playlists, the PIN, the backup folder, the File conversion settings, and its shared library, if any, with What's on this device, Review changes and Receive updates only.\u003c/li>\n\u003cli>\u003cstrong>The device keeps for all of them:\u003c/strong> the language, display settings, the screen-off playback settings, this device's name for shared libraries, and the converter.\u003c/li>\n\u003c/ul>\n\u003cp>\u003cstrong>The PIN\u003c/strong> is set in Settings → \u003cstrong>Library\u003c/strong>, for the open library on this device; the same library can have another PIN, or none, on another device. A library with a PIN asks for it before it's renamed, removed or copied into from another library, so an unlocked library can't change a locked one. Switching to it and playing its playlists from 'Playing' never ask; editing it asks, as always.\u003c/p>\n\u003ch3>Syncing\u003c/h3>\n\u003cp>Only the open library syncs. A shared library that isn't open catches up as soon as you open it, with whatever changed meanwhile, so nothing is missed.\u003c/p>\n\u003ch3>Deleting\u003c/h3>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> → \u003cstrong>All libraries\u003c/strong> → \u003cstrong>Delete…\u003c/strong> removes a library's tracks, playlists and settings from this device. If it keeps a backup folder (Chrome or Edge on a computer), the dialog offers to delete that backup too: only the files 37 Player put there, and only while the folder still holds that library's backup. Backup files the browser saved (Firefox, Safari, phones) can't be reached, so delete them yourself if you no longer want them; their names include the library's name, such as lib-native-backup-full-skbc-2026-10-22-1530.37p (.zip before version 1.4.092; backups made before version 1.4.051 don't include the name). The shared library it may be joined to isn't touched either: other devices keep it, and this device can join it again later. To keep a copy first, open the library and make a backup or a Portable export.\u003c/p>\n\u003cp>A library kept in a folder is only forgotten by this device: the folder and everything in it stay on the computer, to delete yourself if you don't need it.\u003c/p>\n\u003cp>The open library can't be deleted: switch to another one first.\u003c/p>\n\u003ch3>Space\u003c/h3>\n\u003cp>All libraries share the browser's storage on this device, except those kept in a folder, which take space on the disk like any other files. A recording in two libraries is stored twice.\u003c/p>"
   },
   {
     "id": "history-and-undo",
@@ -47223,7 +47652,7 @@ revealOnTap(document.getElementById("libColAlbums"), ".lib-row-album", "libColTr
     if(mode && pane==="L"){ libPreviewFollowSelection(); renderLibraryPreviewPanel(); renderLibraryTracks(); renderLibraryArtists(); renderLibraryAlbums(); return; }
     if(mode) renderEditorScreen();
     if(mode==="select"){
-      const sel = getSingleSelectedForEdit(pane);
+      const sel = getSingleSelected(pane);
       if(sel && sel.kind==="track" && sel.libTrack) loadEditorPreview(sel.libTrack.id);
     }
   }
@@ -49885,6 +50314,7 @@ function selectedTracksForExport(){
   if(appMode==="library" && libSelectedTracks.size){
     ids = [...libSelectedTracks]; source = t("tabLibrary");
   } else if(appMode==="editing" && lastActivePane){
+    if(lastActivePane==="D" && editorLibC) return null; // another library's, shown in D: not this library's to export or copy
     const set = lastActivePane==="B" ? selectedB : selectedD;
     if(!set.size) return null;
     if(lastActivePane==="D" && editorTab==="albums"){ ids = [...set]; const ag = getAlbumGroups().find(x=> x.key===browsingAlbumKey); source = ag ? albumGroupLabel(ag) : (browsingAlbumKey || ""); kind = "album"; }
@@ -49926,7 +50356,7 @@ function exportChoices(){
     : t("exportOptSelectedTracks", {n: sel.ids.length, source: sel.source});
 
   push({type:"library"}, t("entireLibraryOption"), 0, 0);
-  if(appMode==="editing" && editorTab==="albums" && browsingAlbumKey){
+  if(appMode==="editing" && editorTab==="albums" && browsingAlbumKey && !editorLibC){
     const g = getAlbumGroups().find(x=> x.key===browsingAlbumKey);
     if(g && g.tracks.length){
       push({type:"tracks", ids: g.tracks.map(x=>x.id), name: g.album, fileKind:"album"}, t("exportOptAlbum", {name: albumGroupLabel(g)}), 1, lastActivePane==="D" ? 3.5 : 2);
@@ -49963,8 +50393,9 @@ function exportChoices(){
 
   push({type:"allPlaylists"}, t("exportOptAllPlaylists"), 0, 0);
   if(appMode==="editing"){
-    const primary = lastActivePane==="D" ? browsingPlaylistId : editingPlaylistId;
-    const opened = [primary, primary===editingPlaylistId ? browsingPlaylistId : editingPlaylistId]
+    const browsed = editorLibC ? null : browsingPlaylistId; // (another library's playlist in D isn't this library's)
+    const primary = lastActivePane==="D" && browsed ? browsed : editingPlaylistId;
+    const opened = [primary, primary===editingPlaylistId ? browsed : editingPlaylistId]
       .filter((id,i,a)=> id && findNode(id) && a.indexOf(id)===i);
     const shownFolders = new Set();
     opened.forEach(id=>{
@@ -54325,7 +54756,7 @@ document.addEventListener("keydown",(e)=>{
     const pane = (col==="A" || col==="B") ? "B" : "D";
     let ids = [];
     if(pane==="D" && editorTab==="albums"){
-      const g = browsingAlbumKey ? getAlbumGroups().find(x=> x.key===browsingAlbumKey) : null;
+      const g = browsingAlbumKey ? edAlbumGroups().find(x=> x.key===browsingAlbumKey) : null;
       ids = g ? g.tracks.map(x=> x.id) : [];
     } else {
       ids = (getPaneItemsArray(pane) || []).map(it=> it.id);
@@ -54413,7 +54844,7 @@ document.addEventListener("keydown",(e)=>{
     const col = document.getElementById(pane==="B" ? "editorColB" : "editorColD");
     const rowEl = col && col.querySelector(`[data-id="${CSS.escape(String(target))}"]`);
     if(rowEl) rowEl.scrollIntoView({block: "nearest"});
-    const sel = getSingleSelectedForEdit(pane);
+    const sel = getSingleSelected(pane);
     if(sel && sel.kind==="track" && sel.libTrack) loadEditorPreview(sel.libTrack.id);
   } else if((e.key==="PageUp" || e.key==="PageDown") && !mod && appMode==="library" && libTableOn()){
     // Library → Table: a page up or down, less a row so one stays in sight (1.4.110).
@@ -54481,7 +54912,7 @@ document.addEventListener("keydown",(e)=>{
       if(libGroupsSelected(field).length){ e.preventDefault(); libSel.selSet.forEach(k=> pulseRowById(document.getElementById(field==="album" ? "libColAlbums" : "libColArtists"), k)); libEditGroups(field); }
     }
   } else if(key==="l" && !mod && !e.altKey && appMode==="editing" && (lastActivePane==="B" || lastActivePane==="D")){
-    const ids = [...new Set(getSelectedTemplates(lastActivePane).filter(x=> x.kind==="track").map(x=> x.refId))].filter(id=> findLibraryTrack(id));
+    const ids = [...new Set(getSelectedTemplates(lastActivePane).filter(x=> x.kind==="track").map(x=> x.refId))].filter(id=> !isOtherId(id) && findLibraryTrack(id));
     if(ids.length){ e.preventDefault(); showTracksInLibrary(ids, selectionFocus(lastActivePane)); }
   } else if(key==="e" && !mod && appMode==="editing" && lastActivePane){
     const sel = getSingleSelectedForEdit(lastActivePane);
@@ -62390,7 +62821,7 @@ function oneWindowPlayingHere(){ return playingHere() || !!playBridge; }
 function oneWindowBusy(){
   const out = [];
   if(oneWindowPlayingHere()) out.push("playing");
-  if(copyRunning) out.push("copying");
+  if(copyRunning || bringIns.length) out.push("copying"); // (into another library, or in from one: Edit Playlists)
   return out;
 }
 function oneWindowBusyWords(reasons){
@@ -64361,6 +64792,7 @@ function closingWouldStop(){
   if(playingHere()) out.push(t("closeStopsPlaying"));
   if(sharedUploading && sharedStatus.transfer && sharedStatus.transfer.kind === "up") out.push(t("closeStopsSending"));
   if(copyRunning) out.push(t("closeStopsCopy"));
+  if(bringIns.length) out.push(t("closeStopsBringIn"));
   if(afterDialogPending || saveSlow) out.push(t("closeStopsSaving"));
   return out;
 }

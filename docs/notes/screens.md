@@ -38,7 +38,9 @@ A change here can reach these; read the other file's part first.
   import now keeps at most 1000 px (`getArtworkThumbUrl`, `artworkToStore`).
 - **Libraries** (libraries.md): Settings → Library (All libraries, Where
   this library lives); switching is a reload that keeps the place
-  (`PLACE_KEY`; a library with a PIN opens on Playing); Remove from list's wording. A second window of 37 Player stands
+  (`PLACE_KEY`; a library with a PIN opens on Playing); Remove from list's wording;
+  Edit Playlists' C and D can show another library's read-only copy, and
+  what's dragged from it is copied in (`bringInItems`; libraries.md). A second window of 37 Player stands
   aside on a page of its own (`oneWindowAsidePage`, 2.11.015: over
   everything, `#oneWindowPage`, the `.modal` look, the device's language
   and theme; the app's keys don't reach behind it, `oneWindowKeys`), not a
@@ -361,6 +363,22 @@ A change here can reach these; read the other file's part first.
   two artists is listed once for each, the artist small under it. An
   album dragged into B goes in whole, in D's order (`albumTracksInOrder`),
   always a copy; mouse only. [1.x · 1.4.130]
+- **Another library in C and D** (2.11.026; TODO #14 step 2): with more
+  than one library, a choice at C's top ("From:", `renderEdLibPick`,
+  `edPickLibrary`; the active library first; drawn again only when what
+  it says changes, so a redraw doesn't close it). Chosen, C shows that
+  library's playlists and albums and D their tracks, from its read-only
+  copy (`editorLibC`, `edLibOther`, `edAlbumGroups`; libraries.md,
+  "Playing's own library"), "Reading…" until it's here and why when it
+  can't be read (`renderEdLibWaiting`, pressed to try again). Nothing of
+  it changes from here: its rows have no ⋯ menu and take no drop, D
+  takes none, Edit, Split and L don't answer for its tracks
+  (`getSingleSelectedForEdit`; the preview does, `getSingleSelected`),
+  and Export and Copy to another library aren't offered them. What is
+  dragged, double-clicked, pasted or added from D into a playlist is
+  copied in (libraries.md, "Copying in from another library"). What C
+  had chosen in each library is kept for the visit (`edLibSpots`).
+  [2.11 · 2.11.026]
 - Where one track is needed and several are selected, Edit, the preview
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
@@ -857,8 +875,10 @@ A change here can reach these; read the other file's part first.
   Edit Playlists' columns C and D. desktop/PLAN-playing-libraries.md.
   Built: Playing's own library (2.11.020; libraries.md), the rail's
   headers (2.11.021; above, Playing) and one PIN per library (2.11.022;
-  above, the frame). Left: step 2, the copying. To watch (kr37): someone going to Edit Playlists
-  while another library plays and not finding that playlist there.
+  above, the frame), tracks copied in by dragging (2.11.026; below,
+  Edit Playlists). Left: whole playlists and folders. To watch (kr37):
+  someone going to Edit Playlists while another library plays and not
+  finding that playlist there.
   [1.x · 5 Nov]
 - **Not done:** in a browser, dialogs, Settings and Help don't follow
   Size. [2.0-2.4 · 2.4.000]
@@ -871,7 +891,8 @@ Run the ones for what you changed (tests/README.md).
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
   pldetails, delplaying, printopts and printapp (Print), railhide,
-  raillibs (the rail's library headers), libpin (one PIN per library)
+  raillibs (the rail's library headers), libpin (one PIN per library),
+  edlibs (another library in Edit Playlists' C and D)
   (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.

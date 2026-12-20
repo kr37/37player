@@ -5,8 +5,11 @@ desktop/TODO-2026-12-14.md, his idea of 5 Nov in docs/history/1.x.md
 ("other libraries on Playing, read-only"). **Step 1 is built**
 (2.11.020–2.11.022, 19 Dec 2026: docs/history/2.11.md; how it works now is
 in docs/notes/libraries.md, "Playing's own library", and screens.md,
-"Several libraries on the rail" and the PIN). Step 2 is not built: it comes
-when kr37 says, after he has tried step 1 on his devices.
+"Several libraries on the rail" and the PIN). **Step 2 is being built**
+(kr37, 19 Dec: "proceed with the next part"): another library in Edit
+Playlists' columns C and D and tracks copied in by dragging are in
+2.11.026 (libraries.md, "Copying in from another library"); whole
+playlists and folders are next.
 
 ## What it is (kr37)
 

@@ -178,6 +178,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **Redo loses a track it added** (found 19 Dec, 2.11.026's entry): add a
+  track with its playlist entry (an import, a drag in), Undo, Redo: the
+  entry is back, the track isn't (`undoPlan`, `step.full`).
 - **Two pages saving a log at once lose one's lines** (twolog, about one
   run in five in Chrome under load, and in WebKit before; the same on the
   page from before 2.11.015, so not the storage event's going in

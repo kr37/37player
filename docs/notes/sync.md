@@ -42,8 +42,8 @@ A change here can reach these; read the other file's part first.
   lists again; two saves of one version; an empty list; Free up space) is
   there.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
-  keys of its own (`libScoped`); another library's track
-  on Playing is never fetched (libraries.md, "Playing's own library");
+  keys of its own (`libScoped`); another library's track is not
+  fetched (libraries.md, "Playing's own library");
   joining from a library that has tracks offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
@@ -51,7 +51,8 @@ A change here can reach these; read the other file's part first.
   a joined library recordings and artwork it's waiting for, and
   `applyIncomingCopies` takes them off `sharedPending` (2.9.001); it
   copies no track whose recording isn't here (`copyMissingHere`, 2.9.081),
-  which would arrive with this device named as its sender. A folder used
+  which would name this device its sender (nor a drag in,
+  `bringInRun`). A folder used
   in place that can't be reached has its tracks fetched from the shared
   library, once asked (`placeFetchFromShared`, 2.9.080).
 - **Files** (import-and-files.md): a shared library holds only MP3 and M4A

@@ -31,7 +31,9 @@ A change here can reach these; read the other file's part first.
   fill in files it's waiting for, which `applyIncomingCopies` takes off
   its `sharedPending`; a track with no recording here isn't copied
   (`copyMissingHere`), since the other library would wait for it from this
-  device for ever. A folder used in place that can't be reached puts its
+  device for ever; a track dragged in from another library (below,
+  "Copying in from another library") is in `root` only once its recording
+  is here, with this device named to send it. A folder used in place that can't be reached puts its
   tracks on `sharedPending`, once asked (`placeFetchFromShared`).
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
@@ -59,13 +61,16 @@ A change here can reach these; read the other file's part first.
 - **History and Undo** (history-and-undo.md): Undo moves a recording back
   to its old name; a deleted track's recording is kept aside 36 hours for
   Undo (`undoTrashPut`), longer than the files store's day
-  (`FILES_GRACE_MS`); a copy into another library is one Undo step there.
+  (`FILES_GRACE_MS`); a copy into another library is one Undo step there,
+  and tracks dragged in from one, with their entries, one step here.
 - **The desktop app** (desktop-app.md): every file command (`fs_read`,
   `fs_write`, `fs_copy`, `fs_append_range`, `fs_find_libraries`,
   `fs_root_trash`, `fs_files_choose`, …), the roots a library or a folder used in place is
   known by, the `p37lib://` address, the slow route (`desktopNoteRoute`).
   A change to the shell's files.rs is a change here.
-- **Screens** (screens.md): Settings → Library and All libraries, the
+- **Screens** (screens.md): Edit Playlists' columns C and D can show
+  another library, and `insertItemsAt` may put nothing in yet (below,
+  "Copying in from another library"); Settings → Library and All libraries, the
   library's name in the top bar (`updateLibrarySwitch`), the In a folder
   button, the questions at a start (they wait their turn:
   `myModalTurn`); the page of a window standing aside for another
@@ -200,23 +205,22 @@ know only the active library (`root`), as before. [2.11 · 2.11.020]
   end, Next or Previous (`passByNotHere`; the log says so); pressed
   itself, nothing changes and a dialog names its library
   (`showAudioMissing`, `otherLibNotHereBody`). One that can't be played
-  stops the playlist there, as in the active library, with no Convert or
-  Library cleanup offered (they are its own library's).
-- **At most three library records:** the active one, the one playing, the
-  one looked at (the rail's open header, `railOpenLib`: screens.md,
-  "Several libraries on the rail"; a playlist shown). A copy nothing
+  stops the playlist there, with no Convert or Library cleanup offered.
+- **Few library records:** the active one, the one playing, the one
+  looked at (the rail's open header, `railOpenLib`: screens.md, "Several
+  libraries on the rail"; a playlist shown), and the one Edit Playlists'
+  column C shows or copies from (`editorLibC`, `bringIns`). A copy nothing
   points to (`otherLibsInUse`) is let go when another header opens, or
   when Playing is next drawn, after one drawing's grace (`otherLibsTidy`:
-  no clock of its own); the background log says when one is read, how
-  long it took, and when it's let go, on lines under that library's own
-  ID (`bgLogLib`), so its name goes only with its own logs.
-- **A library that can't be read** (off the list, its folder not known to
-  the desktop app, no database of its name, which the read would
-  otherwise make, empty, to be "found again" at the next start; no answer
+  no clock of its own); the background log says when one is read and let
+  go, under that library's own ID (`bgLogLib`: its name goes only with
+  its own logs).
+- **A library that can't be read** (off the list; its folder or database
+  not there, which the read never makes, `libraryStorageThere`; no answer
   within `OTHER_LIB_READ_MS`, 10 s, or `OTHER_LIB_START_MS`, 4 s, at a
-  start) rejects, and nothing changes but its header on the rail. With
-  one window at a time a library that isn't active can't change while
-  it's played from, so its copy isn't read again.
+  start) rejects, and nothing changes but its header on the rail. A
+  library that isn't active can't change meanwhile (one window at a
+  time), so its copy isn't read again.
 - **The session** is kept with its library (the ID says it): a start reads
   that library's copy first (`restoreSession`); gone or unreadable,
   nothing is put back, the log says so, and the start goes on.
@@ -872,6 +876,42 @@ before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
   an incognito window the persistence it gave the normal profile, so a
   fresh incognito window said "didn't load". [1.x · 1.4.060]
 
+### Copying in from another library
+
+Edit Playlists' columns C and D can show another library's read-only
+copy (screens.md, "Edit Playlists"), its IDs carrying its library. What
+leaves D for a playlist of the active library is copied in (TODO #14
+step 2; kr37, 19 Dec 2026). [2.11 · 2.11.026]
+
+- **Every insert goes through `insertItemsAt`:** a template naming a track
+  of another library that the active one has (the same ID) becomes that
+  track, at once; any other goes to `bringInItems`, and nothing is
+  inserted yet (it returns false: nothing to save).
+- **The recording first, then the track, then the entry** (`bringInRun`),
+  as an import does: nothing is in `root`, or sent to a shared library,
+  before its recording is in the active library's store (2.9.081 was a
+  track sent on without one). Meanwhile its place in the playlist shows
+  rows marked "Copying…" (`bringIns`, `bringInRowsAt`), held by the entry
+  it was dropped before. Then the tracks and the entries go in together,
+  in one save: one Undo step. One copy at a time, in the order dropped.
+- **What comes:** the recording (one used in place there is copied, not
+  pointed at: `bringInBlob`), the artwork, the track's details without
+  what belongs to the other library's device or shared library
+  (`trackForCopy`, `COPY_DROP_TRACK_FIELDS`); in a shared library this
+  device is named to send it on (`audioFrom`), and a kind the settings
+  convert is converted as after an import (`convertAfterImport`).
+- **No recording on this device** (the copy's keys, or the store hands
+  nothing over): asked first; the others come without it.
+- **Its end:** a read of the other library has `BRING_IN_READ_MS` (60 s);
+  Stop on the operation bar (shown once a copy has taken 0.4 s) ends it
+  at once, and what was written is taken out when the write under way
+  settles; a failure says so in the app's own dialog (`alert()` would
+  hold the page, and Playing). Either way nothing was added. What's being written is noted in `COPY_PARTIAL_KEY`
+  (`bringInUnmark`), so a start after the page died takes the recordings
+  out (`cleanUpDeadCopy`). Closing asks first (`closingWouldStop`).
+- **Not done:** a track already here with no recording here isn't given
+  the other library's (Copy to another library fills those in).
+
 ## Agreed, not built
 
 - **Use in place in Chrome and Edge** (kr37, 14 Nov 2026): offered only
@@ -886,11 +926,9 @@ before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Several libraries on Playing, step 2: copying by dragging from another
-  library on Edit Playlists' columns C and D, and a button for whole
-  playlists and folders: agreed, TODO.md #14
-  (desktop/PLAN-playing-libraries.md). Step 1 is built: Playing's own
-  library, the rail's headers, one PIN per library (above; screens.md).
+- Several libraries on Playing, step 2's rest: whole playlists and
+  folders brought in from another library, by dragging and by a button
+  (TODO.md #14, desktop/PLAN-playing-libraries.md).
 - Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
   in the desktop app) are in TODO.md.
 
@@ -910,7 +948,9 @@ IndexedDB themselves.
   its IDs, playing from it, passed by, the session, let go; also with
   `STORE=opfs` and `STORE=desktop`); raillibs (the rail's headers, a
   library removed while it plays); libpin (another library's PIN asked
-  before Delete, Rename and Copy into it).
+  before Delete, Rename and Copy into it); edlibs (another library in
+  Edit Playlists' C and D, tracks copied in by dragging: slow, stopped,
+  failed, no recording here; also `STORE=opfs` and `STORE=desktop`).
 - One window at a time: onewindow (standing aside, Use it here instead
   while playing, during a copy and not, opening by itself, a reload, a
   window that doesn't answer, Safari before 15.4, the warn mode).

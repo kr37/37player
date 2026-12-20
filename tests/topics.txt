@@ -267,3 +267,4 @@ convert-page    import-and-files   apart
 playlib         libraries          quick
 raillibs        screens            quick
 libpin          screens            quick
+edlibs          screens            quick
