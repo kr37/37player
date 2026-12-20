@@ -11,6 +11,9 @@ part"): another library in Edit Playlists' columns C and D, tracks copied
 in by dragging, whole playlists and folders by dragging and by a button
 (libraries.md, "Copying in from another library"; screens.md, "Edit
 Playlists"). Copy to another library stays (kr37, 19 Dec, below).
+**Released** in #77 (20 Dec 2026, 2.11.020–2.11.036), tried by kr37 on
+his devices (docs/history/2.11.md), and so out of TODO.md that day; this
+file stays for the reasons, and for what sharing (#15) will ask of it.
 
 ## What it is (kr37)
 

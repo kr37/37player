@@ -78,19 +78,12 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#14. **Several libraries on Playing:** built (2.11.020–027: the rail's headers, playing from any library, one PIN per library; on Edit Playlists another library in columns C and D, its tracks, playlists and folders copied in by dragging or a button), tried by kr37 on 19 Dec (below). Copy to another library stays (kr37, 19 Dec: only it copies tracks without a playlist). kr37, 14 and 19 Dec. [desktop/PLAN-playing-libraries.md; 2.11 · 2.11.020, 2.11.026]
-
-#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building; tried on a real account. Nothing built; step 1 comes after #14. [desktop/PLAN-sharing.md; 2.11 · 19 Dec, two entries]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building; tried on a real account. Nothing built; #14, which step 1 waited for, is released (#77, 20 Dec). [desktop/PLAN-sharing.md; 2.11 · 19 Dec, two entries]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
 
 ## For kr37: to do, to try, to decide
-
-- Tried (#14, 2.11.020–029; kr37, 19 Dec, Pixel, iPad, MacBook): the
-  headers, playing from any library, the PIN questions, copying in
-  (tracks, playlists, folders), the folder look-through: all as wanted.
-  [2.11 · 2.11.020–2.11.030]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
