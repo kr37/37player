@@ -38,7 +38,8 @@ A change here can reach these; read the other file's part first.
   file in the converter's queue or being sent isn't moved (`canMove`,
   `trackFileReaders`); kept originals live under `originals/` in a folder
   library; Copy to another library converts what a shared library can't
-  hold (`applyIncomingCopies` → `convertAfterImport`). With Move, the
+  hold (`applyIncomingCopies` → `convertAfterImport`), and so does a
+  drag in from another library (`bringInRun`). With Move, the
   review says what goes to the Trash, and the files it finds already in
   the library (`dedupe-skip`) go too (`pendingPlaceImport.dupes`, 2.10.000),
   so that test must stay byte for byte: never a guess from names or sizes.
@@ -184,6 +185,19 @@ A change here can reach these; read the other file's part first.
   bar ("Checking what to import: n of N…", `analyzingBar`), and clicking
   the bar brings the dialog back. Stop ends it with nothing imported.
   [2.0-2.4 · 2.2.037]
+- **Before it, in the desktop app, the folder is listed** through the
+  shell (`placeLookThrough`, `placeListFiles`; Import → Choose a folder…
+  and Look for new files), which on a very large folder or a slow drive
+  takes a while: its dialog names the folder (the path wrapping), counts
+  the folders looked through and the files found as it goes (there's no
+  total until it's done), and has Stop; clicked away it goes on in the
+  status bar, and a click there brings it back. Stop ends it at once,
+  whatever the disk is doing, with nothing imported and the folder
+  forgotten; the walk itself ends at its next step. At its end only its
+  own dialog is closed, and what follows waits for one opened meanwhile
+  (kr37, 19 Dec 2026: "Could we have a status bar for Import's analyzing
+  stage? … I thought it gave up when I clicked away"). A browser has the
+  folder's list from its own chooser at once. [2.11 · 2.11.029]
 - **The 10-minute revert waits for it** (report 2026-12-10-204037: 18
   long teachings took about ten minutes to look through): no return to
   Playing while a folder is looked through, a full 10 minutes for the
@@ -829,7 +843,8 @@ Run the ones for what you changed (tests/README.md). With the converter in
 `tests/www/ffmpeg` (made by `make-fixtures.sh`), imported WAVs are
 converted: a test that needs one kept sets `when: 'untouched'`.
 
-- Import: dropfolder, folderpl, analyzebar, importlog, pickerhold, stopimport, samefile,
+- Import: dropfolder, folderpl, analyzebar, placelook (the desktop app's
+  folder being listed: the count, the status bar, Stop), importlog, pickerhold, stopimport, samefile,
   openwith, dialogq, plmiss, idleimport.
 - Tags: id3read, tagdisk, webkitstore.
 - What a file is: extfix, typedpath, playablehere.

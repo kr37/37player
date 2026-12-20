@@ -514,7 +514,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   asks how to take its recordings: **Use in place**, **Copy into the
   library**, **Move into the library**. A folder on another drive
   (`fs_root_info`'s `other_drive`) makes Copy the suggestion and says why.
-  Its files are listed through the shell (`placeListFiles`), then the usual
+  Its files are listed through the shell (`placeLookThrough`), then the usual
   import review. [1.x · 1.4.199]
 - **Only that import is in place:** dropped files, files picked in a
   browser or by an older shell, and anything imported on Edit Playlists,

@@ -269,3 +269,4 @@ raillibs        screens            quick
 libpin          screens            quick
 edlibs          screens            quick
 edbring         screens            quick
+placelook       import-and-files

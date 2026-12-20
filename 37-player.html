@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.028">
+<meta name="app-version" content="2.11.029">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4274,16 +4274,21 @@ async function forgetPlaceRoot(rootId){
 // files read where they lie (references when stored), the rest (covers,
 // playlists, Music.app's library file) read here; each with the
 // webkitRelativePath a browser's folder picker would give.
-async function placeListFiles(rootId, topName, onlyAudio){
+// ctl (placeLookThrough): {stopped, folders, files, onStep}; stopped, the
+// walk ends at its next step.
+async function placeListFiles(rootId, topName, onlyAudio, ctl){
   const out = [];
   const walk = async (dir, rel)=>{
+    if(ctl && ctl.stopped) return;
     let list;
     try{ list = await desktopInvoke("fs_list", {root: rootId, path: rel}); }catch(err){ return; }
+    if(ctl){ ctl.folders++; ctl.onStep(); }
     // A library's own folder inside the one chosen (~/Music holding "37 Player
     // Libraries", say) isn't a folder of recordings: its files are a library's,
     // and Move would take away the very ones the library has (2.10.000).
     if(rel && list.some(e=> e.kind !== "directory" && e.name === "37 Player library.json")) return;
     for(const e of list){
+      if(ctl && ctl.stopped) return;
       if(e.name.startsWith(".")) continue;
       const at = rel ? rel + "/" + e.name : e.name;
       if(e.kind === "directory"){ await walk(dir, at); continue; }
@@ -4293,10 +4298,65 @@ async function placeListFiles(rootId, topName, onlyAudio){
       if(!f) continue;
       Object.defineProperty(f, "webkitRelativePath", {value: shown, configurable: true});
       out.push(f);
+      if(ctl){ ctl.files++; ctl.onStep(); }
     }
   };
   await walk(null, "");
   return out;
+}
+/* Looking through a folder on disk, before an import or for new files, with
+   something to see (2.11.029; kr37, 19 Dec 2026, a very large folder on a USB
+   stick: "It's a bit narrow, and there's no stop button, no progress
+   indicator… I eventually clicked somewhere else, and the dialog
+   disappeared", and "Could we have a status bar for Import's analyzing
+   stage? That would be much more clear. I thought it gave up when I clicked
+   away."). Until then the dialog was a title and the path (unwrapped, so a
+   scrollbar), a click outside closed it while the looking went on unseen,
+   and its end closed whatever dialog was open by then.
+   Now, as the import's next stage does (analyzeFolderImport, 2.2.037): the
+   dialog counts the folders looked through and the files found, a few times
+   a second (there's no total to count towards until it's done), and has
+   Stop; clicked away, it goes on in the status bar, and a click there
+   brings it back; Stop, in either, ends it at once with nothing imported,
+   whatever the disk is doing (the walk itself ends at its next step). At
+   its end only its own dialog is closed, and what follows waits for one
+   opened meanwhile. Returns the files, or null when stopped. */
+async function placeLookThrough(rootId, topName, label, onlyAudio){
+  openModal(`<h3>${t("analyzingFolderTitle")}</h3><p id="placeLookingPath" style="overflow-wrap:anywhere;"></p><p id="placeLookingCount"></p><div class="modal-actions"><button class="btn ghost" id="placeLookingStop" type="button">${t("stopBtn")}</button></div>`, "wide");
+  document.getElementById("placeLookingPath").textContent = t("placeLooking", {path: label});
+  const countEl = document.getElementById("placeLookingCount"); // (kept, and kept up to date, while the dialog is out of sight)
+  const key = "look:" + uid();
+  let stopNow = null;
+  const stopped = new Promise(r=>{ stopNow = r; });
+  const ctl = {stopped: false, folders: 0, files: 0, onStep: ()=>{ const now = performance.now(); if(now - said > 250){ said = now; say(); } }};
+  let said = performance.now();
+  const stop = ()=>{ if(ctl.stopped) return; ctl.stopped = true; markOperationStopping(key); stopNow(null); };
+  const say = ()=>{
+    const n = {folders: ctl.folders.toLocaleString(), files: ctl.files.toLocaleString()};
+    countEl.textContent = t("placeLookingSoFar", n);
+    setActiveOperationProgress(t("placeLookingBar", Object.assign({name: topName}, n)), stop, key);
+  };
+  document.getElementById("placeLookingStop").addEventListener("click", stop);
+  rememberOperationDialog();
+  say();
+  folderImportLooking++; // the 10-minute return to Playing waits (resetEditInactivityTimer)
+  const t0 = performance.now();
+  let files = null, other = false;
+  try{
+    await new Promise(r=> setTimeout(r, 30));
+    files = await Promise.race([placeListFiles(rootId, topName, onlyAudio, ctl), stopped]);
+    if(ctl.stopped) files = null;
+  } finally {
+    folderImportLooking--;
+    resetEditInactivityTimer();
+    clearActiveOperation(key);
+    other = backdrop.classList.contains("show") && !modalIsOwn("#placeLookingCount");
+    closeOwnModal("#placeLookingCount");
+  }
+  bgLog("a folder looked through: " + ctl.folders + " folder" + (ctl.folders === 1 ? "" : "s") + ", " + ctl.files + " file" + (ctl.files === 1 ? "" : "s") + " for 37 Player, " + ((performance.now() - t0) / 1000).toFixed(1) + " s" + (ctl.stopped ? "; stopped" : ""));
+  if(ctl.stopped){ showToast(t("placeLookingStopped")); return null; }
+  if(other) await myModalTurn(t("analyzingFolderTitle")); // a dialog opened meanwhile: what follows waits for it
+  return files;
 }
 // One file of a folder on disk as the import takes it, or null: a recording
 // or a video read where it lies, a cover, playlist or meta.json read here.
@@ -4372,10 +4432,8 @@ async function desktopImportFolderSteps(){
   const mode = window.__p37NativeAudio ? "copy" : await askPlaceMode(info);
   if(!mode){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null; return; }
   const topName = info.path.replace(/\\/g, "/").replace(/\/+$/, "").split("/").pop() || "Folder";
-  openModal(`<h3>${t("analyzingFolderTitle")}</h3><p>${escapeHtmlText(t("placeLooking", {path: info.path}))}</p>`);
-  await new Promise(r=> setTimeout(r, 30));
-  const files = await placeListFiles(rid, topName);
-  closeModal();
+  const files = await placeLookThrough(rid, topName, info.path);
+  if(!files){ try{ await desktopInvoke("fs_root_forget", {id: rid}); }catch(err){} desktopRootsCache = null; return; } // stopped: nothing imported, the folder forgotten
   if(!files.some(f=> isImportableAudioFile(f) || f.name === "meta.json")){
     // Only videos: their sound offered, the folder forgotten after (2.10.007).
     const videos = files.filter(f=> isVideoFile(f));
@@ -4839,10 +4897,8 @@ async function placeLookForNew(rootId){
   let info = null; try{ info = await desktopInvoke("fs_root_info", {id: rootId}); }catch(err){}
   if(!info || !info.present){ placeOffline.add(rootId); alert(t("placeOfflineBody", {name: f.label, path: f.label})); return; }
   const topName = f.label.replace(/\\/g, "/").replace(/\/+$/, "").split("/").pop() || "Folder";
-  openModal(`<h3>${t("analyzingFolderTitle")}</h3><p>${escapeHtmlText(t("placeLooking", {path: f.label}))}</p>`);
-  await new Promise(r=> setTimeout(r, 30));
-  const files = await placeListFiles(rootId, topName);
-  closeModal();
+  const files = await placeLookThrough(rootId, topName, f.label);
+  if(!files) return; // stopped
   const known = await placeKnownPaths(f);
   const pointed = new Set([...(await libStore.placeRefs()).values()].filter(r=> r.root === rootId).map(r=> r.at.toLowerCase()));
   const here = new Set(files.filter(x=> isImportableAudioFile(x)).map(x=> x.p37rel.toLowerCase()));
@@ -5968,6 +6024,9 @@ const STRINGS = {
     "placeIsLibrary": "That's a library's own folder. Choose a folder of recordings instead.",
     "placeFilesInLibrary": "Those files are in a library's own folder, so they're already a library's. Choose recordings from somewhere else.",
     "placeLooking": "Looking through {path}…",
+    "placeLookingSoFar": "Folders looked through: {folders}. Files found so far: {files}.",
+    "placeLookingBar": "Looking through “{name}”… Folders: {folders}. Files found: {files}.",
+    "placeLookingStopped": "Stopped. Nothing was imported.",
     "placeCopying": "Copying recordings into the library: {done} of {total}…",
     "placeMoving": "Moving recordings into the library: {done} of {total}…",
     "placeCopyDone": "{n} recordings are now the library's own, in its folder.",
@@ -8425,6 +8484,9 @@ const STRINGS = {
     "placeIsLibrary": "Esa es la carpeta de una biblioteca. Elige en su lugar una carpeta de grabaciones.",
     "placeFilesInLibrary": "Esos archivos están en la carpeta propia de una biblioteca, así que ya son de una biblioteca. Elige grabaciones de otro sitio.",
     "placeLooking": "Revisando {path}…",
+    "placeLookingSoFar": "Carpetas revisadas: {folders}. Archivos encontrados hasta ahora: {files}.",
+    "placeLookingBar": "Revisando «{name}»… Carpetas: {folders}. Archivos encontrados: {files}.",
+    "placeLookingStopped": "Detenido. No se importó nada.",
     "placeCopying": "Copiando grabaciones a la biblioteca: {done} de {total}…",
     "placeMoving": "Moviendo grabaciones a la biblioteca: {done} de {total}…",
     "placeCopyDone": "{n} grabaciones son ahora de la biblioteca, en su carpeta.",
@@ -10866,6 +10928,9 @@ const STRINGS = {
     "placeIsLibrary": "C'est le dossier d'une bibliothèque. Choisissez plutôt un dossier d'enregistrements.",
     "placeFilesInLibrary": "Ces fichiers sont dans le dossier propre d'une bibliothèque : ils appartiennent déjà à une bibliothèque. Choisissez des enregistrements ailleurs.",
     "placeLooking": "Examen de {path}…",
+    "placeLookingSoFar": "Dossiers examinés : {folders}. Fichiers trouvés jusqu'ici : {files}.",
+    "placeLookingBar": "Examen de « {name} »… Dossiers : {folders}. Fichiers trouvés : {files}.",
+    "placeLookingStopped": "Arrêté. Rien n'a été importé.",
     "placeCopying": "Copie des enregistrements dans la bibliothèque : {done} sur {total}…",
     "placeMoving": "Déplacement des enregistrements dans la bibliothèque : {done} sur {total}…",
     "placeCopyDone": "{n} enregistrements appartiennent maintenant à la bibliothèque, dans son dossier.",
@@ -13307,6 +13372,9 @@ const STRINGS = {
     "placeIsLibrary": "Essa é a pasta de uma biblioteca. Escolha antes uma pasta de gravações.",
     "placeFilesInLibrary": "Esses arquivos estão na pasta de uma biblioteca, por isso já são de uma biblioteca. Escolha gravações de outro lugar.",
     "placeLooking": "A percorrer {path}…",
+    "placeLookingSoFar": "Pastas percorridas: {folders}. Arquivos encontrados até agora: {files}.",
+    "placeLookingBar": "Percorrendo “{name}”… Pastas: {folders}. Arquivos encontrados: {files}.",
+    "placeLookingStopped": "Interrompido. Nada foi importado.",
     "placeCopying": "A copiar gravações para a biblioteca: {done} de {total}…",
     "placeMoving": "A mover gravações para a biblioteca: {done} de {total}…",
     "placeCopyDone": "{n} gravações são agora da biblioteca, na sua pasta.",
@@ -15748,6 +15816,9 @@ const STRINGS = {
     "placeIsLibrary": "Das ist der Ordner einer Bibliothek. Wählen Sie stattdessen einen Ordner mit Aufnahmen.",
     "placeFilesInLibrary": "Diese Dateien liegen im eigenen Ordner einer Bibliothek, gehören also schon einer Bibliothek. Wählen Sie Aufnahmen von anderswo.",
     "placeLooking": "{path} wird durchgesehen…",
+    "placeLookingSoFar": "Durchgesehene Ordner: {folders}. Bisher gefundene Dateien: {files}.",
+    "placeLookingBar": "„{name}“ wird durchgesehen… Ordner: {folders}. Gefundene Dateien: {files}.",
+    "placeLookingStopped": "Angehalten. Nichts wurde importiert.",
     "placeCopying": "Aufnahmen werden in die Bibliothek kopiert: {done} von {total}…",
     "placeMoving": "Aufnahmen werden in die Bibliothek verschoben: {done} von {total}…",
     "placeCopyDone": "{n} Aufnahmen gehören jetzt der Bibliothek, in ihrem Ordner.",
@@ -18189,6 +18260,9 @@ const STRINGS = {
     "placeIsLibrary": "这是某个曲库自己的文件夹。请改选一个录音文件夹。",
     "placeFilesInLibrary": "这些文件在某个曲库自己的文件夹里，已经属于曲库。请从别处选择录音。",
     "placeLooking": "正在查看 {path}…",
+    "placeLookingSoFar": "已查看的文件夹：{folders}。目前找到的文件：{files}。",
+    "placeLookingBar": "正在查看“{name}”… 文件夹：{folders}。找到的文件：{files}。",
+    "placeLookingStopped": "已停止。没有导入任何内容。",
     "placeCopying": "正在把录音复制到曲库：{done} / {total}…",
     "placeMoving": "正在把录音移入曲库：{done} / {total}…",
     "placeCopyDone": "{n} 个录音现在归曲库所有，在它的文件夹中。",
@@ -20630,6 +20704,9 @@ const STRINGS = {
     "placeIsLibrary": "Đó là thư mục của một thư viện. Hãy chọn một thư mục bản ghi.",
     "placeFilesInLibrary": "Các tệp đó nằm trong thư mục riêng của một thư viện, nên đã thuộc về thư viện. Hãy chọn bản ghi từ nơi khác.",
     "placeLooking": "Đang xem qua {path}…",
+    "placeLookingSoFar": "Số thư mục đã xem: {folders}. Số tệp tìm thấy đến giờ: {files}.",
+    "placeLookingBar": "Đang xem qua “{name}”… Thư mục: {folders}. Tệp tìm thấy: {files}.",
+    "placeLookingStopped": "Đã dừng. Không có gì được nhập.",
     "placeCopying": "Đang sao chép bản ghi vào thư viện: {done}/{total}…",
     "placeMoving": "Đang chuyển bản ghi vào thư viện: {done}/{total}…",
     "placeCopyDone": "{n} bản ghi giờ thuộc về thư viện, trong thư mục của nó.",
@@ -23071,6 +23148,9 @@ const STRINGS = {
     "placeIsLibrary": "Αυτός είναι ο φάκελος μιας βιβλιοθήκης. Επιλέξτε αντ' αυτού έναν φάκελο ηχογραφήσεων.",
     "placeFilesInLibrary": "Αυτά τα αρχεία είναι στον φάκελο μιας βιβλιοθήκης, άρα ανήκουν ήδη σε βιβλιοθήκη. Επιλέξτε ηχογραφήσεις από αλλού.",
     "placeLooking": "Εξέταση του {path}…",
+    "placeLookingSoFar": "Φάκελοι που εξετάστηκαν: {folders}. Αρχεία που βρέθηκαν ως τώρα: {files}.",
+    "placeLookingBar": "Εξέταση του «{name}»… Φάκελοι: {folders}. Αρχεία που βρέθηκαν: {files}.",
+    "placeLookingStopped": "Διακόπηκε. Δεν εισήχθη τίποτα.",
     "placeCopying": "Αντιγραφή ηχογραφήσεων στη βιβλιοθήκη: {done} από {total}…",
     "placeMoving": "Μεταφορά ηχογραφήσεων στη βιβλιοθήκη: {done} από {total}…",
     "placeCopyDone": "{n} ηχογραφήσεις ανήκουν πλέον στη βιβλιοθήκη, στον φάκελό της.",
@@ -25512,6 +25592,9 @@ const STRINGS = {
     "placeIsLibrary": "Quella è la cartella di una libreria. Scegli invece una cartella di registrazioni.",
     "placeFilesInLibrary": "Quei file sono nella cartella di una libreria, quindi sono già di una libreria. Scegli registrazioni da un'altra parte.",
     "placeLooking": "Esame di {path}…",
+    "placeLookingSoFar": "Cartelle esaminate: {folders}. File trovati finora: {files}.",
+    "placeLookingBar": "Esame di «{name}»… Cartelle: {folders}. File trovati: {files}.",
+    "placeLookingStopped": "Interrotto. Non è stato importato nulla.",
     "placeCopying": "Copia delle registrazioni nella libreria: {done} di {total}…",
     "placeMoving": "Spostamento delle registrazioni nella libreria: {done} di {total}…",
     "placeCopyDone": "{n} registrazioni ora sono della libreria, nella sua cartella.",
