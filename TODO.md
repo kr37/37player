@@ -26,7 +26,7 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **On `dev`, for kr37 to try:** #14, 2.11.020–027 (below). No pull
+- **On `dev`, for kr37 to try:** #14, 2.11.020–028 (below). No pull
   request yet.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
@@ -90,16 +90,16 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.11.020–027, #14). Step 1, tried on the Pixel, 19 Dec:
-  "plays from multiple libraries nicely". Left: the headers in the
-  iPad's drawer and the desktop app; from another library, Delete…,
-  Rename and Copy into a library with a PIN ask for its PIN. Step 2, on
+- To try (2.11.020–028, #14). Step 1, tried 19 Dec: the headers "look
+  and work great on iPad and phone", browsers and apps; the iOS app
+  plays from any library. Left: from another library, Delete…, Rename
+  and Copy into a library with a PIN ask for its PIN. Step 2, on
   Edit Playlists with two libraries: "From:" over the right-hand
   columns; a track dragged from another library into a playlist (a long
   one shows "Copying…"); a playlist or folder dragged into the left
   column, or its ⋯ → Copy into this library; brought twice, it asks
   Update or Make new. On a phone: select, then Add to; ⋯ for playlists.
-  [2.11 · 2.11.020–2.11.027]
+  [2.11 · 2.11.020–2.11.028]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
