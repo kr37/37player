@@ -404,3 +404,5 @@ window.__edLib = {pick: edPickLibrary, cur: ()=> editorLibC, bad: ()=> (edLibBad
     libStore.put = (store, rec)=> store !== "audio" ? orig(store, rec) : new Promise((res, rej)=> setTimeout(()=>{ if(fail) rej(new Error(fail)); else orig(store, rec).then(res, rej); }, ms)); }};
 // looking through a folder (placelook.js, 2.11.029): another dialog opened meanwhile
 window.__placeLook = {other: ()=>{ askChoice("Another dialog", "<p>Opened while a folder is looked through.</p>", [{label: "OK", value: "ok", kind: "primary"}]); }};
+// a playlist or album dragged into a playlist, or onto an empty column B (eddrag.js, 2.11.032)
+Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selectedB.clear(); renderEditorScreen(); }, unlocked: ()=> unlockedDrag});

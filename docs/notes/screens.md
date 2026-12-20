@@ -364,7 +364,20 @@ A change here can reach these; read the other file's part first.
 - **Albums** in C are name and artist (`getAlbumGroups`): a name used by
   two artists is listed once for each, the artist small under it. An
   album dragged into B goes in whole, in D's order (`albumTracksInOrder`),
-  always a copy; mouse only. [1.x · 1.4.130]
+  always a copy. [1.x · 1.4.130]
+- **A playlist's row in C is dragged the same way** (2.11.032; kr37, 19
+  Dec 2026: "drag either a playlist or an album into any location in a
+  playlist"): it carries its entries in order, silences and stops too
+  (`wireBringDrag`; never a move within the tree, C only lends), and goes
+  in before the row it's dropped on, or at the end below the rows
+  (`performDrop`). On a touch screen a long press on a playlist's or
+  album's row picks its entries up (`setupTouchEditing` reads the row's
+  `p37drag`; no selecting in C). **Dropped on B with no playlist being
+  edited** (tracks from D too), a dialog asks the new playlist's name,
+  the dragged one's to begin with; it's made at the end of column A and
+  opened in B (`newPlaylistFromDrag`; B's empty text says so). Another
+  library's playlist row carries both: its entries for a playlist, the
+  whole of it for column A (`bringDrag`). [2.11 · 2.11.032]
 - **Another library in C and D** (2.11.026; TODO #14 step 2): with more
   than one library, a choice at C's top ("From:", `renderEdLibPick`,
   `edPickLibrary`; the active library first; drawn again only when what
@@ -886,7 +899,8 @@ Run the ones for what you changed (tests/README.md).
   pldetails, delplaying, printopts and printapp (Print), railhide,
   raillibs (the rail's library headers), libpin (one PIN per library),
   edlibs and edbring (another library in Edit Playlists' C and D;
-  tracks, playlists and folders copied in)
+  tracks, playlists and folders copied in), eddrag (a playlist or album
+  dragged into a playlist or onto an empty B, mouse and touch)
   (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.

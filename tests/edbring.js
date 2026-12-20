@@ -14,6 +14,7 @@
 //   where it stands, while it plays, and it plays on;
 // - dragged: onto a folder's row it goes into the folder, onto a playlist's
 //   row before it, onto the bar under the list to the end;
+//   (onto column B it's its entries, for a playlist: eddrag.js);
 // - Stop adds nothing.
 //   node edbring.js        (needs only the http server of serve.sh)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -184,7 +185,7 @@ const toast = p=> p.evaluate(()=> (document.querySelector('#toast.show') || {}).
   ok(d3 === 'taken' && / Loose\(t3,t4\)$/.test(t7.tree), 'dragged onto the bar under the list, it goes to the end (a new one, as asked; no other "Loose" at that level, so its name is its own): ' + t7.tree);
   const d4 = await p.evaluate(()=>{ const src = [...document.querySelectorAll('#editorColCList .playlist-row')][0]; src.dispatchEvent(new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer: new DataTransfer()}));
     const ev = new DragEvent('dragover', {bubbles: true, cancelable: true, dataTransfer: new DataTransfer()}); document.getElementById('editorColB').dispatchEvent(ev); src.dispatchEvent(new DragEvent('dragend', {bubbles: true})); return ev.defaultPrevented; });
-  ok(d4 === false, 'column B doesn\'t take a whole playlist');
+  ok(d4 === true, 'column B takes it too, as its entries for a playlist (2.11.032: eddrag.js)');
 
   // Stop.
   await p.evaluate(()=>{ const R = window.__dbg.getRoot(); R.library = R.library.filter(t=> t.id !== 't2'); R.tree = R.tree.filter(n=> n.name !== 'Session two'); return window.__dbg.saveState().then(()=> window.__undo.delRec('audio', 't2')); });

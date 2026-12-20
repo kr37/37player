@@ -270,3 +270,4 @@ libpin          screens            quick
 edlibs          screens            quick
 edbring         screens            quick
 placelook       import-and-files
+eddrag          screens            quick

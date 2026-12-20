@@ -28,6 +28,7 @@ On a touch screen, 'Edit Playlists' and the 'Library' (in Browse and in Table) w
 ### Moving
 
 - **Tracks:** select them, then hold a selected track until it lifts (about half a second) and slide it to where it should go. From the right-hand column, this copies tracks into the playlist being edited.
+- **A whole playlist or album:** hold its row in the list of playlists or albums on the right until it lifts, then slide it into the playlist being edited: everything in it goes in where you let go. With no playlist open there, letting go makes a new one and asks its name.
 - **Folders and playlists** in the first column: hold one until it lifts, then slide it onto a folder to put it inside, or between two rows to move it there. The bar under the list moves it to the very end.
 - Near the top or bottom edge, the column scrolls by itself.
 
