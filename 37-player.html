@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.036">
+<meta name="app-version" content="2.11.037">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5886,6 +5886,48 @@ let root = { library: [], tree: [], settings: { pin: "", theme: "light", uiScale
 /* ===================== i18n ===================== */
 const STRINGS = {
   "en": {
+    "exportFormatOffer": "A link (an offering)",
+    "exportFormatOfferDesc": "Offers one playlist, or one folder with everything in it, to other people by a link. They copy it into their own 37 Player. Nothing is sent from here: its recordings are already in this library's Google Drive.",
+    "offerNeedsDrive": "For a library that is shared on Google Drive (Settings → Shared library).",
+    "offerNeedsSending": "This device only receives updates, so an offering can't be made from it.",
+    "offerNeedsSignIn": "Sign in to Google again first (Settings → Shared library).",
+    "offerNeedsOne": "An offering is one playlist or one folder: open it in Edit Playlists, then choose it above.",
+    "offerBtn": "Make the link",
+    "offerFirstTitle": "Before your first offering",
+    "offerFirstBody": "Anyone who has the link can copy these recordings. Offer only what is yours to offer.",
+    "offerFirstGo": "Offer it",
+    "offerLooking": "Offering: looking at the shared library…",
+    "offerOpening": "Offering “{name}”: opening its files, {done} of {total}…",
+    "offerClosing": "“{name}”: closing its files, {done} of {total}…",
+    "offerNothing": "There are no tracks in it to offer.",
+    "offerNotYetTitle": "Not all of it is in the shared library yet",
+    "offerNotYetBody": "{n} of its tracks haven't reached the shared library yet ({eg}). It can be offered once they have: try again when sending has finished.",
+    "offerNotYetBodyOne": "One of its tracks hasn't reached the shared library yet ({eg}). It can be offered once it has: try again when sending has finished.",
+    "offerReadyTitle": "The offering is ready",
+    "offerLinkLabel": "Its link",
+    "offerReadyNote": "Send this link to the people it is for. Anyone who has it can copy these recordings, until the offering is turned off (Settings → Shared library → Offerings).",
+    "offerFileToo": "A copy can also be given as a file: Import / Export → Export, “{format}”.",
+    "offerFailedTitle": "The offering wasn't finished",
+    "offerFailedLeft": "It can be finished or removed in Settings → Shared library → Offerings.",
+    "offerStopped": "Stopped. The offering isn't finished: it can be finished or removed in Settings → Shared library → Offerings.",
+    "offeringsTitle": "Offerings",
+    "offeringsNone": "None. To offer a playlist or a folder to other people by a link: Import / Export → Export → “{choice}”.",
+    "offeringsFailed": "The offerings couldn't be read: {error}",
+    "offeringLinePlaylist": "A playlist. Tracks: {tracks}. {size}. Edition {edition}, {date}.",
+    "offeringLineFolder": "A folder. Playlists: {playlists}. Tracks: {tracks}. {size}. Edition {edition}, {date}.",
+    "offeringCopyLink": "Copy link",
+    "offeringLinkCopied": "The link is copied.",
+    "offeringTurnOff": "Turn off",
+    "offeringTurnOffTitle": "Turn off this offering?",
+    "offeringTurnOffBody": "“{name}”: its link stops working for everyone who has it. What people have already copied stays with them. It can't be turned on again; the same playlists can be offered again, under a new link.",
+    "offeringMaking": "Not finished: not all of its files were opened, so its link doesn't work yet.",
+    "offeringEnding": "Turning it off wasn't finished.",
+    "offeringFinish": "Finish",
+    "offeringRemove": "Remove",
+    "offeringEnded": "Turned off {date}.",
+    "offeringOffToast": "“{name}” is turned off.",
+    "offeringRemovedToast": "“{name}” was removed.",
+    "offeringEndFailed": "It couldn't be finished: {error} Try again from the list.",
     "owTitle": "37 Player is open in another tab or window",
     "owBody": "It opens in one tab or window at a time, so its library is kept safe. Carry on there, or use it here instead.",
     "owMovedTitle": "37 Player is now open in another tab or window",
@@ -8343,6 +8385,48 @@ const STRINGS = {
     "manualFirstBackupBody": "This saves a full backup of your library as a file. Keep it — and all your later backup files — together in one folder, such as \"37 Player backups\" in your Music folder.",
   },
   "es": {
+    "exportFormatOffer": "Un enlace (un ofrecimiento)",
+    "exportFormatOfferDesc": "Ofrece una lista, o una carpeta con todo lo que contiene, a otras personas mediante un enlace. Ellas la copian a su propio 37 Player. Desde aquí no se envía nada: sus grabaciones ya están en el Google Drive de esta biblioteca.",
+    "offerNeedsDrive": "Para una biblioteca compartida en Google Drive (Ajustes → Biblioteca compartida).",
+    "offerNeedsSending": "Este dispositivo solo recibe cambios, así que desde él no se puede hacer un ofrecimiento.",
+    "offerNeedsSignIn": "Primero inicia sesión en Google de nuevo (Ajustes → Biblioteca compartida).",
+    "offerNeedsOne": "Un ofrecimiento es una lista o una carpeta: ábrela en Editar listas y elígela arriba.",
+    "offerBtn": "Crear el enlace",
+    "offerFirstTitle": "Antes de tu primer ofrecimiento",
+    "offerFirstBody": "Cualquiera que tenga el enlace puede copiar estas grabaciones. Ofrece solo lo que te corresponde ofrecer.",
+    "offerFirstGo": "Ofrecerlo",
+    "offerLooking": "Ofrecimiento: consultando la biblioteca compartida…",
+    "offerOpening": "Ofrecimiento «{name}»: abriendo sus archivos, {done} de {total}…",
+    "offerClosing": "«{name}»: cerrando sus archivos, {done} de {total}…",
+    "offerNothing": "No contiene pistas que ofrecer.",
+    "offerNotYetTitle": "Aún no está todo en la biblioteca compartida",
+    "offerNotYetBody": "{n} de sus pistas aún no han llegado a la biblioteca compartida ({eg}). Se podrá ofrecer cuando lleguen: inténtalo de nuevo cuando termine el envío.",
+    "offerNotYetBodyOne": "Una de sus pistas aún no ha llegado a la biblioteca compartida ({eg}). Se podrá ofrecer cuando llegue: inténtalo de nuevo cuando termine el envío.",
+    "offerReadyTitle": "El ofrecimiento está listo",
+    "offerLinkLabel": "Su enlace",
+    "offerReadyNote": "Envía este enlace a las personas a quienes va dirigido. Cualquiera que lo tenga puede copiar estas grabaciones, hasta que el ofrecimiento se desactive (Ajustes → Biblioteca compartida → Ofrecimientos).",
+    "offerFileToo": "También se puede dar una copia como archivo: Importar / Exportar → Exportar, «{format}».",
+    "offerFailedTitle": "El ofrecimiento no se terminó",
+    "offerFailedLeft": "Se puede terminar o quitar en Ajustes → Biblioteca compartida → Ofrecimientos.",
+    "offerStopped": "Detenido. El ofrecimiento no está terminado: se puede terminar o quitar en Ajustes → Biblioteca compartida → Ofrecimientos.",
+    "offeringsTitle": "Ofrecimientos",
+    "offeringsNone": "Ninguno. Para ofrecer una lista o una carpeta a otras personas mediante un enlace: Importar / Exportar → Exportar → «{choice}».",
+    "offeringsFailed": "No se pudieron leer los ofrecimientos: {error}",
+    "offeringLinePlaylist": "Una lista. Pistas: {tracks}. {size}. Edición {edition}, {date}.",
+    "offeringLineFolder": "Una carpeta. Listas: {playlists}. Pistas: {tracks}. {size}. Edición {edition}, {date}.",
+    "offeringCopyLink": "Copiar enlace",
+    "offeringLinkCopied": "El enlace está copiado.",
+    "offeringTurnOff": "Desactivar",
+    "offeringTurnOffTitle": "¿Desactivar este ofrecimiento?",
+    "offeringTurnOffBody": "«{name}»: su enlace deja de funcionar para todos los que lo tienen. Lo que ya hayan copiado se queda con ellos. No se puede volver a activar; las mismas listas se pueden ofrecer otra vez, con un enlace nuevo.",
+    "offeringMaking": "Sin terminar: no se abrieron todos sus archivos, así que su enlace aún no funciona.",
+    "offeringEnding": "No se terminó de desactivar.",
+    "offeringFinish": "Terminar",
+    "offeringRemove": "Quitar",
+    "offeringEnded": "Desactivado el {date}.",
+    "offeringOffToast": "«{name}» está desactivado.",
+    "offeringRemovedToast": "«{name}» se ha quitado.",
+    "offeringEndFailed": "No se pudo terminar: {error} Inténtalo de nuevo desde la lista.",
     "owTitle": "37 Player está abierto en otra pestaña o ventana",
     "owBody": "Se abre en una sola pestaña o ventana a la vez, para que su biblioteca esté a salvo. Siga allí, o úselo aquí en su lugar.",
     "owMovedTitle": "37 Player está abierto ahora en otra pestaña o ventana",
@@ -10800,6 +10884,48 @@ const STRINGS = {
     "manualFirstBackupBody": "Esto guarda una copia completa de tu biblioteca en un archivo. Guárdalo, junto con todas tus copias posteriores, en una misma carpeta, como \"37 Player backups\" dentro de tu carpeta Música.",
   },
   "fr": {
+    "exportFormatOffer": "Un lien (une offre)",
+    "exportFormatOfferDesc": "Offre une playlist, ou un dossier avec tout son contenu, à d'autres personnes par un lien. Elles la copient dans leur propre 37 Player. Rien n'est envoyé d'ici : ses enregistrements sont déjà dans le Google Drive de cette bibliothèque.",
+    "offerNeedsDrive": "Pour une bibliothèque partagée sur Google Drive (Paramètres → Bibliothèque partagée).",
+    "offerNeedsSending": "Cet appareil ne fait que recevoir, on ne peut donc pas faire d'offre depuis celui-ci.",
+    "offerNeedsSignIn": "Reconnectez-vous d'abord à Google (Paramètres → Bibliothèque partagée).",
+    "offerNeedsOne": "Une offre, c'est une playlist ou un dossier : ouvrez-le dans Modifier les playlists, puis choisissez-le ci-dessus.",
+    "offerBtn": "Créer le lien",
+    "offerFirstTitle": "Avant votre première offre",
+    "offerFirstBody": "Toute personne qui a le lien peut copier ces enregistrements. N'offrez que ce qu'il vous appartient d'offrir.",
+    "offerFirstGo": "L'offrir",
+    "offerLooking": "Offre : consultation de la bibliothèque partagée…",
+    "offerOpening": "Offre « {name} » : ouverture de ses fichiers, {done} sur {total}…",
+    "offerClosing": "« {name} » : fermeture de ses fichiers, {done} sur {total}…",
+    "offerNothing": "Elle ne contient aucune piste à offrir.",
+    "offerNotYetTitle": "Tout n'est pas encore dans la bibliothèque partagée",
+    "offerNotYetBody": "{n} de ses pistes ne sont pas encore arrivées dans la bibliothèque partagée ({eg}). Elle pourra être offerte quand elles y seront : réessayez une fois l'envoi terminé.",
+    "offerNotYetBodyOne": "Une de ses pistes n'est pas encore arrivée dans la bibliothèque partagée ({eg}). Elle pourra être offerte quand elle y sera : réessayez une fois l'envoi terminé.",
+    "offerReadyTitle": "L'offre est prête",
+    "offerLinkLabel": "Son lien",
+    "offerReadyNote": "Envoyez ce lien aux personnes à qui elle est destinée. Toute personne qui l'a peut copier ces enregistrements, jusqu'à ce que l'offre soit désactivée (Paramètres → Bibliothèque partagée → Offres).",
+    "offerFileToo": "Une copie peut aussi être donnée sous forme de fichier : Importer / Exporter → Exporter, « {format} ».",
+    "offerFailedTitle": "L'offre n'a pas été terminée",
+    "offerFailedLeft": "Elle peut être terminée ou retirée dans Paramètres → Bibliothèque partagée → Offres.",
+    "offerStopped": "Arrêté. L'offre n'est pas terminée : elle peut être terminée ou retirée dans Paramètres → Bibliothèque partagée → Offres.",
+    "offeringsTitle": "Offres",
+    "offeringsNone": "Aucune. Pour offrir une playlist ou un dossier à d'autres personnes par un lien : Importer / Exporter → Exporter → « {choice} ».",
+    "offeringsFailed": "Les offres n'ont pas pu être lues : {error}",
+    "offeringLinePlaylist": "Une playlist. Pistes : {tracks}. {size}. Édition {edition}, {date}.",
+    "offeringLineFolder": "Un dossier. Playlists : {playlists}. Pistes : {tracks}. {size}. Édition {edition}, {date}.",
+    "offeringCopyLink": "Copier le lien",
+    "offeringLinkCopied": "Le lien est copié.",
+    "offeringTurnOff": "Désactiver",
+    "offeringTurnOffTitle": "Désactiver cette offre ?",
+    "offeringTurnOffBody": "« {name} » : son lien cesse de fonctionner pour tous ceux qui l'ont. Ce que les gens ont déjà copié leur reste. Elle ne peut pas être réactivée ; les mêmes playlists peuvent être offertes à nouveau, sous un nouveau lien.",
+    "offeringMaking": "Non terminée : tous ses fichiers n'ont pas été ouverts, son lien ne fonctionne donc pas encore.",
+    "offeringEnding": "Sa désactivation n'a pas été terminée.",
+    "offeringFinish": "Terminer",
+    "offeringRemove": "Retirer",
+    "offeringEnded": "Désactivée le {date}.",
+    "offeringOffToast": "« {name} » est désactivée.",
+    "offeringRemovedToast": "« {name} » a été retirée.",
+    "offeringEndFailed": "Cela n'a pas pu être terminé : {error} Réessayez depuis la liste.",
     "owTitle": "37 Player est ouvert dans un autre onglet ou une autre fenêtre",
     "owBody": "Il s'ouvre dans un seul onglet ou une seule fenêtre à la fois, pour que sa bibliothèque reste en sécurité. Continuez là-bas, ou utilisez-le plutôt ici.",
     "owMovedTitle": "37 Player est maintenant ouvert dans un autre onglet ou une autre fenêtre",
@@ -13257,6 +13383,48 @@ const STRINGS = {
     "manualFirstBackupBody": "Cela enregistre une sauvegarde complète de votre bibliothèque dans un fichier. Gardez-le — ainsi que toutes vos sauvegardes suivantes — dans un même dossier, par exemple « 37 Player backups » dans votre dossier Musique.",
   },
   "pt": {
+    "exportFormatOffer": "Um link (uma oferta)",
+    "exportFormatOfferDesc": "Oferece uma playlist, ou uma pasta com tudo o que contém, a outras pessoas por um link. Elas copiam-na para o seu próprio 37 Player. Nada é enviado daqui: as suas gravações já estão no Google Drive desta biblioteca.",
+    "offerNeedsDrive": "Para uma biblioteca partilhada no Google Drive (Configurações → Biblioteca partilhada).",
+    "offerNeedsSending": "Este dispositivo apenas recebe alterações, por isso não se pode fazer uma oferta a partir dele.",
+    "offerNeedsSignIn": "Primeiro entre de novo no Google (Configurações → Biblioteca partilhada).",
+    "offerNeedsOne": "Uma oferta é uma playlist ou uma pasta: abra-a em Editar playlists e escolha-a acima.",
+    "offerBtn": "Criar o link",
+    "offerFirstTitle": "Antes da sua primeira oferta",
+    "offerFirstBody": "Qualquer pessoa que tenha o link pode copiar estas gravações. Ofereça apenas o que lhe cabe oferecer.",
+    "offerFirstGo": "Oferecer",
+    "offerLooking": "Oferta: consultando a biblioteca partilhada…",
+    "offerOpening": "Oferta “{name}”: abrindo os seus arquivos, {done} de {total}…",
+    "offerClosing": "“{name}”: fechando os seus arquivos, {done} de {total}…",
+    "offerNothing": "Não contém faixas para oferecer.",
+    "offerNotYetTitle": "Ainda não está tudo na biblioteca partilhada",
+    "offerNotYetBody": "{n} das suas faixas ainda não chegaram à biblioteca partilhada ({eg}). Poderá ser oferecida quando chegarem: tente de novo quando o envio terminar.",
+    "offerNotYetBodyOne": "Uma das suas faixas ainda não chegou à biblioteca partilhada ({eg}). Poderá ser oferecida quando chegar: tente de novo quando o envio terminar.",
+    "offerReadyTitle": "A oferta está pronta",
+    "offerLinkLabel": "O seu link",
+    "offerReadyNote": "Envie este link às pessoas a quem se destina. Qualquer pessoa que o tenha pode copiar estas gravações, até a oferta ser desativada (Configurações → Biblioteca partilhada → Ofertas).",
+    "offerFileToo": "Também se pode dar uma cópia como arquivo: Importar / Exportar → Exportar, “{format}”.",
+    "offerFailedTitle": "A oferta não foi terminada",
+    "offerFailedLeft": "Pode ser terminada ou removida em Configurações → Biblioteca partilhada → Ofertas.",
+    "offerStopped": "Parado. A oferta não está terminada: pode ser terminada ou removida em Configurações → Biblioteca partilhada → Ofertas.",
+    "offeringsTitle": "Ofertas",
+    "offeringsNone": "Nenhuma. Para oferecer uma playlist ou uma pasta a outras pessoas por um link: Importar / Exportar → Exportar → “{choice}”.",
+    "offeringsFailed": "Não foi possível ler as ofertas: {error}",
+    "offeringLinePlaylist": "Uma playlist. Faixas: {tracks}. {size}. Edição {edition}, {date}.",
+    "offeringLineFolder": "Uma pasta. Playlists: {playlists}. Faixas: {tracks}. {size}. Edição {edition}, {date}.",
+    "offeringCopyLink": "Copiar link",
+    "offeringLinkCopied": "O link está copiado.",
+    "offeringTurnOff": "Desativar",
+    "offeringTurnOffTitle": "Desativar esta oferta?",
+    "offeringTurnOffBody": "“{name}”: o seu link deixa de funcionar para todos os que o têm. O que as pessoas já copiaram fica com elas. Não pode ser reativada; as mesmas playlists podem ser oferecidas de novo, com um link novo.",
+    "offeringMaking": "Não terminada: nem todos os seus arquivos foram abertos, por isso o link ainda não funciona.",
+    "offeringEnding": "A desativação não foi terminada.",
+    "offeringFinish": "Terminar",
+    "offeringRemove": "Remover",
+    "offeringEnded": "Desativada em {date}.",
+    "offeringOffToast": "“{name}” está desativada.",
+    "offeringRemovedToast": "“{name}” foi removida.",
+    "offeringEndFailed": "Não foi possível terminar: {error} Tente de novo a partir da lista.",
     "owTitle": "O 37 Player está aberto noutro separador ou janela",
     "owBody": "Abre-se num só separador ou janela de cada vez, para que a sua biblioteca fique segura. Continue lá, ou use-o aqui.",
     "owMovedTitle": "O 37 Player está agora aberto noutro separador ou janela",
@@ -15714,6 +15882,48 @@ const STRINGS = {
     "manualFirstBackupBody": "Isto salva um backup completo da sua biblioteca num arquivo. Guarde-o — e todos os backups seguintes — numa mesma pasta, como \"37 Player backups\" na sua pasta Música.",
   },
   "de": {
+    "exportFormatOffer": "Ein Link (ein Angebot)",
+    "exportFormatOfferDesc": "Bietet eine Playlist oder einen Ordner mit allem darin anderen per Link an. Sie kopieren es in ihren eigenen 37 Player. Von hier wird nichts gesendet: Die Aufnahmen liegen schon im Google Drive dieser Bibliothek.",
+    "offerNeedsDrive": "Für eine Bibliothek, die auf Google Drive geteilt wird (Einstellungen → Gemeinsame Bibliothek).",
+    "offerNeedsSending": "Dieses Gerät empfängt nur Änderungen, deshalb kann von hier kein Angebot gemacht werden.",
+    "offerNeedsSignIn": "Zuerst wieder bei Google anmelden (Einstellungen → Gemeinsame Bibliothek).",
+    "offerNeedsOne": "Ein Angebot ist eine Playlist oder ein Ordner: in „Playlists bearbeiten“ öffnen und dann oben auswählen.",
+    "offerBtn": "Link erstellen",
+    "offerFirstTitle": "Vor Ihrem ersten Angebot",
+    "offerFirstBody": "Jeder, der den Link hat, kann diese Aufnahmen kopieren. Bieten Sie nur an, was Ihnen anzubieten zusteht.",
+    "offerFirstGo": "Anbieten",
+    "offerLooking": "Angebot: Die gemeinsame Bibliothek wird angesehen…",
+    "offerOpening": "Angebot „{name}“: Dateien werden geöffnet, {done} von {total}…",
+    "offerClosing": "„{name}“: Dateien werden geschlossen, {done} von {total}…",
+    "offerNothing": "Es enthält keine Titel zum Anbieten.",
+    "offerNotYetTitle": "Noch nicht alles ist in der gemeinsamen Bibliothek",
+    "offerNotYetBody": "{n} seiner Titel sind noch nicht in der gemeinsamen Bibliothek angekommen ({eg}). Es kann angeboten werden, sobald sie dort sind: nach dem Senden noch einmal versuchen.",
+    "offerNotYetBodyOne": "Einer seiner Titel ist noch nicht in der gemeinsamen Bibliothek angekommen ({eg}). Es kann angeboten werden, sobald er dort ist: nach dem Senden noch einmal versuchen.",
+    "offerReadyTitle": "Das Angebot ist fertig",
+    "offerLinkLabel": "Sein Link",
+    "offerReadyNote": "Schicken Sie diesen Link den Menschen, für die es gedacht ist. Jeder, der ihn hat, kann diese Aufnahmen kopieren, bis das Angebot ausgeschaltet wird (Einstellungen → Gemeinsame Bibliothek → Angebote).",
+    "offerFileToo": "Eine Kopie kann auch als Datei weitergegeben werden: Importieren / Exportieren → Exportieren, „{format}“.",
+    "offerFailedTitle": "Das Angebot wurde nicht fertig",
+    "offerFailedLeft": "Es kann unter Einstellungen → Gemeinsame Bibliothek → Angebote fertiggestellt oder entfernt werden.",
+    "offerStopped": "Angehalten. Das Angebot ist nicht fertig: Es kann unter Einstellungen → Gemeinsame Bibliothek → Angebote fertiggestellt oder entfernt werden.",
+    "offeringsTitle": "Angebote",
+    "offeringsNone": "Keine. Um eine Playlist oder einen Ordner anderen per Link anzubieten: Importieren / Exportieren → Exportieren → „{choice}“.",
+    "offeringsFailed": "Die Angebote konnten nicht gelesen werden: {error}",
+    "offeringLinePlaylist": "Eine Playlist. Titel: {tracks}. {size}. Ausgabe {edition}, {date}.",
+    "offeringLineFolder": "Ein Ordner. Playlists: {playlists}. Titel: {tracks}. {size}. Ausgabe {edition}, {date}.",
+    "offeringCopyLink": "Link kopieren",
+    "offeringLinkCopied": "Der Link ist kopiert.",
+    "offeringTurnOff": "Ausschalten",
+    "offeringTurnOffTitle": "Dieses Angebot ausschalten?",
+    "offeringTurnOffBody": "„{name}“: Sein Link funktioniert dann für niemanden mehr. Was schon kopiert wurde, bleibt bei den Menschen. Es lässt sich nicht wieder einschalten; dieselben Playlists können erneut angeboten werden, unter einem neuen Link.",
+    "offeringMaking": "Nicht fertig: Nicht alle seine Dateien wurden geöffnet, deshalb funktioniert der Link noch nicht.",
+    "offeringEnding": "Das Ausschalten wurde nicht abgeschlossen.",
+    "offeringFinish": "Fertigstellen",
+    "offeringRemove": "Entfernen",
+    "offeringEnded": "Ausgeschaltet am {date}.",
+    "offeringOffToast": "„{name}“ ist ausgeschaltet.",
+    "offeringRemovedToast": "„{name}“ wurde entfernt.",
+    "offeringEndFailed": "Es konnte nicht abgeschlossen werden: {error} Noch einmal aus der Liste versuchen.",
     "owTitle": "37 Player ist in einem anderen Tab oder Fenster geöffnet",
     "owBody": "Es öffnet sich immer nur in einem Tab oder Fenster, damit seine Bibliothek sicher bleibt. Machen Sie dort weiter, oder verwenden Sie es stattdessen hier.",
     "owMovedTitle": "37 Player ist jetzt in einem anderen Tab oder Fenster geöffnet",
@@ -18171,6 +18381,48 @@ const STRINGS = {
     "manualFirstBackupBody": "Damit wird eine vollständige Sicherung Ihrer Bibliothek als Datei gespeichert. Bewahren Sie sie – und alle späteren Sicherungen – zusammen in einem Ordner auf, etwa „37 Player backups“ in Ihrem Musik-Ordner.",
   },
   "zh": {
+    "exportFormatOffer": "一个链接（一份馈赠）",
+    "exportFormatOfferDesc": "通过链接把一个播放列表，或一个文件夹及其中的全部内容，提供给其他人。他们把它复制到自己的 37 Player 中。这里不会发送任何东西：它的录音已经在此曲库的 Google 云端硬盘里。",
+    "offerNeedsDrive": "适用于在 Google 云端硬盘上共享的曲库（设置 → 共享曲库）。",
+    "offerNeedsSending": "此设备仅接收更新，因此不能从这里制作馈赠。",
+    "offerNeedsSignIn": "请先重新登录 Google（设置 → 共享曲库）。",
+    "offerNeedsOne": "一份馈赠是一个播放列表或一个文件夹：请在“编辑播放列表”中打开它，然后在上面选择。",
+    "offerBtn": "生成链接",
+    "offerFirstTitle": "在你的第一份馈赠之前",
+    "offerFirstBody": "任何拥有此链接的人都可以复制这些录音。只提供你有权提供的内容。",
+    "offerFirstGo": "提供",
+    "offerLooking": "馈赠：正在查看共享曲库…",
+    "offerOpening": "馈赠“{name}”：正在开放其文件，第 {done} 个，共 {total} 个…",
+    "offerClosing": "“{name}”：正在关闭其文件，第 {done} 个，共 {total} 个…",
+    "offerNothing": "其中没有可提供的曲目。",
+    "offerNotYetTitle": "还没有全部到达共享曲库",
+    "offerNotYetBody": "其中 {n} 首曲目尚未到达共享曲库（{eg}）。到达后即可提供：请在发送完成后再试。",
+    "offerNotYetBodyOne": "其中一首曲目尚未到达共享曲库（{eg}）。到达后即可提供：请在发送完成后再试。",
+    "offerReadyTitle": "馈赠已就绪",
+    "offerLinkLabel": "它的链接",
+    "offerReadyNote": "把这个链接发给要接收的人。任何拥有它的人都可以复制这些录音，直到馈赠被关闭（设置 → 共享曲库 → 馈赠）。",
+    "offerFileToo": "也可以把副本作为文件交给别人：导入/导出 → 导出，“{format}”。",
+    "offerFailedTitle": "馈赠未完成",
+    "offerFailedLeft": "可以在 设置 → 共享曲库 → 馈赠 中完成或移除它。",
+    "offerStopped": "已停止。馈赠尚未完成：可以在 设置 → 共享曲库 → 馈赠 中完成或移除它。",
+    "offeringsTitle": "馈赠",
+    "offeringsNone": "没有。要通过链接把播放列表或文件夹提供给其他人：导入/导出 → 导出 → “{choice}”。",
+    "offeringsFailed": "无法读取馈赠：{error}",
+    "offeringLinePlaylist": "一个播放列表。曲目：{tracks}。{size}。第 {edition} 版，{date}。",
+    "offeringLineFolder": "一个文件夹。播放列表：{playlists}。曲目：{tracks}。{size}。第 {edition} 版，{date}。",
+    "offeringCopyLink": "复制链接",
+    "offeringLinkCopied": "链接已复制。",
+    "offeringTurnOff": "关闭",
+    "offeringTurnOffTitle": "关闭这份馈赠？",
+    "offeringTurnOffBody": "“{name}”：它的链接对所有拥有它的人都不再有效。别人已经复制的内容仍归他们所有。关闭后无法重新开启；同样的播放列表可以用新的链接再次提供。",
+    "offeringMaking": "未完成：它的文件没有全部开放，所以链接还不能用。",
+    "offeringEnding": "关闭尚未完成。",
+    "offeringFinish": "完成",
+    "offeringRemove": "移除",
+    "offeringEnded": "已于 {date} 关闭。",
+    "offeringOffToast": "“{name}”已关闭。",
+    "offeringRemovedToast": "“{name}”已移除。",
+    "offeringEndFailed": "未能完成：{error} 请从列表中再试一次。",
     "owTitle": "37 Player 已在另一个标签页或窗口中打开",
     "owBody": "它一次只在一个标签页或窗口中打开，以保证曲库的安全。可以在那边继续使用，也可以改在这里使用。",
     "owMovedTitle": "37 Player 现已在另一个标签页或窗口中打开",
@@ -20628,6 +20880,48 @@ const STRINGS = {
     "manualFirstBackupBody": "这会将曲库的完整备份保存为一个文件。请把它和之后的所有备份文件放在同一个文件夹中，例如“音乐”文件夹里的“37 Player backups”。",
   },
   "vi": {
+    "exportFormatOffer": "Một liên kết (một phần tặng)",
+    "exportFormatOfferDesc": "Tặng một danh sách phát, hoặc một thư mục cùng mọi thứ bên trong, cho người khác qua một liên kết. Họ sao chép nó vào 37 Player của riêng mình. Không có gì được gửi đi từ đây: các bản ghi âm đã nằm sẵn trong Google Drive của thư viện này.",
+    "offerNeedsDrive": "Dành cho thư viện được dùng chung trên Google Drive (Cài đặt → Thư viện dùng chung).",
+    "offerNeedsSending": "Thiết bị này chỉ nhận cập nhật, nên không thể tạo phần tặng từ đây.",
+    "offerNeedsSignIn": "Trước tiên hãy đăng nhập lại vào Google (Cài đặt → Thư viện dùng chung).",
+    "offerNeedsOne": "Một phần tặng là một danh sách phát hoặc một thư mục: hãy mở nó trong Chỉnh sửa danh sách phát, rồi chọn nó ở trên.",
+    "offerBtn": "Tạo liên kết",
+    "offerFirstTitle": "Trước phần tặng đầu tiên của bạn",
+    "offerFirstBody": "Bất kỳ ai có liên kết đều có thể sao chép các bản ghi âm này. Chỉ tặng những gì bạn có quyền tặng.",
+    "offerFirstGo": "Tặng",
+    "offerLooking": "Phần tặng: đang xem thư viện dùng chung…",
+    "offerOpening": "Phần tặng “{name}”: đang mở các tệp của nó, {done} trên {total}…",
+    "offerClosing": "“{name}”: đang đóng các tệp của nó, {done} trên {total}…",
+    "offerNothing": "Không có bài nào trong đó để tặng.",
+    "offerNotYetTitle": "Chưa phải tất cả đã có trong thư viện dùng chung",
+    "offerNotYetBody": "{n} bài trong đó chưa đến thư viện dùng chung ({eg}). Có thể tặng khi chúng đã đến: hãy thử lại khi việc gửi đã xong.",
+    "offerNotYetBodyOne": "Một bài trong đó chưa đến thư viện dùng chung ({eg}). Có thể tặng khi nó đã đến: hãy thử lại khi việc gửi đã xong.",
+    "offerReadyTitle": "Phần tặng đã sẵn sàng",
+    "offerLinkLabel": "Liên kết của nó",
+    "offerReadyNote": "Hãy gửi liên kết này cho những người bạn muốn tặng. Bất kỳ ai có nó đều có thể sao chép các bản ghi âm này, cho đến khi phần tặng bị tắt (Cài đặt → Thư viện dùng chung → Phần tặng).",
+    "offerFileToo": "Cũng có thể trao một bản sao dưới dạng tệp: Nhập / Xuất → Xuất, “{format}”.",
+    "offerFailedTitle": "Phần tặng chưa hoàn tất",
+    "offerFailedLeft": "Có thể hoàn tất hoặc gỡ bỏ nó trong Cài đặt → Thư viện dùng chung → Phần tặng.",
+    "offerStopped": "Đã dừng. Phần tặng chưa hoàn tất: có thể hoàn tất hoặc gỡ bỏ nó trong Cài đặt → Thư viện dùng chung → Phần tặng.",
+    "offeringsTitle": "Phần tặng",
+    "offeringsNone": "Chưa có. Để tặng một danh sách phát hoặc một thư mục cho người khác qua liên kết: Nhập / Xuất → Xuất → “{choice}”.",
+    "offeringsFailed": "Không đọc được các phần tặng: {error}",
+    "offeringLinePlaylist": "Một danh sách phát. Bài: {tracks}. {size}. Ấn bản {edition}, {date}.",
+    "offeringLineFolder": "Một thư mục. Danh sách phát: {playlists}. Bài: {tracks}. {size}. Ấn bản {edition}, {date}.",
+    "offeringCopyLink": "Sao chép liên kết",
+    "offeringLinkCopied": "Đã sao chép liên kết.",
+    "offeringTurnOff": "Tắt",
+    "offeringTurnOffTitle": "Tắt phần tặng này?",
+    "offeringTurnOffBody": "“{name}”: liên kết của nó sẽ ngừng hoạt động với mọi người đang có nó. Những gì mọi người đã sao chép vẫn thuộc về họ. Không thể bật lại; có thể tặng lại chính các danh sách phát đó, với một liên kết mới.",
+    "offeringMaking": "Chưa hoàn tất: chưa mở hết các tệp của nó, nên liên kết chưa dùng được.",
+    "offeringEnding": "Việc tắt chưa hoàn tất.",
+    "offeringFinish": "Hoàn tất",
+    "offeringRemove": "Gỡ bỏ",
+    "offeringEnded": "Đã tắt ngày {date}.",
+    "offeringOffToast": "“{name}” đã tắt.",
+    "offeringRemovedToast": "“{name}” đã được gỡ bỏ.",
+    "offeringEndFailed": "Không hoàn tất được: {error} Hãy thử lại từ danh sách.",
     "owTitle": "37 Player đang mở ở một thẻ hoặc cửa sổ khác",
     "owBody": "37 Player chỉ mở ở một thẻ hoặc cửa sổ mỗi lúc, để thư viện được an toàn. Hãy tiếp tục ở đó, hoặc dùng ở đây thay vào đó.",
     "owMovedTitle": "37 Player hiện đang mở ở một thẻ hoặc cửa sổ khác",
@@ -23085,6 +23379,48 @@ const STRINGS = {
     "manualFirstBackupBody": "Thao tác này lưu bản sao lưu đầy đủ của thư viện thành một tệp. Hãy giữ nó — cùng mọi bản sao lưu sau này — trong cùng một thư mục, ví dụ \"37 Player backups\" trong thư mục Nhạc.",
   },
   "el": {
+    "exportFormatOffer": "Ένας σύνδεσμος (μια προσφορά)",
+    "exportFormatOfferDesc": "Προσφέρει μια λίστα, ή έναν φάκελο με όλα όσα περιέχει, σε άλλους με έναν σύνδεσμο. Εκείνοι την αντιγράφουν στο δικό τους 37 Player. Τίποτα δεν στέλνεται από εδώ: οι ηχογραφήσεις της βρίσκονται ήδη στο Google Drive αυτής της βιβλιοθήκης.",
+    "offerNeedsDrive": "Για βιβλιοθήκη που είναι κοινόχρηστη στο Google Drive (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
+    "offerNeedsSending": "Αυτή η συσκευή μόνο λαμβάνει ενημερώσεις, οπότε δεν μπορεί να γίνει προσφορά από εδώ.",
+    "offerNeedsSignIn": "Συνδεθείτε πρώτα ξανά στο Google (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
+    "offerNeedsOne": "Μια προσφορά είναι μία λίστα ή ένας φάκελος: ανοίξτε τον στην Επεξεργασία λιστών και επιλέξτε τον παραπάνω.",
+    "offerBtn": "Δημιουργία συνδέσμου",
+    "offerFirstTitle": "Πριν από την πρώτη σας προσφορά",
+    "offerFirstBody": "Όποιος έχει τον σύνδεσμο μπορεί να αντιγράψει αυτές τις ηχογραφήσεις. Προσφέρετε μόνο ό,τι σας ανήκει να προσφέρετε.",
+    "offerFirstGo": "Προσφορά",
+    "offerLooking": "Προσφορά: έλεγχος της κοινόχρηστης βιβλιοθήκης…",
+    "offerOpening": "Προσφορά «{name}»: άνοιγμα των αρχείων της, {done} από {total}…",
+    "offerClosing": "«{name}»: κλείσιμο των αρχείων της, {done} από {total}…",
+    "offerNothing": "Δεν περιέχει κομμάτια για προσφορά.",
+    "offerNotYetTitle": "Δεν είναι ακόμη όλα στην κοινόχρηστη βιβλιοθήκη",
+    "offerNotYetBody": "{n} από τα κομμάτια της δεν έχουν φτάσει ακόμη στην κοινόχρηστη βιβλιοθήκη ({eg}). Μπορεί να προσφερθεί όταν φτάσουν: δοκιμάστε ξανά όταν τελειώσει η αποστολή.",
+    "offerNotYetBodyOne": "Ένα από τα κομμάτια της δεν έχει φτάσει ακόμη στην κοινόχρηστη βιβλιοθήκη ({eg}). Μπορεί να προσφερθεί όταν φτάσει: δοκιμάστε ξανά όταν τελειώσει η αποστολή.",
+    "offerReadyTitle": "Η προσφορά είναι έτοιμη",
+    "offerLinkLabel": "Ο σύνδεσμός της",
+    "offerReadyNote": "Στείλτε αυτόν τον σύνδεσμο στους ανθρώπους για τους οποίους προορίζεται. Όποιος τον έχει μπορεί να αντιγράψει αυτές τις ηχογραφήσεις, μέχρι να απενεργοποιηθεί η προσφορά (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές).",
+    "offerFileToo": "Ένα αντίγραφο μπορεί επίσης να δοθεί ως αρχείο: Εισαγωγή / Εξαγωγή → Εξαγωγή, «{format}».",
+    "offerFailedTitle": "Η προσφορά δεν ολοκληρώθηκε",
+    "offerFailedLeft": "Μπορεί να ολοκληρωθεί ή να αφαιρεθεί στις Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές.",
+    "offerStopped": "Σταμάτησε. Η προσφορά δεν έχει ολοκληρωθεί: μπορεί να ολοκληρωθεί ή να αφαιρεθεί στις Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές.",
+    "offeringsTitle": "Προσφορές",
+    "offeringsNone": "Καμία. Για να προσφέρετε μια λίστα ή έναν φάκελο σε άλλους με σύνδεσμο: Εισαγωγή / Εξαγωγή → Εξαγωγή → «{choice}».",
+    "offeringsFailed": "Δεν ήταν δυνατή η ανάγνωση των προσφορών: {error}",
+    "offeringLinePlaylist": "Μια λίστα. Κομμάτια: {tracks}. {size}. Έκδοση {edition}, {date}.",
+    "offeringLineFolder": "Ένας φάκελος. Λίστες: {playlists}. Κομμάτια: {tracks}. {size}. Έκδοση {edition}, {date}.",
+    "offeringCopyLink": "Αντιγραφή συνδέσμου",
+    "offeringLinkCopied": "Ο σύνδεσμος αντιγράφηκε.",
+    "offeringTurnOff": "Απενεργοποίηση",
+    "offeringTurnOffTitle": "Απενεργοποίηση αυτής της προσφοράς;",
+    "offeringTurnOffBody": "«{name}»: ο σύνδεσμός της παύει να λειτουργεί για όλους όσοι τον έχουν. Ό,τι έχουν ήδη αντιγράψει παραμένει σε αυτούς. Δεν μπορεί να ενεργοποιηθεί ξανά· οι ίδιες λίστες μπορούν να προσφερθούν ξανά, με νέο σύνδεσμο.",
+    "offeringMaking": "Δεν ολοκληρώθηκε: δεν άνοιξαν όλα τα αρχεία της, οπότε ο σύνδεσμός της δεν λειτουργεί ακόμη.",
+    "offeringEnding": "Η απενεργοποίηση δεν ολοκληρώθηκε.",
+    "offeringFinish": "Ολοκλήρωση",
+    "offeringRemove": "Αφαίρεση",
+    "offeringEnded": "Απενεργοποιήθηκε στις {date}.",
+    "offeringOffToast": "Η «{name}» απενεργοποιήθηκε.",
+    "offeringRemovedToast": "Η «{name}» αφαιρέθηκε.",
+    "offeringEndFailed": "Δεν ήταν δυνατή η ολοκλήρωση: {error} Δοκιμάστε ξανά από τη λίστα.",
     "owTitle": "Το 37 Player είναι ανοιχτό σε άλλη καρτέλα ή άλλο παράθυρο",
     "owBody": "Ανοίγει σε μία μόνο καρτέλα ή ένα παράθυρο κάθε φορά, ώστε η βιβλιοθήκη του να μένει ασφαλής. Συνεχίστε εκεί ή χρησιμοποιήστε το εδώ.",
     "owMovedTitle": "Το 37 Player είναι τώρα ανοιχτό σε άλλη καρτέλα ή άλλο παράθυρο",
@@ -25542,6 +25878,48 @@ const STRINGS = {
     "manualFirstBackupBody": "Αυτό αποθηκεύει ένα πλήρες αντίγραφο της βιβλιοθήκης σας σε αρχείο. Κρατήστε το — μαζί με όλα τα επόμενα αντίγραφα — στον ίδιο φάκελο, π.χ. «37 Player backups» μέσα στον φάκελο Μουσική.",
   },
   "it": {
+    "exportFormatOffer": "Un link (un'offerta)",
+    "exportFormatOfferDesc": "Offre una playlist, o una cartella con tutto ciò che contiene, ad altre persone tramite un link. Loro la copiano nel proprio 37 Player. Da qui non viene inviato nulla: le sue registrazioni sono già nel Google Drive di questa libreria.",
+    "offerNeedsDrive": "Per una libreria condivisa su Google Drive (Impostazioni → Libreria condivisa).",
+    "offerNeedsSending": "Questo dispositivo riceve soltanto gli aggiornamenti, quindi da qui non si può fare un'offerta.",
+    "offerNeedsSignIn": "Prima accedi di nuovo a Google (Impostazioni → Libreria condivisa).",
+    "offerNeedsOne": "Un'offerta è una playlist o una cartella: aprila in Modifica playlist, poi sceglila qui sopra.",
+    "offerBtn": "Crea il link",
+    "offerFirstTitle": "Prima della tua prima offerta",
+    "offerFirstBody": "Chiunque abbia il link può copiare queste registrazioni. Offri solo ciò che spetta a te offrire.",
+    "offerFirstGo": "Offri",
+    "offerLooking": "Offerta: consultazione della libreria condivisa…",
+    "offerOpening": "Offerta «{name}»: apertura dei suoi file, {done} di {total}…",
+    "offerClosing": "«{name}»: chiusura dei suoi file, {done} di {total}…",
+    "offerNothing": "Non contiene brani da offrire.",
+    "offerNotYetTitle": "Non è ancora tutto nella libreria condivisa",
+    "offerNotYetBody": "{n} dei suoi brani non sono ancora arrivati nella libreria condivisa ({eg}). Si potrà offrire quando ci saranno: riprova al termine dell'invio.",
+    "offerNotYetBodyOne": "Uno dei suoi brani non è ancora arrivato nella libreria condivisa ({eg}). Si potrà offrire quando ci sarà: riprova al termine dell'invio.",
+    "offerReadyTitle": "L'offerta è pronta",
+    "offerLinkLabel": "Il suo link",
+    "offerReadyNote": "Invia questo link alle persone a cui è destinata. Chiunque lo abbia può copiare queste registrazioni, finché l'offerta non viene disattivata (Impostazioni → Libreria condivisa → Offerte).",
+    "offerFileToo": "Una copia si può dare anche come file: Importa / Esporta → Esporta, «{format}».",
+    "offerFailedTitle": "L'offerta non è stata completata",
+    "offerFailedLeft": "Si può completare o rimuovere in Impostazioni → Libreria condivisa → Offerte.",
+    "offerStopped": "Interrotto. L'offerta non è completa: si può completare o rimuovere in Impostazioni → Libreria condivisa → Offerte.",
+    "offeringsTitle": "Offerte",
+    "offeringsNone": "Nessuna. Per offrire una playlist o una cartella ad altre persone tramite un link: Importa / Esporta → Esporta → «{choice}».",
+    "offeringsFailed": "Non è stato possibile leggere le offerte: {error}",
+    "offeringLinePlaylist": "Una playlist. Brani: {tracks}. {size}. Edizione {edition}, {date}.",
+    "offeringLineFolder": "Una cartella. Playlist: {playlists}. Brani: {tracks}. {size}. Edizione {edition}, {date}.",
+    "offeringCopyLink": "Copia link",
+    "offeringLinkCopied": "Il link è stato copiato.",
+    "offeringTurnOff": "Disattiva",
+    "offeringTurnOffTitle": "Disattivare questa offerta?",
+    "offeringTurnOffBody": "«{name}»: il suo link smette di funzionare per tutti quelli che lo hanno. Ciò che le persone hanno già copiato resta a loro. Non si può riattivare; le stesse playlist si possono offrire di nuovo, con un link nuovo.",
+    "offeringMaking": "Non completata: non tutti i suoi file sono stati aperti, quindi il link non funziona ancora.",
+    "offeringEnding": "La disattivazione non è stata completata.",
+    "offeringFinish": "Completa",
+    "offeringRemove": "Rimuovi",
+    "offeringEnded": "Disattivata il {date}.",
+    "offeringOffToast": "«{name}» è disattivata.",
+    "offeringRemovedToast": "«{name}» è stata rimossa.",
+    "offeringEndFailed": "Non è stato possibile completare: {error} Riprova dall'elenco.",
     "owTitle": "37 Player è aperto in un’altra scheda o finestra",
     "owBody": "Si apre in una sola scheda o finestra alla volta, così la sua libreria resta al sicuro. Continua lì, oppure usalo qui.",
     "owMovedTitle": "37 Player ora è aperto in un’altra scheda o finestra",
@@ -51201,6 +51579,7 @@ function openExportDialog(){
     <label style="margin-top:14px;">${t("exportFormatLabel")}</label>
     <label class="export-format"><input type="radio" name="exportFmt" value="native" ${fmt==="native"?"checked":""}> <span><strong>${t("exportFormatNative")}</strong><br><span class="export-format-desc">${t("exportFormatNativeDesc")}</span></span></label>
     <label class="export-format"><input type="radio" name="exportFmt" value="portable" ${fmt==="portable"?"checked":""}> <span><strong>${t("exportFormatPortable")}</strong><br><span class="export-format-desc">${t("exportFormatPortableDesc")}</span></span></label>
+    <label class="export-format" id="exportOfferRow"><input type="radio" name="exportFmt" value="offering"> <span><strong>${escapeHtmlText(t("exportFormatOffer"))}</strong><br><span class="export-format-desc">${escapeHtmlText(t("exportFormatOfferDesc"))}</span><span class="export-format-desc" id="exportOfferWhy" style="display:block;"></span></span></label>
     <label class="export-format" id="exportConvertRow" style="margin-left:26px; ${fmt==="portable"?"":"display:none;"}"><input type="checkbox" id="exportConvert" ${root.settings.exportConvert?"checked":""}> <span><strong>${escapeHtmlText(t("exportConvertLabel", {format: formatLabel()}))}</strong><br><span class="export-format-desc">${t("exportConvertDesc")}</span></span></label>
     <div id="exportSaveAs" style="display:none; margin-top:10px;">
       <label>${t("exportSaveAsLabel")}</label>
@@ -51233,16 +51612,33 @@ function openExportDialog(){
     if(one && !saveAsChosen) document.querySelector('input[name="exportSave"][value="file"]').checked = true;
   };
   let saveAsChosen = false;
+  // A link (an offering, 2.11.037): one playlist or one folder of a library
+  // shared on Google Drive, from a device that sends changes. Where it
+  // can't be chosen, its row says why.
+  const showOffer = ()=>{
+    const c = choices[sel.selectedIndex], radio = document.querySelector('input[name="exportFmt"][value="offering"]');
+    const why = offeringCantWhy() || (c.scope.type === "playlist" || c.scope.type === "folder" ? "" : t("offerNeedsOne"));
+    radio.disabled = !!why;
+    document.getElementById("exportOfferRow").style.opacity = why ? "0.6" : "";
+    document.getElementById("exportOfferWhy").textContent = why;
+    if(why && radio.checked) document.querySelector('input[name="exportFmt"][value="' + fmt + '"]').checked = true;
+    const cur = document.querySelector('input[name="exportFmt"]:checked').value;
+    document.getElementById("exportConvertRow").style.display = cur === "portable" ? "" : "none";
+    document.getElementById("exportGo").textContent = t(cur === "offering" ? "offerBtn" : "exportBtn");
+  };
   document.querySelectorAll('input[name="exportSave"]').forEach(r=> r.addEventListener("change", ()=>{ saveAsChosen = true; }));
   document.querySelectorAll('input[name="exportFmt"]').forEach(r=> r.addEventListener("change", ()=>{
-    document.getElementById("exportConvertRow").style.display = document.querySelector('input[name="exportFmt"]:checked').value === "portable" ? "" : "none";
+    showOffer();
     showSaveAs();
   }));
-  sel.addEventListener("change", showSaveAs);
+  sel.addEventListener("change", ()=>{ showOffer(); showSaveAs(); });
+  showOffer();
   showSaveAs();
   document.getElementById("exportGo").addEventListener("click", async ()=>{
     const choice = choices[sel.selectedIndex];
     const format = document.querySelector('input[name="exportFmt"]:checked').value;
+    // The dialog closes first, then the work (the status bar says how far it is).
+    if(format === "offering"){ closeModal(); offeringMake(choice.scope); return; }
     const convert = format === "portable" && document.getElementById("exportConvert").checked;
     if(!!root.settings.exportConvert !== convert){ root.settings.exportConvert = convert; saveState(); }
     if(root.settings.exportFormat !== format){ root.settings.exportFormat = format; saveState(); }
@@ -57864,6 +58260,8 @@ async function driveError(res, prefix){
   const e = new Error(prefix + res.status + (why ? ": " + why : ""));
   e.status = res.status;
   if(reasons.includes("storageQuotaExceeded") || /storage quota has been exceeded/i.test(why)) e.driveFull = true;
+  // Google's "slow down" (429, or 403 with a rate reason): worth another try after a wait (offeringShareFile).
+  if(res.status === 429 || reasons.some(r=> /rateLimitExceeded/i.test(r))) e.slowDown = true;
   return e;
 }
 // Every file in a folder (just these fields), page by page.
@@ -57892,7 +58290,7 @@ async function driveLibrary(cfg){
   const ap = j.appProperties || {};
   if(j.trashed || ap.p37 !== "library"){ driveLibraryGone = true; const e = new Error("not a 37 Player library (or in the trash)"); e.rejected = true; e.gone = true; throw e; }
   driveLibraryGone = false;
-  const lib = {name: ap.nm || j.name || "", state: ap.st, audio: ap.au, artwork: ap.ar, peaks: ap.pk, logs: ap.lg || null};
+  const lib = {name: ap.nm || j.name || "", state: ap.st, audio: ap.au, artwork: ap.ar, peaks: ap.pk, logs: ap.lg || null, offerings: ap.of || null};
   driveFolders.set(k, lib);
   return lib;
 }
@@ -63188,11 +63586,16 @@ async function driveTidyPlan(cfg, days, onStep){
       if(tr.hasArtwork) used.artwork.add(sharedArtName(tr));
     });
   }
+  // What an offering lists stays (2.11.037), by its files' own IDs: it goes
+  // on working after its playlists are deleted from the library. If the
+  // offerings can't be read, nothing is planned at all (this throws).
+  const offered = new Set();
+  (await driveOfferings(cfg)).forEach(o=> offeringFileIds(o.doc).forEach(id=> offered.add(id)));
   const files = [];
   for(const kind of ["audio", "artwork", "peaks"]){
     if(!lib[kind]) continue;
     const list = await driveListAll(cfg, driveQuote(lib[kind]) + " in parents and trashed=false", "id,name,size,createdTime");
-    list.forEach(f=>{ if(!used[kind].has(f.name) && (Date.parse(f.createdTime) || 0) < cutoff) files.push({id: f.id, name: f.name, kind, folder: lib[kind], size: +f.size || 0}); });
+    list.forEach(f=>{ if(!used[kind].has(f.name) && !offered.has(f.id) && (Date.parse(f.createdTime) || 0) < cutoff) files.push({id: f.id, name: f.name, kind, folder: lib[kind], size: +f.size || 0}); });
   }
   const bytes = drop.reduce((n, f)=> n + f.size, 0) + files.reduce((n, f)=> n + f.size, 0);
   return {versions: drop, files, bytes};
@@ -63261,6 +63664,401 @@ async function openDriveTidy(){
     runSharedSync({force: true});
   });
 }
+/* ===================== Offerings: making one (2.11.037; TODO.md #15, step 1) =====================
+   desktop/PLAN-sharing.md, agreed with kr37 on 19-20 Dec 2026. An offering
+   is one playlist, or one folder with all under it, of a shared library on
+   Google Drive, as it was when published, under a link that anyone can
+   import it from with nobody signed in (the taker's side reads with the API
+   key; 2.11.038). Nothing is sent to make one: its recordings are already
+   in the library's Drive folder.
+   - Made from Export (its third choice, openExportDialog → offeringMake), on
+     a device that sends changes. A track whose recording Drive doesn't list
+     yet can't be offered: it says so and makes nothing.
+   - Its own file, Offerings/<id>.json in the library's folder (the folder's
+     appProperties name it, `of`, as `lg` names logs): the name, whose
+     library, edition 1 and the date, what it covers, the playlist or folder
+     as it is, the tracks' details as the shared library's document has them,
+     and each recording, artwork and waveform file it uses, with its Drive ID
+     and size (the key is told neither a file's folder nor appProperties,
+     and Safari can't read Content-Range from Google, so a taker has only
+     this file to go by).
+   - Then each file it lists is opened to "Anyone with the link: Viewer",
+     one call each, six at a time (kr37's Drive, 19 Dec: about 140 ms a file
+     that way, and Google's batches far slower), and its own file last, so
+     the link works only once everything it lists can be read. The file's
+     appProperties say how far it got (`st`: making, open, ending, ended):
+     one that was interrupted shows as unfinished in the list, to finish or
+     remove.
+   - The list is Settings → Shared library → Offerings (fillDriveOfferings),
+     on every device of the library: Copy link, Turn off. Turn off closes
+     the files no other offering lists and leaves the offering's own file
+     open, saying only that it ended and when, so a link can be answered
+     truthfully (and a follower told so, step 2).
+   - Free up space keeps every file an offering lists (driveTidyPlan), so it
+     goes on working after its playlists are deleted from the library.
+   Nothing here runs by itself, touches a player or holds a lock: it's a
+   person's own request, some hundreds of small calls, each with the Drive
+   requests' limits (fetchWithLimits). */
+const OFFERING_FORMAT = 1;
+const OFFERING_AT_ONCE = 6; // files opened or closed at once
+const OFFERING_SAID_KEY = "37player.offeringSaid"; // the sentence before a first offering, said on this device
+const OFFERING_LINK_BASE = window.__p37OfferingBase
+  || (MOVED_TO ? "https://" + MOVED_TO + "/offering"
+  : location.protocol === "https:" && !window.__TAURI_INTERNALS__ ? new URL("offering", location.href).href.replace(/[?#].*$/, "")
+  : "https://37player.com/offering");
+// What names the offering goes after "#", so no server sees or logs it.
+// "g.": its own file's ID on Google Drive (the droplet's will have another letter).
+function offeringLink(fileId){ return OFFERING_LINK_BASE + "#g." + fileId; }
+let offeringRunning = false;
+window.addEventListener("beforeunload", (e)=>{ if(offeringRunning && !leavingOnPurpose){ e.preventDefault(); e.returnValue = ""; } });
+// The library's Offerings folder (made the first time one is offered).
+async function driveOfferingsFolder(cfg, create){
+  const lib = await driveLibrary(cfg);
+  if(lib.offerings) return lib.offerings;
+  const top = "/drive/v3/files/" + encodeURIComponent(cfg.folderId);
+  // Another device may have made it since this one looked: asked again.
+  lib.offerings = ((await driveJson(cfg, top + "?fields=appProperties")).appProperties || {}).of || null;
+  if(lib.offerings || !create) return lib.offerings;
+  const made = await driveJson(cfg, "/drive/v3/files?fields=id", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({name: "Offerings", mimeType: GDRIVE_FOLDER, parents: [cfg.folderId]})});
+  await driveJson(cfg, top + "?fields=id", {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({appProperties: {of: made.id}})});
+  lib.offerings = made.id;
+  return lib.offerings;
+}
+// The library's offerings, newest first: {fileId, state, doc, made}. Each
+// one's file is read once and again only when Drive says it changed.
+const driveOfferingDocs = new Map(); // fileId → {modifiedTime, doc}
+async function driveOfferings(cfg){
+  const folder = await driveOfferingsFolder(cfg, false);
+  if(!folder) return [];
+  const files = (await driveListAll(cfg, driveQuote(folder) + " in parents and trashed=false", "id,name,createdTime,modifiedTime,appProperties"))
+    .filter(f=> /\.json$/.test(f.name) && (f.appProperties || {}).p37 === "offering");
+  const out = [];
+  let next = 0, failed = null;
+  const one = async ()=>{
+    while(next < files.length && !failed){
+      const f = files[next++];
+      let c = driveOfferingDocs.get(f.id);
+      if(!c || c.modifiedTime !== f.modifiedTime){
+        try{
+          const res = await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(f.id) + "?alt=media");
+          if(res.status === 404) continue; // removed since the list was made
+          if(!res.ok) throw await driveError(res, "Drive ");
+          c = {modifiedTime: f.modifiedTime, doc: await res.json()};
+          driveOfferingDocs.set(f.id, c);
+        }catch(err){ failed = err; return; }
+      }
+      out.push({fileId: f.id, state: f.appProperties.st || "open", doc: c.doc || {}, made: Date.parse(f.createdTime) || 0});
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(OFFERING_AT_ONCE, files.length)}, one));
+  if(failed) throw failed;
+  return out.sort((a, b)=> (b.doc.published || b.made) - (a.doc.published || a.made));
+}
+// The Drive IDs of the files an offering lists.
+function offeringFileIds(doc){
+  const ids = new Set();
+  ["audio", "artwork", "peaks"].forEach(k=> Object.values(((doc || {}).files || {})[k] || {}).forEach(v=>{ if(v && v[0]) ids.add(v[0]); }));
+  return ids;
+}
+// "Anyone with the link: Viewer" on one file of the library's, or off again.
+// Google's "slow down" is waited out a few times, a second, then two, four
+// and eight. Closing a file that's gone, or that wasn't open, is done.
+async function offeringShareFile(cfg, id, open){
+  const path = "/drive/v3/files/" + encodeURIComponent(id) + "/permissions" + (open ? "?fields=id" : "/anyoneWithLink");
+  for(let attempt = 0; ; attempt++){
+    const res = await driveCall(cfg, path, open ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({type: "anyone", role: "reader"})} : {method: "DELETE"});
+    if(res.ok || (!open && res.status === 404)) return;
+    const err = await driveError(res, "Drive ");
+    if(attempt < 4 && err.slowDown){ await new Promise(r=> setTimeout(r, 1000 * Math.pow(2, attempt))); continue; }
+    throw err;
+  }
+}
+async function offeringShareFiles(cfg, ids, open, onStep, stopped){
+  let next = 0, done = 0, failed = null;
+  const one = async ()=>{
+    while(next < ids.length && !failed && !(stopped && stopped())){
+      const id = ids[next++];
+      try{ await offeringShareFile(cfg, id, open); }catch(err){ failed = err; return; }
+      done++;
+      if(onStep) onStep(done, ids.length);
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(OFFERING_AT_ONCE, ids.length)}, one));
+  if(failed) throw failed;
+}
+async function offeringSetState(cfg, fileId, st){
+  await driveJson(cfg, "/drive/v3/files/" + encodeURIComponent(fileId) + "?fields=id", {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({appProperties: {st}})});
+}
+async function offeringWriteDoc(cfg, fileId, doc){
+  const res = await driveCall(cfg, "/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media", {method: "PATCH", headers: {"Content-Type": "application/json"}, body: new Blob([JSON.stringify(doc)])});
+  if(!res.ok) throw await driveError(res, "Drive ");
+  driveOfferingDocs.delete(fileId);
+}
+// The offering's files, then its own (so its link works only when all it
+// lists can be read), then its mark. false: stopped part-way.
+async function offeringOpenAll(cfg, fileId, doc, onStep, stopped){
+  await offeringShareFiles(cfg, [...offeringFileIds(doc)], true, onStep, stopped);
+  if(stopped && stopped()) return false;
+  await offeringShareFile(cfg, fileId, true);
+  await offeringSetState(cfg, fileId, "open");
+  return true;
+}
+// One playlist or one folder of the open library, as an offering's file
+// (its files' Drive IDs still to fill in). null: not there any more.
+function offeringBuild(scope, libName){
+  const found = scope && scope.id ? findNode(scope.id) : null;
+  if(!found || (found.node.kind !== "playlist" && found.node.kind !== "folder")) return null;
+  const node = JSON.parse(JSON.stringify(found.node));
+  const used = new Set();
+  collectUsedLibraryIds([node], used);
+  // As the shared library's document has them, without who is to send what.
+  const tracks = root.library.filter(tr=> used.has(tr.id)).map(tr=>{ const c = syncTrackForDoc(tr); delete c.audioFrom; return c; });
+  let playlists = 0;
+  (function walk(n){ if(n.kind === "playlist") playlists++; (n.children || []).forEach(walk); })(node);
+  return {p37: "offering", format: OFFERING_FORMAT, id: uid(), name: node.name || "", from: libName || "", edition: 1, published: Date.now(),
+    covers: {kind: node.kind, id: node.id, playlists, tracks: tracks.length, bytes: 0},
+    tree: [node], tracks, files: {audio: {}, artwork: {}, peaks: {}}};
+}
+// Why an offering can't be made from here just now, in words, or "".
+function offeringCantWhy(){
+  const cfg = sharedConfig();
+  if(!cfg || cfg.kind !== "gdrive") return t("offerNeedsDrive");
+  if(cfg.receiveOnly) return t("offerNeedsSending");
+  if(driveNeedsSignIn) return t("offerNeedsSignIn");
+  return "";
+}
+function offeringSaidBefore(){ try{ return localStorage.getItem(OFFERING_SAID_KEY) === "1"; }catch(err){ return false; } }
+function offeringSummary(doc){
+  const c = doc.covers || {};
+  return t(c.kind === "folder" ? "offeringLineFolder" : "offeringLinePlaylist", {playlists: c.playlists || 0, tracks: c.tracks || 0, size: fmtBytes(c.bytes || 0), edition: doc.edition || 1, date: fmtDate(doc.published)});
+}
+// A dialog of the app's own, in its turn (never alert(), which holds the page).
+async function offeringSay(title, bodyHtml){
+  await myModalTurn(title);
+  return askChoice(title, bodyHtml, [{label: t("ok"), value: "ok", kind: "primary"}]);
+}
+// Export's third choice. scope: {type: "playlist" | "folder", id}.
+async function offeringMake(scope){
+  const cfg = sharedConfig();
+  if(offeringCantWhy() || offeringRunning) return;
+  // Once, before a person's first offering (kr37, 20 Dec 2026: "That sentence is fine.").
+  if(!offeringSaidBefore()){
+    const go = await askChoice(t("offerFirstTitle"), `<p>${escapeHtmlText(t("offerFirstBody"))}</p>`, [{label: t("offerFirstGo"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+    if(go !== "go") return;
+    try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(err){}
+  }
+  const KEY = "offering";
+  let stopped = false, fileId = null, doc = null;
+  const stop = ()=>{ stopped = true; markOperationStopping(KEY); };
+  const over = ()=>{ offeringRunning = false; clearActiveOperation(KEY); };
+  offeringRunning = true;
+  try{
+    setActiveOperationProgress(t("offerLooking"), stop, KEY);
+    const lib = await driveLibrary(cfg);
+    doc = offeringBuild(scope, lib.name || cfg.libraryName || "");
+    if(!doc || !doc.tracks.length){ over(); await offeringSay(t("exportFormatOffer"), `<p>${escapeHtmlText(t("offerNothing"))}</p>`); return; }
+    // What Drive has of it now: a track still being sent can't be offered yet.
+    const res = await sharedFetch(cfg, {op: "list"});
+    if(!res.ok) throw new Error("list " + res.status);
+    await res.json();
+    const have = kind=> driveNames.get(lib[kind]) || new Map();
+    const notYet = [];
+    doc.tracks.forEach(tr=>{
+      const name = sharedAudioName(tr), a = have("audio").get(name);
+      if(!a){ notYet.push(tr); return; }
+      doc.files.audio[name] = [a.id, a.size];
+      doc.covers.bytes += a.size;
+      const p = have("peaks").get(name);
+      if(p) doc.files.peaks[name] = [p.id, p.size];
+      const art = tr.hasArtwork ? have("artwork").get(sharedArtName(tr)) : null;
+      if(art) doc.files.artwork[sharedArtName(tr)] = [art.id, art.size];
+    });
+    if(notYet.length){
+      over();
+      const eg = notYet.slice(0, 3).map(tr=> "“" + (tr.name || "") + "”").join(", ") + (notYet.length > 3 ? ", …" : "");
+      bgLog("an offering wasn't made: " + notYet.length + " of its " + doc.tracks.length + " tracks aren't in the shared library yet");
+      await offeringSay(t("offerNotYetTitle"), `<p>${escapeHtmlText(t(notYet.length === 1 ? "offerNotYetBodyOne" : "offerNotYetBody", {n: notYet.length, eg}))}</p>`);
+      return;
+    }
+    if(stopped){ over(); return; }
+    const folder = await driveOfferingsFolder(cfg, true);
+    const total = offeringFileIds(doc).size;
+    bgLog("making an offering: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks, " + total + " files to open (" + fmtBytes(doc.covers.bytes) + ")");
+    fileId = (await driveUpload(cfg, folder, doc.id + ".json", new Blob([JSON.stringify(doc)]), "application/json", {p37: "offering", st: "making"})).id;
+    setActiveOperationProgress(t("offerOpening", {name: doc.name, done: 1, total}), stop, KEY);
+    const t0 = Date.now();
+    const done = await offeringOpenAll(cfg, fileId, doc, (n, of)=> setActiveOperationProgress(t("offerOpening", {name: doc.name, done: workingOn(n, of), total: of}), stop, KEY), ()=> stopped);
+    over();
+    if(!done){ bgLog("making an offering: stopped before all its files were opened"); showToast(t("offerStopped")); offeringsChanged(); return; }
+    bgLog("an offering was made: " + total + " files opened in " + ((Date.now() - t0) / 1000).toFixed(1) + " s");
+    offeringsChanged();
+    await myModalTurn(t("offerReadyTitle"));
+    offeringShowLink(doc, fileId);
+  }catch(err){
+    over();
+    console.warn("Making an offering:", err);
+    bgLog("making an offering failed: " + errText(err) + (fileId ? " (left unfinished)" : ""));
+    offeringsChanged();
+    await offeringSay(t("offerFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>` + (fileId ? `<p>${escapeHtmlText(t("offerFailedLeft"))}</p>` : ""));
+  }
+}
+// The link, with Copy.
+function offeringShowLink(doc, fileId){
+  const link = offeringLink(fileId);
+  openModal(`<h3>${escapeHtmlText(t("offerReadyTitle"))}</h3>
+    <p><b id="offerName"></b><br><span class="settings-note">${escapeHtmlText(offeringSummary(doc))}</span></p>
+    <label for="offerLink">${escapeHtmlText(t("offerLinkLabel"))}</label>
+    <div class="settings-row" style="gap:8px;"><input type="text" id="offerLink" readonly style="margin:0; flex:1; min-width:0;"><button class="btn primary" id="offerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button></div>
+    <p class="settings-note" id="offerCopied" style="min-height:1.2em;" aria-live="polite"></p>
+    <p class="settings-note">${escapeHtmlText(t("offerReadyNote"))}</p>
+    <p class="settings-note">${escapeHtmlText(t("offerFileToo", {format: t("exportFormatNative")}))}</p>
+    <div class="modal-actions"><button class="btn ghost" data-close type="button">${escapeHtmlText(t("closeBtn"))}</button></div>`, "wide");
+  document.getElementById("offerName").textContent = doc.name || "";
+  const inp = document.getElementById("offerLink");
+  inp.value = link;
+  inp.addEventListener("focus", ()=> inp.select());
+  document.getElementById("offerCopy").addEventListener("click", async ()=>{
+    const ok = await copyTextToClipboard(link);
+    const said = document.getElementById("offerCopied");
+    if(said) said.textContent = ok ? t("offeringLinkCopied") : "";
+    if(!ok){ try{ inp.focus(); inp.select(); }catch(err){} }
+  });
+}
+// Turn off (how "off": it was open, so its own file stays, saying it ended),
+// or remove one that was never finished (how "remove": nobody has its
+// link). Either closes the files no other offering lists.
+async function offeringEnd(fileId, how){
+  const cfg = sharedConfig();
+  if(!cfg || cfg.kind !== "gdrive" || offeringRunning) return;
+  const KEY = "offering";
+  let name = "";
+  offeringRunning = true;
+  drawOfferings();
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, KEY);
+    const all = await driveOfferings(cfg), mine = all.find(o=> o.fileId === fileId);
+    if(!mine) return; // gone meanwhile (another device)
+    const doc = mine.doc;
+    name = doc.name || "";
+    const kept = new Set();
+    all.forEach(o=>{ if(o.fileId !== fileId && (o.state === "open" || o.state === "making")) offeringFileIds(o.doc).forEach(id=> kept.add(id)); });
+    const ended = doc.ended || Date.now();
+    // Word of it first, so a link is answered "ended" from now on, while
+    // the file still says which files are left to close.
+    if(how === "off" && mine.state !== "ending"){
+      await offeringWriteDoc(cfg, fileId, Object.assign({}, doc, {ended}));
+      await offeringSetState(cfg, fileId, "ending");
+    }
+    const close = [...offeringFileIds(doc)].filter(id=> !kept.has(id));
+    bgLog((how === "off" ? "turning off an offering" : "removing an unfinished offering") + ": " + close.length + " files to close");
+    await offeringShareFiles(cfg, close, false, (n, of)=> setActiveOperationProgress(t("offerClosing", {name, done: workingOn(n, of), total: of}), null, KEY));
+    if(how === "remove"){
+      const r = await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(fileId), {method: "DELETE"});
+      if(!r.ok && r.status !== 404) throw await driveError(r, "Drive ");
+      driveOfferingDocs.delete(fileId);
+    } else {
+      // Only that it ended and when: nothing of what it held.
+      await offeringWriteDoc(cfg, fileId, {p37: "offering", format: OFFERING_FORMAT, id: doc.id, name: doc.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || null, ended});
+      await offeringSetState(cfg, fileId, "ended");
+    }
+    bgLog(how === "off" ? "an offering was turned off" : "an unfinished offering was removed");
+    showToast(t(how === "off" ? "offeringOffToast" : "offeringRemovedToast", {name}));
+  }catch(err){
+    console.warn("Ending an offering:", err);
+    bgLog((how === "off" ? "turning off an offering" : "removing an offering") + " failed: " + errText(err));
+    offeringRunning = false; clearActiveOperation(KEY);
+    await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offeringEndFailed", {error: errText(err)}))}</p>`);
+  }finally{
+    offeringRunning = false; clearActiveOperation(KEY);
+    offeringsChanged();
+  }
+}
+// One that stopped part-way (the window closed, the connection went): its
+// files opened, or its turning off carried through.
+async function offeringFinish(fileId){
+  const cfg = sharedConfig();
+  if(!cfg || cfg.kind !== "gdrive" || offeringRunning) return;
+  let all;
+  try{ all = await driveOfferings(cfg); }catch(err){ return; }
+  const mine = all.find(o=> o.fileId === fileId);
+  if(!mine) return offeringsChanged();
+  if(mine.state === "ending") return offeringEnd(fileId, "off");
+  if(mine.state !== "making") return offeringsChanged();
+  const KEY = "offering", doc = mine.doc;
+  let stopped = false;
+  const stop = ()=>{ stopped = true; markOperationStopping(KEY); };
+  offeringRunning = true;
+  drawOfferings();
+  try{
+    const done = await offeringOpenAll(cfg, fileId, doc, (n, of)=> setActiveOperationProgress(t("offerOpening", {name: doc.name || "", done: workingOn(n, of), total: of}), stop, KEY), ()=> stopped);
+    offeringRunning = false; clearActiveOperation(KEY);
+    offeringsChanged();
+    if(!done) return;
+    bgLog("an unfinished offering was finished");
+    await myModalTurn(t("offerReadyTitle"));
+    offeringShowLink(doc, fileId);
+  }catch(err){
+    offeringRunning = false; clearActiveOperation(KEY);
+    bgLog("finishing an offering failed: " + errText(err));
+    offeringsChanged();
+    await offeringSay(t("offerFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p><p>${escapeHtmlText(t("offerFailedLeft"))}</p>`);
+  }
+}
+// Settings → Shared library → Offerings: drawn from what was last read, then
+// read again (at most every half minute, or after a change made here).
+let offeringsShown = null; // {folderId, at, list} | {folderId, at, error}
+function offeringsChanged(){
+  if(offeringsShown) offeringsShown.at = 0;
+  if(settingsPageOpen() && settingsSection === "shared") fillDriveOfferings(sharedConfig());
+}
+async function fillDriveOfferings(cfg){
+  if(!cfg || cfg.kind !== "gdrive" || !document.getElementById("shOfferings")) return;
+  if(offeringsShown && offeringsShown.folderId !== cfg.folderId) offeringsShown = null;
+  if(offeringsShown) drawOfferings();
+  if(offeringsShown && Date.now() - offeringsShown.at < 30000) return;
+  const at = Date.now();
+  let next;
+  try{ next = {folderId: cfg.folderId, at, list: await driveOfferings(cfg)}; }
+  catch(err){ next = {folderId: cfg.folderId, at: 0, error: err && err.signin ? "" : errText(err)}; }
+  if((sharedConfig() || {}).folderId !== cfg.folderId) return;
+  offeringsShown = next;
+  drawOfferings();
+}
+function drawOfferings(){
+  const el = document.getElementById("shOfferings"), o = offeringsShown;
+  if(!el || !o) return;
+  el.innerHTML = "";
+  const note = (text, dim)=>{ const p = document.createElement("p"); p.className = "settings-note"; p.textContent = text; if(dim) p.style.opacity = "0.75"; el.appendChild(p); return p; };
+  if(o.error !== undefined){ if(o.error) note(t("offeringsFailed", {error: o.error})); return; }
+  if(!o.list.length){ note(t("offeringsNone", {choice: t("exportFormatOffer")})); return; }
+  const table = document.createElement("table");
+  table.className = "settings-table";
+  o.list.forEach(of=>{
+    const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
+    tr.dataset.offering = of.fileId; tr.dataset.state = of.state;
+    const name = document.createElement("b"); name.textContent = of.doc.name || "";
+    const line = document.createElement("div"); line.className = "settings-note";
+    line.textContent = of.state === "ended" ? t("offeringEnded", {date: fmtDate(of.doc.ended)})
+      : offeringSummary(of.doc) + (of.state === "making" ? " " + t("offeringMaking") : of.state === "ending" ? " " + t("offeringEnding") : "");
+    if(of.state === "ended") tr.style.opacity = "0.6";
+    a.append(name, line);
+    const btn = (key, fn, kind)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin-left:6px;"; x.textContent = t(key); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); };
+    b.style.whiteSpace = "nowrap";
+    if(of.state === "open"){
+      btn("offeringCopyLink", async ()=>{ showToast(await copyTextToClipboard(offeringLink(of.fileId)) ? t("offeringLinkCopied") : offeringLink(of.fileId)); });
+      btn("offeringTurnOff", async ()=>{
+        const go = await askChoice(t("offeringTurnOffTitle"), `<p>${escapeHtmlText(t("offeringTurnOffBody", {name: of.doc.name || ""}))}</p>`, [{label: t("offeringTurnOff"), value: "off", kind: "danger"}, {label: t("cancel"), value: null}]);
+        if(go === "off") offeringEnd(of.fileId, "off");
+      });
+    } else if(of.state === "making"){
+      btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
+      btn("offeringRemove", ()=> offeringEnd(of.fileId, "remove"));
+    } else if(of.state === "ending") btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
+    tr.append(a, b);
+    table.appendChild(tr);
+  });
+  el.appendChild(table);
+}
 function renderSharedSection(body){
   const cfg = sharedConfig();
   if(SHARED_OFF && root.settings.sharedLibrary){
@@ -63308,6 +64106,7 @@ function renderSharedSection(body){
       <button class="btn" id="shChoose" type="button">${escapeHtmlText(t("chooseBtn"))}</button>
       ${cfg.reviewMode ? `<button class="btn" id="shReview" type="button">${escapeHtmlText(t("rvOpenBtn"))}</button>` : ""}</div>
     <p class="settings-note">${escapeHtmlText(t(cfg.kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>
+    ${cfg.kind === "gdrive" ? `<h3 class="settings-h3" style="margin-bottom:4px;">${escapeHtmlText(t("offeringsTitle"))}</h3><div id="shOfferings"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>` : ""}
     <div class="sh-mode" role="radiogroup" aria-label="${escapeHtmlText(t("onDeviceLabel"))}">
       <div class="sh-mode-title">${escapeHtmlText(t("onDeviceLabel"))}</div>
       <label><input type="radio" name="shMode" value="all" ${cfg.partial ? "" : "checked"}> ${escapeHtmlText(t("modeEverything"))}</label>
@@ -63338,7 +64137,7 @@ function renderSharedSection(body){
   renderSharedStatusInto();
   wireIdleLinks(body);
   document.getElementById("shSyncNow").addEventListener("click", ()=> runSharedSync({force: true}));
-  if(cfg.kind === "gdrive") fillDriveSpace(cfg);
+  if(cfg.kind === "gdrive"){ fillDriveSpace(cfg); fillDriveOfferings(cfg); }
   document.getElementById("shReceiveOnly").addEventListener("change", (e)=>{
     cfg.receiveOnly = e.target.checked;
     if(cfg.receiveOnly && cfg.partial){ e.target.checked = false; cfg.receiveOnly = false; alert(t("partialNoReceiveOnly")); return; }

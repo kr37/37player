@@ -527,7 +527,8 @@ A change here can reach these; read the other file's part first.
   and closes Settings), **Library** (id `info`: All libraries folded at the
   top, `libsMoreOpen`, then this library and Where this library lives),
   **Shared library** (the less used switches under a closed **More**,
-  `sharedMoreOpen`), **Playback**, **Library cleanup**,
+  `sharedMoreOpen`; a Drive library's Offerings: google-drive.md),
+  **Playback**, **Library cleanup**,
   **File conversion** (id `standardization`), **Backups**, **All
   settings**, **About**. Drawn by `renderSettingsSection`. The PIN is in
   Library, after this library's counts (`#pinBox`; what's typed there is

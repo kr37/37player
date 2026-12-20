@@ -3,7 +3,8 @@
 How a shared library is kept in a Google Drive: the folder and its files,
 signing in through token.php, saving without a lock, sending and
 receiving, one Google account per library, a full Drive and Free up
-space, and what can go wrong there; then the other storage looked at
+space, offerings, and what can go wrong there; then the other storage
+looked at
 (pCloud, Dropbox, iCloud, MEGA, OneDrive, S3). As of 2.8.011 (30 Nov
 2026). What a shared library is, merging, joining and the guards that
 apply to both kinds are sync.md; this file is what only Drive does. The
@@ -45,8 +46,12 @@ A change here can reach these; read the other file's part first.
   sign-in, in its own settings.
 - **Screens** (screens.md): the top bar's **Sign in to Google**
   (`driveNeedsSignIn`), Settings → Shared library's account and space
-  lines, the chooser and Free up space dialogs; every string in nine
-  languages.
+  lines and its Offerings list, the chooser and Free up space dialogs;
+  every string in nine languages.
+- **Export** (import-and-files.md): its third choice makes an offering
+  (`offeringMake`), from Export's own list (`exportChoices`).
+- **Privacy** (privacy.html): an offering opens files of the library to
+  anyone who has its link; the page says so.
 - **The droplet:** token.php is on it, so if the droplet is down, Drive
   libraries stop syncing once the hour's access token runs out. A change
   to token.php takes effect only when kr37 deploys it; the page must work
@@ -241,10 +246,75 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   frees before anything goes, deletes four at a time under the sync lock,
   logs its start and end, and asks before the window is closed meanwhile
   (`tidyRunning`). A device missing a file it needs sends it again.
-  [1.x · 1.4.140 "The tidy-up (part 1) for Drive: 1.4.141"]
+  Every file an offering lists stays, by its Drive ID (below); if the
+  offerings can't be read, nothing is planned.
+  [1.x · 1.4.140 "The tidy-up (part 1) for Drive: 1.4.141"; 2.11.037]
 - **A short list is never tidied from:** if the newest version Drive lists
   is older than this device's base, nothing is deleted (`tidyListShort`).
   [2.8 · 2.8.006]
+
+### Offerings
+
+Part of a library under a link, for other people to copy (TODO.md #15,
+step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
+[2.11 · 2.11.037]
+
+- **What one is:** one playlist, or one folder with all under it, as it
+  was when published. Nothing is sent to make one: its recordings are in
+  the library's folder already. It carries its recordings always, and is
+  static: nothing follows the library afterwards.
+- **Made from Export's third choice,** "A link (an offering)"
+  (`openExportDialog` → `offeringMake`), where the library is on Drive and
+  the device sends changes (`offeringCantWhy` says why not, in the row).
+  Before a person's first, once on a device (`OFFERING_SAID_KEY`), kr37's
+  sentence: "Anyone who has the link can copy these recordings. Offer only
+  what is yours to offer." Drive is listed first (`list`): a track whose
+  recording isn't there yet can't be offered, and nothing is made.
+- **Its own file,** `Offerings/<id>.json`, in an Offerings folder the
+  library's folder names (`appProperties` `of`, as `lg` names logs;
+  `driveOfferingsFolder`), made the first time. `offeringBuild` writes
+  it: `p37` "offering", `format` (`OFFERING_FORMAT`, 1), `id`, `name`,
+  `from` (the library's name), `edition` (1), `published`, `covers`
+  (`kind`, the node's `id`, `playlists`, `tracks`, `bytes`), `tree` (the
+  playlist or folder as it is, in a list of one), `tracks` (as the shared
+  library's document has them, `syncTrackForDoc`, without `audioFrom`),
+  and `files`: for `audio`, `artwork` and `peaks`, each file's name
+  (`<id>.<rev>`) with its Drive ID and size. The key is told neither a
+  file's folder nor `appProperties`, and Safari can't read
+  `Content-Range` from Google, so a taker has only this file to go by.
+- **Opened one file at a time, six at once** (`offeringShareFiles`,
+  `offeringShareFile`, `OFFERING_AT_ONCE`): `permissions.create`
+  `{type: anyone, role: reader}` on each file it lists, then on its own
+  file last (`offeringOpenAll`), so the link works only once all it lists
+  can be read. Never a folder. The status bar counts them, with Stop.
+  Google's "slow down" (`driveError`'s `slowDown`: 429, or a rate reason)
+  is waited out four times, 1, 2, 4 and 8 s.
+- **How far it got** is on its file (`appProperties` `st`: "making",
+  "open", "ending", "ended"; `offeringSetState`). One interrupted (the
+  window closed, the connection lost, Stop) stays "making": the list
+  shows it unfinished, with Finish (`offeringFinish`) and Remove.
+- **The link** is `<the site>/offering#g.<its file's ID>` (`offeringLink`,
+  `OFFERING_LINK_BASE`: the page's own site over https, else
+  37player.com). After `#`, so no server sees which; `g.` says Google
+  Drive, leaving room for the droplet's. Shown with Copy
+  (`offeringShowLink`), with a line that a copy can also be given as a
+  file.
+- **The list:** Settings → Shared library → Offerings, on every device of
+  the library (`fillDriveOfferings`, `drawOfferings`; `driveOfferings`
+  reads each offering's file once and again only when Drive says it
+  changed, `driveOfferingDocs`; read at most every half minute, or after a
+  change made here, `offeringsChanged`). Copy link; Turn off, which asks
+  once.
+- **Turn off** (`offeringEnd`): its file first says it ended (`ended`,
+  "ending"), then the files no other open or unfinished offering lists
+  are closed (`permissions.delete` `anyoneWithLink`; one already closed
+  or gone counts as closed), then its file is rewritten to say only its
+  name, edition, dates and that it ended ("ended"), and stays open to
+  the link, so a taker is told the truth. Remove, for one never
+  finished, closes the same way and deletes its file: nobody had a
+  working link.
+- **While one runs** closing the window asks first (`offeringRunning`).
+  Nothing of it runs by itself, holds a lock or touches a player.
 
 ### What can go wrong, and what happens
 
@@ -423,25 +493,15 @@ wrong"; 2.8 · 2.8.006]
 
 ## Agreed, not built
 
-- **Sharing by link on Drive, the daily Drive tidy, a Drive space
-  overview** (talked through 31 Oct 2026; the whole plan, with Mirror and
-  housekeeping, is in sync.md). Drive's parts: an **Offerings** folder in
-  the library's folder holds the shares; each file a share uses gets
-  "anyone with the link" one by one (never the folder), read with the
-  app's API key so a taker needs no Google account; Drive can't expire
-  such a permission, so housekeeping does. The key exists (5 Dec 2026,
-  restricted to the Drive API and to 37player.com and test.37player.com;
-  in `drive-share-test.html` on `driveshare`), and the test page showed a
-  link and the key enough to read a library, play and show artwork in
-  Safari with nobody signed in. Found there: `appProperties` aren't
-  visible to the key (a share carries what it needs in its own file), and
-  Safari can't read `Content-Range` from Google's Range answers. Tried
-  19 Dec on a real account: the app's sign-in can set and remove that
-  sharing on its own files (about 140 ms a file, six at a time; Google's
-  batches are far slower), and the key is refused from the Mac app's page
-  (`tauri://localhost`), so there the shell or a key of the apps' own
-  does the reading. Free up space and the
-  tidy keep what a current share lists. Housekeeping's **Drive tidy**,
+- **Offerings, the later steps** (desktop/PLAN-sharing.md): editions and
+  Follow, the peek, expiry (Drive can't expire a link's permission, so
+  housekeeping would), the picker; in the apps, reading with a key of
+  their own from the shell (the site's key is refused from
+  `tauri://localhost`, 19 Dec 2026).
+- **The daily Drive tidy, a Drive space overview** (talked through
+  31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
+  sync.md). The tidy keeps what an offering lists, as Free up space
+  does. Housekeeping's **Drive tidy**,
   daily, by one device that sends changes, marked by a tag on the
   library's folder, this device's other two-way Drive libraries included.
   **The space overview** (Settings → Library → All libraries, with more
@@ -450,7 +510,7 @@ wrong"; 2.8 · 2.8.006]
   copy of a Drive library offers to delete it from Drive too.
   [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
   "Sharing by link: the API key"; 2.11 · 19 Dec, "Sharing by link: three
-  things tried…"; desktop/PLAN-sharing.md]
+  things tried…"]
 - **A full Drive keeps small changes flowing** when only big files can't
   go (the plan's part 3, after the tidy and the space line).
   [1.x · 30 Oct; 1.x · 1.4.140]
@@ -480,6 +540,13 @@ Run the ones for what you changed (tests/README.md).
   Current version only; the newest version in the trash (2.8.006); two
   saves while the list is behind (2.8.007); versions deleted for good and
   put up (2.8.008); joining while no versions are listed (2.8.009).
+- **offering** (the same fake Google, which shares a file by link and
+  answers the key's reads): Export's third choice and when it can't be
+  chosen; the sentence before a first offering, once; the Offerings
+  folder and the offering's file; only the files it lists opened, its own
+  last; Google's "slow down" waited out; a track not on Drive yet
+  refused; one interrupted, finished and removed; the list on two
+  devices; Free up space keeping what an offering lists; Turn off.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
   is 1 MB.
 - **netlimits:** `fetchWithLimits`, which `driveCall` and the token

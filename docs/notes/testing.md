@@ -117,8 +117,13 @@ A change here can reach these; read the other file's part first.
   8870 with its data in tests/syncdata (`SYNC37_DATA_DIR`). Each test gets
   fresh shared libraries from `new-library.sh` (sync.php's `create` from
   the command line). Tests with their own servers: restore (restore.php on
-  8863), drive (the fake Google on 8872), feedback (feedback.php on 8874,
-  its mail caught by a stand-in sendmail).
+  8863), drive and offering (the fake Google on 8872, `fake-google.js`:
+  Drive's files, uploads and sign-in; since 2.11.037 sharing a file by
+  link on and off, and reads with the API key and no sign-in, which get
+  only files shared by link, no parents or `appProperties`, and no
+  `Content-Range` the page can read; with switches for Google's "slow
+  down", a sharing call that fails and the key's reads failing), feedback (feedback.php on 8874, its mail
+  caught by a stand-in sendmail).
 - **The test audio** is made by `make-fixtures.sh` with ffmpeg (about
   1.3 GB in tests/www, not in git; nothing copyrighted is kept): sine
   tones whose volume changes (a steady tone has a flat waveform, which the

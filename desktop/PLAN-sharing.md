@@ -1,7 +1,10 @@
 # Sharing: offerings, Follow and Share (TODO.md #15)
 
-Agreed with kr37 on 19–20 Dec 2026 ("Library Sharing 1"). Nothing is built
-yet. This file is the plan as it stands; how it was reached, turn by turn
+Agreed with kr37 on 19–20 Dec 2026 ("Library Sharing 1"). Step 1 is being
+built ("Library Sharing 2", 20 Dec): making an offering is in 2.11.037;
+what the build settled is at the end of step 1's section, and how it works
+is docs/notes/google-drive.md, "Offerings". This file is the plan as it
+stands; how it was reached, turn by turn
 and in kr37's words, is in docs/history/2.11.md: "Ways of sharing: the
 talk, in order" (19–20 Dec), "Sharing a library by its Drive link"
 (19 Dec, what was asked) and "Sharing by link: three things tried on a
@@ -206,6 +209,29 @@ nine languages with care for the second sentence.
   but the words for a refusal shouldn't blame the giver.
 - Not in this step: editions after the first, Follow, expiry, the mark on
   a changed folder, the peek, the droplet, the picker.
+
+**What the build settled** (20 Dec, where the plan left it open):
+
+- **The offering's own file** is plain JSON, `Offerings/<id>.json`: its
+  name, whose library, edition and date, what it covers, the playlist or
+  folder in a list of one (so step 5's picker needs no new form), the
+  tracks' details as the shared library's document has them, and for
+  each recording, artwork and waveform its file's name, Drive ID and
+  size. Not gzipped: a few hundred tracks are a few hundred KB, read
+  once, and every browser reads it without help.
+- **The link names that file:** `…/offering#g.<its Drive ID>`. `g.` is
+  for Google Drive, so the droplet's (step 4) can have its own letter.
+- **Its own file is opened last,** so a link works only once everything
+  it lists can be read; a mark on the file (`st`) says how far it got,
+  and one interrupted shows in the list as unfinished, with Finish and
+  Remove.
+- **Turn off** leaves the file open to the link with only its name,
+  edition, dates and "ended" in it; nothing of what it held.
+- **The sentence before a first offering** is said once on each device
+  (a device can't know what was offered from another).
+- **Offered files are kept by their Drive IDs,** whatever state an
+  offering is in; a cleanup that can't read the offerings deletes
+  nothing.
 
 ## The later steps: what's decided for them
 

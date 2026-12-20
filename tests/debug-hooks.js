@@ -415,3 +415,6 @@ window.__edLib = {pick: edPickLibrary, cur: ()=> editorLibC, bad: ()=> (edLibBad
 window.__placeLook = {other: ()=>{ askChoice("Another dialog", "<p>Opened while a folder is looked through.</p>", [{label: "OK", value: "ok", kind: "primary"}]); }};
 // a playlist or album dragged into a playlist, or onto an empty column B (eddrag.js, 2.11.032)
 Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selectedB.clear(); renderEditorScreen(); }, unlocked: ()=> unlockedDrag});
+// Offerings (2.11.037): offering.js
+window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings(sharedConfig()), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
+  tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)]};

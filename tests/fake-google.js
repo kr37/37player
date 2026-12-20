@@ -5,6 +5,15 @@
 //   Accounts: sign-in picks login_hint, else srv.account; srv.forceAccount
 //   overrides both (someone picking another account). srv.lastAuth: the
 //   sign-in page's query.
+//   Sharing by link (offerings, 2.11.037): permissions.create {type: anyone}
+//   on a file and permissions.delete anyoneWithLink, with a token; and reads
+//   with the API key and no token (`key=` on the address, srv.key): a
+//   file's details and contents, only while it is shared by link, without
+//   its parents or appProperties, and without Content-Range for the page to
+//   read, as Google answers Safari. srv.slowDown = n: the next n sharing
+//   calls are answered "slow down" (403 userRateLimitExceeded);
+//   srv.shareFailAfter = n: after n more sharing calls, each one fails (500).
+//   srv.keyReads: the key's reads, as "GET <path>".
 const http = require('http'), url = require('url'), crypto = require('crypto');
 function start(port){
   const files = new Map(); let seq = 0;
@@ -44,13 +53,31 @@ function start(port){
       if(form.get('grant_type') === 'refresh_token'){ if(!refresh.has(form.get('refresh_token'))) return send(res, 400, {error: 'invalid_grant'}); const a = 'acc' + (++tokSeq); access.add(a); who.set(a, who.get(form.get('refresh_token'))); return send(res, 200, {access_token: a, expires_in: 3600}); }
       return send(res, 400, {error: 'unsupported_grant_type'});
     }
+    // ---- Drive with the API key and nobody signed in: only what is shared by link
+    if(!req.headers.authorization && q.key !== undefined){
+      if(q.key !== srv.key) return send(res, 400, {error: {code: 400, message: 'API key not valid. Please pass a valid API key.', errors: [{reason: 'badRequest'}]}});
+      if(srv.keyDown) return send(res, 503, {error: {code: 503, message: 'Backend Error'}});
+      const km = p.match(/^\/drive\/v3\/files\/([^/]+)$/), kf = km && files.get(decodeURIComponent(km[1]));
+      if(req.method !== 'GET' || !km) return send(res, 403, {error: {code: 403, message: 'The request is missing a valid API key or sign-in for this.'}});
+      srv.keyReads.push('GET ' + p + (q.alt === 'media' ? '?alt=media' : ''));
+      if(!kf || kf.trashed || !kf.anyone) return send(res, 404, {error: {code: 404, message: 'File not found: ' + km[1] + '.', errors: [{reason: 'notFound'}]}});
+      res.setHeader('Access-Control-Expose-Headers', 'Location, Range'); // (no Content-Range)
+      if(q.alt === 'media'){
+        const data = kf.data || Buffer.alloc(0), r = (req.headers.range || '').match(/bytes=(\d*)-(\d*)/);
+        if(r){ const s = r[1] === '' ? data.length - parseInt(r[2], 10) : parseInt(r[1], 10), e = r[2] === '' || r[1] === '' ? data.length - 1 : Math.min(parseInt(r[2], 10), data.length - 1);
+          if(s >= data.length) return send(res, 416, {error: {code: 416, message: 'Requested range not satisfiable'}});
+          return send(res, 206, data.slice(s, e + 1), {'Content-Type': 'application/octet-stream', 'Content-Range': `bytes ${s}-${e}/${data.length}`}); }
+        return send(res, 200, data, {'Content-Type': 'application/octet-stream'});
+      }
+      return send(res, 200, {id: kf.id, name: kf.name, mimeType: kf.mimeType, size: kf.data ? String(kf.data.length) : undefined});
+    }
     // ---- Drive (Bearer token)
     const tok = (req.headers.authorization || '').replace(/^Bearer /, '');
     if(!access.has(tok)) return send(res, 401, {error: {code: 401, message: 'Invalid Credentials'}});
     srv.calls.push(req.method + ' ' + p);
     if(p === '/drive/v3/about' && req.method === 'GET') return send(res, 200, {user: {emailAddress: who.get(tok) || srv.account}, storageQuota: {limit: String(srv.limit || 15e9), usage: String(srv.full ? (srv.limit || 15e9) : 5e9)}});
     // A full Drive (srv.full): anything that would add or grow a file is refused, as Google does.
-    if(srv.full && (req.method === 'POST' || req.method === 'PUT' || (req.method === 'PATCH' && /^\/upload\//.test(p)))) return send(res, 403, {error: {code: 403, message: "The user's Drive storage quota has been exceeded.", errors: [{reason: 'storageQuotaExceeded', domain: 'usageLimits'}]}});
+    if(srv.full && !/\/permissions/.test(p) && (req.method === 'POST' || req.method === 'PUT' || (req.method === 'PATCH' && /^\/upload\//.test(p)))) return send(res, 403, {error: {code: 403, message: "The user's Drive storage quota has been exceeded.", errors: [{reason: 'storageQuotaExceeded', domain: 'usageLimits'}]}});
     if(p === '/drive/v3/files' && req.method === 'GET'){
       let list = [...files.values()].filter(f=> matches(f, q.q));
       if(/name desc/.test(q.orderBy || '')) list.sort((a, b)=> a.name < b.name ? 1 : a.name > b.name ? -1 : 0);
@@ -59,12 +86,32 @@ function start(port){
       return send(res, 200, Object.assign({files: page.map(f=> meta(f))}, start + size < list.length ? {nextPageToken: String(start + size)} : {}));
     }
     if(p === '/drive/v3/files' && req.method === 'POST'){ const m = JSON.parse((await body(req)).toString() || '{}'); return send(res, 200, meta(create(m))); }
-    let m = p.match(/^\/drive\/v3\/files\/([^/]+)$/);
+    // Sharing by link: on, and off again.
+    let m = p.match(/^\/drive\/v3\/files\/([^/]+)\/permissions(?:\/([^/]+))?$/);
+    if(m){
+      const f = files.get(decodeURIComponent(m[1]));
+      if(srv.slowDown > 0){ srv.slowDown--; return send(res, 403, {error: {code: 403, message: 'User rate limit exceeded.', errors: [{reason: 'userRateLimitExceeded', domain: 'usageLimits'}]}}); }
+      if(!f) return send(res, 404, {error: {code: 404, message: 'File not found'}});
+      if(srv.shareFailAfter != null){ if(srv.shareFailAfter <= 0) return send(res, 500, {error: {code: 500, message: 'Internal Error'}}); srv.shareFailAfter--; }
+      if(req.method === 'POST' && !m[2]){
+        const b = JSON.parse((await body(req)).toString() || '{}');
+        if(b.type !== 'anyone' || b.role !== 'reader') return send(res, 400, {error: {code: 400, message: 'fake-google: only {type: anyone, role: reader}'}});
+        f.anyone = true; srv.shares.push('on ' + f.name);
+        return send(res, 200, {id: 'anyoneWithLink'});
+      }
+      if(req.method === 'DELETE' && m[2] === 'anyoneWithLink'){
+        if(!f.anyone) return send(res, 404, {error: {code: 404, message: 'Permission not found: anyoneWithLink.'}});
+        f.anyone = false; srv.shares.push('off ' + f.name);
+        return send(res, 204);
+      }
+      return send(res, 400, {error: 'fake-google: unknown ' + req.method + ' ' + p});
+    }
+    m = p.match(/^\/drive\/v3\/files\/([^/]+)$/);
     if(m){
       const f = files.get(decodeURIComponent(m[1]));
       if(!f) return send(res, 404, {error: {code: 404, message: 'File not found'}});
       if(req.method === 'DELETE'){ files.delete(f.id); return send(res, 204); }
-      if(req.method === 'PATCH'){ const b = JSON.parse((await body(req)).toString() || '{}'); if(b.appProperties) f.appProperties = Object.assign({}, f.appProperties, b.appProperties); if(b.name) f.name = b.name; if('trashed' in b) f.trashed = !!b.trashed; return send(res, 200, meta(f)); }
+      if(req.method === 'PATCH'){ const b = JSON.parse((await body(req)).toString() || '{}'); if(b.appProperties) f.appProperties = Object.assign({}, f.appProperties, b.appProperties); if(b.name) f.name = b.name; if('trashed' in b) f.trashed = !!b.trashed; f.modifiedTime = now(); return send(res, 200, meta(f)); }
       if(q.alt === 'media'){
         const data = f.data || Buffer.alloc(0), r = (req.headers.range || '').match(/bytes=(\d*)-(\d*)/);
         if(r){ const s = r[1] === '' ? data.length - parseInt(r[2], 10) : parseInt(r[1], 10), e = r[2] === '' || r[1] === '' ? data.length - 1 : Math.min(parseInt(r[2], 10), data.length - 1);
@@ -96,11 +143,12 @@ function start(port){
       res.writeHead(308, s.got ? {Range: `bytes=0-${s.got - 1}`} : {}); return res.end();
     }
     m = p.match(/^\/upload\/drive\/v3\/files\/([^/]+)$/);
-    if(m && req.method === 'PATCH'){ const f = files.get(decodeURIComponent(m[1])); if(!f) return send(res, 404, {}); f.data = await body(req); return send(res, 200, meta(f)); }
+    if(m && req.method === 'PATCH'){ const f = files.get(decodeURIComponent(m[1])); if(!f) return send(res, 404, {}); f.data = await body(req); f.modifiedTime = now(); return send(res, 200, meta(f)); }
     send(res, 400, {error: 'fake-google: unknown ' + req.method + ' ' + p});
   });
   srv.account = 'center@example.org'; srv.forceAccount = null; srv.lastAuth = null;
   srv.files = files; srv.calls = []; srv.uploads = [];
+  srv.key = 'test-key'; srv.keyReads = []; srv.shares = []; srv.slowDown = 0; srv.keyDown = false; srv.shareFailAfter = null;
   // Everything made so far, made `ms` earlier (the tidy-up's cutoffs, drive.js).
   srv.ageAll = (ms)=>{ for(const f of files.values()) f.createdTime = new Date(Date.parse(f.createdTime) - ms).toISOString(); };
   srv.grant = (token)=> access.add(token); // a test's own access token (bigfile.js)
