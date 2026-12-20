@@ -334,6 +334,7 @@ does off screen has to be tried on the phone, with the playback log.
 | 16 Nov 2026 | 2.5.027 | 131, and the engine's | 128; three were the tests' |
 | 27 Nov 2026 | 2.7.025 | all | all pass after two tests were updated |
 | 19 Dec 2026 | 2.11.019 | 257 | 255; busy and twolog fail on the page from before 2.11.015 too (TODO.md); readnames was out of date (fixed) |
+| 20 Dec 2026 | 2.11.036 | 268 (260 and the engine's 8) | 266; share and pldetails were out of date since 2.11.021–022 (fixed), busy as on 19 Dec |
 | 11 Dec 2026 | 2.9.054 | 228 (221 and the engine's 7) | 221; drive and reconcile were the tests' (fixed); brake, leaveunsent, missdel and clocklead fail on 2.9.051 too (TODO.md); bkmanual passes but isn't read |
 
 A full run took 15 minutes in October; it takes over an hour now. What the
