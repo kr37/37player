@@ -29,6 +29,7 @@ when it finishes, and brings the rest up to date.
 - **On `dev`:** #14, 2.11.020–030, tried by kr37 (below); 2.11.031–034
   (a drag in fills a missing recording; Edit Playlists' drags, Select
   all, filters, drag scrolling), for him to try. No pull request yet.
+- **In progress** on `dev` (20 Dec): column A's filter, its exit.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #76, 2.11.015–2.11.019 (#13.5, one window at a time),
