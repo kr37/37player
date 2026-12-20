@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.035">
+<meta name="app-version" content="2.11.036">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -46391,13 +46391,20 @@ if("mediaSession" in navigator){
   });
   navigator.mediaSession.setActionHandler("pause", ()=>{
     if(stopHold){ continueFromLockScreen("pause"); return; }
-    if(pauseHold && audioEl.paused){ playLog("lock screen / phone: pause while paused: resuming"); togglePlay(); return; }
+    // A pause while paused is ignored (2.11.036). It used to resume the
+    // track, under the pause hold and while syncing went on, because the
+    // lock screen showed ⏸ over the paused track while a silent loop played.
+    // The lock screen is told "paused" again as each loop really starts now
+    // (2.11.013, 2.11.036), so it shows ▶. And an iPhone sends this pause
+    // when another app takes the sound (recording a WhatsApp voice message,
+    // report 2026-12-20-053053-6f1bb1): the resume took the sound straight
+    // back, again and again, and cut into the recording.
     playLog("lock screen / phone: pause" + (mainPlaying() ? "" : " (already paused: ignored)"));
     pausedPauseAt = mainPlaying() ? 0 : Date.now();
     if(awakeOnly()){
-      // Some lock screens show a pause button while the silent loop plays:
-      // with a track paused part-way, it's the only way back to it.
-      if(sharedPausedTrack()){ sharedAwakeStop(); togglePlay(); return; }
+      // Syncing with the screen off: the lock screen's pause holds it off
+      // (until 37 Player is back on screen or plays); a paused track stays
+      // paused, and the lock screen's play picks it up again.
       sharedAwakeHeld = true; sharedAwakeStop(); return;
     }
     if(!mainPlaying()) return;
@@ -46641,6 +46648,17 @@ function silentKeepAlive(){
   const el = new Audio(URL.createObjectURL(new Blob([buf],{type:"audio/wav"})));
   el.loop = true;
   el.addEventListener("timeupdate", ()=>{ if(silenceState.active) advanceSilence(); else if(!loopHold) el.pause(); });
+  // WebKit's media session sets itself "playing" once a player really
+  // starts (2.11.013's finding): under the pause hold the lock screen is
+  // told "paused" again then, so it shows ▶ over the paused track and its
+  // play resumes it (2.11.036).
+  el.addEventListener("playing", ()=>{ if(pauseHold) updateMediaSessionPlaybackState(); });
+  // A pause of the loop 37 Player didn't make (it pauses it only once
+  // loopHold is off) is the phone taking the sound: another app recording,
+  // a call. Under the pause hold, the hold ends there rather than the loop
+  // being started again into the other app (2.11.036; report
+  // 2026-12-20-053053-6f1bb1). The lock screen may then let 37 Player go.
+  el.addEventListener("pause", ()=>{ if(pauseHold && loopHold && el.paused && !el.ended) setPauseHold(false, "the phone took the sound"); });
   silentKeepAliveEl = el;
   return el;
 }
@@ -46802,7 +46820,13 @@ document.addEventListener("visibilitychange", ()=>{
 (function(){
   const a = document.getElementById("audioEl");
   a.addEventListener("pause", ()=> setTimeout(()=>{
-    if(document.hidden && stopsKeepLockScreen() && pausedPartway() && !playBridge) setPauseHold(true);
+    if(!(document.hidden && stopsKeepLockScreen() && pausedPartway() && !playBridge)) return;
+    // Only after a pause 37 Player made (a press, the lock screen's pause):
+    // a pause the phone made means another app has the sound, and the
+    // silent loop would take it back (2.11.036; report
+    // 2026-12-20-053053-6f1bb1: a WhatsApp recording).
+    if(mainPauseIntendedAt < mainLastPlayingAt){ playLog("lock screen not kept ready: the phone took the sound"); return; }
+    setPauseHold(true);
   }, 0));
   a.addEventListener("play", ()=>{ if(pauseHold) setPauseHold(false, "playing"); });
 })();
@@ -47008,7 +47032,9 @@ audioEl.addEventListener("playing", ()=>{ mainLastPlayingAt = Date.now() + 1; })
 audioEl.addEventListener("pause", ()=>{
   if(audioEl.ended || !document.hidden) return;
   if(mainPauseIntendedAt >= mainLastPlayingAt) return; // 37 Player paused it (stop, pause, next track)
-  if(Date.now() - mainTrackStartedAt > 5000 || mainTrackResumed) { playLog("paused by the phone at " + fmtTime(audioEl.currentTime || 0)); return; }
+  // Screen-off syncing stays off too until 37 Player is back on screen or
+  // plays: its loop would take the sound back from the other app (2.11.036).
+  if(Date.now() - mainTrackStartedAt > 5000 || mainTrackResumed) { playLog("paused by the phone at " + fmtTime(audioEl.currentTime || 0)); sharedAwakeHeld = true; return; }
   mainTrackResumed = true;
   playLog("paused by the phone right after starting; starting it again");
   startPlayBridge("resuming");
@@ -58920,6 +58946,11 @@ function sharedAwakeStart(){
   // over a paused track): what the lock screen shows is said again then
   // (2.11.013, pausesync in WebKit).
   el.addEventListener("playing", ()=>{ if(sharedAwake && sharedAwake.el === el) sharedAwakeUpdate(); });
+  // Paused by the phone (another app took the sound; sharedAwakeStop
+  // clears sharedAwake before its own pause arrives): syncing with the
+  // screen off stops, held until 37 Player is back on screen or plays
+  // (2.11.036).
+  el.addEventListener("pause", ()=>{ if(sharedAwake && sharedAwake.el === el && el.paused && !el.ended){ bgLog("screen-off syncing stopped: the phone took the sound"); sharedAwakeHeld = true; sharedAwakeStop(); } });
   el.play().catch(err=>{ bgLog("screen-off syncing couldn't start: " + (err && err.name)); sharedAwakeStop(); });
   sharedAwake = {el, idleChecks: 0};
   sharedAwake.timer = setInterval(()=>{

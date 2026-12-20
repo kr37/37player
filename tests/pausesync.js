@@ -21,9 +21,16 @@ let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails+
   s = await p.evaluate(()=> window.__st()); console.log(JSON.stringify(s));
   ok(!s.paused && s.t > 2 && !(await p.evaluate(()=> window.__aw())) && s.title === 'Ten' && !/Paused/.test(s.artist||''), 'lock-screen play resumes the track where it was');
   await p.evaluate(()=> window.__ah.pause()); await sleep(1500);
-  await p.evaluate(()=> window.__ah.pause()); await sleep(1500); // the button some lock screens show while the silent loop plays
+  await p.evaluate(()=> window.__ah.pause()); await sleep(1500); // a pause while paused (an iPhone's, as another app takes the sound)
   s = await p.evaluate(()=> window.__st());
-  ok(!s.paused, 'pause shown during syncing also resumes the paused track');
+  ok(s.paused && !(await p.evaluate(()=> window.__aw())), 'a pause while paused during syncing: the track stays paused, syncing held (2.11.036: it resumed the track)');
+  // Syncing again (back on screen lets it go), then the phone takes its loop's sound: it stops, held.
+  await p.evaluate(()=> document.dispatchEvent(new Event('visibilitychange'))); await sleep(1500);
+  ok(await p.evaluate(()=> window.__aw()), 'back on screen: syncing carries on');
+  await p.evaluate(()=> window.__phoneTakes('awake')); await sleep(1500);
+  ok(!(await p.evaluate(()=> window.__aw())) && (await p.evaluate(()=> window.__bglog())).some(l=> /screen-off syncing stopped: the phone took the sound/.test(l)), 'the phone takes the sound: screen-off syncing stops, and the log says so');
+  await sleep(5500);
+  ok(!(await p.evaluate(()=> window.__aw())), 'and it isn\'t started again');
   // Sending and receiving follow File conversion's switch: held while playing, unless "Any time"
   s = await p.evaluate(()=> window.__st());
   if(s.paused){ await p.evaluate(()=> window.__ah.play()); await sleep(1200); }

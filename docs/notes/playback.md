@@ -278,11 +278,24 @@ silence, or a track not routed, plays on. [2.6-2.7 · 2.7.012, 2.7.020]
     moment:** a `play()` right after a `pause()` doesn't happen there.
     [2.6-2.7 · 2.7.032]
 - **The lock screen's buttons:** "play" only plays and "pause" only
-  pauses (they never toggle). Back and forward 10 s move the track by the
+  pauses (they never toggle); a pause while paused is ignored, under the
+  pause hold and while syncing goes on too (it resumed until 2.11.036:
+  an iPhone sends one as another app takes the sound). Under the pause
+  hold the lock screen is told "paused" again as the loop really starts
+  (WebKit sets "playing" then), so it shows play. Back and forward 10 s move the track by the
   lock screen's `seekOffset`, or in a silence the silence's own time;
   forward past a silence's end ends it at once. A silence paused part-way
   off screen sets the pause hold (`pausedPartway()`).
   [2.6-2.7 · 2.7.030, 2.7.031, 2.7.032]
+- **The phone taking the sound lets 37 Player go** (2.11.036; report
+  2026-12-20-053053-6f1bb1, an iPhone recording a WhatsApp voice
+  message): a pause of the loop 37 Player didn't make ends the pause
+  hold, and a pause of a playing track it didn't make
+  (`mainPauseIntendedAt` older than the last `playing`) sets none, so
+  the loop isn't started into the other app; screen-off syncing is held
+  the same way. Then the lock screen may let 37 Player go, and play
+  needs the app opened. Temple first is untouched: a dedicated iPad
+  isn't recording.
 - **The player plays only when 37 Player asks** (`mainWantsPlaying`):
   iPadOS sometimes starts the player by itself at an unlock. A `play`
   event the page didn't ask for, after a pause it did ask for, is paused
@@ -461,7 +474,7 @@ Run the ones for what you changed (tests/README.md).
   silenceshell (the shell's silence, the fallback, an older shell).
 - The screen off and the lock screen, run as an iPad: ph, stoplock,
   bridge3, lockguard (the guard, the tap, ±10 s, a silence paused off
-  screen), awk2, pausesync. Computers: noloop, wakeplay.
+  screen), awk2, pausesync, phonetakes (the phone taking the sound). Computers: noloop, wakeplay.
 - Loudness: playloud, hookin (the hold, hooking in, the engine at start),
   levelwatch, soundinterrupt, mp3turnup, mp3turnshell, mp3gain and
   opusgain (the test page, against ffmpeg), clocklead.

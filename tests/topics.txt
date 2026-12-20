@@ -28,6 +28,7 @@ silclock        playback           quick
 stoplock        playback           quick
 ph              playback
 pausesync       playback
+phonetakes      playback
 noloop          playback
 awk2            playback
 pk2             sync
