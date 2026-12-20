@@ -125,13 +125,17 @@ const startImport = async (p, pick, mode)=>{
   // ---- Look for new files: the same dialog; stopped, nothing more.
   await putFile(p, T + '/Set 7/07 Tone.mp3', TONE, 700);
   const root = await p.evaluate(async()=> (await window.__disk.placeFolders()).find(f=> /Talks$/.test(f.label)).root);
+  await waitFor(p, ()=> !document.querySelector('#globalOperationBar .op-text'), null, 30000); // (the import before it has finished its own line and toasts)
+  await sleep(600);
   p.evaluate((root)=> window.__disk.placeLookForNew(root), root).catch(()=>{});
   await waitFor(p, ()=> !!document.getElementById('placeLookingCount'));
   const s10 = await now(p);
   ok(s10.dialog && s10.stop && /Looking through “Talks”/.test(s10.bar), 'Look for new files shows the same dialog and line');
-  await p.click('#placeLookingStop'); await sleep(200);
+  await p.evaluate(()=> document.getElementById('placeLookingStop').click());
+  const said = await waitFor(p, ()=> /Stopped/.test((document.querySelector('#toast.show') || {}).textContent || ''), null, 3000);
   const s11 = await now(p);
-  ok(!s11.dialog && !/Looking through/.test(s11.bar) && /Stopped/.test(s11.toast), 'its Stop, in the dialog, ends it');
+  console.log(JSON.stringify(s11));
+  ok(!s11.dialog && !/Looking through/.test(s11.bar) && said, 'its Stop, in the dialog, ends it');
   await sleep(4500);
   ok(!(await now(p)).review && (await now(p)).tracks === 10 && !alerts.length, 'and nothing follows (no review, no "nothing new")');
   await p.evaluate(()=>{ window.__fakeListDelay = 0; });
