@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.033">
+<meta name="app-version" content="2.11.034">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -379,6 +379,13 @@
   }
   /* The columns' labels in Edit Playlists: A, B ("Edit playlist here"), and C with D */
   .col-head{ padding:6px calc(16px * var(--hpad-list)); color:#fff; font-size:13px; font-weight:600; letter-spacing:0.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex-shrink:0; }
+  .col-head{ display:flex; align-items:center; gap:4px; }
+  .col-head-text{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .col-find-btn{ flex:0 0 auto; display:inline-flex; background:none; border:none; color:inherit; opacity:0.85; cursor:pointer; padding:2px; margin:-2px -5px -2px 0; border-radius:6px; }
+  .col-find-btn:hover, .col-head.finding .col-find-btn{ opacity:1; background:rgba(255,255,255,0.16); }
+  .col-find-input{ display:none; flex:1; min-width:0; font:inherit; font-weight:400; font-size:13px; padding:2px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.55); background:var(--bg-panel); color:var(--text); }
+  .col-head.finding .col-find-input{ display:block; margin:-2px 0; }
+  .col-head.finding .col-head-text{ display:none; }
   .col-head-a{ background:#2E4A73; position:sticky; top:0; z-index:2; padding-left:calc(10px * var(--hpad)); padding-right:calc(10px * var(--hpad)); }
   .col-head-cd{ background:#6B2C55; }
   .col-head-d{ position:sticky; top:calc(-14px * var(--density)); z-index:2; margin:calc(-14px * var(--density)) calc(-16px * var(--hpad-list)) 12px; }
@@ -6390,6 +6397,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Choose a playlist.",
     "choosePlaylistToEditDot": "Choose a playlist to edit.",
     "dropForNewPlaylist": "Or drag tracks, an album or a playlist here to make a new one.",
+    "selectAllBtn": "Select all",
+    "colFilterTip": "Filter this list",
+    "colFilterClose": "Clear the filter",
+    "colFilterPlaceholder": "Filter…",
+    "colFilterNothing": "Nothing here matches.",
     "newPlaylistFromDragTitle": "Name the new playlist",
     "editHereBar": "Edit playlist here",
     "noAlbumsYet": "No albums yet.",
@@ -8843,6 +8855,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Elige una lista de reproducción.",
     "choosePlaylistToEditDot": "Elige una lista de reproducción para editar.",
     "dropForNewPlaylist": "O arrastra aquí pistas, un álbum o una lista para crear una nueva.",
+    "selectAllBtn": "Seleccionar todo",
+    "colFilterTip": "Filtrar esta lista",
+    "colFilterClose": "Quitar el filtro",
+    "colFilterPlaceholder": "Filtrar…",
+    "colFilterNothing": "Nada coincide aquí.",
     "newPlaylistFromDragTitle": "Nombre de la nueva lista",
     "editHereBar": "Edita la lista aquí",
     "noAlbumsYet": "Todavía no hay álbumes.",
@@ -11295,6 +11312,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Choisissez une playlist.",
     "choosePlaylistToEditDot": "Choisissez une playlist à modifier.",
     "dropForNewPlaylist": "Ou faites glisser ici des pistes, un album ou une liste pour en créer une nouvelle.",
+    "selectAllBtn": "Tout sélectionner",
+    "colFilterTip": "Filtrer cette liste",
+    "colFilterClose": "Effacer le filtre",
+    "colFilterPlaceholder": "Filtrer…",
+    "colFilterNothing": "Rien ne correspond ici.",
     "newPlaylistFromDragTitle": "Nom de la nouvelle liste",
     "editHereBar": "Modifiez la playlist ici",
     "noAlbumsYet": "Aucun album pour l'instant.",
@@ -13747,6 +13769,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Escolha uma playlist.",
     "choosePlaylistToEditDot": "Escolha uma playlist para editar.",
     "dropForNewPlaylist": "Ou arraste faixas, um álbum ou uma playlist para cá para criar uma nova.",
+    "selectAllBtn": "Selecionar tudo",
+    "colFilterTip": "Filtrar esta lista",
+    "colFilterClose": "Limpar o filtro",
+    "colFilterPlaceholder": "Filtrar…",
+    "colFilterNothing": "Nada aqui corresponde.",
     "newPlaylistFromDragTitle": "Nome da nova playlist",
     "editHereBar": "Edite a lista aqui",
     "noAlbumsYet": "Ainda não há álbuns.",
@@ -16199,6 +16226,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Wählen Sie eine Playlist.",
     "choosePlaylistToEditDot": "Wählen Sie eine zu bearbeitende Playlist.",
     "dropForNewPlaylist": "Oder Titel, ein Album oder eine Playlist hierher ziehen, um eine neue anzulegen.",
+    "selectAllBtn": "Alle auswählen",
+    "colFilterTip": "Diese Liste filtern",
+    "colFilterClose": "Filter löschen",
+    "colFilterPlaceholder": "Filtern…",
+    "colFilterNothing": "Hier passt nichts.",
     "newPlaylistFromDragTitle": "Name der neuen Playlist",
     "editHereBar": "Playlist hier bearbeiten",
     "noAlbumsYet": "Noch keine Alben.",
@@ -18651,6 +18683,11 @@ const STRINGS = {
     "choosePlaylistPlain": "选择一个播放列表。",
     "choosePlaylistToEditDot": "选择一个要编辑的播放列表。",
     "dropForNewPlaylist": "或者把曲目、专辑或播放列表拖到这里，新建一个播放列表。",
+    "selectAllBtn": "全选",
+    "colFilterTip": "筛选此列表",
+    "colFilterClose": "清除筛选",
+    "colFilterPlaceholder": "筛选…",
+    "colFilterNothing": "这里没有匹配的内容。",
     "newPlaylistFromDragTitle": "为新播放列表命名",
     "editHereBar": "在这里编辑播放列表",
     "noAlbumsYet": "暂无专辑。",
@@ -21103,6 +21140,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Chọn một danh sách phát.",
     "choosePlaylistToEditDot": "Chọn một danh sách phát để chỉnh sửa.",
     "dropForNewPlaylist": "Hoặc kéo các bài, một album hay một danh sách phát vào đây để tạo danh sách mới.",
+    "selectAllBtn": "Chọn tất cả",
+    "colFilterTip": "Lọc danh sách này",
+    "colFilterClose": "Xóa bộ lọc",
+    "colFilterPlaceholder": "Lọc…",
+    "colFilterNothing": "Không có gì khớp ở đây.",
     "newPlaylistFromDragTitle": "Đặt tên danh sách phát mới",
     "editHereBar": "Sửa danh sách phát ở đây",
     "noAlbumsYet": "Chưa có album nào.",
@@ -23555,6 +23597,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Επιλέξτε μια λίστα αναπαραγωγής.",
     "choosePlaylistToEditDot": "Επιλέξτε μια λίστα αναπαραγωγής προς επεξεργασία.",
     "dropForNewPlaylist": "Ή σύρετε εδώ κομμάτια, ένα άλμπουμ ή μια λίστα για να δημιουργήσετε νέα.",
+    "selectAllBtn": "Επιλογή όλων",
+    "colFilterTip": "Φιλτράρισμα αυτής της λίστας",
+    "colFilterClose": "Καθαρισμός φίλτρου",
+    "colFilterPlaceholder": "Φίλτρο…",
+    "colFilterNothing": "Τίποτα εδώ δεν ταιριάζει.",
     "newPlaylistFromDragTitle": "Όνομα της νέας λίστας",
     "editHereBar": "Επεξεργασία λίστας εδώ",
     "noAlbumsYet": "Δεν υπάρχουν άλμπουμ ακόμη.",
@@ -26007,6 +26054,11 @@ const STRINGS = {
     "choosePlaylistPlain": "Scegli una playlist.",
     "choosePlaylistToEditDot": "Scegli una playlist da modificare.",
     "dropForNewPlaylist": "Oppure trascina qui brani, un album o una playlist per crearne una nuova.",
+    "selectAllBtn": "Seleziona tutto",
+    "colFilterTip": "Filtra questo elenco",
+    "colFilterClose": "Cancella il filtro",
+    "colFilterPlaceholder": "Filtra…",
+    "colFilterNothing": "Qui non corrisponde nulla.",
     "newPlaylistFromDragTitle": "Nome della nuova playlist",
     "editHereBar": "Modifica la playlist qui",
     "noAlbumsYet": "Ancora nessun album.",
@@ -30282,6 +30334,77 @@ let editorOpenFoldersC = new Set();
    Library don't answer for a track of it (getSingleSelectedForEdit). What
    leaves D for a playlist of the open library is copied in (bringInItems).
    The copy is kept while the choice stands (otherLibsInUse). */
+/* ---- A filter in the heads of columns A, C and D, and Select all in D
+   (2.11.034; kr37, 19 Dec 2026: "Press a select-all button at the top of
+   column D to select all", and "a small search magnifier class icon in the
+   top of columns A, C, and D which would expand into a filter box for
+   what's shown in the column") ----
+   Each head has a magnifier; pressed, the head's words give way to a box,
+   and the column shows only what matches as it's typed (any case, anywhere
+   in the name): in A and C a playlist or folder by its name, a folder too
+   when something inside it matches (it's shown open, with only those;
+   a folder that matches itself shows all it holds, open or closed as it
+   was); in C's Albums an album by its name or artist; in D an entry by
+   its track's name, artist or album (trackMatchesSearch), a silence or
+   stop by its name. The ✕ in the magnifier's place, or Escape, empties and
+   closes it. Nothing is changed by filtering: the numbers in D stay the
+   entries' own, a drag or Add to takes what's selected, and Select all,
+   Ctrl+A and Shift take only what's shown (paneOrderedIds).
+   The heads stay in the page from one drawing to the next (edClearCol
+   empties a column around its head), so the box keeps its focus, its caret
+   and a half-typed character while the column is drawn again under it. */
+const edFilter = {A: "", C: "", D: ""}, edFilterOpen = {A: false, C: false, D: false};
+function edFilterQ(col){ return edFilterOpen[col] ? edFilter[col].trim().toLowerCase() : ""; }
+function edNameMatches(name, q){ return !q || String(name || "").toLowerCase().includes(q); }
+function edNodeMatches(n, q){ return edNameMatches(n.name, q) || (n.kind === "folder" && (n.children || []).some(c=> edNodeMatches(c, q))); }
+function edItemMatches(it, q){
+  if(!q) return true;
+  if(it.kind === "silence" || it.kind === "stop") return edNameMatches(it.name || t(it.kind === "silence" ? "silenceFallbackLabel" : "stopFallbackLabel"), q);
+  const tr = findLibraryTrack(it.refId);
+  return !!tr && trackMatchesSearch(tr, q);
+}
+function edClearCol(el){ [...el.childNodes].forEach(n=>{ if(!(n.nodeType === 1 && n.classList.contains("col-head"))) n.remove(); }); }
+function edFilterToggle(col, on){
+  on = on === undefined ? !edFilterOpen[col] : on;
+  edFilterOpen[col] = on;
+  if(!on) edFilter[col] = "";
+  if(col === "D"){ selectedD.clear(); lastAnchorD = null; }
+  renderEditorScreen();
+  const input = document.querySelector(`#editorScreen .col-head[data-col="${col}"] .col-find-input`);
+  if(input){ input.value = edFilter[col]; if(on) input.focus(); }
+}
+// A column's head: its words, the box, the magnifier. Made once; kept up to date at each drawing.
+function edHeadFor(col, el, text){
+  if(!el.querySelector(".col-head-text")){
+    el.dataset.col = col;
+    el.innerHTML = `<span class="col-head-text"></span><input type="search" class="col-find-input" autocomplete="off" spellcheck="false"><button type="button" class="col-find-btn"></button>`;
+    const input = el.querySelector("input");
+    input.addEventListener("input", ()=>{ edFilter[col] = input.value; if(col === "D"){ selectedD.clear(); lastAnchorD = null; } renderEditorScreen(); });
+    input.addEventListener("keydown", (e)=>{ e.stopPropagation(); if(e.key === "Escape"){ e.preventDefault(); edFilterToggle(col, false); } }); // (the app's own keys don't hear what's typed here)
+    ["click", "dblclick", "pointerdown"].forEach(ev=> input.addEventListener(ev, e=> e.stopPropagation()));
+    el.querySelector("button").addEventListener("click", (e)=>{ e.stopPropagation(); edFilterToggle(col); });
+  }
+  const open = edFilterOpen[col], input = el.querySelector("input"), btn = el.querySelector("button");
+  const words = el.querySelector(".col-head-text");
+  words.textContent = text; words.title = text; // (the whole of it, where a narrow column cuts it short)
+  el.classList.toggle("finding", open);
+  input.placeholder = t("colFilterPlaceholder");
+  if(document.activeElement !== input && input.value !== edFilter[col]) input.value = edFilter[col];
+  const want = open ? "close" : "find";
+  if(btn.dataset.icon !== want){ btn.dataset.icon = want; btn.innerHTML = ctxSvg(want, 15); }
+  btn.title = t(open ? "colFilterClose" : "colFilterTip"); btn.setAttribute("aria-label", btn.title);
+}
+// Everything column D shows, selected (its Select all, and Ctrl+A).
+function edSelectAll(pane){
+  const ids = paneOrderedIds(pane);
+  if(!ids.length) return false;
+  const set = pane === "B" ? selectedB : selectedD;
+  set.clear(); ids.forEach(id=> set.add(id));
+  lastActivePane = pane;
+  if(COARSE_POINTER && pane === "D") touchSelectMode.D = true; // a tap then adds or takes away, and Add to shows
+  renderEditorScreen();
+  return true;
+}
 let editorLibC = null;         // the library C and D show: null, the open one
 let edLibBad = null;           // {id, why, handle}: the chosen library couldn't be read
 const edLibSpots = new Map();  // library ID ("" the open one) → what C had chosen in it: {pl, album}
@@ -30348,7 +30471,7 @@ function renderEdLibWaiting(colCList, colD){
   p.textContent = bad ? bad.why : t("railLibReading");
   if(bad){ p.setAttribute("role", "button"); p.tabIndex = 0; p.addEventListener("click", ()=> edPickLibrary(editorLibC)); }
   colCList.appendChild(p);
-  colD.innerHTML = ""; colD.classList.remove("editor-drop-target");
+  edClearCol(colD); colD.classList.remove("editor-drop-target");
   if(!bad && !otherLibsLoading.has(editorLibC)) edLibLoad(editorLibC, null); // (let go meanwhile: read again)
 }
 
@@ -30929,9 +31052,9 @@ function bringInRowsAt(pl, beforeId){
 // items, or an album's tracks) into a plain items array — or null in Albums
 // mode, since album tracks aren't playlist items.
 // The rows of column B or D, top to bottom, by id.
-function paneOrderedIds(pane){
-  const arr = getPaneItemsArray(pane);
-  if(arr) return sortedItems({items: arr}).map(it=> it.id);
+function paneOrderedIds(pane){ // (in D, what its filter shows)
+  const arr = getPaneItemsArray(pane), q = pane === "D" ? edFilterQ("D") : "";
+  if(arr) return sortedItems({items: arr}).filter(it=> edItemMatches(it, q)).map(it=> it.id);
   if(pane==="D" && editorTab==="albums"){
     const g = edAlbumGroups().find(x=> x.key===browsingAlbumKey);
     if(g) return g.tracks.slice().sort((a,b)=>{
@@ -30939,7 +31062,7 @@ function paneOrderedIds(pane){
       if(a.trackNo!=null) return -1;
       if(b.trackNo!=null) return 1;
       return (a.name||"").localeCompare(b.name||"");
-    }).map(t=> t.id);
+    }).filter(tr=> trackMatchesSearch(tr, q)).map(t=> t.id);
   }
   return [];
 }
@@ -31169,6 +31292,13 @@ function buildSelectionToolbar(pane, allowDelete, allowPaste, onChange){
   // visibly jumping the moment something gets selected.
   const bar = document.createElement("div");
   bar.style.cssText = "display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; min-height:28px;";
+  if(pane === "D" && paneOrderedIds("D").length > 1){ // Select all, at the top of column D (2.11.034)
+    const all = document.createElement("button");
+    all.type = "button"; all.className = "btn ghost"; all.id = "edSelectAllD"; all.style.cssText = "font-size:12px; padding:5px 9px;";
+    all.textContent = t("selectAllBtn");
+    all.addEventListener("click", (e)=>{ e.stopPropagation(); edSelectAll("D"); });
+    bar.appendChild(all);
+  }
   if(selSet.size===0) return bar;
   if(selSet.size>0){
     const countEl = document.createElement("span");
@@ -31357,6 +31487,8 @@ function initEditorDropTargets(){
    the words follow the language; refreshCtxBars() updates what's on, off or
    unavailable after a selection changes without a redraw. */
 const CTX_ICONS = {
+  find: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20.5 20.5 16 16",
+  close: "M6 6l12 12 M18 6 6 18",
   wrap: "M3 6h18 M3 12h15a3 3 0 0 1 0 6h-4 M16 16l-2 2 2 2 M3 18h7",
   album: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   evenOut: "M11 5 6 9H2v6h4l5 4z M15 10h6 M15 14h6",
@@ -31871,10 +32003,12 @@ function applyEdPreviewBarShown(){
 // across C and D.
 function addEditorColumnHeads(){
   const a = document.getElementById("editorColA");
-  if(a && !a.querySelector(":scope > .col-head")) a.insertAdjacentHTML("afterbegin", `<div class="col-head col-head-a">${escapeHtmlText(t("colHeadA"))}</div>`);
-  const c = document.getElementById("edHeadC"); if(c) c.textContent = "♪ " + t("colHeadCD");
+  if(a && !a.querySelector(":scope > .col-head")) a.insertAdjacentHTML("afterbegin", `<div class="col-head col-head-a"></div>`);
+  if(a) edHeadFor("A", a.querySelector(":scope > .col-head"), t("colHeadA"));
+  const c = document.getElementById("edHeadC"); if(c) edHeadFor("C", c, "♪ " + t("colHeadCD"));
   const d = document.getElementById("editorColD");
-  if(d && !d.querySelector(":scope > .col-head")) d.insertAdjacentHTML("afterbegin", `<div class="col-head col-head-cd col-head-d">${escapeHtmlText(t("colHeadD"))}</div>`);
+  if(d && !d.querySelector(":scope > .col-head")) d.insertAdjacentHTML("afterbegin", `<div class="col-head col-head-cd col-head-d"></div>`);
+  if(d) edHeadFor("D", d.querySelector(":scope > .col-head"), t("colHeadD"));
 }
 
 // ---- Library ----
@@ -32080,6 +32214,7 @@ function renderEditorScreen(){
   renderEditorFolderTree(document.getElementById("editorColA"), {
     selectedId: editingPlaylistId,
     openSet: editorOpenFoldersA,
+    filter: edFilterQ("A"),
     onSelect: (id)=>{ editingPlaylistId = id; selectedB.clear(); lastAnchorB=null; renderEditorScreen(); }
   });
   renderEditorPlaylistPane(document.getElementById("editorColB"), editingPlaylistId, true);
@@ -32100,6 +32235,7 @@ function renderEditorScreen(){
       allowDrag: false,
       nodes: otherC ? otherC.tree : null, // another library's: read-only rows
       readOnly: !!otherC,
+      filter: edFilterQ("C"),
       onSelect: (id)=>{ browsingPlaylistId = id; selectedD.clear(); lastAnchorD=null; renderEditorScreen(); }
     });
     renderEditorPlaylistPane(colD, browsingPlaylistId, false);
@@ -32112,12 +32248,13 @@ function renderEditorScreen(){
 }
 
 function renderEditorFolderTree(containerEl, opts){
-  containerEl.innerHTML = "";
+  edClearCol(containerEl);
   renderTimePlayingPlaylistId = findPlayingContext()?.playlist?.id || null;
   const wrap = document.createElement("div");
   const nodes = opts.nodes || root.tree;
   renderEditorTreeInto(wrap, nodes, 0, opts);
   if(opts.readOnly && !nodes.length) wrap.innerHTML = `<p class="rail-lib-note">${escapeHtmlText(t("railLibNoPlaylists"))}</p>`;
+  else if(opts.filter && !wrap.childNodes.length) wrap.innerHTML = `<p class="rail-lib-note ed-no-match">${escapeHtmlText(t("colFilterNothing"))}</p>`;
   if(opts.openSet === editorOpenFoldersA && bringIns.length) bringInTreeRows().forEach(r=> wrap.appendChild(r)); // whole playlists and folders being copied in
   containerEl.appendChild(wrap);
   if(opts.showAddButtons!==false){
@@ -32642,6 +32779,7 @@ function printWindowZoom(mac){
 function printPageZoom(){ return desktopShellZooms() ? (desktopZoomSet || root.settings.uiScale || 1) : 1; }
 function renderEditorTreeInto(container, nodes, depth, opts){
   sortedChildren(nodes).forEach(node=>{
+    if(opts.filter && !edNodeMatches(node, opts.filter)) return; // the column's filter (edFilterQ)
     if(node.kind==="folder") container.appendChild(renderEditorFolderNode(node, nodes, depth, opts));
     else container.appendChild(renderEditorPlaylistNode(node, nodes, depth, opts));
   });
@@ -32654,7 +32792,11 @@ function renderEditorFolderNode(folder, siblings, depth, opts){
   const wrap = document.createElement("div");
   wrap.className = "tree-node";
   const head = document.createElement("div");
-  const isOpen = opts.openSet.has(folder.id);
+  // Filtered: a folder shown for what's inside it is open, with only that;
+  // one whose own name matches shows all it holds, as it was.
+  const forced = !!opts.filter && !edNameMatches(folder.name, opts.filter);
+  const isOpen = forced || opts.openSet.has(folder.id);
+  if(opts.filter && !forced) opts = Object.assign({}, opts, {filter: ""});
   const dragAllowed = opts.allowDrag!==false && unlockedDrag;
   head.className = "folder-head d"+Math.min(depth,3) + (isOpen?" open":"") + (focusKey===touchFocusFolderId ? " touch-focus" : "");
   head.style.paddingLeft = "calc(14px * var(--hpad) + " + (depth*14) + "px)";
@@ -32861,7 +33003,7 @@ function buildAlbumColorMap(items){
 }
 
 function renderEditorPlaylistPane(containerEl, playlistId, editable){
-  containerEl.innerHTML = "";
+  edClearCol(containerEl);
   containerEl.classList.add("editor-drop-target");
   const pane = editable ? "B" : "D";
   const found = playlistId ? findNode(playlistId) : null;
@@ -32869,7 +33011,7 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
   // Four columns of lists: this bar says which one is where the editing happens.
   const editHereBar = editable ? `<div class="edit-here-bar">✎ ${escapeHtmlText(t("editHereBar"))}</div>` : "";
   if(!pl){
-    containerEl.innerHTML = editHereBar + `<div class="editor-empty">${editable ? t("choosePlaylistToEditDot") + `<br><span id="edDropForNew">${escapeHtmlText(t("dropForNewPlaylist"))}</span>` : t("choosePlaylistPlain")}</div>`;
+    containerEl.insertAdjacentHTML("beforeend", editHereBar + `<div class="editor-empty">${editable ? t("choosePlaylistToEditDot") + `<br><span id="edDropForNew">${escapeHtmlText(t("dropForNewPlaylist"))}</span>` : t("choosePlaylistPlain")}</div>`);
     return;
   }
   if(editable) containerEl.insertAdjacentHTML("beforeend", editHereBar);
@@ -32891,11 +33033,14 @@ function renderEditorPlaylistPane(containerEl, playlistId, editable){
   if(toolbar) containerEl.appendChild(toolbar);
 
   const items = sortedItems(pl);
-  const orderedIds = items.map(x=>x.id);
+  const qD = pane === "D" ? edFilterQ("D") : ""; // column D's filter: the rows that match, under their own numbers
+  const orderedIds = items.filter(it=> edItemMatches(it, qD)).map(x=>x.id);
   const selSet = pane==="B" ? selectedB : selectedD;
   const albumColors = buildAlbumColorMap(items);
+  if(qD && !orderedIds.length) containerEl.insertAdjacentHTML("beforeend", `<p class="rail-lib-note ed-no-match">${escapeHtmlText(t("colFilterNothing"))}</p>`);
   const copying = bringIns.length && !isOtherId(pl.id); // what's being copied in from another library (bringInRowsAt)
   items.forEach((it,i)=>{
+    if(qD && !edItemMatches(it, qD)) return;
     if(copying) bringInRowsAt(pl, it.id).forEach(r=> containerEl.appendChild(r));
     const row = document.createElement("div");
     const kindClass = it.kind==="silence" ? " silence-row" : (it.kind==="stop" ? " stop-row" : "");
@@ -32994,8 +33139,9 @@ function albumTracksInOrder(g){
 }
 function renderEditorAlbumList(containerEl){
   containerEl.innerHTML = "";
-  const groups = edAlbumGroups();
-  if(!groups.length){ containerEl.innerHTML = `<div class="editor-empty">${t("noAlbumsYet")}</div>`; return; }
+  const qC = edFilterQ("C");
+  const groups = edAlbumGroups().filter(g=> !qC || edNameMatches(g.name, qC) || edNameMatches(g.artist, qC));
+  if(!groups.length){ containerEl.innerHTML = qC ? `<p class="rail-lib-note ed-no-match">${escapeHtmlText(t("colFilterNothing"))}</p>` : `<div class="editor-empty">${t("noAlbumsYet")}</div>`; return; }
   groups.forEach(g=>{
     const row = document.createElement("div");
     row.className = "playlist-row" + (browsingAlbumKey===g.key ? " active":"");
@@ -33028,15 +33174,15 @@ function renderEditorAlbumList(containerEl){
   });
 }
 function renderEditorAlbumTracks(containerEl, albumKey){
-  containerEl.innerHTML = "";
+  edClearCol(containerEl);
   containerEl.classList.remove("editor-drop-target"); // albums aren't a drop target — you can't insert a track "into" an album
   if(albumKey===null || albumKey===undefined){
-    containerEl.innerHTML = `<div class="editor-empty">${t("chooseAlbumDot")}</div>`;
+    containerEl.insertAdjacentHTML("beforeend", `<div class="editor-empty">${t("chooseAlbumDot")}</div>`);
     return;
   }
   const groups = edAlbumGroups();
   const g = groups.find(x=>x.key===albumKey);
-  if(!g){ containerEl.innerHTML = `<div class="editor-empty">${t("chooseAlbumDot")}</div>`; return; }
+  if(!g){ containerEl.insertAdjacentHTML("beforeend", `<div class="editor-empty">${t("chooseAlbumDot")}</div>`); return; }
   const heading = document.createElement("div");
   heading.style.cssText = "font-weight:600; margin-bottom:10px; display:flex; align-items:flex-start; justify-content:space-between; gap:8px;";
   const albumCountLabel = g.tracks.length===1 ? t("itemCountOne") : t("itemCountMany",{n:g.tracks.length});
@@ -33047,8 +33193,10 @@ function renderEditorAlbumTracks(containerEl, albumKey){
   const toolbar = buildSelectionToolbar("D", false, false);
   if(toolbar) containerEl.appendChild(toolbar);
 
-  const sortedTracks = albumTracksInOrder(g);
+  const qD = edFilterQ("D");
+  const sortedTracks = albumTracksInOrder(g).filter(tr=> trackMatchesSearch(tr, qD));
   const orderedIds = sortedTracks.map(t=>t.id);
+  if(qD && !orderedIds.length) containerEl.insertAdjacentHTML("beforeend", `<p class="rail-lib-note ed-no-match">${escapeHtmlText(t("colFilterNothing"))}</p>`);
   sortedTracks.forEach(t=>{
     const row = document.createElement("div");
     row.className = "item-row" + (selectedD.has(t.id) ? " selected" : "") + (selectedD.size===1 && selectedD.has(t.id) ? " name-full" : "") + (selectedD.size>1 && selectionFocus("D")===t.id ? " sel-focus" : "") + (lastActivePane!=="D" ? " pane-unfocused" : "");
@@ -47063,7 +47211,7 @@ const HELP_TOPICS = [
   {
     "id": "cool-stuff",
     "title": "Cool stuff",
-    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening 37 Player; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. Mark each copy Keep, Delete or Ignore; take a better name or artwork from a copy before it goes; and playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into 37 Player. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in 37 Player — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
+    "bodyHtml": "\u003ch3>Safety\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>No editing on 'Playing'\u003c/strong> — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.\u003c/li>\n\u003cli>\u003cstrong>PIN lockout\u003c/strong> — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.\u003c/li>\n\u003cli>\u003cstrong>Undo and redo\u003c/strong> — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening 37 Player; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.\u003c/li>\n\u003cli>\u003cstrong>10-minute revert\u003c/strong> — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's \u003cstrong>Review before importing\u003c/strong> isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.\u003c/li>\n\u003c/ul>\n\u003ch3>Handy features\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Look ahead without losing your place\u003c/strong> — while something is playing, clicking another playlist opens it over the playing one, which stays live underneath with its waveform in view. Pick a track, see its waveform, and click in it to choose where to start; then the play button (or Enter, from the top of the track) switches to it. Click its title to make it the active playlist, ready at its first track without playing (you're asked first if something is playing), or double-click the title to start it straight away. Escape, ✕, or a click outside closes it with nothing changed.\u003c/li>\n\u003cli>\u003cstrong>Waveform seekbar\u003c/strong> — the waveform on the 'Playing' screen shows the shape of the verses and silences in the track, so you can click straight to the right spot when you need to.\u003c/li>\n\u003cli>\u003cstrong>Even loudness\u003c/strong> — recordings from different sources can be much louder or softer than each other. \u003cstrong>Even out loudness\u003c/strong>, in the bar along the top of 'Playing', evens them out as they play: \u003cstrong>By album\u003c/strong> (recommended: an album, meaning its name and its artist, moves as a whole, so its own quiet and loud parts stay as recorded), \u003cstrong>Off\u003c/strong>, or \u003cstrong>By track\u003c/strong>. Any single track can be turned up or down in its details (✎). \u003cstrong>Loudness\u003c/strong>, beside \u003cstrong>Wrap\u003c/strong> and \u003cstrong>Album\u003c/strong> in the same bar, shows how much each track is turned up or down, in whole decibels, and a track's own setting always shows in bold, for example \"+3 \u003cstrong>−2\u003c/strong>\". Evening out (and turning a track up yourself) can go past a quiet track's loudest moment, which helps on small speakers; its loudest moments then start to distort, and the track's details say by how much, so you can turn it down a touch. Every player in the app follows the same levels, and the files themselves are never changed. To see each track's measured loudness, turn on \u003cstrong>Loudness\u003c/strong> in the bar along the top of 'Library'; Browse's Albums then show what By album does to each album.\u003c/li>\n\u003cli>\u003cstrong>Stop\u003c/strong> — put a Stop wherever you need one in a playlist and give it a name, like \"Stop for meditation.\" Playback pauses there and waits for a click to continue — no more prayers starting up while someone's teaching.\u003c/li>\n\u003cli>\u003cstrong>Browse's bars\u003c/strong> — in 'Library' → Browse, each column has a heading and its own bar: Artists and Albums have \u003cstrong>Edit\u003c/strong> and \u003cstrong>Delete\u003c/strong> for those selected (select several albums and Edit gives them one name, merging them; the same for artists), and Tracks has the count and length of what's selected, Undo, Redo, Edit, Split, Delete, and \u003cstrong>Player\u003c/strong> and \u003cstrong>Loudness\u003c/strong>. The bar along the top chooses what's shown: Browse or Table, search, Show, and Duplicates. The Library's player is one line along the bottom of the page, in Browse and Table alike: ⏮ ▶ ⏭, the album and the track's name, the time, and the waveform to click to a spot (on a narrow screen the waveform takes a second line); \u003cstrong>Player\u003c/strong> shows or hides it.\u003c/li>\n\u003cli>\u003cstrong>Library as a table\u003c/strong> — on the 'Library' tab, \u003cstrong>Table\u003c/strong> (beside \u003cstrong>Browse\u003c/strong>) shows every track in one list with details the browser leaves out: loudness, how many playlists use it, and (under \u003cstrong>Columns\u003c/strong>) type, size, bit rate, sample rate and channels, and, in a shared library, whether its audio is on this device. Click any heading to sort by it (again to reverse): Size, largest first, finds the giant files; \u003cstrong>Changed\u003c/strong>, newest first, finds what was just split, converted or renamed. The search box and \u003cstrong>Show\u003c/strong> above filter it (in Browse too): \u003cstrong>Last import\u003c/strong>, \u003cstrong>Missing artist, album or artwork\u003c/strong>, \u003cstrong>Can't be played\u003c/strong>, \u003cstrong>Missing audio\u003c/strong>, \u003cstrong>Damaged files\u003c/strong>, \u003cstrong>Kept originals\u003c/strong> (each track's current file beside the original it was converted from: under the name in Browse; in Table, what changed shows as c: over o:), and in a shared library \u003cstrong>Not on this device\u003c/strong>, each with its count; Library cleanup's lists have \u003cstrong>Show in Table\u003c/strong> to get there. In the bar below, \u003cstrong>Columns\u003c/strong> chooses what shows, \u003cstrong>Wrap\u003c/strong> shows long names in full, \u003cstrong>Waveforms\u003c/strong> puts each track's waveform behind its name, and \u003cstrong>Fit\u003c/strong>, \u003cstrong>Scroll\u003c/strong> or \u003cstrong>Full\u003c/strong> chooses how wide the columns are. Select tracks that can't be played and \u003cstrong>Convert\u003c/strong> appears beside the count of what's selected; a track's details (✎) offer it too. Selecting, ✎, Delete, Enter, Space and Export work as they do in Browse. On a narrow screen, swipe the table sideways; the name stays in view. It remembers the view, the sort and the columns on this device.\u003c/li>\n\u003cli>\u003cstrong>Splitting a recording\u003c/strong> — no need for Audacity. Open a track's details (✎) and choose \u003cstrong>Split…\u003c/strong>, or \u003cstrong>Split\u003c/strong> in the bar along the top of 'Library' or 'Edit Playlists'. The splitter shows the whole track, and below it a close-up with a detailed waveform. The close-up draws each moment's loudest point faintly and its average level solid inside it, so even a heavily compressed song, whose peaks fill the height, shows its shape. Click to put the cursor where a cut should go, then move it a few milliseconds at a time with the arrow keys or the −10 ms / +10 ms buttons, so a cut can sit just before a breath; \u003cstrong>Up to here\u003c/strong> and \u003cstrong>From here\u003c/strong> play the two seconds either side of the cursor, at half speed if you like, or two or three times faster to find your place. \u003cstrong>Mark here\u003c/strong> (or \u003ckbd>M\u003c/kbd>) cuts there; add as many marks as you need, and drag one to move it. Each piece has its own colour, on both waveforms and in the list below, is kept or left out, and has its own name, track number, artist and album. Marks dropped while listening go to the quietest moment nearby (\u003cstrong>Find the quiet\u003c/strong> does the same for a mark you've selected). Opened from a playlist in 'Edit Playlists', it asks at the end whether that entry should become the pieces; other playlists keep the original, which always stays in the library, and one Undo takes the whole split back. The pieces keep the original's loudness and volume, so they sound as it did, and each gets a waveform of its own. Nothing is encoded again unless your File conversion settings would have converted the original: WAV and MP3 are cut where they stand, at any length, even on a phone or iPad (with a 5 ms fade at a WAV's cut, and the one MP3 frame either side of the cut silenced, so it can't click); other formats are cut by the converter without re-encoding their sound; and a file the settings would convert (a WAV under \"Make big files smaller\", say) becomes pieces in the preferred format straight away.\u003c/li>\n\u003cli>\u003cstrong>Library cleanup\u003c/strong> — \u003cstrong>Duplicates\u003c/strong>, in the bar along the top of the 'Library' tab, goes through copies of the same recording one group at a time (the kind left by importing the same CDs more than once), with each copy's artwork and details side by side, the albums they come from below, and a player to compare them. Mark each copy Keep, Delete or Ignore; take a better name or artwork from a copy before it goes; and playlists that used a deleted copy switch to the one you keep. Settings → Library cleanup starts with \u003cstrong>Check library\u003c/strong>, which looks at every track as an import would today and fixes what it can (it never changes names, artists, albums, artwork or track numbers). Each of its checks has a switch, says when it last ran on this device, and is marked \u003cstrong>(recommended)\u003c/strong> when it's worth running now; those start switched on, and the button runs the ones switched on. Library cleanup also lists tracks whose audio is missing and tracks that can't be played. \u003cstrong>Convert\u003c/strong> turns a format a browser can't play (Windows Media Audio, Apple Lossless, compressed AIFF) into an MP3 that plays everywhere, keeping the track in its playlists; \u003cstrong>Check again\u003c/strong> looks at each stored file afresh and repairs what it can (an AIFF an older version left at 0:00 comes back as WAV); nothing is removed without your say.\u003c/li>\n\u003cli>\u003cstrong>Tags that stay with the files\u003c/strong> — change a track's name, artist, album, track number or artwork, and the audio file itself is updated to match, so an exported copy or another music player shows the same thing. The audio is never re-encoded for this, and every other tag the file holds (year, genre, comments, lyrics…) is kept. Works for MP3, M4A, FLAC, Opus, Ogg, WAV and AIFF, and for WebM without artwork. When Standardize makes a file smaller, it copies all of the original's tags onto the new file. Portable exports also put a cover.jpg in each album folder. Importing a folder works the other way: its picture (cover.jpg, folder.jpg and the like, or the folder's only picture, or one in the folder above it) goes to any track that has none of its own, and into the track's file too.\u003c/li>\n\u003cli>\u003cstrong>Printable playlists\u003c/strong> — in 'Edit Playlists', the print button on a playlist (or on a folder, for every playlist in it) makes a page for planning a session with the teacher: each prayer's title and length in large type, and at every stop the time played so far, with the time still to come on the line after it. Print it, or save it as a PDF from the print dialog.\u003c/li>\n\u003cli>\u003cstrong>Side-by-side playlist editing\u003c/strong> — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, and \u003cstrong>Select all\u003c/strong> at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.\u003c/li>\n\u003cli>\u003cstrong>Folder lines\u003c/strong> — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.\u003c/li>\n\u003cli>\u003cstrong>Copy between libraries\u003c/strong> — 'Import / Export' → \u003cstrong>Copy to another library\u003c/strong> copies tracks, playlists or folders into another library on this device. See 'Libraries'.\u003c/li>\n\u003cli>\u003cstrong>Export\u003c/strong> — two different formats, depending on what you need. One is a .zip meant purely for re-importing into 37 Player. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in 37 Player — they aren't written into the files as ReplayGain tags):\u003c/li>\n\u003c/ul>\n\u003cpre style=\"background:var(--bg-panel); padding:12px 14px; border-radius:8px; overflow-x:auto; font-size:13px; line-height:1.6;\">\u003ccode>music/artist/album/files\nplaylists/(your own folder structure)/playlist.m3u8\n\u003c/code>\u003c/pre>"
   },
   {
     "id": "runs-in-a-browser",
@@ -47128,7 +47276,7 @@ const HELP_TOPICS = [
   {
     "id": "keyboard-shortcuts",
     "title": "Keyboard Shortcuts",
-    "bodyHtml": "\u003cp>A few keys work everywhere: \u003ckbd>Escape\u003c/kbd> closes whatever dialog is open, and \u003ckbd>Enter\u003c/kbd> inside any dialog's text field submits it.\u003c/p>\n\n\u003ch3 style=\"margin:24px 0 8px 0;\">Playing\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:20px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Enter\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Starts a track from the beginning — the highlighted one if there is one, otherwise whatever's currently queued. With another playlist open over the playing one, it starts that playlist instead: its highlighted track, or else its first.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Escape\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Closes another playlist opened over the playing one, without changing anything.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Toggles play/pause.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">Double-click a track\u003c/td>\u003ctd style=\"padding:6px 0;\">Plays it immediately, stopping whatever was playing before.\u003c/td>\u003c/tr>\n\u003c/table>\n\n\u003ch3 style=\"margin:24px 0 8px 0;\">Edit Playlists\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:20px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Toggles play/pause on the main transport.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>C\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Copies the selected track(s), silence(s), or stop(s) from whichever pane (the playlist being edited, or the one being browsed alongside it) was last clicked into.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>V\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Pastes the copied items into the playlist currently being edited. Audio files copied in your computer's file manager can be pasted too — into the playlist (before the first selected entry, or at the end), or on 'Library' as an import — in browsers and systems that pass copied files on to web pages; otherwise, drag them in.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Delete\u003c/kbd> / \u003ckbd>Backspace\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Removes the selected item(s) from the playlist being edited. Only acts there — the browse-only pane alongside it is unaffected.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>E\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Edits the selected track, silence, or stop, in whichever pane was last clicked into. With several selected, it edits the one clicked last (marked with an amber edge); Paste goes before that one too.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>L\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Shows the selected track(s) in 'Library': their artists and albums are selected, so the whole albums show, with the same tracks highlighted.\u003c/td>\u003c/tr>\n\u003c/table>\n\n\u003ch3 style=\"margin:24px 0 8px 0;\">Library\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:12px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Toggles play/pause — the previewed track if one is loaded, otherwise the main transport.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Enter\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Plays the first selected track.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Delete\u003c/kbd> / \u003ckbd>Backspace\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Deletes the selected track(s), with confirmation.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>↑\u003c/kbd> / \u003ckbd>↓\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Moves the selection within whichever list — Artists, Albums, or Tracks — was last clicked. Only when exactly one item is selected there. In Table, it goes down the table as it's shown, scrolling as it goes.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Page Up\u003c/kbd> / \u003ckbd>Page Down\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">In Table, scrolls the list up or down a page.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>E\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Edits the selected track(s), or renames the selected artist/album across every track that uses it.\u003c/td>\u003c/tr>\n\u003c/table>\n\u003ch3 style=\"margin:24px 0 8px 0;\">The splitter\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:20px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Plays from the cursor, or pauses.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>←\u003c/kbd> / \u003ckbd>→\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Moves the cursor 10 milliseconds, or the selected mark if there is one. With \u003ckbd>Shift\u003c/kbd>, 100 milliseconds; with \u003ckbd>Ctrl\u003c/kbd> (or \u003ckbd>Alt\u003c/kbd>), a second.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>M\u003c/kbd> / \u003ckbd>Enter\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Puts a mark at the cursor.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Delete\u003c/kbd> / \u003ckbd>Backspace\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Removes the selected mark.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>[\u003c/kbd> / \u003ckbd>]\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Goes to the previous or next mark, and selects it.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>,\u003c/kbd> / \u003ckbd>.\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Hear the two seconds up to the cursor (stopping on it), or from it.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>S\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Moves the selected mark to the quietest moment within half a second.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>↑\u003c/kbd> / \u003ckbd>↓\u003c/kbd>, \u003ckbd>+\u003c/kbd> / \u003ckbd>−\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Shows less, closer, or more of the track.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Home\u003c/kbd> / \u003ckbd>End\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Puts the cursor at the start or the end.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Escape\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Unselects a mark; pressed again, leaves the splitter (asking first if there are marks).\u003c/td>\u003c/tr>\n\u003c/table>\n\u003ch3 style=\"margin:24px 0 8px 0;\">Edit Playlists and Library\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:12px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>Z\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Undoes the last change to tracks, playlists or folders.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>Shift\u003c/kbd>+\u003ckbd>Z\u003c/kbd>, \u003ckbd>Ctrl\u003c/kbd>+\u003ckbd>Y\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Redoes what was undone.\u003c/td>\u003c/tr>\n\u003c/table>\n\u003cp style=\"font-size:13px; color:var(--text-faint);\">None of these are active while a dialog is open, or while typing in a text field.\u003c/p>"
+    "bodyHtml": "\u003cp>A few keys work everywhere: \u003ckbd>Escape\u003c/kbd> closes whatever dialog is open, and \u003ckbd>Enter\u003c/kbd> inside any dialog's text field submits it.\u003c/p>\n\n\u003ch3 style=\"margin:24px 0 8px 0;\">Playing\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:20px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Enter\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Starts a track from the beginning — the highlighted one if there is one, otherwise whatever's currently queued. With another playlist open over the playing one, it starts that playlist instead: its highlighted track, or else its first.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Escape\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Closes another playlist opened over the playing one, without changing anything.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Toggles play/pause.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">Double-click a track\u003c/td>\u003ctd style=\"padding:6px 0;\">Plays it immediately, stopping whatever was playing before.\u003c/td>\u003c/tr>\n\u003c/table>\n\n\u003ch3 style=\"margin:24px 0 8px 0;\">Edit Playlists\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:20px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Toggles play/pause on the main transport.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>A\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Selects everything in the pane last clicked into. In the right-hand pane that's what its filter shows, the same as its \u003cb>Select all\u003c/b> button.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>C\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Copies the selected track(s), silence(s), or stop(s) from whichever pane (the playlist being edited, or the one being browsed alongside it) was last clicked into.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>V\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Pastes the copied items into the playlist currently being edited. Audio files copied in your computer's file manager can be pasted too — into the playlist (before the first selected entry, or at the end), or on 'Library' as an import — in browsers and systems that pass copied files on to web pages; otherwise, drag them in.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Delete\u003c/kbd> / \u003ckbd>Backspace\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Removes the selected item(s) from the playlist being edited. Only acts there — the browse-only pane alongside it is unaffected.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>E\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Edits the selected track, silence, or stop, in whichever pane was last clicked into. With several selected, it edits the one clicked last (marked with an amber edge); Paste goes before that one too.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>L\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Shows the selected track(s) in 'Library': their artists and albums are selected, so the whole albums show, with the same tracks highlighted.\u003c/td>\u003c/tr>\n\u003c/table>\n\n\u003ch3 style=\"margin:24px 0 8px 0;\">Library\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:12px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Toggles play/pause — the previewed track if one is loaded, otherwise the main transport.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Enter\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Plays the first selected track.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Delete\u003c/kbd> / \u003ckbd>Backspace\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Deletes the selected track(s), with confirmation.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>↑\u003c/kbd> / \u003ckbd>↓\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Moves the selection within whichever list — Artists, Albums, or Tracks — was last clicked. Only when exactly one item is selected there. In Table, it goes down the table as it's shown, scrolling as it goes.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Page Up\u003c/kbd> / \u003ckbd>Page Down\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">In Table, scrolls the list up or down a page.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>E\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Edits the selected track(s), or renames the selected artist/album across every track that uses it.\u003c/td>\u003c/tr>\n\u003c/table>\n\u003ch3 style=\"margin:24px 0 8px 0;\">The splitter\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:20px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Space\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Plays from the cursor, or pauses.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>←\u003c/kbd> / \u003ckbd>→\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Moves the cursor 10 milliseconds, or the selected mark if there is one. With \u003ckbd>Shift\u003c/kbd>, 100 milliseconds; with \u003ckbd>Ctrl\u003c/kbd> (or \u003ckbd>Alt\u003c/kbd>), a second.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>M\u003c/kbd> / \u003ckbd>Enter\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Puts a mark at the cursor.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Delete\u003c/kbd> / \u003ckbd>Backspace\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Removes the selected mark.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>[\u003c/kbd> / \u003ckbd>]\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Goes to the previous or next mark, and selects it.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>,\u003c/kbd> / \u003ckbd>.\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Hear the two seconds up to the cursor (stopping on it), or from it.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>S\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Moves the selected mark to the quietest moment within half a second.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>↑\u003c/kbd> / \u003ckbd>↓\u003c/kbd>, \u003ckbd>+\u003c/kbd> / \u003ckbd>−\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Shows less, closer, or more of the track.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Home\u003c/kbd> / \u003ckbd>End\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Puts the cursor at the start or the end.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Escape\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Unselects a mark; pressed again, leaves the splitter (asking first if there are marks).\u003c/td>\u003c/tr>\n\u003c/table>\n\u003ch3 style=\"margin:24px 0 8px 0;\">Edit Playlists and Library\u003c/h3>\n\u003ctable style=\"width:100%; border-collapse:collapse; margin-bottom:12px;\">\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>Z\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Undoes the last change to tracks, playlists or folders.\u003c/td>\u003c/tr>\n\u003ctr>\u003ctd style=\"padding:6px 14px 6px 0; vertical-align:top; white-space:nowrap;\">\u003ckbd>Ctrl/Cmd\u003c/kbd>+\u003ckbd>Shift\u003c/kbd>+\u003ckbd>Z\u003c/kbd>, \u003ckbd>Ctrl\u003c/kbd>+\u003ckbd>Y\u003c/kbd>\u003c/td>\u003ctd style=\"padding:6px 0;\">Redoes what was undone.\u003c/td>\u003c/tr>\n\u003c/table>\n\u003cp style=\"font-size:13px; color:var(--text-faint);\">None of these are active while a dialog is open, or while typing in a text field.\u003c/p>"
   }
 ];
 /* HELP_TOPICS:END */
@@ -55325,18 +55473,7 @@ document.addEventListener("keydown",(e)=>{
     const col = lastClickedColumn || lastActivePane;
     if(!col) return;
     const pane = (col==="A" || col==="B") ? "B" : "D";
-    let ids = [];
-    if(pane==="D" && editorTab==="albums"){
-      const g = browsingAlbumKey ? edAlbumGroups().find(x=> x.key===browsingAlbumKey) : null;
-      ids = g ? g.tracks.map(x=> x.id) : [];
-    } else {
-      ids = (getPaneItemsArray(pane) || []).map(it=> it.id);
-    }
-    if(!ids.length) return;
-    const set = pane==="B" ? selectedB : selectedD;
-    set.clear(); ids.forEach(id=> set.add(id));
-    lastActivePane = pane;
-    renderEditorScreen();
+    edSelectAll(pane); // (in D, what its filter shows)
     return;
   }
 

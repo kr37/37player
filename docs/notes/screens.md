@@ -408,6 +408,30 @@ A change here can reach these; read the other file's part first.
   0.4 s). The drag's end also clears `dragCtx`, which a tree row dragged
   and let go nowhere used to leave set. Touch drags scroll by their own
   code. [2.11 · 2.11.033]
+- **A filter in the heads of columns A, C and D, and Select all in D**
+  (2.11.034; kr37, 19 Dec 2026). Each head ends in a magnifier
+  (`edHeadFor`; `ctxSvg`'s "find"); pressed, the head's words give way
+  to a box and the column shows only what matches as it's typed
+  (`edFilterQ`; any case, anywhere in the name): in A and C a playlist
+  or folder by its name, a folder too for what's inside it (shown open
+  with only that; one whose own name matches shows all it holds:
+  `edNodeMatches`, `renderEditorFolderNode`); C's albums by name or
+  artist; D's entries by their track's name, artist or album
+  (`edItemMatches`, `trackMatchesSearch`), silences and stops by name,
+  under their own numbers. The ✕ in the magnifier's place, or Escape,
+  empties and closes it; nothing matching says so. Filtering changes
+  nothing and isn't kept: a reload starts without it. **Select all**
+  stands at the start of D's bar when D shows more than one row
+  (`edSelectAll`, which Ctrl+A now calls too): in D it takes what the
+  filter shows (`paneOrderedIds`), and so does Shift; on a touch screen
+  it also turns on D's tap-to-select. Column B has no filter: it's the
+  playlist being put in order. **The heads stay in the page from one
+  drawing to the next** (`edClearCol` empties a column around its head;
+  `addEditorColumnHeads` only brings their words up to date), so the box
+  keeps its focus and a half-typed character while its column is drawn
+  again at each letter; a new way to empty one of these columns must
+  use `edClearCol`, not `innerHTML`. The box's keys don't reach the
+  app's shortcuts. [2.11 · 2.11.034]
 - Where one track is needed and several are selected, Edit, the preview
   and Paste use the one clicked last (`selectionFocus`, an amber edge).
   **L** shows the selected tracks in the Library (`showTracksInLibrary`).
@@ -907,13 +931,14 @@ Run the ones for what you changed (tests/README.md).
 - The frame and display: shellzoom, phonecols, emptyplay, restoreview,
   wrapalbum, volume.
 - Toolbars and screens: playloud, edtree, table, libmerge, libpreviewcalm,
-  pldetails, delplaying, printopts and printapp (Print), railhide,
-  raillibs (the rail's library headers), libpin (one PIN per library),
-  edlibs and edbring (another library in Edit Playlists' C and D;
-  tracks, playlists and folders copied in), eddrag (a playlist or album
-  dragged into a playlist or onto an empty B, mouse and touch),
-  dragscroll (columns A and B scrolling under a mouse's drag)
-  (Playing's column tab and Auto-hide), phonetab (the tab on a phone),
+  pldetails, delplaying, printopts and printapp (Print), railhide
+  (Playing's column tab and Auto-hide), raillibs (the rail's library
+  headers), libpin (one PIN per library), edlibs and edbring (another
+  library in Edit Playlists' C and D; tracks, playlists and folders
+  copied in), eddrag (a playlist or album dragged into a playlist or
+  onto an empty B, mouse and touch), dragscroll (columns A and B
+  scrolling under a mouse's drag), edfilter (the columns' filters and
+  D's Select all), phonetab (the tab on a phone),
   mainmenu (☰), rowmenu (the rows' ⋯ menus).
 - Settings and Help: allsettings, helpabout.
 - Dialogs and the status bar: opbar, dialogq, dlgfast, feedback (a new dialog

@@ -122,6 +122,13 @@ const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
   console.log(JSON.stringify(e3.d));
   ok(e3.d.map(r=> r.name).join() === 'Two tone,Gone,Sit,Shared, as two has it' && e3.d[1].note === 'Not on this device' && !e3.d.some(r=> r.menu), 'its playlist\'s entries are in D; the track with no recording on this device is marked');
   ok(await p.evaluate(()=> window.__edLib.browsing()) === Q('plT'), 'what D shows is named by its library');
+  // The columns' filters (2.11.034) work on another library's rows too.
+  const filt = async (col, text)=>{ await p.evaluate((col)=> document.querySelector('#editorScreen .col-head[data-col="' + col + '"] .col-find-btn').click(), col); if(text) await p.keyboard.type(text, {delay: 40}); await sleep(250); };
+  await filt('D', 'tone'); await filt('C', 'loo');
+  const ef = await edNow(p);
+  ok(ef.d.map(r=> r.name).join() === 'Two tone' && ef.c.join() === 'Loose', 'the filters of C and D work on another library\'s rows: ' + ef.c.join() + ' / ' + ef.d.map(r=> r.name).join());
+  await filt('D'); await filt('C');
+  ok((await edNow(p)).d.length === 4, '(and closed, all four are back)');
   await clickIn(p, 'editorColD', 'Two tone'); await sleep(300);
   const sel = await p.evaluate(()=>({preview: window.__edLib.preview(), title: document.getElementById('edPreviewTitle').textContent, forEdit: window.__edLib.forEdit('D'),
     editBtn: (()=>{ const x = [...document.querySelectorAll('#edCtxBar button')].find(b=> /^Edit/.test(b.textContent.trim())); return x ? x.disabled : null; })(), scopes: window.__edLib.scopes().join(' ')}));

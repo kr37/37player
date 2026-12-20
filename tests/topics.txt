@@ -272,3 +272,4 @@ edbring         screens            quick
 placelook       import-and-files
 eddrag          screens            quick
 dragscroll      screens
+edfilter        screens            quick
