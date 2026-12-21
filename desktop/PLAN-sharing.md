@@ -385,6 +385,13 @@ or screens of its own.
   recording, artwork and waveform; a pause between files; a long
   back-off after a refusal); the bytes from somewhere else (the droplet,
   step 4's question come early); the apps' shell reading (not a web
-  page, but the same address). Not talked through.
+  page, but the same address). Not talked through. kr37, 20 Dec: "It
+  might be not such a problem in normal use - devices on the same
+  network trying to pull the same files repeatedly. It looks pretty dumb
+  from the outside I suppose, like a poorly executed DoS attack." The
+  first device that evening took all 90 files untroubled; the refusals
+  came only after the second and third. Left as it is, to see in real
+  use; the case that stays likely is a Center's several devices each
+  taking the same offering.
 - The shell's reading and the link opening the app, on the iPad and on
   Windows: not tried.
