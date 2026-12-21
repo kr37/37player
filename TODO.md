@@ -26,9 +26,10 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
+- **In progress:** #15 step 2 on `dev`, part (a): editions and expiry (offerings, Export, Settings).
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #78, 2.11.037–2.12.004 (#15's step 1), 21 Dec. #77, 2.11.020–036, 20 Dec. Earlier ones: docs/history/.
+- **Released:** #78, 2.11.037–2.12.004 (#15's step 1), 21 Dec. #77, 2.11.020–036, 20 Dec.
   `desktop` has shell 2.12.1 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
@@ -37,7 +38,7 @@ when it finishes, and brings the rest up to date.
   that sends an offering to the browser. Not yet tried: Windows and
   Linux 114d, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
-  100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). Newer d builds are listed there.
+  100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -73,7 +74,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is released (#78, 2.11.037–2.12.004, 21 Dec); in the apps the shell reads them and a link opens the app (shell 2.12.0–1). Next: step 2, Follow. Not built: steps 2–6. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is released (#78, 2.11.037–2.12.004, 21 Dec); in the apps the shell reads them and a link opens the app (shell 2.12.0–1). Step 2 under way; 3–6 not built. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
