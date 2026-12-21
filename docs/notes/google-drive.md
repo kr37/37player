@@ -316,6 +316,18 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   the link, so a taker is told the truth. Remove, for one never
   finished, closes the same way and deletes its file: nobody had a
   working link.
+- **A folder shared by link in Drive** (`offeringFolderOpen`, 2.11.044):
+  where the library's folder, or one above it, is "Anyone with the
+  link" (a person set it in Drive; 37 Player never opens a folder),
+  everything inside is open through it, and Google refuses to take
+  "anyone" off a file that has it from above (403, "The authenticated
+  user cannot delete the permission. If the permission is inherited …").
+  So Turn off can't close the recordings there. Making an offering says
+  so first, naming the folder and Drive's Share → General access →
+  Restricted, with Offer anyway. Turn off says what is done (the link
+  says ended) and what isn't, and the offering stays "ending", its row
+  with Finish, which closes the files once the folder is restricted.
+  kr37's "37 Player Libraries" folder was so from the 5 Dec test.
 - **While one runs** closing the window asks first (`offeringRunning`).
   Nothing of it runs by itself, holds a lock or touches a player.
 

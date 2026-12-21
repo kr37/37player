@@ -24,7 +24,9 @@ function start(port){
   const who = new Map(); // code, access or refresh token → account
   const newId = ()=> 'f' + (++seq).toString(36) + crypto.randomBytes(3).toString('hex');
   const now = ()=> new Date(Date.now() + seq).toISOString(); // distinct, increasing
-  const meta = (f, fields)=>{ const o = {id: f.id, name: f.name, mimeType: f.mimeType, parents: f.parents, appProperties: f.appProperties, createdTime: f.createdTime, modifiedTime: f.modifiedTime, size: f.data ? String(f.data.length) : undefined, trashed: f.trashed}; return o; };
+  // A folder shared by link (set in a test: files.get(id).anyone = true) opens all inside it: openAbove(f) is that folder, or null.
+  const openAbove = (f)=>{ let p = f; for(let i = 0; i < 10; i++){ const par = (p.parents || []).map(id=> files.get(id)).find(Boolean); if(!par) return null; if(par.anyone) return par; p = par; } return null; };
+  const meta = (f, fields)=>{ const o = {id: f.id, name: f.name, mimeType: f.mimeType, parents: f.parents, appProperties: f.appProperties, createdTime: f.createdTime, modifiedTime: f.modifiedTime, size: f.data ? String(f.data.length) : undefined, trashed: f.trashed, permissions: (f.anyone || openAbove(f) ? [{id: 'anyoneWithLink', type: 'anyone', role: 'reader'}] : []).concat([{id: 'owner1', type: 'user', role: 'owner'}])}; return o; };
   function matches(f, q){
     if(!q) return true;
     const ok = [];
@@ -69,7 +71,7 @@ function start(port){
       if(req.method !== 'GET' || !km) return send(res, 403, {error: {code: 403, message: 'The request is missing a valid API key or sign-in for this.'}});
       srv.keyReads.push('GET ' + p + (q.alt === 'media' ? '?alt=media' : ''));
       if(kf && q.alt === 'media' && srv.keyHoldParent && kf.parents.includes(srv.keyHoldParent)) await new Promise(r=> srv.keyHeld.push(r)); // (held until keyHoldRelease; what it then finds is answered)
-      if(!kf || kf.trashed || !kf.anyone) return send(res, 404, {error: {code: 404, message: 'File not found: ' + km[1] + '.', errors: [{reason: 'notFound'}]}});
+      if(!kf || kf.trashed || !(kf.anyone || openAbove(kf))) return send(res, 404, {error: {code: 404, message: 'File not found: ' + km[1] + '.', errors: [{reason: 'notFound'}]}});
       res.setHeader('Access-Control-Expose-Headers', 'Location, Range'); // (no Content-Range)
       if(q.alt === 'media'){
         const data = kf.data || Buffer.alloc(0), r = (req.headers.range || '').match(/bytes=(\d*)-(\d*)/);
@@ -109,6 +111,7 @@ function start(port){
         return send(res, 200, {id: 'anyoneWithLink'});
       }
       if(req.method === 'DELETE' && m[2] === 'anyoneWithLink'){
+        if(openAbove(f)){ srv.shares.push('refused ' + f.name); return send(res, 403, {error: {code: 403, message: 'The authenticated user cannot delete the permission. If the permission is inherited, limited access must be leveraged (https://developers.google.com/workspace/drive/api/guides/limited-expansive-access).', errors: [{reason: 'cannotDeletePermission', domain: 'global'}]}}); }
         if(!f.anyone) return send(res, 404, {error: {code: 404, message: 'Permission not found: anyoneWithLink.'}});
         f.anyone = false; srv.shares.push('off ' + f.name);
         return send(res, 204);

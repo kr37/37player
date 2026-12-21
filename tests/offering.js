@@ -605,6 +605,31 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/an offering has ended \(ended\)/.test(logX), 'the background log says the offering ended');
     await X.close();
     await A.screenshot({path: 'shots/offering-ended.png', fullPage: true});
+    // ---- the library's folder shared by link in Drive (2.11.044): said before an offering is made, and when Turn off can't close its files
+    top.anyone = true; // as a person does in Drive: Share, Anyone with the link
+    await openExport(A, apart.id, '^Playlist: Apart$');
+    await chooseOffer(A);
+    await A.evaluate(()=> document.getElementById('exportGo').click());
+    m = await waitModal(A, /is shared with anyone who has its link/, 15000);
+    ok(/The folder “37 Player – IKRC” in your Google Drive is shared with anyone who has its link/.test(m) && /set General access to Restricted/.test(m) && /couldn't be closed by Turn off while that stays so/.test(m) && /Offer anyway/.test(m), 'the library\'s folder open by link in Drive: said before an offering is made, with what to do: ' + m.replace(/\n/g, ' | ').slice(0, 200));
+    await clickText(A, '.modal button', '^Offer anyway$');
+    m = await waitModal(A, /The offering is ready/, 30000);
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    const f5 = inFolder(offDir.id).find(f=> ![f1.id, f2.id, f3.id].includes(f.id) && !f.trashed);
+    await openShared(A);
+    await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringTurnOff"]'), 8000, f5.id);
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringTurnOff"]').click(), f5.id);
+    await waitModal(A, /Turn off this offering\?/);
+    await clickText(A, '.modal button', '^Turn off$');
+    m = await waitModal(A, /its link now says that it has ended/, 15000);
+    ok(/“Apart” is turned off: its link now says that it has ended\./.test(m) && /The folder “37 Player – IKRC” in your Google Drive is shared with anyone who has its link/.test(m) && /press the button on the offering's row again/.test(m) && !/authenticated user/.test(m), 'Turn off there: in words, not Google\'s, what is and isn\'t done and what to do: ' + m.replace(/\n/g, ' | ').slice(0, 220));
+    await clickText(A, '.modal button', '^OK$'); await sleep(400);
+    const r5 = (await rows(A)).find(r=> r.id === f5.id);
+    ok(r5 && r5.state === 'ending' && r5.acts.includes('Finish') && !!JSON.parse(g.files.get(f5.id).data.toString()).ended, 'it stays turned off but unfinished: its link says ended, its row has Finish: ' + (r5 && r5.text));
+    top.anyone = false; // the person restricts the folder in Drive
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringFinish"]').click(), f5.id);
+    await waitFor(A, (id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"]')?.dataset.state === 'ended' && !window.__offer.running(), 15000, f5.id);
+    ok(JSON.stringify(sharedNow()) === JSON.stringify([f1.id, f2.id, f3.id, f5.id].sort()), 'with the folder restricted, Finish closes its recordings: only the offerings\' own files are open');
   } finally { await b.close(); php.kill(); g.close(); site2.close(); }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);
