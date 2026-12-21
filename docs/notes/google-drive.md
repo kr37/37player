@@ -314,8 +314,10 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   `OFFERING_LINK_BASE`: the page's own site over https, else
   37player.com). After `#`, so no server sees which; `g.` says Google
   Drive, leaving room for the droplet's. Shown with Copy
-  (`offeringShowLink`), with a line that a copy can also be given as a
-  file.
+  (`offeringShowLink`), and Copy a message to send: the link with how to
+  open it, the steps for an iPhone or iPad's Home Screen app included
+  (2.12.005: kr37 wrote them by hand for the first taker who wasn't
+  him); a line says a copy can also be given as a file.
 - **The list:** Settings → Shared library → Offerings, on every device of
   the library (`fillDriveOfferings`, `drawOfferings`; `driveOfferings`
   reads each offering's file once and again only when Drive says it
@@ -392,7 +394,13 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   tracks are, the line says instead that using it only copies its
   playlists again: 2.11.039);
   in a browser, **Open in the 37 Player app** (below); **Copy the link**,
-  with where to paste it. Import /
+  with where to paste it (☰ → Import / Export → Open an offering). In
+  Safari on an iPhone or iPad, not its Home Screen app, Copy the link
+  comes first, as the main choice, with the Home Screen steps: that app
+  keeps a library apart from Safari's and no link opens it; "Use it
+  here" follows (2.12.005; kr37, 21 Dec 2026: "I didn't trust that if he
+  just opened the link in Safari that he would end up in his installed
+  version"). Import /
   Export → **Open an offering** (`openOfferingPaste`,
   `offeringParseLink`) takes a pasted link to the same card.
 - **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026:

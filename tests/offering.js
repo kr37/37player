@@ -52,6 +52,7 @@ async function taker(b, name, url, opts){
   opts = opts || {};
   const ctx = opts.ctx || await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width: 1300, height: 900});
+  if(opts.ua) await p.setUserAgent(opts.ua);
   await p.evaluateOnNewDocument((d, l, o)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; if(o.welcome) window.__welcomeOn = true; if(o.noTake) window.__p37NoOfferingTake = true; if(o.piece) window.__pieceBytes = o.piece; }, DRIVE, LINK_BASE, {welcome: !!opts.welcome, noTake: !!opts.noTake, piece: opts.piece || 0});
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name, 'ALERT:', d.message()); d.dismiss(); });
@@ -205,6 +206,11 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/^Copied/.test(await A.evaluate(()=> document.getElementById('offerCopy').textContent)), 'the Copy button says "Copied" for a moment');
     await sleep(1600);
     ok(await A.evaluate(()=> document.getElementById('offerCopy').textContent) === 'Copy', 'and then says Copy again');
+    // 2.12.005: a message to send, with the steps for an iPhone or iPad's Home Screen app
+    await A.evaluate(()=> document.getElementById('offerCopyMsg').click()); await sleep(300);
+    const msg = await A.evaluate(()=> window.__copied);
+    ok(/^“One”, an offering for 37 Player:\n/.test(msg) && msg.includes('\n' + link1 + '\n') && /Open the link to take it\. If 37 Player is on your iPhone or iPad's Home Screen, open 37 Player there instead, then ☰ → Import \/ Export → Open an offering, and paste the link\.$/.test(msg) && /The message is copied/.test(await modal(A)), '"Copy a message to send": the link with how to open it, the Home Screen steps too: ' + JSON.stringify(msg));
+    await sleep(1600);
     const givAlbums = await A.evaluate(()=> [...document.querySelectorAll('#offerAlbumsList li')].map(li=> li.textContent));
     ok(givAlbums.length >= 1 && givAlbums.every(a=> /^(First|Second) Album$/.test(a)) && /The people who take it are shown this list/.test(await modal(A)), 'the giver sees the albums in the offering, and that takers are shown them: ' + givAlbums.join(', '));
     await A.evaluate(()=> document.getElementById('offerAlbumsCopy').click()); await sleep(300);
@@ -279,11 +285,23 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // "Open in the 37 Player app" (2.12.001): a link to the app's own address for this offering
     const appA = await C.evaluate(()=>{ const a = document.querySelector('.modal a[data-act="offerOpenInApp"]'); return a ? {href: a.getAttribute('href'), text: a.textContent, note: a.nextElementSibling.textContent, line: getComputedStyle(a).textDecorationLine} : null; });
     ok(appA && /^player37:\/\/offering\/g\.[\w-]{5,}$/.test(appA.href) && link2.endsWith('#' + appA.href.split('/').pop()) && /^Open in the 37 Player app$/.test(appA.text) && /If the 37 Player app is on this device/.test(appA.note) && /Without the app, nothing happens/.test(appA.note) && appA.line === 'none', 'in a browser the card offers "Open in the 37 Player app", a link to the app\'s own address for the offering: ' + JSON.stringify(appA && appA.href));
-    ok(/Copy the link/.test(m) && /Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere');
+    ok(/Copy the link/.test(m) && /☰ → Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere (☰ named: 2.12.005)');
+    ok(await C.evaluate(()=>{ const bs = [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')); return bs.join(','); }) === 'offerUseHere*,offerOpenInApp,offerCopyLinkBtn', 'in a browser elsewhere, "Use it here" comes first');
     await C.screenshot({path: 'shots/offering-card.png'});
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerCopyLinkBtn"]').click()); await sleep(300);
     ok(await C.evaluate(()=> window.__copied) === link2, 'Copy the link gives the link as it was sent');
+    // ---- Safari on an iPad, not the Home Screen app (2.12.005): copying the link comes first, with the Home Screen steps
+    {
+      const I = await taker(b, 'I', SITE2 + '/37-player.html', {ua: 'Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'}); await settle(I);
+      await I.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
+      const im = await waitModal(I, /Use it here/, 15000);
+      const order = await I.evaluate(()=> [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')).join(','));
+      ok(order === 'offerCopyLinkBtn*,offerUseHere,offerOpenInApp', 'on an iPad in Safari, "Copy the link" comes first and is the main choice, "Use it here" second: ' + order);
+      ok(/37 Player on this iPhone or iPad's Home Screen can't be opened by a link, and keeps a library apart from Safari's\. To use the offering there: copy the link, open 37 Player from the Home Screen, then ☰ → Import \/ Export → Open an offering, and paste it\./.test(im) && /this browser's library/.test(im), 'with the Home Screen steps, and "Use it here" still saying what Safari holds');
+      g.keyReads.length = 1; // (its read of the offering's file isn't the taker's below)
+      await I.__ctx.close();
+    }
     ok(g.keyReads.length === 1 && g.keyReads[0] === 'GET /drive/v3/files/' + f2.id + '?alt=media', 'so far one read, of the offering\'s own file, with the key: ' + g.keyReads.join(', '));
     // Use it here: recordings held back at first, so what shows before they arrive can be seen
     g.keyHoldParent = top.appProperties.au;
