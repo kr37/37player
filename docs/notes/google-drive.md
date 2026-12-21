@@ -368,8 +368,8 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   2026-12-21-041308-562cde, -044315-a1aed3, -045833-cd1b5c); the last
   says Google answered the details (HTTP 200) and answered the contents
   with something a page may not read. Seen with curl from the Mac while it
-  lasted: HTTP 403, an HTML page of 1103 bytes, no CORS headers: Google
-  holding back downloads by nobody signed in, from one address
+  lasted: HTTP 403, Google's "may be sending automated queries" page, no CORS
+  headers: it holds back downloads by nobody signed in, from one address
   (desktop/PLAN-sharing.md, "What trying it showed" and "Open").
 - **Use it here** (`offeringImport`) copies it into the open
   library, in one save:

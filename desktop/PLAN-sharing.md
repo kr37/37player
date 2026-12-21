@@ -273,8 +273,9 @@ phone on one network; docs/history/2.11.md, 2.11.039–2.11.042):
   each taken the same 130 MB within the hour (some 270 files read with
   the key from one address), reading a file's contents with the key was
   refused for minutes at a time, on each device in turn, and still 35
-  minutes after the last of them: HTTP 403 with a 1103-byte HTML page
-  and none of the headers that let a web page read an answer (seen with
+  minutes after the last of them: HTTP 403 with Google's "Sorry... your
+  computer or network may be sending automated queries" page, which has
+  none of the headers that let a web page read an answer (seen with
   curl from the Mac; a page sees only "Failed to fetch"). The file's
   details still read with the key. So "reads with the API key and no
   sign-in" is not dependable for a busy offering, or for a Center whose
