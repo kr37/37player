@@ -107,7 +107,9 @@ function start(port){
       if(req.method === 'POST' && !m[2]){
         const b = JSON.parse((await body(req)).toString() || '{}');
         if(b.type !== 'anyone' || b.role !== 'reader') return send(res, 400, {error: {code: 400, message: 'fake-google: only {type: anyone, role: reader}'}});
-        f.anyone = true; srv.shares.push('on ' + f.name);
+        // Under a folder shared by link, Drive gives the file nothing of its own (seen 21 Dec 2026: such files closed with their folder). srv.shareLies: answered as done, and nothing opened.
+        if(!openAbove(f) && !(srv.shareLies > 0 && srv.shareLies--)) f.anyone = true;
+        srv.shares.push('on ' + f.name);
         return send(res, 200, {id: 'anyoneWithLink'});
       }
       if(req.method === 'DELETE' && m[2] === 'anyoneWithLink'){
@@ -160,7 +162,7 @@ function start(port){
   });
   srv.account = 'center@example.org'; srv.forceAccount = null; srv.lastAuth = null;
   srv.files = files; srv.calls = []; srv.uploads = [];
-  srv.key = 'test-key'; srv.keyReads = []; srv.shares = []; srv.slowDown = 0; srv.keyDown = false; srv.shareFailAfter = null;
+  srv.key = 'test-key'; srv.keyReads = []; srv.shares = []; srv.slowDown = 0; srv.keyDown = false; srv.shareFailAfter = null; srv.shareLies = 0;
   srv.keyHoldParent = null; srv.keyHeld = []; srv.keyHoldRelease = ()=>{ srv.keyHeld.splice(0).forEach(r=> r()); }; // the key's reads of files in this folder wait
   // Everything made so far, made `ms` earlier (the tidy-up's cutoffs, drive.js).
   srv.ageAll = (ms)=>{ for(const f of files.values()) f.createdTime = new Date(Date.parse(f.createdTime) - ms).toISOString(); };

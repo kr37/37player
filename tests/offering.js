@@ -732,7 +732,68 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     top.anyone = false; // the person restricts the folder in Drive
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringFinish"]').click(), f5.id);
     await waitFor(A, (id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"]')?.dataset.state === 'ended' && !window.__offer.running(), 15000, f5.id);
-    ok(JSON.stringify(sharedNow()) === JSON.stringify([f1.id, f2.id, f3.id, f5.id].sort()), 'with the folder restricted, Finish closes its recordings: only the offerings\' own files are open');
+    // (2.12.003: the fake now does as Drive did on 21 Dec 2026: a file "opened" under a folder shared by link gets nothing of its own, so f5's own file closed with the folder.)
+    ok(JSON.stringify(sharedNow()) === JSON.stringify([f1.id, f2.id, f3.id].sort()), 'with the folder restricted, Finish closes its recordings: only the earlier offerings\' own files are open');
+    // ---- 2.12.003 (reports 2026-12-21-142807-fd2fcb and 142834-0d85e9)
+    await A.evaluate(()=>{ document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()); window.__offerFix.sureWaits([0, 50, 50]); }); await sleep(300);
+    // Drive answers "done" for two files and opens nothing: looked at after opening, and opened again
+    g.shareLies = 2; g.shares.length = 0;
+    await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
+    await A.evaluate(()=> document.getElementById('exportGo').click());
+    m = await waitModal(A, /The offering is ready/, 30000);
+    const f6 = inFolder(offDir.id).find(f=> ![f1.id, f2.id, f3.id, f5.id].includes(f.id) && !f.trashed);
+    const ids6 = (d=> ['audio', 'artwork', 'peaks'].flatMap(k=> Object.values(d.files[k] || {}).map(v=> v[0])))(JSON.parse(g.files.get(f6.id).data.toString()));
+    ok(ids6.length >= 1 && ids6.every(id=> g.files.get(id).anyone) && g.files.get(f6.id).anyone && f6.appProperties.st === 'open', 'two files Drive said were opened and weren\'t: the offering is ready only with every file truly open (' + ids6.length + ' files)');
+    ok(/an offering's files: 2 of \d+ weren't shared by link after opening; opened again/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'and the log says two were opened again');
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    // A file closed afterwards (a folder restricted in Drive): the row says so and opens it again
+    g.files.get(ids6[0]).anyone = false;
+    await openShared(A);
+    ok(await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]'), 15000, f6.id), 'an open offering with a file no longer shared by link: its row gets "Open them again"');
+    const r6 = (await rows(A)).find(r=> r.id === f6.id);
+    ok(r6 && /One of its files is no longer shared by link, so people who take it won't get it\./.test(r6.text) && r6.acts.includes('Open them again'), 'and says so: ' + (r6 && r6.text));
+    await A.screenshot({path: 'shots/offering-reopen.png', fullPage: true});
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]').click(), f6.id);
+    await waitFor(A, (id)=> !window.__offer.running() && !document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]'), 15000, f6.id);
+    ok(g.files.get(ids6[0]).anyone && /an offering's files were opened again: 1 of/.test(await A.evaluate(()=> window.__bglog().join('\n'))) && /all its files are shared by link again/.test(await toast(A)), 'pressed: the file is open again, the row no longer offers it, and it is said: ' + await toast(A));
+    // Finish pressed three times runs once
+    await A.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
+    g.shareFailAfter = 0;
+    await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
+    await A.evaluate(()=> document.getElementById('exportGo').click());
+    await waitModal(A, /The offering wasn't finished/, 20000);
+    await clickText(A, '.modal button', '^OK$'); await sleep(300);
+    g.shareFailAfter = null;
+    const f7 = inFolder(offDir.id).find(f=> ![f1.id, f2.id, f3.id, f5.id, f6.id].includes(f.id) && !f.trashed);
+    const logLen = await A.evaluate(()=> window.__bglog().length);
+    await A.evaluate((id)=>{ window.__offerFix.finish(id); window.__offerFix.finish(id); window.__offerFix.finish(id); }, f7.id);
+    await waitModal(A, /The offering is ready/, 30000); await sleep(1500);
+    const fin = await A.evaluate((n)=> window.__bglog().slice(n).filter(l=> /an unfinished offering was finished/.test(l)).length, logLen);
+    ok(fin === 1 && f7.appProperties.st === 'open', 'Finish asked for three times at once finishes it once (said ' + fin + ' time)');
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    ok(!(await modal(A)) || !/The offering is ready/.test(await modal(A)), 'and one "ready" dialog, not three');
+    // The taker: a file not there while the offering is open is asked for again later, not given up
+    const ids7 = (d=> Object.values(d.files.audio).map(v=> v[0]))(JSON.parse(g.files.get(f7.id).data.toString()));
+    g.files.get(ids7[0]).anyone = false; // closed by mistake, the offering still open
+    const Y = await taker(b, 'Y', SITE2 + '/37-player.html'); await settle(Y);
+    await Y.evaluate(()=> window.__offerFix.missing(3600000, 7 * 86400000));
+    await Y.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f7.id);
+    await waitModal(Y, /Use it here/, 15000);
+    await Y.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
+    await waitFor(Y, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
+    await waitFor(Y, ()=> /isn't there now, though the offering is open/.test(window.__bglog().join('\n')) && !window.__offerTake.downloading(), 20000);
+    let yp = await Y.evaluate(()=>{ const x = window.__offerTake.pending(); return {ended: Object.keys(x.ended).length, missing: Object.keys(x.missing || {}).length, audio: Object.keys(x.audio).length}; });
+    ok(yp.ended === 0 && yp.missing === 1 && yp.audio === 1, 'a recording not there while its offering is open: not marked as never coming, kept to ask for again: ' + JSON.stringify(yp));
+    const asks = g.keyReads.length;
+    await Y.evaluate(()=> window.__offerTake.down()); await sleep(1500);
+    ok(g.keyReads.length === asks, 'within the hour it isn\'t asked for again (nothing more toward Google\'s hold)');
+    g.files.get(ids7[0]).anyone = true; // the giver mends it ("Open them again")
+    await Y.evaluate(()=> window.__offerFix.missing(0, 7 * 86400000));
+    await Y.evaluate(()=> window.__offerTake.down());
+    await waitFor(Y, ()=>{ const x = window.__offerTake.pending(); return !Object.keys(x.audio).length && !window.__offerTake.downloading(); }, 20000);
+    yp = await Y.evaluate(()=>{ const x = window.__offerTake.pending(); return {ended: Object.keys(x.ended).length, missing: Object.keys(x.missing || {}).length, audio: Object.keys(x.audio).length}; });
+    ok(yp.audio === 0 && yp.missing === 0 && yp.ended === 0, 'once the offering is mended, the next asking brings it: ' + JSON.stringify(yp));
+    await Y.close();
   } finally { await b.close(); php.kill(); g.close(); site2.close(); }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);

@@ -419,6 +419,7 @@ Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selec
 window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings(sharedConfig()), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
   tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)]};
 // Taking an offering (2.11.038): offering.js
+window.__offerFix = {sureWaits: (w)=>{ OFFERING_SURE_WAITS = w; }, missing: (again, giveUp)=>{ OFFERING_MISSING_AGAIN = again; OFFERING_MISSING_GIVE_UP = giveUp; }, closed: (ids)=> offeringClosedIds(sharedConfig(), ids), closedSeen: ()=> [...offeringClosedSeen.entries()], finish: (id, re)=> offeringFinish(id, re)}; // 2.12.003
 window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseLink(x), pending: ()=> offeringPending, read: (tk)=> offeringRead(tk), down: ()=> offeringDownloadPending(), downloading: ()=> offeringDownloading,
   atStart: ()=> OFFERING_AT_START, startToken: ()=> offeringStartToken(), missing: (id)=> offeringMissing(id), paste: ()=> openOfferingPaste(), linkOf: (tk)=> offeringLinkOf(tk), get: (store, id)=> idbGet(store, id),
   sharedPending: async()=>{ const p = await sharedLoadPending(); return {audio: Object.assign({}, p.audio), art: Object.assign({}, p.art)}; },

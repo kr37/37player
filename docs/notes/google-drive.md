@@ -295,7 +295,19 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **How far it got** is on its file (`appProperties` `st`: "making",
   "open", "ending", "ended"; `offeringSetState`). One interrupted (the
   window closed, the connection lost, Stop) stays "making": the list
-  shows it unfinished, with Finish (`offeringFinish`) and Remove.
+  shows it unfinished, with Finish (`offeringFinish`) and Remove. A press
+  is answered once (`offeringEntering`, set before the first wait).
+- **Every file looked at after opening** (`offeringOpenSurely`,
+  `offeringClosedIds`: each file's own permissions, a few at a time): any
+  Drive doesn't say "anyone" of is opened again, up to three rounds a few
+  seconds apart, and still closed is an error, so an offering is never
+  called ready with files a taker can't read. Why: under a folder shared
+  by link, Drive answers "done" and gives the file nothing of its own, so
+  restricting the folder later closes the offering's files (2.12.003,
+  report 2026-12-21-142807-fd2fcb). Settings looks at each open offering
+  the same way at most every ten minutes (`offeringLookClosed`); its row
+  then says how many aren't shared any more, with "Open them again"
+  (`offeringReopen`).
 - **The link** is `<the site>/offering#g.<its file's ID>` (`offeringLink`,
   `OFFERING_LINK_BASE`: the page's own site over https, else
   37player.com). After `#`, so no server sees which; `g.` says Google
@@ -486,6 +498,13 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   (2.11.041: the first of 45 failed once on a phone, and all 45 waited
   three minutes for `housekeeping`'s turn). The first such failure of a
   pass is asked about for the log (`offeringWhyUnread`).
+- **A file "not there" while its offering is open** (`offeringNotThere`
+  reads the offering's own file, and it is open): the file is a mistake
+  of the giver's, which "Open them again" mends, so it isn't given up. It
+  waits an hour (`offeringMissingNow`) and is asked for again, for a week
+  (`OFFERING_MISSING_GIVE_UP`); three such in a pass stop the pass, since
+  each asking counts toward Google's hold (2.12.003, report
+  2026-12-21-142834-0d85e9: 37 of 45 were marked as never coming).
 - **An offering that ends first** (`offeringNotThere`: a recording
   answered "not there", and the offering's own file says ended or is
   gone): what arrived stays, the rest is marked as not coming, the taker
