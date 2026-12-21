@@ -112,6 +112,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       (function w(a){ (a||[]).forEach(n=>{ if(n.kind === 'playlist') pls.push(n); if(n.children) w(n.children); }); })(r.tree);
       const one = pls.find(p=> p.name === 'One'), two = pls.find(p=> p.name === 'Two');
       const second = r.library.find(t=> /loud/.test(t.filename || t.name)) || r.library[1];
+      r.library.forEach(t=>{ t.album = t === second ? 'Second Album' : 'First Album'; }); // (2.12.002: the card's list of albums)
       one.items.push({id: 'sil1', kind: 'silence', seconds: 5, name: 'A breath', order: one.items.length});
       r.tree = [{id: 'fRetreat', kind: 'folder', name: 'Retreat', order: 0, children: [Object.assign(one, {order: 0}), Object.assign(two, {order: 1})]},
                 {id: 'pApart', kind: 'playlist', name: 'Apart', order: 1, items: [{id: 'ap1', kind: 'track', refId: second.id, order: 0}]}];
@@ -200,6 +201,14 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await A.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
     await A.evaluate(()=> document.getElementById('offerCopy').click()); await sleep(300);
     ok(await A.evaluate(()=> window.__copied) === link1 && /The link is copied/.test(await modal(A)), 'Copy puts the link on the clipboard and says so');
+    // 2.12.002: the button itself says "Copied" for a moment, and the albums are listed for the giver
+    ok(/^Copied/.test(await A.evaluate(()=> document.getElementById('offerCopy').textContent)), 'the Copy button says "Copied" for a moment');
+    await sleep(1600);
+    ok(await A.evaluate(()=> document.getElementById('offerCopy').textContent) === 'Copy', 'and then says Copy again');
+    const givAlbums = await A.evaluate(()=> [...document.querySelectorAll('#offerAlbumsList li')].map(li=> li.textContent));
+    ok(givAlbums.length >= 1 && givAlbums.every(a=> /^(First|Second) Album$/.test(a)) && /The people who take it are shown this list/.test(await modal(A)), 'the giver sees the albums in the offering, and that takers are shown them: ' + givAlbums.join(', '));
+    await A.evaluate(()=> document.getElementById('offerAlbumsCopy').click()); await sleep(300);
+    ok(await A.evaluate(()=> window.__copied) === givAlbums.join('\n') && /^Copied/.test(await A.evaluate(()=> document.getElementById('offerAlbumsCopy').textContent)), 'Copy the list puts the albums on the clipboard, one to a line, and says Copied');
     await clickText(A, '.modal button', '^Close$'); await sleep(300);
     // ---- a second offering: the folder; no sentence this time
     await openExport(A, one.id, '^Folder: Retreat$'); await chooseOffer(A);
@@ -260,6 +269,11 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/An offering/.test(m) && !/Try it out|Install/.test(m), 'a first visit: after the language, the welcome is answered as trying it out, and the card comes: ' + m.replace(/\n/g, ' | ').slice(0, 100));
     ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Edition 1/.test(m), 'the card: its name, whose library, playlists, tracks, size, edition: ' + m.replace(/\n/g, ' | ').slice(0, 260));
     ok(/Please buy your own copy of any recording here that is for sale\. Stealing creates the karma for poverty\./.test(m), 'the note about buying the originals, in kr37\'s words');
+    // 2.12.002: with the note, the albums to check, and a Copy of their own
+    const takAlbums = await C.evaluate(()=> [...document.querySelectorAll('#offerNote #offerAlbumsList li')].map(li=> li.textContent));
+    ok(takAlbums.slice().sort().join('|') === 'First Album|Second Album' && /Albums in this offering/.test(m), 'the card lists the offering\'s albums with the note: ' + takAlbums.join(', '));
+    await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; document.getElementById('offerAlbumsCopy').click(); }); await sleep(300);
+    ok(await C.evaluate(()=> window.__copied) === takAlbums.join('\n') && /^Copied/.test(await C.evaluate(()=> document.getElementById('offerAlbumsCopy').textContent)), 'its Copy puts the list on the clipboard and says Copied');
     const libLine = await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').nextElementSibling.textContent);
     ok(/this browser's library: “[^”]+”\. Tracks there now: \d+\./.test(libLine), '"Use it here" says what this browser holds: ' + libLine);
     // "Open in the 37 Player app" (2.12.001): a link to the app's own address for this offering
@@ -473,6 +487,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await sleep(2500); await S.evaluate(()=>{ const b=[...document.querySelectorAll('.modal .btn.primary')].pop(); b && b.click(); }); await sleep(4000);
     await S.evaluate(()=> document.querySelectorAll('.modal [data-close], .modal .btn.primary').forEach(b=>b.click())); await sleep(500);
     const ownIds = await S.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.id));
+    await S.evaluate(async()=>{ const r = window.__dbg.getRoot(), second = r.library.find(t=> /loud/.test(t.filename || t.name)) || r.library[1]; r.library.forEach(t=>{ t.album = t === second ? 'Second Album' : 'First Album'; }); await window.__dbg.saveState(); }); // as A's say (2.12.002)
     const sameBytes = await S.evaluate(async(sizes)=>{ let n = 0; for(const t of window.__dbg.getRoot().library){ const r = await window.__offerTake.get('audio', t.id); if(r && r.blob && sizes.includes(r.blob.size)) n++; } return n; }, Object.values(d2.files.audio).map(v=> v[1]));
     console.log('S: its own import has', ownIds.length, 'tracks,', sameBytes, 'the size of the offering\'s files');
     g.keyReads.length = 0;

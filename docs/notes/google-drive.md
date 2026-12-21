@@ -368,7 +368,9 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **The card** (`offeringOpen`, in its turn among the dialogs): the name,
   whose library, playlists, tracks, size, edition and date; kr37's note,
   "Please buy your own copy of any recording here that is for sale.
-  Stealing creates the karma for poverty."; **Use it here**,
+  Stealing creates the karma for poverty.", with the
+  offering's albums listed under it and a Copy of their own (2.12.002;
+  the giver sees the same list in "The offering is ready"); **Use it here**,
   with this browser's library named and its track count, so a person can
   see whether it's their real one (not offered where the library only
   receives updates; a library with a PIN asks for it, `withPin`; in the
