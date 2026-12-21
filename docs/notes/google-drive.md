@@ -361,9 +361,10 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   twice more, for the log alone, after the card has said so
   (`offeringWhyUnread`, 2.11.040): the file's details with the key, and
   its contents once without reading the answer. Open: an Android phone
-  read none in Chrome or Firefox (report 2026-12-21-041308-562cde) while
-  the same link read in Safari on a Mac and an iPad and in Chrome on a
-  desktop; why isn't known yet.
+  read none in Chrome or Firefox for some minutes (report
+  2026-12-21-041308-562cde) while the same link read in Safari on a Mac
+  and an iPad and in Chrome on a desktop, and read it 25 minutes later
+  with nothing changed; why isn't known yet.
 - **Use it in this browser** (`offeringImport`) copies it into the open
   library, in one save:
   - what was offered goes into a top-level **Received** folder

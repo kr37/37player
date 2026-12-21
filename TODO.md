@@ -86,12 +86,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.11.040, test.37player.com; made, taken on a Mac and an iPad,
-  20 Dec): **the Pixel can't read a link** (report 2026-12-21-041308;
-  2.11.040 logs why: try, then Send feedback); a track pressed before its
-  recording has come; Turn off, then the link again; an iPhone. To
-  decide: the word for "offering" in the other eight languages.
-  [2.11 · 2.11.037–2.11.040]
+- To try (2.11.040, test.37player.com; made, and taken on a Mac, an iPad
+  and the Pixel, 20 Dec): a track pressed before its recording has come;
+  Turn off, then the link again; an iPhone. If a link "couldn't be read"
+  again (the Pixel, 9:08–9:12 PM, fine by 9:35; cause not known), Send
+  feedback: 2.11.040 logs why. To decide: the word for "offering" in the
+  other eight languages. [2.11 · 2.11.037–2.11.040]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the
@@ -172,6 +172,9 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **Playing, with nothing in the player: keep the rail open** (kr37, 20
+  Dec: "been meaning for a while to say"). Not talked through: Auto-hide
+  (`playingAutoHideNow`), the fold, a phone's drawer?
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
