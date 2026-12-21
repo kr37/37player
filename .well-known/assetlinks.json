@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.player37.app",
+      "sha256_cert_fingerprints": [
+        "54:FB:10:5F:E8:9D:BB:D8:5A:63:21:B0:02:BB:41:D1:3E:46:48:27:9A:C8:84:59:ED:98:AF:60:49:23:67:47"
+      ]
+    }
+  }
+]
