@@ -29,6 +29,10 @@ export PATH="/opt/homebrew/opt/rustup/bin:$SDK/platform-tools:$PATH"
 # update to; P37_PAGE_BRANCH=main and P37_PAGE_CHANNEL=latest as an m build;
 # P37_PAGE_BRANCH set but empty for the page in this checkout.
 export P37_PAGE_BRANCH="${P37_PAGE_BRANCH-dev}" TAURI_P37_PAGE_CHANNEL="${P37_PAGE_CHANNEL:-test}"
+# The apps' own key for reading offerings (offering.rs): from the shell that
+# runs this, never from the repository. Without it the app is built all the
+# same and offers the browser for an offering.
+export TAURI_P37_DRIVE_KEY="${GOOGLE_DRIVE_APPS_KEY:-}"
 [ "$(adb get-state 2>/dev/null)" = device ] || { echo "No phone: plug it in with USB debugging on, and allow this computer on the phone (adb devices lists it)."; exit 1; }
 npx tauri android build --debug --apk --target aarch64
 adb install -r src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk

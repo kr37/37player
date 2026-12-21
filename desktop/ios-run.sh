@@ -22,7 +22,11 @@ export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
 # P37_PAGE_CHANNEL=latest for main's, as an m build. The channel goes on as
 # TAURI_P37_PAGE_CHANNEL: Tauri's build inside Xcode passes on only TAURI_…
 # settings (without it the app followed main's pages, "latest").
-export P37_PAGE_BRANCH="${P37_PAGE_BRANCH:-dev}" TAURI_P37_PAGE_CHANNEL="${P37_PAGE_CHANNEL:-test}"
+# P37_PAGE_BRANCH set but empty: the page in this checkout (as android-run.sh).
+export P37_PAGE_BRANCH="${P37_PAGE_BRANCH-dev}" TAURI_P37_PAGE_CHANNEL="${P37_PAGE_CHANNEL:-test}"
+# The apps' own key for reading offerings (offering.rs), from the shell that
+# runs this; as TAURI_…, which is all the build inside Xcode passes on.
+export TAURI_P37_DRIVE_KEY="${GOOGLE_DRIVE_APPS_KEY:-}"
 export APPLE_DEVELOPMENT_TEAM
 DEVICE="$1"
 if [ -z "$DEVICE" ]; then

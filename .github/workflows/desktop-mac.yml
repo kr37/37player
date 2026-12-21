@@ -83,6 +83,10 @@ jobs:
           # signs the pages; the app checks them with page-key.pub.
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # The apps' own Drive key, which reads offerings (offering.rs,
+          # shell 2.12.0): into the build from the secret, never in the
+          # repository. Without it the build can't take offerings and says so.
+          GOOGLE_DRIVE_APPS_KEY: ${{ secrets.GOOGLE_DRIVE_APPS_KEY }}
         run: |
           npm ci
           node copy-app.mjs
@@ -140,6 +144,10 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          # The apps' own Drive key, which reads offerings (offering.rs,
+          # shell 2.12.0): into the build from the secret, never in the
+          # repository. Without it the build can't take offerings and says so.
+          GOOGLE_DRIVE_APPS_KEY: ${{ secrets.GOOGLE_DRIVE_APPS_KEY }}
         run: |
           npm ci
           node copy-app.mjs
@@ -168,6 +176,9 @@ jobs:
           sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file > /dev/null
       - name: Build
         working-directory: desktop
+        env:
+          # As the Mac build above.
+          GOOGLE_DRIVE_APPS_KEY: ${{ secrets.GOOGLE_DRIVE_APPS_KEY }}
         run: |
           npm ci
           node copy-app.mjs

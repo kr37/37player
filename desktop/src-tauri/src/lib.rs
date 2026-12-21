@@ -35,6 +35,7 @@ mod closing;
 mod device;
 mod files;
 mod oauth;
+mod offering;
 mod pages;
 mod updates;
 mod fileserver;
@@ -147,7 +148,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -196,7 +197,9 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         // save_out: on Android, a file the page made is saved by Android's Save to… screen (p37_save_out), not downloaded: the web view takes no downloads.
         save_out: cfg!(target_os = "android"),
         // busy: on Android, the page says what it's busy with (p37_busy), and the app keeps going off screen with a notification.
-        busy: cfg!(target_os = "android") }
+        busy: cfg!(target_os = "android"),
+        // offering: an offering's files read from Google Drive with the apps' own key (p37_offering_read, offering.rs, shell 2.12.0); false in a build made without the key.
+        offering: offering::key().is_some() }
 }
 
 // The Mac's version, from the kernel (kern.osproductversion, macOS 10.13.4
@@ -739,7 +742,7 @@ pub fn run() {
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
             files::fs_list, files::fs_stat, files::fs_read, files::fs_write, files::fs_copy, files::fs_append_range, files::fs_rename, files::fs_remove, files::fs_mkdir, files::fs_tidy_leftovers, files::fs_mp3_turnable,
             updates::p37_shell_update_check, updates::p37_shell_update_install, updates::p37_shell_update_cancel, watch::p37_watch, p37_close_seen, p37_page_progress,
-            ios_native::p37_native_play, ios_native::p37_native_update, ios_native::p37_native_cmd, ios_native::p37_save_out, ios_native::p37_busy])
+            ios_native::p37_native_play, ios_native::p37_native_update, ios_native::p37_native_cmd, ios_native::p37_save_out, ios_native::p37_busy, offering::p37_offering_read])
         .on_window_event(|window, event| {
             if let WindowEvent::Focused(f) = event { if let Some(w) = watch::get() { w.set_focused(*f, watch::now_ms()); } }
             #[cfg(mobile)]
