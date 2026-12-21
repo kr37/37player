@@ -231,7 +231,8 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(A, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     let rs = await rows(A);
     ok(rs.length === 2 && rs[0].id === f2.id && /Retreat/.test(rs[0].text) && /A folder\. Playlists: 2\. Tracks: 2\./.test(rs[0].text) && /Edition 1/.test(rs[0].text) && /One/.test(rs[1].text), 'Settings lists both, the newest first: ' + rs.map(r=> r.text).join(' || '));
-    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Copy link|Turn off'), 'each with Copy link and Turn off');
+    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Publish edition 2|Copy link|Turn off'), 'each with Publish edition 2 (2.12.006), Copy link and Turn off: ' + rs.map(r=> r.acts.join('|')).join(' || '));
+    ok(rs.every(r=> !/Changed since|Expires/.test(r.text)), 'nothing changed since, and no expiry: neither is said');
     await A.screenshot({path: 'shots/offering-list.png', fullPage: true});
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringCopyLink"]').click(), f1.id); await sleep(300);
     ok(await A.evaluate(()=> window.__copied) === link1, 'Copy link there gives the same link');
@@ -247,7 +248,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await openShared(B);
     await waitFor(B, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     rs = await rows(B);
-    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Copy link|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
+    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Publish edition 2|Copy link|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
     // the card in the very library it was offered from says so (2.11.039)
     await B.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
     m = await waitModal(B, /Use it here/, 15000);
@@ -779,6 +780,9 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     g.shareFailAfter = 0;
     await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
+    m = await waitModal(A, /is offered already/, 15000);
+    ok(/“Apart” is offered already/.test(m) && /Its link gives edition 1, published/.test(m) && await A.evaluate(()=> window.__radioChecked()) === 'Publish edition 2', 'offered again from Export while it is open: asked whether to publish edition 2 under the same link (chosen to begin with) or make a new offering (2.12.006): ' + m.replace(/\n/g, ' | ').slice(0, 220));
+    await A.evaluate(()=> window.__radio('^Make a new offering'));
     await waitModal(A, /The offering wasn't finished/, 20000);
     await clickText(A, '.modal button', '^OK$'); await sleep(300);
     g.shareFailAfter = null;
@@ -832,6 +836,151 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     zp = await Z.evaluate(()=>{ const x = window.__offerTake.pending(); return {ended: Object.keys(x.ended).length, audio: Object.keys(x.audio).length, log: /1 that hadn't come asked for again/.test(window.__bglog().join('\n'))}; });
     ok(zp.ended === 0 && zp.audio === 0 && zp.log, 'taken again once mended: what hadn\'t come is asked for again, and comes: ' + JSON.stringify(zp));
     await Z.close();
+
+    // ================= Editions and expiry (2.12.006; TODO.md #15, step 2, part a) =================
+    const docOf = id=> JSON.parse(g.files.get(id).data.toString());
+    const firstId = d1.tracks[0].id;
+    const secondId = await A.evaluate(()=>{ let hit = null; (function w(a){ (a||[]).forEach(n=>{ if(n.id === 'pApart') hit = n.items.find(i=> i.kind === 'track').refId; if(n.children) w(n.children); }); })(window.__dbg.getRoot().tree); return hit; });
+    const filesOfTrack = (d, id)=> ['audio', 'artwork', 'peaks'].flatMap(k=> Object.entries(d.files[k] || {}).filter(([n])=> n.startsWith(id + '.')).map(([, v])=> v[0]));
+    await A.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+    // (Free up space's test left only Apart's track in the library: "One"'s comes back, its files still on Drive since offerings listed them)
+    await A.evaluate(async(sid, t1)=>{ const r = window.__dbg.getRoot(); if(!r.library.some(t=> t.id === t1.id)) r.library.push(t1); r.tree.push({id: 'pDaily', kind: 'playlist', name: 'Daily', order: 9, items: [{id: 'dy1', kind: 'track', refId: sid, order: 0}]}); await window.__dbg.saveState(); }, secondId, d1.tracks[0]);
+    // ---- Export: the expiry, "None" to begin with (kr37, 21 Dec 2026)
+    await openExport(A, 'pDaily', '^Playlist: Daily$');
+    ok(await A.evaluate(()=> document.getElementById('exportOfferLasts').style.display === 'none'), 'Export: the expiry isn\'t shown until a link is chosen');
+    await chooseOffer(A); await sleep(100);
+    const lastsUi = await A.evaluate(()=> ({shown: document.getElementById('exportOfferLasts').style.display !== 'none', choices: [...document.querySelectorAll('input[name="offerLasts"]')].map(r=> r.closest('label').textContent.trim()), checked: document.querySelector('input[name="offerLasts"]:checked').value, text: document.getElementById('exportOfferLasts').innerText}));
+    ok(lastsUi.shown && lastsUi.choices.join('|') === 'None|A week|A month|Three months|A year' && lastsUi.checked === 'none' && /Expiry/.test(lastsUi.text) && /With none, the link works until the offering is turned off/.test(lastsUi.text), 'chosen, its expiry: None (chosen to begin with), a week, a month, three months, a year: ' + lastsUi.choices.join(', '));
+    await A.screenshot({path: 'shots/offering-expiry.png'});
+    await A.evaluate(()=>{ const r = document.querySelector('input[name="offerLasts"][value="week"]'); r.checked = true; document.getElementById('exportGo').click(); });
+    m = await waitModal(A, /The offering is ready/, 30000);
+    const fD = inFolder(offDir.id).find(f=> !f.trashed && JSON.parse(f.data.toString()).name === 'Daily');
+    let dD = docOf(fD.id);
+    const linkD = await A.evaluate(()=> document.getElementById('offerLink').value);
+    const week = await A.evaluate((at)=> window.__offer.expiresFrom('week', at), dD.published);
+    ok(dD.expires === week && fD.appProperties.ex === String(dD.expires) && dD.edition === 1, 'a week: its file says when it expires, and so do its appProperties (' + new Date(dD.expires).toISOString().slice(0, 10) + ')');
+    ok(/Expires /.test(m), 'the link\'s dialog says when it expires: ' + m.replace(/\n/g, ' | ').slice(0, 140));
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    // ---- Settings: its row, nothing changed yet
+    await openShared(A);
+    await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"]'), 15000, fD.id);
+    let rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Expires /.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts.join('|') === 'Publish edition 2|Copy link|Turn off', 'its row says when it expires, nothing about changes, with Publish edition 2: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    ok(await A.evaluate((id)=> !document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').classList.contains('primary'), fD.id), 'unchanged, Publish isn\'t the main button');
+    // what 37 Player fills in by itself isn't a change
+    await closeSettings(A);
+    await A.evaluate(async(sid)=>{ const t = window.__dbg.getRoot().library.find(x=> x.id === sid); t.loudness = -21.5; t.duration = (t.duration || 1) + 0.25; await window.__dbg.saveState(); }, secondId);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && !/Changed since/.test(rD.text), 'a track\'s loudness and length filled in again: not counted as a change');
+    // a change a person makes
+    await closeSettings(A);
+    await A.evaluate(async(fid)=>{ const r = window.__dbg.getRoot(); const pl = r.tree.find(n=> n.id === 'pDaily'); pl.items.push({id: 'dy2', kind: 'track', refId: fid, order: 1}); await window.__dbg.saveState(); }, firstId);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Changed since edition 1\./.test(rD.text) && await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').classList.contains('primary'), fD.id), 'a track added to the playlist: its row says "Changed since edition 1.", and Publish edition 2 is the main button: ' + (rD && rD.text));
+    await A.screenshot({path: 'shots/offering-changed.png', fullPage: true});
+    // ---- Publish edition 2: asked, with the expiry "as now" first
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    m = await waitModal(A, /Publish edition 2 of “Daily”\?/, 15000);
+    const radios = await A.evaluate(()=> [...document.querySelectorAll('#askRadios label strong')].map(x=> x.textContent));
+    ok(/It has changed since edition 1/.test(m) && /Under the same link: whoever opens it from now on gets edition 2/.test(m) && radios.join('|') === 'As now|None|A week|A month|Three months|A year' && await A.evaluate(()=> window.__radioChecked()) === 'As now' && await A.evaluate(()=> document.getElementById('askGo').textContent) === 'Publish edition 2', 'Publish asks: changed since edition 1, the same link, the expiry with "As now" chosen: ' + m.replace(/\n/g, ' | ').slice(0, 260));
+    ok(/As now\s*\n?\s*until /.test(m), '"As now" says until when');
+    await A.screenshot({path: 'shots/offering-edition.png'});
+    g.shares.length = 0;
+    await A.evaluate(()=> window.__radio('^A month$'));
+    m = await waitModal(A, /Edition 2 is published/, 30000);
+    let dD2 = docOf(fD.id);
+    const month = await A.evaluate((at)=> window.__offer.expiresFrom('month', at), dD2.published);
+    ok(dD2.edition === 2 && dD2.id === dD.id && dD2.tracks.length === 2 && dD2.tree[0].items.length === 2 && !dD2.loose && await A.evaluate(()=> document.getElementById('offerLink').value) === linkD, 'edition 2 is in the same file, under the same link, with both tracks: ' + JSON.stringify({edition: dD2.edition, tracks: dD2.tracks.length}));
+    ok(dD2.expires === month && g.files.get(fD.id).appProperties.ex === String(month) && g.files.get(fD.id).appProperties.st === 'open', 'its expiry is now a month, in the file and its appProperties');
+    ok(filesOfTrack(dD2, firstId).length >= 1 && filesOfTrack(dD2, firstId).every(id=> g.files.get(id).anyone) && g.files.get(fD.id).anyone, 'the files new in edition 2 are open to the link');
+    ok(/The same link as before: whoever opens it from now on gets this edition/.test(m), 'its dialog says the link is the same: ' + m.replace(/\n/g, ' | ').slice(0, 160));
+    ok(/edition 2 of an offering was published: \d+ files opened, 0 closed/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'the background log says so');
+    ok((await A.evaluate((tk)=> window.__offerTake.read(tk), 'g.' + fD.id)).doc.edition === 2, 'its link now gives edition 2');
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Edition 2/.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts[0] === 'Publish edition 3', 'its row: edition 2, not changed since, Publish edition 3: ' + (rD && rD.text));
+    // ---- edition 3: the first track taken out, no expiry: its files closed, unless another offering lists them
+    await closeSettings(A);
+    await A.evaluate(async()=>{ const pl = window.__dbg.getRoot().tree.find(n=> n.id === 'pDaily'); pl.items = pl.items.filter(i=> i.id !== 'dy2'); await window.__dbg.saveState(); });
+    await openShared(A); await sleep(400);
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    await waitModal(A, /Publish edition 3 of “Daily”\?/, 15000);
+    await A.evaluate(()=> window.__radio('^None$'));
+    await waitModal(A, /Edition 3 is published/, 30000);
+    const dD3 = docOf(fD.id), firstFiles = filesOfTrack(dD2, firstId), secondFiles = filesOfTrack(dD2, secondId);
+    ok(dD3.edition === 3 && dD3.tracks.length === 1 && !('expires' in dD3) && !('ex' in g.files.get(fD.id).appProperties), 'edition 3: one track, and no expiry, in the file or its appProperties');
+    ok(firstFiles.length >= 1 && firstFiles.every(id=> !g.files.get(id).anyone), 'the files only earlier editions listed are closed again (' + firstFiles.length + ')');
+    ok(secondFiles.every(id=> g.files.get(id).anyone), 'the files it still lists stay open');
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    // ---- an edition interrupted while opening: the link still gives the edition before, and its row offers to close what was opened
+    await closeSettings(A);
+    await A.evaluate(async(fid)=>{ const pl = window.__dbg.getRoot().tree.find(n=> n.id === 'pDaily'); pl.items.push({id: 'dy3', kind: 'track', refId: fid, order: 2}); await window.__dbg.saveState(); }, firstId);
+    await openShared(A); await sleep(400);
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    await waitModal(A, /Publish edition 4 of “Daily”\?/, 15000);
+    g.shareFailAfter = 1;
+    await A.evaluate(()=> window.__radio('^None$'));
+    m = await waitModal(A, /The edition wasn't published/, 30000);
+    g.shareFailAfter = null;
+    let dD4 = docOf(fD.id);
+    ok(/The link still gives edition 3/.test(m) && dD4.edition === 3 && dD4.loose && dD4.loose.length === firstFiles.length && firstFiles.every(id=> dD4.loose.includes(id)), 'failing part-way: it says the link still gives edition 3, and its file names the files it was opening: ' + m.replace(/\n/g, ' | ').slice(0, 200));
+    await clickText(A, '.modal button', '^OK$'); await sleep(300);
+    await openShared(A);
+    await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"] [data-act="offeringLooseLine"]'), 15000, fD.id);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /An edition wasn't finished: \d+ files it opened, or was to close, are still shared by link\./.test(rD.text) && rD.acts[0] === 'Finish', 'its row says so, with Finish: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringFinish"]').click(), fD.id);
+    await waitFor(A, (id)=> !window.__offer.running() && !document.querySelector('#shOfferings tr[data-offering="' + id + '"] [data-act="offeringLooseLine"]'), 15000, fD.id);
+    dD4 = docOf(fD.id);
+    ok(!dD4.loose && dD4.edition === 3 && firstFiles.every(id=> !g.files.get(id).anyone), 'Finish closes them and its file no longer names them');
+    // ---- run out: the link says so; housekeeping closes it as Turn off does
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    await waitModal(A, /Publish edition 4 of “Daily”\?/, 15000);
+    await A.evaluate(()=> window.__radio('^A week$'));
+    await waitModal(A, /Edition 4 is published/, 30000);
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    const past = Date.now() - 60000, d5 = docOf(fD.id), listed5 = ['audio', 'artwork', 'peaks'].flatMap(k=> Object.values(d5.files[k] || {}).map(v=> v[0]));
+    d5.expires = past; g.files.get(fD.id).data = Buffer.from(JSON.stringify(d5)); g.files.get(fD.id).appProperties.ex = String(past); g.files.get(fD.id).modifiedTime = new Date().toISOString();
+    let rr = await A.evaluate((tk)=> window.__offerTake.read(tk), 'g.' + fD.id);
+    ok(rr.how === 'ended', 'its expiry passed: a taker\'s 37 Player takes it as ended, before any device has closed it (' + rr.how + ')');
+    await A.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + fD.id);
+    m = await waitModal(A, /has ended/, 15000);
+    ok(/The offering “Daily” has ended: it ran out on /.test(m) && !/turned off/.test(m), 'its link says it ran out, and when: ' + m.replace(/\n/g, ' | ').slice(0, 160));
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    await openShared(A);
+    await A.evaluate(()=> window.__offer.readAgain()); // (as after half a minute)
+    await waitFor(A, (id)=> /Ran out/.test(document.querySelector('#shOfferings tr[data-offering="' + id + '"]')?.innerText || ''), 15000, fD.id);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Ran out .*: its files are still to be closed\./.test(rD.text) && rD.acts.join('|') === 'Finish', 'its row says it ran out and its files are still to be closed, with Finish only: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    ok(await A.evaluate(()=> window.__offer.housekeepingLine()) === 'offerings that ran out, closed', 'housekeeping has a line for it');
+    await A.evaluate((k)=> localStorage.removeItem(k), await A.evaluate(()=> window.__offer.ranOutKey()));
+    await A.evaluate(()=> window.__offer.ranOut());
+    await waitFor(A, ()=> !window.__offer.running(), 15000);
+    const fDe = g.files.get(fD.id), dEnd = docOf(fD.id);
+    ok(fDe.appProperties.st === 'ended' && dEnd.ended === past && dEnd.expires === past && !dEnd.tracks && fDe.anyone, 'housekeeping closed it as Turn off does: ended at its expiry, saying only that, its own file still open to the link');
+    ok(listed5.filter(id=> !secondFiles.includes(id)).every(id=> !g.files.get(id).anyone) && secondFiles.every(id=> g.files.get(id).anyone), 'its files closed, except those another offering lists');
+    ok(+(await A.evaluate((k)=> localStorage.getItem(k), await A.evaluate(()=> window.__offer.ranOutKey()))) > Date.now() - 60000, 'when this device last looked is kept');
+    ok(/offerings that ran out: 1 to close/.test(await A.evaluate(()=> window.__bglog().join('\n'))) && /an offering that ran out was closed/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'and the background log says so');
+    const quietNow = g.shares.length;
+    await A.evaluate(()=> window.__offer.ranOut()); await sleep(800);
+    ok(g.shares.length === quietNow, 'looked again: nothing more to do, nothing done');
+    await A.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + fD.id);
+    m = await waitModal(A, /has ended/, 15000);
+    ok(/it ran out on /.test(m), 'its link still says it ran out: ' + m.replace(/\n/g, ' | ').slice(0, 140));
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && rD.state === 'ended' && /^Daily Ran out /.test(rD.text) && !rD.acts.length, 'its row: "Ran out" and the date, nothing to press: ' + (rD && rD.text));
+    // ---- an offered playlist deleted from the library: no new edition can be published
+    await closeSettings(A);
+    await A.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = r.tree.filter(n=> n.id !== 'pApart'); await window.__dbg.saveState(); });
+    await openShared(A); await sleep(400);
+    const r7 = (await rows(A)).find(r=> r.id === f7.id);
+    ok(r7 && /Not in this library any more, so no new edition can be published\./.test(r7.text) && !r7.acts.includes('Publish edition 2') && r7.acts.includes('Copy link'), 'an offered playlist deleted from the library: its row says no new edition can be published, and offers none: ' + (r7 && r7.text));
+    await A.screenshot({path: 'shots/offering-editions-list.png', fullPage: true});
   } finally { await b.close(); php.kill(); g.close(); site2.close(); }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);

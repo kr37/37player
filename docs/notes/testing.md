@@ -131,7 +131,8 @@ A change here can reach these; read the other file's part first.
   link on and off, and reads with the API key and no sign-in, which get
   only files shared by link, no parents or `appProperties`, and no
   `Content-Range` the page can read; with switches for Google's "slow
-  down", a sharing call that fails and the key's reads failing), feedback (feedback.php on 8874, its mail
+  down", a sharing call that fails and the key's reads failing; an
+  appProperty set to null is taken away, as Drive does, 2.12.006), feedback (feedback.php on 8874, its mail
   caught by a stand-in sendmail).
 - **The test audio** is made by `make-fixtures.sh` with ffmpeg (about
   1.3 GB in tests/www, not in git; nothing copyrighted is kept): sine

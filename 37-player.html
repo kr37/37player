@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.005">
+<meta name="app-version" content="2.12.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6014,6 +6014,41 @@ const STRINGS = {
     "offeringOffToast": "“{name}” is turned off.",
     "offeringRemovedToast": "“{name}” was removed.",
     "offeringEndFailed": "It couldn't be finished: {error} Try again from the list.",
+    "offerLastsLabel": "Expiry",
+    "offerLastsNone": "None",
+    "offerLastsWeek": "A week",
+    "offerLastsMonth": "A month",
+    "offerLastsQuarter": "Three months",
+    "offerLastsYear": "A year",
+    "offerLastsNote": "With none, the link works until the offering is turned off; with a time, it stops working then. It can be changed at each new edition.",
+    "offerLastsUntil": "until {date}",
+    "offerLastsNoneDesc": "until it's turned off",
+    "offerLastsKeep": "As now",
+    "offeringExpires": "Expires {date}.",
+    "offeringRanOut": "Ran out {date}.",
+    "offeringRanOutOpen": "Ran out {date}: its files are still to be closed.",
+    "offeringChanged": "Changed since edition {edition}.",
+    "offeringGone": "Not in this library any more, so no new edition can be published.",
+    "offeringPublish": "Publish edition {edition}",
+    "offeringLoose": "An edition wasn't finished: {n} files it opened, or was to close, are still shared by link.",
+    "offerEditionTitle": "Publish edition {edition} of “{name}”?",
+    "offerEditionChanged": "It has changed since edition {edition} ({date}).",
+    "offerEditionSame": "Nothing in it has changed since edition {edition} ({date}).",
+    "offerEditionBody": "Under the same link: whoever opens it from now on gets edition {edition}. What people have already copied stays with them.",
+    "offerEditionGone": "“{name}” isn't in this library any more, so there is nothing to publish. The offering stays at edition {edition}.",
+    "offerPublishing": "“{name}”: opening the files new in edition {edition}, {done} of {total}…",
+    "offerEditionReadyTitle": "Edition {edition} is published",
+    "offerEditionReadyNote": "The same link as before: whoever opens it from now on gets this edition. What people copied before stays with them.",
+    "offerEditionLeft": "{n} files that only the edition before had couldn't be closed yet: Finish on its row in Settings → Shared library → Offerings closes them.",
+    "offerEditionFailedTitle": "The edition wasn't published",
+    "offerEditionFailedOld": "The link still gives edition {edition}. Try again from Settings → Shared library → Offerings.",
+    "offerEditionFailedNew": "Edition {edition} is published under the link, but what comes after it didn't finish: see its row in Settings → Shared library → Offerings.",
+    "offerEditionStopped": "Stopped. Edition {edition} wasn't published: the link still gives edition {old}.",
+    "offerAlreadyTitle": "“{name}” is offered already",
+    "offerAlreadyBody": "Its link gives edition {edition}, published {date}.",
+    "offerAlreadyEdition": "Publish edition {edition} (under the same link: whoever has it gets the new edition)",
+    "offerAlreadyNew": "Make a new offering (a link of its own; the first one stays as it is)",
+    "offerCardRanOut": "The offering “{name}” has ended: it ran out on {date}. There is nothing to copy any more.",
     "owTitle": "37 Player is open in another tab or window",
     "owBody": "It opens in one tab or window at a time, so its library is kept safe. Carry on there, or use it here instead.",
     "owMovedTitle": "37 Player is now open in another tab or window",
@@ -8575,6 +8610,41 @@ const STRINGS = {
     "offeringOffToast": "«{name}» está desactivado.",
     "offeringRemovedToast": "«{name}» se ha quitado.",
     "offeringEndFailed": "No se pudo terminar: {error} Inténtalo de nuevo desde la lista.",
+    "offerLastsLabel": "Caducidad",
+    "offerLastsNone": "Ninguna",
+    "offerLastsWeek": "Una semana",
+    "offerLastsMonth": "Un mes",
+    "offerLastsQuarter": "Tres meses",
+    "offerLastsYear": "Un año",
+    "offerLastsNote": "Sin caducidad, el enlace funciona hasta que el ofrecimiento se desactive; con un plazo, deja de funcionar entonces. Se puede cambiar en cada nueva edición.",
+    "offerLastsUntil": "hasta el {date}",
+    "offerLastsNoneDesc": "hasta que se desactive",
+    "offerLastsKeep": "Como ahora",
+    "offeringExpires": "Caduca el {date}.",
+    "offeringRanOut": "Caducó el {date}.",
+    "offeringRanOutOpen": "Caducó el {date}: aún hay que cerrar sus archivos.",
+    "offeringChanged": "Ha cambiado desde la edición {edition}.",
+    "offeringGone": "Ya no está en esta biblioteca, así que no se puede publicar una nueva edición.",
+    "offeringPublish": "Publicar la edición {edition}",
+    "offeringLoose": "Una edición no se terminó: {n} archivos que abrió, o que tenía que cerrar, siguen compartidos por enlace.",
+    "offerEditionTitle": "¿Publicar la edición {edition} de «{name}»?",
+    "offerEditionChanged": "Ha cambiado desde la edición {edition} ({date}).",
+    "offerEditionSame": "No ha cambiado nada desde la edición {edition} ({date}).",
+    "offerEditionBody": "Con el mismo enlace: quien lo abra a partir de ahora recibe la edición {edition}. Lo que ya hayan copiado se queda con ellos.",
+    "offerEditionGone": "«{name}» ya no está en esta biblioteca, así que no hay nada que publicar. El ofrecimiento sigue en la edición {edition}.",
+    "offerPublishing": "«{name}»: abriendo los archivos nuevos de la edición {edition}, {done} de {total}…",
+    "offerEditionReadyTitle": "La edición {edition} está publicada",
+    "offerEditionReadyNote": "El mismo enlace que antes: quien lo abra a partir de ahora recibe esta edición. Lo que se copió antes se queda con quien lo copió.",
+    "offerEditionLeft": "{n} archivos que solo tenía la edición anterior aún no se pudieron cerrar: Terminar, en su fila de Ajustes → Biblioteca compartida → Ofrecimientos, los cierra.",
+    "offerEditionFailedTitle": "La edición no se publicó",
+    "offerEditionFailedOld": "El enlace sigue dando la edición {edition}. Inténtalo de nuevo desde Ajustes → Biblioteca compartida → Ofrecimientos.",
+    "offerEditionFailedNew": "La edición {edition} está publicada en el enlace, pero lo que viene después no terminó: mira su fila en Ajustes → Biblioteca compartida → Ofrecimientos.",
+    "offerEditionStopped": "Detenido. La edición {edition} no se publicó: el enlace sigue dando la edición {old}.",
+    "offerAlreadyTitle": "«{name}» ya se ofrece",
+    "offerAlreadyBody": "Su enlace da la edición {edition}, publicada el {date}.",
+    "offerAlreadyEdition": "Publicar la edición {edition} (con el mismo enlace: quien lo tenga recibe la nueva edición)",
+    "offerAlreadyNew": "Hacer un ofrecimiento nuevo (con un enlace propio; el primero se queda como está)",
+    "offerCardRanOut": "El ofrecimiento «{name}» ha terminado: caducó el {date}. Ya no hay nada que copiar.",
     "owTitle": "37 Player está abierto en otra pestaña o ventana",
     "owBody": "Se abre en una sola pestaña o ventana a la vez, para que su biblioteca esté a salvo. Siga allí, o úselo aquí en su lugar.",
     "owMovedTitle": "37 Player está abierto ahora en otra pestaña o ventana",
@@ -11136,6 +11206,41 @@ const STRINGS = {
     "offeringOffToast": "« {name} » est désactivée.",
     "offeringRemovedToast": "« {name} » a été retirée.",
     "offeringEndFailed": "Cela n'a pas pu être terminé : {error} Réessayez depuis la liste.",
+    "offerLastsLabel": "Expiration",
+    "offerLastsNone": "Aucune",
+    "offerLastsWeek": "Une semaine",
+    "offerLastsMonth": "Un mois",
+    "offerLastsQuarter": "Trois mois",
+    "offerLastsYear": "Un an",
+    "offerLastsNote": "Sans expiration, le lien fonctionne jusqu'à ce que l'offre soit désactivée ; avec une durée, il cesse alors de fonctionner. On peut la changer à chaque nouvelle édition.",
+    "offerLastsUntil": "jusqu'au {date}",
+    "offerLastsNoneDesc": "jusqu'à sa désactivation",
+    "offerLastsKeep": "Comme maintenant",
+    "offeringExpires": "Expire le {date}.",
+    "offeringRanOut": "Expirée le {date}.",
+    "offeringRanOutOpen": "Expirée le {date} : ses fichiers restent à fermer.",
+    "offeringChanged": "A changé depuis l'édition {edition}.",
+    "offeringGone": "N'est plus dans cette bibliothèque : aucune nouvelle édition ne peut être publiée.",
+    "offeringPublish": "Publier l'édition {edition}",
+    "offeringLoose": "Une édition n'a pas été terminée : {n} fichiers qu'elle a ouverts, ou devait fermer, sont encore partagés par lien.",
+    "offerEditionTitle": "Publier l'édition {edition} de « {name} » ?",
+    "offerEditionChanged": "Il y a eu des changements depuis l'édition {edition} ({date}).",
+    "offerEditionSame": "Rien n'a changé depuis l'édition {edition} ({date}).",
+    "offerEditionBody": "Sous le même lien : quiconque l'ouvre désormais reçoit l'édition {edition}. Ce que les gens ont déjà copié leur reste.",
+    "offerEditionGone": "« {name} » n'est plus dans cette bibliothèque : il n'y a rien à publier. L'offre reste à l'édition {edition}.",
+    "offerPublishing": "« {name} » : ouverture des fichiers nouveaux dans l'édition {edition}, {done} sur {total}…",
+    "offerEditionReadyTitle": "L'édition {edition} est publiée",
+    "offerEditionReadyNote": "Le même lien qu'avant : quiconque l'ouvre désormais reçoit cette édition. Ce qui a été copié avant reste à ceux qui l'ont copié.",
+    "offerEditionLeft": "{n} fichiers que seule l'édition précédente avait n'ont pas encore pu être fermés : Terminer, sur sa ligne dans Paramètres → Bibliothèque partagée → Offres, les ferme.",
+    "offerEditionFailedTitle": "L'édition n'a pas été publiée",
+    "offerEditionFailedOld": "Le lien donne toujours l'édition {edition}. Réessayez depuis Paramètres → Bibliothèque partagée → Offres.",
+    "offerEditionFailedNew": "L'édition {edition} est publiée sous le lien, mais la suite n'a pas abouti : voyez sa ligne dans Paramètres → Bibliothèque partagée → Offres.",
+    "offerEditionStopped": "Arrêté. L'édition {edition} n'a pas été publiée : le lien donne toujours l'édition {old}.",
+    "offerAlreadyTitle": "« {name} » fait déjà l'objet d'une offre",
+    "offerAlreadyBody": "Son lien donne l'édition {edition}, publiée le {date}.",
+    "offerAlreadyEdition": "Publier l'édition {edition} (sous le même lien : quiconque l'a reçoit la nouvelle édition)",
+    "offerAlreadyNew": "Faire une nouvelle offre (avec son propre lien ; la première reste telle quelle)",
+    "offerCardRanOut": "L'offre « {name} » a pris fin : elle a expiré le {date}. Il n'y a plus rien à copier.",
     "owTitle": "37 Player est ouvert dans un autre onglet ou une autre fenêtre",
     "owBody": "Il s'ouvre dans un seul onglet ou une seule fenêtre à la fois, pour que sa bibliothèque reste en sécurité. Continuez là-bas, ou utilisez-le plutôt ici.",
     "owMovedTitle": "37 Player est maintenant ouvert dans un autre onglet ou une autre fenêtre",
@@ -13697,6 +13802,41 @@ const STRINGS = {
     "offeringOffToast": "“{name}” está desativada.",
     "offeringRemovedToast": "“{name}” foi removida.",
     "offeringEndFailed": "Não foi possível terminar: {error} Tente de novo a partir da lista.",
+    "offerLastsLabel": "Validade",
+    "offerLastsNone": "Nenhuma",
+    "offerLastsWeek": "Uma semana",
+    "offerLastsMonth": "Um mês",
+    "offerLastsQuarter": "Três meses",
+    "offerLastsYear": "Um ano",
+    "offerLastsNote": "Sem validade, o link funciona até a oferta ser desativada; com um prazo, deixa de funcionar nessa altura. Pode ser mudada a cada nova edição.",
+    "offerLastsUntil": "até {date}",
+    "offerLastsNoneDesc": "até ser desativada",
+    "offerLastsKeep": "Como agora",
+    "offeringExpires": "Expira em {date}.",
+    "offeringRanOut": "Expirou em {date}.",
+    "offeringRanOutOpen": "Expirou em {date}: os seus arquivos ainda têm de ser fechados.",
+    "offeringChanged": "Mudou desde a edição {edition}.",
+    "offeringGone": "Já não está nesta biblioteca, por isso não se pode publicar uma nova edição.",
+    "offeringPublish": "Publicar a edição {edition}",
+    "offeringLoose": "Uma edição não foi terminada: {n} arquivos que ela abriu, ou devia fechar, continuam compartilhados por link.",
+    "offerEditionTitle": "Publicar a edição {edition} de “{name}”?",
+    "offerEditionChanged": "Mudou desde a edição {edition} ({date}).",
+    "offerEditionSame": "Nada mudou desde a edição {edition} ({date}).",
+    "offerEditionBody": "Com o mesmo link: quem o abrir a partir de agora recebe a edição {edition}. O que as pessoas já copiaram fica com elas.",
+    "offerEditionGone": "“{name}” já não está nesta biblioteca, por isso não há nada para publicar. A oferta fica na edição {edition}.",
+    "offerPublishing": "“{name}”: abrindo os arquivos novos da edição {edition}, {done} de {total}…",
+    "offerEditionReadyTitle": "A edição {edition} está publicada",
+    "offerEditionReadyNote": "O mesmo link de antes: quem o abrir a partir de agora recebe esta edição. O que foi copiado antes fica com quem o copiou.",
+    "offerEditionLeft": "{n} arquivos que só a edição anterior tinha ainda não puderam ser fechados: Terminar, na sua linha em Configurações → Biblioteca partilhada → Ofertas, fecha-os.",
+    "offerEditionFailedTitle": "A edição não foi publicada",
+    "offerEditionFailedOld": "O link continua a dar a edição {edition}. Tente de novo em Configurações → Biblioteca partilhada → Ofertas.",
+    "offerEditionFailedNew": "A edição {edition} está publicada no link, mas o que vem a seguir não terminou: veja a sua linha em Configurações → Biblioteca partilhada → Ofertas.",
+    "offerEditionStopped": "Parado. A edição {edition} não foi publicada: o link continua a dar a edição {old}.",
+    "offerAlreadyTitle": "“{name}” já tem uma oferta",
+    "offerAlreadyBody": "O seu link dá a edição {edition}, publicada em {date}.",
+    "offerAlreadyEdition": "Publicar a edição {edition} (com o mesmo link: quem o tem recebe a nova edição)",
+    "offerAlreadyNew": "Fazer uma oferta nova (com um link próprio; a primeira fica como está)",
+    "offerCardRanOut": "A oferta “{name}” terminou: expirou em {date}. Já não há nada para copiar.",
     "owTitle": "O 37 Player está aberto noutro separador ou janela",
     "owBody": "Abre-se num só separador ou janela de cada vez, para que a sua biblioteca fique segura. Continue lá, ou use-o aqui.",
     "owMovedTitle": "O 37 Player está agora aberto noutro separador ou janela",
@@ -16258,6 +16398,41 @@ const STRINGS = {
     "offeringOffToast": "„{name}“ ist ausgeschaltet.",
     "offeringRemovedToast": "„{name}“ wurde entfernt.",
     "offeringEndFailed": "Es konnte nicht abgeschlossen werden: {error} Noch einmal aus der Liste versuchen.",
+    "offerLastsLabel": "Ablauf",
+    "offerLastsNone": "Keiner",
+    "offerLastsWeek": "Eine Woche",
+    "offerLastsMonth": "Ein Monat",
+    "offerLastsQuarter": "Drei Monate",
+    "offerLastsYear": "Ein Jahr",
+    "offerLastsNote": "Ohne Ablauf funktioniert der Link, bis das Angebot ausgeschaltet wird; mit einer Frist hört er dann auf zu funktionieren. Das lässt sich bei jeder neuen Ausgabe ändern.",
+    "offerLastsUntil": "bis {date}",
+    "offerLastsNoneDesc": "bis es ausgeschaltet wird",
+    "offerLastsKeep": "Wie jetzt",
+    "offeringExpires": "Läuft am {date} ab.",
+    "offeringRanOut": "Am {date} abgelaufen.",
+    "offeringRanOutOpen": "Am {date} abgelaufen: Seine Dateien müssen noch geschlossen werden.",
+    "offeringChanged": "Geändert seit Ausgabe {edition}.",
+    "offeringGone": "Nicht mehr in dieser Bibliothek, daher kann keine neue Ausgabe veröffentlicht werden.",
+    "offeringPublish": "Ausgabe {edition} veröffentlichen",
+    "offeringLoose": "Eine Ausgabe wurde nicht fertig: {n} Dateien, die sie geöffnet hat oder schließen sollte, sind noch per Link freigegeben.",
+    "offerEditionTitle": "Ausgabe {edition} von „{name}“ veröffentlichen?",
+    "offerEditionChanged": "Es hat sich seit Ausgabe {edition} ({date}) geändert.",
+    "offerEditionSame": "Seit Ausgabe {edition} ({date}) hat sich nichts daran geändert.",
+    "offerEditionBody": "Unter demselben Link: Wer ihn von jetzt an öffnet, bekommt Ausgabe {edition}. Was schon kopiert wurde, bleibt bei den Menschen.",
+    "offerEditionGone": "„{name}“ ist nicht mehr in dieser Bibliothek, es gibt also nichts zu veröffentlichen. Das Angebot bleibt bei Ausgabe {edition}.",
+    "offerPublishing": "„{name}“: Die neuen Dateien von Ausgabe {edition} werden geöffnet, {done} von {total}…",
+    "offerEditionReadyTitle": "Ausgabe {edition} ist veröffentlicht",
+    "offerEditionReadyNote": "Derselbe Link wie zuvor: Wer ihn von jetzt an öffnet, bekommt diese Ausgabe. Was vorher kopiert wurde, bleibt bei denen, die es kopiert haben.",
+    "offerEditionLeft": "{n} Dateien, die nur die vorige Ausgabe hatte, konnten noch nicht geschlossen werden: „Fertigstellen“ in seiner Zeile unter Einstellungen → Gemeinsame Bibliothek → Angebote schließt sie.",
+    "offerEditionFailedTitle": "Die Ausgabe wurde nicht veröffentlicht",
+    "offerEditionFailedOld": "Der Link gibt weiterhin Ausgabe {edition}. Versuchen Sie es erneut unter Einstellungen → Gemeinsame Bibliothek → Angebote.",
+    "offerEditionFailedNew": "Ausgabe {edition} ist unter dem Link veröffentlicht, aber was danach kommt, wurde nicht fertig: siehe seine Zeile unter Einstellungen → Gemeinsame Bibliothek → Angebote.",
+    "offerEditionStopped": "Angehalten. Ausgabe {edition} wurde nicht veröffentlicht: Der Link gibt weiterhin Ausgabe {old}.",
+    "offerAlreadyTitle": "„{name}“ wird schon angeboten",
+    "offerAlreadyBody": "Sein Link gibt Ausgabe {edition}, veröffentlicht am {date}.",
+    "offerAlreadyEdition": "Ausgabe {edition} veröffentlichen (unter demselben Link: Wer ihn hat, bekommt die neue Ausgabe)",
+    "offerAlreadyNew": "Ein neues Angebot machen (mit eigenem Link; das erste bleibt, wie es ist)",
+    "offerCardRanOut": "Das Angebot „{name}“ ist beendet: Es ist am {date} abgelaufen. Es gibt nichts mehr zu kopieren.",
     "owTitle": "37 Player ist in einem anderen Tab oder Fenster geöffnet",
     "owBody": "Es öffnet sich immer nur in einem Tab oder Fenster, damit seine Bibliothek sicher bleibt. Machen Sie dort weiter, oder verwenden Sie es stattdessen hier.",
     "owMovedTitle": "37 Player ist jetzt in einem anderen Tab oder Fenster geöffnet",
@@ -18819,6 +18994,41 @@ const STRINGS = {
     "offeringOffToast": "“{name}”已关闭。",
     "offeringRemovedToast": "“{name}”已移除。",
     "offeringEndFailed": "未能完成：{error} 请从列表中再试一次。",
+    "offerLastsLabel": "有效期",
+    "offerLastsNone": "无",
+    "offerLastsWeek": "一周",
+    "offerLastsMonth": "一个月",
+    "offerLastsQuarter": "三个月",
+    "offerLastsYear": "一年",
+    "offerLastsNote": "不设有效期时，链接一直有效，直到馈赠被关闭；设了期限，到时链接就失效。每次发布新版时都可以更改。",
+    "offerLastsUntil": "到 {date} 为止",
+    "offerLastsNoneDesc": "直到被关闭",
+    "offerLastsKeep": "保持现状",
+    "offeringExpires": "{date} 到期。",
+    "offeringRanOut": "已于 {date} 到期。",
+    "offeringRanOutOpen": "已于 {date} 到期：它的文件还有待关闭。",
+    "offeringChanged": "自第 {edition} 版以来已有改动。",
+    "offeringGone": "已不在这个曲库中，因此无法发布新版。",
+    "offeringPublish": "发布第 {edition} 版",
+    "offeringLoose": "有一版没有完成：它开放的、或本应关闭的 {n} 个文件仍通过链接共享。",
+    "offerEditionTitle": "发布“{name}”的第 {edition} 版？",
+    "offerEditionChanged": "自第 {edition} 版（{date}）以来已有改动。",
+    "offerEditionSame": "自第 {edition} 版（{date}）以来没有任何改动。",
+    "offerEditionBody": "使用同一个链接：从现在起打开它的人会得到第 {edition} 版。别人已经复制的内容仍归他们所有。",
+    "offerEditionGone": "“{name}”已不在这个曲库中，因此没有可发布的内容。馈赠仍停留在第 {edition} 版。",
+    "offerPublishing": "“{name}”：正在开放第 {edition} 版新增的文件，第 {done} 个，共 {total} 个…",
+    "offerEditionReadyTitle": "第 {edition} 版已发布",
+    "offerEditionReadyNote": "仍是原来的链接：从现在起打开它的人会得到这一版。之前复制的内容仍归复制的人所有。",
+    "offerEditionLeft": "只有上一版才有的 {n} 个文件还未能关闭：在 设置 → 共享曲库 → 馈赠 中它那一行按“完成”即可关闭。",
+    "offerEditionFailedTitle": "这一版没有发布",
+    "offerEditionFailedOld": "链接仍然给出第 {edition} 版。请在 设置 → 共享曲库 → 馈赠 中重试。",
+    "offerEditionFailedNew": "第 {edition} 版已通过链接发布，但后续步骤没有完成：请查看 设置 → 共享曲库 → 馈赠 中它那一行。",
+    "offerEditionStopped": "已停止。第 {edition} 版没有发布：链接仍然给出第 {old} 版。",
+    "offerAlreadyTitle": "“{name}”已经在馈赠中",
+    "offerAlreadyBody": "它的链接给出第 {edition} 版，发布于 {date}。",
+    "offerAlreadyEdition": "发布第 {edition} 版（使用同一个链接：拥有链接的人会得到新版）",
+    "offerAlreadyNew": "另做一个新的馈赠（有自己的链接；原来的保持不变）",
+    "offerCardRanOut": "馈赠“{name}”已结束：它已于 {date} 到期。已经没有可复制的内容。",
     "owTitle": "37 Player 已在另一个标签页或窗口中打开",
     "owBody": "它一次只在一个标签页或窗口中打开，以保证曲库的安全。可以在那边继续使用，也可以改在这里使用。",
     "owMovedTitle": "37 Player 现已在另一个标签页或窗口中打开",
@@ -21380,6 +21590,41 @@ const STRINGS = {
     "offeringOffToast": "“{name}” đã tắt.",
     "offeringRemovedToast": "“{name}” đã được gỡ bỏ.",
     "offeringEndFailed": "Không hoàn tất được: {error} Hãy thử lại từ danh sách.",
+    "offerLastsLabel": "Hạn dùng",
+    "offerLastsNone": "Không có",
+    "offerLastsWeek": "Một tuần",
+    "offerLastsMonth": "Một tháng",
+    "offerLastsQuarter": "Ba tháng",
+    "offerLastsYear": "Một năm",
+    "offerLastsNote": "Không có hạn thì liên kết dùng được cho đến khi phần tặng bị tắt; có hạn thì đến lúc đó nó ngừng hoạt động. Có thể đổi ở mỗi ấn bản mới.",
+    "offerLastsUntil": "đến {date}",
+    "offerLastsNoneDesc": "cho đến khi bị tắt",
+    "offerLastsKeep": "Như hiện tại",
+    "offeringExpires": "Hết hạn ngày {date}.",
+    "offeringRanOut": "Đã hết hạn ngày {date}.",
+    "offeringRanOutOpen": "Đã hết hạn ngày {date}: các tệp của nó vẫn còn phải đóng.",
+    "offeringChanged": "Đã thay đổi kể từ ấn bản {edition}.",
+    "offeringGone": "Không còn trong thư viện này, nên không thể xuất bản ấn bản mới.",
+    "offeringPublish": "Xuất bản ấn bản {edition}",
+    "offeringLoose": "Một ấn bản chưa hoàn tất: {n} tệp mà nó đã mở, hoặc lẽ ra phải đóng, vẫn đang được chia sẻ bằng liên kết.",
+    "offerEditionTitle": "Xuất bản ấn bản {edition} của “{name}”?",
+    "offerEditionChanged": "Đã thay đổi kể từ ấn bản {edition} ({date}).",
+    "offerEditionSame": "Không có gì thay đổi kể từ ấn bản {edition} ({date}).",
+    "offerEditionBody": "Vẫn liên kết cũ: ai mở nó từ giờ sẽ nhận ấn bản {edition}. Những gì mọi người đã sao chép vẫn thuộc về họ.",
+    "offerEditionGone": "“{name}” không còn trong thư viện này, nên không có gì để xuất bản. Phần tặng vẫn ở ấn bản {edition}.",
+    "offerPublishing": "“{name}”: đang mở các tệp mới trong ấn bản {edition}, {done} trên {total}…",
+    "offerEditionReadyTitle": "Ấn bản {edition} đã được xuất bản",
+    "offerEditionReadyNote": "Vẫn là liên kết như trước: ai mở nó từ giờ sẽ nhận ấn bản này. Những gì đã được sao chép trước đó vẫn thuộc về người đã sao chép.",
+    "offerEditionLeft": "{n} tệp chỉ có trong ấn bản trước chưa thể đóng được: nút Hoàn tất ở hàng của nó trong Cài đặt → Thư viện dùng chung → Phần tặng sẽ đóng chúng.",
+    "offerEditionFailedTitle": "Ấn bản chưa được xuất bản",
+    "offerEditionFailedOld": "Liên kết vẫn cho ấn bản {edition}. Hãy thử lại từ Cài đặt → Thư viện dùng chung → Phần tặng.",
+    "offerEditionFailedNew": "Ấn bản {edition} đã được xuất bản qua liên kết, nhưng các bước sau đó chưa xong: xem hàng của nó trong Cài đặt → Thư viện dùng chung → Phần tặng.",
+    "offerEditionStopped": "Đã dừng. Ấn bản {edition} chưa được xuất bản: liên kết vẫn cho ấn bản {old}.",
+    "offerAlreadyTitle": "“{name}” đã được tặng rồi",
+    "offerAlreadyBody": "Liên kết của nó cho ấn bản {edition}, xuất bản ngày {date}.",
+    "offerAlreadyEdition": "Xuất bản ấn bản {edition} (vẫn liên kết cũ: ai có nó sẽ nhận ấn bản mới)",
+    "offerAlreadyNew": "Tạo một phần tặng mới (với liên kết riêng; phần tặng đầu vẫn giữ nguyên)",
+    "offerCardRanOut": "Phần tặng “{name}” đã kết thúc: nó đã hết hạn ngày {date}. Không còn gì để sao chép nữa.",
     "owTitle": "37 Player đang mở ở một thẻ hoặc cửa sổ khác",
     "owBody": "37 Player chỉ mở ở một thẻ hoặc cửa sổ mỗi lúc, để thư viện được an toàn. Hãy tiếp tục ở đó, hoặc dùng ở đây thay vào đó.",
     "owMovedTitle": "37 Player hiện đang mở ở một thẻ hoặc cửa sổ khác",
@@ -23941,6 +24186,41 @@ const STRINGS = {
     "offeringOffToast": "Η «{name}» απενεργοποιήθηκε.",
     "offeringRemovedToast": "Η «{name}» αφαιρέθηκε.",
     "offeringEndFailed": "Δεν ήταν δυνατή η ολοκλήρωση: {error} Δοκιμάστε ξανά από τη λίστα.",
+    "offerLastsLabel": "Λήξη",
+    "offerLastsNone": "Καμία",
+    "offerLastsWeek": "Μία εβδομάδα",
+    "offerLastsMonth": "Ένας μήνας",
+    "offerLastsQuarter": "Τρεις μήνες",
+    "offerLastsYear": "Ένας χρόνος",
+    "offerLastsNote": "Χωρίς λήξη, ο σύνδεσμος λειτουργεί μέχρι να απενεργοποιηθεί η προσφορά· με προθεσμία, παύει να λειτουργεί τότε. Μπορεί να αλλάξει σε κάθε νέα έκδοση.",
+    "offerLastsUntil": "έως {date}",
+    "offerLastsNoneDesc": "μέχρι να απενεργοποιηθεί",
+    "offerLastsKeep": "Όπως τώρα",
+    "offeringExpires": "Λήγει στις {date}.",
+    "offeringRanOut": "Έληξε στις {date}.",
+    "offeringRanOutOpen": "Έληξε στις {date}: τα αρχεία της πρέπει ακόμη να κλείσουν.",
+    "offeringChanged": "Έχει αλλάξει από την έκδοση {edition}.",
+    "offeringGone": "Δεν βρίσκεται πια σε αυτή τη βιβλιοθήκη, οπότε δεν μπορεί να δημοσιευτεί νέα έκδοση.",
+    "offeringPublish": "Δημοσίευση έκδοσης {edition}",
+    "offeringLoose": "Μια έκδοση δεν ολοκληρώθηκε: {n} αρχεία που άνοιξε, ή έπρεπε να κλείσει, κοινοποιούνται ακόμη με σύνδεσμο.",
+    "offerEditionTitle": "«{name}»: δημοσίευση της έκδοσης {edition};",
+    "offerEditionChanged": "Έχει αλλάξει από την έκδοση {edition} ({date}).",
+    "offerEditionSame": "Τίποτα δεν έχει αλλάξει από την έκδοση {edition} ({date}).",
+    "offerEditionBody": "Με τον ίδιο σύνδεσμο: όποιος τον ανοίγει από εδώ και πέρα παίρνει την έκδοση {edition}. Ό,τι έχουν ήδη αντιγράψει παραμένει σε αυτούς.",
+    "offerEditionGone": "«{name}»: δεν βρίσκεται πια σε αυτή τη βιβλιοθήκη, οπότε δεν υπάρχει τίποτα για δημοσίευση. Η προσφορά μένει στην έκδοση {edition}.",
+    "offerPublishing": "«{name}»: άνοιγμα των νέων αρχείων της έκδοσης {edition}, {done} από {total}…",
+    "offerEditionReadyTitle": "Η έκδοση {edition} δημοσιεύτηκε",
+    "offerEditionReadyNote": "Ο ίδιος σύνδεσμος με πριν: όποιος τον ανοίγει από εδώ και πέρα παίρνει αυτή την έκδοση. Ό,τι αντιγράφηκε πριν μένει σε όσους το αντέγραψαν.",
+    "offerEditionLeft": "{n} αρχεία που είχε μόνο η προηγούμενη έκδοση δεν έκλεισαν ακόμη: η Ολοκλήρωση στη γραμμή της, στις Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές, τα κλείνει.",
+    "offerEditionFailedTitle": "Η έκδοση δεν δημοσιεύτηκε",
+    "offerEditionFailedOld": "Ο σύνδεσμος δίνει ακόμη την έκδοση {edition}. Δοκιμάστε ξανά από τις Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές.",
+    "offerEditionFailedNew": "Η έκδοση {edition} δημοσιεύτηκε στον σύνδεσμο, αλλά ό,τι ακολουθεί δεν ολοκληρώθηκε: δείτε τη γραμμή της στις Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές.",
+    "offerEditionStopped": "Σταμάτησε. Η έκδοση {edition} δεν δημοσιεύτηκε: ο σύνδεσμος δίνει ακόμη την έκδοση {old}.",
+    "offerAlreadyTitle": "«{name}»: προσφέρεται ήδη",
+    "offerAlreadyBody": "Ο σύνδεσμός της δίνει την έκδοση {edition}, που δημοσιεύτηκε στις {date}.",
+    "offerAlreadyEdition": "Δημοσίευση της έκδοσης {edition} (με τον ίδιο σύνδεσμο: όποιος τον έχει παίρνει τη νέα έκδοση)",
+    "offerAlreadyNew": "Νέα προσφορά (με δικό της σύνδεσμο· η πρώτη μένει όπως είναι)",
+    "offerCardRanOut": "Η προσφορά «{name}» έληξε: η προθεσμία της τελείωσε στις {date}. Δεν υπάρχει πια τίποτα για αντιγραφή.",
     "owTitle": "Το 37 Player είναι ανοιχτό σε άλλη καρτέλα ή άλλο παράθυρο",
     "owBody": "Ανοίγει σε μία μόνο καρτέλα ή ένα παράθυρο κάθε φορά, ώστε η βιβλιοθήκη του να μένει ασφαλής. Συνεχίστε εκεί ή χρησιμοποιήστε το εδώ.",
     "owMovedTitle": "Το 37 Player είναι τώρα ανοιχτό σε άλλη καρτέλα ή άλλο παράθυρο",
@@ -26502,6 +26782,41 @@ const STRINGS = {
     "offeringOffToast": "«{name}» è disattivata.",
     "offeringRemovedToast": "«{name}» è stata rimossa.",
     "offeringEndFailed": "Non è stato possibile completare: {error} Riprova dall'elenco.",
+    "offerLastsLabel": "Scadenza",
+    "offerLastsNone": "Nessuna",
+    "offerLastsWeek": "Una settimana",
+    "offerLastsMonth": "Un mese",
+    "offerLastsQuarter": "Tre mesi",
+    "offerLastsYear": "Un anno",
+    "offerLastsNote": "Senza scadenza, il link funziona finché l'offerta non viene disattivata; con un termine, smette di funzionare allora. Si può cambiare a ogni nuova edizione.",
+    "offerLastsUntil": "fino al {date}",
+    "offerLastsNoneDesc": "finché non viene disattivata",
+    "offerLastsKeep": "Come ora",
+    "offeringExpires": "Scade il {date}.",
+    "offeringRanOut": "Scaduta il {date}.",
+    "offeringRanOutOpen": "Scaduta il {date}: i suoi file sono ancora da chiudere.",
+    "offeringChanged": "Ci sono cambiamenti dall'edizione {edition}.",
+    "offeringGone": "Non è più in questa libreria, quindi non si può pubblicare una nuova edizione.",
+    "offeringPublish": "Pubblica l'edizione {edition}",
+    "offeringLoose": "Un'edizione non è stata completata: {n} file che ha aperto, o doveva chiudere, sono ancora condivisi tramite link.",
+    "offerEditionTitle": "Pubblicare l'edizione {edition} di «{name}»?",
+    "offerEditionChanged": "Ci sono cambiamenti dall'edizione {edition} ({date}).",
+    "offerEditionSame": "Nulla è cambiato dall'edizione {edition} ({date}).",
+    "offerEditionBody": "Con lo stesso link: chi lo apre d'ora in poi riceve l'edizione {edition}. Ciò che le persone hanno già copiato resta a loro.",
+    "offerEditionGone": "«{name}» non è più in questa libreria, quindi non c'è nulla da pubblicare. L'offerta resta all'edizione {edition}.",
+    "offerPublishing": "«{name}»: apertura dei file nuovi nell'edizione {edition}, {done} di {total}…",
+    "offerEditionReadyTitle": "L'edizione {edition} è pubblicata",
+    "offerEditionReadyNote": "Lo stesso link di prima: chi lo apre d'ora in poi riceve questa edizione. Ciò che è stato copiato prima resta a chi l'ha copiato.",
+    "offerEditionLeft": "{n} file che aveva solo l'edizione precedente non si sono ancora potuti chiudere: Completa, nella sua riga in Impostazioni → Libreria condivisa → Offerte, li chiude.",
+    "offerEditionFailedTitle": "L'edizione non è stata pubblicata",
+    "offerEditionFailedOld": "Il link dà ancora l'edizione {edition}. Riprova da Impostazioni → Libreria condivisa → Offerte.",
+    "offerEditionFailedNew": "L'edizione {edition} è pubblicata nel link, ma ciò che viene dopo non è stato completato: guarda la sua riga in Impostazioni → Libreria condivisa → Offerte.",
+    "offerEditionStopped": "Interrotto. L'edizione {edition} non è stata pubblicata: il link dà ancora l'edizione {old}.",
+    "offerAlreadyTitle": "«{name}» è già offerta",
+    "offerAlreadyBody": "Il suo link dà l'edizione {edition}, pubblicata il {date}.",
+    "offerAlreadyEdition": "Pubblica l'edizione {edition} (con lo stesso link: chi lo ha riceve la nuova edizione)",
+    "offerAlreadyNew": "Fai una nuova offerta (con un link suo; la prima resta com'è)",
+    "offerCardRanOut": "L'offerta «{name}» è terminata: è scaduta il {date}. Non c'è più nulla da copiare.",
     "owTitle": "37 Player è aperto in un’altra scheda o finestra",
     "owBody": "Si apre in una sola scheda o finestra alla volta, così la sua libreria resta al sicuro. Continua lì, oppure usalo qui.",
     "owMovedTitle": "37 Player ora è aperto in un’altra scheda o finestra",
@@ -52191,6 +52506,11 @@ function openExportDialog(){
     <label class="export-format"><input type="radio" name="exportFmt" value="portable" ${fmt==="portable"?"checked":""}> <span><strong>${t("exportFormatPortable")}</strong><br><span class="export-format-desc">${t("exportFormatPortableDesc")}</span></span></label>
     <label class="export-format" id="exportOfferRow"><input type="radio" name="exportFmt" value="offering"> <span><strong>${escapeHtmlText(t("exportFormatOffer"))}</strong><br><span class="export-format-desc">${escapeHtmlText(t("exportFormatOfferDesc"))}</span></span></label>
     <p id="exportOfferWhy" style="display:none; margin:-2px 0 8px 26px; font-size:14px; font-weight:600; color:var(--text);"></p>
+    <div id="exportOfferLasts" style="display:none; margin:0 0 8px 26px;">
+      <div style="font-size:14px; font-weight:600; color:var(--text); margin-bottom:2px;">${escapeHtmlText(t("offerLastsLabel"))}</div>
+      <div style="display:flex; flex-wrap:wrap; gap:0 10px;">${OFFERING_LASTS.map(k=> `<label class="export-format" style="display:inline-flex; margin:0;"><input type="radio" name="offerLasts" value="${k}" ${k === "none" ? "checked" : ""}> <span>${escapeHtmlText(t(OFFERING_LASTS_KEYS[k]))}</span></label>`).join("")}</div>
+      <div class="export-format-desc">${escapeHtmlText(t("offerLastsNote"))}</div>
+    </div>
     <label class="export-format" id="exportConvertRow" style="margin-left:26px; ${fmt==="portable"?"":"display:none;"}"><input type="checkbox" id="exportConvert" ${root.settings.exportConvert?"checked":""}> <span><strong>${escapeHtmlText(t("exportConvertLabel", {format: formatLabel()}))}</strong><br><span class="export-format-desc">${t("exportConvertDesc")}</span></span></label>
     <div id="exportSaveAs" style="display:none; margin-top:10px;">
       <label>${t("exportSaveAsLabel")}</label>
@@ -52237,6 +52557,7 @@ function openExportDialog(){
     if(why && radio.checked) document.querySelector('input[name="exportFmt"][value="' + fmt + '"]').checked = true;
     const cur = document.querySelector('input[name="exportFmt"]:checked').value;
     document.getElementById("exportConvertRow").style.display = cur === "portable" ? "" : "none";
+    document.getElementById("exportOfferLasts").style.display = cur === "offering" ? "" : "none"; // its expiry (2.12.006)
     document.getElementById("exportGo").textContent = t(cur === "offering" ? "offerBtn" : "exportBtn");
   };
   document.querySelectorAll('input[name="exportSave"]').forEach(r=> r.addEventListener("change", ()=>{ saveAsChosen = true; }));
@@ -52251,7 +52572,7 @@ function openExportDialog(){
     const choice = choices[sel.selectedIndex];
     const format = document.querySelector('input[name="exportFmt"]:checked').value;
     // The dialog closes first, then the work (the status bar says how far it is).
-    if(format === "offering"){ closeModal(); offeringMake(choice.scope); return; }
+    if(format === "offering"){ const lasts = (document.querySelector('input[name="offerLasts"]:checked') || {}).value || "none"; closeModal(); offeringMake(choice.scope, lasts); return; }
     const convert = format === "portable" && document.getElementById("exportConvert").checked;
     if(!!root.settings.exportConvert !== convert){ root.settings.exportConvert = convert; saveState(); }
     if(root.settings.exportFormat !== format){ root.settings.exportFormat = format; saveState(); }
@@ -64264,7 +64585,7 @@ async function driveTidyPlan(cfg, days, onStep){
   // on working after its playlists are deleted from the library. If the
   // offerings can't be read, nothing is planned at all (this throws).
   const offered = new Set();
-  (await driveOfferings(cfg)).forEach(o=> offeringFileIds(o.doc).forEach(id=> offered.add(id)));
+  (await driveOfferings(cfg)).forEach(o=> offeringFileIds(o.doc, true).forEach(id=> offered.add(id)));
   const files = [];
   for(const kind of ["audio", "artwork", "peaks"]){
     if(!lib[kind]) continue;
@@ -64428,10 +64749,13 @@ async function driveOfferings(cfg){
   if(failed) throw failed;
   return out.sort((a, b)=> (b.doc.published || b.made) - (a.doc.published || a.made));
 }
-// The Drive IDs of the files an offering lists.
-function offeringFileIds(doc){
+// The Drive IDs of the files an offering lists; with loose, also those its
+// file says were opened for an edition not finished, or are left from the
+// edition before to close (`loose`, 2.12.006: offeringPublish).
+function offeringFileIds(doc, loose){
   const ids = new Set();
   ["audio", "artwork", "peaks"].forEach(k=> Object.values(((doc || {}).files || {})[k] || {}).forEach(v=>{ if(v && v[0]) ids.add(v[0]); }));
+  if(loose) ((doc || {}).loose || []).forEach(id=>{ if(id) ids.add(id); });
   return ids;
 }
 // "Anyone with the link: Viewer" on one file of the library's, or off again.
@@ -64482,8 +64806,10 @@ async function offeringShareFiles(cfg, ids, open, onStep, stopped){
   await Promise.all(Array.from({length: Math.min(OFFERING_AT_ONCE, ids.length)}, one));
   if(failed) throw failed;
 }
-async function offeringSetState(cfg, fileId, st){
-  await driveJson(cfg, "/drive/v3/files/" + encodeURIComponent(fileId) + "?fields=id", {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({appProperties: {st}})});
+async function offeringSetState(cfg, fileId, st){ await offeringSetProps(cfg, fileId, {st}); }
+// Its file's appProperties (a value of null takes one away).
+async function offeringSetProps(cfg, fileId, props){
+  await driveJson(cfg, "/drive/v3/files/" + encodeURIComponent(fileId) + "?fields=id", {method: "PATCH", headers: {"Content-Type": "application/json"}, body: JSON.stringify({appProperties: props})});
 }
 async function offeringWriteDoc(cfg, fileId, doc){
   const res = await driveCall(cfg, "/upload/drive/v3/files/" + encodeURIComponent(fileId) + "?uploadType=media", {method: "PATCH", headers: {"Content-Type": "application/json"}, body: new Blob([JSON.stringify(doc)])});
@@ -64565,6 +64891,84 @@ function offeringBuild(scope, libName){
     covers: {kind: node.kind, id: node.id, playlists, tracks: tracks.length, bytes: 0},
     tree: [node], tracks, files: {audio: {}, artwork: {}, peaks: {}}};
 }
+// Each track's recording, waveform and artwork as Drive lists them now
+// (sharedFetch's list fills driveNames), with their Drive IDs and sizes.
+// Returns the tracks whose recording Drive doesn't list yet.
+async function offeringFillFiles(cfg, lib, doc){
+  const res = await sharedFetch(cfg, {op: "list"});
+  if(!res.ok) throw new Error("list " + res.status);
+  await res.json();
+  const have = kind=> driveNames.get(lib[kind]) || new Map();
+  const notYet = [];
+  doc.tracks.forEach(tr=>{
+    const name = sharedAudioName(tr), a = have("audio").get(name);
+    if(!a){ notYet.push(tr); return; }
+    doc.files.audio[name] = [a.id, a.size];
+    doc.covers.bytes += a.size;
+    const p = have("peaks").get(name);
+    if(p) doc.files.peaks[name] = [p.id, p.size];
+    const art = tr.hasArtwork ? have("artwork").get(sharedArtName(tr)) : null;
+    if(art) doc.files.artwork[sharedArtName(tr)] = [art.id, art.size];
+  });
+  return notYet;
+}
+async function offeringSayNotYet(doc, notYet){
+  const eg = notYet.slice(0, 3).map(tr=> "“" + (tr.name || "") + "”").join(", ") + (notYet.length > 3 ? ", …" : "");
+  bgLog("an offering wasn't made or published: " + notYet.length + " of its " + doc.tracks.length + " tracks aren't in the shared library yet");
+  await offeringSay(t("offerNotYetTitle"), `<p>${escapeHtmlText(t(notYet.length === 1 ? "offerNotYetBodyOne" : "offerNotYetBody", {n: notYet.length, eg}))}</p>`);
+}
+/* Expiry (2.12.006; kr37, 21 Dec 2026: none to begin with, and a week, a
+   month, three months or a year, changeable at each new edition). Drive
+   can't give "anyone with the link" an end, so the offering's file says
+   when (`expires`), which a taker's 37 Player goes by (offeringRanOut),
+   and its appProperties too (`ex`), which housekeeping reads on a device
+   of the library that sends changes, to close one that has run out as
+   Turn off closes one (offeringCloseRanOut). */
+const OFFERING_LASTS = ["none", "week", "month", "quarter", "year"];
+const OFFERING_LASTS_KEYS = {none: "offerLastsNone", week: "offerLastsWeek", month: "offerLastsMonth", quarter: "offerLastsQuarter", year: "offerLastsYear"};
+function offeringExpiresFrom(lasts, from){
+  const d = new Date(from || Date.now());
+  if(lasts === "week") d.setDate(d.getDate() + 7);
+  else if(lasts === "month") d.setMonth(d.getMonth() + 1);
+  else if(lasts === "quarter") d.setMonth(d.getMonth() + 3);
+  else if(lasts === "year") d.setFullYear(d.getFullYear() + 1);
+  else return null;
+  return d.getTime();
+}
+// Ended by running out: its date passed (or had, when it was turned off).
+function offeringRanOut(doc){ return !!(doc && doc.expires && (doc.ended || Date.now()) >= doc.expires); }
+/* "Changed since edition N" (2.12.006): what a taker would be given now,
+   against what the offering's file holds. A folder's or playlist's own
+   details and its entries in order, as History counts a change
+   (syncMeaningNode), a folder's playlists in their order, and each
+   track's details as a person changes them (syncMeaningTrack: not the
+   loudness, length or file details 37 Player fills in by itself). Worked
+   out when the list is drawn, once for each library state
+   (lastLibraryHash) and edition. null: not in this library any more. */
+function offeringLook(tree, tracks){
+  const nodes = [];
+  (function walk(arr){ sortedChildren(arr || []).forEach(n=>{ const m = syncMeaningNode(n); delete m.parent; nodes.push([n.id, m]); if(n.kind === "folder") walk(n.children); }); })(tree);
+  const tr = (tracks || []).map(x=> [x.id, syncMeaningTrack(x)]).sort((a, b)=> a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  return syncStable([nodes, tr]);
+}
+const offeringChangedSeen = new Map(); // fileId → {key, changed}
+function offeringChangedSince(of){
+  const doc = (of && of.doc) || {}, id = (doc.covers || {}).id;
+  if(!id || !findNode(id)) return null;
+  const key = (lastLibraryHash || "") + "|" + (doc.edition || 1) + "|" + (doc.published || 0);
+  const seen = offeringChangedSeen.get(of.fileId);
+  if(lastLibraryHash && seen && seen.key === key) return seen.changed;
+  const now = offeringBuild({id}, "");
+  const changed = !!now && offeringLook(now.tree, now.tracks) !== offeringLook(doc.tree, doc.tracks);
+  offeringChangedSeen.set(of.fileId, {key, changed});
+  return changed;
+}
+// The other open (or unfinished) offerings' files, which closing one leaves open.
+function offeringKeptBy(all, fileId){
+  const kept = new Set();
+  (all || []).forEach(o=>{ if(o.fileId !== fileId && (o.state === "open" || o.state === "making")) offeringFileIds(o.doc, true).forEach(id=> kept.add(id)); });
+  return kept;
+}
 // Why an offering can't be made from here just now, in words, or "".
 function offeringCantWhy(){
   const cfg = sharedConfig();
@@ -64576,7 +64980,8 @@ function offeringCantWhy(){
 function offeringSaidBefore(){ try{ return localStorage.getItem(OFFERING_SAID_KEY) === "1"; }catch(err){ return false; } }
 function offeringSummary(doc){
   const c = doc.covers || {};
-  return t(c.kind === "folder" ? "offeringLineFolder" : "offeringLinePlaylist", {playlists: c.playlists || 0, tracks: c.tracks || 0, size: fmtBytes(c.bytes || 0), edition: doc.edition || 1, date: fmtDate(doc.published)});
+  return t(c.kind === "folder" ? "offeringLineFolder" : "offeringLinePlaylist", {playlists: c.playlists || 0, tracks: c.tracks || 0, size: fmtBytes(c.bytes || 0), edition: doc.edition || 1, date: fmtDate(doc.published)})
+    + (doc.expires && !offeringRanOut(doc) ? " " + t("offeringExpires", {date: fmtDate(doc.expires)}) : "");
 }
 // The albums an offering's tracks say, each once, in the tracks' order
 // (2.12.002: what a taker is asked to check they have bought).
@@ -64612,12 +65017,14 @@ async function offeringSay(title, bodyHtml){
   await myModalTurn(title);
   return askChoice(title, bodyHtml, [{label: t("ok"), value: "ok", kind: "primary"}]);
 }
-// Export's third choice. scope: {type: "playlist" | "folder", id}.
+// Export's third choice. scope: {type: "playlist" | "folder", id}; lasts:
+// its expiry, one of OFFERING_LASTS (2.12.006).
 let offeringEntering = false; // a press being answered, before offeringRunning says so (2.12.003: Finish pressed three times ran three times)
-async function offeringMake(scope){
+async function offeringMake(scope, lasts){
   const cfg = sharedConfig();
   if(offeringCantWhy() || offeringRunning || offeringEntering) return;
   offeringEntering = true;
+  let edition = null; // an open offering of this very playlist or folder, to publish the next edition of instead
   try{
   // The library's folder already open to anyone with its link (2.11.044):
   // said before one is made, since Turn off couldn't close it.
@@ -64633,13 +65040,31 @@ async function offeringMake(scope){
     }
   }
   if(offeringRunning) return;
+  // Offered already (2.12.006): its next edition under the same link, or a
+  // new offering with a link of its own.
+  {
+    let all = [];
+    setActiveOperationProgress(t("offerLooking"), null, "offering");
+    try{ all = await driveOfferings(cfg); }catch(err){} finally { clearActiveOperation("offering"); }
+    const mine = all.find(o=> o.state === "open" && !offeringRanOut(o.doc) && (o.doc.covers || {}).id === scope.id);
+    if(mine){
+      const next = (mine.doc.edition || 1) + 1;
+      const go = await askRadio(t("offerAlreadyTitle", {name: mine.doc.name || ""}), `<p>${escapeHtmlText(t("offerAlreadyBody", {edition: mine.doc.edition || 1, date: fmtDate(mine.doc.published)}))}</p>`,
+        [{value: "edition", label: t("offerAlreadyEdition", {edition: next})}, {value: "new", label: t("offerAlreadyNew")}], t("ok"), "edition");
+      if(!go) return;
+      if(go === "edition") edition = mine.fileId;
+    }
+  }
+  if(offeringRunning) return;
   // Once, before a person's first offering (kr37, 20 Dec 2026: "That sentence is fine.").
-  if(!offeringSaidBefore()){
+  if(!edition && !offeringSaidBefore()){
     const go = await askChoice(t("offerFirstTitle"), `<p>${escapeHtmlText(t("offerFirstBody"))}</p>`, [{label: t("offerFirstGo"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
     if(go !== "go") return;
     try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(err){}
   }
   }finally{ offeringEntering = false; }
+  // (its own dialog asks the expiry, "as now" first: Export's would drop one it has)
+  if(edition) return offeringPublish(edition);
   if(offeringRunning) return;
   const KEY = "offering";
   let stopped = false, fileId = null, doc = null;
@@ -64651,34 +65076,18 @@ async function offeringMake(scope){
     const lib = await driveLibrary(cfg);
     doc = offeringBuild(scope, lib.name || cfg.libraryName || "");
     if(!doc || !doc.tracks.length){ over(); await offeringSay(t("exportFormatOffer"), `<p>${escapeHtmlText(t("offerNothing"))}</p>`); return; }
+    const expires = offeringExpiresFrom(lasts);
+    if(expires) doc.expires = expires;
     // What Drive has of it now: a track still being sent can't be offered yet.
-    const res = await sharedFetch(cfg, {op: "list"});
-    if(!res.ok) throw new Error("list " + res.status);
-    await res.json();
-    const have = kind=> driveNames.get(lib[kind]) || new Map();
-    const notYet = [];
-    doc.tracks.forEach(tr=>{
-      const name = sharedAudioName(tr), a = have("audio").get(name);
-      if(!a){ notYet.push(tr); return; }
-      doc.files.audio[name] = [a.id, a.size];
-      doc.covers.bytes += a.size;
-      const p = have("peaks").get(name);
-      if(p) doc.files.peaks[name] = [p.id, p.size];
-      const art = tr.hasArtwork ? have("artwork").get(sharedArtName(tr)) : null;
-      if(art) doc.files.artwork[sharedArtName(tr)] = [art.id, art.size];
-    });
-    if(notYet.length){
-      over();
-      const eg = notYet.slice(0, 3).map(tr=> "“" + (tr.name || "") + "”").join(", ") + (notYet.length > 3 ? ", …" : "");
-      bgLog("an offering wasn't made: " + notYet.length + " of its " + doc.tracks.length + " tracks aren't in the shared library yet");
-      await offeringSay(t("offerNotYetTitle"), `<p>${escapeHtmlText(t(notYet.length === 1 ? "offerNotYetBodyOne" : "offerNotYetBody", {n: notYet.length, eg}))}</p>`);
-      return;
-    }
+    const notYet = await offeringFillFiles(cfg, lib, doc);
+    if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
     if(stopped){ over(); return; }
     const folder = await driveOfferingsFolder(cfg, true);
     const total = offeringFileIds(doc).size;
-    bgLog("making an offering: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks, " + total + " files to open (" + fmtBytes(doc.covers.bytes) + ")");
-    fileId = (await driveUpload(cfg, folder, doc.id + ".json", new Blob([JSON.stringify(doc)]), "application/json", {p37: "offering", st: "making"})).id;
+    bgLog("making an offering: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks, " + total + " files to open (" + fmtBytes(doc.covers.bytes) + ")" + (expires ? ", expiring in " + Math.round((expires - Date.now()) / 86400000) + " days" : ""));
+    const props = {p37: "offering", st: "making"};
+    if(expires) props.ex = String(expires);
+    fileId = (await driveUpload(cfg, folder, doc.id + ".json", new Blob([JSON.stringify(doc)]), "application/json", props)).id;
     setActiveOperationProgress(t("offerOpening", {name: doc.name, done: 1, total}), stop, KEY);
     const t0 = Date.now();
     const done = await offeringOpenAll(cfg, fileId, doc, (n, of)=> setActiveOperationProgress(t("offerOpening", {name: doc.name, done: workingOn(n, of), total: of}), stop, KEY), ()=> stopped);
@@ -64696,16 +65105,20 @@ async function offeringMake(scope){
     await offeringSay(t("offerFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>` + (fileId ? `<p>${escapeHtmlText(t("offerFailedLeft"))}</p>` : ""));
   }
 }
-// The link, with Copy.
-function offeringShowLink(doc, fileId){
+// The link, with Copy. opts.edition: a new edition was published under it
+// (2.12.006); opts.left: how many files only the edition before had that
+// couldn't be closed.
+function offeringShowLink(doc, fileId, opts){
+  opts = opts || {};
   const link = offeringLink(fileId);
-  openModal(`<h3>${escapeHtmlText(t("offerReadyTitle"))}</h3>
+  openModal(`<h3>${escapeHtmlText(opts.edition ? t("offerEditionReadyTitle", {edition: doc.edition}) : t("offerReadyTitle"))}</h3>
     <p><b id="offerName"></b><br><span class="settings-note">${escapeHtmlText(offeringSummary(doc))}</span></p>
     <label for="offerLink">${escapeHtmlText(t("offerLinkLabel"))}</label>
     <div class="settings-row" style="gap:8px;"><input type="text" id="offerLink" readonly style="margin:0; flex:1; min-width:0;"><button class="btn primary" id="offerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button></div>
     <p class="settings-note" id="offerCopied" style="min-height:1.2em;" aria-live="polite"></p>
     <div style="margin:2px 0 4px;"><button class="btn" id="offerCopyMsg" type="button">${escapeHtmlText(t("offerCopyMessageBtn"))}</button><div class="settings-note" style="margin-top:4px;">${escapeHtmlText(t("offerCopyMessageLine"))}</div></div>
-    <p class="settings-note" id="offerReadyNote">${escapeHtmlText(t("offerReadyNote"))}</p>
+    <p class="settings-note" id="offerReadyNote">${escapeHtmlText(t(opts.edition ? "offerEditionReadyNote" : "offerReadyNote"))}</p>
+    ${opts.left ? `<p class="settings-note" id="offerEditionLeft" style="color:var(--rust-bright);">${escapeHtmlText(t("offerEditionLeft", {n: opts.left}))}</p>` : ""}
     <p class="settings-note">${escapeHtmlText(t("offerFileToo", {format: t("exportFormatNative")}))}</p>
     <div class="modal-actions"><button class="btn ghost" data-close type="button">${escapeHtmlText(t("closeBtn"))}</button></div>`, "wide");
   document.getElementById("offerName").textContent = doc.name || "";
@@ -64731,13 +65144,141 @@ function offeringShowLink(doc, fileId){
     if(said) said.textContent = ok ? t("offerMessageCopied") : "";
   });
 }
+/* The next edition, under the same link (2.12.006; TODO.md #15, step 2;
+   the plan's "Publish the next edition"): the playlist or folder as it is
+   now in the library, under the offering's own file, so its link and ID
+   stay; its expiry as chosen, "as now" first. The link gives the edition
+   before until the new one's files can all be read: those new to it are
+   opened first (its file saying which, `loose`, before any is opened, so
+   an interruption leaves nothing open that its file doesn't name), every
+   file it lists is looked at as in the making, then its file is rewritten
+   as the new edition, then the files only earlier editions listed are
+   closed, unless another offering lists them. From its row in Settings
+   (Publish edition N) or from Export choosing an offered playlist or
+   folder again (offeringMake). A person's own request, like the making. */
+async function offeringPublish(fileId){
+  const cfg = sharedConfig();
+  if(offeringCantWhy() || offeringRunning || offeringEntering) return;
+  let all, mine, lasts;
+  offeringEntering = true;
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, "offering");
+    try{ all = await driveOfferings(cfg); }catch(err){ clearActiveOperation("offering"); await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>`); return; }
+    clearActiveOperation("offering");
+    mine = all.find(o=> o.fileId === fileId);
+    if(!mine || mine.state !== "open" || offeringRanOut(mine.doc)) return offeringsChanged();
+    const old = mine.doc, next = (old.edition || 1) + 1;
+    const changed = offeringChangedSince(mine);
+    if(changed === null){ await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
+    const until = lasts=> t("offerLastsUntil", {date: fmtDate(offeringExpiresFrom(lasts))});
+    const options = (old.expires ? [{value: "keep", label: t("offerLastsKeep"), desc: t("offerLastsUntil", {date: fmtDate(old.expires)})}] : [])
+      .concat(OFFERING_LASTS.map(k=> ({value: k, label: t(OFFERING_LASTS_KEYS[k]), desc: k === "none" ? t("offerLastsNoneDesc") : until(k)})));
+    await myModalTurn(t("offerEditionTitle", {edition: next, name: old.name || ""}));
+    lasts = await askRadio(t("offerEditionTitle", {edition: next, name: old.name || ""}),
+      `<p>${escapeHtmlText(t(changed ? "offerEditionChanged" : "offerEditionSame", {edition: old.edition || 1, date: fmtDate(old.published)}))}</p><p>${escapeHtmlText(t("offerEditionBody", {edition: next}))}</p><p style="margin-bottom:2px;"><b>${escapeHtmlText(t("offerLastsLabel"))}</b></p>`,
+      options, t("offeringPublish", {edition: next}), old.expires ? "keep" : "none");
+    if(!lasts) return;
+  }finally{ offeringEntering = false; }
+  if(offeringRunning) return;
+  const KEY = "offering", old = mine.doc, next = (old.edition || 1) + 1;
+  let stopped = false, wrote = false;
+  const stop = ()=>{ stopped = true; markOperationStopping(KEY); };
+  const over = ()=>{ offeringRunning = false; clearActiveOperation(KEY); };
+  offeringRunning = true;
+  drawOfferings();
+  try{
+    setActiveOperationProgress(t("offerLooking"), stop, KEY);
+    const lib = await driveLibrary(cfg);
+    const doc = offeringBuild({id: (old.covers || {}).id}, lib.name || cfg.libraryName || old.from || "");
+    if(!doc || !doc.tracks.length){ over(); await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(doc ? t("offerNothing") : t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
+    const expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts);
+    Object.assign(doc, {id: old.id, edition: next, published: Date.now()});
+    if(expires) doc.expires = expires;
+    const notYet = await offeringFillFiles(cfg, lib, doc);
+    if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
+    if(stopped){ over(); return; }
+    const before = offeringFileIds(old), listed = offeringFileIds(doc);
+    const toOpen = [...listed].filter(id=> !before.has(id));
+    bgLog("publishing edition " + next + " of an offering: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks, " + listed.size + " files, " + toOpen.length + " of them new to it" + (expires ? ", expiring in " + Math.round((expires - Date.now()) / 86400000) + " days" : ", no expiry"));
+    if(toOpen.length){
+      await offeringWriteDoc(cfg, fileId, Object.assign({}, old, {loose: [...new Set([...(old.loose || []), ...toOpen])]}));
+      setActiveOperationProgress(t("offerPublishing", {name: doc.name, edition: next, done: 1, total: toOpen.length}), stop, KEY);
+      await offeringShareFiles(cfg, toOpen, true, (n, of)=> setActiveOperationProgress(t("offerPublishing", {name: doc.name, edition: next, done: workingOn(n, of), total: of}), stop, KEY), ()=> stopped);
+    }
+    if(!stopped) await offeringOpenSurely(cfg, [...listed, fileId], ()=> stopped);
+    if(stopped){
+      over();
+      bgLog("publishing an edition: stopped before its files were all open; the link still gives edition " + (old.edition || 1));
+      showToast(t("offerEditionStopped", {edition: next, old: old.edition || 1}));
+      offeringsChanged();
+      return;
+    }
+    // The new edition: from here the link gives it.
+    const close = [...new Set([...offeringFileIds(old, true), ...toOpen])].filter(id=> !listed.has(id) && !offeringKeptBy(all, fileId).has(id));
+    await offeringWriteDoc(cfg, fileId, close.length ? Object.assign({}, doc, {loose: close}) : doc);
+    wrote = true;
+    await offeringSetProps(cfg, fileId, {st: "open", ex: expires ? String(expires) : null});
+    let left = 0;
+    if(close.length){
+      try{
+        await offeringShareFiles(cfg, close, false, (n, of)=> setActiveOperationProgress(t("offerClosing", {name: doc.name, done: workingOn(n, of), total: of}), null, KEY));
+        await offeringWriteDoc(cfg, fileId, doc);
+      }catch(err){
+        left = close.length;
+        bgLog("publishing an edition: " + close.length + " files only the edition before had couldn't be closed (" + errText(err) + "); its row has Finish");
+      }
+    }
+    over();
+    offeringClosedSeen.delete(fileId);
+    offeringChangedSeen.delete(fileId);
+    bgLog("edition " + next + " of an offering was published: " + toOpen.length + " files opened, " + (close.length - left) + " closed");
+    offeringsChanged();
+    await myModalTurn(t("offerEditionReadyTitle", {edition: next}));
+    offeringShowLink(doc, fileId, {edition: true, left});
+  }catch(err){
+    over();
+    console.warn("Publishing an edition:", err);
+    bgLog("publishing an edition failed: " + errText(err) + (wrote ? " (after the new edition was written)" : " (the link still gives edition " + (old.edition || 1) + ")"));
+    offeringsChanged();
+    await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p><p>${escapeHtmlText(wrote ? t("offerEditionFailedNew", {edition: next}) : t("offerEditionFailedOld", {edition: old.edition || 1}))}</p>`);
+  }
+}
+// Files an edition opened, or was to close, that its file still names
+// (`loose`: an edition stopped or interrupted, or closing that failed):
+// closed, unless the edition or another offering lists them (its row's
+// Finish).
+async function offeringCloseLoose(cfg, mine, all){
+  const KEY = "offering", doc = mine.doc;
+  offeringRunning = true;
+  drawOfferings();
+  try{
+    const listed = offeringFileIds(doc), kept = offeringKeptBy(all, mine.fileId);
+    const close = (doc.loose || []).filter(id=> !listed.has(id) && !kept.has(id));
+    bgLog("an offering's files left from an edition not finished: " + close.length + " to close");
+    await offeringShareFiles(cfg, close, false, (n, of)=> setActiveOperationProgress(t("offerClosing", {name: doc.name || "", done: workingOn(n, of), total: of}), null, KEY));
+    const clean = Object.assign({}, doc);
+    delete clean.loose;
+    await offeringWriteDoc(cfg, mine.fileId, clean);
+    bgLog("an offering's files left from an edition not finished were closed");
+  }catch(err){
+    offeringRunning = false; clearActiveOperation(KEY);
+    bgLog("closing an offering's files left from an edition failed: " + errText(err));
+    await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offeringEndFailed", {error: errText(err)}))}</p>`);
+  }finally{
+    offeringRunning = false; clearActiveOperation(KEY);
+    offeringsChanged();
+  }
+}
 // Turn off (how "off": it was open, so its own file stays, saying it ended),
 // or remove one that was never finished (how "remove": nobody has its
-// link). Either closes the files no other offering lists.
-async function offeringEnd(fileId, how){
+// link). Either closes the files no other offering lists. how "ran": one
+// whose expiry has passed, closed as Turn off closes one, with no toast;
+// quiet (housekeeping's, offeringCloseRanOut): a failure only logged, and
+// its row says it ran out, with Finish.
+async function offeringEnd(fileId, how, quiet){
   const cfg = sharedConfig();
   if(!cfg || cfg.kind !== "gdrive" || offeringRunning) return;
-  const KEY = "offering";
+  const KEY = "offering", ran = how === "ran";
   let name = "";
   offeringRunning = true;
   drawOfferings();
@@ -64745,37 +65286,41 @@ async function offeringEnd(fileId, how){
     setActiveOperationProgress(t("offerLooking"), null, KEY);
     const all = await driveOfferings(cfg), mine = all.find(o=> o.fileId === fileId);
     if(!mine) return; // gone meanwhile (another device)
+    if(ran && (mine.state === "ended" || mine.state === "making" || !offeringRanOut(mine.doc))) return; // (another device was first, or it was given longer)
     const doc = mine.doc;
     name = doc.name || "";
-    const kept = new Set();
-    all.forEach(o=>{ if(o.fileId !== fileId && (o.state === "open" || o.state === "making")) offeringFileIds(o.doc).forEach(id=> kept.add(id)); });
-    const ended = doc.ended || Date.now();
+    const kept = offeringKeptBy(all, fileId);
+    // Run out: ended at its expiry, so its link says when it ran out (offeringRanOut).
+    const ended = doc.ended || (ran ? doc.expires : Date.now());
     // Word of it first, so a link is answered "ended" from now on, while
     // the file still says which files are left to close.
-    if(how === "off" && mine.state !== "ending"){
+    if(how !== "remove" && mine.state !== "ending"){
       await offeringWriteDoc(cfg, fileId, Object.assign({}, doc, {ended}));
       await offeringSetState(cfg, fileId, "ending");
     }
-    const close = [...offeringFileIds(doc)].filter(id=> !kept.has(id));
-    bgLog((how === "off" ? "turning off an offering" : "removing an unfinished offering") + ": " + close.length + " files to close");
+    const close = [...offeringFileIds(doc, true)].filter(id=> !kept.has(id));
+    bgLog((how === "off" ? "turning off an offering" : ran ? "closing an offering that ran out on " + new Date(doc.expires).toISOString().slice(0, 10) : "removing an unfinished offering") + ": " + close.length + " files to close");
     await offeringShareFiles(cfg, close, false, (n, of)=> setActiveOperationProgress(t("offerClosing", {name, done: workingOn(n, of), total: of}), null, KEY));
     if(how === "remove"){
       const r = await driveCall(cfg, "/drive/v3/files/" + encodeURIComponent(fileId), {method: "DELETE"});
       if(!r.ok && r.status !== 404) throw await driveError(r, "Drive ");
       driveOfferingDocs.delete(fileId);
     } else {
-      // Only that it ended and when: nothing of what it held.
-      await offeringWriteDoc(cfg, fileId, {p37: "offering", format: OFFERING_FORMAT, id: doc.id, name: doc.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || null, ended});
+      // Only that it ended and when (and its expiry, so one that ran out says so): nothing of what it held.
+      const said = {p37: "offering", format: OFFERING_FORMAT, id: doc.id, name: doc.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || null, ended};
+      if(doc.expires) said.expires = doc.expires;
+      await offeringWriteDoc(cfg, fileId, said);
       // Its own file open, so its link says "ended" and when: one open only
       // through a folder since restricted said "no longer there" (2.12.004).
       try{ await offeringShareFile(cfg, fileId, true); }catch(err){ bgLog("turning off an offering: its own file couldn't be shared by link (" + errText(err) + "); its link will say it is no longer there"); }
       await offeringSetState(cfg, fileId, "ended");
     }
-    bgLog(how === "off" ? "an offering was turned off" : "an unfinished offering was removed");
-    showToast(t(how === "off" ? "offeringOffToast" : "offeringRemovedToast", {name}));
+    bgLog(how === "off" ? "an offering was turned off" : ran ? "an offering that ran out was closed" : "an unfinished offering was removed");
+    if(!ran) showToast(t(how === "off" ? "offeringOffToast" : "offeringRemovedToast", {name}));
   }catch(err){
     console.warn("Ending an offering:", err);
-    bgLog((how === "off" ? "turning off an offering" : "removing an offering") + " failed: " + errText(err));
+    bgLog((how === "off" ? "turning off an offering" : ran ? "closing an offering that ran out" : "removing an offering") + " failed: " + errText(err));
+    if(quiet){ offeringRunning = false; clearActiveOperation(KEY); return; } // (housekeeping's: its row says it ran out, with Finish)
     // Its files open through a folder shared in Drive, not by 37 Player
     // (2.11.044): said in words, with what to do. It stays as it is
     // (turned off: its link says ended, and its row has Finish).
@@ -64831,8 +65376,10 @@ async function offeringFinish(fileId, reopen){
   if(offeringRunning) return;
   const mine = all.find(o=> o.fileId === fileId);
   if(!mine) return offeringsChanged();
-  if(mine.state === "ending") return offeringEnd(fileId, "off");
+  if(mine.state === "ending") return offeringEnd(fileId, offeringRanOut(mine.doc) ? "ran" : "off");
+  if(mine.state === "open" && offeringRanOut(mine.doc)) return offeringEnd(fileId, "ran");
   if(mine.state === "open" && reopen) return offeringReopen(cfg, mine);
+  if(mine.state === "open" && (mine.doc.loose || []).length) return offeringCloseLoose(cfg, mine, all);
   if(mine.state !== "making") return offeringsChanged();
   const KEY = "offering", doc = mine.doc;
   let stopped = false;
@@ -64885,7 +65432,7 @@ async function offeringLookClosed(cfg, list){
   offeringLooking = true;
   try{
     for(const of of list){
-      if(of.state !== "open") continue;
+      if(of.state !== "open" || offeringRanOut(of.doc)) continue;
       const seen = offeringClosedSeen.get(of.fileId);
       if(seen && Date.now() - seen.at < 600000) continue;
       if(offeringRunning) break;
@@ -64910,19 +65457,30 @@ function drawOfferings(){
     tr.dataset.offering = of.fileId; tr.dataset.state = of.state;
     const name = document.createElement("b"); name.textContent = of.doc.name || "";
     const line = document.createElement("div"); line.className = "settings-note";
-    line.textContent = of.state === "ended" ? t("offeringEnded", {date: fmtDate(of.doc.ended)})
-      : offeringSummary(of.doc) + (of.state === "making" ? " " + t("offeringMaking") : of.state === "ending" ? " " + t("offeringEnding") : "");
+    const ran = offeringRanOut(of.doc), live = of.state === "open" && !ran;
+    line.textContent = of.state === "ended" ? (ran ? t("offeringRanOut", {date: fmtDate(of.doc.expires)}) : t("offeringEnded", {date: fmtDate(of.doc.ended)}))
+      : offeringSummary(of.doc) + (of.state === "making" ? " " + t("offeringMaking") : of.state === "ending" ? " " + t("offeringEnding") : ran ? " " + t("offeringRanOutOpen", {date: fmtDate(of.doc.expires)}) : "");
     if(of.state === "ended") tr.style.opacity = "0.6";
     a.append(name, line);
-    const btn = (key, fn, kind)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin-left:6px;"; x.textContent = t(key); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); };
-    b.style.whiteSpace = "nowrap";
-    const shut = of.state === "open" ? (offeringClosedSeen.get(of.fileId) || {}).n || 0 : 0;
+    const btn = (key, fn, kind, vars)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin:2px 0 2px 6px; white-space:nowrap;"; x.textContent = t(key, vars); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); };
+    const say = (act, text, color)=>{ const w = document.createElement("div"); w.className = "settings-note"; w.dataset.act = act; if(color) w.style.color = color; w.textContent = text; a.appendChild(w); };
+    // The buttons on one line where there's room, one above another on a phone (2.12.006: three or four now).
+    b.style.textAlign = "right";
+    // Changed since its edition (2.12.006: the plan's mark on an offered playlist or folder), or not in this library any more.
+    const changed = live ? offeringChangedSince(of) : false;
+    if(changed) say("offeringChangedLine", t("offeringChanged", {edition: of.doc.edition || 1}), "var(--amber)");
+    else if(changed === null) say("offeringGoneLine", t("offeringGone"));
+    const loose = live && !offeringRunning ? (of.doc.loose || []).length : 0;
+    if(loose) say("offeringLooseLine", t("offeringLoose", {n: loose}), "var(--rust-bright)");
+    const shut = live ? (offeringClosedSeen.get(of.fileId) || {}).n || 0 : 0;
     if(shut){
-      const w = document.createElement("div"); w.className = "settings-note"; w.dataset.act = "offeringShutLine"; w.style.color = "var(--rust-bright)"; w.textContent = t(shut === 1 ? "offeringShutOne" : "offeringShut", {n: shut});
-      a.appendChild(w);
+      say("offeringShutLine", t(shut === 1 ? "offeringShutOne" : "offeringShut", {n: shut}), "var(--rust-bright)");
       btn("offeringReopen", ()=> offeringFinish(of.fileId, true), "primary");
     }
-    if(of.state === "open"){
+    if(loose && !shut) btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
+    if(of.state === "open" && ran) btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
+    if(live){
+      if(changed !== null && !offeringCantWhy()) btn("offeringPublish", ()=> offeringPublish(of.fileId), changed && !shut && !loose ? "primary" : "ghost", {edition: (of.doc.edition || 1) + 1});
       btn("offeringCopyLink", async ()=>{ showToast(await copyTextToClipboard(offeringLink(of.fileId)) ? t("offeringLinkCopied") : offeringLink(of.fileId)); });
       btn("offeringTurnOff", async ()=>{
         const go = await askChoice(t("offeringTurnOffTitle"), `<p>${escapeHtmlText(t("offeringTurnOffBody", {name: of.doc.name || ""}))}</p>`, [{label: t("offeringTurnOff"), value: "off", kind: "danger"}, {label: t("cancel"), value: null}]);
@@ -64936,6 +65494,33 @@ function drawOfferings(){
     table.appendChild(tr);
   });
   el.appendChild(table);
+}
+/* Housekeeping's line (2.12.006): an offering of this library whose expiry
+   has passed is closed as Turn off closes one (offeringEnd, "ran", quiet).
+   One list of the Offerings folder, whose files' appProperties say each
+   one's state and expiry (`st`, `ex`), so no offering's file is read
+   unless one is due; on a device that sends changes to a library on
+   Drive that has offerings, and nothing at all elsewhere. When it last
+   looked is kept on the device, so a short visit each day still looks. */
+const OFFERING_RAN_OUT_KEY = "37player.offeringsRanOutAt."; // + the library's ID
+const OFFERING_RAN_OUT_EVERY_MS = 6 * 60 * 60 * 1000;
+function offeringRanOutLookedAt(){ try{ return +localStorage.getItem(OFFERING_RAN_OUT_KEY + LIBRARY_ID) || 0; }catch(err){ return Date.now(); } }
+async function offeringCloseRanOut(){
+  const cfg = sharedConfig();
+  if(offeringRunning || offeringEntering) return; // busy making or publishing: the next turn
+  // Looked, even where no offering can be made (not a Drive library, or one that only receives): six hours till the next.
+  try{ localStorage.setItem(OFFERING_RAN_OUT_KEY + LIBRARY_ID, String(Date.now())); }catch(err){}
+  if(offeringCantWhy()) return;
+  const folder = await driveOfferingsFolder(cfg, false);
+  if(!folder) return;
+  const now = Date.now();
+  const due = (await driveListAll(cfg, driveQuote(folder) + " in parents and trashed=false", "id,name,appProperties"))
+    .filter(f=>{ const a = f.appProperties || {}; return a.p37 === "offering" && (a.st === "open" || a.st === "ending") && +a.ex > 0 && +a.ex <= now; });
+  if(due.length) bgLog("offerings that ran out: " + due.length + " to close");
+  for(const f of due){
+    if(offeringRunning || offeringEntering || (sharedConfig() || {}).folderId !== cfg.folderId) break;
+    await offeringEnd(f.id, "ran", true);
+  }
 }
 /* ===================== Offerings: taking one (2.11.038; TODO.md #15, step 1) =====================
    desktop/PLAN-sharing.md, "The taker" (kr37, 20 Dec 2026: "Yes, that's
@@ -65107,8 +65692,9 @@ async function offeringWhyUnread(fileId, asked){
       + "; the connection: " + (navigator.onLine === false ? "offline" : "online") + (c.type ? ", " + c.type : "") + (c.effectiveType ? ", " + c.effectiveType : "") + (c.saveData ? ", saving data" : ""));
   }catch(err){}
 }
-// The offering's own file. how: "ok" (doc), "ended" (doc), "gone", "newer",
-// "notOne", or "unreachable" (error), which says nothing final.
+// The offering's own file. how: "ok" (doc), "ended" (doc: turned off, or
+// its expiry passed, offeringRanOut, 2.12.006), "gone", "newer", "notOne",
+// or "unreachable" (error), which says nothing final.
 async function offeringRead(token){
   const m = /^g\.(.+)$/.exec(token || "");
   if(!m) return {how: "notOne"};
@@ -65128,7 +65714,7 @@ async function offeringRead(token){
   let doc = null;
   try{ doc = await res.json(); }catch(err){ return {how: "notOne"}; }
   if(!doc || doc.p37 !== "offering") return {how: "notOne"};
-  if(doc.ended) return {how: "ended", doc};
+  if(doc.ended || offeringRanOut(doc)) return {how: "ended", doc};
   if((doc.format || 0) > OFFERING_FORMAT) return {how: "newer", doc};
   if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
   return {how: "ok", doc};
@@ -65196,7 +65782,7 @@ async function offeringOpen(token){
   body.innerHTML = "";
   bgLogDevice("an offering's link was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.how === "unreachable" || r.how === "held" ? " (" + r.error + ")" : ""));
   if(r.how !== "ok"){
-    para(r.how === "ended" ? t("offerCardEnded", {name: r.doc.name || "", date: fmtDate(r.doc.ended)})
+    para(r.how === "ended" ? (offeringRanOut(r.doc) ? t("offerCardRanOut", {name: r.doc.name || "", date: fmtDate(r.doc.expires)}) : t("offerCardEnded", {name: r.doc.name || "", date: fmtDate(r.doc.ended)}))
       : r.how === "gone" ? t("offerCardGone")
       : r.how === "newer" ? t("offerCardNewer")
       : r.how === "unreachable" ? t("offerCardUnreachable", {error: r.error || ""})
@@ -65207,7 +65793,7 @@ async function offeringOpen(token){
   }
   const doc = r.doc, c = doc.covers || {};
   const name = document.createElement("p"); name.style.cssText = "font-size:17px; font-weight:600; margin:0 0 2px;"; name.textContent = doc.name || ""; name.id = "offerCardName"; body.appendChild(name);
-  para((doc.from ? t("offerCardFrom", {from: doc.from}) + " " : "") + t("offerCardCounts", {playlists: c.playlists || 0, tracks: c.tracks || (doc.tracks || []).length, size: fmtBytes(c.bytes || 0)}) + " " + t("offerCardEdition", {edition: doc.edition || 1, date: fmtDate(doc.published)}), "settings-note");
+  para((doc.from ? t("offerCardFrom", {from: doc.from}) + " " : "") + t("offerCardCounts", {playlists: c.playlists || 0, tracks: c.tracks || (doc.tracks || []).length, size: fmtBytes(c.bytes || 0)}) + " " + t("offerCardEdition", {edition: doc.edition || 1, date: fmtDate(doc.published)}) + (doc.expires ? " " + t("offeringExpires", {date: fmtDate(doc.expires)}) : ""), "settings-note");
   // kr37's words (20 Dec 2026), shown when an offering is imported.
   const note = para(t("offerNote")); note.id = "offerNote"; note.style.cssText = "margin:14px 0 4px; padding:10px 12px; border-left:3px solid var(--rust-bright); background:var(--bg-panel-raised); border-radius:6px;";
   const albumsBox = offeringAlbumsBox(doc, t("offerAlbumsLabel"));
@@ -68136,6 +68722,8 @@ const housekeepingTable = [
   {name: "the backup button's label", every: 60 * 60 * 1000, wait: 10000, run: ()=> updateBackupIndicator()},
   // Only while any are left (a pass that stopped for want of a connection or room); it starts them, and returns.
   {name: "an offering's recordings still to come", every: 5 * 60 * 1000, wait: 10000, run: ()=>{ if(offeringPendingCount()) offeringDownloadSoon(); }},
+  // Six-hourly, by when this device last looked; nothing where no offering can be made (2.12.006).
+  {name: "offerings that ran out, closed", every: OFFERING_RAN_OUT_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> offeringRanOutLookedAt(), run: ()=> offeringCloseRanOut()},
 ];
 let housekeepingTimer = null, housekeepingBusy = false;
 const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests

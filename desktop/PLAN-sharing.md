@@ -4,7 +4,10 @@ Agreed with kr37 on 19–20 Dec 2026 ("Library Sharing 1"). Step 1 is
 built ("Library Sharing 2", 20 Dec), on `dev` for kr37 to try: making an
 offering in 2.11.037, taking one in 2.11.038. What the build settled is
 at the end of step 1's section, and how it works is
-docs/notes/google-drive.md, "Offerings". Steps 2 to 6 are not built. This file is the plan as it
+docs/notes/google-drive.md, "Offerings". Step 2 is being built in three
+parts ("Library Sharing 4", 21 Dec): (a), the giver's editions and
+expiry, in 2.12.006; (b) and (c), Follow, not yet. Steps 3 to 6 are not
+built. This file is the plan as it
 stands; how it was reached, turn by turn
 and in kr37's words, is in docs/history/2.11.md: "Ways of sharing: the
 talk, in order" (19–20 Dec), "Sharing a library by its Drive link"
@@ -82,7 +85,8 @@ used: that keeps its own name.
   any library; a peek marks the header of one that has something newer
   (step 3).
 - **Expiry is the offerer's choice when making one,** a time or none
-  (kr37). Suggested: none to begin with, since a follower would lose it.
+  (kr37): none to begin with (kr37, 21 Dec: "Yes"), or a week, a month,
+  three months or a year, changeable at each new edition.
 - **Dropped from 31 Oct:** an offering kept as a full .37p or .zip on
   Drive; a Borrow screen (with #14 a followed offering is a library on
   the rail, and an import is in the taker's own library); "a newer
@@ -314,6 +318,37 @@ showed"). In the apps the shell's read (`p37_offering_read`, shell
 2.12.0) writes into the root and file the page names, so a followed
 library's own folder needs nothing new of the shell.
 
+**What building part (a) settled** (2.12.006, 21 Dec; google-drive.md,
+"Offerings"):
+
+- **Where an edition is published:** the offering's row in Settings →
+  Shared library → Offerings, "Publish edition N"; and Export, choosing a
+  playlist or folder that has an open offering, asks whether to publish
+  its next edition (chosen to begin with) or make a new offering with a
+  link of its own, since a second link for the same playlist is rarely
+  meant. Both ask the expiry again, "As now" first, so an edition never
+  drops one silently.
+- **The mark** is a line on the row, "Changed since edition N." in amber,
+  with Publish then the main button: the 20 Dec talk put "the mark on a
+  folder that has changed" in that list, and a mark in Edit Playlists
+  would need the offerings read from Drive whenever the tree is drawn. A
+  change is what a taker would get differently, as History counts one:
+  not loudness, lengths or file details filled in by themselves.
+- **The link never breaks during an edition:** the files new to it are
+  opened (and looked at) before the offering's file is rewritten; the
+  files only earlier editions listed are closed after, unless another
+  offering lists them. Its file names what's half done (`loose`), so an
+  interrupted edition leaves nothing open that nothing names; its row
+  then has Finish.
+- **Expiry's end:** a taker's 37 Player goes by the date at once ("it
+  ran out on …", kr37's distinction between turned off and ran out kept);
+  Drive can't end a link's permission, so housekeeping on a device that
+  sends changes closes it within six hours of a visit, as Turn off does.
+  An edition can't revive one that ran out; it is offered again.
+- **`format` stays 1:** what's added is read only where it's understood;
+  a higher number would tell every taker before 2.12.006 to update for
+  every new offering.
+
 **3. The peek** (kr37's idea): `housekeeping` now and then looks at each
 shared or followed library that isn't active, one small read each (the
 newest version's number; an offering's edition), changing nothing there,
@@ -405,7 +440,6 @@ or screens of its own.
 
 ## Open
 
-- Whether none is the expiry filled in to begin with.
 - Many takers at once (a retreat's set going to many Centers).
 - **Google's hold on the key's downloads** (step 1, "What trying it
   showed"): how much brings it on and how long it lasts isn't known.

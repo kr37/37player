@@ -720,8 +720,10 @@ A change here can reach these; read the other file's part first.
   (half-hourly; when they last went stays in localStorage,
   `sharedLogsSentAt`, so a reload doesn't send them again), "still
   running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
-  (hourly, for what changes there with time alone; kr37, 10 Dec), and an
-  offering's recordings still to come (5 minutes; 2.11.038). A turn
+  (hourly, for what changes there with time alone; kr37, 10 Dec), an
+  offering's recordings still to come (5 minutes; 2.11.038), and
+  offerings that ran out, closed (6 hours by when this device last looked,
+  heavy; 2.12.006, google-drive.md). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
   while anything plays** (`playingHere`; in any window until 2.11.018)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
@@ -729,8 +731,7 @@ A change here can reach these; read the other file's part first.
   before. A line's error is logged with its name; past its wait (10 s to
   3 minutes) the turn goes on and logs it, and the line isn't started
   again while it runs. Each line's time begins when housekeeping does. A
-  start whose library didn't load has none (kr37, 11 Dec). Before
-  2.9.051 these were five timers of their own, set in four places. Not
+  start whose library didn't load has none (kr37, 11 Dec). Not
   in it, on purpose: the keeper's note (`noteBackupKept`, set off by a
   backup written), the spare copy after a save, the glow's end.
   [2.9 · 2.9.051]
