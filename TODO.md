@@ -29,10 +29,7 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #78, 2.11.037–2.12.004 (#15's step 1, offerings, in
-  browsers and in the apps with shell 2.12.0–1), 21 Dec. #77, 2.11.020–2.11.036 (#14's steps 1 and 2, Edit
-  Playlists' drags and filters, the phone taking the sound), 20 Dec.
-  #76, 2.11.015–2.11.019 (#13.5), 19 Dec. #75, 2.11.011–2.11.014.
-  Earlier ones, and what each held: docs/history/.
+  browsers and in the apps with shell 2.12.0–1), 21 Dec. #77, 2.11.020–036, 20 Dec. Earlier ones: docs/history/.
   `desktop` has shell 2.12.1 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
