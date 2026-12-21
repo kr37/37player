@@ -1,0 +1,6 @@
+# The two files here tell an iPhone, iPad or Android device that the
+# 37 Player app may open an offering's link (GOOGLE-DRIVE-SETUP.md, section 6).
+# Apple's has no extension and must be served as JSON.
+<Files "apple-app-site-association">
+  ForceType application/json
+</Files>

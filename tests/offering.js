@@ -262,6 +262,9 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/Please buy your own copy of any recording here that is for sale\. Stealing creates the karma for poverty\./.test(m), 'the note about buying the originals, in kr37\'s words');
     const libLine = await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').nextElementSibling.textContent);
     ok(/this browser's library: “[^”]+”\. Tracks there now: \d+\./.test(libLine), '"Use it here" says what this browser holds: ' + libLine);
+    // "Open in the 37 Player app" (2.12.001): a link to the app's own address for this offering
+    const appA = await C.evaluate(()=>{ const a = document.querySelector('.modal a[data-act="offerOpenInApp"]'); return a ? {href: a.getAttribute('href'), text: a.textContent, note: a.nextElementSibling.textContent, line: getComputedStyle(a).textDecorationLine} : null; });
+    ok(appA && /^player37:\/\/offering\/g\.[\w-]{5,}$/.test(appA.href) && link2.endsWith('#' + appA.href.split('/').pop()) && /^Open in the 37 Player app$/.test(appA.text) && /If the 37 Player app is on this device/.test(appA.note) && /Without the app, nothing happens/.test(appA.note) && appA.line === 'none', 'in a browser the card offers "Open in the 37 Player app", a link to the app\'s own address for the offering: ' + JSON.stringify(appA && appA.href));
     ok(/Copy the link/.test(m) && /Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere');
     await C.screenshot({path: 'shots/offering-card.png'});
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
@@ -388,6 +391,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
         window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__pressWaitMs = 6000;
         window.__p37DriveKey = 'the-website-key-is-no-use-here'; // the page's own key: Google (the fake one too) refuses it; only the shell's reads
         window.__fakeShellNoPlace = true; window.__fakeShellAppendAt = true; window.__fakeShellOffering = sessionStorage.getItem('__noOfferingShell') ? null : {api: d, key: 'test-key'};
+        window.__fakeShellLinks = true; // it hands over links that opened the app (shell 2.12.1)
         window.__pieceBytes = 20000;
         (0, eval)(shell);
       }, DRIVE, LINK_BASE, fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8'));
@@ -404,6 +408,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       m = await waitModal(Q, /Use it here|can't be opened here yet/, 15000);
       ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Please buy your own copy/.test(m) && !/can't be opened here yet/.test(m), 'in an app whose shell reads offerings, a pasted link shows the card: ' + m.replace(/\n/g, ' | ').slice(0, 200));
       const appLine = await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]')?.nextElementSibling.textContent);
+      ok(await Q.evaluate(()=> !document.querySelector('.modal a[data-act="offerOpenInApp"]')), 'the app\'s own card doesn\'t offer "Open in the 37 Player app"');
       ok(/copied into the library open here: “[^”]+”\. Tracks there now: \d+\./.test(appLine) && !/browser/.test(appLine), 'and says which library it goes into, not "this browser\'s": ' + appLine);
       let qr = await Q.evaluate(()=> window.__fakeOfferingReads);
       ok(qr.length === 1 && qr[0].file === f2.id && !qr[0].path && g.keyReads.length === 1, 'read by the shell alone, once, with its own key (the page\'s key would have been refused): ' + JSON.stringify(qr.map(r=> r.status)));
@@ -431,6 +436,28 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       ok(written < Math.min(...sizes), 'and no recording\'s bytes were written by the page (' + written + ' bytes written by the page meanwhile, the library\'s own small files)');
       const logQ = await Q.evaluate(()=> window.__bglog().join('\n'));
       ok(/an offering was brought in: 2 playlists, 2 tracks to fetch/.test(logQ) && /received \d files of an offering/.test(logQ) && !logQ.includes(f2.id), 'the background log says what came, without the offering\'s file');
+      // ---- a link opens the app (2.12.001): handed over by the shell while it runs
+      const tk2 = 'g.' + f2.id;
+      await Q.evaluate((u)=> window.__fakeLink(u), 'player37://offering/' + tk2);
+      m = await waitModal(Q, /Use it here/, 15000);
+      ok(/Retreat/.test(m) && /using it here only copies its playlists again|Tracks there now/.test(m), 'the app\'s own address, handed to the running app: the offering\'s card shows');
+      ok(await Q.evaluate(()=> sessionStorage.getItem('37player.offeringLink')) === tk2, 'and the link is kept until the card is answered');
+      await Q.evaluate((u)=> window.__fakeLink(u), 'player37://offering/' + tk2); await sleep(600);
+      ok(await Q.evaluate(()=> document.querySelectorAll('#offerCardBody').length) === 1, 'the same link again while its card shows: still one card');
+      await clickText(Q, '.modal button', '^Close$'); await sleep(300);
+      ok(await Q.evaluate(()=> sessionStorage.getItem('37player.offeringLink')) === null, 'closed: the link is forgotten');
+      await Q.evaluate((u)=> window.__fakeLink(u), 'https://37player.com/offering#' + tk2);
+      m = await waitModal(Q, /Use it here/, 15000);
+      ok(/Retreat/.test(m), 'the offering\'s ordinary link, as a phone or tablet hands it to the app: the same card');
+      await clickText(Q, '.modal button', '^Close$'); await sleep(300);
+      await Q.evaluate(()=> window.__fakeLink('player37://something/else')); await sleep(600);
+      ok(!(await modal(Q)) && /opened by a link that isn't an offering's/.test(await Q.evaluate(()=> window.__bglog().join('\n'))), 'a link that isn\'t an offering\'s: nothing shown, and the log says so');
+      // started by a link: the card comes once the library is open
+      await Q.evaluate((u)=> sessionStorage.setItem('__fakeLinkAtStart', u), 'player37://offering/' + tk2);
+      await Q.reload({waitUntil: 'domcontentloaded'});
+      m = await waitModal(Q, /Use it here/, 20000);
+      ok(/Retreat/.test(m) && await Q.evaluate(()=> document.querySelectorAll('#offerCardBody').length) === 1 && /the app was opened by an offering's link/.test(await Q.evaluate(()=> window.__bglog().join('\n'))), 'the app started by the link: one card, after the start, and the log says how it came');
+      await clickText(Q, '.modal button', '^Close$'); await sleep(300);
       // a shell without the key (or one before 2.12.0): the browser is offered, as before
       await Q.evaluate(()=> sessionStorage.setItem('__noOfferingShell', '1'));
       await Q.reload({waitUntil: 'domcontentloaded'}); await sleep(2500);

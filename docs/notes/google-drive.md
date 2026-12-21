@@ -375,9 +375,46 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   very library it was offered from, where what it covers and all its
   tracks are, the line says instead that using it only copies its
   playlists again: 2.11.039);
-  **Copy the link**, with where to paste it. Import /
+  in a browser, **Open in the 37 Player app** (below); **Copy the link**,
+  with where to paste it. Import /
   Export → **Open an offering** (`openOfferingPaste`,
   `offeringParseLink`) takes a pasted link to the same card.
+- **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026:
+  "a scheme of the app's own on computers; on iPhone, iPad and Android
+  the link itself opens the app… With the app already open, the link goes
+  to the running app").
+  - The app's own address is `player37://offering/g.<the file's ID>`
+    (`offeringAppLink`, `OFFERING_APP_SCHEME`; `offeringParseLink` reads
+    it too). "player37" because a scheme can't begin with a digit, and it
+    is the apps' identifier; the ID is in the path, where its capitals
+    are kept.
+  - **"Open in the 37 Player app"** on a browser's card (and on the card
+    of a copy opened as a file) is a link to that address, on every
+    system, with a line saying what happens and that without the app
+    nothing does. A page can't know whether the app is installed, so the
+    button is always there and never the only way. It uses the app's own
+    scheme on phones too: an iPhone doesn't hand an https link to an app
+    when it is pressed on a page of that same site.
+  - **On an iPhone, iPad and Android the offering's ordinary link opens
+    the app** when pressed anywhere else (a message, a mail, another
+    site), once the site serves the two files that say the app may
+    (`.well-known/`, GOOGLE-DRIVE-SETUP.md section 6). Until then, and
+    wherever the app isn't installed, it opens the website as before.
+  - **In the app** the shell keeps a link until the page asks
+    (`desktopLinksStart`, `desktopTakeLinks`: `p37_links_take`, and
+    "p37-link-opened" when one comes while the app runs; the shell says
+    `links`). The link is kept as a browser's is (`OFFERING_START_KEY`)
+    until its card is answered, so it survives a library being switched,
+    and its card comes in its turn among the dialogs (`offeringOpen`; one
+    card for a link, however many times it is handed over).
+  - **Which library:** the one the app has open, which the card names
+    with its track count before anything is copied; to put it elsewhere,
+    Close, switch library, and open the link again (Import / Export →
+    Open an offering). No question about libraries is added, and the app
+    never switches library by itself, which would stop what is playing.
+  - **With the app already open** the link goes to the running app and
+    its one window: nothing playing is touched, and no second window is
+    made (two windows on one library is what one-window stands against).
 - **What the link's file says** (`offeringRead`): no answer, a failure of
   Google's own or its "slow down" is "couldn't be read just now", with
   Try again, and says nothing final; only Google answering that the file
@@ -702,7 +739,10 @@ Run the ones for what you changed (tests/README.md).
   (the stand-in shell reading with a key of its own, the page's own key
   made wrong: the card, the hold said at once, the recordings written to
   disk in pieces in order, none through the page; a shell without the
-  flag); a tab standing
+  flag; "Open in the 37 Player app" on a browser's card and not on the
+  app's; a link handed over by the shell while the app runs, twice, as
+  the https address, one that isn't an offering's, and one the app was
+  started by); a tab standing
   aside; into a shared library and on to its other device; an ended
   offering, at its link and for tracks still to come.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces

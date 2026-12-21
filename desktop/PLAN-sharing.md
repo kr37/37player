@@ -129,7 +129,7 @@ Each step is released and tried before the next.
 
 **The apps** come beside these, with a shell build: reading with the key
 from the shell (built: 2.12.000, shell 2.12.0), and the app opening a
-link itself. Making an offering works in the apps from step 1 (that's
+link itself (built: 2.12.001, shell 2.12.1). Making an offering works in the apps from step 1 (that's
 the signed-in side).
 
 ## Step 1: an offering made and imported, on Drive
@@ -351,7 +351,15 @@ reasons").
 - The app owns an address, so "Open in the 37 Player app" on the taker's
   page brings the app forward with the offering: a scheme of its own on
   computers; on the iPhone, iPad and Android apps the link itself opens
-  the app, with a file on 37player.com saying so.
+  the app, with a file on 37player.com saying so. **Built** (2.12.001,
+  shell 2.12.1; google-drive.md, "A link opens the app"). Settled in the
+  build: the scheme is `player37` (`player37://offering/g.<ID>`; a
+  scheme can't begin with a digit, and it's the apps' identifier); a
+  link imports into the library the app has open, which the card names;
+  no second window, the card takes its turn in the running app and
+  nothing playing is touched; the button uses the scheme on phones too,
+  since an iPhone won't hand an https link to an app from a page of the
+  same site. The site's two files are in `.well-known/`.
 - Not built: the framed page. It worked, but it would make the apps'
   taking depend on the droplet and on one header staying off one page,
   an App Store review may question a hidden page doing the app's work,

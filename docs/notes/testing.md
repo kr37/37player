@@ -118,7 +118,9 @@ A change here can reach these; read the other file's part first.
   a shell that reads offerings (`__fakeShellOffering` = {api, key}: it
   asks the test's fake Google with that key, and writes a recording's
   pieces to the folder; each read in `__fakeOfferingReads`;
-  `__fakeOfferingHeld` answers as Google holding back; offering.js).
+  `__fakeOfferingHeld` answers as Google holding back; offering.js), a
+  link that opens the app (`__fakeShellLinks`; `__fakeLink(url)` hands
+  one over while it runs, sessionStorage `__fakeLinkAtStart` at a start).
 - **Servers** (`serve.sh`, or `run-all.sh` itself): the page and the test
   audio on port 8861 (`python3 -m http.server` in tests/www); sync.php on
   8870 with its data in tests/syncdata (`SYNC37_DATA_DIR`). Each test gets
@@ -225,7 +227,13 @@ does off screen has to be tried on the phone, with the playback log.
   plugin (tag `p37`) and what Android does to the app: "Background started
   FGS: Allowed" or "Disallowed" for the busy notification, "freezing <pid>
   com.player37.app" when it's frozen off screen. `adb exec-out screencap
-  -p` takes a screenshot.
+  -p` takes a screenshot. A link is handed to the app with `adb shell am
+  start -a android.intent.action.VIEW -d '<the link>' com.player37.app`
+  (its own `player37://…`, or an https one; for an https link before the
+  site's assetlinks.json is deployed, `adb shell pm
+  set-app-links-user-selection --user cur --package com.player37.app true
+  37player.com` allows it by hand, and `pm get-app-links
+  com.player37.app` shows what Android verified).
 - **A shared library on the phone without the droplet** (2.11.010's test):
   a sync server on the Mac, as tests/serve.sh starts one but on its own
   port and data folder, with `PHP_CLI_SERVER_WORKERS=6` (one PHP worker
@@ -239,7 +247,9 @@ does off screen has to be tried on the phone, with the playback log.
   sending outlast the 70 s after which Android freezes an app off screen.
 - **The iPad:** desktop/ios-run.sh; the playback log and device.json are
   read off it with `xcrun devicectl device copy from --domain-type
-  appDataContainer --domain-identifier com.player37.app`. [shell · "A bare
+  appDataContainer --domain-identifier com.player37.app`. A link is
+  handed to the app with `xcrun devicectl device process launch --device
+  <id> --payload-url '<the link>' com.player37.app`. [shell · "A bare
   iOS test"]
 
 ### In WebKit and Firefox too
@@ -794,4 +804,4 @@ names:
   `__owAnswerMs` and `__owReleaseMs` shorten the waits).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: __fakeShellOffering, __fakeOfferingReads, __fakeOfferingHeld, __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: __fakeShellLinks, __fakeLink, __fakeLinkAtStart, __fakeShellOffering, __fakeOfferingReads, __fakeOfferingHeld, __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

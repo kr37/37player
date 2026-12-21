@@ -6,7 +6,8 @@
 // device.json is kept in localStorage under "__fakeDevice" (a test that
 // empties storage the way CCleaner would keeps the keys starting "__").
 // Commands: fs_* (files.rs), p37_shell_info, p37_device_get/put, the page
-// update commands (no updates), p37_quit, p37_opened_take, p37_offering_read.
+// update commands (no updates), p37_quit, p37_opened_take, p37_offering_read,
+// p37_links_take (links that opened the app: window.__fakeLink(url)).
 // Files opened with 37 Player (shell 2.6.0; openshell.js): with
 // __fakeShellOpened set, a test calls window.__fakeOpen('Downloads/Talk.mp3')
 // for a file on the stand-in disk: it gets a root "open-<n>" through which
@@ -26,7 +27,7 @@
   const writeRoots = async (r)=>{ const w = await (await (await top()).getFileHandle('roots.json', {create: true})).createWritable(); await w.write(JSON.stringify(r)); await w.close(); };
   const parts = (p)=> (p || '').split('/').filter(Boolean);
   const checkRel = (p)=>{ for(const x of parts(p)) if(x === '..' || x === '.') throw new Error('outside the folder: ' + p); };
-  const opened = {}; let openedWaiting = [];
+  const opened = {}; let openedWaiting = [], linksWaiting = [];
   const baseOf = async (root)=>{ if(opened[root] != null){ let d = await top(); const segs = parts(opened[root]); segs.pop(); for(const x of segs) d = await d.getDirectoryHandle(x); return d; } const r = await readRoots(); if(!(root in r)) throw new Error('not a folder on the list: ' + root); let d = await top(); for(const x of parts(r[root])){ try{ d = await d.getDirectoryHandle(x); }catch(e){ throw new Error('the folder of ' + root + ' is gone'); } } return d; }; // (as files.rs: a root that's gone isn't made again)
   const dirOf = async (root, path, create)=>{ checkRel(path); let d = await baseOf(root); for(const x of parts(path)) d = await d.getDirectoryHandle(x, {create}); return d; };
   const split = (path)=>{ const p = parts(path); return {dir: p.slice(0, -1).join('/'), name: p[p.length - 1]}; };
@@ -104,7 +105,8 @@
     }
     if(cmd === 'fs_remove' && args.root === 'outbox' && window.__fakeSaveOut){ delete (window.__fakeOutbox || {})[args.path]; return null; }
     switch(cmd){
-      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering};
+      case 'p37_shell_info': return {version: '2.0.000', bridge: 2, links: !!window.__fakeShellLinks, pages: !!window.__fakeShellPages, device: true, updates: !!window.__fakeShellUpdates, zoom: !!window.__fakeShellZoom, trash: window.__fakeShellTrash !== false, trash_files: window.__fakeShellTrashFiles !== false, files_choose: window.__fakeShellFilesChoose !== false, watch: true, append_range: !window.__fakeNoAppendRange, typed_path: !!window.__fakeShellTypedPath, opened: !!window.__fakeShellOpened, slow_route: !!window.__fakeShellSlowRoute, bytes_http: window.__fakeBytesHttp ? 'http://127.0.0.1:1/f4ke' : null, save_out: !!window.__fakeSaveOut, busy: !!window.__fakeBusy, close_seen: !!window.__fakeShellCloseSeen, silence: !!window.__fakeShellSilence, append_at: !!window.__fakeShellAppendAt, page_progress: !!window.__fakeShellPageProgress, update_progress: !!window.__fakeShellUpdateProgress, system: window.__fakeShellSystem || undefined, mp3_gain: !!window.__fakeShellMp3Gain, files_http: window.__fakeFilesHttp || null, offering: !!window.__fakeShellOffering};
+      case 'p37_links_take': { if(!window.__fakeShellLinks) throw new Error('unknown command'); const w = linksWaiting; linksWaiting = []; return w; }
       case 'p37_opened_take': { if(!window.__fakeShellOpened) throw new Error('unknown command'); await openedAtStart; const w = openedWaiting; openedWaiting = []; return w; }
       // The Size setting, by the shell (2.4.000): what it was asked for is kept for the test.
       case 'p37_zoom': if(!window.__fakeShellZoom) throw new Error('unknown command'); (window.__fakeZooms = window.__fakeZooms || []).push(args.scale); return null;
@@ -352,6 +354,10 @@
   const listeners = {};
   window.__fakeEmit = (name, payload)=>{ for(const fn of listeners[name] || []) fn({payload}); };
   window.__TAURI__ = {core: {invoke, convertFileSrc: (path, scheme)=> scheme + '://localhost/' + path}, event: {listen: async (name, fn)=>{ (listeners[name] = listeners[name] || []).push(fn); return ()=>{}; }}};
+  // A link that opened the app (shell 2.12.1): kept until the page asks, "p37-link-opened" sent.
+  // One the app was "started by": sessionStorage __fakeLinkAtStart, taken once.
+  window.__fakeLink = (url)=>{ window.__fakeShellLinks = true; linksWaiting.push(String(url)); for(const fn of listeners['p37-link-opened'] || []) fn({payload: null}); };
+  try{ const at = sessionStorage.getItem('__fakeLinkAtStart'); if(at){ sessionStorage.removeItem('__fakeLinkAtStart'); window.__fakeShellLinks = true; linksWaiting.push(at); } }catch(e){}
   window.__fakeOpen = async (...paths)=>{
     for(const at of paths){
       const segs = parts(at), name = segs.pop(); let d = await top(); for(const x of segs) d = await d.getDirectoryHandle(x);

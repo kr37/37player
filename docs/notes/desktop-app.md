@@ -119,8 +119,9 @@ A change here can reach these; read the other file's part first.
   `system` (the Mac's version), `files_http` (Linux's server) and
   `bytes_http` (the Android app's server, for file bytes), `save_out`
   (the Android app's Save to… screen), `busy` (the Android app's
-  notification while busy) and `offering` (it can read offerings: only a
-  build that was given the apps' key). The page
+  notification while busy), `offering` (it can read offerings: only a
+  build that was given the apps' key) and `links` (links that open the
+  app). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -448,7 +449,8 @@ A change here can reach these; read the other file's part first.
   calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
   (Move's files to the Trash, `fs_trash`), 2.11 (Choose audio files… by
   path, `fs_files_choose`), 2.12 (offerings read by the shell,
-  `p37_offering_read`). A shell
+  `p37_offering_read`; links are 2.12.1 and page 2.12.001, an optional
+  flag). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -568,6 +570,26 @@ A change here can reach these; read the other file's part first.
   variables. A build without it says `offering: false`, and the page
   says it can't take there. It is in every installer, as any app's key
   is: what protects it is what it's limited to.
+- **Links that open the app** (links.rs, shell 2.12.1; google-drive.md,
+  "A link opens the app"): the app's own scheme `player37` on every
+  system, and on iOS and Android an offering's https link on 37player.com
+  and test.37player.com (path `/offering`). tauri.conf.json's `plugins` >
+  `deep-link` names them: the bundler registers the scheme (the Mac's
+  Info.plist, Windows' registry by the installers, Linux's .desktop file),
+  and tauri-plugin-deep-link's build writes the iOS Info.plist and
+  entitlement (`applinks:`) and Android's manifest (an intent filter,
+  verified for the https hosts). The plugin gathers what each system
+  hands over (an Apple Event on the Mac and iOS; the command line on
+  Windows and Linux, passed to the running app by the single-instance
+  plugin's `deep-link` feature; an intent on Android, whose activity is single-task). The
+  shell only keeps the text: links of its own scheme or the site's, at
+  most 20, the same one twice within 3 s kept once, until the page asks
+  (`p37_links_take`), with "p37-link-opened" and the window brought
+  forward when one comes while it runs. Nothing is fetched and no link is
+  logged. A Linux build that wasn't installed from the .deb or .rpm has no
+  registered scheme. The site's side is `.well-known/` in the repository
+  (GOOGLE-DRIVE-SETUP.md, section 6); Android's file lists the signing
+  key's fingerprint, today the desk builds' debug key.
 - **Google sign-in** in the person's browser, back to a one-time address on
   127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
   [1.x · 1.4.200; google-drive.md]
@@ -891,7 +913,8 @@ Run the ones for what you changed (tests/README.md).
   listener, Linux's server, mp3gain.rs, `fit_window`, the writes' times,
   offering.rs against a stand-in Google on 127.0.0.1 (the address asked,
   a stretch and its whole size, appending only where the file is as long
-  as said, Google's hold, its words without the key or the ID).
+  as said, Google's hold, its words without the key or the ID), links.rs (only
+  the app's own links kept, one of a pair, a few at most).
   The Mac-only and Windows-only parts compile only on their runners; the
   patched wry's and the shell's Mac code can be type-checked on Linux with
   a Rust library for aarch64-apple-darwin built from source (2.8.017).
