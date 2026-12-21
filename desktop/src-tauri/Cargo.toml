@@ -25,6 +25,9 @@ ureq = "3"
 # Message boxes, and the page's alert() as one (its init script); on iOS too
 # (shell 2.10.4: without it WebKit there drops alert() silently).
 tauri-plugin-dialog = "2"
+# Links that open the app (shell 2.12.1): the app's own scheme, player37, and
+# on iOS and Android an offering's https link. links.rs.
+tauri-plugin-deep-link = "2"
 
 [profile.release]
 # Symbols in a separate .dSYM on the Mac (attached to each test build), so a
@@ -41,7 +44,8 @@ strip = true
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
 # A library's folder to the Trash / Recycle Bin (fs_root_trash, shell 2.5.2).
 trash = "5"
-tauri-plugin-single-instance = "2"
+# deep-link: a second start by a link hands it to the running app (shell 2.12.1)
+tauri-plugin-single-instance = { version = "2", features = ["deep-link"] }
 tauri-plugin-updater = "2"
 
 # The iOS and Android apps' own player and the lock screen: Swift there,
@@ -73,3 +77,6 @@ minisign = "0.7"
 # registry's, so nothing else moves.
 [patch.crates-io]
 wry = { path = "../vendor/wry" }
+# tao, patched: a link that starts the iOS app reaches it (shell 2.12.1; see
+# ../vendor/tao/PATCHED-FOR-37-PLAYER.md). Same version as the registry's.
+tao = { path = "../vendor/tao" }

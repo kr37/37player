@@ -35,6 +35,7 @@ mod closing;
 mod device;
 mod files;
 mod oauth;
+mod links;
 mod offering;
 mod pages;
 mod updates;
@@ -148,7 +149,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -199,7 +200,9 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         // busy: on Android, the page says what it's busy with (p37_busy), and the app keeps going off screen with a notification.
         busy: cfg!(target_os = "android"),
         // offering: an offering's files read from Google Drive with the apps' own key (p37_offering_read, offering.rs, shell 2.12.0); false in a build made without the key.
-        offering: offering::key().is_some() }
+        offering: offering::key().is_some(),
+        // links: links that open the app wait for p37_links_take, with "p37-link-opened" when one comes (shell 2.12.1).
+        links: true }
 }
 
 // The Mac's version, from the kernel (kern.osproductversion, macOS 10.13.4
@@ -668,6 +671,9 @@ pub fn run() {
     builder
         .manage(Quitting(AtomicBool::new(false)))
         .manage(Opened::default())
+        .manage(links::Links::default())
+        // After single-instance, as it asks: links that open the app (links.rs).
+        .plugin(tauri_plugin_deep_link::init())
         .manage(Arc::new(closing::Closing::default()))
         // A page starting to load hasn't said it answers closes yet (closing.rs).
         .on_page_load(|webview, payload| {
@@ -708,6 +714,7 @@ pub fn run() {
             }
             // Files the app was started with: on the command line (Windows,
             // Linux), or an Apple Event that came before the roots were loaded.
+            links::start(app.handle());
             let early = std::mem::take(&mut *app.state::<Opened>().early.lock().unwrap());
             take_opened_soon(app.handle(), move || early.into_iter().chain(files_in_args(std::env::args())).collect());
             // The watch (watch.rs): not on iOS, where an app off screen is
@@ -736,7 +743,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![p37_quit, p37_shell_info, p37_zoom,
-            p37_page_info, p37_page_check, p37_page_ok, p37_page_switch, p37_device_get, p37_device_put, p37_opened_take,
+            p37_page_info, p37_page_check, p37_page_ok, p37_page_switch, p37_device_get, p37_device_put, p37_opened_take, links::p37_links_take,
             files::fs_roots, files::fs_root_default, files::fs_root_choose, files::fs_files_choose, files::fs_root_forget,
             files::fs_place, files::fs_place_default, files::fs_root_info, files::fs_root_rename, files::fs_root_show, files::fs_root_trash, files::fs_trash, files::fs_places_restore, files::fs_remove_if_empty,
             oauth::p37_google_signin, oauth::p37_open_url, files::fs_find_libraries, files::fs_root_choose_library, files::fs_root_use_found,
