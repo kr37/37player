@@ -39,7 +39,7 @@ const base = 'www/ovt'; const files = [];
 (function walk(d){ for(const n of fs.readdirSync(d)){ const f = path.join(d,n); if(fs.statSync(f).isDirectory()) walk(f); else files.push([path.relative(base,f), fs.readFileSync(f).toString('base64')]); } })(base);
 async function device(b, name){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
-  await p.evaluateOnNewDocument((t, d, l)=>{ window.__noAutoConverter = true; window.__p37TokenUrl = t; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__p37DriveChunk = 1024 * 1024; window.__p37DriveSimpleMax = 1024 * 1024; }, TOKEN, DRIVE, LINK_BASE);
+  await p.evaluateOnNewDocument((t, d, l)=>{ window.__noAutoConverter = true; window.__p37TokenUrl = t; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__p37DriveKey = 'test-key'; window.__p37DriveChunk = 1024 * 1024; window.__p37DriveSimpleMax = 1024 * 1024; }, TOKEN, DRIVE, LINK_BASE);
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name, 'ALERT:', d.message()); d.dismiss(); });
   await p.goto(APP, {waitUntil: 'networkidle0'}); await sleep(700);
@@ -122,6 +122,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     let row = await offerRow(A);
     ok(row && row.disabled && /shared on Google Drive/.test(row.why), 'Export, a library that isn\'t shared: "A link (an offering)" is there, not to be chosen, and says why: ' + (row && row.why));
     ok(/A link \(an offering\)/.test(await modal(A)), 'its words: A link (an offering)');
+    ok(await A.evaluate(()=>{ const w = document.getElementById('exportOfferWhy'), r = document.getElementById('exportOfferRow'); return !r.contains(w) && w.offsetParent !== null && getComputedStyle(r).opacity === '0.6' && getComputedStyle(w).opacity === '1' && +getComputedStyle(w).fontWeight >= 600; }), 'the reason is on a line of its own, at full strength, not dimmed with the row (2.11.039)');
     await A.evaluate(()=> document.querySelector('.modal [data-close]').click());
     // onto Google Drive
     await openShared(A);
@@ -149,6 +150,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await A.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: One$/.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); }); await sleep(100);
     row = await offerRow(A);
     ok(!row.disabled && !row.why && row.btn === 'Export', 'a playlist can: the choice is open, and the button still says Export');
+    ok(await A.evaluate(()=> document.getElementById('exportOfferWhy').offsetParent === null), 'with nothing to say, the reason\'s line isn\'t there');
     await chooseOffer(A); await sleep(100);
     row = await offerRow(A);
     ok(row.checked && row.btn === 'Make the link' && await A.evaluate(()=> document.getElementById('exportConvertRow').style.display === 'none' && document.getElementById('exportSaveAs').style.display === 'none'), 'chosen: the button says "Make the link", and the file choices are away');
@@ -229,6 +231,11 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(B, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     rs = await rows(B);
     ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Copy link|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
+    // the card in the very library it was offered from says so (2.11.039)
+    await B.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
+    m = await waitModal(B, /Use it in this browser/, 15000);
+    ok(/“IKRC” is the library it was offered from: using it here only copies its playlists again, into “Received”\./.test(m) && !/Tracks there now/.test(m), 'opened in the library it was offered from, the card says that using it only copies its playlists again: ' + m.replace(/\n/g, ' | ').slice(150, 330));
+    await clickText(B, '.modal button', '^Close$'); await sleep(300);
     // a device that only receives can't make one
     await B.evaluate(async()=>{ window.__dbg.getRoot().settings.sharedLibrary.receiveOnly = true; await window.__dbg.saveState(); });
     const oneB = await node(B, 'One');
@@ -262,12 +269,18 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // Use it in this browser: recordings held back at first, so what shows before they arrive can be seen
     g.keyHoldParent = top.appProperties.au;
     const libBefore = await C.evaluate(()=> window.__dbg.getRoot().library.length);
+    await C.evaluate(()=> window.__offerTake.setRail('another-library')); // as if another library's header were the open one on Playing
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(C, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
     await sleep(600);
     let tr = await tree(C);
     ok(/f:Received\n  f:Retreat\n    p:One\[2\]\n    p:Two\[2\]/.test(tr), 'it lands in a Received folder, by its own name, with its playlists as they were:\n' + tr);
     ok(/“Retreat” is in “Received”\. Recordings still to arrive: 2\./.test(await toast(C)), 'and says so: ' + await toast(C));
+    const shown = await C.evaluate(()=>{ const r = window.__dbg.getRoot(); let first = null; (function w(a){ (a||[]).slice().sort((x, y)=> x.order - y.order).forEach(n=>{ if(n.kind === 'playlist' && !first) first = n; if(n.children) w(n.children); }); })(r.tree.filter(n=> n.name === 'Received')); return {rail: window.__offerTake.rail(), lib: window.__offerTake.libId(), viewed: window.__offerTake.viewed(), first: first && first.id, firstName: first && first.name, session: r.session && r.session.viewedPlaylistId, title: document.getElementById('playerTitle')?.textContent || ''}; });
+    ok(shown.rail === shown.lib && shown.viewed === shown.first && shown.session === shown.first && shown.firstName === 'One', 'on Playing, the header of the library it went into is the open one, and its first playlist is the one shown (2.11.039): ' + JSON.stringify([shown.firstName, shown.rail === shown.lib]));
+    await waitFor(C, ()=> /Receiving an offering's recordings/.test(window.__ad.bar()), 8000);
+    const bar = await C.evaluate(()=> window.__ad.bar());
+    ok(/Receiving an offering's recordings: 1 of 2: /.test(bar), 'the status bar counts recordings, as the toast did, not files (2.11.039): ' + bar);
     const libC = await C.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, name: t.name, peaks: (t.peaks || []).length, from: t.audioFrom, size: t.fileSize})));
     const newC = libC.filter(t=> d2.tracks.some(x=> x.id === t.id));
     ok(libC.length === libBefore + 2 && newC.length === 2 && newC.every(t=> t.peaks > 10 && !t.from), 'its two tracks are in the library at once, under their own IDs, with their waveforms: ' + JSON.stringify(newC.map(t=> [t.name, t.peaks])));
@@ -307,8 +320,12 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await C.evaluate((l)=>{ document.getElementById('offerPaste').value = '  ' + l + ' '; document.getElementById('offerPasteGo').click(); }, link2);
     m = await waitModal(C, /Use it in this browser/, 15000);
     ok(/Retreat/.test(m) && /Tracks there now: \d+/.test(m), 'a pasted link shows the same card');
+    // while something plays, with another library's header open: the header opens, the list being followed stays
+    const viewedWas = await C.evaluate(()=>{ window.__offerTake.setRail('another-library'); window.__board.bridge(true); return window.__offerTake.viewed(); });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(C, ()=> /Retreat \(2\)/.test(JSON.stringify(window.__dbg.getRoot().tree)), 15000); await sleep(500);
+    const whilePlaying = await C.evaluate(()=>{ const r = {rail: window.__offerTake.rail() === window.__offerTake.libId(), viewed: window.__offerTake.viewed()}; window.__board.bridge(false); return r; });
+    ok(whilePlaying.rail && whilePlaying.viewed === viewedWas, 'taken while something plays: its library\'s header opens on the rail, and the playlist in view stays (2.11.039)');
     tr = await tree(C);
     ok(/f:Retreat \(2\)\n    p:One\[2\]\n    p:Two\[2\]/.test(tr) && /Its recordings were here already/.test(await toast(C)), 'taken a second time: a second folder, and its recordings were here already:\n' + tr);
     ok(g.keyReads.length === readsBefore + 1 && await pendingN(C) === 0, 'only the offering\'s own file was read again: tracks here by their IDs aren\'t fetched');
@@ -346,7 +363,8 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const readsApp = g.keyReads.length;
     await P.evaluate((l)=>{ document.getElementById('offerPaste').value = l; document.getElementById('offerPasteGo').click(); }, link2);
     m = await waitModal(P, /can't be opened here yet/, 8000);
-    const browserLink = await P.evaluate(()=>{ const a = document.querySelector('.modal a[data-act="offerOpenInBrowser"]'); return a ? {href: a.href, target: a.target, text: a.textContent} : null; });
+    const browserLink = await P.evaluate(()=>{ const a = document.querySelector('.modal a[data-act="offerOpenInBrowser"]'); return a ? {href: a.href, target: a.target, text: a.textContent, line: getComputedStyle(a).textDecorationLine} : null; });
+    ok(browserLink && browserLink.line === 'none', '"Open in the browser" looks like the other buttons, with no underline (2.11.039)');
     ok(/An offering can't be opened here yet/.test(m) && browserLink && browserLink.href === link2 && browserLink.target === '_blank' && /Open in the browser/.test(browserLink.text) && /Copy the link/.test(m), 'where the key can\'t be used (the apps): it says it can\'t yet, and offers the browser and the link');
     ok(g.keyReads.length === readsApp, 'and reads nothing');
     await P.close();

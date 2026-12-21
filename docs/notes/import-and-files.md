@@ -694,7 +694,7 @@ the track playable here).
 - **A link (an offering)** (2.11.037), the third choice: one playlist or
   one folder of a library shared on Google Drive, offered to other people
   by a link, nothing sent or saved here (`offeringMake`; google-drive.md,
-  "Offerings"). Where it can't be chosen its row says why, and the button
+  "Offerings"). Where it can't be chosen a line under its row says why, and the button
   says "Make the link" when it is.
 - **Copy to another library** is in Import / Export too (libraries.md).
 

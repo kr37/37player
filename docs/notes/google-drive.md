@@ -43,7 +43,8 @@ A change here can reach these; read the other file's part first.
   Drive library is carried into the Home Screen app (`setupCarryJoin`).
 - **Libraries** (libraries.md): New library → Join a shared library →
   Google Drive… (`runPendingLibraryJoin`); each library has its own Drive
-  sign-in, in its own settings.
+  sign-in, in its own settings. An offering taken opens the rail's header
+  of the library it went into (`railOpenLib`; "Offerings", below).
 - **Screens** (screens.md): the top bar's **Sign in to Google**
   (`driveNeedsSignIn`), Settings → Shared library's account and space
   lines and its Offerings list, the chooser and Free up space dialogs;
@@ -265,7 +266,9 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   static: nothing follows the library afterwards.
 - **Made from Export's third choice,** "A link (an offering)"
   (`openExportDialog` → `offeringMake`), where the library is on Drive and
-  the device sends changes (`offeringCantWhy` says why not, in the row).
+  the device sends changes (`offeringCantWhy` says why not, on a line of
+  its own under the dimmed row, at full strength: 2.11.039, kr37 met the
+  grey choice twice without seeing why).
   Before a person's first, once on a device (`OFFERING_SAID_KEY`), kr37's
   sentence: "Anyone who has the link can copy these recordings. Offer only
   what is yours to offer." Drive is listed first (`list`): a track whose
@@ -341,7 +344,10 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   Stealing creates the karma for poverty."; **Use it in this browser**,
   with this browser's library named and its track count, so a person can
   see whether it's their real one (not offered where the library only
-  receives updates; a library with a PIN asks for it, `withPin`);
+  receives updates; a library with a PIN asks for it, `withPin`; in the
+  very library it was offered from, where what it covers and all its
+  tracks are, the line says instead that using it only copies its
+  playlists again: 2.11.039);
   **Copy the link**, with where to paste it. Import /
   Export → **Open an offering** (`openOfferingPaste`,
   `offeringParseLink`) takes a pasted link to the same card.
@@ -363,9 +369,16 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
     at a time), and their recordings and artwork go on the library's
     list of what's still to come, the state record "offeringPending"
     (`offeringLoadPending`: `audio` and `art`, track ID → revision; the
-    files' Drive IDs and sizes; which offering each is from).
+    files' Drive IDs and sizes; which offering each is from);
+  - it's shown (2.11.039; kr37's iPad had another library's header open
+    on Playing, and nothing showed where it had gone): its folders open,
+    the rail's open header (`railOpenLib`) the library it went into, and,
+    unless something plays (`playingLately`: the list being followed
+    stays), its first playlist the one in view. Nothing playing is
+    touched.
 - **The recordings arrive afterwards** (`offeringDownloadPending`), one at
-  a time, not while anything plays (the hold that sending and receiving
+  a time (a track's recording, then its artwork; the status bar counts
+  tracks, as the toast did: 2.11.039), not while anything plays (the hold that sending and receiving
   keep), started by the import, the start's list and a line of
   `housekeeping` every 5 minutes while any are left. A pressed track is
   fetched first, by the shared library's own press code
