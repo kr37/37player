@@ -34,11 +34,10 @@ publishing again makes its next *edition* ("Publish a 4th edition"; in
 the app's words "edition 4", which translates evenly). The taker
 *imports* it or *follows* it. What's imported lands in a *Received*
 folder, each import under the offering's name (not 31 Oct's "Borrowed").
-"Shared library" keeps its meaning. Suggested and not confirmed: a device
-of one's own shared library set to Receive updates only is a *mirror*,
-and *follow* is for what someone else offers (kr37: "I think mirror and
-follow both work. Mirror implies identical; follow implies keeping
-with").
+"Shared library" keeps its meaning. *Follow* is the one word for keeping up
+with what someone offers (kr37, 21 Dec: "'follow'"); "mirror", once
+suggested for one's own shared library on Receive updates only, isn't
+used: that keeps its own name.
 
 **The rules that were decided:**
 
@@ -300,7 +299,13 @@ updates will arrive." They're true when the offering's file says it was
 turned off; one that ran out is known from its date; where the library or
 the account is simply gone the device can only say it's no longer there
 (suggested: "This offering has ended. What's here stays; no more updates
-will come.").
+will come."). A followed library looks for a new edition when it's
+opened and otherwise every 6 hours (kr37, 21 Dec: "How about 6 hours"),
+one read of the offering's own file each time: Google held back a
+network's downloads by the key on 20 and 21 Dec (step 1, "What trying it
+showed"). In the apps the shell's read (`p37_offering_read`, shell
+2.12.0) writes into the root and file the page names, so a followed
+library's own folder needs nothing new of the shell.
 
 **3. The peek** (kr37's idea): `housekeeping` now and then looks at each
 shared or followed library that isn't active, one small read each (the
@@ -393,8 +398,7 @@ or screens of its own.
 
 ## Open
 
-- Mirror and follow as two words (above), and whether none is the expiry
-  filled in to begin with.
+- Whether none is the expiry filled in to begin with.
 - Many takers at once (a retreat's set going to many Centers).
 - **Google's hold on the key's downloads** (step 1, "What trying it
   showed"): how much brings it on and how long it lasts isn't known.
