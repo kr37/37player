@@ -222,14 +222,20 @@ define_class!(
 
 // 37 Player's patch (see app_state::connect_scene): the links in a scene's
 // connection options, as `Event::Opened`.
+// Both sets are read as possibly nil: iOS gives nil for them when the app
+// isn't started by a link, though the headers (and objc2's bindings, which
+// panic on nil there) say never; that aborted every plain start of shell
+// 2.12.1 on kr37's iPad (21 Dec 2026).
 pub(crate) unsafe fn opened_at_connect(options: &objc2_ui_kit::UISceneConnectionOptions) {
   let mut urls: Vec<url::Url> = Vec::new();
-  for ctx in options.URLContexts().iter() {
+  let contexts: Option<Retained<NSSet<UIOpenURLContext>>> = objc2::msg_send![options, URLContexts];
+  let activities: Option<Retained<NSSet<NSUserActivity>>> = objc2::msg_send![options, userActivities];
+  for ctx in contexts.iter().flat_map(|set| set.iter()) {
     if let Some(url) = ctx.URL().absoluteString().and_then(|u| u.to_string().parse().ok()) {
       urls.push(url);
     }
   }
-  for activity in options.userActivities().iter() {
+  for activity in activities.iter().flat_map(|set| set.iter()) {
     if let Some(url) = activity
       .webpageURL()
       .and_then(|u| u.absoluteString())

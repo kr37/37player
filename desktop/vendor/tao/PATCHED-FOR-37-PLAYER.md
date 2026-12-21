@@ -20,5 +20,10 @@ kept those options only for scenes after the first, so a link that started
 the app never arrived (kr37's iPad, 21 Dec 2026: handed to the running app,
 an offering's link showed its card; starting the app, it showed nothing).
 
+Both sets are read as possibly nil (with `msg_send!`, not objc2's
+`URLContexts()` and `userActivities()`, which panic on nil): on kr37's iPad,
+iOS gave nil for them on a plain start, and shell 2.12.1 aborted at every
+start that wasn't by a link (shell 2.12.2, 21 Dec 2026).
+
 **When taking a newer tao:** see whether it does this itself; if so, this
 copy can go.
