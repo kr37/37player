@@ -264,6 +264,22 @@ nine languages with care for the second sentence.
   the same card, saying it can't yet, with the link to open in a browser
   and to copy.
 
+**What trying it showed** (kr37, 20 Dec, a Mac, an iPad and an Android
+phone on one network; docs/history/2.11.md, 2.11.039–2.11.042):
+
+- It works: made on the Mac, taken on all three, a pressed track there
+  in a moment on the iPad.
+- **Google holds back the key's downloads.** After the three devices had
+  each taken the same 130 MB within the hour (some 270 files read with
+  the key from one address), reading a file's contents with the key was
+  refused for minutes at a time, on each device in turn, and still 35
+  minutes after the last of them: HTTP 403 with a 1103-byte HTML page
+  and none of the headers that let a web page read an answer (seen with
+  curl from the Mac; a page sees only "Failed to fetch"). The file's
+  details still read with the key. So "reads with the API key and no
+  sign-in" is not dependable for a busy offering, or for a Center whose
+  devices share an address. See "Open".
+
 ## The later steps: what's decided for them
 
 **2. Editions and Follow.** Publish the next edition under the same link;
@@ -362,5 +378,12 @@ or screens of its own.
 - Mirror and follow as two words (above), and whether none is the expiry
   filled in to begin with.
 - Many takers at once (a retreat's set going to many Centers).
+- **Google's hold on the key's downloads** (step 1, "What trying it
+  showed"): how much brings it on and how long it lasts isn't known.
+  What could answer it: fewer and slower reads (one file for a track's
+  recording, artwork and waveform; a pause between files; a long
+  back-off after a refusal); the bytes from somewhere else (the droplet,
+  step 4's question come early); the apps' shell reading (not a web
+  page, but the same address). Not talked through.
 - The shell's reading and the link opening the app, on the iPad and on
   Windows: not tried.

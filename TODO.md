@@ -87,9 +87,9 @@ Agreed work. kr37 orders and numbers these.
 ## For kr37: to do, to try, to decide
 
 - To try (2.11.042; made; taken on three devices): Settings → Shared
-  library → Offerings → Turn off, then the link again; an iPhone. **When
-  one "couldn't be read": the curl line** (2.11.042's entry), to see
-  what Google sends. To decide: the word for "offering" in the other
+  library → Offerings → Turn off, then the link again; an iPhone. **Google
+  refuses the key's downloads for a while after heavy use** (403, an
+  HTML page): PLAN-sharing.md, "Open". To decide: the word for "offering" in the other
   eight languages; whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.042]
 
