@@ -28,6 +28,12 @@ when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
+- **In progress:** "Library Sharing 3" (21 Dec): offerings in the apps
+  (#15, step 1 continued). The shell reads an offering with the apps' own
+  key, and a link opens the app: `desktop` (src-tauri, the build
+  workflow) and `dev` (37-player.html's offering code, the card, the
+  files 37player.com serves for the links, google-drive.md,
+  desktop-app.md).
 - **Released:** #77, 2.11.020–2.11.036 (#14's steps 1 and 2, Edit
   Playlists' drags and filters, the phone taking the sound), 20 Dec.
   #76, 2.11.015–2.11.019 (#13.5), 19 Dec. #75, 2.11.011–2.11.014.
