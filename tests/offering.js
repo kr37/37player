@@ -733,7 +733,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringFinish"]').click(), f5.id);
     await waitFor(A, (id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"]')?.dataset.state === 'ended' && !window.__offer.running(), 15000, f5.id);
     // (2.12.003: the fake now does as Drive did on 21 Dec 2026: a file "opened" under a folder shared by link gets nothing of its own, so f5's own file closed with the folder.)
-    ok(JSON.stringify(sharedNow()) === JSON.stringify([f1.id, f2.id, f3.id].sort()), 'with the folder restricted, Finish closes its recordings: only the earlier offerings\' own files are open');
+    ok(JSON.stringify(sharedNow()) === JSON.stringify([f1.id, f2.id, f3.id, f5.id].sort()), 'with the folder restricted, Finish closes its recordings: only the offerings\' own files are open, its own opened again so its link says ended (2.12.004)');
     // ---- 2.12.003 (reports 2026-12-21-142807-fd2fcb and 142834-0d85e9)
     await A.evaluate(()=>{ document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()); window.__offerFix.sureWaits([0, 50, 50]); }); await sleep(300);
     // Drive answers "done" for two files and opens nothing: looked at after opening, and opened again
@@ -747,15 +747,15 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/an offering's files: 2 of \d+ weren't shared by link after opening; opened again/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'and the log says two were opened again');
     await clickText(A, '.modal button', '^Close$'); await sleep(300);
     // A file closed afterwards (a folder restricted in Drive): the row says so and opens it again
-    g.files.get(ids6[0]).anyone = false;
+    g.files.get(ids6[0]).anyone = false; g.files.get(f6.id).anyone = false; // a recording, and the offering's own file (2.12.004)
     await openShared(A);
     ok(await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]'), 15000, f6.id), 'an open offering with a file no longer shared by link: its row gets "Open them again"');
     const r6 = (await rows(A)).find(r=> r.id === f6.id);
-    ok(r6 && /One of its files is no longer shared by link, so people who take it won't get it\./.test(r6.text) && r6.acts.includes('Open them again'), 'and says so: ' + (r6 && r6.text));
+    ok(r6 && /2 of its files are no longer shared by link, so people who take it won't get them\./.test(r6.text) && r6.acts.includes('Open them again'), 'and says so: ' + (r6 && r6.text));
     await A.screenshot({path: 'shots/offering-reopen.png', fullPage: true});
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]').click(), f6.id);
     await waitFor(A, (id)=> !window.__offer.running() && !document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]'), 15000, f6.id);
-    ok(g.files.get(ids6[0]).anyone && /an offering's files were opened again: 1 of/.test(await A.evaluate(()=> window.__bglog().join('\n'))) && /all its files are shared by link again/.test(await toast(A)), 'pressed: the file is open again, the row no longer offers it, and it is said: ' + await toast(A));
+    ok(g.files.get(ids6[0]).anyone && g.files.get(f6.id).anyone && /an offering's files were opened again: 2 of/.test(await A.evaluate(()=> window.__bglog().join('\n'))) && /all its files are shared by link again/.test(await toast(A)), 'pressed: the file is open again, the row no longer offers it, and it is said: ' + await toast(A));
     // Finish pressed three times runs once
     await A.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
     g.shareFailAfter = 0;
@@ -794,6 +794,26 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     yp = await Y.evaluate(()=>{ const x = window.__offerTake.pending(); return {ended: Object.keys(x.ended).length, missing: Object.keys(x.missing || {}).length, audio: Object.keys(x.audio).length}; });
     ok(yp.audio === 0 && yp.missing === 0 && yp.ended === 0, 'once the offering is mended, the next asking brings it: ' + JSON.stringify(yp));
     await Y.close();
+    // 2.12.004: given up on (as 2.12.001 did at once), then the offering mended and taken again: asked for again
+    g.files.get(ids7[0]).anyone = false;
+    const Z = await taker(b, 'Z', SITE2 + '/37-player.html'); await settle(Z);
+    await Z.evaluate(()=> window.__offerFix.missing(0, 0)); // a week passed at once: taken as gone
+    await Z.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f7.id);
+    await waitModal(Z, /Use it here/, 15000);
+    await Z.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
+    await waitFor(Z, ()=> Object.keys(window.__offerTake.pending().ended).length > 0 && !window.__offerTake.downloading(), 20000);
+    let zp = await Z.evaluate(()=> ({ended: Object.keys(window.__offerTake.pending().ended).length}));
+    ok(zp.ended === 1, 'a file given up on: marked as not coming: ' + JSON.stringify(zp));
+    g.files.get(ids7[0]).anyone = true;
+    await Z.evaluate(()=> window.__offerFix.missing(3600000, 7 * 86400000));
+    await Z.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
+    await Z.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f7.id);
+    await waitModal(Z, /Use it here/, 15000);
+    await Z.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
+    await waitFor(Z, ()=>{ const x = window.__offerTake.pending(); return !Object.keys(x.audio).length && !window.__offerTake.downloading(); }, 20000);
+    zp = await Z.evaluate(()=>{ const x = window.__offerTake.pending(); return {ended: Object.keys(x.ended).length, audio: Object.keys(x.audio).length, log: /1 that hadn't come asked for again/.test(window.__bglog().join('\n'))}; });
+    ok(zp.ended === 0 && zp.audio === 0 && zp.log, 'taken again once mended: what hadn\'t come is asked for again, and comes: ' + JSON.stringify(zp));
+    await Z.close();
   } finally { await b.close(); php.kill(); g.close(); site2.close(); }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);

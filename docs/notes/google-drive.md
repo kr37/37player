@@ -307,7 +307,9 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   report 2026-12-21-142807-fd2fcb). Settings looks at each open offering
   the same way at most every ten minutes (`offeringLookClosed`); its row
   then says how many aren't shared any more, with "Open them again"
-  (`offeringReopen`).
+  (`offeringReopen`). The offering's own file is among those looked at
+  and opened again (2.12.004: closed, its link said "no longer there"),
+  and Turn off opens it once it says ended, so its link says so.
 - **The link** is `<the site>/offering#g.<its file's ID>` (`offeringLink`,
   `OFFERING_LINK_BASE`: the page's own site over https, else
   37player.com). After `#`, so no server sees which; `g.` says Google
@@ -505,6 +507,8 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   (`OFFERING_MISSING_GIVE_UP`); three such in a pass stop the pass, since
   each asking counts toward Google's hold (2.12.003, report
   2026-12-21-142834-0d85e9: 37 of 45 were marked as never coming).
+  Taking the same offering again asks again for any of its tracks marked
+  as not coming (`offeringImport`, 2.12.004).
 - **An offering that ends first** (`offeringNotThere`: a recording
   answered "not there", and the offering's own file says ended or is
   gone): what arrived stays, the rest is marked as not coming, the taker

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.003">
+<meta name="app-version" content="2.12.004">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -53952,7 +53952,7 @@ function setupEnvironment(){
   const iosApp = !!window.__p37NativeAudio;
   const standalone = iosApp || navigator.standalone === true || mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || mq("(display-mode: minimal-ui)") || mq("(display-mode: window-controls-overlay)");
   let shellV = ""; try{ shellV = desktopShell && desktopShell.version ? " (shell " + desktopShell.version + ")" : ""; }catch(err){} // (before the shell has answered)
-  const browser = iosApp ? "the iOS app" + shellV : browserLabel();
+  const browser = iosApp ? (android ? "the Android app" : "the iOS app") + shellV : browserLabel(); // (the Android app has the same native player: 2.12.004, its reports said "the iOS app")
   return {iosApp, ios, android, mobile: ios || android, standalone, browser, folder: backupFolderSupported(), brave: !!navigator.brave,
     macSafari: !ios && browser === "Safari", isHttp: location.protocol==="http:" || location.protocol==="https:"};
 }
@@ -64500,6 +64500,7 @@ async function offeringOpenAll(cfg, fileId, doc, onStep, stopped){
   if(stopped && stopped()) return false;
   if(!(await offeringOpenSurely(cfg, [...offeringFileIds(doc)], stopped))) return false;
   await offeringShareFile(cfg, fileId, true);
+  if(!(await offeringOpenSurely(cfg, [fileId], stopped))) return false; // its own file too (2.12.004)
   await offeringSetState(cfg, fileId, "open");
   return true;
 }
@@ -64710,6 +64711,9 @@ async function offeringEnd(fileId, how){
     } else {
       // Only that it ended and when: nothing of what it held.
       await offeringWriteDoc(cfg, fileId, {p37: "offering", format: OFFERING_FORMAT, id: doc.id, name: doc.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || null, ended});
+      // Its own file open, so its link says "ended" and when: one open only
+      // through a folder since restricted said "no longer there" (2.12.004).
+      try{ await offeringShareFile(cfg, fileId, true); }catch(err){ bgLog("turning off an offering: its own file couldn't be shared by link (" + errText(err) + "); its link will say it is no longer there"); }
       await offeringSetState(cfg, fileId, "ended");
     }
     bgLog(how === "off" ? "an offering was turned off" : "an unfinished offering was removed");
@@ -64737,7 +64741,7 @@ async function offeringEnd(fileId, how){
 // An open offering whose files aren't all shared by link any more (its
 // row's "Open them again", 2.12.003): opened, and looked at, as in the making.
 async function offeringReopen(cfg, mine){
-  const KEY = "offering", doc = mine.doc, ids = [...offeringFileIds(doc)];
+  const KEY = "offering", doc = mine.doc, ids = [...offeringFileIds(doc), mine.fileId]; // its own file too: closed, its link says "no longer there" (2.12.004)
   let stopped = false;
   const stop = ()=>{ stopped = true; markOperationStopping(KEY); };
   offeringRunning = true;
@@ -64831,7 +64835,7 @@ async function offeringLookClosed(cfg, list){
       if(seen && Date.now() - seen.at < 600000) continue;
       if(offeringRunning) break;
       let n;
-      try{ n = (await offeringClosedIds(cfg, [...offeringFileIds(of.doc)])).length; }catch(err){ break; }
+      try{ n = (await offeringClosedIds(cfg, [...offeringFileIds(of.doc), of.fileId])).length; }catch(err){ break; }
       offeringClosedSeen.set(of.fileId, {at: Date.now(), n});
       if(n){ bgLog("an open offering has " + n + " files that aren't shared by link any more (its row offers to open them again)"); drawOfferings(); }
     }
@@ -65415,7 +65419,21 @@ async function offeringImport(doc, token){
       if(art){ p.art[tr.id] = sharedRev(tr.artRev); p.files.artwork[sharedArtName(tr)] = art; } else c.hasArtwork = false;
       coming.push(c);
     });
-    if(coming.length){ p.names[token] = name; await offeringSavePending(); }
+    // Here already, from an offering, and marked as not coming (2.12.004:
+    // 37 recordings closed by a mistake in the making, then mended, and
+    // taking the offering again brought nothing): asked for again from this one.
+    let again = 0;
+    doc.tracks.forEach(tr=>{
+      if(!tr || !tr.id || !here.has(tr.id) || !p.ended[tr.id] || !findLibraryTrack(tr.id)) return;
+      const an = sharedAudioName(tr), art = tr.hasArtwork ? files.artwork[sharedArtName(tr)] : null;
+      let any = false;
+      if(p.audio[tr.id] !== undefined && files.audio[an]){ p.audio[tr.id] = sharedRev(tr.audioRev); p.files.audio[an] = files.audio[an]; any = true; }
+      if(p.art[tr.id] !== undefined && art){ p.art[tr.id] = sharedRev(tr.artRev); p.files.artwork[sharedArtName(tr)] = art; any = true; }
+      if(!any) return;
+      delete p.ended[tr.id]; if(p.missing) delete p.missing[tr.id];
+      p.from[tr.id] = token; again++;
+    });
+    if(coming.length || again){ p.names[token] = name; await offeringSavePending(); }
     coming.forEach(c=>{ if(!findLibraryTrack(c.id)) root.library.push(c); });
     const received = offeringReceivedFolder();
     let playlists = 0, firstPl = null;
@@ -65460,8 +65478,8 @@ async function offeringImport(doc, token){
     refreshCurrentView();
     await saved;
     bgLog("an offering was brought in: " + playlists + " playlist" + (playlists === 1 ? "" : "s") + ", " + coming.length + " track" + (coming.length === 1 ? "" : "s") + " to fetch (" + fmtBytes(coming.reduce((n, c)=> n + (c.fileSize || 0), 0)) + "), "
-      + (doc.tracks.length - fresh.length) + " here already" + (remap.size ? ", " + remap.size + " here as the very same file" : ""));
-    showToast(coming.length ? t("offerTakenToast", {name, folder: received.name, n: coming.length}) : t("offerTakenAllHere", {name, folder: received.name}));
+      + (doc.tracks.length - fresh.length) + " here already" + (remap.size ? ", " + remap.size + " here as the very same file" : "") + (again ? ", " + again + " that hadn't come asked for again" : ""));
+    showToast(coming.length + again ? t("offerTakenToast", {name, folder: received.name, n: coming.length + again}) : t("offerTakenAllHere", {name, folder: received.name}));
     if(cfg) scheduleSharedSync(1500);
     offeringDownloadSoon();
   }catch(err){
