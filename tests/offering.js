@@ -233,7 +233,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Copy link|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
     // the card in the very library it was offered from says so (2.11.039)
     await B.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
-    m = await waitModal(B, /Use it in this browser/, 15000);
+    m = await waitModal(B, /Use it here/, 15000);
     ok(/“IKRC” is the library it was offered from: using it here only copies its playlists again, into “Received”\./.test(m) && !/Tracks there now/.test(m), 'opened in the library it was offered from, the card says that using it only copies its playlists again: ' + m.replace(/\n/g, ' | ').slice(150, 330));
     await clickText(B, '.modal button', '^Close$'); await sleep(300);
     // a device that only receives can't make one
@@ -254,19 +254,19 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(await C.evaluate(()=> location.pathname === '/37-player.html' && !location.hash), 'the link opens 37 Player\'s page, and the address is the app\'s own at once, the offering\'s name out of it: ' + await C.evaluate(()=> location.href));
     ok(await C.evaluate(()=> window.__offerTake.atStart()) === 'g.' + f2.id, 'the page knows which offering it was opened with');
     for(let k = 0; k < 6 && !/An offering/.test(await modal(C)); k++){ await clickText(C, '.modal button', '^English$'); await sleep(600); }
-    m = await waitModal(C, /Use it in this browser/, 15000);
+    m = await waitModal(C, /Use it here/, 15000);
     ok(/An offering/.test(m) && !/Try it out|Install/.test(m), 'a first visit: after the language, the welcome is answered as trying it out, and the card comes: ' + m.replace(/\n/g, ' | ').slice(0, 100));
     ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Edition 1/.test(m), 'the card: its name, whose library, playlists, tracks, size, edition: ' + m.replace(/\n/g, ' | ').slice(0, 260));
     ok(/Please buy your own copy of any recording here that is for sale\. Stealing creates the karma for poverty\./.test(m), 'the note about buying the originals, in kr37\'s words');
     const libLine = await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').nextElementSibling.textContent);
-    ok(/this browser's library: “[^”]+”\. Tracks there now: \d+\./.test(libLine), '"Use it in this browser" says what this browser holds: ' + libLine);
+    ok(/this browser's library: “[^”]+”\. Tracks there now: \d+\./.test(libLine), '"Use it here" says what this browser holds: ' + libLine);
     ok(/Copy the link/.test(m) && /Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere');
     await C.screenshot({path: 'shots/offering-card.png'});
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerCopyLinkBtn"]').click()); await sleep(300);
     ok(await C.evaluate(()=> window.__copied) === link2, 'Copy the link gives the link as it was sent');
     ok(g.keyReads.length === 1 && g.keyReads[0] === 'GET /drive/v3/files/' + f2.id + '?alt=media', 'so far one read, of the offering\'s own file, with the key: ' + g.keyReads.join(', '));
-    // Use it in this browser: recordings held back at first, so what shows before they arrive can be seen
+    // Use it here: recordings held back at first, so what shows before they arrive can be seen
     g.keyHoldParent = top.appProperties.au;
     const libBefore = await C.evaluate(()=> window.__dbg.getRoot().library.length);
     await C.evaluate(()=> window.__offerTake.setRail('another-library')); // as if another library's header were the open one on Playing
@@ -318,7 +318,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await C.evaluate(()=>{ document.getElementById('offerPaste').value = 'not a link'; document.getElementById('offerPasteGo').click(); }); await sleep(200);
     ok(/That isn't an offering's link/.test(await modal(C)), 'something that isn\'t a link is refused in words');
     await C.evaluate((l)=>{ document.getElementById('offerPaste').value = '  ' + l + ' '; document.getElementById('offerPasteGo').click(); }, link2);
-    m = await waitModal(C, /Use it in this browser/, 15000);
+    m = await waitModal(C, /Use it here/, 15000);
     ok(/Retreat/.test(m) && /Tracks there now: \d+/.test(m), 'a pasted link shows the same card');
     // while something plays, with another library's header open: the header opens, the list being followed stays
     const viewedWas = await C.evaluate(()=>{ window.__offerTake.setRail('another-library'); window.__board.bridge(true); return window.__offerTake.viewed(); });
@@ -342,11 +342,11 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     m = await modal(C);
     const whyLine = await C.evaluate(()=> window.__bglog().filter(l=> /asked again to see why/.test(l)).pop());
     ok(/couldn't be read just now/.test(m) && /Try again/.test(m), 'an answer the page may not read: the card says it couldn\'t be read just now');
-    ok(/its details with the key: HTTP 200; its contents, without reading the answer: something answered that a page isn't allowed to read \(opaque\); the connection: online/.test(whyLine) && g.keyUnread === 2, 'and the log says what did answer: the details read, the contents answered unreadably: ' + whyLine);
+    ok(/its details with the key: HTTP 200; its contents, without reading the answer: something answered that a page isn't allowed to read \(opaque\); the connection: online/.test(whyLine) && g.keyUnread === 3, 'and the log says what did answer: the details read, the contents answered unreadably: ' + whyLine);
     ok(!whyLine.includes(f1.id), 'the file\'s ID, which is its link, is not in the log');
     g.keyUnreadable = false;
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerTryAgain"]').click());
-    m = await waitModal(C, /Use it in this browser/, 15000);
+    m = await waitModal(C, /Use it here/, 15000);
     ok(/One/.test(m) && /Playlists: 1\. Tracks: 1\./.test(m), 'Try again, with Google back, shows the card');
     await clickText(C, '.modal button', '^Close$'); await sleep(300);
     // a link to nothing
@@ -359,7 +359,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(C2, ()=> /waiting for you in the other tab/.test(document.getElementById('owOffer')?.textContent || ''), 10000);
     const asideText = await C2.evaluate(()=> document.getElementById('oneWindowPage')?.innerText || '');
     ok(/37 Player is open in another tab or window/.test(asideText) && /This link's offering is waiting for you in the other tab or window/.test(asideText), 'a second tab opened by a link stands aside, and says its offering is in the other tab: ' + asideText.replace(/\n/g, ' | ').slice(0, 220));
-    m = await waitModal(C, /Use it in this browser/, 10000);
+    m = await waitModal(C, /Use it here/, 10000);
     ok(/An offering/.test(m) && /One/.test(m) && /Playlists: 1\. Tracks: 1\./.test(m), 'the tab that has the library shows that offering\'s card');
     await C2.screenshot({path: 'shots/offering-aside.png'});
     ok(await C2.evaluate(()=> window.__offerTake.startToken()) === 'g.' + f1.id, 'the standing tab still holds the link, in case 37 Player opens there instead');
@@ -389,7 +389,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     console.log('S: its own import has', ownIds.length, 'tracks,', sameBytes, 'the size of the offering\'s files');
     g.keyReads.length = 0;
     await S.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
-    await waitModal(S, /Use it in this browser/, 15000);
+    await waitModal(S, /Use it here/, 15000);
     await S.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(S, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000); await sleep(800);
     const sLib = await S.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.id));
@@ -405,7 +405,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // ---- one recording that fails is passed by: the pass goes on, and the log says what answered (2.11.041)
     const F = await taker(b, 'F', SITE2 + '/37-player.html'); await settle(F);
     await F.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
-    await waitModal(F, /Use it in this browser/, 15000);
+    await waitModal(F, /Use it here/, 15000);
     g.keyUnreadableParent = top.appProperties.au; g.keyUnreadableNext = 1;
     await F.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(F, ()=> /Received/.test(JSON.stringify(window.__dbg.getRoot().tree)) && !window.__offerTake.downloading() && /asked again to see why/.test(window.__bglog().join('\n')), 30000);
@@ -431,7 +431,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       await E.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
       await waitIdle(E);
       await D.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f1.id);
-      await waitModal(D, /Use it in this browser/, 15000);
+      await waitModal(D, /Use it here/, 15000);
       g.keyHoldParent = top.appProperties.au; // its recording is slow to come: the shared library's rounds go by meanwhile
       await D.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
       await waitFor(D, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
@@ -558,13 +558,13 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // ---- an ended offering, at its link
     await C.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
     m = await waitModal(C, /has ended/, 15000);
-    ok(/The offering “Retreat” has ended: it was turned off on/.test(m) && /nothing to copy any more/.test(m) && !/Use it in this browser/.test(m), 'its link now says it has ended, and when, and offers nothing: ' + m.replace(/\n/g, ' | ').slice(0, 200));
+    ok(/The offering “Retreat” has ended: it was turned off on/.test(m) && /nothing to copy any more/.test(m) && !/Use it here/.test(m), 'its link now says it has ended, and when, and offers nothing: ' + m.replace(/\n/g, ' | ').slice(0, 200));
     await clickText(C, '.modal button', '^Close$'); await sleep(300);
     // ---- an offering that ends while a taker's recordings are still to come
     const X = await taker(b, 'X', SITE2 + '/37-player.html'); await settle(X);
     g.keyHoldParent = top.appProperties.au;
     await X.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f1.id);
-    await waitModal(X, /Use it in this browser/, 15000);
+    await waitModal(X, /Use it here/, 15000);
     await X.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(X, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000); await sleep(500);
     ok(await pendingN(X) >= 1, 'another taker has brought in "One", its recording still to come');

@@ -341,7 +341,7 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **The card** (`offeringOpen`, in its turn among the dialogs): the name,
   whose library, playlists, tracks, size, edition and date; kr37's note,
   "Please buy your own copy of any recording here that is for sale.
-  Stealing creates the karma for poverty."; **Use it in this browser**,
+  Stealing creates the karma for poverty."; **Use it here**,
   with this browser's library named and its track count, so a person can
   see whether it's their real one (not offered where the library only
   receives updates; a library with a PIN asks for it, `withPin`; in the
@@ -359,13 +359,18 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   "Failed to fetch" alike for a network that didn't answer and for an
   answer without the headers that let a page read it) is asked about
   twice more, for the log alone, after the card has said so
-  (`offeringWhyUnread`, 2.11.040): the file's details with the key, and
-  its contents once without reading the answer. Open: an Android phone
-  read none in Chrome or Firefox for some minutes (report
-  2026-12-21-041308-562cde) while the same link read in Safari on a Mac
-  and an iPad and in Chrome on a desktop, and read it 25 minutes later
-  with nothing changed; why isn't known yet.
-- **Use it in this browser** (`offeringImport`) copies it into the open
+  (`offeringWhyUnread`, 2.11.040): the file's details with the key, its
+  contents once without reading the answer, and once not following
+  where it's sent. **Open, and it bears on the whole design:** on 20 Dec
+  2026, with three devices of one household each taking the same 130 MB
+  offering within the hour, the key's read of a file's contents failed
+  for minutes at a time on each in turn (reports
+  2026-12-21-041308-562cde, -044315-a1aed3, -045833-cd1b5c); the last
+  says Google answered the details (HTTP 200) and answered the contents
+  with something a page may not read. Google holding back downloads by
+  nobody signed in, from one address, fits; what it sends isn't seen
+  yet (docs/history/2.11.md, 2.11.042).
+- **Use it here** (`offeringImport`) copies it into the open
   library, in one save:
   - what was offered goes into a top-level **Received** folder
     (`offeringReceivedFolder`: by that name in any of the nine languages),
@@ -652,7 +657,7 @@ Run the ones for what you changed (tests/README.md).
   refused; one interrupted, finished and removed; the list on two
   devices; Free up space keeping what an offering lists; Turn off.
   Taking one: the link's page and its address; a first visit; the card
-  and the note; Use it in this browser (Received, waveforms at once,
+  and the note; Use it here (Received, waveforms at once,
   recordings after, a pressed track first, all with the key); again by a
   pasted link, nothing fetched twice; the very same file under another
   ID; Google not answering; where it can't be read yet; a tab standing

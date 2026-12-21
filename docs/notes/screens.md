@@ -288,6 +288,8 @@ A change here can reach these; read the other file's part first.
   down from each open folder. It folds away by a tab on its right edge,
   the toolbar's tab on its side, saying Playlists down it (`#railTab`,
   `setPlayingRailHidden`, kept per browser as `37player.playingRailHidden`;
+  open at the first start after switching library, a phone's drawer too:
+  `railOpenOnce`, 2.11.042;
   kr37, 13 Dec 2026); its line goes with it and its width comes back with
   it. It slides out to the left and back (`RAIL_SLIDE_MS`, a negative
   margin, so the player widens as it goes), not when less motion is asked

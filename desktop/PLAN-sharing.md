@@ -173,7 +173,7 @@ library of one track may be in it anyway (kr37), so the page doesn't
 guess; like Zoom, it offers. A card with the offering (its name, whose
 library, playlists, tracks, size) and the note, then:
 
-- **Use it in this browser,** saying plainly what this browser holds
+- **Use it here,** saying plainly what this browser holds
   ("this browser's library: 'X', 1 track") so a person can see whether
   it's their real one. It imports into Received, under the offering's
   name, and plays from there, tracks fetched as they're pressed; not a
