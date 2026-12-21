@@ -128,9 +128,9 @@ Each step is released and tried before the next.
 6. **A whole library read-only,** with 31 Oct's joining fixes.
 
 **The apps** come beside these, with a shell build: reading with the key
-from the shell, and the app opening a link itself. Making an offering
-works in the apps from step 1 (that's the signed-in side); taking one
-there waits for that build.
+from the shell (built: 2.12.000, shell 2.12.0), and the app opening a
+link itself. Making an offering works in the apps from step 1 (that's
+the signed-in side).
 
 ## Step 1: an offering made and imported, on Drive
 
@@ -260,9 +260,11 @@ nine languages with care for the second sentence.
   coming (Library cleanup lists them); nothing is taken away.
 - **A library that only receives updates** can't take one (the next
   round would take it away again); the card says so.
-- **In the apps and in a copy opened as a file,** Open an offering shows
-  the same card, saying it can't yet, with the link to open in a browser
-  and to copy.
+- **In a copy opened as a file,** and in an app whose shell can't read
+  offerings (before 2.12.0, or built without the apps' key), Open an
+  offering shows the same card, saying it can't, with the link to open
+  in a browser and to copy. In the apps since shell 2.12.0 the shell
+  reads (below, "The apps").
 
 **What trying it showed** (kr37, 20 Dec, a Mac, an iPad and an Android
 phone on one network; docs/history/2.11.md, 2.11.039–2.11.042):
@@ -338,7 +340,14 @@ reasons").
   each platform): limited to the Drive API, put into the builds from a
   GitHub secret, never in the public page or repository. kr37 makes the
   key and the secret. It writes a recording straight into the library's
-  folder and sees the sizes and ranges a page can't.
+  folder and sees the sizes and ranges a page can't. **Built** (2.12.000,
+  shell 2.12.0: `p37_offering_read`; google-drive.md, "Taking one";
+  desktop-app.md, "Other things the shell does"). The key has no
+  application restriction (one key, five kinds of app). Google's
+  "automated queries" refusal reaches the apps as it does a browser: it
+  is by network, not by key (met on the Pixel while trying this, 20 Dec,
+  the Mac's curl refused in the same minute), and the app says so in the
+  same words.
 - The app owns an address, so "Open in the 37 Player app" on the taker's
   page brings the app forward with the offering: a scheme of its own on
   computers; on the iPhone, iPad and Android apps the link itself opens

@@ -29,11 +29,8 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **In progress:** "Library Sharing 3" (21 Dec): offerings in the apps
-  (#15, step 1 continued). The shell reads an offering with the apps' own
-  key, and a link opens the app: `desktop` (src-tauri, the build
-  workflow) and `dev` (37-player.html's offering code, the card, the
-  files 37player.com serves for the links, google-drive.md,
-  desktop-app.md).
+  (#15), on `desktop` (the shell) and `dev` (the offering code, its
+  notes). Reading is 2.12.000; next, a link opening the app.
 - **Released:** #77, 2.11.020–2.11.036 (#14's steps 1 and 2, Edit
   Playlists' drags and filters, the phone taking the sound), 20 Dec.
   #76, 2.11.015–2.11.019 (#13.5), 19 Dec. #75, 2.11.011–2.11.014.
@@ -43,13 +40,9 @@ when it finishes, and brings the rest up to date.
   there.
 - **Open:** on `dev`, in no pull request yet: 2.11.037–044, #15's step 1
   (offerings made and taken on Drive), for kr37 to try first.
-- **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
-  2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
-  2.9.001; 5 Dec) are on the Releases page; 37player.com's home page
-  offers 100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). Since: 101d (app 2.9.1, page 2.9.003;
-  6 Dec) and 102d (app 2.9.2, page 2.9.010; 7 Dec, "Cleanup 9h": the
-  start watch's clocks count only time on screen); 103d (app 2.9.3, page
-  2.9.054; 11 Dec: the background log kept in device.json).
+- **Builds:** on the Releases page; 37player.com's home page offers
+  100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). The newest d build named
+  here was 103d (app 2.9.3, page 2.9.054; 11 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
   page, and the design so far in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -85,7 +78,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is on `dev`, 2.11.037–044, to try (below). Not built: steps 2–6 and the apps' reading from the shell. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is on `dev`, 2.11.037–044, to try (below). In the apps the shell reads them (2.12.000, shell 2.12.0). Not built: steps 2–6. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 

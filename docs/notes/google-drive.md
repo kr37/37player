@@ -337,10 +337,25 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   design, limited at Google to the Drive API and to 37player.com and
   test.37player.com; `offeringKeyFetch`: `key=` on the address,
   `fetchWithLimits`, logged without the address, since the offering's
-  file ID is its link). A taker never sends anything. Google refuses the
-  key from the apps' page, so there, and in a copy opened as a file
-  (`offeringCanTakeHere`), the card says it can't yet and offers "Open in
-  the browser" and Copy the link.
+  file ID is its link). A taker never sends anything.
+- **In the apps the shell reads** (2.12.000, shell 2.12.0; kr37, 20 Dec
+  2026: "Yes, I agree to do this with the app"). Google refuses the
+  site's key from the apps' page, so there every read of an offering
+  goes through one shell command, `p37_offering_read`, with a key of the
+  apps' own (desktop-app.md, "Other things the shell does"): the
+  offering's own file, a track's details and waveform, a file's details
+  (`offeringShellFetch`, which hands the page an ordinary answer, so
+  `offeringKeyFetch`, `offeringAskDetails` and `offeringRead` are the
+  same code as in a browser), and the recordings, which the shell writes
+  straight into the library's folder (below). The shell can read what a
+  page can't, so Google's "automated queries" page is known for what it
+  is at once (`held` in the answer; the page's header `p37-held`), with
+  none of the browser's asking around. The page takes there only where
+  the shell says `offering` in `p37_shell_info` (`offeringByShell`): an
+  older shell, a build made without the key, and a copy opened as a
+  file (`offeringCanTakeHere`) show the card saying it can't, with "Open
+  in the browser" and Copy the link. The card's line there says "the
+  library open here" (`offerHereLineApp`), not "this browser's library".
 - **The link** opens the app's page: the server answers `/offering` with
   it (one rewrite line, GOOGLE-DRIVE-SETUP.md), or the page's own address
   carries `#offering=g.<…>`. It's read once, before anything else looks
@@ -418,7 +433,14 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   code, through `sharedFetch` with `OFFERING_CFG` (`offeringFetch`
   answers it from Google, adding the whole size from the offering's file;
   `offeringArrived`). Until one is here its rows say "on its way from an
-  offering". A recording that fails is passed by and the pass goes on;
+  offering". **In the apps** (`sharedReceiveOnDisk`, where the library is
+  the offering's and `offeringByShell`) no byte of a recording passes
+  through the page: for each 16 MB piece the page asks
+  `p37_offering_read` with the file's place in the library's folder and
+  the size it must have by then (`at`), and the shell appends Google's
+  answer to it; the size comes from the offering's list, a piece that
+  can't be had leaves the part file for the next pass to carry on from,
+  as with a shared library's. A recording that fails is passed by and the pass goes on;
   three in a row, a full device, or Google holding back the network's
   downloads (then the rows say so: `offeringHeldSince`, cleared when one
   arrives) stop it till the next start of it
@@ -622,9 +644,7 @@ wrong"; 2.8 · 2.8.006]
 
 - **Offerings, the later steps** (desktop/PLAN-sharing.md): editions and
   Follow, the peek, expiry (Drive can't expire a link's permission, so
-  housekeeping would), the picker; in the apps, reading with a key of
-  their own from the shell (the site's key is refused from
-  `tauri://localhost`, 19 Dec 2026).
+  housekeeping would), the picker.
 - **The daily Drive tidy, a Drive space overview** (talked through
   31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
   sync.md). The tidy keeps what an offering lists, as Free up space
@@ -678,7 +698,11 @@ Run the ones for what you changed (tests/README.md).
   and the note; Use it here (Received, waveforms at once,
   recordings after, a pressed track first, all with the key); again by a
   pasted link, nothing fetched twice; the very same file under another
-  ID; Google not answering; where it can't be read yet; a tab standing
+  ID; Google not answering; where it can't be read yet; an app taking it
+  (the stand-in shell reading with a key of its own, the page's own key
+  made wrong: the card, the hold said at once, the recordings written to
+  disk in pieces in order, none through the page; a shell without the
+  flag); a tab standing
   aside; into a shared library and on to its other device; an ended
   offering, at its link and for tracks still to come.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces

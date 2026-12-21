@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.044">
+<meta name="app-version" content="2.12.000">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5157,6 +5157,7 @@ function desktopChangedRoots(cmd, args, options){
   if(cmd === "fs_copy" || cmd === "fs_append_range") return [a.toRoot || a.root]; // where the bytes land; the source is only read
   if(cmd === "fs_remove_if_empty") return a.dry ? [] : [a.id];
   if(cmd === "fs_tidy_leftovers" || cmd === "fs_trash") return [a.root];
+  if(cmd === "p37_offering_read") return a.root != null ? [a.root] : []; // a recording's piece put onto a file (2.12.000); else only read for the page
   return null; // not a command that changes files
 }
 function desktopInvoke(cmd, args, options){
@@ -5930,6 +5931,7 @@ const STRINGS = {
     "offerNote": "Please buy your own copy of any recording here that is for sale. Stealing creates the karma for poverty.",
     "offerUseHere": "Use it here",
     "offerHereLine": "It is copied into this browser's library: “{name}”. Tracks there now: {tracks}.",
+    "offerHereLineApp": "It is copied into the library open here: “{name}”. Tracks there now: {tracks}.",
     "offerHereReceiveOnly": "This library only receives updates on this device, so nothing can be added to it here.",
     "offerCopyLinkBtn": "Copy the link",
     "offerCopyLinkLine": "To use it in 37 Player somewhere else, paste the link there: Import / Export → Open an offering.",
@@ -8475,6 +8477,7 @@ const STRINGS = {
     "offerNote": "Por favor, compra tu propia copia de cualquier grabación de aquí que esté a la venta. Robar crea el karma de la pobreza.",
     "offerUseHere": "Usarlo aquí",
     "offerHereLine": "Se copia a la biblioteca de este navegador: «{name}». Pistas que tiene ahora: {tracks}.",
+    "offerHereLineApp": "Se copia a la biblioteca abierta aquí: «{name}». Pistas que tiene ahora: {tracks}.",
     "offerHereReceiveOnly": "En este dispositivo esta biblioteca solo recibe cambios, así que aquí no se le puede añadir nada.",
     "offerCopyLinkBtn": "Copiar el enlace",
     "offerCopyLinkLine": "Para usarlo en 37 Player en otro lugar, pega allí el enlace: Importar / Exportar → Abrir un ofrecimiento.",
@@ -11020,6 +11023,7 @@ const STRINGS = {
     "offerNote": "Veuillez acheter votre propre exemplaire de tout enregistrement présent ici qui est en vente. Voler crée le karma de la pauvreté.",
     "offerUseHere": "L'utiliser ici",
     "offerHereLine": "Elle est copiée dans la bibliothèque de ce navigateur : « {name} ». Pistes qui s'y trouvent : {tracks}.",
+    "offerHereLineApp": "Elle est copiée dans la bibliothèque ouverte ici : « {name} ». Pistes qui s'y trouvent : {tracks}.",
     "offerHereReceiveOnly": "Sur cet appareil, cette bibliothèque ne fait que recevoir : rien ne peut y être ajouté ici.",
     "offerCopyLinkBtn": "Copier le lien",
     "offerCopyLinkLine": "Pour l'utiliser dans 37 Player ailleurs, collez-y le lien : Importer / Exporter → Ouvrir une offre.",
@@ -13565,6 +13569,7 @@ const STRINGS = {
     "offerNote": "Por favor, compre a sua própria cópia de qualquer gravação aqui que esteja à venda. Roubar cria o carma da pobreza.",
     "offerUseHere": "Usar aqui",
     "offerHereLine": "É copiada para a biblioteca deste navegador: “{name}”. Faixas que tem agora: {tracks}.",
+    "offerHereLineApp": "É copiada para a biblioteca aberta aqui: “{name}”. Faixas que tem agora: {tracks}.",
     "offerHereReceiveOnly": "Neste dispositivo esta biblioteca apenas recebe alterações, por isso nada lhe pode ser acrescentado aqui.",
     "offerCopyLinkBtn": "Copiar o link",
     "offerCopyLinkLine": "Para usá-la no 37 Player em outro lugar, cole lá o link: Importar / Exportar → Abrir uma oferta.",
@@ -16110,6 +16115,7 @@ const STRINGS = {
     "offerNote": "Bitte kaufen Sie Ihr eigenes Exemplar jeder Aufnahme hier, die zum Verkauf steht. Stehlen erzeugt das Karma für Armut.",
     "offerUseHere": "Hier verwenden",
     "offerHereLine": "Es wird in die Bibliothek dieses Browsers kopiert: „{name}“. Titel dort jetzt: {tracks}.",
+    "offerHereLineApp": "Es wird in die hier geöffnete Bibliothek kopiert: „{name}“. Titel dort jetzt: {tracks}.",
     "offerHereReceiveOnly": "Diese Bibliothek empfängt auf diesem Gerät nur Änderungen, deshalb kann ihr hier nichts hinzugefügt werden.",
     "offerCopyLinkBtn": "Link kopieren",
     "offerCopyLinkLine": "Um es anderswo in 37 Player zu verwenden, fügen Sie den Link dort ein: Importieren / Exportieren → Ein Angebot öffnen.",
@@ -18655,6 +18661,7 @@ const STRINGS = {
     "offerNote": "这里的录音凡有出售的，请购买您自己的一份。偷盗会造下贫穷的业。",
     "offerUseHere": "在这里使用",
     "offerHereLine": "它会被复制到此浏览器的曲库：“{name}”。其中现有曲目：{tracks}。",
+    "offerHereLineApp": "它会被复制到这里打开的曲库：“{name}”。其中现有曲目：{tracks}。",
     "offerHereReceiveOnly": "此曲库在此设备上仅接收更新，因此无法在这里向它添加内容。",
     "offerCopyLinkBtn": "复制链接",
     "offerCopyLinkLine": "要在别处的 37 Player 中使用，请在那里粘贴链接：导入/导出 → 打开一份馈赠。",
@@ -21200,6 +21207,7 @@ const STRINGS = {
     "offerNote": "Xin hãy mua bản của riêng bạn đối với bất kỳ bản ghi âm nào ở đây đang được bán. Trộm cắp tạo ra nghiệp nghèo khó.",
     "offerUseHere": "Dùng ở đây",
     "offerHereLine": "Nó được sao chép vào thư viện của trình duyệt này: “{name}”. Số bài hiện có ở đó: {tracks}.",
+    "offerHereLineApp": "Nó được sao chép vào thư viện đang mở ở đây: “{name}”. Số bài hiện có ở đó: {tracks}.",
     "offerHereReceiveOnly": "Trên thiết bị này, thư viện này chỉ nhận cập nhật, nên không thể thêm gì vào nó ở đây.",
     "offerCopyLinkBtn": "Sao chép liên kết",
     "offerCopyLinkLine": "Để dùng nó trong 37 Player ở nơi khác, hãy dán liên kết ở đó: Nhập / Xuất → Mở một phần tặng.",
@@ -23745,6 +23753,7 @@ const STRINGS = {
     "offerNote": "Παρακαλούμε αγοράστε το δικό σας αντίτυπο κάθε ηχογράφησης εδώ που πωλείται. Η κλοπή δημιουργεί το κάρμα της φτώχειας.",
     "offerUseHere": "Χρήση εδώ",
     "offerHereLine": "Αντιγράφεται στη βιβλιοθήκη αυτού του browser: «{name}». Κομμάτια εκεί τώρα: {tracks}.",
+    "offerHereLineApp": "Αντιγράφεται στη βιβλιοθήκη που είναι ανοιχτή εδώ: «{name}». Κομμάτια εκεί τώρα: {tracks}.",
     "offerHereReceiveOnly": "Σε αυτή τη συσκευή η βιβλιοθήκη αυτή μόνο λαμβάνει ενημερώσεις, οπότε δεν μπορεί να της προστεθεί τίποτα εδώ.",
     "offerCopyLinkBtn": "Αντιγραφή του συνδέσμου",
     "offerCopyLinkLine": "Για να τη χρησιμοποιήσετε στο 37 Player αλλού, επικολλήστε εκεί τον σύνδεσμο: Εισαγωγή / Εξαγωγή → Άνοιγμα προσφοράς.",
@@ -26290,6 +26299,7 @@ const STRINGS = {
     "offerNote": "Per favore, acquista la tua copia di ogni registrazione qui presente che sia in vendita. Rubare crea il karma della povertà.",
     "offerUseHere": "Usala qui",
     "offerHereLine": "Viene copiata nella libreria di questo browser: «{name}». Brani presenti ora: {tracks}.",
+    "offerHereLineApp": "Viene copiata nella libreria aperta qui: «{name}». Brani presenti ora: {tracks}.",
     "offerHereReceiveOnly": "Su questo dispositivo questa libreria riceve soltanto gli aggiornamenti, quindi qui non le si può aggiungere nulla.",
     "offerCopyLinkBtn": "Copia il link",
     "offerCopyLinkLine": "Per usarla in 37 Player altrove, incolla lì il link: Importa / Esporta → Apri un'offerta.",
@@ -61466,6 +61476,31 @@ async function sharedReceiveOnDisk(cfg, store, name, onTotal, at){
   } else await desktopInvoke("fs_remove", {root: at.root, path: at.path, recursive: false}).catch(()=>{}); // a file without its note: afresh
   if(total != null && offset > total){ await desktopInvoke("fs_remove", {root: at.root, path: at.path, recursive: false}).catch(()=>{}); offset = 0; }
   let noted = !!meta;
+  /* An offering's, in the apps (2.12.000, shell 2.12.0): the shell asks
+     Google for each piece and puts it straight onto the end of the file
+     (p37_offering_read with a root and a path), so no byte of a recording
+     passes through the page. The same pieces, waits and checks as below: a
+     piece says the file's size before it, and one cut short leaves what
+     came, which the next try carries on from. The whole size is the
+     offering's own file's, or Google's Content-Range, which the shell can
+     read. */
+  if(cfg.kind === "offering" && offeringByShell()){
+    const f = ((await offeringLoadPending()).files[store] || {})[name];
+    if(!f) throw new Error("download 404");
+    if(total == null && f[1] > 0){ total = f[1]; onTotal(total); }
+    if(!noted){ await idbPut("state", {key: metaKey, total, type}); noted = true; }
+    for(let n = 0; total == null || offset < total; n++){
+      if((n > 0 || offset > 0) && !sharedFetchIsUrgent(name)) await sharedWaitForTransfers();
+      const a = await desktopInvoke("p37_offering_read", {file: f[0], start: offset, end: offset + PIECE, root: at.root, path: at.path, at: offset});
+      if(a.status === 416 && offset > 0) break;
+      if(a.status !== 206 && !(a.status === 200 && offset === 0)){ const e = new Error("download " + a.status); if(a.held) e.held = true; throw e; }
+      if(a.total != null && a.total !== total){ total = a.total; onTotal(total); await idbPut("state", {key: metaKey, total, type}); }
+      type = type || a.kind || "";
+      offset += a.bytes;
+      if(a.status === 200 || !a.bytes || a.bytes < PIECE) break;
+    }
+    return {diskFile: at, total: total != null ? total : offset, type, metaKey};
+  }
   for(let n = 0; total == null || offset < total; n++){
     if((n > 0 || offset > 0) && !sharedFetchIsUrgent(name)) await sharedWaitForTransfers(); // between pieces too: not while anything plays (unless pressed for)
     const res = await sharedFetch(cfg, {op: "file", kind: store, name}, {headers: {Range: "bytes=" + offset + "-" + (offset + PIECE - 1)}});
@@ -64661,7 +64696,31 @@ function offeringParseLink(text){
   return m ? m[1] : null;
 }
 function offeringLinkOf(token){ return OFFERING_LINK_BASE + "#" + token; }
-function offeringCanTakeHere(){ return !IN_DESKTOP_APP && /^https?:$/.test(location.protocol) && !window.__p37NoOfferingTake; }
+/* In the apps (2.12.000, shell 2.12.0): Google refuses the website's key from
+   the apps' page, so there the shell reads, with a key of the apps' own that
+   is in neither this page nor the repository (p37_offering_read, offering.rs;
+   p37_shell_info's `offering`, false in a build made without the key, and
+   missing from a shell before 2.12.0: there the card still offers the
+   browser). offeringKeyFetch hands the shell's answer on as a Response, so
+   everything above it is the same code as a browser's; a recording's pieces
+   never come to the page at all (sharedReceiveOnDisk). The shell sees what a
+   page can't: Google's hold on downloads by nobody signed in comes back as
+   `held`, with no asking around (offeringWhyUnread is a browser's). */
+function offeringByShell(){ try{ return !!(IN_DESKTOP_APP && desktopShell && desktopShell.offering); }catch(err){ return false; } }
+function offeringCanTakeHere(){ return !window.__p37NoOfferingTake && (IN_DESKTOP_APP ? offeringByShell() : /^https?:$/.test(location.protocol)); }
+async function offeringShellFetch(fileId, init){
+  const h = (init && init.headers) || {}, m = /bytes=(\d+)-(\d*)/.exec(h.Range || h.range || "");
+  const args = {file: fileId};
+  if(init && init.details) args.details = true;
+  else if(m){ args.start = +m[1]; if(m[2] !== "") args.end = +m[2] + 1; }
+  const a = await desktopInvoke("p37_offering_read", args); // (its own time limits are the shell's: 30 s to an answer, 60 s with nothing more)
+  const bin = a.body ? atob(a.body) : "", bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const headers = {"Content-Type": a.kind || "application/octet-stream"};
+  if(a.status === 206 && m && a.total != null) headers["Content-Range"] = "bytes " + args.start + "-" + (args.start + bytes.length - 1) + "/" + a.total;
+  if(a.held) headers["p37-held"] = "1";
+  return new Response(bytes.length ? bytes : null, {status: a.status, headers});
+}
 // The link this page was opened with, until its card has been answered.
 function offeringStartToken(){ try{ return sessionStorage.getItem(OFFERING_START_KEY) || null; }catch(err){ return OFFERING_AT_START; } }
 function offeringStartForget(token){
@@ -64669,6 +64728,7 @@ function offeringStartForget(token){
 }
 // One file of an offering, read with the key (nobody signed in).
 function offeringKeyFetch(fileId, init){
+  if(offeringByShell()) return offeringShellFetch(fileId, init);
   return fetchWithLimits(GDRIVE_API + "/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media&key=" + encodeURIComponent(OFFERING_KEY),
     Object.assign({referrerPolicy: "strict-origin-when-cross-origin"}, init || {}), {outside: true, label: "Google Drive, a file of an offering"});
 }
@@ -64692,7 +64752,7 @@ function offeringKeyFetch(fileId, init){
 let offeringHeldSince = 0; // when the recordings' pass last met it (0: not since one arrived)
 async function offeringAskDetails(fileId){
   try{
-    const res = await fetchWithLimits(GDRIVE_API + "/drive/v3/files/" + encodeURIComponent(fileId) + "?fields=id&key=" + encodeURIComponent(OFFERING_KEY),
+    const res = offeringByShell() ? await offeringShellFetch(fileId, {details: true}) : await fetchWithLimits(GDRIVE_API + "/drive/v3/files/" + encodeURIComponent(fileId) + "?fields=id&key=" + encodeURIComponent(OFFERING_KEY),
       {cache: "no-store", referrerPolicy: "strict-origin-when-cross-origin"}, {outside: true, label: "Google Drive, asking why an offering couldn't be read"});
     let why = "";
     if(!res.ok){ try{ const e = (await res.json()).error || {}; why = " " + ((e.errors && e.errors[0] && e.errors[0].reason) || e.status || "") + ": " + String(e.message || "").split(fileId).join("…").slice(0, 200); }catch(err){} }
@@ -64728,7 +64788,7 @@ async function offeringRead(token){
   let res;
   try{ res = await offeringKeyFetch(m[1], {cache: "no-store"}); }
   catch(err){
-    if(!(err && err.netGivenUp) && navigator.onLine !== false){
+    if(!offeringByShell() && !(err && err.netGivenUp) && navigator.onLine !== false){
       const asked = offeringAskDetails(m[1]);
       offeringWhyUnread(m[1], asked); // the log's line, not waited for
       if((await asked).held) return {how: "held", error: errText(err)};
@@ -64736,6 +64796,7 @@ async function offeringRead(token){
     return {how: "unreachable", error: errText(err)};
   }
   if(res.status === 404) return {how: "gone"};
+  if(res.status === 403 && res.headers.get("p37-held")) return {how: "held", error: "HTTP 403"}; // the shell saw Google's hold itself (2.12.000)
   if(!res.ok) return {how: "unreachable", error: (await driveError(res, "Google: ")).message};
   let doc = null;
   try{ doc = await res.json(); }catch(err){ return {how: "notOne"}; }
@@ -64803,7 +64864,7 @@ async function offeringOpen(token){
   const cfg = sharedConfig(), cant = cfg && cfg.receiveOnly;
   // The very library it was offered from (what it covers is here, and every track): using it only copies its playlists again (2.11.039).
   const same = !!(c.id && !isOtherId(c.id) && findNode(c.id) && doc.tracks.length && doc.tracks.every(tr=> tr && findLibraryTrack(tr.id)));
-  const use = way("offerUseHere", "primary", cant ? t("offerHereReceiveOnly") : same ? t("offerHereSame", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), folder: t("receivedFolder")}) : t("offerHereLine", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), tracks: root.library.length}), ()=>{ closeModal(); withPin(()=> offeringImport(doc, token)); }); // (a library with a PIN asks for it: this adds to the library)
+  const use = way("offerUseHere", "primary", cant ? t("offerHereReceiveOnly") : same ? t("offerHereSame", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), folder: t("receivedFolder")}) : t(IN_DESKTOP_APP ? "offerHereLineApp" : "offerHereLine", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), tracks: root.library.length}), ()=>{ closeModal(); withPin(()=> offeringImport(doc, token)); }); // (a library with a PIN asks for it: this adds to the library)
   if(cant) use.disabled = true;
   copyWay();
 }
@@ -64934,8 +64995,9 @@ async function offeringDownloadPending(){
           // Google holding back downloads from this network (2.11.043): the
           // rest would be refused too, so it stops, and the rows say why.
           const full = isQuotaError(err && err.inner || err);
-          let held = false;
-          if(!asked && !full && !(err && err.netGivenUp) && err instanceof TypeError && navigator.onLine !== false){ // (what did answer? asked once a pass)
+          let held = !!(err && err.held); // (in the apps the shell says so itself: 2.12.000)
+          if(held){ offeringHeldSince = Date.now(); redrawSoon(); }
+          else if(!asked && !full && !offeringByShell() && !(err && err.netGivenUp) && err instanceof TypeError && navigator.onLine !== false){ // (what did answer? asked once a pass)
             asked = true;
             const f = p.files[kind === "audio" ? "audio" : "artwork"][id + "." + (kind === "audio" ? p.audio : p.art)[id]];
             if(f){ const a = offeringAskDetails(f[0]); offeringWhyUnread(f[0], a); held = (await a).held; }

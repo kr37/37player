@@ -114,7 +114,11 @@ A change here can reach these; read the other file's part first.
   Android's file server for bytes (`__fakeBytesHttp`, byteshttp.js),
   Android's Save to… (`__fakeSaveOut`: 'save', 'cancel' or 'fail'; what
   arrived in `__fakeSavedOut`; saveout.js), the Android app's busy
-  notification (`__fakeBusy`; what was said in `__fakeBusySaid`; busy.js).
+  notification (`__fakeBusy`; what was said in `__fakeBusySaid`; busy.js),
+  a shell that reads offerings (`__fakeShellOffering` = {api, key}: it
+  asks the test's fake Google with that key, and writes a recording's
+  pieces to the folder; each read in `__fakeOfferingReads`;
+  `__fakeOfferingHeld` answers as Google holding back; offering.js).
 - **Servers** (`serve.sh`, or `run-all.sh` itself): the page and the test
   audio on port 8861 (`python3 -m http.server` in tests/www); sync.php on
   8870 with its data in tests/syncdata (`SYNC37_DATA_DIR`). Each test gets
@@ -790,4 +794,4 @@ names:
   `__owAnswerMs` and `__owReleaseMs` shorten the waits).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: __fakeShellOffering, __fakeOfferingReads, __fakeOfferingHeld, __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

@@ -17,7 +17,9 @@
 // fetched first; again from Import / Export → Open an offering, nothing
 // fetched twice; the very same file under another ID used; Google not
 // answering says nothing final; where it can't be read yet (the apps) the
-// browser is offered; a tab standing aside passes the link on; into a shared
+// browser is offered; in an app whose shell reads offerings (2.12.000): the
+// card, Google's hold as the shell sees it, recordings in pieces straight
+// onto their files; a tab standing aside passes the link on; into a shared
 // library, sent on to its other device; an ended offering, at the link and
 // for tracks that hadn't arrived.
 //   node offering.js        (needs the app server from serve.sh on 8861)
@@ -378,6 +380,65 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/An offering can't be opened here yet/.test(m) && browserLink && browserLink.href === link2 && browserLink.target === '_blank' && /Open in the browser/.test(browserLink.text) && /Copy the link/.test(m), 'where the key can\'t be used (the apps): it says it can\'t yet, and offers the browser and the link');
     ok(g.keyReads.length === readsApp, 'and reads nothing');
     await P.close();
+    // ---- in the apps whose shell reads offerings (2.12.000, shell 2.12.0): the same card, read by the shell with a key of its own; a recording's pieces go straight onto its file
+    {
+      const ctx = await b.createBrowserContext();
+      const Q = await ctx.newPage(); await Q.setViewport({width: 1300, height: 900});
+      await Q.evaluateOnNewDocument((d, l, shell)=>{
+        window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37OfferingBase = l; window.__pressWaitMs = 6000;
+        window.__p37DriveKey = 'the-website-key-is-no-use-here'; // the page's own key: Google (the fake one too) refuses it; only the shell's reads
+        window.__fakeShellNoPlace = true; window.__fakeShellAppendAt = true; window.__fakeShellOffering = sessionStorage.getItem('__noOfferingShell') ? null : {api: d, key: 'test-key'};
+        window.__pieceBytes = 20000;
+        (0, eval)(shell);
+      }, DRIVE, LINK_BASE, fs.readFileSync(path.join(__dirname, 'fake-shell.js'), 'utf8'));
+      Q.on('pageerror', e=> console.log('Q PAGE ERROR:', e.message));
+      Q.on('dialog', d=>{ console.log('Q ALERT:', d.message()); d.dismiss(); });
+      await Q.goto(SITE2 + '/37-player.html', {waitUntil: 'domcontentloaded'});
+      await waitModal(Q, /Where should your libraries live/, 15000);
+      await clickText(Q, '.modal button', '^Use this place$'); await sleep(1500);
+      await settle(Q); await sleep(1200);
+      g.keyReads.length = 0;
+      await Q.evaluate(()=> document.getElementById('btnImportExport').click()); await sleep(300);
+      await Q.evaluate(()=> document.getElementById('ieOffering').click()); await sleep(300);
+      await Q.evaluate((l)=>{ document.getElementById('offerPaste').value = l; document.getElementById('offerPasteGo').click(); }, link2);
+      m = await waitModal(Q, /Use it here|can't be opened here yet/, 15000);
+      ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Please buy your own copy/.test(m) && !/can't be opened here yet/.test(m), 'in an app whose shell reads offerings, a pasted link shows the card: ' + m.replace(/\n/g, ' | ').slice(0, 200));
+      const appLine = await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]')?.nextElementSibling.textContent);
+      ok(/copied into the library open here: “[^”]+”\. Tracks there now: \d+\./.test(appLine) && !/browser/.test(appLine), 'and says which library it goes into, not "this browser\'s": ' + appLine);
+      let qr = await Q.evaluate(()=> window.__fakeOfferingReads);
+      ok(qr.length === 1 && qr[0].file === f2.id && !qr[0].path && g.keyReads.length === 1, 'read by the shell alone, once, with its own key (the page\'s key would have been refused): ' + JSON.stringify(qr.map(r=> r.status)));
+      // Google's hold, which the shell sees for itself: the card says so, with nothing asked around
+      await clickText(Q, '.modal button', '^Close$'); await sleep(300);
+      await Q.evaluate((tk)=>{ window.__fakeOfferingHeld = true; window.__offerTake.open(tk); }, 'g.' + f2.id);
+      m = await waitModal(Q, /isn't letting this network download|couldn't be read/, 15000);
+      qr = await Q.evaluate(()=> window.__fakeOfferingReads);
+      ok(/isn't letting this network download the offering just now/.test(m) && /Try again/.test(m) && qr.length === 2, 'Google holding back downloads, as the shell sees it: the card says so (as 2.11.043 does in a browser), with one read and no asking around: ' + m.replace(/\n/g, ' | ').slice(0, 160));
+      await Q.evaluate(()=>{ window.__fakeOfferingHeld = false; document.querySelector('.modal [data-act="offerTryAgain"]').click(); });
+      await waitModal(Q, /Use it here/, 15000);
+      await Q.evaluate(()=>{ window.__fakeOfferingReads.length = 0; window.__fakeShellWriteBytes = 0; });
+      await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
+      await waitFor(Q, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
+      await waitFor(Q, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 40000);
+      const qLib = await Q.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, size: t.fileSize, peaks: (t.peaks || []).length})));
+      const qNew = qLib.filter(t=> d2.tracks.some(x=> x.id === t.id)), qSt = await stored(Q);
+      ok(qNew.length === 2 && qNew.every(t=> t.peaks > 10 && qSt[t.id] === t.size && t.size > 0), 'Use it here: its tracks with their waveforms, and every recording here, whole (' + qNew.map(t=> qSt[t.id]).join(', ') + ' bytes)');
+      qr = await Q.evaluate(()=> window.__fakeOfferingReads);
+      const sizes = Object.values(d2.files.audio).map(v=> v[1]), disk = qr.filter(r=> r.path);
+      const perFile = {}; disk.forEach(r=>{ (perFile[r.file] = perFile[r.file] || []).push(r); });
+      const inOrder = Object.values(perFile).every(rs=> rs.every((r, i)=> r.start === r.at && (i === 0 ? r.at === 0 : r.at === rs[i - 1].at + rs[i - 1].bytes) && r.end - r.start === 20000));
+      ok(disk.length > 2 && disk.every(r=> /receiving\/.+\.part$/.test(r.path)) && inOrder && sizes.every(sz=> Object.values(perFile).some(rs=> rs.reduce((n, r)=> n + r.bytes, 0) === sz)), 'each recording came in pieces put straight onto its file by the shell, each piece saying the file\'s size before it (' + disk.length + ' pieces for ' + sizes.join(' and ') + ' bytes)');
+      const written = await Q.evaluate(()=> window.__fakeShellWriteBytes || 0);
+      ok(written < Math.min(...sizes), 'and no recording\'s bytes were written by the page (' + written + ' bytes written by the page meanwhile, the library\'s own small files)');
+      const logQ = await Q.evaluate(()=> window.__bglog().join('\n'));
+      ok(/an offering was brought in: 2 playlists, 2 tracks to fetch/.test(logQ) && /received \d files of an offering/.test(logQ) && !logQ.includes(f2.id), 'the background log says what came, without the offering\'s file');
+      // a shell without the key (or one before 2.12.0): the browser is offered, as before
+      await Q.evaluate(()=> sessionStorage.setItem('__noOfferingShell', '1'));
+      await Q.reload({waitUntil: 'domcontentloaded'}); await sleep(2500);
+      await Q.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
+      m = await waitModal(Q, /can't be opened here yet|Use it here/, 10000);
+      ok(/An offering can't be opened here yet/.test(m) && /Open in the browser/.test(m), 'a shell that can\'t read offerings: the card says it can\'t yet, and offers the browser');
+      await Q.close();
+    }
     // ---- the very same file, here under another ID: used, not fetched
     const S = await taker(b, 'S', SITE2 + '/37-player.html'); await settle(S);
     await S.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
