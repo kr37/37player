@@ -152,6 +152,29 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await q.evaluate(()=>{ localStorage.removeItem('37player.playingAutoHide'); }); // as a device that had 2.9.058 before
   await q.reload({waitUntil:'networkidle0'}); await sleep(1500);
   ok(await q.evaluate(()=> localStorage.getItem('37player.playingAutoHide')) === null, 'a device already set up, updating, keeps it off');
+  // A library just switched into starts with its playlists showing (2.11.042), on a wide screen and a phone.
+  const hid = async()=> q.evaluate(()=> ({fold: document.getElementById('rail').getBoundingClientRect().width === 0, stored: localStorage.getItem('37player.playingRailHidden'), drawer: document.getElementById('rail') ? document.getElementById('rail').classList.contains('open') : null}));
+  const other = await q.evaluate(async()=>{ const here = window.__lib.id(); const made = window.__lib.list().list.find(l=> l.id !== here); return made ? made.id : null; });
+  let otherId = other;
+  if(!otherId){ otherId = await q.evaluate(async()=>{ const here = window.__lib.id(); localStorage.setItem('37player.playingRailHidden', 'true'); const reg = window.__lib.list(); const id = 'lib-' + Math.random().toString(36).slice(2, 10); reg.list.push({id, name: 'Second'}); window.__disk.writeLibraryList(reg); return id; }); }
+  await q.evaluate(()=>{ localStorage.setItem('37player.playingRailHidden', 'true'); });
+  await q.reload({waitUntil:'networkidle0'}); await sleep(1200);
+  ok((await hid()).fold, '(the rail folded away, and still so after a reload)');
+  await Promise.all([q.waitForNavigation({waitUntil:'networkidle0'}).catch(()=>{}), q.evaluate((id)=>{ window.__lib.switchTo(id); }, otherId)]); await sleep(1500);
+  for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(q,'.modal button',x).catch(()=>{}); await sleep(200); }
+  let h = await hid();
+  ok(await q.evaluate((id)=> window.__lib.id() === id, otherId) && !h.fold && h.stored === 'false', 'switched into another library, the rail is open at first: ' + JSON.stringify(h));
+  await q.reload({waitUntil:'networkidle0'}); await sleep(1000);
+  await q.evaluate(()=>{ localStorage.setItem('37player.playingRailHidden', 'true'); });
+  await q.reload({waitUntil:'networkidle0'}); await sleep(1000);
+  ok((await hid()).fold, 'only at that first start: folded again by hand, a reload leaves it folded');
+  // On a phone the rail is a drawer: it's open at that first start, and not at the next.
+  await q.setViewport({width: 400, height: 800});
+  await q.evaluate(()=>{ sessionStorage.setItem('37player.railOpenOnce', '1'); }); // (what switchLibrary leaves)
+  await q.reload({waitUntil:'networkidle0'}); await sleep(1200);
+  ok((await hid()).drawer === true, 'on a phone, the drawer of playlists is open at that first start');
+  await q.reload({waitUntil:'networkidle0'}); await sleep(1200);
+  ok((await hid()).drawer === false, 'and closed as ever at the next');
   await ctx.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

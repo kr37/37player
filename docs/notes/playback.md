@@ -99,7 +99,9 @@ A change here can reach these; read the other file's part first.
   if it comes within 10 s (`PRESS_WAIT_MS`; kr37, 3 Dec 2026: "I like the
   10 second grace period to play, even if slightly delayed"); if not,
   "Not here yet", and it waits for Play. Queued without playing (⏭ while
-  paused), it's fetched first and waits. Before, nothing changed and the
+  paused), it's fetched first and waits. A track still coming from an
+  offering is pressed the same way, in any library (2.11.038;
+  google-drive.md, "Offerings"). Before, nothing changed and the
   track before played on (report 2026-12-04-000724-632f46). A track
   waiting for another device, or failing, still changes nothing. One with
   no recording here that the list to fetch hasn't caught up with yet is

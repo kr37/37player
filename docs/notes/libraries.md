@@ -30,11 +30,12 @@ A change here can reach these; read the other file's part first.
   download it again (`sharedSameAudio`). A copy into a joined library can
   fill in files it's waiting for, which `applyIncomingCopies` takes off
   its `sharedPending`; a track with no recording here isn't copied
-  (`copyMissingHere`), since the other library would wait for it from this
-  device for ever; a track dragged in from another library (below,
-  "Copying in from another library") is in `root` only once its recording
-  is here, with this device named to send it. A folder used in place that can't be reached puts its
-  tracks on `sharedPending`, once asked (`placeFetchFromShared`).
+  (`copyMissingHere`), since the other library would wait for it for
+  ever; a track dragged in from another library ("Copying in from
+  another library", below) is in `root` only once its recording is here,
+  this device named to send it. A folder used in place that can't be
+  reached puts its tracks on `sharedPending`, once asked
+  (`placeFetchFromShared`).
 - **Backups** (backups.md): a library kept as files is its own safe copy
   (`autoBackupActive`, `libraryNeedsBackup` false, `libraryProtected`
   true), with the "ordinary files" notice (`maybeFilesNotice`); a
@@ -206,7 +207,8 @@ it (below). [2.11 · 2.11.020]
   stops the playlist there, with no Convert or Library cleanup offered.
 - **Few library records:** the active one, the one playing, the one
   looked at (the rail's open header, `railOpenLib`: screens.md, "Several
-  libraries on the rail"; a playlist shown), and the one Edit Playlists'
+  libraries on the rail"; an offering taken opens the active one's,
+  google-drive.md; a playlist shown), and the one Edit Playlists'
   column C shows or copies from (`editorLibC`, `bringIns`). A copy nothing
   points to (`otherLibsInUse`) is let go when another header opens, or
   when Playing is next drawn, after one drawing's grace (`otherLibsTidy`:
@@ -232,9 +234,8 @@ it (below). [2.11 · 2.11.020]
 
 ### One window at a time
 
-kr37, 19 Dec 2026: "very few people will ever think to have multiple
-windows open, and I'd really prefer everyone be using an app with a stable
-DB instead of browser windows." Built in 2.11.015. The mitigations for
+kr37's decision of 19 Dec 2026 (his words: NOTES.md, "Standing
+decisions"). Built in 2.11.015. The mitigations for
 several windows went in 2.11.018 (kr37, 19 Dec: "Go ahead with a full
 cleanup"): live updates of the library, library changes and device
 settings and playing heard from other windows, each window's own
@@ -295,8 +296,10 @@ Kept, as cheap guards: a library write needs this window's copy current
   so (`oneWindowClaim`, the owner record); one that has it says "gone" as it
   closes. A window that was asleep and finds another took it stands aside
   once nothing plays there (`oneWindowOwnerLook`). platforms.md.
-- **Not in the apps:** the desktop, iOS and Android apps run one copy of
-  themselves, so none of it runs there (`IN_DESKTOP_APP`).
+- **A tab opened by an offering's link** passes it to the window
+  with the library (`oneWindowOfferPass`).
+- **Not in the apps** (`IN_DESKTOP_APP`): the desktop, iOS and Android
+  apps run one copy.
 - **A window from before 2.11.015** takes no lock; the window that has the
   library still tells it it's older, and it stops syncing (NOTES.md, "Old
   windows"; sync.md). Only a window that has the library says its version

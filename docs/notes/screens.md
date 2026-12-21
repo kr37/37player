@@ -288,6 +288,8 @@ A change here can reach these; read the other file's part first.
   down from each open folder. It folds away by a tab on its right edge,
   the toolbar's tab on its side, saying Playlists down it (`#railTab`,
   `setPlayingRailHidden`, kept per browser as `37player.playingRailHidden`;
+  open at the first start after switching library, a phone's drawer too:
+  `railOpenOnce`, 2.11.042;
   kr37, 13 Dec 2026); its line goes with it and its width comes back with
   it. It slides out to the left and back (`RAIL_SLIDE_MS`, a negative
   margin, so the player widens as it goes), not when less motion is asked
@@ -527,7 +529,9 @@ A change here can reach these; read the other file's part first.
   and closes Settings), **Library** (id `info`: All libraries folded at the
   top, `libsMoreOpen`, then this library and Where this library lives),
   **Shared library** (the less used switches under a closed **More**,
-  `sharedMoreOpen`), **Playback**, **Library cleanup**,
+  `sharedMoreOpen`; a Drive library's Offerings, and an offering's
+  card, `offeringOpen`: google-drive.md),
+  **Playback**, **Library cleanup**,
   **File conversion** (id `standardization`), **Backups**, **All
   settings**, **About**. Drawn by `renderSettingsSection`. The PIN is in
   Library, after this library's counts (`#pinBox`; what's typed there is
@@ -690,7 +694,8 @@ A change here can reach these; read the other file's part first.
   matters most first** (`startJobsList`, 2.9.047, kr37, 11 Dec): what this
   device can play (it decides what needs converting), the converter,
   conversions left unfinished (no minute's wait), the spare copy, the
-  scans, the device's settings to the app, Drive's account note, the
+  scans, the device's settings to the app, Drive's account note, an
+  offering's recordings still to come (2.11.038), the
   folders used in place tidied, the library's files tidied, and the newer
   app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
   pop in your face the first instant"). **Each job has its own wait**
@@ -715,7 +720,8 @@ A change here can reach these; read the other file's part first.
   (half-hourly; when they last went stays in localStorage,
   `sharedLogsSentAt`, so a reload doesn't send them again), "still
   running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
-  (hourly, for what changes there with time alone; kr37, 10 Dec). A turn
+  (hourly, for what changes there with time alone; kr37, 10 Dec), and an
+  offering's recordings still to come (5 minutes; 2.11.038). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
   while anything plays** (`playingHere`; in any window until 2.11.018)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A

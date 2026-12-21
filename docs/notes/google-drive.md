@@ -3,7 +3,8 @@
 How a shared library is kept in a Google Drive: the folder and its files,
 signing in through token.php, saving without a lock, sending and
 receiving, one Google account per library, a full Drive and Free up
-space, and what can go wrong there; then the other storage looked at
+space, offerings, and what can go wrong there; then the other storage
+looked at
 (pCloud, Dropbox, iCloud, MEGA, OneDrive, S3). As of 2.8.011 (30 Nov
 2026). What a shared library is, merging, joining and the guards that
 apply to both kinds are sync.md; this file is what only Drive does. The
@@ -42,11 +43,16 @@ A change here can reach these; read the other file's part first.
   Drive library is carried into the Home Screen app (`setupCarryJoin`).
 - **Libraries** (libraries.md): New library → Join a shared library →
   Google Drive… (`runPendingLibraryJoin`); each library has its own Drive
-  sign-in, in its own settings.
+  sign-in, in its own settings. An offering taken opens the rail's header
+  of the library it went into (`railOpenLib`; "Offerings", below).
 - **Screens** (screens.md): the top bar's **Sign in to Google**
   (`driveNeedsSignIn`), Settings → Shared library's account and space
-  lines, the chooser and Free up space dialogs; every string in nine
-  languages.
+  lines and its Offerings list, the chooser and Free up space dialogs;
+  every string in nine languages.
+- **Export** (import-and-files.md): its third choice makes an offering
+  (`offeringMake`), from Export's own list (`exportChoices`).
+- **Privacy** (privacy.html): an offering opens files of the library to
+  anyone who has its link; the page says so.
 - **The droplet:** token.php is on it, so if the droplet is down, Drive
   libraries stop syncing once the hour's access token runs out. A change
   to token.php takes effect only when kr37 deploys it; the page must work
@@ -241,10 +247,285 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   frees before anything goes, deletes four at a time under the sync lock,
   logs its start and end, and asks before the window is closed meanwhile
   (`tidyRunning`). A device missing a file it needs sends it again.
-  [1.x · 1.4.140 "The tidy-up (part 1) for Drive: 1.4.141"]
+  Every file an offering lists stays, by its Drive ID (below); if the
+  offerings can't be read, nothing is planned.
+  [1.x · 1.4.140 "The tidy-up (part 1) for Drive: 1.4.141"; 2.11.037]
 - **A short list is never tidied from:** if the newest version Drive lists
   is older than this device's base, nothing is deleted (`tidyListShort`).
   [2.8 · 2.8.006]
+
+### Offerings
+
+Part of a library under a link, for other people to copy (TODO.md #15,
+step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
+[2.11 · 2.11.037]
+
+- **What one is:** one playlist, or one folder with all under it, as it
+  was when published. Nothing is sent to make one: its recordings are in
+  the library's folder already. It carries its recordings always, and is
+  static: nothing follows the library afterwards.
+- **Made from Export's third choice,** "A link (an offering)"
+  (`openExportDialog` → `offeringMake`), where the library is on Drive and
+  the device sends changes (`offeringCantWhy` says why not, on a line of
+  its own under the dimmed row, at full strength: 2.11.039, kr37 met the
+  grey choice twice without seeing why).
+  Before a person's first, once on a device (`OFFERING_SAID_KEY`), kr37's
+  sentence: "Anyone who has the link can copy these recordings. Offer only
+  what is yours to offer." Drive is listed first (`list`): a track whose
+  recording isn't there yet can't be offered, and nothing is made.
+- **Its own file,** `Offerings/<id>.json`, in an Offerings folder the
+  library's folder names (`appProperties` `of`, as `lg` names logs;
+  `driveOfferingsFolder`), made the first time. `offeringBuild` writes
+  it: `p37` "offering", `format` (`OFFERING_FORMAT`, 1), `id`, `name`,
+  `from` (the library's name), `edition` (1), `published`, `covers`
+  (`kind`, the node's `id`, `playlists`, `tracks`, `bytes`), `tree` (the
+  playlist or folder as it is, in a list of one), `tracks` (as the shared
+  library's document has them, `syncTrackForDoc`, without `audioFrom`),
+  and `files`: for `audio`, `artwork` and `peaks`, each file's name
+  (`<id>.<rev>`) with its Drive ID and size. The key is told neither a
+  file's folder nor `appProperties`, and Safari can't read
+  `Content-Range` from Google, so a taker has only this file to go by.
+- **Opened one file at a time, six at once** (`offeringShareFiles`,
+  `offeringShareFile`, `OFFERING_AT_ONCE`): `permissions.create`
+  `{type: anyone, role: reader}` on each file it lists, then on its own
+  file last (`offeringOpenAll`), so the link works only once all it lists
+  can be read. Never a folder. The status bar counts them, with Stop.
+  Google's "slow down" (`driveError`'s `slowDown`: 429, or a rate reason)
+  is waited out four times, 1, 2, 4 and 8 s.
+- **How far it got** is on its file (`appProperties` `st`: "making",
+  "open", "ending", "ended"; `offeringSetState`). One interrupted (the
+  window closed, the connection lost, Stop) stays "making": the list
+  shows it unfinished, with Finish (`offeringFinish`) and Remove. A press
+  is answered once (`offeringEntering`, set before the first wait).
+- **Every file looked at after opening** (`offeringOpenSurely`,
+  `offeringClosedIds`: each file's own permissions, a few at a time): any
+  Drive doesn't say "anyone" of is opened again, up to three rounds a few
+  seconds apart, and still closed is an error, so an offering is never
+  called ready with files a taker can't read. Why: under a folder shared
+  by link, Drive answers "done" and gives the file nothing of its own, so
+  restricting the folder later closes the offering's files (2.12.003,
+  report 2026-12-21-142807-fd2fcb). Settings looks at each open offering
+  the same way at most every ten minutes (`offeringLookClosed`); its row
+  then says how many aren't shared any more, with "Open them again"
+  (`offeringReopen`). The offering's own file is among those looked at
+  and opened again (2.12.004: closed, its link said "no longer there"),
+  and Turn off opens it once it says ended, so its link says so.
+- **The link** is `<the site>/offering#g.<its file's ID>` (`offeringLink`,
+  `OFFERING_LINK_BASE`: the page's own site over https, else
+  37player.com). After `#`, so no server sees which; `g.` says Google
+  Drive, leaving room for the droplet's. Shown with Copy
+  (`offeringShowLink`), with a line that a copy can also be given as a
+  file.
+- **The list:** Settings → Shared library → Offerings, on every device of
+  the library (`fillDriveOfferings`, `drawOfferings`; `driveOfferings`
+  reads each offering's file once and again only when Drive says it
+  changed, `driveOfferingDocs`; read at most every half minute, or after a
+  change made here, `offeringsChanged`). Copy link; Turn off, which asks
+  once.
+- **Turn off** (`offeringEnd`): its file first says it ended (`ended`,
+  "ending"), then the files no other open or unfinished offering lists
+  are closed (`permissions.delete` `anyoneWithLink`; one already closed
+  or gone counts as closed), then its file is rewritten to say only its
+  name, edition, dates and that it ended ("ended"), and stays open to
+  the link, so a taker is told the truth. Remove, for one never
+  finished, closes the same way and deletes its file: nobody had a
+  working link.
+- **A folder shared by link in Drive** (`offeringFolderOpen`, 2.11.044):
+  where the library's folder, or one above it, is "Anyone with the
+  link" (a person set it in Drive; 37 Player never opens a folder),
+  everything inside is open through it, and Google refuses to take
+  "anyone" off a file that has it from above (403, "The authenticated
+  user cannot delete the permission. If the permission is inherited …").
+  So Turn off can't close the recordings there. Making an offering says
+  so first, naming the folder and Drive's Share → General access →
+  Restricted, with Offer anyway. Turn off says what is done (the link
+  says ended) and what isn't, and the offering stays "ending", its row
+  with Finish, which closes the files once the folder is restricted.
+  kr37's "37 Player Libraries" folder was so from the 5 Dec test.
+- **While one runs** closing the window asks first (`offeringRunning`).
+  Nothing of it runs by itself, holds a lock or touches a player.
+
+**Taking one** (2.11.038; the plan's "The taker", kr37, 20 Dec 2026):
+
+- **Read with the API key, nobody signed in** (`OFFERING_KEY`, public by
+  design, limited at Google to the Drive API and to 37player.com and
+  test.37player.com; `offeringKeyFetch`: `key=` on the address,
+  `fetchWithLimits`, logged without the address, since the offering's
+  file ID is its link). A taker never sends anything.
+- **In the apps the shell reads** (2.12.000, shell 2.12.0; kr37, 20 Dec
+  2026: "Yes, I agree to do this with the app"). Google refuses the
+  site's key from the apps' page, so there every read of an offering
+  goes through one shell command, `p37_offering_read`, with a key of the
+  apps' own (desktop-app.md, "Other things the shell does"): the
+  offering's own file, a track's details and waveform, a file's details
+  (`offeringShellFetch`, which hands the page an ordinary answer, so
+  `offeringKeyFetch`, `offeringAskDetails` and `offeringRead` are the
+  same code as in a browser), and the recordings, which the shell writes
+  straight into the library's folder (below). The shell can read what a
+  page can't, so Google's "automated queries" page is known for what it
+  is at once (`held` in the answer; the page's header `p37-held`), with
+  none of the browser's asking around. The page takes there only where
+  the shell says `offering` in `p37_shell_info` (`offeringByShell`): an
+  older shell, a build made without the key, and a copy opened as a
+  file (`offeringCanTakeHere`) show the card saying it can't, with "Open
+  in the browser" and Copy the link. The card's line there says "the
+  library open here" (`offerHereLineApp`), not "this browser's library".
+- **The link** opens the app's page: the server answers `/offering` with
+  it (one rewrite line, GOOGLE-DRIVE-SETUP.md), or the page's own address
+  carries `#offering=g.<…>`. It's read once, before anything else looks
+  at the address (`OFFERING_AT_START`), the address becomes the app's own
+  at once (so the service worker, the sign-in's way back and the rest see
+  what they always have), and the link is kept for the tab
+  (sessionStorage `OFFERING_START_KEY`, `offeringStartToken`) until its
+  card is answered. At a first visit the welcome is answered as "Try it
+  out" (`SETUP_HASH`), after the language.
+- **The card** (`offeringOpen`, in its turn among the dialogs): the name,
+  whose library, playlists, tracks, size, edition and date; kr37's note,
+  "Please buy your own copy of any recording here that is for sale.
+  Stealing creates the karma for poverty.", with the
+  offering's albums listed under it and a Copy of their own (2.12.002;
+  the giver sees the same list in "The offering is ready"); **Use it here**,
+  with this browser's library named and its track count, so a person can
+  see whether it's their real one (not offered where the library only
+  receives updates; a library with a PIN asks for it, `withPin`; in the
+  very library it was offered from, where what it covers and all its
+  tracks are, the line says instead that using it only copies its
+  playlists again: 2.11.039);
+  in a browser, **Open in the 37 Player app** (below); **Copy the link**,
+  with where to paste it. Import /
+  Export → **Open an offering** (`openOfferingPaste`,
+  `offeringParseLink`) takes a pasted link to the same card.
+- **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026:
+  "a scheme of the app's own on computers; on iPhone, iPad and Android
+  the link itself opens the app… With the app already open, the link goes
+  to the running app").
+  - The app's own address is `player37://offering/g.<the file's ID>`
+    (`offeringAppLink`, `OFFERING_APP_SCHEME`; `offeringParseLink` reads
+    it too). "player37" because a scheme can't begin with a digit, and it
+    is the apps' identifier; the ID is in the path, where its capitals
+    are kept.
+  - **"Open in the 37 Player app"** on a browser's card (and on the card
+    of a copy opened as a file) is a link to that address, on every
+    system, with a line saying what happens and that without the app
+    nothing does. A page can't know whether the app is installed, so the
+    button is always there and never the only way. It uses the app's own
+    scheme on phones too: an iPhone doesn't hand an https link to an app
+    when it is pressed on a page of that same site.
+  - **On an iPhone, iPad and Android the offering's ordinary link opens
+    the app** when pressed anywhere else (a message, a mail, another
+    site), once the site serves the two files that say the app may
+    (`.well-known/`, GOOGLE-DRIVE-SETUP.md section 6). Until then, and
+    wherever the app isn't installed, it opens the website as before.
+  - **In the app** the shell keeps a link until the page asks
+    (`desktopLinksStart`, `desktopTakeLinks`: `p37_links_take`, and
+    "p37-link-opened" when one comes while the app runs; the shell says
+    `links`). The link is kept as a browser's is (`OFFERING_START_KEY`)
+    until its card is answered, so it survives a library being switched,
+    and its card comes in its turn among the dialogs (`offeringOpen`; one
+    card for a link, however many times it is handed over).
+  - **Which library:** the one the app has open, which the card names
+    with its track count before anything is copied; to put it elsewhere,
+    Close, switch library, and open the link again (Import / Export →
+    Open an offering). No question about libraries is added, and the app
+    never switches library by itself, which would stop what is playing.
+  - **With the app already open** the link goes to the running app and
+    its one window: nothing playing is touched, and no second window is
+    made (two windows on one library is what one-window stands against).
+- **What the link's file says** (`offeringRead`): no answer, a failure of
+  Google's own or its "slow down" is "couldn't be read just now", with
+  Try again, and says nothing final; only Google answering that the file
+  isn't there, or the file saying `ended`, is an ending (kr37, 19 Dec).
+  A read that fails with no answer the page could see (a browser says
+  "Failed to fetch" alike for a network that didn't answer and for an
+  answer without the headers that let a page read it) is asked about
+  twice more, for the log alone, after the card has said so
+  (`offeringWhyUnread`, 2.11.040): the file's details with the key, its
+  contents once without reading the answer, and once not following
+  where it's sent. The details answering (`offeringAskDetails`) while
+  the contents don't is Google holding back this network's downloads:
+  the card says so ("Try again in a while, or from another network"), in
+  place of "check the connection" (2.11.043). **Open, and it bears on the whole design:** on 20 Dec
+  2026, with three devices of one household each taking the same 130 MB
+  offering within the hour, the key's read of a file's contents failed
+  for minutes at a time on each in turn (reports
+  2026-12-21-041308-562cde, -044315-a1aed3, -045833-cd1b5c); the last
+  says Google answered the details (HTTP 200) and answered the contents
+  with something a page may not read. Seen with curl from the Mac while it
+  lasted: HTTP 403, Google's "may be sending automated queries" page, no CORS
+  headers: it holds back downloads by nobody signed in, from one address
+  (desktop/PLAN-sharing.md, "What trying it showed" and "Open").
+- **Use it here** (`offeringImport`) copies it into the open
+  library, in one save:
+  - what was offered goes into a top-level **Received** folder
+    (`offeringReceivedFolder`: by that name in any of the nine languages),
+    by its own name (a second of that name gets " (2)"), with IDs of its
+    own for folders, playlists and entries: they're the taker's to edit;
+  - a track already here by its ID is used; one here as the very same
+    file under another ID too (the same name, album, artist and length,
+    the same size, the same first and last 64 KB: `offeringSameFile`),
+    and the received playlists point at it;
+  - the others come in at once with their details and waveforms (read six
+    at a time), and their recordings and artwork go on the library's
+    list of what's still to come, the state record "offeringPending"
+    (`offeringLoadPending`: `audio` and `art`, track ID → revision; the
+    files' Drive IDs and sizes; which offering each is from);
+  - it's shown (2.11.039; kr37's iPad had another library's header open
+    on Playing, and nothing showed where it had gone): its folders open,
+    the rail's open header (`railOpenLib`) the library it went into, and,
+    unless something plays (`playingLately`: the list being followed
+    stays), its first playlist the one in view. Nothing playing is
+    touched.
+- **The recordings arrive afterwards** (`offeringDownloadPending`), one at
+  a time (a track's recording, then its artwork; the status bar counts
+  tracks, as the toast did: 2.11.039), not while anything plays (the hold that sending and receiving
+  keep), started by the import, the start's list and a line of
+  `housekeeping` every 5 minutes while any are left. A pressed track is
+  fetched first, by the shared library's own press code
+  (`sharedTrackComing`, `sharedEnsureAudioWithin`, which ask
+  `offeringMissing` first). Each file is received by the shared library's
+  code, through `sharedFetch` with `OFFERING_CFG` (`offeringFetch`
+  answers it from Google, adding the whole size from the offering's file;
+  `offeringArrived`). Until one is here its rows say "on its way from an
+  offering". **In the apps** (`sharedReceiveOnDisk`, where the library is
+  the offering's and `offeringByShell`) no byte of a recording passes
+  through the page: for each 16 MB piece the page asks
+  `p37_offering_read` with the file's place in the library's folder and
+  the size it must have by then (`at`), and the shell appends Google's
+  answer to it; the size comes from the offering's list, a piece that
+  can't be had leaves the part file for the next pass to carry on from,
+  as with a shared library's. A recording that fails is passed by and the pass goes on;
+  three in a row, a full device, or Google holding back the network's
+  downloads (then the rows say so: `offeringHeldSince`, cleared when one
+  arrives) stop it till the next start of it
+  (2.11.041: the first of 45 failed once on a phone, and all 45 waited
+  three minutes for `housekeeping`'s turn). The first such failure of a
+  pass is asked about for the log (`offeringWhyUnread`).
+- **A file "not there" while its offering is open** (`offeringNotThere`
+  reads the offering's own file, and it is open): the file is a mistake
+  of the giver's, which "Open them again" mends, so it isn't given up. It
+  waits an hour (`offeringMissingNow`) and is asked for again, for a week
+  (`OFFERING_MISSING_GIVE_UP`); three such in a pass stop the pass, since
+  each asking counts toward Google's hold (2.12.003, report
+  2026-12-21-142834-0d85e9: 37 of 45 were marked as never coming).
+  Taking the same offering again asks again for any of its tracks marked
+  as not coming (`offeringImport`, 2.12.004).
+- **An offering that ends first** (`offeringNotThere`: a recording
+  answered "not there", and the offering's own file says ended or is
+  gone): what arrived stays, the rest is marked as not coming, the taker
+  is told once, the rows and the press say so, and Library cleanup lists
+  those tracks as missing audio.
+- **In a shared library** the new tracks are named as this device's to
+  send (`audioFrom`), aren't asked of the shared library or sent while
+  still coming, and are sent on once here (sync.md). While one is still
+  coming, a round that takes changes in counts it as the same recording
+  (`sharedSameAudio` asks the offering's list), so it isn't listed to
+  fetch from the shared library too. Until 2.11.041 it was (report
+  2026-12-21-044315-a1aed3): each then arrived to be taken for "a copy
+  that never came" (`sharedDownloadPendingHere`), given a new revision
+  and sent twice.
+- **With 37 Player open in another tab** the link's tab stands aside and
+  passes the link to the window that has the library, which shows the
+  card (`oneWindowOfferPass`; libraries.md, "One window at a time").
 
 ### What can go wrong, and what happens
 
@@ -423,25 +704,13 @@ wrong"; 2.8 · 2.8.006]
 
 ## Agreed, not built
 
-- **Sharing by link on Drive, the daily Drive tidy, a Drive space
-  overview** (talked through 31 Oct 2026; the whole plan, with Mirror and
-  housekeeping, is in sync.md). Drive's parts: an **Offerings** folder in
-  the library's folder holds the shares; each file a share uses gets
-  "anyone with the link" one by one (never the folder), read with the
-  app's API key so a taker needs no Google account; Drive can't expire
-  such a permission, so housekeeping does. The key exists (5 Dec 2026,
-  restricted to the Drive API and to 37player.com and test.37player.com;
-  in `drive-share-test.html` on `driveshare`), and the test page showed a
-  link and the key enough to read a library, play and show artwork in
-  Safari with nobody signed in. Found there: `appProperties` aren't
-  visible to the key (a share carries what it needs in its own file), and
-  Safari can't read `Content-Range` from Google's Range answers. Tried
-  19 Dec on a real account: the app's sign-in can set and remove that
-  sharing on its own files (about 140 ms a file, six at a time; Google's
-  batches are far slower), and the key is refused from the Mac app's page
-  (`tauri://localhost`), so there the shell or a key of the apps' own
-  does the reading. Free up space and the
-  tidy keep what a current share lists. Housekeeping's **Drive tidy**,
+- **Offerings, the later steps** (desktop/PLAN-sharing.md): editions and
+  Follow, the peek, expiry (Drive can't expire a link's permission, so
+  housekeeping would), the picker.
+- **The daily Drive tidy, a Drive space overview** (talked through
+  31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
+  sync.md). The tidy keeps what an offering lists, as Free up space
+  does. Housekeeping's **Drive tidy**,
   daily, by one device that sends changes, marked by a tag on the
   library's folder, this device's other two-way Drive libraries included.
   **The space overview** (Settings → Library → All libraries, with more
@@ -450,7 +719,7 @@ wrong"; 2.8 · 2.8.006]
   copy of a Drive library offers to delete it from Drive too.
   [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
   "Sharing by link: the API key"; 2.11 · 19 Dec, "Sharing by link: three
-  things tried…"; desktop/PLAN-sharing.md]
+  things tried…"]
 - **A full Drive keeps small changes flowing** when only big files can't
   go (the plan's part 3, after the tidy and the space line).
   [1.x · 30 Oct; 1.x · 1.4.140]
@@ -480,6 +749,27 @@ Run the ones for what you changed (tests/README.md).
   Current version only; the newest version in the trash (2.8.006); two
   saves while the list is behind (2.8.007); versions deleted for good and
   put up (2.8.008); joining while no versions are listed (2.8.009).
+- **offering** (the same fake Google, which shares a file by link and
+  answers the key's reads): Export's third choice and when it can't be
+  chosen; the sentence before a first offering, once; the Offerings
+  folder and the offering's file; only the files it lists opened, its own
+  last; Google's "slow down" waited out; a track not on Drive yet
+  refused; one interrupted, finished and removed; the list on two
+  devices; Free up space keeping what an offering lists; Turn off.
+  Taking one: the link's page and its address; a first visit; the card
+  and the note; Use it here (Received, waveforms at once,
+  recordings after, a pressed track first, all with the key); again by a
+  pasted link, nothing fetched twice; the very same file under another
+  ID; Google not answering; where it can't be read yet; an app taking it
+  (the stand-in shell reading with a key of its own, the page's own key
+  made wrong: the card, the hold said at once, the recordings written to
+  disk in pieces in order, none through the page; a shell without the
+  flag; "Open in the 37 Player app" on a browser's card and not on the
+  app's; a link handed over by the shell while the app runs, twice, as
+  the https address, one that isn't an offering's, and one the app was
+  started by); a tab standing
+  aside; into a shared library and on to its other device; an ended
+  offering, at its link and for tracks still to come.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
   is 1 MB.
 - **netlimits:** `fetchWithLimits`, which `driveCall` and the token

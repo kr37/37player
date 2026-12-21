@@ -135,6 +135,16 @@ When joining, choose **Only what I choose** at the step that says how much will 
 
 For a player nobody edits on, such as a meditation room's laptop, turn on **Receive updates only**. That device takes every change from the shared library and sends nothing. Anything changed on it by accident is replaced at the next sync.
 
+### Giving playlists to other people: offerings
+
+A shared library keeps your own devices alike. To give one playlist, or a folder of them, to someone else, make an **offering**: a link they copy it from. It needs a shared library on Google Drive (the recordings are already there, so nothing is sent), on a device that sends changes.
+
+- **Making one:** open the playlist in Edit Playlists, then Import / Export → Export. Choose the playlist or its folder, then **A link (an offering)** and **Make the link**. 37 Player opens that playlist's recordings in your Google Drive to "anyone with the link", and shows the link to copy and send. Anyone who has the link can copy those recordings, so offer only what is yours to offer.
+- **What it holds** is the playlist as it was at that moment. Later changes in your library don't reach it, and it goes on working if you delete the playlist.
+- **Your offerings** are listed in Settings → Shared library → **Offerings**, on every device of the library, each with **Copy link** and **Turn off**. Turning one off closes its recordings again and its link stops working; what people have already copied stays with them.
+- **Taking one:** the link opens 37 Player in a web browser and shows what is offered. **Use it here** copies it into that browser's library, under a folder called Received: the playlists at once, their recordings following in the background, and a track you press is fetched first. If your own library is in 37 Player somewhere else, use **Copy the link** and paste it there: Import / Export → **Open an offering**. The desktop and phone apps can't open an offering yet; open the link in a browser for now.
+- A copy can also be given as a file, with no shared library at all: Export → Native makes a .37p to send any way you like.
+
 ### Leaving
 
 **Leave shared library** stops syncing this device. Its library stays as it is now, as an ordinary library of its own, except for tracks whose recordings never arrived on this device (it left while they were still coming, or they weren't chosen for it): those are removed, since they couldn't be played. 37 Player says how many before you leave, then asks about the playlists that used them: ones left with no tracks can be removed or kept empty, and ones left with some missing can have those tracks taken out, or be removed.

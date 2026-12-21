@@ -16,7 +16,7 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
 
 - **Repo:** `github.com/kr37/37player` (public). Layout:
   - `37-player.html` (the app), `sw.js`, `help.json`, `help/` (topics and `generate_help.py`);
-  - `sync.php` and `SYNC-SETUP.md` (shared libraries on the droplet); `token.php` and `GOOGLE-DRIVE-SETUP.md` (shared libraries on Google Drive);
+  - `sync.php` and `SYNC-SETUP.md` (shared libraries on the droplet); `token.php` and `GOOGLE-DRIVE-SETUP.md` (shared libraries on Google Drive, and the API key and `/offering` address offerings need);
   - `index.html` (the about page, not the app) and `homepage/` (its icon, logo and screenshots);
   - `scripts/` (`convert_incompatible_audio.py`, `scan_incompatible_audio.py`, `get_ffmpeg.sh`, `pull_droplet_backup.sh`);
   - `tests/` (browser tests; see tests/README.md);
@@ -52,6 +52,7 @@ A playlist player for live sessions at Kadampa centers: chanting, prayers, manda
 - **The storage layer** (1.4.151): nothing outside it touches IndexedDB or the disk; a library's storage is a library store with one small interface, in the browser's storage or in a folder. docs/notes/libraries.md.
 - **The page and the shell:** the desktop app's shell (Tauri 2, Rust) serves the page, reads and writes the library's files, serves recordings to the player and updates itself; the page asks it through a bridge. Every place the two talk was gone through in desktop/AUDIT-boundaries.md (20–28 Nov 2026).
 - **Shared libraries:** each version of a library is one small file; devices merge three ways (this device, the shared library, the last agreed base); recordings move in the background. `sync.php` on the droplet, or Google Drive with no server of ours. docs/notes/sync.md, docs/notes/google-drive.md.
+- **Offerings** (2.11.037–038; TODO.md #15, desktop/PLAN-sharing.md): one playlist or folder of a Drive library given to other people by a link, `37player.com/offering#…`, as it was when published. The giver's device opens that playlist's files in its Drive to anyone with the link; a taker's browser reads them with an API key and nobody signed in, and copies them into its own library, under Received; in the apps the shell reads them, with a key of the apps' own (2.12.000, shell 2.12.0), and a link opens the app: its own address `player37://offering/…` from "Open in the 37 Player app" on a browser's card, and on phones and tablets the link itself once the site serves `.well-known/`'s two files (2.12.001, shell 2.12.1). Later steps (editions, Follow, the droplet) are in the plan. docs/notes/google-drive.md, "Offerings".
 
 ## Standing decisions
 
@@ -121,7 +122,7 @@ Read the one or two your task touches. Each has five parts: what this touches (i
 
 ## The history (docs/history/)
 
-`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md`, `2.9.md`, `2.10.md`, `2.11.md` (the newest: new entries go at its end), and `as-of-2026-11-30.md` (NOTES.md's reference sections as they stood that day, word for word; nothing is added to it). On the `desktop` branch, `shell.md` is the shell's own log. Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
+`1.x.md` (to 1.4.200, 7 Nov 2026), `2.0-2.4.md`, `2.5.md`, `2.6-2.7.md`, `2.8.md`, `2.9.md`, `2.10.md`, `2.11.md`, `2.12.md` (the newest: new entries go at its end), and `as-of-2026-11-30.md` (NOTES.md's reference sections as they stood that day, word for word; nothing is added to it). On the `desktop` branch, `shell.md` is the shell's own log. Each entry has a `###` line with its version, date and title, and a `Topics:` line. To find why something is as it is, search for the function's name, the version, the report's ID or the date:
 
     grep -n '^### 2.7.02' docs/history/*.md
     grep -n -A1 '^### ' docs/history/*.md | grep -B1 'Topics:.*playback'

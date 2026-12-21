@@ -60,7 +60,8 @@ A change here can reach these; read the other file's part first.
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
   (`audioLooksWrong`, whose first bytes are read as a stream in Chromium:
   platforms.md, "A slice of a blob read from IndexedDB"). Sync knows a recording by its revision and size
-  (`sharedSameAudio`), so anything that rewrites a track's `fileSize`
+  (`sharedSameAudio`; one coming from an offering counts as the same:
+  google-drive.md), so anything that rewrites a track's `fileSize`
   (Check library's size step) can make other devices download it again.
   Loudness travels in the document, waveforms beside it.
 - **Backups** (backups.md): a shared library is a joined device's backup
@@ -906,17 +907,13 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
     so: "This device becomes a copy of the shared library. Anything here
     that isn't in it, or is changed here, is replaced." Mirror only what I
     choose allowed.
-  - **Sharing by link** (kr37: *precise* offering is the priority):
-    select, Share by link, a name, how (Link to my library `.37share` /
-    Full copy `.37p` / For other players `.zip`), an expiry (30 days, 1
-    year, none), Copy link. Static, not living (kr37: no upkeep after
-    every sync); published again, it keeps its link (19 Dec). The taker
-    gets a library of its own to copy from (#14), no Borrow screen. On
-    Drive an Offerings folder holds the shares, each file shared "anyone
-    with the link" one by one, never the folder, read with the API key
-    and no Google account; on the droplet sync.php keeps each share's
-    files. Cleanups keep what a current share lists. A Shares screen.
-    The kinds of sharing, together: desktop/PLAN-sharing.md.
+  - **Sharing by link** became offerings (desktop/PLAN-sharing.md,
+    19–20 Dec 2026): on Drive since 2.11.037–038 (google-drive.md,
+    "Offerings"). What a taker still awaits arrives by this file's
+    receiving code (`sharedFetchFileOnce`, `offeringMissing`), isn't
+    queued or sent meanwhile, then is sent on. Still to come: editions and Follow, the peek, the
+    droplet's (sync.php keeping each offering's files), the picker, a
+    whole library read-only.
   - **Housekeeping,** one home for periodic work (kr37: no "subsequent
     tasks for random things"): **built** (2.9.051, the timing audit's fix
     13, home 2; screens.md, "Redraws"), on its own 5-minute timer rather

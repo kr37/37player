@@ -118,8 +118,10 @@ A change here can reach these; read the other file's part first.
   `silence`, `append_at`, `page_progress`, `update_progress`, `mp3_gain`,
   `system` (the Mac's version), `files_http` (Linux's server) and
   `bytes_http` (the Android app's server, for file bytes), `save_out`
-  (the Android app's Save to… screen) and `busy` (the Android app's
-  notification while busy). The page
+  (the Android app's Save to… screen), `busy` (the Android app's
+  notification while busy), `offering` (it can read offerings: only a
+  build that was given the apps' key) and `links` (links that open the
+  app). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -409,7 +411,9 @@ A change here can reach these; read the other file's part first.
   Android Studio's JDK, the SDK and an NDK), each a debug build put straight
   on the device and started. Both carry dev's newest page and follow dev's
   pages, as a d build does; `P37_PAGE_BRANCH=` (set, empty) builds with the
-  checkout's own page, for one not yet pushed. testing.md, "On a real phone
+  checkout's own page, for one not yet pushed. The apps' Drive key comes
+  from `GOOGLE_DRIVE_APPS_KEY` in the shell they're run from (above,
+  "Offerings are read by the shell"). testing.md, "On a real phone
   or tablet", says how to watch and drive what's on the device. Neither has
   a release build or a store's signing yet. [shell · 2.10.3; 18 Dec 2026,
   "desktop/android-run.sh"]
@@ -444,7 +448,9 @@ A change here can reach these; read the other file's part first.
   2.4 (zoom), 2.5 (Linux's server), 2.6 (Open with), 2.7 (the audit's
   calls), 2.8 (MP3s turned as served), 2.9 (printing the window), 2.10
   (Move's files to the Trash, `fs_trash`), 2.11 (Choose audio files… by
-  path, `fs_files_choose`). A shell
+  path, `fs_files_choose`), 2.12 (offerings read by the shell,
+  `p37_offering_read`; links are 2.12.1 and page 2.12.001, an optional
+  flag). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -539,6 +545,51 @@ A change here can reach these; read the other file's part first.
   shell saying `save_out` (only Android's) is never taken as zooming
   (`desktopShellZoomsReally`), as shells to 2.11.1 said `zoom` there too.
   [2.11.008]
+- **Offerings are read by the shell** (offering.rs, shell 2.12.0;
+  google-drive.md, "Taking one"): Google refuses the site's key from the
+  apps' page, so `p37_offering_read` asks Google's Drive API for one file
+  shared by link, with a key of the apps' own: its contents (a stretch
+  of them, `start` to `end`), or only whether it's there (`details`).
+  Small answers go back to the page (base64, at most 8 MB); given a root,
+  a path and `at`, the bytes are appended to that file in the library's
+  folder instead, only if the file is `at` bytes long (files.rs's own
+  check, made before Google is asked), and the answer is the count. The
+  answer carries Google's status and, read from `Content-Range`, the
+  whole size; a 403 that is an HTML page is Google's "automated queries"
+  refusal (`held`). Any other failure comes back with Google's words,
+  the key and the file's ID taken out of them; nothing of either is
+  logged. On the blocking pool, with time limits of its own (30 s to
+  connect and to be answered, 60 s for any one read, 30 minutes in all).
+  **The key** (kr37 made it, 20 Dec 2026: the Drive API only, no
+  application restriction, since a key can be limited to one kind of app
+  and there are five) is never in the page or the repository: it's
+  compiled in from the environment, `GOOGLE_DRIVE_APPS_KEY` (the GitHub
+  secret of that name, in desktop-mac.yml's three builds; kr37's shell,
+  for the desk builds), or `TAURI_P37_DRIVE_KEY`, which the two run
+  scripts set from it because Xcode's build passes on only `TAURI_…`
+  variables. A build without it says `offering: false`, and the page
+  says it can't take there. It is in every installer, as any app's key
+  is: what protects it is what it's limited to.
+- **Links that open the app** (links.rs, shell 2.12.1; google-drive.md,
+  "A link opens the app"): the app's own scheme `player37` on every
+  system, and on iOS and Android an offering's https link on 37player.com
+  and test.37player.com (path `/offering`). tauri.conf.json's `plugins` >
+  `deep-link` names them: the bundler registers the scheme (the Mac's
+  Info.plist, Windows' registry by the installers, Linux's .desktop file),
+  and tauri-plugin-deep-link's build writes the iOS Info.plist and
+  entitlement (`applinks:`) and Android's manifest (an intent filter,
+  verified for the https hosts). The plugin gathers what each system
+  hands over (an Apple Event on the Mac and iOS; the command line on
+  Windows and Linux, passed to the running app by the single-instance
+  plugin's `deep-link` feature; an intent on Android, whose activity is single-task). The
+  shell only keeps the text: links of its own scheme or the site's, at
+  most 20, the same one twice within 3 s kept once, until the page asks
+  (`p37_links_take`), with "p37-link-opened" and the window brought
+  forward when one comes while it runs. Nothing is fetched and no link is
+  logged. A Linux build that wasn't installed from the .deb or .rpm has no
+  registered scheme. The site's side is `.well-known/` in the repository
+  (GOOGLE-DRIVE-SETUP.md, section 6); Android's file lists the signing
+  key's fingerprint, today the desk builds' debug key.
 - **Google sign-in** in the person's browser, back to a one-time address on
   127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
   [1.x · 1.4.200; google-drive.md]
@@ -859,7 +910,11 @@ Run the ones for what you changed (tests/README.md).
   tails, `piece_of`, pages (the check, the choice, a kept page missing a
   file, two checks at once), the app's update stalling, closing, the watch
   (stalls, sleep, a page that may sleep), device.json's order, the sign-in
-  listener, Linux's server, mp3gain.rs, `fit_window`, the writes' times.
+  listener, Linux's server, mp3gain.rs, `fit_window`, the writes' times,
+  offering.rs against a stand-in Google on 127.0.0.1 (the address asked,
+  a stretch and its whole size, appending only where the file is as long
+  as said, Google's hold, its words without the key or the ID), links.rs (only
+  the app's own links kept, one of a pair, a few at most).
   The Mac-only and Windows-only parts compile only on their runners; the
   patched wry's and the shell's Mac code can be type-checked on Linux with
   a Rust library for aarch64-apple-darwin built from source (2.8.017).
@@ -870,11 +925,12 @@ Run the ones for what you changed (tests/README.md).
   piecesdisk, typedpath, extfix, fileshttp, playaddr, silenceshell,
   mp3turnshell, openwith, libtrash, denied, shellupd, shellupdprog,
   shellzoom, watchlog, closeseen, slowroute, saveslow, startwatch,
-  pageprogress, setup, helpabout, firstplay, hookin.
+  pageprogress, setup, helpabout, firstplay, hookin; offering (an app
+  taking one).
 - **By hand, on real builds:** a real update needs two builds in a row;
   on each Windows build, drag a big track out to Explorer (it must arrive
   whole); ending 37 Player's renderer in Task Manager (its command line has
   `com.player37.app`) should reload the window and log it; the wipe test
   (the webview's storage, then the data folder too).
 
-<!-- names not in the page: OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->
+<!-- names not in the page: GOOGLE_DRIVE_APPS_KEY, TAURI_P37_DRIVE_KEY, OpenPanelAnswer, WriteTimes, beginSheetModalForWindow, runModal, useHttpsScheme, fit_window, run_on_main_thread, body_bytes, SERVE_PIECE, mime_for_file, strip_type_suffix, TAURI_SIGNING_PRIVATE_KEY, P37_PAGE_CHANNEL, START_QUIET_MS, START_TOTAL_MS, watch_page, StartClock, P37_PAGE_BRANCH, can_update_itself, page_branch, workflow_run, APPLE_CERTIFICATE, on_web_content_process_terminate, ProcessFailed, windows_page_watch, linux_page_watch, p37_open_url, minimumSystemVersion, piece_of, android_home, hasFragileUserData, BusyService, bytes_http, save_out -->

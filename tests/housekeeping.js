@@ -1,4 +1,5 @@
-// Housekeeping: one call on one timer, and its table of five lines (2.9.051;
+// Housekeeping: one call on one timer, and its table of six lines (2.9.051;
+// the sixth, an offering's recordings still to come, since 2.11.038;
 // the timing audit's fix 13, home 2: desktop/AUDIT-timing.md, "Fix 13: what
 // moves into each home").
 // - started once the library is read: every 5 minutes, five lines with their
@@ -53,7 +54,7 @@ const plog = (p, re)=> p.evaluate((src)=> window.__bglog().filter(l=> new RegExp
     // 1. The table.
     ok(await p.evaluate(()=> window.__housekeeping.started() && window.__housekeeping.every() === 300000), 'started, on one timer every 5 minutes');
     const t = await table(p);
-    ok(JSON.stringify(t.map(l=> [l.name, l.every, l.heavy])) === JSON.stringify([[UNDO, HOUR, true], [TIDY, 6 * HOUR, true], [LOGS, 30 * MIN, false], [STILL, 10 * MIN, false], [LABEL, HOUR, false]]), 'five lines: names, how often, which are heavy (' + JSON.stringify(t.map(l=> [l.name, l.every / MIN, l.heavy])) + ')');
+    ok(JSON.stringify(t.map(l=> [l.name, l.every, l.heavy])) === JSON.stringify([[UNDO, HOUR, true], [TIDY, 6 * HOUR, true], [LOGS, 30 * MIN, false], [STILL, 10 * MIN, false], [LABEL, HOUR, false], ["an offering's recordings still to come", 5 * MIN, false]]), 'six lines: names, how often, which are heavy (' + JSON.stringify(t.map(l=> [l.name, l.every / MIN, l.heavy])) + ')');
     ok(t.filter(l=> l.name !== LOGS).every(l=> Date.now() - l.last < 2 * MIN), 'each line\'s time begins when housekeeping did');
 
     // 2. Not before it's due; when it's due, once.

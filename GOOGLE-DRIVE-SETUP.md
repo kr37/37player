@@ -115,7 +115,66 @@ sudo chmod 640 /etc/37player/google-config.php
   account is refused with a message saying which one the library needs.
   Several people's own accounts can't share one library this way (see 6).
 
-## 6. Several people's own accounts: tried, doesn't work
+## 6. Offerings: an API key and one address
+
+An offering (a playlist or folder given to other people by a link,
+docs/notes/google-drive.md, "Offerings") is read by whoever has its link
+with nobody signed in. That takes two things beside the sign-in above:
+
+- **An API key** in the same Google Cloud project (APIs & Services →
+  Credentials → Create credentials → API key), restricted to the **Google
+  Drive API** and, under Website restrictions, to the sites that serve
+  37 Player (`https://37player.com/*`, `https://test.37player.com/*`). It
+  is in the page (`OFFERING_KEY`) and is public by design: it can only
+  read files already shared "Anyone with the link". Google refuses it from
+  the desktop and phone apps' page, so the apps read with a second key of
+  their own: Drive API only, no application restriction, kept out of the
+  page and the repository, in the GitHub secret `GOOGLE_DRIVE_APPS_KEY`
+  (docs/notes/desktop-app.md, "Offerings are read by the shell").
+- **The address `/offering`** answered by the app's page. In the site's
+  Apache config, inside its `<VirtualHost>` (with `mod_rewrite` on:
+  `sudo a2enmod rewrite`):
+
+  ```
+  RewriteEngine On
+  RewriteRule ^/offering$ /37-player.html [PT,L]
+  ```
+
+  (In an `.htaccess` beside the page instead: `RewriteRule ^offering$
+  37-player.html [L]`.) Then `sudo apachectl configtest && sudo systemctl
+  reload apache2`. What names the offering comes after `#`, which no
+  browser sends, so the server's log shows only that `/offering` was
+  asked for.
+- **Two files that let the phone and tablet apps open an offering's
+  link** (2.12.001): `.well-known/apple-app-site-association` (iPhone and
+  iPad) and `.well-known/assetlinks.json` (Android), in this repository's
+  `.well-known/` folder, to be served at
+  `https://37player.com/.well-known/…` and
+  `https://test.37player.com/.well-known/…`, over https with no
+  redirect. Apple's file has no extension and must come as
+  `application/json`: the folder's `.htaccess` says so where overrides
+  are on; otherwise, in the site's `<VirtualHost>`:
+
+  ```
+  <Location "/.well-known/apple-app-site-association">
+    ForceType application/json
+  </Location>
+  ```
+
+  To check: `curl -sI https://37player.com/.well-known/apple-app-site-association`
+  answers 200 with `Content-Type: application/json`, and the same for
+  `assetlinks.json`. Apple's devices read its file through Apple's own
+  servers, which keep a copy for a day or so; an app looks when it is
+  installed or updated. Android looks when the app is installed.
+  `assetlinks.json` lists the fingerprint of each key that signs the
+  Android app: today only the debug key of the Mac the test builds are
+  made on (android-run.sh); a release key's fingerprint is added beside
+  it when there is one, and Google Play's, from its console. Apple's
+  names the app by team and identifier (`XFJ6VH3N2M.com.player37.app`).
+  Without these files nothing breaks: the link opens the website, whose
+  card offers "Open in the 37 Player app".
+
+## 7. Several people's own accounts: tried, doesn't work
 
 Tested 30 October 2026 with a test page (since removed) and Google's folder
 picker: with `drive.file`, each account sees only what 37 Player made while
