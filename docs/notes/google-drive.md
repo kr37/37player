@@ -397,7 +397,11 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   code, through `sharedFetch` with `OFFERING_CFG` (`offeringFetch`
   answers it from Google, adding the whole size from the offering's file;
   `offeringArrived`). Until one is here its rows say "on its way from an
-  offering".
+  offering". A recording that fails is passed by and the pass goes on;
+  three in a row, or a full device, stop it till the next start of it
+  (2.11.041: the first of 45 failed once on a phone, and all 45 waited
+  three minutes for `housekeeping`'s turn). The first such failure of a
+  pass is asked about for the log (`offeringWhyUnread`).
 - **An offering that ends first** (`offeringNotThere`: a recording
   answered "not there", and the offering's own file says ended or is
   gone): what arrived stays, the rest is marked as not coming, the taker
@@ -405,7 +409,13 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   those tracks as missing audio.
 - **In a shared library** the new tracks are named as this device's to
   send (`audioFrom`), aren't asked of the shared library or sent while
-  still coming, and are sent on once here (sync.md).
+  still coming, and are sent on once here (sync.md). While one is still
+  coming, a round that takes changes in counts it as the same recording
+  (`sharedSameAudio` asks the offering's list), so it isn't listed to
+  fetch from the shared library too. Until 2.11.041 it was (report
+  2026-12-21-044315-a1aed3): each then arrived to be taken for "a copy
+  that never came" (`sharedDownloadPendingHere`), given a new revision
+  and sent twice.
 - **With 37 Player open in another tab** the link's tab stands aside and
   passes the link to the window that has the library, which shows the
   card (`oneWindowOfferPass`; libraries.md, "One window at a time").

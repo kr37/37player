@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.040">
+<meta name="app-version" content="2.11.041">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -61091,7 +61091,12 @@ async function sharedLinkKeptRecordings(pending){
 }
 function sharedSameAudio(localTrack, docTrack){
   if(!localTrack || !docTrack) return false;
-  if(sharedAudioAbsent.has(localTrack.id)) return false;
+  // (Not here, but that very revision is coming from an offering: it comes
+  // from there, and isn't listed to fetch from the shared library as well.
+  // 2.11.041, report 2026-12-21-044315-a1aed3: listed on both, each one
+  // that arrived was then taken for "a copy that never came", given a new
+  // revision and sent twice.)
+  if(sharedAudioAbsent.has(localTrack.id) && !(offeringPending && offeringPending.audio[localTrack.id] === sharedRev(docTrack.audioRev))) return false;
   if(sharedRev(localTrack.audioRev) !== sharedRev(docTrack.audioRev)) return false;
   return localTrack.fileSize == null || docTrack.fileSize == null || localTrack.fileSize === docTrack.fileSize;
 }
@@ -61164,6 +61169,7 @@ async function sharedDownloadPendingHere(cfg){
       if(!tr || !cfg.deviceName || tr.audioFrom !== cfg.deviceName) continue;
       const rec = await idbGet("audio", id).catch(()=> null);
       if(!rec || !rec.blob || !rec.blob.size || await audioLooksWrong(rec.blob)) continue;
+      if(pending.audio[id] === undefined){ notOn.delete(id); continue; } // it came while this pass was looking (2.11.041): nothing is waiting for it
       delete pending.audio[id]; notOn.delete(id);
       tr.audioRev = newFileRev(); tr.fileSize = rec.blob.size; tr.audioFrom = cfg.deviceName;
       bgLog("“" + (tr.name || id) + "”: the shared library was waiting for this device to send a copy that never came; this device's own copy is used and sent instead");
@@ -64762,7 +64768,7 @@ async function offeringDownloadPending(){
   if(!wanted.length) return;
   offeringDownloading = true;
   const KEY = "offeringDown";
-  let done = 0, got = 0;
+  let done = 0, got = 0, failsInRow = 0, asked = false;
   try{
     await sharedDropStalePieces(await sharedLoadPending()); // pieces of files no longer wanted (those still wanted here are kept)
     bgLog("receiving the recordings of " + wanted.length + " tracks of an offering");
@@ -64773,11 +64779,22 @@ async function offeringDownloadPending(){
         // Counted by tracks, as the toast counted them (2.11.039: it counted files, recordings and artwork alike).
         setActiveOperationProgress(t("offerReceiving", {done: workingOn(done, wanted.length), total: wanted.length}) + (tr.name ? ": " + tr.name : ""), null, KEY);
         await sharedWaitForTransfers();
-        try{ await sharedFetchFile(OFFERING_CFG, kind, id); got++; }
+        try{ await sharedFetchFile(OFFERING_CFG, kind, id); got++; failsInRow = 0; }
         catch(err){
           if(/\b404\b/.test((err && err.message) || "") && await offeringNotThere(id)) break; // settled: the next track
-          bgLog("an offering's recordings: stopped at “" + (tr.name || id) + "”: " + errText(err) + (isQuotaError(err && err.inner || err) ? " (this device is full)" : "") + "; tried again later");
-          break tracks;
+          // One that fails is passed by, and the pass goes on (2.11.041,
+          // report 2026-12-21-044315-a1aed3: the first of 45 failed once,
+          // and all 45 waited three minutes for housekeeping's next turn).
+          // Three in a row, or a full device, and it stops till then.
+          const full = isQuotaError(err && err.inner || err), stop = full || ++failsInRow >= 3;
+          bgLog("an offering's recordings: " + (kind === "art" ? "the artwork of " : "") + "“" + (tr.name || id) + "” didn't come: " + errText(err) + (full ? " (this device is full)" : "") + (stop ? "; stopped, and tried again later" : "; the next one, and this one again later"));
+          if(!asked && !full && !(err && err.netGivenUp) && err instanceof TypeError && navigator.onLine !== false){ // (what did answer? asked once a pass)
+            asked = true;
+            const f = p.files[kind === "audio" ? "audio" : "artwork"][id + "." + (kind === "audio" ? p.audio : p.art)[id]];
+            if(f) offeringWhyUnread(f[0]);
+          }
+          if(stop) break tracks;
+          break; // this track's artwork waits with it
         }
       }
       done++;

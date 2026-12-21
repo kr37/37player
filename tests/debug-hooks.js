@@ -421,4 +421,5 @@ window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings
 // Taking an offering (2.11.038): offering.js
 window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseLink(x), pending: ()=> offeringPending, read: (tk)=> offeringRead(tk), down: ()=> offeringDownloadPending(), downloading: ()=> offeringDownloading,
   atStart: ()=> OFFERING_AT_START, startToken: ()=> offeringStartToken(), missing: (id)=> offeringMissing(id), paste: ()=> openOfferingPaste(), linkOf: (tk)=> offeringLinkOf(tk), get: (store, id)=> idbGet(store, id),
+  sharedPending: async()=>{ const p = await sharedLoadPending(); return {audio: Object.assign({}, p.audio), art: Object.assign({}, p.art)}; },
   rail: ()=> railOpenLib, setRail: (x)=>{ railOpenLib = x; }, libId: ()=> LIBRARY_ID, viewed: ()=> viewedPlaylistId};

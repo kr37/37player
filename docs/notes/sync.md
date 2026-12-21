@@ -60,7 +60,8 @@ A change here can reach these; read the other file's part first.
   it (`SYNC_AUDIO_FIELDS`); a damaged recording is never sent
   (`audioLooksWrong`, whose first bytes are read as a stream in Chromium:
   platforms.md, "A slice of a blob read from IndexedDB"). Sync knows a recording by its revision and size
-  (`sharedSameAudio`), so anything that rewrites a track's `fileSize`
+  (`sharedSameAudio`; one coming from an offering counts as the same:
+  google-drive.md), so anything that rewrites a track's `fileSize`
   (Check library's size step) can make other devices download it again.
   Loudness travels in the document, waveforms beside it.
 - **Backups** (backups.md): a shared library is a joined device's backup

@@ -402,6 +402,20 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       ok(/2 here as the very same file/.test(logS), 'the log: 2 here as the very same file');
     } else console.log('S: this import stores other bytes than A\'s, so the same-file check has nothing to compare (skipped)');
     await S.close();
+    // ---- one recording that fails is passed by: the pass goes on, and the log says what answered (2.11.041)
+    const F = await taker(b, 'F', SITE2 + '/37-player.html'); await settle(F);
+    await F.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
+    await waitModal(F, /Use it in this browser/, 15000);
+    g.keyUnreadableParent = top.appProperties.au; g.keyUnreadableNext = 1;
+    await F.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
+    await waitFor(F, ()=> /Received/.test(JSON.stringify(window.__dbg.getRoot().tree)) && !window.__offerTake.downloading() && /asked again to see why/.test(window.__bglog().join('\n')), 30000);
+    const fLog = await F.evaluate(()=> window.__bglog().join('\n')), fPend = await F.evaluate(()=> window.__offerTake.pending());
+    ok(/didn't come: TypeError: Failed to fetch; the next one, and this one again later/.test(fLog) && /received 1 files of an offering, 1 still to come|received \d+ files of an offering/.test(fLog) && Object.keys(fPend.audio).length === 1, 'one recording that fails is passed by: the other came, the failed one is still to come: ' + (fLog.match(/an offering's recordings: [^\n]*/) || [''])[0]);
+    ok(/asked again to see why: its details with the key: HTTP 200/.test(fLog), 'and the log says what answered for it');
+    await F.evaluate(()=> window.__offerTake.down());
+    await waitFor(F, ()=> !Object.keys(window.__offerTake.pending().audio).length && !window.__offerTake.downloading(), 20000);
+    ok(true, 'the next pass brings it');
+    await F.close();
     // ---- into a shared library (the droplet's kind): the tracks are this device's to send on, and reach its other device
     const D = await taker(b, 'D', SITE2 + '/37-player.html'); await settle(D);
     await D.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
@@ -410,23 +424,38 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const joinedD = await D.evaluate(()=> !!window.__dbg.getRoot().settings.sharedLibrary);
     if(joinedD){
       await waitIdle(D);
-      await D.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f1.id);
-      await waitModal(D, /Use it in this browser/, 15000);
-      await D.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
-      await waitFor(D, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
-      const dTrack = await D.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, from: t.audioFrom}))[0]);
-      ok(dTrack && dTrack.from === 'Desk', 'in a shared library the track is named as this device\'s to send on: ' + JSON.stringify(dTrack));
-      await waitFor(D, ()=>{ const x = window.__offerTake.pending(); return !Object.keys(x.audio).length && !window.__offerTake.downloading(); }, 30000);
-      for(let i = 0; i < 3; i++){ await D.evaluate(()=> window.__dbg3.sync()); await waitIdle(D); }
       const E = await taker(b, 'E', SITE2 + '/37-player.html'); await settle(E);
       await E.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
       await E.evaluate((c, u)=> window.__dbg3.join(u, c, 'Hall'), process.argv[2] || '', SYNC).catch(e=> console.log('E join:', e.message)); await sleep(800);
       await E.evaluate(()=> window.__radio && window.__radio('^Use the shared library here'));
       await E.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+      await waitIdle(E);
+      await D.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f1.id);
+      await waitModal(D, /Use it in this browser/, 15000);
+      g.keyHoldParent = top.appProperties.au; // its recording is slow to come: the shared library's rounds go by meanwhile
+      await D.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
+      await waitFor(D, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
+      const dTrack = await D.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, from: t.audioFrom, rev: t.audioRev}))[0]);
+      ok(dTrack && dTrack.from === 'Desk', 'in a shared library the track is named as this device\'s to send on: ' + JSON.stringify(dTrack));
+      // 2.11.041 (report 2026-12-21-044315-a1aed3): while it's still coming from the offering, the shared library's own rounds don't list it to fetch as well
+      // (the other device changes something, so this one's next round takes changes in)
+      await D.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
+      await E.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
+      await E.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree.push({id: 'f-extra', kind: 'folder', name: 'Extra', children: [], order: 50}); await window.__dbg.saveState(); });
+      await E.evaluate(()=> window.__dbg3.sync()); await sleep(1500);
+      for(let i = 0; i < 2; i++){ await D.evaluate(()=> window.__dbg3.sync()); await sleep(1500); }
+      ok(/f:Extra/.test(await tree(D)), '(the other device\'s change came in meanwhile)');
+      const spD = await D.evaluate(()=> window.__offerTake.sharedPending());
+      ok(spD.audio[dTrack.id] === undefined && Object.keys((await D.evaluate(()=> window.__offerTake.pending())).audio).length === 1, 'still coming from the offering, it isn\'t on the shared library\'s own list to fetch as well: ' + JSON.stringify(spD.audio));
+      g.keyHoldParent = null; g.keyHoldRelease();
+      await waitFor(D, ()=>{ const x = window.__offerTake.pending(); return !Object.keys(x.audio).length && !window.__offerTake.downloading(); }, 30000);
+      for(let i = 0; i < 3; i++){ await D.evaluate(()=> window.__dbg3.sync()); await waitIdle(D); }
       await waitIdle(E); await E.evaluate(()=> window.__dbg3.sync()); await waitIdle(E);
       const eTree = await tree(E), eSt = await stored(E);
       ok(/f:Received\n  p:One\[2\]/.test(eTree) && eSt[dTrack.id] === d1.files.audio[Object.keys(d1.files.audio)[0]][1], 'and the shared library\'s other device gets the playlist and its recording (' + eSt[dTrack.id] + ' bytes):\n' + eTree);
       const logD = await D.evaluate(()=> window.__bglog().join('\n'));
+      const dAfter = await D.evaluate((id)=> window.__dbg.getRoot().library.filter(t=> t.id === id).map(t=> t.audioRev)[0], dTrack.id);
+      ok(!/a copy that never came|still on their way/.test(logD) && dAfter === dTrack.rev, 'it is sent on as the revision it came as, once: nothing "waited for a copy that never came"');
       ok(!/can't be read on this device/.test(logD), 'with nothing said about a file that can\'t be read while it was still coming');
       await E.close();
     } else console.log('D: no shared library to join (run through run-all.sh for its join codes): the shared-library part is skipped');
