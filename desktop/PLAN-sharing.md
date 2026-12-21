@@ -281,6 +281,13 @@ phone on one network; docs/history/2.11.md, 2.11.039–2.11.042):
   details still read with the key. So "reads with the API key and no
   sign-in" is not dependable for a busy offering, or for a Center whose
   devices share an address. See "Open".
+- **The first taker who isn't kr37** (21 Dec, a friend at a Center, on
+  an iPad, no app of ours there): told by message to install 37 Player
+  from 37player.com to the Home Screen, then sent the link with kr37's
+  own four steps (☰ → Import / Export → Open an offering → paste). It
+  worked at the first try: "It works." The steps the giver wrote by hand
+  are the ones the card's "Copy the link" line gives, as the plan meant
+  for the Home Screen app.
 
 ## The later steps: what's decided for them
 
