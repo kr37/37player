@@ -335,6 +335,16 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     m = await waitModal(C, /couldn't be read just now/, 15000);
     ok(/couldn't be read just now/.test(m) && /says nothing about the offering itself/.test(m) && /Try again/.test(m) && !/ended|no longer there/.test(m), 'Google failing: it couldn\'t be read just now, which says nothing about the offering: ' + m.replace(/\n/g, ' | ').slice(0, 200));
     g.keyDown = false;
+    // ---- an answer the page isn't allowed to read (2.11.040): the card says the same, and the log says what did answer
+    g.keyUnreadable = true; g.keyUnread = 0;
+    await C.evaluate(()=> document.querySelector('.modal [data-act="offerTryAgain"]').click());
+    await waitFor(C, ()=> /asked again to see why/.test(window.__bglog().join('\n')), 15000);
+    m = await modal(C);
+    const whyLine = await C.evaluate(()=> window.__bglog().filter(l=> /asked again to see why/.test(l)).pop());
+    ok(/couldn't be read just now/.test(m) && /Try again/.test(m), 'an answer the page may not read: the card says it couldn\'t be read just now');
+    ok(/its details with the key: HTTP 200; its contents, without reading the answer: something answered that a page isn't allowed to read \(opaque\); the connection: online/.test(whyLine) && g.keyUnread === 2, 'and the log says what did answer: the details read, the contents answered unreadably: ' + whyLine);
+    ok(!whyLine.includes(f1.id), 'the file\'s ID, which is its link, is not in the log');
+    g.keyUnreadable = false;
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerTryAgain"]').click());
     m = await waitModal(C, /Use it in this browser/, 15000);
     ok(/One/.test(m) && /Playlists: 1\. Tracks: 1\./.test(m), 'Try again, with Google back, shows the card');

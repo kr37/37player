@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.11.039">
+<meta name="app-version" content="2.11.040">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -64543,13 +64543,49 @@ function offeringKeyFetch(fileId, init){
   return fetchWithLimits(GDRIVE_API + "/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media&key=" + encodeURIComponent(OFFERING_KEY),
     Object.assign({referrerPolicy: "strict-origin-when-cross-origin"}, init || {}), {outside: true, label: "Google Drive, a file of an offering"});
 }
+// A read with the key that failed with no answer the page could see (a
+// phone, in two browsers, with Try again: report 2026-12-21-041308-562cde;
+// once in Safari on 19 Dec): a browser says only "Failed to fetch" for a
+// network that didn't answer and for an answer from Google that the page
+// isn't allowed to read (one with no CORS headers) alike. So it's asked
+// twice more, for the log alone: the file's details with the key, which
+// Google's API answers in words even when it refuses; and its contents
+// once more without reading the answer (no-cors), which says whether
+// anything answered at all. The file's ID is its link: never logged.
+async function offeringWhyUnread(fileId){
+  try{
+    const how = {outside: true, label: "Google Drive, asking why an offering couldn't be read"};
+    const base = GDRIVE_API + "/drive/v3/files/" + encodeURIComponent(fileId), key = "key=" + encodeURIComponent(OFFERING_KEY);
+    const init = {cache: "no-store", referrerPolicy: "strict-origin-when-cross-origin"};
+    const details = (async()=>{
+      try{
+        const res = await fetchWithLimits(base + "?fields=id&" + key, init, how);
+        let why = "";
+        if(!res.ok){ try{ const e = (await res.json()).error || {}; why = " " + ((e.errors && e.errors[0] && e.errors[0].reason) || e.status || "") + ": " + String(e.message || "").split(fileId).join("…").slice(0, 200); }catch(err){} }
+        return "HTTP " + res.status + why;
+      }catch(err){ return "no answer it could read (" + errText(err) + ")"; }
+    })();
+    const blind = (async()=>{
+      try{ const res = await fetchWithLimits(base + "?alt=media&" + key, Object.assign({mode: "no-cors"}, init), how); return "something answered that a page isn't allowed to read (" + res.type + ")"; }
+      catch(err){ return "nothing answered (" + errText(err) + ")"; }
+    })();
+    const [d, b] = await Promise.all([details, blind]);
+    const c = navigator.connection || {};
+    bgLogDevice("an offering's link couldn't be read; asked again to see why: its details with the key: " + d + "; its contents, without reading the answer: " + b
+      + "; the connection: " + (navigator.onLine === false ? "offline" : "online") + (c.type ? ", " + c.type : "") + (c.effectiveType ? ", " + c.effectiveType : "") + (c.saveData ? ", saving data" : ""));
+  }catch(err){}
+}
 // The offering's own file. how: "ok" (doc), "ended" (doc), "gone", "newer",
 // "notOne", or "unreachable" (error), which says nothing final.
 async function offeringRead(token){
   const m = /^g\.(.+)$/.exec(token || "");
   if(!m) return {how: "notOne"};
   let res;
-  try{ res = await offeringKeyFetch(m[1], {cache: "no-store"}); }catch(err){ return {how: "unreachable", error: errText(err)}; }
+  try{ res = await offeringKeyFetch(m[1], {cache: "no-store"}); }
+  catch(err){
+    if(!(err && err.netGivenUp) && navigator.onLine !== false) offeringWhyUnread(m[1]); // not waited for: the card says so now, the log says why when it knows
+    return {how: "unreachable", error: errText(err)};
+  }
   if(res.status === 404) return {how: "gone"};
   if(!res.ok) return {how: "unreachable", error: (await driveError(res, "Google: ")).message};
   let doc = null;

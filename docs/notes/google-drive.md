@@ -355,6 +355,15 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   Google's own or its "slow down" is "couldn't be read just now", with
   Try again, and says nothing final; only Google answering that the file
   isn't there, or the file saying `ended`, is an ending (kr37, 19 Dec).
+  A read that fails with no answer the page could see (a browser says
+  "Failed to fetch" alike for a network that didn't answer and for an
+  answer without the headers that let a page read it) is asked about
+  twice more, for the log alone, after the card has said so
+  (`offeringWhyUnread`, 2.11.040): the file's details with the key, and
+  its contents once without reading the answer. Open: an Android phone
+  read none in Chrome or Firefox (report 2026-12-21-041308-562cde) while
+  the same link read in Safari on a Mac and an iPad and in Chrome on a
+  desktop; why isn't known yet.
 - **Use it in this browser** (`offeringImport`) copies it into the open
   library, in one save:
   - what was offered goes into a top-level **Received** folder
