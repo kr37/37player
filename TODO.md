@@ -173,8 +173,8 @@ Agreed work. kr37 orders and numbers these.
 ## Fixes and small changes
 
 - **Playing, with nothing in the player: keep the rail open** (kr37, 20
-  Dec: "been meaning for a while to say"). Not talked through: Auto-hide
-  (`playingAutoHideNow`), the fold, a phone's drawer?
+  Dec). Not talked through: Auto-hide (`playingAutoHideNow`), the fold,
+  a phone's drawer?
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
