@@ -35,7 +35,7 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.11.0 (18 Dec; 2.10.5 with the iOS build) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** on `dev`, in no pull request yet: 2.11.037–042, #15's step 1
+- **Open:** on `dev`, in no pull request yet: 2.11.037–043, #15's step 1
   (offerings made and taken on Drive), for kr37 to try first.
 - **Builds:** 96m (app 2.8.0, page 2.8.011), 97d (app 2.8.1, page
   2.8.018; 3 Dec), 98d (app 2.9.0, page 2.9.000) and 99d (app 2.9.1, page
@@ -79,19 +79,19 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is on `dev`, 2.11.037–042, to try (below). Not built: steps 2–6 and the apps' reading from the shell. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is on `dev`, 2.11.037–043, to try (below). Not built: steps 2–6 and the apps' reading from the shell. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.11.042; made; taken on three devices): Settings → Shared
+- To try (2.11.043; made; taken on three devices): Settings → Shared
   library → Offerings → Turn off, then the link again; an iPhone. **Google
   refuses the key's downloads for a while after heavy use** (403, an
   HTML page): PLAN-sharing.md, "Open". To decide: the word for "offering" in the other
   eight languages; whether to say when recordings stop coming.
-  [2.11 · 2.11.037–2.11.042]
+  [2.11 · 2.11.037–2.11.043]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
   aside, reload the first (or switch library there): it stays in the

@@ -341,7 +341,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(C, ()=> /asked again to see why/.test(window.__bglog().join('\n')), 15000);
     m = await modal(C);
     const whyLine = await C.evaluate(()=> window.__bglog().filter(l=> /asked again to see why/.test(l)).pop());
-    ok(/couldn't be read just now/.test(m) && /Try again/.test(m), 'an answer the page may not read: the card says it couldn\'t be read just now');
+    ok(/isn't letting this network download the offering just now/.test(m) && /Try again in a while, or from another network/.test(m) && /Try again/.test(m) && !/check the connection/.test(m), 'an answer the page may not read while the details read: the card says Google is holding back this network\'s downloads, not "check the connection" (2.11.043): ' + m.replace(/\n/g, ' | ').slice(0, 260));
     ok(/its details with the key: HTTP 200; its contents, without reading the answer: something answered that a page isn't allowed to read \(opaque\); the connection: online/.test(whyLine) && g.keyUnread === 3, 'and the log says what did answer: the details read, the contents answered unreadably: ' + whyLine);
     ok(!whyLine.includes(f1.id), 'the file\'s ID, which is its link, is not in the log');
     g.keyUnreadable = false;
@@ -402,16 +402,26 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       ok(/2 here as the very same file/.test(logS), 'the log: 2 here as the very same file');
     } else console.log('S: this import stores other bytes than A\'s, so the same-file check has nothing to compare (skipped)');
     await S.close();
-    // ---- one recording that fails is passed by: the pass goes on, and the log says what answered (2.11.041)
+    // ---- Google holding back this network's downloads, met by the recordings' pass: it stops, and the rows say why (2.11.043)
     const F = await taker(b, 'F', SITE2 + '/37-player.html'); await settle(F);
     await F.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
     await waitModal(F, /Use it here/, 15000);
     g.keyUnreadableParent = top.appProperties.au; g.keyUnreadableNext = 1;
     await F.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(F, ()=> /Received/.test(JSON.stringify(window.__dbg.getRoot().tree)) && !window.__offerTake.downloading() && /asked again to see why/.test(window.__bglog().join('\n')), 30000);
-    const fLog = await F.evaluate(()=> window.__bglog().join('\n')), fPend = await F.evaluate(()=> window.__offerTake.pending());
-    ok(/didn't come: TypeError: Failed to fetch; the next one, and this one again later/.test(fLog) && /received 1 files of an offering, 1 still to come|received \d+ files of an offering/.test(fLog) && Object.keys(fPend.audio).length === 1, 'one recording that fails is passed by: the other came, the failed one is still to come: ' + (fLog.match(/an offering's recordings: [^\n]*/) || [''])[0]);
-    ok(/asked again to see why: its details with the key: HTTP 200/.test(fLog), 'and the log says what answered for it');
+    let fLog = await F.evaluate(()=> window.__bglog().join('\n')), fPend = await F.evaluate(()=> window.__offerTake.pending());
+    const heldNote = await F.evaluate(()=>{ const id = Object.keys(window.__offerTake.pending().audio)[0]; return window.__offerTake.note(id); });
+    ok(/didn't come: TypeError: Failed to fetch \(Google is holding back downloads from this network\); stopped, and tried again later/.test(fLog) && !/received \d+ files of an offering/.test(fLog) && Object.keys(fPend.audio).length === 2, 'Google holding back: the pass stops at once, both still to come: ' + (fLog.match(/an offering's recordings: [^\n]*/) || [''])[0]);
+    ok(/Google is holding back downloads from this network for a while/.test(heldNote), 'and their rows say why: ' + heldNote);
+    ok(/asked again to see why: its details with the key: HTTP 200/.test(fLog), 'and the log says what answered');
+    // ---- one that fails some other way (a readable error) is passed by, and the pass goes on (2.11.041)
+    g.keyDownParent = top.appProperties.au; g.keyDownNext = 1;
+    await F.evaluate(()=> window.__offerTake.down());
+    await waitFor(F, ()=> !window.__offerTake.downloading() && /the next one, and this one again later/.test(window.__bglog().join('\n')), 20000);
+    fLog = await F.evaluate(()=> window.__bglog().join('\n')); fPend = await F.evaluate(()=> window.__offerTake.pending());
+    const backNote = await F.evaluate(()=>{ const id = Object.keys(window.__offerTake.pending().audio)[0]; return id ? window.__offerTake.note(id) : ''; });
+    ok(/didn't come: download 503; the next one, and this one again later/.test(fLog) && /received 1 files of an offering, 1 still to come/.test(fLog) && Object.keys(fPend.audio).length === 1, 'one that fails another way is passed by: the other came, that one is still to come: ' + (fLog.match(/an offering's recordings: [^\n]*503[^\n]*/) || [''])[0]);
+    ok(/on its way from an offering/.test(backNote), 'once one came, the rows no longer speak of Google holding back: ' + backNote);
     await F.evaluate(()=> window.__offerTake.down());
     await waitFor(F, ()=> !Object.keys(window.__offerTake.pending().audio).length && !window.__offerTake.downloading(), 20000);
     ok(true, 'the next pass brings it');

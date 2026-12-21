@@ -361,7 +361,10 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   twice more, for the log alone, after the card has said so
   (`offeringWhyUnread`, 2.11.040): the file's details with the key, its
   contents once without reading the answer, and once not following
-  where it's sent. **Open, and it bears on the whole design:** on 20 Dec
+  where it's sent. The details answering (`offeringAskDetails`) while
+  the contents don't is Google holding back this network's downloads:
+  the card says so ("Try again in a while, or from another network"), in
+  place of "check the connection" (2.11.043). **Open, and it bears on the whole design:** on 20 Dec
   2026, with three devices of one household each taking the same 130 MB
   offering within the hour, the key's read of a file's contents failed
   for minutes at a time on each in turn (reports
@@ -404,7 +407,9 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   answers it from Google, adding the whole size from the offering's file;
   `offeringArrived`). Until one is here its rows say "on its way from an
   offering". A recording that fails is passed by and the pass goes on;
-  three in a row, or a full device, stop it till the next start of it
+  three in a row, a full device, or Google holding back the network's
+  downloads (then the rows say so: `offeringHeldSince`, cleared when one
+  arrives) stop it till the next start of it
   (2.11.041: the first of 45 failed once on a phone, and all 45 waited
   three minutes for `housekeeping`'s turn). The first such failure of a
   pass is asked about for the log (`offeringWhyUnread`).

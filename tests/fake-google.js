@@ -13,7 +13,7 @@
 //   read, as Google answers Safari. srv.slowDown = n: the next n sharing
 //   calls are answered "slow down" (403 userRateLimitExceeded);
 //   srv.shareFailAfter = n: after n more sharing calls, each one fails (500).
-//   srv.keyReads: the key's reads, as "GET <path>"; srv.keyUnreadableNext, with srv.keyUnreadableParent: the next that many files of that folder get such an answer; srv.keyUnreadable: a file's contents get an answer no page may read (srv.keyUnread counts them); srv.keyDown: they fail
+//   srv.keyReads: the key's reads, as "GET <path>"; srv.keyDownNext, with srv.keyDownParent: the next that many files of that folder fail with 503; srv.keyUnreadableNext, with srv.keyUnreadableParent: the next that many files of that folder get such an answer; srv.keyUnreadable: a file's contents get an answer no page may read (srv.keyUnread counts them); srv.keyDown: they fail
 //   (503); srv.keyHoldParent = <folder id>: reads of its files wait for
 //   srv.keyHoldRelease().
 const http = require('http'), url = require('url'), crypto = require('crypto');
@@ -61,6 +61,8 @@ function start(port){
       if(srv.keyDown) return send(res, 503, {error: {code: 503, message: 'Backend Error'}});
       // srv.keyUnreadable: a file's contents are answered with a page no other site may read (no CORS headers), its details as ever
       { const uf = srv.keyUnreadableNext > 0 && q.alt === 'media' && files.get(decodeURIComponent((p.match(/^\/drive\/v3\/files\/([^/]+)$/) || [])[1] || ''));
+        const df = srv.keyDownNext > 0 && q.alt === 'media' && files.get(decodeURIComponent((p.match(/^\/drive\/v3\/files\/([^/]+)$/) || [])[1] || ''));
+        if(df && df.parents.includes(srv.keyDownParent)){ srv.keyDownNext--; return send(res, 503, {error: {code: 503, message: 'Backend Error'}}); }
         if(uf && uf.parents.includes(srv.keyUnreadableParent) && req.headers['sec-fetch-mode'] !== 'no-cors'){ srv.keyUnreadableNext--; res.removeHeader('Access-Control-Allow-Origin'); return send(res, 403, '<html><body>Sorry...</body></html>', {'Content-Type': 'text/html'}); } }
       if(srv.keyUnreadable && q.alt === 'media'){ srv.keyUnread = (srv.keyUnread || 0) + 1; res.removeHeader('Access-Control-Allow-Origin'); return send(res, 403, '<html><body>Sorry...</body></html>', {'Content-Type': 'text/html'}); }
       const km = p.match(/^\/drive\/v3\/files\/([^/]+)$/), kf = km && files.get(decodeURIComponent(km[1]));
