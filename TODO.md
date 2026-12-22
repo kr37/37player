@@ -33,7 +33,7 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** 2.12.005–014 on `dev`, in no pull request. Shell 2.12.2
+- **Open:** 2.12.005–014 on `dev`, in #79. Shell 2.12.2
   (the iPad's start) is only in 116d. Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
@@ -79,8 +79,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To do: deploy `.well-known/` to both sites (GOOGLE-DRIVE-SETUP.md,
-  6), so an offering's link opens the phone apps. To try (2.12.001):
+- `.well-known/` is on both sites (checked 22 Dec), so an offering's
+  link can open the phone apps. To try (2.12.001):
   an offering taken in each app; "Open in the 37 Player app", the app
   closed and open. To delete: "37 Player offering test 2" in Drive.
 - To do: restrict "37 Player Libraries" in Drive (shared by link since
