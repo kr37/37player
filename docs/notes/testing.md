@@ -661,6 +661,12 @@ of them touches a 37 Player library.
   page"; playback.md]
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
   was put aside. [1.x · 1 Nov, "pCloud"]
+- `decode-test.html` (at the site's root): one recording's length three
+  ways, the file's own, the player's and the decoder's (at the device's
+  rate and at 44.1 kHz), with the device's audio rate, and again with the
+  microphone open; Copy for a report. For finding what doubled a friend's
+  .m4a lengths on an iPad (report 2026-12-22-064552-e7941f); kr37's to
+  have tried there. [2.12 · 2.12.019; platforms.md]
 - `drive-share-test.html` (branch `driveshare`, not merged; kr37 copies it
   to test.37player.com): a Drive folder or file shared by link, read and
   played with 37 Player's API key and nobody signed in (5 Dec 2026).

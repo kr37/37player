@@ -355,7 +355,10 @@ A change here can reach these; read the other file's part first.
 - **Track rows:** the row playing or chosen next shows its title in full.
   The album column gets the title's treatment: cut short where the title
   is, wrapped where it wraps, at most min(170px, 22%) of the row
-  (`.talbum`). [2.6-2.7 · 2.7.027] Loudness shows in whole dB, a track's
+  (`.talbum`), right-aligned. [2.6-2.7 · 2.7.027] The time column is as
+  wide as the list's longest time, right-aligned (`setTimeColumnWidth`),
+  so albums end in one line (kr37, 22 Dec 2026). [2.12 · 2.12.019]
+  Loudness shows in whole dB, a track's
   own volume in bold (`fillPlayLoudCell`, `fmtDbInt`).
 - **Deleting a track that's playing** warns in a strip at the top of the
   question, in the colours of what's playing (`.delete-playing`).
@@ -702,10 +705,8 @@ A change here can reach these; read the other file's part first.
   folders used in place tidied, the library's files tidied, and the newer
   app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
   pop in your face the first instant"). **Each job has its own wait**
-  (`wait`: 10 s for the quick ones, 20 s what this device can play, 30 s
-  the spare copy and the newer app, 1 minute the folders used in place, 2
-  minutes conversions, for the converter's download, 3 minutes the files
-  tidy, two minutes on a Surface): past it the list goes on and logs it, so
+  (`wait`, from 10 s for the quick ones to 3 minutes for the files tidy;
+  each in 2.9.047): past it the list goes on and logs it, so
   nothing waits forever; a job's error is logged with its name. Only a
   job's own part is waited for: the scans, the converter's download and
   the conversions go on at their own pace once started, and a files tidy

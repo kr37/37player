@@ -35,11 +35,6 @@ when it finishes, and brings the rest up to date.
   code that only reads, with 31 Oct's joining fixes (2.12.018; kr37
   deploys sync.php). Drive's whole library read-only waits for kr37.
   Touches the rail, `housekeeping`, sync.php, joining, Settings → Offerings.
-- **In progress:** a track's length checked against its recording's own, on `dev`
-  (kr37, 22 Dec, from kp's report 2026-12-22-064552-e7941f: lengths stored
-  doubled): the measuring guard in `analyzeAudio`, Check library's tenth
-  step, Playing's time column a fixed width (report 2026-12-22-062700-bceeff),
-  and decode-test.html. Touches import, Check library, Playing's rows.
 - **Released:** #79, 2.12.005–014 (#15's step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
@@ -158,6 +153,9 @@ Agreed work. kr37 orders and numbers these.
 
 - To try, an iPhone (kp): paused off screen, record a WhatsApp voice
   message: 37 Player stays quiet. [2.11 · 2.11.036]
+- For kp, on his iPad (2.12.019): Check library's lengths step mends his
+  doubled lengths; decode-test.html with one of those .m4a files may find
+  the cause (and which device imported them?). [2.12 · 2.12.019]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.

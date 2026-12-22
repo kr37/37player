@@ -120,3 +120,12 @@ ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=310:duration=300" -ac 2 -b
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=320:duration=300" -ac 2 -b:a 96k samename/First/Talk.mp3
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=330:duration=360,volume=0.3" -ac 2 -b:a 96k samename/Second/Session.mp3
 ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=340:duration=30" -ac 2 -b:a 96k samename/Second/Talk.mp3
+# Lengths against the recordings' own (lengths.js, 2.12.019): an .m4a (AAC,
+# with the edit list ffmpeg writes), an MP3 with LAME's Info header, the same
+# MP3 cut to half with its header kept (the header says 20 s, its frames
+# about 10 s), and an MP3 with no header at all.
+mkdir -p len
+ffmpeg -loglevel error -y -f lavfi -i "sine=f=250:d=20,volume='0.2+0.15*sin(2*PI*t/7)':eval=frame" -ac 2 -ar 44100 -c:a aac -b:a 128k len/it.m4a
+ffmpeg -loglevel error -y -f lavfi -i "sine=f=260:d=20,volume='0.2+0.15*sin(2*PI*t/7)':eval=frame" -ac 2 -ar 44100 -c:a libmp3lame -b:a 128k len/whole.mp3
+head -c $(( $(stat -c %s len/whole.mp3) / 2 )) len/whole.mp3 > len/cut.mp3
+ffmpeg -loglevel error -y -f lavfi -i "sine=f=270:d=12,volume='0.2+0.15*sin(2*PI*t/5)':eval=frame" -ac 2 -ar 44100 -c:a libmp3lame -b:a 128k -write_xing 0 len/plain.mp3

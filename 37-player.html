@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.018">
+<meta name="app-version" content="2.12.019">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1373,14 +1373,20 @@
   .sel-start{ display:flex; align-items:center; gap:10px; padding:2px calc(16px * var(--hpad-play)) 8px 52px; }
   .sel-start-wave{ flex:1; min-width:0; height:26px; cursor:pointer; border-radius:4px; background:var(--bg-panel-raised); }
   .sel-start-time{ font-size:12.5px; color:var(--text-dim); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .item-row .tdur{ color:var(--text-dim); font-size:13px; font-variant-numeric:tabular-nums; flex-shrink:0; }
+  /* On Playing the time column has one width, its list's longest time's
+     (--tdur-w, setTimeColumnWidth), its numbers right-aligned, so the album
+     beside it ends in a straight line too (kr37, 22 Dec 2026, from report
+     2026-12-22-062700-bceeff: an album beside "11:44" stood further left
+     than one beside "1:59"). No wider than it needs: on a phone the title
+     needs the room. Other lists keep their times as they come. */
+  .item-row .tdur{ color:var(--text-dim); font-size:13px; font-variant-numeric:tabular-nums; flex-shrink:0; min-width:var(--tdur-w, 0px); text-align:right; }
   /* The album gets the title's treatment (kr37, 28 Nov 2026, 2.7.027): cut
      short where the title is, wrapped where the title is, and never more
      than 170px or 22% of the row (28% before), so the title keeps the
      larger share beside the row's other cells. On
      his Pixel the track playing (its title always in full, below) had the
      album on one line at its full width, the title one letter wide. */
-  .item-row .talbum{ color:var(--folder); font-size:12.5px; flex:0 1 auto; min-width:0; max-width:min(170px, 22%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item-row .talbum{ color:var(--folder); font-size:12.5px; flex:0 1 auto; min-width:0; max-width:min(170px, 22%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; }
   /* With Wrap on, the album wraps too (2.3.005, kr37, 13 Nov 2026: on one
      line at its full width it left the title two characters wide and
      fifteen lines tall on a narrow window); and in a row whose title is
@@ -8473,6 +8479,10 @@ const STRINGS = {
     "chkNameArtwork": "Artwork the library lists but hasn't got, taken from the recordings",
     "chkNameRates": "Sample rates, read from the files",
     "chkNameBigArt": "Artwork that's too big, made smaller",
+    "chkNameLengths": "Each track's length, against its recording",
+    "chkStepLengths": "Checking the library: each track's length, against its recording, {done} of {total}…",
+    "chkLengthsFixed": "Tracks whose length wasn't their recording's, read again and corrected: {n}. Their waveforms now keep pace with the sound.",
+    "chkLengthsLeft": "Tracks whose length still doesn't match their recording after reading them again: {n}.",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "37 Player closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -11137,6 +11147,10 @@ const STRINGS = {
     "chkNameArtwork": "Carátulas que la biblioteca indica pero no tiene, tomadas de las grabaciones",
     "chkNameRates": "Frecuencias de muestreo, leídas de los archivos",
     "chkNameBigArt": "Carátulas demasiado grandes, reducidas",
+    "chkNameLengths": "La duración de cada pista, comparada con su grabación",
+    "chkStepLengths": "Revisando la biblioteca: la duración de cada pista, comparada con su grabación, {done} de {total}…",
+    "chkLengthsFixed": "Pistas cuya duración no era la de su grabación, leídas de nuevo y corregidas: {n}. Sus formas de onda ahora siguen el ritmo del sonido.",
+    "chkLengthsLeft": "Pistas cuya duración sigue sin coincidir con su grabación después de leerlas de nuevo: {n}.",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "37 Player se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -13801,6 +13815,10 @@ const STRINGS = {
     "chkNameArtwork": "Pochettes que la bibliothèque indique sans les avoir, prises dans les enregistrements",
     "chkNameRates": "Fréquences d'échantillonnage, lues dans les fichiers",
     "chkNameBigArt": "Pochettes trop grandes, réduites",
+    "chkNameLengths": "La durée de chaque piste, comparée à son enregistrement",
+    "chkStepLengths": "Vérification de la bibliothèque : la durée de chaque piste, comparée à son enregistrement, {done} sur {total}…",
+    "chkLengthsFixed": "Pistes dont la durée n'était pas celle de leur enregistrement, relues et corrigées : {n}. Leurs formes d'onde suivent maintenant le son.",
+    "chkLengthsLeft": "Pistes dont la durée ne correspond toujours pas à leur enregistrement après une nouvelle lecture : {n}.",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "37 Player s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -16465,6 +16483,10 @@ const STRINGS = {
     "chkNameArtwork": "Capas que a biblioteca indica mas não tem, tiradas das gravações",
     "chkNameRates": "Taxas de amostragem, lidas dos arquivos",
     "chkNameBigArt": "Capas grandes demais, reduzidas",
+    "chkNameLengths": "A duração de cada faixa, comparada com a sua gravação",
+    "chkStepLengths": "Verificando a biblioteca: a duração de cada faixa, comparada com a sua gravação, {done} de {total}…",
+    "chkLengthsFixed": "Faixas cuja duração não era a da sua gravação, lidas de novo e corrigidas: {n}. As suas formas de onda agora acompanham o som.",
+    "chkLengthsLeft": "Faixas cuja duração ainda não corresponde à sua gravação depois de lidas de novo: {n}.",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O 37 Player fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -19129,6 +19151,10 @@ const STRINGS = {
     "chkNameArtwork": "Cover, die die Bibliothek nennt, aber nicht hat, aus den Aufnahmen genommen",
     "chkNameRates": "Abtastraten, aus den Dateien gelesen",
     "chkNameBigArt": "Zu große Cover, verkleinert",
+    "chkNameLengths": "Die Länge jedes Titels, mit seiner Aufnahme verglichen",
+    "chkStepLengths": "Bibliothek wird geprüft: die Länge jedes Titels, mit seiner Aufnahme verglichen, {done} von {total}…",
+    "chkLengthsFixed": "Titel, deren Länge nicht die ihrer Aufnahme war, erneut gelesen und korrigiert: {n}. Ihre Wellenformen halten jetzt mit dem Klang Schritt.",
+    "chkLengthsLeft": "Titel, deren Länge auch nach erneutem Lesen nicht zu ihrer Aufnahme passt: {n}.",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "37 Player wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -21793,6 +21819,10 @@ const STRINGS = {
     "chkNameArtwork": "曲库列出但没有的封面，从录音中取出",
     "chkNameRates": "从文件读取采样率",
     "chkNameBigArt": "缩小过大的封面",
+    "chkNameLengths": "核对每首曲目的时长与其录音",
+    "chkStepLengths": "正在检查资料库：核对每首曲目的时长与其录音，第 {done} 个，共 {total} 个…",
+    "chkLengthsFixed": "时长与录音不符的曲目，已重新读取并更正：{n}。它们的波形现在与声音同步。",
+    "chkLengthsLeft": "重新读取后时长仍与录音不符的曲目：{n}。",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "37 Player 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -24457,6 +24487,10 @@ const STRINGS = {
     "chkNameArtwork": "Ảnh bìa thư viện ghi là có nhưng chưa có, lấy từ bản ghi",
     "chkNameRates": "Tần số lấy mẫu, đọc từ tệp",
     "chkNameBigArt": "Thu nhỏ ảnh bìa quá lớn",
+    "chkNameLengths": "So độ dài của mỗi bản nhạc với bản ghi của nó",
+    "chkStepLengths": "Đang kiểm tra thư viện: so độ dài của mỗi bản nhạc với bản ghi của nó, {done} trên {total}…",
+    "chkLengthsFixed": "Bản nhạc có độ dài khác với bản ghi của nó, đã đọc lại và sửa: {n}. Dạng sóng của chúng nay đi khớp với âm thanh.",
+    "chkLengthsLeft": "Bản nhạc vẫn có độ dài không khớp với bản ghi sau khi đọc lại: {n}.",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "37 Player đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -27121,6 +27155,10 @@ const STRINGS = {
     "chkNameArtwork": "Εξώφυλλα που αναφέρει η βιβλιοθήκη αλλά δεν έχει, από τις ηχογραφήσεις",
     "chkNameRates": "Ρυθμοί δειγματοληψίας, διαβασμένοι από τα αρχεία",
     "chkNameBigArt": "Εξώφυλλα πολύ μεγάλα, μικρότερα",
+    "chkNameLengths": "Η διάρκεια κάθε κομματιού, σε σύγκριση με την ηχογράφησή του",
+    "chkStepLengths": "Έλεγχος της βιβλιοθήκης: η διάρκεια κάθε κομματιού, σε σύγκριση με την ηχογράφησή του, {done} από {total}…",
+    "chkLengthsFixed": "Κομμάτια των οποίων η διάρκεια δεν ήταν της ηχογράφησής τους, διαβασμένα ξανά και διορθωμένα: {n}. Οι κυματομορφές τους συμβαδίζουν πλέον με τον ήχο.",
+    "chkLengthsLeft": "Κομμάτια των οποίων η διάρκεια εξακολουθεί να μην ταιριάζει με την ηχογράφησή τους μετά από νέα ανάγνωση: {n}.",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το 37 Player έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -29785,6 +29823,10 @@ const STRINGS = {
     "chkNameArtwork": "Copertine che la libreria indica ma non ha, prese dalle registrazioni",
     "chkNameRates": "Frequenze di campionamento, lette dai file",
     "chkNameBigArt": "Copertine troppo grandi, rimpicciolite",
+    "chkNameLengths": "La durata di ogni brano, confrontata con la sua registrazione",
+    "chkStepLengths": "Controllo della libreria: la durata di ogni brano, confrontata con la sua registrazione, {done} di {total}…",
+    "chkLengthsFixed": "Brani la cui durata non era quella della loro registrazione, riletti e corretti: {n}. Le loro forme d'onda ora seguono il suono.",
+    "chkLengthsLeft": "Brani la cui durata ancora non corrisponde alla loro registrazione dopo una nuova lettura: {n}.",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "37 Player si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -31765,6 +31807,7 @@ function renderPlaylistOverlay(){
   wrap.addEventListener("mousedown", (e)=>{ if(e.target===wrap) closePlaylistOverlay(); });
 
   const list = wrap.querySelector(".plov-list");
+  setTimeColumnWidth(list, items);
   items.forEach((it, i)=>{
     const row = document.createElement("div");
     const kindClass = it.kind==="silence" ? " silence-row" : (it.kind==="stop" ? " stop-row" : "");
@@ -35389,6 +35432,19 @@ function breadcrumbFor(id){
 }
 
 let lastFollowedItemId = null;
+// Playing's time column (2.12.019; kr37, 22 Dec 2026, from report
+// 2026-12-22-062700-bceeff): as wide as the list's longest time (fmtTime's
+// figures; .item-row .tdur), its numbers right-aligned, so the albums beside
+// it end in one straight line. A stop's words ("Manual") don't count: a stop
+// has no album beside it.
+function setTimeColumnWidth(listEl, items){
+  let n = 0;
+  for(const it of items){
+    const s = it.kind === "silence" ? it.seconds : it.kind === "track" ? (findLibraryTrack(it.refId) || {}).duration : null;
+    if(s != null) n = Math.max(n, fmtTime(s || 0).length);
+  }
+  if(n) listEl.style.setProperty("--tdur-w", n + "ch"); else listEl.style.removeProperty("--tdur-w");
+}
 function renderPlayer(){
   snapshotPlayingOrder();
   otherLibsTidy(); // another library's copy nothing points to any more is let go
@@ -35571,6 +35627,7 @@ function renderPlayer(){
     listWrap.id = "playingTrackList";
     listWrap.className = "tracklist" + (mismatched ? " mismatch-dim" : "");
     const items = sortedItems(browsedPl);
+    setTimeColumnWidth(listWrap, items);
     const showAlbumCol = !!root.settings.showAlbumColumn;
     const showPlayLoud = !!root.settings.showPlayLoudness;
     // "Played" only means anything relative to the playlist actually
@@ -42919,6 +42976,245 @@ async function readNativeAudioParams(blob){
   }
   return null;
 }
+// A recording's own length, in seconds, from what the file itself holds
+// (2.12.019; kp's report 2026-12-22-064552-e7941f): an .m4a's sound track
+// (its sample table and edit list), the data in a WAV, the sample counts an
+// AIFF, FLAC or Ogg file gives, a WebM's Duration, and an MP3's or plain
+// AAC's frames. A decoder can be wrong about a length: an album of iTunes
+// .m4a files in kp's library had every length stored at exactly double
+// (1:59 for 59.6 s), the waveform the right shape spread over twice the
+// time, so the sound ended halfway along the waveform and a press on the
+// last part went past the end. The same files measure right in Chrome and
+// in kr37's desktop app; most likely a whole decode in WebKit on an iPad or
+// iPhone, not reproduced (decode-test.html is for finding out). An MP3's
+// header (Xing, Info, VBRI) is taken only when the number of bytes it gives
+// is the file's, since a file cut short by a tool that keeps the header
+// still says the old length; otherwise the frames are counted, which reads
+// the whole file, so only when opts.walk is set (Check library, or a file
+// just decoded whole). Plain AAC (ADTS) likewise. Reads go through
+// recordingBytes (Chromium's stored slices near the start). 0 when the file
+// doesn't say, or isn't read here.
+async function recordingOwnLength(blob, opts){
+  const walk = !!(opts && opts.walk);
+  const ok = s=> isFinite(s) && s > 0 ? s : 0;
+  try{
+    if(!blob || !(blob.size > 0)) return 0;
+    const fmt = await sniffAudioFormat(blob);
+    const at = (from, len)=> recordingBytes(blob, from, Math.min(blob.size, from + len));
+    const ascii = (b, i, n)=> String.fromCharCode(...b.subarray(i, i + n));
+    const be32 = (b, i)=> ((b[i] << 24) | (b[i+1] << 16) | (b[i+2] << 8) | b[i+3]) >>> 0;
+    const le32 = (b, i)=> (b[i] | (b[i+1] << 8) | (b[i+2] << 16) | (b[i+3] << 24)) >>> 0;
+    const id3 = async()=>{ const h = await at(0, 10); return h.length >= 10 && ascii(h, 0, 3) === "ID3" ? id3TotalSize(h) : 0; };
+    if(fmt.kind === "mp4") return ok(await mp4OwnLength(blob));
+    if(fmt.kind === "wav" || fmt.kind === "aiff"){
+      const wav = fmt.kind === "wav";
+      let pos = 12, fmtRate = 0, align = 0, frames = 0;
+      for(let n = 0; n < 64 && pos + 8 <= blob.size; n++){
+        const h = await at(pos, 8), id = ascii(h, 0, 4), size = wav ? le32(h, 4) : be32(h, 4);
+        if(wav && id === "fmt "){
+          const c = await at(pos + 8, 16), tag = c[0] | (c[1] << 8);
+          if(tag !== 1 && tag !== 3 && tag !== 0xFFFE) return 0; // a compressed WAV: the decoder's length stands
+          fmtRate = le32(c, 4); align = c[12] | (c[13] << 8);
+        }
+        else if(wav && id === "data"){
+          if(!fmtRate || !align) return 0;
+          const left = blob.size - (pos + 8), len = (size === 0 || size === 0xFFFFFFFF || size > left) ? left : size;
+          return ok(Math.floor(len / align) / fmtRate);
+        }
+        else if(!wav && id === "COMM"){
+          const c = await at(pos + 8, 22), dv = new DataView(c.buffer, c.byteOffset, c.byteLength);
+          // An AIFF-C that isn't plain samples counts packets, not samples
+          // (IMA4: 64 a packet): its decoder's length stands.
+          if(ascii(await at(8, 4), 0, 4) === "AIFC" && !/^(NONE|sowt|twos|raw |fl32|FL32|fl64|FL64|in24|in32)$/.test(ascii(c, 18, 4))) return 0;
+          frames = dv.getUint32(2, false);
+          const exp = ((c[8] & 0x7F) << 8 | c[9]) - 16383, mant = dv.getUint32(10, false);
+          return ok(frames / (mant * Math.pow(2, exp - 31)));
+        }
+        pos += 8 + size + (size & 1);
+      }
+      return 0;
+    }
+    if(fmt.kind === "flac"){
+      const start = await id3();
+      const d = await at(start, 26);
+      if(ascii(d, 0, 4) !== "fLaC") return 0;
+      const rate = (d[18] << 12) | (d[19] << 4) | (d[20] >> 4);
+      const total = (d[21] & 15) * 4294967296 + be32(d, 22); // 0: the encoder didn't know
+      return rate ? ok(total / rate) : 0;
+    }
+    if(fmt.kind === "ogg"){
+      const b = await at(0, 300), p = 27 + b[26], serial = le32(b, 14);
+      let rate = 0, preSkip = 0;
+      if(ascii(b, p, 8) === "OpusHead"){ rate = 48000; preSkip = b[p+10] | (b[p+11] << 8); }
+      else if(ascii(b, p + 1, 6) === "vorbis") rate = le32(b, p + 12);
+      if(!rate) return 0;
+      const tailLen = Math.min(blob.size, 256 * 1024), t = await at(blob.size - tailLen, tailLen);
+      for(let i = t.length - 27; i >= 0; i--){
+        if(t[i] !== 0x4F || ascii(t, i, 4) !== "OggS" || t[i+4] !== 0 || le32(t, i + 14) !== serial) continue;
+        const lo = le32(t, i + 6), hi = le32(t, i + 10);
+        if(lo === 0xFFFFFFFF && hi === 0xFFFFFFFF) continue; // a page where no packet ends
+        return ok((hi * 4294967296 + lo - preSkip) / rate);
+      }
+      return 0;
+    }
+    if(fmt.kind === "webm"){
+      const L = await webmLayout(blob); if(!L) return 0;
+      const info = await webmReadElement(blob, L, 0x1549A966); if(!info) return 0;
+      const kids = ebmlChildren(info, 0, info.length);
+      const sc = kids.find(k=> k.id === 0x2AD7B1), du = kids.find(k=> k.id === 0x4489);
+      if(!du) return 0;
+      const n = du.end - du.dataStart, dv = new DataView(info.buffer, info.byteOffset + du.dataStart, n);
+      const ticks = n === 4 ? dv.getFloat32(0, false) : n === 8 ? dv.getFloat64(0, false) : 0;
+      const scale = sc ? ebmlReadUint(info.subarray(sc.dataStart, sc.end)) : 1000000;
+      return ok(ticks * scale / 1e9);
+    }
+    if(fmt.kind === "mp3"){
+      const start = await id3();
+      const look = await at(start, 65536);
+      const first = nextMp3FrameAt(look, 0);
+      if(first < 0) return 0;
+      const f = mp3FrameInfo(look, first);
+      if(!f) return 0;
+      // The header frame, if there is one: no sound in it.
+      let frames = 0, bytes = 0, header = false;
+      const text = ascii(look, first, Math.min(48, look.length - first));
+      const x = text.search(/Xing|Info/);
+      if(x >= 0){
+        header = true;
+        let q = first + x + 4;
+        const flags = be32(look, q); q += 4;
+        if(flags & 1){ frames = be32(look, q); q += 4; }
+        if(flags & 2) bytes = be32(look, q);
+      } else if(ascii(look, first + 36, 4) === "VBRI"){
+        header = true; bytes = be32(look, first + 46); frames = be32(look, first + 50);
+      }
+      let end = blob.size;
+      const tail = await at(Math.max(0, blob.size - 128), 128);
+      if(tail.length === 128 && ascii(tail, 0, 3) === "TAG") end -= 128;
+      const sound = end - (start + first);
+      if(header && frames && bytes && Math.abs(bytes - sound) <= Math.max(4096, sound * 0.005)) return ok(frames * f.spf / f.sr);
+      if(!walk) return 0;
+      return ok(await framesLength(blob, start + first + (header ? f.len : 0), "mp3"));
+    }
+    if(fmt.kind === "aac"){
+      if(!walk) return 0;
+      return ok(await framesLength(blob, await id3(), "aac"));
+    }
+    return 0;
+  }catch(err){ return 0; }
+}
+// An .m4a's sound track: its frames (the sample table's total, in the
+// track's own time units), or the edit list's play length when it has one,
+// as players go by; a file with neither (one made in fragments) by the
+// track header's length.
+async function mp4OwnLength(blob){
+  const be32 = (b, i)=> ((b[i] << 24) | (b[i+1] << 16) | (b[i+2] << 8) | b[i+3]) >>> 0;
+  let pos = 0, moov = null;
+  for(let n = 0; n < 64 && pos + 8 <= blob.size; n++){
+    const h = await recordingBytes(blob, pos, Math.min(blob.size, pos + 16));
+    let size = be32(h, 0), hdr = 8;
+    const type = String.fromCharCode(h[4], h[5], h[6], h[7]);
+    if(size === 1){ size = be32(h, 8) * 4294967296 + be32(h, 12); hdr = 16; }
+    else if(size === 0) size = blob.size - pos;
+    if(size < hdr) return 0;
+    if(type === "moov"){ moov = {start: pos, size: Math.min(size, blob.size - pos), hdr}; break; }
+    pos += size;
+  }
+  if(!moov) return 0;
+  const m = await recordingBytes(blob, moov.start, moov.start + moov.size), dv = new DataView(m.buffer, m.byteOffset, m.byteLength);
+  const kids = (from, to)=> mp4AtomChildren(m, from, to);
+  const kid = (a, type)=> kids(a.start + a.hdr, a.start + a.size).find(k=> k.type === type);
+  const top = kids(moov.hdr, m.length);
+  const mvhd = top.find(k=> k.type === "mvhd");
+  const mts = mvhd ? dv.getUint32(mvhd.start + mvhd.hdr + (m[mvhd.start + mvhd.hdr] === 1 ? 20 : 12), false) : 0;
+  for(const trak of top.filter(k=> k.type === "trak")){
+    const mdia = kid(trak, "mdia"); if(!mdia) continue;
+    const hdlr = kid(mdia, "hdlr");
+    if(!hdlr || String.fromCharCode(...m.subarray(hdlr.start + hdlr.hdr + 8, hdlr.start + hdlr.hdr + 12)) !== "soun") continue;
+    const mdhd = kid(mdia, "mdhd"); if(!mdhd) return 0;
+    const mb = mdhd.start + mdhd.hdr, v1 = m[mb] === 1;
+    const ts = dv.getUint32(mb + (v1 ? 20 : 12), false);
+    if(!ts) return 0;
+    const headerLen = v1 ? dv.getUint32(mb + 24, false) * 4294967296 + dv.getUint32(mb + 28, false) : dv.getUint32(mb + 16, false);
+    let ticks = 0;
+    const minf = kid(mdia, "minf"), stbl = minf && kid(minf, "stbl"), stts = stbl && kid(stbl, "stts");
+    if(stts){
+      const sb = stts.start + stts.hdr, n = dv.getUint32(sb + 4, false);
+      for(let i = 0; i < n && sb + 16 + i * 8 <= stts.start + stts.size; i++) ticks += dv.getUint32(sb + 8 + i * 8, false) * dv.getUint32(sb + 12 + i * 8, false);
+    }
+    let secs = (ticks || headerLen) / ts;
+    const edts = kid(trak, "edts"), elst = edts && kid(edts, "elst");
+    if(elst && mts){
+      const lb = elst.start + elst.hdr, lv = m[lb], n = dv.getUint32(lb + 4, false), step = lv === 1 ? 20 : 12;
+      let play = 0;
+      for(let i = 0; i < n && lb + 8 + (i + 1) * step <= elst.start + elst.size; i++){
+        const e = lb + 8 + i * step;
+        const sd = lv === 1 ? dv.getUint32(e, false) * 4294967296 + dv.getUint32(e + 4, false) : dv.getUint32(e, false);
+        const mt = lv === 1 ? dv.getInt32(e + 8, false) : dv.getInt32(e + 4, false);
+        if(mt >= 0) play += sd; // an empty edit (-1) is a pause before the sound, not sound
+      }
+      if(play > 0) secs = Math.min(secs, play / mts);
+    }
+    return secs;
+  }
+  return 0;
+}
+// The length of an MP3's (or plain AAC's) frames, counted as the file is
+// read from `start` to its end, as a stream (no slices). Seconds, or 0.
+async function framesLength(blob, start, kind){
+  const RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+  const adts = (b, i)=>{
+    if(i + 7 > b.length || b[i] !== 0xFF || (b[i+1] & 0xF6) !== 0xF0) return null;
+    const len = ((b[i+3] & 3) << 11) | (b[i+4] << 3) | (b[i+5] >> 5), sr = RATES[(b[i+2] >> 2) & 15];
+    return len >= 7 && sr ? {len, sr, spf: 1024 * ((b[i+6] & 3) + 1)} : null;
+  };
+  const frameAt = kind === "aac" ? adts : mp3FrameInfo;
+  const nextAt = kind === "aac"
+    ? (b, from)=>{ for(let i = from; i + 7 < b.length; i++){ const f = adts(b, i); if(f && i + f.len + 7 <= b.length && adts(b, i + f.len)) return i; } return -1; }
+    : nextMp3FrameAt;
+  // (A file put together from pieces, JoinedBlob, has no stream: read it
+  // 4 MB at a time instead.)
+  let sliceAt = 0;
+  const r = typeof blob.stream === "function" ? blob.stream().getReader() : {
+    async read(){ if(sliceAt >= blob.size) return {done: true}; const v = new Uint8Array(await blob.slice(sliceAt, Math.min(blob.size, sliceAt + 4194304)).arrayBuffer()); sliceAt += v.length; return {done: false, value: v}; },
+    cancel(){}
+  };
+  let pos = 0, carry = null, seconds = 0, reads = 0;
+  try{
+    for(;;){
+      const {done, value} = await r.read();
+      let buf;
+      if(done){ if(!carry) break; buf = carry; carry = null; }
+      else {
+        let v = value;
+        if(pos + v.length <= start){ pos += v.length; continue; }
+        if(pos < start) v = v.subarray(start - pos);
+        pos += value.length;
+        buf = carry ? joinBytes([carry, v]) : v;
+        carry = null;
+      }
+      let i = 0;
+      while(i + 4 <= buf.length){
+        const f = frameAt(buf, i);
+        if(f && i + f.len <= buf.length){ seconds += f.spf / f.sr; i += f.len; continue; }
+        if(f && !done) break; // the rest of this frame is in the next read
+        const nx = nextAt(buf, i + 1);
+        if(nx >= 0){ i = nx; continue; }
+        i = done ? buf.length : Math.max(i + 1, buf.length - 4096); // a frame that starts near the end is checked with the next read
+        break;
+      }
+      if(done) break;
+      if(i < buf.length) carry = buf.slice(i);
+      if(++reads % 32 === 0) await yieldToPage();
+    }
+  } finally { try{ Promise.resolve(r.cancel()).catch(()=>{}); }catch(err){} }
+  return seconds;
+}
+// Whether a length measured and the recording's own differ by more than a
+// rounding: a second, or 1% of a long one.
+function lengthsDisagree(measured, own){
+  return measured > 0 && own > 0 && Math.abs(measured - own) > Math.max(1, own * 0.01);
+}
 // Integrated loudness (EBU R128 / ITU-R BS.1770-4) — the measure ReplayGain 2
 // uses. K-weighting (a high shelf and a high-pass), 400 ms blocks every
 // 100 ms, then two gates: blocks below -70 LUFS are dropped (silence), and
@@ -43604,7 +43900,7 @@ async function analyzeWithConverter(blob){
       await an.push({sampleRate: rate, numberOfChannels: ch, length: n, getChannelData: k=> chans[k]}, Math.min(s + D, info.duration));
     }
     const r = an.finish();
-    return {duration: info.duration, sampleRate: info.rate || null, channels: info.channels || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false};
+    return {duration: info.duration, sampleRate: info.rate || null, channels: info.channels || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "converter"};
   };
   const began = performance.now();
   try{
@@ -43614,7 +43910,7 @@ async function analyzeWithConverter(blob){
   }catch(err){ console.warn("The converter couldn't measure it:", err); return null; }
   finally{ if(!convertRunning) converterStop(); }
 }
-async function analyzeAudio(fileOrBlob){
+async function measureAudio(fileOrBlob){
   const began = performance.now();
   try{
     const tooLong = await tooLongForWholeDecode(fileOrBlob);
@@ -43633,19 +43929,19 @@ async function analyzeAudio(fileOrBlob){
           const viaConv = await analyzeWithConverter(fileOrBlob);
           if(viaConv) return viaConv;
           const duration = await getDurationViaAudioElement(fileOrBlob);
-          return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, piecesError: String(err && err.message || err)};
+          return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, piecesError: String(err && err.message || err), how: "element"};
         }
         const elDur = await getDurationViaAudioElement(fileOrBlob);
         const secs = (performance.now() - began) / 1000;
         if(tooLong && typeof bgLog === "function") bgLog("waveform and loudness of a " + fmtTime(r.duration) + " recording, a piece at a time, took " + secs.toFixed(0) + " s");
-        return {duration: elDur || r.duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false};
+        return {duration: elDur || r.duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "pieces"};
       }
       if(tooLong){
         const viaConv = await analyzeWithConverter(fileOrBlob);
         if(viaConv) return viaConv;
         const duration = await getDurationViaAudioElement(fileOrBlob);
         console.warn("Too long to analyze whole on this device; stand-in waveform");
-        return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0};
+        return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, how: "element"};
       }
     }
     const arrBuf = await fileOrBlob.arrayBuffer();
@@ -43661,7 +43957,7 @@ async function analyzeAudio(fileOrBlob){
     tmpCtx.close && tmpCtx.close();
     const secs = (performance.now() - began) / 1000;
     if(secs > 3 && typeof bgLog === "function") bgLog("waveform and loudness of a " + fmtTime(duration) + " recording took " + secs.toFixed(0) + " s");
-    return {duration, sampleRate, channels, peaks, loudness, likelyUnplayable:false};
+    return {duration, sampleRate, channels, peaks, loudness, likelyUnplayable:false, how: "whole"};
   }catch(err){
     console.warn("Waveform analysis failed — falling back to duration from native playback metadata (no waveform for this track)", err);
     const duration = await getDurationViaAudioElement(fileOrBlob);
@@ -43671,8 +43967,28 @@ async function analyzeAudio(fileOrBlob){
     // the browser can decode this file at all (the common real-world case:
     // an .m4a that's actually ALAC, or a .wma file). That's worth telling
     // the operator plainly, rather than importing something silently dead.
-    return {duration, sampleRate:null, channels:null, peaks:new Array(PEAK_BUCKETS).fill(0.15), likelyUnplayable: duration===0};
+    return {duration, sampleRate:null, channels:null, peaks:new Array(PEAK_BUCKETS).fill(0.15), likelyUnplayable: duration===0, how: "element"};
   }
+}
+// Every measurement goes through here: the length a reading gives is held
+// against the recording's own (recordingOwnLength), and where they differ
+// by more than a rounding (lengthsDisagree) the recording's is kept, with
+// the waveform as measured spread over it (2.12.019; report
+// 2026-12-22-064552-e7941f: a whole decode, most likely WebKit's on an
+// iPad or iPhone, had made an album's lengths exactly double while the
+// waveforms kept their shape). A whole decode may count an MP3's or plain
+// AAC's frames (the file was just read whole); a reading a piece at a time
+// only takes what a header says, since counting frames would read a long
+// file a second time (its MP3 pieces are decoded at a fixed rate, the
+// others placed by the file's own timestamps). The converter's and the
+// player's lengths are the file's already.
+async function analyzeAudio(fileOrBlob){
+  const a = await measureAudio(fileOrBlob);
+  if(!a || !(a.duration > 0) || (a.how !== "whole" && a.how !== "pieces")) return a;
+  const own = await recordingOwnLength(fileOrBlob, {walk: a.how === "whole"});
+  if(!lengthsDisagree(a.duration, own)) return a;
+  if(typeof bgLog === "function") bgLog("a recording read as " + fmtTime(a.duration) + " is " + fmtTime(own) + " by its file: the file's length kept, the waveform spread over it");
+  return Object.assign({}, a, {duration: own, measuredDuration: a.duration});
 }
 
 function openInsertFromLibrary(pl){
@@ -51291,8 +51607,8 @@ let checkLibraryRunning = false;
 // device is kept in the library's state record "checkLibrary"
 // ({version: 2, runs: {step: when}, ua, left}); a record of version 1 had
 // only when the whole check last ran ({at}), which counts for every step.
-const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart"];
-const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt"};
+const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart", "lengths"];
+const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt", lengths: "chkNameLengths"};
 async function checkLibraryRecord(){
   let v = null;
   try{ const r = await idbGet("state", "checkLibrary"); v = r && r.value || null; }catch(err){}
@@ -51337,6 +51653,7 @@ async function checkLibraryRecommended(rec){
   // recommended until it has run once here.)
   if(never("rates")) want.add("rates");
   if(never("bigart")) want.add("bigart");
+  if(never("lengths")) want.add("lengths"); // (it reads every recording to know)
   try{
     const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}, art: {}};
     const listed = root.library.filter(tr=> tr.hasArtwork && pend.audio[tr.id] === undefined && !(pend.art && pend.art[tr.id] !== undefined) && !chkSkipTrack(tr));
@@ -51416,7 +51733,7 @@ async function checkLibrary(chosen){
   const STAGES = CHECK_LIBRARY_STEPS.filter(want).length; let stage = 0;
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0, lengthList: [], lengthLeft: 0};
   // Each step's run noted as it ends, so a Stop keeps those that finished.
   const rec = await checkLibraryRecord();
   const ran = async (k, extra)=>{
@@ -51537,6 +51854,36 @@ async function checkLibrary(chosen){
       await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepShrinkArt", {done: i + 1, total: n})), saving);
       await ran("bigart");
     }
+    // 10. Each track's length against its recording's own (2.12.019; kp's
+    // report 2026-12-22-064552-e7941f: an album of .m4a files with every
+    // length stored at double, so its waveforms ran at half the sound's
+    // pace). The recording's own length (recordingOwnLength) is read for
+    // each track whose recording is here and current; only those whose
+    // length disagrees are read again (recheckStoredAudio), and that
+    // reading keeps the recording's length (analyzeAudio). An MP3 without
+    // a header that can be trusted has its frames counted, which reads the
+    // whole file, as the stored files' check does.
+    if(begin("lengths")){
+      const lenIds = root.library.filter(tr=> tr.duration > 0 && !chkSkipTrack(tr) && pend.audio[tr.id] === undefined).map(tr=> tr.id);
+      const off = [], seen = new Map();
+      for(let i = 0; i < lenIds.length; i++){
+        step(t("chkStepLengths", {done: i + 1, total: lenIds.length}));
+        let rec = null; try{ rec = await idbGet("audio", lenIds[i]); }catch(err){}
+        if(!rec || !rec.blob || !rec.blob.size) continue;
+        const own = await recordingOwnLength(rec.blob, {walk: true});
+        const tr = findLibraryTrack(lenIds[i]); // (a sync may have replaced the library meanwhile)
+        if(tr && lengthsDisagree(tr.duration, own)){ off.push(tr.id); seen.set(tr.id, {before: tr.duration, own}); }
+      }
+      if(off.length){
+        await recheckStoredAudio(off, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})));
+        for(const id of off){
+          const tr = findLibraryTrack(id), s = seen.get(id);
+          if(tr && !lengthsDisagree(tr.duration, s.own)) out.lengthList.push({id, before: s.before, after: tr.duration});
+          else if(tr) out.lengthLeft++;
+        }
+      }
+      await ran("lengths");
+    }
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
     console.warn("Check library:", err);
@@ -51559,7 +51906,12 @@ async function checkLibrary(chosen){
   if(out.artNone) lines.push(t("chkArtNone", {n: out.artNone}));
   if(out.artChanged) lines.push(t("chkArtChanged", {n: out.artChanged}));
   if(out.artShrunk) lines.push(t("chkArtShrunk", {n: out.artShrunk, before: fmtBytes(out.artBefore), after: fmtBytes(out.artAfter)}));
+  if(out.lengthList.length) lines.push(t("chkLengthsFixed", {n: out.lengthList.length}));
+  if(out.lengthLeft) lines.push(t("chkLengthsLeft", {n: out.lengthLeft}));
   if(!lines.length) lines.push(t("chkNothing"));
+  // The tracks whose length was corrected, by name, before and after.
+  const lenFixed = out.lengthList.map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
+  const lenHtml = lenFixed.length ? `<ul class="chk-nowave">${lenFixed.slice(0, 50).map(x=> `<li><b>${escapeHtmlText(x.tr.name || x.tr.filename || "")}</b> · ${escapeHtmlText(fmtTimeLong(x.before))} → ${escapeHtmlText(fmtTimeLong(x.after))}</li>`).join("")}${lenFixed.length > 50 ? `<li>…</li>` : ""}</ul>` : "";
   // The tracks still without a waveform, by name, with their format, length
   // and why (1.4.108), and a way to find them.
   const nw = (out.noWaveList || []).map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
@@ -51567,7 +51919,7 @@ async function checkLibrary(chosen){
   // The tracks of a kind this device can't play: converted from here, as from a playlist's banner.
   const hereConv = (out.cantHereIds || []).filter(id=> trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
   whenNoModal(()=>{
-    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
+    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${lenHtml}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
     const b = document.getElementById("chkShowNoWave");
     if(b) b.addEventListener("click", ()=>{ closeModal(); if(settingsPageOpen()) closeSettingsPage(); showTracksInLibrary(nw.map(x=> x.id)); });
     const cv = document.getElementById("chkConvertHere");
