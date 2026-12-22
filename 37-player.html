@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.009">
+<meta name="app-version" content="2.12.010">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -536,6 +536,8 @@
   .rail-lib-note{ margin:0; padding:8px calc(14px * var(--hpad)); color:var(--text-dim); font-size:13px; }
   .rail-lib-follow{ padding-bottom:10px; margin-bottom:4px; border-bottom:1px solid var(--line); line-height:1.35; }
   .rail-lib-follow[role="button"]{ cursor:pointer; }
+  .rail-lib-follow.with-ended{ padding-bottom:0; margin-bottom:0; border-bottom:0; }
+  .rail-lib-ended{ padding-top:4px; color:var(--text); }
   .rail-lib-mark{ flex:none; display:inline-flex; opacity:.75; }
   .rail-lib-mark svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   /* A followed offering (2.12.008): the two editing tabs are there and say why they don't open. */
@@ -5940,7 +5942,7 @@ const STRINGS = {
     "offerCardReading": "Reading the offering…",
     "offerCardFrom": "From the library “{from}”.",
     "offerFollowBtn": "Follow it",
-    "offerFollowLine": "It becomes a library of its own on this device, “{name}”, beside the ones here: played from and copied from like any other, and not changed here.",
+    "offerFollowLine": "It becomes a library of its own on this device, “{name}”, beside the ones here: played from and copied from like any other, not changed here, and kept up with each new edition.",
     "offerFollowOpenBtn": "Open it",
     "offerFollowHas": "It is followed on this device already, as the library “{name}”.",
     "offerFollowIsThis": "This library is that offering, followed.",
@@ -5960,6 +5962,18 @@ const STRINGS = {
     "followSince": "Followed here since {date}.",
     "followToCome": "Recordings still to arrive: {n}.",
     "followNoBackup": "None needed: what is here comes from the offering.",
+    "followKeepsUp": "It looks for a new edition when this library is opened, and every 6 hours.",
+    "followLookBtn": "Look for a new edition now",
+    "followLooked": "Last looked: {when}.",
+    "followNothingNew": "Nothing new: edition {edition} is the newest.",
+    "followLookPlaying": "Not while something is playing: a new edition comes in once playing has stopped.",
+    "followEditionToast": "“{name}”: edition {edition} has arrived. Recordings still to arrive: {n}.",
+    "followEndedOff": "Access to this library has been terminated by the offerer. No more updates will arrive.",
+    "followEndedRanOut": "This offering ran out on {date}. No more updates will arrive.",
+    "followEndedGone": "This offering has ended. What's here stays; no more updates will come.",
+    "followKeeps": "What is here stays.",
+    "followIndicatorEnded": "Offering ended",
+    "followTrackEndedBody": "“{name}” never arrived: the offering ended first.",
     "offerCardCounts": "Playlists: {playlists}. Tracks: {tracks}. {size}.",
     "offerCardEdition": "Edition {edition}, {date}.",
     "offerNote": "Please buy your own copy of any recording here that is for sale. Stealing creates the karma for poverty.",
@@ -8557,7 +8571,7 @@ const STRINGS = {
     "offerCardReading": "Leyendo el ofrecimiento…",
     "offerCardFrom": "De la biblioteca «{from}».",
     "offerFollowBtn": "Seguirlo",
-    "offerFollowLine": "Pasa a ser una biblioteca propia en este dispositivo, «{name}», junto a las que ya hay: se reproduce y se copia de ella como de cualquier otra, y aquí no se modifica.",
+    "offerFollowLine": "Pasa a ser una biblioteca propia en este dispositivo, «{name}», junto a las que ya hay: se reproduce y se copia de ella como de cualquier otra, aquí no se modifica, y se mantiene al día con cada nueva edición.",
     "offerFollowOpenBtn": "Abrirla",
     "offerFollowHas": "Ya se sigue en este dispositivo, como la biblioteca «{name}».",
     "offerFollowIsThis": "Esta biblioteca es ese ofrecimiento, seguido.",
@@ -8577,6 +8591,18 @@ const STRINGS = {
     "followSince": "Se sigue aquí desde el {date}.",
     "followToCome": "Grabaciones que faltan por llegar: {n}.",
     "followNoBackup": "No hace falta: lo que hay aquí viene del ofrecimiento.",
+    "followKeepsUp": "Busca una nueva edición cuando se abre esta biblioteca, y cada 6 horas.",
+    "followLookBtn": "Buscar una nueva edición ahora",
+    "followLooked": "Última búsqueda: {when}.",
+    "followNothingNew": "Nada nuevo: la edición {edition} es la más reciente.",
+    "followLookPlaying": "No mientras algo se reproduce: una nueva edición entra cuando la reproducción se ha detenido.",
+    "followEditionToast": "«{name}»: ha llegado la edición {edition}. Grabaciones que faltan por llegar: {n}.",
+    "followEndedOff": "Quien lo ofrecía ha terminado el acceso a esta biblioteca. No llegarán más actualizaciones.",
+    "followEndedRanOut": "Este ofrecimiento caducó el {date}. No llegarán más actualizaciones.",
+    "followEndedGone": "Este ofrecimiento ha terminado. Lo que hay aquí se queda; no llegarán más actualizaciones.",
+    "followKeeps": "Lo que hay aquí se queda.",
+    "followIndicatorEnded": "Ofrecimiento terminado",
+    "followTrackEndedBody": "«{name}» nunca llegó: el ofrecimiento terminó antes.",
     "offerCardCounts": "Listas: {playlists}. Pistas: {tracks}. {size}.",
     "offerCardEdition": "Edición {edition}, {date}.",
     "offerNote": "Por favor, compra tu propia copia de cualquier grabación de aquí que esté a la venta. Robar crea el karma de la pobreza.",
@@ -11174,7 +11200,7 @@ const STRINGS = {
     "offerCardReading": "Lecture de l'offre…",
     "offerCardFrom": "De la bibliothèque « {from} ».",
     "offerFollowBtn": "La suivre",
-    "offerFollowLine": "Elle devient une bibliothèque à part sur cet appareil, « {name} », à côté de celles qui s'y trouvent : on la lit et on en copie comme de toute autre, et elle n'est pas modifiée ici.",
+    "offerFollowLine": "Elle devient une bibliothèque à part sur cet appareil, « {name} », à côté de celles qui s'y trouvent : on la lit et on en copie comme de toute autre, elle n'est pas modifiée ici, et elle suit chaque nouvelle édition.",
     "offerFollowOpenBtn": "L'ouvrir",
     "offerFollowHas": "Elle est déjà suivie sur cet appareil, comme la bibliothèque « {name} ».",
     "offerFollowIsThis": "Cette bibliothèque est cette offre, suivie.",
@@ -11194,6 +11220,18 @@ const STRINGS = {
     "followSince": "Suivie ici depuis le {date}.",
     "followToCome": "Enregistrements encore à venir : {n}.",
     "followNoBackup": "Inutile : ce qui est ici vient de l'offre.",
+    "followKeepsUp": "Elle cherche une nouvelle édition à l'ouverture de cette bibliothèque, puis toutes les 6 heures.",
+    "followLookBtn": "Chercher une nouvelle édition maintenant",
+    "followLooked": "Dernière recherche : {when}.",
+    "followNothingNew": "Rien de nouveau : l'édition {edition} est la plus récente.",
+    "followLookPlaying": "Pas pendant la lecture : une nouvelle édition arrive une fois la lecture arrêtée.",
+    "followEditionToast": "« {name} » : l'édition {edition} est arrivée. Enregistrements encore à venir : {n}.",
+    "followEndedOff": "La personne qui l'offrait a mis fin à l'accès à cette bibliothèque. Aucune mise à jour n'arrivera plus.",
+    "followEndedRanOut": "Cette offre a expiré le {date}. Aucune mise à jour n'arrivera plus.",
+    "followEndedGone": "Cette offre a pris fin. Ce qui est ici reste ; aucune mise à jour ne viendra plus.",
+    "followKeeps": "Ce qui est ici reste.",
+    "followIndicatorEnded": "Offre terminée",
+    "followTrackEndedBody": "« {name} » n'est jamais arrivé : l'offre a pris fin avant.",
     "offerCardCounts": "Playlists : {playlists}. Pistes : {tracks}. {size}.",
     "offerCardEdition": "Édition {edition}, {date}.",
     "offerNote": "Veuillez acheter votre propre exemplaire de tout enregistrement présent ici qui est en vente. Voler crée le karma de la pauvreté.",
@@ -13791,7 +13829,7 @@ const STRINGS = {
     "offerCardReading": "Lendo a oferta…",
     "offerCardFrom": "Da biblioteca “{from}”.",
     "offerFollowBtn": "Segui-la",
-    "offerFollowLine": "Passa a ser uma biblioteca própria neste dispositivo, “{name}”, ao lado das que já aqui estão: toca-se e copia-se dela como de qualquer outra, e aqui não é alterada.",
+    "offerFollowLine": "Passa a ser uma biblioteca própria neste dispositivo, “{name}”, ao lado das que já aqui estão: toca-se e copia-se dela como de qualquer outra, aqui não é alterada, e acompanha cada nova edição.",
     "offerFollowOpenBtn": "Abri-la",
     "offerFollowHas": "Já é seguida neste dispositivo, como a biblioteca “{name}”.",
     "offerFollowIsThis": "Esta biblioteca é essa oferta, seguida.",
@@ -13811,6 +13849,18 @@ const STRINGS = {
     "followSince": "Seguida aqui desde {date}.",
     "followToCome": "Gravações ainda por chegar: {n}.",
     "followNoBackup": "Não é preciso: o que aqui está vem da oferta.",
+    "followKeepsUp": "Procura uma nova edição quando esta biblioteca é aberta, e a cada 6 horas.",
+    "followLookBtn": "Procurar uma nova edição agora",
+    "followLooked": "Última procura: {when}.",
+    "followNothingNew": "Nada de novo: a edição {edition} é a mais recente.",
+    "followLookPlaying": "Não enquanto algo está tocando: uma nova edição entra quando a reprodução parar.",
+    "followEditionToast": "“{name}”: chegou a edição {edition}. Gravações ainda por chegar: {n}.",
+    "followEndedOff": "Quem a oferecia terminou o acesso a esta biblioteca. Não chegarão mais atualizações.",
+    "followEndedRanOut": "Esta oferta expirou em {date}. Não chegarão mais atualizações.",
+    "followEndedGone": "Esta oferta terminou. O que aqui está fica; não virão mais atualizações.",
+    "followKeeps": "O que aqui está fica.",
+    "followIndicatorEnded": "Oferta terminada",
+    "followTrackEndedBody": "“{name}” nunca chegou: a oferta terminou antes.",
     "offerCardCounts": "Playlists: {playlists}. Faixas: {tracks}. {size}.",
     "offerCardEdition": "Edição {edition}, {date}.",
     "offerNote": "Por favor, compre a sua própria cópia de qualquer gravação aqui que esteja à venda. Roubar cria o carma da pobreza.",
@@ -16408,7 +16458,7 @@ const STRINGS = {
     "offerCardReading": "Das Angebot wird gelesen…",
     "offerCardFrom": "Aus der Bibliothek „{from}“.",
     "offerFollowBtn": "Ihm folgen",
-    "offerFollowLine": "Es wird auf diesem Gerät eine eigene Bibliothek, „{name}“, neben den vorhandenen: Man spielt und kopiert daraus wie aus jeder anderen, und hier wird sie nicht geändert.",
+    "offerFollowLine": "Es wird auf diesem Gerät eine eigene Bibliothek, „{name}“, neben den vorhandenen: Man spielt und kopiert daraus wie aus jeder anderen, hier wird sie nicht geändert, und sie hält mit jeder neuen Ausgabe Schritt.",
     "offerFollowOpenBtn": "Öffnen",
     "offerFollowHas": "Ihm wird auf diesem Gerät schon gefolgt, als Bibliothek „{name}“.",
     "offerFollowIsThis": "Diese Bibliothek ist dieses Angebot, dem gefolgt wird.",
@@ -16428,6 +16478,18 @@ const STRINGS = {
     "followSince": "Hier gefolgt seit {date}.",
     "followToCome": "Aufnahmen, die noch kommen: {n}.",
     "followNoBackup": "Nicht nötig: Was hier ist, kommt aus dem Angebot.",
+    "followKeepsUp": "Sie sucht nach einer neuen Ausgabe, wenn diese Bibliothek geöffnet wird, und alle 6 Stunden.",
+    "followLookBtn": "Jetzt nach einer neuen Ausgabe suchen",
+    "followLooked": "Zuletzt gesucht: {when}.",
+    "followNothingNew": "Nichts Neues: Ausgabe {edition} ist die neueste.",
+    "followLookPlaying": "Nicht während der Wiedergabe: Eine neue Ausgabe kommt, sobald die Wiedergabe angehalten ist.",
+    "followEditionToast": "„{name}“: Ausgabe {edition} ist angekommen. Aufnahmen, die noch kommen: {n}.",
+    "followEndedOff": "Der Zugang zu dieser Bibliothek wurde vom Anbieter beendet. Es kommen keine Aktualisierungen mehr.",
+    "followEndedRanOut": "Dieses Angebot ist am {date} abgelaufen. Es kommen keine Aktualisierungen mehr.",
+    "followEndedGone": "Dieses Angebot ist beendet. Was hier ist, bleibt; es kommen keine Aktualisierungen mehr.",
+    "followKeeps": "Was hier ist, bleibt.",
+    "followIndicatorEnded": "Angebot beendet",
+    "followTrackEndedBody": "„{name}“ ist nie angekommen: Das Angebot endete vorher.",
     "offerCardCounts": "Playlists: {playlists}. Titel: {tracks}. {size}.",
     "offerCardEdition": "Ausgabe {edition}, {date}.",
     "offerNote": "Bitte kaufen Sie Ihr eigenes Exemplar jeder Aufnahme hier, die zum Verkauf steht. Stehlen erzeugt das Karma für Armut.",
@@ -19025,7 +19087,7 @@ const STRINGS = {
     "offerCardReading": "正在读取馈赠…",
     "offerCardFrom": "来自曲库“{from}”。",
     "offerFollowBtn": "关注它",
-    "offerFollowLine": "它会成为此设备上一个独立的曲库“{name}”，与这里已有的曲库并列：可以像其他曲库一样播放和复制，但不能在这里更改。",
+    "offerFollowLine": "它会成为此设备上一个独立的曲库“{name}”，与这里已有的曲库并列：可以像其他曲库一样播放和复制，不能在这里更改，并会随每一新版更新。",
     "offerFollowOpenBtn": "打开它",
     "offerFollowHas": "此设备上已经关注了它，即曲库“{name}”。",
     "offerFollowIsThis": "此曲库就是已关注的这份馈赠。",
@@ -19045,6 +19107,18 @@ const STRINGS = {
     "followSince": "自 {date} 起在这里关注。",
     "followToCome": "尚未到达的录音：{n}。",
     "followNoBackup": "不需要：这里的内容都来自这份馈赠。",
+    "followKeepsUp": "打开此曲库时会查找新的一版，此后每 6 小时查找一次。",
+    "followLookBtn": "立即查找新的一版",
+    "followLooked": "上次查找：{when}。",
+    "followNothingNew": "没有新内容：第 {edition} 版就是最新的。",
+    "followLookPlaying": "播放时不查找：播放停止后，新的一版才会进来。",
+    "followEditionToast": "“{name}”：第 {edition} 版已到达。尚未到达的录音：{n}。",
+    "followEndedOff": "馈赠者已终止对此曲库的访问。不会再有更新到达。",
+    "followEndedRanOut": "这份馈赠已于 {date} 到期。不会再有更新到达。",
+    "followEndedGone": "这份馈赠已结束。这里已有的会保留；不会再有更新。",
+    "followKeeps": "这里已有的会保留。",
+    "followIndicatorEnded": "馈赠已结束",
+    "followTrackEndedBody": "“{name}”始终没有到达：馈赠在那之前已经结束。",
     "offerCardCounts": "播放列表：{playlists}。曲目：{tracks}。{size}。",
     "offerCardEdition": "第 {edition} 版，{date}。",
     "offerNote": "这里的录音凡有出售的，请购买您自己的一份。偷盗会造下贫穷的业。",
@@ -21642,7 +21716,7 @@ const STRINGS = {
     "offerCardReading": "Đang đọc phần tặng…",
     "offerCardFrom": "Từ thư viện “{from}”.",
     "offerFollowBtn": "Theo dõi nó",
-    "offerFollowLine": "Nó trở thành một thư viện riêng trên thiết bị này, “{name}”, bên cạnh các thư viện đã có: phát và sao chép từ nó như mọi thư viện khác, và không thay đổi được ở đây.",
+    "offerFollowLine": "Nó trở thành một thư viện riêng trên thiết bị này, “{name}”, bên cạnh các thư viện đã có: phát và sao chép từ nó như mọi thư viện khác, không thay đổi được ở đây, và được cập nhật theo từng ấn bản mới.",
     "offerFollowOpenBtn": "Mở nó",
     "offerFollowHas": "Nó đã được theo dõi trên thiết bị này, là thư viện “{name}”.",
     "offerFollowIsThis": "Thư viện này chính là phần tặng đó, đang được theo dõi.",
@@ -21662,6 +21736,18 @@ const STRINGS = {
     "followSince": "Theo dõi ở đây từ {date}.",
     "followToCome": "Bản ghi âm còn chưa đến: {n}.",
     "followNoBackup": "Không cần: những gì ở đây đến từ phần tặng.",
+    "followKeepsUp": "Nó tìm ấn bản mới khi thư viện này được mở, và cứ mỗi 6 giờ.",
+    "followLookBtn": "Tìm ấn bản mới ngay",
+    "followLooked": "Lần tìm gần nhất: {when}.",
+    "followNothingNew": "Không có gì mới: ấn bản {edition} là mới nhất.",
+    "followLookPlaying": "Không tìm khi đang phát: ấn bản mới sẽ vào khi đã dừng phát.",
+    "followEditionToast": "“{name}”: ấn bản {edition} đã đến. Bản ghi âm còn chưa đến: {n}.",
+    "followEndedOff": "Người tặng đã chấm dứt quyền truy cập vào thư viện này. Sẽ không còn bản cập nhật nào đến nữa.",
+    "followEndedRanOut": "Phần tặng này đã hết hạn ngày {date}. Sẽ không còn bản cập nhật nào đến nữa.",
+    "followEndedGone": "Phần tặng này đã kết thúc. Những gì ở đây vẫn còn; sẽ không còn bản cập nhật nào nữa.",
+    "followKeeps": "Những gì ở đây vẫn còn.",
+    "followIndicatorEnded": "Phần tặng đã kết thúc",
+    "followTrackEndedBody": "“{name}” chưa bao giờ đến: phần tặng đã kết thúc trước đó.",
     "offerCardCounts": "Danh sách phát: {playlists}. Bài: {tracks}. {size}.",
     "offerCardEdition": "Ấn bản {edition}, {date}.",
     "offerNote": "Xin hãy mua bản của riêng bạn đối với bất kỳ bản ghi âm nào ở đây đang được bán. Trộm cắp tạo ra nghiệp nghèo khó.",
@@ -24259,7 +24345,7 @@ const STRINGS = {
     "offerCardReading": "Ανάγνωση της προσφοράς…",
     "offerCardFrom": "Από τη βιβλιοθήκη «{from}».",
     "offerFollowBtn": "Ακολουθήστε την",
-    "offerFollowLine": "Γίνεται ξεχωριστή βιβλιοθήκη σε αυτή τη συσκευή, «{name}», δίπλα σε όσες υπάρχουν: παίζετε και αντιγράφετε από αυτήν όπως από κάθε άλλη, και εδώ δεν αλλάζει.",
+    "offerFollowLine": "Γίνεται ξεχωριστή βιβλιοθήκη σε αυτή τη συσκευή, «{name}», δίπλα σε όσες υπάρχουν: παίζετε και αντιγράφετε από αυτήν όπως από κάθε άλλη, εδώ δεν αλλάζει, και ενημερώνεται με κάθε νέα έκδοση.",
     "offerFollowOpenBtn": "Άνοιγμα",
     "offerFollowHas": "Την ακολουθείτε ήδη σε αυτή τη συσκευή, ως τη βιβλιοθήκη «{name}».",
     "offerFollowIsThis": "Αυτή η βιβλιοθήκη είναι εκείνη η προσφορά, που την ακολουθείτε.",
@@ -24279,6 +24365,18 @@ const STRINGS = {
     "followSince": "Ακολουθείται εδώ από {date}.",
     "followToCome": "Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}.",
     "followNoBackup": "Δεν χρειάζεται: ό,τι υπάρχει εδώ έρχεται από την προσφορά.",
+    "followKeepsUp": "Ψάχνει για νέα έκδοση όταν ανοίγει αυτή η βιβλιοθήκη, και κάθε 6 ώρες.",
+    "followLookBtn": "Αναζήτηση νέας έκδοσης τώρα",
+    "followLooked": "Τελευταία αναζήτηση: {when}.",
+    "followNothingNew": "Τίποτα νέο: η έκδοση {edition} είναι η νεότερη.",
+    "followLookPlaying": "Όχι όσο παίζει κάτι: μια νέα έκδοση έρχεται μόλις σταματήσει η αναπαραγωγή.",
+    "followEditionToast": "«{name}»: έφτασε η έκδοση {edition}. Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}.",
+    "followEndedOff": "Η πρόσβαση σε αυτή τη βιβλιοθήκη τερματίστηκε από αυτόν που την πρόσφερε. Δεν θα φτάσουν άλλες ενημερώσεις.",
+    "followEndedRanOut": "Η προθεσμία αυτής της προσφοράς τελείωσε στις {date}. Δεν θα φτάσουν άλλες ενημερώσεις.",
+    "followEndedGone": "Αυτή η προσφορά έληξε. Ό,τι υπάρχει εδώ παραμένει· δεν θα έρθουν άλλες ενημερώσεις.",
+    "followKeeps": "Ό,τι υπάρχει εδώ παραμένει.",
+    "followIndicatorEnded": "Η προσφορά έληξε",
+    "followTrackEndedBody": "Το «{name}» δεν έφτασε ποτέ: η προσφορά έληξε πρώτα.",
     "offerCardCounts": "Λίστες: {playlists}. Κομμάτια: {tracks}. {size}.",
     "offerCardEdition": "Έκδοση {edition}, {date}.",
     "offerNote": "Παρακαλούμε αγοράστε το δικό σας αντίτυπο κάθε ηχογράφησης εδώ που πωλείται. Η κλοπή δημιουργεί το κάρμα της φτώχειας.",
@@ -26876,7 +26974,7 @@ const STRINGS = {
     "offerCardReading": "Lettura dell'offerta…",
     "offerCardFrom": "Dalla libreria «{from}».",
     "offerFollowBtn": "Seguila",
-    "offerFollowLine": "Diventa una libreria a sé su questo dispositivo, «{name}», accanto a quelle già presenti: si riproduce e si copia da essa come da qualsiasi altra, e qui non viene modificata.",
+    "offerFollowLine": "Diventa una libreria a sé su questo dispositivo, «{name}», accanto a quelle già presenti: si riproduce e si copia da essa come da qualsiasi altra, qui non viene modificata, e si tiene aggiornata a ogni nuova edizione.",
     "offerFollowOpenBtn": "Aprila",
     "offerFollowHas": "È già seguita su questo dispositivo, come la libreria «{name}».",
     "offerFollowIsThis": "Questa libreria è quell'offerta, seguita.",
@@ -26896,6 +26994,18 @@ const STRINGS = {
     "followSince": "Seguita qui dal {date}.",
     "followToCome": "Registrazioni ancora in arrivo: {n}.",
     "followNoBackup": "Non serve: ciò che è qui viene dall'offerta.",
+    "followKeepsUp": "Cerca una nuova edizione quando questa libreria viene aperta, e ogni 6 ore.",
+    "followLookBtn": "Cerca ora una nuova edizione",
+    "followLooked": "Ultima ricerca: {when}.",
+    "followNothingNew": "Niente di nuovo: l'edizione {edition} è la più recente.",
+    "followLookPlaying": "Non mentre qualcosa è in riproduzione: una nuova edizione arriva quando la riproduzione si è fermata.",
+    "followEditionToast": "«{name}»: è arrivata l'edizione {edition}. Registrazioni ancora in arrivo: {n}.",
+    "followEndedOff": "L'accesso a questa libreria è stato terminato da chi la offriva. Non arriveranno altri aggiornamenti.",
+    "followEndedRanOut": "Questa offerta è scaduta il {date}. Non arriveranno altri aggiornamenti.",
+    "followEndedGone": "Questa offerta è terminata. Ciò che è qui resta; non arriveranno altri aggiornamenti.",
+    "followKeeps": "Ciò che è qui resta.",
+    "followIndicatorEnded": "Offerta terminata",
+    "followTrackEndedBody": "«{name}» non è mai arrivato: l'offerta è terminata prima.",
     "offerCardCounts": "Playlist: {playlists}. Brani: {tracks}. {size}.",
     "offerCardEdition": "Edizione {edition}, {date}.",
     "offerNote": "Per favore, acquista la tua copia di ogni registrazione qui presente che sia in vendita. Rubare crea il karma della povertà.",
@@ -30952,6 +31062,15 @@ function railFollowNotes(body, libId, fo){
   what.className = "rail-lib-note rail-lib-follow"; what.textContent = followLine(fo);
   if(mine){ what.setAttribute("role", "button"); what.addEventListener("click", ()=> followExplain()); }
   body.appendChild(what);
+  const ended = fo.edition ? followEndedLine(fo) : "";
+  if(ended){
+    // Its offering has ended (2.12.010): it keeps what it has, and says so.
+    const e = document.createElement("p");
+    what.classList.add("with-ended");
+    e.className = "rail-lib-note rail-lib-follow rail-lib-ended"; e.id = mine ? "followRailEnded" : ""; e.textContent = ended;
+    if(mine){ e.setAttribute("role", "button"); e.addEventListener("click", ()=> followExplain()); }
+    body.appendChild(e);
+  }
   if(!mine || fo.edition) return false;
   const note = document.createElement("p");
   note.className = "rail-lib-note"; note.id = "followRailState";
@@ -47211,7 +47330,7 @@ function showAudioMissing(libraryId, why){
     if(document.getElementById("audioMissingBody")) closeModal(); // one dialog, however many presses
     openModal(`<h3>${t("sharedAudioArrivingTitle")}</h3><p id="audioMissingBody"></p><div class="modal-actions"><button class="btn primary" data-close>${t("ok")}</button></div>`);
     const name = tr ? tr.name : "?";
-    document.getElementById("audioMissingBody").textContent = fromOffer.ended || why === "absent" ? t("offerTrackEndedBody", {name})
+    document.getElementById("audioMissingBody").textContent = fromOffer.ended || why === "absent" ? t(followInfo ? "followTrackEndedBody" : "offerTrackEndedBody", {name})
       : why === "failed" ? t("sharedAudioFetchFailBody", {name})
       : t("sharedAudioFetchingBody", {name, size: tr && tr.fileSize ? (tr.fileSize / 1e6).toFixed(1) + " MB" : "…"});
     return;
@@ -54453,7 +54572,7 @@ function updateBackupIndicator(){
   noteSyncPending();
   let label, cls, title;
   // A followed offering (2.12.008): the button says what the library is, and a press says the rest.
-  if(followInfo){ btn.style.display = ""; btn.textContent = t("followIndicator"); btn.className = "backup-indicator ok"; btn.title = t("followSentence") + (followInfo.edition ? "\n" + followLine(followInfo) : ""); return; }
+  if(followInfo){ const ended = followInfo.edition ? followEndedLine() : ""; btn.style.display = ""; btn.textContent = t(ended ? "followIndicatorEnded" : "followIndicator"); btn.className = "backup-indicator ok"; btn.title = t("followSentence") + (followInfo.edition ? "\n" + followLine(followInfo) : "") + (ended ? "\n" + ended : ""); return; }
   if((root.library.length===0 || libraryIsJustStarter()) && !backupInfo.handle){ btn.style.display = "none"; return; }
   btn.style.display = "";
   const lastTip = backupInfo.lastBackupAt ? t("backupLastTooltip",{time: new Date(backupInfo.lastBackupAt).toLocaleString()}) : t("backupNeverTooltip");
@@ -57322,7 +57441,7 @@ function allSettingsRows(){
 // Settings → Library: where this library syncs, and where it's backed up.
 function librarySyncText(){
   const cfg = sharedConfig();
-  if(followInfo) return followLine(followInfo);
+  if(followInfo) return followLine(followInfo) + (followInfo.edition && followEndedLine() ? " " + followEndedLine() : "");
   if(!cfg) return t("infoSyncNone");
   const name = cfg.libraryName || sharedStatus.libraryName || "";
   let txt;
@@ -66099,7 +66218,9 @@ function openOfferingPaste(){
 // fetch has them; files: for "audio" and "artwork", a file's name
 // ("<id>.<rev>") → [its Drive ID, its size]; from: track ID → the offering
 // (its link's token); names: token → the offering's name; ended: track ID →
-// true once its offering has ended, so it won't come.
+// true once its offering has ended, so it won't come; has (a followed
+// library, 2.12.010): track ID → true where a recording is here and the
+// one listed is its newer version, so what's here plays meanwhile.
 let offeringPending = null;
 async function offeringLoadPending(){
   if(offeringPending) return offeringPending;
@@ -66114,6 +66235,7 @@ function offeringPendingCount(){ const p = offeringPending; return p ? Object.ke
 function offeringMissing(id){
   const p = offeringPending;
   if(!p || p.audio[id] === undefined || isOtherId(id)) return null;
+  if(p.has && p.has[id]) return null; // here, and plays: a newer version is coming (a followed library's edition)
   return {waiting: !!p.ended[id], from: "", offering: true, ended: !!p.ended[id]}; // (waiting, as a shared library's that can't be fetched: not offered to "Get them now")
 }
 // sharedFetch's request for a file, answered from Google with the key.
@@ -66134,6 +66256,7 @@ async function offeringArrived(kind, id, rev){
   offeringHeldSince = 0; // Google let one through
   const p = offeringPending;
   if(p.missing) delete p.missing[id];
+  if(kind === "audio" && p.has) delete p.has[id];
   delete p.files[kind === "audio" ? "audio" : "artwork"][id + "." + rev];
   if(p.audio[id] === undefined && p.art[id] === undefined){ delete p.from[id]; delete p.ended[id]; }
   await offeringSavePending();
@@ -66177,7 +66300,8 @@ async function offeringNotThere(id){
   await offeringSavePending();
   const name = p.names[token] || "";
   bgLog(r.how === "ended" || r.how === "gone" ? "an offering has ended (" + r.how + "): " + ids.length + " of its files hadn't arrived and won't" : "a file of an offering is no longer there; its track stays without it");
-  if(r.how === "ended" || r.how === "gone") showToast(t("offerEndedToast", {name}));
+  if((r.how === "ended" || r.how === "gone") && followInfo && followInfo.token === token) await followNoteEnded(r); // the library that is this offering: its own words
+  else if(r.how === "ended" || r.how === "gone") showToast(t("offerEndedToast", {name}));
   redrawSoon();
   return true;
 }
@@ -66212,8 +66336,12 @@ async function offeringDownloadPending(){
         // Counted by tracks, as the toast counted them (2.11.039: it counted files, recordings and artwork alike).
         setActiveOperationProgress(t("offerReceiving", {done: workingOn(done, wanted.length), total: wanted.length}) + (tr.name ? ": " + tr.name : ""), null, KEY);
         await sharedWaitForTransfers();
+        const revAsked = (kind === "audio" ? p.audio : p.art)[id];
         try{ await sharedFetchFile(OFFERING_CFG, kind, id); got++; failsInRow = 0; }
         catch(err){
+          // A new edition came in while it was fetched (a followed library):
+          // the file asked for is no longer the one listed. The next pass.
+          if((kind === "audio" ? p.audio : p.art)[id] !== revAsked){ offeringDownloadAgain = true; break; }
           if(/\b404\b/.test((err && err.message) || "")){
             let settled = false, missing = false;
             try{ settled = await offeringNotThere(id); }catch(e){ missing = !!(e && e.missing); }
@@ -66441,7 +66569,7 @@ async function offeringImport(doc, token){
      nothing is converted (its files are the giver's: a file changed here
      would differ from the edition's for good);
    - it needs no backup and has no welcome: what's here comes from the link.
-   Keeping up with later editions is part (c). */
+   Keeping up with later editions (2.12.010, part c) is below, "Keeping up". */
 function followOf(libId){ if(libId === LIBRARY_ID) return followInfo; const e = libraryEntry(libId); return (e && e.follows) || null; }
 function followFind(token){ return readLibraryList().list.find(l=> l.follows && l.follows.token === token) || null; }
 function followMark(){ try{ document.body.classList.toggle("followed", !!followInfo); }catch(err){} }
@@ -66469,6 +66597,8 @@ function followNoteEntry(){
   const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
   if(!e) return;
   const f = {token: followInfo.token, from: followInfo.from || "", edition: followInfo.edition || 0, published: followInfo.published || 0};
+  if(followInfo.expires) f.expires = followInfo.expires; // (so its header on another library's rail says when it has ended)
+  if(followInfo.ended) f.ended = {how: followInfo.ended.how, date: followInfo.ended.date || 0};
   if(JSON.stringify(e.follows || null) === JSON.stringify(f)) return;
   e.follows = f;
   writeLibraryList(reg);
@@ -66518,7 +66648,7 @@ async function followFill(){
   if(!followInfo || followFilling || libraryNotLoaded || libraryUnreadable) return;
   followFilling = true;
   const KEY = "followFill", token = followInfo.token;
-  const drawn = ()=>{ try{ if(appMode === "playing") renderRail(); if(settingsPageOpen() && settingsSection === "shared") renderSettingsSection(); updateBackupIndicator(); }catch(err){} };
+  const drawn = followDrawn;
   try{
     delete followInfo.problem;
     setActiveOperationProgress(t("followFilling", {name: followInfo.name || currentLibraryName()}), null, KEY);
@@ -66527,7 +66657,7 @@ async function followFill(){
     bgLog("a followed offering was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.error ? " (" + r.error + ")" : ""));
     if(r.how !== "ok"){
       followInfo.problem = {how: r.how, at: Date.now(), error: r.error || ""};
-      if(r.how === "ended" && r.doc){ const out = offeringRanOut(r.doc) && !r.doc.ended; followInfo.problem.ranOut = out; followInfo.problem.date = out ? r.doc.expires : r.doc.ended; }
+      if(r.how === "ended" && r.doc){ const e = followEndedOf(r); followInfo.problem.ranOut = e.how === "ranOut"; followInfo.problem.date = e.date; } // (2.12.010: one closed after running out said "turned off")
       await followSave();
       return;
     }
@@ -66543,19 +66673,79 @@ async function followFill(){
     drawn();
   }
 }
-// An edition into this library: the first one here; the next ones are part (c).
+// An edition into this library: the first one, and each later one as a
+// shared library's changes come in (sharedApplyDoc is the model; 2.12.010).
+// Its tree is the edition's; a track with the same recording keeps what
+// this device made of it (its waveform); one new here, or whose recording
+// changed, is listed to fetch (what's here plays meanwhile: offeringPending's
+// has); one the edition no longer has leaves this device with its files.
+// Never called while anything plays (followLook), so what's loaded and no
+// longer in it is simply let go.
 async function followApply(doc, KEY){
-  const token = followInfo.token, name = doc.name || followInfo.name || "";
+  const f = followInfo, token = f.token, name = doc.name || f.name || "", first = !f.edition;
   const p = await offeringLoadPending();
   const files = {audio: doc.files.audio || {}, artwork: doc.files.artwork || {}, peaks: doc.files.peaks || {}};
-  const here = new Set(root.library.map(tr=> tr.id));
-  const add = doc.tracks.filter(tr=> tr && tr.id && !here.has(tr.id) && files.audio[sharedAudioName(tr)]);
-  const peaks = await offeringFetchPeaks(add, files, (seen)=>{ if(KEY && add.length > OFFERING_AT_ONCE) setActiveOperationProgress(t("offerTakingWaves", {name, done: workingOn(seen, add.length), total: add.length}), null, KEY); });
+  const localById = new Map(root.library.map(tr=> [tr.id, tr]));
+  const listed = doc.tracks.filter(tr=> tr && tr.id && files.audio[sharedAudioName(tr)]);
+  const keep = new Set(listed.map(tr=> tr.id));
+  const sameAudio = (lt, tr)=> !!lt && sharedRev(lt.audioRev) === sharedRev(tr.audioRev);
+  const fresh = listed.filter(tr=> !sameAudio(localById.get(tr.id), tr));
+  const stored = fresh.some(tr=> localById.has(tr.id)) ? new Set(await storedAudioIds()) : new Set();
+  const peaks = await offeringFetchPeaks(fresh, files, (seen)=>{ if(KEY && fresh.length > OFFERING_AT_ONCE) setActiveOperationProgress(t("offerTakingWaves", {name, done: workingOn(seen, fresh.length), total: fresh.length}), null, KEY); });
+  if(followInfo !== f) return;
+  // A later edition never comes in while anything plays: playing that began
+  // while its waveforms were fetched makes it wait, as a look does.
+  if(!first && playingHere()) return "playing";
+  const now = Date.now(), artGone = [];
+  let added = 0, changed = 0;
+  // The offering is there: nothing of it is marked as never coming.
+  Object.keys(p.from).forEach(id=>{ if(p.from[id] === token) delete p.ended[id]; });
+  const tracks = listed.map(tr=>{
+    const lt = localById.get(tr.id), an = sharedAudioName(tr);
+    if(!lt){ added++; return offeringQueueTrack(p, tr, files, token, peaks, now, null); }
+    const c = JSON.parse(JSON.stringify(tr));
+    delete c.changedAt; delete c.audioFrom;
+    c.addedAt = lt.addedAt || now;
+    if(sameAudio(lt, tr)){
+      SYNC_LOCAL_TRACK_FIELDS.forEach(k=>{ if(lt[k] !== undefined) c[k] = lt[k]; else delete c[k]; });
+      if(p.audio[tr.id] !== undefined){ p.files.audio[an] = files.audio[an]; p.from[tr.id] = token; } // still on its way: from where this edition lists it
+    } else {
+      changed++;
+      SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete c[k]);
+      if(peaks.has(tr.id)) c.peaks = peaks.get(tr.id);
+      if(p.audio[tr.id] !== undefined) delete p.files.audio[tr.id + "." + p.audio[tr.id]];
+      p.audio[tr.id] = sharedRev(tr.audioRev); p.files.audio[an] = files.audio[an]; p.from[tr.id] = token;
+      if(p.missing) delete p.missing[tr.id];
+      if(stored.has(tr.id)){ p.has = p.has || {}; p.has[tr.id] = true; }
+    }
+    // Its artwork: gone, another one, or the same.
+    const art = tr.hasArtwork ? files.artwork[sharedArtName(tr)] : null, artWaiting = p.art[tr.id];
+    if(!art){
+      c.hasArtwork = false;
+      if(lt.hasArtwork) artGone.push(tr.id);
+      if(artWaiting !== undefined){ delete p.files.artwork[tr.id + "." + artWaiting]; delete p.art[tr.id]; }
+    } else if(!lt.hasArtwork || sharedRev(lt.artRev) !== sharedRev(tr.artRev)){
+      if(artWaiting !== undefined) delete p.files.artwork[tr.id + "." + artWaiting];
+      p.art[tr.id] = sharedRev(tr.artRev); p.files.artwork[sharedArtName(tr)] = art; p.from[tr.id] = token;
+    } else if(artWaiting !== undefined) p.files.artwork[sharedArtName(tr)] = art;
+    return c;
+  });
+  const gone = root.library.filter(tr=> !keep.has(tr.id));
+  gone.forEach(tr=>{
+    const id = tr.id;
+    if(p.audio[id] !== undefined){ delete p.files.audio[id + "." + p.audio[id]]; delete p.audio[id]; }
+    if(p.art[id] !== undefined){ delete p.files.artwork[id + "." + p.art[id]]; delete p.art[id]; }
+    delete p.from[id]; delete p.ended[id];
+    if(p.missing) delete p.missing[id];
+    if(p.has) delete p.has[id];
+  });
   // What's to fetch is noted first, then the tracks and the tree in one save (as an import does).
-  const now = Date.now(), coming = [];
-  add.forEach(tr=>{ if(!findLibraryTrack(tr.id)) coming.push(offeringQueueTrack(p, tr, files, token, peaks, now, null)); });
-  if(coming.length){ p.names[token] = name; await offeringSavePending(); }
-  coming.forEach(c=>{ if(!findLibraryTrack(c.id)) root.library.push(c); });
+  p.names[token] = name;
+  await offeringSavePending();
+  const foldersBefore = new Set();
+  (function walk(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "folder"){ foldersBefore.add(n.id); walk(n.children); } }); })(root.tree);
+  snapshotPlayingOrder(); // (as a shared library's changes: sharedApplyDoc)
+  root.library = tracks;
   // Its tree is the offering's, IDs and all; a track that isn't in the edition's files is left out of its playlists.
   let playlists = 0, firstPl = null;
   const opened = [];
@@ -66563,32 +66753,226 @@ async function followApply(doc, KEY){
     const c = JSON.parse(JSON.stringify(n));
     if(c.kind === "playlist"){
       playlists++;
-      c.items = (c.items || []).filter(it=> it && (it.kind !== "track" || findLibraryTrack(it.refId)));
+      c.items = (c.items || []).filter(it=> it && (it.kind !== "track" || keep.has(it.refId)));
       if(!firstPl) firstPl = c;
-    } else { c.children = (c.children || []).filter(x=> x && (x.kind === "folder" || x.kind === "playlist")).sort((a, b)=> (a.order || 0) - (b.order || 0)).map(own); opened.push(c.id); }
+    } else { c.children = (c.children || []).filter(x=> x && (x.kind === "folder" || x.kind === "playlist")).sort((a, b)=> (a.order || 0) - (b.order || 0)).map(own); if(!foldersBefore.has(c.id)) opened.push(c.id); }
     return c;
   };
   const top = doc.tree.filter(n=> n && (n.kind === "folder" || n.kind === "playlist"));
   migrateLegacyItemKinds(top);
   root.tree = top.map(own);
   root.tree.forEach((n, i)=>{ n.order = i; });
-  opened.forEach(id=>{ try{ openFolders.add(id); }catch(err){} });
-  if(firstPl && !playingLately() && !(viewedPlaylistId && findNode(viewedPlaylistId))){
-    overlayPl = null;
+  opened.forEach(id=>{ try{ openFolders.add(id); }catch(err){} }); // (folders new with this edition open; the others stay as the person left them)
+  // What was loaded, or looked at, and is no longer in it. (Should a press
+  // have begun to play it in the instant of the save above, it plays to
+  // its end, as an entry deleted while it plays does: findPlayingContext.)
+  if(currentItemId && !findItemContext(currentItemId) && !playingHere()){
+    playingSnapshot = null;
+    endPlayBridge("its edition no longer has it"); stopPlayback(); currentItemId = null; sessionAudioWaiting = null;
+    if(audioEl.getAttribute("src")){ audioEl.removeAttribute("src"); try{ audioEl.load(); }catch(err){} }
+    root.session = root.session || {};
+    root.session.currentItemId = null; root.session.positionSeconds = 0;
+  }
+  if(overlayPl && !findNode(overlayPl.id)) overlayPl = null;
+  reconcilePlaybackAfterTreeChange();
+  if(firstPl && !viewedPlaylistId){
     viewedPlaylistId = firstPl.id;
     root.session = root.session || {};
     root.session.viewedPlaylistId = firstPl.id;
   }
+  undoRebase(); // (not a change of the person's to undo)
   const saved = saveState();
   refreshCurrentView();
   await saved;
-  Object.assign(followInfo, {name: doc.name || followInfo.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || 0, expires: doc.expires || 0, filledAt: now});
-  delete followInfo.problem;
+  const was = f.edition || 0;
+  Object.assign(f, {name: doc.name || f.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || 0, expires: doc.expires || 0, filledAt: f.filledAt || now, lookedAt: now});
+  delete f.problem; delete f.ended; delete f.lookProblem;
+  followLookOwed = false;
   await followSave();
+  // The recordings and artwork of what it no longer has go from this device.
+  for(const tr of gone){
+    try{ await idbDelete("audio", tr.id); }catch(err){}
+    try{ await idbDelete("artwork", tr.id); }catch(err){}
+    if(objectUrlCache[tr.id]){ URL.revokeObjectURL(objectUrlCache[tr.id]); delete objectUrlCache[tr.id]; }
+    if(artworkUrlCache[tr.id]){ URL.revokeObjectURL(artworkUrlCache[tr.id]); delete artworkUrlCache[tr.id]; }
+  }
+  for(const id of artGone){
+    try{ await idbDelete("artwork", id); }catch(err){}
+    if(artworkUrlCache[id]){ URL.revokeObjectURL(artworkUrlCache[id]); delete artworkUrlCache[id]; }
+  }
   noteLibraryStats();
-  bgLog("a followed offering's edition " + followInfo.edition + " is in this library: " + playlists + " playlist" + (playlists === 1 ? "" : "s") + ", " + coming.length + " track" + (coming.length === 1 ? "" : "s") + " to fetch (" + fmtBytes(coming.reduce((n, c)=> n + (c.fileSize || 0), 0)) + ")");
-  showToast(t("followedToast", {name, n: coming.length}));
+  const left = Object.keys(p.audio).filter(id=> p.from[id] === token && !p.ended[id]);
+  const toFetch = left.length + " to fetch (" + fmtBytes(left.reduce((n, id)=> n + ((findLibraryTrack(id) || {}).fileSize || 0), 0)) + ")";
+  const count = (n, one, many)=> n + " " + (n === 1 ? one : many);
+  bgLog(first ? "a followed offering's edition " + f.edition + " is in this library: " + count(playlists, "playlist", "playlists") + ", " + count(left.length, "track", "tracks") + " to fetch (" + fmtBytes(left.reduce((n, id)=> n + ((findLibraryTrack(id) || {}).fileSize || 0), 0)) + ")"
+    : "a followed offering's edition " + f.edition + " came in (this library had edition " + was + "): " + count(playlists, "playlist", "playlists") + ", " + count(tracks.length, "track", "tracks") + "; " + added + " new, " + count(changed, "recording", "recordings") + " changed, " + gone.length + " gone; " + toFetch);
+  showToast(first ? t("followedToast", {name, n: left.length}) : t("followEditionToast", {name, edition: f.edition, n: left.length}));
+  redrawSoon();
   offeringDownloadSoon();
+}
+/* ---- Keeping up (2.12.010; TODO #15 step 2, part c) ----
+   A followed library looks for a new edition when it's opened (3 s after
+   the start, as a shared library's first round) and otherwise every 6
+   hours (housekeeping's line; kr37, 21 Dec 2026: "How about 6 hours"): one
+   read of the offering's own file each time (followLook). Never while
+   anything plays: an edition changes the lists played from, so a look
+   that finds something playing stays owed (followLookOwed), and
+   housekeeping, whose heavy lines wait for playing to stop, makes it at
+   its first turn after. A new edition comes in as a shared library's
+   changes do (followApply). An offering that ended keeps what it has and
+   says so (followEnded, followEndedLine): turned off or ran out is final,
+   and looked at again only when the library is next opened; one that's
+   simply not there is still looked for, since a file can come back. */
+const FOLLOW_LOOK_EVERY_MS = window.__followLookMs || 6 * 3600000, FOLLOW_LOOK_AFTER_START_MS = window.__followLookStartMs || 3000;
+let followLookOwed = false, followLooking = false;
+let followLookSaid = null; // {text, at}: Settings' line after a look asked for there
+function followDrawn(){ try{ if(appMode === "playing") renderRail(); if(settingsPageOpen() && settingsSection === "shared") renderSettingsSection(); updateBackupIndicator(); }catch(err){} }
+// Has its offering ended? {how, date}: "off" (turned off: the offering's own
+// file says so), "ranOut" (its date passed: known from the date, looked at
+// or not), "gone" (no longer there). f: this library's, or another's short
+// of it from the device's list.
+function followEnded(f){
+  f = f === undefined ? followInfo : f;
+  if(!f) return null;
+  if(f.ended) return f.ended;
+  return f.expires && Date.now() >= f.expires ? {how: "ranOut", date: f.expires} : null;
+}
+// kr37's words for one turned off (the plan, step 2: "Access to this
+// library has been terminated by the offerer. No more updates will
+// arrive."); one that ran out says when; where it is simply gone, only
+// that it has ended. Each says that what's here stays.
+function followEndedLine(f){
+  const e = followEnded(f);
+  if(!e) return "";
+  return e.how === "off" ? t("followEndedOff") + " " + t("followKeeps") : e.how === "ranOut" ? t("followEndedRanOut", {date: fmtDate(e.date)}) + " " + t("followKeeps") : t("followEndedGone");
+}
+// What a read answered "ended" or "gone" says of it (ran out, as the card tells it: its end is its expiry).
+function followEndedOf(r){
+  if(r.how === "gone" || !r.doc) return {how: "gone", date: 0};
+  return offeringRanOut(r.doc) ? {how: "ranOut", date: r.doc.expires} : {how: "off", date: r.doc.ended};
+}
+// What hasn't arrived from it: marked as not coming (so nothing asks Google for it again), or no longer so.
+async function followEndPending(ended){
+  const p = await offeringLoadPending(), token = followInfo.token;
+  let n = 0;
+  Object.keys(p.from).forEach(id=>{ if(p.from[id] !== token || !!p.ended[id] === ended) return; if(ended) p.ended[id] = true; else delete p.ended[id]; n++; });
+  if(n) await offeringSavePending();
+  return n;
+}
+// Its offering has ended (a look found it so, or a recording that wasn't
+// there: offeringNotThere): noted, and said once. What's here stays.
+async function followNoteEnded(r){
+  const f = followInfo;
+  if(!f) return;
+  const e = followEndedOf(r), was = f.ended;
+  if(was && (was.how === e.how || e.how === "gone")) return; // said already (turned off or ran out, and its file gone since: what was said stands)
+  f.ended = Object.assign(e, {at: Date.now()});
+  delete f.lookProblem;
+  await followEndPending(true);
+  await followSave();
+  bgLog("a followed offering has ended (" + (e.how === "off" ? "turned off" : e.how === "ranOut" ? "it ran out" : "no longer there") + "): this library keeps what it has");
+  showToast(followEndedLine());
+  followDrawn();
+  redrawSoon();
+}
+// When it last looked, for housekeeping's line. Never due where nothing is
+// followed, nothing of it is here yet (the start and Try again fill it), or
+// its offering was turned off or ran out; due at once while this opening's
+// look is owed, or when its date has just passed (one look settles whether
+// it ran out or was given longer).
+function followLookedAt(){
+  const f = followInfo;
+  if(!f || !f.edition) return Date.now();
+  if(followLookOwed) return 0;
+  if(f.ended) return f.ended.how === "gone" ? (f.lookedAt || 0) : Date.now();
+  if(f.expires && Date.now() >= f.expires && (f.lookedAt || 0) < f.expires) return 0;
+  return f.lookedAt || 0;
+}
+// One look: one read of the offering's own file. why: "opened", "six
+// hours", "asked". Answers what it found: "new" (and it came in), "same",
+// "ended", "playing" (not looked, or not brought in: owed), or the read's
+// own word where nothing final is known ("unreachable", "held", "newer"…).
+async function followLook(why){
+  const f = followInfo;
+  if(!f || !f.edition || followLooking || followFilling || libraryNotLoaded || libraryUnreadable) return "";
+  if(playingHere()){
+    if(!followLookOwed) bgLog("a followed offering: not looked at while something plays; at housekeeping's first turn after");
+    followLookOwed = true;
+    return "playing";
+  }
+  followLooking = true;
+  const KEY = "followLook";
+  try{
+    const r = offeringCanTakeHere() ? await offeringRead(f.token) : {how: "notHere"};
+    if(followInfo !== f) return "";
+    f.lookedAt = Date.now();
+    followLookOwed = false;
+    const said = r.how === "held" ? "Google is holding back downloads from this network" : r.how;
+    if(r.how === "ok"){
+      const doc = r.doc, ed = doc.edition || 1;
+      if(ed === f.edition && (doc.published || 0) === (f.published || 0)){
+        const back = !!f.ended;
+        if(back){ delete f.ended; await followEndPending(false); } // there again (a file put back, its sharing opened again)
+        delete f.lookProblem;
+        await followSave();
+        bgLog("a followed offering was looked at (" + why + "): nothing new, edition " + ed + (back ? "; it is there again" : ""));
+        if(back){ offeringDownloadSoon(); redrawSoon(); }
+        return "same";
+      }
+      // Something was pressed, or began to play, while it was read: it waits.
+      await startStepAside();
+      if(playingHere()){
+        followLookOwed = true;
+        await followSave();
+        bgLog("a followed offering was looked at (" + why + "): edition " + ed + " is there; something plays, so it comes in at housekeeping's first turn after");
+        return "playing";
+      }
+      bgLog("a followed offering was looked at (" + why + "): edition " + ed + " is there (this library has edition " + f.edition + ")");
+      if(await followApply(doc, KEY) === "playing"){
+        followLookOwed = true;
+        bgLog("a followed offering: something began to play while edition " + ed + " was being read, so it comes in at housekeeping's first turn after");
+        return "playing";
+      }
+      return "new";
+    }
+    if(r.how === "ended" || r.how === "gone"){
+      await followSave();
+      bgLog("a followed offering was looked at (" + why + "): " + said);
+      await followNoteEnded(r);
+      return "ended";
+    }
+    // Nothing final (no connection, Google's hold, a newer 37 Player's offering): what's here stands.
+    f.lookProblem = {how: r.how, at: Date.now(), error: r.error || ""};
+    await followSave();
+    bgLog("a followed offering was looked at (" + why + "): " + said + (r.error ? " (" + r.error + ")" : ""));
+    return r.how;
+  }catch(err){
+    console.error(err);
+    bgLog("a followed offering: looking for a new edition failed: " + errText(err));
+    return "failed";
+  }finally{
+    followLooking = false;
+    clearActiveOperation(KEY);
+    followDrawn();
+  }
+}
+// The start of a followed library that has an edition: its look, 3 s
+// after (not on the start's list: as a shared library's first round).
+function followLookInit(){
+  if(!followInfo || !followInfo.edition) return;
+  followLookOwed = true;
+  setTimeout(async ()=>{ try{ await startStepAside(); await followLook("opened"); }catch(err){ bgLog("a followed offering: its look at the start failed: " + errText(err)); } }, FOLLOW_LOOK_AFTER_START_MS);
+}
+// Settings → The offering → Look for a new edition now.
+async function followLookNow(){
+  followLookSaid = null;
+  const how = await followLook("asked"), f = followInfo;
+  if(!f) return;
+  const text = how === "same" ? t("followNothingNew", {edition: f.edition}) : how === "playing" ? t("followLookPlaying")
+    : how === "held" ? t("offerCardHeld") : how === "newer" ? t("offerCardNewer") : how === "notHere" ? t("offerCardNotHere") : how === "notOne" ? t("offerCardNotOne")
+    : how === "unreachable" || how === "failed" ? t("offerCardUnreachable", {error: (f.lookProblem && f.lookProblem.error) || ""}) : "";
+  followLookSaid = text ? {text, at: Date.now()} : null;
+  followDrawn();
 }
 // What it is, said: the top bar's button, and every door that would change
 // it (kr37's sentence, 21 Dec 2026; "refuses edits plainly").
@@ -66602,6 +66986,7 @@ async function followExplain(){
     const pick = await askChoice(t("followTitle"),
       `<p id="followSentence"><strong>${escapeHtmlText(t("followSentence"))}</strong></p>`
       + `<p>${escapeHtmlText((followInfo.name ? "“" + followInfo.name + "”. " : "") + (followInfo.edition ? followLine(followInfo) : followProblemLine() || t("followNotYet")))}</p>`
+      + (followInfo.edition ? `<p id="followStands">${escapeHtmlText(followEndedLine() || t("followKeepsUp"))}</p>` : "")
       + `<p>${escapeHtmlText(t("followNoEdit"))}</p>`,
       [{label: t("ok"), value: null, kind: "primary"}].concat(can ? [{label: t("ieCopyLib"), value: "copy"}] : []));
     if(pick === "copy") openCopyToLibraryDialog();
@@ -66623,6 +67008,9 @@ function renderFollowSection(body){
     <p id="followWhat" style="margin-top:0;"></p>
     <p class="settings-note" id="followState"></p>
     <div class="settings-row" id="followRetryRow" style="display:none;"><button class="btn primary" id="followRetry" type="button">${escapeHtmlText(t("offerTryAgain"))}</button></div>
+    <p id="followEndedNote" style="display:none;"></p>
+    <div class="settings-row" id="followLookRow" style="display:none; flex-wrap:wrap;"><button class="btn" id="followLookBtn" type="button">${escapeHtmlText(t("followLookBtn"))}</button><span class="settings-note" id="followLookSaid" aria-live="polite"></span></div>
+    <p class="settings-note" id="followLooked" style="display:none;"></p>
     <p>${escapeHtmlText(t("followNoEdit"))}</p>
     <div class="settings-row" style="flex-wrap:wrap;"><code id="followLink" style="word-break:break-all;"></code> <button class="btn ghost" id="followCopy" type="button">${escapeHtmlText(t("offeringCopyLink"))}</button><span class="settings-saved" id="followCopied"></span></div>
     <p class="settings-note">${escapeHtmlText(t("followStop"))}</p>`;
@@ -66630,6 +67018,20 @@ function renderFollowSection(body){
   body.querySelector("#followWhat").textContent = f.edition ? followLine(f) + (f.expires ? " " + t("offeringExpires", {date: fmtDate(f.expires)}) : "") + " " + t("followSince", {date: fmtDate(f.followedAt)}) : (followFilling ? t("followFilling", {name: f.name || currentLibraryName()}) : t("followNotYet"));
   body.querySelector("#followState").textContent = f.edition ? (left ? t("followToCome", {n: left}) : "") : (followFilling ? "" : followProblemLine());
   if(!f.edition && !followFilling){ body.querySelector("#followRetryRow").style.display = ""; body.querySelector("#followRetry").addEventListener("click", ()=> followFill()); }
+  if(f.edition){
+    // Keeping up (2.12.010): how it stands, when it last looked, and a look now.
+    const ended = followEndedLine(), pr = f.lookProblem, endedEl = body.querySelector("#followEndedNote");
+    if(ended){ endedEl.style.display = ""; endedEl.textContent = ended; }
+    const row = body.querySelector("#followLookRow"), btn = body.querySelector("#followLookBtn");
+    row.style.display = "";
+    btn.disabled = followLooking;
+    btn.addEventListener("click", ()=>{ btn.disabled = true; body.querySelector("#followLookSaid").textContent = t("offerCardReading"); followLookNow(); });
+    body.querySelector("#followLookSaid").textContent = followLooking ? t("offerCardReading") : followLookSaid && Date.now() - followLookSaid.at < 60000 ? followLookSaid.text : "";
+    const looked = body.querySelector("#followLooked");
+    looked.style.display = "";
+    looked.textContent = (ended ? "" : t("followKeepsUp") + " ") + (f.lookedAt ? t("followLooked", {when: fmtWhenShort(f.lookedAt)}) : "")
+      + (pr && !ended ? " " + (pr.how === "held" ? t("offerCardHeld") : pr.how === "newer" ? t("offerCardNewer") : pr.how === "notHere" ? t("offerCardNotHere") : pr.how === "notOne" ? t("offerCardNotOne") : t("offerCardUnreachable", {error: pr.error || ""})) : "");
+  }
   body.querySelector("#followLink").textContent = link;
   body.querySelector("#followCopy").addEventListener("click", async ()=>{ const ok = await copyTextToClipboard(link), s = body.querySelector("#followCopied"); if(s){ s.textContent = ok ? t("offeringLinkCopied") : ""; s.style.opacity = "1"; } });
 }
@@ -69217,6 +69619,10 @@ const housekeepingTable = [
   {name: "an offering's recordings still to come", every: 5 * 60 * 1000, wait: 10000, run: ()=>{ if(offeringPendingCount()) offeringDownloadSoon(); }},
   // Six-hourly, by when this device last looked; nothing where no offering can be made (2.12.006).
   {name: "offerings that ran out, closed", every: OFFERING_RAN_OUT_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> offeringRanOutLookedAt(), run: ()=> offeringCloseRanOut()},
+  // A followed library (2.12.010): one read of its offering's file, six-hourly
+  // by when it last looked, and at once while this opening's look is owed.
+  // Heavy: a new edition never comes in while anything plays.
+  {name: "a followed offering's new edition looked for", every: FOLLOW_LOOK_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> followLookedAt(), run: ()=> followLook("six hours")},
 ];
 let housekeepingTimer = null, housekeepingBusy = false;
 const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests
@@ -69378,6 +69784,7 @@ function housekeepingStart(){
   applyIncomingCopies(); // what another library copied here (see copyToLibrary)
   checkForAppUpdate();
   sharedSyncInit();
+  followLookInit(); // a followed offering: its look for a new edition, 3 s on (2.12.010)
   showDesktopStartNote(); // the libraries the app found: the start's last question
   openedFilesNowReady();
   takeSharedFiles();

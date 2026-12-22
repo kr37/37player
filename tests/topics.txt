@@ -58,6 +58,7 @@ choose          sync
 drive           google-drive       quick
 offering        google-drive       quick
 follow          google-drive       quick
+keepup          google-drive
 moved           backups
 emptyshared     sync
 webkitstore     platforms

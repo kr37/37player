@@ -657,8 +657,44 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   and Settings → Library's "Syncing with".
 - **From another library it is like any other:** on the rail, played
   from, brought from in Edit Playlists' column C; a copy is one-time.
-- **Not yet (part c):** a new edition coming in, and what it says when
-  the offering ends.
+
+**Keeping up** (2.12.010; step 2, part c; kr37, 21 Dec 2026: "How about
+6 hours"):
+
+- **The look** (`followLook`): one read of the offering's own file
+  (`offeringRead`), 3 s after a start of the followed library
+  (`followLookInit`, as a shared library's first round), every 6 hours by
+  housekeeping's line (heavy; its time is the record's `lookedAt`:
+  `followLookedAt`), and from Settings → The offering's "Look for a new
+  edition now" (`followLookNow`). The same edition: nothing. A look that
+  can't read (no connection, Google's hold) counts as one: what's here
+  stands, and Settings says why (`lookProblem`).
+- **Never while anything plays** (`playingHere`): then nothing is read
+  and the look is owed (`followLookOwed`), as is an edition found while
+  playing began; housekeeping's line makes it at its first turn after.
+- **An edition comes in as a shared library's changes do**
+  (`followApply`; `sharedApplyDoc` is the model): the tree is the
+  edition's; a track whose recording is the same keeps its waveform and
+  isn't fetched again; a new one comes as at the first fill; a changed
+  recording is listed to fetch with `has`, so what's here plays until it
+  lands (`offeringMissing`, `offeringArrived`); what the edition no
+  longer has leaves the device at once, files and all (nothing here to
+  Undo); what was loaded stays loaded if the edition has it. A toast and
+  the background log say what came.
+- **Ended** (`followEnded`, `followEndedLine`, `followNoteEnded`): what's
+  here stays and plays, and it says so on the rail (under its line, and
+  under its header from another library: the entry's `follows.ended`),
+  the top bar ("Offering ended"), the dialog, Settings and one toast.
+  Turned off (the file says so): kr37's words, "Access to this library
+  has been terminated by the offerer. No more updates will arrive.",
+  then "What is here stays." Ran out: "This offering ran out on …",
+  known from its date before any look; one look when the date passes
+  settles it. Both are final: looked at again only when next opened. No
+  longer there: "This offering has ended. What's here stays; no more
+  updates will come.", and still looked for every 6 hours, since a file
+  can come back; then it is no longer ended and its downloads go on.
+  What hadn't arrived is marked as not coming (`followEndPending`), and
+  a press says so (`showAudioMissing`).
 
 ### What can go wrong, and what happens
 
@@ -837,9 +873,8 @@ wrong"; 2.8 · 2.8.006]
 
 ## Agreed, not built
 
-- **Offerings, the later steps** (desktop/PLAN-sharing.md): a followed
-  library keeping up with new editions (step 2's part c), the peek, the
-  droplet's, the picker.
+- **Offerings, the later steps** (desktop/PLAN-sharing.md): the peek,
+  the droplet's, the picker.
 - **The daily Drive tidy, a Drive space overview** (talked through
   31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
   sync.md). The tidy keeps what an offering lists, as Free up space
@@ -883,46 +918,38 @@ Run the ones for what you changed (tests/README.md).
   saves while the list is behind (2.8.007); versions deleted for good and
   put up (2.8.008); joining while no versions are listed (2.8.009).
 - **offering** (the same fake Google, which shares a file by link and
-  answers the key's reads): Export's third choice and when it can't be
-  chosen; the sentence before a first offering, once; the Offerings
-  folder and the offering's file; only the files it lists opened, its own
-  last; Google's "slow down" waited out; a track not on Drive yet
-  refused; one interrupted, finished and removed; the list on two
-  devices; Free up space keeping what an offering lists; Turn off.
-  Taking one: the link's page and its address; a first visit; the card
-  and the note; Use it here (Received, waveforms at once,
-  recordings after, a pressed track first, all with the key); again by a
-  pasted link, nothing fetched twice; the very same file under another
-  ID; a whole message pasted (2.12.007); Google not answering; where it can't be read yet; an app taking it
-  (the stand-in shell reading with a key of its own, the page's own key
-  made wrong: the card, the hold said at once, the recordings written to
-  disk in pieces in order, none through the page; a shell without the
-  flag; "Open in the 37 Player app" on a browser's card and not on the
-  app's; a link handed over by the shell while the app runs, twice, as
-  the https address, one that isn't an offering's, and one the app was
-  started by); a tab standing
-  aside; into a shared library and on to its other device; an ended
-  offering, at its link and for tracks still to come. Editions and expiry
-  (2.12.006): Export's expiry; the row's expiry, Publish and "Changed
-  since" (not for loudness and length); Publish's question ("As now"
-  first) and edition 2 in the same file, its new files opened; edition 3
-  closing what only earlier ones listed, keeping what another offering
-  lists; an edition failing part-way, its row's Finish; Export asking
-  about an offered playlist; one past its expiry ended at its link,
-  closed by housekeeping's line, its row; an offered playlist deleted.
+  answers the key's reads): making one (Export's third choice, the
+  Offerings folder and file, only its files opened, "slow down" waited
+  out, one interrupted, the list on two devices, Free up space, Turn
+  off); taking one (the link's page, the card, Use it here with
+  waveforms at once and recordings after by the key, nothing fetched
+  twice, a whole message pasted, Google not answering, a tab standing
+  aside, into a shared library and on, an ended offering); an app taking
+  it (the stand-in shell reading with its own key and writing to disk in
+  pieces, "Open in the 37 Player app", links handed over by the shell);
+  editions and expiry (2.12.006: "Changed since", Publish's question,
+  edition 2 in the same file, edition 3 closing what only earlier ones
+  listed, one failing part-way, one past its expiry closed by
+  housekeeping's line). Each check's history entry lists it whole.
 - **follow** (2.12.008; the same fake Google): the card's two ways;
-  Follow making a library of its own and going into it with no welcome;
-  the tree with the giver's IDs, waveforms at once, recordings after by
-  the key, the offering's file read once; the rail's mark and line, the
-  top bar; playing; Edit Playlists, Library, an import and a conversion
-  refused while it plays on; Import / Export and Settings as a followed
-  library has them; its own card; a playlist copied into the taker's own
-  library; from there on the rail, played, not a place to copy into, and
-  its card's "Open it"; Follow while something plays, Cancel, and filling
-  when opened later; a later start reading nothing; an offering that
-  isn't there, with Try again; and in the stand-in app shell, every
-  recording written by the shell's read into the followed library's own
-  folder, and found again after a restart.
+  Follow making a library of its own with no welcome; the giver's tree
+  and IDs, waveforms at once, recordings after, the offering's file read
+  once; the rail's mark and line, the top bar; Edit Playlists, Library,
+  an import and a conversion refused while it plays on; Import / Export
+  and Settings as a followed library has them; a playlist copied out;
+  from another library; Follow while something plays; a start whose
+  queued track is still on its way (2.12.009); an offering that isn't
+  there, with Try again; and the stand-in app shell writing every
+  recording into the followed library's own folder.
+- **keepup** (2.12.010; the same): a start's one read and housekeeping's
+  line six hours on; edition 2 arriving by Settings' button (a track and
+  a playlist added, one renamed, nothing here fetched again); never
+  while playing (not looked; found while its waveforms or its file were
+  read; brought in at housekeeping's turn after; what was loaded still
+  loaded); a track and what was loaded taken out; a recording replaced,
+  the one here playing meanwhile; turned off, no longer there and there
+  again, ran out: the words in each place, what stays, which are looked
+  for again; the headers from another library.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
   is 1 MB.
 - **netlimits:** `fetchWithLimits`, which `driveCall` and the token

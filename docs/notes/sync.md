@@ -911,7 +911,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
     19–20 Dec 2026): on Drive since 2.11.037–038 (google-drive.md,
     "Offerings"). What a taker still awaits arrives by this file's
     receiving code (`sharedFetchFileOnce`, `offeringMissing`), isn't
-    queued or sent meanwhile, then is sent on. Still to come: a followed library keeping up, the peek, the
+    queued or sent meanwhile, then is sent on. Still to come: the peek, the
     droplet's (sync.php keeping each offering's files), the picker, a
     whole library read-only.
   - **Housekeeping,** one home for periodic work (kr37: no "subsequent

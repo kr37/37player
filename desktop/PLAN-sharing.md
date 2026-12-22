@@ -7,8 +7,8 @@ at the end of step 1's section, and how it works is
 docs/notes/google-drive.md, "Offerings". Step 2 is being built in three
 parts ("Library Sharing 4", 21 Dec): (a), the giver's editions and
 expiry, in 2.12.006; (b), Follow as a read-only library of its own, in
-2.12.008; (c), keeping up, not yet. Steps 3 to 6 are not built. This file is the plan as it
-stands; how it was reached, turn by turn
+2.12.008; (c), keeping up, in 2.12.010. Steps 3 to 6 are not built.
+This file is the plan as it stands; how it was reached, turn by turn
 and in kr37's words, is in docs/history/2.11.md: "Ways of sharing: the
 talk, in order" (19–20 Dec), "Sharing a library by its Drive link"
 (19 Dec, what was asked) and "Sharing by link: three things tried on a
@@ -384,6 +384,61 @@ library's own folder needs nothing new of the shell.
 - **The shell needed no change,** as expected: the stand-in shell's
   `p37_offering_read` writes every piece into the followed library's own
   folder (tests/follow.js).
+
+**What building part (c) settled** (2.12.010, 22 Dec; google-drive.md,
+"Keeping up"):
+
+- **A new edition never comes in while anything plays.** An edition
+  changes the lists being played from, and kr37's first rule is that
+  playing is never interrupted. So a look that finds something playing
+  isn't made at all (nothing is read), and one that found an edition
+  while playing began leaves it; housekeeping's line, which is heavy and
+  so waits for playing to stop, makes it at its first turn after, within
+  5 minutes. A shared library's changes do come in while playing, but
+  those are edits made one at a time; an edition can take away the very
+  playlist that plays.
+- **"When it's opened" is 3 s after a start** of the followed library
+  (as a shared library's first round), each start, one read. The 6 hours
+  count from its last look, by the record's own time, so a start resets
+  them. Nothing is read for a library that isn't the open one (the peek
+  is step 3).
+- **"Look for a new edition now"** in Settings → The offering, so that
+  nobody has to wait or restart to get an edition they've been told of.
+  While something plays it says why not.
+- **A look that couldn't read** (no connection, Google's hold, an
+  offering made by a newer 37 Player) counts as a look: the next is in 6
+  hours, at the next opening, or by the button. No retries in between:
+  each is a read against the key's allowance. What's here stands, and
+  Settings says why under "Last looked".
+- **What an edition no longer has leaves the device at once,** its
+  recording too: the library is the offering as it now is, and nothing
+  in a read-only library is the person's to Undo. Something they want to
+  keep is copied to a library of their own beforehand (Copy to another
+  library), which the dialog says. What was loaded and paused is let go
+  if the edition no longer has it.
+- **A replaced recording plays as it was until the new one arrives,**
+  then changes over, as in a shared library.
+- **Ended, in three ways,** as the plan had them: turned off (kr37's
+  words), ran out (with its date), no longer there (the suggested
+  sentence). To the first two is added "What is here stays.", since
+  "terminated" alone could be read as "this will stop working". Said on
+  the rail under what the library is (from another library too), on the
+  top bar's button ("Offering ended"), in the dialog and Settings, and
+  once as a toast when found. Never a dialog of its own: it interrupts
+  nothing.
+- **Turned off and ran out are final:** looked at again only when the
+  library is next opened, never by the 6 hours. Ran out is known from
+  the edition's date without a look; one look when the date passes
+  settles whether the giver gave it longer meanwhile. **No longer
+  there** is still looked for every 6 hours, since a file can come back
+  (taken out of the trash, an account restored): then the library is no
+  longer ended and its downloads go on.
+- **Recordings that hadn't arrived when it ended** are marked as not
+  coming, so nothing asks Google for them again; their rows say the
+  offering ended first. The tracks stay listed, since the playlists are
+  the giver's.
+- **The shell needed no change:** the look is `offeringRead`, which the
+  apps make through `p37_offering_read` already.
 
 **3. The peek** (kr37's idea): `housekeeping` now and then looks at each
 shared or followed library that isn't active, one small read each (the

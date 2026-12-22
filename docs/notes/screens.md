@@ -708,7 +708,7 @@ A change here can reach these; read the other file's part first.
   the conversions go on at their own pace once started, and a files tidy
   while converting removes nothing that time (`lockedCalls`), as before.
   The first sync round keeps its own 3 s (kr37, 10 Dec). Before 2.9.046,
-  each had a timer of its own (2.5 to 90 s). A start whose library didn't
+  each had its own timer (2.5 to 90 s). A start whose library didn't
   load runs none of it, but offers a newer app and mirrors the device's
   settings. [2.9 · 2.9.046, 2.9.047]
 - **Periodic work has one home** (`housekeeping`, 2.9.051; the timing
@@ -721,9 +721,9 @@ A change here can reach these; read the other file's part first.
   `sharedLogsSentAt`, so a reload doesn't send them again), "still
   running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
   (hourly, for what changes there with time alone; kr37, 10 Dec), an
-  offering's recordings still to come (5 minutes; 2.11.038), and
-  offerings that ran out, closed (6 hours by when this device last looked,
-  heavy; 2.12.006, google-drive.md). A turn
+  offering's recordings still to come (5 minutes; 2.11.038), offerings
+  that ran out, closed, and a followed offering's new edition looked for
+  (each 6 hours by its own time, heavy; 2.12.006, .010). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
   while anything plays** (`playingHere`; in any window until 2.11.018)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A

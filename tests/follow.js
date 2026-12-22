@@ -141,7 +141,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     let m = await waitModal(C, /Follow it/, 15000);
     ok(await cardActs(C) === 'offerUseHere*,offerFollowBtn,offerOpenInApp,offerCopyLinkBtn', 'the card: "Use it here" first, then "Follow it", then the app and the link: ' + await cardActs(C));
     const fl = await lineOf(C, 'offerFollowBtn');
-    ok(/a library of its own on this device, “Retreat”/.test(fl) && /played from and copied from like any other, and not changed here/.test(fl), '"Follow it" says what following makes: ' + fl);
+    ok(/a library of its own on this device, “Retreat”/.test(fl) && /played from and copied from like any other, not changed here, and kept up with each new edition/.test(fl), '"Follow it" says what following makes: ' + fl);
     ok(/Please buy your own copy of any recording here that is for sale/.test(m), 'the note about buying the originals stands above both ways');
     await C.screenshot({path: 'shots/follow-card.png'});
     g.keyReads.length = 0;
@@ -319,8 +319,8 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     await waitFor(C, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 60000);
     // a start in it again reads nothing
     g.keyReads.length = 0;
-    await C.reload({waitUntil: 'networkidle0'}); await sleep(1500);
-    ok(await C.evaluate(()=> window.__follow.info().edition) === 1 && !g.keyReads.length && !(await modal(C)), 'a later start in it asks Google nothing (keeping up with new editions is part c)');
+    await C.reload({waitUntil: 'networkidle0'}); await sleep(5000);
+    ok(await C.evaluate(()=> window.__follow.info().edition) === 1 && g.keyReads.length === 1 && g.keyReads[0] === 'GET /drive/v3/files/' + oA.f.id + '?alt=media' && !(await modal(C)), 'a later start in it reads the offering\'s own file once, 3 s on, and nothing else (keepup.js): ' + g.keyReads.join(', '));
 
     // ================= An offering that isn't there =================
     await reloaded(C, ()=>{ C.evaluate(()=> window.__follow.start({name: 'Ghost', from: 'Nowhere'}, 'g.nosuchfile123')).catch(()=>{}); });
