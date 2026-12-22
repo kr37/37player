@@ -271,8 +271,9 @@ Part of a library under a link, for other people to copy (TODO.md #15,
 steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 [2.11 · 2.11.037; 2.12 · 2.12.006]
 
-- **What one is:** one playlist, or one folder with all under it, as it
-  was when published. Nothing is sent to make one: its recordings are in
+- **What one is:** one playlist, or one folder with all under it, or
+  playlists and folders picked from anywhere in the library ("The
+  picker", below), as it was when published. Nothing is sent to make one: its recordings are in
   the library's folder already. It carries its recordings always, and is
   static: nothing follows the library afterwards until its next edition
   is published, under the same link (below).
@@ -338,10 +339,22 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   reads each offering's file once and again only when Drive says it
   changed, `driveOfferingDocs`; read at most every half minute, or after a
   change made here, `offeringsChanged`). Publish edition N (below), Copy
-  link, Link with instructions (that message; 2.12.012); Turn off, which
-  asks once. A row says when it expires, and, in
+  What it holds… (the picker, below), Copy link, Link with instructions
+  (that message; 2.12.012); Turn off, which asks once. A row says when it expires, and, in
   amber, "Changed since edition N." Its buttons stand one above another
   where there's no room (a phone).
+- **The picker** (2.12.017; `offeringPicker`): Export → A link →
+  "Playlists from different folders…" (`offeringPickAndMake`), and
+  What it holds… (`offeringWhatItHolds`), give a tree with tick boxes in
+  What's on this device's look, in a dialog (that page holds sync while
+  open). What's picked, the fewest nodes, goes into one folder by the
+  offering's name (`offeringBuildPick`): `covers.kind` "folder",
+  `covers.id` that folder's ID (kept from edition to edition),
+  `covers.picked`, so every taker reads it as a folder offering. One
+  thing picked is an ordinary offering (`offeringPickScope`). Each
+  edition and "changed since" are built from `offeringScopeOf`. What it
+  holds… shows an edition's picks; changed, it publishes the next
+  edition of the new ones.
 - **The next edition** (`offeringPublish`, 2.12.006; the plan's "Publish
   the next edition"): the playlist or folder as it is now, under the
   offering's own file, so the link and its ID stay; `edition` one more,
@@ -843,38 +856,24 @@ wrong"; 2.8 · 2.8.006]
 
 ### Other storage looked at
 
-- **pCloud** (kr37 and friends use it; kr37 wanted his personal library
-  there): approved 1 Nov 2026; `pcloud-test.html` showed the API works
-  from a page, uploads work, and two saves of one version work by
-  `renameifexists`; but **it can't serve files back to a web page**
-  (`getfilelink`: "Invalid link referer", referrer restricted to
-  pcloud.com, and links tied to the asking IP). Possible only from the
-  desktop app's shell. kr37: "not worth much", the desktop app only if
-  ever. [1.x · 1 Nov, "pCloud"; 1.x · 20 Oct]
-- **Dropbox:** browser apps get refresh tokens (PKCE), so no server; 2 GB
-  free; App folder access; register in minutes, development mode to 500
-  accounts but two weeks for production once 50 link. Not started.
-  [1.x · 20 Oct, "Other providers' approvals"]
-- **iCloud (CloudKit): put aside** (12 Nov 2026): records save, but no
-  file upload from a web page gets through (Apple's upload server gives no
-  CORS headers). Look again only if Apple fixes it (`tests/cloudkit/`
-  shows it). **MEGA: dropped** (kr37, same day): hardly anyone has an
-  account, and a second Google account gives 15 GB free with Drive's safer
-  sign-in; MEGA would mean a password typed into 37 Player and a session
-  that unlocks the whole account. [2.0-2.4 · 12 Nov;
-  desktop/RESEARCH-icloud-mega.md]
+- **pCloud:** it can't serve files back to a web page (`getfilelink`'s
+  referrer and IP limits); the desktop app only, if ever (kr37: "not
+  worth much"). [1.x · 1 Nov, "pCloud"; 1.x · 20 Oct]
+- **Dropbox:** browser apps get refresh tokens (PKCE), so no server. Not
+  started. [1.x · 20 Oct, "Other providers' approvals"]
+- **iCloud (CloudKit): put aside** (12 Nov 2026): no file upload from a
+  page gets through (no CORS on Apple's upload server; `tests/cloudkit/`).
+  **MEGA: dropped** (kr37): a password typed into 37 Player, and hardly
+  anyone has an account. [2.0-2.4 · 12 Nov; desktop/RESEARCH-icloud-mega.md]
 - **OneDrive and SharePoint: dropped** (kr37, 29 Oct 2026): Microsoft's
-  publisher verification needs a verified business partner account, and
-  Center tenants would need admin consent anyway.
-- **AWS S3:** no approval needed, and conditional writes make the save
-  clean, but a Center would need someone technical (a bucket, CORS,
-  limited credentials). Later, if asked. [1.x · 20 Oct]
+  publisher verification and Centers' admin consent.
+- **AWS S3:** clean saves, but a Center would need someone technical.
+  Later, if asked. [1.x · 20 Oct]
 - A new service would be an adapter like `driveFetch` answering the same
   requests, added to `SHARED_WHERE_KINDS`.
 
 ## Agreed, not built
 
-- **Offerings, the later step** (desktop/PLAN-sharing.md): the picker.
 - **The daily Drive tidy, a Drive space overview** (talked through
   31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
   sync.md). The tidy keeps what an offering lists, as Free up space

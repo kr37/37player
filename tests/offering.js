@@ -242,7 +242,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(A, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     let rs = await rows(A);
     ok(rs.length === 2 && rs[0].id === f2.id && /Retreat/.test(rs[0].text) && /A folder\. Playlists: 2\. Tracks: 2\./.test(rs[0].text) && /Edition 1/.test(rs[0].text) && /One/.test(rs[1].text), 'Settings lists both, the newest first: ' + rs.map(r=> r.text).join(' || '));
-    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off'), 'each with Publish edition 2 (2.12.006), Copy link, Link with instructions (2.12.012) and Turn off: ' + rs.map(r=> r.acts.join('|')).join(' || '));
+    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Publish edition 2|What it holds…|Copy link|Link with instructions|Turn off'), 'each with Publish edition 2 (2.12.006), Copy link, Link with instructions (2.12.012) and Turn off: ' + rs.map(r=> r.acts.join('|')).join(' || '));
     ok(rs.every(r=> !/Changed since|Expires/.test(r.text)), 'nothing changed since, and no expiry: neither is said');
     await A.screenshot({path: 'shots/offering-list.png', fullPage: true});
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringCopyLink"]').click(), f1.id); await sleep(300);
@@ -262,7 +262,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await openShared(B);
     await waitFor(B, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     rs = await rows(B);
-    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
+    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Publish edition 2|What it holds…|Copy link|Link with instructions|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
     // the card in the very library it was offered from says so (2.11.039)
     await B.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
     m = await waitModal(B, /Import now/, 15000);
@@ -887,7 +887,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await openShared(A);
     await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"]'), 15000, fD.id);
     let rD = (await rows(A)).find(r=> r.id === fD.id);
-    ok(rD && /Expires /.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off', 'its row says when it expires, nothing about changes, with Publish edition 2: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    ok(rD && /Expires /.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts.join('|') === 'Publish edition 2|What it holds…|Copy link|Link with instructions|Turn off', 'its row says when it expires, nothing about changes, with Publish edition 2: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
     ok(await A.evaluate((id)=> !document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').classList.contains('primary'), fD.id), 'unchanged, Publish isn\'t the main button');
     // what 37 Player fills in by itself isn't a change
     await closeSettings(A);

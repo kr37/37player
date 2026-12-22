@@ -32,7 +32,7 @@ when it finishes, and brings the rest up to date.
 - **In progress:** #15's steps 3–6 on `dev` (kr37, 22 Dec: "build out
   as much as you can of the remaining plan"): the peek (2.12.015),
   offerings from the droplet (2.12.016; kr37 deploys sync.php), the
-  picker, a whole library read-only.
+  picker (2.12.017), a whole library read-only.
   Touches the rail, `housekeeping`, sync.php, Settings → Offerings.
 - **Released:** #79, 2.12.005–014 (#15's step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
@@ -77,7 +77,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is released (#78, 2.11.037–2.12.004, 21 Dec); in the apps the shell reads them and a link opens the app (shell 2.12.0–1). Step 2 is released (#79, 2.12.005–014, 22 Dec); steps 3 (the peek) and 4 (offerings from the droplet: sync.php to deploy) are on `dev` (2.12.015–016). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is released (#78, 2.11.037–2.12.004, 21 Dec); in the apps the shell reads them and a link opens the app (shell 2.12.0–1). Step 2 is released (#79, 2.12.005–014, 22 Dec); steps 3 (the peek), 4 (offerings from the droplet: sync.php to deploy) and 5 (the picker) are on `dev` (2.12.015–017). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 

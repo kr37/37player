@@ -127,7 +127,7 @@ Each step is released and tried before the next.
 2. **Editions and Follow.**
 3. **The peek.** Built: 2.12.015.
 4. **Offerings from the droplet's libraries.** Built: 2.12.016 (kr37 deploys sync.php).
-5. **The picker,** for playlists in different folders.
+5. **The picker,** for playlists in different folders. Built: 2.12.017.
 6. **A whole library read-only,** with 31 Oct's joining fixes.
 
 **The apps** come beside these, with a shell build: reading with the key
@@ -509,6 +509,14 @@ and dates, so the link can say it ended; the record stays, small.
 **5. The picker:** What's on this device's tree (`openSharedChoose`),
 showing and changing what an offering holds (kr37: "'What's on this
 device' is perfect!").
+Built: 2.12.017 (google-drive.md, "The picker"). Settled in the build:
+its look and boxes in a dialog, not that page (which holds sync while
+open); what's picked goes into one folder by the offering's name, which
+every taker already reads, so nothing changed on the taker's side; the
+name is suggested from the folder it's all in and can be typed; one thing
+picked is an ordinary offering; "What it holds…" on every offering's row
+shows its edition's picks, and a change there is published as the next
+edition.
 
 **6. A whole library read-only** (offerings come first, kr37). On Drive,
 37 Player sets "Anyone with the link: Viewer" on the library's own folder

@@ -197,6 +197,7 @@ brake           sync               quick
 receiveonly     sync               quick
 peek            sync
 dropoffer       sync
+pick            google-drive
 wentback        sync
 sendyield       sync
 libmerge        screens

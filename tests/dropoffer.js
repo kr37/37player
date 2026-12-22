@@ -106,7 +106,7 @@ const treeOf = p=> p.evaluate(()=>{ const out = []; (function w(a, d){ (a||[]).s
     await S.evaluate(()=> [...document.querySelectorAll('#settingsNav .settings-nav-item')].find(e=> e.textContent.trim() === 'Shared library').click()); await sleep(500);
     await waitFor(S, ()=> !!document.querySelector('#shOfferings [data-offering]'), 10000);
     const row = await S.evaluate(()=>{ const tr = document.querySelector('#shOfferings [data-offering]'); return tr ? {text: tr.innerText, acts: [...tr.querySelectorAll('[data-act]')].map(b=> b.dataset.act).join(',')} : null; });
-    ok(row && /Morning/.test(row.text) && /Edition 1/.test(row.text) && row.acts === 'offeringPublish,offeringCopyLink,offeringCopyMessage,offeringTurnOff', 'Settings → Shared library → Offerings lists it, as a Drive library\'s: ' + JSON.stringify(row));
+    ok(row && /Morning/.test(row.text) && /Edition 1/.test(row.text) && row.acts === 'offeringPublish,offeringWhatBtn,offeringCopyLink,offeringCopyMessage,offeringTurnOff', 'Settings → Shared library → Offerings lists it, as a Drive library\'s: ' + JSON.stringify(row));
     await S.screenshot({path: 'shots/dropoffer-settings.png'});
     await S.evaluate(()=> document.getElementById('settingsClose')?.click()); await sleep(300);
 
