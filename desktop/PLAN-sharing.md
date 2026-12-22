@@ -349,7 +349,7 @@ library's own folder needs nothing new of the shell.
   a higher number would tell every taker before 2.12.006 to update for
   every new offering.
 
-**What building part (b) settled** (2.12.008, 21 Dec; google-drive.md,
+**What building part (b) settled** (2.12.008, 22 Dec; google-drive.md,
 "Following one"):
 
 - **Its tree is the offering's own,** the giver's IDs and all, with no
