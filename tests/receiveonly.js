@@ -5,7 +5,8 @@
 // - switched on from Edit Playlists: the editing tabs dim at once, Settings
 //   stays, and closing it lands on Playing;
 // - the lock on its header (with a second library here) is shut, and its
-//   press says what this is and where it is turned off;
+//   press says what this is and how to make changes (kr37's words,
+//   2.12.014), with View settings for the switch;
 // - Edit Playlists, Library, an import by either door and a conversion are
 //   refused with the same words, and what plays goes on playing;
 // - Import / Export keeps what reads, and Shared library; Settings keeps
@@ -54,7 +55,7 @@ const screen = p=> p.evaluate(()=>({playing: document.getElementById('tabPlaying
 const buttons = p=> p.evaluate(()=> [...document.querySelectorAll('.modal .ask-buttons button')].map(b=> b.textContent).join('|'));
 const toShared = async p=>{ await p.evaluate(()=>{ const n = [...document.querySelectorAll('.settings-nav-item')].find(x=> /^Shared library$/.test(x.textContent.trim())); n.click(); }); await sleep(400); await p.evaluate(()=>{ const d = document.getElementById('shMore'); if(d && !d.open) d.open = true; }); await sleep(200); };
 const SENTENCE = /This device only receives this shared library: it sends no changes\./;
-const NOEDIT = /So nothing in it can be changed here: the shared library would replace the change at the next sync\. Change it on a device that sends its changes, or turn off “Receive updates only” here, in Settings → Shared library → More\./;
+const NOEDIT = /To make changes, either turn off the read-only setting “Receive updates only”, or make the changes on a device that’s set to read-write\./; // (kr37's words, 2.12.014)
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean)]});
   try{
@@ -104,8 +105,10 @@ const NOEDIT = /So nothing in it can be changed here: the shared library would r
     ok(r.heads[0].lock === 'shut:BUTTON' && SENTENCE.test(r.heads[0].title) && r.heads[1].lock === 'shut:BUTTON' && r.rows.join() === 'Morning,Evening', 'its lock is shut, the open library though it is, and says why: ' + r.heads[0].title);
     await R.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').click());
     let m = await waitModal(R, SENTENCE);
-    ok(/^Receive updates only/.test(m) && SENTENCE.test(m) && NOEDIT.test(m), 'the lock\'s press says what this is, why nothing changes here, and where it is turned off: ' + m.replace(/\n/g, ' | ').slice(0, 330));
-    ok(await buttons(R) === 'OK|Shared library', 'with OK, and Shared library for the switch: ' + await buttons(R));
+    ok(/^Receive updates only/.test(m) && SENTENCE.test(m) && NOEDIT.test(m) && !/next sync/.test(m), 'the lock\'s press says what this is and how to make changes, in kr37\'s words: ' + m.replace(/\n/g, ' | ').slice(0, 330));
+    const em = await R.evaluate(()=>{ const e = document.querySelector('.modal #receiveOnlySentence em'); return e ? e.textContent + ':' + getComputedStyle(e).fontStyle : ''; });
+    ok(em === 'receives:italic' && !/[<>]/.test(r.heads[0].title), '"receives" is in italics there, and the lock\'s own title carries no markup: ' + em);
+    ok(await buttons(R) === 'OK|View settings', 'with OK, and View settings for the switch: ' + await buttons(R));
     await R.screenshot({path: 'shots/receiveonly-lock.png'});
     await clickText(R, '.modal button', '^OK$'); await sleep(800);
     ok((await railNow(R)).heads[0].open && (await screen(R)).playing, 'the lock\'s press wasn\'t the header\'s: its list stays open');
@@ -139,7 +142,7 @@ const NOEDIT = /So nothing in it can be changed here: the shared library would r
     // ---- Import / Export keeps what reads, and the way to the switch
     await R.evaluate(()=> window.__copyLib.ie()); await sleep(300);
     const ie = await R.evaluate(()=>({ids: [...document.querySelectorAll('.modal .ie-action')].map(x=> x.id).join(), note: (document.getElementById('ieReceiveOnly') || {}).textContent || ''}));
-    ok(ie.ids === 'ieExport,ieOffering,ieCopyLib,ieShared' && SENTENCE.test(ie.note), 'Import / Export: Export, Open an offering, Copy to another library and Shared library; no Import, no restore: ' + ie.ids);
+    ok(ie.ids === 'ieExport,ieOffering,ieCopyLib,ieShared' && SENTENCE.test(ie.note) && !/[<>]/.test(ie.note), 'Import / Export: Export, Open an offering, Copy to another library and Shared library; no Import, no restore: ' + ie.ids);
     await R.screenshot({path: 'shots/receiveonly-ie.png'});
     await R.evaluate(()=> document.getElementById('ieShared').click()); await sleep(700);
     s = await screen(R);
@@ -149,8 +152,8 @@ const NOEDIT = /So nothing in it can be changed here: the shared library would r
     ok(['Undo history', 'Library', 'Shared library', 'Playback', 'Library cleanup', 'File conversion', 'Backups'].every(x=> nav.includes(x)), 'Settings keeps every section: ' + nav.join(', '));
     for(const [id, name] of [['cleanup', 'Library cleanup'], ['standardization', 'File conversion']]){
       await R.evaluate((id)=> window.__follow.goSection(id), id); await sleep(500);
-      const t = await R.evaluate(()=>({text: document.getElementById('settingsBody').innerText, go: !!document.getElementById('receiveOnlyGo'), n: document.querySelectorAll('#settingsBody button, #settingsBody input, #settingsBody select').length}));
-      ok(SENTENCE.test(t.text) && NOEDIT.test(t.text) && t.go && t.n === 1, name + ' says the same instead of its controls, with one button, to the switch');
+      const t = await R.evaluate(()=>({text: document.getElementById('settingsBody').innerText, go: (document.getElementById('receiveOnlyGo') || {}).textContent || '', n: document.querySelectorAll('#settingsBody button, #settingsBody input, #settingsBody select').length}));
+      ok(SENTENCE.test(t.text) && NOEDIT.test(t.text) && t.go === 'Shared library' && t.n === 1, name + ' says the same instead of its controls, with one button, Shared library, to the switch');
     }
     await R.screenshot({path: 'shots/receiveonly-cleanup.png'});
     await R.evaluate(()=> document.getElementById('receiveOnlyGo').click()); await sleep(600);
@@ -178,8 +181,8 @@ const NOEDIT = /So nothing in it can be changed here: the shared library would r
     await R.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').click());
     m = await waitModal(R, SENTENCE);
     ok(SENTENCE.test(m), 'with a PIN set, the lock says the same, no word about the PIN');
-    await clickText(R, '.modal button', '^Shared library$');
-    ok(await waitFor(R, ()=> !!document.getElementById('pinInput2'), 6000) && !(await screen(R)).settings, 'Shared library from there asks for the PIN first');
+    await clickText(R, '.modal button', '^View settings$');
+    ok(await waitFor(R, ()=> !!document.getElementById('pinInput2'), 6000) && !(await screen(R)).settings, 'View settings from there asks for the PIN first');
     await R.evaluate(()=>{ document.getElementById('pinInput2').value = '1234'; document.getElementById('pinGo2').click(); }); await sleep(800);
     ok((await screen(R)).settings && await R.evaluate(()=> window.__follow.section()) === 'shared' && await R.evaluate(()=> document.getElementById('shMore').open), 'the PIN entered: Settings → Shared library, More unfolded');
     // ---- switched off: the lock opens and Edit Playlists does

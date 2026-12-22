@@ -33,7 +33,7 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** 2.12.005–013 on `dev`, in no pull request. Shell 2.12.2
+- **Open:** 2.12.005–014 on `dev`, in no pull request. Shell 2.12.2
   (the iPad's start) is only in 116d. Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
