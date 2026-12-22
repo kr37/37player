@@ -44,7 +44,11 @@ A change here can reach these; read the other file's part first.
 - **Libraries** (libraries.md): New library → Join a shared library →
   Google Drive… (`runPendingLibraryJoin`); each library has its own Drive
   sign-in, in its own settings. An offering taken opens the rail's header
-  of the library it went into (`railOpenLib`; "Offerings", below).
+  of the library it went into (`railOpenLib`; "Offerings", below). An
+  offering followed is a library of its own (`createLibrary` with
+  `follow`), read-only: `libraryCanBeEdited`, `requestAppMode`,
+  `copyTargets`, `libraryNeedsBackup`, the imports and the start all ask
+  `followInfo` ("Following one", below).
 - **Screens** (screens.md): the top bar's **Sign in to Google**
   (`driveNeedsSignIn`), Settings → Shared library's account and space
   lines and its Offerings list, the chooser and Free up space dialogs;
@@ -600,6 +604,62 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   passes the link to the window that has the library, which shows the
   card (`oneWindowOfferPass`; libraries.md, "One window at a time").
 
+**Following one** (2.12.008; the plan's step 2, part b; kr37, 21 Dec
+2026: "This library is a read-only offering from elsewhere"):
+
+- **The card's second way, "Follow it"** (`offeringOpen` →
+  `followStart`), under "Use it here" and the note: a new library named
+  after the offering (`createLibrary` with `follow`). Its record `follow`
+  is in its own storage (the link's token, name, whose library, edition,
+  when published, expiry, since when, a `problem`); the active library's
+  is `followInfo` (`followLoad`, before anything is drawn), and the
+  device's list keeps the short of it on the entry (`follows`:
+  `followNoteEntry`, `followOf`, `followFind`), so the rail and a card
+  know without reading the library, and a record that never got written
+  is made again from it. Then into it: `switchLibrary` asks first when
+  something plays; declined, the library is there, empty, and fills when
+  first opened. An offering followed here already: its card says so and
+  opens that library. In a followed library "Use it here" is off.
+- **It fills at its first start** (`followFirstStart`, in place of the
+  welcome, with nothing asked about backups; `followFill` → `offeringRead`,
+  one read of the offering's file → `followApply`): its tree is the
+  offering's, the giver's IDs and all (no Received folder: the library is
+  the offering; a playlist offered alone is its one playlist), its tracks
+  with their waveforms at once (`offeringFetchPeaks`) and their
+  recordings after, the way an import's come (`offeringQueueTrack`, the
+  list of what's still to come, `offeringDownloadPending`): by the key in
+  a browser, by the shell's read in the apps, into this library's own
+  folder, so the shell needed nothing new. An offering that can't be read
+  then leaves the library empty, saying why in the card's words
+  (`followProblemLine`) on the rail and in Settings, each with Try again;
+  a start tries again while nothing of it is here.
+- **Read-only, refused plainly** (`libraryCanBeEdited` says no;
+  `followRefuses` at each door, `followExplain` the dialog: kr37's
+  sentence, which offering and edition, how to copy from it, and Copy to
+  another library): Edit Playlists and Library don't open
+  (`requestAppMode`; their tabs are dimmed) and what plays goes on; an
+  import by any way, a restore and Replace file say the same. Import /
+  Export keeps Export, Open an offering and Copy to another library, and
+  those two offer the playlist looked at on Playing with its folders
+  (`exportChoices`), since no Edit Playlists opens one. Settings has "The
+  offering" where Shared library is (`renderFollowSection`: the sentence,
+  the edition, since when, the link with Copy, and how to stop: remove
+  the library) and leaves out History, Library cleanup, File conversion
+  and Backups (`FOLLOW_NO_SECTIONS`). Nothing of it is converted
+  (`convertTracks`, `runStandardizeStepHere`): its files stay the giver's,
+  so an edition's revisions go on matching. It needs no backup
+  (`libraryNeedsBackup`, `libraryProtected`), and Copy to another library
+  doesn't list it as a place to copy into (`copyTargets`).
+- **It says what it is:** the top bar's button reads "Read-only
+  offering" (`updateBackupIndicator`; a press opens the dialog), its
+  header on the rail has a mark and, open, a line under it ("A read-only
+  offering from “…”. Edition N, date."; `railFollowNotes`, `followLine`),
+  and Settings → Library's "Syncing with".
+- **From another library it is like any other:** on the rail, played
+  from, brought from in Edit Playlists' column C; a copy is one-time.
+- **Not yet (part c):** a new edition coming in, and what it says when
+  the offering ends.
+
 ### What can go wrong, and what happens
 
 Gone through on 29–30 Nov 2026 after the droplet's loss (report
@@ -777,8 +837,9 @@ wrong"; 2.8 · 2.8.006]
 
 ## Agreed, not built
 
-- **Offerings, the later steps** (desktop/PLAN-sharing.md): Follow (step
-  2's parts b and c), the peek, the droplet's, the picker.
+- **Offerings, the later steps** (desktop/PLAN-sharing.md): a followed
+  library keeping up with new editions (step 2's part c), the peek, the
+  droplet's, the picker.
 - **The daily Drive tidy, a Drive space overview** (talked through
   31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
   sync.md). The tidy keeps what an offering lists, as Free up space
@@ -849,6 +910,19 @@ Run the ones for what you changed (tests/README.md).
   lists; an edition failing part-way, its row's Finish; Export asking
   about an offered playlist; one past its expiry ended at its link,
   closed by housekeeping's line, its row; an offered playlist deleted.
+- **follow** (2.12.008; the same fake Google): the card's two ways;
+  Follow making a library of its own and going into it with no welcome;
+  the tree with the giver's IDs, waveforms at once, recordings after by
+  the key, the offering's file read once; the rail's mark and line, the
+  top bar; playing; Edit Playlists, Library, an import and a conversion
+  refused while it plays on; Import / Export and Settings as a followed
+  library has them; its own card; a playlist copied into the taker's own
+  library; from there on the rail, played, not a place to copy into, and
+  its card's "Open it"; Follow while something plays, Cancel, and filling
+  when opened later; a later start reading nothing; an offering that
+  isn't there, with Try again; and in the stand-in app shell, every
+  recording written by the shell's read into the followed library's own
+  folder, and found again after a restart.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
   is 1 MB.
 - **netlimits:** `fetchWithLimits`, which `driveCall` and the token

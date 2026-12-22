@@ -330,9 +330,9 @@ A change here can reach these; read the other file's part first.
   drawing, when the drawer opens, at a resize), on a phone's drawer too
   (kr37: "maybe we have to let the headers flow down off the screen").
   Another library's playlist chosen while something plays opens in the
-  overlay, as any other. Playing's toolbar stays the window's. A header's
-  row has room at its right for one quiet mark (sharing's "a newer
-  version waits"). To watch (kr37): someone going to Edit Playlists
+  overlay, as any other. Playing's toolbar stays the window's. A followed
+  offering's header has a quiet mark and, open, a line under it
+  (`railFollowNotes`; google-drive.md). To watch (kr37): someone going to Edit Playlists
   while another library plays and not finding that playlist there.
   [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
 - **The player** (`renderPlayer`): the

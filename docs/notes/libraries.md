@@ -225,9 +225,8 @@ it (below). [2.11 · 2.11.020]
   that library's copy first (`restoreSession`); gone or unreadable,
   nothing is put back, the log says so, and the start goes on.
 - **May a library be edited from here?** `libraryCanBeEdited`, asked of
-  the library (today only the active one may), decides Playing's Edit
-  button; a followed library will say no even when it's the active one
-  (the plan, "What sharing will ask of this").
+  the library, decides Playing's Edit button: only the active one, and
+  not a followed offering (google-drive.md, "Following one").
 - **Not covered:** a file used in place by two libraries, taken by Move
   in the active one while the other library's track plays from it (the
   players are asked by the active library's IDs).

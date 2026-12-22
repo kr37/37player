@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.007">
+<meta name="app-version" content="2.12.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -534,6 +534,12 @@
   .rail-lib-why{ flex:0 0 auto; padding:0 calc(14px * var(--hpad)) 8px calc(14px * var(--hpad) + 23px); font-size:12.5px; line-height:1.3; color:var(--text-dim); background:var(--bg-panel-raised); border-bottom:1px solid var(--line); cursor:pointer; }
   .rail-lib-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:6px 0 28px; }
   .rail-lib-note{ margin:0; padding:8px calc(14px * var(--hpad)); color:var(--text-dim); font-size:13px; }
+  .rail-lib-follow{ padding-bottom:10px; margin-bottom:4px; border-bottom:1px solid var(--line); line-height:1.35; }
+  .rail-lib-follow[role="button"]{ cursor:pointer; }
+  .rail-lib-mark{ flex:none; display:inline-flex; opacity:.75; }
+  .rail-lib-mark svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  /* A followed offering (2.12.008): the two editing tabs are there and say why they don't open. */
+  body.followed .mode-tab[data-mode="editing"], body.followed .mode-tab[data-mode="library"]{ opacity:.5; }
   nav.rail.has-libs.flow{ overflow-y:auto; }
   nav.rail.has-libs.flow .rail-libs{ display:block; height:auto; }
   nav.rail.has-libs.flow .rail-lib-body{ overflow:visible; padding-bottom:10px; }
@@ -2307,6 +2313,7 @@ if(window.__TAURI_INTERNALS__){
 }
 const LIBRARY_PENDING_JOIN_KEY = "37player.pendingJoin";
 const LIBRARY_NEW_EMPTY_KEY = "37player.newEmpty";
+let followInfo = null; // this library, when it is a followed offering (Follow, 2.12.008): {token, name, from, edition, published, expires, followedAt, filledAt, problem}
 const DEVICE_SETTINGS_KEY = "37player.device";
 const MAIN_LIBRARY_ID = "main";
 const MAIN_DB_NAME = "temple-sound-library";
@@ -5925,13 +5932,34 @@ const STRINGS = {
     "notHereOfferHeld": "Not on this device yet: Google is holding back downloads from this network for a while",
     "offerHereSame": "“{name}” is the library it was offered from: using it here only copies its playlists again, into “{folder}”.",
     "ieOffering": "Open an offering",
-    "ieOfferingDesc": "Paste a link someone gave you, to copy its playlists and recordings into this library.",
+    "ieOfferingDesc": "Paste a link someone gave you, to copy its playlists and recordings into this library, or to follow it as a library of its own.",
     "offerPasteLabel": "The offering's link",
     "offerPasteOpen": "Open",
     "offerPasteBad": "That isn't an offering's link. One looks like https://37player.com/offering#… .",
     "offerCardTitle": "An offering",
     "offerCardReading": "Reading the offering…",
     "offerCardFrom": "From the library “{from}”.",
+    "offerFollowBtn": "Follow it",
+    "offerFollowLine": "It becomes a library of its own on this device, “{name}”, beside the ones here: played from and copied from like any other, and not changed here.",
+    "offerFollowOpenBtn": "Open it",
+    "offerFollowHas": "It is followed on this device already, as the library “{name}”.",
+    "offerFollowIsThis": "This library is that offering, followed.",
+    "offerHereFollowed": "This library is a read-only offering, so nothing can be added to it here. Open a library of your own to copy it there, or follow it.",
+    "followSentence": "This library is a read-only offering from elsewhere.",
+    "followTitle": "A read-only offering",
+    "followIndicator": "Read-only offering",
+    "followNoEdit": "Nothing in it can be changed here. To change a playlist of it, copy it into a library of your own: ☰ → Import / Export → Copy to another library.",
+    "followRailFrom": "A read-only offering from “{from}”.",
+    "followRailPlain": "A read-only offering.",
+    "followFilling": "Following “{name}”: reading the offering…",
+    "followedToast": "“{name}” is followed here. Recordings still to arrive: {n}.",
+    "followLaterToast": "“{name}” is followed: it is a library of its own now, and fills when it is first opened.",
+    "followNotYet": "Nothing of the offering is here yet.",
+    "settingsSecFollow": "The offering",
+    "followStop": "To stop following it, remove this library: open another library, then Settings → Library → All libraries.",
+    "followSince": "Followed here since {date}.",
+    "followToCome": "Recordings still to arrive: {n}.",
+    "followNoBackup": "None needed: what is here comes from the offering.",
     "offerCardCounts": "Playlists: {playlists}. Tracks: {tracks}. {size}.",
     "offerCardEdition": "Edition {edition}, {date}.",
     "offerNote": "Please buy your own copy of any recording here that is for sale. Stealing creates the karma for poverty.",
@@ -8521,13 +8549,34 @@ const STRINGS = {
     "notHereOfferHeld": "Aún no está en este dispositivo: Google frena por un tiempo las descargas desde esta red",
     "offerHereSame": "«{name}» es la biblioteca desde la que se ofreció: usarlo aquí solo copia sus listas otra vez, a «{folder}».",
     "ieOffering": "Abrir un ofrecimiento",
-    "ieOfferingDesc": "Pega un enlace que alguien te haya dado, para copiar sus listas y grabaciones a esta biblioteca.",
+    "ieOfferingDesc": "Pega un enlace que alguien te haya dado, para copiar sus listas y grabaciones a esta biblioteca, o para seguirlo como una biblioteca propia.",
     "offerPasteLabel": "El enlace del ofrecimiento",
     "offerPasteOpen": "Abrir",
     "offerPasteBad": "Eso no es el enlace de un ofrecimiento. Uno tiene este aspecto: https://37player.com/offering#… .",
     "offerCardTitle": "Un ofrecimiento",
     "offerCardReading": "Leyendo el ofrecimiento…",
     "offerCardFrom": "De la biblioteca «{from}».",
+    "offerFollowBtn": "Seguirlo",
+    "offerFollowLine": "Pasa a ser una biblioteca propia en este dispositivo, «{name}», junto a las que ya hay: se reproduce y se copia de ella como de cualquier otra, y aquí no se modifica.",
+    "offerFollowOpenBtn": "Abrirla",
+    "offerFollowHas": "Ya se sigue en este dispositivo, como la biblioteca «{name}».",
+    "offerFollowIsThis": "Esta biblioteca es ese ofrecimiento, seguido.",
+    "offerHereFollowed": "Esta biblioteca es un ofrecimiento de solo lectura, así que aquí no se le puede añadir nada. Abre una biblioteca tuya para copiarlo allí, o síguelo.",
+    "followSentence": "Esta biblioteca es un ofrecimiento de solo lectura que viene de otro lugar.",
+    "followTitle": "Un ofrecimiento de solo lectura",
+    "followIndicator": "Ofrecimiento de solo lectura",
+    "followNoEdit": "Aquí no se puede cambiar nada de ella. Para cambiar una de sus listas, cópiala a una biblioteca tuya: ☰ → Importar / Exportar → Copiar a otra biblioteca.",
+    "followRailFrom": "Un ofrecimiento de solo lectura de «{from}».",
+    "followRailPlain": "Un ofrecimiento de solo lectura.",
+    "followFilling": "Siguiendo «{name}»: leyendo el ofrecimiento…",
+    "followedToast": "«{name}» se sigue aquí. Grabaciones que faltan por llegar: {n}.",
+    "followLaterToast": "«{name}» se sigue: ya es una biblioteca propia, y se llena cuando se abre por primera vez.",
+    "followNotYet": "Todavía no hay nada del ofrecimiento aquí.",
+    "settingsSecFollow": "El ofrecimiento",
+    "followStop": "Para dejar de seguirlo, quita esta biblioteca: abre otra biblioteca y luego Ajustes → Biblioteca → Todas las bibliotecas.",
+    "followSince": "Se sigue aquí desde el {date}.",
+    "followToCome": "Grabaciones que faltan por llegar: {n}.",
+    "followNoBackup": "No hace falta: lo que hay aquí viene del ofrecimiento.",
     "offerCardCounts": "Listas: {playlists}. Pistas: {tracks}. {size}.",
     "offerCardEdition": "Edición {edition}, {date}.",
     "offerNote": "Por favor, compra tu propia copia de cualquier grabación de aquí que esté a la venta. Robar crea el karma de la pobreza.",
@@ -11117,13 +11166,34 @@ const STRINGS = {
     "notHereOfferHeld": "Pas encore sur cet appareil : Google freine un moment les téléchargements depuis ce réseau",
     "offerHereSame": "« {name} » est la bibliothèque d'où elle a été offerte : l'utiliser ici ne fait que copier à nouveau ses playlists, dans « {folder} ».",
     "ieOffering": "Ouvrir une offre",
-    "ieOfferingDesc": "Collez un lien que quelqu'un vous a donné, pour copier ses playlists et ses enregistrements dans cette bibliothèque.",
+    "ieOfferingDesc": "Collez un lien que quelqu'un vous a donné, pour copier ses playlists et ses enregistrements dans cette bibliothèque, ou pour la suivre comme une bibliothèque à part.",
     "offerPasteLabel": "Le lien de l'offre",
     "offerPasteOpen": "Ouvrir",
     "offerPasteBad": "Ce n'est pas le lien d'une offre. Il ressemble à https://37player.com/offering#… .",
     "offerCardTitle": "Une offre",
     "offerCardReading": "Lecture de l'offre…",
     "offerCardFrom": "De la bibliothèque « {from} ».",
+    "offerFollowBtn": "La suivre",
+    "offerFollowLine": "Elle devient une bibliothèque à part sur cet appareil, « {name} », à côté de celles qui s'y trouvent : on la lit et on en copie comme de toute autre, et elle n'est pas modifiée ici.",
+    "offerFollowOpenBtn": "L'ouvrir",
+    "offerFollowHas": "Elle est déjà suivie sur cet appareil, comme la bibliothèque « {name} ».",
+    "offerFollowIsThis": "Cette bibliothèque est cette offre, suivie.",
+    "offerHereFollowed": "Cette bibliothèque est une offre en lecture seule : rien ne peut y être ajouté ici. Ouvrez une bibliothèque à vous pour l'y copier, ou suivez-la.",
+    "followSentence": "Cette bibliothèque est une offre en lecture seule venue d'ailleurs.",
+    "followTitle": "Une offre en lecture seule",
+    "followIndicator": "Offre en lecture seule",
+    "followNoEdit": "Rien ne peut y être modifié ici. Pour modifier l'une de ses playlists, copiez-la dans une bibliothèque à vous : ☰ → Importer / Exporter → Copier dans une autre bibliothèque.",
+    "followRailFrom": "Une offre en lecture seule de « {from} ».",
+    "followRailPlain": "Une offre en lecture seule.",
+    "followFilling": "Suivi de « {name} » : lecture de l'offre…",
+    "followedToast": "« {name} » est suivie ici. Enregistrements encore à venir : {n}.",
+    "followLaterToast": "« {name} » est suivie : c'est désormais une bibliothèque à part, qui se remplit à sa première ouverture.",
+    "followNotYet": "Rien de l'offre n'est encore ici.",
+    "settingsSecFollow": "L'offre",
+    "followStop": "Pour ne plus la suivre, retirez cette bibliothèque : ouvrez une autre bibliothèque, puis Paramètres → Bibliothèque → Toutes les bibliothèques.",
+    "followSince": "Suivie ici depuis le {date}.",
+    "followToCome": "Enregistrements encore à venir : {n}.",
+    "followNoBackup": "Inutile : ce qui est ici vient de l'offre.",
     "offerCardCounts": "Playlists : {playlists}. Pistes : {tracks}. {size}.",
     "offerCardEdition": "Édition {edition}, {date}.",
     "offerNote": "Veuillez acheter votre propre exemplaire de tout enregistrement présent ici qui est en vente. Voler crée le karma de la pauvreté.",
@@ -13713,13 +13783,34 @@ const STRINGS = {
     "notHereOfferHeld": "Ainda não está neste dispositivo: o Google está segurando por um tempo os downloads desta rede",
     "offerHereSame": "“{name}” é a biblioteca de onde foi oferecida: usá-la aqui apenas copia de novo as suas playlists, para “{folder}”.",
     "ieOffering": "Abrir uma oferta",
-    "ieOfferingDesc": "Cole um link que alguém lhe deu, para copiar as suas playlists e gravações para esta biblioteca.",
+    "ieOfferingDesc": "Cole um link que alguém lhe deu, para copiar as suas playlists e gravações para esta biblioteca, ou para a seguir como uma biblioteca própria.",
     "offerPasteLabel": "O link da oferta",
     "offerPasteOpen": "Abrir",
     "offerPasteBad": "Isso não é o link de uma oferta. Um link tem este aspecto: https://37player.com/offering#… .",
     "offerCardTitle": "Uma oferta",
     "offerCardReading": "Lendo a oferta…",
     "offerCardFrom": "Da biblioteca “{from}”.",
+    "offerFollowBtn": "Segui-la",
+    "offerFollowLine": "Passa a ser uma biblioteca própria neste dispositivo, “{name}”, ao lado das que já aqui estão: toca-se e copia-se dela como de qualquer outra, e aqui não é alterada.",
+    "offerFollowOpenBtn": "Abri-la",
+    "offerFollowHas": "Já é seguida neste dispositivo, como a biblioteca “{name}”.",
+    "offerFollowIsThis": "Esta biblioteca é essa oferta, seguida.",
+    "offerHereFollowed": "Esta biblioteca é uma oferta só de leitura, por isso nada lhe pode ser acrescentado aqui. Abra uma biblioteca sua para a copiar para lá, ou siga-a.",
+    "followSentence": "Esta biblioteca é uma oferta só de leitura vinda de outro lugar.",
+    "followTitle": "Uma oferta só de leitura",
+    "followIndicator": "Oferta só de leitura",
+    "followNoEdit": "Nada nela pode ser alterado aqui. Para alterar uma das suas playlists, copie-a para uma biblioteca sua: ☰ → Importar / Exportar → Copiar para outra biblioteca.",
+    "followRailFrom": "Uma oferta só de leitura de “{from}”.",
+    "followRailPlain": "Uma oferta só de leitura.",
+    "followFilling": "A seguir “{name}”: a ler a oferta…",
+    "followedToast": "“{name}” é seguida aqui. Gravações ainda por chegar: {n}.",
+    "followLaterToast": "“{name}” é seguida: já é uma biblioteca própria, e enche-se quando for aberta pela primeira vez.",
+    "followNotYet": "Ainda não há nada da oferta aqui.",
+    "settingsSecFollow": "A oferta",
+    "followStop": "Para deixar de a seguir, remova esta biblioteca: abra outra biblioteca e depois Configurações → Biblioteca → Todas as bibliotecas.",
+    "followSince": "Seguida aqui desde {date}.",
+    "followToCome": "Gravações ainda por chegar: {n}.",
+    "followNoBackup": "Não é preciso: o que aqui está vem da oferta.",
     "offerCardCounts": "Playlists: {playlists}. Faixas: {tracks}. {size}.",
     "offerCardEdition": "Edição {edition}, {date}.",
     "offerNote": "Por favor, compre a sua própria cópia de qualquer gravação aqui que esteja à venda. Roubar cria o carma da pobreza.",
@@ -16309,13 +16400,34 @@ const STRINGS = {
     "notHereOfferHeld": "Noch nicht auf diesem Gerät: Google bremst eine Weile die Downloads aus diesem Netzwerk",
     "offerHereSame": "„{name}“ ist die Bibliothek, aus der es angeboten wurde: Es hier zu verwenden kopiert nur seine Playlists noch einmal, nach „{folder}“.",
     "ieOffering": "Ein Angebot öffnen",
-    "ieOfferingDesc": "Fügen Sie einen Link ein, den Ihnen jemand gegeben hat, um seine Playlists und Aufnahmen in diese Bibliothek zu kopieren.",
+    "ieOfferingDesc": "Fügen Sie einen Link ein, den Ihnen jemand gegeben hat, um seine Playlists und Aufnahmen in diese Bibliothek zu kopieren oder ihm als eigener Bibliothek zu folgen.",
     "offerPasteLabel": "Der Link des Angebots",
     "offerPasteOpen": "Öffnen",
     "offerPasteBad": "Das ist kein Link eines Angebots. Er sieht so aus: https://37player.com/offering#… .",
     "offerCardTitle": "Ein Angebot",
     "offerCardReading": "Das Angebot wird gelesen…",
     "offerCardFrom": "Aus der Bibliothek „{from}“.",
+    "offerFollowBtn": "Ihm folgen",
+    "offerFollowLine": "Es wird auf diesem Gerät eine eigene Bibliothek, „{name}“, neben den vorhandenen: Man spielt und kopiert daraus wie aus jeder anderen, und hier wird sie nicht geändert.",
+    "offerFollowOpenBtn": "Öffnen",
+    "offerFollowHas": "Ihm wird auf diesem Gerät schon gefolgt, als Bibliothek „{name}“.",
+    "offerFollowIsThis": "Diese Bibliothek ist dieses Angebot, dem gefolgt wird.",
+    "offerHereFollowed": "Diese Bibliothek ist ein schreibgeschütztes Angebot, deshalb kann ihr hier nichts hinzugefügt werden. Öffnen Sie eine eigene Bibliothek, um es dorthin zu kopieren, oder folgen Sie ihm.",
+    "followSentence": "Diese Bibliothek ist ein schreibgeschütztes Angebot von anderswo.",
+    "followTitle": "Ein schreibgeschütztes Angebot",
+    "followIndicator": "Schreibgeschütztes Angebot",
+    "followNoEdit": "Hier kann nichts daran geändert werden. Um eine ihrer Playlists zu ändern, kopieren Sie sie in eine eigene Bibliothek: ☰ → Importieren / Exportieren → In eine andere Bibliothek kopieren.",
+    "followRailFrom": "Ein schreibgeschütztes Angebot aus „{from}“.",
+    "followRailPlain": "Ein schreibgeschütztes Angebot.",
+    "followFilling": "„{name}“ wird gefolgt: Das Angebot wird gelesen…",
+    "followedToast": "„{name}“ wird hier gefolgt. Aufnahmen, die noch kommen: {n}.",
+    "followLaterToast": "„{name}“ wird gefolgt: Es ist jetzt eine eigene Bibliothek und füllt sich, wenn sie zum ersten Mal geöffnet wird.",
+    "followNotYet": "Vom Angebot ist noch nichts hier.",
+    "settingsSecFollow": "Das Angebot",
+    "followStop": "Um ihm nicht mehr zu folgen, entfernen Sie diese Bibliothek: Öffnen Sie eine andere Bibliothek, dann Einstellungen → Bibliothek → Alle Bibliotheken.",
+    "followSince": "Hier gefolgt seit {date}.",
+    "followToCome": "Aufnahmen, die noch kommen: {n}.",
+    "followNoBackup": "Nicht nötig: Was hier ist, kommt aus dem Angebot.",
     "offerCardCounts": "Playlists: {playlists}. Titel: {tracks}. {size}.",
     "offerCardEdition": "Ausgabe {edition}, {date}.",
     "offerNote": "Bitte kaufen Sie Ihr eigenes Exemplar jeder Aufnahme hier, die zum Verkauf steht. Stehlen erzeugt das Karma für Armut.",
@@ -18905,13 +19017,34 @@ const STRINGS = {
     "notHereOfferHeld": "尚未在此设备上：Google 暂时限制了这个网络的下载",
     "offerHereSame": "“{name}”正是提供这份馈赠的曲库：在这里使用只会把它的播放列表再复制一份，放入“{folder}”。",
     "ieOffering": "打开一份馈赠",
-    "ieOfferingDesc": "粘贴别人给你的链接，把其中的播放列表和录音复制到此曲库。",
+    "ieOfferingDesc": "粘贴别人给你的链接，把其中的播放列表和录音复制到此曲库，或者把它作为一个独立的曲库来关注。",
     "offerPasteLabel": "馈赠的链接",
     "offerPasteOpen": "打开",
     "offerPasteBad": "这不是馈赠的链接。它看起来像 https://37player.com/offering#… 。",
     "offerCardTitle": "一份馈赠",
     "offerCardReading": "正在读取馈赠…",
     "offerCardFrom": "来自曲库“{from}”。",
+    "offerFollowBtn": "关注它",
+    "offerFollowLine": "它会成为此设备上一个独立的曲库“{name}”，与这里已有的曲库并列：可以像其他曲库一样播放和复制，但不能在这里更改。",
+    "offerFollowOpenBtn": "打开它",
+    "offerFollowHas": "此设备上已经关注了它，即曲库“{name}”。",
+    "offerFollowIsThis": "此曲库就是已关注的这份馈赠。",
+    "offerHereFollowed": "此曲库是一份只读的馈赠，因此无法在这里向它添加内容。请打开你自己的曲库再复制到那里，或者关注它。",
+    "followSentence": "此曲库是一份来自别处的只读馈赠。",
+    "followTitle": "一份只读的馈赠",
+    "followIndicator": "只读馈赠",
+    "followNoEdit": "这里无法更改其中的任何内容。若要更改其中的播放列表，请把它复制到你自己的曲库：☰ → 导入/导出 → 复制到另一个曲库。",
+    "followRailFrom": "一份来自“{from}”的只读馈赠。",
+    "followRailPlain": "一份只读的馈赠。",
+    "followFilling": "正在关注“{name}”：正在读取馈赠…",
+    "followedToast": "已在这里关注“{name}”。尚未到达的录音：{n}。",
+    "followLaterToast": "已关注“{name}”：它现在是一个独立的曲库，第一次打开时会填入内容。",
+    "followNotYet": "这份馈赠的内容还没有到这里。",
+    "settingsSecFollow": "这份馈赠",
+    "followStop": "若要停止关注，请移除此曲库：先打开另一个曲库，然后进入 设置 → 曲库 → 所有曲库。",
+    "followSince": "自 {date} 起在这里关注。",
+    "followToCome": "尚未到达的录音：{n}。",
+    "followNoBackup": "不需要：这里的内容都来自这份馈赠。",
     "offerCardCounts": "播放列表：{playlists}。曲目：{tracks}。{size}。",
     "offerCardEdition": "第 {edition} 版，{date}。",
     "offerNote": "这里的录音凡有出售的，请购买您自己的一份。偷盗会造下贫穷的业。",
@@ -21501,13 +21634,34 @@ const STRINGS = {
     "notHereOfferHeld": "Chưa có trên thiết bị này: Google đang tạm giữ các lượt tải từ mạng này một thời gian",
     "offerHereSame": "“{name}” chính là thư viện đã tặng nó: dùng ở đây chỉ sao chép lại các danh sách phát của nó, vào “{folder}”.",
     "ieOffering": "Mở một phần tặng",
-    "ieOfferingDesc": "Dán liên kết ai đó đã gửi cho bạn, để sao chép các danh sách phát và bản ghi âm của nó vào thư viện này.",
+    "ieOfferingDesc": "Dán liên kết ai đó đã gửi cho bạn, để sao chép các danh sách phát và bản ghi âm của nó vào thư viện này, hoặc để theo dõi nó như một thư viện riêng.",
     "offerPasteLabel": "Liên kết của phần tặng",
     "offerPasteOpen": "Mở",
     "offerPasteBad": "Đó không phải là liên kết của một phần tặng. Nó có dạng https://37player.com/offering#… .",
     "offerCardTitle": "Một phần tặng",
     "offerCardReading": "Đang đọc phần tặng…",
     "offerCardFrom": "Từ thư viện “{from}”.",
+    "offerFollowBtn": "Theo dõi nó",
+    "offerFollowLine": "Nó trở thành một thư viện riêng trên thiết bị này, “{name}”, bên cạnh các thư viện đã có: phát và sao chép từ nó như mọi thư viện khác, và không thay đổi được ở đây.",
+    "offerFollowOpenBtn": "Mở nó",
+    "offerFollowHas": "Nó đã được theo dõi trên thiết bị này, là thư viện “{name}”.",
+    "offerFollowIsThis": "Thư viện này chính là phần tặng đó, đang được theo dõi.",
+    "offerHereFollowed": "Thư viện này là một phần tặng chỉ đọc, nên không thể thêm gì vào nó ở đây. Hãy mở một thư viện của riêng bạn để sao chép vào đó, hoặc theo dõi nó.",
+    "followSentence": "Thư viện này là một phần tặng chỉ đọc từ nơi khác.",
+    "followTitle": "Một phần tặng chỉ đọc",
+    "followIndicator": "Phần tặng chỉ đọc",
+    "followNoEdit": "Không thể thay đổi gì trong nó ở đây. Để thay đổi một danh sách phát của nó, hãy sao chép danh sách đó vào một thư viện của riêng bạn: ☰ → Nhập / Xuất → Sao chép sang thư viện khác.",
+    "followRailFrom": "Một phần tặng chỉ đọc từ “{from}”.",
+    "followRailPlain": "Một phần tặng chỉ đọc.",
+    "followFilling": "Đang theo dõi “{name}”: đang đọc phần tặng…",
+    "followedToast": "“{name}” đang được theo dõi ở đây. Bản ghi âm còn chưa đến: {n}.",
+    "followLaterToast": "“{name}” đang được theo dõi: giờ nó là một thư viện riêng, và sẽ được nạp khi mở lần đầu.",
+    "followNotYet": "Chưa có gì của phần tặng ở đây.",
+    "settingsSecFollow": "Phần tặng",
+    "followStop": "Để ngừng theo dõi, hãy gỡ thư viện này: mở một thư viện khác, rồi Cài đặt → Thư viện → Tất cả thư viện.",
+    "followSince": "Theo dõi ở đây từ {date}.",
+    "followToCome": "Bản ghi âm còn chưa đến: {n}.",
+    "followNoBackup": "Không cần: những gì ở đây đến từ phần tặng.",
     "offerCardCounts": "Danh sách phát: {playlists}. Bài: {tracks}. {size}.",
     "offerCardEdition": "Ấn bản {edition}, {date}.",
     "offerNote": "Xin hãy mua bản của riêng bạn đối với bất kỳ bản ghi âm nào ở đây đang được bán. Trộm cắp tạo ra nghiệp nghèo khó.",
@@ -24097,13 +24251,34 @@ const STRINGS = {
     "notHereOfferHeld": "Όχι ακόμη σε αυτή τη συσκευή: η Google συγκρατεί για λίγο τις λήψεις από αυτό το δίκτυο",
     "offerHereSame": "Η «{name}» είναι η βιβλιοθήκη από την οποία προσφέρθηκε: η χρήση της εδώ απλώς αντιγράφει ξανά τις λίστες της, στο «{folder}».",
     "ieOffering": "Άνοιγμα προσφοράς",
-    "ieOfferingDesc": "Επικολλήστε έναν σύνδεσμο που σας έδωσε κάποιος, για να αντιγράψετε τις λίστες και τις ηχογραφήσεις του σε αυτή τη βιβλιοθήκη.",
+    "ieOfferingDesc": "Επικολλήστε έναν σύνδεσμο που σας έδωσε κάποιος, για να αντιγράψετε τις λίστες και τις ηχογραφήσεις του σε αυτή τη βιβλιοθήκη, ή για να τον ακολουθήσετε ως ξεχωριστή βιβλιοθήκη.",
     "offerPasteLabel": "Ο σύνδεσμος της προσφοράς",
     "offerPasteOpen": "Άνοιγμα",
     "offerPasteBad": "Αυτό δεν είναι σύνδεσμος προσφοράς. Μοιάζει με https://37player.com/offering#… .",
     "offerCardTitle": "Μια προσφορά",
     "offerCardReading": "Ανάγνωση της προσφοράς…",
     "offerCardFrom": "Από τη βιβλιοθήκη «{from}».",
+    "offerFollowBtn": "Ακολουθήστε την",
+    "offerFollowLine": "Γίνεται ξεχωριστή βιβλιοθήκη σε αυτή τη συσκευή, «{name}», δίπλα σε όσες υπάρχουν: παίζετε και αντιγράφετε από αυτήν όπως από κάθε άλλη, και εδώ δεν αλλάζει.",
+    "offerFollowOpenBtn": "Άνοιγμα",
+    "offerFollowHas": "Την ακολουθείτε ήδη σε αυτή τη συσκευή, ως τη βιβλιοθήκη «{name}».",
+    "offerFollowIsThis": "Αυτή η βιβλιοθήκη είναι εκείνη η προσφορά, που την ακολουθείτε.",
+    "offerHereFollowed": "Αυτή η βιβλιοθήκη είναι προσφορά μόνο για ανάγνωση, οπότε δεν μπορεί να της προστεθεί τίποτα εδώ. Ανοίξτε μια δική σας βιβλιοθήκη για να την αντιγράψετε εκεί, ή ακολουθήστε την.",
+    "followSentence": "Αυτή η βιβλιοθήκη είναι προσφορά μόνο για ανάγνωση, από αλλού.",
+    "followTitle": "Προσφορά μόνο για ανάγνωση",
+    "followIndicator": "Προσφορά μόνο για ανάγνωση",
+    "followNoEdit": "Τίποτα σε αυτήν δεν μπορεί να αλλάξει εδώ. Για να αλλάξετε μια λίστα της, αντιγράψτε τη σε μια δική σας βιβλιοθήκη: ☰ → Εισαγωγή / Εξαγωγή → Αντιγραφή σε άλλη βιβλιοθήκη.",
+    "followRailFrom": "Προσφορά μόνο για ανάγνωση από τη «{from}».",
+    "followRailPlain": "Προσφορά μόνο για ανάγνωση.",
+    "followFilling": "Ακολουθείται η «{name}»: διαβάζεται η προσφορά…",
+    "followedToast": "Η «{name}» ακολουθείται εδώ. Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}.",
+    "followLaterToast": "Η «{name}» ακολουθείται: είναι πλέον ξεχωριστή βιβλιοθήκη και γεμίζει όταν ανοίξει για πρώτη φορά.",
+    "followNotYet": "Τίποτα από την προσφορά δεν είναι ακόμη εδώ.",
+    "settingsSecFollow": "Η προσφορά",
+    "followStop": "Για να πάψετε να την ακολουθείτε, αφαιρέστε αυτή τη βιβλιοθήκη: ανοίξτε μια άλλη βιβλιοθήκη και μετά Ρυθμίσεις → Βιβλιοθήκη → Όλες οι βιβλιοθήκες.",
+    "followSince": "Ακολουθείται εδώ από {date}.",
+    "followToCome": "Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}.",
+    "followNoBackup": "Δεν χρειάζεται: ό,τι υπάρχει εδώ έρχεται από την προσφορά.",
     "offerCardCounts": "Λίστες: {playlists}. Κομμάτια: {tracks}. {size}.",
     "offerCardEdition": "Έκδοση {edition}, {date}.",
     "offerNote": "Παρακαλούμε αγοράστε το δικό σας αντίτυπο κάθε ηχογράφησης εδώ που πωλείται. Η κλοπή δημιουργεί το κάρμα της φτώχειας.",
@@ -26693,13 +26868,34 @@ const STRINGS = {
     "notHereOfferHeld": "Non ancora su questo dispositivo: Google frena per un po' i download da questa rete",
     "offerHereSame": "«{name}» è la libreria da cui è stata offerta: usarla qui copia soltanto di nuovo le sue playlist, in «{folder}».",
     "ieOffering": "Apri un'offerta",
-    "ieOfferingDesc": "Incolla un link che qualcuno ti ha dato, per copiare le sue playlist e registrazioni in questa libreria.",
+    "ieOfferingDesc": "Incolla un link che qualcuno ti ha dato, per copiare le sue playlist e registrazioni in questa libreria, o per seguirlo come una libreria a sé.",
     "offerPasteLabel": "Il link dell'offerta",
     "offerPasteOpen": "Apri",
     "offerPasteBad": "Questo non è il link di un'offerta. Ha questo aspetto: https://37player.com/offering#… .",
     "offerCardTitle": "Un'offerta",
     "offerCardReading": "Lettura dell'offerta…",
     "offerCardFrom": "Dalla libreria «{from}».",
+    "offerFollowBtn": "Seguila",
+    "offerFollowLine": "Diventa una libreria a sé su questo dispositivo, «{name}», accanto a quelle già presenti: si riproduce e si copia da essa come da qualsiasi altra, e qui non viene modificata.",
+    "offerFollowOpenBtn": "Aprila",
+    "offerFollowHas": "È già seguita su questo dispositivo, come la libreria «{name}».",
+    "offerFollowIsThis": "Questa libreria è quell'offerta, seguita.",
+    "offerHereFollowed": "Questa libreria è un'offerta di sola lettura, quindi qui non le si può aggiungere nulla. Apri una tua libreria per copiarla lì, oppure seguila.",
+    "followSentence": "Questa libreria è un'offerta di sola lettura che viene da altrove.",
+    "followTitle": "Un'offerta di sola lettura",
+    "followIndicator": "Offerta di sola lettura",
+    "followNoEdit": "Qui non se ne può modificare nulla. Per modificare una delle sue playlist, copiala in una tua libreria: ☰ → Importa / Esporta → Copia in un'altra libreria.",
+    "followRailFrom": "Un'offerta di sola lettura da «{from}».",
+    "followRailPlain": "Un'offerta di sola lettura.",
+    "followFilling": "Seguo «{name}»: lettura dell'offerta…",
+    "followedToast": "«{name}» è seguita qui. Registrazioni ancora in arrivo: {n}.",
+    "followLaterToast": "«{name}» è seguita: ora è una libreria a sé, e si riempie alla prima apertura.",
+    "followNotYet": "Dell'offerta non c'è ancora nulla qui.",
+    "settingsSecFollow": "L'offerta",
+    "followStop": "Per smettere di seguirla, rimuovi questa libreria: apri un'altra libreria, poi Impostazioni → Libreria → Tutte le librerie.",
+    "followSince": "Seguita qui dal {date}.",
+    "followToCome": "Registrazioni ancora in arrivo: {n}.",
+    "followNoBackup": "Non serve: ciò che è qui viene dall'offerta.",
     "offerCardCounts": "Playlist: {playlists}. Brani: {tracks}. {size}.",
     "offerCardEdition": "Edizione {edition}, {date}.",
     "offerNote": "Per favore, acquista la tua copia di ogni registrazione qui presente che sia in vendita. Rubare crea il karma della povertà.",
@@ -30511,7 +30707,7 @@ function treeOfId(id){ if(!isOtherId(id)) return root.tree; const o = otherLibOf
 // May this library be changed from here? Asked of the library (a library
 // that's followed, read-only, will say no even when it's the active one:
 // desktop/PLAN-playing-libraries.md, "What sharing will ask of this").
-function libraryCanBeEdited(libId){ return libId === LIBRARY_ID; }
+function libraryCanBeEdited(libId){ return libId === LIBRARY_ID && !followInfo; }
 // A record of another library (a recording, artwork), by its ID with the library in front.
 function otherStoreGet(store, id, opts){
   const p = otherIdParts(id), o = p && otherLibs.get(p.lib);
@@ -30713,7 +30909,7 @@ function renderRail(){
   else {
     rail.classList.remove("flow");
     const rootWrap = document.createElement("div");
-    renderTreeInto(rootWrap, root.tree, 0);
+    if(!railFollowNotes(rootWrap, LIBRARY_ID, followInfo)) renderTreeInto(rootWrap, root.tree, 0); // (the only library here, and a followed offering: it still says so)
     rail.appendChild(rootWrap);
   }
 
@@ -30746,6 +30942,24 @@ function renderRail(){
    answering) keeps its header, greyed, with a line saying why, and a
    press tries again: for the permission, the browser asks inside that
    press. */
+// A followed offering (2.12.008): what it is, at the top of its list (a
+// press says the rest); and, with nothing of it here yet, how that stands,
+// where a press tries again. Returns true when that second line was written.
+function railFollowNotes(body, libId, fo){
+  if(!fo) return false;
+  const mine = libId === LIBRARY_ID;
+  const what = document.createElement("p");
+  what.className = "rail-lib-note rail-lib-follow"; what.textContent = followLine(fo);
+  if(mine){ what.setAttribute("role", "button"); what.addEventListener("click", ()=> followExplain()); }
+  body.appendChild(what);
+  if(!mine || fo.edition) return false;
+  const note = document.createElement("p");
+  note.className = "rail-lib-note"; note.id = "followRailState";
+  note.textContent = followFilling ? t("followFilling", {name: fo.name || currentLibraryName()}) : (followProblemLine() || t("followNotYet")) + " " + t("offerTryAgain") + " →";
+  if(!followFilling){ note.setAttribute("role", "button"); note.style.cursor = "pointer"; note.addEventListener("click", ()=> followFill()); }
+  body.appendChild(note);
+  return true;
+}
 let railOpenLib = null;           // the library whose header is open (null until a start has put its session back: the active one)
 const railUnreadable = new Map(); // library ID → {why, handle}: a header greyed, with why under it
 function railLibraries(){
@@ -30766,7 +30980,8 @@ function renderRailLibraries(libs, keep){
     head.className = "rail-lib-head" + (l.id === open ? " open" : "") + (bad ? " unreadable" : "");
     head.dataset.lib = l.id;
     head.setAttribute("role", "button"); head.setAttribute("aria-expanded", String(l.id === open));
-    head.innerHTML = `<span class="rail-lib-name"></span>${l.id === playingLib && l.id !== open ? `<span class="playing-marker" title="${escapeHtmlText(t("currentlyPlayingTooltip"))}">${ICON_PLAYING}</span>` : ""}`;
+    const fo = followOf(l.id); // a followed offering: one quiet mark on its header, and what it is under it when open (2.12.008)
+    head.innerHTML = `<span class="rail-lib-name"></span>${fo ? `<span class="rail-lib-mark" title="${escapeHtmlText(t("followTitle"))}">${ICON_FOLLOWED}</span>` : ""}${l.id === playingLib && l.id !== open ? `<span class="playing-marker" title="${escapeHtmlText(t("currentlyPlayingTooltip"))}">${ICON_PLAYING}</span>` : ""}`;
     head.querySelector(".rail-lib-name").textContent = libraryDisplayName(l);
     head.addEventListener("click", ()=> railPressLibrary(l.id));
     wrap.appendChild(head);
@@ -30780,7 +30995,8 @@ function renderRailLibraries(libs, keep){
     const body = document.createElement("div");
     body.className = "rail-lib-body"; body.dataset.lib = l.id;
     const o = l.id === LIBRARY_ID ? null : otherLibs.get(l.id), tree = l.id === LIBRARY_ID ? root.tree : o ? o.tree : null;
-    if(!tree || !tree.length){
+    if(railFollowNotes(body, l.id, fo)){ /* followed, nothing of it here yet: said */ }
+    else if(!tree || !tree.length){
       const note = document.createElement("p");
       note.className = "rail-lib-note"; note.textContent = t(tree ? "railLibNoPlaylists" : "railLibReading");
       body.appendChild(note);
@@ -37235,6 +37451,7 @@ function takeDrop(dt){
   })();
 }
 async function importFiles(fileList, targetPlaylist, insertAt, keepOrder){
+  if(followRefuses()) return;
   if(!(await headsUpBeforeImport())) return;
   const candidates = Array.from(fileList).filter(f=> isImportableAudioFile(f));
   const videos = Array.from(fileList).filter(f=> !isImportableAudioFile(f) && isVideoFile(f));
@@ -38382,6 +38599,7 @@ const convertBigOk = new Set();
 // opts.asked: chosen with Convert in Table's or Browse's bar (2.5.059):
 // converted whatever the format settings say (askedConvertIds).
 async function convertTracks(ids, opts){
+  if(followInfo) return; // a followed offering's files are the giver's: none is changed here (2.12.008)
   const asked = !!(opts && opts.asked);
   if(asked) ids = await askedConvertIds(ids);
   else ids = ids.filter(id=> trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
@@ -40542,6 +40760,7 @@ function itemFromPlaceholder(ph, order){
 let folderImportVideos = [];
 let importingLooseFiles = false;
 async function bulkImportFolder(fileList){
+  if(followRefuses()) return;
   const allFiles = Array.from(fileList);
   // A 37 Player backup folder (or unzipped native archive) chosen here is
   // restored as such, not imported as loose audio.
@@ -44152,7 +44371,7 @@ async function runStandardizeStepHere(){
   // actually being used right now. A stray tab left open from an earlier
   // session is exactly the scenario where this otherwise bites silently.
   if(document.visibilityState!=="visible") return;
-  if(!root.settings.standardizeLibrary || standardizeRunning || standardizeShouldStop) return;
+  if(!root.settings.standardizeLibrary || standardizeRunning || standardizeShouldStop || followInfo) return;
   if(standardizeOnlyWhenIdle() && (playingHere() || appMode==="playing")) return; // see standardizeShouldYield
   const queue = buildStandardizeQueue();
   if(!queue.length) return;
@@ -47046,17 +47265,17 @@ function openHelpTopic(id){
 // (the file picker needs the click), behind the PIN as editing is.
 function wireMissingReplace(tr){
   const b = document.getElementById("missingReplace");
-  if(b && tr) b.addEventListener("click", ()=>{ closeModal(); withPin(()=> replaceLibraryTrackFile(tr)); });
+  if(b && tr) b.addEventListener("click", ()=>{ closeModal(); if(followRefuses()) return; withPin(()=> replaceLibraryTrackFile(tr)); });
 }
 // "Library cleanup" in the can't-be-played dialogs (2.2.029, kr37):
 // straight to Settings → Library cleanup, which lists every such track.
 function wireOpenCleanup(){
   const b = document.getElementById("openCleanup");
-  if(b) b.addEventListener("click", ()=>{ closeModal(); withPin(()=>{ openSettingsPage(); goToSettingsSection("cleanup"); }); });
+  if(b) b.addEventListener("click", ()=>{ closeModal(); if(followRefuses()) return; withPin(()=>{ openSettingsPage(); goToSettingsSection("cleanup"); }); });
 }
 function showCantPlay(libraryId, cant){
   const tr = findLibraryTrack(libraryId);
-  const other = isOtherId(libraryId); // another library's track: converting and Library cleanup are its own library's
+  const other = isOtherId(libraryId) || !!followInfo; // another library's track: converting and Library cleanup are its own library's (a followed offering has neither)
   const canConvert = !other && trackCanBeConverted(tr) && !convertQueue.includes(libraryId);
   if(document.getElementById("audioMissingBody")) closeModal(); // one dialog, however many presses
   openModal(`<h3>${t("audioMissingTitle")}</h3><p><strong id="cantPlayName"></strong></p><p id="audioMissingBody"></p>
@@ -48948,6 +49167,7 @@ function requestAppMode(targetMode, beforeEnter, opts){
   if(targetMode===appMode) return;
   opts = opts || {};
   if(targetMode==="playing" || targetMode==="help"){ if(beforeEnter) beforeEnter(); appMode=targetMode; applyAppMode(); return; }
+  if(followRefuses()) return; // a followed offering: Edit Playlists and Library say what it is instead (2.12.008)
   if(!root.settings.pin || Date.now() < pinUnlockedUntil){ if(beforeEnter) beforeEnter(); appMode=targetMode; applyAppMode(); return; }
   openModal(`
     <h3>${escapeHtmlText(t("enterPinTitle"))}</h3>
@@ -49072,6 +49292,7 @@ document.getElementById("railToggle").addEventListener("click", (e)=>{ e.stopPro
    page, on a scroll, a press elsewhere, Escape, a dialog or a tab. While
    it's open, keys go to it alone (so Delete or E don't act on the
    selection behind it). */
+const ICON_FOLLOWED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4M5 16v3h14v-3"/></svg>'; // a followed offering: what's here came from elsewhere
 const ICON_ROW_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 let rowMenuBtnCache = {lang: null, html: ""};
 function rowMenuBtnHtml(){
@@ -50367,10 +50588,12 @@ function openSettingsPage(){
 function renderSettingsPage(){
   const nav = document.getElementById("settingsNav");
   nav.innerHTML = "";
+  if(followInfo && FOLLOW_NO_SECTIONS.includes(settingsSection)) settingsSection = "shared"; // a followed offering has none of those (2.12.008)
   SETTINGS_SECTIONS.forEach(s=>{
+    if(followInfo && FOLLOW_NO_SECTIONS.includes(s.id)) return;
     const row = document.createElement("div");
     row.className = "settings-nav-item" + (s.id===settingsSection ? " active" : "");
-    row.textContent = t(s.key);
+    row.textContent = t(followInfo && s.id === "shared" ? "settingsSecFollow" : s.key);
     row.addEventListener("click", ()=>{ if(s.open){ s.open(); return; } settingsSection = s.id; renderSettingsPage(); });
     nav.appendChild(row);
   });
@@ -50989,6 +51212,7 @@ async function renderSettingsSection(fromTimer){
   if(!box) return;
   if(settingsSection === "libraries"){ settingsSection = "info"; libsMoreOpen = true; }
   if(settingsSection === "pin") settingsSection = "info"; // a place kept from before 2.11.022
+  if(followInfo && FOLLOW_NO_SECTIONS.includes(settingsSection)) settingsSection = "shared";
   const sec = SETTINGS_SECTIONS.find(s=> s.id===settingsSection);
   // The 4-second refresh only redraws when the figures actually changed.
   const sig = sec.id + "|" + (sec.id==="standardization"
@@ -51001,7 +51225,7 @@ async function renderSettingsSection(fromTimer){
   box.style.maxWidth = (sec.id==="standardization" || sec.id==="cleanup") ? "1180px" : "";
   const keepScroll = box.scrollTop;
   box.innerHTML = `<h2 class="settings-h2"></h2><div id="settingsBody"></div>`;
-  box.querySelector(".settings-h2").textContent = t(sec.key);
+  box.querySelector(".settings-h2").textContent = t(followInfo && sec.id === "shared" ? "settingsSecFollow" : sec.key);
   const body = document.getElementById("settingsBody");
 
   if(sec.id==="info"){
@@ -51411,7 +51635,7 @@ async function renderSettingsSection(fromTimer){
   }
 
   else if(sec.id==="shared"){
-    renderSharedSection(body);
+    if(followInfo) renderFollowSection(body); else renderSharedSection(body);
   }
   else if(sec.id==="backups"){
     let status;
@@ -52480,10 +52704,14 @@ function exportChoices(){
   else if(sel && sel.kind==="library") push(selScope, selLabel, 1, 4);
 
   push({type:"allPlaylists"}, t("exportOptAllPlaylists"), 0, 0);
-  if(appMode==="editing"){
-    const browsed = editorLibC ? null : browsingPlaylistId; // (another library's playlist in D isn't this library's)
-    const primary = lastActivePane==="D" && browsed ? browsed : editingPlaylistId;
-    const opened = [primary, primary===editingPlaylistId ? browsed : editingPlaylistId]
+  // A followed offering has no Edit Playlists (2.12.008): the playlist looked
+  // at on Playing, and its folders, so one playlist of it can be copied out.
+  const onPlaying = !!followInfo && appMode === "playing";
+  if(appMode==="editing" || onPlaying){
+    const browsed = onPlaying || editorLibC ? null : browsingPlaylistId; // (another library's playlist in D isn't this library's)
+    const looked = overlayPl ? overlayPl.id : viewedPlaylistId; // (the one browsed over what's playing, when one is)
+    const primary = onPlaying ? (looked && !isOtherId(looked) ? looked : null) : lastActivePane==="D" && browsed ? browsed : editingPlaylistId;
+    const opened = [primary, onPlaying ? null : primary===editingPlaylistId ? browsed : editingPlaylistId]
       .filter((id,i,a)=> id && findNode(id) && a.indexOf(id)===i);
     const shownFolders = new Set();
     opened.forEach(id=>{
@@ -52608,21 +52836,24 @@ function openExportDialog(){
 // (kept as its own, plainly named entry — after a browser wipe it's exactly
 // what someone will look for), and Shared library (Settings).
 function openImportExportDialog(){
+  // A followed offering (2.12.008): what reads stays (Export, Open an offering, Copy to another library); what would change it isn't offered.
+  const fo = !!followInfo;
   openModal(`
     <h3>${t("importExportTitle")}</h3>
-    <div class="ie-row"><span class="ie-action" id="ieImport">${t("tooltipImport")}</span><div class="ie-desc">${t("ieImportDescNew")}</div></div>
+    ${fo ? `<p class="settings-note" id="ieFollowed">${escapeHtmlText(t("followSentence"))}</p>` : `<div class="ie-row"><span class="ie-action" id="ieImport">${t("tooltipImport")}</span><div class="ie-desc">${t("ieImportDescNew")}</div></div>`}
     <div class="ie-row"><span class="ie-action" id="ieExport">${t("exportTitle")}</span><div class="ie-desc">${t("ieExportDescNew")}</div></div>
     <div class="ie-row"><span class="ie-action" id="ieOffering">${escapeHtmlText(t("ieOffering"))}</span><div class="ie-desc">${escapeHtmlText(t("ieOfferingDesc"))}</div></div>
     ${copyTargets().length ? `<div class="ie-row"><span class="ie-action" id="ieCopyLib">${escapeHtmlText(t("ieCopyLib"))}</span><div class="ie-desc">${escapeHtmlText(t("ieCopyLibDesc"))}</div></div>` : ""}
-    <div class="ie-row"><span class="ie-action" id="ieRestoreFolder">${t("ieRestoreBackupFolder")}</span><div class="ie-desc">${t("ieRestoreDescNew")}</div></div>
-    <div class="ie-row"><span class="ie-action" id="ieShared">${t("settingsSecShared")}</span><div class="ie-desc">${t("ieSharedDesc")}</div></div>
+    ${fo ? "" : `<div class="ie-row"><span class="ie-action" id="ieRestoreFolder">${t("ieRestoreBackupFolder")}</span><div class="ie-desc">${t("ieRestoreDescNew")}</div></div>
+    <div class="ie-row"><span class="ie-action" id="ieShared">${t("settingsSecShared")}</span><div class="ie-desc">${t("ieSharedDesc")}</div></div>`}
     <div class="modal-actions"><button class="btn ghost" data-close>${t("cancel")}</button></div>
   `, "wide");
   const cl = document.getElementById("ieCopyLib");
   if(cl) cl.addEventListener("click", ()=>{ closeModal(); openCopyToLibraryDialog(); });
-  document.getElementById("ieImport").addEventListener("click", ()=>{ closeModal(); openImportChoice(); });
   document.getElementById("ieExport").addEventListener("click", ()=>{ closeModal(); openExportDialog(); });
   document.getElementById("ieOffering").addEventListener("click", ()=>{ closeModal(); openOfferingPaste(); });
+  if(fo) return;
+  document.getElementById("ieImport").addEventListener("click", ()=>{ closeModal(); openImportChoice(); });
   // An ordinary folder input, not the Chrome-only folder picker, so a backup
   // folder or an unzipped native archive can be restored in any browser.
   document.getElementById("ieRestoreFolder").addEventListener("click", ()=>{ closeModal(); pickFiles({input: document.getElementById("restoreFolderInput"), what: "a backup folder", log: "import"}); });
@@ -52817,6 +53048,7 @@ document.addEventListener("paste", (e)=>{
 // A browser's file picker chooses files OR a folder, never both — so Import
 // asks which, then works out native vs. portable by itself either way.
 async function openImportChoice(){
+  if(followRefuses()) return;
   const choice = await askChoice(t("tooltipImport"), `<p>${t("importChooseBody")}</p>`, [
     {label: t("importChooseZipBtn"), value:"zip", kind:"primary"},
     {label: t("importChooseFolderBtn"), value:"folder"},
@@ -52946,7 +53178,7 @@ function libraryFingerprintOf(r){
 // A library that's all in its shared library needs no backup here: the
 // shared library is its backup (see sharedCoversLibrary).
 function libraryNeedsBackup(){
-  if(libraryIsFolder()) return false;
+  if(libraryIsFolder() || followInfo) return false; // (a followed offering: what's here comes from its link)
   return root.library.length>0 && !libraryIsJustStarter() && libraryFingerprint()!==backupInfo.lastFingerprint && !(typeof sharedCoversLibrary === "function" && sharedCoversLibrary());
 }
 
@@ -52968,7 +53200,7 @@ let lastStandardizeSwapAt = 0;
    in the shared library, rule 3), nor to tests that don't ask for it. */
 let filesNoticeBusy = false;
 async function maybeFilesNotice(){
-  const wanted = ()=> !window.__noHeadsUp && !backupInfo.filesNoticeAt && libraryIsFolder() && !sharedConfig() && root.library.length;
+  const wanted = ()=> !window.__noHeadsUp && !backupInfo.filesNoticeAt && libraryIsFolder() && !sharedConfig() && !followInfo && root.library.length;
   if(filesNoticeBusy || !wanted()) return;
   filesNoticeBusy = true;
   try{
@@ -54084,6 +54316,7 @@ async function restoreReplaceOk(meta){
 // whose full backup isn't among the files can't be used on its own, and is
 // explained rather than half-restored.
 async function restoreFromBackupZips(files){
+  if(followRefuses()) return;
   const found = [];
   for(const f of files){
     if(!isBackupZipName(f.name)) continue;
@@ -54173,6 +54406,7 @@ async function filesReadableOrSay(files){
   return true;
 }
 async function restoreFromFileList(fileList){
+  if(followRefuses()) return;
   const files = Array.from(fileList);
   if(!files.some(f=> f.name==="meta.json") && files.some(f=> isBackupZipName(f.name))) return restoreFromBackupZips(files);
   const metaFile = files.filter(f=> f.name==="meta.json")
@@ -54218,6 +54452,8 @@ function updateBackupIndicator(){
   const urgent = needs && !quickJobActive();
   noteSyncPending();
   let label, cls, title;
+  // A followed offering (2.12.008): the button says what the library is, and a press says the rest.
+  if(followInfo){ btn.style.display = ""; btn.textContent = t("followIndicator"); btn.className = "backup-indicator ok"; btn.title = t("followSentence") + (followInfo.edition ? "\n" + followLine(followInfo) : ""); return; }
   if((root.library.length===0 || libraryIsJustStarter()) && !backupInfo.handle){ btn.style.display = "none"; return; }
   btn.style.display = "";
   const lastTip = backupInfo.lastBackupAt ? t("backupLastTooltip",{time: new Date(backupInfo.lastBackupAt).toLocaleString()}) : t("backupNeverTooltip");
@@ -54256,6 +54492,7 @@ function updateBackupIndicator(){
   autoRestoreSoon(); // what would bring this library back may have changed
 }
 document.getElementById("btnBackup").addEventListener("click", ()=>{
+  if(followInfo) return followExplain();
   if(sharedConfig() && sharedConfig().kind === "gdrive" && (driveNeedsSignIn || (driveLibraryGone && sharedStatus.state === "error"))) return openSharedSettings();
   if(sharedConfig() && sharedBrake) return askSharedBrake();
   if(sharedConfig() && sharedWentBack) return askSharedWentBack();
@@ -55067,7 +55304,7 @@ async function renderAutoRestoreSetting(holder, n){
 // ---- Is this library protected?
 // A shared library (when everything here has reached it) or automatic
 // backups on this device: then nothing needs asking.
-function libraryProtected(){ return libraryIsFolder() || autoBackupActive() || (!!sharedConfig() && !syncStuck()); }
+function libraryProtected(){ return !!followInfo || libraryIsFolder() || autoBackupActive() || (!!sharedConfig() && !syncStuck()); }
 
 // ---- Sync that doesn't finish (1.4.092)
 // Joined, but changes or audio have been waiting to be sent for days: what
@@ -55831,7 +56068,7 @@ async function rejoinSharedLibraryFresh(){
 }
 function openSharedSettings(){
   const open = ()=> setTimeout(()=>{ closeHelpPage(); settingsSection = "shared"; if(settingsPageOpen()) renderSettingsPage(); else openSettingsPage(); }, 0);
-  if(appMode === "editing" || appMode === "library") open();
+  if(appMode === "editing" || appMode === "library" || followInfo) open();
   else requestAppMode("editing", open);
 }
 function offerNativeImportNow(meta, audioMap, artworkMap, onDone, opts){
@@ -57043,7 +57280,7 @@ function allSettingsRows(){
   const segOpts = (attr)=> [...document.querySelectorAll("#displayPopover [" + attr + "]")];
   const cfg = sharedConfig();
   const policyScope = cfg ? "shared" : "library";
-  const link = (sec)=> ({label: t("allChangeIn", {place: t(SETTINGS_SECTIONS.find(x=> x.id === sec).key)}), go: ()=> goToSettingsSection(sec)});
+  const link = (sec)=> followInfo && (sec === "shared" || FOLLOW_NO_SECTIONS.includes(sec)) ? null : ({label: t("allChangeIn", {place: t(SETTINGS_SECTIONS.find(x=> x.id === sec).key)}), go: ()=> goToSettingsSection(sec)});
   const rows = [];
   const add = (r)=> rows.push(r);
   // This device
@@ -57085,6 +57322,7 @@ function allSettingsRows(){
 // Settings → Library: where this library syncs, and where it's backed up.
 function librarySyncText(){
   const cfg = sharedConfig();
+  if(followInfo) return followLine(followInfo);
   if(!cfg) return t("infoSyncNone");
   const name = cfg.libraryName || sharedStatus.libraryName || "";
   let txt;
@@ -57093,6 +57331,7 @@ function librarySyncText(){
   return txt + (cfg.partial ? " \u00b7 " + t("partialLabel") : "");
 }
 function libraryBackupText(){
+  if(followInfo) return t("followNoBackup");
   const when = backupInfo.lastBackupAt || (backupInfo.manualBase && backupInfo.manualBase.at) || null;
   if(backupInfo.handle && backupInfo.folderName) return when ? t("infoBackupFolder", {folder: backupInfo.folderName, when: fmtWhenShort(when)}) : t("infoBackupFolderNever", {folder: backupInfo.folderName});
   if(when) return t("infoBackupFiles", {when: fmtWhenShort(when)});
@@ -65818,8 +66057,16 @@ async function offeringOpen(token){
   const cfg = sharedConfig(), cant = cfg && cfg.receiveOnly;
   // The very library it was offered from (what it covers is here, and every track): using it only copies its playlists again (2.11.039).
   const same = !!(c.id && !isOtherId(c.id) && findNode(c.id) && doc.tracks.length && doc.tracks.every(tr=> tr && findLibraryTrack(tr.id)));
-  const use = way("offerUseHere", "primary", cant ? t("offerHereReceiveOnly") : same ? t("offerHereSame", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), folder: t("receivedFolder")}) : t(IN_DESKTOP_APP ? "offerHereLineApp" : "offerHereLine", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), tracks: root.library.length}), ()=>{ closeModal(); withPin(()=> offeringImport(doc, token)); }); // (a library with a PIN asks for it: this adds to the library)
-  if(cant) use.disabled = true;
+  const use = way("offerUseHere", "primary", followInfo ? t("offerHereFollowed") : cant ? t("offerHereReceiveOnly") : same ? t("offerHereSame", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), folder: t("receivedFolder")}) : t(IN_DESKTOP_APP ? "offerHereLineApp" : "offerHereLine", {name: libraryDisplayName(libraryEntry(LIBRARY_ID)), tracks: root.library.length}), ()=>{ closeModal(); withPin(()=> offeringImport(doc, token)); }); // (a library with a PIN asks for it: this adds to the library)
+  if(cant || followInfo) use.disabled = true;
+  // Follow (2.12.008): the offering as a read-only library of its own on
+  // this device. One that's followed here already is opened instead.
+  {
+    const has = followFind(token);
+    if(has && has.id === LIBRARY_ID) way("offerFollowBtn", "", t("offerFollowIsThis"), ()=>{}).disabled = true;
+    else if(has) way("offerFollowOpenBtn", "", t("offerFollowHas", {name: libraryDisplayName(has)}), ()=>{ closeModal(); switchLibrary(has.id); });
+    else way("offerFollowBtn", followInfo ? "primary" : "", t("offerFollowLine", {name: doc.name || ""}), ()=>{ closeModal(); followStart(doc, token); });
+  }
   if(homeFirst){ use.classList.remove("primary"); body.insertBefore(copyWay("primary").parentElement, use.parentElement); }
   appWay();
   if(!homeFirst) copyWay();
@@ -66032,11 +66279,42 @@ function offeringReceivedFolder(){
   if(!f.children) f.children = [];
   return f;
 }
+// The waveforms of an offering's tracks, six at a time: track ID → peaks.
+// One that can't be had is made here when its recording arrives.
+async function offeringFetchPeaks(add, files, onStep){
+  const peaks = new Map();
+  let next = 0, seen = 0;
+  const one = async ()=>{
+    while(next < add.length){
+      const tr = add[next++], f = files.peaks[sharedAudioName(tr)];
+      if(f){ try{ const r = await offeringKeyFetch(f[0]); if(r.ok){ const pk = await r.json(); if(Array.isArray(pk) && !isStandInPeaks(pk)) peaks.set(tr.id, pk); } }catch(err){} }
+      seen++;
+      if(onStep) onStep(seen);
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(OFFERING_AT_ONCE, add.length)}, one));
+  return peaks;
+}
+// One of an offering's tracks as this library will hold it, its recording
+// and artwork noted as still to come (p: the record offeringPending).
+function offeringQueueTrack(p, tr, files, token, peaks, now, cfg){
+  const c = JSON.parse(JSON.stringify(tr));
+  SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete c[k]);
+  delete c.changedAt;
+  c.addedAt = now;
+  if(peaks.has(tr.id)) c.peaks = peaks.get(tr.id);
+  if(cfg) c.audioFrom = cfg.deviceName || ""; else delete c.audioFrom; // in a shared library, this device is the one to send it on
+  const an = sharedAudioName(tr);
+  p.audio[tr.id] = sharedRev(tr.audioRev); p.files.audio[an] = files.audio[an]; p.from[tr.id] = token;
+  const art = tr.hasArtwork ? files.artwork[sharedArtName(tr)] : null;
+  if(art){ p.art[tr.id] = sharedRev(tr.artRev); p.files.artwork[sharedArtName(tr)] = art; } else c.hasArtwork = false;
+  return c;
+}
 // "Use it here": the offering copied into the open library.
 let offeringImporting = false;
 async function offeringImport(doc, token){
   const cfg = sharedConfig();
-  if(offeringImporting || (cfg && cfg.receiveOnly)) return;
+  if(offeringImporting || (cfg && cfg.receiveOnly) || followInfo) return;
   offeringImporting = true;
   const KEY = "offeringIn", name = doc.name || "";
   try{
@@ -66057,34 +66335,13 @@ async function offeringImport(doc, token){
       }
     }
     const add = fresh.filter(tr=> !remap.has(tr.id));
-    // Their waveforms, six at a time; one that can't be had is made here when its recording arrives.
-    const peaks = new Map();
-    let next = 0, seen = 0;
-    const one = async ()=>{
-      while(next < add.length){
-        const tr = add[next++], f = files.peaks[sharedAudioName(tr)];
-        if(f){ try{ const r = await offeringKeyFetch(f[0]); if(r.ok){ const pk = await r.json(); if(Array.isArray(pk) && !isStandInPeaks(pk)) peaks.set(tr.id, pk); } }catch(err){} }
-        seen++;
-        if(add.length > OFFERING_AT_ONCE) setActiveOperationProgress(t("offerTakingWaves", {name, done: workingOn(seen, add.length), total: add.length}), null, KEY);
-      }
-    };
-    await Promise.all(Array.from({length: Math.min(OFFERING_AT_ONCE, add.length)}, one));
+    const peaks = await offeringFetchPeaks(add, files, (seen)=>{ if(add.length > OFFERING_AT_ONCE) setActiveOperationProgress(t("offerTakingWaves", {name, done: workingOn(seen, add.length), total: add.length}), null, KEY); });
     // What's to fetch is noted first (a list entry with no track is dropped
     // at the next pass); then the tracks and the playlists, in one save.
     const now = Date.now(), coming = [];
     add.forEach(tr=>{
       if(findLibraryTrack(tr.id)) return; // here meanwhile by another way (a sync)
-      const c = JSON.parse(JSON.stringify(tr));
-      SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete c[k]);
-      delete c.changedAt;
-      c.addedAt = now;
-      if(peaks.has(tr.id)) c.peaks = peaks.get(tr.id);
-      if(cfg) c.audioFrom = cfg.deviceName || ""; else delete c.audioFrom; // in a shared library, this device is the one to send it on
-      const an = sharedAudioName(tr);
-      p.audio[tr.id] = sharedRev(tr.audioRev); p.files.audio[an] = files.audio[an]; p.from[tr.id] = token;
-      const art = tr.hasArtwork ? files.artwork[sharedArtName(tr)] : null;
-      if(art){ p.art[tr.id] = sharedRev(tr.artRev); p.files.artwork[sharedArtName(tr)] = art; } else c.hasArtwork = false;
-      coming.push(c);
+      coming.push(offeringQueueTrack(p, tr, files, token, peaks, now, cfg));
     });
     // Here already, from an offering, and marked as not coming (2.12.004:
     // 37 recordings closed by a mistake in the making, then mended, and
@@ -66159,6 +66416,218 @@ async function offeringImport(doc, token){
     offeringImporting = false;
     clearActiveOperation(KEY);
   }
+}
+/* ===================== Follow (2.12.008; TODO #15 step 2, part b) =====================
+   desktop/PLAN-sharing.md, "2. Editions and Follow". The taker's second
+   way with an offering: instead of a copy in the open library (Use it
+   here), a library of its own that is the offering, read-only. It is an
+   ordinary library to everything that plays, lists and copies (the rail's
+   other libraries, Copy to another library, Edit Playlists' column C from
+   another library), with these differences, all asked of followInfo:
+   - its record "follow" (in its own storage) holds the link and the
+     edition it has; the device's list keeps the short of it (follows), so
+     the rail and an offering's card know without reading the library;
+   - its tree and tracks are the offering's own, with the offering's IDs
+     (no Received folder: the library is the offering), and its recordings
+     come the way an import's do (offeringPending, the key's or the shell's
+     read, into this library's own storage or folder);
+   - nothing changes it here: Edit Playlists and Library say what it is
+     instead of opening, Import / Export keeps only what reads, Settings
+     leaves out History, Library cleanup, File conversion and Backups, and
+     nothing is converted (its files are the giver's: a file changed here
+     would differ from the edition's for good);
+   - it needs no backup and has no welcome: what's here comes from the link.
+   Keeping up with later editions is part (c). */
+function followOf(libId){ if(libId === LIBRARY_ID) return followInfo; const e = libraryEntry(libId); return (e && e.follows) || null; }
+function followFind(token){ return readLibraryList().list.find(l=> l.follows && l.follows.token === token) || null; }
+function followMark(){ try{ document.body.classList.toggle("followed", !!followInfo); }catch(err){} }
+async function followLoad(){
+  followInfo = null;
+  if(libraryNotLoaded || libraryUnreadable) return null;
+  try{ const r = await idbGet("state", "follow"); if(r && r.value && r.value.token) followInfo = r.value; }catch(err){}
+  // Its record didn't get written when it was made (storage not ready), or
+  // its storage was started again empty: the device's list still says what
+  // it follows, and it fills from the link again.
+  if(!followInfo){
+    const e = libraryEntry(LIBRARY_ID);
+    if(e && e.follows && e.follows.token && !root.library.length && !root.tree.length){
+      followInfo = {token: e.follows.token, name: e.name || "", from: e.follows.from || "", followedAt: Date.now()};
+      try{ await idbPut("state", {key: "follow", value: followInfo}); }catch(err){}
+      bgLog("a followed offering: this library's own note of it wasn't here; made again from the device's list");
+    }
+  }
+  followMark();
+  followNoteEntry();
+  return followInfo;
+}
+function followNoteEntry(){
+  if(!followInfo) return;
+  const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
+  if(!e) return;
+  const f = {token: followInfo.token, from: followInfo.from || "", edition: followInfo.edition || 0, published: followInfo.published || 0};
+  if(JSON.stringify(e.follows || null) === JSON.stringify(f)) return;
+  e.follows = f;
+  writeLibraryList(reg);
+}
+async function followSave(){ await idbPut("state", {key: "follow", value: followInfo}); followNoteEntry(); }
+// What a followed library is, in a line: for the rail, Settings and the dialog.
+function followLine(f){
+  f = f || {};
+  return (f.from ? t("followRailFrom", {from: f.from}) : t("followRailPlain")) + (f.edition ? " " + t("offerCardEdition", {edition: f.edition, date: fmtDate(f.published)}) : "");
+}
+// Why nothing of it is here yet (the card's own words for each).
+function followProblemLine(){
+  const pr = followInfo && followInfo.problem;
+  if(!pr) return "";
+  return pr.how === "ended" ? (pr.ranOut ? t("offerCardRanOut", {name: followInfo.name || "", date: fmtDate(pr.date)}) : t("offerCardEnded", {name: followInfo.name || "", date: fmtDate(pr.date)}))
+    : pr.how === "gone" ? t("offerCardGone")
+    : pr.how === "newer" ? t("offerCardNewer")
+    : pr.how === "held" ? t("offerCardHeld")
+    : pr.how === "notHere" ? t("offerCardNotHere")
+    : pr.how === "notOne" ? t("offerCardNotOne")
+    : t("offerCardUnreachable", {error: pr.error || ""});
+}
+// From the card: a library of its own for this offering, and into it. The
+// switch asks first when something is playing (switchLibrary); declined,
+// the library is there all the same and fills when it's first opened.
+async function followStart(doc, token){
+  const has = followFind(token);
+  if(has){ if(has.id !== LIBRARY_ID) await switchLibrary(has.id); return; }
+  const taken = new Set(readLibraryList().list.map(l=> libraryDisplayName(l)));
+  const base = (doc.name || "").trim() || t("offerCardTitle");
+  let name = base, k = 2;
+  while(taken.has(name)) name = base + " (" + (k++) + ")";
+  bgLogDevice("an offering is followed: a library of its own is made for it");
+  await createLibrary(name, null, {follow: {token, name: doc.name || "", from: doc.from || "", followedAt: Date.now()}});
+  if(leavingOnPurpose) return; // on its way into it
+  showToast(t("followLaterToast", {name})); // still here: the switch was declined
+  if(appMode === "playing") renderRail();
+}
+// The start, in a followed library with nothing of the offering yet.
+async function followFirstStart(){
+  if(!backupInfo.setupDone){ backupInfo.setupDone = true; backupInfo.headsUpPending = false; await saveBackupInfo(); }
+  updateBackupIndicator();
+  await followFill();
+}
+let followFilling = false;
+async function followFill(){
+  if(!followInfo || followFilling || libraryNotLoaded || libraryUnreadable) return;
+  followFilling = true;
+  const KEY = "followFill", token = followInfo.token;
+  const drawn = ()=>{ try{ if(appMode === "playing") renderRail(); if(settingsPageOpen() && settingsSection === "shared") renderSettingsSection(); updateBackupIndicator(); }catch(err){} };
+  try{
+    delete followInfo.problem;
+    setActiveOperationProgress(t("followFilling", {name: followInfo.name || currentLibraryName()}), null, KEY);
+    drawn();
+    const r = offeringCanTakeHere() ? await offeringRead(token) : {how: "notHere"};
+    bgLog("a followed offering was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.error ? " (" + r.error + ")" : ""));
+    if(r.how !== "ok"){
+      followInfo.problem = {how: r.how, at: Date.now(), error: r.error || ""};
+      if(r.how === "ended" && r.doc){ const out = offeringRanOut(r.doc) && !r.doc.ended; followInfo.problem.ranOut = out; followInfo.problem.date = out ? r.doc.expires : r.doc.ended; }
+      await followSave();
+      return;
+    }
+    await followApply(r.doc, KEY);
+  }catch(err){
+    console.error(err);
+    bgLog("following an offering: filling this library failed: " + errText(err));
+    followInfo.problem = {how: "failed", at: Date.now(), error: isQuotaError(err) ? t("copyLibFull") : errText(err)};
+    try{ await followSave(); }catch(e){}
+  }finally{
+    followFilling = false;
+    clearActiveOperation(KEY);
+    drawn();
+  }
+}
+// An edition into this library: the first one here; the next ones are part (c).
+async function followApply(doc, KEY){
+  const token = followInfo.token, name = doc.name || followInfo.name || "";
+  const p = await offeringLoadPending();
+  const files = {audio: doc.files.audio || {}, artwork: doc.files.artwork || {}, peaks: doc.files.peaks || {}};
+  const here = new Set(root.library.map(tr=> tr.id));
+  const add = doc.tracks.filter(tr=> tr && tr.id && !here.has(tr.id) && files.audio[sharedAudioName(tr)]);
+  const peaks = await offeringFetchPeaks(add, files, (seen)=>{ if(KEY && add.length > OFFERING_AT_ONCE) setActiveOperationProgress(t("offerTakingWaves", {name, done: workingOn(seen, add.length), total: add.length}), null, KEY); });
+  // What's to fetch is noted first, then the tracks and the tree in one save (as an import does).
+  const now = Date.now(), coming = [];
+  add.forEach(tr=>{ if(!findLibraryTrack(tr.id)) coming.push(offeringQueueTrack(p, tr, files, token, peaks, now, null)); });
+  if(coming.length){ p.names[token] = name; await offeringSavePending(); }
+  coming.forEach(c=>{ if(!findLibraryTrack(c.id)) root.library.push(c); });
+  // Its tree is the offering's, IDs and all; a track that isn't in the edition's files is left out of its playlists.
+  let playlists = 0, firstPl = null;
+  const opened = [];
+  const own = (n)=>{
+    const c = JSON.parse(JSON.stringify(n));
+    if(c.kind === "playlist"){
+      playlists++;
+      c.items = (c.items || []).filter(it=> it && (it.kind !== "track" || findLibraryTrack(it.refId)));
+      if(!firstPl) firstPl = c;
+    } else { c.children = (c.children || []).filter(x=> x && (x.kind === "folder" || x.kind === "playlist")).sort((a, b)=> (a.order || 0) - (b.order || 0)).map(own); opened.push(c.id); }
+    return c;
+  };
+  const top = doc.tree.filter(n=> n && (n.kind === "folder" || n.kind === "playlist"));
+  migrateLegacyItemKinds(top);
+  root.tree = top.map(own);
+  root.tree.forEach((n, i)=>{ n.order = i; });
+  opened.forEach(id=>{ try{ openFolders.add(id); }catch(err){} });
+  if(firstPl && !playingLately() && !(viewedPlaylistId && findNode(viewedPlaylistId))){
+    overlayPl = null;
+    viewedPlaylistId = firstPl.id;
+    root.session = root.session || {};
+    root.session.viewedPlaylistId = firstPl.id;
+  }
+  const saved = saveState();
+  refreshCurrentView();
+  await saved;
+  Object.assign(followInfo, {name: doc.name || followInfo.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || 0, expires: doc.expires || 0, filledAt: now});
+  delete followInfo.problem;
+  await followSave();
+  noteLibraryStats();
+  bgLog("a followed offering's edition " + followInfo.edition + " is in this library: " + playlists + " playlist" + (playlists === 1 ? "" : "s") + ", " + coming.length + " track" + (coming.length === 1 ? "" : "s") + " to fetch (" + fmtBytes(coming.reduce((n, c)=> n + (c.fileSize || 0), 0)) + ")");
+  showToast(t("followedToast", {name, n: coming.length}));
+  offeringDownloadSoon();
+}
+// What it is, said: the top bar's button, and every door that would change
+// it (kr37's sentence, 21 Dec 2026; "refuses edits plainly").
+let followExplainOpen = false;
+async function followExplain(){
+  if(!followInfo || followExplainOpen) return;
+  followExplainOpen = true;
+  try{
+    await myModalTurn(t("followTitle"));
+    const can = copyTargets().length > 0;
+    const pick = await askChoice(t("followTitle"),
+      `<p id="followSentence"><strong>${escapeHtmlText(t("followSentence"))}</strong></p>`
+      + `<p>${escapeHtmlText((followInfo.name ? "“" + followInfo.name + "”. " : "") + (followInfo.edition ? followLine(followInfo) : followProblemLine() || t("followNotYet")))}</p>`
+      + `<p>${escapeHtmlText(t("followNoEdit"))}</p>`,
+      [{label: t("ok"), value: null, kind: "primary"}].concat(can ? [{label: t("ieCopyLib"), value: "copy"}] : []));
+    if(pick === "copy") openCopyToLibraryDialog();
+  } finally { followExplainOpen = false; }
+}
+// A door that would change the library: true (and it's said) when this one is followed.
+function followRefuses(){
+  if(!followInfo) return false;
+  bgLog("a followed offering: a change was asked for and refused (it is read-only)");
+  followExplain();
+  return true;
+}
+const FOLLOW_NO_SECTIONS = ["history", "cleanup", "standardization", "backups"];
+// Settings → The offering (where Shared library is, for a followed library).
+function renderFollowSection(body){
+  const f = followInfo, link = offeringLinkOf(f.token), left = offeringPendingCount();
+  body.innerHTML = `<p id="followSentence"><strong>${escapeHtmlText(t("followSentence"))}</strong></p>
+    <p style="font-size:17px; font-weight:600; margin:14px 0 2px;" id="followName"></p>
+    <p id="followWhat" style="margin-top:0;"></p>
+    <p class="settings-note" id="followState"></p>
+    <div class="settings-row" id="followRetryRow" style="display:none;"><button class="btn primary" id="followRetry" type="button">${escapeHtmlText(t("offerTryAgain"))}</button></div>
+    <p>${escapeHtmlText(t("followNoEdit"))}</p>
+    <div class="settings-row" style="flex-wrap:wrap;"><code id="followLink" style="word-break:break-all;"></code> <button class="btn ghost" id="followCopy" type="button">${escapeHtmlText(t("offeringCopyLink"))}</button><span class="settings-saved" id="followCopied"></span></div>
+    <p class="settings-note">${escapeHtmlText(t("followStop"))}</p>`;
+  body.querySelector("#followName").textContent = f.name || currentLibraryName();
+  body.querySelector("#followWhat").textContent = f.edition ? followLine(f) + (f.expires ? " " + t("offeringExpires", {date: fmtDate(f.expires)}) : "") + " " + t("followSince", {date: fmtDate(f.followedAt)}) : (followFilling ? t("followFilling", {name: f.name || currentLibraryName()}) : t("followNotYet"));
+  body.querySelector("#followState").textContent = f.edition ? (left ? t("followToCome", {n: left}) : "") : (followFilling ? "" : followProblemLine());
+  if(!f.edition && !followFilling){ body.querySelector("#followRetryRow").style.display = ""; body.querySelector("#followRetry").addEventListener("click", ()=> followFill()); }
+  body.querySelector("#followLink").textContent = link;
+  body.querySelector("#followCopy").addEventListener("click", async ()=>{ const ok = await copyTextToClipboard(link), s = body.querySelector("#followCopied"); if(s){ s.textContent = ok ? t("offeringLinkCopied") : ""; s.style.opacity = "1"; } });
 }
 // A window standing aside for another, opened by an offering's link: the
 // link goes to the window that has 37 Player's library, which shows its
@@ -66873,7 +67342,7 @@ const COPY_PARTIAL_KEY = "copyPartial";
 function copyLockName(libId){ return "37player-copyinto~" + libId; }
 let copyRunning = null; // {targetId, name, stop, done}
 window.addEventListener("beforeunload", (e)=>{ if(copyRunning && !leavingOnPurpose){ e.preventDefault(); e.returnValue = ""; } });
-function copyTargets(){ return readLibraryList().list.filter(l=> l.id !== LIBRARY_ID); }
+function copyTargets(){ return readLibraryList().list.filter(l=> l.id !== LIBRARY_ID && !l.follows); } // (not into a followed offering: it is read-only)
 function openCopyToLibraryDialog(){
   const targets = copyTargets();
   if(!targets.length) return;
@@ -67195,7 +67664,7 @@ function mergeIncomingNode(siblings, node, from){
   return 1;
 }
 async function applyIncomingCopies(){
-  if(!root || libraryNotLoaded || libraryUnreadable) return;
+  if(!root || libraryNotLoaded || libraryUnreadable || followInfo) return;
   const run = async ()=>{
     // Taken out in the same transaction that reads it, so a copy arriving
     // meanwhile waits for the next round instead of being lost.
@@ -67300,6 +67769,7 @@ function restorePlace(){
   try{ p = JSON.parse(sessionStorage.getItem(PLACE_KEY) || "null"); sessionStorage.removeItem(PLACE_KEY); }catch(err){}
   if(!p) return;
   if(p.switched && (p.mode === "editing" || p.mode === "library") && root.settings && root.settings.pin) return; // a library with a PIN, switched into: Playing
+  if(followInfo && (p.mode === "editing" || p.mode === "library")) return; // a followed offering has neither: Playing
   const open = ()=> setTimeout(()=>{
     if(p.settings){ settingsSection = p.settings; openSettingsPage(); }
     else if(p.help && (p.help === HELP_ABOUT_ID || HELP_TOPICS.some(x=> x.id === p.help))){ selectedHelpTopicId = p.help; openHelpPage(); }
@@ -67385,12 +67855,13 @@ async function createLibrary(name, join, opts){
     await folderHandlePut(id, dir);
     entry.folder = dir.name;
   }
+  if(opts.follow) entry.follows = {token: opts.follow.token, from: opts.follow.from || "", edition: 0, published: 0}; // a followed offering (2.12.008)
   const reg = readLibraryList();
   reg.list.push(entry);
   writeLibraryList(reg);
   // Its storage exists, with its name, from this moment (1.4.154): a window
   // that opens it before its first save sees a new library, not a lost one.
-  try{ const st = storageOpen(id); await st.put("state", {key: "libraryInfo", id, name: entry.name}); st.close(); }catch(err){ console.warn("Couldn't make the new library's storage yet:", err); }
+  try{ const st = storageOpen(id); await st.put("state", {key: "libraryInfo", id, name: entry.name}); if(opts.follow) await st.put("state", {key: "follow", value: opts.follow}); st.close(); }catch(err){ console.warn("Couldn't make the new library's storage yet:", err); }
   if(join){ try{ sessionStorage.setItem(LIBRARY_PENDING_JOIN_KEY, JSON.stringify(join)); }catch(err){} }
   // "Start empty" was already the answer: its welcome goes straight to backups.
   else { try{ sessionStorage.setItem(LIBRARY_NEW_EMPTY_KEY, id); }catch(err){} }
@@ -67662,7 +68133,7 @@ function openLibraryPopover(anchor){
 }
 function openLibrariesSettings(){
   const open = ()=> setTimeout(()=>{ closeHelpPage(); settingsSection = "info"; libsMoreOpen = true; if(settingsPageOpen()) renderSettingsPage(); else openSettingsPage(); }, 0);
-  if(appMode === "editing" || appMode === "library") open();
+  if(appMode === "editing" || appMode === "library" || followInfo) open(); // (a followed offering has no editing tabs: Settings opens over Playing, as from ☰)
   else requestAppMode("editing", open);
 }
 document.getElementById("btnLibrary").addEventListener("click", openLibraryPopover);
@@ -68819,6 +69290,7 @@ function housekeepingStart(){
   startStepIs("read");
   await loadState();
   await offeringLoadPending(); // what's still to come from offerings (one small record; 2.11.038)
+  await followLoad(); // a followed offering says so before anything is drawn (2.12.008)
   libraryWasRead = true;
   startAt.read = performance.now();
   undoInit();
@@ -68890,6 +69362,7 @@ function housekeepingStart(){
   else if(recoveredFromSpareAt) showSpareRecoveryNotice();
   else if(driveSignInResult) driveHandleSignIn(driveSignInResult);
   else if(sessionStorage.getItem(LIBRARY_PENDING_JOIN_KEY)) runPendingLibraryJoin();
+  else if(followInfo && !followInfo.edition) followFirstStart(); // followed, nothing of it here yet: no welcome, it fills from its link (2.12.008)
   else if(!backupInfo.setupDone) (async ()=>{
     // Nothing here: a library brought back from automatic restore, or one
     // that was lost (1.4.093), before the welcome.

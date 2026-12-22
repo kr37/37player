@@ -428,3 +428,7 @@ window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseL
   sharedPending: async()=>{ const p = await sharedLoadPending(); return {audio: Object.assign({}, p.audio), art: Object.assign({}, p.art)}; },
   note: (id)=> sharedMissingNote(sharedTrackMissing(id)),
   rail: ()=> railOpenLib, setRail: (x)=>{ railOpenLib = x; }, libId: ()=> LIBRARY_ID, viewed: ()=> viewedPlaylistId};
+// Follow (2.12.008): follow.js
+window.__follow = {info: ()=> followInfo, of: (id)=> followOf(id), find: (tk)=> followFind(tk), fill: ()=> followFill(), filling: ()=> followFilling, explain: ()=> followExplain(),
+  canEdit: (id)=> libraryCanBeEdited(id || LIBRARY_ID), targets: ()=> copyTargets().map(l=> l.id), needsBackup: ()=> libraryNeedsBackup(), protectedNow: ()=> libraryProtected(), start: (doc, tk)=> followStart(doc, tk),
+  convert: (ids)=> convertTracks(ids), setup: ()=> backupInfo.setupDone, root: ()=> desktopRootOf(LIBRARY_ID), section: ()=> settingsSection, goSection: (id)=> goToSettingsSection(id), importFiles: (files)=> importFiles(files)};

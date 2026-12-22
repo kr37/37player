@@ -88,7 +88,7 @@
     if(cmd === 'p37_offering_read'){
       const o = window.__fakeShellOffering; if(!o) throw new Error('unknown command');
       if(!/^[\w-]{5,200}$/.test(args.file || '')) throw "not a Drive file's ID";
-      const note = {file: args.file, details: !!args.details, start: args.start, end: args.end, path: args.path || null, at: args.at, bytes: 0};
+      const note = {file: args.file, details: !!args.details, start: args.start, end: args.end, root: args.root || null, path: args.path || null, at: args.at, bytes: 0};
       (window.__fakeOfferingReads = window.__fakeOfferingReads || []).push(note);
       if((args.root == null) !== (args.path == null)) throw 'a root and a path, or neither';
       if(args.root != null){ checkRel(args.path); const st = await statOf(args.root, args.path), n = st ? st.size : 0; if(args.at != null && n !== +args.at) throw 'the file is ' + n + ' bytes, not ' + args.at + ': a piece is missing or came twice'; }

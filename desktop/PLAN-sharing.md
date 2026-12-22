@@ -6,8 +6,8 @@ offering in 2.11.037, taking one in 2.11.038. What the build settled is
 at the end of step 1's section, and how it works is
 docs/notes/google-drive.md, "Offerings". Step 2 is being built in three
 parts ("Library Sharing 4", 21 Dec): (a), the giver's editions and
-expiry, in 2.12.006; (b) and (c), Follow, not yet. Steps 3 to 6 are not
-built. This file is the plan as it
+expiry, in 2.12.006; (b), Follow as a read-only library of its own, in
+2.12.008; (c), keeping up, not yet. Steps 3 to 6 are not built. This file is the plan as it
 stands; how it was reached, turn by turn
 and in kr37's words, is in docs/history/2.11.md: "Ways of sharing: the
 talk, in order" (19–20 Dec), "Sharing a library by its Drive link"
@@ -348,6 +348,42 @@ library's own folder needs nothing new of the shell.
 - **`format` stays 1:** what's added is read only where it's understood;
   a higher number would tell every taker before 2.12.006 to update for
   every new offering.
+
+**What building part (b) settled** (2.12.008, 21 Dec; google-drive.md,
+"Following one"):
+
+- **Its tree is the offering's own,** the giver's IDs and all, with no
+  Received folder: the library *is* the offering, and with the giver's
+  IDs a new edition can come in as a shared library's changes do (part
+  c). Its name is the offering's (a second of that name gets "(2)"); the
+  person can rename it, as any library.
+- **Following goes into the new library at once,** so it's seen filling.
+  That is a switch, which asks first when something plays; declined, the
+  library is there, empty, and fills when first opened. Nothing is ever
+  read or fetched for a library that isn't the active one.
+- **"Refuses edits plainly" is a dialog at the door,** not a screen that
+  opens and takes nothing: Edit Playlists and Library stay on the top
+  bar, dimmed, and a press says kr37's sentence, which offering this is,
+  and how to copy from it. Hiding the tabs would say nothing; letting
+  them open would need every control inside them to refuse.
+- **What stays in reach:** Export, Open an offering, Copy to another
+  library (which there offer the playlist looked at on Playing, since no
+  Edit Playlists opens one); Settings → Library, The offering, Playback,
+  All settings, About; a PIN, which then guards those.
+- **Nothing of it is converted on the taker's device:** its files stay
+  the giver's, so part (c) can tell a changed recording by the edition's
+  own revision. One this device can't play says so, as anywhere.
+- **No backup, no welcome:** what's here comes from the link, so the top
+  bar's backup button says "Read-only offering" instead and is the
+  standing sign of what the library is.
+- **The header's mark** is used for "this is a followed offering" (with
+  the line under an open header). The peek's "a newer version waits"
+  (step 3) will be a second, in the top bar's "new" look.
+- **To stop following** is to remove the library (Settings → Library →
+  All libraries, from another library); there's no separate "unfollow".
+- **The shell needed no change,** as expected: the stand-in shell's
+  `p37_offering_read` writes every piece into the followed library's own
+  folder (tests/follow.js).
 
 **3. The peek** (kr37's idea): `housekeeping` now and then looks at each
 shared or followed library that isn't active, one small read each (the

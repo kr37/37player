@@ -287,7 +287,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const appA = await C.evaluate(()=>{ const a = document.querySelector('.modal a[data-act="offerOpenInApp"]'); return a ? {href: a.getAttribute('href'), text: a.textContent, note: a.nextElementSibling.textContent, line: getComputedStyle(a).textDecorationLine} : null; });
     ok(appA && /^player37:\/\/offering\/g\.[\w-]{5,}$/.test(appA.href) && link2.endsWith('#' + appA.href.split('/').pop()) && /^Open in the 37 Player app$/.test(appA.text) && /If the 37 Player app is on this device/.test(appA.note) && /Without the app, nothing happens/.test(appA.note) && appA.line === 'none', 'in a browser the card offers "Open in the 37 Player app", a link to the app\'s own address for the offering: ' + JSON.stringify(appA && appA.href));
     ok(/Copy the link/.test(m) && /☰ → Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere (☰ named: 2.12.005)');
-    ok(await C.evaluate(()=>{ const bs = [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')); return bs.join(','); }) === 'offerUseHere*,offerOpenInApp,offerCopyLinkBtn', 'in a browser elsewhere, "Use it here" comes first');
+    ok(await C.evaluate(()=>{ const bs = [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')); return bs.join(','); }) === 'offerUseHere*,offerFollowBtn,offerOpenInApp,offerCopyLinkBtn', 'in a browser elsewhere, "Use it here" comes first');
     await C.screenshot({path: 'shots/offering-card.png'});
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerCopyLinkBtn"]').click()); await sleep(300);
@@ -298,7 +298,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       await I.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
       const im = await waitModal(I, /Use it here/, 15000);
       const order = await I.evaluate(()=> [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')).join(','));
-      ok(order === 'offerCopyLinkBtn*,offerUseHere,offerOpenInApp', 'on an iPad in Safari, "Copy the link" comes first and is the main choice, "Use it here" second: ' + order);
+      ok(order === 'offerCopyLinkBtn*,offerUseHere,offerFollowBtn,offerOpenInApp', 'on an iPad in Safari, "Copy the link" comes first and is the main choice, "Use it here" second: ' + order);
       ok(/37 Player on this iPhone or iPad's Home Screen can't be opened by a link, and keeps a library apart from Safari's\. To use the offering there: copy the link, open 37 Player from the Home Screen, then ☰ → Import \/ Export → Open an offering, and paste it\./.test(im) && /this browser's library/.test(im), 'with the Home Screen steps, and "Use it here" still saying what Safari holds');
       g.keyReads.length = 1; // (its read of the offering's file isn't the taker's below)
       await I.__ctx.close();
