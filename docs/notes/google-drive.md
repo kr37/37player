@@ -464,7 +464,10 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   just opened the link in Safari that he would end up in his installed
   version"). Import /
   Export → **Open an offering** (`openOfferingPaste`,
-  `offeringParseLink`) takes a pasted link to the same card.
+  `offeringParseLink`) takes a pasted link to the same card, or a whole
+  message with the link in it (`offeringFindLink`, 2.12.007: the first
+  word that is an offering's link or the apps' address; a field that
+  keeps the message's lines, so the link doesn't run into the next).
 - **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026:
   "a scheme of the app's own on computers; on iPhone, iPad and Android
   the link itself opens the app… With the app already open, the link goes
@@ -829,7 +832,7 @@ Run the ones for what you changed (tests/README.md).
   and the note; Use it here (Received, waveforms at once,
   recordings after, a pressed track first, all with the key); again by a
   pasted link, nothing fetched twice; the very same file under another
-  ID; Google not answering; where it can't be read yet; an app taking it
+  ID; a whole message pasted (2.12.007); Google not answering; where it can't be read yet; an app taking it
   (the stand-in shell reading with a key of its own, the page's own key
   made wrong: the card, the hold said at once, the recordings written to
   disk in pieces in order, none through the page; a shell without the

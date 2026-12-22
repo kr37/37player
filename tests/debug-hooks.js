@@ -420,7 +420,7 @@ window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings
   tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)],
   // 2.12.006: editions and expiry
   publish: (id)=> offeringPublish(id), ranOut: ()=> offeringCloseRanOut(), ranOutKey: ()=> OFFERING_RAN_OUT_KEY + LIBRARY_ID, expiresFrom: (lasts, from)=> offeringExpiresFrom(lasts, from),
-  housekeepingLine: ()=> housekeepingTable.find(l=> /ran out/.test(l.name)).name, readAgain: ()=> offeringsChanged(), draw: (shown)=>{ offeringsShown = shown; drawOfferings(); }};
+  housekeepingLine: ()=> housekeepingTable.find(l=> /ran out/.test(l.name)).name, readAgain: ()=> offeringsChanged(), findLink: (text)=> offeringFindLink(text), draw: (shown)=>{ offeringsShown = shown; drawOfferings(); }};
 // Taking an offering (2.11.038): offering.js
 window.__offerFix = {sureWaits: (w)=>{ OFFERING_SURE_WAITS = w; }, missing: (again, giveUp)=>{ OFFERING_MISSING_AGAIN = again; OFFERING_MISSING_GIVE_UP = giveUp; }, closed: (ids)=> offeringClosedIds(sharedConfig(), ids), closedSeen: ()=> [...offeringClosedSeen.entries()], finish: (id, re)=> offeringFinish(id, re)}; // 2.12.003
 window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseLink(x), pending: ()=> offeringPending, read: (tk)=> offeringRead(tk), down: ()=> offeringDownloadPending(), downloading: ()=> offeringDownloading,

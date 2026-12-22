@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.006">
+<meta name="app-version" content="2.12.007">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1422,10 +1422,11 @@
   .modal-actions.ask-buttons .btn.ghost{ border-color:var(--line); } /* each choice visibly a button */
   .modal .ask-body p{ font-size:15.5px; color:var(--text); line-height:1.55; margin:0 0 14px 0; }
   .modal input[type=text], .modal input[type=password], .modal input[type=number], .modal select,
-  .settings-page input[type=text]{
+  .settings-page input[type=text], .modal textarea#offerPaste{
     width:100%; padding:8px 11px; background:var(--bg-deep); border:1px solid var(--line);
     border-radius:7px; color:var(--text); font-size:15px; margin-bottom:14px;
   }
+  .modal textarea#offerPaste{ display:block; box-sizing:border-box; font-family:inherit; line-height:1.4; resize:vertical; }
   .modal-actions{ display:flex; justify-content:flex-end; gap:8px; }
   /* A window standing aside for another (2.11.015, oneWindowAsidePage): over
      everything, the app's own screen unread behind it. */
@@ -65576,6 +65577,22 @@ function offeringParseLink(text){
     || /^player37:\/{0,2}offering\/([a-z]\.[\w-]{5,200})\/?$/i.exec(s); // the apps' own address (below)
   return m ? m[1] : null;
 }
+// What's pasted into Open an offering: the link itself, or a message with it
+// somewhere in it ("Copy a message to send", or any message a link came in;
+// kr37, 21 Dec 2026, 2.12.007): the first word that is an offering's link
+// or the apps' address, without the brackets or stops around it. A bare
+// token only on its own, so a word in the message is never taken for one.
+// Links the system hands the app stay exact (offeringParseLink).
+function offeringFindLink(text){
+  const s = String(text || "").trim();
+  if(!/\s/.test(s)) return offeringParseLink(s); // one word: as before
+  for(const word of s.split(/\s+/)){
+    if(!/#|player37:/i.test(word)) continue;
+    const token = offeringParseLink(word.replace(/^[<(\[{"'“‘«]+/, "").replace(/[>)\]}"'”’».,;:!?…]+$/, ""));
+    if(token) return token;
+  }
+  return null;
+}
 function offeringLinkOf(token){ return OFFERING_LINK_BASE + "#" + token; }
 /* The apps' own address for an offering (2.12.001, shell 2.12.1):
    player37://offering/g.<the file's ID>. "player37" because an address's
@@ -65811,18 +65828,19 @@ async function offeringOpen(token){
 function openOfferingPaste(){
   openModal(`<h3>${escapeHtmlText(t("ieOffering"))}</h3>
     <label for="offerPaste">${escapeHtmlText(t("offerPasteLabel"))}</label>
-    <input type="text" id="offerPaste" placeholder="https://37player.com/offering#…" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <textarea id="offerPaste" rows="2" placeholder="https://37player.com/offering#…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
     <p class="settings-note" id="offerPasteMsg" style="min-height:1.2em;"></p>
     <div class="modal-actions"><button class="btn ghost" data-close type="button">${escapeHtmlText(t("cancel"))}</button><button class="btn primary" id="offerPasteGo" type="button">${escapeHtmlText(t("offerPasteOpen"))}</button></div>`, "wide");
   const inp = document.getElementById("offerPaste");
   const go = ()=>{
-    const token = offeringParseLink(inp.value);
+    const token = offeringFindLink(inp.value);
     if(!token){ document.getElementById("offerPasteMsg").textContent = t("offerPasteBad"); return; }
     closeModal();
     offeringOpen(token);
   };
   document.getElementById("offerPasteGo").addEventListener("click", go);
-  inp.addEventListener("keydown", (e)=>{ if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  // A message keeps its lines here (a one-line field would run the link into the next line's words); Enter still opens.
+  inp.addEventListener("keydown", (e)=>{ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); go(); } });
   try{ inp.focus(); }catch(err){}
 }
 // ---- What's still to come from offerings (the library's record "offeringPending")

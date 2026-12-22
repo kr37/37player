@@ -355,9 +355,17 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await C.evaluate(()=> document.getElementById('ieOffering').click()); await sleep(300);
     await C.evaluate(()=>{ document.getElementById('offerPaste').value = 'not a link'; document.getElementById('offerPasteGo').click(); }); await sleep(200);
     ok(/That isn't an offering's link/.test(await modal(C)), 'something that isn\'t a link is refused in words');
-    await C.evaluate((l)=>{ document.getElementById('offerPaste').value = '  ' + l + ' '; document.getElementById('offerPasteGo').click(); }, link2);
+    // 2.12.007: the whole message the giver copied, not only its link (a field that keeps its lines)
+    const found = await C.evaluate((l, msg, l1)=>{ const f = window.__offer.findLink, tok = l.split('#')[1]; return {
+      msg: f(msg.replace(l1, l)) === tok, plain: f('  ' + l + ' ') === tok, bare: f(tok) === tok,
+      wrapped: f('Here it is: <' + l + '>. Enjoy!') === tok, said: f('the link (' + l + '), from kr37') === tok,
+      app: f('or open player37://offering/' + tok + ' in the app') === tok, twoFirst: f(l + '\nand ' + l.replace(tok, 'g.another12345')) === tok,
+      words: f('see e.g.something here, or i.e.abcdefgh') === null, none: f('not a link') === null,
+      tag: document.getElementById('offerPaste').tagName}; }, link2, msg, link1);
+    ok(Object.entries(found).every(([k, v])=> k === 'tag' ? v === 'TEXTAREA' : v), 'Open an offering finds the link in a whole message, in brackets, after words, the app\'s address, the first of two; a word in the message isn\'t taken for one; the field keeps lines: ' + JSON.stringify(found));
+    await C.evaluate((l, msg, l1)=>{ document.getElementById('offerPaste').value = msg.replace(l1, l); document.getElementById('offerPasteGo').click(); }, link2, msg, link1);
     m = await waitModal(C, /Use it here/, 15000);
-    ok(/Retreat/.test(m) && /Tracks there now: \d+/.test(m), 'a pasted link shows the same card');
+    ok(/Retreat/.test(m) && /Tracks there now: \d+/.test(m), 'the whole message pasted shows the same card');
     // while something plays, with another library's header open: the header opens, the list being followed stays
     const viewedWas = await C.evaluate(()=>{ window.__offerTake.setRail('another-library'); window.__board.bridge(true); return window.__offerTake.viewed(); });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
