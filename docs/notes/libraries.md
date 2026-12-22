@@ -226,7 +226,8 @@ it (below). [2.11 · 2.11.020]
   nothing is put back, the log says so, and the start goes on.
 - **May a library be edited from here?** `libraryCanBeEdited`, asked of
   the library, decides Playing's Edit button: only the active one, and
-  not a followed offering (google-drive.md, "Following one").
+  not a followed offering (google-drive.md, "Following one") or one this
+  device only receives (`libraryReadOnlyWhy`; sync.md).
 - **Not covered:** a file used in place by two libraries, taken by Move
   in the active one while the other library's track plays from it (the
   players are asked by the active library's IDs).
@@ -235,8 +236,7 @@ it (below). [2.11 · 2.11.020]
 
 kr37's decision of 19 Dec 2026 (his words: NOTES.md, "Standing
 decisions"). Built in 2.11.015. The mitigations for
-several windows went in 2.11.018 (kr37, 19 Dec: "Go ahead with a full
-cleanup"): live updates of the library, library changes and device
+several windows went in 2.11.018 (kr37, 19 Dec): live updates of the library, library changes and device
 settings and playing heard from other windows, each window's own
 library, the logs' storage event, the unexpected end's 15 s wait (the
 version announcement too, back in 2.11.019 for windows from before the

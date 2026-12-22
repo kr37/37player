@@ -194,6 +194,7 @@ fpkept          backups
 rvopen          sync
 undosync        history-and-undo
 brake           sync               quick
+receiveonly     sync               quick
 wentback        sync
 sendyield       sync
 libmerge        screens

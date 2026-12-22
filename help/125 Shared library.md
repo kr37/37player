@@ -133,7 +133,7 @@ When joining, choose **Only what I choose** at the step that says how much will 
 
 ### Receive updates only
 
-For a player nobody edits on, such as a meditation room's laptop, turn on **Receive updates only**. That device takes every change from the shared library and sends nothing. Anything changed on it by accident is replaced at the next sync.
+For a player nobody edits on, such as a meditation room's laptop, turn on **Receive updates only** (Settings → Shared library → More). That device takes every change from the shared library and sends nothing, and nothing in the library can be changed on it: Edit Playlists, Library and Import say so instead of opening, and so do Library cleanup and File conversion in Settings. Where the device holds more than one library, the lock on this one's header in Playing stays shut. To change something, do it on a device that sends its changes, or turn the switch off again.
 
 ### Giving playlists to other people: offerings
 

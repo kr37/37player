@@ -307,30 +307,30 @@ A change here can reach these; read the other file's part first.
   the display scale (`--ui-scale`). [2.9 · 2.9.059, 2.9.061, 2.9.062]
 - **Several libraries on the rail** (2.11.021, TODO #14;
   `renderRailLibraries`): with more than one library on the device,
-  a header bar for each (`.rail-lib-head`, a chevron and the name; the
+  a header for each (`.rail-lib-head`, a chevron and the name; the
   active library on top, the others in the list's order, `railLibraries`),
   one open at a time (`railOpenLib`, `railPressLibrary`): pressing a header
-  opens it and closes the other; the open one pressed opens the next one
+  opens it and closes the other; the open one pressed opens the next
   down, from the last the first, passing over the unreadable
-  (2.12.012). A lock ends each header
-  (`railLock`, 2.12.012): open, not pressable, on the active
-  library; shut on the others, a press making that one active
-  (`switchLibrary`); shut on an active followed offering, a press saying
-  what it is; none on an unreadable one. The open
+  (2.12.012). A lock ends each header (`railLock`): open, not pressable,
+  on the active library; shut on the others, a press making that one
+  active (`switchLibrary`); shut on an active followed offering or
+  receive-only library (2.12.013; sync.md), a press saying what it is;
+  none on an unreadable one. The open
   library's folders and playlists scroll between the headers
   (`.rail-lib-body`); any of them plays, another library's from its
   read-only copy (libraries.md, "Playing's own library"), with no Edit on
   Playing and its tracks with no recording here marked "Not on this
   device" (`markRowNotHere`, `otherTrackAway`). **With one library there
-  are no headers at all.** Nothing of a library is read until its header
-  is pressed; the press opens it at once with "Reading…". A closed header
-  whose library is queued or playing shows the playing bars. At a start
+  are no headers.** Nothing of a library is read until its header
+  is pressed: it opens at once with "Reading…". A closed header
+  whose library is queued or playing shows the bars. At a start
   the open header is the library of what was put back, else the active
   one (`restoreSession`). A library that can't be read keeps its header,
   greyed, with a line saying why (`railUnreadable`, `railWhy`), and a
   press tries again; for a folder library in a browser tab that needs its
   permission again, the browser asks inside that press. The headers stay
-  put while they take no more than half the rail's height; past that the
+  put while they take at most half the rail's height; past that the
   whole rail scrolls as one list (`.flow`, `railFitHeads`: after a
   drawing, when the drawer opens, at a resize), on a phone's drawer too.
   Another library's playlist chosen while something plays opens in the

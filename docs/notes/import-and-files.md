@@ -31,7 +31,9 @@ A change here can reach these; read the other file's part first.
   revision, so it goes to the shared library again. Check library's size
   step rewrites `fileSize`, which sync compares. Sending and receiving
   wait while any file picker is open (`pickFiles`, `pickerHeld`: the
-  "picker" hold, `sharedHoldSet`).
+  "picker" hold, `sharedHoldSet`). A library this device only receives,
+  like a followed offering, takes no import, restore or conversion: each
+  door says so (`readOnlyRefuses`, `convertTracks`; 2.12.013).
 - **Libraries** (libraries.md): Use in place, Copy and Move are an import
   (`desktopImportFolder`, `placeIntoLibrary`); a recording's readable name
   follows its details and its extension its content (`recordingExtFor`); a

@@ -462,6 +462,18 @@ the Pixel; 2.12.012):
 - **The rail:** the open header pressed opens the next library; a lock
   on each header, open on the active library, shut on the others where
   a press makes that one active (a followed offering's stays shut).
+- **Receive updates only took a follow's manners** (2.12.013). kr37, on
+  the locks: "I could see possibly treating a local 'Receive updates
+  only' library the same as a follow. It might worth exploring whether
+  Receive updates only could be retired. But I guess logged in still has
+  advantages - not blocked by google on days with busy changes." Kept: a
+  follow is one playlist or folder in editions, read with the key; this
+  is the whole library within minutes, signed in, and step 6 is what
+  would overlap with it. It now refuses a change where a follow does,
+  saying where its switch is, instead of making the change and putting
+  it back at the next round (sync.md, "Receive updates only"); its lock
+  is shut. The lock says nothing of a PIN: "Including the PIN in it's
+  messaging would create ambiguity."
 
 **3. The peek** (kr37's idea): `housekeeping` now and then looks at each
 shared or followed library that isn't active, one small read each (the

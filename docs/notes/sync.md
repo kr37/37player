@@ -77,7 +77,8 @@ A change here can reach these; read the other file's part first.
   in to Google). "Not syncing" (amber) is also a Drive library's folder
   gone, opening Settings, and a library gone back, asking again (2.9.070);
   Settings' status line is bold rust for any of these and for an error
-  (`.sh-error`).
+  (`.sh-error`). Receive updates only shuts the rail's lock and dims the
+  editing tabs (`readOnlyMark`).
 - **The desktop app** (desktop-app.md): a recording is read where it lies
   to be sent (a `DiskBlob`) and received onto one file (`fs_write`
   appending, `fs_copy`); no whole recording passes through the page.
@@ -572,9 +573,16 @@ token.php's status. Send feedback and restore.php keep their own limits.
 ### Receive updates only, and Review changes
 
 - **Receive updates only** (`cfg.receiveOnly`): each round takes the shared
-  document as it is; anything only here goes, and a change here is put
-  back at the next round. Sends nothing. In sync when it has changed
-  nothing.
+  document as it is and sends nothing. Nothing in it can be changed here
+  (2.12.013, kr37; until then a change was made and put back at the next
+  round): it says no at a followed
+  offering's doors (`libraryReadOnlyWhy`, `readOnlyRefuses`;
+  google-drive.md, "Following one") and in Settings' Library cleanup and
+  File conversion (`RECEIVE_NO_SECTIONS`), with where the switch is
+  (`receiveOnlyExplain`; past the PIN, `settingsFromPlaying`). Switched on
+  from an editing tab, Playing comes when Settings closes
+  (`refreshCurrentView`). Not covered: a copy from another library
+  (`applyIncomingCopies`) still goes at the next round.
 - **Review changes before syncing** (`cfg.reviewMode`; not with Receive
   updates only): a round only looks, and nothing changes here or there
   until Synchronize; recordings already agreed still travel. The top bar
@@ -785,8 +793,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   [2.5 · 2.5.033]
 - **A shared library is a joined device's backup** (1.4.004): a joined
   device gets no backup advice. [1.x · 1.4.004]
-- **Files promised and never sent** (kr37, 13 Nov 2026: "those unsent files
-  live forever on all devices that are on full sync"): any device holding
+- **Files promised and never sent** (kr37, 13 Nov 2026): any device holding
   the very recording sends it, and a leaving device takes back its
   promises. A sender that vanished: under Agreed, not built. Only the
   named sender replaces a recording it no longer has with its own copy
@@ -861,17 +868,15 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   learning from this and building in protections." Nothing goes in only to
   recover that one episode, and what applies to the droplet is looked at
   for Drive too. [desktop/PLAN-protections.md; 2.8 · 29 Nov]
-- **The brake's line** (kr37, 29 Nov 2026: "Please proceed" to "a sync
-  that would remove more than 20 tracks, or a tenth of the library, stops
-  and asks first"). It's
+- **The brake's line** (kr37, 29 Nov 2026): a sync that would remove more
+  than 20 tracks, or a tenth of the library, stops and asks first. It's
   the other devices that ask, not the one that deleted. Not done, to keep
   it simple: telling a deliberate tidy from a mistake (a device could mark
   its own big delete as meant, but a fault on that device would then pass
   too), so after a big tidy each other device asks once. [2.8 · 2.8.005]
 - **Putting a library up after it went back** (kr37, 30 Nov 2026: "Sounds
   good, with some explanation in the dialog"). [2.8 · 2.8.008]
-- **Receiving first** (kr37, 30 Nov 2026: "Would you go ahead and implement
-  'sending shouldn't starve receiving'?"): on his MacBook on a hotspot,
+- **Receiving first** (kr37, 30 Nov 2026): on his MacBook on a hotspot,
   two big recordings going up blocked every download for 45 minutes. What's
   on its way makes this device usable; what it sends can wait.
   [2.8 · 2.8.011]
@@ -903,9 +908,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
     for now"); the join asks, before the first sync, *what comes here*
     (Everything / Only what I choose) and *does this device send changes*
     (Yes / No, mirror only).
-  - **Mirror,** Receive updates only renamed (kr37), its setting saying
-    so: "This device becomes a copy of the shared library. Anything here
-    that isn't in it, or is changed here, is replaced." Mirror only what I
+  - **Mirror,** Receive updates only renamed (kr37); Mirror only what I
     choose allowed.
   - **Sharing by link** became offerings (desktop/PLAN-sharing.md,
     19–20 Dec 2026): on Drive since 2.11.037–038 (google-drive.md,

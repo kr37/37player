@@ -33,15 +33,15 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** 2.12.005–012 on `dev`, in no pull request. Shell 2.12.2
+- **Open:** 2.12.005–013 on `dev`, in no pull request. Shell 2.12.2
   (the iPad's start) is only in 116d. Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
-  page, and the design so far in that branch's NOTES.md), `driveshare`
+  page; its design in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing known to be waiting on them). `ios` and
+  `ffmpeg-nosimd` (old; nothing waits on them). `ios` and
   `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
   keeps `ios` step by step.
 
@@ -172,6 +172,8 @@ Agreed work. kr37 orders and numbers these.
 
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
+- **A copy into a receive-only library** still goes at its next round,
+  unsaid. [2.12 · 2.12.013]
 - **A recording analysed twice at once** when it arrives with no
   waveform (a phone at 670 MB). [2.11 · 2.11.041]
 - **The desktop app's folder look-through reads every picture** under

@@ -48,7 +48,8 @@ A change here can reach these; read the other file's part first.
   offering followed is a library of its own (`createLibrary` with
   `follow`), read-only: `libraryCanBeEdited`, `requestAppMode`,
   `copyTargets`, `libraryNeedsBackup`, the imports and the start all ask
-  `followInfo` ("Following one", below).
+  `followInfo` ("Following one", below), or `libraryReadOnlyWhy`, which a
+  library that only receives answers too (sync.md).
 - **Screens** (screens.md): the top bar's **Sign in to Google**
   (`driveNeedsSignIn`), Settings → Shared library's account and space
   lines and its Offerings list, the chooser and Free up space dialogs;
@@ -631,7 +632,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   (`followProblemLine`) on the rail and in Settings, each with Try again;
   a start tries again while nothing of it is here.
 - **Read-only, refused plainly** (`libraryCanBeEdited` says no;
-  `followRefuses` at each door, `followExplain` the dialog: kr37's
+  `readOnlyRefuses` at each door, shared since 2.12.013 with a library
+  this device only receives; `followExplain` the dialog: kr37's
   sentence, which offering and edition, how to copy from it, and Copy to
   another library): Edit Playlists and Library don't open
   (`requestAppMode`; their tabs are dimmed) and what plays goes on; an
@@ -823,13 +825,12 @@ wrong"; 2.8 · 2.8.006]
   29 Nov 2026: "Whatever we're learning about the droplet shares, we
   should look and see to what extent it applies to Google Drive").
   [2.8 · 29 Nov; desktop/PLAN-protections.md]
-- **Two saves of one version: settle the base** (kr37, 30 Nov 2026: "Yes,
-  great"). Rare (two saves within the seconds Drive takes to list a new
-  file). [2.8 · 2.8.007]
+- **Two saves of one version: settle the base** (kr37, 30 Nov 2026).
+  Rare (two saves within the seconds Drive takes to list a new file).
+  [2.8 · 2.8.007]
 - **Joining with an empty list: ask whether it has files** (kr37, 30 Nov
-  2026, after asking how it differs from joining an empty library: "Yes,
-  please add that"). To the device the two looked the same, and that was
-  the trouble. [2.8 · 2.8.009]
+  2026). To the device the two looked the same, and that was the trouble.
+  [2.8 · 2.8.009]
 - **Big files never whole in the page** (11 Nov 2026, kr37's Mac mini
   froze at 5.48 GB sending a 2.7 GB WAV to Drive): `sharedFetch` had made
   a real Blob before Drive's own piece-by-piece upload began. Now the body
