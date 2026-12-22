@@ -26,7 +26,7 @@ Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
-- **In progress:** #15 step 2 on `dev`: (a) editions, expiry: 2.12.006, tried; (b), (c) next.
+- **In progress:** #15 step 2 on `dev`: (b) Follow, a read-only library (the card, the rail, Settings, the start); (c) next.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
 - **Released:** #78, 2.11.037–2.12.004 (#15's step 1), 21 Dec. #77, 2.11.020–036, 20 Dec.
