@@ -416,7 +416,7 @@ window.__placeLook = {other: ()=>{ askChoice("Another dialog", "<p>Opened while 
 // a playlist or album dragged into a playlist, or onto an empty column B (eddrag.js, 2.11.032)
 Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selectedB.clear(); renderEditorScreen(); }, unlocked: ()=> unlockedDrag});
 // Offerings (2.11.037): offering.js
-window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings(sharedConfig()), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
+window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> offeringsList(sharedConfig()), cant: ()=> offeringCantWhy(), serverIs: (v)=>{ sharedServerVersion = v; }, token: (id)=> offeringToken(sharedConfig(), id), dropletOf: (tk)=> offeringDropletOf(tk), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
   tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)],
   // 2.12.006: editions and expiry
   publish: (id)=> offeringPublish(id), ranOut: ()=> offeringCloseRanOut(), ranOutKey: ()=> OFFERING_RAN_OUT_KEY + LIBRARY_ID, expiresFrom: (lasts, from)=> offeringExpiresFrom(lasts, from),

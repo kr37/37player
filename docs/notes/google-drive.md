@@ -62,6 +62,8 @@ A change here can reach these; read the other file's part first.
   ran out (`offeringCloseRanOut`).
 - **Privacy** (privacy.html): an offering opens files of the library to
   anyone who has its link; the page says so.
+- **Sync** (sync.md): a droplet library's offerings are sync.php's
+  (`dropletOfferings`); the rest is one code.
 - **The droplet:** token.php is on it, so if the droplet is down, Drive
   libraries stop syncing once the hour's access token runs out. A change
   to token.php takes effect only when kr37 deploys it; the page must work
@@ -199,8 +201,7 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   at sign-in, not the browser's default account.
 - **A library remembers its account** (`cfg.account`, from
   `driveAccountEmail`: Drive's `about`, which `drive.file` may ask;
-  libraries joined before 1.4.124 learn it once a start, from the
-  start's list, `driveNoteAccount`). Signing in again passes it as `hint` (Google's
+  `driveNoteAccount` from the start's list for one that hasn't it). Signing in again passes it as `hint` (Google's
   `login_hint`), so it's offered first; if another account comes back,
   nothing is kept and "A different Google account" names both
   (`driveSameAccount`: unknown on either side counts as the same). The
@@ -276,8 +277,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   static: nothing follows the library afterwards until its next edition
   is published, under the same link (below).
 - **Made from Export's third choice,** "A link (an offering)"
-  (`openExportDialog` → `offeringMake`), where the library is on Drive and
-  the device sends changes (`offeringCantWhy` says why not, on a line of
+  (`openExportDialog` → `offeringMake`), where the library is shared (on
+  the droplet too since 2.12.016: sync.md, "sync.php on the droplet") and the device sends changes (`offeringCantWhy` says why not, on a line of
   its own under the dimmed row, at full strength: 2.11.039, kr37 met the
   grey choice twice without seeing why).
   Before a person's first, once on a device (`OFFERING_SAID_KEY`), kr37's
@@ -295,9 +296,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   and `files`: for `audio`, `artwork` and `peaks`, each file's name
   (`<id>.<rev>`) with its Drive ID and size. Since 2.12.006 also
   `expires` (a time, or none) and, only while an edition is unfinished,
-  `loose` (below). `format` stays 1: takers before 2.12.006 read it as
-  before, and a raised number would have told them to update for
-  every offering. The key is told neither a
+  `loose` (below). `format` stays 1 (a raised number would have told
+  older takers to update). The key is told neither a
   file's folder nor `appProperties`, and Safari can't read
   `Content-Range` from Google, so a taker has only this file to go by.
 - **Opened one file at a time, six at once** (`offeringShareFiles`,
@@ -328,7 +328,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **The link** is `<the site>/offering#g.<its file's ID>` (`offeringLink`,
   `OFFERING_LINK_BASE`: the page's own site over https, else
   37player.com). After `#`, so no server sees which; `g.` says Google
-  Drive, leaving room for the droplet's. Shown with Copy
+  Drive, `d.` the droplet (`offeringToken`). Shown with Copy
   (`offeringShowLink`), and Copy a message to send: the link with how to
   open it, the steps for an iPhone or iPad's Home Screen app included
   (2.12.005: kr37 wrote them by hand for the first taker who wasn't
@@ -530,7 +530,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   lasted: HTTP 403, Google's "may be sending automated queries" page, no CORS
   headers: it holds back downloads by nobody signed in, from one address
   (desktop/PLAN-sharing.md, "What trying it showed" and "Open").
-- **Import now** (`offeringImport`; "Use it here" until 2.12.012) copies it into the open
+- **Import now** (`offeringImport`) copies it into the open
   library, in one save:
   - what was offered goes into a top-level **Received** folder
     (`offeringReceivedFolder`: by that name in any of the nine languages),
@@ -595,8 +595,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   still coming, and are sent on once here (sync.md). While one is still
   coming, a round that takes changes in counts it as the same recording
   (`sharedSameAudio` asks the offering's list), so it isn't listed to
-  fetch from the shared library too (2.11.041, report
-  2026-12-21-044315-a1aed3: each had been sent twice).
+  fetch from the shared library too (2.11.041).
 - **With 37 Player open in another tab** the link's tab stands aside and
   passes the link to the window that has the library, which shows the
   card (`oneWindowOfferPass`; libraries.md, "One window at a time").
@@ -875,8 +874,7 @@ wrong"; 2.8 · 2.8.006]
 
 ## Agreed, not built
 
-- **Offerings, the later steps** (desktop/PLAN-sharing.md): the
-  droplet's, the picker.
+- **Offerings, the later step** (desktop/PLAN-sharing.md): the picker.
 - **The daily Drive tidy, a Drive space overview** (talked through
   31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
   sync.md). The tidy keeps what an offering lists, as Free up space

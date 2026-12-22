@@ -126,7 +126,7 @@ Each step is released and tried before the next.
 1. **An offering made and imported, on Drive.** In detail below.
 2. **Editions and Follow.**
 3. **The peek.** Built: 2.12.015.
-4. **Offerings from the droplet's libraries.**
+4. **Offerings from the droplet's libraries.** Built: 2.12.016 (kr37 deploys sync.php).
 5. **The picker,** for playlists in different folders.
 6. **A whole library read-only,** with 31 Oct's joining fixes.
 
@@ -494,6 +494,17 @@ never while anything plays, as every heavy line.
 offering as a record of the files it covers and serves those and nothing
 else. kr37 deploys sync.php. (kr37: "It might only ever hold a few
 libraries from my friends.")
+Built: 2.12.016 (sync.md, "sync.php on the droplet"). Settled in the
+build: the offering's own file is the record, as on Drive, kept by
+sync.php in the library's folder and written by the giver's device in
+one request (made, an edition, turned off), so nothing is opened or
+closed file by file and nothing can be left half done; sync.php fills in
+the sizes and refuses a file it hasn't got. It keeps the expiry itself:
+past it, the link gives only that it ran out, with no device having to
+close it. The link names the library and, when it isn't 37player.com's,
+the server, so any sync.php can give them; a taker needs no key and no
+shell change, in the apps too. Turned off keeps only the name, edition
+and dates, so the link can say it ended; the record stays, small.
 
 **5. The picker:** What's on this device's tree (`openSharedChoose`),
 showing and changing what an offering holds (kr37: "'What's on this

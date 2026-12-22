@@ -124,7 +124,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // Not shared yet: the third choice is there, and says what it needs
     await openExport(A, one.id, '^Playlist: One$');
     let row = await offerRow(A);
-    ok(row && row.disabled && /shared on Google Drive/.test(row.why), 'Export, a library that isn\'t shared: "A link (an offering)" is there, not to be chosen, and says why: ' + (row && row.why));
+    ok(row && row.disabled && row.why === 'For a library that is shared (Settings → Shared library).', 'Export, a library that isn\'t shared: "A link (an offering)" is there, not to be chosen, and says why: ' + (row && row.why));
     ok(/A link \(an offering\)/.test(await modal(A)), 'its words: A link (an offering)');
     ok(await A.evaluate(()=>{ const w = document.getElementById('exportOfferWhy'), r = document.getElementById('exportOfferRow'); return !r.contains(w) && w.offsetParent !== null && getComputedStyle(r).opacity === '0.6' && getComputedStyle(w).opacity === '1' && +getComputedStyle(w).fontWeight >= 600; }), 'the reason is on a line of its own, at full strength, not dimmed with the row (2.11.039)');
     await A.evaluate(()=> document.querySelector('.modal [data-close]').click());

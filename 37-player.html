@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.015">
+<meta name="app-version" content="2.12.016">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6031,7 +6031,10 @@ const STRINGS = {
     "owOfferNotPassed": "This link is an offering. It will show here once 37 Player opens here.",
     "exportFormatOffer": "A link (an offering)",
     "exportFormatOfferDesc": "Offers one playlist, or one folder with everything in it, to other people by a link. They copy it into their own 37 Player. Nothing is sent from here: its recordings are already in this library's Google Drive.",
-    "offerNeedsDrive": "For a library that is shared on Google Drive (Settings → Shared library).",
+    "offerNeedsShared": "For a library that is shared (Settings → Shared library).",
+    "offerNeedsServer": "This library's server (sync.php) needs updating before it can give offerings.",
+    "offerDropletMissing": "{n} of its files aren't on the server yet. Wait until this device has sent everything, then try again.",
+    "offerServerCant": "the server this offering is on can't give offerings yet",
     "offerNeedsSending": "This device only receives updates, so an offering can't be made from it.",
     "offerNeedsSignIn": "Sign in to Google again first (Settings → Shared library).",
     "offerNeedsOne": "An offering is one playlist or one folder: open it in Edit Playlists, then choose it above.",
@@ -8670,7 +8673,10 @@ const STRINGS = {
     "owOfferNotPassed": "Este enlace es un ofrecimiento. Se mostrará aquí cuando 37 Player se abra aquí.",
     "exportFormatOffer": "Un enlace (un ofrecimiento)",
     "exportFormatOfferDesc": "Ofrece una lista, o una carpeta con todo lo que contiene, a otras personas mediante un enlace. Ellas la copian a su propio 37 Player. Desde aquí no se envía nada: sus grabaciones ya están en el Google Drive de esta biblioteca.",
-    "offerNeedsDrive": "Para una biblioteca compartida en Google Drive (Ajustes → Biblioteca compartida).",
+    "offerNeedsShared": "Para una biblioteca compartida (Ajustes → Biblioteca compartida).",
+    "offerNeedsServer": "El servidor de esta biblioteca (sync.php) necesita actualizarse antes de poder dar ofrecimientos.",
+    "offerDropletMissing": "{n} de sus archivos aún no están en el servidor. Espera a que este dispositivo lo haya enviado todo y vuelve a intentarlo.",
+    "offerServerCant": "el servidor donde está este ofrecimiento aún no puede dar ofrecimientos",
     "offerNeedsSending": "Este dispositivo solo recibe cambios, así que desde él no se puede hacer un ofrecimiento.",
     "offerNeedsSignIn": "Primero inicia sesión en Google de nuevo (Ajustes → Biblioteca compartida).",
     "offerNeedsOne": "Un ofrecimiento es una lista o una carpeta: ábrela en Editar listas y elígela arriba.",
@@ -11309,7 +11315,10 @@ const STRINGS = {
     "owOfferNotPassed": "Ce lien est une offre. Elle s'affichera ici quand 37 Player s'ouvrira ici.",
     "exportFormatOffer": "Un lien (une offre)",
     "exportFormatOfferDesc": "Offre une playlist, ou un dossier avec tout son contenu, à d'autres personnes par un lien. Elles la copient dans leur propre 37 Player. Rien n'est envoyé d'ici : ses enregistrements sont déjà dans le Google Drive de cette bibliothèque.",
-    "offerNeedsDrive": "Pour une bibliothèque partagée sur Google Drive (Paramètres → Bibliothèque partagée).",
+    "offerNeedsShared": "Pour une bibliothèque partagée (Paramètres → Bibliothèque partagée).",
+    "offerNeedsServer": "Le serveur de cette bibliothèque (sync.php) doit être mis à jour avant de pouvoir donner des offres.",
+    "offerDropletMissing": "{n} de ses fichiers ne sont pas encore sur le serveur. Attendez que cet appareil ait tout envoyé, puis réessayez.",
+    "offerServerCant": "le serveur où se trouve cette offre ne peut pas encore donner d'offres",
     "offerNeedsSending": "Cet appareil ne fait que recevoir, on ne peut donc pas faire d'offre depuis celui-ci.",
     "offerNeedsSignIn": "Reconnectez-vous d'abord à Google (Paramètres → Bibliothèque partagée).",
     "offerNeedsOne": "Une offre, c'est une playlist ou un dossier : ouvrez-le dans Modifier les playlists, puis choisissez-le ci-dessus.",
@@ -13948,7 +13957,10 @@ const STRINGS = {
     "owOfferNotPassed": "Este link é uma oferta. Aparecerá aqui quando o 37 Player abrir aqui.",
     "exportFormatOffer": "Um link (uma oferta)",
     "exportFormatOfferDesc": "Oferece uma playlist, ou uma pasta com tudo o que contém, a outras pessoas por um link. Elas copiam-na para o seu próprio 37 Player. Nada é enviado daqui: as suas gravações já estão no Google Drive desta biblioteca.",
-    "offerNeedsDrive": "Para uma biblioteca partilhada no Google Drive (Configurações → Biblioteca partilhada).",
+    "offerNeedsShared": "Para uma biblioteca partilhada (Configurações → Biblioteca partilhada).",
+    "offerNeedsServer": "O servidor desta biblioteca (sync.php) precisa de ser atualizado antes de poder dar ofertas.",
+    "offerDropletMissing": "{n} dos seus ficheiros ainda não estão no servidor. Espere até este dispositivo ter enviado tudo e tente de novo.",
+    "offerServerCant": "o servidor onde está esta oferta ainda não pode dar ofertas",
     "offerNeedsSending": "Este dispositivo apenas recebe alterações, por isso não se pode fazer uma oferta a partir dele.",
     "offerNeedsSignIn": "Primeiro entre de novo no Google (Configurações → Biblioteca partilhada).",
     "offerNeedsOne": "Uma oferta é uma playlist ou uma pasta: abra-a em Editar playlists e escolha-a acima.",
@@ -16587,7 +16599,10 @@ const STRINGS = {
     "owOfferNotPassed": "Dieser Link ist ein Angebot. Es wird hier angezeigt, sobald 37 Player hier geöffnet wird.",
     "exportFormatOffer": "Ein Link (ein Angebot)",
     "exportFormatOfferDesc": "Bietet eine Playlist oder einen Ordner mit allem darin anderen per Link an. Sie kopieren es in ihren eigenen 37 Player. Von hier wird nichts gesendet: Die Aufnahmen liegen schon im Google Drive dieser Bibliothek.",
-    "offerNeedsDrive": "Für eine Bibliothek, die auf Google Drive geteilt wird (Einstellungen → Gemeinsame Bibliothek).",
+    "offerNeedsShared": "Für eine gemeinsame Bibliothek (Einstellungen → Gemeinsame Bibliothek).",
+    "offerNeedsServer": "Der Server dieser Bibliothek (sync.php) muss aktualisiert werden, bevor er Angebote geben kann.",
+    "offerDropletMissing": "{n} seiner Dateien sind noch nicht auf dem Server. Warten, bis dieses Gerät alles gesendet hat, dann noch einmal versuchen.",
+    "offerServerCant": "der Server, auf dem dieses Angebot liegt, kann noch keine Angebote geben",
     "offerNeedsSending": "Dieses Gerät empfängt nur Änderungen, deshalb kann von hier kein Angebot gemacht werden.",
     "offerNeedsSignIn": "Zuerst wieder bei Google anmelden (Einstellungen → Gemeinsame Bibliothek).",
     "offerNeedsOne": "Ein Angebot ist eine Playlist oder ein Ordner: in „Playlists bearbeiten“ öffnen und dann oben auswählen.",
@@ -19226,7 +19241,10 @@ const STRINGS = {
     "owOfferNotPassed": "这个链接是一份馈赠。37 Player 在这里打开后，它会显示在这里。",
     "exportFormatOffer": "一个链接（一份馈赠）",
     "exportFormatOfferDesc": "通过链接把一个播放列表，或一个文件夹及其中的全部内容，提供给其他人。他们把它复制到自己的 37 Player 中。这里不会发送任何东西：它的录音已经在此曲库的 Google 云端硬盘里。",
-    "offerNeedsDrive": "适用于在 Google 云端硬盘上共享的曲库（设置 → 共享曲库）。",
+    "offerNeedsShared": "适用于共享的曲库（设置 → 共享曲库）。",
+    "offerNeedsServer": "这个曲库的服务器（sync.php）需要更新后才能提供馈赠。",
+    "offerDropletMissing": "其中 {n} 个文件还不在服务器上。请等此设备全部发送完毕后再试。",
+    "offerServerCant": "这个馈赠所在的服务器还不能提供馈赠",
     "offerNeedsSending": "此设备仅接收更新，因此不能从这里制作馈赠。",
     "offerNeedsSignIn": "请先重新登录 Google（设置 → 共享曲库）。",
     "offerNeedsOne": "一份馈赠是一个播放列表或一个文件夹：请在“编辑播放列表”中打开它，然后在上面选择。",
@@ -21865,7 +21883,10 @@ const STRINGS = {
     "owOfferNotPassed": "Liên kết này là một phần tặng. Nó sẽ hiện ở đây khi 37 Player mở ở đây.",
     "exportFormatOffer": "Một liên kết (một phần tặng)",
     "exportFormatOfferDesc": "Tặng một danh sách phát, hoặc một thư mục cùng mọi thứ bên trong, cho người khác qua một liên kết. Họ sao chép nó vào 37 Player của riêng mình. Không có gì được gửi đi từ đây: các bản ghi âm đã nằm sẵn trong Google Drive của thư viện này.",
-    "offerNeedsDrive": "Dành cho thư viện được dùng chung trên Google Drive (Cài đặt → Thư viện dùng chung).",
+    "offerNeedsShared": "Dành cho thư viện dùng chung (Cài đặt → Thư viện dùng chung).",
+    "offerNeedsServer": "Máy chủ của thư viện này (sync.php) cần được cập nhật trước khi có thể đưa phần tặng.",
+    "offerDropletMissing": "{n} tệp của nó chưa có trên máy chủ. Hãy đợi thiết bị này gửi xong mọi thứ rồi thử lại.",
+    "offerServerCant": "máy chủ chứa phần tặng này chưa thể đưa phần tặng",
     "offerNeedsSending": "Thiết bị này chỉ nhận cập nhật, nên không thể tạo phần tặng từ đây.",
     "offerNeedsSignIn": "Trước tiên hãy đăng nhập lại vào Google (Cài đặt → Thư viện dùng chung).",
     "offerNeedsOne": "Một phần tặng là một danh sách phát hoặc một thư mục: hãy mở nó trong Chỉnh sửa danh sách phát, rồi chọn nó ở trên.",
@@ -24504,7 +24525,10 @@ const STRINGS = {
     "owOfferNotPassed": "Αυτός ο σύνδεσμος είναι προσφορά. Θα εμφανιστεί εδώ μόλις ανοίξει εδώ το 37 Player.",
     "exportFormatOffer": "Ένας σύνδεσμος (μια προσφορά)",
     "exportFormatOfferDesc": "Προσφέρει μια λίστα, ή έναν φάκελο με όλα όσα περιέχει, σε άλλους με έναν σύνδεσμο. Εκείνοι την αντιγράφουν στο δικό τους 37 Player. Τίποτα δεν στέλνεται από εδώ: οι ηχογραφήσεις της βρίσκονται ήδη στο Google Drive αυτής της βιβλιοθήκης.",
-    "offerNeedsDrive": "Για βιβλιοθήκη που είναι κοινόχρηστη στο Google Drive (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
+    "offerNeedsShared": "Για κοινόχρηστη βιβλιοθήκη (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
+    "offerNeedsServer": "Ο διακομιστής αυτής της βιβλιοθήκης (sync.php) χρειάζεται ενημέρωση για να μπορεί να δίνει προσφορές.",
+    "offerDropletMissing": "{n} από τα αρχεία της δεν είναι ακόμη στον διακομιστή. Περιμένετε να στείλει όλα αυτή η συσκευή και δοκιμάστε ξανά.",
+    "offerServerCant": "ο διακομιστής όπου βρίσκεται αυτή η προσφορά δεν μπορεί ακόμη να δίνει προσφορές",
     "offerNeedsSending": "Αυτή η συσκευή μόνο λαμβάνει ενημερώσεις, οπότε δεν μπορεί να γίνει προσφορά από εδώ.",
     "offerNeedsSignIn": "Συνδεθείτε πρώτα ξανά στο Google (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
     "offerNeedsOne": "Μια προσφορά είναι μία λίστα ή ένας φάκελος: ανοίξτε τον στην Επεξεργασία λιστών και επιλέξτε τον παραπάνω.",
@@ -27143,7 +27167,10 @@ const STRINGS = {
     "owOfferNotPassed": "Questo link è un'offerta. Comparirà qui quando 37 Player si aprirà qui.",
     "exportFormatOffer": "Un link (un'offerta)",
     "exportFormatOfferDesc": "Offre una playlist, o una cartella con tutto ciò che contiene, ad altre persone tramite un link. Loro la copiano nel proprio 37 Player. Da qui non viene inviato nulla: le sue registrazioni sono già nel Google Drive di questa libreria.",
-    "offerNeedsDrive": "Per una libreria condivisa su Google Drive (Impostazioni → Libreria condivisa).",
+    "offerNeedsShared": "Per una libreria condivisa (Impostazioni → Libreria condivisa).",
+    "offerNeedsServer": "Il server di questa libreria (sync.php) va aggiornato prima che possa dare offerte.",
+    "offerDropletMissing": "{n} dei suoi file non sono ancora sul server. Aspetta che questo dispositivo abbia inviato tutto, poi riprova.",
+    "offerServerCant": "il server su cui si trova questa offerta non può ancora dare offerte",
     "offerNeedsSending": "Questo dispositivo riceve soltanto gli aggiornamenti, quindi da qui non si può fare un'offerta.",
     "offerNeedsSignIn": "Prima accedi di nuovo a Google (Impostazioni → Libreria condivisa).",
     "offerNeedsOne": "Un'offerta è una playlist o una cartella: aprila in Modifica playlist, poi sceglila qui sopra.",
@@ -62529,7 +62556,7 @@ async function sharedReceiveOnDisk(cfg, store, name, onTotal, at){
      came, which the next try carries on from. The whole size is the
      offering's own file's, or Google's Content-Range, which the shell can
      read. */
-  if(cfg.kind === "offering" && offeringByShell()){
+  if(cfg.kind === "offering" && offeringByShell() && !offeringDropletFile((((await offeringLoadPending()).files[store] || {})[name] || [])[0])){ // (one on the droplet: below, as a droplet library's, 2.12.016)
     const f = ((await offeringLoadPending()).files[store] || {})[name];
     if(!f) throw new Error("download 404");
     if(total == null && f[1] > 0){ total = f[1]; onTotal(total); }
@@ -65292,8 +65319,98 @@ const OFFERING_LINK_BASE = window.__p37OfferingBase
   : location.protocol === "https:" && !window.__TAURI_INTERNALS__ ? new URL("offering", location.href).href.replace(/[?#].*$/, "")
   : "https://37player.com/offering");
 // What names the offering goes after "#", so no server sees or logs it.
-// "g.": its own file's ID on Google Drive (the droplet's will have another letter).
-function offeringLink(fileId){ return OFFERING_LINK_BASE + "#g." + fileId; }
+// "g.": its own file's ID on Google Drive; "d.": one on the droplet
+// (2.12.016, offeringToken). Always an offering of the open library's.
+function offeringLink(fileId){ return offeringLinkOf(offeringToken(sharedConfig(), fileId)); }
+/* ---- Offerings from the droplet's libraries (2.12.016; TODO #15, step 4) ----
+   desktop/PLAN-sharing.md, "4. Offerings from the droplet's libraries"
+   (kr37: "allow offerings from the droplet as well"; "It might only ever
+   hold a few libraries from my friends"). sync.php keeps each offering's
+   own file (offerings/<id>.json) and, to anyone with its link and no join
+   code, serves that file and the files it lists, nothing else of the
+   library, and those only while it is current (not turned off, not past
+   its expiry: sync.php keeps the date itself, so no device has to close
+   one that ran out). So on the droplet there is nothing to open or close
+   file by file, as Google Drive needs: making one, its next edition and
+   turning it off are each one request (PUT op=offering), which says which
+   files aren't there yet (409) and fills in their sizes from the disk.
+   The link names the offering's ID, the library's name and, when it isn't
+   37player.com's, the server: d.<ID>_<library>[_<its address>]. A taker
+   reads with no sign-in and no key (offeringRead, offeringKeyFetch), in
+   the apps too, where no shell is needed (sync.php answers any page). The
+   rest is the same code as Drive's: the doc, its files' entries (each one
+   given the address it is read from as it is read: offeringDropletFiles),
+   import, Follow, keeping up, the peek. Older sync.php: making says the
+   server needs updating; a link to one says it can't give offerings yet. */
+const OFFERING_DROPLET_SINCE = "2.12.016"; // sync.php with offerings
+function offeringOnDroplet(cfg){ return !!cfg && cfg.kind !== "gdrive"; }
+function dropletLibraryName(cfg){ const m = /^([A-Za-z0-9]{1,40})[\s:\-]+/.exec(String((cfg && cfg.code) || "").trim()); return m ? m[1].toLowerCase() : ""; }
+function base64Url(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function base64UrlText(s){ try{ return decodeURIComponent(escape(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")))); }catch(err){ return ""; } }
+function offeringToken(cfg, fileId){
+  if(!offeringOnDroplet(cfg)) return "g." + fileId;
+  return "d." + fileId + "_" + dropletLibraryName(cfg) + (cfg.url === SHARED_DEFAULT_SERVER ? "" : "_" + base64Url(cfg.url));
+}
+// A droplet offering's token: {id, lib, url}, or null. Its server is
+// https and a sync.php (http only from a page that is itself, the tests').
+function offeringDropletOf(token){
+  const m = /^d\.([A-Za-z0-9-]{16,64})_([a-z0-9]{1,40})(?:_([\w-]+))?$/.exec(token || "");
+  if(!m) return null;
+  const url = m[3] ? base64UrlText(m[3]) : SHARED_DEFAULT_SERVER;
+  if(!/\/sync\.php$/.test(url) || !(/^https:\/\//.test(url) || (location.protocol === "http:" && /^http:\/\//.test(url)))) return null;
+  return {id: m[1], lib: m[2], url};
+}
+// A file of a droplet offering, as its entry in the doc names it once read (offeringDropletFiles).
+function offeringDropletFile(fileId){
+  const m = /^d\|(.+)\|(audio|artwork|peaks)\|([^|]+)$/.exec(fileId || "");
+  const o = m && offeringDropletOf(m[1]);
+  return o ? Object.assign(o, {kind: m[2], name: m[3]}) : null;
+}
+// Each file the doc lists, given where it's read from: "d|<token>|<kind>|<name>".
+function offeringDropletFiles(doc, token){
+  ["audio", "artwork", "peaks"].forEach(k=>{
+    const files = (doc.files || {})[k] || {};
+    Object.keys(files).forEach(name=>{ const v = files[name]; files[name] = ["d|" + token + "|" + k + "|" + name, Array.isArray(v) ? (+v[1] || 0) : 0]; });
+  });
+  return doc;
+}
+function offeringDropletUrl(o, params){ return sharedUrl({url: o.url}, Object.assign({lib: o.lib, id: o.id}, params)); }
+function dropletServerOld(){ return !!sharedServerVersion && (sharedServerVersion === "old" || compareVersions(sharedServerVersion, OFFERING_DROPLET_SINCE) < 0); }
+// The library's offerings on the droplet, newest first, as driveOfferings gives Drive's.
+async function dropletOfferings(cfg){
+  const res = await sharedFetch(cfg, {op: "offerings"});
+  if(res.status === 400) throw new Error(t("offerNeedsServer"));
+  if(!res.ok) throw new Error("sync.php " + res.status);
+  const list = await res.json();
+  return (Array.isArray(list) ? list : []).filter(x=> x && x.doc && x.doc.p37 === "offering")
+    .map(x=> ({fileId: x.id, state: x.doc.ended ? "ended" : "open", doc: x.doc, made: x.time || 0}))
+    .sort((a, b)=> (b.doc.published || b.made) - (a.doc.published || a.made));
+}
+async function offeringsList(cfg){ return offeringOnDroplet(cfg) ? dropletOfferings(cfg) : driveOfferings(cfg); }
+// Its files by name, as sync.php lists them (their sizes are sync.php's to
+// fill in). Returns the tracks whose recording isn't there yet.
+async function dropletFillFiles(cfg, doc){
+  const res = await sharedFetch(cfg, {op: "list"});
+  if(!res.ok) throw new Error("list " + res.status);
+  const j = await res.json(), have = k=> new Set(Array.isArray(j[k]) ? j[k] : []);
+  const audio = have("audio"), peaks = have("peaks"), art = have("artwork"), notYet = [];
+  doc.tracks.forEach(tr=>{
+    const name = sharedAudioName(tr);
+    if(!audio.has(name)){ notYet.push(tr); return; }
+    doc.files.audio[name] = [name, 0];
+    if(peaks.has(name)) doc.files.peaks[name] = [name, 0];
+    if(tr.hasArtwork && art.has(sharedArtName(tr))) doc.files.artwork[sharedArtName(tr)] = [sharedArtName(tr), 0];
+  });
+  return notYet;
+}
+// Written to sync.php (made, its next edition, turned off): the doc as it keeps it.
+async function dropletOfferingPut(cfg, doc){
+  const res = await sharedFetch(cfg, {op: "offering", id: doc.id}, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(doc)});
+  if(res.status === 400 && dropletServerOld()) throw new Error(t("offerNeedsServer"));
+  if(res.status === 409){ const j = await res.json().catch(()=> ({})); throw new Error(t("offerDropletMissing", {n: (j.missing || []).length})); }
+  if(!res.ok){ let why = ""; try{ why = (await res.json()).error || ""; }catch(err){} throw new Error("sync.php " + res.status + (why ? ": " + why : "")); }
+  return (await res.json()).doc;
+}
 let offeringRunning = false;
 window.addEventListener("beforeunload", (e)=>{ if(offeringRunning && !leavingOnPurpose){ e.preventDefault(); e.returnValue = ""; } });
 // The library's Offerings folder (made the first time one is offered).
@@ -65562,9 +65679,10 @@ function offeringKeptBy(all, fileId){
 // Why an offering can't be made from here just now, in words, or "".
 function offeringCantWhy(){
   const cfg = sharedConfig();
-  if(!cfg || cfg.kind !== "gdrive") return t("offerNeedsDrive");
+  if(!cfg) return t("offerNeedsShared");
   if(cfg.receiveOnly) return t("offerNeedsSending");
-  if(driveNeedsSignIn) return t("offerNeedsSignIn");
+  if(cfg.kind === "gdrive" && driveNeedsSignIn) return t("offerNeedsSignIn");
+  if(offeringOnDroplet(cfg) && dropletServerOld()) return t("offerNeedsServer"); // (known from its last answer; before any, making finds out)
   return "";
 }
 function offeringSaidBefore(){ try{ return localStorage.getItem(OFFERING_SAID_KEY) === "1"; }catch(err){ return false; } }
@@ -65618,7 +65736,7 @@ async function offeringMake(scope, lasts){
   try{
   // The library's folder already open to anyone with its link (2.11.044):
   // said before one is made, since Turn off couldn't close it.
-  {
+  if(!offeringOnDroplet(cfg)){
     let open = null;
     setActiveOperationProgress(t("offerLooking"), null, "offering");
     try{ open = await offeringFolderOpen(cfg); }catch(err){} finally { clearActiveOperation("offering"); }
@@ -65635,7 +65753,7 @@ async function offeringMake(scope, lasts){
   {
     let all = [];
     setActiveOperationProgress(t("offerLooking"), null, "offering");
-    try{ all = await driveOfferings(cfg); }catch(err){} finally { clearActiveOperation("offering"); }
+    try{ all = await offeringsList(cfg); }catch(err){} finally { clearActiveOperation("offering"); }
     const mine = all.find(o=> o.state === "open" && !offeringRanOut(o.doc) && (o.doc.covers || {}).id === scope.id);
     if(mine){
       const next = (mine.doc.edition || 1) + 1;
@@ -65663,11 +65781,27 @@ async function offeringMake(scope, lasts){
   offeringRunning = true;
   try{
     setActiveOperationProgress(t("offerLooking"), stop, KEY);
-    const lib = await driveLibrary(cfg);
-    doc = offeringBuild(scope, lib.name || cfg.libraryName || "");
+    const drop = offeringOnDroplet(cfg), lib = drop ? null : await driveLibrary(cfg);
+    doc = offeringBuild(scope, drop ? (cfg.libraryName || "") : lib.name || cfg.libraryName || "");
     if(!doc || !doc.tracks.length){ over(); await offeringSay(t("exportFormatOffer"), `<p>${escapeHtmlText(t("offerNothing"))}</p>`); return; }
     const expires = offeringExpiresFrom(lasts);
     if(expires) doc.expires = expires;
+    if(drop){
+      // On the droplet: one request, which sync.php answers with the doc as it keeps it (its files' sizes filled in).
+      const notYet = await dropletFillFiles(cfg, doc);
+      if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
+      if(stopped){ over(); return; }
+      bgLog("making an offering on the droplet: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks" + (expires ? ", expiring in " + Math.round((expires - Date.now()) / 86400000) + " days" : ""));
+      setActiveOperationProgress(t("offerOpening", {name: doc.name, done: 1, total: 1}), null, KEY);
+      doc = await dropletOfferingPut(cfg, doc);
+      fileId = doc.id;
+      over();
+      bgLog("an offering was made on the droplet (" + fmtBytes((doc.covers || {}).bytes || 0) + ")");
+      offeringsChanged();
+      await myModalTurn(t("offerReadyTitle"));
+      offeringShowLink(doc, fileId);
+      return;
+    }
     // What Drive has of it now: a track still being sent can't be offered yet.
     const notYet = await offeringFillFiles(cfg, lib, doc);
     if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
@@ -65690,6 +65824,7 @@ async function offeringMake(scope, lasts){
   }catch(err){
     over();
     console.warn("Making an offering:", err);
+    if(offeringOnDroplet(cfg)) fileId = null; // (nothing is left half made there)
     bgLog("making an offering failed: " + errText(err) + (fileId ? " (left unfinished)" : ""));
     offeringsChanged();
     await offeringSay(t("offerFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>` + (fileId ? `<p>${escapeHtmlText(t("offerFailedLeft"))}</p>` : ""));
@@ -65755,7 +65890,7 @@ async function offeringPublish(fileId){
   offeringEntering = true;
   try{
     setActiveOperationProgress(t("offerLooking"), null, "offering");
-    try{ all = await driveOfferings(cfg); }catch(err){ clearActiveOperation("offering"); await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>`); return; }
+    try{ all = await offeringsList(cfg); }catch(err){ clearActiveOperation("offering"); await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>`); return; }
     clearActiveOperation("offering");
     mine = all.find(o=> o.fileId === fileId);
     if(!mine || mine.state !== "open" || offeringRanOut(mine.doc)) return offeringsChanged();
@@ -65778,6 +65913,7 @@ async function offeringPublish(fileId){
   const over = ()=>{ offeringRunning = false; clearActiveOperation(KEY); };
   offeringRunning = true;
   drawOfferings();
+  if(offeringOnDroplet(cfg)) return offeringPublishOnDroplet(cfg, fileId, old, next, lasts, over);
   try{
     setActiveOperationProgress(t("offerLooking"), stop, KEY);
     const lib = await driveLibrary(cfg);
@@ -65835,6 +65971,36 @@ async function offeringPublish(fileId){
     await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p><p>${escapeHtmlText(wrote ? t("offerEditionFailedNew", {edition: next}) : t("offerEditionFailedOld", {edition: old.edition || 1}))}</p>`);
   }
 }
+// The next edition on the droplet (2.12.016): the doc rewritten under its
+// ID, which sync.php then serves, and the files only the edition before
+// listed no longer. One request: nothing half done to finish later.
+async function offeringPublishOnDroplet(cfg, fileId, old, next, lasts, over){
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, "offering");
+    let doc = offeringBuild({id: (old.covers || {}).id}, cfg.libraryName || old.from || "");
+    if(!doc || !doc.tracks.length){ over(); await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(doc ? t("offerNothing") : t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
+    const expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts);
+    Object.assign(doc, {id: old.id, edition: next, published: Date.now()});
+    if(expires) doc.expires = expires;
+    const notYet = await dropletFillFiles(cfg, doc);
+    if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
+    bgLog("publishing edition " + next + " of an offering on the droplet: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks" + (expires ? ", expiring in " + Math.round((expires - Date.now()) / 86400000) + " days" : ", no expiry"));
+    setActiveOperationProgress(t("offerPublishing", {name: doc.name, edition: next, done: 1, total: 1}), null, "offering");
+    doc = await dropletOfferingPut(cfg, doc);
+    over();
+    offeringChangedSeen.delete(fileId);
+    bgLog("edition " + next + " of an offering was published on the droplet");
+    offeringsChanged();
+    await myModalTurn(t("offerEditionReadyTitle", {edition: next}));
+    offeringShowLink(doc, fileId, {edition: true});
+  }catch(err){
+    over();
+    console.warn("Publishing an edition:", err);
+    bgLog("publishing an edition on the droplet failed: " + errText(err) + " (the link still gives edition " + (old.edition || 1) + ")");
+    offeringsChanged();
+    await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p><p>${escapeHtmlText(t("offerEditionFailedOld", {edition: old.edition || 1}))}</p>`);
+  }
+}
 // Files an edition opened, or was to close, that its file still names
 // (`loose`: an edition stopped or interrupted, or closing that failed):
 // closed, unless the edition or another offering lists them (its row's
@@ -65869,7 +66035,8 @@ async function offeringCloseLoose(cfg, mine, all){
 // its row says it ran out, with Finish.
 async function offeringEnd(fileId, how, quiet){
   const cfg = sharedConfig();
-  if(!cfg || cfg.kind !== "gdrive" || offeringRunning) return;
+  if(!cfg || offeringRunning) return;
+  if(offeringOnDroplet(cfg)){ if(how === "off") await offeringTurnOffOnDroplet(cfg, fileId); return; } // (nothing unfinished there, and sync.php keeps the expiry itself)
   const KEY = "offering", ran = how === "ran";
   let name = "";
   offeringRunning = true;
@@ -65923,6 +66090,34 @@ async function offeringEnd(fileId, how, quiet){
       bgLog("the library's folder is shared by link in Google Drive: its files can't be closed one by one until that's taken off");
       await offeringSay(t("offeringsTitle"), (how === "off" ? `<p>${escapeHtmlText(t("offerEndLinkSays", {name}))}</p>` : "") + `<p>${escapeHtmlText(t("offerFolderOpen", {folder: open.name}))}</p><p>${escapeHtmlText(t("offerEndFolderOpen"))}</p>`);
     } else await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offeringEndFailed", {error: errText(err)}))}</p>`);
+  }finally{
+    offeringRunning = false; clearActiveOperation(KEY);
+    offeringsChanged();
+  }
+}
+// Turned off on the droplet (2.12.016): its doc rewritten as only that it
+// ended and when, which sync.php keeps; from then on its link says so and
+// none of its files are served.
+async function offeringTurnOffOnDroplet(cfg, fileId){
+  const KEY = "offering";
+  let name = "";
+  offeringRunning = true;
+  drawOfferings();
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, KEY);
+    const mine = (await dropletOfferings(cfg)).find(o=> o.fileId === fileId);
+    if(!mine || mine.state === "ended") return;
+    const doc = mine.doc;
+    name = doc.name || "";
+    const said = {p37: "offering", format: OFFERING_FORMAT, id: doc.id, name, from: doc.from || "", edition: doc.edition || 1, published: doc.published || null, ended: Date.now()};
+    if(doc.expires) said.expires = doc.expires;
+    await dropletOfferingPut(cfg, said);
+    bgLog("an offering on the droplet was turned off");
+    showToast(t("offeringOffToast", {name}));
+  }catch(err){
+    offeringRunning = false; clearActiveOperation(KEY);
+    bgLog("turning off an offering on the droplet failed: " + errText(err));
+    await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offeringEndFailed", {error: errText(err)}))}</p>`);
   }finally{
     offeringRunning = false; clearActiveOperation(KEY);
     offeringsChanged();
@@ -66001,18 +66196,20 @@ function offeringsChanged(){
   if(settingsPageOpen() && settingsSection === "shared") fillDriveOfferings(sharedConfig());
 }
 async function fillDriveOfferings(cfg){
-  if(!cfg || cfg.kind !== "gdrive" || !document.getElementById("shOfferings")) return;
-  if(offeringsShown && offeringsShown.folderId !== cfg.folderId) offeringsShown = null;
+  if(!cfg || !document.getElementById("shOfferings")) return;
+  const where = cfg.folderId || cfg.code; // (which library's list it is: the droplet's too, 2.12.016)
+  if(offeringsShown && offeringsShown.folderId !== where) offeringsShown = null;
   if(offeringsShown) drawOfferings();
   if(offeringsShown && Date.now() - offeringsShown.at < 30000) return;
   const at = Date.now();
   let next;
-  try{ next = {folderId: cfg.folderId, at, list: await driveOfferings(cfg)}; }
-  catch(err){ next = {folderId: cfg.folderId, at: 0, error: err && err.signin ? "" : errText(err)}; }
-  if((sharedConfig() || {}).folderId !== cfg.folderId) return;
+  try{ next = {folderId: where, at, list: await offeringsList(cfg)}; }
+  catch(err){ next = {folderId: where, at: 0, error: err && err.signin ? "" : errText(err)}; }
+  const now = sharedConfig() || {};
+  if((now.folderId || now.code) !== where) return;
   offeringsShown = next;
   drawOfferings();
-  offeringLookClosed(cfg, next.list || []);
+  if(!offeringOnDroplet(cfg)) offeringLookClosed(cfg, next.list || []); // (on the droplet there are no files to open or close)
 }
 // Each open offering's files looked at in the background, at most every ten
 // minutes (2.12.003): its row then says how many aren't shared by link any
@@ -66104,7 +66301,7 @@ async function offeringCloseRanOut(){
   if(offeringRunning || offeringEntering) return; // busy making or publishing: the next turn
   // Looked, even where no offering can be made (not a Drive library, or one that only receives): six hours till the next.
   try{ localStorage.setItem(OFFERING_RAN_OUT_KEY + LIBRARY_ID, String(Date.now())); }catch(err){}
-  if(offeringCantWhy()) return;
+  if(offeringCantWhy() || offeringOnDroplet(cfg)) return; // (on the droplet sync.php stops one at its expiry itself)
   const folder = await driveOfferingsFolder(cfg, false);
   if(!folder) return;
   const now = Date.now();
@@ -66231,7 +66428,8 @@ function desktopLinksStart(){
    page can't: Google's hold on downloads by nobody signed in comes back as
    `held`, with no asking around (offeringWhyUnread is a browser's). */
 function offeringByShell(){ try{ return !!(IN_DESKTOP_APP && desktopShell && desktopShell.offering); }catch(err){ return false; } }
-function offeringCanTakeHere(){ return !window.__p37NoOfferingTake && (IN_DESKTOP_APP ? offeringByShell() : /^https?:$/.test(location.protocol)); }
+// token: one on the droplet is read by the page itself, in the apps too (2.12.016).
+function offeringCanTakeHere(token){ return !window.__p37NoOfferingTake && (IN_DESKTOP_APP ? offeringByShell() || /^d\./.test(token || "") : /^https?:$/.test(location.protocol)); }
 async function offeringShellFetch(fileId, init){
   const h = (init && init.headers) || {}, m = /bytes=(\d+)-(\d*)/.exec(h.Range || h.range || "");
   const args = {file: fileId};
@@ -66250,8 +66448,11 @@ function offeringStartToken(){ try{ return sessionStorage.getItem(OFFERING_START
 function offeringStartForget(token){
   try{ if(!token || sessionStorage.getItem(OFFERING_START_KEY) === token) sessionStorage.removeItem(OFFERING_START_KEY); }catch(err){}
 }
-// One file of an offering, read with the key (nobody signed in).
+// One file of an offering, read with the key (nobody signed in); one on
+// the droplet from sync.php, with no key at all (2.12.016).
 function offeringKeyFetch(fileId, init){
+  const d = offeringDropletFile(fileId);
+  if(d) return fetchWithLimits(offeringDropletUrl(d, {op: "offeringfile", kind: d.kind, name: d.name}), Object.assign({cache: "no-store"}, init || {}), {outside: true, label: "sync.php, a file of an offering"});
   if(offeringByShell()) return offeringShellFetch(fileId, init);
   return fetchWithLimits(GDRIVE_API + "/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media&key=" + encodeURIComponent(OFFERING_KEY),
     Object.assign({referrerPolicy: "strict-origin-when-cross-origin"}, init || {}), {outside: true, label: "Google Drive, a file of an offering"});
@@ -66308,6 +66509,7 @@ async function offeringWhyUnread(fileId, asked){
 // its expiry passed, offeringRanOut, 2.12.006), "gone", "newer", "notOne",
 // or "unreachable" (error), which says nothing final.
 async function offeringRead(token){
+  if(/^d\./.test(token || "")) return offeringReadDroplet(token);
   const m = /^g\.(.+)$/.exec(token || "");
   if(!m) return {how: "notOne"};
   let res;
@@ -66330,6 +66532,26 @@ async function offeringRead(token){
   if((doc.format || 0) > OFFERING_FORMAT) return {how: "newer", doc};
   if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
   return {how: "ok", doc};
+}
+// The same, for one on the droplet (2.12.016): sync.php's answer, its files
+// given where each is read from. A sync.php from before offerings asks for
+// a join code (401): it can't give one yet, which says nothing final.
+async function offeringReadDroplet(token){
+  const o = offeringDropletOf(token);
+  if(!o) return {how: "notOne"};
+  let res;
+  try{ res = await fetchWithLimits(offeringDropletUrl(o, {op: "offering"}), {cache: "no-store"}, {outside: true, label: "sync.php, an offering's own file"}); }
+  catch(err){ return {how: "unreachable", error: errText(err), noAnswer: true}; }
+  if(res.status === 404) return {how: "gone"};
+  if(res.status === 401 || res.status === 400) return {how: "unreachable", error: t("offerServerCant")};
+  if(!res.ok) return {how: "unreachable", error: "sync.php " + res.status};
+  let doc = null;
+  try{ doc = await res.json(); }catch(err){ return {how: "notOne"}; }
+  if(!doc || doc.p37 !== "offering") return {how: "notOne"};
+  if(doc.ended || offeringRanOut(doc)) return {how: "ended", doc};
+  if((doc.format || 0) > OFFERING_FORMAT) return {how: "newer", doc};
+  if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
+  return {how: "ok", doc: offeringDropletFiles(doc, token)};
 }
 // ---- The card
 let offeringCardFor = null;
@@ -66378,7 +66600,7 @@ async function offeringOpen(token){
     if(said) said.textContent = ok ? t("offeringLinkCopied") : link;
   });
   // The apps, and a copy opened as a file: Google refuses the key there.
-  if(!offeringCanTakeHere()){
+  if(!offeringCanTakeHere(token)){
     body.innerHTML = "";
     para(t("offerCardNotHere"));
     const d = document.createElement("div"); d.style.cssText = "margin-top:14px;";
@@ -66596,7 +66818,7 @@ async function offeringDownloadPending(){
           else if(!asked && !full && !offeringByShell() && !(err && err.netGivenUp) && err instanceof TypeError && navigator.onLine !== false){ // (what did answer? asked once a pass)
             asked = true;
             const f = p.files[kind === "audio" ? "audio" : "artwork"][id + "." + (kind === "audio" ? p.audio : p.art)[id]];
-            if(f){ const a = offeringAskDetails(f[0]); offeringWhyUnread(f[0], a); held = (await a).held; }
+            if(f && !offeringDropletFile(f[0])){ const a = offeringAskDetails(f[0]); offeringWhyUnread(f[0], a); held = (await a).held; }
             if(held){ offeringHeldSince = Date.now(); redrawSoon(); }
           }
           const stop = full || held || ++failsInRow >= 3;
@@ -66888,7 +67110,7 @@ async function followFill(){
     delete followInfo.problem;
     setActiveOperationProgress(t("followFilling", {name: followInfo.name || currentLibraryName()}), null, KEY);
     drawn();
-    const r = offeringCanTakeHere() ? await offeringRead(token) : {how: "notHere"};
+    const r = offeringCanTakeHere(token) ? await offeringRead(token) : {how: "notHere"};
     bgLog("a followed offering was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.error ? " (" + r.error + ")" : ""));
     if(r.how !== "ok"){
       followInfo.problem = {how: r.how, at: Date.now(), error: r.error || ""};
@@ -67146,7 +67368,7 @@ async function followLook(why){
   followLooking = true;
   const KEY = "followLook";
   try{
-    const r = offeringCanTakeHere() ? await offeringRead(f.token) : {how: "notHere"};
+    const r = offeringCanTakeHere(f.token) ? await offeringRead(f.token) : {how: "notHere"};
     if(followInfo !== f) return "";
     f.lookedAt = Date.now();
     followLookOwed = false;
@@ -67409,7 +67631,7 @@ function renderSharedSection(body){
       <button class="btn" id="shChoose" type="button">${escapeHtmlText(t("chooseBtn"))}</button>
       ${cfg.reviewMode ? `<button class="btn" id="shReview" type="button">${escapeHtmlText(t("rvOpenBtn"))}</button>` : ""}</div>
     <p class="settings-note">${escapeHtmlText(t(cfg.kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>
-    ${cfg.kind === "gdrive" ? `<h3 class="settings-h3" style="margin-bottom:4px;">${escapeHtmlText(t("offeringsTitle"))}</h3><div id="shOfferings"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>` : ""}
+    <h3 class="settings-h3" style="margin-bottom:4px;">${escapeHtmlText(t("offeringsTitle"))}</h3><div id="shOfferings"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>
     <div class="sh-mode" role="radiogroup" aria-label="${escapeHtmlText(t("onDeviceLabel"))}">
       <div class="sh-mode-title">${escapeHtmlText(t("onDeviceLabel"))}</div>
       <label><input type="radio" name="shMode" value="all" ${cfg.partial ? "" : "checked"}> ${escapeHtmlText(t("modeEverything"))}</label>
@@ -67440,7 +67662,8 @@ function renderSharedSection(body){
   renderSharedStatusInto();
   wireIdleLinks(body);
   document.getElementById("shSyncNow").addEventListener("click", ()=> runSharedSync({force: true}));
-  if(cfg.kind === "gdrive"){ fillDriveSpace(cfg); fillDriveOfferings(cfg); }
+  if(cfg.kind === "gdrive") fillDriveSpace(cfg);
+  fillDriveOfferings(cfg); // (the droplet's too, 2.12.016)
   document.getElementById("shReceiveOnly").addEventListener("change", (e)=>{
     cfg.receiveOnly = e.target.checked;
     if(cfg.receiveOnly && cfg.partial){ e.target.checked = false; cfg.receiveOnly = false; alert(t("partialNoReceiveOnly")); return; }
@@ -70018,7 +70241,7 @@ async function peekOne(l){
   let found = null, how = "";
   try{
     if(l.follows){
-      if(!offeringCanTakeHere()) return null; // (an app whose shell can't read offerings: its own opening says so)
+      if(!offeringCanTakeHere(l.follows.token)) return null; // (an app whose shell can't read offerings: its own opening says so)
       const r = await offeringRead(l.follows.token);
       if(r.how === "ok") found = r.doc.edition || 1;
       else how = r.how; // ended, gone, held…: said when it's opened, by its own look
