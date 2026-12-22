@@ -46,7 +46,10 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   });
   let s = await look();
   console.log('start:', JSON.stringify(s));
-  ok(s.tab && s.tabX <= 1 && s.railW === 0 && s.tabMidY > 300 && s.tabMidY < 650 && !s.open && s.tabLabel === 'Show the playlists', 'the tab floats at the left edge, halfway down; the drawer is closed');
+  await p.screenshot({path: 'shots/phonetab-start.png'});
+  const place = await p.evaluate(()=>{ const q = x=>{ const r = document.querySelector(x).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; }; return {tab: q('#railTab'), shell: q('#player .playing-toolbar-shell'), fixed: q('#player .now-playing-fixed')}; });
+  console.log('place:', JSON.stringify(place));
+  ok(s.tab && s.tabX <= 1 && s.railW === 0 && Math.abs(s.tabMidY - (place.shell[1] + place.fixed[1]) / 2) <= 3 && !s.open && s.tabLabel === 'Show the playlists', 'the tab floats at the left edge, beside the player: halfway between Playing\'s toolbar and the line under it (2.12.012; it was halfway down the screen); the drawer is closed');
   // A tap opens it, sliding.
   await p.click('#railTab'); await sleep(80);
   const mid = await look();

@@ -125,7 +125,7 @@ function start(port){
       const f = files.get(decodeURIComponent(m[1]));
       if(!f) return send(res, 404, {error: {code: 404, message: 'File not found'}});
       if(req.method === 'DELETE'){ files.delete(f.id); return send(res, 204); }
-      if(req.method === 'PATCH'){ const b = JSON.parse((await body(req)).toString() || '{}'); if(b.appProperties) f.appProperties = Object.assign({}, f.appProperties, b.appProperties); if(b.name) f.name = b.name; if('trashed' in b) f.trashed = !!b.trashed; f.modifiedTime = now(); return send(res, 200, meta(f)); }
+      if(req.method === 'PATCH'){ const b = JSON.parse((await body(req)).toString() || '{}'); if(b.appProperties){ f.appProperties = Object.assign({}, f.appProperties, b.appProperties); Object.keys(b.appProperties).forEach(k=>{ if(b.appProperties[k] === null) delete f.appProperties[k]; }); } /* (null takes one away, as Drive does) */ if(b.name) f.name = b.name; if('trashed' in b) f.trashed = !!b.trashed; f.modifiedTime = now(); return send(res, 200, meta(f)); }
       if(q.alt === 'media'){
         const data = f.data || Buffer.alloc(0), r = (req.headers.range || '').match(/bytes=(\d*)-(\d*)/);
         if(r){ const s = r[1] === '' ? data.length - parseInt(r[2], 10) : parseInt(r[1], 10), e = r[2] === '' || r[1] === '' ? data.length - 1 : Math.min(parseInt(r[2], 10), data.length - 1);

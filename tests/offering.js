@@ -52,6 +52,7 @@ async function taker(b, name, url, opts){
   opts = opts || {};
   const ctx = opts.ctx || await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width: 1300, height: 900});
+  if(opts.ua) await p.setUserAgent(opts.ua);
   await p.evaluateOnNewDocument((d, l, o)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; if(o.welcome) window.__welcomeOn = true; if(o.noTake) window.__p37NoOfferingTake = true; if(o.piece) window.__pieceBytes = o.piece; }, DRIVE, LINK_BASE, {welcome: !!opts.welcome, noTake: !!opts.noTake, piece: opts.piece || 0});
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name, 'ALERT:', d.message()); d.dismiss(); });
@@ -146,6 +147,17 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     let ot = await offeringsText(A);
     ok(/None\. To offer a playlist or a folder/.test(ot) && /A link \(an offering\)/.test(ot), 'Settings → Shared library → Offerings: none, and where to make one: ' + ot.replace(/\n/g, ' '));
     ok(![...g.files.values()].some(f=> f.name === 'Offerings'), 'looking makes no Offerings folder');
+    // ---- Export from Playing (2.12.012): the playlist chosen on the rail and the folder above it are in the list
+    await closeSettings(A);
+    await A.evaluate(()=> window.__dbg.setMode('playing')); await sleep(300);
+    const railRow = (name)=> A.evaluate((name)=>{ const el = [...document.querySelectorAll('#rail .folder-head .fname, #rail .playlist-row .pname')].find(e=> e.textContent === name); if(el) el.parentElement.click(); return !!el; }, name);
+    if(!(await A.evaluate(()=> [...document.querySelectorAll('#rail .playlist-row .pname')].some(e=> e.textContent === 'Two')))){ await railRow('Retreat'); await sleep(400); } // (its folder, if it is shut on the rail)
+    await railRow('Two'); await sleep(500);
+    await A.evaluate(()=> window.__exp.dialog()); await sleep(300);
+    const ep = await A.evaluate(()=>{ const sel = document.getElementById('exportWhat'); return {opts: [...sel.options].map(o=> o.textContent.trim()), chosen: sel.options[sel.selectedIndex].textContent.trim()}; });
+    ok(ep.opts.join('|') === 'Entire library|All playlists|Folder: Retreat|Playlist: Two' && ep.chosen === 'Playlist: Two', 'Export from Playing lists the playlist chosen on the rail and the folder it is in, the playlist chosen to begin with: ' + ep.opts.join(' | ') + ' (' + ep.chosen + ')');
+    ok(!(await offerRow(A)).disabled, 'and it can be offered from there');
+    await A.evaluate(()=> document.querySelector('.modal [data-close]').click()); await sleep(200);
     // ---- Export: what can be offered
     await openExport(A, one.id, '^Entire library$');
     row = await offerRow(A);
@@ -205,6 +217,11 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(/^Copied/.test(await A.evaluate(()=> document.getElementById('offerCopy').textContent)), 'the Copy button says "Copied" for a moment');
     await sleep(1600);
     ok(await A.evaluate(()=> document.getElementById('offerCopy').textContent) === 'Copy', 'and then says Copy again');
+    // 2.12.005: a message to send, with the steps for an iPhone or iPad's Home Screen app
+    await A.evaluate(()=> document.getElementById('offerCopyMsg').click()); await sleep(300);
+    const msg = await A.evaluate(()=> window.__copied);
+    ok(/^“One”, an offering for 37 Player:\n/.test(msg) && msg.includes('\n' + link1 + '\n') && /Open the link to take it\. If 37 Player is on your iPhone or iPad's Home Screen, open 37 Player there instead, then ☰ → Import \/ Export → Open an offering, and paste the link\.$/.test(msg) && /The message is copied/.test(await modal(A)), '"Copy a message to send": the link with how to open it, the Home Screen steps too: ' + JSON.stringify(msg));
+    await sleep(1600);
     const givAlbums = await A.evaluate(()=> [...document.querySelectorAll('#offerAlbumsList li')].map(li=> li.textContent));
     ok(givAlbums.length >= 1 && givAlbums.every(a=> /^(First|Second) Album$/.test(a)) && /The people who take it are shown this list/.test(await modal(A)), 'the giver sees the albums in the offering, and that takers are shown them: ' + givAlbums.join(', '));
     await A.evaluate(()=> document.getElementById('offerAlbumsCopy').click()); await sleep(300);
@@ -225,10 +242,14 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(A, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     let rs = await rows(A);
     ok(rs.length === 2 && rs[0].id === f2.id && /Retreat/.test(rs[0].text) && /A folder\. Playlists: 2\. Tracks: 2\./.test(rs[0].text) && /Edition 1/.test(rs[0].text) && /One/.test(rs[1].text), 'Settings lists both, the newest first: ' + rs.map(r=> r.text).join(' || '));
-    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Copy link|Turn off'), 'each with Copy link and Turn off');
+    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off'), 'each with Publish edition 2 (2.12.006), Copy link, Link with instructions (2.12.012) and Turn off: ' + rs.map(r=> r.acts.join('|')).join(' || '));
+    ok(rs.every(r=> !/Changed since|Expires/.test(r.text)), 'nothing changed since, and no expiry: neither is said');
     await A.screenshot({path: 'shots/offering-list.png', fullPage: true});
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringCopyLink"]').click(), f1.id); await sleep(300);
     ok(await A.evaluate(()=> window.__copied) === link1, 'Copy link there gives the same link');
+    await A.evaluate((id)=>{ window.__copied = null; document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringCopyMessage"]').click(); }, f1.id); await sleep(300);
+    const msg1 = await A.evaluate(()=> window.__copied);
+    ok(typeof msg1 === 'string' && msg1.startsWith('“One”, an offering for 37 Player:\n' + link1 + '\nOpen the link to take it.') && /Import \/ Export → Open an offering, and paste the link\.$/.test(msg1), 'Link with instructions there gives the message "Copy a message to send" gives, with the same link: ' + String(msg1).replace(/\n/g, ' | ').slice(0, 120));
     const B = await device(b, 'B');
     await clickText(B, '.modal button', '^English$'); await sleep(400);
     await B.evaluate(()=> window.__joinFromWelcome()); await sleep(400);
@@ -241,11 +262,11 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await openShared(B);
     await waitFor(B, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     rs = await rows(B);
-    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Copy link|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
+    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
     // the card in the very library it was offered from says so (2.11.039)
     await B.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
-    m = await waitModal(B, /Use it here/, 15000);
-    ok(/“IKRC” is the library it was offered from: using it here only copies its playlists again, into “Received”\./.test(m) && !/Tracks there now/.test(m), 'opened in the library it was offered from, the card says that using it only copies its playlists again: ' + m.replace(/\n/g, ' | ').slice(150, 330));
+    m = await waitModal(B, /Import now/, 15000);
+    ok(/“IKRC” is the library it was offered from: importing it only copies its playlists again, into “Received”\./.test(m) && !/Tracks there now/.test(m), 'opened in the library it was offered from, the card says that importing it only copies its playlists again: ' + m.replace(/\n/g, ' | ').slice(150, 330));
     await clickText(B, '.modal button', '^Close$'); await sleep(300);
     // a device that only receives can't make one
     await B.evaluate(async()=>{ window.__dbg.getRoot().settings.sharedLibrary.receiveOnly = true; await window.__dbg.saveState(); });
@@ -265,7 +286,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(await C.evaluate(()=> location.pathname === '/37-player.html' && !location.hash), 'the link opens 37 Player\'s page, and the address is the app\'s own at once, the offering\'s name out of it: ' + await C.evaluate(()=> location.href));
     ok(await C.evaluate(()=> window.__offerTake.atStart()) === 'g.' + f2.id, 'the page knows which offering it was opened with');
     for(let k = 0; k < 6 && !/An offering/.test(await modal(C)); k++){ await clickText(C, '.modal button', '^English$'); await sleep(600); }
-    m = await waitModal(C, /Use it here/, 15000);
+    m = await waitModal(C, /Import now/, 15000);
     ok(/An offering/.test(m) && !/Try it out|Install/.test(m), 'a first visit: after the language, the welcome is answered as trying it out, and the card comes: ' + m.replace(/\n/g, ' | ').slice(0, 100));
     ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Edition 1/.test(m), 'the card: its name, whose library, playlists, tracks, size, edition: ' + m.replace(/\n/g, ' | ').slice(0, 260));
     ok(/Please buy your own copy of any recording here that is for sale\. Stealing creates the karma for poverty\./.test(m), 'the note about buying the originals, in kr37\'s words');
@@ -275,17 +296,29 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; document.getElementById('offerAlbumsCopy').click(); }); await sleep(300);
     ok(await C.evaluate(()=> window.__copied) === takAlbums.join('\n') && /^Copied/.test(await C.evaluate(()=> document.getElementById('offerAlbumsCopy').textContent)), 'its Copy puts the list on the clipboard and says Copied');
     const libLine = await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').nextElementSibling.textContent);
-    ok(/this browser's library: “[^”]+”\. Tracks there now: \d+\./.test(libLine), '"Use it here" says what this browser holds: ' + libLine);
+    ok(/this browser's library: “[^”]+”\. Tracks there now: \d+\./.test(libLine), '"Import now" says what this browser holds: ' + libLine);
     // "Open in the 37 Player app" (2.12.001): a link to the app's own address for this offering
     const appA = await C.evaluate(()=>{ const a = document.querySelector('.modal a[data-act="offerOpenInApp"]'); return a ? {href: a.getAttribute('href'), text: a.textContent, note: a.nextElementSibling.textContent, line: getComputedStyle(a).textDecorationLine} : null; });
     ok(appA && /^player37:\/\/offering\/g\.[\w-]{5,}$/.test(appA.href) && link2.endsWith('#' + appA.href.split('/').pop()) && /^Open in the 37 Player app$/.test(appA.text) && /If the 37 Player app is on this device/.test(appA.note) && /Without the app, nothing happens/.test(appA.note) && appA.line === 'none', 'in a browser the card offers "Open in the 37 Player app", a link to the app\'s own address for the offering: ' + JSON.stringify(appA && appA.href));
-    ok(/Copy the link/.test(m) && /Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere');
+    ok(/Copy the link/.test(m) && /☰ → Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere (☰ named: 2.12.005)');
+    ok(await C.evaluate(()=>{ const bs = [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')); return bs.join(','); }) === 'offerUseHere*,offerFollowBtn,offerOpenInApp,offerCopyLinkBtn', 'in a browser elsewhere, "Use it here" comes first');
     await C.screenshot({path: 'shots/offering-card.png'});
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerCopyLinkBtn"]').click()); await sleep(300);
     ok(await C.evaluate(()=> window.__copied) === link2, 'Copy the link gives the link as it was sent');
+    // ---- Safari on an iPad, not the Home Screen app (2.12.005): copying the link comes first, with the Home Screen steps
+    {
+      const I = await taker(b, 'I', SITE2 + '/37-player.html', {ua: 'Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'}); await settle(I);
+      await I.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
+      const im = await waitModal(I, /Import now/, 15000);
+      const order = await I.evaluate(()=> [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')).join(','));
+      ok(order === 'offerCopyLinkBtn*,offerUseHere,offerFollowBtn,offerOpenInApp', 'on an iPad in Safari, "Copy the link" comes first and is the main choice, "Import now" second: ' + order);
+      ok(/37 Player on this iPhone or iPad's Home Screen can't be opened by a link, and keeps a library apart from Safari's\. To use the offering there: copy the link, open 37 Player from the Home Screen, then ☰ → Import \/ Export → Open an offering, and paste it\./.test(im) && /this browser's library/.test(im), 'with the Home Screen steps, and "Use it here" still saying what Safari holds');
+      g.keyReads.length = 1; // (its read of the offering's file isn't the taker's below)
+      await I.__ctx.close();
+    }
     ok(g.keyReads.length === 1 && g.keyReads[0] === 'GET /drive/v3/files/' + f2.id + '?alt=media', 'so far one read, of the offering\'s own file, with the key: ' + g.keyReads.join(', '));
-    // Use it here: recordings held back at first, so what shows before they arrive can be seen
+    // Import now: recordings held back at first, so what shows before they arrive can be seen
     g.keyHoldParent = top.appProperties.au;
     const libBefore = await C.evaluate(()=> window.__dbg.getRoot().library.length);
     await C.evaluate(()=> window.__offerTake.setRail('another-library')); // as if another library's header were the open one on Playing
@@ -336,9 +369,17 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await C.evaluate(()=> document.getElementById('ieOffering').click()); await sleep(300);
     await C.evaluate(()=>{ document.getElementById('offerPaste').value = 'not a link'; document.getElementById('offerPasteGo').click(); }); await sleep(200);
     ok(/That isn't an offering's link/.test(await modal(C)), 'something that isn\'t a link is refused in words');
-    await C.evaluate((l)=>{ document.getElementById('offerPaste').value = '  ' + l + ' '; document.getElementById('offerPasteGo').click(); }, link2);
-    m = await waitModal(C, /Use it here/, 15000);
-    ok(/Retreat/.test(m) && /Tracks there now: \d+/.test(m), 'a pasted link shows the same card');
+    // 2.12.007: the whole message the giver copied, not only its link (a field that keeps its lines)
+    const found = await C.evaluate((l, msg, l1)=>{ const f = window.__offer.findLink, tok = l.split('#')[1]; return {
+      msg: f(msg.replace(l1, l)) === tok, plain: f('  ' + l + ' ') === tok, bare: f(tok) === tok,
+      wrapped: f('Here it is: <' + l + '>. Enjoy!') === tok, said: f('the link (' + l + '), from kr37') === tok,
+      app: f('or open player37://offering/' + tok + ' in the app') === tok, twoFirst: f(l + '\nand ' + l.replace(tok, 'g.another12345')) === tok,
+      words: f('see e.g.something here, or i.e.abcdefgh') === null, none: f('not a link') === null,
+      tag: document.getElementById('offerPaste').tagName}; }, link2, msg, link1);
+    ok(Object.entries(found).every(([k, v])=> k === 'tag' ? v === 'TEXTAREA' : v), 'Open an offering finds the link in a whole message, in brackets, after words, the app\'s address, the first of two; a word in the message isn\'t taken for one; the field keeps lines: ' + JSON.stringify(found));
+    await C.evaluate((l, msg, l1)=>{ document.getElementById('offerPaste').value = msg.replace(l1, l); document.getElementById('offerPasteGo').click(); }, link2, msg, link1);
+    m = await waitModal(C, /Import now/, 15000);
+    ok(/Retreat/.test(m) && /Tracks there now: \d+/.test(m), 'the whole message pasted shows the same card');
     // while something plays, with another library's header open: the header opens, the list being followed stays
     const viewedWas = await C.evaluate(()=>{ window.__offerTake.setRail('another-library'); window.__board.bridge(true); return window.__offerTake.viewed(); });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
@@ -365,7 +406,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(!whyLine.includes(f1.id), 'the file\'s ID, which is its link, is not in the log');
     g.keyUnreadable = false;
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerTryAgain"]').click());
-    m = await waitModal(C, /Use it here/, 15000);
+    m = await waitModal(C, /Import now/, 15000);
     ok(/One/.test(m) && /Playlists: 1\. Tracks: 1\./.test(m), 'Try again, with Google back, shows the card');
     await clickText(C, '.modal button', '^Close$'); await sleep(300);
     // a link to nothing
@@ -378,7 +419,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(C2, ()=> /waiting for you in the other tab/.test(document.getElementById('owOffer')?.textContent || ''), 10000);
     const asideText = await C2.evaluate(()=> document.getElementById('oneWindowPage')?.innerText || '');
     ok(/37 Player is open in another tab or window/.test(asideText) && /This link's offering is waiting for you in the other tab or window/.test(asideText), 'a second tab opened by a link stands aside, and says its offering is in the other tab: ' + asideText.replace(/\n/g, ' | ').slice(0, 220));
-    m = await waitModal(C, /Use it here/, 10000);
+    m = await waitModal(C, /Import now/, 10000);
     ok(/An offering/.test(m) && /One/.test(m) && /Playlists: 1\. Tracks: 1\./.test(m), 'the tab that has the library shows that offering\'s card');
     await C2.screenshot({path: 'shots/offering-aside.png'});
     ok(await C2.evaluate(()=> window.__offerTake.startToken()) === 'g.' + f1.id, 'the standing tab still holds the link, in case 37 Player opens there instead');
@@ -419,7 +460,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       await Q.evaluate(()=> document.getElementById('btnImportExport').click()); await sleep(300);
       await Q.evaluate(()=> document.getElementById('ieOffering').click()); await sleep(300);
       await Q.evaluate((l)=>{ document.getElementById('offerPaste').value = l; document.getElementById('offerPasteGo').click(); }, link2);
-      m = await waitModal(Q, /Use it here|can't be opened here yet/, 15000);
+      m = await waitModal(Q, /Import now|can't be opened here yet/, 15000);
       ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Please buy your own copy/.test(m) && !/can't be opened here yet/.test(m), 'in an app whose shell reads offerings, a pasted link shows the card: ' + m.replace(/\n/g, ' | ').slice(0, 200));
       const appLine = await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]')?.nextElementSibling.textContent);
       ok(await Q.evaluate(()=> !document.querySelector('.modal a[data-act="offerOpenInApp"]')), 'the app\'s own card doesn\'t offer "Open in the 37 Player app"');
@@ -433,14 +474,14 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       qr = await Q.evaluate(()=> window.__fakeOfferingReads);
       ok(/isn't letting this network download the offering just now/.test(m) && /Try again/.test(m) && qr.length === 2, 'Google holding back downloads, as the shell sees it: the card says so (as 2.11.043 does in a browser), with one read and no asking around: ' + m.replace(/\n/g, ' | ').slice(0, 160));
       await Q.evaluate(()=>{ window.__fakeOfferingHeld = false; document.querySelector('.modal [data-act="offerTryAgain"]').click(); });
-      await waitModal(Q, /Use it here/, 15000);
+      await waitModal(Q, /Import now/, 15000);
       await Q.evaluate(()=>{ window.__fakeOfferingReads.length = 0; window.__fakeShellWriteBytes = 0; });
       await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
       await waitFor(Q, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
       await waitFor(Q, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 40000);
       const qLib = await Q.evaluate(()=> window.__dbg.getRoot().library.map(t=> ({id: t.id, size: t.fileSize, peaks: (t.peaks || []).length})));
       const qNew = qLib.filter(t=> d2.tracks.some(x=> x.id === t.id)), qSt = await stored(Q);
-      ok(qNew.length === 2 && qNew.every(t=> t.peaks > 10 && qSt[t.id] === t.size && t.size > 0), 'Use it here: its tracks with their waveforms, and every recording here, whole (' + qNew.map(t=> qSt[t.id]).join(', ') + ' bytes)');
+      ok(qNew.length === 2 && qNew.every(t=> t.peaks > 10 && qSt[t.id] === t.size && t.size > 0), 'Import now: its tracks with their waveforms, and every recording here, whole (' + qNew.map(t=> qSt[t.id]).join(', ') + ' bytes)');
       qr = await Q.evaluate(()=> window.__fakeOfferingReads);
       const sizes = Object.values(d2.files.audio).map(v=> v[1]), disk = qr.filter(r=> r.path);
       const perFile = {}; disk.forEach(r=>{ (perFile[r.file] = perFile[r.file] || []).push(r); });
@@ -453,15 +494,15 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       // ---- a link opens the app (2.12.001): handed over by the shell while it runs
       const tk2 = 'g.' + f2.id;
       await Q.evaluate((u)=> window.__fakeLink(u), 'player37://offering/' + tk2);
-      m = await waitModal(Q, /Use it here/, 15000);
-      ok(/Retreat/.test(m) && /using it here only copies its playlists again|Tracks there now/.test(m), 'the app\'s own address, handed to the running app: the offering\'s card shows');
+      m = await waitModal(Q, /Import now/, 15000);
+      ok(/Retreat/.test(m) && /importing it only copies its playlists again|Tracks there now/.test(m), 'the app\'s own address, handed to the running app: the offering\'s card shows');
       ok(await Q.evaluate(()=> sessionStorage.getItem('37player.offeringLink')) === tk2, 'and the link is kept until the card is answered');
       await Q.evaluate((u)=> window.__fakeLink(u), 'player37://offering/' + tk2); await sleep(600);
       ok(await Q.evaluate(()=> document.querySelectorAll('#offerCardBody').length) === 1, 'the same link again while its card shows: still one card');
       await clickText(Q, '.modal button', '^Close$'); await sleep(300);
       ok(await Q.evaluate(()=> sessionStorage.getItem('37player.offeringLink')) === null, 'closed: the link is forgotten');
       await Q.evaluate((u)=> window.__fakeLink(u), 'https://37player.com/offering#' + tk2);
-      m = await waitModal(Q, /Use it here/, 15000);
+      m = await waitModal(Q, /Import now/, 15000);
       ok(/Retreat/.test(m), 'the offering\'s ordinary link, as a phone or tablet hands it to the app: the same card');
       await clickText(Q, '.modal button', '^Close$'); await sleep(300);
       await Q.evaluate(()=> window.__fakeLink('player37://something/else')); await sleep(600);
@@ -469,14 +510,14 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       // started by a link: the card comes once the library is open
       await Q.evaluate((u)=> sessionStorage.setItem('__fakeLinkAtStart', u), 'player37://offering/' + tk2);
       await Q.reload({waitUntil: 'domcontentloaded'});
-      m = await waitModal(Q, /Use it here/, 20000);
+      m = await waitModal(Q, /Import now/, 20000);
       ok(/Retreat/.test(m) && await Q.evaluate(()=> document.querySelectorAll('#offerCardBody').length) === 1 && /the app was opened by an offering's link/.test(await Q.evaluate(()=> window.__bglog().join('\n'))), 'the app started by the link: one card, after the start, and the log says how it came');
       await clickText(Q, '.modal button', '^Close$'); await sleep(300);
       // a shell without the key (or one before 2.12.0): the browser is offered, as before
       await Q.evaluate(()=> sessionStorage.setItem('__noOfferingShell', '1'));
       await Q.reload({waitUntil: 'domcontentloaded'}); await sleep(2500);
       await Q.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
-      m = await waitModal(Q, /can't be opened here yet|Use it here/, 10000);
+      m = await waitModal(Q, /can't be opened here yet|Import now/, 10000);
       ok(/An offering can't be opened here yet/.test(m) && /Open in the browser/.test(m), 'a shell that can\'t read offerings: the card says it can\'t yet, and offers the browser');
       await Q.close();
     }
@@ -492,7 +533,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     console.log('S: its own import has', ownIds.length, 'tracks,', sameBytes, 'the size of the offering\'s files');
     g.keyReads.length = 0;
     await S.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
-    await waitModal(S, /Use it here/, 15000);
+    await waitModal(S, /Import now/, 15000);
     await S.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(S, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000); await sleep(800);
     const sLib = await S.evaluate(()=> window.__dbg.getRoot().library.map(t=> t.id));
@@ -508,7 +549,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // ---- Google holding back this network's downloads, met by the recordings' pass: it stops, and the rows say why (2.11.043)
     const F = await taker(b, 'F', SITE2 + '/37-player.html'); await settle(F);
     await F.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
-    await waitModal(F, /Use it here/, 15000);
+    await waitModal(F, /Import now/, 15000);
     g.keyUnreadableParent = top.appProperties.au; g.keyUnreadableNext = 1;
     await F.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(F, ()=> /Received/.test(JSON.stringify(window.__dbg.getRoot().tree)) && !window.__offerTake.downloading() && /asked again to see why/.test(window.__bglog().join('\n')), 30000);
@@ -544,7 +585,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       await E.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
       await waitIdle(E);
       await D.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f1.id);
-      await waitModal(D, /Use it here/, 15000);
+      await waitModal(D, /Import now/, 15000);
       g.keyHoldParent = top.appProperties.au; // its recording is slow to come: the shared library's rounds go by meanwhile
       await D.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
       await waitFor(D, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
@@ -671,13 +712,13 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // ---- an ended offering, at its link
     await C.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
     m = await waitModal(C, /has ended/, 15000);
-    ok(/The offering “Retreat” has ended: it was turned off on/.test(m) && /nothing to copy any more/.test(m) && !/Use it here/.test(m), 'its link now says it has ended, and when, and offers nothing: ' + m.replace(/\n/g, ' | ').slice(0, 200));
+    ok(/The offering “Retreat” has ended: it was turned off on/.test(m) && /nothing to copy any more/.test(m) && !/Import now/.test(m), 'its link now says it has ended, and when, and offers nothing: ' + m.replace(/\n/g, ' | ').slice(0, 200));
     await clickText(C, '.modal button', '^Close$'); await sleep(300);
     // ---- an offering that ends while a taker's recordings are still to come
     const X = await taker(b, 'X', SITE2 + '/37-player.html'); await settle(X);
     g.keyHoldParent = top.appProperties.au;
     await X.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f1.id);
-    await waitModal(X, /Use it here/, 15000);
+    await waitModal(X, /Import now/, 15000);
     await X.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(X, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000); await sleep(500);
     ok(await pendingN(X) >= 1, 'another taker has brought in "One", its recording still to come');
@@ -751,7 +792,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await openShared(A);
     ok(await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]'), 15000, f6.id), 'an open offering with a file no longer shared by link: its row gets "Open them again"');
     const r6 = (await rows(A)).find(r=> r.id === f6.id);
-    ok(r6 && /2 of its files are no longer shared by link, so people who take it won't get them\./.test(r6.text) && r6.acts.includes('Open them again'), 'and says so: ' + (r6 && r6.text));
+    ok(r6 && /2 of its files \(recordings, artwork, waveforms\) are no longer shared by link, so people who take it won't get them\./.test(r6.text) && r6.acts.includes('Open them again'), 'and says so: ' + (r6 && r6.text));
     await A.screenshot({path: 'shots/offering-reopen.png', fullPage: true});
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]').click(), f6.id);
     await waitFor(A, (id)=> !window.__offer.running() && !document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringReopen"]'), 15000, f6.id);
@@ -761,6 +802,9 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     g.shareFailAfter = 0;
     await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
+    m = await waitModal(A, /is offered already/, 15000);
+    ok(/“Apart” is offered already/.test(m) && /Its link gives edition 1, published/.test(m) && await A.evaluate(()=> window.__radioChecked()) === 'Publish edition 2', 'offered again from Export while it is open: asked whether to publish edition 2 under the same link (chosen to begin with) or make a new offering (2.12.006): ' + m.replace(/\n/g, ' | ').slice(0, 220));
+    await A.evaluate(()=> window.__radio('^Make a new offering'));
     await waitModal(A, /The offering wasn't finished/, 20000);
     await clickText(A, '.modal button', '^OK$'); await sleep(300);
     g.shareFailAfter = null;
@@ -778,7 +822,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const Y = await taker(b, 'Y', SITE2 + '/37-player.html'); await settle(Y);
     await Y.evaluate(()=> window.__offerFix.missing(3600000, 7 * 86400000));
     await Y.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f7.id);
-    await waitModal(Y, /Use it here/, 15000);
+    await waitModal(Y, /Import now/, 15000);
     await Y.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(Y, ()=> window.__dbg.getRoot().tree.some(n=> n.name === 'Received'), 15000);
     await waitFor(Y, ()=> /isn't there now, though the offering is open/.test(window.__bglog().join('\n')) && !window.__offerTake.downloading(), 20000);
@@ -799,7 +843,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const Z = await taker(b, 'Z', SITE2 + '/37-player.html'); await settle(Z);
     await Z.evaluate(()=> window.__offerFix.missing(0, 0)); // a week passed at once: taken as gone
     await Z.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f7.id);
-    await waitModal(Z, /Use it here/, 15000);
+    await waitModal(Z, /Import now/, 15000);
     await Z.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(Z, ()=> Object.keys(window.__offerTake.pending().ended).length > 0 && !window.__offerTake.downloading(), 20000);
     let zp = await Z.evaluate(()=> ({ended: Object.keys(window.__offerTake.pending().ended).length}));
@@ -808,12 +852,158 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await Z.evaluate(()=> window.__offerFix.missing(3600000, 7 * 86400000));
     await Z.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
     await Z.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f7.id);
-    await waitModal(Z, /Use it here/, 15000);
+    await waitModal(Z, /Import now/, 15000);
     await Z.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').click());
     await waitFor(Z, ()=>{ const x = window.__offerTake.pending(); return !Object.keys(x.audio).length && !window.__offerTake.downloading(); }, 20000);
     zp = await Z.evaluate(()=>{ const x = window.__offerTake.pending(); return {ended: Object.keys(x.ended).length, audio: Object.keys(x.audio).length, log: /1 that hadn't come asked for again/.test(window.__bglog().join('\n'))}; });
     ok(zp.ended === 0 && zp.audio === 0 && zp.log, 'taken again once mended: what hadn\'t come is asked for again, and comes: ' + JSON.stringify(zp));
     await Z.close();
+
+    // ================= Editions and expiry (2.12.006; TODO.md #15, step 2, part a) =================
+    const docOf = id=> JSON.parse(g.files.get(id).data.toString());
+    const firstId = d1.tracks[0].id;
+    const secondId = await A.evaluate(()=>{ let hit = null; (function w(a){ (a||[]).forEach(n=>{ if(n.id === 'pApart') hit = n.items.find(i=> i.kind === 'track').refId; if(n.children) w(n.children); }); })(window.__dbg.getRoot().tree); return hit; });
+    const filesOfTrack = (d, id)=> ['audio', 'artwork', 'peaks'].flatMap(k=> Object.entries(d.files[k] || {}).filter(([n])=> n.startsWith(id + '.')).map(([, v])=> v[0]));
+    await A.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+    // (Free up space's test left only Apart's track in the library: "One"'s comes back, its files still on Drive since offerings listed them)
+    await A.evaluate(async(sid, t1)=>{ const r = window.__dbg.getRoot(); if(!r.library.some(t=> t.id === t1.id)) r.library.push(t1); r.tree.push({id: 'pDaily', kind: 'playlist', name: 'Daily', order: 9, items: [{id: 'dy1', kind: 'track', refId: sid, order: 0}]}); await window.__dbg.saveState(); }, secondId, d1.tracks[0]);
+    // ---- Export: the expiry, "None" to begin with (kr37, 21 Dec 2026)
+    await openExport(A, 'pDaily', '^Playlist: Daily$');
+    ok(await A.evaluate(()=> document.getElementById('exportOfferLasts').style.display === 'none'), 'Export: the expiry isn\'t shown until a link is chosen');
+    await chooseOffer(A); await sleep(100);
+    const lastsUi = await A.evaluate(()=> ({shown: document.getElementById('exportOfferLasts').style.display !== 'none', choices: [...document.querySelectorAll('input[name="offerLasts"]')].map(r=> r.closest('label').textContent.trim()), checked: document.querySelector('input[name="offerLasts"]:checked').value, text: document.getElementById('exportOfferLasts').innerText}));
+    ok(lastsUi.shown && lastsUi.choices.join('|') === 'None|A week|A month|Three months|A year' && lastsUi.checked === 'none' && /Expiry/.test(lastsUi.text) && /With none, the link works until the offering is turned off/.test(lastsUi.text), 'chosen, its expiry: None (chosen to begin with), a week, a month, three months, a year: ' + lastsUi.choices.join(', '));
+    await A.screenshot({path: 'shots/offering-expiry.png'});
+    await A.evaluate(()=>{ const r = document.querySelector('input[name="offerLasts"][value="week"]'); r.checked = true; document.getElementById('exportGo').click(); });
+    m = await waitModal(A, /The offering is ready/, 30000);
+    const fD = inFolder(offDir.id).find(f=> !f.trashed && JSON.parse(f.data.toString()).name === 'Daily');
+    let dD = docOf(fD.id);
+    const linkD = await A.evaluate(()=> document.getElementById('offerLink').value);
+    const week = await A.evaluate((at)=> window.__offer.expiresFrom('week', at), dD.published);
+    ok(dD.expires === week && fD.appProperties.ex === String(dD.expires) && dD.edition === 1, 'a week: its file says when it expires, and so do its appProperties (' + new Date(dD.expires).toISOString().slice(0, 10) + ')');
+    ok(/Expires /.test(m), 'the link\'s dialog says when it expires: ' + m.replace(/\n/g, ' | ').slice(0, 140));
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    // ---- Settings: its row, nothing changed yet
+    await openShared(A);
+    await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"]'), 15000, fD.id);
+    let rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Expires /.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off', 'its row says when it expires, nothing about changes, with Publish edition 2: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    ok(await A.evaluate((id)=> !document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').classList.contains('primary'), fD.id), 'unchanged, Publish isn\'t the main button');
+    // what 37 Player fills in by itself isn't a change
+    await closeSettings(A);
+    await A.evaluate(async(sid)=>{ const t = window.__dbg.getRoot().library.find(x=> x.id === sid); t.loudness = -21.5; t.duration = (t.duration || 1) + 0.25; await window.__dbg.saveState(); }, secondId);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && !/Changed since/.test(rD.text), 'a track\'s loudness and length filled in again: not counted as a change');
+    // a change a person makes
+    await closeSettings(A);
+    await A.evaluate(async(fid)=>{ const r = window.__dbg.getRoot(); const pl = r.tree.find(n=> n.id === 'pDaily'); pl.items.push({id: 'dy2', kind: 'track', refId: fid, order: 1}); await window.__dbg.saveState(); }, firstId);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Changed since edition 1\./.test(rD.text) && await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').classList.contains('primary'), fD.id), 'a track added to the playlist: its row says "Changed since edition 1.", and Publish edition 2 is the main button: ' + (rD && rD.text));
+    await A.screenshot({path: 'shots/offering-changed.png', fullPage: true});
+    // ---- Publish edition 2: asked, with the expiry "as now" first
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    m = await waitModal(A, /Publish edition 2 of “Daily”\?/, 15000);
+    const radios = await A.evaluate(()=> [...document.querySelectorAll('#askRadios label strong')].map(x=> x.textContent));
+    ok(/It has changed since edition 1/.test(m) && /Under the same link: whoever opens it from now on gets edition 2/.test(m) && radios.join('|') === 'As now|None|A week|A month|Three months|A year' && await A.evaluate(()=> window.__radioChecked()) === 'As now' && await A.evaluate(()=> document.getElementById('askGo').textContent) === 'Publish edition 2', 'Publish asks: changed since edition 1, the same link, the expiry with "As now" chosen: ' + m.replace(/\n/g, ' | ').slice(0, 260));
+    ok(/As now\s*\n?\s*until /.test(m), '"As now" says until when');
+    await A.screenshot({path: 'shots/offering-edition.png'});
+    g.shares.length = 0;
+    await A.evaluate(()=> window.__radio('^A month$'));
+    m = await waitModal(A, /Edition 2 is published/, 30000);
+    let dD2 = docOf(fD.id);
+    const month = await A.evaluate((at)=> window.__offer.expiresFrom('month', at), dD2.published);
+    ok(dD2.edition === 2 && dD2.id === dD.id && dD2.tracks.length === 2 && dD2.tree[0].items.length === 2 && !dD2.loose && await A.evaluate(()=> document.getElementById('offerLink').value) === linkD, 'edition 2 is in the same file, under the same link, with both tracks: ' + JSON.stringify({edition: dD2.edition, tracks: dD2.tracks.length}));
+    ok(dD2.expires === month && g.files.get(fD.id).appProperties.ex === String(month) && g.files.get(fD.id).appProperties.st === 'open', 'its expiry is now a month, in the file and its appProperties');
+    ok(filesOfTrack(dD2, firstId).length >= 1 && filesOfTrack(dD2, firstId).every(id=> g.files.get(id).anyone) && g.files.get(fD.id).anyone, 'the files new in edition 2 are open to the link');
+    ok(/The link is the same as before, so it needn't be sent again\. Whoever opens it from now on gets this edition, and the people who follow it get it by themselves\./.test(m), 'its dialog says the link is the same and needn\'t be sent again: ' + m.replace(/\n/g, ' | ').slice(0, 200));
+    ok(await A.evaluate(()=>{ const n = document.getElementById('offerReadyNote'), l = document.getElementById('offerLink'); return !!n && !!(n.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING) && !n.classList.contains('settings-note') && document.querySelectorAll('#offerReadyNote').length === 1; }), 'and says it before the link, in the dialog\'s own words, not as a small note under the buttons (2.12.012)');
+    ok(/edition 2 of an offering was published: \d+ files opened, 0 closed/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'the background log says so');
+    ok((await A.evaluate((tk)=> window.__offerTake.read(tk), 'g.' + fD.id)).doc.edition === 2, 'its link now gives edition 2');
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Edition 2/.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts[0] === 'Publish edition 3', 'its row: edition 2, not changed since, Publish edition 3: ' + (rD && rD.text));
+    // ---- edition 3: the first track taken out, no expiry: its files closed, unless another offering lists them
+    await closeSettings(A);
+    await A.evaluate(async()=>{ const pl = window.__dbg.getRoot().tree.find(n=> n.id === 'pDaily'); pl.items = pl.items.filter(i=> i.id !== 'dy2'); await window.__dbg.saveState(); });
+    await openShared(A); await sleep(400);
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    await waitModal(A, /Publish edition 3 of “Daily”\?/, 15000);
+    await A.evaluate(()=> window.__radio('^None$'));
+    await waitModal(A, /Edition 3 is published/, 30000);
+    const dD3 = docOf(fD.id), firstFiles = filesOfTrack(dD2, firstId), secondFiles = filesOfTrack(dD2, secondId);
+    ok(dD3.edition === 3 && dD3.tracks.length === 1 && !('expires' in dD3) && !('ex' in g.files.get(fD.id).appProperties), 'edition 3: one track, and no expiry, in the file or its appProperties');
+    ok(firstFiles.length >= 1 && firstFiles.every(id=> !g.files.get(id).anyone), 'the files only earlier editions listed are closed again (' + firstFiles.length + ')');
+    ok(secondFiles.every(id=> g.files.get(id).anyone), 'the files it still lists stay open');
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    // ---- an edition interrupted while opening: the link still gives the edition before, and its row offers to close what was opened
+    await closeSettings(A);
+    await A.evaluate(async(fid)=>{ const pl = window.__dbg.getRoot().tree.find(n=> n.id === 'pDaily'); pl.items.push({id: 'dy3', kind: 'track', refId: fid, order: 2}); await window.__dbg.saveState(); }, firstId);
+    await openShared(A); await sleep(400);
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    await waitModal(A, /Publish edition 4 of “Daily”\?/, 15000);
+    g.shareFailAfter = 1;
+    await A.evaluate(()=> window.__radio('^None$'));
+    m = await waitModal(A, /The edition wasn't published/, 30000);
+    g.shareFailAfter = null;
+    let dD4 = docOf(fD.id);
+    ok(/The link still gives edition 3/.test(m) && dD4.edition === 3 && dD4.loose && dD4.loose.length === firstFiles.length && firstFiles.every(id=> dD4.loose.includes(id)), 'failing part-way: it says the link still gives edition 3, and its file names the files it was opening: ' + m.replace(/\n/g, ' | ').slice(0, 200));
+    await clickText(A, '.modal button', '^OK$'); await sleep(300);
+    await openShared(A);
+    await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"] [data-act="offeringLooseLine"]'), 15000, fD.id);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /An edition wasn't finished: \d+ files it opened, or was to close, are still shared by link\./.test(rD.text) && rD.acts[0] === 'Finish', 'its row says so, with Finish: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringFinish"]').click(), fD.id);
+    await waitFor(A, (id)=> !window.__offer.running() && !document.querySelector('#shOfferings tr[data-offering="' + id + '"] [data-act="offeringLooseLine"]'), 15000, fD.id);
+    dD4 = docOf(fD.id);
+    ok(!dD4.loose && dD4.edition === 3 && firstFiles.every(id=> !g.files.get(id).anyone), 'Finish closes them and its file no longer names them');
+    // ---- run out: the link says so; housekeeping closes it as Turn off does
+    await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').click(), fD.id);
+    await waitModal(A, /Publish edition 4 of “Daily”\?/, 15000);
+    await A.evaluate(()=> window.__radio('^A week$'));
+    await waitModal(A, /Edition 4 is published/, 30000);
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    const past = Date.now() - 60000, d5 = docOf(fD.id), listed5 = ['audio', 'artwork', 'peaks'].flatMap(k=> Object.values(d5.files[k] || {}).map(v=> v[0]));
+    d5.expires = past; g.files.get(fD.id).data = Buffer.from(JSON.stringify(d5)); g.files.get(fD.id).appProperties.ex = String(past); g.files.get(fD.id).modifiedTime = new Date().toISOString();
+    let rr = await A.evaluate((tk)=> window.__offerTake.read(tk), 'g.' + fD.id);
+    ok(rr.how === 'ended', 'its expiry passed: a taker\'s 37 Player takes it as ended, before any device has closed it (' + rr.how + ')');
+    await A.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + fD.id);
+    m = await waitModal(A, /has ended/, 15000);
+    ok(/The offering “Daily” has ended: it ran out on /.test(m) && !/turned off/.test(m), 'its link says it ran out, and when: ' + m.replace(/\n/g, ' | ').slice(0, 160));
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    await openShared(A);
+    await A.evaluate(()=> window.__offer.readAgain()); // (as after half a minute)
+    await waitFor(A, (id)=> /Ran out/.test(document.querySelector('#shOfferings tr[data-offering="' + id + '"]')?.innerText || ''), 15000, fD.id);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && /Ran out .*: its files are still to be closed\./.test(rD.text) && rD.acts.join('|') === 'Finish', 'its row says it ran out and its files are still to be closed, with Finish only: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    ok(await A.evaluate(()=> window.__offer.housekeepingLine()) === 'offerings that ran out, closed', 'housekeeping has a line for it');
+    await A.evaluate((k)=> localStorage.removeItem(k), await A.evaluate(()=> window.__offer.ranOutKey()));
+    await A.evaluate(()=> window.__offer.ranOut());
+    await waitFor(A, ()=> !window.__offer.running(), 15000);
+    const fDe = g.files.get(fD.id), dEnd = docOf(fD.id);
+    ok(fDe.appProperties.st === 'ended' && dEnd.ended === past && dEnd.expires === past && !dEnd.tracks && fDe.anyone, 'housekeeping closed it as Turn off does: ended at its expiry, saying only that, its own file still open to the link');
+    ok(listed5.filter(id=> !secondFiles.includes(id)).every(id=> !g.files.get(id).anyone) && secondFiles.every(id=> g.files.get(id).anyone), 'its files closed, except those another offering lists');
+    ok(+(await A.evaluate((k)=> localStorage.getItem(k), await A.evaluate(()=> window.__offer.ranOutKey()))) > Date.now() - 60000, 'when this device last looked is kept');
+    ok(/offerings that ran out: 1 to close/.test(await A.evaluate(()=> window.__bglog().join('\n'))) && /an offering that ran out was closed/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'and the background log says so');
+    const quietNow = g.shares.length;
+    await A.evaluate(()=> window.__offer.ranOut()); await sleep(800);
+    ok(g.shares.length === quietNow, 'looked again: nothing more to do, nothing done');
+    await A.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + fD.id);
+    m = await waitModal(A, /has ended/, 15000);
+    ok(/it ran out on /.test(m), 'its link still says it ran out: ' + m.replace(/\n/g, ' | ').slice(0, 140));
+    await clickText(A, '.modal button', '^Close$'); await sleep(300);
+    await openShared(A); await sleep(400);
+    rD = (await rows(A)).find(r=> r.id === fD.id);
+    ok(rD && rD.state === 'ended' && /^Daily Ran out /.test(rD.text) && !rD.acts.length, 'its row: "Ran out" and the date, nothing to press: ' + (rD && rD.text));
+    // ---- an offered playlist deleted from the library: no new edition can be published
+    await closeSettings(A);
+    await A.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = r.tree.filter(n=> n.id !== 'pApart'); await window.__dbg.saveState(); });
+    await openShared(A); await sleep(400);
+    const r7 = (await rows(A)).find(r=> r.id === f7.id);
+    ok(r7 && /Not in this library any more, so no new edition can be published\./.test(r7.text) && !r7.acts.includes('Publish edition 2') && r7.acts.includes('Copy link'), 'an offered playlist deleted from the library: its row says no new edition can be published, and offers none: ' + (r7 && r7.text));
+    await A.screenshot({path: 'shots/offering-editions-list.png', fullPage: true});
   } finally { await b.close(); php.kill(); g.close(); site2.close(); }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   process.exit(fails ? 1 : 0);

@@ -4,8 +4,11 @@ Agreed with kr37 on 19–20 Dec 2026 ("Library Sharing 1"). Step 1 is
 built ("Library Sharing 2", 20 Dec), on `dev` for kr37 to try: making an
 offering in 2.11.037, taking one in 2.11.038. What the build settled is
 at the end of step 1's section, and how it works is
-docs/notes/google-drive.md, "Offerings". Steps 2 to 6 are not built. This file is the plan as it
-stands; how it was reached, turn by turn
+docs/notes/google-drive.md, "Offerings". Step 2 is being built in three
+parts ("Library Sharing 4", 21 Dec): (a), the giver's editions and
+expiry, in 2.12.006; (b), Follow as a read-only library of its own, in
+2.12.008; (c), keeping up, in 2.12.010. Steps 3 to 6 are not built.
+This file is the plan as it stands; how it was reached, turn by turn
 and in kr37's words, is in docs/history/2.11.md: "Ways of sharing: the
 talk, in order" (19–20 Dec), "Sharing a library by its Drive link"
 (19 Dec, what was asked) and "Sharing by link: three things tried on a
@@ -82,7 +85,8 @@ used: that keeps its own name.
   any library; a peek marks the header of one that has something newer
   (step 3).
 - **Expiry is the offerer's choice when making one,** a time or none
-  (kr37). Suggested: none to begin with, since a follower would lose it.
+  (kr37): none to begin with (kr37, 21 Dec: "Yes"), or a week, a month,
+  three months or a year, changeable at each new edition.
 - **Dropped from 31 Oct:** an offering kept as a full .37p or .zip on
   Drive; a Borrow screen (with #14 a followed offering is a library on
   the rail, and an import is in the taker's own library); "a newer
@@ -172,7 +176,7 @@ library of one track may be in it anyway (kr37), so the page doesn't
 guess; like Zoom, it offers. A card with the offering (its name, whose
 library, playlists, tracks, size) and the note, then:
 
-- **Use it here,** saying plainly what this browser holds
+- **Use it here** ("Import now" since 2.12.012), saying plainly what this browser holds
   ("this browser's library: 'X', 1 track") so a person can see whether
   it's their real one. It imports into Received, under the offering's
   name, and plays from there, tracks fetched as they're pressed; not a
@@ -281,6 +285,13 @@ phone on one network; docs/history/2.11.md, 2.11.039–2.11.042):
   details still read with the key. So "reads with the API key and no
   sign-in" is not dependable for a busy offering, or for a Center whose
   devices share an address. See "Open".
+- **The first taker who isn't kr37** (21 Dec, a friend at a Center, on
+  an iPad, no app of ours there): told by message to install 37 Player
+  from 37player.com to the Home Screen, then sent the link with kr37's
+  own four steps (☰ → Import / Export → Open an offering → paste). It
+  worked at the first try: "It works." The steps the giver wrote by hand
+  are the ones the card's "Copy the link" line gives, as the plan meant
+  for the Home Screen app.
 
 ## The later steps: what's decided for them
 
@@ -306,6 +317,163 @@ network's downloads by the key on 20 and 21 Dec (step 1, "What trying it
 showed"). In the apps the shell's read (`p37_offering_read`, shell
 2.12.0) writes into the root and file the page names, so a followed
 library's own folder needs nothing new of the shell.
+
+**What building part (a) settled** (2.12.006, 21 Dec; google-drive.md,
+"Offerings"):
+
+- **Where an edition is published:** the offering's row in Settings →
+  Shared library → Offerings, "Publish edition N"; and Export, choosing a
+  playlist or folder that has an open offering, asks whether to publish
+  its next edition (chosen to begin with) or make a new offering with a
+  link of its own, since a second link for the same playlist is rarely
+  meant. Both ask the expiry again, "As now" first, so an edition never
+  drops one silently.
+- **The mark** is a line on the row, "Changed since edition N." in amber,
+  with Publish then the main button: the 20 Dec talk put "the mark on a
+  folder that has changed" in that list, and a mark in Edit Playlists
+  would need the offerings read from Drive whenever the tree is drawn. A
+  change is what a taker would get differently, as History counts one:
+  not loudness, lengths or file details filled in by themselves.
+- **The link never breaks during an edition:** the files new to it are
+  opened (and looked at) before the offering's file is rewritten; the
+  files only earlier editions listed are closed after, unless another
+  offering lists them. Its file names what's half done (`loose`), so an
+  interrupted edition leaves nothing open that nothing names; its row
+  then has Finish.
+- **Expiry's end:** a taker's 37 Player goes by the date at once ("it
+  ran out on …", kr37's distinction between turned off and ran out kept);
+  Drive can't end a link's permission, so housekeeping on a device that
+  sends changes closes it within six hours of a visit, as Turn off does.
+  An edition can't revive one that ran out; it is offered again.
+- **`format` stays 1:** what's added is read only where it's understood;
+  a higher number would tell every taker before 2.12.006 to update for
+  every new offering.
+
+**What building part (b) settled** (2.12.008, 22 Dec; google-drive.md,
+"Following one"):
+
+- **Its tree is the offering's own,** the giver's IDs and all, with no
+  Received folder: the library *is* the offering, and with the giver's
+  IDs a new edition can come in as a shared library's changes do (part
+  c). Its name is the offering's (a second of that name gets "(2)"); the
+  person can rename it, as any library.
+- **Following goes into the new library at once,** so it's seen filling.
+  That is a switch, which asks first when something plays; declined, the
+  library is there, empty, and fills when first opened. Nothing is ever
+  read or fetched for a library that isn't the active one.
+- **"Refuses edits plainly" is a dialog at the door,** not a screen that
+  opens and takes nothing: Edit Playlists and Library stay on the top
+  bar, dimmed, and a press says kr37's sentence, which offering this is,
+  and how to copy from it. Hiding the tabs would say nothing; letting
+  them open would need every control inside them to refuse.
+- **What stays in reach:** Export, Open an offering, Copy to another
+  library (which there offer the playlist looked at on Playing, since no
+  Edit Playlists opens one); Settings → Library, The offering, Playback,
+  All settings, About; a PIN, which then guards those.
+- **Nothing of it is converted on the taker's device:** its files stay
+  the giver's, so part (c) can tell a changed recording by the edition's
+  own revision. One this device can't play says so, as anywhere.
+- **No backup, no welcome:** what's here comes from the link, so the top
+  bar's backup button says "Read-only offering" instead and is the
+  standing sign of what the library is.
+- **The header's mark** is used for "this is a followed offering" (with
+  the line under an open header). The peek's "a newer version waits"
+  (step 3) will be a second, in the top bar's "new" look.
+- **To stop following** is to remove the library (Settings → Library →
+  All libraries, from another library); there's no separate "unfollow".
+- **The shell needed no change,** as expected: the stand-in shell's
+  `p37_offering_read` writes every piece into the followed library's own
+  folder (tests/follow.js).
+
+**What building part (c) settled** (2.12.010, 22 Dec; google-drive.md,
+"Keeping up"):
+
+- **A new edition never comes in while anything plays.** An edition
+  changes the lists being played from, and kr37's first rule is that
+  playing is never interrupted. So a look that finds something playing
+  isn't made at all (nothing is read), and one that found an edition
+  while playing began leaves it; housekeeping's line, which is heavy and
+  so waits for playing to stop, makes it at its first turn after, within
+  5 minutes. A shared library's changes do come in while playing, but
+  those are edits made one at a time; an edition can take away the very
+  playlist that plays.
+- **"When it's opened" is 3 s after a start** of the followed library
+  (as a shared library's first round), each start, one read. The 6 hours
+  count from its last look, by the record's own time, so a start resets
+  them. Nothing is read for a library that isn't the open one (the peek
+  is step 3).
+- **"Look for a new edition now"** in Settings → The offering, so that
+  nobody has to wait or restart to get an edition they've been told of.
+  While something plays it says why not.
+- **A look that Google answered without the file** (its hold, an
+  error, an offering made by a newer 37 Player) counts as a look: the
+  next is in 6 hours, at the next opening, or by the button. No retries
+  in between: each is a read against the key's allowance. What's here
+  stands, and Settings says why under "Last looked". **One that got no
+  answer at all** isn't a read, and is common (a tablet just woken, a
+  phone's app behind its lock screen: seen on the Pixel, 2.12.011): it
+  looks again 4 minutes on, then 8, 16… up to the 6 hours.
+- **What an edition no longer has leaves the device at once,** its
+  recording too: the library is the offering as it now is, and nothing
+  in a read-only library is the person's to Undo. Something they want to
+  keep is copied to a library of their own beforehand (Copy to another
+  library), which the dialog says. What was loaded and paused is let go
+  if the edition no longer has it.
+- **A replaced recording plays as it was until the new one arrives,**
+  then changes over, as in a shared library.
+- **Ended, in three ways,** as the plan had them: turned off (kr37's
+  words), ran out (with its date), no longer there (the suggested
+  sentence). To the first two is added "What is here stays.", since
+  "terminated" alone could be read as "this will stop working". Said on
+  the rail under what the library is (from another library too), on the
+  top bar's button ("Offering ended"), in the dialog and Settings, and
+  once as a toast when found. Never a dialog of its own: it interrupts
+  nothing.
+- **Turned off and ran out are final:** looked at again only when the
+  library is next opened, never by the 6 hours. Ran out is known from
+  the edition's date without a look; one look when the date passes
+  settles whether the giver gave it longer meanwhile. **No longer
+  there** is still looked for every 6 hours, since a file can come back
+  (taken out of the trash, an account restored): then the library is no
+  longer ended and its downloads go on.
+- **Recordings that hadn't arrived when it ended** are marked as not
+  coming, so nothing asks Google for them again; their rows say the
+  offering ended first. The tracks stay listed, since the playlists are
+  the giver's.
+- **The shell needed no change:** the look is `offeringRead`, which the
+  apps make through `p37_offering_read` already.
+
+**What trying step 2 showed** (kr37, 22 Dec, the Mac app, the iPad and
+the Pixel; 2.12.012):
+
+- **"Import now"** is the card's first way, not "Use it here": "'now'
+  helping to imply that this is a one-time action", beside Follow it.
+- **An edition's dialog says first that the link is the same** and
+  needn't be sent again, and that followers get the edition by
+  themselves.
+- **The link with instructions** (the message made when an offering is
+  made) is also on each offering's row in Settings, and in a followed
+  library's Settings under "To share this library with others, send them
+  this link:", so a taker can pass it on. Not once it has ended.
+- **Where "from “X”" comes from:** the shared library's own name on
+  Drive, not the giver's device's name for it. Left so.
+- **Export from Playing** offers the playlist chosen on the rail and its
+  folders, in any library, so an offering can be made from there.
+- **The rail:** the open header pressed opens the next library; a lock
+  on each header, open on the active library, shut on the others where
+  a press makes that one active (a followed offering's stays shut).
+- **Receive updates only took a follow's manners** (2.12.013). kr37, on
+  the locks: "I could see possibly treating a local 'Receive updates
+  only' library the same as a follow. It might worth exploring whether
+  Receive updates only could be retired. But I guess logged in still has
+  advantages - not blocked by google on days with busy changes." Kept: a
+  follow is one playlist or folder in editions, read with the key; this
+  is the whole library within minutes, signed in, and step 6 is what
+  would overlap with it. It now refuses a change where a follow does,
+  saying where its switch is, instead of making the change and putting
+  it back at the next round (sync.md, "Receive updates only"); its lock
+  is shut. The lock says nothing of a PIN: "Including the PIN in it's
+  messaging would create ambiguity."
 
 **3. The peek** (kr37's idea): `housekeeping` now and then looks at each
 shared or followed library that isn't active, one small read each (the
@@ -398,7 +566,6 @@ or screens of its own.
 
 ## Open
 
-- Whether none is the expiry filled in to begin with.
 - Many takers at once (a retreat's set going to many Centers).
 - **Google's hold on the key's downloads** (step 1, "What trying it
   showed"): how much brings it on and how long it lasts isn't known.
@@ -416,3 +583,23 @@ or screens of its own.
   taking the same offering.
 - The shell's reading and the link opening the app, on the iPad and on
   Windows: not tried.
+- **The word "offering"** (22 Dec). kr37 asked for the word from the
+  Seven-Limb Prayer as Kadampa's own books translate it, then: "Let's not
+  change it now. Make note of what you found. I still may have us change
+  the word entirely even in English." Found in Modern Buddhism (Tharpa's
+  free editions), the prayer's second line or the list of the seven limbs:
+  German **Gabe(n)** ("Und bringe Gaben dar, sowohl vorhandene wie
+  vorgestellte", Band 3, the German PDF on emodernbuddhism.com); Spanish
+  **ofrenda(s)** ("os presento ofrendas materiales e imaginadas"; the limbs
+  "1) Postraciones. 2) Ofrendas."; that edition keeps "ofrecimiento" for
+  the act, as in "Ofrecimiento del mandala"; the PDF on budismomoderno.com);
+  Greek **προσφορά** ("2. οι προσφορές", Volume 2, the Greek ePub on
+  emodernbuddhism.com; also "Προσφορά στον Πνευματικό Οδηγό"). Not found
+  in a Kadampa text that could be read (the French site, the Brazilian
+  files, kadampa.org and tharpa.com refused): French, Portuguese, Italian,
+  Chinese, Vietnamese; Buddhist usage elsewhere says offrande, oferenda,
+  offerta, 供养, cúng dường. The page says today (`offeringsTitle` and the
+  `offer…` strings): Ofrecimientos, Offres, Ofertas, Angebote, 馈赠,
+  Phần tặng, Προσφορές, Offerte; Greek and Italian already match. A change
+  rewords every sentence that names one, and in German and Spanish the
+  gender changes with it ("dieses Angebot", "diese Gabe").

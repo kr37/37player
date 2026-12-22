@@ -885,17 +885,11 @@ A change here can reach these; read the other file's part first.
 - **Command-line options** (sketched 6 Nov 2026, nothing decided):
   `--bundled-page`, `--list-libraries`, `--library <name>`, or a small window
   with the list. [desktop/PAGE-UPDATES.md, "Command-line options"]
-- **Google Play for the Android app** (kr37, 18 Dec 2026: "It seems that
-  the Play Store would be best. How much does that cost?"). What it takes,
-  as found that day: a developer account (a one-time registration fee,
-  US$25 as last known, and a check of who you are); a release signing key
-  kept safe (android-run.sh's builds are debug builds) and an Android App
-  Bundle; and, for a personal account made after 13 Nov 2023, a closed
-  test with at least 12 testers opted in for the 14 days before asking to
-  publish (Google's Play Console Help, "App testing requirements for new
-  personal developer accounts"). An organization's account is said to
-  skip the closed test but needs a D-U-N-S number, which can take up to
-  30 days. Play also asks for a privacy policy and its data-safety form.
+- **The App Store and Google Play** (kr37, 18 and 22 Dec 2026): one
+  iPhone and iPad app, not offered on Macs (the desktop app is theirs),
+  and the Android app on Google Play, whose new personal accounts first
+  run a closed test (12 testers, 14 days). What's left before submitting,
+  and why: desktop/PLAN-stores.md.
 - Ideas not decided (whether the app encourages a backup or a shared
   library) and things to try on a device (the .rpm on Fedora, an m build
   for the home page) are in TODO.md.

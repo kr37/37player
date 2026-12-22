@@ -417,7 +417,10 @@ window.__placeLook = {other: ()=>{ askChoice("Another dialog", "<p>Opened while 
 Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selectedB.clear(); renderEditorScreen(); }, unlocked: ()=> unlockedDrag});
 // Offerings (2.11.037): offering.js
 window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings(sharedConfig()), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
-  tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)]};
+  tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)],
+  // 2.12.006: editions and expiry
+  publish: (id)=> offeringPublish(id), ranOut: ()=> offeringCloseRanOut(), ranOutKey: ()=> OFFERING_RAN_OUT_KEY + LIBRARY_ID, expiresFrom: (lasts, from)=> offeringExpiresFrom(lasts, from),
+  housekeepingLine: ()=> housekeepingTable.find(l=> /ran out/.test(l.name)).name, readAgain: ()=> offeringsChanged(), findLink: (text)=> offeringFindLink(text), draw: (shown)=>{ offeringsShown = shown; drawOfferings(); }};
 // Taking an offering (2.11.038): offering.js
 window.__offerFix = {sureWaits: (w)=>{ OFFERING_SURE_WAITS = w; }, missing: (again, giveUp)=>{ OFFERING_MISSING_AGAIN = again; OFFERING_MISSING_GIVE_UP = giveUp; }, closed: (ids)=> offeringClosedIds(sharedConfig(), ids), closedSeen: ()=> [...offeringClosedSeen.entries()], finish: (id, re)=> offeringFinish(id, re)}; // 2.12.003
 window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseLink(x), pending: ()=> offeringPending, read: (tk)=> offeringRead(tk), down: ()=> offeringDownloadPending(), downloading: ()=> offeringDownloading,
@@ -425,3 +428,11 @@ window.__offerTake = {open: (tk)=> offeringOpen(tk), parse: (x)=> offeringParseL
   sharedPending: async()=>{ const p = await sharedLoadPending(); return {audio: Object.assign({}, p.audio), art: Object.assign({}, p.art)}; },
   note: (id)=> sharedMissingNote(sharedTrackMissing(id)),
   rail: ()=> railOpenLib, setRail: (x)=>{ railOpenLib = x; }, libId: ()=> LIBRARY_ID, viewed: ()=> viewedPlaylistId};
+// Follow (2.12.008): follow.js
+window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (id)=> followOf(id), find: (tk)=> followFind(tk), fill: ()=> followFill(), filling: ()=> followFilling, explain: ()=> followExplain(),
+  canEdit: (id)=> libraryCanBeEdited(id || LIBRARY_ID), targets: ()=> copyTargets().map(l=> l.id), needsBackup: ()=> libraryNeedsBackup(), protectedNow: ()=> libraryProtected(), start: (doc, tk)=> followStart(doc, tk),
+  convert: (ids)=> convertTracks(ids), setup: ()=> backupInfo.setupDone, root: ()=> desktopRootOf(LIBRARY_ID), section: ()=> settingsSection, goSection: (id)=> goToSettingsSection(id), importFiles: (files)=> importFiles(files),
+  // 2.12.010: keeping up (keepup.js)
+  look: (why)=> followLook(why || "asked"), lookNow: ()=> followLookNow(), looking: ()=> followLooking, owed: ()=> followLookOwed, lookedAt: ()=> followLookedAt(), every: ()=> FOLLOW_LOOK_EVERY_MS, again: ()=> FOLLOW_LOOK_AGAIN_MS,
+  ended: (f)=> followEnded(f), endedLine: (f)=> followEndedLine(f), line: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).name,
+  set: async (o)=>{ Object.assign(followInfo, o); Object.keys(o).forEach(k=>{ if(o[k] === null) delete followInfo[k]; }); await followSave(); }};

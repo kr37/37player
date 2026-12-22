@@ -1,5 +1,8 @@
-// Housekeeping: one call on one timer, and its table of six lines (2.9.051;
-// the sixth, an offering's recordings still to come, since 2.11.038;
+// Housekeeping: one call on one timer, and its table of eight lines (2.9.051;
+// the sixth, an offering's recordings still to come, since 2.11.038; the
+// seventh, offerings that ran out, closed, since 2.12.006: keeping its own
+// time, and on a library where no offering can be made only noting that it
+// looked;
 // the timing audit's fix 13, home 2: desktop/AUDIT-timing.md, "Fix 13: what
 // moves into each home").
 // - started once the library is read: every 5 minutes, five lines with their
@@ -27,7 +30,7 @@ const CODE = process.argv[2], URL_SYNC = 'http://127.0.0.1:8870/sync.php', APP =
 const TONE = 'data:audio/mpeg;base64,' + fs.readFileSync(path.join(__dirname, 'fixtures', 'tone.mp3')).toString('base64');
 let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
-const UNDO = "Undo's old steps and kept files", TIDY = "the library's files tidied", LOGS = "the logs sent to the shared library", STILL = "\"still running\" in the background log", LABEL = "the backup button's label";
+const RANOUT = "offerings that ran out, closed", UNDO = "Undo's old steps and kept files", TIDY = "the library's files tidied", LOGS = "the logs sent to the shared library", STILL = "\"still running\" in the background log", LABEL = "the backup button's label";
 const MIN = 60000, HOUR = 60 * MIN;
 const table = p=> p.evaluate(()=> window.__housekeeping.table());
 const ranSince = async (p, n)=> (await p.evaluate(()=> window.__housekeeping.ran())).slice(n);
@@ -54,8 +57,17 @@ const plog = (p, re)=> p.evaluate((src)=> window.__bglog().filter(l=> new RegExp
     // 1. The table.
     ok(await p.evaluate(()=> window.__housekeeping.started() && window.__housekeeping.every() === 300000), 'started, on one timer every 5 minutes');
     const t = await table(p);
-    ok(JSON.stringify(t.map(l=> [l.name, l.every, l.heavy])) === JSON.stringify([[UNDO, HOUR, true], [TIDY, 6 * HOUR, true], [LOGS, 30 * MIN, false], [STILL, 10 * MIN, false], [LABEL, HOUR, false], ["an offering's recordings still to come", 5 * MIN, false]]), 'six lines: names, how often, which are heavy (' + JSON.stringify(t.map(l=> [l.name, l.every / MIN, l.heavy])) + ')');
-    ok(t.filter(l=> l.name !== LOGS).every(l=> Date.now() - l.last < 2 * MIN), 'each line\'s time begins when housekeeping did');
+    ok(JSON.stringify(t.map(l=> [l.name, l.every, l.heavy])) === JSON.stringify([[UNDO, HOUR, true], [TIDY, 6 * HOUR, true], [LOGS, 30 * MIN, false], [STILL, 10 * MIN, false], [LABEL, HOUR, false], ["an offering's recordings still to come", 5 * MIN, false], [RANOUT, 6 * HOUR, true], ["a followed offering's new edition looked for", 6 * HOUR, true]]), 'eight lines: names, how often, which are heavy (' + JSON.stringify(t.map(l=> [l.name, l.every / MIN, l.heavy])) + ')');
+    ok(t.filter(l=> l.name !== LOGS && l.name !== RANOUT).every(l=> Date.now() - l.last < 2 * MIN), 'each line\'s time begins when housekeeping did');
+    // Offerings that ran out keep their own time; never looked here, its first turn looks. Not a Drive library: it notes that it looked, nothing more.
+    const roKey = await p.evaluate(()=> window.__offer.ranOutKey());
+    ok(await p.evaluate((k)=> !localStorage.getItem(k), roKey), 'offerings that ran out: never looked on this device');
+    let n0 = await ranCount(p); await turn(p);
+    const r0 = (await ranSince(p, n0)).filter(x=> x[0] === RANOUT);
+    const lookedAt = await p.evaluate((k)=> +localStorage.getItem(k), roKey);
+    ok(r0.length === 1 && r0[0][2] === 'done' && Date.now() - lookedAt < 60000, 'its first turn looks, and notes when, though no offering can be made here (' + JSON.stringify(r0) + ')');
+    n0 = await ranCount(p); await turn(p);
+    ok(!(await ranSince(p, n0)).some(x=> x[0] === RANOUT), 'and the next turn doesn\'t look again');
 
     // 2. Not before it's due; when it's due, once.
     await p.evaluate(()=> window.__logs.send(true)); // the logs just went

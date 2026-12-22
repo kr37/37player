@@ -149,9 +149,7 @@ A change here can reach these; read the other file's part first.
   sessionStorage (`PLACE_KEY`) and come back through `requestAppMode`, so
   the PIN is still asked after a refresh. A switch into a library that
   has a PIN drops the place instead and opens on Playing with nothing
-  asked (`restorePlace`, `placeSwitching`; kr37, 19 Dec 2026: "rather
-  than prompting for a pin… forget about returning to the same spot, and
-  just go to Playing"); into one with no PIN the place comes back as
+  asked (`restorePlace`, `placeSwitching`; kr37, 19 Dec 2026); into one with no PIN the place comes back as
   before. A session put back shows its own item's playlist
   (`restoreSession`, 2.7.028). [2.11 · 2.11.025]
 
@@ -291,49 +289,54 @@ A change here can reach these; read the other file's part first.
   open at the first start after switching library, a phone's drawer too:
   `railOpenOnce`, 2.11.042;
   kr37, 13 Dec 2026); its line goes with it and its width comes back with
-  it. It slides out to the left and back (`RAIL_SLIDE_MS`, a negative
+  it. The tab sits halfway between Playing's toolbar and the line under
+  the waveform, on a phone too (`railTabPlace`, `railTabWatch`:
+  `--rail-tab-top`, at a drawing or a change of size; 2.12.012). It slides out to the left and back (`RAIL_SLIDE_MS`, a negative
   margin, so the player widens as it goes), not when less motion is asked
   for. The tab is a drag point for the width too: a press that moves
   drives the line's own drag (the handle's `_drag`); one that doesn't is a
   click. The tab's strip lets presses through to the line. **On a phone**
   (the ☰ drawer layout, max-width 760px or max-height 520px,
-  `isDrawerLayout`) the tab floats at the screen's left edge, halfway down,
+  `isDrawerLayout`) the tab floats at the screen's left edge,
   Playing starting where it ends (`main.player`'s 28 px, so it covers no
   row's play button; 2.11.008), and rides on the drawer's edge: a tap opens or closes the drawer, a drag
   pulls it out with the finger (a third or more: open), and pushing the
   open drawer left, or tapping the dimmed layer behind it (`#railScrim`),
   closes it (`setRailDrawerOpen`, `railDrawerFollow`; slides by a
   transform). The drawer is 78% of the real screen, at most 300 px before
-  the display scale (`--ui-scale`; it had covered a scaled phone's whole
-  width). [2.9 · 2.9.059, 2.9.061, 2.9.062]
-- **Several libraries on the rail** (2.11.021; kr37, 18–19 Dec 2026, TODO
-  #14; `renderRailLibraries`): with more than one library on the device,
-  a header bar for each (`.rail-lib-head`, a chevron and the name; the
+  the display scale (`--ui-scale`). [2.9 · 2.9.059, 2.9.061, 2.9.062]
+- **Several libraries on the rail** (2.11.021, TODO #14;
+  `renderRailLibraries`): with more than one library on the device,
+  a header for each (`.rail-lib-head`, a chevron and the name; the
   active library on top, the others in the list's order, `railLibraries`),
   one open at a time (`railOpenLib`, `railPressLibrary`): pressing a header
-  opens it and closes the other, and the open one stays open. The open
+  opens it and closes the other; the open one pressed opens the next
+  down, from the last the first, passing over the unreadable
+  (2.12.012). A lock ends each header (`railLock`): open, not pressable,
+  on the active library; shut on the others, a press making that one
+  active (`switchLibrary`); shut on an active followed offering or
+  receive-only library (2.12.013; sync.md), a press saying what it is;
+  none on an unreadable one. The open
   library's folders and playlists scroll between the headers
   (`.rail-lib-body`); any of them plays, another library's from its
   read-only copy (libraries.md, "Playing's own library"), with no Edit on
   Playing and its tracks with no recording here marked "Not on this
   device" (`markRowNotHere`, `otherTrackAway`). **With one library there
-  are no headers at all.** Nothing of a library is read until its header
-  is pressed; the press opens it at once with "Reading…". A closed header
-  whose library is queued or playing shows the playing bars. At a start
+  are no headers.** Nothing of a library is read until its header
+  is pressed: it opens at once with "Reading…". A closed header
+  whose library is queued or playing shows the bars. At a start
   the open header is the library of what was put back, else the active
   one (`restoreSession`). A library that can't be read keeps its header,
   greyed, with a line saying why (`railUnreadable`, `railWhy`), and a
   press tries again; for a folder library in a browser tab that needs its
   permission again, the browser asks inside that press. The headers stay
-  put while they take no more than half the rail's height; past that the
+  put while they take at most half the rail's height; past that the
   whole rail scrolls as one list (`.flow`, `railFitHeads`: after a
-  drawing, when the drawer opens, at a resize), on a phone's drawer too
-  (kr37: "maybe we have to let the headers flow down off the screen").
+  drawing, when the drawer opens, at a resize), on a phone's drawer too.
   Another library's playlist chosen while something plays opens in the
-  overlay, as any other. Playing's toolbar stays the window's. A header's
-  row has room at its right for one quiet mark (sharing's "a newer
-  version waits"). To watch (kr37): someone going to Edit Playlists
-  while another library plays and not finding that playlist there.
+  overlay, as any other. Playing's toolbar stays the window's. A followed
+  offering's header has a quiet mark and, open, a line under it
+  (`railFollowNotes`; google-drive.md).
   [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
 - **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
@@ -708,7 +711,7 @@ A change here can reach these; read the other file's part first.
   the conversions go on at their own pace once started, and a files tidy
   while converting removes nothing that time (`lockedCalls`), as before.
   The first sync round keeps its own 3 s (kr37, 10 Dec). Before 2.9.046,
-  each had a timer of its own (2.5 to 90 s). A start whose library didn't
+  each had its own timer (2.5 to 90 s). A start whose library didn't
   load runs none of it, but offers a newer app and mirrors the device's
   settings. [2.9 · 2.9.046, 2.9.047]
 - **Periodic work has one home** (`housekeeping`, 2.9.051; the timing
@@ -720,8 +723,10 @@ A change here can reach these; read the other file's part first.
   (half-hourly; when they last went stays in localStorage,
   `sharedLogsSentAt`, so a reload doesn't send them again), "still
   running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
-  (hourly, for what changes there with time alone; kr37, 10 Dec), and an
-  offering's recordings still to come (5 minutes; 2.11.038). A turn
+  (hourly, for what changes there with time alone; kr37, 10 Dec), an
+  offering's recordings still to come (5 minutes; 2.11.038), offerings
+  that ran out, closed, and a followed offering's new edition looked for
+  (each 6 hours by its own time, heavy; 2.12.006, .010). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
   while anything plays** (`playingHere`; in any window until 2.11.018)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
@@ -729,8 +734,7 @@ A change here can reach these; read the other file's part first.
   before. A line's error is logged with its name; past its wait (10 s to
   3 minutes) the turn goes on and logs it, and the line isn't started
   again while it runs. Each line's time begins when housekeeping does. A
-  start whose library didn't load has none (kr37, 11 Dec). Before
-  2.9.051 these were five timers of their own, set in four places. Not
+  start whose library didn't load has none (kr37, 11 Dec). Not
   in it, on purpose: the keeper's note (`noteBackupKept`, set off by a
   backup written), the spare copy after a save, the glow's end.
   [2.9 · 2.9.051]
@@ -828,9 +832,8 @@ A change here can reach these; read the other file's part first.
   public, hence "please"): "This protects the library from accidental
   changes during playback." The 10-minute revert serves the same end: a
   station left unattended locks again and shows Playing.
-- **A dialog closes first, then does its work** (kr37, 16 Nov 2026: "when
-  someone presses Save, can the dialog disappear before any of the
-  background work starts? Then it would feel snappy"). Asked whether
+- **A dialog closes first, then does its work** (kr37, 16 Nov 2026: so
+  that it feels snappy). Asked whether
   leaving it up has any benefit: no, since a failed save already shows in
   the top bar and is retried. [2.5 · 2.5.031] One exception: Send
   feedback stays until it's known whether the report was sent, since
@@ -867,9 +870,8 @@ A change here can reach these; read the other file's part first.
 - **The album gets the title's treatment** (kr37, 28 Nov 2026: "If we're
   wrapping, wrap both; if we're truncating, truncate both").
   [2.6-2.7 · 2.7.027]
-- **Merge, named** (kr37, 29 Nov 2026: "Just change the name from Edit to
-  Merge, but let's put Delete to the left of Edit/Merge so it doesn't
-  bounce around"). [2.6-2.7 · 2.7.043]
+- **Merge, named** (kr37, 29 Nov 2026; Delete is left of Edit/Merge
+  so it doesn't bounce around). [2.6-2.7 · 2.7.043]
 - **A quiet button beside Remove has a light outline** (kr37, 19 Nov
   2026: a ghost button read as plain text beside the outlined Remove; the
   two of equal weight). [2.5 · 2.5.055, 2.5.061]

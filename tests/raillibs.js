@@ -36,7 +36,7 @@ const errors = [];
 // The rail as it's drawn: each header (name, open, greyed, bars, the line under it) and the rows of the open list.
 const railNow = p=> p.evaluate(()=>{
   const rail = document.getElementById('rail');
-  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), grey: h.classList.contains('unreadable'), bars: !!h.querySelector('.playing-marker'), why: h.nextElementSibling && h.nextElementSibling.classList.contains('rail-lib-why') ? h.nextElementSibling.textContent : ''}));
+  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), grey: h.classList.contains('unreadable'), bars: !!h.querySelector('.playing-marker'), lock: (l=> l ? l.dataset.lock + ':' + l.tagName : '')(h.querySelector('.rail-lib-lock')), why: h.nextElementSibling && h.nextElementSibling.classList.contains('rail-lib-why') ? h.nextElementSibling.textContent : ''}));
   const body = rail.querySelector('.rail-lib-body');
   return {libs: rail.classList.contains('has-libs'), flow: rail.classList.contains('flow'), heads, bodyLib: body ? body.dataset.lib : null,
     rows: [...rail.querySelectorAll('.folder-head .fname, .playlist-row .pname')].map(x=> x.textContent), note: (rail.querySelector('.rail-lib-note') || {}).textContent || '',
@@ -80,6 +80,12 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   ok(r1.libs && r1.heads.length === 2 && r1.heads[0].lib === 'main' && r1.heads[0].open && r1.heads[1].name === 'Two' && !r1.heads[1].open, 'two libraries: a header each, the active one on top and open, the other closed');
   ok(r1.bodyLib === 'main' && r1.rows.join() === 'Morning,Evening' && r1.bodyScrolls === 'auto' && !r1.flow, 'the open library\'s playlists are listed under its header, scrolling between the headers');
   ok((await p.evaluate(()=> window.__playLib.loaded())).length === 0, 'nothing of the other library is read until its header is pressed');
+  ok(r1.heads[0].lock === 'open:SPAN' && r1.heads[1].lock === 'shut:BUTTON', 'a lock at each header\'s right end (2.12.012): open and nothing to press on the active library, shut and a button on the other: ' + r1.heads.map(h=> h.lock).join(', '));
+  const lockAt = await p.evaluate(()=> [...document.querySelectorAll('#rail .rail-lib-head')].map(h=>{ const r = h.getBoundingClientRect(), l = h.querySelector('.rail-lib-lock').getBoundingClientRect(), n = h.querySelector('.rail-lib-name').getBoundingClientRect(); return l.left >= n.right - 1 && l.right <= r.right + 1 && l.width >= 30 && l.height >= 30 && !!h.querySelector('.rail-lib-lock').title; }));
+  ok(lockAt.every(Boolean), 'each lock is right of the name, inside its header, a finger\'s width, and says what it is');
+  await p.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock.is-open').click()); await sleep(300);
+  const r1b = await railNow(p);
+  ok(r1b.heads[0].open && !r1b.heads[1].open && await p.evaluate(()=> window.__lib.id()) === 'main', 'a press on the open lock does nothing: not the header\'s press either');
   await p.screenshot({path: 'shots/raillibs-1.png'});
 
   // Its header pressed.
@@ -87,6 +93,13 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   const r2 = await railNow(p);
   console.log(JSON.stringify(r2));
   ok(r2.heads[1].open && !r2.heads[0].open && r2.heads.filter(h=> h.open).length === 1, 'pressing the other header opens it and closes the first: one open at a time');
+  // The open header pressed (2.12.012): it closes and the next library opens; from the last, the first.
+  await pressHead(p, 'Two'); await sleep(400);
+  const rc1 = await railNow(p);
+  ok(rc1.heads[0].open && !rc1.heads[1].open && rc1.bodyLib === 'main' && rc1.rows.join() === 'Morning,Evening', 'the open header pressed: it closes and the next library opens, from the last one the first');
+  await pressHead(p, 'My library'); await until(p, ()=>{ const b = document.querySelector('#rail .rail-lib-body'); return !!b && b.dataset.lib !== 'main' && !!b.querySelector('.playlist-row, .folder-head'); });
+  const rc2 = await railNow(p);
+  ok(rc2.heads[1].open && !rc2.heads[0].open && rc2.heads.filter(h=> h.open).length === 1, 'pressed on the first, the one below it opens: one is always open');
   ok(r2.bodyLib === two && r2.rows.join() === 'Retreat,Loose' && (await p.evaluate(()=> window.__playLib.loaded())).join() === two, 'its folders and playlists are listed, its copy read');
   await clickRail(p, 'Retreat'); await sleep(300);
   await clickRail(p, 'Session one'); await sleep(600);
@@ -138,6 +151,16 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   ok(g && g.grey && !g.open && /try again/.test(g.why), 'a library that can\'t be read keeps its header, greyed, with a line saying why: ' + (g && g.why));
   ok(r6.heads.find(h=> h.lib === two).open && r6.heads.length === 5, 'the header that was open stays open');
   ok(!r6.flow, 'five headers in a tall rail stay put');
+  ok(!g.lock && r6.heads.find(h=> h.lib === two).lock === 'shut:BUTTON', 'a header that can\'t be read has no lock');
+  // The open header pressed with unreadable libraries below it: one not tried yet is tried (and greyed); the greyed are passed over.
+  await pressHead(p, 'Two'); await until(p, ()=> document.querySelectorAll('#rail .rail-lib-head.unreadable').length === 2);
+  await pressHead(p, 'Two'); await until(p, ()=> document.querySelectorAll('#rail .rail-lib-head.unreadable').length === 3);
+  let rg = await railNow(p);
+  ok(rg.heads.find(h=> h.lib === two).open && rg.heads.filter(h=> h.grey).length === 3, 'the next ones down can\'t be read: each is tried once and greyed, and the open one stays open');
+  await pressHead(p, 'Two'); await sleep(400);
+  rg = await railNow(p);
+  ok(rg.heads[0].open && rg.heads.filter(h=> h.open).length === 1, 'pressed again, the greyed ones are passed over: round to the first');
+  await pressHead(p, 'My library'); await until(p, ()=>{ const b = document.querySelector('#rail .rail-lib-body'); return !!b && b.dataset.lib !== 'main' && !!b.querySelector('.playlist-row, .folder-head'); });
   await p.evaluate(()=>{ const reg = window.__lib.list(); for(let i = 4; i <= 14; i++) reg.list.push({id: 'ghost' + i, name: 'Ghost ' + i}); localStorage.setItem('37player.libraries', JSON.stringify(reg)); window.__dbg.setMode('playing'); });
   await sleep(500);
   const r7 = await railNow(p);
@@ -156,6 +179,18 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   await p.screenshot({path: 'shots/raillibs-5.png'});
   await p.evaluate(()=> document.getElementById('railScrim').click()); await sleep(500);
   await p.setViewport({width: 1300, height: 900}); await sleep(500);
+
+  // A shut lock pressed (2.12.012): that library becomes the open one, and its lock the open one, on top.
+  await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), p.evaluate(()=>{ const h = [...document.querySelectorAll('#rail .rail-lib-head')].find(h=> h.querySelector('.rail-lib-name').textContent === 'Two'); h.querySelector('button.rail-lib-lock').click(); })]);
+  await sleep(1500); await settle(p);
+  await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(500);
+  const rl = await railNow(p);
+  console.log(JSON.stringify(rl));
+  ok(await p.evaluate(()=> window.__lib.id()) === two && rl.heads[0].name === 'Two' && rl.heads[0].lock === 'open:SPAN' && rl.heads[1].name === 'My library' && rl.heads[1].lock === 'shut:BUTTON', 'a press on a shut lock opens that library instead: it is on top with the open lock, the other below, shut');
+  await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), p.evaluate(()=>{ const h = [...document.querySelectorAll('#rail .rail-lib-head')].find(h=> h.querySelector('.rail-lib-name').textContent === 'My library'); h.querySelector('button.rail-lib-lock').click(); })]);
+  await sleep(1500); await settle(p);
+  await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(500);
+  ok(await p.evaluate(()=> window.__lib.id()) === 'main' && (await railNow(p)).heads[0].lock === 'open:SPAN', 'and back the same way');
 
   // Removing the library that's playing: the question says so, and it stops.
   await p.evaluate(()=> document.getElementById('btnPlay').click());

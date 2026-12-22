@@ -44,13 +44,22 @@ A change here can reach these; read the other file's part first.
 - **Libraries** (libraries.md): New library → Join a shared library →
   Google Drive… (`runPendingLibraryJoin`); each library has its own Drive
   sign-in, in its own settings. An offering taken opens the rail's header
-  of the library it went into (`railOpenLib`; "Offerings", below).
+  of the library it went into (`railOpenLib`; "Offerings", below). An
+  offering followed is a library of its own (`createLibrary` with
+  `follow`), read-only: `libraryCanBeEdited`, `requestAppMode`,
+  `copyTargets`, `libraryNeedsBackup`, the imports and the start all ask
+  `followInfo` ("Following one", below), or `libraryReadOnlyWhy`, which a
+  library that only receives answers too (sync.md).
 - **Screens** (screens.md): the top bar's **Sign in to Google**
   (`driveNeedsSignIn`), Settings → Shared library's account and space
   lines and its Offerings list, the chooser and Free up space dialogs;
   every string in nine languages.
 - **Export** (import-and-files.md): its third choice makes an offering
-  (`offeringMake`), from Export's own list (`exportChoices`).
+  (`offeringMake`), from Export's own list (`exportChoices`), with its
+  expiry; an offered playlist or folder chosen again asks whether to
+  publish its next edition.
+- **Housekeeping** (screens.md, "Redraws"): a line closes offerings that
+  ran out (`offeringCloseRanOut`).
 - **Privacy** (privacy.html): an offering opens files of the library to
   anyone who has its link; the page says so.
 - **The droplet:** token.php is on it, so if the droplet is down, Drive
@@ -247,8 +256,8 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   frees before anything goes, deletes four at a time under the sync lock,
   logs its start and end, and asks before the window is closed meanwhile
   (`tidyRunning`). A device missing a file it needs sends it again.
-  Every file an offering lists stays, by its Drive ID (below); if the
-  offerings can't be read, nothing is planned.
+  Every file an offering lists stays, by its Drive ID (below), its
+  `loose` too; if the offerings can't be read, nothing is planned.
   [1.x · 1.4.140 "The tidy-up (part 1) for Drive: 1.4.141"; 2.11.037]
 - **A short list is never tidied from:** if the newest version Drive lists
   is older than this device's base, nothing is deleted (`tidyListShort`).
@@ -257,13 +266,14 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
 ### Offerings
 
 Part of a library under a link, for other people to copy (TODO.md #15,
-step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
-[2.11 · 2.11.037]
+steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
+[2.11 · 2.11.037; 2.12 · 2.12.006]
 
 - **What one is:** one playlist, or one folder with all under it, as it
   was when published. Nothing is sent to make one: its recordings are in
   the library's folder already. It carries its recordings always, and is
-  static: nothing follows the library afterwards.
+  static: nothing follows the library afterwards until its next edition
+  is published, under the same link (below).
 - **Made from Export's third choice,** "A link (an offering)"
   (`openExportDialog` → `offeringMake`), where the library is on Drive and
   the device sends changes (`offeringCantWhy` says why not, on a line of
@@ -282,7 +292,11 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   playlist or folder as it is, in a list of one), `tracks` (as the shared
   library's document has them, `syncTrackForDoc`, without `audioFrom`),
   and `files`: for `audio`, `artwork` and `peaks`, each file's name
-  (`<id>.<rev>`) with its Drive ID and size. The key is told neither a
+  (`<id>.<rev>`) with its Drive ID and size. Since 2.12.006 also
+  `expires` (a time, or none) and, only while an edition is unfinished,
+  `loose` (below). `format` stays 1: takers before 2.12.006 read it as
+  before, and a raised number would have told them to update for
+  every offering. The key is told neither a
   file's folder nor `appProperties`, and Safari can't read
   `Content-Range` from Google, so a taker has only this file to go by.
 - **Opened one file at a time, six at once** (`offeringShareFiles`,
@@ -314,20 +328,76 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   `OFFERING_LINK_BASE`: the page's own site over https, else
   37player.com). After `#`, so no server sees which; `g.` says Google
   Drive, leaving room for the droplet's. Shown with Copy
-  (`offeringShowLink`), with a line that a copy can also be given as a
-  file.
+  (`offeringShowLink`), and Copy a message to send: the link with how to
+  open it, the steps for an iPhone or iPad's Home Screen app included
+  (2.12.005: kr37 wrote them by hand for the first taker who wasn't
+  him); a line says a copy can also be given as a file.
 - **The list:** Settings → Shared library → Offerings, on every device of
   the library (`fillDriveOfferings`, `drawOfferings`; `driveOfferings`
   reads each offering's file once and again only when Drive says it
   changed, `driveOfferingDocs`; read at most every half minute, or after a
-  change made here, `offeringsChanged`). Copy link; Turn off, which asks
-  once.
+  change made here, `offeringsChanged`). Publish edition N (below), Copy
+  link, Link with instructions (that message; 2.12.012); Turn off, which
+  asks once. A row says when it expires, and, in
+  amber, "Changed since edition N." Its buttons stand one above another
+  where there's no room (a phone).
+- **The next edition** (`offeringPublish`, 2.12.006; the plan's "Publish
+  the next edition"): the playlist or folder as it is now, under the
+  offering's own file, so the link and its ID stay; `edition` one more,
+  `published` now. It asks first (`askRadio`): changed or not since
+  edition N, that whoever opens the link from now on gets the new one
+  and what was copied stays, and the expiry, "As now" first (the date it
+  has). From the row's **Publish edition N** (the main button once it
+  has changed), or from Export choosing an open offering's playlist or
+  folder again, which asks first whether to publish its next edition
+  (chosen to begin with) or make a new offering with a link of its own.
+  The link gives the edition before until the new one's files can all be
+  read: its file first names the files new to the edition (`loose`),
+  then they're opened, then every file the edition lists (and its own)
+  is looked at as in the making (`offeringOpenSurely`), then its file is
+  rewritten as the new edition and its appProperties set, then the files
+  only earlier editions listed are closed unless another open or
+  unfinished offering lists them (`offeringKeptBy`). A stop or failure
+  before the rewrite leaves the edition before, saying so; files its
+  file still names as `loose` give the row "An edition wasn't finished",
+  with Finish (`offeringCloseLoose`). Not where the playlist or folder
+  is no longer in the library: the row says so and has no Publish.
+  Only from a device that sends changes. Published, its dialog says
+  first that the link is the same and needn't be sent again (2.12.012).
+- **Changed since** (`offeringChangedSince`, `offeringLook`): what a
+  taker would be given now against the offering's file: each folder's
+  and playlist's details and entries in order (`syncMeaningNode`, as
+  History counts a change), a folder's own in their order, and each
+  track's details as a person changes them (`syncMeaningTrack`: not the
+  loudness, length or file details filled in by themselves). Worked out
+  when the list is drawn, once for each library state (`lastLibraryHash`)
+  and edition (`offeringChangedSeen`). The plan's "mark on a folder that
+  has changed" is this line on the row, where the 20 Dec talk put it,
+  not a mark in Edit Playlists.
+- **Expiry** (2.12.006; kr37, 21 Dec 2026: none to begin with, and a
+  week, a month, three months or a year, changeable at each new
+  edition): under Export's choice when it's chosen ("Expiry", None
+  chosen), and in the edition's question. Drive can't give "anyone with
+  the link" an end (permissions expire only for people and groups), so
+  the file says when (`expires`, `offeringExpiresFrom`) and so do its
+  appProperties (`ex`). A taker's 37 Player takes an offering past its
+  date as ended, "it ran out on …" (`offeringRanOut`, `offeringRead`),
+  before any device has closed it; one before 2.12.006 doesn't, so the
+  files are closed too: housekeeping's "offerings that ran out, closed"
+  (`offeringCloseRanOut`), six-hourly by when this device last looked
+  (`OFFERING_RAN_OUT_KEY`, per library; never looked, the first turn),
+  heavy; on a device that sends changes it lists the Offerings folder once and reads no offering's file
+  unless one is due, then ends each due one as Turn off does
+  (`offeringEnd`, "ran", quiet: no toast, a failure only logged), its
+  `ended` its expiry. Its row says "Ran out …", with Finish until its
+  files are closed.
 - **Turn off** (`offeringEnd`): its file first says it ended (`ended`,
   "ending"), then the files no other open or unfinished offering lists
   are closed (`permissions.delete` `anyoneWithLink`; one already closed
-  or gone counts as closed), then its file is rewritten to say only its
-  name, edition, dates and that it ended ("ended"), and stays open to
-  the link, so a taker is told the truth. Remove, for one never
+  or gone counts as closed), its `loose` too, then its file is rewritten
+  to say only its name, edition, dates (its expiry among them) and that
+  it ended ("ended"), and stays open to the link, so a taker is told the
+  truth. Remove, for one never
   finished, closes the same way and deletes its file: nobody had a
   working link.
 - **A folder shared by link in Drive** (`offeringFolderOpen`, 2.11.044):
@@ -380,11 +450,12 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   card is answered. At a first visit the welcome is answered as "Try it
   out" (`SETUP_HASH`), after the language.
 - **The card** (`offeringOpen`, in its turn among the dialogs): the name,
-  whose library, playlists, tracks, size, edition and date; kr37's note,
+  whose library, playlists, tracks, size, edition and date, and its
+  expiry if it has one (one past it says it ran out and when); kr37's note,
   "Please buy your own copy of any recording here that is for sale.
   Stealing creates the karma for poverty.", with the
   offering's albums listed under it and a Copy of their own (2.12.002;
-  the giver sees the same list in "The offering is ready"); **Use it here**,
+  the giver sees the same list in "The offering is ready"); **Import now**,
   with this browser's library named and its track count, so a person can
   see whether it's their real one (not offered where the library only
   receives updates; a library with a PIN asks for it, `withPin`; in the
@@ -392,13 +463,17 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   tracks are, the line says instead that using it only copies its
   playlists again: 2.11.039);
   in a browser, **Open in the 37 Player app** (below); **Copy the link**,
-  with where to paste it. Import /
+  with where to paste it (☰ → Import / Export → Open an offering). In
+  Safari on an iPhone or iPad, not its Home Screen app, Copy the link
+  comes first, as the main choice, with the Home Screen steps: that app
+  keeps a library apart from Safari's and no link opens it; "Import
+  now" follows (2.12.005; kr37, 21 Dec 2026). Import /
   Export → **Open an offering** (`openOfferingPaste`,
-  `offeringParseLink`) takes a pasted link to the same card.
-- **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026:
-  "a scheme of the app's own on computers; on iPhone, iPad and Android
-  the link itself opens the app… With the app already open, the link goes
-  to the running app").
+  `offeringParseLink`) takes a pasted link to the same card, or a whole
+  message with the link in it (`offeringFindLink`, 2.12.007: the first
+  word that is an offering's link or the apps' address; a field that
+  keeps the message's lines, so the link doesn't run into the next).
+- **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026).
   - The app's own address is `player37://offering/g.<the file's ID>`
     (`offeringAppLink`, `OFFERING_APP_SCHEME`; `offeringParseLink` reads
     it too). "player37" because a scheme can't begin with a digit, and it
@@ -454,7 +529,7 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   lasted: HTTP 403, Google's "may be sending automated queries" page, no CORS
   headers: it holds back downloads by nobody signed in, from one address
   (desktop/PLAN-sharing.md, "What trying it showed" and "Open").
-- **Use it here** (`offeringImport`) copies it into the open
+- **Import now** (`offeringImport`; "Use it here" until 2.12.012) copies it into the open
   library, in one save:
   - what was offered goes into a top-level **Received** folder
     (`offeringReceivedFolder`: by that name in any of the nine languages),
@@ -526,6 +601,103 @@ step 1; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **With 37 Player open in another tab** the link's tab stands aside and
   passes the link to the window that has the library, which shows the
   card (`oneWindowOfferPass`; libraries.md, "One window at a time").
+
+**Following one** (2.12.008; the plan's step 2, part b; kr37, 21 Dec
+2026: "This library is a read-only offering from elsewhere"):
+
+- **The card's second way, "Follow it"** (`offeringOpen` →
+  `followStart`), under "Import now" and the note: a new library named
+  after the offering (`createLibrary` with `follow`). Its record `follow`
+  is in its own storage (the link's token, name, whose library, edition,
+  when published, expiry, since when, a `problem`); the active library's
+  is `followInfo` (`followLoad`, before anything is drawn), and the
+  device's list keeps the short of it on the entry (`follows`:
+  `followNoteEntry`, `followOf`, `followFind`), so the rail and a card
+  know without reading the library, and a record that never got written
+  is made again from it. Then into it: `switchLibrary` asks first when
+  something plays; declined, the library is there, empty, and fills when
+  first opened. An offering followed here already: its card says so and
+  opens that library. In a followed library "Import now" is off.
+- **It fills at its first start** (`followFirstStart`, in place of the
+  welcome, with nothing asked about backups; `followFill` → `offeringRead`,
+  one read of the offering's file → `followApply`): its tree is the
+  offering's, the giver's IDs and all (no Received folder: the library is
+  the offering; a playlist offered alone is its one playlist), its tracks
+  with their waveforms at once (`offeringFetchPeaks`) and their
+  recordings after, the way an import's come (`offeringQueueTrack`, the
+  list of what's still to come, `offeringDownloadPending`): by the key in
+  a browser, by the shell's read in the apps, into this library's own
+  folder, so the shell needed nothing new. An offering that can't be read
+  then leaves the library empty, saying why in the card's words
+  (`followProblemLine`) on the rail and in Settings, each with Try again;
+  a start tries again while nothing of it is here.
+- **Read-only, refused plainly** (`libraryCanBeEdited` says no;
+  `readOnlyRefuses` at each door, shared since 2.12.013 with a library
+  this device only receives; `followExplain` the dialog: kr37's
+  sentence, which offering and edition, how to copy from it, and Copy to
+  another library): Edit Playlists and Library don't open
+  (`requestAppMode`; their tabs are dimmed) and what plays goes on; an
+  import by any way, a restore and Replace file say the same. Import /
+  Export keeps Export, Open an offering and Copy to another library, and
+  those two offer the playlist looked at on Playing with its folders
+  (`exportChoices`; in any library since 2.12.012). Settings has "The
+  offering" where Shared library is (`renderFollowSection`: the sentence,
+  the edition, since when, the link for passing on with Copy and Link
+  with instructions (2.12.012; not once ended), and how to stop: remove
+  the library) and leaves out History, Library cleanup, File conversion
+  and Backups (`FOLLOW_NO_SECTIONS`). Nothing of it is converted
+  (`convertTracks`, `runStandardizeStepHere`): its files stay the giver's,
+  so an edition's revisions go on matching. It needs no backup
+  (`libraryNeedsBackup`, `libraryProtected`), and Copy to another library
+  doesn't list it as a place to copy into (`copyTargets`).
+- **It says what it is:** the top bar's button reads "Read-only
+  offering" (`updateBackupIndicator`; a press opens the dialog), its
+  header on the rail has a mark and, open, a line under it ("A read-only
+  offering from “…”. Edition N, date."; `railFollowNotes`, `followLine`),
+  and Settings → Library's "Syncing with".
+- **From another library it is like any other:** on the rail, played
+  from, brought from in Edit Playlists' column C; a copy is one-time.
+
+**Keeping up** (2.12.010; step 2, part c; kr37, 21 Dec 2026: "How about
+6 hours"):
+
+- **The look** (`followLook`): one read of the offering's own file
+  (`offeringRead`), 3 s after a start of the followed library
+  (`followLookInit`, as a shared library's first round), every 6 hours by
+  housekeeping's line (heavy; its time is the record's `lookedAt`:
+  `followLookedAt`), and from Settings → The offering's "Look for a new
+  edition now" (`followLookNow`). The same edition: nothing. One that
+  Google answered without the file (its hold, an error) counts as a
+  look: what's here stands, and Settings says why (`lookProblem`). One
+  that got no answer at all (a tablet just woken, a phone's app behind
+  its lock screen: found on the Pixel, 2.12.011) isn't a read: the next
+  is 4 minutes on, then 8, 16… up to the 6 hours.
+- **Never while anything plays** (`playingHere`): then nothing is read
+  and the look is owed (`followLookOwed`), as is an edition found while
+  playing began; housekeeping's line makes it at its first turn after.
+- **An edition comes in as a shared library's changes do**
+  (`followApply`; `sharedApplyDoc` is the model): the tree is the
+  edition's; a track whose recording is the same keeps its waveform and
+  isn't fetched again; a new one comes as at the first fill; a changed
+  recording is listed to fetch with `has`, so what's here plays until it
+  lands (`offeringMissing`, `offeringArrived`); what the edition no
+  longer has leaves the device at once, files and all (nothing here to
+  Undo); what was loaded stays loaded if the edition has it. A toast and
+  the background log say what came.
+- **Ended** (`followEnded`, `followEndedLine`, `followNoteEnded`): what's
+  here stays and plays, and it says so on the rail (under its line, and
+  under its header from another library: the entry's `follows.ended`),
+  the top bar ("Offering ended"), the dialog, Settings and one toast.
+  Turned off (the file says so): kr37's words, "Access to this library
+  has been terminated by the offerer. No more updates will arrive.",
+  then "What is here stays." Ran out: "This offering ran out on …",
+  known from its date before any look; one look when the date passes
+  settles it. Both are final: looked at again only when next opened. No
+  longer there: "This offering has ended. What's here stays; no more
+  updates will come.", and still looked for every 6 hours, since a file
+  can come back; then it is no longer ended and its downloads go on.
+  What hadn't arrived is marked as not coming (`followEndPending`), and
+  a press says so (`showAudioMissing`).
 
 ### What can go wrong, and what happens
 
@@ -653,13 +825,12 @@ wrong"; 2.8 · 2.8.006]
   29 Nov 2026: "Whatever we're learning about the droplet shares, we
   should look and see to what extent it applies to Google Drive").
   [2.8 · 29 Nov; desktop/PLAN-protections.md]
-- **Two saves of one version: settle the base** (kr37, 30 Nov 2026: "Yes,
-  great"). Rare (two saves within the seconds Drive takes to list a new
-  file). [2.8 · 2.8.007]
+- **Two saves of one version: settle the base** (kr37, 30 Nov 2026).
+  Rare (two saves within the seconds Drive takes to list a new file).
+  [2.8 · 2.8.007]
 - **Joining with an empty list: ask whether it has files** (kr37, 30 Nov
-  2026, after asking how it differs from joining an empty library: "Yes,
-  please add that"). To the device the two looked the same, and that was
-  the trouble. [2.8 · 2.8.009]
+  2026). To the device the two looked the same, and that was the trouble.
+  [2.8 · 2.8.009]
 - **Big files never whole in the page** (11 Nov 2026, kr37's Mac mini
   froze at 5.48 GB sending a 2.7 GB WAV to Drive): `sharedFetch` had made
   a real Blob before Drive's own piece-by-piece upload began. Now the body
@@ -704,9 +875,8 @@ wrong"; 2.8 · 2.8.006]
 
 ## Agreed, not built
 
-- **Offerings, the later steps** (desktop/PLAN-sharing.md): editions and
-  Follow, the peek, expiry (Drive can't expire a link's permission, so
-  housekeeping would), the picker.
+- **Offerings, the later steps** (desktop/PLAN-sharing.md): the peek,
+  the droplet's, the picker.
 - **The daily Drive tidy, a Drive space overview** (talked through
   31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
   sync.md). The tidy keeps what an offering lists, as Free up space
@@ -750,26 +920,39 @@ Run the ones for what you changed (tests/README.md).
   saves while the list is behind (2.8.007); versions deleted for good and
   put up (2.8.008); joining while no versions are listed (2.8.009).
 - **offering** (the same fake Google, which shares a file by link and
-  answers the key's reads): Export's third choice and when it can't be
-  chosen; the sentence before a first offering, once; the Offerings
-  folder and the offering's file; only the files it lists opened, its own
-  last; Google's "slow down" waited out; a track not on Drive yet
-  refused; one interrupted, finished and removed; the list on two
-  devices; Free up space keeping what an offering lists; Turn off.
-  Taking one: the link's page and its address; a first visit; the card
-  and the note; Use it here (Received, waveforms at once,
-  recordings after, a pressed track first, all with the key); again by a
-  pasted link, nothing fetched twice; the very same file under another
-  ID; Google not answering; where it can't be read yet; an app taking it
-  (the stand-in shell reading with a key of its own, the page's own key
-  made wrong: the card, the hold said at once, the recordings written to
-  disk in pieces in order, none through the page; a shell without the
-  flag; "Open in the 37 Player app" on a browser's card and not on the
-  app's; a link handed over by the shell while the app runs, twice, as
-  the https address, one that isn't an offering's, and one the app was
-  started by); a tab standing
-  aside; into a shared library and on to its other device; an ended
-  offering, at its link and for tracks still to come.
+  answers the key's reads): making one (Export's third choice, from
+  Playing too, the Offerings folder and file, only its files opened, "slow down" waited
+  out, one interrupted, the list on two devices, Free up space, Turn
+  off); taking one (the link's page, the card, Import now with
+  waveforms at once and recordings after by the key, nothing fetched
+  twice, a whole message pasted, Google not answering, a tab standing
+  aside, into a shared library and on, an ended offering); an app taking
+  it (the stand-in shell reading with its own key and writing to disk in
+  pieces, "Open in the 37 Player app", links handed over by the shell);
+  editions and expiry (2.12.006: "Changed since", Publish's question,
+  edition 2 in the same file, edition 3 closing what only earlier ones
+  listed, one failing part-way, one past its expiry closed by
+  housekeeping's line). Each check's history entry lists it whole.
+- **follow** (2.12.008; the same fake Google): the card's two ways;
+  Follow making a library of its own with no welcome; the giver's tree
+  and IDs, waveforms at once, recordings after, the offering's file read
+  once; the rail's mark and line, the top bar; Edit Playlists, Library,
+  an import and a conversion refused while it plays on; Import / Export
+  and Settings as a followed library has them; a playlist copied out;
+  from another library; Follow while something plays; a start whose
+  queued track is still on its way (2.12.009); an offering that isn't
+  there, with Try again; and the stand-in app shell writing every
+  recording into the followed library's own folder.
+- **keepup** (2.12.010; the same): a start's one read and housekeeping's
+  line six hours on; a look Google refused, and one with no connection
+  tried again; edition 2 arriving by Settings' button (a track and
+  a playlist added, one renamed, nothing here fetched again); never
+  while playing (not looked; found while its waveforms or its file were
+  read; brought in at housekeeping's turn after; what was loaded still
+  loaded); a track and what was loaded taken out; a recording replaced,
+  the one here playing meanwhile; turned off, no longer there and there
+  again, ran out: the words in each place, what stays, which are looked
+  for again; the headers from another library.
 - **bigfile:** the biggest read at once for a Drive send with 1 MB pieces
   is 1 MB.
 - **netlimits:** `fetchWithLimits`, which `driveCall` and the token

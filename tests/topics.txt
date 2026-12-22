@@ -57,6 +57,8 @@ share           backups
 choose          sync
 drive           google-drive       quick
 offering        google-drive       quick
+follow          google-drive       quick
+keepup          google-drive
 moved           backups
 emptyshared     sync
 webkitstore     platforms
@@ -192,6 +194,7 @@ fpkept          backups
 rvopen          sync
 undosync        history-and-undo
 brake           sync               quick
+receiveonly     sync               quick
 wentback        sync
 sendyield       sync
 libmerge        screens

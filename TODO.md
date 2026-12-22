@@ -27,23 +27,21 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
-  on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
-- **Released:** #77, 2.11.020–2.11.036 (#14's steps 1 and 2, Edit
-  Playlists' drags and filters, the phone taking the sound), 20 Dec.
-  #76, 2.11.015–2.11.019 (#13.5), 19 Dec. #75, 2.11.011–2.11.014.
-  Earlier ones, and what each held: docs/history/.
-  `desktop` has shell 2.12.1 (21 Dec) of its own and
+  on kr37's Pixel 6a. Next: release signing, Play's closed test
+  (desktop/PLAN-stores.md).
+- **Released:** #78, 2.11.037–2.12.004 (#15's step 1), 21 Dec. #77, 2.11.020–036, 20 Dec.
+  `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** on `dev`, in no pull request yet: 2.11.037–044, #15's step 1
-  (offerings on Drive), and 2.12.000–001 with shell 2.12.0–1 on
-  `desktop` (in the apps), for kr37 to try first.
+- **Open:** 2.12.005–014 on `dev`, in #79. Shell 2.12.2
+  (the iPad's start) is only in 116d. Not yet tried: Windows and Linux
+  114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
-  100m (app 2.9.1, page 2.9.003; kr37, 6 Dec). Newer d builds are listed there.
+  100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
 - **Branches not merged:** `wifitest` (the Wi-Fi share test
-  page, and the design so far in that branch's NOTES.md), `driveshare`
+  page; its design in that branch's NOTES.md), `driveshare`
   (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing known to be waiting on them). `ios` and
+  `ffmpeg-nosimd` (old; nothing waits on them). `ios` and
   `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
   keeps `ios` step by step.
 
@@ -60,8 +58,7 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-#1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop` (now tag `ios-archive`), with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-  **Where it stands (17 Dec):** split from `ios` into page 2.10.003 (dev) and shell 2.10.3 (`desktop`): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, the page no longer squashed after another app, all tried by kr37 on the iPad; his long session: "Playback perfect." Its pages now update like a d build's; the app itself only through the App Store. Built at a desk with desktop/ios-run.sh. **Left:** the App Store (kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction"): Apple's rule on a page that updates itself, read before submitting; the listing, screenshots, privacy answers.
+#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@37player.com, the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
@@ -75,23 +72,24 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is on `dev`, 2.11.037–044, to try (below). In the apps the shell reads them and a link opens the app (2.12.000–001, shell 2.12.0–1). Not built: steps 2–6. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is released (#78, 2.11.037–2.12.004, 21 Dec); in the apps the shell reads them and a link opens the app (shell 2.12.0–1). Step 2 is built (2.12.006, .008, .010–012), for kr37 to try. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
 
 ## For kr37: to do, to try, to decide
 
-- To do: deploy `.well-known/` to both sites (GOOGLE-DRIVE-SETUP.md,
-  6), so an offering's link opens the phone apps. To try (2.12.001):
+- `.well-known/` is on both sites (checked 22 Dec), so an offering's
+  link can open the phone apps. To try (2.12.001):
   an offering taken in each app; "Open in the 37 Player app", the app
   closed and open. To delete: "37 Player offering test 2" in Drive.
 - To do: restrict "37 Player Libraries" in Drive (shared by link since
   5 Dec: every library in it is readable), then Finish on the
   offering's row. To try (2.11.044): the link after that; an iPhone. **Google
   refuses the key's downloads for a while after heavy use** (403, an
-  HTML page): PLAN-sharing.md, "Open". To decide: the word for "offering" in the other
-  eight languages; whether to say when recordings stop coming.
+  HTML page): PLAN-sharing.md, "Open". To decide: the word for "offering", maybe in
+  English too (kr37, 22 Dec; what Kadampa's books say: PLAN-sharing.md,
+  "Open"); whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.044]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
@@ -173,6 +171,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **"Loading library" mid-screen at the very first paint,** for a slow
+  start. kr37, 22 Dec. [2.12 · 2.12.009]
+- **A copy into a receive-only library** still goes at its next round,
+  unsaid. [2.12 · 2.12.013]
 - **A recording analysed twice at once** when it arrives with no
   waveform (a phone at 670 MB). [2.11 · 2.11.041]
 - **The desktop app's folder look-through reads every picture** under
