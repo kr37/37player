@@ -125,7 +125,7 @@ Each step is released and tried before the next.
 
 1. **An offering made and imported, on Drive.** In detail below.
 2. **Editions and Follow.**
-3. **The peek.**
+3. **The peek.** Built: 2.12.015.
 4. **Offerings from the droplet's libraries.**
 5. **The picker,** for playlists in different folders.
 6. **A whole library read-only,** with 31 Oct's joining fixes.
@@ -482,6 +482,13 @@ and marks its header on the rail in the look the top bar's "new in the
 shared library" has ("Then they know there's an update, but still need
 to switch into the library"). A library whose sign-in has run out is
 passed over quietly. Never a dialog.
+Built: 2.12.015 (sync.md, "The peek"). Settled in the build: a shared
+library hourly, a followed offering on its own six hours (each read
+counts against the key's allowance); the version compared with is noted
+in the device's list by the library itself while open, and its join code
+or sign-in is read from its own storage, never copied; "New" is a button
+on the header and a line under it when open, either opening the library;
+never while anything plays, as every heavy line.
 
 **4. Offerings from the droplet's libraries:** sync.php keeps each
 offering as a record of the files it covers and serves those and nothing

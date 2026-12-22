@@ -336,8 +336,11 @@ A change here can reach these; read the other file's part first.
   Another library's playlist chosen while something plays opens in the
   overlay, as any other. Playing's toolbar stays the window's. A followed
   offering's header has a quiet mark and, open, a line under it
-  (`railFollowNotes`; google-drive.md).
-  [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
+  (`railFollowNotes`; google-drive.md). One whose peek found something
+  newer (sync.md, "The peek"; `peekNewOf`) has "New" in the top bar's
+  "new in the shared library" look, and, open, a line saying so; either
+  pressed opens that library (`switchLibrary`, which asks while
+  something plays). [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
 - **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
@@ -347,9 +350,8 @@ A change here can reach these; read the other file's part first.
   **Browsing** with the count and **Use this playlist** (makes it active
   at its first item without starting), **Play from here** (the selected
   item at the waveform's cursor, warning first while something plays) and
-  **Close**. On windows up to 850px high the live player above shrinks to
-  give the list room. Title clicks, double-clicks, Enter, Escape and a
-  click outside work as before. [2.0-2.4 · 2.2.006, 2.2.007]
+  **Close**; on windows up to 850px high the player above shrinks.
+  [2.0-2.4 · 2.2.006, 2.2.007]
 - **Track rows:** the row playing or chosen next shows its title in full.
   The album column gets the title's treatment: cut short where the title
   is, wrapped where it wraps, at most min(170px, 22%) of the row
@@ -576,10 +578,8 @@ A change here can reach these; read the other file's part first.
   order). `help/generate_help.py` embeds them into `37-player.html`
   between `HELP_TOPICS:BEGIN` and `END`, and those are the help
   (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
-  `help.json`, which the page no longer fetches: until 2.8.013 a page
-  served over http(s) waited for it before drawing its first screen, with
-  no time limit, and let it replace the topics (kr37, 1 Dec 2026, asked
-  why it was fetched at all; desktop/AUDIT-timing.md, 2.11 b). A body's
+  `help.json`, which the page no longer fetches (2.8.013;
+  desktop/AUDIT-timing.md, 2.11 b). A body's
   `{{setup-locally}}` is filled in at render. English only, by design.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
@@ -710,8 +710,7 @@ A change here can reach these; read the other file's part first.
   job's own part is waited for: the scans, the converter's download and
   the conversions go on at their own pace once started, and a files tidy
   while converting removes nothing that time (`lockedCalls`), as before.
-  The first sync round keeps its own 3 s (kr37, 10 Dec). Before 2.9.046,
-  each had its own timer (2.5 to 90 s). A start whose library didn't
+  The first sync round keeps its own 3 s (kr37, 10 Dec). A start whose library didn't
   load runs none of it, but offers a newer app and mirrors the device's
   settings. [2.9 · 2.9.046, 2.9.047]
 - **Periodic work has one home** (`housekeeping`, 2.9.051; the timing
@@ -726,7 +725,8 @@ A change here can reach these; read the other file's part first.
   (hourly, for what changes there with time alone; kr37, 10 Dec), an
   offering's recordings still to come (5 minutes; 2.11.038), offerings
   that ran out, closed, and a followed offering's new edition looked for
-  (each 6 hours by its own time, heavy; 2.12.006, .010). A turn
+  (each 6 hours by its own time, heavy; 2.12.006, .010), the other
+  libraries peeked at (each by its own clock, heavy; 2.12.015). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
   while anything plays** (`playingHere`; in any window until 2.11.018)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A

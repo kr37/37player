@@ -17,7 +17,8 @@ Architecture in brief"). The plans behind it are desktop/FILES-DESIGN.md
 
 A change here can reach these; read the other file's part first.
 
-- **Sync** (sync.md): only the open library syncs, with channels, locks and
+- **Sync** (sync.md): only the open library syncs (the others are peeked
+  at, one read each: "The peek"), with channels, locks and
   keys of its own (`libScoped`). A folder library receives straight onto
   its disk (`sharedReceiveOnDisk`) and looks in its folder for recordings
   it already has before downloading (`sharedLinkKeptRecordings`,
@@ -158,8 +159,7 @@ A change here can reach these; read the other file's part first.
   desktop app the device's own records are in the webview's database
   `37player-device` (a cache, fetched again when missing). Device-wide
   channels: `37player-window`, and `37player-version` for windows from
-  before 2.11.015 (`37player-playing` and `37player-libraries` went in
-  2.11.018; `37player-convert` is a lock).
+  before 2.11.015 (`37player-convert` is a lock).
 - **A new library** starts empty (the starter prayer is only for the
   first). New library → Join a shared library joins at once after the
   reload (sessionStorage `37player.pendingJoin`; Google Drive too,
@@ -196,7 +196,8 @@ it (below). [2.11 · 2.11.020]
   time (`idbGet` for audio and artwork, `audioRecordForPlay`,
   `otherStoreGet`); in the desktop app the shell serves them from that
   library's folder, and a track used in place from where it lies.
-- **Never fetched.** Only the active library talks to its shared library:
+- **Never fetched.** Only the active library talks to its shared library
+  (another's one read is the peek's: sync.md):
   `sharedTrackComing`, `sharedEnsureAudio`, `sharedEnsureAudioWithin`,
   `sharedEnsureArtwork`, `sharedTrackMissing`, `sharedNewerComing` and
   `sharedFetchTracksNow` answer nothing for another library's ID. Its
@@ -335,8 +336,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   a minute later instead, once no player here holds it (`noteSuperseded`,
   `dropSuperseded`); a deleted track's still waits its day.
   [2.0-2.4 · 2.2.033]
-- **The tidy** runs once from the start's list (screens.md, "Redraws";
-  20 s after opening until 2.9.046) and every 6 hours while open
+- **The tidy** runs once from the start's list (screens.md, "Redraws")
+  and every 6 hours while open
   (`FILES_TIDY_EVERY_MS`), a heavy line of housekeeping (`filesTidyAgain`,
   2.9.051: never while anything plays or is pressed): it removes what has waited its day and finds
   leftovers of an interrupted write. It reads every record without the

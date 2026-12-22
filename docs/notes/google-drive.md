@@ -184,7 +184,8 @@ isn't. A version this device saved keeps its file's ID in the base (`own`,
   client). At an old address, the new one's; from a downloaded copy or the
   desktop app, 37player.com's. [1.x · 1.4.010, "The move"]
 - **A refresh refused** (access removed in the Google account, or six
-  months unused): `driveNeedsSignIn`; the top bar says **Sign in to
+  months unused): `driveNeedsSignIn` (not for a peek at another
+  library, `cfg.peek`: sync.md); the top bar says **Sign in to
   Google**, which opens Settings → Shared library and **Sign in to Google
   again**. A 401 from Drive is retried once with a new access token first.
   token.php unreachable: the sync fails ("token.php unreachable") and is
@@ -594,10 +595,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   still coming, and are sent on once here (sync.md). While one is still
   coming, a round that takes changes in counts it as the same recording
   (`sharedSameAudio` asks the offering's list), so it isn't listed to
-  fetch from the shared library too. Until 2.11.041 it was (report
-  2026-12-21-044315-a1aed3): each then arrived to be taken for "a copy
-  that never came" (`sharedDownloadPendingHere`), given a new revision
-  and sent twice.
+  fetch from the shared library too (2.11.041, report
+  2026-12-21-044315-a1aed3: each had been sent twice).
 - **With 37 Player open in another tab** the link's tab stands aside and
   passes the link to the window that has the library, which shows the
   card (`oneWindowOfferPass`; libraries.md, "One window at a time").
@@ -656,7 +655,9 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   offering from “…”. Edition N, date."; `railFollowNotes`, `followLine`),
   and Settings → Library's "Syncing with".
 - **From another library it is like any other:** on the rail, played
-  from, brought from in Edit Playlists' column C; a copy is one-time.
+  from, brought from in Edit Playlists' column C; a copy is one-time. Its
+  new edition is looked for there too (sync.md, "The peek"): "New" on its
+  header opens it, and its look brings the edition in.
 
 **Keeping up** (2.12.010; step 2, part c; kr37, 21 Dec 2026: "How about
 6 hours"):
@@ -766,8 +767,7 @@ wrong"; 2.8 · 2.8.006]
   (`driveLibraryGone`; Drive answers a deleted or unshared folder with
   404), and `sharedRejectedText` says the folder is no longer on Drive, to
   restore it from Drive's trash or Leave (`driveLibraryGone`'s words). A
-  real sign-out (`driveNeedsSignIn`) still says sign in again. Until
-  2.9.068 it always said sign in again. The page knows the folder for the
+  real sign-out (`driveNeedsSignIn`) still says sign in again. The page knows the folder for the
   session, so a list that went back on Drive first looks at the folder
   again (`sharedGetState`): a folder trashed while the page was open says
   it's gone, not "gone back" (2.9.069). [1.x · 1.4.148; 2.9 · 2.9.068]
@@ -875,8 +875,8 @@ wrong"; 2.8 · 2.8.006]
 
 ## Agreed, not built
 
-- **Offerings, the later steps** (desktop/PLAN-sharing.md): the peek,
-  the droplet's, the picker.
+- **Offerings, the later steps** (desktop/PLAN-sharing.md): the
+  droplet's, the picker.
 - **The daily Drive tidy, a Drive space overview** (talked through
   31 Oct 2026; the whole plan, with Mirror and housekeeping, is in
   sync.md). The tidy keeps what an offering lists, as Free up space

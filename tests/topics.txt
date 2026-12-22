@@ -195,6 +195,7 @@ rvopen          sync
 undosync        history-and-undo
 brake           sync               quick
 receiveonly     sync               quick
+peek            sync
 wentback        sync
 sendyield       sync
 libmerge        screens

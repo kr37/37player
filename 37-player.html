@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.014">
+<meta name="app-version" content="2.12.015">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -539,6 +539,8 @@
   .rail-lib-follow.with-ended{ padding-bottom:0; margin-bottom:0; border-bottom:0; }
   .rail-lib-ended{ padding-top:4px; color:var(--text); }
   .rail-lib-mark{ flex:none; display:inline-flex; opacity:.75; }
+  .rail-lib-head .rail-lib-new{ flex:none; margin:0; padding:2px 9px; font-size:11.5px; line-height:1.4; }
+  .rail-lib-new-line{ color:var(--text); padding-bottom:10px; margin-bottom:4px; border-bottom:1px solid var(--line); line-height:1.35; }
   .rail-lib-mark svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   /* The lock at a header's right end (2.12.012; railLock): open and still
      on the library that is open here, shut on the others, where a press
@@ -8061,6 +8063,9 @@ const STRINGS = {
     "libRemovePlaying": "A playlist of this library is playing right now. Removing the library stops it.",
     "railLibReading": "Reading…",
     "railLockOpen": "The library open here: its playlists can be changed.",
+    "peekNewMark": "New",
+    "peekNewShared": "Something new has come into this shared library since it was last open here. Open this library to bring it in.",
+    "peekNewEdition": "Edition {edition} of this offering is out. Open this library to bring it in.",
     "railLockShut": "Read-only here. Press to open this library instead.",
     "railLibNoPlaylists": "No playlists in this library yet.",
     "railLibNeedsPermission": "This browser needs your permission for its folder again. Press here to give it.",
@@ -10698,6 +10703,9 @@ const STRINGS = {
     "libRemovePlaying": "Una lista de esta biblioteca se está reproduciendo ahora mismo. Quitar la biblioteca la detiene.",
     "railLibReading": "Leyendo…",
     "railLockOpen": "La biblioteca abierta aquí: sus listas se pueden cambiar.",
+    "peekNewMark": "Nuevo",
+    "peekNewShared": "Hay algo nuevo en esta biblioteca compartida desde la última vez que se abrió aquí. Abre esta biblioteca para traerlo.",
+    "peekNewEdition": "Ya está la edición {edition} de este ofrecimiento. Abre esta biblioteca para traerla.",
     "railLockShut": "Aquí solo lectura. Pulsa para abrir esta biblioteca en su lugar.",
     "railLibNoPlaylists": "Aún no hay listas en esta biblioteca.",
     "railLibNeedsPermission": "Este navegador necesita de nuevo tu permiso para su carpeta. Pulsa aquí para darlo.",
@@ -13334,6 +13342,9 @@ const STRINGS = {
     "libRemovePlaying": "Une liste de cette bibliothèque est en cours de lecture. Retirer la bibliothèque l'arrête.",
     "railLibReading": "Lecture en cours…",
     "railLockOpen": "La bibliothèque ouverte ici : ses playlists peuvent être modifiées.",
+    "peekNewMark": "Nouveau",
+    "peekNewShared": "Il y a du nouveau dans cette bibliothèque partagée depuis sa dernière ouverture ici. Ouvrez cette bibliothèque pour le faire venir.",
+    "peekNewEdition": "L'édition {edition} de cette offre est parue. Ouvrez cette bibliothèque pour la faire venir.",
     "railLockShut": "En lecture seule ici. Appuyez pour ouvrir cette bibliothèque à la place.",
     "railLibNoPlaylists": "Pas encore de listes dans cette bibliothèque.",
     "railLibNeedsPermission": "Ce navigateur a de nouveau besoin de votre autorisation pour son dossier. Appuyez ici pour la donner.",
@@ -15970,6 +15981,9 @@ const STRINGS = {
     "libRemovePlaying": "Uma playlist desta biblioteca está tocando agora. Remover a biblioteca a interrompe.",
     "railLibReading": "Lendo…",
     "railLockOpen": "A biblioteca aberta aqui: as suas playlists podem ser alteradas.",
+    "peekNewMark": "Novo",
+    "peekNewShared": "Há novidades nesta biblioteca compartilhada desde a última vez que foi aberta aqui. Abra esta biblioteca para trazê-las.",
+    "peekNewEdition": "Saiu a edição {edition} desta oferta. Abra esta biblioteca para trazê-la.",
     "railLockShut": "Só de leitura aqui. Toque para abrir esta biblioteca em vez da atual.",
     "railLibNoPlaylists": "Ainda não há playlists nesta biblioteca.",
     "railLibNeedsPermission": "Este navegador precisa novamente da sua permissão para a pasta dela. Pressione aqui para concedê-la.",
@@ -18606,6 +18620,9 @@ const STRINGS = {
     "libRemovePlaying": "Eine Playlist dieser Bibliothek wird gerade abgespielt. Das Entfernen der Bibliothek beendet die Wiedergabe.",
     "railLibReading": "Wird gelesen…",
     "railLockOpen": "Die hier geöffnete Bibliothek: Ihre Playlists können geändert werden.",
+    "peekNewMark": "Neu",
+    "peekNewShared": "In dieser gemeinsamen Bibliothek gibt es Neues, seit sie hier zuletzt geöffnet war. Diese Bibliothek öffnen, um es zu holen.",
+    "peekNewEdition": "Ausgabe {edition} dieses Angebots ist erschienen. Diese Bibliothek öffnen, um sie zu holen.",
     "railLockShut": "Hier schreibgeschützt. Drücken, um stattdessen diese Bibliothek zu öffnen.",
     "railLibNoPlaylists": "In dieser Bibliothek gibt es noch keine Playlists.",
     "railLibNeedsPermission": "Dieser Browser braucht erneut deine Erlaubnis für ihren Ordner. Hier drücken, um sie zu geben.",
@@ -21242,6 +21259,9 @@ const STRINGS = {
     "libRemovePlaying": "此曲库的一个播放列表正在播放。移除该曲库会停止播放。",
     "railLibReading": "正在读取…",
     "railLockOpen": "此处打开的曲库：它的播放列表可以更改。",
+    "peekNewMark": "新",
+    "peekNewShared": "这个共享曲库自上次在此打开以来有了新内容。打开这个曲库即可取来。",
+    "peekNewEdition": "这个馈赠的第 {edition} 版已发布。打开这个曲库即可取来。",
     "railLockShut": "此处为只读。点按即可改为打开这个曲库。",
     "railLibNoPlaylists": "此曲库中还没有播放列表。",
     "railLibNeedsPermission": "此浏览器需要你再次授予访问其文件夹的权限。按这里授予。",
@@ -23878,6 +23898,9 @@ const STRINGS = {
     "libRemovePlaying": "Một danh sách phát của thư viện này đang phát. Gỡ thư viện sẽ dừng phát.",
     "railLibReading": "Đang đọc…",
     "railLockOpen": "Thư viện đang mở ở đây: có thể thay đổi các danh sách phát của nó.",
+    "peekNewMark": "Mới",
+    "peekNewShared": "Thư viện dùng chung này có nội dung mới kể từ lần cuối được mở ở đây. Mở thư viện này để nhận về.",
+    "peekNewEdition": "Đã có ấn bản {edition} của phần tặng này. Mở thư viện này để nhận về.",
     "railLockShut": "Ở đây chỉ đọc. Nhấn để mở thư viện này thay thế.",
     "railLibNoPlaylists": "Thư viện này chưa có danh sách phát nào.",
     "railLibNeedsPermission": "Trình duyệt này cần bạn cho phép lại đối với thư mục của thư viện. Nhấn vào đây để cho phép.",
@@ -26514,6 +26537,9 @@ const STRINGS = {
     "libRemovePlaying": "Μια λίστα αυτής της βιβλιοθήκης παίζει αυτή τη στιγμή. Η αφαίρεση της βιβλιοθήκης τη σταματά.",
     "railLibReading": "Ανάγνωση…",
     "railLockOpen": "Η βιβλιοθήκη που είναι ανοιχτή εδώ: οι λίστες της μπορούν να αλλάξουν.",
+    "peekNewMark": "Νέο",
+    "peekNewShared": "Υπάρχουν νέα σε αυτή την κοινόχρηστη βιβλιοθήκη από την τελευταία φορά που ανοίχτηκε εδώ. Ανοίξτε αυτή τη βιβλιοθήκη για να έρθουν.",
+    "peekNewEdition": "Κυκλοφόρησε η έκδοση {edition} αυτής της προσφοράς. Ανοίξτε αυτή τη βιβλιοθήκη για να έρθει.",
     "railLockShut": "Εδώ μόνο για ανάγνωση. Πατήστε για να ανοίξει αυτή η βιβλιοθήκη στη θέση της.",
     "railLibNoPlaylists": "Δεν υπάρχουν ακόμη λίστες σε αυτή τη βιβλιοθήκη.",
     "railLibNeedsPermission": "Αυτό το πρόγραμμα περιήγησης χρειάζεται ξανά την άδειά σας για τον φάκελό της. Πατήστε εδώ για να τη δώσετε.",
@@ -29150,6 +29176,9 @@ const STRINGS = {
     "libRemovePlaying": "Una playlist di questa libreria è in riproduzione in questo momento. Rimuovere la libreria la interrompe.",
     "railLibReading": "Lettura…",
     "railLockOpen": "La libreria aperta qui: le sue playlist si possono modificare.",
+    "peekNewMark": "Nuovo",
+    "peekNewShared": "C'è qualcosa di nuovo in questa libreria condivisa dall'ultima volta che è stata aperta qui. Apri questa libreria per portarlo qui.",
+    "peekNewEdition": "È uscita l'edizione {edition} di questa offerta. Apri questa libreria per portarla qui.",
     "railLockShut": "Qui in sola lettura. Premi per aprire questa libreria al suo posto.",
     "railLibNoPlaylists": "Non ci sono ancora playlist in questa libreria.",
     "railLibNeedsPermission": "Questo browser ha di nuovo bisogno del tuo permesso per la sua cartella. Premi qui per darlo.",
@@ -31186,8 +31215,10 @@ function renderRailLibraries(libs, keep){
     head.dataset.lib = l.id;
     head.setAttribute("role", "button"); head.setAttribute("aria-expanded", String(l.id === open));
     const fo = followOf(l.id); // a followed offering: one quiet mark on its header, and what it is under it when open (2.12.008)
-    head.innerHTML = `<span class="rail-lib-name"></span>${fo ? `<span class="rail-lib-mark" title="${escapeHtmlText(t("followTitle"))}">${ICON_FOLLOWED}</span>` : ""}${l.id === playingLib && l.id !== open ? `<span class="playing-marker" title="${escapeHtmlText(t("currentlyPlayingTooltip"))}">${ICON_PLAYING}</span>` : ""}`;
+    const nw = bad ? 0 : peekNewOf(l); // something newer there, as a peek found (2.12.015)
+    head.innerHTML = `<span class="rail-lib-name"></span>${fo ? `<span class="rail-lib-mark" title="${escapeHtmlText(t("followTitle"))}">${ICON_FOLLOWED}</span>` : ""}${nw ? `<button type="button" class="backup-indicator warn rail-lib-new" title="${escapeHtmlText(peekNewWords(l, nw))}" aria-label="${escapeHtmlText(peekNewWords(l, nw))}">${escapeHtmlText(t("peekNewMark"))}</button>` : ""}${l.id === playingLib && l.id !== open ? `<span class="playing-marker" title="${escapeHtmlText(t("currentlyPlayingTooltip"))}">${ICON_PLAYING}</span>` : ""}`;
     head.querySelector(".rail-lib-name").textContent = libraryDisplayName(l);
+    if(nw) head.querySelector(".rail-lib-new").addEventListener("click", (e)=>{ e.stopPropagation(); switchLibrary(l.id); });
     head.addEventListener("click", ()=> railPressLibrary(l.id));
     if(!bad) head.appendChild(railLock(l));
     wrap.appendChild(head);
@@ -31201,7 +31232,16 @@ function renderRailLibraries(libs, keep){
     const body = document.createElement("div");
     body.className = "rail-lib-body"; body.dataset.lib = l.id;
     const o = l.id === LIBRARY_ID ? null : otherLibs.get(l.id), tree = l.id === LIBRARY_ID ? root.tree : o ? o.tree : null;
-    if(railFollowNotes(body, l.id, fo)){ /* followed, nothing of it here yet: said */ }
+    const saidFollow = railFollowNotes(body, l.id, fo);
+    if(nw){
+      // What its peek found, said where a touch screen can read it, and a way in.
+      const n = document.createElement("p");
+      n.className = "rail-lib-note rail-lib-new-line"; n.textContent = peekNewWords(l, nw) + " →";
+      n.setAttribute("role", "button"); n.style.cursor = "pointer";
+      n.addEventListener("click", ()=> switchLibrary(l.id));
+      body.appendChild(n);
+    }
+    if(saidFollow){ /* followed, nothing of it here yet: said */ }
     else if(!tree || !tree.length){
       const note = document.createElement("p");
       note.className = "rail-lib-note"; note.textContent = t(tree ? "railLibNoPlaylists" : "railLibReading");
@@ -59703,17 +59743,20 @@ async function driveAccessToken(cfg, force){
   const k = cfg.folderId || "";
   const c = driveTokens.get(k);
   if(!force && c && c.until > Date.now() + 60000) return c.token;
-  if(!cfg.refreshToken){ driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
+  // (cfg.peek: another library's settings, for a peek, 2.12.015: what it
+  // meets is that library's, so the open library's "sign in again" and
+  // "folder gone" are left as they are, and its round's clock isn't fed.)
+  if(!cfg.refreshToken){ if(!cfg.peek) driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
   let res;
-  try{ res = await fetchWithLimits(driveTokenUrl(cfg), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({refresh_token: cfg.refreshToken}), cache: "no-store"}); }
+  try{ res = await fetchWithLimits(driveTokenUrl(cfg), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({refresh_token: cfg.refreshToken}), cache: "no-store"}, cfg.peek ? PEEK_HOW : undefined); }
   catch(err){ throw new Error("token.php unreachable"); }
   const j = await res.json().catch(()=> ({}));
   if(!res.ok || !j.access_token){
     // Revoked, or unused for six months: only a new sign-in helps.
-    if(res.status === 400 || res.status === 401 || j.error === "invalid_grant"){ driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
+    if(res.status === 400 || res.status === 401 || j.error === "invalid_grant"){ if(!cfg.peek) driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
     throw new Error("token " + res.status);
   }
-  driveNeedsSignIn = false;
+  if(!cfg.peek) driveNeedsSignIn = false;
   driveTokens.set(k, {token: j.access_token, until: Date.now() + (j.expires_in || 3600) * 1000});
   return j.access_token;
 }
@@ -59724,9 +59767,9 @@ async function driveCall(cfg, path, init){
   for(let attempt = 0; attempt < 2; attempt++){
     const token = await driveAccessToken(cfg, attempt > 0);
     init.headers = Object.assign({}, init.headers || {}, {Authorization: "Bearer " + token});
-    const res = await fetchWithLimits(/^https?:/.test(path) ? path : driveApi(cfg) + path, init);
+    const res = await fetchWithLimits(/^https?:/.test(path) ? path : driveApi(cfg) + path, init, cfg.peek ? PEEK_HOW : undefined);
     if(res.status === 401 && attempt === 0) continue;
-    if(res.status === 401){ driveNeedsSignIn = true; const e = new Error("rejected"); e.rejected = true; e.signin = true; throw e; }
+    if(res.status === 401){ if(!cfg.peek) driveNeedsSignIn = true; const e = new Error("rejected"); e.rejected = true; e.signin = true; throw e; }
     return res;
   }
 }
@@ -59771,10 +59814,10 @@ async function driveLibrary(cfg){
   let j;
   // Deleted for good, or not shared with this account: Drive says 404.
   try{ j = await driveJson(cfg, "/drive/v3/files/" + encodeURIComponent(k) + "?fields=id,name,trashed,appProperties"); }
-  catch(err){ if(err && err.status === 404){ driveLibraryGone = true; err.rejected = true; err.gone = true; } throw err; }
+  catch(err){ if(err && err.status === 404){ if(!cfg.peek) driveLibraryGone = true; err.rejected = true; err.gone = true; } throw err; }
   const ap = j.appProperties || {};
-  if(j.trashed || ap.p37 !== "library"){ driveLibraryGone = true; const e = new Error("not a 37 Player library (or in the trash)"); e.rejected = true; e.gone = true; throw e; }
-  driveLibraryGone = false;
+  if(j.trashed || ap.p37 !== "library"){ if(!cfg.peek) driveLibraryGone = true; const e = new Error("not a 37 Player library (or in the trash)"); e.rejected = true; e.gone = true; throw e; }
+  if(!cfg.peek) driveLibraryGone = false;
   const lib = {name: ap.nm || j.name || "", state: ap.st, audio: ap.au, artwork: ap.ar, peaks: ap.pk, logs: ap.lg || null, offerings: ap.of || null};
   driveFolders.set(k, lib);
   return lib;
@@ -60642,6 +60685,7 @@ async function sharedDriveSettleBase(cfg){
 }
 async function sharedSaveBase(value){
   await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0;
+  peekNoteHere(); // the version this device has, for another library's peek at this one (2.12.015)
   // Drive's settling marker beside it (2.9.009, above): only while it's this device's own save.
   if(value && value.own && value.versionId) await idbPut("state", {key: SHARED_BASE_MARK_KEY, version: value.version, versionId: value.versionId});
   else if((sharedConfig() || {}).kind === "gdrive") await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{});
@@ -63013,6 +63057,7 @@ async function leaveSharedLibrary(){
   sharedCoveredFp = null; sharedSyncedFp = null;
   await idbDelete("state", "sharedCovered").catch(()=>{});
   await idbDelete("state", "sharedBase").catch(()=>{}); await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); sharedBaseVersionKnown = 0;
+  peekNoteHere(); // nothing for a peek any more
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   clearTimeout(sharedSyncTimer);
@@ -63221,7 +63266,7 @@ function sharedSyncInit(){
   sharedNoteDownloadCrash();
   // A line every 10 minutes, so a gap shows when the app stopped: a line
   // of housekeeping (bgStillRunning, on every device since 2.9.052).
-  sharedLoadBase().then(b=>{ if(b){ sharedStatus.version = b.version; } });
+  sharedLoadBase().then(b=>{ if(b){ sharedStatus.version = b.version; } peekNoteHere(); });
   sharedLoadCovered().then(updateBackupIndicator);
   sharedSetStatus({libraryName: sharedConfig().libraryName || ""});
   scheduleSharedSync(3000);
@@ -66787,7 +66832,9 @@ function followNoteEntry(){
   const f = {token: followInfo.token, from: followInfo.from || "", edition: followInfo.edition || 0, published: followInfo.published || 0};
   if(followInfo.expires) f.expires = followInfo.expires; // (so its header on another library's rail says when it has ended)
   if(followInfo.ended) f.ended = {how: followInfo.ended.how, date: followInfo.ended.date || 0};
-  if(JSON.stringify(e.follows || null) === JSON.stringify(f)) return;
+  const caught = e.peeked && e.peeked.seen && e.peeked.seen <= f.edition; // what a peek found is here now (2.12.015)
+  if(caught) delete e.peeked.seen;
+  if(JSON.stringify(e.follows || null) === JSON.stringify(f) && !caught) return;
   e.follows = f;
   writeLibraryList(reg);
 }
@@ -69847,6 +69894,160 @@ function startQuestions(){
   whenNoModal(()=> offerRemoveBrowserCopy().catch(err=> console.warn(err)));
 }
 
+/* ---- The peek (2.12.015; TODO #15 step 3, desktop/PLAN-sharing.md) ----
+   kr37's idea, 19 Dec 2026: "if we occasionally checked all the libraries
+   that are shared - peeking into their shared library to see if there's
+   been a version change, and then putting an asterisk [on] their header bar
+   on the Playing rail? Then they know there's an update, but still need to
+   switch into the library." Only the open library syncs; another shared or
+   followed library on this device used to say nothing until it was opened.
+   Now housekeeping's line (peekOthers) looks at each of them now and then,
+   one small read each, and changes nothing there: a shared library hourly
+   (its newest version: sync.php's op=changes, which answers the versions it
+   keeps; on Drive the newest state file's name), a followed offering every
+   six hours as its own look (one read of the offering's own file, against
+   the key's allowance). What it found newer than this device has marks the
+   library's header on Playing's rail with "New", in the top bar's "new in
+   the shared library" look, and, when that header is open, a line saying
+   so; either one pressed opens that library (switchLibrary), whose own
+   round or look brings it in. Never a dialog. A library whose sign-in ran
+   out, or whose shared library refuses, is passed over quietly (its own
+   opening says why), as is one this device can't read now. Heavy, so never
+   while anything plays: no read, no redraw.
+   What a peek compares with is the version this device has of that
+   library, noted in the device's list of libraries by the library itself
+   while it is the open one (peekNoteHere: {kind, v}, nothing secret); what
+   a peek needs to ask is that library's own settings, read once a session
+   from its own storage ("view", as otherLibraryPin does) and kept in memory
+   only, so its join code or Drive sign-in is never copied anywhere else.
+   A peek's requests leave the open library's own state alone: on Drive the
+   settings carry `peek`, so a refusal doesn't set the open library's
+   "sign in again" or "folder gone" (driveAccessToken, driveCall,
+   driveLibrary), and they count as requests outside its round. */
+const PEEK_EVERY_MS = window.__peekMs || 60 * 60 * 1000;
+const PEEK_FOLLOW_EVERY_MS = window.__peekFollowMs || FOLLOW_LOOK_EVERY_MS;
+const PEEK_HOW = {outside: true, label: "a peek at another library's shared library"};
+const peekAsks = new Map(); // library ID → the sharing part of its settings (or null): read once a session
+// The open library notes the version it has (and how it's shared) in the
+// device's list, quietly: nothing on the screen changes for it. Called as
+// its base is saved (sharedSaveBase), at its start and when it leaves.
+function peekNoteHere(){
+  const cfg = (()=>{ try{ return sharedConfig(); }catch(err){ return null; } })();
+  const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
+  if(!e) return;
+  const v = cfg ? (sharedBaseVersionKnown || 0) : 0;
+  const was = JSON.stringify([e.peek || null, e.peeked || null]);
+  if(!cfg){ delete e.peek; delete e.peeked; }
+  else if(v){
+    e.peek = {kind: cfg.kind === "gdrive" ? "gdrive" : "droplet", v};
+    if(e.peeked && e.peeked.seen && e.peeked.seen <= v) delete e.peeked.seen; // what a peek found is here now
+  }
+  if(JSON.stringify([e.peek || null, e.peeked || null]) !== was) peekWriteQuiet(reg);
+}
+// The list written without drawing anything again (writeLibraryList redraws the rail).
+function peekWriteQuiet(reg){ try{ localStorage.setItem(LIBRARY_LIST_KEY, JSON.stringify(reg)); }catch(err){} }
+// What a library has that's newer than this device has of it, as its peek
+// found: the version or the edition, or 0.
+function peekNewOf(l){
+  if(!l || l.id === LIBRARY_ID || !l.peeked || !l.peeked.seen) return 0;
+  const have = l.follows ? (l.follows.edition || 0) : l.peek ? (l.peek.v || 0) : Infinity;
+  return l.peeked.seen > have ? l.peeked.seen : 0;
+}
+function peekNewWords(l, n){ return l.follows ? t("peekNewEdition", {edition: n}) : t("peekNewShared"); }
+// The ones worth a look: shared (noted by the library itself) or followed
+// (with an edition), not the open one. A followed offering that was turned
+// off or ran out is final (followEnded): no more editions will come, so
+// it isn't looked at; one simply gone may come back, as its own look knows.
+function peekLibraries(){
+  const now = Date.now();
+  return readLibraryList().list.filter(l=> l.id !== LIBRARY_ID && (l.follows ? !!(l.follows.token && l.follows.edition && !(l.follows.ended && l.follows.ended.how !== "gone") && !(l.follows.expires && l.follows.expires <= now)) : !!(l.peek && l.peek.v)));
+}
+function peekDue(l, now){
+  const every = l.follows ? PEEK_FOLLOW_EVERY_MS : PEEK_EVERY_MS;
+  return now - ((l.peeked && l.peeked.at) || 0) >= every - HOUSEKEEPING_SLACK_MS;
+}
+// Housekeeping's line: each one that's due, one at a time; anything played or
+// pressed meanwhile leaves the rest for a later turn.
+async function peekOthers(){
+  if(SHARED_OFF) return;
+  for(const l of peekLibraries()){
+    if(housekeepingHeld()) return;
+    if(!peekDue(l, Date.now())) continue;
+    await peekOne(l);
+  }
+}
+// The sharing part of another library's settings, from its own storage.
+async function peekAskRead(libId){
+  if(peekAsks.has(libId)) return peekAsks.get(libId);
+  const read = (async ()=>{
+    if(!(await libraryStorageThere(libId))) return null;
+    const d = storageOpen(libId);
+    try{
+      const view = await d.get("state", "view").catch(()=> null);
+      const s = view && view.value && view.value.settings;
+      const c = s && s.sharedLibrary;
+      if(!c || !c.code) return null;
+      return c.kind === "gdrive" ? {kind: "gdrive", folderId: c.folderId, refreshToken: c.refreshToken || "", api: c.api || "", tokenUrl: c.tokenUrl || "", code: c.code}
+        : {kind: "droplet", url: c.url, code: c.code};
+    } finally { try{ d.close(); }catch(err){} }
+  })();
+  const got = await playReadWithin(read, OTHER_LIB_READ_MS);
+  if(got === PLAY_READ_LATE) throw new Error("its storage didn't answer within " + Math.round(OTHER_LIB_READ_MS / 1000) + " s");
+  peekAsks.set(libId, got);
+  return got;
+}
+// A shared library's newest version: one request (on Drive, a token first
+// when none is at hand, and the folder's details the first time).
+async function peekLatest(ask, have){
+  if(ask.kind === "gdrive"){
+    const c = Object.assign({}, ask, {peek: true});
+    const lib = await driveLibrary(c);
+    return (await driveLatest(c, lib)).version;
+  }
+  const res = await fetchWithLimits(sharedUrl(ask, {op: "changes", since: have}), {headers: {"X-Library": encodeURIComponent(String(ask.code).trim())}, cache: "no-store"}, PEEK_HOW);
+  if(res.status === 401 || res.status === 403){ const e = new Error("refused"); e.rejected = true; throw e; }
+  if(!res.ok) throw new Error("sync.php " + res.status);
+  const j = await res.json();
+  const kept = Array.isArray(j && j.kept) ? j.kept.map(Number).filter(n=> n > 0) : [];
+  return kept.reduce((a, b)=> b > a ? b : a, 0);
+}
+// One library looked at. Answers what it found newer (0 for nothing), or
+// null where nothing could be known.
+async function peekOne(l){
+  const name = libraryDisplayName(l);
+  let found = null, how = "";
+  try{
+    if(l.follows){
+      if(!offeringCanTakeHere()) return null; // (an app whose shell can't read offerings: its own opening says so)
+      const r = await offeringRead(l.follows.token);
+      if(r.how === "ok") found = r.doc.edition || 1;
+      else how = r.how; // ended, gone, held…: said when it's opened, by its own look
+    } else {
+      const ask = await peekAskRead(l.id);
+      if(!ask) how = "not shared";
+      else found = await peekLatest(ask, l.peek.v);
+    }
+  }catch(err){
+    how = err && err.signin ? "sign-in needed" : err && err.rejected ? "refused" : errText(err);
+  }
+  const reg = readLibraryList(), e = reg.list.find(x=> x.id === l.id);
+  if(!e) return null;
+  const before = peekNewOf(e), was = (e.peeked && e.peeked.how) || "", seen = (e.peeked && e.peeked.seen) || 0;
+  e.peeked = {at: Date.now()};
+  if(found != null) e.peeked.seen = found;
+  else{ if(seen) e.peeked.seen = seen; if(how) e.peeked.how = how; } // (what an earlier peek found still stands)
+  const after = peekNewOf(e);
+  const have = e.follows ? (e.follows.edition || 0) : e.peek ? e.peek.v : 0;
+  if(after !== before){
+    writeLibraryList(reg); // the rail drawn again: its mark
+    bgLogLib("a peek at “" + name + "”: " + (after ? (e.follows ? "edition " + after + " is out (this device has " + have + ")" : "version " + after + " is in its shared library (this device has " + have + ")") + "; its header is marked" : "nothing newer there now; its mark taken off"), l.id);
+  } else {
+    peekWriteQuiet(reg);
+    if(how && how !== was) bgLogLib("a peek at “" + name + "”: passed over (" + how + ")", l.id); // (once while it lasts)
+  }
+  return found != null ? after : null;
+}
+
 /* ---- Housekeeping: one home for periodic work (2.9.051; the timing audit's fix 13, home 2) ----
    desktop/AUDIT-timing.md, "Fix 13: what moves into each home" (agreed by
    kr37, 10 Dec 2026), and his rule of 31 Oct: no jobs scattered through the
@@ -69889,6 +70090,11 @@ const housekeepingTable = [
   // by when it last looked, and at once while this opening's look is owed.
   // Heavy: a new edition never comes in while anything plays.
   {name: "a followed offering's new edition looked for", every: FOLLOW_LOOK_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> followLookedAt(), run: ()=> followLook("turn")},
+  // The peek (2.12.015): the other shared and followed libraries, each by
+  // its own clock (hourly; a followed one six-hourly), so this line is
+  // asked every turn and does nothing where none is due. Heavy: never while
+  // anything plays, as its mark redraws the rail.
+  {name: "the other libraries peeked at", every: HOUSEKEEPING_EVERY_MS, heavy: true, wait: 120000, run: ()=> peekOthers()},
 ];
 let housekeepingTimer = null, housekeepingBusy = false;
 const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests

@@ -436,3 +436,6 @@ window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (i
   look: (why)=> followLook(why || "asked"), lookNow: ()=> followLookNow(), looking: ()=> followLooking, owed: ()=> followLookOwed, lookedAt: ()=> followLookedAt(), every: ()=> FOLLOW_LOOK_EVERY_MS, again: ()=> FOLLOW_LOOK_AGAIN_MS,
   ended: (f)=> followEnded(f), endedLine: (f)=> followEndedLine(f), line: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).name,
   set: async (o)=>{ Object.assign(followInfo, o); Object.keys(o).forEach(k=>{ if(o[k] === null) delete followInfo[k]; }); await followSave(); }};
+// The peek (2.12.015): peek.js
+window.__peek = {others: ()=> peekOthers(), one: (id)=> peekOne(libraryEntry(id)), newOf: (id)=> peekNewOf(libraryEntry(id)), entry: (id)=> libraryEntry(id), note: ()=> peekNoteHere(), asks: ()=> [...peekAsks.keys()], forget: ()=> peekAsks.clear(),
+  drive: ()=> ({signin: driveNeedsSignIn, gone: driveLibraryGone}), base: ()=> sharedBaseVersionKnown, ran: ()=> housekeepingRan.slice()};

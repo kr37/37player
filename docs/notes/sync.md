@@ -42,8 +42,8 @@ A change here can reach these; read the other file's part first.
   lists again; two saves of one version; an empty list; Free up space) is
   there.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
-  keys of its own (`libScoped`); another library's track is not
-  fetched (libraries.md, "Playing's own library");
+  keys of its own (`libScoped`); the others are peeked at ("The peek");
+  another library's track is not fetched (libraries.md, "Playing's own library");
   joining from a library that has tracks offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
@@ -598,12 +598,32 @@ token.php's status. Send feedback and restore.php keep their own limits.
   `RV_LOAD_LIMIT_MS`). Review changes and What's on this device show
   their page at once, then wait up to 10 s for a sync round under way to
   end (`rvAfterRound`, `sharedRoundEnded`: the notice board's `noRound`,
-  as History does; before 2.8.032 the wait came first, with nothing
-  shown: the timing audit's fix 8). [1.x · 1.4.145; 2.8 · 2.8.032]
+  as History does). [1.x · 1.4.145; 2.8 · 2.8.032]
 - Both switches, Keep syncing with the screen off and the server's
   version are under a closed **More** in Settings → Shared library
   (`sharedMoreOpen`; the sync log was there too until 2.9.052). On this device (Everything / Only what I
   choose) stays as radio buttons. [1.x · 1.4.084]
+
+### The peek: the other shared libraries on this device
+
+Only the open library syncs; another shared or followed library said
+nothing until opened (kr37, 19 Dec 2026: peek, "Then they know there's an
+update, but still need to switch into the library"). A heavy line of
+`housekeeping` (`peekOthers`, 2.12.015) looks at each one that's due: a
+shared library hourly, by its newest version (sync.php's `changes`, whose
+`kept` lists them; on Drive `driveLatest`'s one list), a followed
+offering six-hourly as its own look (`offeringRead`), not one ended for
+good. One read each, nothing changed there. What's newer than
+this device has marks its header on Playing's rail (screens.md, "Several
+libraries on the rail"). What it compares with is noted in the device's
+list by the library itself while open (`peekNoteHere`, from
+`sharedSaveBase`: `{kind, v}`, nothing secret); what it asks with is that
+library's own settings, read from its storage once a session
+(`peekAskRead`) and kept in memory only. Drive's `cfg.peek` keeps the
+open library's `driveNeedsSignIn` and `driveLibraryGone` as they are, and
+a peek's requests are outside its round. A sign-in run out or a refusal
+is passed over quietly, logged once. Never while anything plays, never a
+dialog.
 
 ### Leaving, and restoring on a joined device
 
@@ -896,13 +916,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   a person settles what sync can't (desktop/PLAN-sync-cleanup.md, 9 Dec).
   [2.0-2.4 · 13 Nov, "Files promised and never sent"]
 - **Joining fixes, Mirror, sharing by link, housekeeping** (talked through
-  31 Oct 2026, nothing built). Order, when built: the first two, then
-  housekeeping, then an API key and a test page (done 5 Dec 2026, out of
-  order: `drive-share-test.html` on `driveshare`; a link and the key read
-  and play a Drive library with nobody signed in), then sharing by link on
-  Drive, then the droplet, then a Drive space overview.
-  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
-  "Sharing by link: the API key"]
+  31 Oct 2026). [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
   - **Joining:** from a library that's only the starter, remove it first;
     the chooser's first visit after joining gets a plain way out ("Nothing
     for now"); the join asks, before the first sync, *what comes here*
@@ -910,32 +924,21 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
     (Yes / No, mirror only).
   - **Mirror,** Receive updates only renamed (kr37); Mirror only what I
     choose allowed.
-  - **Sharing by link** became offerings (desktop/PLAN-sharing.md,
-    19–20 Dec 2026): on Drive since 2.11.037–038 (google-drive.md,
-    "Offerings"). What a taker still awaits arrives by this file's
-    receiving code (`sharedFetchFileOnce`, `offeringMissing`), isn't
-    queued or sent meanwhile, then is sent on. Still to come: the peek, the
-    droplet's (sync.php keeping each offering's files), the picker, a
-    whole library read-only.
-  - **Housekeeping,** one home for periodic work (kr37: no "subsequent
-    tasks for random things"): **built** (2.9.051, the timing audit's fix
-    13, home 2; screens.md, "Redraws"), on its own 5-minute timer rather
-    than at the end of a round, with the logs. Still to come as its
-    lines: a daily Drive tidy by one device (tagged on the library's
-    folder), other Drive libraries on the device included, and the
-    shares' clean-up. The backup keepers' note stays set off by a backup
+  - **Sharing by link** became offerings (google-drive.md, "Offerings";
+    desktop/PLAN-sharing.md, its steps 4–6 still to come).
+  - **Housekeeping** (built: 2.9.051; screens.md, "Redraws"). Still to
+    come as its lines: a daily Drive tidy by one device (tagged on the
+    library's folder), other Drive libraries included, and the shares'
+    clean-up. The backup keepers' note stays set off by a backup
     written (`noteBackupKept`): on a clock it would claim backups that
     didn't run.
 - **Each stored recording records the revision it is** (direction to
-  explore). The size check came out of the start in 2.8.013 and is only in
-  Check library, skipping tracks still on their way (kr37, 20 Nov 2026: it
-  "isn't sync-state aware"); at the start it had set a Pixel's track sizes
-  from the old files it still held while their converted ones were
-  coming, and the MacBook downloaded 23 recordings again. The direction:
-  each stored recording records the revision it is, in the record beside it, so "the same audio" is exact and the
+  explore), in the record beside it, so "the same audio" is exact and the
   files still to fetch can't drift; old data with nothing recorded is
   taken as current when nothing is pending and the size agrees (no repair
-  pass). [2.5 · 20 Nov, "The 8-second size check"]
+  pass). The size check is only in Check library since 2.8.013 (kr37,
+  20 Nov 2026: it "isn't sync-state aware"). [2.5 · 20 Nov, "The 8-second
+  size check"]
 - **A shared library's storage filling up** (kr37, 30 Oct 2026): on the
   droplet, a quota per library and a warning before a library outgrows its
   share; small changes kept flowing when only big files can't go. Drive's
@@ -968,7 +971,7 @@ served and a new library, `new-library.sh`).
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend
   (a round with nothing new: one request, "not modified").
-- A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.
+- The other libraries on the device: peek, receiveonly.
