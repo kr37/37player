@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.008">
+<meta name="app-version" content="2.12.009">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -57688,8 +57688,12 @@ async function restoreSession(){
         // size and with no limit, before drawing the screen (2.8.013;
         // desktop/AUDIT-timing.md, 2.11 c). The item stays the one queued;
         // Play fetches it as Play does anywhere (3 s, then "still coming").
-        const cfg = sharedConfig();
-        if(cfg && (await sharedLoadPending()).audio[ctx.item.refId] !== undefined){
+        // One still coming from an offering too (2.12.009): in a library
+        // that isn't shared the start went on to fetch it, all of it
+        // (report 2026-12-22-012224-974ca6: a 123 MB recording queued, Google
+        // holding it back, and the screen drawn at 10.2 s).
+        const cfg = sharedConfig(), fromOffering = offeringMissing(ctx.item.refId);
+        if((fromOffering && !fromOffering.ended) || (cfg && (await sharedLoadPending()).audio[ctx.item.refId] !== undefined)){
           sessionAudioWaiting = {itemId: sess.currentItemId, pos: sess.positionSeconds || 0};
           playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”: its recording is still on its way, so Play fetches it", libOfId(sess.currentItemId));
           return;

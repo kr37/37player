@@ -123,7 +123,10 @@ A change here can reach these; read the other file's part first.
   used to, before drawing the screen, with no limit): the item stays the
   one queued, and Play fetches it as Play does anywhere, 3 s then "Not
   here yet", and starts it where it was (`sessionAudioWaiting`). [2.8 ·
-  2.8.013] If its file is gone from the disk, nothing is loaded (the
+  2.8.013] The same for one still coming from an offering
+  (`offeringMissing`), in any library: until 2.12.009 a start in a
+  library that isn't shared fetched it whole first (report
+  2026-12-22-012224-974ca6: 10 s). [2.12 · 2.12.009] If its file is gone from the disk, nothing is loaded (the
   record comes back with no blob, and `getAudioUrl` gives null), and a
   failure in putting it back is logged and the start goes on: it can't
   leave the theme and Playing undrawn, or keep the desktop app from being

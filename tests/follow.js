@@ -58,8 +58,8 @@ async function signIn(p, clickFn){
 }
 const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editing'); if(!document.getElementById('settingsPage')) document.getElementById('btnSettings').click(); }); await sleep(400); await p.evaluate(()=>{ const n = [...document.querySelectorAll('.settings-nav-item')].find(x=> /^Shared library$/.test(x.textContent.trim())); if(n) n.click(); }); await sleep(500); };
 // A reload the page starts itself (a library switched into): waited for, then the app ready again.
-async function reloaded(p, act){
-  const nav = p.waitForNavigation({waitUntil: 'networkidle0', timeout: 30000});
+async function reloaded(p, act, until){
+  const nav = p.waitForNavigation({waitUntil: until || 'networkidle0', timeout: 30000});
   await act();
   await nav; await sleep(900);
   for(let i = 0; i < 60; i++){ if(await p.evaluate(()=> !!(window.__dbg && window.__follow && document.getElementById('btnSettings'))).catch(()=> false)) break; await sleep(250); }
@@ -294,11 +294,29 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     const apartId = await C.evaluate(()=> window.__lib.list().list[2].id);
     await C.evaluate(()=>{ if(!window.__st().paused) document.getElementById('btnPlay')?.click(); }); await sleep(400);
     g.keyReads.length = 0;
-    await reloaded(C, async ()=>{ C.evaluate((id)=> window.__lib.switchTo(id), apartId).catch(()=>{}); await sleep(600); await clickText(C, '.modal button', '^Switch$'); });
+    g.keyHoldParent = top.appProperties.au; // its recording is slow to come (for the start below)
+    await reloaded(C, async ()=>{ C.evaluate((id)=> window.__lib.switchTo(id), apartId).catch(()=>{}); await sleep(600); await clickText(C, '.modal button', '^Switch$'); }, 'domcontentloaded'); // (a read held back never lets the network go idle)
     await waitFor(C, ()=> window.__follow.info() && window.__follow.info().edition, 20000);
     const ap = await C.evaluate(()=>({lib: window.__lib.id(), ed: window.__follow.info().edition, tree: window.__dbg.getRoot().tree.map(n=> n.kind + ':' + n.id + ':' + n.name).join(), tracks: window.__dbg.getRoot().library.length}));
     ok(ap.lib === apartId && ap.ed === 1 && ap.tree === 'playlist:pApart:Apart' && ap.tracks === 1 && !(await modal(C)), 'opened later, it fills then: a playlist offered alone is the library\'s one playlist: ' + JSON.stringify(ap));
-    await waitFor(C, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 40000);
+    // Its recording still on its way, and that track the one queued: the next
+    // start doesn't wait for it (2.12.009; report 2026-12-22-012224-974ca6,
+    // where a start took 10 s over a recording Google was holding back).
+    {
+      const qd = await C.evaluate(async()=>{ const r = window.__dbg.getRoot(), pl = r.tree[0], it = pl.items[0]; r.session = Object.assign(r.session || {}, {currentItemId: it.id, positionSeconds: 3, viewedPlaylistId: pl.id}); await window.__dbg.saveState(); return {item: it.id, coming: !!window.__offerTake.missing(it.refId)}; });
+      const logOf = ()=> C.evaluate(()=> JSON.parse(localStorage.getItem('37player.backgroundLog') || '[]').map(e=> e.l || e)).catch(()=> []);
+      const startsBefore = (await logOf()).filter(l=> /started: the page ran/.test(l)).length;
+      const t0 = Date.now();
+      await C.reload({waitUntil: 'domcontentloaded'});
+      let started = false, took = 0;
+      for(let k = 0; k < 120 && !started; k++){ await sleep(100); started = (await logOf()).filter(l=> /started: the page ran/.test(l)).length > startsBefore; if(started) took = Date.now() - t0; }
+      const put = started ? await C.evaluate(()=> ({cur: window.__dbg.getRoot().session.currentItemId, log: JSON.parse(localStorage.getItem('37player.playLog') || '[]').map(e=> e.l || e).slice(-20).filter(l=> /put back/.test(l))})) : {log: []};
+      ok(qd.coming && started && took < 6000, 'a start with the queued track\'s recording still held back draws its screen without waiting for it (' + took + ' ms)');
+      ok(put.cur === qd.item && put.log.some(l=> /still on its way, so Play fetches it/.test(l)), 'the same track is still the one queued, and the playback log says Play will fetch it: ' + put.log.slice(-1));
+      g.keyHoldParent = null; g.keyHoldRelease();
+      for(let i = 0; i < 60; i++){ if(await C.evaluate(()=> !!(window.__dbg && window.__follow && window.__offerTake && document.getElementById('btnSettings'))).catch(()=> false)) break; await sleep(250); }
+    }
+    await waitFor(C, ()=>{ const x = window.__offerTake.pending(); return x && !Object.keys(x.audio).length && !Object.keys(x.art).length && !window.__offerTake.downloading(); }, 60000);
     // a start in it again reads nothing
     g.keyReads.length = 0;
     await C.reload({waitUntil: 'networkidle0'}); await sleep(1500);
