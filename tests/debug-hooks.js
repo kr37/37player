@@ -433,6 +433,6 @@ window.__follow = {info: ()=> followInfo, of: (id)=> followOf(id), find: (tk)=> 
   canEdit: (id)=> libraryCanBeEdited(id || LIBRARY_ID), targets: ()=> copyTargets().map(l=> l.id), needsBackup: ()=> libraryNeedsBackup(), protectedNow: ()=> libraryProtected(), start: (doc, tk)=> followStart(doc, tk),
   convert: (ids)=> convertTracks(ids), setup: ()=> backupInfo.setupDone, root: ()=> desktopRootOf(LIBRARY_ID), section: ()=> settingsSection, goSection: (id)=> goToSettingsSection(id), importFiles: (files)=> importFiles(files),
   // 2.12.010: keeping up (keepup.js)
-  look: (why)=> followLook(why || "asked"), lookNow: ()=> followLookNow(), looking: ()=> followLooking, owed: ()=> followLookOwed, lookedAt: ()=> followLookedAt(), every: ()=> FOLLOW_LOOK_EVERY_MS,
+  look: (why)=> followLook(why || "asked"), lookNow: ()=> followLookNow(), looking: ()=> followLooking, owed: ()=> followLookOwed, lookedAt: ()=> followLookedAt(), every: ()=> FOLLOW_LOOK_EVERY_MS, again: ()=> FOLLOW_LOOK_AGAIN_MS,
   ended: (f)=> followEnded(f), endedLine: (f)=> followEndedLine(f), line: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).name,
   set: async (o)=>{ Object.assign(followInfo, o); Object.keys(o).forEach(k=>{ if(o[k] === null) delete followInfo[k]; }); await followSave(); }};

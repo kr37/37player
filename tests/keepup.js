@@ -198,6 +198,47 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(ran.length === 1 && ran[0][2] === 'done' && g.keyReads.length === 1 && g.keyReads[0] === READ_R && /\(six hours\): nothing new, edition 1/.test(lg[0]), 'six hours after its last look, housekeeping\'s turn looks: one read again (' + lg[0] + ')');
     ok(Date.now() - (await C.evaluate(()=> window.__follow.info().lookedAt)) < 5000, 'and notes when');
 
+    // ================= A look that couldn't read =================
+    // Google answered, but not with the file: it counts as a look.
+    g.keyDown = true;
+    let how0 = await C.evaluate(()=> window.__follow.look('asked'));
+    g.keyDown = false;
+    let lp = await C.evaluate(()=> window.__follow.info().lookProblem || null);
+    ok(how0 === 'unreachable' && lp && lp.how === 'unreachable' && !lp.tries && await C.evaluate(()=> window.__follow.info().edition) === 1, 'Google answering with an error: noted, and what is here stands (' + (lp && lp.error) + ')');
+    await C.evaluate((ago)=> window.__follow.set({lookedAt: Date.now() - ago}), HOUR);
+    n0 = await ranCount(C);
+    await C.evaluate(()=> window.__housekeeping.turn());
+    ok(!(await ranLine(C, n0)).length, 'it counts as a look: an hour on, housekeeping doesn\'t look again');
+    // No answer at all (no connection): not a read, so it looks again soon, less and less often.
+    await C.setOfflineMode(true);
+    how0 = await C.evaluate(()=> window.__follow.look('opened'));
+    lp = await C.evaluate(()=> window.__follow.info().lookProblem || null);
+    lg = await followLog(C, 1);
+    ok(how0 === 'unreachable' && lp && lp.tries === 1 && /no answer at all, so it looks again soon/.test(lg[0]) && await C.evaluate(()=> window.__follow.again()) === 240000, 'with no connection the look gets no answer: noted as tried once (' + lg[0].slice(0, 150) + ')');
+    n0 = await ranCount(C);
+    await C.evaluate(()=> window.__housekeeping.turn());
+    ok(!(await ranLine(C, n0)).length, 'a turn of housekeeping straight after doesn\'t look');
+    await C.evaluate((ago)=> window.__follow.set({lookedAt: Date.now() - ago}), 5 * 60000);
+    n0 = await ranCount(C);
+    await C.evaluate(()=> window.__housekeeping.turn());
+    lp = await C.evaluate(()=> window.__follow.info().lookProblem || null);
+    const said1 = await C.evaluate(()=> window.__bglog().filter(l=> /no answer at all/.test(l)).length);
+    ok((await ranLine(C, n0)).length === 1 && lp.tries === 2 && said1 === 1, 'five minutes on, its next turn looks again (tried twice now), and the log said it once only');
+    await C.evaluate((ago)=> window.__follow.set({lookedAt: Date.now() - ago}), 5 * 60000);
+    n0 = await ranCount(C);
+    await C.evaluate(()=> window.__housekeeping.turn());
+    ok(!(await ranLine(C, n0)).length, 'the next is 8 minutes after that, not 4: five minutes on it doesn\'t look');
+    await C.setOfflineMode(false);
+    await C.evaluate((ago)=> window.__follow.set({lookedAt: Date.now() - ago}), 9 * 60000);
+    n0 = await ranCount(C); g.keyReads.length = 0;
+    await C.evaluate(()=> window.__housekeeping.turn());
+    lg = await followLog(C, 1);
+    ok((await ranLine(C, n0)).length === 1 && g.keyReads.length === 1 && /\(again\): nothing new, edition 1/.test(lg[0]) && await C.evaluate(()=> !window.__follow.info().lookProblem), 'connected again, the next turn that is due reads it: nothing new, and the trouble is forgotten (' + lg[0].slice(0, 110) + ')');
+    await C.evaluate((ago)=> window.__follow.set({lookedAt: Date.now() - ago}), HOUR);
+    n0 = await ranCount(C);
+    await C.evaluate(()=> window.__housekeeping.turn());
+    ok(!(await ranLine(C, n0)).length, 'and it is back to every six hours');
+
     // ================= Edition 2: a track added, a playlist renamed, one added =================
     await A.evaluate(async(extra)=>{
       const f = window.__dbg.getRoot().tree.find(n=> n.id === 'fRetreat');

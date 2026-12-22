@@ -405,11 +405,14 @@ library's own folder needs nothing new of the shell.
 - **"Look for a new edition now"** in Settings → The offering, so that
   nobody has to wait or restart to get an edition they've been told of.
   While something plays it says why not.
-- **A look that couldn't read** (no connection, Google's hold, an
-  offering made by a newer 37 Player) counts as a look: the next is in 6
-  hours, at the next opening, or by the button. No retries in between:
-  each is a read against the key's allowance. What's here stands, and
-  Settings says why under "Last looked".
+- **A look that Google answered without the file** (its hold, an
+  error, an offering made by a newer 37 Player) counts as a look: the
+  next is in 6 hours, at the next opening, or by the button. No retries
+  in between: each is a read against the key's allowance. What's here
+  stands, and Settings says why under "Last looked". **One that got no
+  answer at all** isn't a read, and is common (a tablet just woken, a
+  phone's app behind its lock screen: seen on the Pixel, 2.12.011): it
+  looks again 4 minutes on, then 8, 16… up to the 6 hours.
 - **What an edition no longer has leaves the device at once,** its
   recording too: the library is the offering as it now is, and nothing
   in a read-only library is the person's to Undo. Something they want to

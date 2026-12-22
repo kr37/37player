@@ -666,9 +666,12 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   (`followLookInit`, as a shared library's first round), every 6 hours by
   housekeeping's line (heavy; its time is the record's `lookedAt`:
   `followLookedAt`), and from Settings → The offering's "Look for a new
-  edition now" (`followLookNow`). The same edition: nothing. A look that
-  can't read (no connection, Google's hold) counts as one: what's here
-  stands, and Settings says why (`lookProblem`).
+  edition now" (`followLookNow`). The same edition: nothing. One that
+  Google answered without the file (its hold, an error) counts as a
+  look: what's here stands, and Settings says why (`lookProblem`). One
+  that got no answer at all (a tablet just woken, a phone's app behind
+  its lock screen: found on the Pixel, 2.12.011) isn't a read: the next
+  is 4 minutes on, then 8, 16… up to the 6 hours.
 - **Never while anything plays** (`playingHere`): then nothing is read
   and the look is owed (`followLookOwed`), as is an edition found while
   playing began; housekeeping's line makes it at its first turn after.
@@ -942,7 +945,8 @@ Run the ones for what you changed (tests/README.md).
   there, with Try again; and the stand-in app shell writing every
   recording into the followed library's own folder.
 - **keepup** (2.12.010; the same): a start's one read and housekeeping's
-  line six hours on; edition 2 arriving by Settings' button (a track and
+  line six hours on; a look Google refused, and one with no connection
+  tried again; edition 2 arriving by Settings' button (a track and
   a playlist added, one renamed, nothing here fetched again); never
   while playing (not looked; found while its waveforms or its file were
   read; brought in at housekeeping's turn after; what was loaded still

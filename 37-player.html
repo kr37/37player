@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.010">
+<meta name="app-version" content="2.12.011">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -66085,7 +66085,7 @@ async function offeringRead(token){
       offeringWhyUnread(m[1], asked); // the log's line, not waited for
       if((await asked).held) return {how: "held", error: errText(err)};
     }
-    return {how: "unreachable", error: errText(err)};
+    return {how: "unreachable", error: errText(err), noAnswer: true}; // (nothing came back at all: a followed library's look tries again sooner, followLookedAt)
   }
   if(res.status === 404) return {how: "gone"};
   if(res.status === 403 && res.headers.get("p37-held")) return {how: "held", error: "HTTP 403"}; // the shell saw Google's hold itself (2.12.000)
@@ -66824,6 +66824,7 @@ async function followApply(doc, KEY){
    and looked at again only when the library is next opened; one that's
    simply not there is still looked for, since a file can come back. */
 const FOLLOW_LOOK_EVERY_MS = window.__followLookMs || 6 * 3600000, FOLLOW_LOOK_AFTER_START_MS = window.__followLookStartMs || 3000;
+const FOLLOW_LOOK_AGAIN_MS = 240000; // after a look that got no answer at all: 4 minutes (housekeeping's next turn), doubling each time up to the six hours
 let followLookOwed = false, followLooking = false;
 let followLookSaid = null; // {text, at}: Settings' line after a look asked for there
 function followDrawn(){ try{ if(appMode === "playing") renderRail(); if(settingsPageOpen() && settingsSection === "shared") renderSettingsSection(); updateBackupIndicator(); }catch(err){} }
@@ -66879,22 +66880,29 @@ async function followNoteEnded(r){
 // followed, nothing of it is here yet (the start and Try again fill it), or
 // its offering was turned off or ran out; due at once while this opening's
 // look is owed, or when its date has just passed (one look settles whether
-// it ran out or was given longer).
+// it ran out or was given longer). A look that got no answer at all (no
+// connection: a tablet just woken, a phone's app behind its lock screen,
+// 2.12.011) isn't a read, so the next is 4 minutes on, then 8, 16… up to
+// the six hours; one that Google answered, its hold too, counts in full.
 function followLookedAt(){
   const f = followInfo;
   if(!f || !f.edition) return Date.now();
   if(followLookOwed) return 0;
-  if(f.ended) return f.ended.how === "gone" ? (f.lookedAt || 0) : Date.now();
+  if(f.ended && f.ended.how !== "gone") return Date.now();
+  if(f.lookProblem && f.lookProblem.tries) return (f.lookedAt || 0) - Math.max(0, FOLLOW_LOOK_EVERY_MS - FOLLOW_LOOK_AGAIN_MS * Math.pow(2, f.lookProblem.tries - 1));
+  if(f.ended) return f.lookedAt || 0;
   if(f.expires && Date.now() >= f.expires && (f.lookedAt || 0) < f.expires) return 0;
   return f.lookedAt || 0;
 }
-// One look: one read of the offering's own file. why: "opened", "six
-// hours", "asked". Answers what it found: "new" (and it came in), "same",
+// One look: one read of the offering's own file. why: "opened", "asked",
+// "turn" (housekeeping's: the log says which it was, the six hours, one
+// owed, or again after no answer). Answers what it found: "new" (and it came in), "same",
 // "ended", "playing" (not looked, or not brought in: owed), or the read's
 // own word where nothing final is known ("unreachable", "held", "newer"…).
 async function followLook(why){
   const f = followInfo;
   if(!f || !f.edition || followLooking || followFilling || libraryNotLoaded || libraryUnreadable) return "";
+  if(why === "turn") why = followLookOwed ? "owed" : (f.lookProblem && f.lookProblem.tries) ? "again" : "six hours";
   if(playingHere()){
     if(!followLookOwed) bgLog("a followed offering: not looked at while something plays; at housekeeping's first turn after");
     followLookOwed = true;
@@ -66942,9 +66950,11 @@ async function followLook(why){
       return "ended";
     }
     // Nothing final (no connection, Google's hold, a newer 37 Player's offering): what's here stands.
+    const tries = r.noAnswer ? (((f.lookProblem || {}).tries || 0) + 1) : 0;
     f.lookProblem = {how: r.how, at: Date.now(), error: r.error || ""};
+    if(tries) f.lookProblem.tries = tries;
     await followSave();
-    bgLog("a followed offering was looked at (" + why + "): " + said + (r.error ? " (" + r.error + ")" : ""));
+    if(tries < 2) bgLog("a followed offering was looked at (" + why + "): " + said + (r.error ? " (" + r.error + ")" : "") + (tries ? "; no answer at all, so it looks again soon" : "")); // (said once while it lasts)
     return r.how;
   }catch(err){
     console.error(err);
@@ -69622,7 +69632,7 @@ const housekeepingTable = [
   // A followed library (2.12.010): one read of its offering's file, six-hourly
   // by when it last looked, and at once while this opening's look is owed.
   // Heavy: a new edition never comes in while anything plays.
-  {name: "a followed offering's new edition looked for", every: FOLLOW_LOOK_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> followLookedAt(), run: ()=> followLook("six hours")},
+  {name: "a followed offering's new edition looked for", every: FOLLOW_LOOK_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> followLookedAt(), run: ()=> followLook("turn")},
 ];
 let housekeepingTimer = null, housekeepingBusy = false;
 const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests
