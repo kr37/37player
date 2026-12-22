@@ -171,8 +171,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- **"Loading library" mid-screen at the very first paint,** so nobody
-  pokes around in a slow start. kr37, 22 Dec. [2.12 · 2.12.009]
+- **"Loading library" mid-screen at the very first paint,** for a slow
+  start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **A recording analysed twice at once** when it arrives with no
   waveform (a phone at 670 MB). [2.11 · 2.11.041]
 - **The desktop app's folder look-through reads every picture** under
