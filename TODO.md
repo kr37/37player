@@ -34,6 +34,11 @@ when it finishes, and brings the rest up to date.
   offerings from the droplet (2.12.016; kr37 deploys sync.php), the
   picker (2.12.017), a whole library read-only.
   Touches the rail, `housekeeping`, sync.php, Settings → Offerings.
+- **In progress:** a track's length checked against its recording's own, on `dev`
+  (kr37, 22 Dec, from kp's report 2026-12-22-064552-e7941f: lengths stored
+  doubled): the measuring guard in `analyzeAudio`, Check library's tenth
+  step, Playing's time column a fixed width (report 2026-12-22-062700-bceeff),
+  and decode-test.html. Touches import, Check library, Playing's rows.
 - **Released:** #79, 2.12.005–014 (#15's step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
