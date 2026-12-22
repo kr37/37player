@@ -1,7 +1,7 @@
 <?php
 /*
  * 37 Player — shared library sync server.
- * Version 2.12.016 (the 37 Player version this file was last changed for;
+ * Version 2.12.018 (the 37 Player version this file was last changed for;
  * keep it the same as SYNC_VERSION below).
  *
  * One file, plain PHP (7.4+), no database. It keeps each shared library in
@@ -67,6 +67,16 @@
  *                                 Turned off, only its name, edition, dates and
  *                                 that it ended are kept.
  *
+ *   GET  op=readcode              (2.12.018) whether the library has a join code that only
+ *                                 reads: {"has": true|false, "made": "<date>"}
+ *   POST op=readcode              a new one, replacing the last: {"code": "<library> <passphrase>"}
+ *                                 (shown once: only its hash is kept); &off=1 removes it
+ *
+ * A join code that only reads (2.12.018; TODO.md #15, step 6): every read
+ * above but the logs, and nothing that writes (403 "This join code only
+ * reads"). Its answers say X-Read-Only: 1. Made by a device with the full
+ * code (op=readcode) or here (readcode below); a library has at most one.
+ *
  * With no join code, by an offering's link (2.12.016; TODO.md #15, step 4):
  *   GET  op=offering&lib=L&id=X   the offering's own file; once turned off or past
  *                                 its expiry, only its name, edition, dates and
@@ -86,6 +96,8 @@
  *   php sync.php newcode <library> ["passphrase"]    replace its join code (old one stops working)
  *   php sync.php list                                list libraries: newest version,
  *                                   the space it needs, all the space taken
+ *   php sync.php readcode <library> [off]      (2.12.018) a join code that only reads, replacing
+ *                                   the last; "off" removes it
  *   php sync.php cleanup [library] [days] [--versions N] [--dry-run] [--list]
  *                                   prune old versions and the files no kept
  *                                   version or current offering uses: every
@@ -118,7 +130,7 @@ const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.12.016';
+const SYNC_VERSION = '2.12.018';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
@@ -129,7 +141,7 @@ ini_set('display_errors', '0');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, HEAD, OPTIONS');
 header('Access-Control-Allow-Headers: X-Library, Content-Type, Range, X-Body-Gzip, X-Saved-By, X-Change');
-header('Access-Control-Expose-Headers: X-Version, X-Library-Name, X-Accepts-Gzip, X-Sync-Version, Content-Range, Content-Length, Accept-Ranges');
+header('Access-Control-Expose-Headers: X-Version, X-Library-Name, X-Accepts-Gzip, X-Sync-Version, X-Read-Only, Content-Range, Content-Length, Accept-Ranges');
 header('X-Sync-Version: ' . SYNC_VERSION);
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
@@ -137,10 +149,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 // An offering's link: no join code (see the top).
 if (in_array($_GET['op'] ?? '', ['offering', 'offeringfile'], true) && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true) && isset($_GET['lib'])) offering_public();
 
-$lib = authenticate();
+$readOnly = false;
+$lib = authenticate($readOnly);
 $dir = DATA_DIR . '/' . $lib;
 $op = $_GET['op'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
+// A join code that only reads (2.12.018): nothing that writes, and not the
+// devices' logs (they're for whoever looks after the library).
+if ($readOnly) {
+    header('X-Read-Only: 1');
+    if ($method === 'PUT' || ($method === 'POST' && $op !== 'peaks') || $op === 'logs' || $op === 'log' || $op === 'readcode') fail(403, 'This join code only reads');
+}
+
+// The join code that only reads: whether there is one; a new one; none.
+if ($op === 'readcode' && $method === 'GET') {
+    $meta = json_decode(file_get_contents("$dir/meta.json"), true);
+    json_out(['has' => !empty($meta['readHash']), 'made' => $meta['readMade'] ?? null]);
+}
+if ($op === 'readcode' && $method === 'POST') {
+    $phrase = read_code_set($dir, !empty($_GET['off']));
+    json_out($phrase === null ? ['code' => null] : ['code' => "$lib $phrase"]);
+}
 
 if ($op === 'state' && $method === 'GET') {
     $v = isset($_GET['version']) ? intval($_GET['version']) : latest($dir);
@@ -444,14 +473,33 @@ function parse_join_code($code) {
 }
 // Only letters and digits count, in lower case — any script (Tibetan too).
 function passphraseKey($s) { return preg_replace('/[^\p{L}\p{N}\p{M}]+/u', '', mb_strtolower($s, 'UTF-8')); }
-function authenticate() {
+function authenticate(&$readOnly = null) {
     $parsed = parse_join_code($_SERVER['HTTP_X_LIBRARY'] ?? '');
     if (!$parsed) fail(401, 'Missing or malformed join code');
     [$lib, $key] = $parsed;
     $metaF = DATA_DIR . "/$lib/meta.json";
     $meta = is_file($metaF) ? json_decode(file_get_contents($metaF), true) : null;
-    if (!$meta || !hash_equals($meta['hash'], hash('sha256', $key))) { usleep(300000); fail(403, 'Unknown library or wrong join code'); }
-    return $lib;
+    $h = hash('sha256', $key);
+    $readOnly = false;
+    if ($meta && hash_equals($meta['hash'], $h)) return $lib;
+    if ($meta && !empty($meta['readHash']) && hash_equals($meta['readHash'], $h)) { $readOnly = true; return $lib; }
+    usleep(300000); fail(403, 'Unknown library or wrong join code');
+}
+// A new join code that only reads, replacing the last (or none, $off):
+// returns its passphrase, which only its hash keeps.
+function read_code_phrase() {
+    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $secret = ''; for ($i = 0; $i < 16; $i++) $secret .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    return implode('-', str_split($secret, 4));
+}
+function read_code_set($dir, $off) {
+    $metaF = "$dir/meta.json";
+    $meta = json_decode(file_get_contents($metaF), true);
+    $phrase = $off ? null : read_code_phrase();
+    if ($off) { unset($meta['readHash'], $meta['readMade']); }
+    else { $meta['readHash'] = hash('sha256', passphraseKey($phrase)); $meta['readMade'] = date('c'); }
+    if (!write_whole($metaF, json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE))) fail(507, 'The server is out of space');
+    return $phrase;
 }
 // The newest version: what "latest" says, if that version is kept. If
 // "latest" is missing, empty or names a version that isn't there (a write
@@ -597,6 +645,17 @@ function cli($argv) {
         echo "Join code for $lib: $lib " . $phrase . "\n";
         return 0;
     }
+    if ($cmd === 'readcode') {
+        if (get_current_user_name() !== 'www-data' && get_current_user_name() !== '?' && !getenv('SYNC37_DATA_DIR')) {
+            fwrite(STDERR, "Run it as the web server's user: sudo -u www-data php sync.php readcode …\n"); return 1;
+        }
+        $lib = $argv[2] ?? '';
+        if (!preg_match('/^[a-z0-9]{1,40}$/', $lib) || !is_file(DATA_DIR . "/$lib/meta.json")) { fwrite(STDERR, "No library called $lib\n"); return 1; }
+        $off = ($argv[3] ?? '') === 'off';
+        $phrase = read_code_set(DATA_DIR . "/$lib", $off);
+        echo $off ? "$lib has no join code that only reads now\n" : "Join code that only reads, for $lib: $lib $phrase\n";
+        return 0;
+    }
     if ($cmd === 'list') {
         // The space the newest version needs (its record and every file it
         // uses), and all the library takes (older versions, files kept for
@@ -636,6 +695,7 @@ function cli($argv) {
     $usageMsg = "Usage: \n"
               . "       php sync.php create <library> [\"Display name\"] [\"passphrase\"]\n"
               . "       php sync.php newcode <library> [\"passphrase\"]\n"
+              . "       php sync.php readcode <library> [off]\n"
               . "       php sync.php list\n"
               . "       php sync.php cleanup [library] [days] [--versions N] [--dry-run] [--list]\n";
     fwrite(STDERR, $usageMsg);

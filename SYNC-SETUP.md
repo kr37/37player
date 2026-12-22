@@ -35,7 +35,7 @@ sudo -u www-data php /var/www/37player.com/html/sync.php create ikrc "IKRC Libra
 - **`"IKRC Library"`:** what 37 Player shows ("Joined “IKRC Library” as Gompa iPad").
 - **The passphrase:** a sentence nobody would guess. Capitals, spaces and punctuation don't matter when someone types it, so `ikrc death comes to us all` works too. It needs at least 16 letters or digits. Leave it out and one is generated, like `ikrc DX2W-TJ53-WNCG-CBYC`.
 
-Anyone with the join code can read and change that library, so pass it on like a password.
+Anyone with the join code can read and change that library, so pass it on like a password. For someone who should only receive it, make a join code that only reads (below, or in 37 Player: Settings → Shared library → More).
 
 Run it through PHP as `www-data`. Run directly as `./sync.php`, your shell tries to read it as shell commands. Run as yourself, the folders would belong to you and Apache couldn't write to them.
 
@@ -44,6 +44,8 @@ Other commands:
 ```
 php sync.php list                                # libraries and their current version
 php sync.php newcode ikrc "A new sentence here"  # new join code; the old one stops working (re-join each device)
+php sync.php readcode ikrc                       # a join code that only reads (receives everything, sends nothing); a new one stops the last
+php sync.php readcode ikrc off                   # no join code that only reads
 php sync.php cleanup                             # prune old versions and unused files (see 5)
 ```
 

@@ -198,6 +198,7 @@ receiveonly     sync               quick
 peek            sync
 dropoffer       sync
 pick            google-drive
+readcode        sync
 wentback        sync
 sendyield       sync
 libmerge        screens

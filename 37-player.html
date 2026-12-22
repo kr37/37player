@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.017">
+<meta name="app-version" content="2.12.018">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6041,6 +6041,22 @@ const STRINGS = {
     "offerPickName": "Its name",
     "offerPickNone": "Nothing is ticked yet.",
     "offeringWhatBtn": "What it holds…",
+    "readCodeTitle": "A join code that only reads",
+    "readCodeNote": "For someone who should have the whole library without changing it: a device that joins with it receives everything, and can send nothing, not even its logs. Making a new one stops the last one working.",
+    "readCodeHas": "There is one, made {date}.",
+    "readCodeNone": "There isn't one.",
+    "readCodeMake": "Make one",
+    "readCodeMakeNew": "Make a new one",
+    "readCodeOff": "Turn it off",
+    "readCodeStops": "The join code that only reads now stops working. Devices that joined with it keep what they have, and receive nothing more.",
+    "readCodeShown": "Send this to the person it's for. Copy it now: it can't be shown again (only a scrambled form of it is kept).",
+    "readCodeCopied": "The join code is copied.",
+    "readCodeOffToast": "The join code that only reads is turned off.",
+    "readCodeNeedsServer": "This library's server (sync.php) needs updating first.",
+    "readCodeSaid": "This device joined with a join code that only reads: it receives the whole library and sends nothing.",
+    "readCodeJoining": "This join code only reads: this device will receive the whole library and send nothing.",
+    "readCodeHow": "It joined with a join code that only reads. To make changes, use a device that joined with the library's own join code.",
+    "readCodeNeedsEmpty": "This join code only reads, so it brings the whole library into a library of its own. Make a new library first (Settings → Library), then join from there.",
     "offerNeedsSending": "This device only receives updates, so an offering can't be made from it.",
     "offerNeedsSignIn": "Sign in to Google again first (Settings → Shared library).",
     "offerNeedsOne": "An offering is one playlist or one folder: open it in Edit Playlists, then choose it above.",
@@ -8689,6 +8705,22 @@ const STRINGS = {
     "offerPickName": "Su nombre",
     "offerPickNone": "Aún no hay nada marcado.",
     "offeringWhatBtn": "Lo que contiene…",
+    "readCodeTitle": "Un código de acceso que solo lee",
+    "readCodeNote": "Para alguien que debe tener toda la biblioteca sin cambiarla: un dispositivo que se une con él recibe todo y no puede enviar nada, ni siquiera sus registros. Hacer uno nuevo hace que el anterior deje de funcionar.",
+    "readCodeHas": "Hay uno, hecho el {date}.",
+    "readCodeNone": "No hay ninguno.",
+    "readCodeMake": "Hacer uno",
+    "readCodeMakeNew": "Hacer uno nuevo",
+    "readCodeOff": "Desactivarlo",
+    "readCodeStops": "El código que solo lee deja de funcionar ahora. Los dispositivos que se unieron con él conservan lo que tienen y no reciben nada más.",
+    "readCodeShown": "Envíalo a la persona a quien va dirigido. Cópialo ahora: no se puede volver a mostrar (solo se guarda una forma cifrada).",
+    "readCodeCopied": "El código está copiado.",
+    "readCodeOffToast": "El código que solo lee está desactivado.",
+    "readCodeNeedsServer": "Primero hay que actualizar el servidor de esta biblioteca (sync.php).",
+    "readCodeSaid": "Este dispositivo se unió con un código que solo lee: recibe toda la biblioteca y no envía nada.",
+    "readCodeJoining": "Este código solo lee: este dispositivo recibirá toda la biblioteca y no enviará nada.",
+    "readCodeHow": "Se unió con un código que solo lee. Para hacer cambios, usa un dispositivo que se unió con el código propio de la biblioteca.",
+    "readCodeNeedsEmpty": "Este código solo lee, así que trae toda la biblioteca a una biblioteca propia. Primero crea una biblioteca nueva (Ajustes → Biblioteca) y únete desde allí.",
     "offerNeedsSending": "Este dispositivo solo recibe cambios, así que desde él no se puede hacer un ofrecimiento.",
     "offerNeedsSignIn": "Primero inicia sesión en Google de nuevo (Ajustes → Biblioteca compartida).",
     "offerNeedsOne": "Un ofrecimiento es una lista o una carpeta: ábrela en Editar listas y elígela arriba.",
@@ -11337,6 +11369,22 @@ const STRINGS = {
     "offerPickName": "Son nom",
     "offerPickNone": "Rien n'est encore coché.",
     "offeringWhatBtn": "Ce qu'elle contient…",
+    "readCodeTitle": "Un code d'accès en lecture seule",
+    "readCodeNote": "Pour quelqu'un qui doit avoir toute la bibliothèque sans la modifier : un appareil qui la rejoint avec ce code reçoit tout et ne peut rien envoyer, pas même ses journaux. En créer un nouveau désactive le précédent.",
+    "readCodeHas": "Il y en a un, créé le {date}.",
+    "readCodeNone": "Il n'y en a pas.",
+    "readCodeMake": "En créer un",
+    "readCodeMakeNew": "En créer un nouveau",
+    "readCodeOff": "Le désactiver",
+    "readCodeStops": "Le code en lecture seule cesse de fonctionner maintenant. Les appareils qui l'ont utilisé gardent ce qu'ils ont et ne reçoivent plus rien.",
+    "readCodeShown": "Envoyez-le à la personne à qui il est destiné. Copiez-le maintenant : il ne pourra plus être affiché (seule une forme brouillée est conservée).",
+    "readCodeCopied": "Le code est copié.",
+    "readCodeOffToast": "Le code en lecture seule est désactivé.",
+    "readCodeNeedsServer": "Le serveur de cette bibliothèque (sync.php) doit d'abord être mis à jour.",
+    "readCodeSaid": "Cet appareil a rejoint la bibliothèque avec un code en lecture seule : il reçoit toute la bibliothèque et n'envoie rien.",
+    "readCodeJoining": "Ce code est en lecture seule : cet appareil recevra toute la bibliothèque et n'enverra rien.",
+    "readCodeHow": "Il a rejoint la bibliothèque avec un code en lecture seule. Pour faire des modifications, utilisez un appareil qui l'a rejointe avec le code de la bibliothèque.",
+    "readCodeNeedsEmpty": "Ce code est en lecture seule : il amène toute la bibliothèque dans une bibliothèque à part. Créez d'abord une nouvelle bibliothèque (Paramètres → Bibliothèque), puis rejoignez depuis celle-ci.",
     "offerNeedsSending": "Cet appareil ne fait que recevoir, on ne peut donc pas faire d'offre depuis celui-ci.",
     "offerNeedsSignIn": "Reconnectez-vous d'abord à Google (Paramètres → Bibliothèque partagée).",
     "offerNeedsOne": "Une offre, c'est une playlist ou un dossier : ouvrez-le dans Modifier les playlists, puis choisissez-le ci-dessus.",
@@ -13985,6 +14033,22 @@ const STRINGS = {
     "offerPickName": "O seu nome",
     "offerPickNone": "Ainda não há nada marcado.",
     "offeringWhatBtn": "O que contém…",
+    "readCodeTitle": "Um código de acesso só de leitura",
+    "readCodeNote": "Para alguém que deve ter a biblioteca inteira sem a alterar: um dispositivo que adere com ele recebe tudo e não pode enviar nada, nem sequer os seus registos. Criar um novo faz o anterior deixar de funcionar.",
+    "readCodeHas": "Existe um, criado em {date}.",
+    "readCodeNone": "Não existe nenhum.",
+    "readCodeMake": "Criar um",
+    "readCodeMakeNew": "Criar um novo",
+    "readCodeOff": "Desativá-lo",
+    "readCodeStops": "O código só de leitura deixa de funcionar agora. Os dispositivos que aderiram com ele mantêm o que têm e não recebem mais nada.",
+    "readCodeShown": "Envie-o à pessoa a quem se destina. Copie-o agora: não pode voltar a ser mostrado (só se guarda uma forma cifrada).",
+    "readCodeCopied": "O código está copiado.",
+    "readCodeOffToast": "O código só de leitura está desativado.",
+    "readCodeNeedsServer": "Primeiro é preciso atualizar o servidor desta biblioteca (sync.php).",
+    "readCodeSaid": "Este dispositivo aderiu com um código só de leitura: recebe a biblioteca inteira e não envia nada.",
+    "readCodeJoining": "Este código só lê: este dispositivo vai receber a biblioteca inteira e não enviará nada.",
+    "readCodeHow": "Aderiu com um código só de leitura. Para fazer alterações, use um dispositivo que aderiu com o código da própria biblioteca.",
+    "readCodeNeedsEmpty": "Este código só lê, por isso traz a biblioteca inteira para uma biblioteca própria. Crie primeiro uma biblioteca nova (Configurações → Biblioteca) e adira a partir dela.",
     "offerNeedsSending": "Este dispositivo apenas recebe alterações, por isso não se pode fazer uma oferta a partir dele.",
     "offerNeedsSignIn": "Primeiro entre de novo no Google (Configurações → Biblioteca partilhada).",
     "offerNeedsOne": "Uma oferta é uma playlist ou uma pasta: abra-a em Editar playlists e escolha-a acima.",
@@ -16633,6 +16697,22 @@ const STRINGS = {
     "offerPickName": "Sein Name",
     "offerPickNone": "Noch ist nichts angekreuzt.",
     "offeringWhatBtn": "Was es enthält…",
+    "readCodeTitle": "Ein Beitrittscode, der nur liest",
+    "readCodeNote": "Für jemanden, der die ganze Bibliothek haben soll, ohne sie zu ändern: Ein Gerät, das damit beitritt, empfängt alles und kann nichts senden, nicht einmal seine Protokolle. Ein neuer Code macht den vorigen ungültig.",
+    "readCodeHas": "Es gibt einen, erstellt am {date}.",
+    "readCodeNone": "Es gibt keinen.",
+    "readCodeMake": "Einen erstellen",
+    "readCodeMakeNew": "Einen neuen erstellen",
+    "readCodeOff": "Ausschalten",
+    "readCodeStops": "Der Beitrittscode, der nur liest, funktioniert ab jetzt nicht mehr. Geräte, die damit beigetreten sind, behalten, was sie haben, und empfangen nichts mehr.",
+    "readCodeShown": "An die Person senden, für die er gedacht ist. Jetzt kopieren: Er kann nicht noch einmal angezeigt werden (nur eine verschlüsselte Form wird aufbewahrt).",
+    "readCodeCopied": "Der Code ist kopiert.",
+    "readCodeOffToast": "Der Beitrittscode, der nur liest, ist ausgeschaltet.",
+    "readCodeNeedsServer": "Der Server dieser Bibliothek (sync.php) muss zuerst aktualisiert werden.",
+    "readCodeSaid": "Dieses Gerät ist mit einem Beitrittscode beigetreten, der nur liest: Es empfängt die ganze Bibliothek und sendet nichts.",
+    "readCodeJoining": "Dieser Beitrittscode liest nur: Dieses Gerät empfängt die ganze Bibliothek und sendet nichts.",
+    "readCodeHow": "Es ist mit einem Beitrittscode beigetreten, der nur liest. Für Änderungen ein Gerät verwenden, das mit dem eigenen Code der Bibliothek beigetreten ist.",
+    "readCodeNeedsEmpty": "Dieser Code liest nur, er bringt also die ganze Bibliothek in eine eigene Bibliothek. Zuerst eine neue Bibliothek anlegen (Einstellungen → Bibliothek) und dann von dort beitreten.",
     "offerNeedsSending": "Dieses Gerät empfängt nur Änderungen, deshalb kann von hier kein Angebot gemacht werden.",
     "offerNeedsSignIn": "Zuerst wieder bei Google anmelden (Einstellungen → Gemeinsame Bibliothek).",
     "offerNeedsOne": "Ein Angebot ist eine Playlist oder ein Ordner: in „Playlists bearbeiten“ öffnen und dann oben auswählen.",
@@ -19281,6 +19361,22 @@ const STRINGS = {
     "offerPickName": "名称",
     "offerPickNone": "尚未勾选任何内容。",
     "offeringWhatBtn": "包含的内容…",
+    "readCodeTitle": "只读的加入码",
+    "readCodeNote": "给应当拥有整个曲库但不更改它的人：用它加入的设备会收到所有内容，且不能发送任何东西，连日志也不发送。生成新的加入码后，旧的即失效。",
+    "readCodeHas": "已有一个，生成于 {date}。",
+    "readCodeNone": "目前没有。",
+    "readCodeMake": "生成一个",
+    "readCodeMakeNew": "生成新的",
+    "readCodeOff": "停用",
+    "readCodeStops": "只读的加入码将立即失效。用它加入的设备保留已有的内容，但不会再收到任何东西。",
+    "readCodeShown": "把它发给要用的人。请现在复制：它不能再次显示（只保存它的加密形式）。",
+    "readCodeCopied": "加入码已复制。",
+    "readCodeOffToast": "只读的加入码已停用。",
+    "readCodeNeedsServer": "需要先更新这个曲库的服务器（sync.php）。",
+    "readCodeSaid": "此设备是用只读的加入码加入的：它接收整个曲库，不发送任何东西。",
+    "readCodeJoining": "这个加入码只读：此设备将接收整个曲库，不发送任何东西。",
+    "readCodeHow": "它是用只读的加入码加入的。要做更改，请使用以曲库本身的加入码加入的设备。",
+    "readCodeNeedsEmpty": "这个加入码只读，因此会把整个曲库放进一个单独的曲库。请先新建一个曲库（设置 → 曲库），再从那里加入。",
     "offerNeedsSending": "此设备仅接收更新，因此不能从这里制作馈赠。",
     "offerNeedsSignIn": "请先重新登录 Google（设置 → 共享曲库）。",
     "offerNeedsOne": "一份馈赠是一个播放列表或一个文件夹：请在“编辑播放列表”中打开它，然后在上面选择。",
@@ -21929,6 +22025,22 @@ const STRINGS = {
     "offerPickName": "Tên của nó",
     "offerPickNone": "Chưa đánh dấu gì.",
     "offeringWhatBtn": "Những gì nó chứa…",
+    "readCodeTitle": "Mã tham gia chỉ đọc",
+    "readCodeNote": "Dành cho người cần có cả thư viện mà không thay đổi nó: thiết bị tham gia bằng mã này nhận mọi thứ và không gửi được gì, kể cả nhật ký. Tạo mã mới thì mã cũ hết hiệu lực.",
+    "readCodeHas": "Đã có một mã, tạo ngày {date}.",
+    "readCodeNone": "Chưa có mã nào.",
+    "readCodeMake": "Tạo một mã",
+    "readCodeMakeNew": "Tạo mã mới",
+    "readCodeOff": "Tắt mã",
+    "readCodeStops": "Mã chỉ đọc sẽ ngừng hoạt động ngay. Các thiết bị đã tham gia bằng mã này giữ những gì đang có và không nhận thêm gì nữa.",
+    "readCodeShown": "Gửi mã này cho người cần dùng. Hãy sao chép ngay: mã không thể hiện lại (chỉ lưu dạng đã mã hóa).",
+    "readCodeCopied": "Đã sao chép mã.",
+    "readCodeOffToast": "Đã tắt mã chỉ đọc.",
+    "readCodeNeedsServer": "Cần cập nhật máy chủ của thư viện này (sync.php) trước.",
+    "readCodeSaid": "Thiết bị này tham gia bằng mã chỉ đọc: nó nhận cả thư viện và không gửi gì.",
+    "readCodeJoining": "Mã tham gia này chỉ đọc: thiết bị này sẽ nhận cả thư viện và không gửi gì.",
+    "readCodeHow": "Nó tham gia bằng mã chỉ đọc. Để thay đổi, hãy dùng thiết bị đã tham gia bằng mã riêng của thư viện.",
+    "readCodeNeedsEmpty": "Mã này chỉ đọc, nên nó đưa cả thư viện vào một thư viện riêng. Hãy tạo thư viện mới trước (Cài đặt → Thư viện), rồi tham gia từ đó.",
     "offerNeedsSending": "Thiết bị này chỉ nhận cập nhật, nên không thể tạo phần tặng từ đây.",
     "offerNeedsSignIn": "Trước tiên hãy đăng nhập lại vào Google (Cài đặt → Thư viện dùng chung).",
     "offerNeedsOne": "Một phần tặng là một danh sách phát hoặc một thư mục: hãy mở nó trong Chỉnh sửa danh sách phát, rồi chọn nó ở trên.",
@@ -24577,6 +24689,22 @@ const STRINGS = {
     "offerPickName": "Το όνομά της",
     "offerPickNone": "Δεν έχει σημειωθεί τίποτα ακόμη.",
     "offeringWhatBtn": "Τι περιέχει…",
+    "readCodeTitle": "Κωδικός συμμετοχής μόνο για ανάγνωση",
+    "readCodeNote": "Για κάποιον που πρέπει να έχει όλη τη βιβλιοθήκη χωρίς να την αλλάζει: μια συσκευή που συμμετέχει με αυτόν λαμβάνει τα πάντα και δεν μπορεί να στείλει τίποτα, ούτε τα αρχεία καταγραφής της. Ένας νέος κωδικός σταματά τον προηγούμενο.",
+    "readCodeHas": "Υπάρχει ένας, φτιαγμένος στις {date}.",
+    "readCodeNone": "Δεν υπάρχει.",
+    "readCodeMake": "Δημιουργία",
+    "readCodeMakeNew": "Δημιουργία νέου",
+    "readCodeOff": "Απενεργοποίηση",
+    "readCodeStops": "Ο κωδικός μόνο για ανάγνωση σταματά να λειτουργεί τώρα. Οι συσκευές που συμμετείχαν με αυτόν κρατούν ό,τι έχουν και δεν λαμβάνουν τίποτε άλλο.",
+    "readCodeShown": "Στείλτε τον στο άτομο για το οποίο προορίζεται. Αντιγράψτε τον τώρα: δεν μπορεί να εμφανιστεί ξανά (κρατιέται μόνο σε κρυπτογραφημένη μορφή).",
+    "readCodeCopied": "Ο κωδικός αντιγράφηκε.",
+    "readCodeOffToast": "Ο κωδικός μόνο για ανάγνωση απενεργοποιήθηκε.",
+    "readCodeNeedsServer": "Ο διακομιστής αυτής της βιβλιοθήκης (sync.php) χρειάζεται πρώτα ενημέρωση.",
+    "readCodeSaid": "Αυτή η συσκευή συμμετείχε με κωδικό μόνο για ανάγνωση: λαμβάνει όλη τη βιβλιοθήκη και δεν στέλνει τίποτα.",
+    "readCodeJoining": "Αυτός ο κωδικός μόνο διαβάζει: αυτή η συσκευή θα λάβει όλη τη βιβλιοθήκη και δεν θα στείλει τίποτα.",
+    "readCodeHow": "Συμμετείχε με κωδικό μόνο για ανάγνωση. Για αλλαγές, χρησιμοποιήστε μια συσκευή που συμμετείχε με τον κωδικό της ίδιας της βιβλιοθήκης.",
+    "readCodeNeedsEmpty": "Αυτός ο κωδικός μόνο διαβάζει, οπότε φέρνει όλη τη βιβλιοθήκη σε μια δική της βιβλιοθήκη. Δημιουργήστε πρώτα μια νέα βιβλιοθήκη (Ρυθμίσεις → Βιβλιοθήκη) και συμμετέχετε από εκεί.",
     "offerNeedsSending": "Αυτή η συσκευή μόνο λαμβάνει ενημερώσεις, οπότε δεν μπορεί να γίνει προσφορά από εδώ.",
     "offerNeedsSignIn": "Συνδεθείτε πρώτα ξανά στο Google (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
     "offerNeedsOne": "Μια προσφορά είναι μία λίστα ή ένας φάκελος: ανοίξτε τον στην Επεξεργασία λιστών και επιλέξτε τον παραπάνω.",
@@ -27225,6 +27353,22 @@ const STRINGS = {
     "offerPickName": "Il suo nome",
     "offerPickNone": "Non è ancora spuntato niente.",
     "offeringWhatBtn": "Che cosa contiene…",
+    "readCodeTitle": "Un codice di accesso di sola lettura",
+    "readCodeNote": "Per chi deve avere tutta la libreria senza modificarla: un dispositivo che si unisce con questo codice riceve tutto e non può inviare niente, nemmeno i suoi registri. Crearne uno nuovo fa smettere di funzionare il precedente.",
+    "readCodeHas": "Ce n'è uno, creato il {date}.",
+    "readCodeNone": "Non ce n'è nessuno.",
+    "readCodeMake": "Creane uno",
+    "readCodeMakeNew": "Creane uno nuovo",
+    "readCodeOff": "Disattivalo",
+    "readCodeStops": "Il codice di sola lettura smette di funzionare ora. I dispositivi che si sono uniti con esso tengono ciò che hanno e non ricevono più nulla.",
+    "readCodeShown": "Invialo alla persona a cui è destinato. Copialo ora: non potrà essere mostrato di nuovo (se ne conserva solo una forma cifrata).",
+    "readCodeCopied": "Il codice è copiato.",
+    "readCodeOffToast": "Il codice di sola lettura è disattivato.",
+    "readCodeNeedsServer": "Prima va aggiornato il server di questa libreria (sync.php).",
+    "readCodeSaid": "Questo dispositivo si è unito con un codice di sola lettura: riceve tutta la libreria e non invia niente.",
+    "readCodeJoining": "Questo codice legge soltanto: questo dispositivo riceverà tutta la libreria e non invierà niente.",
+    "readCodeHow": "Si è unito con un codice di sola lettura. Per fare modifiche, usa un dispositivo che si è unito con il codice della libreria stessa.",
+    "readCodeNeedsEmpty": "Questo codice legge soltanto, quindi porta tutta la libreria in una libreria a sé. Crea prima una nuova libreria (Impostazioni → Libreria), poi unisciti da lì.",
     "offerNeedsSending": "Questo dispositivo riceve soltanto gli aggiornamenti, quindi da qui non si può fare un'offerta.",
     "offerNeedsSignIn": "Prima accedi di nuovo a Google (Impostazioni → Libreria condivisa).",
     "offerNeedsOne": "Un'offerta è una playlist o una cartella: aprila in Modifica playlist, poi sceglila qui sopra.",
@@ -44994,7 +45138,7 @@ async function repairStandInPeaks(track){
       bgLog("made the waveform of “" + (track.name || "") + "”");
       // Shared, replacing a flat one the server may hold, so the other
       // devices needn't make it again.
-      if(cfg && track.audioRev){
+      if(cfg && track.audioRev && !cfg.readCode){
         sharedFetch(cfg, {op: "file", kind: "peaks", name: sharedAudioName(track), replace: "1"}, {method: "PUT", body: JSON.stringify(track.peaks)}).catch(()=>{});
       }
     }
@@ -59492,7 +59636,7 @@ function logFileStem(){
 function sharedLogsSentAt(){ try{ return +localStorage.getItem(libScoped(LOGS_SENT_KEY)) || 0; }catch(err){ return 0; } }
 async function sharedSendLogs(force){
   const cfg = sharedConfig();
-  if(!sharedLogsSupported(cfg)) return;
+  if(!sharedLogsSupported(cfg) || cfg.readCode) return; // (a join code that only reads sends nothing, 2.12.018)
   // Not where no sync round would run (runSharedSync): a newer window does
   // the syncing; a copy not yet named would replace the logs of the device
   // it was copied from, which have the same name; syncing stopped here.
@@ -59755,6 +59899,11 @@ async function sharedFetch(cfg, params, init){
   if(cfg.kind === "gdrive") return driveFetch(cfg, params, init || {});
   if(init && isDiskBlob(init.body)) init = Object.assign({}, init, {body: await realBlob(init.body)});
   init = init || {};
+  // A join code that only reads (2.12.018): nothing that writes is sent at
+  // all (sync.php would refuse it, and a refusal must never read as a wrong
+  // code). Every sending path is held by Receive updates only, which such a
+  // device always has; this catches any that isn't.
+  if(cfg.readCode && init.method && init.method !== "GET" && init.method !== "HEAD" && !(init.method === "POST" && params.op === "peaks")) throw new Error("this device joined with a join code that only reads");
   // URL-encoded: a passphrase may use any language's letters, and headers carry only plain ASCII.
   init.headers = Object.assign({"X-Library": encodeURIComponent(cfg.code.trim())}, init.headers || {});
   init.cache = "no-store";
@@ -60570,7 +60719,7 @@ async function sharedGetState(cfg, o){
   // only a round that goes on needs: sharedStateCopy. 2.9.005.)
   if(notModified){
     sharedNotModified++;
-    return {version, notModified: true, doc: o && o.lookOnly ? null : syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+    return {version, notModified: true, doc: o && o.lookOnly ? null : syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name, readOnly: res.headers.get("X-Read-Only") === "1"};
   }
   sharedServerGzip = res.headers.get("X-Accepts-Gzip") === "1";
   const name = decodeURIComponent(res.headers.get("X-Library-Name") || "");
@@ -60582,7 +60731,7 @@ async function sharedGetState(cfg, o){
   // minutes with nothing really changed (seen with peaksTried, Oct 2026).
   (doc.tracks || []).forEach(t=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete t[k]));
   sharedStateCache = version > 0 ? {key, version, doc: syncClone(doc), name} : null;
-  return {version, doc, name};
+  return {version, doc, name, readOnly: res.headers.get("X-Read-Only") === "1"}; // (a join code that only reads, 2.12.018)
 }
 // A copy of the list last received, if it's still that version (null if not).
 function sharedStateCopy(cfg, version){
@@ -63071,6 +63220,28 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   const justStarter = libraryIsJustStarter(); // nothing of the person's own to keep or send
   const localCount = justStarter ? 0 : root.library.length, sharedCount = remote.doc.tracks.length;
   const localHasPlaylists = !justStarter && JSON.stringify(root.tree).includes('"kind":"track"');
+  // A join code that only reads (2.12.018; TODO #15, step 6): the whole
+  // library, received and never sent to, so into a library with nothing of
+  // its own (what's here could neither go up nor stay beside it).
+  if(cfg.kind !== "gdrive" && remote.readOnly){
+    if(localCount || localHasPlaylists) return {error: t("readCodeNeedsEmpty")};
+    Object.assign(cfg, {readCode: true, receiveOnly: true, partial: false});
+    bgLog("joining with a join code that only reads: this device receives the whole library and sends nothing");
+  }
+  // Asked before the first sync (31 Oct's joining fixes): whether this
+  // device only receives. On the choices that take the shared library as
+  // it is; a join code that only reads has it on, not to be changed.
+  let receiveOnlyAsked = !!cfg.readCode;
+  const receiveOnlyBox = (onFor)=> `<label class="export-format" id="joinReceiveOnlyRow" style="margin-top:8px;"><input type="checkbox" id="joinReceiveOnly" ${cfg.readCode ? "checked disabled" : ""} data-on-for="${escapeHtmlText(onFor.join(" "))}"> <span><strong>${escapeHtmlText(t("sharedReceiveOnlyLabel"))}</strong><br><span class="export-format-desc">${escapeHtmlText(cfg.readCode ? t("readCodeJoining") : receiveOnlyPlain())}</span></span></label>`;
+  const receiveOnlyWire = (options)=>{
+    const box = document.getElementById("joinReceiveOnly");
+    if(!box) return;
+    const on = box.dataset.onFor.split(" ");
+    const sync = ()=>{ const c = document.querySelector('#askRadios input:checked'), v = c && options ? options[+c.value].value : on[0]; const ok = on.includes(v) && !cfg.readCode; if(!cfg.readCode){ box.disabled = !ok; if(!ok) box.checked = false; } receiveOnlyAsked = !!cfg.readCode || (ok && box.checked); document.getElementById("joinReceiveOnlyRow").style.opacity = box.disabled && !cfg.readCode ? "0.6" : ""; };
+    box.addEventListener("change", sync);
+    document.querySelectorAll("#askRadios input").forEach(r=> r.addEventListener("change", sync));
+    sync();
+  };
   // A shared library with nothing in it yet (just made, on Google Drive say)
   // is joined like a new one: everything here goes up, nothing to choose.
   // ("Use the shared library" would have emptied this device.)
@@ -63084,12 +63255,16 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
     const down = bytes=> bytes > 0 ? t("joinOptDownloads", {size: fmtBytes(bytes)}) : t("joinOptDownloadsNothing");
     const sends = z.up > 0 ? t("joinOptSends", {size: fmtBytes(z.up), name: currentLibraryName()}) : t("joinOptSendsNothing", {name: currentLibraryName()});
     const here = currentLibraryName();
-    const choice = await askRadio(t("sharedChoiceTitleLib", {here}),
-      `<p>${escapeHtmlText(t(p.same + p.dupes ? "sharedChoiceBodyLib" : "sharedChoiceBodyLibNone", {shared: sharedCount, local: localCount, name: remote.name, same: p.same + p.dupes, here}))}</p>`, [
+    const options = [
       {label: t("sharedUseShared").replace(/\s*[(（].*$/, ""), value: "shared", desc: [p.mine ? t(p.mine === 1 ? "joinOptRemovesOne" : "joinOptRemoves", {n: p.mine}) : t("joinOptRemovesNothing"), down(z.useDown)]},
       {label: t("sharedCombine").replace(/\s*[(（].*$/, ""), value: "combine", desc: [sends, down(z.combDown), t("joinOptCombineBoth")]},
       {label: t("partialLabel"), value: "partial", desc: [sends, t("joinOptDownloadsChosen")]},
-    ], t("doItNowBtn"), opts.partial ? "partial" : "combine", `<p class="settings-note" style="margin:10px 0 16px;">${escapeHtmlText(t("sharedSizeHint"))}</p>`);
+    ];
+    const asking = askRadio(t("sharedChoiceTitleLib", {here}),
+      `<p>${escapeHtmlText(t(p.same + p.dupes ? "sharedChoiceBodyLib" : "sharedChoiceBodyLibNone", {shared: sharedCount, local: localCount, name: remote.name, same: p.same + p.dupes, here}))}</p>`,
+      options, t("doItNowBtn"), opts.partial ? "partial" : "combine", receiveOnlyBox(["shared"]) + `<p class="settings-note" style="margin:10px 0 16px;">${escapeHtmlText(t("sharedSizeHint"))}</p>`);
+    receiveOnlyWire(options);
+    const choice = await asking;
     if(!choice) return {cancelled: true};
     useShared = choice === "shared";
     if(choice === "partial") cfg.partial = true;
@@ -63098,24 +63273,38 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   } else {
     // Nothing to choose, but still say how much will travel before it starts.
     const z = sharedJoinSizes(remote.doc);
-    const bytes = hasShared ? z.useDown : z.up, n = hasShared ? z.useDownN : z.upN;
+    const bytes = hasShared ? z.useDown : z.up, n = hasShared ? z.useDownN : justStarter ? 0 : z.upN; // (the starter doesn't go up)
     if(n > 0){
-      const offerPartial = hasShared;
+      const offerPartial = hasShared && !cfg.readCode; // (a join code that only reads: the whole library)
       const title = t("sharedJoinTitle", {name: remote.name || cfg.code.split(" ")[0]});
       // A library just made on Google Drive: it's there now, whatever comes next.
       const hint = `<p class="settings-note">${escapeHtmlText(opts.justMade ? t("driveMadeSizeHint", {name: remote.name || ""}) : t("sharedSizeHint"))}</p>`;
       // Everything, or only what I choose: a choice, then Join.
-      const ok = offerPartial
-        ? await askRadio(title, hint, [
-            {value: "join", label: t("allValueEverything"), desc: t("sharedJoinDownloadBody", {size: fmtBytes(bytes), n})},
-            {value: "partial", label: t("partialLabel"), desc: t("partialJoinBody") + (z.upN ? " " + t("partialJoinSize", {up: fmtBytes(z.up)}) : "")},
-          ], t("doItNowBtn"), opts.partial ? "partial" : "join")
-        : await askChoice(title, `<p>${escapeHtmlText(t(hasShared ? "sharedJoinDownloadBody" : "sharedJoinUploadBody", {size: fmtBytes(bytes), n}))}</p>` + hint,
+      const options = [
+        {value: "join", label: t("allValueEverything"), desc: t("sharedJoinDownloadBody", {size: fmtBytes(bytes), n})},
+        {value: "partial", label: t("partialLabel"), desc: t("partialJoinBody") + (z.upN && !justStarter ? " " + t("partialJoinSize", {up: fmtBytes(z.up)}) : "")},
+      ];
+      const asking = offerPartial
+        ? askRadio(title, hint, options, t("doItNowBtn"), opts.partial ? "partial" : "join", receiveOnlyBox(["join"]))
+        : askChoice(title, `<p>${escapeHtmlText(t(hasShared ? "sharedJoinDownloadBody" : "sharedJoinUploadBody", {size: fmtBytes(bytes), n}))}</p>` + hint + (hasShared ? receiveOnlyBox(["join"]) : ""),
             [{label: t("doItNowBtn"), value: "join", kind: "primary"}, {label: t("cancel"), value: null}]);
+      receiveOnlyWire(offerPartial ? options : null);
+      const ok = await asking;
       if(ok !== "join" && ok !== "partial") return {cancelled: true};
       if(ok === "partial"){ cfg.partial = true; await sharedFoldDuplicates(remote.doc); }
     } else if(opts.partial && hasShared){ cfg.partial = true; await sharedFoldDuplicates(remote.doc); } // nothing to ask about: as ticked
     if(hasShared && !cfg.partial) useShared = true;
+  }
+  if(receiveOnlyAsked && useShared && !cfg.partial){ cfg.receiveOnly = true; if(!cfg.readCode) bgLog("joining: this device was set to receive updates only, before its first sync"); }
+  // The starter (31 Oct's joining fixes): a library that's only it brings
+  // nothing of its own, so it goes before the first sync, rather than up
+  // into the shared library with Only what I choose or a new one.
+  if(justStarter && (root.library.length || root.tree.length) && !useShared){
+    const ids = root.library.map(tr=> tr.id);
+    if(viewedPlaylistId === root.settings.starterPlaylistId) viewedPlaylistId = null;
+    root.library = []; root.tree = []; delete root.settings.starterPlaylistId;
+    for(const id of ids) await idbDelete("audio", id).catch(()=>{});
+    bgLog("joining: the starter prayer was removed first, so it doesn't go into the shared library");
   }
   // The sharing check (2.5.060): what goes up, of kinds not every device
   // plays, is offered for converting first.
@@ -66139,8 +66328,8 @@ async function offeringPublish(fileId, newScope){
     const lib = await driveLibrary(cfg);
     const doc = offeringBuild(scope, lib.name || cfg.libraryName || old.from || "");
     if(!doc || !doc.tracks.length){ over(); await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(doc ? t("offerNothing") : t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
-    const expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts);
-    Object.assign(doc, {id: old.id, edition: next, published: Date.now()});
+    const now = Date.now(), expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts, now); // (one moment: an expiry exactly its time from publishing)
+    Object.assign(doc, {id: old.id, edition: next, published: now});
     if(expires) doc.expires = expires;
     const notYet = await offeringFillFiles(cfg, lib, doc);
     if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
@@ -66199,8 +66388,8 @@ async function offeringPublishOnDroplet(cfg, fileId, old, next, lasts, over, sco
     setActiveOperationProgress(t("offerLooking"), null, "offering");
     let doc = offeringBuild(scope, cfg.libraryName || old.from || "");
     if(!doc || !doc.tracks.length){ over(); await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(doc ? t("offerNothing") : t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
-    const expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts);
-    Object.assign(doc, {id: old.id, edition: next, published: Date.now()});
+    const now = Date.now(), expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts, now); // (one moment: an expiry exactly its time from publishing)
+    Object.assign(doc, {id: old.id, edition: next, published: now});
     if(expires) doc.expires = expires;
     const notYet = await dropletFillFiles(cfg, doc);
     if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
@@ -66753,6 +66942,65 @@ async function offeringRead(token){
   if((doc.format || 0) > OFFERING_FORMAT) return {how: "newer", doc};
   if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
   return {how: "ok", doc};
+}
+/* ---- A join code that only reads (2.12.018; TODO #15, step 6) ----
+   desktop/PLAN-sharing.md, "6. A whole library read-only": "On the
+   droplet, a join code that reads but can't save." sync.php keeps its
+   hash beside the full code's (meta.json `readHash`), answers it every
+   read but the logs, refuses every write, and says so (X-Read-Only). A
+   device of the library made it here (op=readcode), or kr37 on the
+   droplet (php sync.php readcode). One at a time: a new one stops the
+   last. Joined with it, a device has Receive updates only, held on
+   (cfg.readCode), Everything, and sends nothing, not its logs, not a
+   waveform it made (joinSharedLibraryHere, sharedFetch). */
+async function readCodeFill(cfg){
+  const el = document.getElementById("shReadCode");
+  if(!el) return;
+  let has = null, made = null, why = "";
+  try{
+    const res = await sharedFetch(cfg, {op: "readcode"});
+    if(res.ok){ const j = await res.json(); has = !!j.has; made = j.made || null; }
+    else why = res.status === 400 ? t("readCodeNeedsServer") : "sync.php " + res.status;
+  }catch(err){ why = errText(err); }
+  if(document.getElementById("shReadCode") !== el) return;
+  el.innerHTML = "";
+  const p = document.createElement("p"); p.className = "settings-note";
+  p.textContent = why || (has ? t("readCodeHas", {date: made ? fmtDate(Date.parse(made)) : ""}) : t("readCodeNone"));
+  el.appendChild(p);
+  if(why) return;
+  const row = document.createElement("div"); row.className = "settings-row"; row.style.flexWrap = "wrap";
+  const btn = (key, fn, kind)=>{ const b = document.createElement("button"); b.type = "button"; b.className = "btn " + (kind || ""); b.dataset.act = key; b.textContent = t(key); b.addEventListener("click", fn); row.appendChild(b); return b; };
+  btn(has ? "readCodeMakeNew" : "readCodeMake", ()=> readCodeMake(cfg, has));
+  if(has) btn("readCodeOff", ()=> readCodeMake(cfg, has, true));
+  el.appendChild(row);
+}
+// A new one (said once, with Copy), or none.
+async function readCodeMake(cfg, had, off){
+  if(had){
+    const go = await askChoice(t(off ? "readCodeOff" : "readCodeMakeNew"), `<p>${escapeHtmlText(t("readCodeStops"))}</p>`, [{label: t(off ? "readCodeOff" : "readCodeMakeNew"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+    if(go !== "go") return;
+  }
+  let code = null;
+  try{
+    const res = await sharedFetch(cfg, off ? {op: "readcode", off: "1"} : {op: "readcode"}, {method: "POST"});
+    if(!res.ok) throw new Error(res.status === 400 ? t("readCodeNeedsServer") : "sync.php " + res.status);
+    code = (await res.json()).code;
+  }catch(err){
+    bgLog("a join code that only reads couldn't be " + (off ? "turned off" : "made") + ": " + errText(err));
+    await askChoice(t("readCodeTitle"), `<p>${escapeHtmlText(errText(err))}</p>`, [{label: t("ok"), value: null, kind: "primary"}]);
+    return;
+  }
+  bgLog(off ? "the join code that only reads was turned off" : "a join code that only reads was made" + (had ? " (the last one no longer works)" : ""));
+  if(off) showToast(t("readCodeOffToast"));
+  else if(code){
+    const body = `<p>${escapeHtmlText(t("readCodeShown"))}</p><div class="settings-row" style="flex-wrap:nowrap;"><input type="text" id="readCodeText" readonly style="flex:1; font-family:var(--mono, monospace);"><button class="btn" type="button" id="readCodeCopy">${escapeHtmlText(t("copyBtn"))}</button></div>`;
+    const asking = askChoice(t("readCodeTitle"), body, [{label: t("closeBtn"), value: null, kind: "primary"}]);
+    const input = document.getElementById("readCodeText");
+    input.value = code;
+    document.getElementById("readCodeCopy").addEventListener("click", async ()=>{ showToast(await copyTextToClipboard(code) ? t("readCodeCopied") : code); });
+    await asking;
+  }
+  if(settingsPageOpen() && settingsSection === "shared") readCodeFill(sharedConfig());
 }
 // The same, for one on the droplet (2.12.016): sync.php's answer, its files
 // given where each is read from. A sync.php from before offerings asks for
@@ -67736,7 +67984,7 @@ async function receiveOnlyExplain(){
 // read-write", with "View settings" for the button. Until then the second
 // paragraph said why (the next sync would replace the change) and gave the
 // path to the switch, and the button was named for its section.
-function receiveOnlyWords(){ return `<p id="receiveOnlySentence"><strong>${t("receiveOnlySentence")}</strong></p><p>${escapeHtmlText(t("receiveOnlyHow"))}</p>`; }
+function receiveOnlyWords(){ const c = sharedConfig(); return `<p id="receiveOnlySentence"><strong>${t("receiveOnlySentence")}</strong></p><p>${escapeHtmlText(t(c && c.readCode ? "readCodeHow" : "receiveOnlyHow"))}</p>`; }
 function receiveOnlyPlain(){ return t("receiveOnlySentence").replace(/<\/?em>/g, ""); } // (a tooltip, a small note: no italics)
 function receiveOnlyToSetting(){ sharedMoreOpen = true; openSharedSettings(); }
 // Settings reached from Playing: through Edit Playlists, where it lives,
@@ -67867,14 +68115,15 @@ function renderSharedSection(body){
     <details class="sh-more" id="shMore" ${sharedMoreOpen ? "open" : ""}><summary><span class="sh-more-title">${escapeHtmlText(t("sharedMore"))}</span> <span class="settings-note">${escapeHtmlText(t("sharedMoreNote"))}</span></summary>
     <div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:14px;">
       <span>${escapeHtmlText(t("rvModeLabel"))}</span>
-      <label class="switch"><input type="checkbox" id="shReviewMode" ${cfg.reviewMode ? "checked" : ""}><span class="track"></span></label>
+      <label class="switch"><input type="checkbox" id="shReviewMode" ${cfg.reviewMode ? "checked" : ""} ${cfg.readCode ? "disabled" : ""}><span class="track"></span></label>
     </div>
     <p class="settings-note">${escapeHtmlText(t("rvModeNote"))}</p>
     <div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:14px;">
       <span>${escapeHtmlText(t("sharedReceiveOnlyLabel"))}</span>
-      <label class="switch"><input type="checkbox" id="shReceiveOnly" ${cfg.receiveOnly ? "checked" : ""}><span class="track"></span></label>
+      <label class="switch"><input type="checkbox" id="shReceiveOnly" ${cfg.receiveOnly ? "checked" : ""} ${cfg.readCode ? "disabled" : ""}><span class="track"></span></label>
     </div>
-    <p class="settings-note">${escapeHtmlText(t("sharedReceiveOnlyNote"))}</p>
+    <p class="settings-note">${escapeHtmlText(t(cfg.readCode ? "readCodeSaid" : "sharedReceiveOnlyNote"))}</p>
+    ${cfg.kind !== "gdrive" && !cfg.receiveOnly ? `<h3 class="settings-h3" style="margin:16px 0 4px;">${escapeHtmlText(t("readCodeTitle"))}</h3><p class="settings-note">${escapeHtmlText(t("readCodeNote"))}</p><div id="shReadCode"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>` : ""}
     <div id="shAwakeRow" style="margin-top:14px;"></div>
     ${idleLinkHtml()}
     ${sharedServerVersion ? `<p class="settings-note" style="margin-top:10px;">${escapeHtmlText(sharedServerVersion === "old" ? t("sharedServerOld") : t("sharedServerVersion", {version: sharedServerVersion}))}</p>` : ""}
@@ -67885,6 +68134,7 @@ function renderSharedSection(body){
   document.getElementById("shSyncNow").addEventListener("click", ()=> runSharedSync({force: true}));
   if(cfg.kind === "gdrive") fillDriveSpace(cfg);
   fillDriveOfferings(cfg); // (the droplet's too, 2.12.016)
+  if(document.getElementById("shReadCode")) readCodeFill(cfg);
   document.getElementById("shReceiveOnly").addEventListener("change", (e)=>{
     cfg.receiveOnly = e.target.checked;
     if(cfg.receiveOnly && cfg.partial){ e.target.checked = false; cfg.receiveOnly = false; alert(t("partialNoReceiveOnly")); return; }

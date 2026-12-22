@@ -56,6 +56,11 @@ window.__st = ()=>({src: audioEl.src, paused: audioEl.paused, t: audioEl.current
   artist: navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.artist});
 window.__log = ()=>logLines(PLAY_LOG).slice();
 window.__bglog = ()=> logLines(BG_LOG).slice(); // the background log (2.9.052)
+// 2.12.018: joining with the dialogs left to the test, a log sent now, a request as sharedFetch sends it (readcode.js)
+window.__dbg3.joinAsk = (u, c, n, o)=>{ window.__joinResult = null; joinSharedLibrary(u, c, n, o).then(r=>{ window.__joinResult = r; }); };
+window.__dbg3.fetchShared = (params, init)=> sharedFetch(sharedConfig(), params, init);
+window.__dbg3.justStarter = ()=> libraryIsJustStarter();
+window.__logsSend = ()=> sharedSendLogs(true);
 window.__chk = ()=> checkLibrary(); // playablehere.js
 window.__playable = {check: (f)=> checkPlayableHere(f), here: ()=> playableHere(), cantPlay: (id)=> trackCantPlay(id), canConvert: (id)=> trackCanBeConverted(findLibraryTrack(id)), forget: ()=>{ playableCache = undefined; }};
 { const _sop = setActiveOperationProgress; setActiveOperationProgress = function(text){ (window.__opTexts = window.__opTexts || []).push(text); return _sop.apply(this, arguments); }; }

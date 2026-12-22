@@ -128,7 +128,9 @@ Each step is released and tried before the next.
 3. **The peek.** Built: 2.12.015.
 4. **Offerings from the droplet's libraries.** Built: 2.12.016 (kr37 deploys sync.php).
 5. **The picker,** for playlists in different folders. Built: 2.12.017.
-6. **A whole library read-only,** with 31 Oct's joining fixes.
+6. **A whole library read-only,** with 31 Oct's joining fixes. Built on
+   the droplet: 2.12.018 (kr37 deploys sync.php); on Drive, waiting for
+   kr37 (below).
 
 **The apps** come beside these, with a shell build: reading with the key
 from the shell (built: 2.12.000, shell 2.12.0), and the app opening a
@@ -529,6 +531,21 @@ nothing of a library it didn't make: google-drive.md, "One account per
 library"); on the droplet a join code already is that. A device that only
 receives still sends its logs and a waveform it made; a link join sends
 nothing. With it, 31 Oct's joining fixes.
+Built on the droplet: 2.12.018 (sync.md, "Joining" and "sync.php on the
+droplet"): a join code that only reads, made in Settings → Shared library
+→ More, with the joining fixes (the starter removed first; Receive updates
+only asked in the join). Settled in the build: one per library, a new one
+stopping the last; joined into a library with nothing of its own; the
+device a Receive updates only one, held on, sending nothing at all.
+**On Drive, not built, for kr37 to decide:** a whole library read with the
+key, nobody signed in, meets what step 1 found (Google holds back such
+downloads from one address after a few dozen), at once and on every
+recording; the key can't see `appProperties`, which is how every Drive
+path finds a library's parts; and in the apps the shell reads one file by
+its ID, so listing a folder would be a shell change. Ways on: a whole
+library as a followed folder offering (works now, an edition at a time),
+or the friend signs in with Google and is given Viewer on the folder by
+address (no key, Google's own sharing).
 
 **The apps: the shell reads, and opens links** (kr37, 20 Dec: "Yes, I
 agree to do this with the app, and not risk Apple's review and the other

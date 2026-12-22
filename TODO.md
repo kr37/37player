@@ -31,9 +31,10 @@ when it finishes, and brings the rest up to date.
   (desktop/PLAN-stores.md).
 - **In progress:** #15's steps 3–6 on `dev` (kr37, 22 Dec: "build out
   as much as you can of the remaining plan"): the peek (2.12.015),
-  offerings from the droplet (2.12.016; kr37 deploys sync.php), the
-  picker (2.12.017), a whole library read-only.
-  Touches the rail, `housekeeping`, sync.php, Settings → Offerings.
+  offerings from the droplet (2.12.016), the picker (2.12.017), a join
+  code that only reads, with 31 Oct's joining fixes (2.12.018; kr37
+  deploys sync.php). Drive's whole library read-only waits for kr37.
+  Touches the rail, `housekeeping`, sync.php, joining, Settings → Offerings.
 - **In progress:** a track's length checked against its recording's own, on `dev`
   (kr37, 22 Dec, from kp's report 2026-12-22-064552-e7941f: lengths stored
   doubled): the measuring guard in `analyzeAudio`, Check library's tenth
@@ -82,7 +83,7 @@ Agreed work. kr37 orders and numbers these.
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing:** assessed 19–20 Dec into Give a copy, Follow and Share, with an order of building. **Step 1** (an offering made and taken, on Drive) is released (#78, 2.11.037–2.12.004, 21 Dec); in the apps the shell reads them and a link opens the app (shell 2.12.0–1). Step 2 is released (#79, 2.12.005–014, 22 Dec); steps 3 (the peek), 4 (offerings from the droplet: sync.php to deploy) and 5 (the picker) are on `dev` (2.12.015–017). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet on `dev` (2.12.015–018; sync.php to deploy); 6 on Drive waits for kr37. [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
@@ -374,11 +375,10 @@ Agreed work. kr37 orders and numbers these.
   far are on `wifitest`. [2.5 · 20 Nov, "Idea: personal libraries without
   cloud storage"; desktop/PLAN-protections.md, "Later"]
 - **Sharing by link, Borrow, Mirror, and one home for periodic work.**
-  Designed 31 Oct: two joining fixes, "Receive updates only" renamed
-  Mirror, static .37share links, the Shares screen, housekeeping. kr37,
-  5 Dec: a link opening a "Try out" tab filled with it, and/or brought
-  into the taker's library. Done: the API key and a test page
-  (`driveshare`). [1.x · 31 Oct, "Planned…"; 2.9 · 5 Dec, "Sharing by
+  Designed 31 Oct: "Receive updates only" renamed Mirror (the joining
+  fixes built, 2.12.018), static .37share links, the Shares screen. kr37,
+  5 Dec: a link opening a "Try out" tab filled with it, or brought into
+  the taker's library (offerings, #15). [1.x · 31 Oct, "Planned…"; 2.9 · 5 Dec, "Sharing by
   link: the API key"; docs/notes/sync.md]
 - **Use in place in Chrome and Edge.** Agreed 14 Nov, not built; to check
   on real machines first. [2.5 · 14 Nov; docs/notes/libraries.md]
