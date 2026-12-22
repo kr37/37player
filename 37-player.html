@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.011">
+<meta name="app-version" content="2.12.012">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -540,6 +540,14 @@
   .rail-lib-ended{ padding-top:4px; color:var(--text); }
   .rail-lib-mark{ flex:none; display:inline-flex; opacity:.75; }
   .rail-lib-mark svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  /* The lock at a header's right end (2.12.012; railLock): open and still
+     on the library that is open here, shut on the others, where a press
+     opens that library instead. Its own room to press, a finger's width. */
+  .rail-lib-lock{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:34px; align-self:stretch; margin:calc(-7px * var(--density)) calc(-9px * var(--hpad)) calc(-7px * var(--density)) -4px; padding:0; border:0; border-radius:6px; background:none; color:inherit; font:inherit; opacity:.8; cursor:pointer; }
+  .rail-lib-lock svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .rail-lib-lock.is-open{ opacity:.55; cursor:default; }
+  button.rail-lib-lock:hover{ opacity:1; background:var(--ctl-hover-bg, var(--bg-panel)); }
+  button.rail-lib-lock:focus-visible{ outline:2px solid var(--active-bg, var(--text)); outline-offset:-2px; }
   /* A followed offering (2.12.008): the two editing tabs are there and say why they don't open. */
   body.followed .mode-tab[data-mode="editing"], body.followed .mode-tab[data-mode="library"]{ opacity:.5; }
   nav.rail.has-libs.flow{ overflow-y:auto; }
@@ -1973,8 +1981,11 @@
      2026). It hangs from the column's line, over the line's drag strip,
      and stays at the window's edge when the column is hidden. Not in the ☰
      drawer layout (the media queries match isDrawerLayout), where the
-     column is a drawer already. */
-  .rail-tab-strip{ display:none; flex:none; position:relative; z-index:2; flex-direction:column; justify-content:center; margin-left:-6px; pointer-events:none; } /* presses go through to the line, but for the tab itself */
+     column is a drawer already. It sits beside the player's own space,
+     halfway between Playing's toolbar and the line under the waveform
+     (--rail-tab-top, railTabPlace; 2.12.012: it was halfway down the
+     window, away from every other control). */
+  .rail-tab-strip{ display:none; flex:none; position:relative; z-index:2; flex-direction:column; justify-content:flex-start; box-sizing:border-box; padding-top:var(--rail-tab-top, 64px); margin-left:-6px; pointer-events:none; } /* presses go through to the line, but for the tab itself */
   #viewerBody.rail-hidden > .rail-tab-strip{ margin-left:0; }
   @media (min-width:761px) and (min-height:521px){
     .rail-tab-strip{ display:flex; }
@@ -1985,8 +1996,8 @@
   .rail-tab .rail-tab-label{ writing-mode:vertical-rl; white-space:nowrap; letter-spacing:0.03em; }
   .rail-tab:hover{ background:var(--ctl-hover-bg, var(--bg-panel)); border-color:var(--ctl-hover-border, var(--line)); }
   .rail-tab:focus-visible{ outline:2px solid var(--active-bg, var(--text)); outline-offset:2px; }
-  /* On a phone (the ☰ drawer layout) the tab floats over the list's left
-     edge, halfway down, and rides on the drawer's edge as it comes out
+  /* On a phone (the ☰ drawer layout) the tab floats over Playing's left
+     edge, beside the player as elsewhere, and rides on the drawer's edge as it comes out
      (kr37, 13 Dec 2026: "keeping the new handle/tab also for phones"). The
      drawer slides by a transform (setRailDrawerOpen); the dimmed layer
      behind it closes it at a tap. */
@@ -5932,7 +5943,7 @@ const STRINGS = {
     "offerAnyway": "Offer anyway",
     "offerCardHeld": "Google isn't letting this network download the offering just now: it holds back downloads when many come from one place in a short time. That says nothing about the offering itself. Try again in a while, or from another network.",
     "notHereOfferHeld": "Not on this device yet: Google is holding back downloads from this network for a while",
-    "offerHereSame": "“{name}” is the library it was offered from: using it here only copies its playlists again, into “{folder}”.",
+    "offerHereSame": "“{name}” is the library it was offered from: importing it only copies its playlists again, into “{folder}”.",
     "ieOffering": "Open an offering",
     "ieOfferingDesc": "Paste a link someone gave you, to copy its playlists and recordings into this library, or to follow it as a library of its own.",
     "offerPasteLabel": "The offering's link",
@@ -5960,6 +5971,7 @@ const STRINGS = {
     "settingsSecFollow": "The offering",
     "followStop": "To stop following it, remove this library: open another library, then Settings → Library → All libraries.",
     "followSince": "Followed here since {date}.",
+    "followShareLine": "To share this library with others, send them this link:",
     "followToCome": "Recordings still to arrive: {n}.",
     "followNoBackup": "None needed: what is here comes from the offering.",
     "followKeepsUp": "It looks for a new edition when this library is opened, and every 6 hours.",
@@ -5977,7 +5989,7 @@ const STRINGS = {
     "offerCardCounts": "Playlists: {playlists}. Tracks: {tracks}. {size}.",
     "offerCardEdition": "Edition {edition}, {date}.",
     "offerNote": "Please buy your own copy of any recording here that is for sale. Stealing creates the karma for poverty.",
-    "offerUseHere": "Use it here",
+    "offerUseHere": "Import now",
     "offerHereLine": "It is copied into this browser's library: “{name}”. Tracks there now: {tracks}.",
     "offerHereLineApp": "It is copied into the library open here: “{name}”. Tracks there now: {tracks}.",
     "offerHereReceiveOnly": "This library only receives updates on this device, so nothing can be added to it here.",
@@ -5991,7 +6003,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Copy the list",
     "offerAlbumsGiver": "Albums in it. The people who take it are shown this list and asked to buy their own copy of any that is for sale.",
     "offerNotOpened": "{n} of its files couldn't be shared by link. Try Finish again in a minute.",
-    "offeringShut": "{n} of its files are no longer shared by link, so people who take it won't get them.",
+    "offeringShut": "{n} of its files (recordings, artwork, waveforms) are no longer shared by link, so people who take it won't get them.",
     "offeringShutOne": "One of its files is no longer shared by link, so people who take it won't get it.",
     "offeringReopen": "Open them again",
     "offerReopenedToast": "“{name}”: all its files are shared by link again.",
@@ -6045,6 +6057,7 @@ const STRINGS = {
     "offeringLinePlaylist": "A playlist. Tracks: {tracks}. {size}. Edition {edition}, {date}.",
     "offeringLineFolder": "A folder. Playlists: {playlists}. Tracks: {tracks}. {size}. Edition {edition}, {date}.",
     "offeringCopyLink": "Copy link",
+    "offeringCopyMessage": "Link with instructions",
     "offeringLinkCopied": "The link is copied.",
     "offeringTurnOff": "Turn off",
     "offeringTurnOffTitle": "Turn off this offering?",
@@ -6081,7 +6094,7 @@ const STRINGS = {
     "offerEditionGone": "“{name}” isn't in this library any more, so there is nothing to publish. The offering stays at edition {edition}.",
     "offerPublishing": "“{name}”: opening the files new in edition {edition}, {done} of {total}…",
     "offerEditionReadyTitle": "Edition {edition} is published",
-    "offerEditionReadyNote": "The same link as before: whoever opens it from now on gets this edition. What people copied before stays with them.",
+    "offerEditionReadyNote": "The link is the same as before, so it needn't be sent again. Whoever opens it from now on gets this edition, and the people who follow it get it by themselves. What people copied before stays with them.",
     "offerEditionLeft": "{n} files that only the edition before had couldn't be closed yet: Finish on its row in Settings → Shared library → Offerings closes them.",
     "offerEditionFailedTitle": "The edition wasn't published",
     "offerEditionFailedOld": "The link still gives edition {edition}. Try again from Settings → Shared library → Offerings.",
@@ -8044,6 +8057,8 @@ const STRINGS = {
     "libIntroPlaying": "On “{tab}”, the other libraries' playlists can still be played, each library under its own heading; only the open library is edited.",
     "libRemovePlaying": "A playlist of this library is playing right now. Removing the library stops it.",
     "railLibReading": "Reading…",
+    "railLockOpen": "The library open here: its playlists can be changed.",
+    "railLockShut": "Read-only here. Press to open this library instead.",
     "railLibNoPlaylists": "No playlists in this library yet.",
     "railLibNeedsPermission": "This browser needs your permission for its folder again. Press here to give it.",
     "railLibFolderAway": "Its folder can't be reached right now (a drive that isn't connected?). Press to try again.",
@@ -8561,7 +8576,7 @@ const STRINGS = {
     "offerAnyway": "Ofrecer de todos modos",
     "offerCardHeld": "Google no deja que esta red descargue el ofrecimiento ahora mismo: frena las descargas cuando llegan muchas desde un mismo lugar en poco tiempo. Eso no dice nada del ofrecimiento en sí. Inténtalo de nuevo dentro de un rato, o desde otra red.",
     "notHereOfferHeld": "Aún no está en este dispositivo: Google frena por un tiempo las descargas desde esta red",
-    "offerHereSame": "«{name}» es la biblioteca desde la que se ofreció: usarlo aquí solo copia sus listas otra vez, a «{folder}».",
+    "offerHereSame": "«{name}» es la biblioteca desde la que se ofreció: importarlo solo copia sus listas otra vez, a «{folder}».",
     "ieOffering": "Abrir un ofrecimiento",
     "ieOfferingDesc": "Pega un enlace que alguien te haya dado, para copiar sus listas y grabaciones a esta biblioteca, o para seguirlo como una biblioteca propia.",
     "offerPasteLabel": "El enlace del ofrecimiento",
@@ -8589,6 +8604,7 @@ const STRINGS = {
     "settingsSecFollow": "El ofrecimiento",
     "followStop": "Para dejar de seguirlo, quita esta biblioteca: abre otra biblioteca y luego Ajustes → Biblioteca → Todas las bibliotecas.",
     "followSince": "Se sigue aquí desde el {date}.",
+    "followShareLine": "Para compartir esta biblioteca con otras personas, envíales este enlace:",
     "followToCome": "Grabaciones que faltan por llegar: {n}.",
     "followNoBackup": "No hace falta: lo que hay aquí viene del ofrecimiento.",
     "followKeepsUp": "Busca una nueva edición cuando se abre esta biblioteca, y cada 6 horas.",
@@ -8606,7 +8622,7 @@ const STRINGS = {
     "offerCardCounts": "Listas: {playlists}. Pistas: {tracks}. {size}.",
     "offerCardEdition": "Edición {edition}, {date}.",
     "offerNote": "Por favor, compra tu propia copia de cualquier grabación de aquí que esté a la venta. Robar crea el karma de la pobreza.",
-    "offerUseHere": "Usarlo aquí",
+    "offerUseHere": "Importar ahora",
     "offerHereLine": "Se copia a la biblioteca de este navegador: «{name}». Pistas que tiene ahora: {tracks}.",
     "offerHereLineApp": "Se copia a la biblioteca abierta aquí: «{name}». Pistas que tiene ahora: {tracks}.",
     "offerHereReceiveOnly": "En este dispositivo esta biblioteca solo recibe cambios, así que aquí no se le puede añadir nada.",
@@ -8620,7 +8636,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Copiar la lista",
     "offerAlbumsGiver": "Álbumes que contiene. A quienes lo reciban se les muestra esta lista y se les pide que compren su propia copia de los que estén a la venta.",
     "offerNotOpened": "No se pudieron compartir por enlace {n} de sus archivos. Prueba Terminar de nuevo dentro de un minuto.",
-    "offeringShut": "{n} de sus archivos ya no están compartidos por enlace, así que quienes lo reciban no los obtendrán.",
+    "offeringShut": "{n} de sus archivos (grabaciones, carátulas, formas de onda) ya no están compartidos por enlace, así que quienes lo reciban no los obtendrán.",
     "offeringShutOne": "Uno de sus archivos ya no está compartido por enlace, así que quienes lo reciban no lo obtendrán.",
     "offeringReopen": "Abrirlos de nuevo",
     "offerReopenedToast": "«{name}»: todos sus archivos vuelven a estar compartidos por enlace.",
@@ -8674,6 +8690,7 @@ const STRINGS = {
     "offeringLinePlaylist": "Una lista. Pistas: {tracks}. {size}. Edición {edition}, {date}.",
     "offeringLineFolder": "Una carpeta. Listas: {playlists}. Pistas: {tracks}. {size}. Edición {edition}, {date}.",
     "offeringCopyLink": "Copiar enlace",
+    "offeringCopyMessage": "Enlace con instrucciones",
     "offeringLinkCopied": "El enlace está copiado.",
     "offeringTurnOff": "Desactivar",
     "offeringTurnOffTitle": "¿Desactivar este ofrecimiento?",
@@ -8710,7 +8727,7 @@ const STRINGS = {
     "offerEditionGone": "«{name}» ya no está en esta biblioteca, así que no hay nada que publicar. El ofrecimiento sigue en la edición {edition}.",
     "offerPublishing": "«{name}»: abriendo los archivos nuevos de la edición {edition}, {done} de {total}…",
     "offerEditionReadyTitle": "La edición {edition} está publicada",
-    "offerEditionReadyNote": "El mismo enlace que antes: quien lo abra a partir de ahora recibe esta edición. Lo que se copió antes se queda con quien lo copió.",
+    "offerEditionReadyNote": "El enlace es el mismo de antes, así que no hace falta enviarlo de nuevo. Quien lo abra a partir de ahora recibe esta edición, y quienes lo siguen la reciben por sí solos. Lo que se copió antes se queda con quien lo copió.",
     "offerEditionLeft": "{n} archivos que solo tenía la edición anterior aún no se pudieron cerrar: Terminar, en su fila de Ajustes → Biblioteca compartida → Ofrecimientos, los cierra.",
     "offerEditionFailedTitle": "La edición no se publicó",
     "offerEditionFailedOld": "El enlace sigue dando la edición {edition}. Inténtalo de nuevo desde Ajustes → Biblioteca compartida → Ofrecimientos.",
@@ -10674,6 +10691,8 @@ const STRINGS = {
     "libIntroPlaying": "En «{tab}», las listas de las otras bibliotecas se pueden seguir reproduciendo, cada biblioteca bajo su propio encabezado; solo se edita la biblioteca abierta.",
     "libRemovePlaying": "Una lista de esta biblioteca se está reproduciendo ahora mismo. Quitar la biblioteca la detiene.",
     "railLibReading": "Leyendo…",
+    "railLockOpen": "La biblioteca abierta aquí: sus listas se pueden cambiar.",
+    "railLockShut": "Aquí solo lectura. Pulsa para abrir esta biblioteca en su lugar.",
     "railLibNoPlaylists": "Aún no hay listas en esta biblioteca.",
     "railLibNeedsPermission": "Este navegador necesita de nuevo tu permiso para su carpeta. Pulsa aquí para darlo.",
     "railLibFolderAway": "Su carpeta no está accesible ahora mismo (¿una unidad sin conectar?). Pulsa para volver a intentarlo.",
@@ -11190,7 +11209,7 @@ const STRINGS = {
     "offerAnyway": "Offrir quand même",
     "offerCardHeld": "Google ne laisse pas ce réseau télécharger l'offre pour le moment : il freine les téléchargements quand beaucoup viennent d'un même endroit en peu de temps. Cela ne dit rien de l'offre elle-même. Réessayez dans un moment, ou depuis un autre réseau.",
     "notHereOfferHeld": "Pas encore sur cet appareil : Google freine un moment les téléchargements depuis ce réseau",
-    "offerHereSame": "« {name} » est la bibliothèque d'où elle a été offerte : l'utiliser ici ne fait que copier à nouveau ses playlists, dans « {folder} ».",
+    "offerHereSame": "« {name} » est la bibliothèque d'où elle a été offerte : l'importer ne fait que copier à nouveau ses playlists, dans « {folder} ».",
     "ieOffering": "Ouvrir une offre",
     "ieOfferingDesc": "Collez un lien que quelqu'un vous a donné, pour copier ses playlists et ses enregistrements dans cette bibliothèque, ou pour la suivre comme une bibliothèque à part.",
     "offerPasteLabel": "Le lien de l'offre",
@@ -11218,6 +11237,7 @@ const STRINGS = {
     "settingsSecFollow": "L'offre",
     "followStop": "Pour ne plus la suivre, retirez cette bibliothèque : ouvrez une autre bibliothèque, puis Paramètres → Bibliothèque → Toutes les bibliothèques.",
     "followSince": "Suivie ici depuis le {date}.",
+    "followShareLine": "Pour partager cette bibliothèque avec d'autres, envoyez-leur ce lien :",
     "followToCome": "Enregistrements encore à venir : {n}.",
     "followNoBackup": "Inutile : ce qui est ici vient de l'offre.",
     "followKeepsUp": "Elle cherche une nouvelle édition à l'ouverture de cette bibliothèque, puis toutes les 6 heures.",
@@ -11235,7 +11255,7 @@ const STRINGS = {
     "offerCardCounts": "Playlists : {playlists}. Pistes : {tracks}. {size}.",
     "offerCardEdition": "Édition {edition}, {date}.",
     "offerNote": "Veuillez acheter votre propre exemplaire de tout enregistrement présent ici qui est en vente. Voler crée le karma de la pauvreté.",
-    "offerUseHere": "L'utiliser ici",
+    "offerUseHere": "Importer maintenant",
     "offerHereLine": "Elle est copiée dans la bibliothèque de ce navigateur : « {name} ». Pistes qui s'y trouvent : {tracks}.",
     "offerHereLineApp": "Elle est copiée dans la bibliothèque ouverte ici : « {name} ». Pistes qui s'y trouvent : {tracks}.",
     "offerHereReceiveOnly": "Sur cet appareil, cette bibliothèque ne fait que recevoir : rien ne peut y être ajouté ici.",
@@ -11249,7 +11269,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Copier la liste",
     "offerAlbumsGiver": "Albums qu'elle contient. Les personnes qui la reçoivent voient cette liste et sont invitées à acheter leur propre exemplaire de ceux qui sont en vente.",
     "offerNotOpened": "{n} de ses fichiers n'ont pas pu être partagés par lien. Réessayez Terminer dans une minute.",
-    "offeringShut": "{n} de ses fichiers ne sont plus partagés par lien : les personnes qui la reçoivent ne les auront pas.",
+    "offeringShut": "{n} de ses fichiers (enregistrements, pochettes, formes d'onde) ne sont plus partagés par lien : les personnes qui la reçoivent ne les auront pas.",
     "offeringShutOne": "Un de ses fichiers n'est plus partagé par lien : les personnes qui la reçoivent ne l'auront pas.",
     "offeringReopen": "Les rouvrir",
     "offerReopenedToast": "« {name} » : tous ses fichiers sont de nouveau partagés par lien.",
@@ -11303,6 +11323,7 @@ const STRINGS = {
     "offeringLinePlaylist": "Une playlist. Pistes : {tracks}. {size}. Édition {edition}, {date}.",
     "offeringLineFolder": "Un dossier. Playlists : {playlists}. Pistes : {tracks}. {size}. Édition {edition}, {date}.",
     "offeringCopyLink": "Copier le lien",
+    "offeringCopyMessage": "Lien avec instructions",
     "offeringLinkCopied": "Le lien est copié.",
     "offeringTurnOff": "Désactiver",
     "offeringTurnOffTitle": "Désactiver cette offre ?",
@@ -11339,7 +11360,7 @@ const STRINGS = {
     "offerEditionGone": "« {name} » n'est plus dans cette bibliothèque : il n'y a rien à publier. L'offre reste à l'édition {edition}.",
     "offerPublishing": "« {name} » : ouverture des fichiers nouveaux dans l'édition {edition}, {done} sur {total}…",
     "offerEditionReadyTitle": "L'édition {edition} est publiée",
-    "offerEditionReadyNote": "Le même lien qu'avant : quiconque l'ouvre désormais reçoit cette édition. Ce qui a été copié avant reste à ceux qui l'ont copié.",
+    "offerEditionReadyNote": "Le lien est le même qu'avant : inutile de le renvoyer. Quiconque l'ouvre désormais reçoit cette édition, et les personnes qui la suivent la reçoivent d'elles-mêmes. Ce qui a été copié avant reste à ceux qui l'ont copié.",
     "offerEditionLeft": "{n} fichiers que seule l'édition précédente avait n'ont pas encore pu être fermés : Terminer, sur sa ligne dans Paramètres → Bibliothèque partagée → Offres, les ferme.",
     "offerEditionFailedTitle": "L'édition n'a pas été publiée",
     "offerEditionFailedOld": "Le lien donne toujours l'édition {edition}. Réessayez depuis Paramètres → Bibliothèque partagée → Offres.",
@@ -13303,6 +13324,8 @@ const STRINGS = {
     "libIntroPlaying": "Dans « {tab} », les listes des autres bibliothèques restent lisibles, chaque bibliothèque sous son propre en-tête ; seule la bibliothèque ouverte se modifie.",
     "libRemovePlaying": "Une liste de cette bibliothèque est en cours de lecture. Retirer la bibliothèque l'arrête.",
     "railLibReading": "Lecture en cours…",
+    "railLockOpen": "La bibliothèque ouverte ici : ses playlists peuvent être modifiées.",
+    "railLockShut": "En lecture seule ici. Appuyez pour ouvrir cette bibliothèque à la place.",
     "railLibNoPlaylists": "Pas encore de listes dans cette bibliothèque.",
     "railLibNeedsPermission": "Ce navigateur a de nouveau besoin de votre autorisation pour son dossier. Appuyez ici pour la donner.",
     "railLibFolderAway": "Son dossier est inaccessible pour l'instant (un disque non connecté ?). Appuyez pour réessayer.",
@@ -13819,7 +13842,7 @@ const STRINGS = {
     "offerAnyway": "Oferecer mesmo assim",
     "offerCardHeld": "O Google não está deixando esta rede baixar a oferta agora: ele segura os downloads quando muitos vêm do mesmo lugar em pouco tempo. Isso nada diz sobre a oferta em si. Tente de novo daqui a pouco, ou de outra rede.",
     "notHereOfferHeld": "Ainda não está neste dispositivo: o Google está segurando por um tempo os downloads desta rede",
-    "offerHereSame": "“{name}” é a biblioteca de onde foi oferecida: usá-la aqui apenas copia de novo as suas playlists, para “{folder}”.",
+    "offerHereSame": "“{name}” é a biblioteca de onde foi oferecida: importá-la apenas copia de novo as suas playlists, para “{folder}”.",
     "ieOffering": "Abrir uma oferta",
     "ieOfferingDesc": "Cole um link que alguém lhe deu, para copiar as suas playlists e gravações para esta biblioteca, ou para a seguir como uma biblioteca própria.",
     "offerPasteLabel": "O link da oferta",
@@ -13847,6 +13870,7 @@ const STRINGS = {
     "settingsSecFollow": "A oferta",
     "followStop": "Para deixar de a seguir, remova esta biblioteca: abra outra biblioteca e depois Configurações → Biblioteca → Todas as bibliotecas.",
     "followSince": "Seguida aqui desde {date}.",
+    "followShareLine": "Para compartilhar esta biblioteca com outras pessoas, envie-lhes este link:",
     "followToCome": "Gravações ainda por chegar: {n}.",
     "followNoBackup": "Não é preciso: o que aqui está vem da oferta.",
     "followKeepsUp": "Procura uma nova edição quando esta biblioteca é aberta, e a cada 6 horas.",
@@ -13864,7 +13888,7 @@ const STRINGS = {
     "offerCardCounts": "Playlists: {playlists}. Faixas: {tracks}. {size}.",
     "offerCardEdition": "Edição {edition}, {date}.",
     "offerNote": "Por favor, compre a sua própria cópia de qualquer gravação aqui que esteja à venda. Roubar cria o carma da pobreza.",
-    "offerUseHere": "Usar aqui",
+    "offerUseHere": "Importar agora",
     "offerHereLine": "É copiada para a biblioteca deste navegador: “{name}”. Faixas que tem agora: {tracks}.",
     "offerHereLineApp": "É copiada para a biblioteca aberta aqui: “{name}”. Faixas que tem agora: {tracks}.",
     "offerHereReceiveOnly": "Neste dispositivo esta biblioteca apenas recebe alterações, por isso nada lhe pode ser acrescentado aqui.",
@@ -13878,7 +13902,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Copiar a lista",
     "offerAlbumsGiver": "Álbuns que ela contém. Quem a receber vê esta lista e é convidado a comprar a sua própria cópia dos que estiverem à venda.",
     "offerNotOpened": "Não foi possível compartilhar por link {n} dos seus arquivos. Tente Terminar de novo daqui a um minuto.",
-    "offeringShut": "{n} dos seus arquivos já não estão compartilhados por link; quem a receber não os terá.",
+    "offeringShut": "{n} dos seus arquivos (gravações, capas, formas de onda) já não estão compartilhados por link; quem a receber não os terá.",
     "offeringShutOne": "Um dos seus arquivos já não está compartilhado por link; quem a receber não o terá.",
     "offeringReopen": "Abri-los de novo",
     "offerReopenedToast": "“{name}”: todos os seus arquivos estão de novo compartilhados por link.",
@@ -13932,6 +13956,7 @@ const STRINGS = {
     "offeringLinePlaylist": "Uma playlist. Faixas: {tracks}. {size}. Edição {edition}, {date}.",
     "offeringLineFolder": "Uma pasta. Playlists: {playlists}. Faixas: {tracks}. {size}. Edição {edition}, {date}.",
     "offeringCopyLink": "Copiar link",
+    "offeringCopyMessage": "Link com instruções",
     "offeringLinkCopied": "O link está copiado.",
     "offeringTurnOff": "Desativar",
     "offeringTurnOffTitle": "Desativar esta oferta?",
@@ -13968,7 +13993,7 @@ const STRINGS = {
     "offerEditionGone": "“{name}” já não está nesta biblioteca, por isso não há nada para publicar. A oferta fica na edição {edition}.",
     "offerPublishing": "“{name}”: abrindo os arquivos novos da edição {edition}, {done} de {total}…",
     "offerEditionReadyTitle": "A edição {edition} está publicada",
-    "offerEditionReadyNote": "O mesmo link de antes: quem o abrir a partir de agora recebe esta edição. O que foi copiado antes fica com quem o copiou.",
+    "offerEditionReadyNote": "O link é o mesmo de antes, por isso não é preciso enviá-lo de novo. Quem o abrir a partir de agora recebe esta edição, e quem a segue recebe-a por si. O que foi copiado antes fica com quem o copiou.",
     "offerEditionLeft": "{n} arquivos que só a edição anterior tinha ainda não puderam ser fechados: Terminar, na sua linha em Configurações → Biblioteca partilhada → Ofertas, fecha-os.",
     "offerEditionFailedTitle": "A edição não foi publicada",
     "offerEditionFailedOld": "O link continua a dar a edição {edition}. Tente de novo em Configurações → Biblioteca partilhada → Ofertas.",
@@ -15932,6 +15957,8 @@ const STRINGS = {
     "libIntroPlaying": "Em “{tab}”, as playlists das outras bibliotecas continuam podendo ser tocadas, cada biblioteca sob seu próprio título; só a biblioteca aberta é editada.",
     "libRemovePlaying": "Uma playlist desta biblioteca está tocando agora. Remover a biblioteca a interrompe.",
     "railLibReading": "Lendo…",
+    "railLockOpen": "A biblioteca aberta aqui: as suas playlists podem ser alteradas.",
+    "railLockShut": "Só de leitura aqui. Toque para abrir esta biblioteca em vez da atual.",
     "railLibNoPlaylists": "Ainda não há playlists nesta biblioteca.",
     "railLibNeedsPermission": "Este navegador precisa novamente da sua permissão para a pasta dela. Pressione aqui para concedê-la.",
     "railLibFolderAway": "A pasta dela não está acessível agora (um disco não conectado?). Pressione para tentar de novo.",
@@ -16448,7 +16475,7 @@ const STRINGS = {
     "offerAnyway": "Trotzdem anbieten",
     "offerCardHeld": "Google lässt dieses Netzwerk das Angebot gerade nicht herunterladen: Es bremst Downloads, wenn in kurzer Zeit viele vom selben Ort kommen. Das sagt nichts über das Angebot selbst. Versuchen Sie es später noch einmal oder aus einem anderen Netzwerk.",
     "notHereOfferHeld": "Noch nicht auf diesem Gerät: Google bremst eine Weile die Downloads aus diesem Netzwerk",
-    "offerHereSame": "„{name}“ ist die Bibliothek, aus der es angeboten wurde: Es hier zu verwenden kopiert nur seine Playlists noch einmal, nach „{folder}“.",
+    "offerHereSame": "„{name}“ ist die Bibliothek, aus der es angeboten wurde: Es zu importieren kopiert nur seine Playlists noch einmal, nach „{folder}“.",
     "ieOffering": "Ein Angebot öffnen",
     "ieOfferingDesc": "Fügen Sie einen Link ein, den Ihnen jemand gegeben hat, um seine Playlists und Aufnahmen in diese Bibliothek zu kopieren oder ihm als eigener Bibliothek zu folgen.",
     "offerPasteLabel": "Der Link des Angebots",
@@ -16476,6 +16503,7 @@ const STRINGS = {
     "settingsSecFollow": "Das Angebot",
     "followStop": "Um ihm nicht mehr zu folgen, entfernen Sie diese Bibliothek: Öffnen Sie eine andere Bibliothek, dann Einstellungen → Bibliothek → Alle Bibliotheken.",
     "followSince": "Hier gefolgt seit {date}.",
+    "followShareLine": "Um diese Bibliothek mit anderen zu teilen, schicken Sie ihnen diesen Link:",
     "followToCome": "Aufnahmen, die noch kommen: {n}.",
     "followNoBackup": "Nicht nötig: Was hier ist, kommt aus dem Angebot.",
     "followKeepsUp": "Sie sucht nach einer neuen Ausgabe, wenn diese Bibliothek geöffnet wird, und alle 6 Stunden.",
@@ -16493,7 +16521,7 @@ const STRINGS = {
     "offerCardCounts": "Playlists: {playlists}. Titel: {tracks}. {size}.",
     "offerCardEdition": "Ausgabe {edition}, {date}.",
     "offerNote": "Bitte kaufen Sie Ihr eigenes Exemplar jeder Aufnahme hier, die zum Verkauf steht. Stehlen erzeugt das Karma für Armut.",
-    "offerUseHere": "Hier verwenden",
+    "offerUseHere": "Jetzt importieren",
     "offerHereLine": "Es wird in die Bibliothek dieses Browsers kopiert: „{name}“. Titel dort jetzt: {tracks}.",
     "offerHereLineApp": "Es wird in die hier geöffnete Bibliothek kopiert: „{name}“. Titel dort jetzt: {tracks}.",
     "offerHereReceiveOnly": "Diese Bibliothek empfängt auf diesem Gerät nur Änderungen, deshalb kann ihr hier nichts hinzugefügt werden.",
@@ -16507,7 +16535,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Liste kopieren",
     "offerAlbumsGiver": "Enthaltene Alben. Wer es annimmt, sieht diese Liste und wird gebeten, von allem, was zum Verkauf steht, ein eigenes Exemplar zu kaufen.",
     "offerNotOpened": "{n} seiner Dateien konnten nicht per Link freigegeben werden. Versuchen Sie Fertigstellen in einer Minute noch einmal.",
-    "offeringShut": "{n} seiner Dateien sind nicht mehr per Link freigegeben; wer es annimmt, bekommt sie nicht.",
+    "offeringShut": "{n} seiner Dateien (Aufnahmen, Cover, Wellenformen) sind nicht mehr per Link freigegeben; wer es annimmt, bekommt sie nicht.",
     "offeringShutOne": "Eine seiner Dateien ist nicht mehr per Link freigegeben; wer es annimmt, bekommt sie nicht.",
     "offeringReopen": "Wieder freigeben",
     "offerReopenedToast": "„{name}“: Alle Dateien sind wieder per Link freigegeben.",
@@ -16561,6 +16589,7 @@ const STRINGS = {
     "offeringLinePlaylist": "Eine Playlist. Titel: {tracks}. {size}. Ausgabe {edition}, {date}.",
     "offeringLineFolder": "Ein Ordner. Playlists: {playlists}. Titel: {tracks}. {size}. Ausgabe {edition}, {date}.",
     "offeringCopyLink": "Link kopieren",
+    "offeringCopyMessage": "Link mit Anleitung",
     "offeringLinkCopied": "Der Link ist kopiert.",
     "offeringTurnOff": "Ausschalten",
     "offeringTurnOffTitle": "Dieses Angebot ausschalten?",
@@ -16597,7 +16626,7 @@ const STRINGS = {
     "offerEditionGone": "„{name}“ ist nicht mehr in dieser Bibliothek, es gibt also nichts zu veröffentlichen. Das Angebot bleibt bei Ausgabe {edition}.",
     "offerPublishing": "„{name}“: Die neuen Dateien von Ausgabe {edition} werden geöffnet, {done} von {total}…",
     "offerEditionReadyTitle": "Ausgabe {edition} ist veröffentlicht",
-    "offerEditionReadyNote": "Derselbe Link wie zuvor: Wer ihn von jetzt an öffnet, bekommt diese Ausgabe. Was vorher kopiert wurde, bleibt bei denen, die es kopiert haben.",
+    "offerEditionReadyNote": "Der Link ist derselbe wie zuvor und muss nicht noch einmal verschickt werden. Wer ihn von jetzt an öffnet, bekommt diese Ausgabe, und wer dem Angebot folgt, bekommt sie von selbst. Was vorher kopiert wurde, bleibt bei denen, die es kopiert haben.",
     "offerEditionLeft": "{n} Dateien, die nur die vorige Ausgabe hatte, konnten noch nicht geschlossen werden: „Fertigstellen“ in seiner Zeile unter Einstellungen → Gemeinsame Bibliothek → Angebote schließt sie.",
     "offerEditionFailedTitle": "Die Ausgabe wurde nicht veröffentlicht",
     "offerEditionFailedOld": "Der Link gibt weiterhin Ausgabe {edition}. Versuchen Sie es erneut unter Einstellungen → Gemeinsame Bibliothek → Angebote.",
@@ -18561,6 +18590,8 @@ const STRINGS = {
     "libIntroPlaying": "Unter „{tab}“ lassen sich die Playlists der anderen Bibliotheken weiterhin abspielen, jede Bibliothek unter ihrer eigenen Überschrift; bearbeitet wird nur die geöffnete Bibliothek.",
     "libRemovePlaying": "Eine Playlist dieser Bibliothek wird gerade abgespielt. Das Entfernen der Bibliothek beendet die Wiedergabe.",
     "railLibReading": "Wird gelesen…",
+    "railLockOpen": "Die hier geöffnete Bibliothek: Ihre Playlists können geändert werden.",
+    "railLockShut": "Hier schreibgeschützt. Drücken, um stattdessen diese Bibliothek zu öffnen.",
     "railLibNoPlaylists": "In dieser Bibliothek gibt es noch keine Playlists.",
     "railLibNeedsPermission": "Dieser Browser braucht erneut deine Erlaubnis für ihren Ordner. Hier drücken, um sie zu geben.",
     "railLibFolderAway": "Ihr Ordner ist gerade nicht erreichbar (ein Laufwerk, das nicht angeschlossen ist?). Drücken, um es erneut zu versuchen.",
@@ -19077,7 +19108,7 @@ const STRINGS = {
     "offerAnyway": "仍然提供",
     "offerCardHeld": "Google 暂时不让这个网络下载这份馈赠：短时间内同一处有太多下载时，它会暂停一段时间。这并不说明馈赠本身有问题。请过一会儿再试，或换一个网络。",
     "notHereOfferHeld": "尚未在此设备上：Google 暂时限制了这个网络的下载",
-    "offerHereSame": "“{name}”正是提供这份馈赠的曲库：在这里使用只会把它的播放列表再复制一份，放入“{folder}”。",
+    "offerHereSame": "“{name}”正是提供这份馈赠的曲库：导入只会把它的播放列表再复制一份，放入“{folder}”。",
     "ieOffering": "打开一份馈赠",
     "ieOfferingDesc": "粘贴别人给你的链接，把其中的播放列表和录音复制到此曲库，或者把它作为一个独立的曲库来关注。",
     "offerPasteLabel": "馈赠的链接",
@@ -19105,6 +19136,7 @@ const STRINGS = {
     "settingsSecFollow": "这份馈赠",
     "followStop": "若要停止关注，请移除此曲库：先打开另一个曲库，然后进入 设置 → 曲库 → 所有曲库。",
     "followSince": "自 {date} 起在这里关注。",
+    "followShareLine": "要与他人分享这个曲库，请把这个链接发给他们：",
     "followToCome": "尚未到达的录音：{n}。",
     "followNoBackup": "不需要：这里的内容都来自这份馈赠。",
     "followKeepsUp": "打开此曲库时会查找新的一版，此后每 6 小时查找一次。",
@@ -19122,7 +19154,7 @@ const STRINGS = {
     "offerCardCounts": "播放列表：{playlists}。曲目：{tracks}。{size}。",
     "offerCardEdition": "第 {edition} 版，{date}。",
     "offerNote": "这里的录音凡有出售的，请购买您自己的一份。偷盗会造下贫穷的业。",
-    "offerUseHere": "在这里使用",
+    "offerUseHere": "立即导入",
     "offerHereLine": "它会被复制到此浏览器的曲库：“{name}”。其中现有曲目：{tracks}。",
     "offerHereLineApp": "它会被复制到这里打开的曲库：“{name}”。其中现有曲目：{tracks}。",
     "offerHereReceiveOnly": "此曲库在此设备上仅接收更新，因此无法在这里向它添加内容。",
@@ -19136,7 +19168,7 @@ const STRINGS = {
     "offerAlbumsCopy": "复制列表",
     "offerAlbumsGiver": "其中的专辑。接收的人会看到这份列表，并被请求自行购买其中在售的专辑。",
     "offerNotOpened": "其中 {n} 个文件无法通过链接共享。请一分钟后再试“完成”。",
-    "offeringShut": "其中 {n} 个文件已不再通过链接共享，接收的人将拿不到它们。",
+    "offeringShut": "其中 {n} 个文件（录音、封面、波形）已不再通过链接共享，接收的人将拿不到它们。",
     "offeringShutOne": "其中一个文件已不再通过链接共享，接收的人将拿不到它。",
     "offeringReopen": "重新开放",
     "offerReopenedToast": "“{name}”：其所有文件已重新通过链接共享。",
@@ -19190,6 +19222,7 @@ const STRINGS = {
     "offeringLinePlaylist": "一个播放列表。曲目：{tracks}。{size}。第 {edition} 版，{date}。",
     "offeringLineFolder": "一个文件夹。播放列表：{playlists}。曲目：{tracks}。{size}。第 {edition} 版，{date}。",
     "offeringCopyLink": "复制链接",
+    "offeringCopyMessage": "带说明的链接",
     "offeringLinkCopied": "链接已复制。",
     "offeringTurnOff": "关闭",
     "offeringTurnOffTitle": "关闭这份馈赠？",
@@ -19226,7 +19259,7 @@ const STRINGS = {
     "offerEditionGone": "“{name}”已不在这个曲库中，因此没有可发布的内容。馈赠仍停留在第 {edition} 版。",
     "offerPublishing": "“{name}”：正在开放第 {edition} 版新增的文件，第 {done} 个，共 {total} 个…",
     "offerEditionReadyTitle": "第 {edition} 版已发布",
-    "offerEditionReadyNote": "仍是原来的链接：从现在起打开它的人会得到这一版。之前复制的内容仍归复制的人所有。",
+    "offerEditionReadyNote": "链接与之前相同，无需再发送一次。从现在起打开它的人会得到这一版，关注它的人会自动收到。之前复制的内容仍归复制的人所有。",
     "offerEditionLeft": "只有上一版才有的 {n} 个文件还未能关闭：在 设置 → 共享曲库 → 馈赠 中它那一行按“完成”即可关闭。",
     "offerEditionFailedTitle": "这一版没有发布",
     "offerEditionFailedOld": "链接仍然给出第 {edition} 版。请在 设置 → 共享曲库 → 馈赠 中重试。",
@@ -21190,6 +21223,8 @@ const STRINGS = {
     "libIntroPlaying": "在“{tab}”中，其他曲库的播放列表仍可播放，每个曲库各有自己的标题栏；只有打开的曲库可以编辑。",
     "libRemovePlaying": "此曲库的一个播放列表正在播放。移除该曲库会停止播放。",
     "railLibReading": "正在读取…",
+    "railLockOpen": "此处打开的曲库：它的播放列表可以更改。",
+    "railLockShut": "此处为只读。点按即可改为打开这个曲库。",
     "railLibNoPlaylists": "此曲库中还没有播放列表。",
     "railLibNeedsPermission": "此浏览器需要你再次授予访问其文件夹的权限。按这里授予。",
     "railLibFolderAway": "目前无法访问它的文件夹（磁盘未连接？）。按一下重试。",
@@ -21706,7 +21741,7 @@ const STRINGS = {
     "offerAnyway": "Vẫn tặng",
     "offerCardHeld": "Hiện Google chưa cho mạng này tải phần tặng: Google tạm giữ lại khi có nhiều lượt tải từ cùng một nơi trong thời gian ngắn. Điều đó không nói gì về chính phần tặng. Hãy thử lại sau một lúc, hoặc từ một mạng khác.",
     "notHereOfferHeld": "Chưa có trên thiết bị này: Google đang tạm giữ các lượt tải từ mạng này một thời gian",
-    "offerHereSame": "“{name}” chính là thư viện đã tặng nó: dùng ở đây chỉ sao chép lại các danh sách phát của nó, vào “{folder}”.",
+    "offerHereSame": "“{name}” chính là thư viện đã tặng nó: nhập vào chỉ sao chép lại các danh sách phát của nó, vào “{folder}”.",
     "ieOffering": "Mở một phần tặng",
     "ieOfferingDesc": "Dán liên kết ai đó đã gửi cho bạn, để sao chép các danh sách phát và bản ghi âm của nó vào thư viện này, hoặc để theo dõi nó như một thư viện riêng.",
     "offerPasteLabel": "Liên kết của phần tặng",
@@ -21734,6 +21769,7 @@ const STRINGS = {
     "settingsSecFollow": "Phần tặng",
     "followStop": "Để ngừng theo dõi, hãy gỡ thư viện này: mở một thư viện khác, rồi Cài đặt → Thư viện → Tất cả thư viện.",
     "followSince": "Theo dõi ở đây từ {date}.",
+    "followShareLine": "Để chia sẻ thư viện này với người khác, hãy gửi cho họ liên kết này:",
     "followToCome": "Bản ghi âm còn chưa đến: {n}.",
     "followNoBackup": "Không cần: những gì ở đây đến từ phần tặng.",
     "followKeepsUp": "Nó tìm ấn bản mới khi thư viện này được mở, và cứ mỗi 6 giờ.",
@@ -21751,7 +21787,7 @@ const STRINGS = {
     "offerCardCounts": "Danh sách phát: {playlists}. Bài: {tracks}. {size}.",
     "offerCardEdition": "Ấn bản {edition}, {date}.",
     "offerNote": "Xin hãy mua bản của riêng bạn đối với bất kỳ bản ghi âm nào ở đây đang được bán. Trộm cắp tạo ra nghiệp nghèo khó.",
-    "offerUseHere": "Dùng ở đây",
+    "offerUseHere": "Nhập ngay",
     "offerHereLine": "Nó được sao chép vào thư viện của trình duyệt này: “{name}”. Số bài hiện có ở đó: {tracks}.",
     "offerHereLineApp": "Nó được sao chép vào thư viện đang mở ở đây: “{name}”. Số bài hiện có ở đó: {tracks}.",
     "offerHereReceiveOnly": "Trên thiết bị này, thư viện này chỉ nhận cập nhật, nên không thể thêm gì vào nó ở đây.",
@@ -21765,7 +21801,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Sao chép danh sách",
     "offerAlbumsGiver": "Các album trong đó. Người nhận sẽ thấy danh sách này và được đề nghị tự mua bản của mình cho những album đang được bán.",
     "offerNotOpened": "Không thể chia sẻ bằng liên kết {n} tệp của nó. Hãy thử Hoàn tất lại sau một phút.",
-    "offeringShut": "{n} tệp của nó không còn được chia sẻ bằng liên kết, nên người nhận sẽ không có chúng.",
+    "offeringShut": "{n} tệp của nó (bản ghi âm, ảnh bìa, dạng sóng) không còn được chia sẻ bằng liên kết, nên người nhận sẽ không có chúng.",
     "offeringShutOne": "Một tệp của nó không còn được chia sẻ bằng liên kết, nên người nhận sẽ không có tệp đó.",
     "offeringReopen": "Mở lại",
     "offerReopenedToast": "“{name}”: mọi tệp của nó lại được chia sẻ bằng liên kết.",
@@ -21819,6 +21855,7 @@ const STRINGS = {
     "offeringLinePlaylist": "Một danh sách phát. Bài: {tracks}. {size}. Ấn bản {edition}, {date}.",
     "offeringLineFolder": "Một thư mục. Danh sách phát: {playlists}. Bài: {tracks}. {size}. Ấn bản {edition}, {date}.",
     "offeringCopyLink": "Sao chép liên kết",
+    "offeringCopyMessage": "Liên kết kèm hướng dẫn",
     "offeringLinkCopied": "Đã sao chép liên kết.",
     "offeringTurnOff": "Tắt",
     "offeringTurnOffTitle": "Tắt phần tặng này?",
@@ -21855,7 +21892,7 @@ const STRINGS = {
     "offerEditionGone": "“{name}” không còn trong thư viện này, nên không có gì để xuất bản. Phần tặng vẫn ở ấn bản {edition}.",
     "offerPublishing": "“{name}”: đang mở các tệp mới trong ấn bản {edition}, {done} trên {total}…",
     "offerEditionReadyTitle": "Ấn bản {edition} đã được xuất bản",
-    "offerEditionReadyNote": "Vẫn là liên kết như trước: ai mở nó từ giờ sẽ nhận ấn bản này. Những gì đã được sao chép trước đó vẫn thuộc về người đã sao chép.",
+    "offerEditionReadyNote": "Liên kết vẫn như trước, nên không cần gửi lại. Ai mở nó từ giờ sẽ nhận ấn bản này, và những người theo dõi nó sẽ tự nhận được. Những gì đã được sao chép trước đó vẫn thuộc về người đã sao chép.",
     "offerEditionLeft": "{n} tệp chỉ có trong ấn bản trước chưa thể đóng được: nút Hoàn tất ở hàng của nó trong Cài đặt → Thư viện dùng chung → Phần tặng sẽ đóng chúng.",
     "offerEditionFailedTitle": "Ấn bản chưa được xuất bản",
     "offerEditionFailedOld": "Liên kết vẫn cho ấn bản {edition}. Hãy thử lại từ Cài đặt → Thư viện dùng chung → Phần tặng.",
@@ -23819,6 +23856,8 @@ const STRINGS = {
     "libIntroPlaying": "Ở “{tab}”, danh sách phát của các thư viện khác vẫn phát được, mỗi thư viện dưới tiêu đề riêng; chỉ thư viện đang mở mới chỉnh sửa được.",
     "libRemovePlaying": "Một danh sách phát của thư viện này đang phát. Gỡ thư viện sẽ dừng phát.",
     "railLibReading": "Đang đọc…",
+    "railLockOpen": "Thư viện đang mở ở đây: có thể thay đổi các danh sách phát của nó.",
+    "railLockShut": "Ở đây chỉ đọc. Nhấn để mở thư viện này thay thế.",
     "railLibNoPlaylists": "Thư viện này chưa có danh sách phát nào.",
     "railLibNeedsPermission": "Trình duyệt này cần bạn cho phép lại đối với thư mục của thư viện. Nhấn vào đây để cho phép.",
     "railLibFolderAway": "Hiện không truy cập được thư mục của thư viện (ổ đĩa chưa được kết nối?). Nhấn để thử lại.",
@@ -24335,7 +24374,7 @@ const STRINGS = {
     "offerAnyway": "Προσφορά ούτως ή άλλως",
     "offerCardHeld": "Η Google δεν αφήνει αυτό το δίκτυο να κατεβάσει την προσφορά αυτή τη στιγμή: συγκρατεί τις λήψεις όταν πολλές έρχονται από το ίδιο μέρος σε λίγο χρόνο. Αυτό δεν λέει τίποτα για την ίδια την προσφορά. Δοκιμάστε ξανά σε λίγο, ή από άλλο δίκτυο.",
     "notHereOfferHeld": "Όχι ακόμη σε αυτή τη συσκευή: η Google συγκρατεί για λίγο τις λήψεις από αυτό το δίκτυο",
-    "offerHereSame": "Η «{name}» είναι η βιβλιοθήκη από την οποία προσφέρθηκε: η χρήση της εδώ απλώς αντιγράφει ξανά τις λίστες της, στο «{folder}».",
+    "offerHereSame": "Η «{name}» είναι η βιβλιοθήκη από την οποία προσφέρθηκε: η εισαγωγή της απλώς αντιγράφει ξανά τις λίστες της, στο «{folder}».",
     "ieOffering": "Άνοιγμα προσφοράς",
     "ieOfferingDesc": "Επικολλήστε έναν σύνδεσμο που σας έδωσε κάποιος, για να αντιγράψετε τις λίστες και τις ηχογραφήσεις του σε αυτή τη βιβλιοθήκη, ή για να τον ακολουθήσετε ως ξεχωριστή βιβλιοθήκη.",
     "offerPasteLabel": "Ο σύνδεσμος της προσφοράς",
@@ -24363,6 +24402,7 @@ const STRINGS = {
     "settingsSecFollow": "Η προσφορά",
     "followStop": "Για να πάψετε να την ακολουθείτε, αφαιρέστε αυτή τη βιβλιοθήκη: ανοίξτε μια άλλη βιβλιοθήκη και μετά Ρυθμίσεις → Βιβλιοθήκη → Όλες οι βιβλιοθήκες.",
     "followSince": "Ακολουθείται εδώ από {date}.",
+    "followShareLine": "Για να μοιραστείτε αυτή τη βιβλιοθήκη με άλλους, στείλτε τους αυτόν τον σύνδεσμο:",
     "followToCome": "Ηχογραφήσεις που δεν έχουν φτάσει ακόμη: {n}.",
     "followNoBackup": "Δεν χρειάζεται: ό,τι υπάρχει εδώ έρχεται από την προσφορά.",
     "followKeepsUp": "Ψάχνει για νέα έκδοση όταν ανοίγει αυτή η βιβλιοθήκη, και κάθε 6 ώρες.",
@@ -24380,7 +24420,7 @@ const STRINGS = {
     "offerCardCounts": "Λίστες: {playlists}. Κομμάτια: {tracks}. {size}.",
     "offerCardEdition": "Έκδοση {edition}, {date}.",
     "offerNote": "Παρακαλούμε αγοράστε το δικό σας αντίτυπο κάθε ηχογράφησης εδώ που πωλείται. Η κλοπή δημιουργεί το κάρμα της φτώχειας.",
-    "offerUseHere": "Χρήση εδώ",
+    "offerUseHere": "Εισαγωγή τώρα",
     "offerHereLine": "Αντιγράφεται στη βιβλιοθήκη αυτού του browser: «{name}». Κομμάτια εκεί τώρα: {tracks}.",
     "offerHereLineApp": "Αντιγράφεται στη βιβλιοθήκη που είναι ανοιχτή εδώ: «{name}». Κομμάτια εκεί τώρα: {tracks}.",
     "offerHereReceiveOnly": "Σε αυτή τη συσκευή η βιβλιοθήκη αυτή μόνο λαμβάνει ενημερώσεις, οπότε δεν μπορεί να της προστεθεί τίποτα εδώ.",
@@ -24394,7 +24434,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Αντιγραφή της λίστας",
     "offerAlbumsGiver": "Τα άλμπουμ που περιέχει. Όσοι την πάρουν βλέπουν αυτή τη λίστα και τους ζητείται να αγοράσουν δικό τους αντίτυπο όσων πωλούνται.",
     "offerNotOpened": "{n} από τα αρχεία της δεν μπόρεσαν να κοινοποιηθούν με σύνδεσμο. Δοκιμάστε ξανά την Ολοκλήρωση σε ένα λεπτό.",
-    "offeringShut": "{n} από τα αρχεία της δεν κοινοποιούνται πια με σύνδεσμο· όσοι την πάρουν δεν θα τα λάβουν.",
+    "offeringShut": "{n} από τα αρχεία της (ηχογραφήσεις, εξώφυλλα, κυματομορφές) δεν κοινοποιούνται πια με σύνδεσμο· όσοι την πάρουν δεν θα τα λάβουν.",
     "offeringShutOne": "Ένα από τα αρχεία της δεν κοινοποιείται πια με σύνδεσμο· όσοι την πάρουν δεν θα το λάβουν.",
     "offeringReopen": "Άνοιγμα ξανά",
     "offerReopenedToast": "«{name}»: όλα τα αρχεία της κοινοποιούνται ξανά με σύνδεσμο.",
@@ -24448,6 +24488,7 @@ const STRINGS = {
     "offeringLinePlaylist": "Μια λίστα. Κομμάτια: {tracks}. {size}. Έκδοση {edition}, {date}.",
     "offeringLineFolder": "Ένας φάκελος. Λίστες: {playlists}. Κομμάτια: {tracks}. {size}. Έκδοση {edition}, {date}.",
     "offeringCopyLink": "Αντιγραφή συνδέσμου",
+    "offeringCopyMessage": "Σύνδεσμος με οδηγίες",
     "offeringLinkCopied": "Ο σύνδεσμος αντιγράφηκε.",
     "offeringTurnOff": "Απενεργοποίηση",
     "offeringTurnOffTitle": "Απενεργοποίηση αυτής της προσφοράς;",
@@ -24484,7 +24525,7 @@ const STRINGS = {
     "offerEditionGone": "«{name}»: δεν βρίσκεται πια σε αυτή τη βιβλιοθήκη, οπότε δεν υπάρχει τίποτα για δημοσίευση. Η προσφορά μένει στην έκδοση {edition}.",
     "offerPublishing": "«{name}»: άνοιγμα των νέων αρχείων της έκδοσης {edition}, {done} από {total}…",
     "offerEditionReadyTitle": "Η έκδοση {edition} δημοσιεύτηκε",
-    "offerEditionReadyNote": "Ο ίδιος σύνδεσμος με πριν: όποιος τον ανοίγει από εδώ και πέρα παίρνει αυτή την έκδοση. Ό,τι αντιγράφηκε πριν μένει σε όσους το αντέγραψαν.",
+    "offerEditionReadyNote": "Ο σύνδεσμος είναι ο ίδιος με πριν, οπότε δεν χρειάζεται να σταλεί ξανά. Όποιος τον ανοίγει από εδώ και πέρα παίρνει αυτή την έκδοση, και όσοι την ακολουθούν τη λαμβάνουν μόνοι τους. Ό,τι αντιγράφηκε πριν μένει σε όσους το αντέγραψαν.",
     "offerEditionLeft": "{n} αρχεία που είχε μόνο η προηγούμενη έκδοση δεν έκλεισαν ακόμη: η Ολοκλήρωση στη γραμμή της, στις Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές, τα κλείνει.",
     "offerEditionFailedTitle": "Η έκδοση δεν δημοσιεύτηκε",
     "offerEditionFailedOld": "Ο σύνδεσμος δίνει ακόμη την έκδοση {edition}. Δοκιμάστε ξανά από τις Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές.",
@@ -26448,6 +26489,8 @@ const STRINGS = {
     "libIntroPlaying": "Στο «{tab}», οι λίστες των άλλων βιβλιοθηκών εξακολουθούν να παίζουν, κάθε βιβλιοθήκη κάτω από τη δική της επικεφαλίδα· μόνο η ανοιχτή βιβλιοθήκη επεξεργάζεται.",
     "libRemovePlaying": "Μια λίστα αυτής της βιβλιοθήκης παίζει αυτή τη στιγμή. Η αφαίρεση της βιβλιοθήκης τη σταματά.",
     "railLibReading": "Ανάγνωση…",
+    "railLockOpen": "Η βιβλιοθήκη που είναι ανοιχτή εδώ: οι λίστες της μπορούν να αλλάξουν.",
+    "railLockShut": "Εδώ μόνο για ανάγνωση. Πατήστε για να ανοίξει αυτή η βιβλιοθήκη στη θέση της.",
     "railLibNoPlaylists": "Δεν υπάρχουν ακόμη λίστες σε αυτή τη βιβλιοθήκη.",
     "railLibNeedsPermission": "Αυτό το πρόγραμμα περιήγησης χρειάζεται ξανά την άδειά σας για τον φάκελό της. Πατήστε εδώ για να τη δώσετε.",
     "railLibFolderAway": "Ο φάκελός της δεν είναι προσβάσιμος αυτή τη στιγμή (δίσκος που δεν είναι συνδεδεμένος;). Πατήστε για να δοκιμάσετε ξανά.",
@@ -26964,7 +27007,7 @@ const STRINGS = {
     "offerAnyway": "Offri comunque",
     "offerCardHeld": "Google non lascia che questa rete scarichi l'offerta in questo momento: frena i download quando molti arrivano dallo stesso posto in poco tempo. Questo non dice nulla sull'offerta in sé. Riprova tra un po', o da un'altra rete.",
     "notHereOfferHeld": "Non ancora su questo dispositivo: Google frena per un po' i download da questa rete",
-    "offerHereSame": "«{name}» è la libreria da cui è stata offerta: usarla qui copia soltanto di nuovo le sue playlist, in «{folder}».",
+    "offerHereSame": "«{name}» è la libreria da cui è stata offerta: importarla copia soltanto di nuovo le sue playlist, in «{folder}».",
     "ieOffering": "Apri un'offerta",
     "ieOfferingDesc": "Incolla un link che qualcuno ti ha dato, per copiare le sue playlist e registrazioni in questa libreria, o per seguirlo come una libreria a sé.",
     "offerPasteLabel": "Il link dell'offerta",
@@ -26992,6 +27035,7 @@ const STRINGS = {
     "settingsSecFollow": "L'offerta",
     "followStop": "Per smettere di seguirla, rimuovi questa libreria: apri un'altra libreria, poi Impostazioni → Libreria → Tutte le librerie.",
     "followSince": "Seguita qui dal {date}.",
+    "followShareLine": "Per condividere questa libreria con altri, invia loro questo link:",
     "followToCome": "Registrazioni ancora in arrivo: {n}.",
     "followNoBackup": "Non serve: ciò che è qui viene dall'offerta.",
     "followKeepsUp": "Cerca una nuova edizione quando questa libreria viene aperta, e ogni 6 ore.",
@@ -27009,7 +27053,7 @@ const STRINGS = {
     "offerCardCounts": "Playlist: {playlists}. Brani: {tracks}. {size}.",
     "offerCardEdition": "Edizione {edition}, {date}.",
     "offerNote": "Per favore, acquista la tua copia di ogni registrazione qui presente che sia in vendita. Rubare crea il karma della povertà.",
-    "offerUseHere": "Usala qui",
+    "offerUseHere": "Importa ora",
     "offerHereLine": "Viene copiata nella libreria di questo browser: «{name}». Brani presenti ora: {tracks}.",
     "offerHereLineApp": "Viene copiata nella libreria aperta qui: «{name}». Brani presenti ora: {tracks}.",
     "offerHereReceiveOnly": "Su questo dispositivo questa libreria riceve soltanto gli aggiornamenti, quindi qui non le si può aggiungere nulla.",
@@ -27023,7 +27067,7 @@ const STRINGS = {
     "offerAlbumsCopy": "Copia l'elenco",
     "offerAlbumsGiver": "Album che contiene. Chi la riceve vede questo elenco ed è invitato ad acquistare la propria copia di quelli in vendita.",
     "offerNotOpened": "Non è stato possibile condividere tramite link {n} dei suoi file. Riprova Completa tra un minuto.",
-    "offeringShut": "{n} dei suoi file non sono più condivisi tramite link: chi la riceve non li avrà.",
+    "offeringShut": "{n} dei suoi file (registrazioni, copertine, forme d'onda) non sono più condivisi tramite link: chi la riceve non li avrà.",
     "offeringShutOne": "Uno dei suoi file non è più condiviso tramite link: chi la riceve non lo avrà.",
     "offeringReopen": "Riaprili",
     "offerReopenedToast": "“{name}”: tutti i suoi file sono di nuovo condivisi tramite link.",
@@ -27077,6 +27121,7 @@ const STRINGS = {
     "offeringLinePlaylist": "Una playlist. Brani: {tracks}. {size}. Edizione {edition}, {date}.",
     "offeringLineFolder": "Una cartella. Playlist: {playlists}. Brani: {tracks}. {size}. Edizione {edition}, {date}.",
     "offeringCopyLink": "Copia link",
+    "offeringCopyMessage": "Link con istruzioni",
     "offeringLinkCopied": "Il link è stato copiato.",
     "offeringTurnOff": "Disattiva",
     "offeringTurnOffTitle": "Disattivare questa offerta?",
@@ -27113,7 +27158,7 @@ const STRINGS = {
     "offerEditionGone": "«{name}» non è più in questa libreria, quindi non c'è nulla da pubblicare. L'offerta resta all'edizione {edition}.",
     "offerPublishing": "«{name}»: apertura dei file nuovi nell'edizione {edition}, {done} di {total}…",
     "offerEditionReadyTitle": "L'edizione {edition} è pubblicata",
-    "offerEditionReadyNote": "Lo stesso link di prima: chi lo apre d'ora in poi riceve questa edizione. Ciò che è stato copiato prima resta a chi l'ha copiato.",
+    "offerEditionReadyNote": "Il link è lo stesso di prima, quindi non serve inviarlo di nuovo. Chi lo apre d'ora in poi riceve questa edizione, e chi la segue la riceve da sé. Ciò che è stato copiato prima resta a chi l'ha copiato.",
     "offerEditionLeft": "{n} file che aveva solo l'edizione precedente non si sono ancora potuti chiudere: Completa, nella sua riga in Impostazioni → Libreria condivisa → Offerte, li chiude.",
     "offerEditionFailedTitle": "L'edizione non è stata pubblicata",
     "offerEditionFailedOld": "Il link dà ancora l'edizione {edition}. Riprova da Impostazioni → Libreria condivisa → Offerte.",
@@ -29077,6 +29122,8 @@ const STRINGS = {
     "libIntroPlaying": "In «{tab}», le playlist delle altre librerie si possono comunque riprodurre, ogni libreria sotto la propria intestazione; si modifica solo la libreria aperta.",
     "libRemovePlaying": "Una playlist di questa libreria è in riproduzione in questo momento. Rimuovere la libreria la interrompe.",
     "railLibReading": "Lettura…",
+    "railLockOpen": "La libreria aperta qui: le sue playlist si possono modificare.",
+    "railLockShut": "Qui in sola lettura. Premi per aprire questa libreria al suo posto.",
     "railLibNoPlaylists": "Non ci sono ancora playlist in questa libreria.",
     "railLibNeedsPermission": "Questo browser ha di nuovo bisogno del tuo permesso per la sua cartella. Premi qui per darlo.",
     "railLibFolderAway": "La sua cartella non è raggiungibile in questo momento (un disco non collegato?). Premi per riprovare.",
@@ -31103,6 +31150,7 @@ function renderRailLibraries(libs, keep){
     head.innerHTML = `<span class="rail-lib-name"></span>${fo ? `<span class="rail-lib-mark" title="${escapeHtmlText(t("followTitle"))}">${ICON_FOLLOWED}</span>` : ""}${l.id === playingLib && l.id !== open ? `<span class="playing-marker" title="${escapeHtmlText(t("currentlyPlayingTooltip"))}">${ICON_PLAYING}</span>` : ""}`;
     head.querySelector(".rail-lib-name").textContent = libraryDisplayName(l);
     head.addEventListener("click", ()=> railPressLibrary(l.id));
+    if(!bad) head.appendChild(railLock(l));
     wrap.appendChild(head);
     if(bad){
       const why = document.createElement("div");
@@ -31126,6 +31174,32 @@ function renderRailLibraries(libs, keep){
   rail.appendChild(wrap);
   if(scrollBody) scrollBody.scrollTop = keep.top;
   requestAnimationFrame(railFitHeads);
+}
+// The lock at the right end of a library's header (2.12.012: kr37, 22 Dec
+// 2026, "for the top library it would be open (and not clickable), and for
+// the lower icons, they'd be locked and clickable, and a click would make
+// it the active library"). Open on the library that is open here and can be
+// changed; shut on the others, which Playing only reads, where a press
+// opens that library instead (switchLibrary: it asks first when something
+// plays, and saves). A followed offering is shut when it is the open one
+// too, as nothing in it can be changed, and a press there says what it is.
+// A header that can't be read has none. Its press is never the header's.
+function railLock(l){
+  const mine = l.id === LIBRARY_ID, open = libraryCanBeEdited(l.id);
+  const b = document.createElement(open ? "span" : "button");
+  if(!open) b.type = "button";
+  b.className = "rail-lib-lock" + (open ? " is-open" : "");
+  b.dataset.lock = open ? "open" : "shut";
+  const label = open ? t("railLockOpen") : mine ? t("followTitle") : t("railLockShut");
+  b.title = label; b.setAttribute("aria-label", label);
+  if(open) b.setAttribute("role", "img");
+  b.innerHTML = open ? ICON_LOCK_OPEN : ICON_LOCK_SHUT;
+  b.addEventListener("click", (e)=>{
+    e.stopPropagation();
+    if(open) return;
+    if(mine) followExplain(); else switchLibrary(l.id);
+  });
+  return b;
 }
 // The headers stay put while they take no more than half the rail; past
 // that the whole rail scrolls as one list (.flow). Measured after a drawing,
@@ -31151,9 +31225,19 @@ function railPressLibrary(id){
   // browser asks only inside a press, so it's asked here, before anything waits.
   let asked = null;
   if(bad && bad.handle && bad.handle.requestPermission){ try{ asked = bad.handle.requestPermission({mode: "readwrite"}).catch(()=> null); }catch(err){} }
-  if(id === railOpenLib && !bad) return; // the open one stays open: one is always open
-  const before = railOpenNow(railLibraries());
-  if(id === before && !bad) return;
+  const libs = railLibraries(), before = railOpenNow(libs);
+  // The open header pressed: the next library down opens, and from the last
+  // the first, so the press closes this one as a header's chevron promises
+  // (2.12.012: kr37, 22 Dec 2026, "they're expecting it to close and
+  // something else to open. Why don't we oblige them"; until then the open
+  // one stayed open). One is always open. A library known not to be
+  // readable is passed over: its own header's press tries it again.
+  if(id === before && !bad){
+    const at = libs.findIndex(l=> l.id === id);
+    const next = libs.slice(at + 1).concat(libs.slice(0, at)).find(l=> !railUnreadable.has(l.id));
+    if(!next) return;
+    id = next.id;
+  }
   railUnreadable.delete(id);
   railOpenLib = id;
   otherLibsTidy(true); // the library just closed is let go, unless it's playing or shown
@@ -33329,6 +33413,43 @@ function applyPlayingRailHidden(animate){
   }
   railSlideTimer = setTimeout(settle, RAIL_SLIDE_MS + 30);
 }
+/* The tab's place (2.12.012: kr37, 22 Dec 2026, "let's move it up so it's
+   vertically in the middle of the player space. So, in the space between
+   the top toolbar and the line below the waveform. Since most controls are
+   clustered near the top, I find its location midway down the page
+   unintuitive and easy to overlook, such that I'm often hitting the
+   hamburger button when looking for the playlists"). Halfway between the
+   bottom of Playing's toolbar (its tab, when folded) and the line under the
+   player's upper part (.now-playing-fixed), on a phone too; with no
+   playlist shown, where that part would about be. Kept inside the strip.
+   Measured when the player is drawn and when any of those sizes change
+   (one ResizeObserver, watching the player, its two parts and the tab):
+   nothing looks on a timer. The sizes are the page's own, before the
+   display scale. */
+const RAIL_TAB_SPACE = 230;
+let railTabObserver = null;
+function railTabPlace(){
+  const strip = document.getElementById("railTabStrip"), tab = document.getElementById("railTab");
+  if(!strip || !tab) return;
+  const h = strip.clientHeight, th = tab.offsetHeight;
+  if(!h || !th) return; // Playing isn't shown: nothing to measure
+  const shell = playerEl.querySelector(".playing-toolbar-shell"), fixed = playerEl.querySelector(".now-playing-fixed");
+  const from = shell ? shell.offsetTop + shell.offsetHeight : 0;
+  const to = fixed ? fixed.offsetTop + fixed.offsetHeight : from + RAIL_TAB_SPACE;
+  // A phone's strip is fixed to the screen and starts a little below the
+  // player's top (it found the tab 37 px low on a 390 px screen at 1.3):
+  // how far, in the page's own sizes.
+  const pr = playerEl.getBoundingClientRect(), scale = playerEl.offsetHeight ? pr.height / playerEl.offsetHeight : 1;
+  const off = scale ? (strip.getBoundingClientRect().top - pr.top) / scale : 0;
+  const top = Math.round(Math.max(4, Math.min(from + (to - from - th) / 2 - off, h - th - 4))) + "px";
+  if(strip.style.getPropertyValue("--rail-tab-top") !== top) strip.style.setProperty("--rail-tab-top", top);
+}
+function railTabWatch(){
+  if(typeof ResizeObserver === "undefined"){ requestAnimationFrame(railTabPlace); return; }
+  if(!railTabObserver) railTabObserver = new ResizeObserver(()=> railTabPlace());
+  railTabObserver.disconnect();
+  [playerEl, document.getElementById("railTab"), playerEl.querySelector(".playing-toolbar-shell"), playerEl.querySelector(".now-playing-fixed")].forEach(el=>{ if(el) railTabObserver.observe(el); });
+}
 function updateRailTab(){
   const tab = document.getElementById("railTab");
   if(!tab) return;
@@ -34987,6 +35108,7 @@ function renderPlayer(){
   toolbarShell.appendChild(toolbarToggle);
   playerEl.appendChild(toolbarShell);
   updatePlayingToolbarShell();
+  Promise.resolve().then(railTabWatch); // once this drawing is done: the Playlists tab keeps its place beside it
   const playingCtx = findPlayingContext();               // {playlist, item} of what's actually playing, or null
   const browsedPl = viewedPlaylist();                     // the playlist currently selected in the sidebar, or null
   // True whenever something is actually queued AND you're looking at a
@@ -49412,6 +49534,8 @@ document.getElementById("railToggle").addEventListener("click", (e)=>{ e.stopPro
    it's open, keys go to it alone (so Delete or E don't act on the
    selection behind it). */
 const ICON_FOLLOWED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4M5 16v3h14v-3"/></svg>'; // a followed offering: what's here came from elsewhere
+const ICON_LOCK_SHUT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>'; // a rail header's lock (railLock)
+const ICON_LOCK_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/></svg>';
 const ICON_ROW_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 let rowMenuBtnCache = {lang: null, html: ""};
 function rowMenuBtnHtml(){
@@ -52823,9 +52947,11 @@ function exportChoices(){
   else if(sel && sel.kind==="library") push(selScope, selLabel, 1, 4);
 
   push({type:"allPlaylists"}, t("exportOptAllPlaylists"), 0, 0);
-  // A followed offering has no Edit Playlists (2.12.008): the playlist looked
-  // at on Playing, and its folders, so one playlist of it can be copied out.
-  const onPlaying = !!followInfo && appMode === "playing";
+  // On Playing: the playlist chosen on its rail, and the folders it is in
+  // (2.12.012: kr37, 22 Dec 2026, "include the chosen node from the rail,
+  // and things above it"; a followed offering's since 2.12.008, as it has no
+  // Edit Playlists). Another library's playlist isn't this library's to give.
+  const onPlaying = appMode === "playing";
   if(appMode==="editing" || onPlaying){
     const browsed = onPlaying || editorLibC ? null : browsingPlaylistId; // (another library's playlist in D isn't this library's)
     const looked = overlayPl ? overlayPl.id : viewedPlaylistId; // (the one browsed over what's playing, when one is)
@@ -65476,11 +65602,13 @@ function offeringShowLink(doc, fileId, opts){
   const link = offeringLink(fileId);
   openModal(`<h3>${escapeHtmlText(opts.edition ? t("offerEditionReadyTitle", {edition: doc.edition}) : t("offerReadyTitle"))}</h3>
     <p><b id="offerName"></b><br><span class="settings-note">${escapeHtmlText(offeringSummary(doc))}</span></p>
+    ${opts.edition ? `<p id="offerReadyNote">${escapeHtmlText(t("offerEditionReadyNote"))}</p>` : ""}
     <label for="offerLink">${escapeHtmlText(t("offerLinkLabel"))}</label>
     <div class="settings-row" style="gap:8px;"><input type="text" id="offerLink" readonly style="margin:0; flex:1; min-width:0;"><button class="btn primary" id="offerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button></div>
     <p class="settings-note" id="offerCopied" style="min-height:1.2em;" aria-live="polite"></p>
     <div style="margin:2px 0 4px;"><button class="btn" id="offerCopyMsg" type="button">${escapeHtmlText(t("offerCopyMessageBtn"))}</button><div class="settings-note" style="margin-top:4px;">${escapeHtmlText(t("offerCopyMessageLine"))}</div></div>
-    <p class="settings-note" id="offerReadyNote">${escapeHtmlText(t(opts.edition ? "offerEditionReadyNote" : "offerReadyNote"))}</p>
+    ${opts.edition ? "" : `<p class="settings-note" id="offerReadyNote">${escapeHtmlText(t("offerReadyNote"))}</p>`}
+    <div id="offerAlbumsAt"></div>
     ${opts.left ? `<p class="settings-note" id="offerEditionLeft" style="color:var(--rust-bright);">${escapeHtmlText(t("offerEditionLeft", {n: opts.left}))}</p>` : ""}
     <p class="settings-note">${escapeHtmlText(t("offerFileToo", {format: t("exportFormatNative")}))}</p>
     <div class="modal-actions"><button class="btn ghost" data-close type="button">${escapeHtmlText(t("closeBtn"))}</button></div>`, "wide");
@@ -65489,7 +65617,7 @@ function offeringShowLink(doc, fileId, opts){
   inp.value = link;
   inp.addEventListener("focus", ()=> inp.select());
   const albumsBox = offeringAlbumsBox(doc, t("offerAlbumsGiver"));
-  if(albumsBox) document.getElementById("offerReadyNote").after(albumsBox);
+  if(albumsBox) document.getElementById("offerAlbumsAt").replaceWith(albumsBox);
   document.getElementById("offerCopy").addEventListener("click", async ()=>{
     const ok = await copyTextToClipboard(link);
     offeringSayCopied(document.getElementById("offerCopy"), ok);
@@ -65825,7 +65953,7 @@ function drawOfferings(){
       : offeringSummary(of.doc) + (of.state === "making" ? " " + t("offeringMaking") : of.state === "ending" ? " " + t("offeringEnding") : ran ? " " + t("offeringRanOutOpen", {date: fmtDate(of.doc.expires)}) : "");
     if(of.state === "ended") tr.style.opacity = "0.6";
     a.append(name, line);
-    const btn = (key, fn, kind, vars)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin:2px 0 2px 6px; white-space:nowrap;"; x.textContent = t(key, vars); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); };
+    const btn = (key, fn, kind, vars)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin:2px 0 2px 6px; white-space:nowrap;"; x.textContent = t(key, vars); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); return x; };
     const say = (act, text, color)=>{ const w = document.createElement("div"); w.className = "settings-note"; w.dataset.act = act; if(color) w.style.color = color; w.textContent = text; a.appendChild(w); };
     // The buttons on one line where there's room, one above another on a phone (2.12.006: three or four now).
     b.style.textAlign = "right";
@@ -65845,6 +65973,8 @@ function drawOfferings(){
     if(live){
       if(changed !== null && !offeringCantWhy()) btn("offeringPublish", ()=> offeringPublish(of.fileId), changed && !shut && !loose ? "primary" : "ghost", {edition: (of.doc.edition || 1) + 1});
       btn("offeringCopyLink", async ()=>{ showToast(await copyTextToClipboard(offeringLink(of.fileId)) ? t("offeringLinkCopied") : offeringLink(of.fileId)); });
+      // The link with how to open it, as "Copy a message to send" gives it when an offering is made (2.12.012: kr37, 22 Dec 2026).
+      btn("offeringCopyMessage", async ()=>{ showToast(await copyTextToClipboard(t("offerMessage", {name: of.doc.name || "", link: offeringLink(of.fileId)})) ? t("offerMessageCopied") : offeringLink(of.fileId)); }).title = t("offerCopyMessageLine");
       btn("offeringTurnOff", async ()=>{
         const go = await askChoice(t("offeringTurnOffTitle"), `<p>${escapeHtmlText(t("offeringTurnOffBody", {name: of.doc.name || ""}))}</p>`, [{label: t("offeringTurnOff"), value: "off", kind: "danger"}, {label: t("cancel"), value: null}]);
         if(go === "off") offeringEnd(of.fileId, "off");
@@ -65892,7 +66022,9 @@ async function offeringCloseRanOut(){
    Open an offering (openOfferingPaste). Either way a card (offeringOpen)
    says what it is (its name, whose library, playlists, tracks, size), shows
    kr37's note about buying the originals, and offers:
-   - "Use it here" ("Use it in this browser" until 2.11.042: kr37, 20 Dec
+   - "Import now" ("Use it here" until 2.12.012: kr37, 22 Dec 2026, "'now'
+     helping to imply that this is a one-time action", beside Follow it;
+     "Use it in this browser" until 2.11.042: kr37, 20 Dec
      2026, "'browser' makes me wonder if we're going to open another tab"),
      saying plainly what this browser's library is
      (a tab can't know whether the person's real 37 Player is elsewhere, so
@@ -65904,7 +66036,7 @@ async function offeringCloseRanOut(){
    test.37player.com; Google refuses it from the apps' page, so there the
    card says it can't yet and offers the browser (the apps read from the
    shell later: the plan).
-   Use it here (offeringImport) copies it into the open library:
+   Import now (offeringImport) copies it into the open library:
    - what was offered goes into a "Received" folder, by its own name, as
      playlists of the person's own with IDs of their own;
    - a track already here (the same ID), or here as the very same file
@@ -66134,7 +66266,7 @@ async function offeringOpen(token){
   };
   // Safari on an iPhone or iPad, not the Home Screen app: that app keeps a
   // library of its own and no link opens it, so copying the link comes first,
-  // with the steps, and "Use it here" (Safari's own library) second
+  // with the steps, and "Import now" (Safari's own library) second
   // (2.12.005: kr37, 21 Dec 2026, "I didn't trust that if he just opened the
   // link in Safari that he would end up in his installed version").
   let homeFirst = false;
@@ -66442,7 +66574,7 @@ function offeringQueueTrack(p, tr, files, token, peaks, now, cfg){
   if(art){ p.art[tr.id] = sharedRev(tr.artRev); p.files.artwork[sharedArtName(tr)] = art; } else c.hasArtwork = false;
   return c;
 }
-// "Use it here": the offering copied into the open library.
+// "Import now": the offering copied into the open library.
 let offeringImporting = false;
 async function offeringImport(doc, token){
   const cfg = sharedConfig();
@@ -67022,7 +67154,8 @@ function renderFollowSection(body){
     <div class="settings-row" id="followLookRow" style="display:none; flex-wrap:wrap;"><button class="btn" id="followLookBtn" type="button">${escapeHtmlText(t("followLookBtn"))}</button><span class="settings-note" id="followLookSaid" aria-live="polite"></span></div>
     <p class="settings-note" id="followLooked" style="display:none;"></p>
     <p>${escapeHtmlText(t("followNoEdit"))}</p>
-    <div class="settings-row" style="flex-wrap:wrap;"><code id="followLink" style="word-break:break-all;"></code> <button class="btn ghost" id="followCopy" type="button">${escapeHtmlText(t("offeringCopyLink"))}</button><span class="settings-saved" id="followCopied"></span></div>
+    <p id="followShareLine" style="margin-bottom:4px;">${escapeHtmlText(t("followShareLine"))}</p>
+    <div class="settings-row" style="flex-wrap:wrap;"><code id="followLink" style="word-break:break-all;"></code> <button class="btn ghost" id="followCopy" type="button">${escapeHtmlText(t("offeringCopyLink"))}</button><button class="btn ghost" id="followCopyMsg" type="button" title="${escapeHtmlText(t("offerCopyMessageLine"))}">${escapeHtmlText(t("offeringCopyMessage"))}</button><span class="settings-saved" id="followCopied"></span></div>
     <p class="settings-note">${escapeHtmlText(t("followStop"))}</p>`;
   body.querySelector("#followName").textContent = f.name || currentLibraryName();
   body.querySelector("#followWhat").textContent = f.edition ? followLine(f) + (f.expires ? " " + t("offeringExpires", {date: fmtDate(f.expires)}) : "") + " " + t("followSince", {date: fmtDate(f.followedAt)}) : (followFilling ? t("followFilling", {name: f.name || currentLibraryName()}) : t("followNotYet"));
@@ -67044,6 +67177,10 @@ function renderFollowSection(body){
   }
   body.querySelector("#followLink").textContent = link;
   body.querySelector("#followCopy").addEventListener("click", async ()=>{ const ok = await copyTextToClipboard(link), s = body.querySelector("#followCopied"); if(s){ s.textContent = ok ? t("offeringLinkCopied") : ""; s.style.opacity = "1"; } });
+  // Passing it on (2.12.012: kr37, 22 Dec 2026): a line saying what the link is for, and the link with how to open it.
+  // Not once its offering has ended: the link then gives nothing to anyone.
+  body.querySelector("#followCopyMsg").addEventListener("click", async ()=>{ const ok = await copyTextToClipboard(t("offerMessage", {name: f.name || currentLibraryName(), link})), s = body.querySelector("#followCopied"); if(s){ s.textContent = ok ? t("offerMessageCopied") : ""; s.style.opacity = "1"; } });
+  if(followEndedLine()){ body.querySelector("#followShareLine").style.display = "none"; body.querySelector("#followCopyMsg").style.display = "none"; }
 }
 // A window standing aside for another, opened by an offering's link: the
 // link goes to the window that has 37 Player's library, which shows its

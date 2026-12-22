@@ -445,6 +445,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     await C.evaluate(()=>{ const n = [...document.querySelectorAll('.settings-nav-item')].find(x=> /^The offering$/.test(x.textContent.trim())); n.click(); }); await sleep(400);
     st = await C.evaluate(()=> document.getElementById('settingsContent').innerText);
     ok(OFF.test(st.replace(/\n+/g, ' ')) && !/It looks for a new edition/.test(st) && /Last looked: /.test(st), 'Settings → The offering says it ended: ' + st.replace(/\n+/g, ' | ').slice(0, 300));
+    ok(await C.evaluate(()=> document.getElementById('followShareLine').offsetParent === null && document.getElementById('followCopyMsg').offsetParent === null && document.getElementById('followCopy').offsetParent !== null), 'and no longer offers its link for passing on (2.12.012): the line and "Link with instructions" are away, the link itself stays');
     await C.evaluate(()=> document.getElementById('settingsClose')?.click()); await sleep(300);
 
     // ================= "Apart": no longer there, there again, ran out =================

@@ -1,7 +1,7 @@
 // Follow (2.12.008; TODO.md #15, step 2, part b; desktop/PLAN-sharing.md),
 // against a fake Google (fake-google.js) and the real token.php.
 // A giver's library on Google Drive offers a folder and a playlist. A taker
-// in another browser: the card's two ways, Use it here and Follow it;
+// in another browser: the card's two ways, Import now and Follow it;
 // Follow makes a library of its own and goes into it, with no welcome; it
 // fills from the link: the offering's tree with the giver's own IDs, its
 // tracks with waveforms at once and recordings after, by the key; the rail
@@ -66,7 +66,7 @@ async function reloaded(p, act, until){
 }
 const railNow = p=> p.evaluate(()=>{
   const rail = document.getElementById('rail');
-  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), mark: !!h.querySelector('.rail-lib-mark'), bars: !!h.querySelector('.playing-marker')}));
+  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), mark: !!h.querySelector('.rail-lib-mark'), bars: !!h.querySelector('.playing-marker'), lock: (l=> l ? l.dataset.lock + ':' + l.tagName : '')(h.querySelector('.rail-lib-lock'))}));
   const body = rail.querySelector('.rail-lib-body');
   return {libs: rail.classList.contains('has-libs'), heads, bodyLib: body ? body.dataset.lib : null,
     rows: [...rail.querySelectorAll('.folder-head .fname, .playlist-row .pname')].map(x=> x.textContent), notes: [...rail.querySelectorAll('.rail-lib-note')].map(x=> x.textContent)};
@@ -139,7 +139,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     const mainName = await C.evaluate(()=> window.__lib.name());
     await C.evaluate((tk)=> window.__offerTake.open(tk), tkR);
     let m = await waitModal(C, /Follow it/, 15000);
-    ok(await cardActs(C) === 'offerUseHere*,offerFollowBtn,offerOpenInApp,offerCopyLinkBtn', 'the card: "Use it here" first, then "Follow it", then the app and the link: ' + await cardActs(C));
+    ok(await cardActs(C) === 'offerUseHere*,offerFollowBtn,offerOpenInApp,offerCopyLinkBtn', 'the card: "Import now" first, then "Follow it", then the app and the link: ' + await cardActs(C));
     const fl = await lineOf(C, 'offerFollowBtn');
     ok(/a library of its own on this device, “Retreat”/.test(fl) && /played from and copied from like any other, not changed here, and kept up with each new edition/.test(fl), '"Follow it" says what following makes: ' + fl);
     ok(/Please buy your own copy of any recording here that is for sale/.test(m), 'the note about buying the originals stands above both ways');
@@ -176,6 +176,12 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(bar.shown && bar.text === 'Read-only offering' && SENTENCE.test(bar.title), 'the top bar says "Read-only offering" where a library says how its backup stands');
     ok(await C.evaluate(()=> document.body.classList.contains('followed') && getComputedStyle(document.getElementById('tabEditing')).opacity === '0.5' && getComputedStyle(document.getElementById('tabLibrary')).opacity === '0.5' && getComputedStyle(document.getElementById('tabPlaying')).opacity === '1'), 'Edit Playlists and Library are dimmed; Playing is not');
     await C.screenshot({path: 'shots/follow-library.png'});
+    // ---- its lock (2.12.012): shut though it is the open library, as nothing in it can be changed; a press says what it is
+    ok(r.heads[0].lock === 'shut:BUTTON' && r.heads[1].lock === 'shut:BUTTON' && await C.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').title) === 'A read-only offering', 'its lock is shut, the open library though it is, and says "A read-only offering"; the taker\'s own library below is shut too: ' + r.heads.map(h=> h.lock).join(', '));
+    await C.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').click());
+    m = await waitModal(C, SENTENCE, 8000);
+    ok(SENTENCE.test(m) && /Nothing in it can be changed here\./.test(m) && (await railNow(C)).heads[0].open, 'a press on it says what the library is, and its header stays as it was');
+    await clickText(C, '.modal button', '^OK$'); await sleep(300);
     // ---- it plays, like any library
     await clickRail(C, 'One'); await sleep(500);
     const s1 = await C.evaluate(()=>({title: (document.querySelector('.now-playing-title') || {}).textContent || '', edit: !!document.getElementById('btnEditThisPlaylist')}));
@@ -221,6 +227,10 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(SENTENCE.test(sec.text) && /Retreat/.test(sec.text) && /A read-only offering from “IKRC”\. Edition 1, .*Followed here since /.test(sec.text) && sec.link === LINK_BASE + '#' + tkR && !sec.retry && /To stop following it, remove this library/.test(sec.text), 'Settings → The offering: the sentence, which offering, its edition, since when, its link, and how to stop: ' + sec.text.replace(/\n+/g, ' | ').slice(0, 330));
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; document.getElementById('followCopy').click(); }); await sleep(300);
     ok(await C.evaluate(()=> window.__copied) === LINK_BASE + '#' + tkR, 'its link can be copied, to pass on or to follow elsewhere');
+    ok(/To share this library with others, send them this link:/.test(sec.text) && await C.evaluate(()=>{ const a = document.getElementById('followShareLine'), l = document.getElementById('followLink'); return a.offsetParent !== null && !!(a.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'a line over the link says what it is for (2.12.012)');
+    await C.evaluate(()=>{ window.__copied = null; document.getElementById('followCopyMsg').click(); }); await sleep(300);
+    const fmsg = await C.evaluate(()=> window.__copied);
+    ok(typeof fmsg === 'string' && fmsg.startsWith('“Retreat”, an offering for 37 Player:\n' + LINK_BASE + '#' + tkR + '\nOpen the link to take it.') && await C.evaluate(()=> document.getElementById('followCopyMsg').textContent) === 'Link with instructions', 'and "Link with instructions" copies the link with how to open it: ' + String(fmsg).replace(/\n/g, ' | ').slice(0, 110));
     await C.screenshot({path: 'shots/follow-settings.png'});
     await C.evaluate(()=> window.__follow.goSection('backups')); await sleep(300);
     ok(await C.evaluate(()=> window.__follow.section()) === 'shared' && SENTENCE.test(await C.evaluate(()=> document.getElementById('settingsContent').innerText)), 'a way into Backups from elsewhere lands on The offering');
@@ -237,7 +247,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     // another offering's card, from inside a followed library: only Follow
     await C.evaluate((tk)=> window.__offerTake.open(tk), tkA);
     await waitModal(C, /Follow it/, 15000);
-    ok(await cardActs(C) === 'offerUseHere*(off),offerFollowBtn*,offerOpenInApp,offerCopyLinkBtn', 'another offering opened from inside it: "Use it here" is off, "Follow it" is open: ' + await cardActs(C));
+    ok(await cardActs(C) === 'offerUseHere*(off),offerFollowBtn*,offerOpenInApp,offerCopyLinkBtn', 'another offering opened from inside it: "Import now" is off, "Follow it" is open: ' + await cardActs(C));
     await C.evaluate(()=> document.querySelector('.modal [data-close]').click()); await sleep(800);
 
     // ================= Copied from, like any other =================
@@ -267,6 +277,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     await C.evaluate(()=> window.__dbg.setMode('playing')); await sleep(300);
     r = await railNow(C);
     ok(r.heads.length === 2 && r.heads[1].name === 'Retreat' && r.heads[1].mark && !r.heads[0].mark, 'on the rail of the taker\'s own library, the followed one has its header and its mark');
+    ok(r.heads[0].lock === 'open:SPAN' && r.heads[1].lock === 'shut:BUTTON', 'and the locks (2.12.012): the taker\'s own library open, the followed one shut');
     await pressHead(C, 'Retreat'); await waitFor(C, ()=> !!document.querySelector('#rail .playlist-row, #rail .folder-head'), 8000);
     r = await railNow(C);
     console.log(JSON.stringify(r));

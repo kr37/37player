@@ -40,6 +40,21 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   console.log('start:', JSON.stringify(s));
   ok(s.rail && s.tab && s.tabText === 'Playlists' && s.tabLabel === 'Hide the playlists', 'the column shows, with a tab saying "Playlists" on its edge');
   ok(Math.abs(s.tabX - s.railW) <= 2, 'the tab hangs from the column\'s line (' + s.tabX + ' vs ' + s.railW + ')');
+  // Its place (2.12.012): beside the player's own space, halfway between Playing's toolbar and the line under the waveform.
+  const place = ()=> p.evaluate(()=>{
+    const tab = document.getElementById('railTab').getBoundingClientRect(), shell = document.querySelector('#player .playing-toolbar-shell').getBoundingClientRect(), fixed = document.querySelector('#player .now-playing-fixed').getBoundingClientRect();
+    const scale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
+    return {mid: Math.round((tab.top + tab.bottom) / 2), want: Math.round((shell.bottom + fixed.bottom) / 2), top: Math.round(tab.top), from: Math.round(shell.bottom), to: Math.round(fixed.bottom), win: innerHeight, scale};
+  });
+  let pl = await place();
+  console.log('the tab\'s place:', JSON.stringify(pl));
+  ok(Math.abs(pl.mid - pl.want) <= 2 && pl.mid < pl.win * 0.4, 'the tab is halfway between Playing\'s toolbar and the line under the waveform, not halfway down the window (its middle ' + pl.mid + ', the space ' + pl.from + ' to ' + pl.to + ', the window ' + pl.win + ')');
+  await p.click('#player .playing-toolbar-toggle'); await sleep(300);
+  const pl2 = await place();
+  ok(Math.abs(pl2.mid - pl2.want) <= 2 && pl2.from !== pl.from, 'the toolbar folded or opened, it moves with the space (' + pl.from + ' → ' + pl2.from + ', its middle ' + pl.mid + ' → ' + pl2.mid + ')');
+  await p.click('#player .playing-toolbar-toggle'); await sleep(300);
+  pl = await place();
+  ok(Math.abs(pl.mid - pl.want) <= 2, 'and back');
   // Stretchable: drag the line 80 px to the right.
   const hb = await p.evaluate(()=>{ const r = document.getElementById('rail').nextElementSibling.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + 40}; });
   await p.mouse.move(hb.x, hb.y); await p.mouse.down(); await p.mouse.move(hb.x + 40, hb.y, {steps: 4}); await p.mouse.move(hb.x + 80, hb.y, {steps: 4}); await p.mouse.up(); await sleep(300);

@@ -336,7 +336,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   reads each offering's file once and again only when Drive says it
   changed, `driveOfferingDocs`; read at most every half minute, or after a
   change made here, `offeringsChanged`). Publish edition N (below), Copy
-  link; Turn off, which asks once. A row says when it expires, and, in
+  link, Link with instructions (that message; 2.12.012); Turn off, which
+  asks once. A row says when it expires, and, in
   amber, "Changed since edition N." Its buttons stand one above another
   where there's no room (a phone).
 - **The next edition** (`offeringPublish`, 2.12.006; the plan's "Publish
@@ -360,7 +361,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   file still names as `loose` give the row "An edition wasn't finished",
   with Finish (`offeringCloseLoose`). Not where the playlist or folder
   is no longer in the library: the row says so and has no Publish.
-  Only from a device that sends changes.
+  Only from a device that sends changes. Published, its dialog says
+  first that the link is the same and needn't be sent again (2.12.012).
 - **Changed since** (`offeringChangedSince`, `offeringLook`): what a
   taker would be given now against the offering's file: each folder's
   and playlist's details and entries in order (`syncMeaningNode`, as
@@ -452,7 +454,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   "Please buy your own copy of any recording here that is for sale.
   Stealing creates the karma for poverty.", with the
   offering's albums listed under it and a Copy of their own (2.12.002;
-  the giver sees the same list in "The offering is ready"); **Use it here**,
+  the giver sees the same list in "The offering is ready"); **Import now**,
   with this browser's library named and its track count, so a person can
   see whether it's their real one (not offered where the library only
   receives updates; a library with a PIN asks for it, `withPin`; in the
@@ -463,19 +465,14 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   with where to paste it (☰ → Import / Export → Open an offering). In
   Safari on an iPhone or iPad, not its Home Screen app, Copy the link
   comes first, as the main choice, with the Home Screen steps: that app
-  keeps a library apart from Safari's and no link opens it; "Use it
-  here" follows (2.12.005; kr37, 21 Dec 2026: "I didn't trust that if he
-  just opened the link in Safari that he would end up in his installed
-  version"). Import /
+  keeps a library apart from Safari's and no link opens it; "Import
+  now" follows (2.12.005; kr37, 21 Dec 2026). Import /
   Export → **Open an offering** (`openOfferingPaste`,
   `offeringParseLink`) takes a pasted link to the same card, or a whole
   message with the link in it (`offeringFindLink`, 2.12.007: the first
   word that is an offering's link or the apps' address; a field that
   keeps the message's lines, so the link doesn't run into the next).
-- **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026:
-  "a scheme of the app's own on computers; on iPhone, iPad and Android
-  the link itself opens the app… With the app already open, the link goes
-  to the running app").
+- **A link opens the app** (2.12.001, shell 2.12.1; kr37, 20 Dec 2026).
   - The app's own address is `player37://offering/g.<the file's ID>`
     (`offeringAppLink`, `OFFERING_APP_SCHEME`; `offeringParseLink` reads
     it too). "player37" because a scheme can't begin with a digit, and it
@@ -531,7 +528,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   lasted: HTTP 403, Google's "may be sending automated queries" page, no CORS
   headers: it holds back downloads by nobody signed in, from one address
   (desktop/PLAN-sharing.md, "What trying it showed" and "Open").
-- **Use it here** (`offeringImport`) copies it into the open
+- **Import now** (`offeringImport`; "Use it here" until 2.12.012) copies it into the open
   library, in one save:
   - what was offered goes into a top-level **Received** folder
     (`offeringReceivedFolder`: by that name in any of the nine languages),
@@ -608,7 +605,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 2026: "This library is a read-only offering from elsewhere"):
 
 - **The card's second way, "Follow it"** (`offeringOpen` →
-  `followStart`), under "Use it here" and the note: a new library named
+  `followStart`), under "Import now" and the note: a new library named
   after the offering (`createLibrary` with `follow`). Its record `follow`
   is in its own storage (the link's token, name, whose library, edition,
   when published, expiry, since when, a `problem`); the active library's
@@ -619,7 +616,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   is made again from it. Then into it: `switchLibrary` asks first when
   something plays; declined, the library is there, empty, and fills when
   first opened. An offering followed here already: its card says so and
-  opens that library. In a followed library "Use it here" is off.
+  opens that library. In a followed library "Import now" is off.
 - **It fills at its first start** (`followFirstStart`, in place of the
   welcome, with nothing asked about backups; `followFill` → `offeringRead`,
   one read of the offering's file → `followApply`): its tree is the
@@ -641,9 +638,10 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   import by any way, a restore and Replace file say the same. Import /
   Export keeps Export, Open an offering and Copy to another library, and
   those two offer the playlist looked at on Playing with its folders
-  (`exportChoices`), since no Edit Playlists opens one. Settings has "The
+  (`exportChoices`; in any library since 2.12.012). Settings has "The
   offering" where Shared library is (`renderFollowSection`: the sentence,
-  the edition, since when, the link with Copy, and how to stop: remove
+  the edition, since when, the link for passing on with Copy and Link
+  with instructions (2.12.012; not once ended), and how to stop: remove
   the library) and leaves out History, Library cleanup, File conversion
   and Backups (`FOLLOW_NO_SECTIONS`). Nothing of it is converted
   (`convertTracks`, `runStandardizeStepHere`): its files stay the giver's,
@@ -921,10 +919,10 @@ Run the ones for what you changed (tests/README.md).
   saves while the list is behind (2.8.007); versions deleted for good and
   put up (2.8.008); joining while no versions are listed (2.8.009).
 - **offering** (the same fake Google, which shares a file by link and
-  answers the key's reads): making one (Export's third choice, the
-  Offerings folder and file, only its files opened, "slow down" waited
+  answers the key's reads): making one (Export's third choice, from
+  Playing too, the Offerings folder and file, only its files opened, "slow down" waited
   out, one interrupted, the list on two devices, Free up space, Turn
-  off); taking one (the link's page, the card, Use it here with
+  off); taking one (the link's page, the card, Import now with
   waveforms at once and recordings after by the key, nothing fetched
   twice, a whole message pasted, Google not answering, a tab standing
   aside, into a shared library and on, an ended offering); an app taking

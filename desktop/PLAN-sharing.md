@@ -176,7 +176,7 @@ library of one track may be in it anyway (kr37), so the page doesn't
 guess; like Zoom, it offers. A card with the offering (its name, whose
 library, playlists, tracks, size) and the note, then:
 
-- **Use it here,** saying plainly what this browser holds
+- **Use it here** ("Import now" since 2.12.012), saying plainly what this browser holds
   ("this browser's library: 'X', 1 track") so a person can see whether
   it's their real one. It imports into Received, under the offering's
   name, and plays from there, tracks fetched as they're pressed; not a
@@ -442,6 +442,26 @@ library's own folder needs nothing new of the shell.
   the giver's.
 - **The shell needed no change:** the look is `offeringRead`, which the
   apps make through `p37_offering_read` already.
+
+**What trying step 2 showed** (kr37, 22 Dec, the Mac app, the iPad and
+the Pixel; 2.12.012):
+
+- **"Import now"** is the card's first way, not "Use it here": "'now'
+  helping to imply that this is a one-time action", beside Follow it.
+- **An edition's dialog says first that the link is the same** and
+  needn't be sent again, and that followers get the edition by
+  themselves.
+- **The link with instructions** (the message made when an offering is
+  made) is also on each offering's row in Settings, and in a followed
+  library's Settings under "To share this library with others, send them
+  this link:", so a taker can pass it on. Not once it has ended.
+- **Where "from “X”" comes from:** the shared library's own name on
+  Drive, not the giver's device's name for it. Left so.
+- **Export from Playing** offers the playlist chosen on the rail and its
+  folders, in any library, so an offering can be made from there.
+- **The rail:** the open header pressed opens the next library; a lock
+  on each header, open on the active library, shut on the others where
+  a press makes that one active (a followed offering's stays shut).
 
 **3. The peek** (kr37's idea): `housekeeping` now and then looks at each
 shared or followed library that isn't active, one small read each (the
