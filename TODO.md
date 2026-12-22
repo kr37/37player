@@ -27,7 +27,8 @@ under "In progress" and pushes it to `dev` at once; it takes the line out
 when it finishes, and brings the rest up to date.
 
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
-  on kr37's Pixel 6a. Next: release signing; Play (a closed test first).
+  on kr37's Pixel 6a. Next: release signing, Play's closed test
+  (desktop/PLAN-stores.md).
 - **Released:** #78, 2.11.037–2.12.004 (#15's step 1), 21 Dec. #77, 2.11.020–036, 20 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
@@ -57,8 +58,7 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-#1. iOS app (Tauri 2): try a bare iOS build of the shell on a short-lived `ios` branch off `desktop` (now tag `ios-archive`), with native playback (Swift/AVPlayer), installed from the MacBook; one long locked-screen session on the iPad. See the conversation "Rust for iPads" (13 Dec).
-  **Where it stands (17 Dec):** split from `ios` into page 2.10.003 (dev) and shell 2.10.3 (`desktop`): the app's own player all the time (AVAudioEngine, loudness included), the lock screen, silences and stops, previews, Import → A folder (copied in), Google and droplet shared libraries joined, the page no longer squashed after another app, all tried by kr37 on the iPad; his long session: "Playback perfect." Its pages now update like a d build's; the app itself only through the App Store. Built at a desk with desktop/ios-run.sh. **Left:** the App Store (kr37: TestFlight "sounds awkward for people to use. So, Apple's review is the direction"): Apple's rule on a page that updates itself, read before submitting; the listing, screenshots, privacy answers.
+#1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@37player.com, the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
