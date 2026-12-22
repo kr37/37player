@@ -75,9 +75,13 @@ whatever else is ready.
    App Store address for the home page and the Install guide. Declare
    non-trader status (Business → Agreements → Compliance). Turn off Mac
    availability.
-4. **Google's sign-in screen** (Google Auth Platform → Branding): the
-   user support email to support@; confirm it's "In production"
-   (GOOGLE-DRIVE-SETUP.md, 2).
+4. **Google's sign-in screen** (Google Auth Platform → Branding):
+   confirm it's "In production" (GOOGLE-DRIVE-SETUP.md, 2). Its user
+   support email can only be the signed-in Google account's own address
+   or a Google Group it manages, so support@ gets there only as a Google
+   account of its own: one made with support@37player.com as its sign-in
+   ("use your existing email"), added to the Cloud project as an owner.
+   That same account can own the Play Console.
 5. **Find the Android testers.**
 
 ## The mailbox
@@ -103,6 +107,11 @@ Could I actually work out gmail as the host". What was found:
 - **The droplet:** receiving is an MX record and a Postfix alias, but
   since SendGrid's relay ended (30 Oct) its mail only delivers locally,
   so replying would need a relay and SPF/DKIM for the domain.
+
+Neither store cares who keeps the mailbox: Apple asks for a support web
+address (and a private contact for review), Google for a developer email
+proved by a code. kr37, 22 Dec, has no iCloud+ yet and doesn't mind
+about US$1 a month for it.
 
 feedback.php sends as feedback@37player.com to kr37's own mailbox on
 the droplet itself, so it's unaffected. A domain has one SPF record: merge
