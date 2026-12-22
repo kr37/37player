@@ -583,3 +583,23 @@ or screens of its own.
   taking the same offering.
 - The shell's reading and the link opening the app, on the iPad and on
   Windows: not tried.
+- **The word "offering"** (22 Dec). kr37 asked for the word from the
+  Seven-Limb Prayer as Kadampa's own books translate it, then: "Let's not
+  change it now. Make note of what you found. I still may have us change
+  the word entirely even in English." Found in Modern Buddhism (Tharpa's
+  free editions), the prayer's second line or the list of the seven limbs:
+  German **Gabe(n)** ("Und bringe Gaben dar, sowohl vorhandene wie
+  vorgestellte", Band 3, the German PDF on emodernbuddhism.com); Spanish
+  **ofrenda(s)** ("os presento ofrendas materiales e imaginadas"; the limbs
+  "1) Postraciones. 2) Ofrendas."; that edition keeps "ofrecimiento" for
+  the act, as in "Ofrecimiento del mandala"; the PDF on budismomoderno.com);
+  Greek **προσφορά** ("2. οι προσφορές", Volume 2, the Greek ePub on
+  emodernbuddhism.com; also "Προσφορά στον Πνευματικό Οδηγό"). Not found
+  in a Kadampa text that could be read (the French site, the Brazilian
+  files, kadampa.org and tharpa.com refused): French, Portuguese, Italian,
+  Chinese, Vietnamese; Buddhist usage elsewhere says offrande, oferenda,
+  offerta, 供养, cúng dường. The page says today (`offeringsTitle` and the
+  `offer…` strings): Ofrecimientos, Offres, Ofertas, Angebote, 馈赠,
+  Phần tặng, Προσφορές, Offerte; Greek and Italian already match. A change
+  rewords every sentence that names one, and in German and Spanish the
+  gender changes with it ("dieses Angebot", "diese Gabe").

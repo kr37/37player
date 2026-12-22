@@ -87,8 +87,9 @@ Agreed work. kr37 orders and numbers these.
   5 Dec: every library in it is readable), then Finish on the
   offering's row. To try (2.11.044): the link after that; an iPhone. **Google
   refuses the key's downloads for a while after heavy use** (403, an
-  HTML page): PLAN-sharing.md, "Open". To decide: the word for "offering" in the other
-  eight languages; whether to say when recordings stop coming.
+  HTML page): PLAN-sharing.md, "Open". To decide: the word for "offering", maybe in
+  English too (kr37, 22 Dec; what Kadampa's books say: PLAN-sharing.md,
+  "Open"); whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.044]
 
 - To try (2.11.019, test.37player.com): with a second tab standing
