@@ -494,22 +494,22 @@ A change here can reach these; read the other file's part first.
   `root.settings.printSheet`) when Print is pressed, with a preview of the
   first page and a page count. Fit only ever makes text smaller, to no
   less than 7 pt, to 95% of the height the paper leaves (`printFitSizesIn`,
-  `printBox`; 97% laid out for the smaller of both papers still spilled a
-  line on kr37's Letter page). Row numbers are each item's place, stops
+  `printBox`). Row numbers are each item's place, stops
   and silences included (kr62: something to say aloud). From Print until
   the person is back on the page (`printWhenBack`), the window's title is
   the playlist's or folder's (`printUseTitle`, `printTitleNow`, kept by
   `updateLibrarySwitch`), so a PDF is named after it; made a name a file
   can have (`printFileTitle`: / \ : as " - ", * ? " < > | left out), since
-  the Mac's Save dialog read "HJ / WFJ / MD / OSG" as folders. [2.9 · 2.9.025,
-  2.9.026]
+  the Mac's Save dialog read "/" as folders. [2.9 · 2.9.025, 2.9.026]
 
 ### Library
 
 - **Browse | Table** (the header's first item, so it doesn't move).
   **Table** (`renderLibraryTable`): one sortable table, Name pinned,
   columns under Columns; only the rows in view (± 30) are in the page
-  (`libTableDraw`), all with Wrap on. ↑ ↓ go by its own order
+  (`libTableDraw`), all with Wrap on, when every column and heading
+  wraps at words (2.12.035; a file's name and path anywhere;
+  `libTableBreaks`). ↑ ↓ go by its own order
   (`libTableIds`, `libTableScrollTo`). View, sort and columns are kept per
   device (`37player.libTable`). **Path** (2.12.033, off until chosen): a
   file's place on disk in a folder library (`libPathsWork`), "In this

@@ -71,6 +71,7 @@ exportfile      import-and-files
 allsettings     screens            quick
 table           screens            quick
 tablepath       screens
+tablewrap       screens
 folderpl        import-and-files   quick
 samename        import-and-files
 dropfolder      import-and-files   quick

@@ -29,12 +29,13 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–034,
+- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–035,
   23 Dec. What kr37 decided that day of the old #11's list (a copy into a
   receive-only library refused, an import's unreadable files skipped,
   Library → Table's Path column), Look for new files adding to a folder's
   playlist, an offering's row on a phone and on a device with Only what I
-  choose, and an offering's first visit in Safari or Firefox on a
+  choose, the Table's columns wrapping at their words with Wrap on, and
+  an offering's first visit in Safari or Firefox on a
   computer, whose WebKit check hasn't run yet (it runs on a pull request).
 - **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
   no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:

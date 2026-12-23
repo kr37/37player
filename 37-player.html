@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.034">
+<meta name="app-version" content="2.12.035">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -407,7 +407,18 @@
   .lib-table td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, var(--bg-deep); }
   .lib-table tr.lt-row:hover td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(var(--bg-panel-raised), var(--bg-panel-raised)), var(--bg-deep); }
   .lib-table tr.lt-row.selected td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(rgba(217,164,65,0.45), rgba(217,164,65,0.45)), var(--bg-deep); }
-  body.wrap-names .lib-table td.c-name, body.wrap-names .lib-table td.c-artist, body.wrap-names .lib-table td.c-album, body.wrap-names .lib-table td.c-file, body.wrap-names .lib-table td.c-path{ white-space:normal; overflow-wrap:anywhere; }
+  /* With Wrap on, every column wraps at its words, headings too (2.12.035;
+     kr37, 23 Dec 2026: "maybe most columns could word-wrap when that's
+     turned on"), so "In playlists" and "−17.5 LUFS" give their width to
+     the names. break-word, so a column of words is never narrower than its
+     longest word (the table scrolls sideways first); a file's name and
+     path have no words and break anywhere, as all five text columns did
+     before, the only ones that wrapped: beside number columns at their
+     full width they had a few letters each on a phone. A library kept in
+     the browser has a sentence for a path (.path-words). */
+  body.wrap-names .lib-table th, body.wrap-names .lib-table td{ white-space:normal; overflow-wrap:break-word; }
+  body.wrap-names .lib-table td.c-file, body.wrap-names .lib-table td.c-path{ overflow-wrap:anywhere; }
+  body.wrap-names .lib-table-wrap.path-words .lib-table td.c-path{ overflow-wrap:break-word; }
 
   /* ---------- Top-level mode tabs ---------- */
   .mode-tabs{ display:flex; gap:3px; background:var(--bg-panel-raised); border-radius:99px; padding:3px; flex-shrink:0; }
@@ -463,8 +474,8 @@
   .lib-table-totals{ position:sticky; left:0; display:flex; align-items:center; gap:14px; padding:4px 16px; font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
   table.lib-table{ border-collapse:separate; border-spacing:0; width:100%; font-size:14px; }
   .lib-table th{ position:sticky; top:0; z-index:2; background:var(--bg-panel); text-align:left; font-weight:600; font-size:12.5px; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; user-select:none; }
-  .lib-table th[data-sorted]::after{ content:" ▾"; color:var(--text-dim); }
-  .lib-table th[data-sorted="up"]::after{ content:" ▴"; }
+  .lib-table th[data-sorted]::after{ content:"\00a0▾"; color:var(--text-dim); } /* (no-break: with Wrap on a heading wraps, and its arrow stays with its last word) */
+  .lib-table th[data-sorted="up"]::after{ content:"\00a0▴"; }
   .lib-table th.num, .lib-table td.num{ text-align:right; }
   .lib-table td{ padding:calc(6px * var(--density)) 8px; background:var(--bg-deep); border-bottom:1px solid var(--line-row); white-space:nowrap; max-width:300px; overflow:hidden; text-overflow:ellipsis; user-select:none; cursor:default; }
   .lib-table td.num{ font-variant-numeric:tabular-nums; }
@@ -47873,6 +47884,7 @@ function renderLibraryTable(){
   const head = cols.map(c=> `<th class="c-${c.key}${c.num ? " num" : ""}" data-key="${c.key}" title="${escapeHtmlText(c.key === "trackNo" ? t("libColTrackNo") : c.label)}"${c.key === libTable.key ? ` data-sorted="${libTable.up ? "up" : "down"}"` : ""}>${escapeHtmlText(c.label)}</th>`).join("") + "<th class=\"c-acts\"></th>";
   const totals = t(tracks.length === 1 ? "libTableTotalsOne" : "libTableTotals", {n: tracks.length.toLocaleString(), size: fmtBytes(totalBytes), time: fmtTimeLong(totalSecs)});
   ["fit", "scroll", "full"].forEach(m=> wrap.classList.toggle("w-" + m, (libTable.width || "scroll") === m));
+  wrap.classList.toggle("path-words", !libPathsInFolder()); // (Path is a sentence there, wrapped at its words: 2.12.035)
   // The bar with the count and the view controls sits above the player,
   // outside the scrolling table (1.4.098).
   const bar = document.getElementById("libTableTotals");
@@ -47911,12 +47923,23 @@ function keptCellText(c, tr){
   if(c.key === "loud") return tr.loudness && tr.loudness.i != null ? fmtLufs(tr.loudness.i) + " LUFS" : "—";
   return String(c.show ? c.show(tr) : c.val(tr)) || "—";
 }
+// A name, artist or album for its cell. With Wrap on these wrap at their
+// words and their column is never narrower than its longest (2.12.035), so
+// a run of more than 18 characters with no space (a name that is a file's:
+// "2024-05-01_morning_part2") is given places to break, after _ - . and
+// at least every 18 characters; one such name would hold Name, which stays
+// in view, wider than a phone.
+const LIB_WORD_COLS = new Set(["name", "artist", "album"]);
+function libTableBreaks(text){
+  return String(text == null ? "" : text).split(/(\s+)/).map(run=> run.length <= 18 ? escapeHtmlText(run)
+    : (run.match(/[^_\-.]{1,18}[_\-.]*|[_\-.]+/g) || [run]).map(x=> escapeHtmlText(x)).join("<wbr>")).join("");
+}
 function libTableRowHtml(tr, cols){
   const cant = trackCantPlay(tr.id), missing = sharedTrackMissing(tr.id);
   const cls = "lt-row" + (libSelectedTracks.has(tr.id) ? " selected" : "") + (tr.id === libPreviewTrackId ? " previewing" : "") + (missing ? " not-here" : "");
   const why = cant ? cant.note : missing ? sharedMissingNote(missing) : "";
   const cells = cols.map(c=>{
-    let inner = c.html ? c.html(tr) : escapeHtmlText(c.show ? c.show(tr) : c.val(tr));
+    let inner = c.html ? c.html(tr) : LIB_WORD_COLS.has(c.key) ? libTableBreaks(c.val(tr)) : escapeHtmlText(c.show ? c.show(tr) : c.val(tr));
     if(libQuickFilter === "kept" && tr.original && KEPT_COMPARE.has(c.key)){
       // Same in both: one value, centred in the row's height. Changed: the
       // current above the original.

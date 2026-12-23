@@ -26,6 +26,13 @@ const paths = p=> p.evaluate(()=>{
   document.querySelectorAll('#libTableWrap tr.lt-row').forEach(r=>{ const tr = lib.find(t=> t.id === r.dataset.id), td = r.querySelector('td.c-path'); if(tr && td) out[tr.filename] = {text: td.textContent, title: td.title}; });
   return out;
 });
+// With Wrap on, how a Path cell breaks (2.12.035): a sentence at its words, a path anywhere.
+const pathWrap = async (p)=>{
+  await p.evaluate(()=> document.getElementById('wrapNamesToggle').click()); await sleep(400);
+  const r = await p.evaluate(()=>{ const td = document.querySelector('#libTableWrap td.c-path'); return td ? getComputedStyle(td).overflowWrap + '/' + getComputedStyle(td).whiteSpace + '/' + document.body.classList.contains('wrap-names') : ''; });
+  await p.evaluate(()=> document.getElementById('wrapNamesToggle').click()); await sleep(400);
+  return r;
+};
 const showPath = async (p)=>{
   await p.click('#libColumnsBtn'); await sleep(300);
   const there = await p.evaluate(()=>{ const cb = document.querySelector('#libColsList input[data-key="path"]'); if(!cb) return null; const label = cb.parentElement.textContent.trim(), was = cb.checked; if(!was) cb.click(); return {label, was}; });
@@ -68,6 +75,7 @@ const fileSize = (p, at)=> p.evaluate(async (at)=>{
     ok(h.includes('path') && h.indexOf('path') === h.indexOf('file') + 1, 'ticked, it comes right after File name: ' + h.join(', '));
     const ps = await paths(p), vals = Object.values(ps);
     ok(vals.length > 0 && vals.every(v=> v.text === 'In this browser\'s storage'), 'a recording kept in the browser\'s storage says so: ' + JSON.stringify(vals[0]));
+    ok(await pathWrap(p) === 'break-word/normal/true', 'with Wrap on, that sentence wraps at its words: ' + await pathWrap(p));
     await p.reload({waitUntil: 'networkidle0'}); await sleep(800); await closeModals(p);
     await p.evaluate(()=> window.__dbg.setMode('library')); await sleep(600);
     ok((await heads(p)).includes('path'), 'and it\'s still showing after a reload');
@@ -106,6 +114,7 @@ const fileSize = (p, at)=> p.evaluate(async (at)=>{
     const sizes = []; for(const n of own) sizes.push(await fileSize(p, ps[n].text));
     ok(sizes.length > 0 && sizes.every(x=> x > 0), 'and that file is there (' + sizes.join(', ') + ' bytes)');
     ok(names.every(n=> ps[n].title === ps[n].text), 'the whole path is the cell\'s tooltip');
+    ok(await pathWrap(p) === 'anywhere/normal/true', 'with Wrap on, a path, which has no words, breaks anywhere: ' + await pathWrap(p));
     // sorting by it
     const order = ()=> p.evaluate(()=> [...document.querySelectorAll('#libTableWrap tr.lt-row td.c-path')].map(td=> td.textContent));
     await p.click('#libTableWrap th[data-key="path"]'); await sleep(500);
