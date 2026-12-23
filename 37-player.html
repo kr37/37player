@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.027">
+<meta name="app-version" content="2.12.028">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -52593,22 +52593,24 @@ async function renderSettingsSection(fromTimer){
     });
     if(zero.length){
       const list = document.getElementById("zeroList");
+      let listed = zero.slice(); // what's still listed; a removal takes its own out
       const again = document.createElement("button");
       again.className = "btn ghost"; again.style.margin = "4px 8px 12px 0";
       again.textContent = t("checkAgainBtn");
       again.addEventListener("click", async ()=>{
         again.disabled = true;
         const note = document.getElementById("zeroRecheckNote");
-        const r = await recheckStoredAudio(zero.map(x=> x.id), (d, n)=>{ if(note) note.textContent = t("checkAgainProgress", {done: d, total: n}); });
+        const r = await recheckStoredAudio(listed.map(x=> x.id), (d, n)=>{ if(note) note.textContent = t("checkAgainProgress", {done: d, total: n}); });
         refreshCurrentView();
         await renderSettingsSection();
         const note2 = document.getElementById("zeroRecheckNote");
         if(note2) note2.textContent = t("checkAgainResult", {fixed: r.fixed + r.noWave, left: r.left + r.noFile}); // playing again counts, waveform or not
       });
       list.appendChild(again);
-      const convertible = zero.filter(x=> trackCanBeConverted(x)).map(x=> x.id);
+      let convertible = zero.filter(x=> trackCanBeConverted(x)).map(x=> x.id);
+      let conv = null;
       if(convertible.length){
-        const conv = document.createElement("button");
+        conv = document.createElement("button");
         conv.className = "btn primary"; conv.style.margin = "4px 8px 12px 0";
         conv.textContent = t("convertAllBtn", {n: convertible.length});
         conv.disabled = convertible.every(id=> convertQueue.includes(id));
@@ -52618,11 +52620,25 @@ async function renderSettingsSection(fromTimer){
       const all = document.createElement("button");
       all.className = "btn danger"; all.style.margin = "4px 0 12px 0";
       all.textContent = t("removeAllZeroBtn", {n: zero.length});
-      all.addEventListener("click", ()=> confirmDeleteTracksFromLibrary(zero.map(x=>x.id), ()=>{ const done = deleteLibraryTracks(zero.map(x=>x.id)); renderSettingsSection(); return done; }));
+      all.addEventListener("click", ()=>{ const ids = listed.map(x=> x.id); confirmDeleteTracksFromLibrary(ids, ()=>{ const done = deleteLibraryTracks(ids); renderSettingsSection(); return done; }); });
       list.appendChild(all);
       const usage = playlistsUsingTracks();
+      // One removed: its row goes where it stands (2.12.028, as Tracks with
+      // missing audio since 2.9.073); the buttons' counts go down, the rows'
+      // "Used in" lines follow a playlist that went with it, and only when
+      // the last one goes is the section drawn again, to say None.
+      const removed = (id, row)=>{
+        row.remove();
+        listed = listed.filter(x=> x.id !== id);
+        if(!listed.length){ renderSettingsSection(); return; }
+        all.textContent = t("removeAllZeroBtn", {n: listed.length});
+        convertible = convertible.filter(x=> x !== id);
+        if(conv){ if(convertible.length) conv.textContent = t("convertAllBtn", {n: convertible.length}); else { conv.remove(); conv = null; } }
+        const u = playlistsUsingTracks();
+        list.querySelectorAll(".zero-row").forEach(r=>{ if(r.fillUsed) r.fillUsed(u); });
+      };
       zero.forEach(tr=>{
-        const row = cleanupTrackRow(tr, usage, true);
+        const row = cleanupTrackRow(tr, usage, true, removed);
         if(trackCanBeConverted(tr)){
           const b = document.createElement("button");
           b.className = "btn outline"; b.type = "button"; b.style.cssText = "font-size:12.5px; padding:5px 10px; flex-shrink:0;";

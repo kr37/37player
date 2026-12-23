@@ -622,9 +622,10 @@ Settings → Library cleanup, in order:
   Remove all its group (the count, Remove all's number and the rows' "Used
   in" kept up to date), so the rest stays where it was and nothing is
   checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
-  disappear and have to get reoriented"); the other sections, Tracks that
-  can't be played among them, are still drawn again after a removal.
-  [2.5 · 2.5.053; 2.9 · 2.9.073]
+  disappear and have to get reoriented"). Tracks that can't be played does
+  the same since 2.12.028 (drawn again only when its last one goes); Audio
+  not in the library is still drawn again after an Add or a Delete.
+  [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
   with different track numbers are never one group; the copy suggested

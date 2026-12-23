@@ -225,8 +225,9 @@ Agreed work. kr37 orders and numbers these.
   the tests' own (18 Dec, the tests branch). Still: welcome.js's 3
   daily-prompt checks failed on main on 9 Dec, on 2.9.030 and 2.9.050–051;
   passed on 2.9.046, in that run, and 8 runs of 18 Dec. On kr37's
-  MacBook, 23 Dec (2.12.021–023): zipwebkit (the WMA converted from
-  storage) and dbl (its first checks, then an error). [2.12 · 2.12.023]
+  MacBook, 23 Dec: zipwebkit (the WMA converted from storage) and
+  bkcheck ("no file sharing here: downloaded"), on `main`'s page too.
+  [2.12 · 2.12.023, 2.12.021's tests entry]
 
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
@@ -294,8 +295,8 @@ Agreed work. kr37 orders and numbers these.
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete: done for Tracks
-  with missing audio (2.9.073); Tracks that can't be played and the other
-  sections still do. [list 11 Nov; 2.9 · 2.9.073]
+  with missing audio (2.9.073) and Tracks that can't be played (2.12.028);
+  Audio not in the library still does. [list 11 Nov; 2.9 · 2.9.073]
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
