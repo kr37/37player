@@ -282,7 +282,8 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
     try that stays at "ICE new" in Chrome on Android is the sign; the
     panel, and step 2's library, should say so in words.
   - A device counts as "in" for 7 minutes after it closes, so a try
-    with it waits for an answer that can't come; two devices may carry
+    with it waits for an answer that can't come: a closing page should
+    leave the noticeboard (agreed, Open); two devices may carry
     one name; a library copied to another device takes the switch with
     it.
   - A 131 MB file didn't arrive in the Mac's Safari from the test
@@ -388,8 +389,12 @@ other at once, a device under two names, a clock that's wrong.
   and its list (as it may send its own log) and be served; to confirm.
   (Step 1 lets it use the noticeboard.)
 - **How long a device counts as "in"** after its last round, and the few
-  minutes a connection idles before closing. (Step 1: 7 minutes, two
-  rounds and one more; and 3 minutes. To confirm.)
+  minutes a connection idles before closing: 7 minutes (two rounds and
+  one more) and 3 minutes, as step 1 built them (kr37, 23 Dec: "Yes,
+  that's great"). With them, for the audit: a page says it is leaving
+  when it closes, as the switch going off does, so a closed device
+  isn't listed for 7 minutes more; and the 3 minutes are looked at
+  again once step 2 carries files.
 - **The guardrails' numbers** (Making one), and whether the app warns a
   year-unused library's devices before it goes.
 - **A library already shared** (on the droplet or Drive) becoming a Wi-Fi
