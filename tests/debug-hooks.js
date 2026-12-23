@@ -473,3 +473,17 @@ window.__ana = {on: false, now: 0, max: 0, calls: [], slow: 0};
 }
 window.__queuePeaks = (id)=> sharedQueuePeaks(id);
 window.__dupMeasure = async (tracks)=>{ const keep = dupState, r = renderDuplicatesPage; dupState = {measuring: new Set()}; renderDuplicatesPage = ()=>{}; try{ await dupMeasureNow(tracks); } finally { dupState = keep; renderDuplicatesPage = r; } };
+// Meeting another device (meet.js; 2.13.000). window.__peerPlaying, when set,
+// counts as "playing with During playback at Only when not playing".
+window.__peer = {cfg: ()=> sharedConfig(),
+  meet: (on)=>{ const c = sharedConfig(); if(on) c.meet = true; else delete c.meet; return saveState(); },
+  connect: (name, o)=> peerConnect(sharedConfig(), name, o).then(l=> ({state: l.state, role: l.role}), e=> ({error: errText(e)})),
+  test: (name)=> peerTest(sharedConfig(), name), look: ()=> peerLookNow(sharedConfig()), board: (body)=> peerBoard(sharedConfig(), body),
+  said: ()=> peerSaid.slice(), sayNothing: ()=>{ peerSaid.length = 0; }, in: ()=> peerIn,
+  links: ()=> [...peerLinks.values()].map(l=> ({name: l.name, state: l.state, role: l.role, busy: l.busy, hello: l.hello})),
+  pull: (name, size)=> peerPull(peerLinks.get(name), size).catch(e=> ({error: errText(e), given: !!e.netGivenUp})),
+  ask: (name, what)=> peerAsk(peerLinks.get(name), what).then(r=> ({head: r.head, end: r.end, bytes: r.bytes}), e=> ({error: errText(e), given: !!e.netGivenUp, refused: e.refused})),
+  // a device that takes requests and never answers them (meet.js: a request's limit)
+  stall: (name)=>{ peerLinks.get(name).serving = new Promise(()=>{}); },
+  close: (name)=> peerClose(peerLinks.get(name), "closed by the test", {bye: "the test"}), leave: ()=> peerLeave(sharedConfig(), "the test")};
+{ const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }

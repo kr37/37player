@@ -2,7 +2,10 @@
 
 Agreed with kr37 on 23 Dec 2026 ("Wifi sharing"), to build now, in a
 Claude Code session on his Mac with the iPad and the Pixel attached.
-Nothing here is built yet. It gathers the design of 21 Nov (talked through
+**Built so far** (23 Dec): step 0 (shell 2.13.0) and step 1 (page and
+sync.php 2.13.000; docs/history/2.13.md, and docs/notes/sync.md, "Meeting
+another device"). Step 1's trial across the devices and its audit come
+before step 2. It gathers the design of 21 Nov (talked through
 in "Wi-Fi library sync for 37player"; until now only in the `wifitest`
 branch's NOTES.md, and since today word for word in docs/history/2.12.md,
 23 Dec, "The Wi-Fi share: the plan to build it"), where it sits among the
@@ -85,11 +88,13 @@ A web page can't look for devices on its network, so they meet through
 the droplet, under the library's join code.
 
 - **Checking in:** each round's first request (`op=state&have=N`, made
-  anyway) carries the device's name. sync.php notes when it last heard
-  from each device and from what address, and its answer says, in
-  headers, who else has checked in during the last few minutes (and
-  whether from the same address, so a phone on mobile data doesn't try),
-  and whether a note is waiting for this device.
+  anyway) carries the device's name and when its next round is due.
+  sync.php notes when it last heard from each device and from which
+  network (a hash of its address, not the address), and its answer says,
+  in headers, who else has checked in during the last few minutes (and
+  whether from the same network, so a phone on mobile data doesn't try),
+  and whether a note is waiting for this device. (Built, 2.13.000; only a
+  device whose switch is on says its name.)
 - **Each device's list:** the names (`<id>.<rev>`) of the files it holds,
   sent when it has changed, at most once a round. From these a device
   knows who to ask, a track's note can name the devices that hold its
@@ -107,11 +112,15 @@ the droplet, under the library's join code.
 - **The answer:** the other device finds the note at its next round (up to
   3 minutes; at once with Sync now there), answers, and begins trying to
   connect. Its attempt lasts well under a minute, so the first device has
-  to pick the answer up promptly, and it can't be told. Proposed: it knows
-  when the other last checked in, so when its next round is due; it sets
-  one timeout for just after that, asks, and asks at most twice more, ten
-  seconds apart; then it lets the attempt go until its own next round. No
-  loop, and nothing held open on the droplet.
+  to pick the answer up promptly, and it can't be told. As built
+  (2.13.000): the first device knows when the other's next round is due
+  (each says so as it checks in) and writes into its offer when it will
+  look for the answer: 5, 15 and 25 s after that round is due, each a
+  timeout set once; then it lets the attempt go until its own next round.
+  The other device, finding the offer, answers 4 s before the next of
+  those looks, and not at all once they've passed, so it never begins an
+  attempt nobody will complete. No loop, and nothing held open on the
+  droplet.
 - **Once connected,** the two stay connected while either still wants
   something the other holds, and for a few minutes after; either may ask
   the other for files. Nothing connects when nothing is wanted.
@@ -242,7 +251,7 @@ What's known, and what step 1 has to find out. The November results
 
 ## The order of building
 
-0. **The shell, on `desktop`** (the one shell version the stores get):
+0. **The shell, on `desktop`** (built, shell 2.13.0, 23 Dec; the one shell version the stores get):
    Android's `ACCESS_LOCAL_NETWORK` and its asking; iOS's
    `NSLocalNetworkUsageDescription`; a command for the disk's free space
    (also wanted by TODO.md, "Switching from partial to full sync"); the
@@ -250,7 +259,7 @@ What's known, and what step 1 has to find out. The November results
    page calls makes this 2.13.000 and shell 2.13.0 (NOTES.md, "Version
    numbers"). desktop/PLAN-stores.md lists them with the rest of the
    shell's store work.
-1. **The connection.** The noticeboard in sync.php; in the page, checking
+1. **The connection** (built, 2.13.000, 23 Dec; its trial and audit to come). The noticeboard in sync.php; in the page, checking
    in, notes, connecting, and a request for a piece of a file with its
    limits; a small panel in Settings ("Try a connection to another
    device": who's in, connect, a 20 MB test each way, the path taken), so
@@ -337,8 +346,10 @@ other at once, a device under two names, a clock that's wrong.
   opens).
 - **A join code that only reads** on a Wi-Fi share: it may leave notes
   and its list (as it may send its own log) and be served; to confirm.
+  (Step 1 lets it use the noticeboard.)
 - **How long a device counts as "in"** after its last round, and the few
-  minutes a connection idles before closing.
+  minutes a connection idles before closing. (Step 1: 7 minutes, two
+  rounds and one more; and 3 minutes. To confirm.)
 - **The guardrails' numbers** (Making one), and whether the app warns a
   year-unused library's devices before it goes.
 - **A library already shared** (on the droplet or Drive) becoming a Wi-Fi

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.036">
+<meta name="app-version" content="2.13.000">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6877,6 +6877,21 @@ const STRINGS = {
     "sharedTooBigNote": "Too big for the server's upload limit, so not sent: {names}. See the background log (Settings → About).",
     "sharedServerVersion": "Server: sync.php {version}",
     "sharedServerOld": "Server: a sync.php from before 1.3.043",
+    "peerTitle": "Try a connection to another device",
+    "peerNote": "A trial of something being built: a shared library whose recordings pass straight between its devices on the same Wi-Fi. This connects this device to another of the library's devices and sends 20 MB of test data each way. Nothing of the library itself is sent.",
+    "peerMeetLabel": "Let this library's other devices find this one",
+    "peerMeetNote": "While this is on, each sync tells the library's server that this device is open, with its name and which network it is on, and this device answers another that asks to connect.",
+    "peerCant": "This device can't make such a connection (no WebRTC here).",
+    "peerNeedsServer": "This needs sync.php {version} or newer on the library's server.",
+    "peerAndroidDenied": "Android isn't letting 37 Player use the local network. Allow “Nearby devices” for 37 Player in Android's settings.",
+    "peerLookBtn": "Look now",
+    "peerNobody": "No other device has been open, with this switched on, in the last few minutes.",
+    "peerSameNet": "same network",
+    "peerOtherNet": "another network",
+    "peerNetUnknown": "network not known",
+    "peerTestBtn": "Connect and test",
+    "peerSaidNote": "In English. These lines are also in the background log (Settings → About).",
+    "peerThisDevice": "This device ({name}):",
     "sharedLockPaused": "Paused · {what}",
     "stopLockLabel": "Keep the lock screen ready at stops and pauses (mobile devices)",
     "stopLockNote": "At a stop, or after pausing with the screen locked, the lock screen (and headphones) keep showing the stop or the paused track, and pressing play there carries on without unlocking. For that, 37 Player plays silence in the background: through a stop for as long as it lasts, after a pause for up to 30 minutes. It uses a little battery. Turn it off to save battery; then carry on from 37 Player itself.",
@@ -9558,6 +9573,21 @@ const STRINGS = {
     "sharedTooBigNote": "Demasiado grande para el límite de subida del servidor, así que no se envió: {names}. Vea el registro en segundo plano (Ajustes → Acerca de).",
     "sharedServerVersion": "Servidor: sync.php {version}",
     "sharedServerOld": "Servidor: un sync.php anterior a 1.3.043",
+    "peerTitle": "Probar una conexión con otro dispositivo",
+    "peerNote": "Una prueba de algo en construcción: una biblioteca compartida cuyas grabaciones pasan directamente entre sus dispositivos en la misma Wi-Fi. Conecta este dispositivo con otro de la biblioteca y envía 20 MB de datos de prueba en cada sentido. No se envía nada de la biblioteca.",
+    "peerMeetLabel": "Permitir que los otros dispositivos de esta biblioteca encuentren este",
+    "peerMeetNote": "Mientras esté activado, cada sincronización indica al servidor de la biblioteca que este dispositivo está abierto, con su nombre y en qué red está, y este dispositivo responde a otro que pida conectarse.",
+    "peerCant": "Este dispositivo no puede hacer una conexión así (aquí no hay WebRTC).",
+    "peerNeedsServer": "Esto necesita sync.php {version} o posterior en el servidor de la biblioteca.",
+    "peerAndroidDenied": "Android no deja que 37 Player use la red local. Permita «Dispositivos cercanos» para 37 Player en los ajustes de Android.",
+    "peerLookBtn": "Mirar ahora",
+    "peerNobody": "Ningún otro dispositivo ha estado abierto, con esto activado, en los últimos minutos.",
+    "peerSameNet": "misma red",
+    "peerOtherNet": "otra red",
+    "peerNetUnknown": "red desconocida",
+    "peerTestBtn": "Conectar y probar",
+    "peerSaidNote": "En inglés. Estas líneas también están en el registro en segundo plano (Ajustes → Acerca de).",
+    "peerThisDevice": "Este dispositivo ({name}):",
     "sharedLockPaused": "En pausa · {what}",
     "stopLockLabel": "Mantener la pantalla de bloqueo lista en paradas y pausas (dispositivos móviles)",
     "stopLockNote": "En una parada, o tras pausar con la pantalla bloqueada, la pantalla de bloqueo (y los auriculares) siguen mostrando la parada o la pista en pausa, y pulsar reproducir allí continúa sin desbloquear. Para ello, 37 Player reproduce silencio en segundo plano: durante toda la parada, y tras una pausa hasta 30 minutos. Gasta un poco de batería. Desactívelo para ahorrar batería; entonces continúe desde el propio 37 Player.",
@@ -12238,6 +12268,21 @@ const STRINGS = {
     "sharedTooBigNote": "Trop gros pour la limite d’envoi du serveur, donc non envoyé : {names}. Voir le journal d’arrière-plan (Paramètres → À propos).",
     "sharedServerVersion": "Serveur : sync.php {version}",
     "sharedServerOld": "Serveur : un sync.php antérieur à 1.3.043",
+    "peerTitle": "Essayer une connexion avec un autre appareil",
+    "peerNote": "Un essai de quelque chose en construction : une bibliothèque partagée dont les enregistrements passent directement entre ses appareils sur le même Wi-Fi. Ceci connecte cet appareil à un autre appareil de la bibliothèque et envoie 20 Mo de données d’essai dans chaque sens. Rien de la bibliothèque n’est envoyé.",
+    "peerMeetLabel": "Laisser les autres appareils de cette bibliothèque trouver celui-ci",
+    "peerMeetNote": "Tant que c’est activé, chaque synchronisation indique au serveur de la bibliothèque que cet appareil est ouvert, avec son nom et le réseau où il se trouve, et cet appareil répond à un autre qui demande à se connecter.",
+    "peerCant": "Cet appareil ne peut pas établir une telle connexion (pas de WebRTC ici).",
+    "peerNeedsServer": "Il faut sync.php {version} ou plus récent sur le serveur de la bibliothèque.",
+    "peerAndroidDenied": "Android ne laisse pas 37 Player utiliser le réseau local. Autorisez « Appareils à proximité » pour 37 Player dans les paramètres d’Android.",
+    "peerLookBtn": "Regarder maintenant",
+    "peerNobody": "Aucun autre appareil n’a été ouvert, avec ceci activé, ces dernières minutes.",
+    "peerSameNet": "même réseau",
+    "peerOtherNet": "autre réseau",
+    "peerNetUnknown": "réseau inconnu",
+    "peerTestBtn": "Connecter et tester",
+    "peerSaidNote": "En anglais. Ces lignes sont aussi dans le journal d’arrière-plan (Paramètres → À propos).",
+    "peerThisDevice": "Cet appareil ({name}) :",
     "sharedLockPaused": "En pause · {what}",
     "stopLockLabel": "Garder l’écran verrouillé prêt aux arrêts et aux pauses (appareils mobiles)",
     "stopLockNote": "À un arrêt, ou après une pause écran verrouillé, l’écran verrouillé (et les écouteurs) affichent toujours l’arrêt ou la piste en pause, et appuyer sur lecture y poursuit sans déverrouiller. Pour cela, 37 Player joue du silence en arrière-plan : pendant tout l’arrêt, et jusqu’à 30 minutes après une pause. Cela consomme un peu de batterie. Désactivez-le pour économiser la batterie ; continuez alors depuis 37 Player lui-même.",
@@ -14918,6 +14963,21 @@ const STRINGS = {
     "sharedTooBigNote": "Grande demais para o limite de envio do servidor, por isso não foi enviado: {names}. Veja o registo em segundo plano (Configurações → Sobre).",
     "sharedServerVersion": "Servidor: sync.php {version}",
     "sharedServerOld": "Servidor: um sync.php anterior a 1.3.043",
+    "peerTitle": "Experimentar uma ligação a outro dispositivo",
+    "peerNote": "Um ensaio de algo em construção: uma biblioteca partilhada cujas gravações passam diretamente entre os seus dispositivos na mesma Wi-Fi. Liga este dispositivo a outro da biblioteca e envia 20 MB de dados de teste em cada sentido. Nada da biblioteca é enviado.",
+    "peerMeetLabel": "Deixar os outros dispositivos desta biblioteca encontrar este",
+    "peerMeetNote": "Enquanto estiver ativado, cada sincronização diz ao servidor da biblioteca que este dispositivo está aberto, com o seu nome e em que rede está, e este dispositivo responde a outro que peça para se ligar.",
+    "peerCant": "Este dispositivo não consegue fazer uma ligação assim (não há WebRTC aqui).",
+    "peerNeedsServer": "Isto precisa do sync.php {version} ou mais recente no servidor da biblioteca.",
+    "peerAndroidDenied": "O Android não deixa o 37 Player usar a rede local. Permita “Dispositivos próximos” para o 37 Player nas definições do Android.",
+    "peerLookBtn": "Ver agora",
+    "peerNobody": "Nenhum outro dispositivo esteve aberto, com isto ativado, nos últimos minutos.",
+    "peerSameNet": "mesma rede",
+    "peerOtherNet": "outra rede",
+    "peerNetUnknown": "rede desconhecida",
+    "peerTestBtn": "Ligar e testar",
+    "peerSaidNote": "Em inglês. Estas linhas também estão no registo em segundo plano (Configurações → Sobre).",
+    "peerThisDevice": "Este dispositivo ({name}):",
     "sharedLockPaused": "Em pausa · {what}",
     "stopLockLabel": "Manter o ecrã de bloqueio pronto nas paradas e pausas (dispositivos móveis)",
     "stopLockNote": "Numa parada, ou depois de pausar com o ecrã bloqueado, o ecrã de bloqueio (e os auscultadores) continuam a mostrar a parada ou a faixa em pausa, e premir reproduzir aí continua sem desbloquear. Para isso, o 37 Player toca silêncio em segundo plano: durante toda a parada e, depois de uma pausa, até 30 minutos. Gasta um pouco de bateria. Desligue para poupar bateria; continue então a partir do próprio 37 Player.",
@@ -17598,6 +17658,21 @@ const STRINGS = {
     "sharedTooBigNote": "Zu groß für das Upload-Limit des Servers, daher nicht gesendet: {names}. Siehe Hintergrundprotokoll (Einstellungen → Über).",
     "sharedServerVersion": "Server: sync.php {version}",
     "sharedServerOld": "Server: ein sync.php von vor 1.3.043",
+    "peerTitle": "Eine Verbindung zu einem anderen Gerät ausprobieren",
+    "peerNote": "Ein Versuch für etwas, das gerade entsteht: eine geteilte Bibliothek, deren Aufnahmen direkt zwischen ihren Geräten im selben WLAN übertragen werden. Dies verbindet dieses Gerät mit einem anderen Gerät der Bibliothek und sendet 20 MB Testdaten in jede Richtung. Von der Bibliothek selbst wird nichts gesendet.",
+    "peerMeetLabel": "Andere Geräte dieser Bibliothek dieses Gerät finden lassen",
+    "peerMeetNote": "Solange dies eingeschaltet ist, teilt jeder Abgleich dem Server der Bibliothek mit, dass dieses Gerät geöffnet ist, mit seinem Namen und in welchem Netzwerk es ist, und dieses Gerät antwortet einem anderen, das sich verbinden möchte.",
+    "peerCant": "Dieses Gerät kann eine solche Verbindung nicht herstellen (kein WebRTC hier).",
+    "peerNeedsServer": "Dafür braucht der Server der Bibliothek sync.php {version} oder neuer.",
+    "peerAndroidDenied": "Android lässt 37 Player das lokale Netzwerk nicht verwenden. Erlauben Sie „Geräte in der Nähe“ für 37 Player in den Android-Einstellungen.",
+    "peerLookBtn": "Jetzt nachsehen",
+    "peerNobody": "Kein anderes Gerät war in den letzten Minuten geöffnet und hatte dies eingeschaltet.",
+    "peerSameNet": "gleiches Netzwerk",
+    "peerOtherNet": "anderes Netzwerk",
+    "peerNetUnknown": "Netzwerk unbekannt",
+    "peerTestBtn": "Verbinden und testen",
+    "peerSaidNote": "Auf Englisch. Diese Zeilen stehen auch im Hintergrundprotokoll (Einstellungen → Über).",
+    "peerThisDevice": "Dieses Gerät ({name}):",
     "sharedLockPaused": "Pausiert · {what}",
     "stopLockLabel": "Sperrbildschirm an Stopps und Pausen bereit halten (Mobilgeräte)",
     "stopLockNote": "An einem Stopp oder nach einer Pause bei gesperrtem Bildschirm zeigen Sperrbildschirm (und Kopfhörer) weiter den Stopp oder den pausierten Titel, und Wiedergabe dort macht ohne Entsperren weiter. Dafür spielt 37 Player im Hintergrund Stille: während des ganzen Stopps, nach einer Pause bis zu 30 Minuten. Das kostet etwas Akku. Zum Akkusparen ausschalten; dann in 37 Player selbst weitermachen.",
@@ -20278,6 +20353,21 @@ const STRINGS = {
     "sharedTooBigNote": "超出服务器的上传限制，因此未发送：{names}。请查看后台日志（设置 → 关于）。",
     "sharedServerVersion": "服务器：sync.php {version}",
     "sharedServerOld": "服务器：1.3.043 之前的 sync.php",
+    "peerTitle": "尝试连接另一台设备",
+    "peerNote": "这是对一项开发中功能的试验：共享曲库的录音在同一 Wi-Fi 下的设备之间直接传送。它会把此设备与曲库的另一台设备连接起来，并向每个方向发送 20 MB 测试数据。不会发送曲库本身的任何内容。",
+    "peerMeetLabel": "让此曲库的其他设备找到这台设备",
+    "peerMeetNote": "开启后，每次同步都会告诉曲库的服务器此设备已打开，以及它的名称和所在的网络；其他设备请求连接时，此设备会应答。",
+    "peerCant": "此设备无法建立这种连接（这里没有 WebRTC）。",
+    "peerNeedsServer": "这需要曲库的服务器上有 sync.php {version} 或更新版本。",
+    "peerAndroidDenied": "Android 不允许 37 Player 使用本地网络。请在 Android 的设置中为 37 Player 允许“附近的设备”。",
+    "peerLookBtn": "立即查看",
+    "peerNobody": "最近几分钟内没有其他设备在开启此项的情况下打开。",
+    "peerSameNet": "同一网络",
+    "peerOtherNet": "其他网络",
+    "peerNetUnknown": "网络未知",
+    "peerTestBtn": "连接并测试",
+    "peerSaidNote": "以英文显示。这些内容也在后台日志中（设置 → 关于）。",
+    "peerThisDevice": "此设备（{name}）：",
     "sharedLockPaused": "已暂停 · {what}",
     "stopLockLabel": "在暂停点和暂停时保持锁屏就绪（移动设备）",
     "stopLockNote": "在暂停点，或锁屏状态下暂停后，锁屏（和耳机）会继续显示该暂停点或暂停的曲目，在那里按播放即可继续，无需解锁。为此 37 Player 会在后台播放静音：暂停点期间一直播放，暂停后最多 30 分钟。会耗一点电。关闭可省电；之后请在 37 Player 中继续。",
@@ -22958,6 +23048,21 @@ const STRINGS = {
     "sharedTooBigNote": "Quá lớn so với giới hạn tải lên của máy chủ nên chưa gửi: {names}. Xem nhật ký nền (Cài đặt → Giới thiệu).",
     "sharedServerVersion": "Máy chủ: sync.php {version}",
     "sharedServerOld": "Máy chủ: sync.php cũ hơn 1.3.043",
+    "peerTitle": "Thử kết nối với một thiết bị khác",
+    "peerNote": "Thử nghiệm cho một tính năng đang được xây dựng: thư viện dùng chung mà các bản ghi được chuyển thẳng giữa các thiết bị của nó trên cùng một Wi-Fi. Thao tác này kết nối thiết bị này với một thiết bị khác của thư viện và gửi 20 MB dữ liệu thử theo mỗi chiều. Không có gì của thư viện được gửi đi.",
+    "peerMeetLabel": "Cho phép các thiết bị khác của thư viện này tìm thấy thiết bị này",
+    "peerMeetNote": "Khi bật, mỗi lần đồng bộ sẽ báo cho máy chủ của thư viện biết thiết bị này đang mở, cùng tên của nó và mạng nó đang dùng, và thiết bị này trả lời thiết bị khác yêu cầu kết nối.",
+    "peerCant": "Thiết bị này không thể tạo kết nối như vậy (ở đây không có WebRTC).",
+    "peerNeedsServer": "Việc này cần sync.php {version} trở lên trên máy chủ của thư viện.",
+    "peerAndroidDenied": "Android không cho 37 Player dùng mạng cục bộ. Hãy cho phép “Thiết bị ở gần” cho 37 Player trong cài đặt của Android.",
+    "peerLookBtn": "Xem ngay",
+    "peerNobody": "Không có thiết bị nào khác đang mở, có bật mục này, trong vài phút vừa qua.",
+    "peerSameNet": "cùng mạng",
+    "peerOtherNet": "mạng khác",
+    "peerNetUnknown": "không rõ mạng",
+    "peerTestBtn": "Kết nối và thử",
+    "peerSaidNote": "Bằng tiếng Anh. Các dòng này cũng có trong nhật ký nền (Cài đặt → Giới thiệu).",
+    "peerThisDevice": "Thiết bị này ({name}):",
     "sharedLockPaused": "Tạm dừng · {what}",
     "stopLockLabel": "Giữ màn hình khóa sẵn sàng ở điểm dừng và khi tạm dừng (thiết bị di động)",
     "stopLockNote": "Ở điểm dừng, hoặc sau khi tạm dừng lúc màn hình khóa, màn hình khóa (và tai nghe) vẫn hiện điểm dừng hoặc bài đang tạm dừng, và bấm phát ở đó sẽ tiếp tục mà không cần mở khóa. Để vậy, 37 Player phát im lặng trong nền: suốt điểm dừng, và sau khi tạm dừng tối đa 30 phút. Việc này tốn một chút pin. Tắt đi để tiết kiệm pin; khi đó hãy tiếp tục ngay trong 37 Player.",
@@ -25638,6 +25743,21 @@ const STRINGS = {
     "sharedTooBigNote": "Πολύ μεγάλο για το όριο αποστολής του διακομιστή, οπότε δεν στάλθηκε: {names}. Δείτε το αρχείο παρασκηνίου (Ρυθμίσεις → Σχετικά).",
     "sharedServerVersion": "Διακομιστής: sync.php {version}",
     "sharedServerOld": "Διακομιστής: sync.php παλαιότερο από 1.3.043",
+    "peerTitle": "Δοκιμή σύνδεσης με άλλη συσκευή",
+    "peerNote": "Δοκιμή για κάτι που φτιάχνεται: μια κοινόχρηστη βιβλιοθήκη της οποίας οι ηχογραφήσεις περνούν απευθείας ανάμεσα στις συσκευές της στο ίδιο Wi-Fi. Συνδέει αυτή τη συσκευή με μια άλλη συσκευή της βιβλιοθήκης και στέλνει 20 MB δοκιμαστικών δεδομένων προς κάθε κατεύθυνση. Δεν στέλνεται τίποτα από τη βιβλιοθήκη.",
+    "peerMeetLabel": "Να μπορούν οι άλλες συσκευές αυτής της βιβλιοθήκης να βρίσκουν αυτή",
+    "peerMeetNote": "Όσο είναι ενεργό, κάθε συγχρονισμός λέει στον διακομιστή της βιβλιοθήκης ότι αυτή η συσκευή είναι ανοιχτή, με το όνομά της και το δίκτυο στο οποίο βρίσκεται, και αυτή η συσκευή απαντά σε άλλη που ζητά να συνδεθεί.",
+    "peerCant": "Αυτή η συσκευή δεν μπορεί να κάνει τέτοια σύνδεση (δεν υπάρχει WebRTC εδώ).",
+    "peerNeedsServer": "Χρειάζεται sync.php {version} ή νεότερο στον διακομιστή της βιβλιοθήκης.",
+    "peerAndroidDenied": "Το Android δεν αφήνει το 37 Player να χρησιμοποιήσει το τοπικό δίκτυο. Επιτρέψτε τις «Κοντινές συσκευές» για το 37 Player στις ρυθμίσεις του Android.",
+    "peerLookBtn": "Έλεγχος τώρα",
+    "peerNobody": "Καμία άλλη συσκευή δεν ήταν ανοιχτή, με αυτό ενεργό, τα τελευταία λεπτά.",
+    "peerSameNet": "ίδιο δίκτυο",
+    "peerOtherNet": "άλλο δίκτυο",
+    "peerNetUnknown": "άγνωστο δίκτυο",
+    "peerTestBtn": "Σύνδεση και δοκιμή",
+    "peerSaidNote": "Στα αγγλικά. Οι γραμμές αυτές υπάρχουν και στο αρχείο παρασκηνίου (Ρυθμίσεις → Σχετικά).",
+    "peerThisDevice": "Αυτή η συσκευή ({name}):",
     "sharedLockPaused": "Σε παύση · {what}",
     "stopLockLabel": "Οθόνη κλειδώματος έτοιμη σε στάσεις και παύσεις (κινητές συσκευές)",
     "stopLockNote": "Σε μια στάση, ή μετά από παύση με κλειδωμένη οθόνη, η οθόνη κλειδώματος (και τα ακουστικά) συνεχίζουν να δείχνουν τη στάση ή το κομμάτι σε παύση, και το πάτημα αναπαραγωγής εκεί συνεχίζει χωρίς ξεκλείδωμα. Για αυτό το 37 Player παίζει σιωπή στο παρασκήνιο: σε όλη τη στάση, και μετά από παύση έως 30 λεπτά. Καταναλώνει λίγη μπαταρία. Απενεργοποιήστε το για εξοικονόμηση· τότε συνεχίστε από το ίδιο το 37 Player.",
@@ -28318,6 +28438,21 @@ const STRINGS = {
     "sharedTooBigNote": "Troppo grande per il limite di caricamento del server, quindi non inviato: {names}. Vedi il registro in background (Impostazioni → Informazioni).",
     "sharedServerVersion": "Server: sync.php {version}",
     "sharedServerOld": "Server: un sync.php precedente alla 1.3.043",
+    "peerTitle": "Prova una connessione con un altro dispositivo",
+    "peerNote": "Una prova di qualcosa in costruzione: una libreria condivisa le cui registrazioni passano direttamente tra i suoi dispositivi sulla stessa Wi-Fi. Collega questo dispositivo a un altro della libreria e invia 20 MB di dati di prova in ciascuna direzione. Non viene inviato nulla della libreria.",
+    "peerMeetLabel": "Consenti agli altri dispositivi di questa libreria di trovare questo",
+    "peerMeetNote": "Finché è attivo, ogni sincronizzazione dice al server della libreria che questo dispositivo è aperto, con il suo nome e la rete su cui si trova, e questo dispositivo risponde a un altro che chiede di connettersi.",
+    "peerCant": "Questo dispositivo non può fare una connessione di questo tipo (qui non c’è WebRTC).",
+    "peerNeedsServer": "Serve sync.php {version} o successivo sul server della libreria.",
+    "peerAndroidDenied": "Android non permette a 37 Player di usare la rete locale. Consenti «Dispositivi nelle vicinanze» per 37 Player nelle impostazioni di Android.",
+    "peerLookBtn": "Guarda ora",
+    "peerNobody": "Nessun altro dispositivo è stato aperto, con questa opzione attiva, negli ultimi minuti.",
+    "peerSameNet": "stessa rete",
+    "peerOtherNet": "altra rete",
+    "peerNetUnknown": "rete sconosciuta",
+    "peerTestBtn": "Connetti e prova",
+    "peerSaidNote": "In inglese. Queste righe sono anche nel registro in background (Impostazioni → Informazioni).",
+    "peerThisDevice": "Questo dispositivo ({name}):",
     "sharedLockPaused": "In pausa · {what}",
     "stopLockLabel": "Tieni pronta la schermata di blocco a pause e interruzioni (dispositivi mobili)",
     "stopLockNote": "A una pausa del programma, o dopo aver messo in pausa a schermo bloccato, la schermata di blocco (e le cuffie) continuano a mostrare la pausa o il brano fermo, e premere riproduci lì prosegue senza sbloccare. Per questo 37 Player riproduce silenzio in sottofondo: per tutta la pausa del programma, e fino a 30 minuti dopo averlo messo in pausa. Consuma un po’ di batteria. Disattivalo per risparmiare batteria; poi prosegui da 37 Player stesso.",
@@ -60608,10 +60743,11 @@ async function sharedFetch(cfg, params, init){
   init = init || {};
   // A join code that only reads (2.12.018): nothing that writes is sent at
   // all (sync.php would refuse it, and a refusal must never read as a wrong
-  // code), but its own log, where sync.php takes it (2.12.021). Every
+  // code), but its own log, where sync.php takes it (2.12.021), and the
+  // noticeboard, through which devices meet (2.13.000, peerBoard). Every
   // sending path is held by Receive updates only, which such a device
   // always has; this catches any that isn't.
-  if(cfg.readCode && init.method && init.method !== "GET" && init.method !== "HEAD" && !(init.method === "POST" && params.op === "peaks") && !(init.method === "PUT" && params.op === "log" && readCodeSendsLogs())) throw new Error("this device joined with a join code that only reads");
+  if(cfg.readCode && init.method && init.method !== "GET" && init.method !== "HEAD" && !(init.method === "POST" && params.op === "peaks") && !(init.method === "PUT" && params.op === "log" && readCodeSendsLogs()) && !(init.method === "POST" && params.op === "board")) throw new Error("this device joined with a join code that only reads");
   // URL-encoded: a passphrase may use any language's letters, and headers carry only plain ASCII.
   init.headers = Object.assign({"X-Library": encodeURIComponent(cfg.code.trim())}, init.headers || {});
   init.cache = "no-store";
@@ -60619,6 +60755,562 @@ async function sharedFetch(cfg, params, init){
   sharedServerVersion = res.headers.get("X-Sync-Version") || (sharedServerVersion || "old");
   if(res.status === 401 || res.status === 403){ const e = new Error("rejected"); e.rejected = true; throw e; }
   return res;
+}
+
+/* ===================== Meeting another device (2.13.000) =====================
+   Step 1 of the Wi-Fi share (desktop/PLAN-wifi-share.md; kr37, 23 Dec 2026):
+   two devices of one shared library, on the same network, connected
+   straight to each other (WebRTC, one ordered data channel), so that later
+   steps can pass a library's files that way. Nothing of a library travels
+   yet: what is here is the meeting, the connection, a request with its
+   limits, and Settings → Shared library → More's "Try a connection to
+   another device", which tries it with 20 MB of made-up bytes each way.
+
+   Only on a device where that panel's switch is on (`cfg.meet`, this
+   device's own setting for this library), and only on a library kept by
+   sync.php 2.13.000 or newer. With the switch off nothing here runs.
+
+   Meeting (sync.php's noticeboard): the round's first request
+   (sharedGetState) says the device's name and when its next round is due,
+   and its answer's headers say who else is in and whether a note waits
+   (peerHeard). No clock of its own: checking in rides on the round. A note
+   is taken with one request (peerTakeNotes).
+
+   Connecting, with no servers but sync.php (no STUN or TURN: the same
+   network only). The device that starts makes the offer, waits for its own
+   addresses (peerGathered, limited), and leaves it as a note with a list of
+   "looks": the seconds after the note at which it will ask for the answer,
+   set just after the other device's next round is due (three, ten seconds
+   apart; an offer made by a person at the panel also looks twice early, in
+   case someone presses Look now on the other device). Each look is one
+   timeout set once; after the last the attempt is let go. The other device
+   finds the offer at its round and answers just before a look that is
+   still to come (peerOffered: one timeout), because once it has answered
+   its own attempt to connect lasts well under a minute and nothing can tell
+   the first device to hurry. An offer whose looks have all passed isn't
+   answered. Both offering at once: the offer of the earlier name stands
+   (peerOffered). Times between devices are only ever "seconds ago" by
+   sync.php's clock, so a device's wrong clock changes nothing.
+
+   On the channel: text messages are JSON ({t: "hello" | "req" | "head" |
+   "end" | "no" | "stop" | "bye"}), and a binary message is a piece of an
+   answer: 8 bytes (the request's number, the piece's place in turn), then
+   up to 64 KB less those of bytes. A device answers one request at a time
+   per connection, holds back while the channel's buffer is full
+   (peerDrained), and refuses while anything plays where "During playback"
+   says "Only when not playing" (convertShouldWait: the one meaning of that
+   switch). Every wait has an end: the channel opening (PEER_OPEN_MS), a
+   request's first answer (NET_SMALL_MS), a silence in an answer or a buffer
+   that doesn't drain (NET_QUIET_MS); each fails as a request to a server
+   does (netGivenUp) and is said in the background log ("meeting: …"). A
+   connection with nothing asked of it for PEER_IDLE_MS closes. */
+const PEER_SERVER_NEEDED = "2.13.000";
+const PEER_CHUNK = 65536 - 8;              // a channel message is 64 KB at most: 8 bytes saying whose piece it is, then the bytes
+const PEER_BUFFER_HIGH = 4 * 1024 * 1024, PEER_BUFFER_LOW = 1024 * 1024; // sending waits above the first until the channel's buffer is down to the second
+const PEER_GATHER_MS = window.__peerGatherMs || 5000;    // a device's own addresses: found in well under a second
+const PEER_OPEN_MS = window.__peerOpenMs || 30000;       // from the answer to an open channel
+const PEER_IDLE_MS = window.__peerIdleMs || 3 * 60 * 1000;
+const PEER_LOOKS_AFTER = [5, 15, 25];      // seconds after the other device's next round is due: when an offer's answer is asked for
+const PEER_LOOKS_EARLY = [8, 18];          // and these after the offer, when a person made it at the panel
+const PEER_ANSWER_LEAD_S = 4, PEER_ANSWER_MIN_S = 2; // an answer is made this long before the look that finds it; with less than the second left, the look after
+const PEER_TEST_BYTES = 20 * 1024 * 1024, PEER_TEST_MAX = 64 * 1024 * 1024;
+let peerIn = null;             // what the noticeboard last said: {at, list: [{name, ago, same, due}] or null, waiting}
+let peerRoundAt = 0;           // when a round of this device last checked in
+let peerTaking = null;         // the notes being taken (one request at a time)
+const peerLinks = new Map();   // the other device's name → the connection to it, made or being made
+const peerSaid = [];           // this session's lines, for the panel
+let peerBusy = "", peerLooking = false; // the panel: the device a test is running with; a look under way
+let peerNetState = null;       // Android's answer about the local network ("none" where nothing asks)
+function peerCan(){ return typeof RTCPeerConnection === "function"; }
+// Whether this device meets others in this library: the panel's switch, on a library of sync.php's.
+function peerMeets(cfg){ return !!(cfg && cfg.meet && cfg.kind !== "gdrive" && cfg.kind !== "offering" && cfg.deviceName && peerCan()); }
+function peerLog(msg){
+  bgLog("meeting: " + msg);
+  peerSaid.push(new Date().toTimeString().slice(0, 8) + " " + msg);
+  if(peerSaid.length > 120) peerSaid.shift();
+  peerDrawn();
+}
+function peerDrawn(){ try{ if(document.getElementById("peerBox")) peerFill(); }catch(err){ console.warn(err); } }
+// In how many seconds this device's next round is due, as far as it knows (null: not known).
+function peerDue(){
+  const left = peerRoundAt ? (peerRoundAt + SHARED_SYNC_EVERY_MS - Date.now()) / 1000 : null;
+  return left == null || left < -30 ? null : Math.max(0, Math.round(left));
+}
+function peerList(rows){
+  return (Array.isArray(rows) ? rows : []).filter(r=> Array.isArray(r) && typeof r[0] === "string")
+    .map(r=> ({name: r[0], ago: +r[1] || 0, same: r[2] === 1 ? true : r[2] === 0 ? false : null, due: r[3] == null ? null : +r[3]}));
+}
+// The answer to a round's first request (sharedGetState): who else is in, and whether a note waits.
+function peerHeard(cfg, res){
+  const h = res.headers.get("X-Devices-In");
+  if(h == null || cfg !== sharedConfig()) return;
+  peerRoundAt = Date.now();
+  const waiting = parseInt(res.headers.get("X-Notes") || "0", 10) || 0;
+  let list = null;
+  if(h !== "+"){ try{ list = peerList(JSON.parse(decodeURIComponent(h))); }catch(err){} } // ("+": too many for a header; the board is asked when the list is needed)
+  peerIn = {at: Date.now(), list, waiting};
+  peerDrawn();
+  if(waiting && peerMeets(cfg)) peerTakeNotes(cfg).catch(err=> peerLog("the notes left for this device couldn't be read: " + errText(err)));
+}
+// One request to the noticeboard: checks in, and leaves or takes notes.
+async function peerBoard(cfg, body){
+  const due = peerDue();
+  const res = await sharedFetch(cfg, {op: "board"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({dev: cfg.deviceName}, due == null ? {} : {due}, body || {}))});
+  if(!res.ok){
+    if(!sharedServerHas(PEER_SERVER_NEEDED)) throw new Error("the library's server has no noticeboard (it needs sync.php " + PEER_SERVER_NEEDED + " or newer)");
+    throw new Error("the noticeboard said " + res.status + " (" + (((await res.json().catch(()=> null)) || {}).error || "no reason") + ")");
+  }
+  const r = await res.json();
+  if(cfg === sharedConfig() && !(body && body.leave)) peerIn = {at: Date.now(), list: peerList(r.in), waiting: r.waiting || 0};
+  peerDrawn();
+  return r;
+}
+function peerTakeNotes(cfg){
+  if(peerTaking) return peerTaking;
+  peerTaking = (async ()=>{
+    const r = await peerBoard(cfg, {take: true});
+    for(const n of (r.notes || [])){
+      try{
+        if(n.kind === "offer") peerOffered(cfg, n);
+        else if(n.kind === "answer") await peerAnswered(n);
+      }catch(err){ peerLog("a note from " + n.from + " couldn't be used: " + errText(err)); }
+    }
+    return r;
+  })().finally(()=>{ peerTaking = null; });
+  return peerTaking;
+}
+/* A connection, made or being made. Its states: "making" (an offer being
+   put together), "offered" (left as a note; its looks set), "waiting" (the
+   other's offer taken; the answer is made just before a look), "answering",
+   "connecting" (both descriptions set; the channel not yet open), "open",
+   "closed". `opened` settles once: with the link when the channel opens,
+   or with why not. */
+function peerNewLink(cfg, name, role, id){
+  const pc = new RTCPeerConnection({iceServers: []});
+  const link = {cfg, name, role, id, pc, dc: null, state: "making", began: Date.now(), timers: new Set(), reqs: new Map(), nextQ: 1, stopped: new Set(), serving: Promise.resolve(), busy: 0, idleTimer: null, hello: null, quiet: false};
+  link.opened = new Promise((resolve, reject)=>{ link.settle = {resolve, reject}; });
+  link.opened.catch(()=>{}); // (whoever waits for it hears; with nobody waiting it isn't an error of the page's)
+  const look = ()=>{
+    if(link.state === "closed") return;
+    const s = pc.connectionState || pc.iceConnectionState;
+    if(s === "failed" || pc.iceConnectionState === "failed") peerClose(link, link.state === "open" ? "the connection was lost" : "the two devices couldn't reach each other (" + peerIceSaid(link) + ")");
+    else if(s === "disconnected" && link.state === "open" && !link.quiet){ link.quiet = true; peerLog("the connection to " + name + " has gone quiet; it may come back by itself"); }
+    else if(s === "connected" && link.quiet){ link.quiet = false; peerLog("the connection to " + name + " is back"); }
+  };
+  pc.addEventListener("connectionstatechange", look);
+  pc.addEventListener("iceconnectionstatechange", look);
+  peerLinks.set(name, link);
+  return link;
+}
+function peerLater(link, ms, fn){
+  const timer = setTimeout(()=>{ link.timers.delete(timer); fn(); }, ms);
+  link.timers.add(timer);
+  return timer;
+}
+// Once the connection has found this device's own addresses, or after PEER_GATHER_MS (false).
+function peerGathered(link){
+  const pc = link.pc;
+  return new Promise(resolve=>{
+    if(pc.iceGatheringState === "complete") return resolve(true);
+    const done = (whole)=>{ clearTimeout(timer); link.timers.delete(timer); pc.removeEventListener("icegatheringstatechange", look); resolve(whole); };
+    const look = ()=>{ if(pc.iceGatheringState === "complete") done(true); };
+    const timer = setTimeout(()=> done(false), PEER_GATHER_MS);
+    link.timers.add(timer);
+    pc.addEventListener("icegatheringstatechange", look);
+  });
+}
+// What a description offers, for the log: how many addresses of each sort, never the addresses.
+function peerSdpSaid(sdp){
+  const n = {};
+  String(sdp || "").split(/\r?\n/).forEach(line=>{
+    const m = /^a=candidate:\S+ \d+ (\S+) \d+ (\S+) \d+ typ (\S+)/.exec(line);
+    if(!m) return;
+    const k = m[3] + " " + m[1].toLowerCase() + " " + (/\.local$/i.test(m[2]) ? "name" : m[2].includes(":") ? "IPv6" : "IPv4");
+    n[k] = (n[k] || 0) + 1;
+  });
+  const parts = Object.keys(n).sort().map(k=> n[k] + " " + k);
+  return parts.length ? "addresses: " + parts.join(", ") : "no addresses";
+}
+function peerIceSaid(link){
+  const pc = link.pc;
+  return "ICE " + pc.iceConnectionState + "; this device's " + peerSdpSaid(pc.localDescription && pc.localDescription.sdp) + "; " + link.name + "'s " + peerSdpSaid(pc.remoteDescription && pc.remoteDescription.sdp);
+}
+// The path a connection took: the sorts of the two addresses in use, and the protocol.
+async function peerPath(link){
+  try{
+    const stats = await link.pc.getStats(), by = new Map();
+    let pair = null;
+    stats.forEach(s=> by.set(s.id, s));
+    stats.forEach(s=>{ if(s.type === "transport" && s.selectedCandidatePairId && by.get(s.selectedCandidatePairId)) pair = by.get(s.selectedCandidatePairId); });
+    if(!pair) stats.forEach(s=>{ if(!pair && s.type === "candidate-pair" && (s.selected || (s.nominated && s.state === "succeeded"))) pair = s; });
+    if(!pair) return "the path isn't known";
+    const sort = c=>{ const a = (c && (c.address || c.ip)) || ""; return ((c && c.candidateType) || "?") + (a ? (/\.local$/i.test(a) ? " name" : a.includes(":") ? " IPv6" : " IPv4") : ""); };
+    const l = by.get(pair.localCandidateId), r = by.get(pair.remoteCandidateId);
+    return "the path: " + sort(l) + " here to " + sort(r) + " there, over " + ((l && l.protocol) || (r && r.protocol) || "?");
+  }catch(err){ return "the path isn't known (" + errText(err) + ")"; }
+}
+// The seconds after an offer at which its answer is asked for.
+function peerLooks(due, byHand){
+  const after = PEER_LOOKS_AFTER.map(s=> Math.round(due + s));
+  const early = byHand ? PEER_LOOKS_EARLY.filter(s=> s <= after[0] - 5) : [];
+  return early.concat(after);
+}
+/* The connection to another device: the one there is, or a new one, begun
+   by this device's offer. Resolves with the link once its channel is open;
+   rejects with why not. o.byHand: asked for by a person at the panel. */
+function peerConnect(cfg, name, o){
+  const had = peerLinks.get(name);
+  if(had && had.state !== "closed") return had.opened;
+  const link = peerNewLink(cfg, name, "offer", uid());
+  peerOffer(link, o || {}).catch(err=> peerClose(link, errText(err)));
+  return link.opened;
+}
+async function peerOffer(link, o){
+  const cfg = link.cfg, pc = link.pc, name = link.name;
+  peerWire(link, pc.createDataChannel("p37"));
+  await pc.setLocalDescription(await pc.createOffer());
+  const whole = await peerGathered(link);
+  if(link.state === "closed") return;
+  // When the other device's next round is due: asked now (what a round heard minutes ago may have changed).
+  await peerBoard(cfg, {});
+  if(link.state === "closed") return;
+  const d = peerIn && peerIn.list ? peerIn.list.find(x=> x.name === name) : null;
+  if(!d) throw new Error(name + " hasn't been open, with this switched on, in the last few minutes");
+  const due = Math.max(0, (d.due == null ? SHARED_SYNC_EVERY_MS / 1000 - d.ago : d.due) - (Date.now() - peerIn.at) / 1000);
+  const looks = peerLooks(due, o.byHand);
+  await peerBoard(cfg, {put: [{to: name, kind: "offer", body: {id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}}]});
+  if(link.state === "closed") return;
+  link.state = "offered";
+  peerLog("an offer left for " + name + " (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "); its next sync is due in about " + Math.round(due) + " s, and its answer is looked for " + looks.join(", ") + " s from now");
+  looks.forEach((s, i)=> peerLater(link, s * 1000, ()=> peerLook(link, looks.length, i === looks.length - 1)));
+}
+async function peerLook(link, of, last){
+  if(link.state !== "offered") return;
+  try{ await peerTakeNotes(link.cfg); }catch(err){ peerLog("looking for " + link.name + "'s answer: " + errText(err)); }
+  if(last && link.state === "offered") peerClose(link, "no answer from " + link.name + " (looked for " + of + " times: it answers when its sync next runs, or at Look now there)");
+}
+// The answer to this device's offer.
+async function peerAnswered(note){
+  const body = note.body || {}, link = peerLinks.get(note.from);
+  if(!link || link.role !== "offer" || link.id !== body.id || link.state !== "offered"){ peerLog("an answer from " + note.from + " to an offer no longer open: left"); return; }
+  link.timers.forEach(t=> clearTimeout(t)); link.timers.clear(); // its looks
+  link.state = "connecting"; link.answeredAt = Date.now();
+  peerLog(note.from + " answered (" + peerSdpSaid(body.sdp) + "); connecting");
+  peerLater(link, PEER_OPEN_MS, ()=>{ if(link.state === "connecting") peerClose(link, "no connection within " + Math.round(PEER_OPEN_MS / 1000) + " s of its answer (" + peerIceSaid(link) + ")"); });
+  try{ await link.pc.setRemoteDescription({type: "answer", sdp: body.sdp}); }
+  catch(err){ peerClose(link, "its answer couldn't be used (" + errText(err) + ")"); }
+}
+/* Another device's offer. Answered just before one of its looks still to
+   come; left alone if they have all passed (it offers again when it still
+   wants something). Both offering at once: the earlier name's offer stands,
+   and the other device answers it. A device that offers while this one
+   still holds a connection to it has lost its end (a reload): the old one
+   goes. An offer made before that device answered this one's is the one it
+   gave up: left. */
+function peerOffered(cfg, note){
+  const from = note.from, body = note.body || {}, ago = +note.ago || 0;
+  if(!peerMeets(cfg)){ peerLog(from + " asked to connect, but this device has that switched off: left"); return; }
+  if(typeof body.sdp !== "string" || !body.id) return;
+  const looks = (Array.isArray(body.looks) ? body.looks : []).map(s=> s - ago).filter(s=> s >= PEER_ANSWER_MIN_S); // seconds from now
+  if(!looks.length){ peerLog(from + "'s offer came too late to answer (it was left " + Math.round(ago) + " s ago and is no longer looked for): it offers again if it still wants something"); return; }
+  const had = peerLinks.get(from);
+  if(had && had.state !== "closed"){
+    if(had.role === "offer" && (had.state === "making" || had.state === "offered") && cfg.deviceName < from){ peerLog(from + " offered at the same moment: this device's offer stands (the earlier name's)"); return; }
+    if(had.role === "offer" && had.answeredAt && Date.now() - ago * 1000 < had.answeredAt + 2000){ peerLog("an offer " + from + " made before it answered this device's: left"); return; }
+    if(had.id === body.id) return; // the same offer, come twice
+    // (This device's own offer given up for the other's: whoever waits for it waits for that one instead.)
+    const glare = had.role === "offer" && !had.answeredAt;
+    peerClose(had, glare ? from + " offered at the same moment: its offer is the one used (the earlier name's)" : from + " asked to connect afresh", {heir: glare});
+  }
+  const link = peerNewLink(cfg, from, "answer", body.id);
+  link.state = "waiting";
+  if(had && had.heir) link.opened.then(had.settle.resolve, had.settle.reject);
+  const wait = Math.max(0, looks[0] - PEER_ANSWER_LEAD_S);
+  const go = ()=> peerAnswerNow(link, body, looks[0] - wait).catch(err=> peerClose(link, errText(err)));
+  if(wait < 0.5){ go(); return; }
+  peerLog(from + " asked to connect; it next looks for the answer in " + Math.round(looks[0]) + " s, so the answer is made in " + Math.round(wait) + " s");
+  peerLater(link, wait * 1000, go);
+}
+async function peerAnswerNow(link, body, lookIn){
+  if(link.state !== "waiting") return;
+  link.state = "answering";
+  const pc = link.pc;
+  pc.addEventListener("datachannel", e=> peerWire(link, e.channel));
+  await pc.setRemoteDescription({type: "offer", sdp: body.sdp});
+  await pc.setLocalDescription(await pc.createAnswer());
+  const whole = await peerGathered(link);
+  if(link.state === "closed") return;
+  await peerBoard(link.cfg, {put: [{to: link.name, kind: "answer", body: {id: link.id, sdp: pc.localDescription.sdp, v: APP_VERSION}}]});
+  if(link.state !== "answering") return;
+  link.state = "connecting";
+  peerLog("answered " + link.name + "'s offer (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "; its " + peerSdpSaid(body.sdp) + "); connecting");
+  // From its look for this answer (and the one after, had this been late for it) to an open channel.
+  const limit = Math.max(0, lookIn) * 1000 + 10000 + PEER_OPEN_MS;
+  peerLater(link, limit, ()=>{ if(link.state === "connecting") peerClose(link, "no connection within " + Math.round(limit / 1000) + " s of answering (" + peerIceSaid(link) + ")"); });
+}
+function peerWire(link, dc){
+  link.dc = dc;
+  dc.binaryType = "arraybuffer";
+  try{ dc.bufferedAmountLowThreshold = PEER_BUFFER_LOW; }catch(err){}
+  dc.addEventListener("open", ()=> peerOpened(link));
+  dc.addEventListener("close", ()=> peerClose(link, link.byeSaid ? link.name + " closed it (" + link.byeSaid + ")" : "its channel closed"));
+  dc.addEventListener("message", e=>{ try{ peerMessage(link, e.data); }catch(err){ peerLog("a message from " + link.name + " couldn't be read: " + errText(err)); } });
+  if(dc.readyState === "open") peerOpened(link);
+}
+function peerSend(link, m){ link.dc.send(JSON.stringify(m)); }
+function peerOpened(link){
+  if(link.state === "closed" || link.state === "open") return;
+  link.state = "open"; link.openAt = Date.now();
+  link.timers.forEach(t=> clearTimeout(t)); link.timers.clear();
+  try{ peerSend(link, {t: "hello", name: link.cfg.deviceName, v: APP_VERSION}); }catch(err){}
+  peerPath(link).then(path=> peerLog("connected to " + link.name + " " + ((link.openAt - link.began) / 1000).toFixed(1) + " s after " + (link.role === "offer" ? "offering" : "its offer came") + "; " + path));
+  peerIdle(link);
+  link.settle.resolve(link);
+}
+function peerMessage(link, data){
+  if(typeof data !== "string"){
+    // A piece of an answer.
+    const view = new DataView(data), req = link.reqs.get(view.getUint32(0));
+    if(!req) return; // (to a request given up: its last pieces still arriving)
+    if(view.getUint32(4) !== req.seq){ try{ peerSend(link, {t: "stop", q: req.q}); }catch(err){} peerReqEnd(link, req, netGivenUp("a piece from " + link.name + " came out of turn")); return; }
+    req.seq++; req.bytes += data.byteLength - 8; req.heardAt = Date.now();
+    if(req.onChunk){ try{ req.onChunk(new Uint8Array(data, 8)); }catch(err){ try{ peerSend(link, {t: "stop", q: req.q}); }catch(e2){} peerReqEnd(link, req, err); } }
+    return;
+  }
+  const m = JSON.parse(data);
+  if(m.t === "hello"){ link.hello = {name: String(m.name || ""), v: String(m.v || "")}; return; }
+  if(m.t === "bye"){ link.byeSaid = String(m.why || "").slice(0, 200); return; }
+  if(m.t === "stop"){ link.stopped.add(m.q); return; }
+  if(m.t === "req"){ link.busy++; link.serving = link.serving.then(()=> peerServe(link, m)).catch(err=>{ peerLog("answering " + link.name + ": " + errText(err)); if(err && err.netGivenUp) peerClose(link, errText(err)); }).finally(()=>{ link.busy--; link.stopped.delete(m.q); peerIdle(link); }); return; }
+  const req = link.reqs.get(m.q);
+  if(!req) return;
+  req.heardAt = Date.now();
+  if(m.t === "head") req.head = m;
+  else if(m.t === "no") peerReqEnd(link, req, Object.assign(new Error(m.why === "playing" ? link.name + " is playing, and serves nothing meanwhile" : link.name + " refused (" + String(m.why || "?").slice(0, 80) + ")"), {refused: m.why || "?"}));
+  else if(m.t === "end"){ req.end = m; peerReqEnd(link, req, m.bytes === req.bytes ? null : netGivenUp(link.name + "'s answer came short (" + req.bytes + " of " + m.bytes + " bytes)")); }
+}
+/* One request to the device at the other end: {what, …}. Its answer's
+   pieces go to onChunk as they come, in turn; resolves with {head, end,
+   bytes}. Limits: NET_SMALL_MS for the answer to begin, then NET_QUIET_MS
+   of silence; one timeout, set again only when it runs out and something
+   came meanwhile. */
+function peerAsk(link, what, onChunk){
+  return new Promise((resolve, reject)=>{
+    if(link.state !== "open") return reject(netGivenUp("not connected to " + link.name));
+    const req = {q: link.nextQ++, onChunk, seq: 0, bytes: 0, head: null, end: null, heardAt: Date.now(), resolve, reject, timer: null};
+    link.reqs.set(req.q, req); link.busy++;
+    clearTimeout(link.idleTimer);
+    peerReqWatch(link, req);
+    try{ peerSend(link, Object.assign({t: "req", q: req.q}, what)); }
+    catch(err){ peerReqEnd(link, req, netGivenUp("the request couldn't be sent to " + link.name + " (" + errText(err) + ")")); }
+  });
+}
+function peerReqWatch(link, req){
+  const limit = req.head ? NET_QUIET_MS : NET_SMALL_MS, left = req.heardAt + limit - Date.now();
+  if(left > 0){ req.timer = setTimeout(()=> peerReqWatch(link, req), left + 20); return; }
+  const why = (req.head ? "nothing more from " : "no answer from ") + link.name + " in " + Math.round(limit / 1000) + " s";
+  peerLog("a request was given up (" + why + ")");
+  try{ peerSend(link, {t: "stop", q: req.q}); }catch(err){}
+  peerReqEnd(link, req, netGivenUp(why));
+}
+function peerReqEnd(link, req, err){
+  if(link.reqs.get(req.q) !== req) return;
+  link.reqs.delete(req.q); clearTimeout(req.timer); link.busy--;
+  peerIdle(link);
+  if(err) req.reject(err); else req.resolve({head: req.head || {}, end: req.end || {}, bytes: req.bytes});
+}
+// Until the channel's buffer has drained (or NET_QUIET_MS: the other end is taking nothing).
+function peerDrained(link){
+  return new Promise((resolve, reject)=>{
+    const dc = link.dc;
+    const done = (err)=>{ clearTimeout(timer); dc.removeEventListener("bufferedamountlow", low); dc.removeEventListener("close", gone); if(err) reject(err); else resolve(); };
+    const low = ()=> done(), gone = ()=> done(netGivenUp("the channel closed"));
+    const timer = setTimeout(()=> done(netGivenUp(link.name + " took nothing for " + Math.round(NET_QUIET_MS / 1000) + " s")), NET_QUIET_MS);
+    dc.addEventListener("bufferedamountlow", low);
+    dc.addEventListener("close", gone);
+    if(dc.bufferedAmount <= PEER_BUFFER_LOW) done(); // (it drained meanwhile)
+  });
+}
+let peerPatternBytes = null;
+function peerPattern(){
+  if(!peerPatternBytes){ peerPatternBytes = new Uint8Array(PEER_CHUNK); for(let i = 0; i < PEER_CHUNK; i++) peerPatternBytes[i] = (i * 7 + 13) & 255; }
+  return peerPatternBytes;
+}
+/* Answers one request (one at a time per connection: peerMessage's chain).
+   "test": that many made-up bytes. "pull": this device asks the other for
+   that many and says how it went (the test's other direction). Nothing is
+   served while playing where "During playback" holds transfers. */
+async function peerServe(link, m){
+  const q = m.q;
+  if(link.state !== "open" || link.stopped.has(q)) return;
+  if(convertShouldWait()){ peerSend(link, {t: "no", q, why: "playing"}); peerLog(link.name + " asked for something while this device is playing: refused, as During playback says"); return; }
+  if(m.what === "test"){
+    const size = Math.max(0, Math.min(Math.floor(+m.size || 0), PEER_TEST_MAX)), pattern = peerPattern();
+    peerSend(link, {t: "head", q, size});
+    let sent = 0, seq = 0;
+    while(sent < size){
+      if(link.stopped.has(q) || link.state !== "open") return;
+      if(link.dc.bufferedAmount > PEER_BUFFER_HIGH) await peerDrained(link);
+      if(link.state !== "open") return;
+      const n = Math.min(PEER_CHUNK, size - sent), piece = new Uint8Array(8 + n), view = new DataView(piece.buffer);
+      view.setUint32(0, q); view.setUint32(4, seq);
+      piece.set(n === PEER_CHUNK ? pattern : pattern.subarray(0, n), 8);
+      link.dc.send(piece);
+      sent += n; seq++;
+    }
+    peerSend(link, {t: "end", q, bytes: sent});
+  }else if(m.what === "pull"){
+    peerSend(link, {t: "head", q, size: 0});
+    const result = await peerPull(link, Math.max(0, Math.min(Math.floor(+m.size || 0), PEER_TEST_MAX)));
+    if(link.state === "open") peerSend(link, {t: "end", q, bytes: 0, result});
+  }else peerSend(link, {t: "no", q, why: "unknown"});
+}
+// Asks the other device for `size` made-up bytes: {bytes, ms, right}.
+async function peerPull(link, size){
+  const t0 = performance.now(), pattern = peerPattern();
+  let right = true;
+  const r = await peerAsk(link, {what: "test", size}, piece=>{ const n = piece.length; if(!n || piece[0] !== pattern[0] || piece[n - 1] !== pattern[n - 1] || piece[n >> 1] !== pattern[n >> 1]) right = false; });
+  return {bytes: r.bytes, ms: Math.round(performance.now() - t0), right: right && r.bytes === size};
+}
+// With nothing asked either way for PEER_IDLE_MS, the connection closes (one timeout, set when it falls idle).
+function peerIdle(link){
+  clearTimeout(link.idleTimer);
+  if(link.state !== "open" || link.busy > 0) return;
+  link.idleTimer = setTimeout(()=> peerClose(link, "nothing asked for " + Math.round(PEER_IDLE_MS / 60000) + " minutes", {bye: "idle"}), PEER_IDLE_MS);
+}
+function peerClose(link, why, o){
+  if(link.state === "closed") return;
+  const was = link.state;
+  link.state = "closed"; link.why = why;
+  link.timers.forEach(t=> clearTimeout(t)); link.timers.clear();
+  clearTimeout(link.idleTimer);
+  if(peerLinks.get(link.name) === link) peerLinks.delete(link.name);
+  const err = netGivenUp(why);
+  [...link.reqs.values()].forEach(req=> peerReqEnd(link, req, err));
+  if(o && o.heir) link.heir = true; else link.settle.reject(err);
+  // Said to the other end first, when it's this device's choice; the channel sends what it holds before it closes.
+  if(was === "open" && o && o.bye){ try{ peerSend(link, {t: "bye", why: o.bye}); }catch(e){} }
+  try{ if(link.dc) link.dc.close(); }catch(e){}
+  const end = ()=>{ try{ link.pc.close(); }catch(e){} };
+  if(was === "open" && o && o.bye && !o.now) setTimeout(end, 1000); else end();
+  peerLog((was === "open" ? "the connection to " + link.name + " closed: " : "no connection to " + link.name + ": ") + why);
+}
+function peerCloseAll(why, now){ [...peerLinks.values()].forEach(link=> peerClose(link, why, {bye: why, now})); }
+// This device stops meeting in this library: its connections close and the noticeboard forgets it.
+function peerLeave(cfg, why){
+  peerCloseAll(why);
+  peerIn = null; peerRoundAt = 0;
+  if(cfg && cfg.kind !== "gdrive" && cfg.deviceName && sharedServerHas(PEER_SERVER_NEEDED)) peerBoard(cfg, {leave: true}).catch(()=>{});
+  peerDrawn();
+}
+window.addEventListener("pagehide", ()=> peerCloseAll("its page closed", true));
+/* Android 17 keeps an app off the local network until the person allows it
+   (shell 2.13.0, p37_local_network): its state, and with `ask` Android's own
+   question when it hasn't been put yet. "none" where nothing asks (a
+   browser, a computer, iOS, Android before 17). The question is Android's
+   dialog and has no limit of ours: only the press that led here waits on it. */
+async function peerAllowed(ask){
+  if(!(IN_DESKTOP_APP && desktopShell && desktopShell.local_network)) return (peerNetState = "none");
+  try{
+    let st = (await desktopInvoke("p37_local_network", {ask: false})).state;
+    if(st === "ask" && ask){
+      peerLog("Android is asked to let 37 Player use the local network");
+      st = (await desktopInvoke("p37_local_network", {ask: true})).state;
+      peerLog("Android's answer: " + st);
+    }
+    peerNetState = st;
+  }catch(err){ peerNetState = "?"; peerLog("the app couldn't say whether it may use the local network: " + errText(err)); }
+  return peerNetState;
+}
+// What this device is, for a test's first line.
+function peerHereSaid(){
+  return "37 Player " + APP_VERSION + (IN_DESKTOP_APP ? ", the app (shell " + ((desktopShell && desktopShell.version) || "?") + ")" : ", a browser")
+    + (peerCan() ? "" : ", no WebRTC") + (peerNetState && peerNetState !== "none" ? ", Android's local network permission: " + peerNetState : "");
+}
+/* The panel's test with one device: connect (or use the connection there
+   is), 20 MB from it, 20 MB to it, the path taken. Every line goes to the
+   background log, so Send feedback carries it. */
+async function peerTest(cfg, name){
+  if(peerBusy) return;
+  peerBusy = name; peerDrawn();
+  const size = window.__peerTestBytes || PEER_TEST_BYTES;
+  const rate = r=> (r.bytes / 1048576).toFixed(1) + " MB in " + (r.ms / 1000).toFixed(1) + " s (" + (r.bytes / 1048576 / Math.max(r.ms, 1) * 1000).toFixed(1) + " MB/s)" + (r.right ? "" : ", NOT as sent");
+  try{
+    await peerAllowed(true);
+    peerLog("trying a connection to " + name + " (this device: " + peerHereSaid() + ")");
+    const link = await peerConnect(cfg, name, {byHand: true});
+    if(link.hello) peerLog(name + " runs 37 Player " + link.hello.v);
+    const down = await peerPull(link, size);
+    peerLog("received " + rate(down) + " from " + name);
+    const up = await peerAsk(link, {what: "pull", size});
+    const r = up.end && up.end.result;
+    peerLog(r ? name + " received " + rate(r) + " from this device" : name + " didn't say how its receiving went");
+    peerLog("the test with " + name + " is done; " + await peerPath(link));
+  }catch(err){ peerLog("the test with " + name + " failed: " + errText(err)); }
+  finally{ peerBusy = ""; peerDrawn(); }
+}
+// The panel's Look now: checks in, takes any note (an offer is answered), and shows who's in.
+async function peerLookNow(cfg){
+  if(peerLooking) return;
+  peerLooking = true; peerDrawn();
+  try{ await peerTakeNotes(cfg); }
+  catch(err){ peerLog("looking at the noticeboard: " + errText(err)); }
+  finally{ peerLooking = false; peerDrawn(); }
+}
+// The panel, in Settings → Shared library → More (renderSharedSection): #peerBox, drawn again as things change.
+function peerPanelHtml(cfg){
+  if(cfg.kind === "gdrive") return "";
+  return `<h3 class="settings-h3" style="margin:18px 0 4px;">${escapeHtmlText(t("peerTitle"))}</h3><p class="settings-note">${escapeHtmlText(t("peerNote"))}</p><div id="peerBox"></div>`;
+}
+function peerFill(){
+  const box = document.getElementById("peerBox"), cfg = sharedConfig();
+  if(!box || !cfg) return;
+  if(!peerCan()){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerCant"))}</p>`; return; }
+  if(sharedServerVersion && !sharedServerHas(PEER_SERVER_NEEDED)){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerNeedsServer", {version: PEER_SERVER_NEEDED}))}</p>`; return; }
+  const on = !!cfg.meet, list = (peerIn && peerIn.list) || [];
+  const net = d=> t(d.same === true ? "peerSameNet" : d.same === false ? "peerOtherNet" : "peerNetUnknown");
+  const ago = d=>{ const s = Math.round(d.ago + (Date.now() - peerIn.at) / 1000); return s < 100 ? s + " s" : Math.round(s / 60) + " min"; };
+  box.innerHTML = `
+    <div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:6px;">
+      <span>${escapeHtmlText(t("peerMeetLabel"))}</span>
+      <label class="switch"><input type="checkbox" id="peerMeet" ${on ? "checked" : ""}><span class="track"></span></label>
+    </div>
+    <p class="settings-note">${escapeHtmlText(t("peerMeetNote"))}</p>
+    ${on && peerNetState === "denied" ? `<p class="settings-note" style="color:var(--rust-bright);">${escapeHtmlText(t("peerAndroidDenied"))}</p>` : ""}
+    ${on ? `<p class="settings-note" id="peerHere" style="user-select:text;"></p>
+    <div class="settings-row" style="flex-wrap:wrap;"><button class="btn" id="peerLook" type="button" ${peerLooking ? "disabled" : ""}>${escapeHtmlText(t("peerLookBtn"))}</button><span class="settings-note">${escapeHtmlText(peerLooking ? t("checkingLabel") : "")}</span></div>
+    <div id="peerList">${!peerIn ? "" : !list.length ? `<p class="settings-note">${escapeHtmlText(t("peerNobody"))}</p>` : list.map((d, i)=> `<div class="settings-row" style="flex-wrap:wrap; justify-content:space-between; max-width:560px;"><span style="user-select:text;"><strong>${escapeHtmlText(d.name)}</strong> <span class="settings-note">· ${escapeHtmlText(ago(d))} · ${escapeHtmlText(net(d))}${peerLinks.get(d.name) && peerLinks.get(d.name).state === "open" ? " · ✓" : ""}</span></span><button class="btn" type="button" data-peer="${i}" ${peerBusy ? "disabled" : ""}>${escapeHtmlText(t("peerTestBtn"))}</button></div>`).join("")}</div>` : ""}
+    ${peerSaid.length ? `<pre id="peerSaid" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre>
+    <div class="settings-row"><button class="btn ghost" id="peerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button><span class="settings-note">${escapeHtmlText(t("peerSaidNote"))}</span></div>` : ""}`;
+  const said = box.querySelector("#peerSaid");
+  if(said){ said.textContent = peerSaid.join("\n"); said.scrollTop = said.scrollHeight; }
+  const here = box.querySelector("#peerHere");
+  if(here) here.textContent = t("peerThisDevice", {name: cfg.deviceName || ""}) + " " + peerHereSaid() + (peerDiskSaid ? ", " + peerDiskSaid : "");
+  box.querySelector("#peerMeet").addEventListener("change", async (e)=>{
+    if(e.target.checked){
+      cfg.meet = true; saveState();
+      bgLog("meeting: switched on (this device can be found by this library's other devices)");
+      peerDrawn();
+      await peerAllowed(true);
+      peerLookNow(cfg);
+    }else{
+      delete cfg.meet; saveState();
+      bgLog("meeting: switched off");
+      peerLeave(cfg, "switched off there");
+    }
+  });
+  if(box.querySelector("#peerLook")) box.querySelector("#peerLook").addEventListener("click", ()=> peerLookNow(cfg));
+  box.querySelectorAll("[data-peer]").forEach(b=> b.addEventListener("click", ()=>{ const d = list[+b.dataset.peer]; if(d) peerTest(cfg, d.name); }));
+  if(box.querySelector("#peerCopy")) box.querySelector("#peerCopy").addEventListener("click", ()=> copyTextToClipboard(peerSaid.join("\n")));
+}
+// The panel as Settings draws it: the box, and once per opening the disk's free space (shell 2.13.0, fs_disk_free) and Android's state.
+let peerDiskSaid = "";
+function peerPanelStart(cfg){
+  peerFill();
+  if(!cfg.meet) return;
+  peerAllowed(false).then(()=> peerDrawn());
+  if(IN_DESKTOP_APP && desktopShell && desktopShell.disk_free && !peerDiskSaid)
+    desktopInvoke("fs_disk_free", STORAGE_KIND === "desktop" ? {root: desktopRootOf(LIBRARY_ID)} : {}).then(d=>{ peerDiskSaid = "its disk has " + fmtBytes(d.free) + " free of " + fmtBytes(d.total); peerDrawn(); }).catch(err=>{ peerDiskSaid = "its disk's free space isn't known (" + errText(err) + ")"; peerDrawn(); });
 }
 
 /* ===================== Shared library on Google Drive =====================
@@ -61393,7 +62085,12 @@ let sharedNotModified = 0;   // syncs answered "not modified" this session (test
 function sharedStateKey(cfg){ return cfg.kind === "gdrive" ? "gd:" + cfg.folderId : (cfg.url || "") + "|" + String(cfg.code || "").trim(); }
 async function sharedGetState(cfg, o){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
-  let res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
+  // A round's first request checks this device in at the noticeboard, where
+  // it meets the library's other devices (2.13.000, peerMeets): its name,
+  // and that its next round is due in three minutes.
+  const meets = sharedSyncRunning && cfg === sharedConfig() && peerMeets(cfg) ? {dev: cfg.deviceName, due: Math.round(SHARED_SYNC_EVERY_MS / 1000)} : {};
+  let res = await sharedFetch(cfg, Object.assign(cached ? {op: "state", have: cached.version} : {op: "state"}, meets));
+  if(meets.dev) peerHeard(cfg, res);
   const notModified = res.status === 304 && !!cached;
   if(!notModified && !res.ok) throw new Error("state " + res.status);
   let version = notModified ? cached.version : parseInt(res.headers.get("X-Version") || "0", 10) || 0;
@@ -64057,6 +64754,7 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   return {ok: true};
 }
 async function leaveSharedLibrary(){
+  if(root.settings.sharedLibrary && root.settings.sharedLibrary.meet) peerLeave(root.settings.sharedLibrary, "it left the library"); // (2.13.000: its connections close, the noticeboard forgets it)
   delete root.settings.sharedLibrary;
   root.backupKeepers = null;
   sharedCoveredFp = null; sharedSyncedFp = null;
@@ -68886,10 +69584,12 @@ function renderSharedSection(body){
     <div id="shAwakeRow" style="margin-top:14px;"></div>
     ${idleLinkHtml()}
     ${sharedServerVersion ? `<p class="settings-note" style="margin-top:10px;">${escapeHtmlText(sharedServerVersion === "old" ? t("sharedServerOld") : t("sharedServerVersion", {version: sharedServerVersion}))}</p>` : ""}
+    ${peerPanelHtml(cfg)}
     </details>
     <div class="settings-row" style="margin-top:18px;"><button class="btn danger" id="shLeave" type="button">${escapeHtmlText(t("sharedLeaveBtn"))}</button></div>`;
   renderSharedStatusInto();
   wireIdleLinks(body);
+  if(document.getElementById("peerBox")) peerPanelStart(cfg); // Try a connection to another device (2.13.000)
   document.getElementById("shSyncNow").addEventListener("click", ()=> runSharedSync({force: true}));
   if(cfg.kind === "gdrive") fillDriveSpace(cfg);
   fillDriveOfferings(cfg); // (the droplet's too, 2.12.016)

@@ -290,3 +290,4 @@ eddrag          screens            quick
 dragscroll      screens
 edfilter        screens            quick
 lengths         import-and-files
+meet            sync
