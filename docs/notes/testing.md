@@ -23,7 +23,12 @@ A change here can reach these; read the other file's part first.
   makes the test copy fail to load: fix the hook in the same commit. The
   page also reads a few switches only tests set (`__playableCheckMs`,
   `__p37WebKit`, `__noAutoConverter`, `__startJobsMs`,
-  `__housekeepingMs`, `__housekeepingWaitMs`).
+  `__housekeepingMs`, `__housekeepingWaitMs`). In the test copy a
+  track is the starter prayer only by its id, not by its file's name
+  (`libraryIsJustStarter` wrapped in debug-hooks.js, which names the
+  switch that undoes it): many
+  tests import that file as their one track and then join, and a join
+  takes a starter-only library away first (2.12.018).
 - **The desktop app** (desktop-app.md): the page's side of the shell is
   tested against a stand-in (`tests/fake-shell.js`). A new shell command,
   or a change in what one answers, needs the stand-in changed too, or the

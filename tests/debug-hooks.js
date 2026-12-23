@@ -447,3 +447,16 @@ window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (i
 window.__peek = {others: ()=> peekOthers(), one: (id)=> peekOne(libraryEntry(id)), newOf: (id)=> peekNewOf(libraryEntry(id)), entry: (id)=> libraryEntry(id), note: ()=> peekNoteHere(), asks: ()=> [...peekAsks.keys()], forget: ()=> peekAsks.clear(),
   drive: ()=> ({signin: driveNeedsSignIn, gone: driveLibraryGone}), base: ()=> sharedBaseVersionKnown, ran: ()=> housekeepingRan.slice()};
 window.__ipcSwitched = (cmd)=> desktopIpcSwitched(cmd); // leaving.js: Tauri's slower route noticed, as a cut-off call would have it
+// The starter prayer, told by its id only (2.12.018 on). A join first takes
+// away a library that holds nothing but the starter prayer, so that it
+// isn't sent into the shared library; the page knows the starter by the id
+// its own fetch noted (settings.starterTrackId) or by its file's name. Many
+// tests import that very file, named starter.mp3, as their one track and
+// then join, and the join took their track for the starter (undo, dbl,
+// dlcrash, full, hist, pieces, piecesdisk stopped). In the test copy the
+// name alone doesn't make a track the starter, unless a test sets
+// window.__starterByName.
+{ const _ljs = libraryIsJustStarter; libraryIsJustStarter = function(lib, tree, settings){
+  if(!window.__starterByName){ const l = lib || root.library, s = settings || root.settings || {}; if(l.length === 1 && l[0].id !== s.starterTrackId) return false; }
+  return _ljs.apply(this, arguments);
+}; }
