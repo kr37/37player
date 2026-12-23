@@ -238,7 +238,7 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
 | The iPad and iPhone app | Not tried. TN3179 says the same of a WKWebView on iOS, so probably no prompt. `NSLocalNetworkUsageDescription` is in shell 2.13.0 all the same. | The iPad's (shell 2.13.0) connected with the Pixel's app. It sent only 0.5 MB/s (20 MB in 37.6 s) and received 3.6: for the audit. The iPhone not tried. |
 | Safari, Mac and iPad | The MacBook's Safari worked (21 Nov). | The two connected with each other in 5 s of the offer's coming (3.7 and 2.5 MB/s); the iPad's with the Surface's app; the Mac's with the Mac app and the Pixel's Firefox. Names on both sides each time. |
 | The Android app | Built for Android 17 (`targetSdk` 37), which keeps an app off the local network without `ACCESS_LOCAL_NETWORK`; a web view takes the app's state. | Shell 2.13.0 has the permission; the page asks for it (`peerAllowed`), and kr37 allowed it. The Pixel (Android 17) offers its real addresses, IPv4 and IPv6, and doesn't use the other's names: it connects when the other reaches it (its path says prflx). Connected with the Mac app (11.6 MB/s from the Pixel, 2.5 to it) and the iPad app. |
-| Chrome, Android | Never connected to the Mac mini's app on 21 Nov, with real addresses and with "LAN Checks for WebRTC" off. Cause unknown. Chrome is also putting WebRTC to local addresses behind its own prompt. | Didn't connect again. With the iPad's Safari it gave its real addresses and took Safari's answer, then never began checking, and Safari's checks to those addresses failed in 15 s: nothing reached Chrome. Four more tries with Chrome in front and the iPad answering within 19 s went the same way, and Chrome asked kr37 nothing. Suspected, not shown: Chrome's Local Network Access permission, which covers WebRTC from a public site and may stand refused for the test site, or Android 17's permission for Chrome. Android comes fourth; a Wi-Fi share that says "not in this browser" there is acceptable. |
+| Chrome, Android | Never connected to the Mac mini's app on 21 Nov, with real addresses and with "LAN Checks for WebRTC" off. Cause unknown. Chrome is also putting WebRTC to local addresses behind its own prompt. | **Connects once Android's "Nearby devices" is allowed for Chrome** (Settings → Apps → Chrome → Permissions; Android 17's local network permission is in that group). Without it, five tries with the iPad's Safari failed alike: Chrome (159) gave its real addresses, took Safari's answer and never began checking, and Safari's checks to those addresses failed in 15 s. Chrome asked nothing, then or after, and the site's permissions in Chrome list nothing for the local network. With it allowed (kr37, 23 Dec) the same pair connected in 9 s (5.1 MB/s to the iPad, 0.9 from it). So the cause of 21 Nov's failures is probably the same. |
 | Firefox, Android | Worked (21 Nov). | Connected with the Mac's Safari three times (4.1 and 5.5 MB/s). It offers names, over udp and tcp. Each connection was lost a minute or so after its test, probably when Firefox left the screen. |
 | The Windows app (WebView2) | Not tried. | The Surface's (shell 2.12.2) connected with the iPad's Safari (3.6 and 2.1 MB/s), and the Surface's Edge with the Mac app (3.2 and 2.7). Names on both sides. The HP not tried. |
 | The Linux app (WebKitGTK) | Not tried; WebKitGTK is often built without WebRTC. | Not tried. Where `RTCPeerConnection` is missing, the library says this device can't take part. |
@@ -250,8 +250,8 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
   Chrome offer real addresses, so a device that offers names reaches
   them, and that is enough to connect. No pair failed for want of an
   address: the two failures were the Mac app's first try, which worked
-  at the second, and Android's Chrome, whose real addresses were in the
-  offer and which nothing reached. Step 0's "the device's local
+  at the second, and Android's Chrome, which Android kept off the
+  local network until kr37 allowed it. Step 0's "the device's local
   address" is not built. It would be wanted only for two devices that
   both offer names and can't resolve each other's; none turned up, and
   the Linux app is the one to watch.
@@ -267,17 +267,20 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
   - A connection ends when a phone's browser leaves the screen
     (Firefox, and the Pixel's app when its Wi-Fi went off), so a file
     part-way must pick up where it stopped.
-  - The speeds: WebKit sends 2 to 6 MB/s and the iPad app sent 0.5,
-    where Android's web view sent 11.6. Find the iPad app's reason
-    before step 2 leans on it (the piece size, the 4 MB and 1 MB marks).
+  - The speeds: the Pixel received slowly from every WebKit sender
+    (0.5 MB/s from the iPad app, 0.9 from the iPad's Safari, 2.5 from
+    the Mac app) and sent quickly (3.6 to 11.6); WebKit to WebKit ran 2
+    to 6. Find the reason before step 2 leans on it (the piece size,
+    the 4 MB and 1 MB marks, how the Pixel's side takes pieces).
   - The Mac app's first try (above): whether a first use needs a second
     go, or macOS's local network record matters (the app has no
     `NSLocalNetworkUsageDescription` on macOS; the record made for it at
     that minute says multicast isn't allowed, and it connected later all
     the same).
-  - Android's Chrome: what the site's permissions in Chrome say of the
-    local network, Android's permissions for Chrome, and
-    `chrome://webrtc-internals` through `chrome://inspect`.
+  - Android's Chrome: it asks for nothing, so a person there has to be
+    told to allow "Nearby devices" for Chrome in Android's settings. A
+    try that stays at "ICE new" in Chrome on Android is the sign; the
+    panel, and step 2's library, should say so in words.
   - A device counts as "in" for 7 minutes after it closes, so a try
     with it waits for an answer that can't come; two devices may carry
     one name; a library copied to another device takes the switch with

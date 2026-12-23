@@ -393,13 +393,15 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
 - **The Android app needs Android 17's local network permission,**
   asked for by `peerAllowed` (shell 2.13.0; desktop-app.md). The Mac and iPad apps were asked
   nothing.
-- **Android's Chrome has never connected** (21 Nov, 23 Dec): nothing
-  reaches it. Its own question about the local network, or Android 17's
-  permission for Chrome, is suspected.
+- **Android's Chrome connects only with "Nearby devices" allowed for
+  Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
+  ask for it: without it the page offers its addresses, takes the answer
+  and stays at "ICE new", and nothing reaches it.
 - **A page off screen** doesn't answer until its sync next runs, and a
   phone's browser loses its connection when it leaves the screen.
-- **Speeds over one Wi-Fi:** WebKit sent 2 to 6 MB/s, the iPad app 0.5
-  (not explained), Android's web view 11.6.
+- **Speeds over one Wi-Fi:** WebKit to WebKit 2 to 6 MB/s; the Pixel
+  sent 3.6 to 11.6 and received only 0.5 to 2.5 from WebKit (not
+  explained).
 
 ### What plays where
 

@@ -60,7 +60,8 @@ when it finishes, and brings the rest up to date.
   devices, Settings → Shared library → More, "Try a connection to another
   device". Tried across eleven instances on 23 Dec: the plan's table, the
   decision that the shell supplies no address, and the audit's list from
-  the trial. Still unexplained: Android's Chrome, which doesn't connect.
+  the trial. Android's Chrome connects only once Android's "Nearby devices" is
+  allowed for Chrome, and asks for nothing.
   Step 2 (the library on top) is not begun.
 - **Branches not merged:** `wifitest` (the Wi-Fi share's old test
   page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
