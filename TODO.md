@@ -219,8 +219,6 @@ Agreed work. kr37 orders and numbers these.
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
 
-- **What's on this device, from Library** (kr37, report 2026-12-17-152044-cf914e, on the iPad): "On Library, shrink the search bar to allow a What's on this device button (for partial sync libraries)." Only in a shared library joined with Only what I choose; it opens the same page as Settings and the top bar (`openSharedChoose`).
-
 - **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
 
 

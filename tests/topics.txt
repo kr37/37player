@@ -212,6 +212,7 @@ readagain       playback
 opbar           screens
 presscoming     playback
 chooseorder     sync
+libondevice     sync
 artnothere      sync
 chkart          import-and-files
 stuckstart      libraries

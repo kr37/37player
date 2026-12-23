@@ -356,6 +356,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 |---|---|
 | ipad | Touch: selecting, dragging, folders (iPad emulation) |
 | crash | A track whose analysis closed the page is skipped afterwards |
+| libondevice | What's on this device, from Library (2.12.024): "On this device" on Library's bar on a device that holds only what's chosen, in Browse and Table, appearing when the device switches; none on a device that holds everything; in view at an iPad's and a phone's width |
 | leaving | The page on its way out (2.12.022): a round that fails after `beforeunload` logs nothing, and is logged again once the page stayed; the same for "Tauri's slower route"; a reload in the middle of a track's analysis isn't taken for a crash |
 | zipwebkit ⚡ | A .zip of music imported on WebKit (1.4.173, `__p37WebKit`): each track copied into bytes of its own before it's stored, every stored track byte for byte the original; Library cleanup calls a track that starts like a .zip damaged |
 | webkitstore | Re-tagging stores the new file in one piece and reads it back on Safari (pretended), and as before elsewhere: MP3 and WAV keep playing with the new tags |

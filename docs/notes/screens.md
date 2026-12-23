@@ -272,7 +272,8 @@ A change here can reach these; read the other file's part first.
 - **Library:** the top bar chooses what's shown: Browse | Table, search,
   **Show** (`renderLibShow`, `libQuickFilter`: All, Last import, missing
   details, Can't be played, Missing audio, Damaged files, Kept originals,
-  Not on this device; each with its count), Duplicates, the totals. In
+  Not on this device; each with its count), Duplicates, **On this
+  device** when it holds only what's chosen (2.12.024), the totals. In
   Browse each column has a heading and a bar (`libGroupTop`): Artists and
   Albums have Delete, then Edit, which reads **Merge** with two or more
   chosen (`ctxMerge`, `mergeLibraryGroups`); Tracks has the selection's

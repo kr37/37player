@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.023">
+<meta name="app-version" content="2.12.024">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -8328,6 +8328,7 @@ const STRINGS = {
     "ctxSilence": "Silence",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicates",
+    "ctxOnDevice": "On this device",
     "ctxLoudness": "Loudness",
     "ctxColumns": "Columns",
     "ctxCopyTrack": "Copy track",
@@ -10998,6 +10999,7 @@ const STRINGS = {
     "ctxSilence": "Silencio",
     "ctxStop": "Parada",
     "ctxDuplicates": "Duplicados",
+    "ctxOnDevice": "En este dispositivo",
     "ctxLoudness": "Volumen",
     "ctxColumns": "Columnas",
     "ctxCopyTrack": "Duplicar pista",
@@ -13668,6 +13670,7 @@ const STRINGS = {
     "ctxSilence": "Silence",
     "ctxStop": "Arrêt",
     "ctxDuplicates": "Doublons",
+    "ctxOnDevice": "Sur cet appareil",
     "ctxLoudness": "Volume",
     "ctxColumns": "Colonnes",
     "ctxCopyTrack": "Dupliquer",
@@ -16338,6 +16341,7 @@ const STRINGS = {
     "ctxSilence": "Silêncio",
     "ctxStop": "Paragem",
     "ctxDuplicates": "Duplicados",
+    "ctxOnDevice": "Neste dispositivo",
     "ctxLoudness": "Volume",
     "ctxColumns": "Colunas",
     "ctxCopyTrack": "Duplicar faixa",
@@ -19008,6 +19012,7 @@ const STRINGS = {
     "ctxSilence": "Stille",
     "ctxStop": "Stopp",
     "ctxDuplicates": "Duplikate",
+    "ctxOnDevice": "Auf diesem Gerät",
     "ctxLoudness": "Lautheit",
     "ctxColumns": "Spalten",
     "ctxCopyTrack": "Titel duplizieren",
@@ -21678,6 +21683,7 @@ const STRINGS = {
     "ctxSilence": "静音",
     "ctxStop": "暂停点",
     "ctxDuplicates": "重复项",
+    "ctxOnDevice": "此设备上",
     "ctxLoudness": "响度",
     "ctxColumns": "列",
     "ctxCopyTrack": "复制曲目",
@@ -24348,6 +24354,7 @@ const STRINGS = {
     "ctxSilence": "Lặng",
     "ctxStop": "Điểm dừng",
     "ctxDuplicates": "Trùng lặp",
+    "ctxOnDevice": "Trên thiết bị này",
     "ctxLoudness": "Độ lớn",
     "ctxColumns": "Cột",
     "ctxCopyTrack": "Nhân bản",
@@ -27018,6 +27025,7 @@ const STRINGS = {
     "ctxSilence": "Σιωπή",
     "ctxStop": "Στάση",
     "ctxDuplicates": "Διπλότυπα",
+    "ctxOnDevice": "Σε αυτή τη συσκευή",
     "ctxLoudness": "Ένταση",
     "ctxColumns": "Στήλες",
     "ctxCopyTrack": "Αντίγραφο",
@@ -29688,6 +29696,7 @@ const STRINGS = {
     "ctxSilence": "Silenzio",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicati",
+    "ctxOnDevice": "Su questo dispositivo",
     "ctxLoudness": "Volume",
     "ctxColumns": "Colonne",
     "ctxCopyTrack": "Duplica traccia",
@@ -33623,6 +33632,7 @@ const CTX_ICONS = {
   silence: "M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",
   stop: "M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z M9 9h6v6H9z",
   dups: "M4 4h10v10H4z M10 10h10v10H10z",
+  device: "M7 2h10v20H7z M11 18.5h2 M10 7.5h4 M10 11h4",
   loud: "M3 10v4 M7 7v10 M11 9v6 M15 5v14 M19 9v6",
   levelOff: "M11 5 6 9H2v6h4l5 4z M16 9l5 6 M21 9l-5 6",
   note: "M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
@@ -34284,8 +34294,13 @@ function libFocusTrackId(){
 // Table's actions are on its lower bar.
 function buildLibraryCtxActions(){
   const el = document.getElementById("libCtxActions");
-  if(libTableOn()){ fillCtxBar(el, []); return; }
-  fillCtxBar(el, [{icon: "dups", label: t("ctxDuplicates"), tip: libSelectedAlbums.size ? t("dupFindInAlbumsBtn") : t("dupFindBtn"), act: ()=> openDuplicatesPage(libSelectedAlbums.size ? libSelectedAlbums : null)}]);
+  // What's on this device, from Library too, on a device that holds only
+  // what's chosen (kr37's iPad, report 2026-12-17-152044-cf914e; 2.12.024):
+  // the same page as Settings and the top bar open. Browse and Table.
+  const cfg = sharedConfig();
+  const here = cfg && cfg.partial ? {icon: "device", label: t("ctxOnDevice"), tip: t("chooseTitle"), id: "libOnDevice", act: ()=> openSharedChoose()} : null;
+  if(libTableOn()){ fillCtxBar(el, [here]); return; }
+  fillCtxBar(el, [{icon: "dups", label: t("ctxDuplicates"), tip: libSelectedAlbums.size ? t("dupFindInAlbumsBtn") : t("dupFindBtn"), act: ()=> openDuplicatesPage(libSelectedAlbums.size ? libSelectedAlbums : null)}, here]);
   document.getElementById("libTracksHeadName").textContent = t("libHeadTracks");
   const bar = document.getElementById("libTracksBar");
   const anySel = ()=> libSelectedIds().length > 0;
