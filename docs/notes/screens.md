@@ -221,7 +221,9 @@ A change here can reach these; read the other file's part first.
   the dark value as each `var()`'s fallback. With More contrast,
   unavailable buttons are faded (opacity .38).
 - **Buttons:** a quiet button beside a Remove has a light outline
-  (`.btn.outline`). [2.5 · 2.5.055] Questions' buttons (`askChoice`) stand
+  (`.btn.outline`). [2.5 · 2.5.055] A plain button's hover is
+  `--btn-hover`, the light theme's a darker cream (a phone keeps a tapped
+  button's hover). [2.12 · 2.12.020] Questions' buttons (`askChoice`) stand
   in one column at the right, as wide as the widest. [2.0-2.4 · 2.2.030]
 - **Weighty choices are radio buttons** with one button that acts
   (`askRadio`); a radio choice in a dialog acts as one button (hover, no
@@ -834,9 +836,7 @@ A change here can reach these; read the other file's part first.
   changes during playback." The 10-minute revert serves the same end: a
   station left unattended locks again and shows Playing.
 - **A dialog closes first, then does its work** (kr37, 16 Nov 2026: so
-  that it feels snappy). Asked whether
-  leaving it up has any benefit: no, since a failed save already shows in
-  the top bar and is retried. [2.5 · 2.5.031] One exception: Send
+  that it feels snappy). [2.5 · 2.5.031] One exception: Send
   feedback stays until it's known whether the report was sent, since
   that is what the person waits for (kr37, 1 Dec 2026; its wait is
   shortened instead: testing.md, Send feedback). [2.8 · 2.8.030]
@@ -859,9 +859,7 @@ A change here can reach these; read the other file's part first.
 - **Size is a transform in a browser, the webview's zoom in the desktop
   app** (kr37, 13 Nov 2026): CSS zoom stopped scrolling short; the
   transform blurred in WebKitGTK and left Settings, Help and dialogs at one
-  size. Font-relative units everywhere would be sharp but meant most of
-  the stylesheet. Scaling dialog text with Size was tried (1.4.148.8) and
-  set aside. [2.0-2.4 · 2.4.000; 1.x · 1.4.149, "Minutes and Seconds"]
+  size. [2.0-2.4 · 2.4.000; 1.x · 1.4.149, "Minutes and Seconds"]
 - **Scrollbars always shown** (kr37: disappearing scrollbars are a hassle
   for less practised people). [2.5 · 2.5.040]
 - **Steer people to Loudness By album** (kr37, 6 Nov 2026): a drop-down

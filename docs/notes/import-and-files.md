@@ -628,8 +628,8 @@ Settings → Library cleanup, in order:
   played**, with Convert and Check again (`recheckStoredAudio` with
   today's decoders). **Converter** (on this device or not, its size) and
   the kept originals. **Audio not in the library** (`orphanAudioIds`): each
-  file from its own tags, with Add or Delete; recordings Undo keeps aside
-  aren't listed.
+  file from its own tags, with Add or Delete (under its words on a phone);
+  recordings Undo keeps aside aren't listed.
 - **Find or replace… and Replace file:** where a track's recording is
   missing or unusable (the can't-be-played dialogs, Library cleanup's rows)
   the button is **Find or replace…** (`replaceMissingBtn`, `wireMissingReplace`);

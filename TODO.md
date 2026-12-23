@@ -32,8 +32,8 @@ when it finishes, and brings the rest up to date.
 - **In progress:** #15's steps 3–6 on `dev` (kr37, 22 Dec: "build out
   as much as you can of the remaining plan"): the peek (2.12.015),
   offerings from the droplet (2.12.016), the picker (2.12.017), a join
-  code that only reads, with 31 Oct's joining fixes (2.12.018; kr37
-  deploys sync.php). Drive's whole library read-only waits for kr37.
+  code that only reads, with 31 Oct's joining fixes (2.12.018; sync.php
+  deployed 22 Dec); two looks from kr37's phone (2.12.020). Drive's whole library read-only waits for kr37.
   Touches the rail, `housekeeping`, sync.php, joining, Settings → Offerings.
 - **Released:** #79, 2.12.005–014 (#15's step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
