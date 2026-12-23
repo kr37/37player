@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.002">
+<meta name="app-version" content="2.13.003">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -60884,7 +60884,7 @@ const PEER_GATHER_MS = window.__peerGatherMs || 5000;    // a device's own addre
 const PEER_OPEN_MS = window.__peerOpenMs || 30000;       // from the answer to an open channel
 const PEER_IDLE_MS = window.__peerIdleMs || 3 * 60 * 1000;
 const PEER_LOOKS_AFTER = [5, 15, 25];      // seconds after the other device's next round is due: when an offer's answer is asked for
-const PEER_LOOKS_EARLY = [8, 18];          // and these after the offer, when a person made it at the panel
+const PEER_LOOKS_EARLY = [8, 18, 30, 45, 60, 90, 120]; // and these after the offer, when a person made it at the panel and is on the way to the other device (2.13.003: with 8 and 18 alone, kr37's Pixel waited 175 s for a Mac whose Look now came after them)
 const PEER_ANSWER_LEAD_S = 4, PEER_ANSWER_MIN_S = 2; // an answer is made this long before the look that finds it; with less than the second left, the look after
 const PEER_TEST_BYTES = 20 * 1024 * 1024, PEER_TEST_MAX = 64 * 1024 * 1024;
 let peerIn = null;             // what the noticeboard last said: {at, list: [{name, ago, same, due}] or null, waiting}
@@ -61021,6 +61021,14 @@ async function peerPath(link){
     const l = by.get(pair.localCandidateId), r = by.get(pair.remoteCandidateId);
     return "the path: " + sort(l) + " here to " + sort(r) + " there, over " + ((l && l.protocol) || (r && r.protocol) || "?");
   }catch(err){ return "the path isn't known (" + errText(err) + ")"; }
+}
+// Why something of this failed, for a person: a wait given up is a failed
+// fetch to the code that asked (`netGivenUp`), and here only its reason is
+// wanted ("failed: TypeError: Failed to fetch (… hasn't been open …)" read as
+// a network fault on kr37's Mac, 23 Dec 2026, when no request had failed).
+function peerWhy(err){
+  const m = err && err.netGivenUp && /^Failed to fetch \(([\s\S]*)\)$/.exec(err.message || "");
+  return m ? m[1] : errText(err);
 }
 // The seconds after an offer at which its answer is asked for.
 function peerLooks(due, byHand){
@@ -61319,7 +61327,7 @@ async function peerTest(cfg, name){
     const r = up.end && up.end.result;
     peerLog(r ? name + " received " + rate(r) + " from this device" : name + " didn't say how its receiving went");
     peerLog("the test with " + name + " is done; " + await peerPath(link));
-  }catch(err){ peerLog("the test with " + name + " failed: " + errText(err)); }
+  }catch(err){ peerLog("the test with " + name + " failed: " + peerWhy(err)); }
   finally{ peerBusy = ""; peerDrawn(); }
 }
 // The panel's Look now: checks in, takes any note (an offer is answered), and shows who's in.

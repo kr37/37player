@@ -90,7 +90,7 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(c.state === 'open' && c.role === 'offer', 'asked for by hand and found at Look now on the iPad: connected in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s (' + JSON.stringify(c) + ')');
   ok(await open(B, 'Laptop'), 'and open on the iPad too');
   let sa = await said(A), sb = await said(B);
-  ok(/an offer left for iPad \(addresses: .*looked for 8, 18, \d+, \d+, \d+ s from now/.test(sa) && /iPad answered \(addresses: /.test(sa) && /connected to iPad [\d.]+ s after offering; the path: host/.test(sa), 'the Laptop\'s lines: the offer and its looks, the answer, the path');
+  ok(/an offer left for iPad \(addresses: .*looked for 8, 18, 30, 45, 60, 90, 120, \d+, \d+, \d+ s from now/.test(sa) && /iPad answered \(addresses: /.test(sa) && /connected to iPad [\d.]+ s after offering; the path: host/.test(sa), 'the Laptop\'s lines: the offer and its looks, the answer, the path');
   ok(/Laptop asked to connect; it next looks for the answer in \d+ s, so the answer is made in \d+ s/.test(sb) && /answered Laptop's offer/.test(sb) && /connected to Laptop/.test(sb), 'the iPad\'s: the answer made just before the look');
   ok(!/\d+\.\d+\.\d+\.\d+|[0-9a-f-]{20,}\.local/.test(sa + sb), 'no address in either');
   await sleep(300);
@@ -188,6 +188,10 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(await A.evaluate(()=> /iPad · \d+ s · same network · ✓/.test(document.getElementById('peerList').innerText.replace(/\s+/g, ' ')) && !document.querySelector('#peerList [data-peer]').disabled), 'the row shows it connected, and the button is back');
   const bg = await A.evaluate(()=> window.__early.log().join('\n'));
   ok(/meeting: the test with iPad is done/.test(bg), 'its lines are in the background log, for a report');
+  // A failure is said by its reason alone (2.13.003).
+  await A.evaluate(()=> window.__peer.test('Nobody'));
+  const why = await A.evaluate(()=> window.__peer.said().filter(l=> /the test with Nobody failed/.test(l)).pop() || '');
+  ok(/the test with Nobody failed: Nobody hasn't been open/.test(why) && !/Failed to fetch|TypeError/.test(why), 'a test that fails gives its reason, not "Failed to fetch": ' + why);
   // Another language: the panel's own words (the results stay in English).
   await A.evaluate(async ()=>{ window.__dbg.getRoot().settings.language = 'de'; await window.__dbg.saveState(); window.__dbg4.section('shared'); }); await sleep(600);
   await A.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300);
