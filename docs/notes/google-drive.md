@@ -27,6 +27,7 @@ A change here can reach these; read the other file's part first.
   every Drive library. The guards in `sharedGetState` (a library that went
   back, 2.8.002) and the brake (2.8.005) work on both; Drive adds its own
   checks before them (`sharedDriveSettleBase`, `sharedDriveEmptyCheck`).
+  An offering's row asks sync's Only what I choose (`cfg.partial`).
 - **History and Undo** (history-and-undo.md): on Drive the saving device
   writes what a version changed (`<version>.changes.json`, from
   `syncChangedIds`) and who saved it (`driveHistoryProps`), since there's
@@ -332,17 +333,16 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   Drive, `d.` the droplet (`offeringToken`). Shown with Copy
   (`offeringShowLink`), and Copy a message to send: the link with how to
   open it, the steps for an iPhone or iPad's Home Screen app included
-  (2.12.005: kr37 wrote them by hand for the first taker who wasn't
-  him); a line says a copy can also be given as a file.
+  (2.12.005); a line says a copy can also be given as a file.
 - **The list:** Settings → Shared library → Offerings, on every device of
   the library (`fillDriveOfferings`, `drawOfferings`; `driveOfferings`
   reads each offering's file once and again only when Drive says it
   changed, `driveOfferingDocs`; read at most every half minute, or after a
-  change made here, `offeringsChanged`). Publish edition N (below), Copy
+  change made here, `offeringsChanged`). Publish edition N (below),
   What it holds… (the picker, below), Copy link, Link with instructions
-  (that message; 2.12.012); Turn off, which asks once. A row says when it expires, and, in
-  amber, "Changed since edition N." Its buttons stand one above another
-  where there's no room (a phone).
+  (that message; 2.12.012); Turn off, which asks once. A row says when it
+  expires, and, in amber, "Changed since edition N." On a phone its
+  buttons go under its words (`.offer-table`, 2.12.034).
 - **The picker** (2.12.017; `offeringPicker`): Export → A link →
   "Playlists from different folders…" (`offeringPickAndMake`), and
   What it holds… (`offeringWhatItHolds`), give a tree with tick boxes in
@@ -387,7 +387,11 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   when the list is drawn, once for each library state (`lastLibraryHash`)
   and edition (`offeringChangedSeen`). The plan's "mark on a folder that
   has changed" is this line on the row, where the 20 Dec talk put it,
-  not a mark in Edit Playlists.
+  not a mark in Edit Playlists. With Only what I choose, a playlist or
+  folder of the edition that isn't here (`offeringNotAllHere`) may still
+  be in the library: the row says not all of it is on this device, with
+  no Publish (an edition from there would leave it out; 2.12.034), and
+  `offeringPublish` refuses. What it holds… publishes what's chosen.
 - **Expiry** (2.12.006; kr37, 21 Dec 2026: none to begin with, and a
   week, a month, three months or a year, changeable at each new
   edition): under Export's choice when it's chosen ("Expiry", None
@@ -418,14 +422,12 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   where the library's folder, or one above it, is "Anyone with the
   link" (a person set it in Drive; 37 Player never opens a folder),
   everything inside is open through it, and Google refuses to take
-  "anyone" off a file that has it from above (403, "The authenticated
-  user cannot delete the permission. If the permission is inherited …").
+  "anyone" off a file that has it from above (403: it's inherited).
   So Turn off can't close the recordings there. Making an offering says
   so first, naming the folder and Drive's Share → General access →
   Restricted, with Offer anyway. Turn off says what is done (the link
   says ended) and what isn't, and the offering stays "ending", its row
   with Finish, which closes the files once the folder is restricted.
-  kr37's "37 Player Libraries" folder was so from the 5 Dec test.
 - **While one runs** closing the window asks first (`offeringRunning`).
   Nothing of it runs by itself, holds a lock or touches a player.
 
@@ -558,8 +560,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
     list of what's still to come, the state record "offeringPending"
     (`offeringLoadPending`: `audio` and `art`, track ID → revision; the
     files' Drive IDs and sizes; which offering each is from);
-  - it's shown (2.11.039; kr37's iPad had another library's header open
-    on Playing, and nothing showed where it had gone): its folders open,
+  - it's shown (2.11.039): its folders open,
     the rail's open header (`railOpenLib`) the library it went into, and,
     unless something plays (`playingLately`: the list being followed
     stays), its first playlist the one in view. Nothing playing is
@@ -847,7 +848,7 @@ wrong"; 2.8 · 2.8.006]
   froze at 5.48 GB sending a 2.7 GB WAV to Drive): `sharedFetch` had made
   a real Blob before Drive's own piece-by-piece upload began. Now the body
   stays a `DiskBlob` to `driveUpload`, and `driveCall` makes each piece
-  real. That WAV then went up in 20 to 25 minutes, the page at 67.8 MB.
+  real.
   [2.0-2.4 · 2.2.010, 2.2.009]
 - **Gzip read by hand where the browser can't** (8 Nov 2026, the Mac
   mini's macOS 12 WebKit): joining an existing Drive library went quietly

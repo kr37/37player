@@ -29,11 +29,12 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–033,
+- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–034,
   23 Dec. What kr37 decided that day of the old #11's list (a copy into a
   receive-only library refused, an import's unreadable files skipped,
   Library → Table's Path column), Look for new files adding to a folder's
-  playlist, and an offering's first visit in Safari or Firefox on a
+  playlist, an offering's row on a phone and on a device with Only what I
+  choose, and an offering's first visit in Safari or Firefox on a
   computer, whose WebKit check hasn't run yet (it runs on a pull request).
 - **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
   no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
@@ -83,10 +84,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To say (2.12.031): an import skips a file it can't read, where on 23
-  Dec you agreed to keeping its track, marked. Kept, 105 tracks named by
-  their file names, with no sound, would go to a shared library's other
-  devices. Say if you'd still rather keep them.
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):
   an offering taken in each app; "Open in the 37 Player app", the app

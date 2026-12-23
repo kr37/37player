@@ -148,7 +148,8 @@ A change here can reach these; read the other file's part first.
   folder), and the log has a line. Check again leaves a track whose file
   can't be read just now as it is. Skipped, not kept and marked as kr37
   first agreed on 23 Dec 2026: a kept one would go to a shared library's
-  other devices with no sound and its file's name (told to him that day).
+  other devices with no sound and its file's name. Told that, he agreed
+  to skipping the same day.
 - **Opening files with 37 Player:** "Open with" on a computer
   (`manifest.webmanifest`'s `file_handlers`, Chromium), Android's Share
   (`share_target`, kept by `sw.js` and read by `takeSharedFiles`), and the

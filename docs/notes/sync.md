@@ -38,7 +38,8 @@ A change here can reach these; read the other file's part first.
   both.
 - **Google Drive** (google-drive.md): `driveFetch` answers the requests
   sync.php answers, so everything above `sharedFetch` is the same code for
-  both, offerings too ("sync.php on the droplet"). What only Drive does
+  both, offerings too ("sync.php on the droplet"; an offering's row reads
+  `cfg.partial`). What only Drive does
   (no lock: a save adds the next number; two saves of one version; an
   empty list; Free up space) is there.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
@@ -976,4 +977,4 @@ served and a new library, `new-library.sh`).
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.
 - The other libraries on the device: peek, receiveonly.
-- Offerings from a droplet library: dropoffer.
+- Offerings from a droplet library: dropoffer, offerpart.

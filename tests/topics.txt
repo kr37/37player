@@ -199,6 +199,7 @@ brake           sync               quick
 receiveonly     sync               quick
 peek            sync
 dropoffer       sync
+offerpart       sync
 pick            google-drive
 readcode        sync
 wentback        sync

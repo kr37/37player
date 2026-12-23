@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.033">
+<meta name="app-version" content="2.12.034">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1154,6 +1154,16 @@
   .settings-log-shown > .settings-log-body{ border-left:2px solid var(--line); margin:2px 0 0 2px; padding:1px 0 5px 15px; }
   .settings-saved{ color:var(--amber); font-size:13px; opacity:0; transition:opacity .3s; }
   .settings-table td{ padding:4px 24px 4px 0; }
+  /* An offering's row on a phone (2.12.034): its buttons under its words.
+     Side by side, the table gave the words a third of the row, a word or
+     two a line, beside a column of buttons with room to spare. */
+  @media (max-width:600px){
+    .offer-table, .offer-table tr, .offer-table td{ display:block; }
+    .offer-table tr{ padding:6px 0 8px; border-bottom:1px solid var(--line); }
+    .offer-table tr:last-child{ border-bottom:none; }
+    .offer-table td{ padding:0; }
+    .offer-table td:last-child{ text-align:left !important; margin:4px 0 0 -6px; }
+  }
   .fmt-list{ margin-top:10px; }
   .open-list{ display:flex; flex-direction:column; gap:4px; max-height:40vh; overflow:auto; margin:4px 0; }
   .open-item{ text-align:left; justify-content:flex-start; }
@@ -6150,6 +6160,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Ran out {date}: its files are still to be closed.",
     "offeringChanged": "Changed since edition {edition}.",
     "offeringGone": "Not in this library any more, so no new edition can be published.",
+    "offeringNotAllHere": "Not all of it is on this device: an edition published from here would leave the rest out.",
     "offeringPublish": "Publish edition {edition}",
     "offeringLoose": "An edition wasn't finished: {n} files it opened, or was to close, are still shared by link.",
     "offerEditionTitle": "Publish edition {edition} of “{name}”?",
@@ -6157,6 +6168,7 @@ const STRINGS = {
     "offerEditionSame": "Nothing in it has changed since edition {edition} ({date}).",
     "offerEditionBody": "Under the same link: whoever opens it from now on gets edition {edition}. What people have already copied stays with them.",
     "offerEditionGone": "“{name}” isn't in this library any more, so there is nothing to publish. The offering stays at edition {edition}.",
+    "offerEditionNotHere": "Not all of “{name}” is on this device, and an edition published from here would leave the rest out. The offering stays at edition {edition}.",
     "offerPublishing": "“{name}”: opening the files new in edition {edition}, {done} of {total}…",
     "offerEditionReadyTitle": "Edition {edition} is published",
     "offerEditionReadyNote": "The link is the same as before, so it needn't be sent again. Whoever opens it from now on gets this edition, and the people who follow it get it by themselves. What people copied before stays with them.",
@@ -8828,6 +8840,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Caducó el {date}: aún hay que cerrar sus archivos.",
     "offeringChanged": "Ha cambiado desde la edición {edition}.",
     "offeringGone": "Ya no está en esta biblioteca, así que no se puede publicar una nueva edición.",
+    "offeringNotAllHere": "No todo está en este dispositivo: una edición publicada desde aquí dejaría fuera el resto.",
     "offeringPublish": "Publicar la edición {edition}",
     "offeringLoose": "Una edición no se terminó: {n} archivos que abrió, o que tenía que cerrar, siguen compartidos por enlace.",
     "offerEditionTitle": "¿Publicar la edición {edition} de «{name}»?",
@@ -8835,6 +8848,7 @@ const STRINGS = {
     "offerEditionSame": "No ha cambiado nada desde la edición {edition} ({date}).",
     "offerEditionBody": "Con el mismo enlace: quien lo abra a partir de ahora recibe la edición {edition}. Lo que ya hayan copiado se queda con ellos.",
     "offerEditionGone": "«{name}» ya no está en esta biblioteca, así que no hay nada que publicar. El ofrecimiento sigue en la edición {edition}.",
+    "offerEditionNotHere": "No todo «{name}» está en este dispositivo, y una edición publicada desde aquí dejaría fuera el resto. El ofrecimiento sigue en la edición {edition}.",
     "offerPublishing": "«{name}»: abriendo los archivos nuevos de la edición {edition}, {done} de {total}…",
     "offerEditionReadyTitle": "La edición {edition} está publicada",
     "offerEditionReadyNote": "El enlace es el mismo de antes, así que no hace falta enviarlo de nuevo. Quien lo abra a partir de ahora recibe esta edición, y quienes lo siguen la reciben por sí solos. Lo que se copió antes se queda con quien lo copió.",
@@ -11506,6 +11520,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Expirée le {date} : ses fichiers restent à fermer.",
     "offeringChanged": "A changé depuis l'édition {edition}.",
     "offeringGone": "N'est plus dans cette bibliothèque : aucune nouvelle édition ne peut être publiée.",
+    "offeringNotAllHere": "Tout n'est pas sur cet appareil : une édition publiée d'ici laisserait le reste de côté.",
     "offeringPublish": "Publier l'édition {edition}",
     "offeringLoose": "Une édition n'a pas été terminée : {n} fichiers qu'elle a ouverts, ou devait fermer, sont encore partagés par lien.",
     "offerEditionTitle": "Publier l'édition {edition} de « {name} » ?",
@@ -11513,6 +11528,7 @@ const STRINGS = {
     "offerEditionSame": "Rien n'a changé depuis l'édition {edition} ({date}).",
     "offerEditionBody": "Sous le même lien : quiconque l'ouvre désormais reçoit l'édition {edition}. Ce que les gens ont déjà copié leur reste.",
     "offerEditionGone": "« {name} » n'est plus dans cette bibliothèque : il n'y a rien à publier. L'offre reste à l'édition {edition}.",
+    "offerEditionNotHere": "« {name} » n'est pas en entier sur cet appareil, et une édition publiée d'ici laisserait le reste de côté. L'offre reste à l'édition {edition}.",
     "offerPublishing": "« {name} » : ouverture des fichiers nouveaux dans l'édition {edition}, {done} sur {total}…",
     "offerEditionReadyTitle": "L'édition {edition} est publiée",
     "offerEditionReadyNote": "Le lien est le même qu'avant : inutile de le renvoyer. Quiconque l'ouvre désormais reçoit cette édition, et les personnes qui la suivent la reçoivent d'elles-mêmes. Ce qui a été copié avant reste à ceux qui l'ont copié.",
@@ -14184,6 +14200,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Expirou em {date}: os seus arquivos ainda têm de ser fechados.",
     "offeringChanged": "Mudou desde a edição {edition}.",
     "offeringGone": "Já não está nesta biblioteca, por isso não se pode publicar uma nova edição.",
+    "offeringNotAllHere": "Nem tudo está neste dispositivo: uma edição publicada daqui deixaria o resto de fora.",
     "offeringPublish": "Publicar a edição {edition}",
     "offeringLoose": "Uma edição não foi terminada: {n} arquivos que ela abriu, ou devia fechar, continuam compartilhados por link.",
     "offerEditionTitle": "Publicar a edição {edition} de “{name}”?",
@@ -14191,6 +14208,7 @@ const STRINGS = {
     "offerEditionSame": "Nada mudou desde a edição {edition} ({date}).",
     "offerEditionBody": "Com o mesmo link: quem o abrir a partir de agora recebe a edição {edition}. O que as pessoas já copiaram fica com elas.",
     "offerEditionGone": "“{name}” já não está nesta biblioteca, por isso não há nada para publicar. A oferta fica na edição {edition}.",
+    "offerEditionNotHere": "Nem tudo de “{name}” está neste dispositivo, e uma edição publicada daqui deixaria o resto de fora. A oferta fica na edição {edition}.",
     "offerPublishing": "“{name}”: abrindo os arquivos novos da edição {edition}, {done} de {total}…",
     "offerEditionReadyTitle": "A edição {edition} está publicada",
     "offerEditionReadyNote": "O link é o mesmo de antes, por isso não é preciso enviá-lo de novo. Quem o abrir a partir de agora recebe esta edição, e quem a segue recebe-a por si. O que foi copiado antes fica com quem o copiou.",
@@ -16862,6 +16880,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Am {date} abgelaufen: Seine Dateien müssen noch geschlossen werden.",
     "offeringChanged": "Geändert seit Ausgabe {edition}.",
     "offeringGone": "Nicht mehr in dieser Bibliothek, daher kann keine neue Ausgabe veröffentlicht werden.",
+    "offeringNotAllHere": "Nicht alles davon ist auf diesem Gerät: Eine von hier veröffentlichte Ausgabe würde den Rest weglassen.",
     "offeringPublish": "Ausgabe {edition} veröffentlichen",
     "offeringLoose": "Eine Ausgabe wurde nicht fertig: {n} Dateien, die sie geöffnet hat oder schließen sollte, sind noch per Link freigegeben.",
     "offerEditionTitle": "Ausgabe {edition} von „{name}“ veröffentlichen?",
@@ -16869,6 +16888,7 @@ const STRINGS = {
     "offerEditionSame": "Seit Ausgabe {edition} ({date}) hat sich nichts daran geändert.",
     "offerEditionBody": "Unter demselben Link: Wer ihn von jetzt an öffnet, bekommt Ausgabe {edition}. Was schon kopiert wurde, bleibt bei den Menschen.",
     "offerEditionGone": "„{name}“ ist nicht mehr in dieser Bibliothek, es gibt also nichts zu veröffentlichen. Das Angebot bleibt bei Ausgabe {edition}.",
+    "offerEditionNotHere": "Nicht alles von „{name}“ ist auf diesem Gerät, und eine von hier veröffentlichte Ausgabe würde den Rest weglassen. Das Angebot bleibt bei Ausgabe {edition}.",
     "offerPublishing": "„{name}“: Die neuen Dateien von Ausgabe {edition} werden geöffnet, {done} von {total}…",
     "offerEditionReadyTitle": "Ausgabe {edition} ist veröffentlicht",
     "offerEditionReadyNote": "Der Link ist derselbe wie zuvor und muss nicht noch einmal verschickt werden. Wer ihn von jetzt an öffnet, bekommt diese Ausgabe, und wer dem Angebot folgt, bekommt sie von selbst. Was vorher kopiert wurde, bleibt bei denen, die es kopiert haben.",
@@ -19540,6 +19560,7 @@ const STRINGS = {
     "offeringRanOutOpen": "已于 {date} 到期：它的文件还有待关闭。",
     "offeringChanged": "自第 {edition} 版以来已有改动。",
     "offeringGone": "已不在这个曲库中，因此无法发布新版。",
+    "offeringNotAllHere": "它没有全部在此设备上：从这里发布的新版会漏掉其余部分。",
     "offeringPublish": "发布第 {edition} 版",
     "offeringLoose": "有一版没有完成：它开放的、或本应关闭的 {n} 个文件仍通过链接共享。",
     "offerEditionTitle": "发布“{name}”的第 {edition} 版？",
@@ -19547,6 +19568,7 @@ const STRINGS = {
     "offerEditionSame": "自第 {edition} 版（{date}）以来没有任何改动。",
     "offerEditionBody": "使用同一个链接：从现在起打开它的人会得到第 {edition} 版。别人已经复制的内容仍归他们所有。",
     "offerEditionGone": "“{name}”已不在这个曲库中，因此没有可发布的内容。馈赠仍停留在第 {edition} 版。",
+    "offerEditionNotHere": "“{name}”没有全部在此设备上，从这里发布的新版会漏掉其余部分。馈赠仍停留在第 {edition} 版。",
     "offerPublishing": "“{name}”：正在开放第 {edition} 版新增的文件，第 {done} 个，共 {total} 个…",
     "offerEditionReadyTitle": "第 {edition} 版已发布",
     "offerEditionReadyNote": "链接与之前相同，无需再发送一次。从现在起打开它的人会得到这一版，关注它的人会自动收到。之前复制的内容仍归复制的人所有。",
@@ -22218,6 +22240,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Đã hết hạn ngày {date}: các tệp của nó vẫn còn phải đóng.",
     "offeringChanged": "Đã thay đổi kể từ ấn bản {edition}.",
     "offeringGone": "Không còn trong thư viện này, nên không thể xuất bản ấn bản mới.",
+    "offeringNotAllHere": "Không phải tất cả đều có trên thiết bị này: một ấn bản xuất bản từ đây sẽ bỏ sót phần còn lại.",
     "offeringPublish": "Xuất bản ấn bản {edition}",
     "offeringLoose": "Một ấn bản chưa hoàn tất: {n} tệp mà nó đã mở, hoặc lẽ ra phải đóng, vẫn đang được chia sẻ bằng liên kết.",
     "offerEditionTitle": "Xuất bản ấn bản {edition} của “{name}”?",
@@ -22225,6 +22248,7 @@ const STRINGS = {
     "offerEditionSame": "Không có gì thay đổi kể từ ấn bản {edition} ({date}).",
     "offerEditionBody": "Vẫn liên kết cũ: ai mở nó từ giờ sẽ nhận ấn bản {edition}. Những gì mọi người đã sao chép vẫn thuộc về họ.",
     "offerEditionGone": "“{name}” không còn trong thư viện này, nên không có gì để xuất bản. Phần tặng vẫn ở ấn bản {edition}.",
+    "offerEditionNotHere": "“{name}” không có đầy đủ trên thiết bị này, và một ấn bản xuất bản từ đây sẽ bỏ sót phần còn lại. Phần tặng vẫn ở ấn bản {edition}.",
     "offerPublishing": "“{name}”: đang mở các tệp mới trong ấn bản {edition}, {done} trên {total}…",
     "offerEditionReadyTitle": "Ấn bản {edition} đã được xuất bản",
     "offerEditionReadyNote": "Liên kết vẫn như trước, nên không cần gửi lại. Ai mở nó từ giờ sẽ nhận ấn bản này, và những người theo dõi nó sẽ tự nhận được. Những gì đã được sao chép trước đó vẫn thuộc về người đã sao chép.",
@@ -24896,6 +24920,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Έληξε στις {date}: τα αρχεία της πρέπει ακόμη να κλείσουν.",
     "offeringChanged": "Έχει αλλάξει από την έκδοση {edition}.",
     "offeringGone": "Δεν βρίσκεται πια σε αυτή τη βιβλιοθήκη, οπότε δεν μπορεί να δημοσιευτεί νέα έκδοση.",
+    "offeringNotAllHere": "Δεν βρίσκεται ολόκληρο σε αυτή τη συσκευή: μια έκδοση που δημοσιεύεται από εδώ θα άφηνε έξω τα υπόλοιπα.",
     "offeringPublish": "Δημοσίευση έκδοσης {edition}",
     "offeringLoose": "Μια έκδοση δεν ολοκληρώθηκε: {n} αρχεία που άνοιξε, ή έπρεπε να κλείσει, κοινοποιούνται ακόμη με σύνδεσμο.",
     "offerEditionTitle": "«{name}»: δημοσίευση της έκδοσης {edition};",
@@ -24903,6 +24928,7 @@ const STRINGS = {
     "offerEditionSame": "Τίποτα δεν έχει αλλάξει από την έκδοση {edition} ({date}).",
     "offerEditionBody": "Με τον ίδιο σύνδεσμο: όποιος τον ανοίγει από εδώ και πέρα παίρνει την έκδοση {edition}. Ό,τι έχουν ήδη αντιγράψει παραμένει σε αυτούς.",
     "offerEditionGone": "«{name}»: δεν βρίσκεται πια σε αυτή τη βιβλιοθήκη, οπότε δεν υπάρχει τίποτα για δημοσίευση. Η προσφορά μένει στην έκδοση {edition}.",
+    "offerEditionNotHere": "«{name}»: δεν βρίσκεται ολόκληρο σε αυτή τη συσκευή, και μια έκδοση που δημοσιεύεται από εδώ θα άφηνε έξω τα υπόλοιπα. Η προσφορά μένει στην έκδοση {edition}.",
     "offerPublishing": "«{name}»: άνοιγμα των νέων αρχείων της έκδοσης {edition}, {done} από {total}…",
     "offerEditionReadyTitle": "Η έκδοση {edition} δημοσιεύτηκε",
     "offerEditionReadyNote": "Ο σύνδεσμος είναι ο ίδιος με πριν, οπότε δεν χρειάζεται να σταλεί ξανά. Όποιος τον ανοίγει από εδώ και πέρα παίρνει αυτή την έκδοση, και όσοι την ακολουθούν τη λαμβάνουν μόνοι τους. Ό,τι αντιγράφηκε πριν μένει σε όσους το αντέγραψαν.",
@@ -27574,6 +27600,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Scaduta il {date}: i suoi file sono ancora da chiudere.",
     "offeringChanged": "Ci sono cambiamenti dall'edizione {edition}.",
     "offeringGone": "Non è più in questa libreria, quindi non si può pubblicare una nuova edizione.",
+    "offeringNotAllHere": "Non è tutto su questo dispositivo: un'edizione pubblicata da qui lascerebbe fuori il resto.",
     "offeringPublish": "Pubblica l'edizione {edition}",
     "offeringLoose": "Un'edizione non è stata completata: {n} file che ha aperto, o doveva chiudere, sono ancora condivisi tramite link.",
     "offerEditionTitle": "Pubblicare l'edizione {edition} di «{name}»?",
@@ -27581,6 +27608,7 @@ const STRINGS = {
     "offerEditionSame": "Nulla è cambiato dall'edizione {edition} ({date}).",
     "offerEditionBody": "Con lo stesso link: chi lo apre d'ora in poi riceve l'edizione {edition}. Ciò che le persone hanno già copiato resta a loro.",
     "offerEditionGone": "«{name}» non è più in questa libreria, quindi non c'è nulla da pubblicare. L'offerta resta all'edizione {edition}.",
+    "offerEditionNotHere": "«{name}» non è tutto su questo dispositivo, e un'edizione pubblicata da qui lascerebbe fuori il resto. L'offerta resta all'edizione {edition}.",
     "offerPublishing": "«{name}»: apertura dei file nuovi nell'edizione {edition}, {done} di {total}…",
     "offerEditionReadyTitle": "L'edizione {edition} è pubblicata",
     "offerEditionReadyNote": "Il link è lo stesso di prima, quindi non serve inviarlo di nuovo. Chi lo apre d'ora in poi riceve questa edizione, e chi la segue la riceve da sé. Ciò che è stato copiato prima resta a chi l'ha copiato.",
@@ -66735,6 +66763,19 @@ function offeringLook(tree, tracks){
   const tr = (tracks || []).map(x=> [x.id, syncMeaningTrack(x)]).sort((a, b)=> a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
   return syncStable([nodes, tr]);
 }
+// On a device with Only what I choose, a playlist or folder of the edition
+// that isn't here may still be in the shared library, and an edition
+// published from here would leave it out (2.12.034). The device can't tell
+// that from one deleted without asking, so the row says so and doesn't
+// offer Publish; What it holds… still chooses from what is here.
+function offeringNotAllHere(doc){
+  const cfg = sharedConfig();
+  if(!cfg || !cfg.partial || !doc) return false;
+  const picked = Array.isArray((doc.covers || {}).picked); // (a pick's own folder is the offering's, not the library's)
+  let missing = false;
+  (function walk(arr, top){ (arr || []).forEach(n=>{ if(!(picked && top) && !findNode(n.id)) missing = true; walk(n.children, false); }); })(doc.tree, true);
+  return missing;
+}
 const offeringChangedSeen = new Map(); // fileId → {key, changed}
 function offeringChangedSince(of){
   const doc = (of && of.doc) || {}, scope = offeringScopeOf(doc);
@@ -66973,6 +67014,7 @@ async function offeringPublish(fileId, newScope){
     mine = all.find(o=> o.fileId === fileId);
     if(!mine || mine.state !== "open" || offeringRanOut(mine.doc)) return offeringsChanged();
     const old = mine.doc, next = (old.edition || 1) + 1;
+    if(!newScope && offeringNotAllHere(old)){ await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offerEditionNotHere", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
     const changed = newScope ? true : offeringChangedSince(mine);
     if(changed === null){ await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
     const until = lasts=> t("offerLastsUntil", {date: fmtDate(offeringExpiresFrom(lasts))});
@@ -67319,7 +67361,7 @@ function drawOfferings(){
   if(o.error !== undefined){ if(o.error) note(t("offeringsFailed", {error: o.error})); return; }
   if(!o.list.length){ note(t("offeringsNone", {choice: t("exportFormatOffer")})); return; }
   const table = document.createElement("table");
-  table.className = "settings-table";
+  table.className = "settings-table offer-table";
   o.list.forEach(of=>{
     const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
     tr.dataset.offering = of.fileId; tr.dataset.state = of.state;
@@ -67332,11 +67374,14 @@ function drawOfferings(){
     a.append(name, line);
     const btn = (key, fn, kind, vars)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin:2px 0 2px 6px; white-space:nowrap;"; x.textContent = t(key, vars); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); return x; };
     const say = (act, text, color)=>{ const w = document.createElement("div"); w.className = "settings-note"; w.dataset.act = act; if(color) w.style.color = color; w.textContent = text; a.appendChild(w); };
-    // The buttons on one line where there's room, one above another on a phone (2.12.006: three or four now).
+    // The buttons on one line where there's room; on a phone, under the words (.offer-table, 2.12.034).
     b.style.textAlign = "right";
-    // Changed since its edition (2.12.006: the plan's mark on an offered playlist or folder), or not in this library any more.
-    const changed = live ? offeringChangedSince(of) : false;
-    if(changed) say("offeringChangedLine", t("offeringChanged", {edition: of.doc.edition || 1}), "var(--amber)");
+    // Changed since its edition (2.12.006: the plan's mark on an offered playlist or folder), or not in this library
+    // any more; on a device with Only what I choose, not all of it here (2.12.034: neither can be told there).
+    const part = live && offeringNotAllHere(of.doc);
+    const changed = live && !part ? offeringChangedSince(of) : false;
+    if(part) say("offeringPartLine", t("offeringNotAllHere"));
+    else if(changed) say("offeringChangedLine", t("offeringChanged", {edition: of.doc.edition || 1}), "var(--amber)");
     else if(changed === null) say("offeringGoneLine", t("offeringGone"));
     const loose = live && !offeringRunning ? (of.doc.loose || []).length : 0;
     if(loose) say("offeringLooseLine", t("offeringLoose", {n: loose}), "var(--rust-bright)");
@@ -67348,7 +67393,7 @@ function drawOfferings(){
     if(loose && !shut) btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
     if(of.state === "open" && ran) btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
     if(live){
-      if(changed !== null && !offeringCantWhy()) btn("offeringPublish", ()=> offeringPublish(of.fileId), changed && !shut && !loose ? "primary" : "ghost", {edition: (of.doc.edition || 1) + 1});
+      if(changed !== null && !part && !offeringCantWhy()) btn("offeringPublish", ()=> offeringPublish(of.fileId), changed && !shut && !loose ? "primary" : "ghost", {edition: (of.doc.edition || 1) + 1});
       btn("offeringWhatBtn", ()=> offeringWhatItHolds(of.fileId)); // (2.12.017: the picker)
       btn("offeringCopyLink", async ()=>{ showToast(await copyTextToClipboard(offeringLink(of.fileId)) ? t("offeringLinkCopied") : offeringLink(of.fileId)); });
       // The link with how to open it, as "Copy a message to send" gives it when an offering is made (2.12.012: kr37, 22 Dec 2026).
