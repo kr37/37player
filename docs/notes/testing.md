@@ -115,7 +115,9 @@ A change here can reach these; read the other file's part first.
   never answers (`__fakeHang`, startwatch), writes held (`__fakeWriteHold`,
   closeseen), what the watch reports (`__fakeWatch`, watchlog), a read-only
   folder (`__fakeReadOnly`, denied), a piece that lands twice
-  (`__fakeLandTwice`, appendtwice), the slower route (`__fakeSlowRoute`),
+  (`__fakeLandTwice`, appendtwice), a file that can't be read, by command
+  or by address (`__fakeReadFail`, unreadimport), the slower route
+  (`__fakeSlowRoute`),
   Android's file server for bytes (`__fakeBytesHttp`, byteshttp.js),
   Android's Save to… (`__fakeSaveOut`: 'save', 'cancel' or 'fail'; what
   arrived in `__fakeSavedOut`; saveout.js), the Android app's busy
@@ -826,4 +828,4 @@ names:
   `__owAnswerMs` and `__owReleaseMs` shorten the waits).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: __fakeShellLinks, __fakeLink, __fakeLinkAtStart, __fakeShellOffering, __fakeOfferingReads, __fakeOfferingHeld, __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: __fakeShellLinks, __fakeLink, __fakeLinkAtStart, __fakeShellOffering, __fakeOfferingReads, __fakeOfferingHeld, __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeReadFail, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

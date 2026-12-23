@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.030">
+<meta name="app-version" content="2.12.031">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -7723,6 +7723,9 @@ const STRINGS = {
     "convertPlaceGone": "the file it uses in place isn't there (moved, renamed or deleted, or its drive isn't connected)",
     "folderImportMissingLine": "{n} playlist track(s) couldn't be found and were left out — check the flagged playlist(s) for details.",
     "folderImportFailedLine": "{n} file(s) couldn't be read and were skipped.",
+    "importUnreadWhere": "They are in {path}.",
+    "importUnreadMac": "macOS may be keeping 37 Player out of that folder: System Settings → Privacy & Security → Files & Folders.",
+    "importUnreadAgain": "Once they can be read, import from that folder again: what the library already has is skipped.",
     "importStoppedEarlyLine": "Stopped early — not everything was processed.",
     "importOutOfSpaceTitle": "Out of storage space",
     "importOutOfSpaceShort": "This browser has no more room for the library, so the import stopped. A private (incognito) window gets only a little room; a normal window has much more.",
@@ -10396,6 +10399,9 @@ const STRINGS = {
     "convertPlaceGone": "el archivo que usa en su sitio no está (movido, renombrado o borrado, o su disco no está conectado)",
     "folderImportMissingLine": "No se encontraron {n} pista(s) de listas y se omitieron — revisa las listas marcadas para más detalles.",
     "folderImportFailedLine": "No se pudieron leer {n} archivo(s) y se omitieron.",
+    "importUnreadWhere": "Están en {path}.",
+    "importUnreadMac": "Puede que macOS no deje entrar a 37 Player en esa carpeta: Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas.",
+    "importUnreadAgain": "Cuando se puedan leer, vuelve a importar desde esa carpeta: lo que la biblioteca ya tiene se omite.",
     "importStoppedEarlyLine": "Se detuvo antes de tiempo — no todo se procesó.",
     "importOutOfSpaceTitle": "Sin espacio de almacenamiento",
     "importOutOfSpaceShort": "Este navegador no tiene más espacio para la biblioteca, así que la importación se detuvo. Una ventana privada (incógnito) tiene poco espacio; una ventana normal tiene mucho más.",
@@ -13068,6 +13074,9 @@ const STRINGS = {
     "convertPlaceGone": "le fichier qu'elle utilise sur place n'y est pas (déplacé, renommé ou supprimé, ou son disque n'est pas branché)",
     "folderImportMissingLine": "{n} piste(s) de playlist introuvable(s) et omise(s) — consultez les playlists signalées pour plus de détails.",
     "folderImportFailedLine": "{n} fichier(s) n'a/ont pas pu être lu(s) et a/ont été ignoré(s).",
+    "importUnreadWhere": "Ils se trouvent dans {path}.",
+    "importUnreadMac": "macOS empêche peut-être 37 Player d'accéder à ce dossier : Réglages Système → Confidentialité et sécurité → Fichiers et dossiers.",
+    "importUnreadAgain": "Une fois qu'ils peuvent être lus, importez à nouveau depuis ce dossier : ce que la bibliothèque possède déjà est ignoré.",
     "importStoppedEarlyLine": "Arrêté prématurément — tout n'a pas été traité.",
     "importOutOfSpaceTitle": "Plus d'espace de stockage",
     "importOutOfSpaceShort": "Ce navigateur n'a plus de place pour la bibliothèque, l'importation s'est donc arrêtée. Une fenêtre privée (navigation privée) a peu de place ; une fenêtre normale en a bien plus.",
@@ -15740,6 +15749,9 @@ const STRINGS = {
     "convertPlaceGone": "o ficheiro que usa no seu lugar não está lá (movido, renomeado ou apagado, ou o disco não está ligado)",
     "folderImportMissingLine": "{n} faixa(s) de playlist não foram encontradas e ficaram de fora — verifique as playlists sinalizadas para detalhes.",
     "folderImportFailedLine": "{n} arquivo(s) não puderam ser lidos e foram ignorados.",
+    "importUnreadWhere": "Eles estão em {path}.",
+    "importUnreadMac": "O macOS pode estar impedindo o 37 Player de acessar essa pasta: Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas.",
+    "importUnreadAgain": "Quando puderem ser lidos, importe dessa pasta de novo: o que a biblioteca já tem é ignorado.",
     "importStoppedEarlyLine": "Interrompido antes do fim — nem tudo foi processado.",
     "importOutOfSpaceTitle": "Sem espaço de armazenamento",
     "importOutOfSpaceShort": "Este navegador não tem mais espaço para a biblioteca, então a importação parou. Uma janela privada (anônima) tem pouco espaço; uma janela normal tem muito mais.",
@@ -18412,6 +18424,9 @@ const STRINGS = {
     "convertPlaceGone": "die an Ort und Stelle genutzte Datei ist nicht da (verschoben, umbenannt oder gelöscht, oder ihr Laufwerk ist nicht angeschlossen)",
     "folderImportMissingLine": "{n} Playlist-Titel wurden nicht gefunden und ausgelassen — Details in den markierten Playlists.",
     "folderImportFailedLine": "{n} Datei(en) konnten nicht gelesen werden und wurden übersprungen.",
+    "importUnreadWhere": "Sie liegen in {path}.",
+    "importUnreadMac": "Möglicherweise lässt macOS 37 Player nicht in diesen Ordner: Systemeinstellungen → Datenschutz & Sicherheit → Dateien & Ordner.",
+    "importUnreadAgain": "Sobald sie gelesen werden können, importieren Sie erneut aus diesem Ordner: Was die Bibliothek schon hat, wird übersprungen.",
     "importStoppedEarlyLine": "Vorzeitig gestoppt — es wurde nicht alles verarbeitet.",
     "importOutOfSpaceTitle": "Kein Speicherplatz mehr",
     "importOutOfSpaceShort": "Dieser Browser hat keinen Platz mehr für die Bibliothek, daher wurde der Import angehalten. Ein privates (Inkognito-)Fenster bekommt nur wenig Platz; ein normales Fenster viel mehr.",
@@ -21084,6 +21099,9 @@ const STRINGS = {
     "convertPlaceGone": "它原地使用的文件不在（被移动、重命名或删除，或所在的驱动器未连接）",
     "folderImportMissingLine": "有 {n} 首播放列表曲目未找到，已被略过——详情请查看被标记的播放列表。",
     "folderImportFailedLine": "有 {n} 个文件无法读取，已跳过。",
+    "importUnreadWhere": "它们位于 {path}。",
+    "importUnreadMac": "macOS 可能不允许 37 Player 访问该文件夹：系统设置 → 隐私与安全 → 文件与文件夹。",
+    "importUnreadAgain": "可以读取后，请再次从该文件夹导入：曲库中已有的会跳过。",
     "importStoppedEarlyLine": "已提前停止——并非所有内容都已处理。",
     "importOutOfSpaceTitle": "存储空间不足",
     "importOutOfSpaceShort": "这个浏览器已没有空间存放资料库，所以导入停止了。隐身（无痕）窗口只有很少的空间；普通窗口则多得多。",
@@ -23756,6 +23774,9 @@ const STRINGS = {
     "convertPlaceGone": "tệp nó dùng tại chỗ không có ở đó (bị di chuyển, đổi tên hoặc xóa, hoặc ổ đĩa chưa kết nối)",
     "folderImportMissingLine": "Không tìm thấy {n} bài hát trong danh sách phát và đã bị bỏ qua — kiểm tra (các) danh sách phát được gắn cờ để biết chi tiết.",
     "folderImportFailedLine": "Không thể đọc {n} tệp và đã bị bỏ qua.",
+    "importUnreadWhere": "Chúng nằm trong {path}.",
+    "importUnreadMac": "macOS có thể đang không cho 37 Player vào thư mục đó: Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Tệp & Thư mục.",
+    "importUnreadAgain": "Khi đã đọc được, hãy nhập lại từ thư mục đó: những gì thư viện đã có sẽ được bỏ qua.",
     "importStoppedEarlyLine": "Đã dừng sớm — không phải mọi thứ đều được xử lý.",
     "importOutOfSpaceTitle": "Hết dung lượng lưu trữ",
     "importOutOfSpaceShort": "Trình duyệt này không còn chỗ cho thư viện nên việc nhập đã dừng. Cửa sổ ẩn danh chỉ có ít chỗ; cửa sổ thường có nhiều hơn nhiều.",
@@ -26428,6 +26449,9 @@ const STRINGS = {
     "convertPlaceGone": "το αρχείο που χρησιμοποιεί επί τόπου δεν υπάρχει (μετακινήθηκε, μετονομάστηκε ή διαγράφηκε, ή ο δίσκος του δεν είναι συνδεδεμένος)",
     "folderImportMissingLine": "{n} κομμάτι(α) λίστας δεν βρέθηκαν και παραλείφθηκαν — ελέγξτε τις επισημασμένες λίστες για λεπτομέρειες.",
     "folderImportFailedLine": "{n} αρχείο(α) δεν ήταν δυνατό να διαβαστούν και παραλείφθηκαν.",
+    "importUnreadWhere": "Βρίσκονται στο {path}.",
+    "importUnreadMac": "Το macOS ίσως δεν αφήνει το 37 Player να μπει σε αυτόν τον φάκελο: Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Αρχεία και φάκελοι.",
+    "importUnreadAgain": "Μόλις μπορούν να διαβαστούν, κάντε ξανά εισαγωγή από αυτόν τον φάκελο: ό,τι έχει ήδη η βιβλιοθήκη παραλείπεται.",
     "importStoppedEarlyLine": "Διακόπηκε νωρίς — δεν επεξεργάστηκαν όλα.",
     "importOutOfSpaceTitle": "Δεν υπάρχει χώρος αποθήκευσης",
     "importOutOfSpaceShort": "Αυτό το πρόγραμμα περιήγησης δεν έχει άλλο χώρο για τη βιβλιοθήκη, οπότε η εισαγωγή σταμάτησε. Ένα ιδιωτικό (ανώνυμο) παράθυρο έχει λίγο χώρο· ένα κανονικό πολύ περισσότερο.",
@@ -29100,6 +29124,9 @@ const STRINGS = {
     "convertPlaceGone": "il file che usa sul posto non c'è (spostato, rinominato o eliminato, o il suo disco non è collegato)",
     "folderImportMissingLine": "{n} brano/i della playlist non trovato/i e omesso/i — controlla le playlist contrassegnate per i dettagli.",
     "folderImportFailedLine": "{n} file non è stato possibile leggerlo/i ed è stato/i saltato/i.",
+    "importUnreadWhere": "Si trovano in {path}.",
+    "importUnreadMac": "macOS potrebbe impedire a 37 Player di accedere a quella cartella: Impostazioni di Sistema → Privacy e sicurezza → File e cartelle.",
+    "importUnreadAgain": "Quando potranno essere letti, importa di nuovo da quella cartella: ciò che la libreria ha già viene saltato.",
     "importStoppedEarlyLine": "Interrotto in anticipo — non tutto è stato elaborato.",
     "importOutOfSpaceTitle": "Spazio di archiviazione esaurito",
     "importOutOfSpaceShort": "Questo browser non ha più spazio per la libreria, quindi l'importazione si è fermata. Una finestra privata (in incognito) ha poco spazio; una finestra normale molto di più.",
@@ -38181,7 +38208,7 @@ async function importFiles(fileList, targetPlaylist, insertAt, keepOrder){
     return 0; // no track numbers to go on — keep original order
   });
 
-  let imported = 0, failed = 0;
+  let imported = 0, failed = 0, unread = 0;
   const unplayableNames = [], droppedIds = [], newItems = [];
   for(const {file, tags} of withTags){
     if(stopped) break;
@@ -38195,7 +38222,7 @@ async function importFiles(fileList, targetPlaylist, insertAt, keepOrder){
       imported++; droppedIds.push(id);
     }catch(err){
       console.warn("Skipped during import:", file.name, err);
-      failed++;
+      failed++; if(err && err.unreadable) unread++;
     }
     const done = imported+failed;
     if(done % 5===0 || done===withTags.length){
@@ -38213,6 +38240,7 @@ async function importFiles(fileList, targetPlaylist, insertAt, keepOrder){
     rest.forEach((it, i)=>{ it.order = i; targetPlaylist.items.push(it); });
   }
   recordLastImport(droppedIds);
+  importUnreadLog(unread, "");
   await saveState();
   closeOwnModal("#importFilesStatus"); // never a dialog in use (2.2.028)
   clearActiveOperation(opStop);
@@ -38321,6 +38349,31 @@ async function isAiffFile(file){
   try{ const h = new Uint8Array(await file.slice(0, 12).arrayBuffer()); const s = String.fromCharCode(...h); return s.startsWith("FORM") && (s.slice(8) === "AIFF" || s.slice(8) === "AIFC"); }
   catch(err){ return false; }
 }
+// ---- Files the import can't read
+// A file that can't be read at all isn't a file that can't be played
+// (2.12.031; report 2026-12-14-184619-fd1c4f: 105 MP3s used in place came in
+// marked as needing conversion and were queued for the converter). The
+// desktop app's import takes a file by reference, so nothing had read it by
+// the time its analysis failed, and the failure looked like a format this
+// device can't decode. Asked before anything is stored: the file is skipped
+// and counted, never a track with no sound (which a shared library would
+// send to its other devices).
+async function fileCantBeRead(file){
+  if(!file || !(file.size > 0)) return false; // (an empty file is told as before)
+  try{ return !(await recordingBytes(file, 0, 16)).byteLength; }catch(err){ return true; }
+}
+async function importReadCheck(file){
+  if(!(await fileCantBeRead(file))) return;
+  const e = new Error("the file can't be read"); e.unreadable = true; throw e;
+}
+// What the import's summary adds about them where it can name the folder
+// (the desktop app): where they are, on a Mac where macOS keeps an app out
+// of a folder, and that importing again takes just those. Plain text.
+function importUnreadLine(n, where){
+  if(!n || !where) return "";
+  return t("importUnreadWhere", {path: where}) + (deviceOs() === "mac" ? " " + t("importUnreadMac") : "") + " " + t("importUnreadAgain");
+}
+function importUnreadLog(n, where){ if(n) bgLog("import: " + n + " file" + (n === 1 ? "" : "s") + " couldn't be read and " + (n === 1 ? "was" : "were") + " skipped" + (where ? ", in " + where : "")); }
 // ---- Files this browser can't play
 // A file this browser can't play (Windows Media Audio, Apple Lossless in
 // Chrome, compressed AIFF…) is kept, not thrown away: its track is marked
@@ -39834,6 +39887,7 @@ async function discardUnplayableTrack(track){
   try{ await idbDelete("audio", track.id); await idbDelete("artwork", track.id); }catch(err){}
 }
 async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
+  await importReadCheck(file); // (throws: skipped and counted, not kept as "can't be played")
   // AIFF comes in as WAV, with its tags and artwork (see aiffToWav).
   let convertedFromAiff = false;
   if(await isAiffFile(file)){
@@ -39877,6 +39931,7 @@ async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
 // field-by-field review dialog, since a batch folder import isn't the
 // place for a prompt per overwritten file.
 async function overwriteLibraryTrackAudio(track, file, precomputedAnalysis){
+  await importReadCheck(file); // (throws before the track's own audio is touched)
   await dropKeptOriginal(track);
   await idbPut("audio", {id: track.id, blob:file});
   const {duration, peaks, sampleRate, channels, loudness, likelyUnplayable} = precomputedAnalysis || await analyzeAudio(file);
@@ -42362,7 +42417,7 @@ async function commitFolderImportSteps(analysis){
   openProgress(0);
 
   const resolvedPathToTrackId = new Map();
-  let imported = 0, failed = 0, deduped = 0, overwritten = 0, done = 0, artAdded = 0;
+  let imported = 0, failed = 0, unread = 0, deduped = 0, overwritten = 0, done = 0, artAdded = 0;
   const touched = []; // for the "Last import" filter
   const unplayableNames = [];
   let leftOut = 0;
@@ -42442,7 +42497,7 @@ async function commitFolderImportSteps(analysis){
       // here and say so, rather than "skipping" the rest one by one.
       if(isQuotaError(err)){ outOfSpace = true; stopped = true; console.warn("Out of storage space at:", plan.file.name, err); break; }
       console.warn("Skipped during folder import:", plan.file.name, err);
-      failed++;
+      failed++; if(err && err.unreadable) unread++;
     }
     done++;
     {
@@ -42552,6 +42607,10 @@ async function commitFolderImportSteps(analysis){
   if(playlistsLeftOut) lines.push(playlistsLeftOut===1 ? t("folderImportPlLeftOutOne") : t("folderImportPlLeftOutMany", {n: playlistsLeftOut}));
   if(tracksMissing) lines.push(t("folderImportMissingLine",{n:tracksMissing}));
   if(failed) lines.push(t("folderImportFailedLine",{n:failed}));
+  // Ones that couldn't be read at all: where they are, and what to do (2.12.031).
+  { const where = (pendingPlaceImport && pendingPlaceImport.label) || "", said = importUnreadLine(unread, where);
+    if(said) lines.push(`<span id="importUnreadWhere" style="overflow-wrap:anywhere;">${escapeHtmlText(said)}</span>`);
+    importUnreadLog(unread, where); }
   if(outOfSpace) lines.unshift(escapeHtmlText(t("importOutOfSpaceBody", {n: imported + overwritten, total: audioPlan.length})));
   else if(stopped) lines.push(t("importStoppedEarlyLine"));
   const summaryHtml = `
@@ -51608,6 +51667,10 @@ async function recheckStoredAudio(ids, onStep){
     let rec = null;
     try{ rec = await idbGet("audio", id); }catch(err){}
     if(!rec || !rec.blob || !rec.blob.size){ noFile++; continue; }
+    // One whose file can't be read just now (used in place, and the app
+    // kept out of its folder, say) is left as it is: not marked as a format
+    // this device can't play (2.12.031).
+    if(await fileCantBeRead(rec.blob)){ noFile++; continue; }
     try{
       let blob = rec.blob, convertedFromAiff = false;
       if(await isAiffFile(blob)){

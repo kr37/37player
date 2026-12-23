@@ -30,8 +30,9 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** on `dev`, what kr37 decided on 23 Dec of #11's list:
-  a copy into a receive-only library refused (2.12.030); next the
-  import's unreadable files and Library → Table's path column, marked
+  a copy into a receive-only library refused (2.12.030), an import's
+  unreadable files skipped (2.12.031); next Look for new files adding to
+  a folder's playlist, then Library → Table's path column, marked
   "decided" below. Also there, not yet in `main`: 2.12.029 (an offering's
   first visit in Safari or Firefox on a computer).
 - **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
@@ -83,6 +84,10 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
+- To say (2.12.031): an import skips a file it can't read, where on 23
+  Dec you agreed to keeping its track, marked. Kept, 105 tracks named by
+  their file names, with no sound, would go to a shared library's other
+  devices. Say if you'd still rather keep them.
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):
   an offering taken in each app; "Open in the 37 Player app", the app
@@ -203,8 +208,6 @@ Agreed work. kr37 orders and numbers these.
   goes"). [libraries.md, "One window at a time"]
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
-
-- **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). Decided (kr37, 23 Dec): such tracks are kept, marked, and tried again at the next start. A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
 
 
 - **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
