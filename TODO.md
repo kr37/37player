@@ -35,6 +35,8 @@ when it finishes, and brings the rest up to date.
   only reads (2.12.018; loosened, 2.12.021: **sync.php to deploy**); two
   looks from kr37's phone (2.12.020). Touches the rail, `housekeeping`,
   sync.php, joining, the sync round, Settings → Shared library.
+- **In progress:** "Fixes and small changes" that need no decision
+  (kr37, 23 Dec), on `dev`, one version each, from 2.12.022.
 - **Released:** #79, 2.12.005–014 (#15's step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
