@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.032">
+<meta name="app-version" content="2.12.033">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -407,7 +407,7 @@
   .lib-table td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, var(--bg-deep); }
   .lib-table tr.lt-row:hover td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(var(--bg-panel-raised), var(--bg-panel-raised)), var(--bg-deep); }
   .lib-table tr.lt-row.selected td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(rgba(217,164,65,0.45), rgba(217,164,65,0.45)), var(--bg-deep); }
-  body.wrap-names .lib-table td.c-name, body.wrap-names .lib-table td.c-artist, body.wrap-names .lib-table td.c-album, body.wrap-names .lib-table td.c-file{ white-space:normal; overflow-wrap:anywhere; }
+  body.wrap-names .lib-table td.c-name, body.wrap-names .lib-table td.c-artist, body.wrap-names .lib-table td.c-album, body.wrap-names .lib-table td.c-file, body.wrap-names .lib-table td.c-path{ white-space:normal; overflow-wrap:anywhere; }
 
   /* ---------- Top-level mode tabs ---------- */
   .mode-tabs{ display:flex; gap:3px; background:var(--bg-panel-raised); border-radius:99px; padding:3px; flex-shrink:0; }
@@ -469,6 +469,7 @@
   .lib-table td{ padding:calc(6px * var(--density)) 8px; background:var(--bg-deep); border-bottom:1px solid var(--line-row); white-space:nowrap; max-width:300px; overflow:hidden; text-overflow:ellipsis; user-select:none; cursor:default; }
   .lib-table td.num{ font-variant-numeric:tabular-nums; }
   .lib-table td.c-name{ max-width:360px; }
+  .lib-table td.c-path{ max-width:480px; }
   .lib-table tr.lt-row td:first-child{ border-left:4px solid transparent; }
   /* Name stays in view while the table scrolls sideways (an iPad's width).
      Cells have solid backgrounds for that, so the row tints are laid over them. */
@@ -6947,6 +6948,7 @@ const STRINGS = {
     "libColAdded": "Added",
     "libColChanged": "Changed",
     "libColFile": "File name",
+    "libColPath": "Path",
     "libColHere": "On this device",
     "libTableTotals": "{n} tracks · {size} · {time}",
     "libTableTotalsOne": "1 track · {size} · {time}",
@@ -9625,6 +9627,7 @@ const STRINGS = {
     "libColAdded": "Añadida",
     "libColChanged": "Cambiada",
     "libColFile": "Nombre de archivo",
+    "libColPath": "Ruta",
     "libColHere": "En este dispositivo",
     "libTableTotals": "{n} pistas · {size} · {time}",
     "libTableTotalsOne": "1 pista · {size} · {time}",
@@ -12302,6 +12305,7 @@ const STRINGS = {
     "libColAdded": "Ajoutée",
     "libColChanged": "Modifiée",
     "libColFile": "Nom du fichier",
+    "libColPath": "Chemin",
     "libColHere": "Sur cet appareil",
     "libTableTotals": "{n} pistes · {size} · {time}",
     "libTableTotalsOne": "1 piste · {size} · {time}",
@@ -14979,6 +14983,7 @@ const STRINGS = {
     "libColAdded": "Adicionada",
     "libColChanged": "Alterada",
     "libColFile": "Nome do arquivo",
+    "libColPath": "Caminho",
     "libColHere": "Neste dispositivo",
     "libTableTotals": "{n} faixas · {size} · {time}",
     "libTableTotalsOne": "1 faixa · {size} · {time}",
@@ -17656,6 +17661,7 @@ const STRINGS = {
     "libColAdded": "Hinzugefügt",
     "libColChanged": "Geändert",
     "libColFile": "Dateiname",
+    "libColPath": "Pfad",
     "libColHere": "Auf diesem Gerät",
     "libTableTotals": "{n} Titel · {size} · {time}",
     "libTableTotalsOne": "1 Titel · {size} · {time}",
@@ -20333,6 +20339,7 @@ const STRINGS = {
     "libColAdded": "添加时间",
     "libColChanged": "修改时间",
     "libColFile": "文件名",
+    "libColPath": "路径",
     "libColHere": "在此设备上",
     "libTableTotals": "{n} 首曲目 · {size} · {time}",
     "libTableTotalsOne": "1 首曲目 · {size} · {time}",
@@ -23010,6 +23017,7 @@ const STRINGS = {
     "libColAdded": "Ngày thêm",
     "libColChanged": "Ngày sửa",
     "libColFile": "Tên tệp",
+    "libColPath": "Đường dẫn",
     "libColHere": "Trên thiết bị này",
     "libTableTotals": "{n} bài · {size} · {time}",
     "libTableTotalsOne": "1 bài · {size} · {time}",
@@ -25687,6 +25695,7 @@ const STRINGS = {
     "libColAdded": "Προστέθηκε",
     "libColChanged": "Άλλαξε",
     "libColFile": "Όνομα αρχείου",
+    "libColPath": "Διαδρομή",
     "libColHere": "Σε αυτή τη συσκευή",
     "libTableTotals": "{n} κομμάτια · {size} · {time}",
     "libTableTotalsOne": "1 κομμάτι · {size} · {time}",
@@ -28364,6 +28373,7 @@ const STRINGS = {
     "libColAdded": "Aggiunta",
     "libColChanged": "Modificata",
     "libColFile": "Nome del file",
+    "libColPath": "Percorso",
     "libColHere": "Su questo dispositivo",
     "libTableTotals": "{n} brani · {size} · {time}",
     "libTableTotalsOne": "1 brano · {size} · {time}",
@@ -47711,13 +47721,16 @@ const LIB_TABLE_KEY = "37player.libTable";
 // Since 1.4.097 (v: 2): the file's technical details start hidden (Columns
 // shows them), and the width is chosen in the bar (fit / scroll / full;
 // scroll is how it always was).
-const LIB_TABLE_DEFAULT = {v: 3, on: false, key: "album", up: true, width: "scroll", hidden: ["trackNo", "file", "type", "size", "kbps", "rate", "ch", "added"]};
+const LIB_TABLE_DEFAULT = {v: 4, on: false, key: "album", up: true, width: "scroll", hidden: ["trackNo", "file", "path", "type", "size", "kbps", "rate", "ch", "added"]};
 let libTable = (()=>{
   try{
     const saved = JSON.parse(localStorage.getItem(LIB_TABLE_KEY) || "{}");
     if(!saved.v || saved.v < 2) saved.hidden = [...new Set((saved.hidden || []).concat(LIB_TABLE_DEFAULT.hidden))];
-    else if(saved.v < 3) saved.hidden = [...new Set((saved.hidden || []).concat(["added"]))]; // 1.4.100: Changed shows, Added is in Columns
-    saved.v = 3;
+    else {
+      if(saved.v < 3) saved.hidden = [...new Set((saved.hidden || []).concat(["added"]))]; // 1.4.100: Changed shows, Added is in Columns
+      if(saved.v < 4) saved.hidden = [...new Set((saved.hidden || []).concat(["path"]))]; // 2.12.033: Path is in Columns
+    }
+    saved.v = 4;
     return Object.assign({}, LIB_TABLE_DEFAULT, saved);
   }catch(err){ return Object.assign({}, LIB_TABLE_DEFAULT); }
 })();
@@ -47728,6 +47741,45 @@ function libUsageCounts(){
   const m = new Map();
   (function w(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "playlist") (n.items || []).forEach(it=>{ if(it.kind === "track") m.set(it.refId, (m.get(it.refId) || 0) + 1); }); else w(n.children); }); })(root.tree);
   return m;
+}
+// The Path column (2.12.033; kr37, 23 Dec 2026: "the place on disk"): where
+// each recording's file is. A library kept in a folder: the file's path
+// (whole in the apps, from the folder's name in a browser, which is told no
+// more), or where a recording used in place lies. A library in the browser's
+// storage has no place to name, and says so in the words the New library
+// dialog uses. Not on this device: nothing. The store keeps its list of
+// recordings in memory (recordingList), so this reads the disk only if
+// nothing has yet; asked for when the Table is drawn with the column
+// showing, and the Table is drawn again only if a path changed.
+let libPaths = null, libPathsBusy = false;
+function libPathsInFolder(){ try{ return libStore instanceof FolderLibraryStore && STORAGE_KIND !== "opfs"; }catch(err){ return false; } }
+function libPathText(tr){
+  if(sharedTrackMissing(tr.id)) return "";
+  if(!libPathsInFolder()) return t("libWhereBrowser");
+  return libPaths ? libPaths.get(tr.id) || "" : "…";
+}
+async function libPathsWork(){
+  const out = new Map();
+  if(!libPathsInFolder()) return out;
+  const base = await libraryFolderShown(), roots = STORAGE_KIND === "desktop" ? await desktopRoots() : {};
+  // (Windows: C:\Users\…, so the rest goes with backslashes too)
+  const join = (a, b)=> !a ? b : /\\/.test(a) && !/\//.test(a) ? a.replace(/\\+$/, "") + "\\" + b.replace(/\//g, "\\") : a.replace(/\/+$/, "") + "/" + b;
+  for(const [id, ph] of await libStore.recordingList()){
+    if(!ph || String(id).startsWith(ORIGINAL_KEY_PREFIX)) continue;
+    if(typeof ph.$place === "string") out.set(id, join(roots[ph.$place] || "", ph.$at || ""));
+    else if(typeof ph.$path === "string") out.set(id, join(base, ph.$path));
+    else if(typeof ph.$blob === "string") out.set(id, join(base, "audio/" + ph.$blob));
+  }
+  return out;
+}
+function libPathsRefresh(){
+  if(libPathsBusy || !libPathsInFolder()) return;
+  libPathsBusy = true;
+  libPathsWork().then(m=>{
+    const same = libPaths && libPaths.size === m.size && [...m].every(([k, v])=> libPaths.get(k) === v);
+    libPaths = m;
+    if(!same && appMode === "library" && libTableOn()) renderLibraryTable(); // (still busy here: that draw doesn't ask again)
+  }).catch(err=> console.warn("Table: the recordings' paths", err)).finally(()=>{ libPathsBusy = false; });
 }
 function libTableColumns(usage){
   const dash = "—";
@@ -47746,6 +47798,7 @@ function libTableColumns(usage){
     {key: "loud", label: t("libColLoudness"), num: true, val: tr=> tr.loudness && tr.loudness.i != null ? tr.loudness.i : -Infinity,
       html: tr=>{ const L = tr.loudness; const v = L && L.i != null ? fmtLufs(L.i) + " LUFS" : L ? "–" : "…"; return escapeHtmlText(v) + (Number(tr.volumeDb) ? `<span class="ladj">${escapeHtmlText(fmtDb(Number(tr.volumeDb)))}</span>` : ""); }},
     {key: "file", label: t("libColFile"), text: true, val: tr=> tr.filename || ""},
+    {key: "path", label: t("libColPath"), text: true, val: tr=> libPathText(tr), show: tr=> libPathText(tr) || dash, tip: tr=> libPathText(tr)},
     {key: "added", label: t("libColAdded"), num: true, val: tr=> tr.addedAt || 0, show: tr=> fmtWhenShort(tr.addedAt), tip: tr=> tr.addedAt ? new Date(tr.addedAt).toLocaleString() : ""},
     {key: "changed", label: t("libColChanged"), num: true, val: tr=> tr.changedAt || tr.addedAt || 0, show: tr=> fmtWhenShort(tr.changedAt || tr.addedAt), tip: tr=> tr.changedAt || tr.addedAt ? new Date(tr.changedAt || tr.addedAt).toLocaleString() : ""},
   ];
@@ -47785,6 +47838,7 @@ function renderLibraryTable(){
   const usage = libUsageCounts();
   const allCols = libTableColumns(usage);
   const cols = allCols.filter(c=> c.always || !(libTable.hidden || []).includes(c.key));
+  if(cols.some(c=> c.key === "path")) libPathsRefresh();
   const tracks = getLibraryTableTracks(allCols);
   libTableIds = tracks.map(x=> x.id);
   const totalBytes = tracks.reduce((n, x)=> n + (x.fileSize || 0), 0), totalSecs = tracks.reduce((n, x)=> n + (x.duration || 0), 0);

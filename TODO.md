@@ -29,12 +29,12 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** on `dev`, what kr37 decided on 23 Dec of #11's list:
-  a copy into a receive-only library refused (2.12.030), an import's
-  unreadable files skipped (2.12.031), Look for new files adding to a
-  folder's playlist (2.12.032, found on the way); next Library → Table's
-  path column, marked "decided" below. Also there, not yet in `main`: 2.12.029 (an offering's
-  first visit in Safari or Firefox on a computer).
+- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–033,
+  23 Dec. What kr37 decided that day of the old #11's list (a copy into a
+  receive-only library refused, an import's unreadable files skipped,
+  Library → Table's Path column), Look for new files adding to a folder's
+  playlist, and an offering's first visit in Safari or Firefox on a
+  computer, whose WebKit check hasn't run yet (it runs on a pull request).
 - **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
   no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
   **sync.php 2.12.021 to deploy**, then a new read-only code made once.
@@ -70,8 +70,6 @@ Agreed work. kr37 orders and numbers these.
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@37player.com, the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
-
-#11. Review the Fixes and small changes section of this document, looking for the easy ones. List them for me for a final decision to do them.
 
 #12. **Personal use mode:** playback speed (for spoken voice) and each playlist's place kept on this device; switches in All settings, off to begin with. kr37, 14 Dec. [list 14 Dec]
 
@@ -259,6 +257,9 @@ Agreed work. kr37 orders and numbers these.
   on 2.11.010 too). The four real ones
   found on 18 Dec are fixed (2.11.011–2.11.014).
   [docs/notes/testing.md, "Where they stand"]
+- follow.js now and then gets no result in GitHub's Chrome: its reload
+  after the held recording is let go doesn't end in 30 s (seen on 2.12.020
+  and 2.12.028; never in WebKit or on a Mac). Not looked into (23 Dec).
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
@@ -282,9 +283,6 @@ Agreed work. kr37 orders and numbers these.
   go back to just the glass. [2.0-2.4 · 7 Nov]
 - Drag an album onto column A to start a new playlist with its name.
   kr37, 6 Nov. [1.x · 6 Nov]
-- Library → Table: a path column. Decided (kr37, 23 Dec): the file's
-  place on disk; a recording kept in the browser's storage says so.
-  [list 11 Nov]
 - Switching from partial to full sync: say how much disk space is free.
   Decided (kr37, 23 Dec): in the apps only, the disk's real number (a
   browser knows only its own allowance); needs a new shell command, so

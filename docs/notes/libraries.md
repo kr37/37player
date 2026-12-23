@@ -938,8 +938,8 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
-  in the desktop app) are in TODO.md.
+- Ideas not decided (two import modes; encouraging a backup in the
+  desktop app) are in TODO.md.
 
 ## Tests
 
