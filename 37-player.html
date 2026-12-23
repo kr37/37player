@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.035">
+<meta name="app-version" content="2.12.036">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -418,7 +418,13 @@
      the browser has a sentence for a path (.path-words). */
   body.wrap-names .lib-table th, body.wrap-names .lib-table td{ white-space:normal; overflow-wrap:break-word; }
   body.wrap-names .lib-table td.c-file, body.wrap-names .lib-table td.c-path{ overflow-wrap:anywhere; }
-  body.wrap-names .lib-table-wrap.path-words .lib-table td.c-path{ overflow-wrap:break-word; }
+  /* Those two keep a least width, the table scrolling sideways sooner
+     (2.12.036): breaking anywhere, Path gave way to the width of its
+     heading, four letters a line and a row of twenty-five lines (kr37's
+     Pixel, 23 Dec 2026). Not in Fit, which keeps to the window. */
+  body.wrap-names .lib-table-wrap:not(.w-fit) .lib-table td.c-path{ min-width:12em; }
+  body.wrap-names .lib-table-wrap:not(.w-fit) .lib-table td.c-file{ min-width:8em; }
+  body.wrap-names .lib-table-wrap.path-words .lib-table td.c-path{ overflow-wrap:break-word; min-width:0; }
 
   /* ---------- Top-level mode tabs ---------- */
   .mode-tabs{ display:flex; gap:3px; background:var(--bg-panel-raised); border-radius:99px; padding:3px; flex-shrink:0; }

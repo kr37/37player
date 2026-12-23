@@ -33,6 +33,20 @@ const pathWrap = async (p)=>{
   await p.evaluate(()=> document.getElementById('wrapNamesToggle').click()); await sleep(400);
   return r;
 };
+// On a phone with Wrap on: how wide the Path column is, and how many lines its tallest cell takes.
+const pathOnPhone = async (p)=>{
+  const was = p.viewport();
+  await p.setViewport({width: 411, height: 820}); await sleep(500);
+  await p.evaluate(()=> document.getElementById('wrapNamesToggle').click()); await sleep(600);
+  const r = await p.evaluate(()=>{
+    const tds = [...document.querySelectorAll('#libTableWrap td.c-path')];
+    const lines = td=>{ const tops = new Set(), w = document.createTreeWalker(td, NodeFilter.SHOW_TEXT); let n; while((n = w.nextNode())){ const g = document.createRange(); g.selectNodeContents(n); [...g.getClientRects()].forEach(x=>{ if(x.width > 0.5) tops.add(Math.round(x.top)); }); } return tops.size; };
+    return tds.length ? {w: Math.round(tds[0].getBoundingClientRect().width), lines: Math.max(...tds.map(lines)), longest: Math.max(...tds.map(td=> td.textContent.length))} : null;
+  });
+  await p.evaluate(()=> document.getElementById('wrapNamesToggle').click()); await sleep(300);
+  await p.setViewport(was); await sleep(500);
+  return r;
+};
 const showPath = async (p)=>{
   await p.click('#libColumnsBtn'); await sleep(300);
   const there = await p.evaluate(()=>{ const cb = document.querySelector('#libColsList input[data-key="path"]'); if(!cb) return null; const label = cb.parentElement.textContent.trim(), was = cb.checked; if(!was) cb.click(); return {label, was}; });
@@ -115,6 +129,8 @@ const fileSize = (p, at)=> p.evaluate(async (at)=>{
     ok(sizes.length > 0 && sizes.every(x=> x > 0), 'and that file is there (' + sizes.join(', ') + ' bytes)');
     ok(names.every(n=> ps[n].title === ps[n].text), 'the whole path is the cell\'s tooltip');
     ok(await pathWrap(p) === 'anywhere/normal/true', 'with Wrap on, a path, which has no words, breaks anywhere: ' + await pathWrap(p));
+    const ph = await pathOnPhone(p);
+    ok(ph && ph.w >= 200 && ph.lines <= 8, 'on a phone it keeps a least width (2.12.036): a path of ' + (ph && ph.longest) + ' characters takes ' + (ph && ph.lines) + ' lines in ' + (ph && ph.w) + ' px, not a line for every four letters');
     // sorting by it
     const order = ()=> p.evaluate(()=> [...document.querySelectorAll('#libTableWrap tr.lt-row td.c-path')].map(td=> td.textContent));
     await p.click('#libTableWrap th[data-key="path"]'); await sleep(500);

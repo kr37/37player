@@ -29,7 +29,7 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–035,
+- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–036,
   23 Dec. What kr37 decided that day of the old #11's list (a copy into a
   receive-only library refused, an import's unreadable files skipped,
   Library → Table's Path column), Look for new files adding to a folder's

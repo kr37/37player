@@ -71,7 +71,13 @@ const look = (p, keys)=> p.evaluate((keys)=>{
     // ---- The same with a file's name: no words in it
     await view(p, ['trackNo', 'length', 'file']); await open(p);
     t = await look(p, ['name', 'file']);
-    ok(t.cols.file && t.cols.file.ow === 'anywhere' && t.cols.file.broken.some(w=> /a_very_long_file_name/.test(w)) && !t.over, 'a file\'s name with no spaces breaks where it must, and the table keeps to the phone\'s width: ' + JSON.stringify({w: t.cols.file.w, over: t.over}));
+    ok(t.cols.file && t.cols.file.ow === 'anywhere' && t.cols.file.broken.some(w=> /a_very_long_file_name/.test(w)), 'a file\'s name with no spaces breaks where it must');
+    ok(t.cols.file.w >= 140 && t.cols.file.cell <= 5, 'in a column that keeps a least width (2.12.036), so it takes ' + t.cols.file.cell + ' lines, not one for every few letters: ' + t.cols.file.w + ' px');
+    await view(p, ['trackNo', 'length', 'file'], 'fit'); await open(p);
+    t = await look(p, ['name', 'file']);
+    ok(!t.over, 'with Fit that least width isn\'t asked for: the table keeps to the window (File name ' + t.cols.file.w + ' px)');
+    await view(p, ['trackNo', 'length', 'file']); await open(p);
+    t = await look(p, ['name', 'file']);
     ok(!t.cols.name.broken.length, 'beside it no name is broken inside a word');
 
     // ---- One word longer than the column may be

@@ -505,15 +505,15 @@ A change here can reach these; read the other file's part first.
 ### Library
 
 - **Browse | Table** (the header's first item, so it doesn't move).
-  **Table** (`renderLibraryTable`): one sortable table, Name pinned,
-  columns under Columns; only the rows in view (± 30) are in the page
+  **Table** (`renderLibraryTable`): sortable, Name pinned,
+  columns under Columns; only rows in view (± 30) are in the page
   (`libTableDraw`), all with Wrap on, when every column and heading
-  wraps at words (2.12.035; a file's name and path anywhere;
-  `libTableBreaks`). ↑ ↓ go by its own order
+  wraps at words (2.12.035; a file's name and path anywhere, in a least
+  width; `libTableBreaks`). ↑ ↓ go by its own order
   (`libTableIds`, `libTableScrollTo`). View, sort and columns are kept per
   device (`37player.libTable`). **Path** (2.12.033, off until chosen): a
-  file's place on disk in a folder library (`libPathsWork`), "In this
-  browser's storage" otherwise (`libPathText`). [1.x · 1.4.069, 1.4.097]
+  file's place on disk in a folder library (`libPathsWork`), else "In
+  this browser's storage" (`libPathText`). [1.x · 1.4.069, 1.4.097]
 - **Browse's track list** keeps an element for every track but fills only
   the rows within two screens of the view (`renderLibraryTracks`,
   `libBrowseFillInView`; an empty row is a `.lib-shell` at a filled row's
