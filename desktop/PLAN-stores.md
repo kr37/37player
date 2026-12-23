@@ -117,8 +117,10 @@ feedback.php sends as feedback@37player.com to kr37's own mailbox on
 the droplet itself, so it's unaffected. A domain has one SPF record: merge
 rather than add. **Decided and done** (kr37, 22 Dec): iCloud+ with 37player.com as a
 custom domain (Apple's MX, SPF, DKIM and verification records at
-Namecheap), support@ created and set as the iCloud account's sending
-address; the first test message arrived in Junk. The catch-all stays off.
+Namecheap, plus `_dmarc` TXT `v=DMARC1; p=none`), support@ created and
+set as the iCloud account's sending address; the first test message
+arrived in Junk, and a reply from support@ reached Gmail with SPF, DKIM
+(37player.com) and DMARC all passing. The catch-all stays off.
 
 ## Automatic restore's cookie
 
