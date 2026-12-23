@@ -485,5 +485,7 @@ window.__peer = {cfg: ()=> sharedConfig(),
   ask: (name, what)=> peerAsk(peerLinks.get(name), what).then(r=> ({head: r.head, end: r.end, bytes: r.bytes}), e=> ({error: errText(e), given: !!e.netGivenUp, refused: e.refused})),
   // a device that takes requests and never answers them (meet.js: a request's limit)
   stall: (name)=>{ peerLinks.get(name).serving = new Promise(()=>{}); },
-  close: (name)=> peerClose(peerLinks.get(name), "closed by the test", {bye: "the test"}), leave: ()=> peerLeave(sharedConfig(), "the test")};
+  close: (name)=> peerClose(peerLinks.get(name), "closed by the test", {bye: "the test"}), leave: ()=> peerLeave(sharedConfig(), "the test"),
+  // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
+  iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }

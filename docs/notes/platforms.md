@@ -396,7 +396,9 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
 - **Android's Chrome connects only with "Nearby devices" allowed for
   Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
   ask for it: without it the page offers its addresses, takes the answer
-  and stays at "ICE new", and nothing reaches it.
+  and stays at "ICE new", and nothing reaches it. A connection that
+  doesn't open there says what to allow, in its reason and in the panel
+  (`peerChromeOnAndroid`, 2.13.004).
 - **A page off screen** doesn't answer until its sync next runs, and a
   phone's browser loses its connection when it leaves the screen.
 - **Speeds over one Wi-Fi:** WebKit to WebKit 2 to 6 MB/s; the Pixel

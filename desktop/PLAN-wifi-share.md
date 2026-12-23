@@ -278,14 +278,17 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
     that minute says multicast isn't allowed, and it connected later all
     the same).
   - Android's Chrome: it asks for nothing, so a person there has to be
-    told to allow "Nearby devices" for Chrome in Android's settings. A
-    try that stays at "ICE new" in Chrome on Android is the sign; the
-    panel, and step 2's library, should say so in words.
-  - A device counts as "in" for 7 minutes after it closes, so a try
-    with it waits for an answer that can't come: a closing page should
-    leave the noticeboard (agreed, Open); two devices may carry
-    one name; a library copied to another device takes the switch with
-    it.
+    told to allow "Nearby devices" for Chrome in Android's settings.
+    Done in 2.13.004: a connection that doesn't open there says so, in
+    its reason and in the panel (`peerChromeOnAndroid`). Step 2's
+    library should say it too.
+  - A device counted as "in" for 7 minutes after it closed, so a try
+    with it waited for an answer that couldn't come. Done in 2.13.004: a
+    closing page leaves the noticeboard (`peerLeaveOnClose`); an app the
+    system ends, or a phone's page left in the background, still counts
+    for the 7 minutes.
+  - Two devices may carry one name; a library copied to another device
+    takes the switch with it.
   - A 131 MB file didn't arrive in the Mac's Safari from the test
     site's library ("NotReadableError", then "-1 bytes instead of
     137825106"): not the Wi-Fi share's, but step 2 stores the same way.
@@ -300,7 +303,7 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
    page calls makes this 2.13.000 and shell 2.13.0 (NOTES.md, "Version
    numbers"). desktop/PLAN-stores.md lists them with the rest of the
    shell's store work.
-1. **The connection** (built, 2.13.000 to 2.13.003, 23 Dec; tried the same day, the table above; its audit to come). The noticeboard in sync.php; in the page, checking
+1. **The connection** (built, 2.13.000 to 2.13.004, 23 Dec; tried the same day, the table above; its audit to come). The noticeboard in sync.php; in the page, checking
    in, notes, connecting, and a request for a piece of a file with its
    limits; a small panel in Settings ("Try a connection to another
    device": who's in, connect, a 20 MB test each way, the path taken), so
@@ -395,10 +398,10 @@ other at once, a device under two names, a clock that's wrong.
 - **How long a device counts as "in"** after its last round, and the few
   minutes a connection idles before closing: 7 minutes (two rounds and
   one more) and 3 minutes, as step 1 built them (kr37, 23 Dec: "Yes,
-  that's great"). With them, for the audit: a page says it is leaving
-  when it closes, as the switch going off does, so a closed device
-  isn't listed for 7 minutes more; and the 3 minutes are looked at
-  again once step 2 carries files.
+  that's great"). With them: a page says it is leaving when it closes, as the switch
+  going off does, so a closed device isn't listed for 7 minutes more
+  (2.13.004); and the 3 minutes are looked at again once step 2
+  carries files.
 - **The guardrails' numbers** (Making one), and whether the app warns a
   year-unused library's devices before it goes.
 - **A library already shared** (on the droplet or Drive) becoming a Wi-Fi

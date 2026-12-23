@@ -55,7 +55,7 @@ when it finishes, and brings the rest up to date.
   1 for its audit, before building the library on top"). Step 0 is in
   `desktop` (shell 2.13.0: Android's local network permission and its
   asking, the iOS sentence, the disk's free space), and on the iPad and
-  the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.003, with sync.php
+  the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.004, with sync.php
   2.13.000 on the test site: the noticeboard, the connection between two
   devices, Settings → Shared library → More, "Try a connection to another
   device". Tried across eleven instances on 23 Dec: the plan's table, the

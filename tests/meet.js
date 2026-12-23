@@ -10,7 +10,8 @@
 // doesn't know, and one while "playing", refused; a request never answered
 // given up at its limit; the other page reloaded; an offer found too late
 // left alone; both offering at once (the earlier name's stands); closed
-// when idle; switched off; and the panel in Settings.
+// when idle; switched off; the panel in Settings; what Chrome on Android
+// is told; and a closing page leaving the noticeboard.
 //   node meet.js <code>
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -196,6 +197,20 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   await A.evaluate(async ()=>{ window.__dbg.getRoot().settings.language = 'de'; await window.__dbg.saveState(); window.__dbg4.section('shared'); }); await sleep(600);
   await A.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300);
   ok(await A.evaluate(()=> /Eine Verbindung zu einem anderen Gerät ausprobieren/.test(document.getElementById('shMore').innerText) && /Jetzt nachsehen/.test(document.getElementById('peerLook').innerText)), 'in German: the panel\'s words');
+
+  // Chrome on Android (2.13.004): a connection that didn't open says what to allow, in its reason and in the panel.
+  r = await A.evaluate(()=> ({said: window.__peer.iceSaid(), stuck: window.__peer.chromeStuck(), note: !!document.getElementById('peerChromeNote')}));
+  ok(/^ICE new; this device's no addresses; X's no addresses$/.test(r.said) && !r.stuck && !r.note, 'elsewhere, a connection that didn\'t open says nothing of Chrome: ' + r.said);
+  r = await A.evaluate(()=>{ window.__peerChromeAndroid = true; const said = window.__peer.iceSaid(); const n = document.getElementById('peerChromeNote'); return {said, stuck: window.__peer.chromeStuck(), note: n ? n.innerText : ''}; });
+  ok(/Nearby devices.*allowed for Chrome in Android's settings/.test(r.said) && r.stuck && /Chrome/.test(r.note) && /Geräte in der Nähe/.test(r.note), 'in Chrome on Android it says to allow Nearby devices for Chrome, and the panel says so in the person\'s language: ' + r.note);
+  await A.evaluate(()=>{ window.__peerChromeAndroid = null; });
+
+  // A page that closes leaves the noticeboard as it goes (2.13.004).
+  await B.evaluate(()=> window.__peer.look()); await sleep(500);
+  const whoIn = async ()=> ((await board({dev: 'n watcher'})).json.in || []).map(d=> d[0]);
+  ok((await whoIn()).includes('iPad'), 'the iPad, open and switched on, is in');
+  await B.goto('about:blank'); 
+  ok(await until(async ()=> !(await whoIn()).includes('iPad'), 5000), 'its page closed: it is no longer in, without waiting seven minutes');
 
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');

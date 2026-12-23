@@ -816,27 +816,27 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 ### Meeting another device (the Wi-Fi share's step 1)
 
 Built of desktop/PLAN-wifi-share.md so far: two devices of a library find
-each other and connect directly; nothing of a library travels that way
-yet. Only with Settings → Shared library → More's switch on (`peerMeets`),
-on sync.php 2.13.000 or newer, never a Drive library. [2.13 · 2.13.000]
+each other and connect directly; no file travels that way yet. Only with Settings → Shared library → More's switch on (`peerMeets`),
+on sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
 
 - **The noticeboard** (sync.php, `board/`): a round's first request names
   the device and when its next round is due (`sharedGetState`); the
   answer's headers say who else is in and whether a note waits
   (`peerHeard`). `op=board` checks in, leaves and takes notes
   (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a hash of its
-  network, never the address; times are sync.php's "seconds ago".
+  network, never the address. In for 7 minutes, or until the switch
+  goes off or the page closes (`peerLeaveOnClose`).
 - **Connecting** (WebRTC, no STUN or TURN): `peerConnect`'s offer carries
-  its looks (`peerLooks`: when it will ask for the answer, just after the
-  other's round is due); the other answers just before a look still to
+  its looks (`peerLooks`: when it asks for the answer, after the other's
+  round is due); the other answers just before a look still to
   come, never after the last (`peerOffered`). Both at once: the earlier
   name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
   answered one at a time (`peerServe`), not while playing where During
-  playback holds transfers; closed after 3 idle minutes.
+  playback holds transfers; closed when idle 3 minutes.
 - **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and
   test; its lines go to the background log as "meeting: …". Each
-  device's way with it: platforms.md.
+  device's way (`peerChromeOnAndroid`): platforms.md.
 
 ## Decisions, and why
 
@@ -955,8 +955,8 @@ on sync.php 2.13.000 or newer, never a Drive library. [2.13 · 2.13.000]
   offered (desktop/PLAN-protections.md, "Later").
 - **The Wi-Fi share** (no cloud copy): desktop/PLAN-wifi-share.md;
   steps 0 and 1 are built (above).
-- Things to try on a device, and the older loose ends (a QR join code, new
-  items highlighted in What's on this device), are in TODO.md.
+- Things to try on a device and older loose ends (a QR join code, new
+  items highlighted): TODO.md.
 
 ## Tests
 
