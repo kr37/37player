@@ -385,9 +385,13 @@ other at once, a device under two names, a clock that's wrong.
   a flat stand-in and no picture until they arrive (decided by "only the
   records on the droplet"; small, so they come first when a connection
   opens).
-- **A join code that only reads** on a Wi-Fi share: it may leave notes
-  and its list (as it may send its own log) and be served; to confirm.
-  (Step 1 lets it use the noticeboard.)
+- **A join code that only reads** on a Wi-Fi share may use the
+  noticeboard (its notes, and in step 2 its list of the files it holds),
+  be served, and pass on the files it holds to other devices, as it
+  already sends its own log (kr37, 23 Dec: "We don't want read-only
+  followers changing playlists and audio, but it's not that they can't
+  post at all"; "To me 'read-only' means the receivers can't change
+  what's on the offerer's laptop"). Step 1 built the noticeboard's part.
 - **How long a device counts as "in"** after its last round, and the few
   minutes a connection idles before closing: 7 minutes (two rounds and
   one more) and 3 minutes, as step 1 built them (kr37, 23 Dec: "Yes,
