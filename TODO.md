@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (20 Dec 2026)
+## Right now (23 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -29,15 +29,11 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** #15's steps 3–6 on `dev` (kr37, 22 Dec: "build out
-  as much as you can of the remaining plan"): the peek (2.12.015),
-  droplet offerings (2.12.016), the picker (2.12.017), a join code that
-  only reads (2.12.018; loosened, 2.12.021: **sync.php to deploy**); two
-  looks from kr37's phone (2.12.020). Touches the rail, `housekeeping`,
-  sync.php, joining, the sync round, Settings → Shared library.
-- **In progress:** fixes needing no decision (kr37, 23 Dec), on
-  `fixes` until #80 merges.
-- **Released:** #79, 2.12.005–014 (#15's step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
+- **On `dev`, not yet in `main`:** 2.12.022–028, seven fixes from this
+  list that needed no decision (kr37, 23 Dec); their pull request is open.
+- **Released:** #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
+  **sync.php 2.12.021 to deploy**, then a new read-only code made once.
+  #79, 2.12.005–014 (step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
@@ -70,17 +66,13 @@ Agreed work. kr37 orders and numbers these.
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
-#10. At Update now, the reload's cut-off requests are logged as "Tauri's
-  slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
-  "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec. I don't know what this means, but can you fix it?
-
 #11. Review the Fixes and small changes section of this document, looking for the easy ones. List them for me for a final decision to do them.
 
 #12. **Personal use mode:** playback speed (for spoken voice) and each playlist's place kept on this device; switches in All settings, off to begin with. kr37, 14 Dec. [list 14 Dec]
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet on `dev` (2.12.015–018; sync.php to deploy); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 to deploy); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
@@ -186,16 +178,11 @@ Agreed work. kr37 orders and numbers these.
   start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **A copy into a receive-only library** still goes at its next round,
   unsaid. [2.12 · 2.12.013]
-- **A recording analysed twice at once** when it arrives with no
-  waveform (a phone at 670 MB). [2.11 · 2.11.041]
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
   (report 2026-12-20-064540-f1c667). For the desktop work.
-- **Redo loses a track it added** (found 19 Dec, 2.11.026's entry): add a
-  track with its playlist entry (an import, a drag in), Undo, Redo: the
-  entry is back, the track isn't (`undoPlan`, `step.full`).
 - **Two pages saving a log at once lose one's lines** (twolog, about one
   run in five in Chrome under load, and in WebKit before; the same on the
   page from before 2.11.015, so not the storage event's going in
@@ -221,11 +208,7 @@ Agreed work. kr37 orders and numbers these.
   twowin and `old.html`, as 2.11.018 did once ("the version announcement
   goes"). [libraries.md, "One window at a time"]
 
-- **Inspect Element fills with a warning** in the desktop app (kr37, 20 Dec): the page's built-in manifest, "The value of \"scope\" is not a valid URL". The apps need no manifest.
-
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
-
-- **What's on this device, from Library** (kr37, report 2026-12-17-152044-cf914e, on the iPad): "On Library, shrink the search bar to allow a What's on this device button (for partial sync libraries)." Only in a shared library joined with Only what I choose; it opens the same page as Settings and the top bar (`openSharedChoose`).
 
 - **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
 
@@ -237,7 +220,10 @@ Agreed work. kr37 orders and numbers these.
   kept for details a device filled in); clocklead.js and relink.js were
   the tests' own (18 Dec, the tests branch). Still: welcome.js's 3
   daily-prompt checks failed on main on 9 Dec, on 2.9.030 and 2.9.050–051;
-  passed on 2.9.046, in that run, and 8 runs of 18 Dec.
+  passed on 2.9.046, in that run, and 8 runs of 18 Dec. On kr37's
+  MacBook, 23 Dec: zipwebkit (the WMA converted from storage) and
+  bkcheck ("no file sharing here: downloaded"), on `main`'s page too.
+  [2.12 · 2.12.023, 2.12.021's tests entry]
 
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
@@ -245,9 +231,6 @@ Agreed work. kr37 orders and numbers these.
   that had never received it from the shared library (another device
   hadn't sent it), are in Undo's history but the History page has no way
   to show them. [history-and-undo.md]
-- An update's reload in the middle of a track's analysis is taken for a
-  crash (`skipTrackThatCrashed`), so the version it reloaded into never
-  makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a
@@ -273,10 +256,6 @@ Agreed work. kr37 orders and numbers these.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
-- One test for WebKit, written three times: `WEBKIT_ENGINE` and
-  `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
-  makes it again inline. One name would do. Found 30 Nov.
-  [docs/notes/platforms.md]
 - **Engine tests, not yet known** (18–19 Dec; each passes in Chrome):
   silenceshell in WebKit; stoplock and bridge3 in WebKit now and then (a
   track starting off screen refused, code 4; each passed when run again,
@@ -291,15 +270,6 @@ Agreed work. kr37 orders and numbers these.
   "Check stored files". [2.5 · 2.5.035, "Less of a recording in memory"]
 - Play it now (a file opened with 37 Player): an MP3 may not seek
   correctly. kr37, 20 Nov. [2.5 · 20 Nov, "The silent WebM, settled"]
-- Stale wording about backups and the local copy: the backup folder's
-  README.txt says to choose the folder "in its setup" (setup hasn't
-  offered a backup folder since 1.4.092; Settings → Backups → Choose
-  folder… does); help 120 says setup offers 37-player.html (Help's "Runs
-  in a browser" does, Set up locally); that button's fallback says
-  "index.html and sw.js were downloaded" (only 37-player.html is,
-  `setupLocallyFallbackInstructions`); the comment above `backupInfo`
-  still describes a "Save?" prompt on leaving Edit Playlists (gone in
-  1.4.092). Found 30 Nov. [docs/notes/backups.md; 1.x · 1.4.092]
 - History: a way to jump to a date in a long list; a track moved to
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.
@@ -320,11 +290,9 @@ Agreed work. kr37 orders and numbers these.
   [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
-- The status bar: clicking a job's message should open that job's dialog,
-  not the newest one's. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete: done for Tracks
-  with missing audio (2.9.073); Tracks that can't be played and the other
-  sections still do. [list 11 Nov; 2.9 · 2.9.073]
+  with missing audio (2.9.073) and Tracks that can't be played (2.12.028);
+  Audio not in the library still does. [list 11 Nov; 2.9 · 2.9.073]
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.

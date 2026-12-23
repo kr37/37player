@@ -64,5 +64,10 @@ async function finishImport(p){
   m = await modal(p);
   ok(/Open “From WhatsApp\.mp3”/.test(m), 'a shared file is offered the same way');
   ok(!/shared/.test(p.url()) && !(await p.evaluate(async()=> (await caches.keys()).includes('37player-share'))), 'and the address and the kept copy are cleared');
+  // In the apps (an address at tauri.localhost, or tauri:) there's no manifest at all (2.12.023).
+  const q = await (await b.createBrowserContext()).newPage();
+  await q.goto('http://tauri.localhost:8861/37-player.html', {waitUntil: 'domcontentloaded'}).catch(()=>{});
+  const inApp = await q.evaluate(()=>({host: location.hostname, link: !!document.querySelector('link[rel=manifest]')})).catch(e=>({err: String(e)}));
+  ok(inApp.host === 'tauri.localhost' && inApp.link === false, 'at the apps\' address the page has no manifest (' + JSON.stringify(inApp) + ')');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

@@ -51,6 +51,31 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.evaluate(()=> window.__op(null, 'chk')); await p.evaluate((t)=> window.__opStop(t, 'chk'), name(30)); await sleep(100); // a new run of the job
   await p.evaluate(()=> [...document.querySelectorAll('#globalOperationBar .op-part')].find(x=> /Checking/.test(x.textContent)).querySelector('button').click()); await sleep(200);
   ok(await p.evaluate(()=> window.__opStopped) === 'chk' && (await look()).some(x=> /^Stopping.*Checking/.test(x.text)), 'Stop still stops, and says so');
+  // ---- A line brings back its own job's dialog (2.12.026)
+  await p.evaluate(()=>{ window.__op(null, 'chk'); window.__op(null, 'sync'); window.__op(null, 'conv'); }); await sleep(100);
+  const closeDlg = async ()=>{ await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click()); await sleep(200); };
+  await p.evaluate(()=> window.__opDialog('Importing 3 of 40', 'imp1', 'First import')); await closeDlg();
+  await p.evaluate(()=> window.__opStop('Shared library: sending 2 files', 'sync')); await sleep(50);
+  await p.evaluate(()=> window.__opDialog('Importing 7 of 12', 'imp2', 'Second import')); await closeDlg();
+  const lines = ()=> p.evaluate(()=> [...document.querySelectorAll('#globalOperationBar .op-part')].map(x=> ({text: x.querySelector('.op-text').textContent, hand: x.classList.contains('reopens'), cursor: getComputedStyle(x).cursor, title: x.title})));
+  let ln = await lines();
+  ok(ln.length === 3 && ln[0].hand && ln[0].cursor === 'pointer' && !ln[1].hand && ln[1].cursor !== 'pointer' && ln[2].hand && /Show the progress/.test(ln[0].title) && ln[1].title === '', 'the lines whose jobs have a dialog show it, the one without doesn\'t: ' + JSON.stringify(ln.map(x=> x.text + (x.hand ? ' (hand)' : ''))));
+  const shown = ()=> p.evaluate(()=> document.getElementById('modalBackdrop').classList.contains('show') ? (document.querySelector('.modal h3') || {}).textContent : null);
+  const clickLine = (re)=> p.evaluate((src)=>{ const x = [...document.querySelectorAll('#globalOperationBar .op-part')].find(x=> new RegExp(src).test(x.textContent)); x.querySelector('.op-text').click(); }, re);
+  await clickLine('3 of 40'); await sleep(200);
+  ok(await shown() === 'First import', 'clicking the first import\'s line brings back its dialog, not the newest one\'s (' + await shown() + ')');
+  await closeDlg();
+  await clickLine('7 of 12'); await sleep(200);
+  ok(await shown() === 'Second import', 'the second import\'s line brings back its own (' + await shown() + ')');
+  await closeDlg();
+  await clickLine('sending 2 files'); await sleep(200);
+  ok(await shown() === null, 'a line whose job has no dialog brings back nothing');
+  await p.evaluate(()=> window.__opStop('Importing 4 of 40', 'imp1')); await sleep(50); // the job counts on: its dialog is still its own
+  await clickLine('4 of 40'); await sleep(200);
+  ok(await shown() === 'First import', 'and still its own after the line\'s words change');
+  await closeDlg();
+  await p.evaluate(()=> [...document.querySelectorAll('#globalOperationBar .op-part')].find(x=> /7 of 12/.test(x.textContent)).querySelector('button').click()); await sleep(200);
+  ok(await shown() === null && await p.evaluate(()=> window.__opStopped) === 'imp2', 'Stop on a line stops that job and opens nothing');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close(); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.error('ERR', e); process.exit(1); });

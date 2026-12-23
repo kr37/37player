@@ -272,7 +272,8 @@ A change here can reach these; read the other file's part first.
 - **Library:** the top bar chooses what's shown: Browse | Table, search,
   **Show** (`renderLibShow`, `libQuickFilter`: All, Last import, missing
   details, Can't be played, Missing audio, Damaged files, Kept originals,
-  Not on this device; each with its count), Duplicates, the totals. In
+  Not on this device; each with its count), Duplicates, **On this
+  device** when it holds only what's chosen (2.12.024), the totals. In
   Browse each column has a heading and a bar (`libGroupTop`): Artists and
   Albums have Delete, then Edit, which reads **Merge** with two or more
   chosen (`ctxMerge`, `mergeLibraryGroups`); Tracks has the selection's
@@ -651,9 +652,9 @@ A change here can reach these; read the other file's part first.
   between updates and only its words change (`opBarLines`): rebuilt at
   every update, Stop was replaced between press and release when a job
   counted fast, and the click never landed ("Couldn't click stop").
-  [2.8 · 2.8.019] Clicking it brings
-  the job's dialog back (`reopenOperationDialog`,
-  `rememberOperationDialog`). While it shows, `#app` is shorter by its
+  [2.8 · 2.8.019] Clicking a line brings
+  its own job's dialog back (`reopenOperationDialog`,
+  `rememberOperationDialog`; 2.12.026). While it shows, `#app` is shorter by its
   height (`--opbar-h`, `trackOperationBarHeight`), so every screen ends
   at its top. [1.x · 1.4.102, "The bar at the bottom"; 2.0-2.4 · 2.2.037]
 - **Saving shows in the top bar:** a failing save turns the backup button

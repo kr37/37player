@@ -501,7 +501,12 @@ page's layout"; 2.9.077):
   (`repairStandInPeaks`). Not only old imports: a measurement can fail
   today, and a recording too long for one device is tried on one that can
   take more. Old tracks' sample rates are Check library's (step 8) since
-  2.9.040.
+  2.9.040. **One recording is analysed at a time** (`analysisInTurn`):
+  the scan, the waveform made for a recording that arrived without one
+  (`sharedQueuePeaks`, which keeps the loudness the same analysis
+  measures) and Duplicates' measuring take turns, and whoever's turn comes
+  looks again at whether the work is still wanted. Before, a recording
+  arriving bare was decoded twice, side by side. [2.12 · 2.12.027]
 - **These background scans run by events, not on a clock** (2.9.038; the
   timing audit's fix 12): when a recording is written (`idbPut`'s
   "audio": imported, received, converted, replaced, brought back, split),
@@ -617,9 +622,10 @@ Settings → Library cleanup, in order:
   Remove all its group (the count, Remove all's number and the rows' "Used
   in" kept up to date), so the rest stays where it was and nothing is
   checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
-  disappear and have to get reoriented"); the other sections, Tracks that
-  can't be played among them, are still drawn again after a removal.
-  [2.5 · 2.5.053; 2.9 · 2.9.073]
+  disappear and have to get reoriented"). Tracks that can't be played does
+  the same since 2.12.028 (drawn again only when its last one goes); Audio
+  not in the library is still drawn again after an Add or a Delete.
+  [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
   with different track numbers are never one group; the copy suggested

@@ -73,6 +73,52 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   s = await state();
   ok(s.groups === 0 && /^None/.test(s.note), 'Remove all: the group is gone and the section says None: ' + s.note);
   ok(await p.evaluate(()=> !window.__dbg.getRoot().library.some(t=> /^m\d+$/.test(t.id))), 'all twelve are gone from the library');
+  // ---- Tracks that can't be played: the same, one row at a time (2.12.028)
+  await p.evaluate(async()=>{
+    const r = window.__dbg.getRoot();
+    for(let i = 1; i <= 8; i++) r.library.push({id: 'z' + i, name: 'Silent ' + i, artist: 'A', album: 'B', duration: 0, peaks: [], fileSize: 1000, filename: 'z' + i + '.mp3', addedAt: Date.now()});
+    r.tree.push({id: 'plZ', kind: 'playlist', name: 'Only z2', order: 52, items: [{id: 'd1', kind: 'track', refId: 'z2'}]});
+    r.tree.push({id: 'plZZ', kind: 'playlist', name: 'Two of them', order: 53, items: [{id: 'd2', kind: 'track', refId: 'z1'}, {id: 'd3', kind: 'track', refId: 'z5'}]});
+    await window.__dbg.saveState();
+    window.__dbg4.section('cleanup');
+  });
+  for(let i = 0; i < 40; i++){ if(await p.$('#zeroList .zero-row')) break; await sleep(200); }
+  await sleep(600);
+  const z = ()=> p.evaluate(()=>{
+    const list = document.getElementById('zeroList');
+    return {rows: [...list.querySelectorAll('.zero-row')].map(r=> r.querySelector('.zero-name').textContent), same: [...list.querySelectorAll('.zero-row')].every(r=> r.__mark === 1),
+      all: (list.querySelector(':scope > .btn.danger') || {}).textContent || '', note: document.getElementById('zeroNote').textContent, missNote: document.getElementById('missingAudioNote').textContent};
+  });
+  let zs = await z();
+  ok(zs.rows.length === 8 && /8/.test(zs.all), 'eight tracks that can\'t be played, Remove all saying 8: ' + zs.all);
+  await p.evaluate(()=>{ document.querySelectorAll('#zeroList .zero-row').forEach(r=> r.__mark = 1); document.querySelectorAll('#zeroList .zero-row')[5].scrollIntoView({block: 'center'}); document.getElementById('missingAudioNote').__mark = 1; });
+  await sleep(300);
+  const zWhere = ()=> p.evaluate(()=>{ const r = [...document.querySelectorAll('#zeroList .zero-row')].find(x=> x.querySelector('.zero-name').textContent === 'Silent 7'); return r ? Math.round(r.getBoundingClientRect().top) : null; });
+  const zy0 = await zWhere();
+  const zRemove = (name)=> p.evaluate((name)=>{ const r = [...document.querySelectorAll('#zeroList .zero-row')].find(x=> x.querySelector('.zero-name').textContent === name); r.querySelector('[data-act="remove"]').click(); }, name);
+  await zRemove('Silent 6'); await sleep(300);
+  await p.evaluate(()=> document.getElementById('delGo').click()); await sleep(600);
+  zs = await z();
+  ok(!zs.rows.includes('Silent 6') && zs.rows.length === 7 && /7/.test(zs.all), 'one removed: its row is gone and Remove all says 7: ' + zs.all);
+  ok(zs.same && await p.evaluate(()=> document.getElementById('missingAudioNote').__mark === 1), 'the other rows are the very same rows, and the page above wasn\'t drawn again');
+  ok(!/Checking/.test(zs.missNote), 'Tracks with missing audio never went back to "Checking…"');
+  const zy1 = await zWhere();
+  ok(zy0 !== null && zy1 !== null && zy1 < zy0 && zy0 - zy1 < 120, 'the next row moved up into its place; the page didn\'t jump (' + zy0 + ' then ' + zy1 + ')');
+  await zRemove('Silent 2'); await sleep(300);
+  await p.evaluate(()=> document.getElementById('delGo').click()); await sleep(500);
+  if(await p.$('#tidyGo')){ await p.evaluate(()=> document.getElementById('tidyGo').click()); await sleep(600); }
+  zs = await z();
+  const zUsed = await p.evaluate(()=> [...document.querySelectorAll('#zeroList .zero-row')].find(x=> x.querySelector('.zero-name').textContent === 'Silent 1').querySelector('.zero-used').textContent);
+  ok(zs.rows.length === 6 && zs.same && /Two of them/.test(zUsed), 'another, with the playlist it emptied: six left as they were, Silent 1 still saying where it\'s used: ' + zUsed);
+  await p.screenshot({path: 'shots/cleanrow-zero.png'});
+  await p.evaluate(()=> document.querySelector('#zeroList > .btn.danger').click()); await sleep(300);
+  ok(/6/.test(await p.evaluate(()=> document.querySelector('.modal').textContent)), 'Remove all asks about the six still listed');
+  await p.evaluate(()=> document.getElementById('delGo').click()); await sleep(500);
+  if(await p.$('#tidyGo')){ await p.evaluate(()=> document.getElementById('tidyGo').click()); await sleep(500); }
+  await sleep(500);
+  zs = await z();
+  ok(zs.rows.length === 0 && /^None/.test(zs.note), 'Remove all: none left, and the section says None: ' + zs.note);
+  ok(await p.evaluate(()=> !window.__dbg.getRoot().library.some(t=> /^z\d+$/.test(t.id))), 'all eight are gone from the library');
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
 })();

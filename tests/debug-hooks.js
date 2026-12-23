@@ -446,6 +446,7 @@ window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (i
 // The peek (2.12.015): peek.js
 window.__peek = {others: ()=> peekOthers(), one: (id)=> peekOne(libraryEntry(id)), newOf: (id)=> peekNewOf(libraryEntry(id)), entry: (id)=> libraryEntry(id), note: ()=> peekNoteHere(), asks: ()=> [...peekAsks.keys()], forget: ()=> peekAsks.clear(),
   drive: ()=> ({signin: driveNeedsSignIn, gone: driveLibraryGone}), base: ()=> sharedBaseVersionKnown, ran: ()=> housekeepingRan.slice()};
+window.__ipcSwitched = (cmd)=> desktopIpcSwitched(cmd); // leaving.js: Tauri's slower route noticed, as a cut-off call would have it
 // The starter prayer, told by its id only (2.12.018 on). A join first takes
 // away a library that holds nothing but the starter prayer, so that it
 // isn't sent into the shared library; the page knows the starter by the id
@@ -459,3 +460,14 @@ window.__peek = {others: ()=> peekOthers(), one: (id)=> peekOne(libraryEntry(id)
   if(!window.__starterByName){ const l = lib || root.library, s = settings || root.settings || {}; if(l.length === 1 && l[0].id !== s.starterTrackId) return false; }
   return _ljs.apply(this, arguments);
 }; }
+// opbar.js (2.12.026): a job with a progress dialog of its own, as an import has
+window.__opDialog = (text, key, words)=>{ openModal(`<h3>${words}</h3><p>${text}</p><div class="modal-actions"><button class="btn ghost" data-close>Close</button></div>`); rememberOperationDialog(); setActiveOperationProgress(text, ()=>{ window.__opStopped = key; }, key); };
+// anaturn.js (2.12.027): how many recordings are being analysed at once, and which
+window.__ana = {on: false, now: 0, max: 0, calls: [], slow: 0};
+{ const _aa = analyzeAudio, _mtl = measureTrackLoudness;
+  const count = async (what, fn)=>{ const A = window.__ana; A.now++; A.max = Math.max(A.max, A.now); A.calls.push(what); try{ if(A.slow) await new Promise(r=> setTimeout(r, A.slow)); return await fn(); } finally { A.now--; } };
+  analyzeAudio = function(){ return window.__ana.on ? count("waveform", ()=> _aa.apply(this, arguments)) : _aa.apply(this, arguments); };
+  measureTrackLoudness = function(tr){ return window.__ana.on ? count("loudness:" + tr.id, ()=> _mtl.apply(this, arguments)) : _mtl.apply(this, arguments); };
+}
+window.__queuePeaks = (id)=> sharedQueuePeaks(id);
+window.__dupMeasure = async (tracks)=>{ const keep = dupState, r = renderDuplicatesPage; dupState = {measuring: new Set()}; renderDuplicatesPage = ()=>{}; try{ await dupMeasureNow(tracks); } finally { dupState = keep; renderDuplicatesPage = r; } };
