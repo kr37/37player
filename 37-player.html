@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.001">
+<meta name="app-version" content="2.13.002">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5605,7 +5605,13 @@ const DISK_TYPES = {mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "audio/mp4", aac: 
 function desktopPlayerDiagnostics(){
   if(!desktopFilesHttp() || audioEl._p37diag) return;
   audioEl._p37diag = true;
-  audioEl.addEventListener("loadedmetadata", ()=> playLog("the player has the track: length " + (isFinite(audioEl.duration) ? audioEl.duration.toFixed(1) + " s" : String(audioEl.duration)) + (audioEl.crossOrigin ? ", marked cross-origin" : "")));
+  audioEl.addEventListener("loadedmetadata", ()=>{
+    // Where the library's length differs from the player's, both (Playing
+    // goes by the shorter: lengthFor; 2.13.002).
+    const ctx = findPlayingContext(), tr = ctx && ctx.item && ctx.item.kind === "track" ? findLibraryTrack(ctx.item.refId) : null;
+    const differs = tr && isFinite(audioEl.duration) && lengthsDisagree(audioEl.duration, tr.duration) ? ", the library's " + tr.duration.toFixed(1) + " s" : "";
+    playLog("the player has the track: length " + (isFinite(audioEl.duration) ? audioEl.duration.toFixed(1) + " s" : String(audioEl.duration)) + differs + (audioEl.crossOrigin ? ", marked cross-origin" : ""));
+  });
   audioEl.addEventListener("seeking", ()=> playLog("seeking to " + fmtTime(audioEl.currentTime)));
   audioEl.addEventListener("durationchange", ()=>{ if(isFinite(audioEl.duration) && audioEl.duration > 0) playLog("length now " + audioEl.duration.toFixed(1) + " s"); });
 }
@@ -32226,7 +32232,7 @@ async function startFromOverlay(itemId, startRatio){
     return;
   }
   if(startRatio > 0 && ctx.item.kind==="track"){
-    const seek = ()=>{ try{ audioEl.currentTime = startRatio * (audioEl.duration || 0); }catch(err){} };
+    const seek = ()=>{ try{ audioEl.currentTime = startRatio * playingLength(); }catch(err){} };
     if(audioEl.readyState >= 1) seek(); else audioEl.addEventListener("loadedmetadata", seek, {once:true});
   }
   saveState();
@@ -35702,6 +35708,29 @@ const playerEl = document.getElementById("player");
 const audioEl = document.getElementById("audioEl");
 if(window.__p37NativeAudio) iosNativeElement(audioEl); // the iOS app: its own player behind this element (iosNativeElement)
 let peaksForCurrent = null;
+// A player's length, for its progress, its times, a press on its waveform
+// and the lock screen: the track's length as the library has it, not only
+// the player's (2.13.002; report 2026-12-23-200808-6db984). On an iPhone
+// and an iPad, Safari's player says some iTunes .m4a files last twice as
+// long as they do, while their sound plays and ends at the real time: on
+// Playing the progress ran at half pace, a press past halfway went past
+// the end of the sound (the track skipped), and the times said double.
+// The library's length is held against the recording's own (analyzeAudio;
+// Check library's lengths). With both known the shorter is taken, so a
+// length stored double before 2.12.019, on a device whose player is right,
+// is no worse than before; with one, that one. `trackId` is the track
+// loaded in `el`; `el.duration` is still what a player says is loaded.
+function lengthFor(el, trackId){
+  const said = el && isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+  const tr = trackId ? findLibraryTrack(trackId) : null;
+  const stored = tr && isFinite(tr.duration) && tr.duration > 0 ? tr.duration : 0;
+  return said && stored ? Math.min(said, stored) : (said || stored);
+}
+// Playing's player's: the track in it (findPlayingContext).
+function playingLength(){
+  const ctx = findPlayingContext();
+  return lengthFor(audioEl, ctx && ctx.item && ctx.item.kind === "track" ? ctx.item.refId : null);
+}
 
 // Unified play-state so a "silence" item can drive the same transport as an audio track.
 let silenceState = { active:false, seconds:0, elapsedMs:0, lastTick:null, raf:null };
@@ -36113,7 +36142,7 @@ function renderPlayer(){
       const rect = canvas.getBoundingClientRect();
       const ratio = Math.min(1,Math.max(0,(e.clientX - rect.left)/rect.width));
       if(silenceState.active){ silenceState.elapsedMs = ratio*silenceState.seconds*1000; updateSilenceUI(); }
-      else if(currentItemId && audioEl.duration){ audioEl.currentTime = ratio*audioEl.duration; }
+      else if(currentItemId && audioEl.duration){ audioEl.currentTime = ratio*playingLength(); }
     });
     const hoverTimeEl = document.getElementById("waveformHoverTime");
     document.getElementById("waveform").addEventListener("mousemove",(e)=>{
@@ -36121,7 +36150,7 @@ function renderPlayer(){
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const ratio = Math.min(1,Math.max(0, x/rect.width));
-      const totalSeconds = silenceState.active ? silenceState.seconds : (audioEl.duration || 0);
+      const totalSeconds = silenceState.active ? silenceState.seconds : playingLength();
       if(!totalSeconds || !hoverTimeEl) return;
       // rect.left/width are on-screen (post-zoom) pixels, but style.left is
       // interpreted in pre-zoom pixels by the #app transform — divide by the
@@ -42125,7 +42154,7 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
       // 20-30 minutes before the review. The waveform and loudness are
       // measured after Import, only for the files that come in.
       const newTags = await parseAudioTags(file);
-      const newDuration = await getDurationViaAudioElement(file);
+      const newDuration = await recordingLengthAsSaid(file); // (the file's length before the player's: 2.13.002)
       const pathGuess = deriveArtistAlbumFromPath(file.webkitRelativePath||file.name);
       const newName = (newTags && newTags.title) || file.name.replace(/\.[^.]+$/,"");
       const newArtist = (newTags && newTags.artist) || pathGuess.artist || "";
@@ -44259,6 +44288,7 @@ async function analyzeM4aInPieces(blob){
 }
 // Whether this file is too long to decode whole on this device.
 async function tooLongForWholeDecode(blob, durationHint){
+  if(window.__forcePieces) return true; // (tests: lengths.js)
   // Phones and tablets: an MP3 or WAV is always done a piece at a time, at
   // any length — memory stays small, and a page that runs out of it is
   // closed by the system ("A problem repeatedly occurred" on an iPad).
@@ -44313,6 +44343,17 @@ async function analyzeWithConverter(blob){
   }catch(err){ console.warn("The converter couldn't measure it:", err); return null; }
   finally{ if(!convertRunning) converterStop(); }
 }
+// A recording's length where it couldn't be measured: the player's say
+// decides whether it plays at all (0: likely it can't be played here), and
+// when it does, the length the file itself states is taken before the
+// player's (recordingOwnLength, headers only; 2.13.002, report
+// 2026-12-23-200808-6db984: Safari's player on an iPhone or an iPad can
+// say double).
+async function recordingLengthAsSaid(blob){
+  const said = await getDurationViaAudioElement(blob);
+  if(!(said > 0)) return said || 0;
+  return (await recordingOwnLength(blob)) || said;
+}
 async function measureAudio(fileOrBlob){
   const began = performance.now();
   try{
@@ -44331,18 +44372,22 @@ async function measureAudio(fileOrBlob){
           console.warn("Couldn't read it a piece at a time:", err);
           const viaConv = await analyzeWithConverter(fileOrBlob);
           if(viaConv) return viaConv;
-          const duration = await getDurationViaAudioElement(fileOrBlob);
+          const duration = await recordingLengthAsSaid(fileOrBlob);
           return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, piecesError: String(err && err.message || err), how: "element"};
         }
-        const elDur = await getDurationViaAudioElement(fileOrBlob);
+        // Its own count of the sound first, the player's only without one
+        // (2.13.002; report 2026-12-23-200808-6db984: on an iPhone or an
+        // iPad Safari's player says some iTunes .m4a files last twice as
+        // long as they do, and its length had been taken over this one's).
+        const elDur = r.duration > 0 ? 0 : await getDurationViaAudioElement(fileOrBlob);
         const secs = (performance.now() - began) / 1000;
         if(tooLong && typeof bgLog === "function") bgLog("waveform and loudness of a " + fmtTime(r.duration) + " recording, a piece at a time, took " + secs.toFixed(0) + " s");
-        return {duration: elDur || r.duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "pieces"};
+        return {duration: r.duration || elDur, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "pieces"};
       }
       if(tooLong){
         const viaConv = await analyzeWithConverter(fileOrBlob);
         if(viaConv) return viaConv;
-        const duration = await getDurationViaAudioElement(fileOrBlob);
+        const duration = await recordingLengthAsSaid(fileOrBlob);
         console.warn("Too long to analyze whole on this device; stand-in waveform");
         return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, how: "element"};
       }
@@ -44363,7 +44408,7 @@ async function measureAudio(fileOrBlob){
     return {duration, sampleRate, channels, peaks, loudness, likelyUnplayable:false, how: "whole"};
   }catch(err){
     console.warn("Waveform analysis failed — falling back to duration from native playback metadata (no waveform for this track)", err);
-    const duration = await getDurationViaAudioElement(fileOrBlob);
+    const duration = await recordingLengthAsSaid(fileOrBlob);
     if(duration > 0){ const viaConv = await analyzeWithConverter(fileOrBlob); if(viaConv) return viaConv; } // it plays: the converter may read it
     // If the browser's own, more permissive <audio> pipeline ALSO couldn't
     // even get a duration, this isn't just a missing waveform — nothing in
@@ -47334,7 +47379,7 @@ async function playLibraryPreview(trackId, seekRatio){
   if(seekRatio!=null){
     audioEl.addEventListener("loadedmetadata", function onLoaded(){
       audioEl.removeEventListener("loadedmetadata", onLoaded);
-      audioEl.currentTime = seekRatio*audioEl.duration;
+      audioEl.currentTime = seekRatio*lengthFor(audioEl, trackId);
     });
   }
   audioEl.play().catch(()=>{});
@@ -47391,7 +47436,7 @@ function drawLibPreviewWaveform(){
   const peaks = track ? track.peaks : null;
   if(!peaks){ ctx.strokeStyle="#343947"; ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke(); return; }
   const isActivelyLoaded = displayId===libPreviewTrackId;
-  const progress = isActivelyLoaded && audioEl.duration ? (audioEl.currentTime/audioEl.duration) : 0;
+  const progress = isActivelyLoaded && audioEl.duration ? Math.min(1, audioEl.currentTime / lengthFor(audioEl, libPreviewTrackId)) : 0;
   const barW = w/peaks.length;
   peaks.forEach((p,i)=>{
     const x = i*barW;
@@ -47644,7 +47689,7 @@ function renderLibraryPreviewPanel(){
     const canvas = e.target;
     const rect = canvas.getBoundingClientRect();
     const ratio = Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
-    if(libPreviewTrackId && audioEl.duration){ audioEl.currentTime = ratio*audioEl.duration; }
+    if(libPreviewTrackId && audioEl.duration){ audioEl.currentTime = ratio*lengthFor(audioEl, libPreviewTrackId); }
     else if(displayId){ playLibraryPreview(displayId, ratio); }
   });
   drawLibPreviewWaveform();
@@ -47685,7 +47730,7 @@ function updateLibPreviewPlayIcon(){
     drawLibPreviewWaveform();
     const cur = document.getElementById("libTimeCur"), dur = document.getElementById("libTimeDur");
     if(cur) cur.textContent = fmtTime(audioEl.currentTime);
-    if(dur) dur.textContent = fmtTime(audioEl.duration||0);
+    if(dur) dur.textContent = fmtTime(lengthFor(audioEl, libPreviewTrackId));
   });
   // The bars' buttons (Split and the rest) follow the preview's audio when it
   // loads or changes, not at every position update (2.7.017): refreshing
@@ -48291,7 +48336,7 @@ function renderEditorPreviewBar(){
   const btn = document.getElementById("edPreviewPlay");
   btn.disabled = !tr;
   setPlayGlyph(btn, !!(loaded && !a.paused));
-  const dur = (loaded && a.duration) ? a.duration : (tr ? tr.duration : 0);
+  const dur = loaded ? lengthFor(a, edPreviewTrackId) : (tr ? tr.duration : 0);
   document.getElementById("edPreviewTime").textContent = tr ? fmtTime(loaded ? a.currentTime : 0) + " / " + fmtTime(dur) : "-:-- / -:--";
   drawEditorPreviewWave();
 }
@@ -48308,7 +48353,7 @@ function drawEditorPreviewWave(){
   const played = css.getPropertyValue("--amber").trim() || "#B8792E";
   const rest = css.getPropertyValue("--text-faint").trim() || "#999";
   const a = edPreviewEl();
-  const frac = (tr && a.dataset.trackId===edPreviewTrackId && a.duration) ? a.currentTime / a.duration : 0;
+  const frac = (tr && a.dataset.trackId===edPreviewTrackId && a.duration) ? Math.min(1, a.currentTime / lengthFor(a, edPreviewTrackId)) : 0;
   const peaks = (tr && tr.peaks && tr.peaks.length>1) ? tr.peaks : null;
   if(!peaks){ ctx.fillStyle = rest; ctx.fillRect(0, h/2-1, w, 2); ctx.fillStyle = played; ctx.fillRect(0, h/2-1, w*frac, 2); return; }
   const bars = Math.max(1, Math.floor(w/3));
@@ -48368,10 +48413,10 @@ async function ensureEditorPreviewSource(){
     if(!el) return;
     // The length not known yet (the wait above ran out): seek once it is,
     // if it's still this track (another chosen meanwhile empties the player).
-    if(el.duration) el.currentTime = ratio * el.duration;
+    if(el.duration) el.currentTime = ratio * lengthFor(el, el.dataset.trackId);
     else {
       const id = el.dataset.trackId;
-      const seek = ()=>{ off(); if(el.dataset.trackId === id && edPreviewTrackId === id){ try{ el.currentTime = ratio * el.duration; }catch(err){} } };
+      const seek = ()=>{ off(); if(el.dataset.trackId === id && edPreviewTrackId === id){ try{ el.currentTime = ratio * lengthFor(el, id); }catch(err){} } };
       const off = ()=>{ el.removeEventListener("loadedmetadata", seek); el.removeEventListener("emptied", off); };
       el.addEventListener("loadedmetadata", seek); el.addEventListener("emptied", off);
     }
@@ -48381,7 +48426,7 @@ async function ensureEditorPreviewSource(){
   const wave = document.getElementById("edPreviewWave"), hoverEl = document.getElementById("edPreviewHoverTime");
   wave.addEventListener("mousemove", (e)=>{
     const tr = edPreviewTrackId ? findLibraryTrack(edPreviewTrackId) : null;
-    const len = (a.dataset.trackId===edPreviewTrackId && a.duration) || (tr && tr.duration) || 0;
+    const len = (a.dataset.trackId===edPreviewTrackId && lengthFor(a, edPreviewTrackId)) || (tr && tr.duration) || 0;
     if(!len){ hoverEl.style.display = "none"; return; }
     const r = wave.getBoundingClientRect();
     const x = e.clientX - r.left, ratio = Math.min(1, Math.max(0, x / r.width));
@@ -48783,7 +48828,7 @@ function selectPlayingItem(itemId){
 let selStart = {id: null, ratio: 0};
 function seekNewlyStarted(itemId, ratio){
   if(!(ratio > 0) || currentItemId !== itemId) return;
-  const seek = ()=>{ try{ audioEl.currentTime = ratio * (audioEl.duration || 0); }catch(err){} };
+  const seek = ()=>{ try{ audioEl.currentTime = ratio * playingLength(); }catch(err){} };
   if(audioEl.readyState >= 1) seek(); else audioEl.addEventListener("loadedmetadata", seek, {once: true});
 }
 function drawStartWave(canvas, peaks, ratio){
@@ -49306,7 +49351,7 @@ if("mediaSession" in navigator){
       return;
     }
     if(!audioEl.src || !isFinite(audioEl.duration)) return;
-    audioEl.currentTime = Math.max(0, Math.min(audioEl.duration - 0.5, audioEl.currentTime + secs));
+    audioEl.currentTime = Math.max(0, Math.min(playingLength() - 0.5, audioEl.currentTime + secs));
     updateMediaSessionPosition();
   };
   try{
@@ -49797,7 +49842,7 @@ function togglePlay(){
     if(w && w.itemId === currentItemId){
       Promise.resolve(playItem(currentItemId)).then(()=>{
         if(sessionAudioWaiting || currentItemId !== w.itemId || !w.pos) return;
-        const at = ()=>{ try{ audioEl.currentTime = Math.min(w.pos, audioEl.duration || w.pos); }catch(e){} };
+        const at = ()=>{ try{ audioEl.currentTime = Math.min(w.pos, playingLength() || w.pos); }catch(e){} };
         if(audioEl.readyState >= 1) at(); else audioEl.addEventListener("loadedmetadata", at, {once: true});
       });
       return;
@@ -49987,14 +50032,16 @@ audioEl.addEventListener("playing", ()=>{ if(pressTiming && pressTiming.until ==
 audioEl.addEventListener("pause", ()=>{ if(pressTiming && pressTiming.until === "paused") pressTimingEnd("paused"); });
 function updateMediaSessionPosition(){
   if("mediaSession" in navigator && audioEl.duration && isFinite(audioEl.duration)){
-    try{ navigator.mediaSession.setPositionState({ duration:audioEl.duration, playbackRate:audioEl.playbackRate||1, position:Math.min(audioEl.duration, audioEl.currentTime) }); }catch(e){}
+    const len = playingLength();
+    try{ navigator.mediaSession.setPositionState({ duration:len, playbackRate:audioEl.playbackRate||1, position:Math.min(len, audioEl.currentTime) }); }catch(e){}
   }
 }
 ["loadedmetadata","play","pause","seeked"].forEach(ev=> audioEl.addEventListener(ev, updateMediaSessionPosition));
 audioEl.addEventListener("timeupdate", ()=>{
   drawWaveform(); updateTimeLabels();
   if("mediaSession" in navigator && audioEl.duration && isFinite(audioEl.duration)){
-    try{ navigator.mediaSession.setPositionState({ duration:audioEl.duration, playbackRate:audioEl.playbackRate||1, position:audioEl.currentTime }); }catch(e){}
+    const len = playingLength();
+    try{ navigator.mediaSession.setPositionState({ duration:len, playbackRate:audioEl.playbackRate||1, position:Math.min(len, audioEl.currentTime) }); }catch(e){}
   }
 });
 
@@ -50006,7 +50053,7 @@ function updateTimeLabels(){
     dur.textContent = fmtTime(silenceState.seconds);
   } else {
     cur.textContent = fmtTime(audioEl.currentTime);
-    dur.textContent = fmtTime(audioEl.duration||0);
+    dur.textContent = fmtTime(playingLength());
   }
 }
 
@@ -50034,7 +50081,7 @@ function drawWaveform(){
     return;
   }
   const peaks = peaksForCurrent;
-  const progress = (currentItemId && audioEl.duration) ? (audioEl.currentTime/audioEl.duration) : 0;
+  const progress = (currentItemId && audioEl.duration) ? Math.min(1, audioEl.currentTime / (playingLength() || audioEl.duration)) : 0;
   if(!peaks){
     ctx.strokeStyle = "#343947"; ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke();
     return;
@@ -52432,7 +52479,7 @@ async function renderOrphanList(ids){
     if(!document.getElementById("orphanList")) return; // the section was closed meanwhile
     if(!rec || !rec.blob) continue;
     let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
-    let dur = 0; try{ dur = await getDurationViaAudioElement(rec.blob); }catch(err){}
+    let dur = 0; try{ dur = await recordingLengthAsSaid(rec.blob); }catch(err){}
     const row = document.createElement("div"); row.className = "cleanup-row orphan-row";
     row.innerHTML = `<button class="tbtn-sm" type="button" data-act="play">▶</button><div class="orphan-text"><b></b><div class="settings-note"></div></div><div class="orphan-acts"><button class="btn ghost" type="button" data-act="add"></button><button class="btn ghost danger" type="button" data-act="del"></button></div>`;
     row.querySelector("b").textContent = (tags && tags.title) || t("orphanNoTitle");
@@ -59142,7 +59189,7 @@ async function restoreSession(){
           if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""), libOfId(sess.currentItemId));
           const pos = sess.positionSeconds || 0;
           audioEl.addEventListener("loadedmetadata", function onMeta(){
-            try{ audioEl.currentTime = Math.min(pos, audioEl.duration||pos); }catch(e){}
+            try{ audioEl.currentTime = Math.min(pos, playingLength() || pos); }catch(e){}
             audioEl.removeEventListener("loadedmetadata", onMeta);
           }, {once:true});
         }

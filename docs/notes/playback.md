@@ -76,6 +76,16 @@ A change here can reach these; read the other file's part first.
   (`passByNotHere`, `activateItem`'s `opts.passBy`); pressed itself, a
   dialog says where it is. Reached from the rail's library headers
   (2.11.021; screens.md). [2.11 · 2.11.020; libraries.md]
+- **A track's length, not only the player's** (2.13.002): Playing's
+  progress and times, a press on its waveform, its hover time, ±10 s, a
+  position put back and the lock screen go by `playingLength()`, the
+  previews' by `lengthFor` (the shorter of the player's `duration` and the
+  track's stored length; either alone). Safari's player on an iPhone or
+  an iPad says double for some .m4a files while their sound ends at the
+  real time (platforms.md); a length stored double before 2.12.019 is no
+  worse than before on a device whose player is right. The playback log's
+  "the player has the track" adds the library's length where they differ.
+  [2.13 · 2.13.002]
 - **Each step is looked up fresh.** When an item ends (`audioEl` "ended" →
   `skip(1)` → `activateItem`), the next is found then, so edits made
   mid-session take effect.
@@ -484,6 +494,7 @@ Run the ones for what you changed (tests/README.md).
   levelwatch, soundinterrupt, mp3turnup, mp3turnshell, mp3gain and
   opusgain (the test page, against ffmpeg), clocklead.
 - The desktop app's address: playaddr.
+- A track's length over the player's: lengths (a player made to say double).
 - The log: pageerrorlog.
 - These tests check the logic only. What a phone really does off screen
   has to be tried on the phone, with the playback log.

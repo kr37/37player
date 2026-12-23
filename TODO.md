@@ -50,10 +50,6 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **In progress:** Playing's length from the track, not the player, on `dev`
-  (kr37, 23 Dec, report 2026-12-23-200808-6db984: iOS Safari's player
-  says double for some .m4a files): Playing's progress, time, waveform
-  taps, the lock screen, the previews; the piece reading's own count.
 - **In progress:** the Wi-Fi share, steps 0 and 1
   (desktop/PLAN-wifi-share.md; kr37, 23 Dec), in a Claude Code session
   on kr37's Mac with the iPad and the Pixel attached. Step 0 is in
@@ -169,9 +165,6 @@ Agreed work. kr37 orders and numbers these.
 
 - To try, an iPhone (kp): paused off screen, record a WhatsApp voice
   message: 37 Player stays quiet. [2.11 · 2.11.036]
-- For kp, on his iPad (2.12.019): Check library's lengths step mends his
-  doubled lengths; decode-test.html with one of those .m4a files may find
-  the cause (and which device imported them?). [2.12 · 2.12.019]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.

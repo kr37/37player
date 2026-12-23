@@ -508,10 +508,13 @@ page's layout"; 2.9.077):
   Counting frames reads the whole file, so only a whole decode does it
   (the file was just read); in pieces only a header counts. A compressed
   WAV or AIFF-C, FLAC in Ogg, and a WebM without Duration say nothing,
-  and the decoder's length stands. Found by a friend's album of iTunes
-  .m4a files with every length stored at exactly double, most likely a
-  WebKit whole decode on an iPad or iPhone, not reproduced (platforms.md,
-  "The iPad and the iPhone"). [2.12 · 2.12.019]
+  and the decoder's length stands. A reading in pieces takes its own count
+  over the player's (2.13.002), and where only the player can say (a
+  stand-in), its 0 still means it can't play here but the file's own length
+  comes first (`recordingLengthAsSaid`). Found by a friend's album of
+  iTunes .m4a files stored at exactly double: Safari's player on an iPhone
+  or an iPad says double for them (platforms.md, "The iPad and the
+  iPhone"). [2.12 · 2.12.019; 2.13 · 2.13.002]
 - **Tracks without a loudness** are measured in the background, one at a
   time, while nothing plays (`measureMissingLoudness`); a file that can't
   be decoded is marked so it isn't tried again. A track with only the

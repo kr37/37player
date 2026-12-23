@@ -274,18 +274,20 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   WebKit's bug with two Home Screen web apps (bugs.webkit.org 235243),
   nothing in the page. A restart of the iPad brought it back. One install
   per device.
-- **A length doubled by a whole decode** (report
-  2026-12-22-064552-e7941f, kp's iPad mini, iPadOS 18.7): an album of
-  iTunes .m4a files (AAC-LC, 44.1 kHz, 2009) had every length stored at
-  exactly double, the waveform's shape right; the same files measure right
-  in Chrome and in kr37's desktop app, and in his library. The path that can
-  give it is a whole decode (`measureAudio` takes `audioBuffer.duration`),
-  which an iPad or iPhone uses for an .m4a. The cause isn't known; a guess
-  is the device's audio at another rate at that moment (Bluetooth, or the
-  microphone taken by another app). decode-test.html measures a file three
-  ways on the device, and again with the microphone on. Since 2.12.019 the
-  file's own length wins (`recordingOwnLength`, import-and-files.md), and
-  Check library's tenth step mends lengths stored before. [2.12 · 2.12.019]
+- **Safari's player says double for some .m4a files** (reports
+  2026-12-22-064552-e7941f and 2026-12-23-200808-6db984, kp's iPad mini
+  and iPhone, iOS 18.7): iTunes 8 AAC .m4a files (44.1 kHz, 2009) whose
+  every box says the right length are given twice their length by the
+  `<audio>` element's `duration`, while their sound plays and ends at the
+  real time; decoding them is right (the iPhone's log: its piece reading
+  0:20, the player 0:40). Not seen on a Mac, in the desktop app or in
+  Chrome; why, not known. Its length had been stored over 37 Player's own
+  count, and Playing's progress, time, waveform presses and lock screen
+  went by it: half pace, and a press past halfway went past the end.
+  Since 2.12.019 the file's own length wins at measuring (import-and-files.md,
+  "The length is held against the recording's own"; Check library's tenth
+  step mends old ones), and since 2.13.002 the players go by the track's
+  length (`lengthFor`, playback.md). [2.12 · 2.12.019; 2.13 · 2.13.002]
 - **Not there:** folder access; Open with and Share to 37 Player; any web
   page's use of Bluetooth.
 - **The screen's left edge is the phone's:** a swipe from it is Safari's
