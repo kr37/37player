@@ -150,10 +150,12 @@ a session, Playing's "N can't play yet" says so, as now.
   a network failure does today, the piece is asked for again from that
   device or another, and the background log says why. One place makes and
   limits these requests, as `fetchWithLimits` does for the network.
-- **While something plays** on a device, it doesn't serve, by the same
-  "During playback" switch that holds sending today: a puja on the iPad is
-  never disturbed by another room's Mac catching up. The waiting device's
-  note says the iPad is playing.
+- **While something plays** on a device, the "During playback" switch
+  decides whether it serves, as it decides sending today (kr37, 23 Dec:
+  "I'd have the usual Allow when playing switch still apply to these
+  shares"). Where it's at "Only when not playing" (where phones and
+  tablets start), a puja on the iPad is never disturbed by another room's
+  Mac catching up, and the waiting device's note says the iPad is playing.
 - **A screen that's off serves nothing.** A page asleep can't check in or
   answer. "Keep syncing with the screen off" (`sharedAwakeCheck`) counts
   serving under way as something to send, so a transfer isn't cut off by
@@ -281,8 +283,9 @@ paused after any of them.
 NOTES.md's eight questions, for this work as a whole; each version's
 history entry says which it touched.
 
-1. **Playing is never interrupted:** a device doesn't serve while
-   anything plays (the existing switch), and receiving waits as now. A
+1. **Playing is never interrupted:** whether a device serves while
+   anything plays is the existing switch's to say, and receiving waits as
+   now. A
    connection being made or lost touches no player.
 2. **A press is answered at once:** making a library and the test panel
    close their dialog first, then work, with the status bar saying what.
