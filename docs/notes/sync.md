@@ -284,16 +284,22 @@ Comparing each with the base says who changed what.
   [1.x · 1.4.012; 2.0-2.4 · 2.0.001]
 - **Receive updates only, asked in the join** (2.12.018, 31 Oct's joining
   fixes): a box under the choices that take the shared library as it is
-  (Use the shared library, Everything), set before the first sync, so
-  nothing of this device's goes up first.
-- **A join code that only reads** (2.12.018; desktop/PLAN-sharing.md,
-  step 6; droplet libraries): sync.php's first answer says so
-  (`sharedGetState`'s `readOnly`), and the device gets Everything and Receive
-  updates only, held on (`cfg.readCode`), into a library with nothing of
-  its own (`readCodeNeedsEmpty`). It sends nothing: no logs, no waveform,
-  and `sharedFetch` won't send a write with it. Made in Settings → Shared
-  library → More, by a device that sends changes (`readCodeFill`,
-  `readCodeMake`): shown once, with Copy; a new one stops the last.
+  (Use the shared library, Everything; on a device with nothing of its
+  own, Only what I choose too), set before the first sync, so nothing of
+  this device's goes up first.
+- **A join code that only reads** (desktop/PLAN-sharing.md, step 6;
+  droplet libraries): sync.php's first answer says so (`sharedGetState`'s
+  `readOnly`), and the device gets Receive updates only, held on
+  (`cfg.readCode`), with Everything or Only what I choose asked before
+  anything downloads, into a library with nothing of its own
+  (`readCodeNeedsEmpty`). It sends no change and no waveform (`sharedFetch`
+  won't send a write with it), only its logs (`readCodeSendsLogs`). Made
+  in Settings → Shared library → More, by a device that sends changes
+  (`readCodeFill`, `readCodeMake`): shown with Copy, there and afterwards
+  on every such device; one serves any number of devices; a new one stops
+  the last. (kr37, 23 Dec 2026: "we've gone overboard on the limitations":
+  until 2.12.021 it sent no logs, took the whole library, and was shown
+  once.) [2.12 · 2.12.018, 2.12.021]
 - **Matching on Combine:** tracks by name, album, artist and length;
   folders and playlists by name and place; playlists with the same tracks
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
@@ -347,9 +353,8 @@ Comparing each with the base says who changed what.
   damaged recording, ever (`audioLooksWrong`); artwork marked here with
   nothing stored here, passed over each round, the set named once in the
   log (`sharedNoteArtNotHere`, 2.8.026: what's here, what versions the
-  shared library has; kr37's Safari counted 188 of them in "sending 188
-  files" and sent none: never sent by the device that imported them,
-  "Rz HP"; Check library's step 7 reads them from the recordings, 2.8.027). Drive full waits half an
+  shared library has; Check library's step 7 reads them from the
+  recordings, 2.8.027). Drive full waits half an
   hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
   space.
 - **Sending gives way to receiving:** a small request (a sync, a download)
@@ -406,8 +411,7 @@ Comparing each with the base says who changed what.
   for ten minutes after something lively (a file arrived, a new version,
   Sync now, a press, a Choose or Review, the start: `sharedReceiveBrisk`),
   then every 3 minutes (`sharedReceiveDelay`), when the sync round runs
-  one too; the log says so once. Before, every 30 s for ever, playing or
-  not (kr37's MacBook, 403 waiting for a device that was away). Nothing a
+  one too; the log says so once. Nothing a
   person asks for waits on this: a press, Get them now and a Choose fetch
   at once (2.8.019, 2.8.020; kr37, 1 Dec 2026: joining a big library
   anywhere and playing a playlist within a minute must stay as it is). A
@@ -545,23 +549,14 @@ token.php's status. Send feedback and restore.php keep their own limits.
   change (kr37, 16 Dec 2026: rejoining with the same selection, there was
   no way to say OK). [2.9 · 2.9.072] What comes is placed by
   the shared library's order, after the nearest thing before it that's
-  here (`syncApplyReview`'s `withNew`; before 2.8.025 it went to the
-  bottom, and the next sync sent that as a reorder, changing the shared
-  library's order for every device: kr37's Safari, 3 Dec 2026). Clearing something on a
+  here (`syncApplyReview`'s `withNew`). Clearing something on a
   device holding everything switches it to partial, after asking. The
   tracks chosen whose recordings aren't here are listed to fetch in the
-  same save, so they show as on their way at once (before 2.8.020, one
-  ticked before kept its details, counted as here until the next round,
-  30 s on, and a press said "can't be played": reports
-  2026-12-04-033659-a09435, -034037-6233db, Safari). The log line says how
+  same save, so they show as on their way at once. The log line says how
   long each part of the save took, and the parts of bringing it here
-  (`sharedApplyDoc`'s parts: comparing, the waveforms fetched, Undo, the
-  library saved…), since kr37 saw "Synchronizing…" for over a minute,
-  40 s of it bringing it here, in Safari. Nearly all of that was the new
-  tracks' waveforms (60 in 24.3 s of 24.8, a Google Drive library, where
-  they came one file at a time: google-drive.md), so a Choose now closes
-  once its playlists are here and they come just after
-  (`sharedPeaksLater`); an ordinary sync still fetches them in its round.
+  (`sharedApplyDoc`'s parts). A Choose closes once its playlists are here,
+  and the new tracks' waveforms come just after (`sharedPeaksLater`); an
+  ordinary sync still fetches them in its round.
   A slow waveform answer is logged with the wait for the server and the
   answer's size (`sharedFetchPeaks`). [2.8 · 2.8.020, 2.8.022, 2.8.023]
 - **New playlists from others** wait, marked New (bright green, beside the
@@ -576,7 +571,12 @@ token.php's status. Send feedback and restore.php keep their own limits.
   (`sharedPlaylistsElsewhereUsing`) ask: from those playlists too
   (`cfg.purgeFromPlaylists`), or kept for them (`partialKeptElsewhere`
   says which). [1.x · 1.4.185]
-- Can't be combined with Receive updates only (`partialNoReceiveOnly`).
+- **With Receive updates only** (2.12.021; agreed 31 Oct 2026 as "Mirror
+  only what I choose", refused until then): the round asks
+  `syncMergePartial` with the device's base on both sides, so its part
+  comes as the shared library has it, nothing of its own goes in, and
+  nothing is sent. What's on this device and "come by themselves" work as
+  ever (`sharedApplySelection` saves nothing there).
 
 ### Receive updates only, and Review changes
 
@@ -805,11 +805,12 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   `cleanup` keeps what a current offering lists. An older sync.php: making
   says so (`offerNeedsServer`).
 - **A join code that only reads** (2.12.018): meta.json's `readHash`
-  beside `hash`, at most one. With it every read but the logs is
-  answered, saying `X-Read-Only: 1`; anything that writes, the logs and
-  `readcode` are refused (403, "This join code only reads").
-  `op=readcode` says whether there is one; POST makes a new one, its
-  passphrase given once; `&off=1` removes it.
+  beside `hash`, at most one, and the code itself (`readCode`, 2.12.021),
+  which `op=readcode` gives a device with the full code. With it every
+  read but the logs is answered, saying `X-Read-Only: 1`; anything that
+  writes but its device's own log (2.12.021; no new one past 200,
+  `MAX_READ_LOGS`), the other logs and `readcode` are refused (403, "This
+  join code only reads"). POST makes a new one; `&off=1` removes it.
 
 ## Decisions, and why
 
@@ -921,10 +922,10 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   - **Joining:** built (the starter removed, Receive updates only asked,
     2.12.018; the chooser's way out, OK, 2.9.072).
   - **Mirror,** Receive updates only renamed (kr37; his 22 Dec wording
-    keeps "Receive updates only"); Mirror only what I choose allowed.
+    keeps "Receive updates only"). Only what I choose with it: built.
   - **Sharing by link** became offerings and the join code that only
     reads (google-drive.md, "Offerings"; desktop/PLAN-sharing.md: a whole
-    Drive library read-only waits for kr37).
+    Drive library read-only: not to be built, kr37, 23 Dec).
   - **Housekeeping** (built: 2.9.051; screens.md, "Redraws"). Still to
     come as its lines: a daily Drive tidy by one device (tagged on the
     library's folder), other Drive libraries included, and the shares'

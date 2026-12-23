@@ -129,8 +129,8 @@ Each step is released and tried before the next.
 4. **Offerings from the droplet's libraries.** Built: 2.12.016 (kr37 deploys sync.php).
 5. **The picker,** for playlists in different folders. Built: 2.12.017.
 6. **A whole library read-only,** with 31 Oct's joining fixes. Built on
-   the droplet: 2.12.018 (kr37 deploys sync.php); on Drive, waiting for
-   kr37 (below).
+   the droplet: 2.12.018, loosened in 2.12.021 (kr37 deploys sync.php);
+   on Drive, not to be built (kr37, 23 Dec; below).
 
 **The apps** come beside these, with a shell build: reading with the key
 from the shell (built: 2.12.000, shell 2.12.0), and the app opening a
@@ -536,8 +536,15 @@ droplet"): a join code that only reads, made in Settings → Shared library
 → More, with the joining fixes (the starter removed first; Receive updates
 only asked in the join). Settled in the build: one per library, a new one
 stopping the last; joined into a library with nothing of its own; the
-device a Receive updates only one, held on, sending nothing at all.
-**On Drive, not built, for kr37 to decide:** a whole library read with the
+device a Receive updates only one, held on. Loosened at kr37's word
+(23 Dec, 2.12.021: "I think we've gone overboard on the limitations of a
+read-only shared library"): it sends its logs (a meditation room's log is
+for whoever looks after the library); Everything or Only what I choose is
+asked before anything downloads ("Mirror only what I choose", agreed
+31 Oct, built with it for every Receive updates only device); and
+sync.php keeps the code, so every device that sends changes shows it with
+Copy (one code for any number of rooms; the paper may be lost).
+**On Drive, not to be built** (kr37, 23 Dec 2026: "I'm fine with the idea that a whole library shouldn't be shared to people we don't trust. Too much copyright infringement likelihood." A Drive library stays shared with people who are trusted, a device set to Receive updates only by whoever shares it: "the old client-side read-only which is on-your-honor except for the PIN"). What stood in its way: a whole library read with the
 key, nobody signed in, meets what step 1 found (Google holds back such
 downloads from one address after a few dozen), at once and on every
 recording; the key can't see `appProperties`, which is how every Drive

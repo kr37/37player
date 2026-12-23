@@ -1,7 +1,7 @@
 <?php
 /*
  * 37 Player — shared library sync server.
- * Version 2.12.018 (the 37 Player version this file was last changed for;
+ * Version 2.12.021 (the 37 Player version this file was last changed for;
  * keep it the same as SYNC_VERSION below).
  *
  * One file, plain PHP (7.4+), no database. It keeps each shared library in
@@ -68,14 +68,20 @@
  *                                 that it ended are kept.
  *
  *   GET  op=readcode              (2.12.018) whether the library has a join code that only
- *                                 reads: {"has": true|false, "made": "<date>"}
- *   POST op=readcode              a new one, replacing the last: {"code": "<library> <passphrase>"}
- *                                 (shown once: only its hash is kept); &off=1 removes it
+ *                                 reads: {"has": true|false, "made": "<date>",
+ *                                 "code": "<library> <passphrase>"} (the code since
+ *                                 2.12.021; null for one made before, of which only
+ *                                 the hash was kept)
+ *   POST op=readcode              a new one, replacing the last: {"code": "<library> <passphrase>"};
+ *                                 &off=1 removes it
  *
  * A join code that only reads (2.12.018; TODO.md #15, step 6): every read
  * above but the logs, and nothing that writes (403 "This join code only
- * reads"). Its answers say X-Read-Only: 1. Made by a device with the full
- * code (op=readcode) or here (readcode below); a library has at most one.
+ * reads") except its device's own log (PUT op=log, 2.12.021: whoever looks
+ * after the library reads it there). Its answers say X-Read-Only: 1. Made by
+ * a device with the full code (op=readcode) or here (readcode below); a
+ * library has at most one, kept in meta.json so those devices can show it
+ * again (kr37, 23 Dec 2026: a second room joined later needs the same one).
  *
  * With no join code, by an offering's link (2.12.016; TODO.md #15, step 4):
  *   GET  op=offering&lib=L&id=X   the offering's own file; once turned off or past
@@ -120,6 +126,7 @@ if (!defined('KEEP_DAYS')) define('KEEP_DAYS', 30);       // every version from 
 if (!defined('KEEP_VERSIONS')) define('KEEP_VERSIONS', 300); // and at least the last 300, however old
 if (!defined('MAX_DOC_BYTES')) define('MAX_DOC_BYTES', 50 * 1024 * 1024);
 if (!defined('MAX_LOG_BYTES')) define('MAX_LOG_BYTES', 1024 * 1024);
+if (!defined('MAX_READ_LOGS')) define('MAX_READ_LOGS', 200);
 if (!defined('MAX_OFFERING_BYTES')) define('MAX_OFFERING_BYTES', 20 * 1024 * 1024);
 // Space always left free on the disk for the libraries' lists (2.8.002): an
 // upload that would leave less is refused ("out of space", 507), so big
@@ -130,7 +137,7 @@ const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.12.018';
+const SYNC_VERSION = '2.12.021';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
@@ -155,16 +162,19 @@ $dir = DATA_DIR . '/' . $lib;
 $op = $_GET['op'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
 // A join code that only reads (2.12.018): nothing that writes, and not the
-// devices' logs (they're for whoever looks after the library).
+// other devices' logs (they're for whoever looks after the library). Its
+// own log it may send (2.12.021; kr37: "Why can't [it] send logs?"), for
+// that same person to read.
 if ($readOnly) {
     header('X-Read-Only: 1');
-    if ($method === 'PUT' || ($method === 'POST' && $op !== 'peaks') || $op === 'logs' || $op === 'log' || $op === 'readcode') fail(403, 'This join code only reads');
+    $sendsLog = $op === 'log' && $method === 'PUT';
+    if (!$sendsLog && ($method === 'PUT' || ($method === 'POST' && $op !== 'peaks') || $op === 'logs' || $op === 'log' || $op === 'readcode')) fail(403, 'This join code only reads');
 }
 
 // The join code that only reads: whether there is one; a new one; none.
 if ($op === 'readcode' && $method === 'GET') {
     $meta = json_decode(file_get_contents("$dir/meta.json"), true);
-    json_out(['has' => !empty($meta['readHash']), 'made' => $meta['readMade'] ?? null]);
+    json_out(['has' => !empty($meta['readHash']), 'made' => $meta['readMade'] ?? null, 'code' => !empty($meta['readHash']) && !empty($meta['readCode']) ? "$lib " . $meta['readCode'] : null]);
 }
 if ($op === 'readcode' && $method === 'POST') {
     $phrase = read_code_set($dir, !empty($_GET['off']));
@@ -362,6 +372,9 @@ if ($op === 'log') {
         $body = file_get_contents('php://input', false, null, 0, MAX_LOG_BYTES + 1);
         if ($body === false || strlen($body) > MAX_LOG_BYTES) fail(413, 'Log too big');
         if (!is_dir("$dir/logs")) @mkdir("$dir/logs", 0770, true);
+        // A join code that only reads is handed on more freely: it adds no
+        // new log once the library has MAX_READ_LOGS of them (a megabyte each).
+        if ($readOnly && !is_file($f) && count(glob("$dir/logs/*.txt") ?: []) >= MAX_READ_LOGS) fail(507, 'Too many logs');
         $tmp = "$f." . bin2hex(random_bytes(4));
         file_put_contents($tmp, $body);
         rename($tmp, $f);
@@ -486,7 +499,8 @@ function authenticate(&$readOnly = null) {
     usleep(300000); fail(403, 'Unknown library or wrong join code');
 }
 // A new join code that only reads, replacing the last (or none, $off):
-// returns its passphrase, which only its hash keeps.
+// returns its passphrase. Kept beside its hash (2.12.021), so a device with
+// the full code can show it again; the full code opens everything it does.
 function read_code_phrase() {
     $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
     $secret = ''; for ($i = 0; $i < 16; $i++) $secret .= $alphabet[random_int(0, strlen($alphabet) - 1)];
@@ -496,8 +510,8 @@ function read_code_set($dir, $off) {
     $metaF = "$dir/meta.json";
     $meta = json_decode(file_get_contents($metaF), true);
     $phrase = $off ? null : read_code_phrase();
-    if ($off) { unset($meta['readHash'], $meta['readMade']); }
-    else { $meta['readHash'] = hash('sha256', passphraseKey($phrase)); $meta['readMade'] = date('c'); }
+    if ($off) { unset($meta['readHash'], $meta['readMade'], $meta['readCode']); }
+    else { $meta['readHash'] = hash('sha256', passphraseKey($phrase)); $meta['readMade'] = date('c'); $meta['readCode'] = $phrase; }
     if (!write_whole($metaF, json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE))) fail(507, 'The server is out of space');
     return $phrase;
 }

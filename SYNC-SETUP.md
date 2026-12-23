@@ -44,7 +44,7 @@ Other commands:
 ```
 php sync.php list                                # libraries and their current version
 php sync.php newcode ikrc "A new sentence here"  # new join code; the old one stops working (re-join each device)
-php sync.php readcode ikrc                       # a join code that only reads (receives everything, sends nothing); a new one stops the last
+php sync.php readcode ikrc                       # a join code that only reads (receives the library, sends no changes); a new one stops the last
 php sync.php readcode ikrc off                   # no join code that only reads
 php sync.php cleanup                             # prune old versions and unused files (see 5)
 ```
