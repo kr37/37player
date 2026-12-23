@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.028">
+<meta name="app-version" content="2.12.029">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -55967,8 +55967,8 @@ function setupAddress(hash){
   const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://37player.com/37-player.html";
   return base + hash;
 }
-async function copySetupAddress(hash){
-  const a = setupAddress(hash);
+async function copySetupAddress(hash, whole){
+  const a = whole || setupAddress(hash);
   let copied = false;
   try{ await navigator.clipboard.writeText(a); copied = true; }catch(err){}
   return (copied ? "" : escapeHtmlText(a) + "<br>") + t("setupCopiedBody");
@@ -55987,7 +55987,10 @@ async function startTrial(){
   // A computer in Safari, Firefox (or Brave without folder access).
   const c = await askChoice(t("sgTryTitle"), `<p>${t("sgTryChromeBody")}</p>${env.macSafari && !env.standalone ? `<p>${t("sgSafariTest")}</p>` : ""}`,
     [{label: t("setupCopyAddressBtn"), value: "copy", kind: "primary"}, {label: t("sgTryHereBtn"), value: "here"}]);
-  if(c === "copy") await askChoice(t("sgTryTitle"), `<p>${await copySetupAddress("#try")}</p>`, [{label: t("ok"), value: "ok", kind: "primary"}]);
+  // A tab opened with an offering's link: that link is the address to take
+  // to Chrome or Edge, so the offering opens there too (2.12.029).
+  const offered = offeringStartToken();
+  if(c === "copy") await askChoice(t("sgTryTitle"), `<p>${await copySetupAddress("#try", offered ? offeringLinkOf(offered) : "")}</p>`, [{label: t("ok"), value: "ok", kind: "primary"}]);
 }
 // Each import during the trial counts; the fifth, or the first after two
 // days, ends it with the guide (then the import goes ahead). True when the

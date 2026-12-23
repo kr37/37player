@@ -391,7 +391,9 @@ name only, or the last file's name, with the date) whenever that changes
   import (`trialQuiet`, `TRIAL_MS`, `TRIAL_IMPORTS`; amber button, no daily
   prompt, no Heads-up). On a computer in Safari, Firefox or Brave without
   folders, one suggestion first: Chrome or Edge (copy the address with
-  `#try`); a Mac Safari tab is "for testing only". The fifth import
+  `#try`, or the offering's own link where the tab was opened with one,
+  so the offering opens there too); a Mac Safari tab is "for testing
+  only". The fifth import
   (`trialCountImport`) or a start after two days (`setupOnStart`,
   `trialEndDue`) ends it once with the guide as **Done trying it out?**
   (`endTrialAndAsk`). [2.0-2.4 · 2.2.023]
