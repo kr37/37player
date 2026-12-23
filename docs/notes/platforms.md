@@ -434,7 +434,10 @@ the engine's.
   1.4.114, 1.4.116); 2.5 · 2.5.035]
 - **A background analysis that closed the page** is remembered
   (`guardedAnalysis`, localStorage `37player.analyzing`) and that track
-  skipped by that version (`analysisCrashed`). A received file that closed
+  skipped by that version (`analysisCrashed`). A page that leaves in
+  the ordinary way (a reload for Update now, a library switch, a closed
+  tab) takes its note with it on `pagehide`: no crash, so the next start
+  makes the waveform (2.12.022). A received file that closed
   the page isn't received again until Sync now
   (`sharedDownloadCrashed`; a clean end isn't counted, and a press fetches
   it anyway, 2.8.019), and big files arrive 16 MB at a time, stored

@@ -135,6 +135,7 @@ splreplay       import-and-files
 mp3crc          import-and-files
 feedback        testing            quick
 sharedlogs      testing
+leaving         testing
 id3read         import-and-files   quick
 savefast        libraries
 analyzebar      import-and-files

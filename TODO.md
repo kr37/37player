@@ -70,10 +70,6 @@ Agreed work. kr37 orders and numbers these.
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
-#10. At Update now, the reload's cut-off requests are logged as "Tauri's
-  slower route" (`desktopIpcSwitched`; desktop-app.md says never seen) and
-  "receiving/sending stopped: Load failed". kr37's MacBook, 10–11 Dec. I don't know what this means, but can you fix it?
-
 #11. Review the Fixes and small changes section of this document, looking for the easy ones. List them for me for a final decision to do them.
 
 #12. **Personal use mode:** playback speed (for spoken voice) and each playlist's place kept on this device; switches in All settings, off to begin with. kr37, 14 Dec. [list 14 Dec]
@@ -245,9 +241,6 @@ Agreed work. kr37 orders and numbers these.
   that had never received it from the shared library (another device
   hadn't sent it), are in Undo's history but the History page has no way
   to show them. [history-and-undo.md]
-- An update's reload in the middle of a track's analysis is taken for a
-  crash (`skipTrackThatCrashed`), so the version it reloaded into never
-  makes that waveform (report 2026-12-08-212838, the Pixel, 7 Dec).
 - **The Pixel's libraries out of reach** (kr37's Pixel, page 2.8.011,
   4 Dec; reports 2026-12-04-173120, -174128). After What's on this device
   cleared about 14 GB while playing and transferring, and a switch to a

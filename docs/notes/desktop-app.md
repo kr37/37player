@@ -179,7 +179,10 @@ A change here can reach these; read the other file's part first.
   board calls the offer once `safeToClose` is true
   (`desktopIpcOfferSoon`, then `desktopIpcOfferRestart` in its turn among
   the dialogs; Not now asks again after 10 minutes; a 5 s clock before
-  2.9.055). Never seen in a log on a computer; insurance. On Android it's
+  2.9.055). Never seen in a log on a computer but at a reload, whose
+  cut-off calls Tauri sends again that way: the page on its way out
+  takes none for the switch (`pageGoing`, 2.12.022; testing.md, the
+  logs). Insurance. On Android it's
   the only route (Tauri never uses its own there: Android's web view can't
   hand a request's body to the app), so the page only logs it, once, and
   offers no restart (`desktopIpcOnlyRoute`, by the user agent).

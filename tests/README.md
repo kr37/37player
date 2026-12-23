@@ -356,6 +356,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 |---|---|
 | ipad | Touch: selecting, dragging, folders (iPad emulation) |
 | crash | A track whose analysis closed the page is skipped afterwards |
+| leaving | The page on its way out (2.12.022): a round that fails after `beforeunload` logs nothing, and is logged again once the page stayed; the same for "Tauri's slower route"; a reload in the middle of a track's analysis isn't taken for a crash |
 | zipwebkit ⚡ | A .zip of music imported on WebKit (1.4.173, `__p37WebKit`): each track copied into bytes of its own before it's stored, every stored track byte for byte the original; Library cleanup calls a track that starts like a .zip damaged |
 | webkitstore | Re-tagging stores the new file in one piece and reads it back on Safari (pretended), and as before elsewhere: MP3 and WAV keep playing with the new tags |
 | webkitkeep | What WebKit stores as bytes of its own (2.11.012), pretended in Chrome with the limit lowered to 1000 bytes: a File stored keeps its name and date; Undo's kept copies (a recording, a picture) and a recording kept inside a state record are copied; a big File picked is stored as it is, but copied when kept by Undo; saving the library copies nothing; Undo, Redo, Undo of a replaced recording give the right bytes; not WebKit, nothing copied. In WebKit itself through the engines workflow. Needs only the page server |

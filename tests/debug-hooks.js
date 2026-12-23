@@ -446,3 +446,4 @@ window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (i
 // The peek (2.12.015): peek.js
 window.__peek = {others: ()=> peekOthers(), one: (id)=> peekOne(libraryEntry(id)), newOf: (id)=> peekNewOf(libraryEntry(id)), entry: (id)=> libraryEntry(id), note: ()=> peekNoteHere(), asks: ()=> [...peekAsks.keys()], forget: ()=> peekAsks.clear(),
   drive: ()=> ({signin: driveNeedsSignIn, gone: driveLibraryGone}), base: ()=> sharedBaseVersionKnown, ran: ()=> housekeepingRan.slice()};
+window.__ipcSwitched = (cmd)=> desktopIpcSwitched(cmd); // leaving.js: Tauri's slower route noticed, as a cut-off call would have it

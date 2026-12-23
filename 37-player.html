@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.021">
+<meta name="app-version" content="2.12.022">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -5237,6 +5237,24 @@ async function desktopGetBytes(args){
   return r.arrayBuffer();
 }
 function desktopInvokeMoving(cmd, args){ return desktopNoteRoute(cmd, window.__TAURI_INTERNALS__.invoke(cmd, args)); }
+/* The page on its way out (2.12.022). A reload the page makes (Update now,
+   a library switch, the window's restart) or a closing cuts off whatever
+   requests are under way, and each one's failure was logged as if something
+   had gone wrong: "receiving stopped: Load failed", "sync failed: TypeError:
+   Load failed", and in the desktop app "the app's messages now go by Tauri's
+   slower route" (Tauri sends a cut-off call again by its other route; kr37's
+   MacBook, 10-11 Dec 2026, and the Mac's and iPad's logs of 22-23 Dec). So
+   the leaving is noted: when it's asked for (beforeunload, which a "Leave
+   site?" may still refuse, so that only counts for PAGE_GOING_MS) and when
+   it happens (pagehide, unless the browser keeps the page to come back to).
+   Those lines ask pageGoing() first and say nothing; the playback log's "the
+   page was left" is the record. No clock: a time compared when asked. */
+const PAGE_GOING_MS = window.__pageGoingMs || 10000; // (a test sets it lower: leaving.js)
+let pageGoingAt = 0, pageGone = false;
+window.addEventListener("beforeunload", ()=>{ pageGoingAt = Date.now(); });
+window.addEventListener("pagehide", (e)=>{ if(e.persisted) pageGoingAt = Date.now(); else pageGone = true; });
+window.addEventListener("pageshow", (e)=>{ if(e.persisted){ pageGone = false; pageGoingAt = 0; } });
+function pageGoing(){ return pageGone || Date.now() - pageGoingAt < PAGE_GOING_MS; }
 /* Tauri's switch to its slower route (2.7.000, shell 2.7.0;
    desktop/AUDIT-boundaries.md 1.1, fix 3, A). Every call above goes to the
    shell as a request on Tauri's own route (a fetch to
@@ -5279,6 +5297,7 @@ function desktopIpcCanSave(){ try{ return !!(desktopShell && desktopShell.slow_r
 function desktopIpcOnlyRoute(){ return /\bAndroid\b/.test(navigator.userAgent || ""); }
 function desktopIpcSwitched(cmd){
   if(desktopIpcSwitch) return;
+  if(pageGoing()) return; // a call cut off by the page's leaving, sent again by the other route: nothing switched for the page that comes
   desktopIpcSwitch = {at: Date.now(), cmd, askedAt: 0};
   if(desktopIpcOnlyRoute()){ playLog("the app's messages go by Tauri's slower route, its only one on Android (noticed on " + cmd + ")"); return; }
   let v = "?"; try{ v = (desktopShell && desktopShell.version) || "?"; }catch(err){}
@@ -45434,8 +45453,13 @@ async function measureTrackLoudness(track){
 // (out of memory), it would start the same analysis again on reopening and
 // be closed again, over and over. So the track being analyzed is noted
 // first; one still noted at startup is the one that crashed, and this device
-// doesn't analyze it again.
+// doesn't analyze it again. A page that leaves in the ordinary way (a
+// reload for Update now, a library switch, a closed tab) takes the note
+// with it: that was no crash, and the version it reloads into should make
+// the waveform (2.12.022; report 2026-12-08-212838, a Pixel). A page the
+// system closes gets no pagehide, so its note stays.
 const ANALYZING_KEY = libScoped("37player.analyzing");
+window.addEventListener("pagehide", (e)=>{ if(!e.persisted){ try{ localStorage.removeItem(ANALYZING_KEY); }catch(err){} } });
 async function guardedAnalysis(track, fn){
   try{ localStorage.setItem(ANALYZING_KEY, JSON.stringify({id: track.id, name: track.name || ""})); }catch(err){}
   try{ return await fn(); }
@@ -62076,7 +62100,7 @@ async function sharedSyncOnce(opts){
     }catch(err){
       if(err && err.roundGivenUp) throw err;
       console.warn("Shared library check:", err);
-      bgLogCounted("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
+      if(!pageGoing()) bgLogCounted("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
       sharedSetStatus({state: "error", message: sharedFailText(err)});
     }
     return;
@@ -62231,7 +62255,7 @@ async function sharedSyncOnce(opts){
     if(err && err.roundGivenUp) throw err; // (given up: runSharedSync has said so)
     console.warn("Shared library sync:", err);
     if(err && err.driveFull) sharedDriveFullAt = Date.now();
-    bgLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
+    if(!pageGoing()) bgLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
     sharedSetStatus({state: "error", message: sharedFailText(err)});
     if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
     if(err && err.gone){ sharedWentBack = null; updateBackupIndicator(); } // (not gone back: the folder's gone; 2.9.069)
@@ -62705,7 +62729,7 @@ async function sharedUploadInBackgroundHere(cfg){
     console.warn("Shared library upload paused:", err);
     if(err && err.driveFull){ sharedDriveFullAt = Date.now(); sharedDriveFullSaid = false; sharedSetStatus({state: "error", message: sharedFailText(err)}); }
     sharedSendLookedAt = 0; // (the next round sends again, even one that ends early: 2.9.010)
-    bgLog("sending stopped: " + (err && err.message || err));
+    if(!pageGoing()) bgLog("sending stopped: " + (err && err.message || err));
   }
   finally{
     sharedUploading = false;
@@ -62984,14 +63008,14 @@ async function sharedDownloadPendingHere(cfg){
         if(err && (err.netGivenUp || err instanceof TypeError)) netFails++;
         // Said once per file and reason, not at every retry.
         const note = id + " " + errText(err);
-        if(!sharedFetchErrorsSaid.has(note)){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
+        if(!sharedFetchErrorsSaid.has(note) && !pageGoing()){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
       }
       done++;
     }
     passed = true;
   }catch(err){
     console.warn("Shared library download paused:", err);
-    bgLog("receiving stopped: " + (err && err.message || err));
+    if(!pageGoing()) bgLog("receiving stopped: " + (err && err.message || err));
   } finally {
     sharedDownloading = false;
     if(passed && !netFails && !full) sharedSendYieldDone();

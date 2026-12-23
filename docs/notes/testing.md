@@ -401,7 +401,14 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   or was a tab the browser had discarded (`document.wasDiscarded`,
   2.9.014); the app leaving and returning to the screen; the browser
   freezing the page; "the page was left" on `pagehide`, saved at once, and
-  a return from the back/forward cache (2.9.016); the page's own errors; a
+  a return from the back/forward cache (2.9.016). **A page on its way
+  out logs no failure for the requests its leaving cuts off**
+  (`pageGoing`: after `beforeunload` for 10 s, since "Leave site?" may
+  refuse it, and from `pagehide` on; 2.12.022): not "sync failed",
+  "check failed", "sending stopped", "receiving stopped" or "couldn't
+  receive" in the background log, nor the desktop app's "Tauri's slower
+  route" (`desktopIpcSwitched`). A new line for a request that fails
+  should ask it too. Also the page's own errors; a
   slow press or redraw; the print dialog; the desktop app's watch; quitting
   during a save, Update now, the window restarting. A line naming a track
   carries the track's library (`playLog(msg, libOfId(id))`; another
