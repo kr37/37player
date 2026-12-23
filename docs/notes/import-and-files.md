@@ -478,6 +478,22 @@ page's layout"; 2.9.077):
   waveform is a flat stand-in (`isStandInPeaks`: 0.15 all along, or fewer
   than two numbers) and the loudness is marked failed.
   [2.5 · 2.5.035, "Less of a recording in memory"]
+- **The length is held against the recording's own** (2.12.019):
+  `analyzeAudio` takes what `measureAudio` read and, for a whole decode or
+  a reading in pieces, compares its length with the file's own
+  (`recordingOwnLength`: an .m4a's sound track, its sample table and edit
+  list; a WAV's data; AIFF's, FLAC's and Ogg's sample counts; a WebM's
+  Duration; an MP3's Info/Xing/VBRI header only when its byte count is the
+  file's, else its frames counted, as plain AAC's are). Where they differ
+  by more than a second or 1% (`lengthsDisagree`), the file's length is
+  kept and the waveform spread over it; the background log says so.
+  Counting frames reads the whole file, so only a whole decode does it
+  (the file was just read); in pieces only a header counts. A compressed
+  WAV or AIFF-C, FLAC in Ogg, and a WebM without Duration say nothing,
+  and the decoder's length stands. Found by a friend's album of iTunes
+  .m4a files with every length stored at exactly double, most likely a
+  WebKit whole decode on an iPad or iPhone, not reproduced (platforms.md,
+  "The iPad and the iPhone"). [2.12 · 2.12.019]
 - **Tracks without a loudness** are measured in the background, one at a
   time, while nothing plays (`measureMissingLoudness`); a file that can't
   be decoded is marked so it isn't tried again. A track with only the
@@ -541,7 +557,7 @@ Settings → Library cleanup, in order:
 
 - **Check library** (`checkLibrary`, "a fixer meant to grow as 37 Player
   changes"; new checks go at its end, in `CHECK_LIBRARY_STEPS`). Its box
-  in Library cleanup lists the nine steps, each line beginning with its
+  in Library cleanup lists the ten steps, each line beginning with its
   switch, then its name, when it last ran on this device and
   "(recommended)" (`renderCheckLibrarySteps`); the recommended ones start
   switched on, a person's own choice lasts while the page is open
@@ -579,7 +595,12 @@ Settings → Library cleanup, in order:
   missing AAC encoder used up given back; (9) artwork over 300 KB made
   smaller as an import now makes it, saved under a new version (so a
   shared library sends it) and written into its recording
-  (`shrinkLibraryArtwork`, 2.9.057). Until 2.9.040 a background scan
+  (`shrinkLibraryArtwork`, 2.9.057); (10) each track's length against its
+  recording's own (`recordingOwnLength`, reading the whole of an MP3
+  without a header to trust), only those that disagree read again
+  (`recheckStoredAudio`), and the summary names them with their lengths
+  before and after (2.12.019; recommended until it has run once here).
+  Until 2.9.040 a background scan
   did (8), 40 at a time, reading each file whole in the desktop app; kr37,
   10 Dec: the old tracks' fixes belong in Check library, "likely, there is
   nobody in the world with that now". Otherwise it never touches names, artists, albums, artwork
@@ -607,8 +628,8 @@ Settings → Library cleanup, in order:
   played**, with Convert and Check again (`recheckStoredAudio` with
   today's decoders). **Converter** (on this device or not, its size) and
   the kept originals. **Audio not in the library** (`orphanAudioIds`): each
-  file from its own tags, with Add or Delete; recordings Undo keeps aside
-  aren't listed.
+  file from its own tags, with Add or Delete (under its words on a phone);
+  recordings Undo keeps aside aren't listed.
 - **Find or replace… and Replace file:** where a track's recording is
   missing or unusable (the can't-be-played dialogs, Library cleanup's rows)
   the button is **Find or replace…** (`replaceMissingBtn`, `wireMissingReplace`);
@@ -871,12 +892,13 @@ converted: a test that needs one kept sets `when: 'untouched'`.
 - Converting: conv, conv2 to conv6, convask, convkeep, convbroken,
   convbytes, convresume, convstall, convpieces, lazyconv, bigfile.
 - Waveforms and loudness: waveforms, checkwave, wav, long, m4apieces,
-  desktopmem, sizecheck, savefast.
+  desktopmem, sizecheck, savefast, lengths (the length held against the
+  recording's own, with a decoder made to double it).
 - Damaged files: damaged, dbl, zipwebkit.
 - Library cleanup: miss, missreplace, dup, table.
 - Check library: chksteps, checkwave, chkart, nativerate, sizecheck,
   chkincomplete (a track read again that still lacks a detail goes on its
-  own line, not among the fixed).
+  own line, not among the fixed), lengths (the tenth step).
 - The Splitter: split, splitter, splreplay, mp3crc (needs `lame`).
 - Export: exportfile, silencemp3; big files: diskblob, bigfile.
 - names (no top-level name declared twice: 2.5.037's `sameBytes` once

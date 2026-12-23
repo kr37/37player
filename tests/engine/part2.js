@@ -23,4 +23,28 @@ const l=clone(b); l.tree=l.tree.filter(n=>n.id!=='c');
 const rm=clone(b); rm.tree.unshift(PL('new',0)); rm.tree.forEach((n,i)=>n.order=i);
 const m=E.syncMerge(b,l,rm,{}).doc;
 ok(!m.tree.some(n=>n.id==='c'), 'full sync: a deletion survives siblings moving elsewhere: '+m.tree.map(n=>n.id).join(','));
+// Receive updates only with Only what I choose (2.12.021): the round asks
+// with the device's base on both sides, so its part comes as the shared
+// library has it and nothing of its own goes in.
+{
+  const IT=(id,ref,order)=>({id,kind:'track',refId:ref,order});
+  const P=(id,order,items)=>Object.assign(PL(id,order),{items});
+  const sh={format:1,tracks:[T('t1'),T('t2')],tree:[F('Classes',0,[P('p1',0,[IT('i1','t1',1)]),P('p2',1,[IT('i2','t2',1)])])]};
+  const none={format:1,tracks:[],tree:[]};
+  const m0=E.syncMergePartial(none,none,sh,{});
+  ok(!m0.local.tree.length && !m0.local.tracks.length, 'receive only: holding nothing, nothing comes');
+  const held={format:1,tracks:[T('t1')],tree:[F('Classes',0,[P('p1',0,[IT('i1','t1',1)])])]};
+  const sh2=clone(sh); sh2.tracks.push(T('t3')); sh2.tracks[0].name='T one';
+  sh2.tree[0].children[0].name='P one'; sh2.tree[0].children[0].items.push(IT('i3','t3',2)); sh2.tree[0].children.push(P('p3',2,[IT('i4','t2',1)]));
+  const m1=E.syncMergePartial(held,held,sh2,{});
+  const pls=d=>(d.tree[0]?d.tree[0].children:[]).map(n=>n.name+'['+(n.items||[]).map(it=>it.refId).join(' ')+']').join(','), trs=d=>d.tracks.map(t=>t.id+':'+t.name).sort().join(',');
+  console.log('receive only: here', pls(m1.local), '|', trs(m1.local));
+  ok(pls(m1.local)==='P one[t1 t3]' && trs(m1.local)==='t1:T one,t3:t3', 'receive only: what it holds follows the shared library (a name, a new track, a track\'s details); what it doesn\'t hold stays away');
+  ok(E.syncEq(m1.doc,sh2), 'receive only: the merge leaves the shared library as it is');
+  const m1b=E.syncMergePartial(m1.base,m1.base,sh2,{});
+  ok(E.syncEq(m1b.local,m1.local), 'receive only: stable on the next round');
+  const sh3=clone(sh2); sh3.tree[0].children=sh3.tree[0].children.filter(n=>n.id!=='p1'); sh3.tree[0].children.forEach((n,i)=>n.order=i);
+  const m2=E.syncMergePartial(m1.base,m1.base,sh3,{});
+  ok(!pls(m2.local).includes('P one') && E.syncEq(m2.doc,sh3), 'receive only: a playlist deleted in the shared library goes from here: '+(pls(m2.local)||'(none)'));
+}
 console.log(fails? fails+' FAILED':'ALL OK');

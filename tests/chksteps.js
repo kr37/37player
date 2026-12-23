@@ -40,7 +40,7 @@ const openCleanup = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('edit
 
   await openCleanup(p);
   let r = await rows(p);
-  ok(r.length === 9 && r.every(x=> x.first && x.name), 'nine steps, each line beginning with its switch: ' + r.map(x=> x.step).join(','));
+  ok(r.length === 10 && r.every(x=> x.first && x.name), 'ten steps (2.12.019 added the lengths), each line beginning with its switch: ' + r.map(x=> x.step).join(','));
   ok(r.every(x=> /not yet run on this device/.test(x.when)), 'none run yet on this device');
   const rec = Object.fromEntries(r.map(x=> [x.step, x.rec]));
   ok(rec.dates && rec.files && rec.playable && rec.sizes && rec.bigart, 'recommended: a track without a date, and what has never run: ' + r.filter(x=> x.rec).map(x=> x.step).join(','));
@@ -81,7 +81,7 @@ const openCleanup = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('edit
   await p.evaluate(()=>{ window.__check.run(); });
   txt = ''; for(let k = 0; k < 60 && !/Library checked/.test(txt); k++){ await sleep(300); txt = await modal(p); }
   const all = await p.evaluate(async()=> (await window.__idbGet('state', 'checkLibrary')).value);
-  ok(Object.keys(all.runs).length === 9 && (await p.evaluate(()=> [...new Set(window.__stages)])).some(s=> / of 9 –/.test(s)), 'checkLibrary() with nothing runs all nine');
+  ok(Object.keys(all.runs).length === 10 && (await p.evaluate(()=> [...new Set(window.__stages)])).some(s=> / of 10 –/.test(s)), 'checkLibrary() with nothing runs all ten');
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close();
 })().catch(e=>{ console.log('ERR', e); process.exit(1); });

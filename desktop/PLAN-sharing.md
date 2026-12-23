@@ -125,10 +125,12 @@ Each step is released and tried before the next.
 
 1. **An offering made and imported, on Drive.** In detail below.
 2. **Editions and Follow.**
-3. **The peek.**
-4. **Offerings from the droplet's libraries.**
-5. **The picker,** for playlists in different folders.
-6. **A whole library read-only,** with 31 Oct's joining fixes.
+3. **The peek.** Built: 2.12.015.
+4. **Offerings from the droplet's libraries.** Built: 2.12.016 (kr37 deploys sync.php).
+5. **The picker,** for playlists in different folders. Built: 2.12.017.
+6. **A whole library read-only,** with 31 Oct's joining fixes. Built on
+   the droplet: 2.12.018, loosened in 2.12.021 (kr37 deploys sync.php);
+   on Drive, not to be built (kr37, 23 Dec; below).
 
 **The apps** come beside these, with a shell build: reading with the key
 from the shell (built: 2.12.000, shell 2.12.0), and the app opening a
@@ -482,15 +484,41 @@ and marks its header on the rail in the look the top bar's "new in the
 shared library" has ("Then they know there's an update, but still need
 to switch into the library"). A library whose sign-in has run out is
 passed over quietly. Never a dialog.
+Built: 2.12.015 (sync.md, "The peek"). Settled in the build: a shared
+library hourly, a followed offering on its own six hours (each read
+counts against the key's allowance); the version compared with is noted
+in the device's list by the library itself while open, and its join code
+or sign-in is read from its own storage, never copied; "New" is a button
+on the header and a line under it when open, either opening the library;
+never while anything plays, as every heavy line.
 
 **4. Offerings from the droplet's libraries:** sync.php keeps each
 offering as a record of the files it covers and serves those and nothing
 else. kr37 deploys sync.php. (kr37: "It might only ever hold a few
 libraries from my friends.")
+Built: 2.12.016 (sync.md, "sync.php on the droplet"). Settled in the
+build: the offering's own file is the record, as on Drive, kept by
+sync.php in the library's folder and written by the giver's device in
+one request (made, an edition, turned off), so nothing is opened or
+closed file by file and nothing can be left half done; sync.php fills in
+the sizes and refuses a file it hasn't got. It keeps the expiry itself:
+past it, the link gives only that it ran out, with no device having to
+close it. The link names the library and, when it isn't 37player.com's,
+the server, so any sync.php can give them; a taker needs no key and no
+shell change, in the apps too. Turned off keeps only the name, edition
+and dates, so the link can say it ended; the record stays, small.
 
 **5. The picker:** What's on this device's tree (`openSharedChoose`),
 showing and changing what an offering holds (kr37: "'What's on this
 device' is perfect!").
+Built: 2.12.017 (google-drive.md, "The picker"). Settled in the build:
+its look and boxes in a dialog, not that page (which holds sync while
+open); what's picked goes into one folder by the offering's name, which
+every taker already reads, so nothing changed on the taker's side; the
+name is suggested from the folder it's all in and can be typed; one thing
+picked is an ordinary offering; "What it holds…" on every offering's row
+shows its edition's picks, and a change there is published as the next
+edition.
 
 **6. A whole library read-only** (offerings come first, kr37). On Drive,
 37 Player sets "Anyone with the link: Viewer" on the library's own folder
@@ -503,6 +531,28 @@ nothing of a library it didn't make: google-drive.md, "One account per
 library"); on the droplet a join code already is that. A device that only
 receives still sends its logs and a waveform it made; a link join sends
 nothing. With it, 31 Oct's joining fixes.
+Built on the droplet: 2.12.018 (sync.md, "Joining" and "sync.php on the
+droplet"): a join code that only reads, made in Settings → Shared library
+→ More, with the joining fixes (the starter removed first; Receive updates
+only asked in the join). Settled in the build: one per library, a new one
+stopping the last; joined into a library with nothing of its own; the
+device a Receive updates only one, held on. Loosened at kr37's word
+(23 Dec, 2.12.021: "I think we've gone overboard on the limitations of a
+read-only shared library"): it sends its logs (a meditation room's log is
+for whoever looks after the library); Everything or Only what I choose is
+asked before anything downloads ("Mirror only what I choose", agreed
+31 Oct, built with it for every Receive updates only device); and
+sync.php keeps the code, so every device that sends changes shows it with
+Copy (one code for any number of rooms; the paper may be lost).
+**On Drive, not to be built** (kr37, 23 Dec 2026: "I'm fine with the idea that a whole library shouldn't be shared to people we don't trust. Too much copyright infringement likelihood." A Drive library stays shared with people who are trusted, a device set to Receive updates only by whoever shares it: "the old client-side read-only which is on-your-honor except for the PIN"). What stood in its way: a whole library read with the
+key, nobody signed in, meets what step 1 found (Google holds back such
+downloads from one address after a few dozen), at once and on every
+recording; the key can't see `appProperties`, which is how every Drive
+path finds a library's parts; and in the apps the shell reads one file by
+its ID, so listing a folder would be a shell change. Ways on: a whole
+library as a followed folder offering (works now, an edition at a time),
+or the friend signs in with Google and is given Viewer on the folder by
+address (no key, Google's own sharing).
 
 **The apps: the shell reads, and opens links** (kr37, 20 Dec: "Yes, I
 agree to do this with the app, and not risk Apple's review and the other

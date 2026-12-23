@@ -33,8 +33,8 @@ not written up as a plan yet). How it went is in docs/history/2.12.md,
   address only for an account that earns money (Play Console Help,
   "Required information to create a Play Console developer account").
 - **support@37player.com** is the public contact (kr37, 22 Dec): the
-  stores, the privacy and support pages, Google's sign-in screen. How it's
-  kept is still open (The mailbox, below).
+  stores, the privacy and support pages, Google's sign-in screen, kept
+  with iCloud+ (The mailbox, below).
 - **The EU:** a non-trader under the Digital Services Act (37 Player
   earns nothing). A trader's address, phone and email would be shown on
   the EU store pages.
@@ -64,8 +64,8 @@ whatever else is ready.
 
 ## Now, no code (kr37)
 
-1. **support@37player.com** set up first: Play's account setup proves
-   the developer email with a code.
+1. **support@37player.com** set up first (done 22 Dec): Play's account
+   setup proves the developer email with a code.
 2. **The Play Console account:** US$25 once (as last known), and a check
    of kr37's identity that can take days. Worth considering a Google
    account made just for 37 Player to own it (and to receive support@'s
@@ -115,7 +115,12 @@ about US$1 a month for it.
 
 feedback.php sends as feedback@37player.com to kr37's own mailbox on
 the droplet itself, so it's unaffected. A domain has one SPF record: merge
-rather than add. **Open:** which way.
+rather than add. **Decided and done** (kr37, 22 Dec): iCloud+ with 37player.com as a
+custom domain (Apple's MX, SPF, DKIM and verification records at
+Namecheap, plus `_dmarc` TXT `v=DMARC1; p=none`), support@ created and
+set as the iCloud account's sending address; the first test message
+arrived in Junk, and a reply from support@ reached Gmail with SPF, DKIM
+(37player.com) and DMARC all passing. The catch-all stays off.
 
 ## Automatic restore's cookie
 
@@ -269,7 +274,6 @@ the page it shipped with.
 
 ## Open
 
-- The mailbox: Gmail with forwarding, iCloud+, Workspace, or the droplet.
 - Automatic restore: removed now, with the browser's try-it-out mode, or
   kept.
 - The PIN: "Forgot PIN?" to Help, or something more.

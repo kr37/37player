@@ -1,7 +1,7 @@
 <?php
 /*
  * 37 Player — shared library sync server.
- * Version 2.8.008 (the 37 Player version this file was last changed for;
+ * Version 2.12.021 (the 37 Player version this file was last changed for;
  * keep it the same as SYNC_VERSION below).
  *
  * One file, plain PHP (7.4+), no database. It keeps each shared library in
@@ -19,6 +19,8 @@
  *     artwork/<id>.<rev>   artwork files, never overwritten
  *     peaks/<id>.<rev>     waveform data for each audio file (small JSON)
  *     logs/<device>-<kind>.txt  each device's latest playback and sync log
+ *     offerings/<id>.json  an offering's own file (2.12.016): one playlist or
+ *                          folder given to other people by a link
  *
  * Every request carries the library's join code in an "X-Library" header
  * (URL-encoded): the library's name, then its passphrase — "ikrc Death comes
@@ -57,6 +59,40 @@
  *   GET  op=logs                  devices' logs kept here: [{name, size, time}]
  *   GET  op=log&name=X            one of them (text)
  *   PUT  op=log&name=X            a device's log, replacing its last copy (1 MB at most)
+ *   GET  op=offerings             (2.12.016) the library's offerings: [{id, time, doc}]
+ *   PUT  op=offering&id=X         an offering's own file, as the app wrote it: made,
+ *                                 its next edition, or turned off. Each file it
+ *                                 lists must be here (otherwise 409 {"missing":
+ *                                 [...]}); their sizes are filled in from the disk.
+ *                                 Turned off, only its name, edition, dates and
+ *                                 that it ended are kept.
+ *
+ *   GET  op=readcode              (2.12.018) whether the library has a join code that only
+ *                                 reads: {"has": true|false, "made": "<date>",
+ *                                 "code": "<library> <passphrase>"} (the code since
+ *                                 2.12.021; null for one made before, of which only
+ *                                 the hash was kept)
+ *   POST op=readcode              a new one, replacing the last: {"code": "<library> <passphrase>"};
+ *                                 &off=1 removes it
+ *
+ * A join code that only reads (2.12.018; TODO.md #15, step 6): every read
+ * above but the logs, and nothing that writes (403 "This join code only
+ * reads") except its device's own log (PUT op=log, 2.12.021: whoever looks
+ * after the library reads it there). Its answers say X-Read-Only: 1. Made by
+ * a device with the full code (op=readcode) or here (readcode below); a
+ * library has at most one, kept in meta.json so those devices can show it
+ * again (kr37, 23 Dec 2026: a second room joined later needs the same one).
+ *
+ * With no join code, by an offering's link (2.12.016; TODO.md #15, step 4):
+ *   GET  op=offering&lib=L&id=X   the offering's own file; once turned off or past
+ *                                 its expiry, only its name, edition, dates and
+ *                                 that it ended (404 if there's no such offering)
+ *   GET  op=offeringfile&lib=L&id=X&kind=K&name=N
+ *                                 one file it lists, while it's current (Range
+ *                                 supported); anything else 404
+ *   Nothing else of the library can be read this way. What names an offering
+ *   is its ID, a random UUID, which the app puts after "#" in the link, so no
+ *   server sees or logs it.
  *
  * Command line (as the web server's user, e.g. sudo -u www-data php sync.php …):
  *   php sync.php version                            which version this file is
@@ -66,9 +102,12 @@
  *   php sync.php newcode <library> ["passphrase"]    replace its join code (old one stops working)
  *   php sync.php list                                list libraries: newest version,
  *                                   the space it needs, all the space taken
+ *   php sync.php readcode <library> [off]      (2.12.018) a join code that only reads, replacing
+ *                                   the last; "off" removes it
  *   php sync.php cleanup [library] [days] [--versions N] [--dry-run] [--list]
  *                                   prune old versions and the files no kept
- *                                   version uses: every library, or one; keeps
+ *                                   version or current offering uses: every
+ *                                   library, or one; keeps
  *                                   every version from the last [days] days
  *                                   (30) and at least the newest N (300);
  *                                   --dry-run only says what it would remove;
@@ -87,6 +126,8 @@ if (!defined('KEEP_DAYS')) define('KEEP_DAYS', 30);       // every version from 
 if (!defined('KEEP_VERSIONS')) define('KEEP_VERSIONS', 300); // and at least the last 300, however old
 if (!defined('MAX_DOC_BYTES')) define('MAX_DOC_BYTES', 50 * 1024 * 1024);
 if (!defined('MAX_LOG_BYTES')) define('MAX_LOG_BYTES', 1024 * 1024);
+if (!defined('MAX_READ_LOGS')) define('MAX_READ_LOGS', 200);
+if (!defined('MAX_OFFERING_BYTES')) define('MAX_OFFERING_BYTES', 20 * 1024 * 1024);
 // Space always left free on the disk for the libraries' lists (2.8.002): an
 // upload that would leave less is refused ("out of space", 507), so big
 // recordings can never fill the disk and leave a list half written.
@@ -96,7 +137,7 @@ const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.8.008';
+const SYNC_VERSION = '2.12.021';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
@@ -107,15 +148,38 @@ ini_set('display_errors', '0');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, HEAD, OPTIONS');
 header('Access-Control-Allow-Headers: X-Library, Content-Type, Range, X-Body-Gzip, X-Saved-By, X-Change');
-header('Access-Control-Expose-Headers: X-Version, X-Library-Name, X-Accepts-Gzip, X-Sync-Version, Content-Range, Content-Length, Accept-Ranges');
+header('Access-Control-Expose-Headers: X-Version, X-Library-Name, X-Accepts-Gzip, X-Sync-Version, X-Read-Only, Content-Range, Content-Length, Accept-Ranges');
 header('X-Sync-Version: ' . SYNC_VERSION);
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
-$lib = authenticate();
+// An offering's link: no join code (see the top).
+if (in_array($_GET['op'] ?? '', ['offering', 'offeringfile'], true) && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true) && isset($_GET['lib'])) offering_public();
+
+$readOnly = false;
+$lib = authenticate($readOnly);
 $dir = DATA_DIR . '/' . $lib;
 $op = $_GET['op'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'];
+// A join code that only reads (2.12.018): nothing that writes, and not the
+// other devices' logs (they're for whoever looks after the library). Its
+// own log it may send (2.12.021; kr37: "Why can't [it] send logs?"), for
+// that same person to read.
+if ($readOnly) {
+    header('X-Read-Only: 1');
+    $sendsLog = $op === 'log' && $method === 'PUT';
+    if (!$sendsLog && ($method === 'PUT' || ($method === 'POST' && $op !== 'peaks') || $op === 'logs' || $op === 'log' || $op === 'readcode')) fail(403, 'This join code only reads');
+}
+
+// The join code that only reads: whether there is one; a new one; none.
+if ($op === 'readcode' && $method === 'GET') {
+    $meta = json_decode(file_get_contents("$dir/meta.json"), true);
+    json_out(['has' => !empty($meta['readHash']), 'made' => $meta['readMade'] ?? null, 'code' => !empty($meta['readHash']) && !empty($meta['readCode']) ? "$lib " . $meta['readCode'] : null]);
+}
+if ($op === 'readcode' && $method === 'POST') {
+    $phrase = read_code_set($dir, !empty($_GET['off']));
+    json_out($phrase === null ? ['code' => null] : ['code' => "$lib $phrase"]);
+}
 
 if ($op === 'state' && $method === 'GET') {
     $v = isset($_GET['version']) ? intval($_GET['version']) : latest($dir);
@@ -308,6 +372,9 @@ if ($op === 'log') {
         $body = file_get_contents('php://input', false, null, 0, MAX_LOG_BYTES + 1);
         if ($body === false || strlen($body) > MAX_LOG_BYTES) fail(413, 'Log too big');
         if (!is_dir("$dir/logs")) @mkdir("$dir/logs", 0770, true);
+        // A join code that only reads is handed on more freely: it adds no
+        // new log once the library has MAX_READ_LOGS of them (a megabyte each).
+        if ($readOnly && !is_file($f) && count(glob("$dir/logs/*.txt") ?: []) >= MAX_READ_LOGS) fail(507, 'Too many logs');
         $tmp = "$f." . bin2hex(random_bytes(4));
         file_put_contents($tmp, $body);
         rename($tmp, $f);
@@ -319,7 +386,93 @@ if ($op === 'log') {
     exit;
 }
 
+// The library's offerings (2.12.016), for its devices' Settings → Shared library.
+if ($op === 'offerings' && $method === 'GET') {
+    $out = [];
+    foreach (offering_ids($dir) as $id) {
+        $doc = offering_doc($dir, $id);
+        if ($doc) $out[] = ['id' => $id, 'time' => filemtime(offering_file($dir, $id)) * 1000, 'doc' => $doc];
+    }
+    json_out($out);
+}
+if ($op === 'offering' && $method === 'PUT') {
+    $id = $_GET['id'] ?? '';
+    if (!valid_offering_id($id)) fail(400, 'Bad offering ID');
+    $body = file_get_contents('php://input', false, null, 0, MAX_OFFERING_BYTES + 1);
+    if ($body === false || strlen($body) > MAX_OFFERING_BYTES) fail(413, 'Offering too big');
+    // As objects, so what the app wrote as {} stays {}.
+    $doc = json_decode($body);
+    if (!is_object($doc) || ($doc->p37 ?? '') !== 'offering' || ($doc->id ?? '') !== $id) fail(400, 'Not an offering');
+    if (empty($doc->ended)) {
+        if (!isset($doc->files) || !is_object($doc->files)) fail(400, 'Not an offering');
+        $missing = []; $bytes = 0;
+        foreach (KINDS as $k) {
+            if (!isset($doc->files->$k)) { $doc->files->$k = new stdClass(); continue; }
+            if (!is_object($doc->files->$k)) fail(400, 'Not an offering');
+            foreach (get_object_vars($doc->files->$k) as $name => $_) {
+                if (!valid_name($name)) fail(400, 'Bad file name');
+                $f = "$dir/$k/$name";
+                if (!is_file($f)) { $missing[] = "$k/$name"; continue; }
+                $doc->files->$k->$name = [$name, filesize($f)];
+                if ($k === 'audio') $bytes += filesize($f);
+            }
+        }
+        if ($missing) { http_response_code(409); json_out(['missing' => $missing]); }
+        if (isset($doc->covers) && is_object($doc->covers)) $doc->covers->bytes = $bytes;
+    } else $doc = offering_stub($doc); // turned off: nothing of what it held
+    if (!is_dir("$dir/offerings")) @mkdir("$dir/offerings", 0770, true);
+    room_for($dir, strlen($body));
+    if (!write_whole(offering_file($dir, $id), json_encode($doc, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))) fail(507, 'The server is out of space');
+    json_out(['doc' => $doc]);
+}
+
 fail(400, 'Unknown request');
+
+// ---------- offerings (2.12.016) ----------
+function valid_offering_id($id) { return is_string($id) && preg_match('/^[A-Za-z0-9-]{16,64}$/', $id); }
+function offering_file($dir, $id) { return "$dir/offerings/$id.json"; }
+function offering_ids($dir) {
+    $ids = [];
+    foreach (is_dir("$dir/offerings") ? (scandir("$dir/offerings") ?: []) : [] as $n) if (preg_match('/^([A-Za-z0-9-]{16,64})\.json$/', $n, $m)) $ids[] = $m[1];
+    return $ids;
+}
+function offering_doc($dir, $id) {
+    $f = offering_file($dir, $id);
+    if (!valid_offering_id($id) || !is_file($f)) return null;
+    $doc = json_decode((string)@file_get_contents($f));
+    return is_object($doc) && ($doc->p37 ?? '') === 'offering' && ($doc->id ?? '') === $id ? $doc : null;
+}
+// Current: not turned off, and not past its expiry (milliseconds, as the app keeps time).
+function offering_live($doc) { return empty($doc->ended) && !(!empty($doc->expires) && $doc->expires <= time() * 1000); }
+// What a link gives once it has ended: that it ended and when (its expiry, if it ran out).
+function offering_stub($doc) {
+    $out = ['p37' => 'offering', 'format' => $doc->format ?? 1, 'id' => $doc->id, 'name' => $doc->name ?? '', 'from' => $doc->from ?? '', 'edition' => $doc->edition ?? 1, 'published' => $doc->published ?? null];
+    if (!empty($doc->expires)) $out['expires'] = $doc->expires;
+    $out['ended'] = !empty($doc->ended) ? $doc->ended : ($doc->expires ?? time() * 1000);
+    return (object)$out;
+}
+function offering_public() {
+    $lib = $_GET['lib'] ?? ''; $id = $_GET['id'] ?? '';
+    $doc = is_string($lib) && preg_match('/^[a-z0-9]{1,40}$/', $lib) ? offering_doc(DATA_DIR . "/$lib", $id) : null;
+    if (!$doc) { usleep(200000); fail(404, 'No such offering'); }
+    $live = offering_live($doc);
+    if ($_GET['op'] === 'offering') json_out($live ? $doc : offering_stub($doc));
+    $kind = $_GET['kind'] ?? ''; $name = $_GET['name'] ?? '';
+    if (!$live || !in_array($kind, KINDS, true) || !valid_name($name) || !isset($doc->files->$kind) || !is_object($doc->files->$kind) || !property_exists($doc->files->$kind, $name)) fail(404, 'Not found');
+    $f = DATA_DIR . "/$lib/$kind/$name";
+    if (!is_file($f)) fail(404, 'Not found');
+    send_file($f, $_SERVER['REQUEST_METHOD'] === 'HEAD');
+}
+// The files its current offerings list, which cleanup keeps.
+function offering_files_used($dir) {
+    $used = ['audio' => [], 'artwork' => [], 'peaks' => []];
+    foreach (offering_ids($dir) as $id) {
+        $doc = offering_doc($dir, $id);
+        if (!$doc || !offering_live($doc) || !isset($doc->files) || !is_object($doc->files)) continue;
+        foreach (KINDS as $k) if (isset($doc->files->$k) && is_object($doc->files->$k)) foreach (get_object_vars($doc->files->$k) as $name => $_) $used[$k][$name] = 1;
+    }
+    return $used;
+}
 
 // ---------- helpers ----------
 // "ikrc Death comes to us all!" → ["ikrc", "deathcomestousall"]. Any run of
@@ -333,14 +486,34 @@ function parse_join_code($code) {
 }
 // Only letters and digits count, in lower case — any script (Tibetan too).
 function passphraseKey($s) { return preg_replace('/[^\p{L}\p{N}\p{M}]+/u', '', mb_strtolower($s, 'UTF-8')); }
-function authenticate() {
+function authenticate(&$readOnly = null) {
     $parsed = parse_join_code($_SERVER['HTTP_X_LIBRARY'] ?? '');
     if (!$parsed) fail(401, 'Missing or malformed join code');
     [$lib, $key] = $parsed;
     $metaF = DATA_DIR . "/$lib/meta.json";
     $meta = is_file($metaF) ? json_decode(file_get_contents($metaF), true) : null;
-    if (!$meta || !hash_equals($meta['hash'], hash('sha256', $key))) { usleep(300000); fail(403, 'Unknown library or wrong join code'); }
-    return $lib;
+    $h = hash('sha256', $key);
+    $readOnly = false;
+    if ($meta && hash_equals($meta['hash'], $h)) return $lib;
+    if ($meta && !empty($meta['readHash']) && hash_equals($meta['readHash'], $h)) { $readOnly = true; return $lib; }
+    usleep(300000); fail(403, 'Unknown library or wrong join code');
+}
+// A new join code that only reads, replacing the last (or none, $off):
+// returns its passphrase. Kept beside its hash (2.12.021), so a device with
+// the full code can show it again; the full code opens everything it does.
+function read_code_phrase() {
+    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $secret = ''; for ($i = 0; $i < 16; $i++) $secret .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    return implode('-', str_split($secret, 4));
+}
+function read_code_set($dir, $off) {
+    $metaF = "$dir/meta.json";
+    $meta = json_decode(file_get_contents($metaF), true);
+    $phrase = $off ? null : read_code_phrase();
+    if ($off) { unset($meta['readHash'], $meta['readMade'], $meta['readCode']); }
+    else { $meta['readHash'] = hash('sha256', passphraseKey($phrase)); $meta['readMade'] = date('c'); $meta['readCode'] = $phrase; }
+    if (!write_whole($metaF, json_encode($meta, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE))) fail(507, 'The server is out of space');
+    return $phrase;
 }
 // The newest version: what "latest" says, if that version is kept. If
 // "latest" is missing, empty or names a version that isn't there (a write
@@ -486,6 +659,17 @@ function cli($argv) {
         echo "Join code for $lib: $lib " . $phrase . "\n";
         return 0;
     }
+    if ($cmd === 'readcode') {
+        if (get_current_user_name() !== 'www-data' && get_current_user_name() !== '?' && !getenv('SYNC37_DATA_DIR')) {
+            fwrite(STDERR, "Run it as the web server's user: sudo -u www-data php sync.php readcode …\n"); return 1;
+        }
+        $lib = $argv[2] ?? '';
+        if (!preg_match('/^[a-z0-9]{1,40}$/', $lib) || !is_file(DATA_DIR . "/$lib/meta.json")) { fwrite(STDERR, "No library called $lib\n"); return 1; }
+        $off = ($argv[3] ?? '') === 'off';
+        $phrase = read_code_set(DATA_DIR . "/$lib", $off);
+        echo $off ? "$lib has no join code that only reads now\n" : "Join code that only reads, for $lib: $lib $phrase\n";
+        return 0;
+    }
     if ($cmd === 'list') {
         // The space the newest version needs (its record and every file it
         // uses), and all the library takes (older versions, files kept for
@@ -525,6 +709,7 @@ function cli($argv) {
     $usageMsg = "Usage: \n"
               . "       php sync.php create <library> [\"Display name\"] [\"passphrase\"]\n"
               . "       php sync.php newcode <library> [\"passphrase\"]\n"
+              . "       php sync.php readcode <library> [off]\n"
               . "       php sync.php list\n"
               . "       php sync.php cleanup [library] [days] [--versions N] [--dry-run] [--list]\n";
     fwrite(STDERR, $usageMsg);
@@ -646,7 +831,7 @@ function cleanup_library($dir, $days, $keep = KEEP_VERSIONS, $dry = false, $list
         $gone++; $freed += filesize($f); $byKind['versions'] += filesize($f);
         if (!$dry) { unlink($f); if (is_file(info_file($dir, $v))) unlink(info_file($dir, $v)); }
     }
-    $used = ['audio' => [], 'artwork' => [], 'peaks' => []];
+    $used = offering_files_used($dir); // what a current offering lists stays (2.12.016)
     foreach ($kept as $v) foreach (files_used($dir, $v) as $k => $names) $used[$k] += $names;
     $removed = 0; $big = []; $audio = [];
     foreach (KINDS as $k) foreach ((is_dir("$dir/$k") ? scandir("$dir/$k") : []) as $n) {

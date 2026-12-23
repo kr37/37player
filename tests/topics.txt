@@ -195,6 +195,10 @@ rvopen          sync
 undosync        history-and-undo
 brake           sync               quick
 receiveonly     sync               quick
+peek            sync
+dropoffer       sync
+pick            google-drive
+readcode        sync
 wentback        sync
 sendyield       sync
 libmerge        screens
@@ -278,3 +282,4 @@ placelook       import-and-files
 eddrag          screens            quick
 dragscroll      screens
 edfilter        screens            quick
+lengths         import-and-files

@@ -38,12 +38,12 @@ A change here can reach these; read the other file's part first.
   both.
 - **Google Drive** (google-drive.md): `driveFetch` answers the requests
   sync.php answers, so everything above `sharedFetch` is the same code for
-  both. What only Drive does (no lock: a save adds the next number and
-  lists again; two saves of one version; an empty list; Free up space) is
-  there.
+  both, offerings too ("sync.php on the droplet"). What only Drive does
+  (no lock: a save adds the next number; two saves of one version; an
+  empty list; Free up space) is there.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
-  keys of its own (`libScoped`); another library's track is not
-  fetched (libraries.md, "Playing's own library");
+  keys of its own (`libScoped`); the others are peeked at ("The peek");
+  another library's track is not fetched (libraries.md, "Playing's own library");
   joining from a library that has tracks offers a new library first; a folder library receives straight onto disk
   (`sharedReceiveOnDisk`) and finds recordings already in its folder
   (`sharedLinkKeptRecordings`); a copied library folder arrives joined
@@ -83,7 +83,7 @@ A change here can reach these; read the other file's part first.
   to be sent (a `DiskBlob`) and received onto one file (`fs_write`
   appending, `fs_copy`); no whole recording passes through the page.
 - **Testing** (testing.md): the background log (the device's, in Settings
-  → About; the sync log until 2.9.052) is the first thing to ask for;
+  → About) is the first thing to ask for;
   each device's logs go to the shared library (`sharedSendLogs`, only that
   library's lines and the untagged ones) and into feedback reports.
 - **sync.php and the droplet:** a change to sync.php sets its
@@ -151,8 +151,7 @@ A change here can reach these; read the other file's part first.
   (`newerVersionElsewhere`: it asks to be reloaded); on an install not
   confirmed as this device (`sharedDeviceUnconfirmed`); after the save
   brake; while Review changes or any dialog is open (`sharedSyncPutOff`:
-  set up again 1.5 s after both are closed, by the notice board; it came
-  back every 5 s before 2.9.055); with `?nosync` in the address (that
+  set up again 1.5 s after both are closed, by the notice board); with `?nosync` in the address (that
   session only).
 - **What a round does** (`sharedSyncOnce`): notes the files still to come
   (`sharedRefreshPending`) and the tracks with no recording here
@@ -167,7 +166,7 @@ A change here can reach these; read the other file's part first.
   background (`sharedDownloadPending`, `sharedUploadInBackground`). If the
   library changes here while the shared one is on its way, the round
   starts over. The device's logs go up at most every half hour, a line of
-  housekeeping (`sharedSendLogs`; after a round until 2.9.051).
+  housekeeping (`sharedSendLogs`).
   "still running" goes into the background log every 10 minutes, another
   line, on every device, joined or not (`bgStillRunning`).
 - **A round with no progress for 10 minutes is given up** (2.9.024; the
@@ -277,11 +276,30 @@ Comparing each with the base says who changed what.
   what I choose** (on an empty device, Everything / Only what I choose),
   each with the sizes to download and send. Partial is chosen there, once.
   This step is the only one that mentions mobile data. A library that's
-  only the starter prayer counts as empty (`libraryIsJustStarter`); an
+  only the starter prayer counts as empty (`libraryIsJustStarter`), and
+  the starter is removed before the first sync, not sent (2.12.018); an
   empty shared library (`sharedDocEmpty`) is joined as new, everything
   here going up. The library takes the shared library's name
   (`libraryAdoptSharedName`, into its folder's marker too).
   [1.x · 1.4.012; 2.0-2.4 · 2.0.001]
+- **Receive updates only, asked in the join** (2.12.018, 31 Oct's joining
+  fixes): a box under the choices that take the shared library as it is
+  (Use the shared library, Everything; on a device with nothing of its
+  own, Only what I choose too), set before the first sync, so nothing of
+  this device's goes up first.
+- **A join code that only reads** (desktop/PLAN-sharing.md, step 6;
+  droplet libraries): sync.php's first answer says so (`sharedGetState`'s
+  `readOnly`), and the device gets Receive updates only, held on
+  (`cfg.readCode`), with Everything or Only what I choose asked before
+  anything downloads, into a library with nothing of its own
+  (`readCodeNeedsEmpty`). It sends no change and no waveform (`sharedFetch`
+  won't send a write with it), only its logs (`readCodeSendsLogs`). Made
+  in Settings → Shared library → More, by a device that sends changes
+  (`readCodeFill`, `readCodeMake`): shown with Copy, there and afterwards
+  on every such device; one serves any number of devices; a new one stops
+  the last. (kr37, 23 Dec 2026: "we've gone overboard on the limitations":
+  until 2.12.021 it sent no logs, took the whole library, and was shown
+  once.) [2.12 · 2.12.018, 2.12.021]
 - **Matching on Combine:** tracks by name, album, artist and length;
   folders and playlists by name and place; playlists with the same tracks
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
@@ -335,9 +353,8 @@ Comparing each with the base says who changed what.
   damaged recording, ever (`audioLooksWrong`); artwork marked here with
   nothing stored here, passed over each round, the set named once in the
   log (`sharedNoteArtNotHere`, 2.8.026: what's here, what versions the
-  shared library has; kr37's Safari counted 188 of them in "sending 188
-  files" and sent none: never sent by the device that imported them,
-  "Rz HP"; Check library's step 7 reads them from the recordings, 2.8.027). Drive full waits half an
+  shared library has; Check library's step 7 reads them from the
+  recordings, 2.8.027). Drive full waits half an
   hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
   space.
 - **Sending gives way to receiving:** a small request (a sync, a download)
@@ -380,8 +397,7 @@ Comparing each with the base says who changed what.
   (`sharedDiskMisses`, by ID, revision and size) is looked for again only
   at Sync now or when the window comes back on screen
   (`sharedDiskLookAgain`). The log says why each one not found wasn't,
-  once for the same ones (before 2.8.028, every pass, saying "so
-  downloaded" of recordings nobody had sent). A recording
+  once for the same ones (2.8.028). A recording
   still waiting that already has a file here is taken as "a new revision
   is coming" and is downloaded, never compared with the file here: after
   kr37's MacBook lost its per-track files in files/audio (29 Nov), about
@@ -395,8 +411,7 @@ Comparing each with the base says who changed what.
   for ten minutes after something lively (a file arrived, a new version,
   Sync now, a press, a Choose or Review, the start: `sharedReceiveBrisk`),
   then every 3 minutes (`sharedReceiveDelay`), when the sync round runs
-  one too; the log says so once. Before, every 30 s for ever, playing or
-  not (kr37's MacBook, 403 waiting for a device that was away). Nothing a
+  one too; the log says so once. Nothing a
   person asks for waits on this: a press, Get them now and a Choose fetch
   at once (2.8.019, 2.8.020; kr37, 1 Dec 2026: joining a big library
   anywhere and playing a playlist within a minute must stay as it is). A
@@ -423,9 +438,7 @@ Comparing each with the base says who changed what.
   starts, named at the next start, and not fetched again by that version
   until Sync now (`DOWNLOAD_CRASHED_KEY`), unless someone presses for it.
   A clean end (a reload, a page update, the desktop app's own Quit) takes
-  the note away (`sharedDownloadMarkClear`): before 2.8.019 every quit
-  during a catch-up marked the file in hand (four in a day on kr37's
-  MacBook, 3 Dec). [1.x · 1.4.060, 1.4.066; 2.8 · 2.8.019;
+  the note away (`sharedDownloadMarkClear`). [1.x · 1.4.060, 1.4.066; 2.8 · 2.8.019;
   2.6-2.7 · 2.7.024]
 - **While playing:** transfers wait between pieces (the "During playback"
   switch), but a track pressed is fetched first, one download per file
@@ -491,8 +504,7 @@ token.php's status. Send feedback and restore.php keep their own limits.
   2.5.053]
 - **Here, with another version on its way** (2.9.002): a recording listed
   to fetch that's here all the same (the shared library has another
-  revision or size: after a Copy from another library before 2.9.003, which brought that
-  library's revisions, or a change on another device) isn't "not on this
+  revision or size, after a change on another device) isn't "not on this
   device". It's worked out from the stored files' names whenever the list
   is saved or read (`sharedPendingHere`, `sharedPendingHereRefresh`);
   `sharedTrackMissing` leaves it out, so it isn't bold, counted, filtered or
@@ -537,23 +549,14 @@ token.php's status. Send feedback and restore.php keep their own limits.
   change (kr37, 16 Dec 2026: rejoining with the same selection, there was
   no way to say OK). [2.9 · 2.9.072] What comes is placed by
   the shared library's order, after the nearest thing before it that's
-  here (`syncApplyReview`'s `withNew`; before 2.8.025 it went to the
-  bottom, and the next sync sent that as a reorder, changing the shared
-  library's order for every device: kr37's Safari, 3 Dec 2026). Clearing something on a
+  here (`syncApplyReview`'s `withNew`). Clearing something on a
   device holding everything switches it to partial, after asking. The
   tracks chosen whose recordings aren't here are listed to fetch in the
-  same save, so they show as on their way at once (before 2.8.020, one
-  ticked before kept its details, counted as here until the next round,
-  30 s on, and a press said "can't be played": reports
-  2026-12-04-033659-a09435, -034037-6233db, Safari). The log line says how
+  same save, so they show as on their way at once. The log line says how
   long each part of the save took, and the parts of bringing it here
-  (`sharedApplyDoc`'s parts: comparing, the waveforms fetched, Undo, the
-  library saved…), since kr37 saw "Synchronizing…" for over a minute,
-  40 s of it bringing it here, in Safari. Nearly all of that was the new
-  tracks' waveforms (60 in 24.3 s of 24.8, a Google Drive library, where
-  they came one file at a time: google-drive.md), so a Choose now closes
-  once its playlists are here and they come just after
-  (`sharedPeaksLater`); an ordinary sync still fetches them in its round.
+  (`sharedApplyDoc`'s parts). A Choose closes once its playlists are here,
+  and the new tracks' waveforms come just after (`sharedPeaksLater`); an
+  ordinary sync still fetches them in its round.
   A slow waveform answer is logged with the wait for the server and the
   answer's size (`sharedFetchPeaks`). [2.8 · 2.8.020, 2.8.022, 2.8.023]
 - **New playlists from others** wait, marked New (bright green, beside the
@@ -568,12 +571,18 @@ token.php's status. Send feedback and restore.php keep their own limits.
   (`sharedPlaylistsElsewhereUsing`) ask: from those playlists too
   (`cfg.purgeFromPlaylists`), or kept for them (`partialKeptElsewhere`
   says which). [1.x · 1.4.185]
-- Can't be combined with Receive updates only (`partialNoReceiveOnly`).
+- **With Receive updates only** (2.12.021; agreed 31 Oct 2026 as "Mirror
+  only what I choose", refused until then): the round asks
+  `syncMergePartial` with the device's base on both sides, so its part
+  comes as the shared library has it, nothing of its own goes in, and
+  nothing is sent. What's on this device and "come by themselves" work as
+  ever (`sharedApplySelection` saves nothing there).
 
 ### Receive updates only, and Review changes
 
 - **Receive updates only** (`cfg.receiveOnly`): each round takes the shared
-  document as it is and sends nothing. Nothing in it can be changed here
+  document as it is and sends nothing (a waveform made here aside; with a
+  join code that only reads, not even that, and the switch is held on). Nothing in it can be changed here
   (2.12.013, kr37; until then a change was made and put back at the next
   round): it says no at a followed
   offering's doors (`libraryReadOnlyWhy`, `readOnlyRefuses`;
@@ -598,12 +607,32 @@ token.php's status. Send feedback and restore.php keep their own limits.
   `RV_LOAD_LIMIT_MS`). Review changes and What's on this device show
   their page at once, then wait up to 10 s for a sync round under way to
   end (`rvAfterRound`, `sharedRoundEnded`: the notice board's `noRound`,
-  as History does; before 2.8.032 the wait came first, with nothing
-  shown: the timing audit's fix 8). [1.x · 1.4.145; 2.8 · 2.8.032]
+  as History does). [1.x · 1.4.145; 2.8 · 2.8.032]
 - Both switches, Keep syncing with the screen off and the server's
   version are under a closed **More** in Settings → Shared library
-  (`sharedMoreOpen`; the sync log was there too until 2.9.052). On this device (Everything / Only what I
+  (`sharedMoreOpen`). On this device (Everything / Only what I
   choose) stays as radio buttons. [1.x · 1.4.084]
+
+### The peek: the other shared libraries on this device
+
+Only the open library syncs; another shared or followed library said
+nothing until opened (kr37, 19 Dec 2026: peek, "Then they know there's an
+update, but still need to switch into the library"). A heavy line of
+`housekeeping` (`peekOthers`, 2.12.015) looks at each one that's due: a
+shared library hourly, by its newest version (sync.php's `changes`, whose
+`kept` lists them; on Drive `driveLatest`'s one list), a followed
+offering six-hourly as its own look (`offeringRead`), not one ended for
+good. One read each, nothing changed there. What's newer than
+this device has marks its header on Playing's rail (screens.md, "Several
+libraries on the rail"). What it compares with is noted in the device's
+list by the library itself while open (`peekNoteHere`, from
+`sharedSaveBase`: `{kind, v}`, nothing secret); what it asks with is that
+library's own settings, read from its storage once a session
+(`peekAskRead`) and kept in memory only. Drive's `cfg.peek` keeps the
+open library's `driveNeedsSignIn` and `driveLibraryGone` as they are, and
+a peek's requests are outside its round. A sign-in run out or a refusal
+is passed over quietly, logged once. Never while anything plays, never a
+dialog.
 
 ### Leaving, and restoring on a joined device
 
@@ -722,10 +751,9 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   device is back online or on screen). [2.9 · 2.9.020] Kept through
   crashes; Copy all and Share… with a header (version, device, browser,
   storage, the shared library and its settings). The first thing to ask
-  for. Until 2.9.052 this was the sync log, one per library, only once
-  joined, under Shared library → More. [1.x · 1.4.077; 2.9 · 2.9.052]
+  for. [1.x · 1.4.077; 2.9 · 2.9.052]
 - **Logs in the shared library:** at most every half hour, a line of
-  housekeeping (screens.md, "Redraws"; after a round until 2.9.051), not
+  housekeeping (screens.md, "Redraws"), not
   in the first two minutes, and not where no round would run (a newer
   window syncing, a copy not yet named, whose logs would replace the
   original device's, syncing stopped), each device's playback and
@@ -742,13 +770,15 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 - **Requests** (`?op=`): `state` (GET, with `version=N` or `have=N`; POST
   with `base=N`, and `next=N` to put a library up), `list`, `file` (GET
   with Range; PUT whole, or a piece with `at` and `total`), `peaks`,
-  `history`, `changes&since=N`, `log`, `logs`. The page sends what an older
+  `history`, `changes&since=N`, `log`, `logs`, `offerings`, `offering`,
+  `readcode`.
+  The page sends what an older
   sync.php would refuse only when the server's version says it can take
   it. Setup, the data folder and Apache's upload limit (`LimitRequestBody
   0` on both sites): SYNC-SETUP.md.
 - **Command line,** as www-data (`create` and `newcode` refuse anyone
   else, so the web server can always write the library): `version`,
-  `create`, `newcode`, `list` (the space the newest version needs, and all
+  `create`, `newcode`, `readcode <library> [off]`, `list` (the space the newest version needs, and all
   the library takes), and `cleanup [library] [days] [--versions N]
   [--dry-run] [--list]`: keeps every version of the last 30 days and at
   least the newest 300 (`KEEP_DAYS`, `KEEP_VERSIONS`), deletes the files no
@@ -758,8 +788,29 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 - **Its version:** `SYNC_VERSION`, and the comment at the top, set to the
   app's version whenever sync.php changes, not otherwise. Settings → Shared
   library shows it; `php sync.php version` prints it.
-- **Hosting:** the droplet hosts Centers' libraries; individuals use their
-  own Google Drive.
+- **Offerings** (2.12.016; TODO.md #15, step 4): a droplet library gives
+  them as a Drive library does (google-drive.md, "Offerings": what one is,
+  editions, Import and Follow). sync.php keeps each one's own file,
+  `offerings/<id>.json`. `PUT op=offering` writes it (made, an edition,
+  turned off: `dropletOfferingPut`), filling in each file's size from the
+  disk and refusing one not there (409). `op=offerings` lists them for Settings (`dropletOfferings`).
+  With no join code, `op=offering&lib&id` gives the file and
+  `op=offeringfile` a file it lists, only while it's current; turned off
+  or past its expiry (sync.php keeps the date, so nothing has to close
+  one), only that it ended and when. Nothing else of the library is read
+  so. The link is `d.<id>_<library>`, plus `_<the server's address>` in
+  base64url when it isn't 37player.com's (`offeringToken`,
+  `offeringDropletOf`). A taker needs no sign-in, key or shell change
+  (`offeringReadDroplet`, `offeringKeyFetch`).
+  `cleanup` keeps what a current offering lists. An older sync.php: making
+  says so (`offerNeedsServer`).
+- **A join code that only reads** (2.12.018): meta.json's `readHash`
+  beside `hash`, at most one, and the code itself (`readCode`, 2.12.021),
+  which `op=readcode` gives a device with the full code. With it every
+  read but the logs is answered, saying `X-Read-Only: 1`; anything that
+  writes but its device's own log (2.12.021; no new one past 200,
+  `MAX_READ_LOGS`), the other logs and `readcode` are refused (403, "This
+  join code only reads"). POST makes a new one; `&off=1` removes it.
 
 ## Decisions, and why
 
@@ -780,8 +831,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   device holds less, never that the shared library does. [as-of, "Partial
   sync"]
 - **Library integrity over data use** (3 Oct 2026): sharing uses mobile
-  data like any other connection, and the Wi-Fi-only switch went (1.3.009):
-  devices that quietly stayed out of date were worse than the data. Only
+  data like any other connection (no Wi-Fi-only switch since 1.3.009). Only
   joining, the one big transfer, warns. [as-of, "Mobile data"]
 - **Transfers wait while playing:** they made phones crackle. One switch
   for that, converting and waveforms; on phones and tablets it starts at
@@ -797,54 +847,31 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   the very recording sends it, and a leaving device takes back its
   promises. A sender that vanished: under Agreed, not built. Only the
   named sender replaces a recording it no longer has with its own copy
-  (`sharedDownloadPendingHere`); 2.4.002 let any device whose copy was the
-  size listed do so, and that only ever caught another copy (a device
-  holding the very revision isn't waiting for it), with no wait for one
-  still going up: taken out in 2.9.018 (kr37, 9 Dec 2026: only the person
-  really knows; what to do about a sender that's gone becomes the sync
-  cleanup page's). [2.0-2.4 · 13 Nov, "Files promised and never sent";
-  2.9 · 2.9.018]
-- **Deleting a track still to come** (kr37, 17 Nov 2026): in his
-  experience these are mostly not delays but a sending device's library
-  disconnected or deleted, so the recording may never come. Only on this
-  device's note says the track can be chosen again through What's on this
-  device (kr37: not "it can be brought back", since the shared library
-  doesn't have it and may never); Delete everywhere's says it "will be
-  deleted from the sending device too" (his wording). [2.5 · 2.5.041]
-- **Leaving cleans up after itself:** kr37 counted tracks left behind that
-  never arrived as a bug. [2.0-2.4 · 2.2.027]
-- **Joining with plain files keeps this device's copies:** a device given
-  the music by USB stick would otherwise download the whole library again
-  (about 50 GB for a 50 GB library). Matched by their bytes, not trusted
-  by name. [2.0-2.4 · 2.2.025]
-- **Two copies of one recording: kr37's five cases** (6 Nov 2026), after
-  the Mac mini rejoined and waited for itself to send a recording it no
-  longer had. Device clocks are trusted for "newer". [1.x · 1.4.189,
-  1.4.190]
+  (`sharedDownloadPendingHere`; kr37, 9 Dec 2026: only the person really
+  knows). [2.0-2.4 · 13 Nov, "Files promised and never sent"; 2.9 · 2.9.018]
+- **Deleting a track still to come** (kr37, 17 Nov 2026): mostly a
+  sender's library gone, so the recording may never come; the notes say
+  so in his words. [2.5 · 2.5.041]
+- **Leaving cleans up after itself** (kr37: tracks left that never
+  arrived are a bug). [2.0-2.4 · 2.2.027]
+- **Joining with plain files keeps this device's copies** (a USB stick's
+  music isn't downloaded again), matched by their bytes. [2.0-2.4 · 2.2.025]
+- **Two copies of one recording: kr37's five cases** (6 Nov 2026).
+  Device clocks are trusted for "newer". [1.x · 1.4.189, 1.4.190]
 - **Only what a person changes counts** (15 Nov 2026): a device filling in
   loudness, lengths and senders had made hundreds of tracks read as
   changed. The merge goes by it too: a track deleted on one side comes
   back only if a person changed it on the other (`syncTrackFieldsMeaning`);
   a device that had only tried to measure a track still on its way brought
   it back after its sender left. [2.5 · 2.5.020; 2.9 · 2.9.060]
-- **A sync with nothing new downloads nothing** (kr37, 18 Nov 2026): it
-  was 361 KB for his 2,800 tracks every 3 minutes, about 170 MB a day for a
-  device left open. Sending only the changes was judged not worth its cost
-  (merging on the server, every device agreeing). Drive has no "latest"
-  file on purpose: it can't make two writes one, so the listing is the
-  truth. [2.5 · 2.5.043]
+- **A sync with nothing new downloads nothing** (kr37, 18 Nov 2026: about
+  170 MB a day for a device left open). Sending only the changes wasn't
+  worth its cost. Drive has no "latest" file on purpose: it can't make two
+  writes one, so the listing is the truth. [2.5 · 2.5.043]
 - **A round with nothing new ends after its one request** (kr37, 26 Nov
-  2026: "a careful step of its own"; agreed 1 Dec; built 6 Dec, 2.9.005):
-  it read the base, built the document, merged three equal copies and
-  saved the base back, 0.5 to 0.7 s every 3 minutes, a piece of over a
-  second on a slow device, playing or not. "Nothing changed here" is the
-  save's hash of the whole library, not the backup's fingerprint
-  (`sharedSyncedFp`), which leaves out what a sync carries (a new picture
-  for a track that had one, a recording replaced at the same size,
-  loudness, `fileTags`, the format settings, the keepers): with it such a
-  change would have waited unsent. The repair of a recording gone from
-  the device stays in every round, since it doesn't change the library.
-  [2.9 · 2.9.005; desktop/AUDIT-timing.md, 2.3]
+  2026; 2.9.005): "nothing changed here" is the save's hash of the whole
+  library, not the backup's fingerprint (`sharedSyncedFp`), which leaves
+  out what a sync carries. [2.9 · 2.9.005; desktop/AUDIT-timing.md, 2.3]
 - **A shared library holds only what plays everywhere** (kr37, 20 Nov
   2026): the importing device converts, where the person knows the files.
   Receiving devices aren't asked: they can't tell what they can play,
@@ -869,17 +896,12 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   recover that one episode, and what applies to the droplet is looked at
   for Drive too. [desktop/PLAN-protections.md; 2.8 · 29 Nov]
 - **The brake's line** (kr37, 29 Nov 2026): a sync that would remove more
-  than 20 tracks, or a tenth of the library, stops and asks first. It's
-  the other devices that ask, not the one that deleted. Not done, to keep
-  it simple: telling a deliberate tidy from a mistake (a device could mark
-  its own big delete as meant, but a fault on that device would then pass
-  too), so after a big tidy each other device asks once. [2.8 · 2.8.005]
-- **Putting a library up after it went back** (kr37, 30 Nov 2026: "Sounds
-  good, with some explanation in the dialog"). [2.8 · 2.8.008]
-- **Receiving first** (kr37, 30 Nov 2026): on his MacBook on a hotspot,
-  two big recordings going up blocked every download for 45 minutes. What's
-  on its way makes this device usable; what it sends can wait.
-  [2.8 · 2.8.011]
+  than 20 tracks, or a tenth of the library, stops and asks first, on the
+  other devices; a deliberate tidy isn't told from a mistake (a fault
+  would pass too), so each other device asks once. [2.8 · 2.8.005]
+- **Putting a library up after it went back** (kr37, 30 Nov 2026).
+  [2.8 · 2.8.008]
+- **Receiving first** (kr37, 30 Nov 2026). [2.8 · 2.8.011]
 - **sync.php's cleanup** checks every word: given a library's name, it had
   read the name as 0 days, and only file permissions stopped it.
   `create` and `newcode` run only as www-data, after three libraries made
@@ -896,46 +918,27 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   a person settles what sync can't (desktop/PLAN-sync-cleanup.md, 9 Dec).
   [2.0-2.4 · 13 Nov, "Files promised and never sent"]
 - **Joining fixes, Mirror, sharing by link, housekeeping** (talked through
-  31 Oct 2026, nothing built). Order, when built: the first two, then
-  housekeeping, then an API key and a test page (done 5 Dec 2026, out of
-  order: `drive-share-test.html` on `driveshare`; a link and the key read
-  and play a Drive library with nobody signed in), then sharing by link on
-  Drive, then the droplet, then a Drive space overview.
-  [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"; 2.9 · 5 Dec,
-  "Sharing by link: the API key"]
-  - **Joining:** from a library that's only the starter, remove it first;
-    the chooser's first visit after joining gets a plain way out ("Nothing
-    for now"); the join asks, before the first sync, *what comes here*
-    (Everything / Only what I choose) and *does this device send changes*
-    (Yes / No, mirror only).
-  - **Mirror,** Receive updates only renamed (kr37); Mirror only what I
-    choose allowed.
-  - **Sharing by link** became offerings (desktop/PLAN-sharing.md,
-    19–20 Dec 2026): on Drive since 2.11.037–038 (google-drive.md,
-    "Offerings"). What a taker still awaits arrives by this file's
-    receiving code (`sharedFetchFileOnce`, `offeringMissing`), isn't
-    queued or sent meanwhile, then is sent on. Still to come: the peek, the
-    droplet's (sync.php keeping each offering's files), the picker, a
-    whole library read-only.
-  - **Housekeeping,** one home for periodic work (kr37: no "subsequent
-    tasks for random things"): **built** (2.9.051, the timing audit's fix
-    13, home 2; screens.md, "Redraws"), on its own 5-minute timer rather
-    than at the end of a round, with the logs. Still to come as its
-    lines: a daily Drive tidy by one device (tagged on the library's
-    folder), other Drive libraries on the device included, and the
-    shares' clean-up. The backup keepers' note stays set off by a backup
+  31 Oct 2026). [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
+  - **Joining:** built (the starter removed, Receive updates only asked,
+    2.12.018; the chooser's way out, OK, 2.9.072).
+  - **Mirror,** Receive updates only renamed (kr37; his 22 Dec wording
+    keeps "Receive updates only"). Only what I choose with it: built.
+  - **Sharing by link** became offerings and the join code that only
+    reads (google-drive.md, "Offerings"; desktop/PLAN-sharing.md: a whole
+    Drive library read-only: not to be built, kr37, 23 Dec).
+  - **Housekeeping** (built: 2.9.051; screens.md, "Redraws"). Still to
+    come as its lines: a daily Drive tidy by one device (tagged on the
+    library's folder), other Drive libraries included, and the shares'
+    clean-up. The backup keepers' note stays set off by a backup
     written (`noteBackupKept`): on a clock it would claim backups that
     didn't run.
 - **Each stored recording records the revision it is** (direction to
-  explore). The size check came out of the start in 2.8.013 and is only in
-  Check library, skipping tracks still on their way (kr37, 20 Nov 2026: it
-  "isn't sync-state aware"); at the start it had set a Pixel's track sizes
-  from the old files it still held while their converted ones were
-  coming, and the MacBook downloaded 23 recordings again. The direction:
-  each stored recording records the revision it is, in the record beside it, so "the same audio" is exact and the
+  explore), in the record beside it, so "the same audio" is exact and the
   files still to fetch can't drift; old data with nothing recorded is
   taken as current when nothing is pending and the size agrees (no repair
-  pass). [2.5 · 20 Nov, "The 8-second size check"]
+  pass). The size check is only in Check library since 2.8.013 (kr37,
+  20 Nov 2026: it "isn't sync-state aware"). [2.5 · 20 Nov, "The 8-second
+  size check"]
 - **A shared library's storage filling up** (kr37, 30 Oct 2026): on the
   droplet, a quota per library and a warning before a library outgrows its
   share; small changes kept flowing when only big files can't go. Drive's
@@ -958,7 +961,8 @@ served and a new library, `new-library.sh`).
   (part-test, part2, rev-test, hist-test, keepers-test, brake-test,
   doc-test).
 - Joining and two devices: share, e2e, fold, dup, emptyshared, reconcile,
-  rejoin, copied, carry.
+  rejoin, copied, carry; readcode (a join code that only reads, and
+  the joining fixes).
 - Partial and review: part, choose, rev, rvopen.
 - Tracks not arrived: miss, missdel, missreplace, plmiss.
 - Leaving: leave, leaveunsent; engine/filled-test (a track deleted
@@ -968,7 +972,8 @@ served and a new library, `new-library.sh`).
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend
   (a round with nothing new: one request, "not modified").
-- A round with nothing new ending early, and what never does: earlyend.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.
+- The other libraries on the device: peek, receiveonly.
+- Offerings from a droplet library: dropoffer.

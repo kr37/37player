@@ -274,6 +274,18 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   WebKit's bug with two Home Screen web apps (bugs.webkit.org 235243),
   nothing in the page. A restart of the iPad brought it back. One install
   per device.
+- **A length doubled by a whole decode** (report
+  2026-12-22-064552-e7941f, kp's iPad mini, iPadOS 18.7): an album of
+  iTunes .m4a files (AAC-LC, 44.1 kHz, 2009) had every length stored at
+  exactly double, the waveform's shape right; the same files measure right
+  in Chrome and in kr37's desktop app, and in his library. The path that can
+  give it is a whole decode (`measureAudio` takes `audioBuffer.duration`),
+  which an iPad or iPhone uses for an .m4a. The cause isn't known; a guess
+  is the device's audio at another rate at that moment (Bluetooth, or the
+  microphone taken by another app). decode-test.html measures a file three
+  ways on the device, and again with the microphone on. Since 2.12.019 the
+  file's own length wins (`recordingOwnLength`, import-and-files.md), and
+  Check library's tenth step mends lengths stored before. [2.12 · 2.12.019]
 - **Not there:** folder access; Open with and Share to 37 Player; any web
   page's use of Bluetooth.
 - **The screen's left edge is the phone's:** a swipe from it is Safari's

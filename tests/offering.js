@@ -124,7 +124,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // Not shared yet: the third choice is there, and says what it needs
     await openExport(A, one.id, '^Playlist: One$');
     let row = await offerRow(A);
-    ok(row && row.disabled && /shared on Google Drive/.test(row.why), 'Export, a library that isn\'t shared: "A link (an offering)" is there, not to be chosen, and says why: ' + (row && row.why));
+    ok(row && row.disabled && row.why === 'For a library that is shared (Settings → Shared library).', 'Export, a library that isn\'t shared: "A link (an offering)" is there, not to be chosen, and says why: ' + (row && row.why));
     ok(/A link \(an offering\)/.test(await modal(A)), 'its words: A link (an offering)');
     ok(await A.evaluate(()=>{ const w = document.getElementById('exportOfferWhy'), r = document.getElementById('exportOfferRow'); return !r.contains(w) && w.offsetParent !== null && getComputedStyle(r).opacity === '0.6' && getComputedStyle(w).opacity === '1' && +getComputedStyle(w).fontWeight >= 600; }), 'the reason is on a line of its own, at full strength, not dimmed with the row (2.11.039)');
     await A.evaluate(()=> document.querySelector('.modal [data-close]').click());
@@ -242,7 +242,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(A, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     let rs = await rows(A);
     ok(rs.length === 2 && rs[0].id === f2.id && /Retreat/.test(rs[0].text) && /A folder\. Playlists: 2\. Tracks: 2\./.test(rs[0].text) && /Edition 1/.test(rs[0].text) && /One/.test(rs[1].text), 'Settings lists both, the newest first: ' + rs.map(r=> r.text).join(' || '));
-    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off'), 'each with Publish edition 2 (2.12.006), Copy link, Link with instructions (2.12.012) and Turn off: ' + rs.map(r=> r.acts.join('|')).join(' || '));
+    ok(rs.every(r=> r.state === 'open' && r.acts.join('|') === 'Publish edition 2|What it holds…|Copy link|Link with instructions|Turn off'), 'each with Publish edition 2 (2.12.006), Copy link, Link with instructions (2.12.012) and Turn off: ' + rs.map(r=> r.acts.join('|')).join(' || '));
     ok(rs.every(r=> !/Changed since|Expires/.test(r.text)), 'nothing changed since, and no expiry: neither is said');
     await A.screenshot({path: 'shots/offering-list.png', fullPage: true});
     await A.evaluate((id)=> document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringCopyLink"]').click(), f1.id); await sleep(300);
@@ -262,7 +262,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await openShared(B);
     await waitFor(B, ()=> document.querySelectorAll('#shOfferings tr').length === 2, 8000);
     rs = await rows(B);
-    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
+    ok(rs.length === 2 && rs.every(r=> r.acts.join('|') === 'Publish edition 2|What it holds…|Copy link|Link with instructions|Turn off'), 'another device of the library lists them too: ' + rs.map(r=> r.text.slice(0, 30)).join(' || '));
     // the card in the very library it was offered from says so (2.11.039)
     await B.evaluate((tk)=> window.__offerTake.open(tk), 'g.' + f2.id);
     m = await waitModal(B, /Import now/, 15000);
@@ -887,7 +887,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await openShared(A);
     await waitFor(A, (id)=> !!document.querySelector('#shOfferings tr[data-offering="' + id + '"]'), 15000, fD.id);
     let rD = (await rows(A)).find(r=> r.id === fD.id);
-    ok(rD && /Expires /.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts.join('|') === 'Publish edition 2|Copy link|Link with instructions|Turn off', 'its row says when it expires, nothing about changes, with Publish edition 2: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
+    ok(rD && /Expires /.test(rD.text) && !/Changed since/.test(rD.text) && rD.acts.join('|') === 'Publish edition 2|What it holds…|Copy link|Link with instructions|Turn off', 'its row says when it expires, nothing about changes, with Publish edition 2: ' + (rD && rD.text + ' / ' + rD.acts.join('|')));
     ok(await A.evaluate((id)=> !document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringPublish"]').classList.contains('primary'), fD.id), 'unchanged, Publish isn\'t the main button');
     // what 37 Player fills in by itself isn't a change
     await closeSettings(A);
@@ -915,7 +915,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     let dD2 = docOf(fD.id);
     const month = await A.evaluate((at)=> window.__offer.expiresFrom('month', at), dD2.published);
     ok(dD2.edition === 2 && dD2.id === dD.id && dD2.tracks.length === 2 && dD2.tree[0].items.length === 2 && !dD2.loose && await A.evaluate(()=> document.getElementById('offerLink').value) === linkD, 'edition 2 is in the same file, under the same link, with both tracks: ' + JSON.stringify({edition: dD2.edition, tracks: dD2.tracks.length}));
-    ok(dD2.expires === month && g.files.get(fD.id).appProperties.ex === String(month) && g.files.get(fD.id).appProperties.st === 'open', 'its expiry is now a month, in the file and its appProperties');
+    ok(dD2.expires === month && g.files.get(fD.id).appProperties.ex === String(month) && g.files.get(fD.id).appProperties.st === 'open', 'its expiry is now a month, in the file and its appProperties: ' + JSON.stringify({expires: dD2.expires, month, ap: g.files.get(fD.id).appProperties}));
     ok(filesOfTrack(dD2, firstId).length >= 1 && filesOfTrack(dD2, firstId).every(id=> g.files.get(id).anyone) && g.files.get(fD.id).anyone, 'the files new in edition 2 are open to the link');
     ok(/The link is the same as before, so it needn't be sent again\. Whoever opens it from now on gets this edition, and the people who follow it get it by themselves\./.test(m), 'its dialog says the link is the same and needn\'t be sent again: ' + m.replace(/\n/g, ' | ').slice(0, 200));
     ok(await A.evaluate(()=>{ const n = document.getElementById('offerReadyNote'), l = document.getElementById('offerLink'); return !!n && !!(n.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING) && !n.classList.contains('settings-note') && document.querySelectorAll('#offerReadyNote').length === 1; }), 'and says it before the link, in the dialog\'s own words, not as a small note under the buttons (2.12.012)');

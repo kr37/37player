@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>37 Player test: how long does this device think a recording is?</title>
+<!--
+  A test page, not part of 37 Player (2.12.019, 22 Dec 2026). It touches no
+  37 Player library. The question: does this device's decoder (Web Audio's
+  decodeAudioData, which 37 Player uses to measure a recording's length,
+  waveform and loudness) give the same length as the file itself says, and
+  as the ordinary player does? An album of iTunes .m4a files (AAC, 44.1
+  kHz, 2009) in a friend's library had every length stored at exactly double
+  (report 2026-12-22-064552-e7941f), most likely from a whole decode in
+  WebKit on an iPad or iPhone; the same files measure right in Chrome and in
+  the desktop app. One guess: the iPad's audio running at another rate at
+  the moment of measuring (Bluetooth, or the microphone in use by another
+  app, as when recording a voice message). So this page measures a file
+  three ways, says what the device's audio is running at, and can measure
+  again with the microphone on.
+  See docs/notes/testing.md, "Test pages for real devices".
+-->
+<style>
+  body{ font-family: -apple-system, system-ui, sans-serif; background:#1b1e26; color:#e6e1d6; margin:0; padding:24px; line-height:1.45; }
+  main{ max-width:760px; margin:0 auto; }
+  h1{ font-size:22px; margin:0 0 6px; }
+  p.lead{ color:#b9b3a6; margin-top:0; }
+  section{ background:#252935; border-radius:10px; padding:16px 18px; margin:14px 0; }
+  label{ display:block; margin:8px 0 4px; }
+  input[type=file]{ font-size:15px; }
+  button{ font-size:15px; padding:8px 14px; border-radius:8px; border:1px solid #d9a441; background:#d9a441; color:#1b1e26; font-weight:600; cursor:pointer; }
+  button.ghost{ background:transparent; color:#e6e1d6; border-color:#6b7183; font-weight:500; }
+  button:disabled{ opacity:.45; cursor:default; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .note{ color:#b9b3a6; font-size:14px; }
+  pre{ white-space:pre-wrap; background:#14161c; padding:10px; border-radius:8px; font-size:13px; }
+  .bad{ color:#e07a5f; font-weight:700; }
+  .good{ color:#7fa98b; font-weight:700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>How long does this device think a recording is?</h1>
+  <p class="lead">A test for 37 Player. It measures one recording three ways: what the file itself says, what the ordinary player says, and what the decoder gives (the way 37 Player measures a track's length and waveform). If the decoder's length is double the file's, this device is the one that doubled the lengths. Nothing is saved anywhere, and your library isn't touched.</p>
+
+  <section>
+    <label for="file">1. Choose a recording (an .m4a is the best test: the album that went wrong was .m4a files)</label>
+    <input type="file" id="file" accept="audio/*,.m4a,.mp3,.aac,.wav">
+    <div class="row">
+      <button id="measure" disabled>Measure</button>
+      <button id="mic" class="ghost" disabled>Measure again with the microphone on</button>
+    </div>
+    <p class="note">Measure a few times, and with headphones or Bluetooth connected and not. "With the microphone on" asks for the microphone, measures while it's open, then closes it again (nothing is recorded): when another app records a voice message, the device's audio can change the same way.</p>
+  </section>
+
+  <section>
+    <div>What it found (Copy, then paste it into a feedback report or a message)</div>
+    <div class="row" style="margin-top:4px"><button id="copy" class="ghost">Copy</button><span id="copied" class="note"></span></div>
+    <pre id="out">Nothing yet.</pre>
+  </section>
+</main>
+<script>
+const $ = id=> document.getElementById(id);
+let file = null;
+const lines = [];
+function say(text){ lines.push(text); $("out").textContent = lines.join("\n"); }
+const fmt = s=> !(s > 0) ? "—" : Math.floor(s / 60) + ":" + (s % 60).toFixed(2).padStart(5, "0");
+
+// The file's own length, as 37 Player reads it (recordingOwnLength, shorter):
+// an .m4a's sound track (sample table, edit list), an MP3's header or frames,
+// a WAV's data.
+async function ownLength(blob){
+  const all = new Uint8Array(await blob.arrayBuffer());
+  const be32 = (b, i)=> ((b[i] << 24) | (b[i+1] << 16) | (b[i+2] << 8) | b[i+3]) >>> 0;
+  const le32 = (b, i)=> (b[i] | (b[i+1] << 8) | (b[i+2] << 16) | (b[i+3] << 24)) >>> 0;
+  const ascii = (b, i, n)=> String.fromCharCode(...b.subarray(i, i + n));
+  const boxes = (from, to)=>{ const out = []; let p = from; while(p + 8 <= to){ let size = be32(all, p), hdr = 8; if(size === 1){ size = be32(all, p + 8) * 4294967296 + be32(all, p + 12); hdr = 16; } else if(size === 0) size = to - p; if(size < hdr || p + size > to) break; out.push({type: ascii(all, p + 4, 4), start: p, size, hdr}); p += size; } return out; };
+  if(ascii(all, 4, 4) === "ftyp"){
+    const moov = boxes(0, all.length).find(b=> b.type === "moov"); if(!moov) return {secs: 0, how: "an .m4a with no moov"};
+    const kid = (b, t)=> boxes(b.start + b.hdr, b.start + b.size).find(k=> k.type === t);
+    for(const trak of boxes(moov.start + moov.hdr, moov.start + moov.size).filter(k=> k.type === "trak")){
+      const mdia = kid(trak, "mdia"), hdlr = mdia && kid(mdia, "hdlr");
+      if(!hdlr || ascii(all, hdlr.start + hdlr.hdr + 8, 4) !== "soun") continue;
+      const mdhd = kid(mdia, "mdhd"), mb = mdhd.start + mdhd.hdr, v1 = all[mb] === 1;
+      const ts = be32(all, mb + (v1 ? 20 : 12)), hl = v1 ? be32(all, mb + 24) * 4294967296 + be32(all, mb + 28) : be32(all, mb + 16);
+      const stts = kid(kid(kid(mdia, "minf"), "stbl"), "stts");
+      let ticks = 0; if(stts){ const sb = stts.start + stts.hdr, n = be32(all, sb + 4); for(let i = 0; i < n; i++) ticks += be32(all, sb + 8 + i * 8) * be32(all, sb + 12 + i * 8); }
+      const stsd = kid(kid(kid(mdia, "minf"), "stbl"), "stsd"), e = stsd.start + stsd.hdr + 8;
+      const codec = ascii(all, e + 4, 4), rate = be32(all, e + 32) >>> 16, ch = (all[e + 24] << 8) | all[e + 25];
+      // The AudioSpecificConfig, from the esds's descriptors (as 37 Player's m4aAacFrames reads it).
+      let asc = "";
+      const es = ascii(all, e, Math.min(400, stsd.size)).indexOf("esds");
+      if(es >= 0){
+        let at = e + es + 8; const stop = e + es + 120;
+        const desc = ()=>{ const tag = all[at++]; let len = 0, b; do { b = all[at++]; len = (len << 7) | (b & 0x7F); } while(b & 0x80); return {tag, len}; };
+        while(at < stop && !asc){
+          const d = desc();
+          if(d.tag === 3){ const fl = all[at + 2]; at += 3; if(fl & 0x80) at += 2; if(fl & 0x40) at += 1 + all[at]; if(fl & 0x20) at += 2; }
+          else if(d.tag === 4) at += 13;
+          else if(d.tag === 5){ asc = Array.from(all.subarray(at, at + d.len), x=> x.toString(16).padStart(2, "0")).join(""); }
+          else at += d.len;
+        }
+      }
+      return {secs: (ticks || hl) / ts, how: "the .m4a's sound track: " + codec + ", " + rate + " Hz, " + ch + " channels, track time units " + ts + (asc ? ", AudioSpecificConfig " + asc : "")};
+    }
+    return {secs: 0, how: "an .m4a with no sound track"};
+  }
+  if(ascii(all, 0, 4) === "RIFF"){
+    let p = 12, rate = 0, align = 0;
+    while(p + 8 <= all.length){ const id = ascii(all, p, 4), size = le32(all, p + 4); if(id === "fmt "){ rate = le32(all, p + 12); align = all[p + 20] | (all[p + 21] << 8); } if(id === "data") return {secs: Math.floor(Math.min(size, all.length - p - 8) / align) / rate, how: "the WAV's data, " + rate + " Hz"}; p += 8 + size + (size & 1); }
+    return {secs: 0, how: "a WAV with no data"};
+  }
+  // MP3: count the frames.
+  let p = ascii(all, 0, 3) === "ID3" ? 10 + ((all[6] & 127) << 21 | (all[7] & 127) << 14 | (all[8] & 127) << 7 | (all[9] & 127)) : 0;
+  const V1 = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320], V2 = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+  const SR = {3: [44100,48000,32000], 2: [22050,24000,16000], 0: [11025,12000,8000]};
+  let secs = 0, n = 0, sr = 0;
+  while(p + 4 <= all.length){
+    const b = all; let ok = false;
+    if(b[p] === 0xFF && (b[p+1] & 0xE0) === 0xE0){
+      const ver = (b[p+1] >> 3) & 3, layer = (b[p+1] >> 1) & 3, bri = b[p+2] >> 4, sri = (b[p+2] >> 2) & 3;
+      if(ver !== 1 && layer === 1 && bri && bri !== 15 && sri !== 3){
+        sr = SR[ver][sri]; const br = (ver === 3 ? V1 : V2)[bri] * 1000, len = Math.floor((ver === 3 ? 144 : 72) * br / sr) + ((b[p+2] >> 1) & 1);
+        secs += (ver === 3 ? 1152 : 576) / sr; n++; p += len; ok = true;
+      }
+    }
+    if(!ok) p++;
+  }
+  return {secs, how: n ? "an MP3's frames: " + n + ", " + sr + " Hz" : "not a file this page knows"};
+}
+
+function playerLength(blob){
+  return new Promise(res=>{
+    const a = document.createElement("audio"), url = URL.createObjectURL(blob);
+    let done = false; const end = v=>{ if(done) return; done = true; URL.revokeObjectURL(url); res(v); };
+    a.preload = "metadata";
+    a.addEventListener("loadedmetadata", ()=> end(a.duration), {once: true});
+    a.addEventListener("error", ()=> end(0), {once: true});
+    setTimeout(()=> end(0), 8000);
+    a.src = url;
+  });
+}
+
+async function decoderLengths(blob){
+  const out = [];
+  const buf = await blob.arrayBuffer();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  const ctxInfo = "the device's audio (a new AudioContext): " + ctx.sampleRate + " Hz" + (ctx.baseLatency != null ? ", base latency " + (ctx.baseLatency * 1000).toFixed(1) + " ms" : "") + (ctx.outputLatency ? ", output latency " + (ctx.outputLatency * 1000).toFixed(1) + " ms" : "");
+  try{
+    const ab = await new Promise((ok, no)=>{ const r = ctx.decodeAudioData(buf.slice(0), ok, no); if(r && r.then) r.then(ok, no); });
+    out.push({label: "decoded whole, at the device's rate (37 Player's way on an iPad or iPhone)", secs: ab.duration, info: ab.length + " samples at " + ab.sampleRate + " Hz, " + ab.numberOfChannels + " channels"});
+  }catch(err){ out.push({label: "decoded whole, at the device's rate", secs: 0, info: "failed: " + (err && err.message || err)}); }
+  try{ ctx.close && ctx.close(); }catch(err){}
+  try{
+    const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const off = new Off(1, 1, 44100);
+    const ab = await new Promise((ok, no)=>{ const r = off.decodeAudioData(buf.slice(0), ok, no); if(r && r.then) r.then(ok, no); });
+    out.push({label: "decoded whole, at 44100 Hz (an offline context)", secs: ab.duration, info: ab.length + " samples at " + ab.sampleRate + " Hz"});
+  }catch(err){ out.push({label: "decoded whole, at 44100 Hz", secs: 0, info: "failed: " + (err && err.message || err)}); }
+  return {ctxInfo, out};
+}
+
+async function measure(why){
+  if(!file) return;
+  $("measure").disabled = $("mic").disabled = true;
+  try{
+    say("");
+    say("— " + new Date().toLocaleString() + (why ? ", " + why : "") + " —");
+    say("file: " + file.name + ", " + file.size + " bytes, type " + (file.type || "?"));
+    const own = await ownLength(file);
+    say("the file says: " + fmt(own.secs) + " (" + own.how + ")");
+    const pl = await playerLength(file);
+    say("the player says: " + fmt(pl));
+    const d = await decoderLengths(file);
+    say(d.ctxInfo);
+    for(const x of d.out){
+      const r = own.secs > 0 && x.secs > 0 ? x.secs / own.secs : 0;
+      const verdict = !r ? "" : Math.abs(r - 1) < 0.02 ? "  → matches the file" : "  → " + r.toFixed(3) + " × the file's length" + (Math.abs(r - 2) < 0.05 ? "  ← DOUBLED" : "");
+      say(x.label + ": " + fmt(x.secs) + " (" + x.info + ")" + verdict);
+    }
+    if(navigator.audioSession) say("audio session type: " + navigator.audioSession.type);
+    say("browser: " + navigator.userAgent);
+  }catch(err){ say("the measuring failed: " + (err && err.message || err)); }
+  finally{ $("measure").disabled = $("mic").disabled = !file; }
+}
+
+$("file").addEventListener("change", e=>{
+  file = e.target.files && e.target.files[0] ? e.target.files[0] : null; // kept before anything clears the picker
+  $("measure").disabled = $("mic").disabled = !file;
+  if(file) measure("first look");
+});
+$("measure").addEventListener("click", ()=> measure(""));
+$("mic").addEventListener("click", async()=>{
+  let stream = null;
+  try{ stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch(err){ say(""); say("the microphone wasn't given: " + (err && err.message || err)); return; }
+  try{ await new Promise(r=> setTimeout(r, 800)); await measure("with the microphone on"); }
+  finally{ stream.getTracks().forEach(t=> t.stop()); }
+});
+$("copy").addEventListener("click", async()=>{
+  try{ await navigator.clipboard.writeText($("out").textContent); $("copied").textContent = "Copied."; }
+  catch(err){ $("copied").textContent = "Couldn't copy: select the text and copy it."; }
+});
+</script>
+</body>
+</html>

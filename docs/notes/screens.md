@@ -221,7 +221,9 @@ A change here can reach these; read the other file's part first.
   the dark value as each `var()`'s fallback. With More contrast,
   unavailable buttons are faded (opacity .38).
 - **Buttons:** a quiet button beside a Remove has a light outline
-  (`.btn.outline`). [2.5 · 2.5.055] Questions' buttons (`askChoice`) stand
+  (`.btn.outline`). [2.5 · 2.5.055] A plain button's hover is
+  `--btn-hover`, the light theme's a darker cream (a phone keeps a tapped
+  button's hover). [2.12 · 2.12.020] Questions' buttons (`askChoice`) stand
   in one column at the right, as wide as the widest. [2.0-2.4 · 2.2.030]
 - **Weighty choices are radio buttons** with one button that acts
   (`askRadio`); a radio choice in a dialog acts as one button (hover, no
@@ -336,8 +338,11 @@ A change here can reach these; read the other file's part first.
   Another library's playlist chosen while something plays opens in the
   overlay, as any other. Playing's toolbar stays the window's. A followed
   offering's header has a quiet mark and, open, a line under it
-  (`railFollowNotes`; google-drive.md).
-  [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
+  (`railFollowNotes`; google-drive.md). One whose peek found something
+  newer (sync.md, "The peek"; `peekNewOf`) has "New" in the top bar's
+  "new in the shared library" look, and, open, a line saying so; either
+  pressed opens that library (`switchLibrary`, which asks while
+  something plays). [2.11 · 2.11.021; the idea: 1.x · 5 Nov]
 - **The player** (`renderPlayer`): the
   toolbar, transport, title, waveform seekbar, volume, and the list. With
   no playlists at all it says "First, make a playlist on “Edit
@@ -347,13 +352,15 @@ A change here can reach these; read the other file's part first.
   **Browsing** with the count and **Use this playlist** (makes it active
   at its first item without starting), **Play from here** (the selected
   item at the waveform's cursor, warning first while something plays) and
-  **Close**. On windows up to 850px high the live player above shrinks to
-  give the list room. Title clicks, double-clicks, Enter, Escape and a
-  click outside work as before. [2.0-2.4 · 2.2.006, 2.2.007]
+  **Close**; on windows up to 850px high the player above shrinks.
+  [2.0-2.4 · 2.2.006, 2.2.007]
 - **Track rows:** the row playing or chosen next shows its title in full.
   The album column gets the title's treatment: cut short where the title
   is, wrapped where it wraps, at most min(170px, 22%) of the row
-  (`.talbum`). [2.6-2.7 · 2.7.027] Loudness shows in whole dB, a track's
+  (`.talbum`), right-aligned. [2.6-2.7 · 2.7.027] The time column is as
+  wide as the list's longest time, right-aligned (`setTimeColumnWidth`),
+  so albums end in one line (kr37, 22 Dec 2026). [2.12 · 2.12.019]
+  Loudness shows in whole dB, a track's
   own volume in bold (`fillPlayLoudCell`, `fmtDbInt`).
 - **Deleting a track that's playing** warns in a strip at the top of the
   question, in the colours of what's playing (`.delete-playing`).
@@ -576,10 +583,8 @@ A change here can reach these; read the other file's part first.
   order). `help/generate_help.py` embeds them into `37-player.html`
   between `HELP_TOPICS:BEGIN` and `END`, and those are the help
   (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
-  `help.json`, which the page no longer fetches: until 2.8.013 a page
-  served over http(s) waited for it before drawing its first screen, with
-  no time limit, and let it replace the topics (kr37, 1 Dec 2026, asked
-  why it was fetched at all; desktop/AUDIT-timing.md, 2.11 b). A body's
+  `help.json`, which the page no longer fetches (2.8.013;
+  desktop/AUDIT-timing.md, 2.11 b). A body's
   `{{setup-locally}}` is filled in at render. English only, by design.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
@@ -702,16 +707,13 @@ A change here can reach these; read the other file's part first.
   folders used in place tidied, the library's files tidied, and the newer
   app last, not before 90 s (`notBefore`; kr37 likes that it "doesn't just
   pop in your face the first instant"). **Each job has its own wait**
-  (`wait`: 10 s for the quick ones, 20 s what this device can play, 30 s
-  the spare copy and the newer app, 1 minute the folders used in place, 2
-  minutes conversions, for the converter's download, 3 minutes the files
-  tidy, two minutes on a Surface): past it the list goes on and logs it, so
+  (`wait`, from 10 s for the quick ones to 3 minutes for the files tidy;
+  each in 2.9.047): past it the list goes on and logs it, so
   nothing waits forever; a job's error is logged with its name. Only a
   job's own part is waited for: the scans, the converter's download and
   the conversions go on at their own pace once started, and a files tidy
   while converting removes nothing that time (`lockedCalls`), as before.
-  The first sync round keeps its own 3 s (kr37, 10 Dec). Before 2.9.046,
-  each had its own timer (2.5 to 90 s). A start whose library didn't
+  The first sync round keeps its own 3 s (kr37, 10 Dec). A start whose library didn't
   load runs none of it, but offers a newer app and mirrors the device's
   settings. [2.9 · 2.9.046, 2.9.047]
 - **Periodic work has one home** (`housekeeping`, 2.9.051; the timing
@@ -726,7 +728,8 @@ A change here can reach these; read the other file's part first.
   (hourly, for what changes there with time alone; kr37, 10 Dec), an
   offering's recordings still to come (5 minutes; 2.11.038), offerings
   that ran out, closed, and a followed offering's new edition looked for
-  (each 6 hours by its own time, heavy; 2.12.006, .010). A turn
+  (each 6 hours by its own time, heavy; 2.12.006, .010), the other
+  libraries peeked at (each by its own clock, heavy; 2.12.015). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
   while anything plays** (`playingHere`; in any window until 2.11.018)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
@@ -833,9 +836,7 @@ A change here can reach these; read the other file's part first.
   changes during playback." The 10-minute revert serves the same end: a
   station left unattended locks again and shows Playing.
 - **A dialog closes first, then does its work** (kr37, 16 Nov 2026: so
-  that it feels snappy). Asked whether
-  leaving it up has any benefit: no, since a failed save already shows in
-  the top bar and is retried. [2.5 · 2.5.031] One exception: Send
+  that it feels snappy). [2.5 · 2.5.031] One exception: Send
   feedback stays until it's known whether the report was sent, since
   that is what the person waits for (kr37, 1 Dec 2026; its wait is
   shortened instead: testing.md, Send feedback). [2.8 · 2.8.030]
@@ -858,9 +859,7 @@ A change here can reach these; read the other file's part first.
 - **Size is a transform in a browser, the webview's zoom in the desktop
   app** (kr37, 13 Nov 2026): CSS zoom stopped scrolling short; the
   transform blurred in WebKitGTK and left Settings, Help and dialogs at one
-  size. Font-relative units everywhere would be sharp but meant most of
-  the stylesheet. Scaling dialog text with Size was tried (1.4.148.8) and
-  set aside. [2.0-2.4 · 2.4.000; 1.x · 1.4.149, "Minutes and Seconds"]
+  size. [2.0-2.4 · 2.4.000; 1.x · 1.4.149, "Minutes and Seconds"]
 - **Scrollbars always shown** (kr37: disappearing scrollbars are a hassle
   for less practised people). [2.5 · 2.5.040]
 - **Steer people to Loudness By album** (kr37, 6 Nov 2026): a drop-down

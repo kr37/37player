@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.014">
+<meta name="app-version" content="2.12.021">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -131,6 +131,8 @@
     --bg-deep:#F6F3EC;
     --bg-panel:#FFFFFF;
     --bg-panel-raised:#EFEAD9;
+    --btn-hover:#E5DDC7;
+    --btn-hover-line:#CDC3A8;
     --line:#DFD8C3;
     --line-row:#DFD8C3;
     --text:#2A2620;
@@ -238,7 +240,9 @@
     border-radius:8px; padding:7px 12px; font-size:14px; cursor:pointer;
     display:inline-flex; align-items:center; gap:7px; transition:background .15s, border-color .15s;
   }
-  .btn:hover{ background:#31353F; border-color:#454b5b; }
+  /* (2.12.020: the light theme's own, below; it had the dark theme's slate
+     behind its dark text, and on a phone a tapped button keeps its hover) */
+  .btn:hover{ background:var(--btn-hover, #31353F); border-color:var(--btn-hover-line, #454b5b); }
   .btn:active{ transform:translateY(1px); }
   .btn.primary{ background:var(--amber); color:#241A08; border-color:var(--amber); font-weight:600; }
   .now-playing-edit-btn{ flex-shrink:0; white-space:nowrap; font-size:13px; padding:5px 10px; }
@@ -343,8 +347,11 @@
   .lib-show{ display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text-dim); white-space:nowrap; }
   .lib-show select{ font:inherit; font-size:13px; color:var(--text); background:var(--bg-panel); border:1px solid var(--line); border-radius:8px; height:32px; padding:0 6px; max-width:260px; }
   .lib-show.filtering select{ border-color:var(--amber); box-shadow:inset 0 -2px 0 var(--amber); font-weight:600; }
-  .orphan-row{ display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); max-width:760px; }
-  .orphan-row .orphan-text{ flex:1; min-width:0; }
+  /* Its two buttons go under the words when they'd leave the words less
+     than 14em (2.12.020: on a phone, one word a line). */
+  .orphan-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); max-width:760px; }
+  .orphan-row .orphan-text{ flex:1 1 14em; min-width:0; }
+  .orphan-row .orphan-acts{ display:flex; gap:10px; margin-left:auto; }
   .orphan-row .orphan-text b{ display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .orphan-row .btn.sure{ color:#fff; background:var(--rust, #a33); border-color:transparent; }
   .merge-picks{ display:flex; flex-direction:column; gap:4px; margin-top:6px; }
@@ -539,6 +546,8 @@
   .rail-lib-follow.with-ended{ padding-bottom:0; margin-bottom:0; border-bottom:0; }
   .rail-lib-ended{ padding-top:4px; color:var(--text); }
   .rail-lib-mark{ flex:none; display:inline-flex; opacity:.75; }
+  .rail-lib-head .rail-lib-new{ flex:none; margin:0; padding:2px 9px; font-size:11.5px; line-height:1.4; }
+  .rail-lib-new-line{ color:var(--text); padding-bottom:10px; margin-bottom:4px; border-bottom:1px solid var(--line); line-height:1.35; }
   .rail-lib-mark svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
   /* The lock at a header's right end (2.12.012; railLock): open and still
      on the library that is open here, shut on the others, where a press
@@ -1371,14 +1380,20 @@
   .sel-start{ display:flex; align-items:center; gap:10px; padding:2px calc(16px * var(--hpad-play)) 8px 52px; }
   .sel-start-wave{ flex:1; min-width:0; height:26px; cursor:pointer; border-radius:4px; background:var(--bg-panel-raised); }
   .sel-start-time{ font-size:12.5px; color:var(--text-dim); white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .item-row .tdur{ color:var(--text-dim); font-size:13px; font-variant-numeric:tabular-nums; flex-shrink:0; }
+  /* On Playing the time column has one width, its list's longest time's
+     (--tdur-w, setTimeColumnWidth), its numbers right-aligned, so the album
+     beside it ends in a straight line too (kr37, 22 Dec 2026, from report
+     2026-12-22-062700-bceeff: an album beside "11:44" stood further left
+     than one beside "1:59"). No wider than it needs: on a phone the title
+     needs the room. Other lists keep their times as they come. */
+  .item-row .tdur{ color:var(--text-dim); font-size:13px; font-variant-numeric:tabular-nums; flex-shrink:0; min-width:var(--tdur-w, 0px); text-align:right; }
   /* The album gets the title's treatment (kr37, 28 Nov 2026, 2.7.027): cut
      short where the title is, wrapped where the title is, and never more
      than 170px or 22% of the row (28% before), so the title keeps the
      larger share beside the row's other cells. On
      his Pixel the track playing (its title always in full, below) had the
      album on one line at its full width, the title one letter wide. */
-  .item-row .talbum{ color:var(--folder); font-size:12.5px; flex:0 1 auto; min-width:0; max-width:min(170px, 22%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item-row .talbum{ color:var(--folder); font-size:12.5px; flex:0 1 auto; min-width:0; max-width:min(170px, 22%); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:right; }
   /* With Wrap on, the album wraps too (2.3.005, kr37, 13 Nov 2026: on one
      line at its full width it left the title two characters wide and
      fifteen lines tall on a narrow window); and in a row whose title is
@@ -6029,7 +6044,34 @@ const STRINGS = {
     "owOfferNotPassed": "This link is an offering. It will show here once 37 Player opens here.",
     "exportFormatOffer": "A link (an offering)",
     "exportFormatOfferDesc": "Offers one playlist, or one folder with everything in it, to other people by a link. They copy it into their own 37 Player. Nothing is sent from here: its recordings are already in this library's Google Drive.",
-    "offerNeedsDrive": "For a library that is shared on Google Drive (Settings → Shared library).",
+    "offerNeedsShared": "For a library that is shared (Settings → Shared library).",
+    "offerNeedsServer": "This library's server (sync.php) needs updating before it can give offerings.",
+    "offerDropletMissing": "{n} of its files aren't on the server yet. Wait until this device has sent everything, then try again.",
+    "offerServerCant": "the server this offering is on can't give offerings yet",
+    "offerPickBtn": "Playlists from different folders…",
+    "offerPickTitle": "What the offering holds",
+    "offerPickIntro": "Tick the playlists and folders it holds, from anywhere in this library. Together they go into one folder, by the offering's name.",
+    "offerPickName": "Its name",
+    "offerPickNone": "Nothing is ticked yet.",
+    "offeringWhatBtn": "What it holds…",
+    "readCodeTitle": "A join code that only reads",
+    "readCodeNote": "For a device or a person that should have this library without changing it: a device that joins with it receives the library, all of it or what is chosen there, and sends no changes. One code serves any number of devices. Making a new one stops the last one working.",
+    "readCodeHas": "There is one, made {date}.",
+    "readCodeNone": "There isn't one.",
+    "readCodeMake": "Make one",
+    "readCodeMakeNew": "Make a new one",
+    "readCodeOff": "Turn it off",
+    "readCodeStops": "The join code that only reads now stops working. Devices that joined with it keep what they have, and receive nothing more.",
+    "readCodeShown": "Send this to the person it's for. Copy it now: it can't be shown again (only a scrambled form of it is kept).",
+    "readCodeKept": "Give this to whoever it's for. It stays here in Settings, to copy again.",
+    "readCodeNotKept": "It was made before 37 Player kept the code to show again. Make a new one to see it here.",
+    "readCodeCopied": "The join code is copied.",
+    "readCodeOffToast": "The join code that only reads is turned off.",
+    "readCodeNeedsServer": "This library's server (sync.php) needs updating first.",
+    "readCodeSaid": "This device joined with a join code that only reads: it receives the library and sends no changes.",
+    "readCodeJoining": "This join code only reads: this device will receive the library and send no changes.",
+    "readCodeHow": "It joined with a join code that only reads. To make changes, use a device that joined with the library's own join code.",
+    "readCodeNeedsEmpty": "This join code only reads, so the shared library comes into a library of its own. Make a new library first (Settings → Library), then join from there.",
     "offerNeedsSending": "This device only receives updates, so an offering can't be made from it.",
     "offerNeedsSignIn": "Sign in to Google again first (Settings → Shared library).",
     "offerNeedsOne": "An offering is one playlist or one folder: open it in Edit Playlists, then choose it above.",
@@ -6897,9 +6939,9 @@ const STRINGS = {
     "modePartial": "Only what I choose",
     "modeEverythingNote": "Everything comes here and stays in step: nothing to think about.",
     "modePartialNote": "This device holds what you select in “What's on this device”. What it holds stays in step both ways, including new tracks in its playlists.",
+    "modePartialReceiveNote": "This device holds what you select in “What's on this device”, kept as the shared library has it, including new tracks in its playlists. It sends no changes.",
     "autoNewLabel": "New playlists from other devices come here by themselves",
     "autoNewNote": "Off: they wait in “What's on this device”, marked New, until you select them.",
-    "partialNoReceiveOnly": "Receive updates only can't be combined with “Only what I choose”. Choose “Everything in the shared library” first.",
     "rvWaitingOne": "1 change to review.",
     "rvWaitingMany": "{n} changes to review.",
     "rvOpenBtn": "Review changes…",
@@ -8061,6 +8103,9 @@ const STRINGS = {
     "libRemovePlaying": "A playlist of this library is playing right now. Removing the library stops it.",
     "railLibReading": "Reading…",
     "railLockOpen": "The library open here: its playlists can be changed.",
+    "peekNewMark": "New",
+    "peekNewShared": "Something new has come into this shared library since it was last open here. Open this library to bring it in.",
+    "peekNewEdition": "Edition {edition} of this offering is out. Open this library to bring it in.",
     "railLockShut": "Read-only here. Press to open this library instead.",
     "railLibNoPlaylists": "No playlists in this library yet.",
     "railLibNeedsPermission": "This browser needs your permission for its folder again. Press here to give it.",
@@ -8443,6 +8488,10 @@ const STRINGS = {
     "chkNameArtwork": "Artwork the library lists but hasn't got, taken from the recordings",
     "chkNameRates": "Sample rates, read from the files",
     "chkNameBigArt": "Artwork that's too big, made smaller",
+    "chkNameLengths": "Each track's length, against its recording",
+    "chkStepLengths": "Checking the library: each track's length, against its recording, {done} of {total}…",
+    "chkLengthsFixed": "Tracks whose length wasn't their recording's, read again and corrected: {n}. Their waveforms now keep pace with the sound.",
+    "chkLengthsLeft": "Tracks whose length still doesn't match their recording after reading them again: {n}.",
     "chkCantPlayHere": "Tracks of a kind this device can't play ({kinds}): {n}. They're marked here as unplayable; converting makes them play everywhere.",
     "endedTitle": "37 Player closed unexpectedly",
     "endedAt": "It closed at {time} while it was on screen, without being closed or put away.",
@@ -8665,7 +8714,34 @@ const STRINGS = {
     "owOfferNotPassed": "Este enlace es un ofrecimiento. Se mostrará aquí cuando 37 Player se abra aquí.",
     "exportFormatOffer": "Un enlace (un ofrecimiento)",
     "exportFormatOfferDesc": "Ofrece una lista, o una carpeta con todo lo que contiene, a otras personas mediante un enlace. Ellas la copian a su propio 37 Player. Desde aquí no se envía nada: sus grabaciones ya están en el Google Drive de esta biblioteca.",
-    "offerNeedsDrive": "Para una biblioteca compartida en Google Drive (Ajustes → Biblioteca compartida).",
+    "offerNeedsShared": "Para una biblioteca compartida (Ajustes → Biblioteca compartida).",
+    "offerNeedsServer": "El servidor de esta biblioteca (sync.php) necesita actualizarse antes de poder dar ofrecimientos.",
+    "offerDropletMissing": "{n} de sus archivos aún no están en el servidor. Espera a que este dispositivo lo haya enviado todo y vuelve a intentarlo.",
+    "offerServerCant": "el servidor donde está este ofrecimiento aún no puede dar ofrecimientos",
+    "offerPickBtn": "Listas de distintas carpetas…",
+    "offerPickTitle": "Lo que contiene el ofrecimiento",
+    "offerPickIntro": "Marca las listas y carpetas que contiene, de cualquier parte de esta biblioteca. Juntas van a una sola carpeta, con el nombre del ofrecimiento.",
+    "offerPickName": "Su nombre",
+    "offerPickNone": "Aún no hay nada marcado.",
+    "offeringWhatBtn": "Lo que contiene…",
+    "readCodeTitle": "Un código de acceso que solo lee",
+    "readCodeNote": "Para un dispositivo o una persona que debe tener esta biblioteca sin cambiarla: un dispositivo que se une con él recibe la biblioteca, toda o lo que se elija allí, y no envía cambios. Un mismo código sirve para cualquier número de dispositivos. Hacer uno nuevo hace que el anterior deje de funcionar.",
+    "readCodeHas": "Hay uno, hecho el {date}.",
+    "readCodeNone": "No hay ninguno.",
+    "readCodeMake": "Hacer uno",
+    "readCodeMakeNew": "Hacer uno nuevo",
+    "readCodeOff": "Desactivarlo",
+    "readCodeStops": "El código que solo lee deja de funcionar ahora. Los dispositivos que se unieron con él conservan lo que tienen y no reciben nada más.",
+    "readCodeShown": "Envíalo a la persona a quien va dirigido. Cópialo ahora: no se puede volver a mostrar (solo se guarda una forma cifrada).",
+    "readCodeKept": "Dáselo a quien vaya dirigido. Queda aquí en Ajustes, para copiarlo de nuevo.",
+    "readCodeNotKept": "Se hizo antes de que 37 Player guardara el código para mostrarlo de nuevo. Haz uno nuevo para verlo aquí.",
+    "readCodeCopied": "El código está copiado.",
+    "readCodeOffToast": "El código que solo lee está desactivado.",
+    "readCodeNeedsServer": "Primero hay que actualizar el servidor de esta biblioteca (sync.php).",
+    "readCodeSaid": "Este dispositivo se unió con un código que solo lee: recibe la biblioteca y no envía cambios.",
+    "readCodeJoining": "Este código solo lee: este dispositivo recibirá la biblioteca y no enviará cambios.",
+    "readCodeHow": "Se unió con un código que solo lee. Para hacer cambios, usa un dispositivo que se unió con el código propio de la biblioteca.",
+    "readCodeNeedsEmpty": "Este código solo lee, así que la biblioteca compartida llega a una biblioteca propia. Primero crea una biblioteca nueva (Ajustes → Biblioteca) y únete desde allí.",
     "offerNeedsSending": "Este dispositivo solo recibe cambios, así que desde él no se puede hacer un ofrecimiento.",
     "offerNeedsSignIn": "Primero inicia sesión en Google de nuevo (Ajustes → Biblioteca compartida).",
     "offerNeedsOne": "Un ofrecimiento es una lista o una carpeta: ábrela en Editar listas y elígela arriba.",
@@ -9534,9 +9610,9 @@ const STRINGS = {
     "modePartial": "Solo lo que yo elija",
     "modeEverythingNote": "Todo llega aquí y se mantiene al día: nada en que pensar.",
     "modePartialNote": "Este dispositivo tiene lo que marques en «Qué hay en este dispositivo». Lo que tiene se mantiene al día en ambos sentidos, incluidas las pistas nuevas de sus listas.",
+    "modePartialReceiveNote": "Este dispositivo tiene lo que marques en «Qué hay en este dispositivo», tal como lo tiene la biblioteca compartida, incluidas las pistas nuevas de sus listas. No envía cambios.",
     "autoNewLabel": "Las listas nuevas de otros dispositivos llegan aquí solas",
     "autoNewNote": "Desactivado: esperan en «Qué hay en este dispositivo», marcadas como Nuevo, hasta que las marques.",
-    "partialNoReceiveOnly": "Recibir solo actualizaciones no puede combinarse con «Solo lo que yo elija». Elige antes «Todo lo de la biblioteca compartida».",
     "rvWaitingOne": "1 cambio por revisar.",
     "rvWaitingMany": "{n} cambios por revisar.",
     "rvOpenBtn": "Revisar cambios…",
@@ -10698,6 +10774,9 @@ const STRINGS = {
     "libRemovePlaying": "Una lista de esta biblioteca se está reproduciendo ahora mismo. Quitar la biblioteca la detiene.",
     "railLibReading": "Leyendo…",
     "railLockOpen": "La biblioteca abierta aquí: sus listas se pueden cambiar.",
+    "peekNewMark": "Nuevo",
+    "peekNewShared": "Hay algo nuevo en esta biblioteca compartida desde la última vez que se abrió aquí. Abre esta biblioteca para traerlo.",
+    "peekNewEdition": "Ya está la edición {edition} de este ofrecimiento. Abre esta biblioteca para traerla.",
     "railLockShut": "Aquí solo lectura. Pulsa para abrir esta biblioteca en su lugar.",
     "railLibNoPlaylists": "Aún no hay listas en esta biblioteca.",
     "railLibNeedsPermission": "Este navegador necesita de nuevo tu permiso para su carpeta. Pulsa aquí para darlo.",
@@ -11079,6 +11158,10 @@ const STRINGS = {
     "chkNameArtwork": "Carátulas que la biblioteca indica pero no tiene, tomadas de las grabaciones",
     "chkNameRates": "Frecuencias de muestreo, leídas de los archivos",
     "chkNameBigArt": "Carátulas demasiado grandes, reducidas",
+    "chkNameLengths": "La duración de cada pista, comparada con su grabación",
+    "chkStepLengths": "Revisando la biblioteca: la duración de cada pista, comparada con su grabación, {done} de {total}…",
+    "chkLengthsFixed": "Pistas cuya duración no era la de su grabación, leídas de nuevo y corregidas: {n}. Sus formas de onda ahora siguen el ritmo del sonido.",
+    "chkLengthsLeft": "Pistas cuya duración sigue sin coincidir con su grabación después de leerlas de nuevo: {n}.",
     "chkCantPlayHere": "Pistas de un tipo que este dispositivo no puede reproducir ({kinds}): {n}. Aquí aparecen como no reproducibles; convertirlas hace que suenen en todas partes.",
     "endedTitle": "37 Player se cerró de forma inesperada",
     "endedAt": "Se cerró a las {time} mientras estaba en pantalla, sin que nadie lo cerrara ni lo dejara.",
@@ -11301,7 +11384,34 @@ const STRINGS = {
     "owOfferNotPassed": "Ce lien est une offre. Elle s'affichera ici quand 37 Player s'ouvrira ici.",
     "exportFormatOffer": "Un lien (une offre)",
     "exportFormatOfferDesc": "Offre une playlist, ou un dossier avec tout son contenu, à d'autres personnes par un lien. Elles la copient dans leur propre 37 Player. Rien n'est envoyé d'ici : ses enregistrements sont déjà dans le Google Drive de cette bibliothèque.",
-    "offerNeedsDrive": "Pour une bibliothèque partagée sur Google Drive (Paramètres → Bibliothèque partagée).",
+    "offerNeedsShared": "Pour une bibliothèque partagée (Paramètres → Bibliothèque partagée).",
+    "offerNeedsServer": "Le serveur de cette bibliothèque (sync.php) doit être mis à jour avant de pouvoir donner des offres.",
+    "offerDropletMissing": "{n} de ses fichiers ne sont pas encore sur le serveur. Attendez que cet appareil ait tout envoyé, puis réessayez.",
+    "offerServerCant": "le serveur où se trouve cette offre ne peut pas encore donner d'offres",
+    "offerPickBtn": "Playlists de dossiers différents…",
+    "offerPickTitle": "Ce que contient l'offre",
+    "offerPickIntro": "Cochez les playlists et les dossiers qu'elle contient, de n'importe où dans cette bibliothèque. Ensemble, ils vont dans un seul dossier, au nom de l'offre.",
+    "offerPickName": "Son nom",
+    "offerPickNone": "Rien n'est encore coché.",
+    "offeringWhatBtn": "Ce qu'elle contient…",
+    "readCodeTitle": "Un code d'accès en lecture seule",
+    "readCodeNote": "Pour un appareil ou une personne qui doit avoir cette bibliothèque sans la modifier : un appareil qui la rejoint avec ce code reçoit la bibliothèque, entière ou ce qu'on y choisit, et n'envoie aucune modification. Un même code sert à autant d'appareils qu'on veut. En créer un nouveau désactive le précédent.",
+    "readCodeHas": "Il y en a un, créé le {date}.",
+    "readCodeNone": "Il n'y en a pas.",
+    "readCodeMake": "En créer un",
+    "readCodeMakeNew": "En créer un nouveau",
+    "readCodeOff": "Le désactiver",
+    "readCodeStops": "Le code en lecture seule cesse de fonctionner maintenant. Les appareils qui l'ont utilisé gardent ce qu'ils ont et ne reçoivent plus rien.",
+    "readCodeShown": "Envoyez-le à la personne à qui il est destiné. Copiez-le maintenant : il ne pourra plus être affiché (seule une forme brouillée est conservée).",
+    "readCodeKept": "Donnez-le à la personne à qui il est destiné. Il reste ici dans les Paramètres, pour le copier de nouveau.",
+    "readCodeNotKept": "Il a été créé avant que 37 Player ne conserve le code pour l'afficher de nouveau. Créez-en un nouveau pour le voir ici.",
+    "readCodeCopied": "Le code est copié.",
+    "readCodeOffToast": "Le code en lecture seule est désactivé.",
+    "readCodeNeedsServer": "Le serveur de cette bibliothèque (sync.php) doit d'abord être mis à jour.",
+    "readCodeSaid": "Cet appareil a rejoint la bibliothèque avec un code en lecture seule : il reçoit la bibliothèque et n'envoie aucune modification.",
+    "readCodeJoining": "Ce code est en lecture seule : cet appareil recevra la bibliothèque et n'enverra aucune modification.",
+    "readCodeHow": "Il a rejoint la bibliothèque avec un code en lecture seule. Pour faire des modifications, utilisez un appareil qui l'a rejointe avec le code de la bibliothèque.",
+    "readCodeNeedsEmpty": "Ce code est en lecture seule : la bibliothèque partagée arrive dans une bibliothèque à part. Créez d'abord une nouvelle bibliothèque (Paramètres → Bibliothèque), puis rejoignez depuis celle-ci.",
     "offerNeedsSending": "Cet appareil ne fait que recevoir, on ne peut donc pas faire d'offre depuis celui-ci.",
     "offerNeedsSignIn": "Reconnectez-vous d'abord à Google (Paramètres → Bibliothèque partagée).",
     "offerNeedsOne": "Une offre, c'est une playlist ou un dossier : ouvrez-le dans Modifier les playlists, puis choisissez-le ci-dessus.",
@@ -12170,9 +12280,9 @@ const STRINGS = {
     "modePartial": "Seulement ce que je choisis",
     "modeEverythingNote": "Tout arrive ici et reste à jour : rien à penser.",
     "modePartialNote": "Cet appareil contient ce que vous cochez dans « Ce qui est sur cet appareil ». Ce qu'il contient reste à jour dans les deux sens, y compris les nouvelles pistes de ses listes.",
+    "modePartialReceiveNote": "Cet appareil contient ce que vous cochez dans « Ce qui est sur cet appareil », tel que la bibliothèque partagée l'a, y compris les nouvelles pistes de ses listes. Il n'envoie aucune modification.",
     "autoNewLabel": "Les nouvelles listes des autres appareils arrivent d'elles-mêmes",
     "autoNewNote": "Désactivé : elles attendent dans « Ce qui est sur cet appareil », marquées Nouveau, jusqu'à ce que vous les cochiez.",
-    "partialNoReceiveOnly": "Recevoir uniquement les mises à jour ne peut pas se combiner avec « Seulement ce que je choisis ». Choisissez d'abord « Tout ce qui est dans la bibliothèque partagée ».",
     "rvWaitingOne": "1 modification à examiner.",
     "rvWaitingMany": "{n} modifications à examiner.",
     "rvOpenBtn": "Examiner les modifications…",
@@ -13334,6 +13444,9 @@ const STRINGS = {
     "libRemovePlaying": "Une liste de cette bibliothèque est en cours de lecture. Retirer la bibliothèque l'arrête.",
     "railLibReading": "Lecture en cours…",
     "railLockOpen": "La bibliothèque ouverte ici : ses playlists peuvent être modifiées.",
+    "peekNewMark": "Nouveau",
+    "peekNewShared": "Il y a du nouveau dans cette bibliothèque partagée depuis sa dernière ouverture ici. Ouvrez cette bibliothèque pour le faire venir.",
+    "peekNewEdition": "L'édition {edition} de cette offre est parue. Ouvrez cette bibliothèque pour la faire venir.",
     "railLockShut": "En lecture seule ici. Appuyez pour ouvrir cette bibliothèque à la place.",
     "railLibNoPlaylists": "Pas encore de listes dans cette bibliothèque.",
     "railLibNeedsPermission": "Ce navigateur a de nouveau besoin de votre autorisation pour son dossier. Appuyez ici pour la donner.",
@@ -13715,6 +13828,10 @@ const STRINGS = {
     "chkNameArtwork": "Pochettes que la bibliothèque indique sans les avoir, prises dans les enregistrements",
     "chkNameRates": "Fréquences d'échantillonnage, lues dans les fichiers",
     "chkNameBigArt": "Pochettes trop grandes, réduites",
+    "chkNameLengths": "La durée de chaque piste, comparée à son enregistrement",
+    "chkStepLengths": "Vérification de la bibliothèque : la durée de chaque piste, comparée à son enregistrement, {done} sur {total}…",
+    "chkLengthsFixed": "Pistes dont la durée n'était pas celle de leur enregistrement, relues et corrigées : {n}. Leurs formes d'onde suivent maintenant le son.",
+    "chkLengthsLeft": "Pistes dont la durée ne correspond toujours pas à leur enregistrement après une nouvelle lecture : {n}.",
     "chkCantPlayHere": "Pistes d'un type que cet appareil ne peut pas lire ({kinds}) : {n}. Elles sont marquées ici comme illisibles ; les convertir les rend lisibles partout.",
     "endedTitle": "37 Player s'est fermé de façon inattendue",
     "endedAt": "Il s'est fermé à {time} alors qu'il était à l'écran, sans avoir été fermé ni mis de côté.",
@@ -13937,7 +14054,34 @@ const STRINGS = {
     "owOfferNotPassed": "Este link é uma oferta. Aparecerá aqui quando o 37 Player abrir aqui.",
     "exportFormatOffer": "Um link (uma oferta)",
     "exportFormatOfferDesc": "Oferece uma playlist, ou uma pasta com tudo o que contém, a outras pessoas por um link. Elas copiam-na para o seu próprio 37 Player. Nada é enviado daqui: as suas gravações já estão no Google Drive desta biblioteca.",
-    "offerNeedsDrive": "Para uma biblioteca partilhada no Google Drive (Configurações → Biblioteca partilhada).",
+    "offerNeedsShared": "Para uma biblioteca partilhada (Configurações → Biblioteca partilhada).",
+    "offerNeedsServer": "O servidor desta biblioteca (sync.php) precisa de ser atualizado antes de poder dar ofertas.",
+    "offerDropletMissing": "{n} dos seus ficheiros ainda não estão no servidor. Espere até este dispositivo ter enviado tudo e tente de novo.",
+    "offerServerCant": "o servidor onde está esta oferta ainda não pode dar ofertas",
+    "offerPickBtn": "Playlists de pastas diferentes…",
+    "offerPickTitle": "O que a oferta contém",
+    "offerPickIntro": "Marque as playlists e pastas que contém, de qualquer parte desta biblioteca. Juntas vão para uma só pasta, com o nome da oferta.",
+    "offerPickName": "O seu nome",
+    "offerPickNone": "Ainda não há nada marcado.",
+    "offeringWhatBtn": "O que contém…",
+    "readCodeTitle": "Um código de acesso só de leitura",
+    "readCodeNote": "Para um dispositivo ou uma pessoa que deve ter esta biblioteca sem a alterar: um dispositivo que adere com ele recebe a biblioteca, inteira ou o que lá for escolhido, e não envia alterações. Um mesmo código serve para qualquer número de dispositivos. Criar um novo faz o anterior deixar de funcionar.",
+    "readCodeHas": "Existe um, criado em {date}.",
+    "readCodeNone": "Não existe nenhum.",
+    "readCodeMake": "Criar um",
+    "readCodeMakeNew": "Criar um novo",
+    "readCodeOff": "Desativá-lo",
+    "readCodeStops": "O código só de leitura deixa de funcionar agora. Os dispositivos que aderiram com ele mantêm o que têm e não recebem mais nada.",
+    "readCodeShown": "Envie-o à pessoa a quem se destina. Copie-o agora: não pode voltar a ser mostrado (só se guarda uma forma cifrada).",
+    "readCodeKept": "Dê-o a quem se destina. Fica aqui nas Configurações, para o copiar de novo.",
+    "readCodeNotKept": "Foi criado antes de o 37 Player guardar o código para o mostrar de novo. Crie um novo para o ver aqui.",
+    "readCodeCopied": "O código está copiado.",
+    "readCodeOffToast": "O código só de leitura está desativado.",
+    "readCodeNeedsServer": "Primeiro é preciso atualizar o servidor desta biblioteca (sync.php).",
+    "readCodeSaid": "Este dispositivo aderiu com um código só de leitura: recebe a biblioteca e não envia alterações.",
+    "readCodeJoining": "Este código só lê: este dispositivo vai receber a biblioteca e não enviará alterações.",
+    "readCodeHow": "Aderiu com um código só de leitura. Para fazer alterações, use um dispositivo que aderiu com o código da própria biblioteca.",
+    "readCodeNeedsEmpty": "Este código só lê, por isso a biblioteca compartilhada vem para uma biblioteca própria. Crie primeiro uma biblioteca nova (Configurações → Biblioteca) e adira a partir dela.",
     "offerNeedsSending": "Este dispositivo apenas recebe alterações, por isso não se pode fazer uma oferta a partir dele.",
     "offerNeedsSignIn": "Primeiro entre de novo no Google (Configurações → Biblioteca partilhada).",
     "offerNeedsOne": "Uma oferta é uma playlist ou uma pasta: abra-a em Editar playlists e escolha-a acima.",
@@ -14806,9 +14950,9 @@ const STRINGS = {
     "modePartial": "Só o que eu escolher",
     "modeEverythingNote": "Tudo chega aqui e fica em dia: nada em que pensar.",
     "modePartialNote": "Este dispositivo tem o que você marcar em “O que há neste dispositivo”. O que ele tem fica em dia nos dois sentidos, incluindo faixas novas nas playlists dele.",
+    "modePartialReceiveNote": "Este dispositivo tem o que você marcar em “O que há neste dispositivo”, tal como a biblioteca compartilhada o tem, incluindo faixas novas nas playlists dele. Não envia alterações.",
     "autoNewLabel": "Playlists novas de outros dispositivos chegam sozinhas",
     "autoNewNote": "Desligado: elas esperam em “O que há neste dispositivo”, marcadas como Novo, até você marcá-las.",
-    "partialNoReceiveOnly": "Receber só atualizações não pode ser combinado com “Só o que eu escolher”. Escolha antes “Tudo da biblioteca compartilhada”.",
     "rvWaitingOne": "1 mudança para revisar.",
     "rvWaitingMany": "{n} mudanças para revisar.",
     "rvOpenBtn": "Revisar mudanças…",
@@ -15970,6 +16114,9 @@ const STRINGS = {
     "libRemovePlaying": "Uma playlist desta biblioteca está tocando agora. Remover a biblioteca a interrompe.",
     "railLibReading": "Lendo…",
     "railLockOpen": "A biblioteca aberta aqui: as suas playlists podem ser alteradas.",
+    "peekNewMark": "Novo",
+    "peekNewShared": "Há novidades nesta biblioteca compartilhada desde a última vez que foi aberta aqui. Abra esta biblioteca para trazê-las.",
+    "peekNewEdition": "Saiu a edição {edition} desta oferta. Abra esta biblioteca para trazê-la.",
     "railLockShut": "Só de leitura aqui. Toque para abrir esta biblioteca em vez da atual.",
     "railLibNoPlaylists": "Ainda não há playlists nesta biblioteca.",
     "railLibNeedsPermission": "Este navegador precisa novamente da sua permissão para a pasta dela. Pressione aqui para concedê-la.",
@@ -16351,6 +16498,10 @@ const STRINGS = {
     "chkNameArtwork": "Capas que a biblioteca indica mas não tem, tiradas das gravações",
     "chkNameRates": "Taxas de amostragem, lidas dos arquivos",
     "chkNameBigArt": "Capas grandes demais, reduzidas",
+    "chkNameLengths": "A duração de cada faixa, comparada com a sua gravação",
+    "chkStepLengths": "Verificando a biblioteca: a duração de cada faixa, comparada com a sua gravação, {done} de {total}…",
+    "chkLengthsFixed": "Faixas cuja duração não era a da sua gravação, lidas de novo e corrigidas: {n}. As suas formas de onda agora acompanham o som.",
+    "chkLengthsLeft": "Faixas cuja duração ainda não corresponde à sua gravação depois de lidas de novo: {n}.",
     "chkCantPlayHere": "Faixas de um tipo que este dispositivo não consegue tocar ({kinds}): {n}. Aparecem aqui como não reproduzíveis; convertê-las faz com que toquem em todo o lado.",
     "endedTitle": "O 37 Player fechou inesperadamente",
     "endedAt": "Fechou às {time} enquanto estava no ecrã, sem ter sido fechado nem posto de lado.",
@@ -16573,7 +16724,34 @@ const STRINGS = {
     "owOfferNotPassed": "Dieser Link ist ein Angebot. Es wird hier angezeigt, sobald 37 Player hier geöffnet wird.",
     "exportFormatOffer": "Ein Link (ein Angebot)",
     "exportFormatOfferDesc": "Bietet eine Playlist oder einen Ordner mit allem darin anderen per Link an. Sie kopieren es in ihren eigenen 37 Player. Von hier wird nichts gesendet: Die Aufnahmen liegen schon im Google Drive dieser Bibliothek.",
-    "offerNeedsDrive": "Für eine Bibliothek, die auf Google Drive geteilt wird (Einstellungen → Gemeinsame Bibliothek).",
+    "offerNeedsShared": "Für eine gemeinsame Bibliothek (Einstellungen → Gemeinsame Bibliothek).",
+    "offerNeedsServer": "Der Server dieser Bibliothek (sync.php) muss aktualisiert werden, bevor er Angebote geben kann.",
+    "offerDropletMissing": "{n} seiner Dateien sind noch nicht auf dem Server. Warten, bis dieses Gerät alles gesendet hat, dann noch einmal versuchen.",
+    "offerServerCant": "der Server, auf dem dieses Angebot liegt, kann noch keine Angebote geben",
+    "offerPickBtn": "Playlists aus verschiedenen Ordnern…",
+    "offerPickTitle": "Was das Angebot enthält",
+    "offerPickIntro": "Die Playlists und Ordner ankreuzen, die es enthält, von überall in dieser Bibliothek. Zusammen kommen sie in einen Ordner mit dem Namen des Angebots.",
+    "offerPickName": "Sein Name",
+    "offerPickNone": "Noch ist nichts angekreuzt.",
+    "offeringWhatBtn": "Was es enthält…",
+    "readCodeTitle": "Ein Beitrittscode, der nur liest",
+    "readCodeNote": "Für ein Gerät oder eine Person, die diese Bibliothek haben soll, ohne sie zu ändern: Ein Gerät, das damit beitritt, empfängt die Bibliothek, ganz oder was dort ausgewählt wird, und sendet keine Änderungen. Ein Code reicht für beliebig viele Geräte. Ein neuer Code macht den vorigen ungültig.",
+    "readCodeHas": "Es gibt einen, erstellt am {date}.",
+    "readCodeNone": "Es gibt keinen.",
+    "readCodeMake": "Einen erstellen",
+    "readCodeMakeNew": "Einen neuen erstellen",
+    "readCodeOff": "Ausschalten",
+    "readCodeStops": "Der Beitrittscode, der nur liest, funktioniert ab jetzt nicht mehr. Geräte, die damit beigetreten sind, behalten, was sie haben, und empfangen nichts mehr.",
+    "readCodeShown": "An die Person senden, für die er gedacht ist. Jetzt kopieren: Er kann nicht noch einmal angezeigt werden (nur eine verschlüsselte Form wird aufbewahrt).",
+    "readCodeKept": "An die Person geben, für die er gedacht ist. Er bleibt hier in den Einstellungen und kann erneut kopiert werden.",
+    "readCodeNotKept": "Er wurde erstellt, bevor 37 Player den Code zum erneuten Anzeigen aufbewahrte. Einen neuen erstellen, um ihn hier zu sehen.",
+    "readCodeCopied": "Der Code ist kopiert.",
+    "readCodeOffToast": "Der Beitrittscode, der nur liest, ist ausgeschaltet.",
+    "readCodeNeedsServer": "Der Server dieser Bibliothek (sync.php) muss zuerst aktualisiert werden.",
+    "readCodeSaid": "Dieses Gerät ist mit einem Beitrittscode beigetreten, der nur liest: Es empfängt die Bibliothek und sendet keine Änderungen.",
+    "readCodeJoining": "Dieser Beitrittscode liest nur: Dieses Gerät empfängt die Bibliothek und sendet keine Änderungen.",
+    "readCodeHow": "Es ist mit einem Beitrittscode beigetreten, der nur liest. Für Änderungen ein Gerät verwenden, das mit dem eigenen Code der Bibliothek beigetreten ist.",
+    "readCodeNeedsEmpty": "Dieser Code liest nur, die gemeinsame Bibliothek kommt also in eine eigene Bibliothek. Zuerst eine neue Bibliothek anlegen (Einstellungen → Bibliothek) und dann von dort beitreten.",
     "offerNeedsSending": "Dieses Gerät empfängt nur Änderungen, deshalb kann von hier kein Angebot gemacht werden.",
     "offerNeedsSignIn": "Zuerst wieder bei Google anmelden (Einstellungen → Gemeinsame Bibliothek).",
     "offerNeedsOne": "Ein Angebot ist eine Playlist oder ein Ordner: in „Playlists bearbeiten“ öffnen und dann oben auswählen.",
@@ -17442,9 +17620,9 @@ const STRINGS = {
     "modePartial": "Nur was ich auswähle",
     "modeEverythingNote": "Alles kommt hierher und bleibt abgeglichen: nichts, worüber man nachdenken muss.",
     "modePartialNote": "Dieses Gerät enthält, was du unter „Was auf diesem Gerät ist“ anhakst. Was es enthält, bleibt in beide Richtungen abgeglichen, auch neue Titel in seinen Playlists.",
+    "modePartialReceiveNote": "Dieses Gerät enthält, was du unter „Was auf diesem Gerät ist“ anhakst, so wie die gemeinsame Bibliothek es hat, auch neue Titel in seinen Playlists. Es sendet keine Änderungen.",
     "autoNewLabel": "Neue Playlists anderer Geräte kommen von selbst hierher",
     "autoNewNote": "Aus: Sie warten unter „Was auf diesem Gerät ist“, als Neu markiert, bis du sie anhakst.",
-    "partialNoReceiveOnly": "„Nur Aktualisierungen empfangen“ lässt sich nicht mit „Nur was ich auswähle“ kombinieren. Wähle zuerst „Alles aus der gemeinsamen Bibliothek“.",
     "rvWaitingOne": "1 Änderung zu prüfen.",
     "rvWaitingMany": "{n} Änderungen zu prüfen.",
     "rvOpenBtn": "Änderungen prüfen …",
@@ -18606,6 +18784,9 @@ const STRINGS = {
     "libRemovePlaying": "Eine Playlist dieser Bibliothek wird gerade abgespielt. Das Entfernen der Bibliothek beendet die Wiedergabe.",
     "railLibReading": "Wird gelesen…",
     "railLockOpen": "Die hier geöffnete Bibliothek: Ihre Playlists können geändert werden.",
+    "peekNewMark": "Neu",
+    "peekNewShared": "In dieser gemeinsamen Bibliothek gibt es Neues, seit sie hier zuletzt geöffnet war. Diese Bibliothek öffnen, um es zu holen.",
+    "peekNewEdition": "Ausgabe {edition} dieses Angebots ist erschienen. Diese Bibliothek öffnen, um sie zu holen.",
     "railLockShut": "Hier schreibgeschützt. Drücken, um stattdessen diese Bibliothek zu öffnen.",
     "railLibNoPlaylists": "In dieser Bibliothek gibt es noch keine Playlists.",
     "railLibNeedsPermission": "Dieser Browser braucht erneut deine Erlaubnis für ihren Ordner. Hier drücken, um sie zu geben.",
@@ -18987,6 +19168,10 @@ const STRINGS = {
     "chkNameArtwork": "Cover, die die Bibliothek nennt, aber nicht hat, aus den Aufnahmen genommen",
     "chkNameRates": "Abtastraten, aus den Dateien gelesen",
     "chkNameBigArt": "Zu große Cover, verkleinert",
+    "chkNameLengths": "Die Länge jedes Titels, mit seiner Aufnahme verglichen",
+    "chkStepLengths": "Bibliothek wird geprüft: die Länge jedes Titels, mit seiner Aufnahme verglichen, {done} von {total}…",
+    "chkLengthsFixed": "Titel, deren Länge nicht die ihrer Aufnahme war, erneut gelesen und korrigiert: {n}. Ihre Wellenformen halten jetzt mit dem Klang Schritt.",
+    "chkLengthsLeft": "Titel, deren Länge auch nach erneutem Lesen nicht zu ihrer Aufnahme passt: {n}.",
     "chkCantPlayHere": "Titel einer Art, die dieses Gerät nicht abspielen kann ({kinds}): {n}. Sie sind hier als nicht abspielbar markiert; umgewandelt spielen sie überall.",
     "endedTitle": "37 Player wurde unerwartet beendet",
     "endedAt": "Er wurde um {time} beendet, während er auf dem Bildschirm war, ohne geschlossen oder weggelegt zu werden.",
@@ -19209,7 +19394,34 @@ const STRINGS = {
     "owOfferNotPassed": "这个链接是一份馈赠。37 Player 在这里打开后，它会显示在这里。",
     "exportFormatOffer": "一个链接（一份馈赠）",
     "exportFormatOfferDesc": "通过链接把一个播放列表，或一个文件夹及其中的全部内容，提供给其他人。他们把它复制到自己的 37 Player 中。这里不会发送任何东西：它的录音已经在此曲库的 Google 云端硬盘里。",
-    "offerNeedsDrive": "适用于在 Google 云端硬盘上共享的曲库（设置 → 共享曲库）。",
+    "offerNeedsShared": "适用于共享的曲库（设置 → 共享曲库）。",
+    "offerNeedsServer": "这个曲库的服务器（sync.php）需要更新后才能提供馈赠。",
+    "offerDropletMissing": "其中 {n} 个文件还不在服务器上。请等此设备全部发送完毕后再试。",
+    "offerServerCant": "这个馈赠所在的服务器还不能提供馈赠",
+    "offerPickBtn": "来自不同文件夹的播放列表…",
+    "offerPickTitle": "馈赠包含的内容",
+    "offerPickIntro": "勾选它包含的播放列表和文件夹，可来自此曲库的任何位置。它们会一起放进一个以馈赠名称命名的文件夹。",
+    "offerPickName": "名称",
+    "offerPickNone": "尚未勾选任何内容。",
+    "offeringWhatBtn": "包含的内容…",
+    "readCodeTitle": "只读的加入码",
+    "readCodeNote": "给应当拥有这个曲库但不更改它的设备或人：用它加入的设备会收到曲库（全部，或在那台设备上选择的部分），且不发送任何更改。一个加入码可供任意多台设备使用。生成新的加入码后，旧的即失效。",
+    "readCodeHas": "已有一个，生成于 {date}。",
+    "readCodeNone": "目前没有。",
+    "readCodeMake": "生成一个",
+    "readCodeMakeNew": "生成新的",
+    "readCodeOff": "停用",
+    "readCodeStops": "只读的加入码将立即失效。用它加入的设备保留已有的内容，但不会再收到任何东西。",
+    "readCodeShown": "把它发给要用的人。请现在复制：它不能再次显示（只保存它的加密形式）。",
+    "readCodeKept": "把它交给要用的人。它会留在“设置”里，可以再次复制。",
+    "readCodeNotKept": "它是在 37 Player 开始保存加入码以便再次显示之前生成的。生成一个新的，就能在这里看到。",
+    "readCodeCopied": "加入码已复制。",
+    "readCodeOffToast": "只读的加入码已停用。",
+    "readCodeNeedsServer": "需要先更新这个曲库的服务器（sync.php）。",
+    "readCodeSaid": "此设备是用只读的加入码加入的：它接收曲库，不发送任何更改。",
+    "readCodeJoining": "这个加入码只读：此设备将接收曲库，不发送任何更改。",
+    "readCodeHow": "它是用只读的加入码加入的。要做更改，请使用以曲库本身的加入码加入的设备。",
+    "readCodeNeedsEmpty": "这个加入码只读，因此共享曲库会放进一个单独的曲库。请先新建一个曲库（设置 → 曲库），再从那里加入。",
     "offerNeedsSending": "此设备仅接收更新，因此不能从这里制作馈赠。",
     "offerNeedsSignIn": "请先重新登录 Google（设置 → 共享曲库）。",
     "offerNeedsOne": "一份馈赠是一个播放列表或一个文件夹：请在“编辑播放列表”中打开它，然后在上面选择。",
@@ -20078,9 +20290,9 @@ const STRINGS = {
     "modePartial": "只要我选择的",
     "modeEverythingNote": "所有内容都会来到这里并保持同步：什么都不用操心。",
     "modePartialNote": "这台设备保存你在“此设备上的内容”中勾选的内容。它所保存的内容双向同步，包括其播放列表中的新曲目。",
+    "modePartialReceiveNote": "这台设备保存你在“此设备上的内容”中勾选的内容，与共享曲库保持一致，包括其播放列表中的新曲目。它不发送任何更改。",
     "autoNewLabel": "其他设备的新播放列表自动来到这里",
     "autoNewNote": "关闭时：它们在“此设备上的内容”中等待，标为“新”，直到你勾选。",
-    "partialNoReceiveOnly": "“仅接收更新”不能与“只要我选择的”同时使用。请先选择“共享曲库中的所有内容”。",
     "rvWaitingOne": "有 1 项更改待审阅。",
     "rvWaitingMany": "有 {n} 项更改待审阅。",
     "rvOpenBtn": "审阅更改…",
@@ -21242,6 +21454,9 @@ const STRINGS = {
     "libRemovePlaying": "此曲库的一个播放列表正在播放。移除该曲库会停止播放。",
     "railLibReading": "正在读取…",
     "railLockOpen": "此处打开的曲库：它的播放列表可以更改。",
+    "peekNewMark": "新",
+    "peekNewShared": "这个共享曲库自上次在此打开以来有了新内容。打开这个曲库即可取来。",
+    "peekNewEdition": "这个馈赠的第 {edition} 版已发布。打开这个曲库即可取来。",
     "railLockShut": "此处为只读。点按即可改为打开这个曲库。",
     "railLibNoPlaylists": "此曲库中还没有播放列表。",
     "railLibNeedsPermission": "此浏览器需要你再次授予访问其文件夹的权限。按这里授予。",
@@ -21623,6 +21838,10 @@ const STRINGS = {
     "chkNameArtwork": "曲库列出但没有的封面，从录音中取出",
     "chkNameRates": "从文件读取采样率",
     "chkNameBigArt": "缩小过大的封面",
+    "chkNameLengths": "核对每首曲目的时长与其录音",
+    "chkStepLengths": "正在检查资料库：核对每首曲目的时长与其录音，第 {done} 个，共 {total} 个…",
+    "chkLengthsFixed": "时长与录音不符的曲目，已重新读取并更正：{n}。它们的波形现在与声音同步。",
+    "chkLengthsLeft": "重新读取后时长仍与录音不符的曲目：{n}。",
     "chkCantPlayHere": "此设备无法播放的类型的曲目（{kinds}）：{n}。它们在这里被标为无法播放；转换后到处都能播放。",
     "endedTitle": "37 Player 意外关闭",
     "endedAt": "它在 {time} 显示在屏幕上时关闭了，并没有被关闭或切到后台。",
@@ -21845,7 +22064,34 @@ const STRINGS = {
     "owOfferNotPassed": "Liên kết này là một phần tặng. Nó sẽ hiện ở đây khi 37 Player mở ở đây.",
     "exportFormatOffer": "Một liên kết (một phần tặng)",
     "exportFormatOfferDesc": "Tặng một danh sách phát, hoặc một thư mục cùng mọi thứ bên trong, cho người khác qua một liên kết. Họ sao chép nó vào 37 Player của riêng mình. Không có gì được gửi đi từ đây: các bản ghi âm đã nằm sẵn trong Google Drive của thư viện này.",
-    "offerNeedsDrive": "Dành cho thư viện được dùng chung trên Google Drive (Cài đặt → Thư viện dùng chung).",
+    "offerNeedsShared": "Dành cho thư viện dùng chung (Cài đặt → Thư viện dùng chung).",
+    "offerNeedsServer": "Máy chủ của thư viện này (sync.php) cần được cập nhật trước khi có thể đưa phần tặng.",
+    "offerDropletMissing": "{n} tệp của nó chưa có trên máy chủ. Hãy đợi thiết bị này gửi xong mọi thứ rồi thử lại.",
+    "offerServerCant": "máy chủ chứa phần tặng này chưa thể đưa phần tặng",
+    "offerPickBtn": "Danh sách phát từ các thư mục khác nhau…",
+    "offerPickTitle": "Những gì phần tặng chứa",
+    "offerPickIntro": "Đánh dấu các danh sách phát và thư mục mà nó chứa, từ bất cứ đâu trong thư viện này. Tất cả sẽ vào một thư mục mang tên của phần tặng.",
+    "offerPickName": "Tên của nó",
+    "offerPickNone": "Chưa đánh dấu gì.",
+    "offeringWhatBtn": "Những gì nó chứa…",
+    "readCodeTitle": "Mã tham gia chỉ đọc",
+    "readCodeNote": "Dành cho thiết bị hoặc người cần có thư viện này mà không thay đổi nó: thiết bị tham gia bằng mã này nhận thư viện, toàn bộ hoặc phần được chọn ở đó, và không gửi thay đổi nào. Một mã dùng được cho bao nhiêu thiết bị cũng được. Tạo mã mới thì mã cũ hết hiệu lực.",
+    "readCodeHas": "Đã có một mã, tạo ngày {date}.",
+    "readCodeNone": "Chưa có mã nào.",
+    "readCodeMake": "Tạo một mã",
+    "readCodeMakeNew": "Tạo mã mới",
+    "readCodeOff": "Tắt mã",
+    "readCodeStops": "Mã chỉ đọc sẽ ngừng hoạt động ngay. Các thiết bị đã tham gia bằng mã này giữ những gì đang có và không nhận thêm gì nữa.",
+    "readCodeShown": "Gửi mã này cho người cần dùng. Hãy sao chép ngay: mã không thể hiện lại (chỉ lưu dạng đã mã hóa).",
+    "readCodeKept": "Đưa mã này cho người cần dùng. Mã vẫn ở đây trong Cài đặt để sao chép lại.",
+    "readCodeNotKept": "Mã này được tạo trước khi 37 Player lưu mã để hiện lại. Hãy tạo mã mới để thấy nó ở đây.",
+    "readCodeCopied": "Đã sao chép mã.",
+    "readCodeOffToast": "Đã tắt mã chỉ đọc.",
+    "readCodeNeedsServer": "Cần cập nhật máy chủ của thư viện này (sync.php) trước.",
+    "readCodeSaid": "Thiết bị này tham gia bằng mã chỉ đọc: nó nhận thư viện và không gửi thay đổi nào.",
+    "readCodeJoining": "Mã tham gia này chỉ đọc: thiết bị này sẽ nhận thư viện và không gửi thay đổi nào.",
+    "readCodeHow": "Nó tham gia bằng mã chỉ đọc. Để thay đổi, hãy dùng thiết bị đã tham gia bằng mã riêng của thư viện.",
+    "readCodeNeedsEmpty": "Mã này chỉ đọc, nên thư viện chung được đưa vào một thư viện riêng. Hãy tạo thư viện mới trước (Cài đặt → Thư viện), rồi tham gia từ đó.",
     "offerNeedsSending": "Thiết bị này chỉ nhận cập nhật, nên không thể tạo phần tặng từ đây.",
     "offerNeedsSignIn": "Trước tiên hãy đăng nhập lại vào Google (Cài đặt → Thư viện dùng chung).",
     "offerNeedsOne": "Một phần tặng là một danh sách phát hoặc một thư mục: hãy mở nó trong Chỉnh sửa danh sách phát, rồi chọn nó ở trên.",
@@ -22714,9 +22960,9 @@ const STRINGS = {
     "modePartial": "Chỉ những gì tôi chọn",
     "modeEverythingNote": "Mọi thứ về đây và luôn đồng bộ: không cần nghĩ gì.",
     "modePartialNote": "Thiết bị này giữ những gì bạn chọn trong “Trên thiết bị này có gì”. Những gì nó giữ luôn đồng bộ hai chiều, kể cả bài mới trong các danh sách phát của nó.",
+    "modePartialReceiveNote": "Thiết bị này giữ những gì bạn chọn trong “Trên thiết bị này có gì”, đúng như thư viện chung đang có, kể cả bài mới trong các danh sách phát của nó. Nó không gửi thay đổi nào.",
     "autoNewLabel": "Danh sách phát mới từ thiết bị khác tự về đây",
     "autoNewNote": "Tắt: chúng chờ trong “Trên thiết bị này có gì”, được đánh dấu Mới, cho đến khi bạn chọn.",
-    "partialNoReceiveOnly": "Chỉ nhận cập nhật không thể dùng cùng “Chỉ những gì tôi chọn”. Hãy chọn “Mọi thứ trong thư viện chung” trước.",
     "rvWaitingOne": "1 thay đổi cần xem lại.",
     "rvWaitingMany": "{n} thay đổi cần xem lại.",
     "rvOpenBtn": "Xem lại thay đổi…",
@@ -23878,6 +24124,9 @@ const STRINGS = {
     "libRemovePlaying": "Một danh sách phát của thư viện này đang phát. Gỡ thư viện sẽ dừng phát.",
     "railLibReading": "Đang đọc…",
     "railLockOpen": "Thư viện đang mở ở đây: có thể thay đổi các danh sách phát của nó.",
+    "peekNewMark": "Mới",
+    "peekNewShared": "Thư viện dùng chung này có nội dung mới kể từ lần cuối được mở ở đây. Mở thư viện này để nhận về.",
+    "peekNewEdition": "Đã có ấn bản {edition} của phần tặng này. Mở thư viện này để nhận về.",
     "railLockShut": "Ở đây chỉ đọc. Nhấn để mở thư viện này thay thế.",
     "railLibNoPlaylists": "Thư viện này chưa có danh sách phát nào.",
     "railLibNeedsPermission": "Trình duyệt này cần bạn cho phép lại đối với thư mục của thư viện. Nhấn vào đây để cho phép.",
@@ -24259,6 +24508,10 @@ const STRINGS = {
     "chkNameArtwork": "Ảnh bìa thư viện ghi là có nhưng chưa có, lấy từ bản ghi",
     "chkNameRates": "Tần số lấy mẫu, đọc từ tệp",
     "chkNameBigArt": "Thu nhỏ ảnh bìa quá lớn",
+    "chkNameLengths": "So độ dài của mỗi bản nhạc với bản ghi của nó",
+    "chkStepLengths": "Đang kiểm tra thư viện: so độ dài của mỗi bản nhạc với bản ghi của nó, {done} trên {total}…",
+    "chkLengthsFixed": "Bản nhạc có độ dài khác với bản ghi của nó, đã đọc lại và sửa: {n}. Dạng sóng của chúng nay đi khớp với âm thanh.",
+    "chkLengthsLeft": "Bản nhạc vẫn có độ dài không khớp với bản ghi sau khi đọc lại: {n}.",
     "chkCantPlayHere": "Bài thuộc loại thiết bị này không phát được ({kinds}): {n}. Ở đây chúng được đánh dấu là không phát được; chuyển đổi sẽ phát được ở mọi nơi.",
     "endedTitle": "37 Player đã đóng bất ngờ",
     "endedAt": "Nó đã đóng lúc {time} khi đang hiện trên màn hình, mà không ai đóng hay chuyển nó đi.",
@@ -24481,7 +24734,34 @@ const STRINGS = {
     "owOfferNotPassed": "Αυτός ο σύνδεσμος είναι προσφορά. Θα εμφανιστεί εδώ μόλις ανοίξει εδώ το 37 Player.",
     "exportFormatOffer": "Ένας σύνδεσμος (μια προσφορά)",
     "exportFormatOfferDesc": "Προσφέρει μια λίστα, ή έναν φάκελο με όλα όσα περιέχει, σε άλλους με έναν σύνδεσμο. Εκείνοι την αντιγράφουν στο δικό τους 37 Player. Τίποτα δεν στέλνεται από εδώ: οι ηχογραφήσεις της βρίσκονται ήδη στο Google Drive αυτής της βιβλιοθήκης.",
-    "offerNeedsDrive": "Για βιβλιοθήκη που είναι κοινόχρηστη στο Google Drive (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
+    "offerNeedsShared": "Για κοινόχρηστη βιβλιοθήκη (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
+    "offerNeedsServer": "Ο διακομιστής αυτής της βιβλιοθήκης (sync.php) χρειάζεται ενημέρωση για να μπορεί να δίνει προσφορές.",
+    "offerDropletMissing": "{n} από τα αρχεία της δεν είναι ακόμη στον διακομιστή. Περιμένετε να στείλει όλα αυτή η συσκευή και δοκιμάστε ξανά.",
+    "offerServerCant": "ο διακομιστής όπου βρίσκεται αυτή η προσφορά δεν μπορεί ακόμη να δίνει προσφορές",
+    "offerPickBtn": "Λίστες από διαφορετικούς φακέλους…",
+    "offerPickTitle": "Τι περιέχει η προσφορά",
+    "offerPickIntro": "Σημειώστε τις λίστες και τους φακέλους που περιέχει, από οπουδήποτε σε αυτή τη βιβλιοθήκη. Μαζί μπαίνουν σε έναν φάκελο με το όνομα της προσφοράς.",
+    "offerPickName": "Το όνομά της",
+    "offerPickNone": "Δεν έχει σημειωθεί τίποτα ακόμη.",
+    "offeringWhatBtn": "Τι περιέχει…",
+    "readCodeTitle": "Κωδικός συμμετοχής μόνο για ανάγνωση",
+    "readCodeNote": "Για μια συσκευή ή ένα άτομο που πρέπει να έχει αυτή τη βιβλιοθήκη χωρίς να την αλλάζει: μια συσκευή που συμμετέχει με αυτόν λαμβάνει τη βιβλιοθήκη, ολόκληρη ή ό,τι επιλεγεί εκεί, και δεν στέλνει αλλαγές. Ο ίδιος κωδικός χρησιμεύει για όσες συσκευές χρειάζεται. Ένας νέος κωδικός σταματά τον προηγούμενο.",
+    "readCodeHas": "Υπάρχει ένας, φτιαγμένος στις {date}.",
+    "readCodeNone": "Δεν υπάρχει.",
+    "readCodeMake": "Δημιουργία",
+    "readCodeMakeNew": "Δημιουργία νέου",
+    "readCodeOff": "Απενεργοποίηση",
+    "readCodeStops": "Ο κωδικός μόνο για ανάγνωση σταματά να λειτουργεί τώρα. Οι συσκευές που συμμετείχαν με αυτόν κρατούν ό,τι έχουν και δεν λαμβάνουν τίποτε άλλο.",
+    "readCodeShown": "Στείλτε τον στο άτομο για το οποίο προορίζεται. Αντιγράψτε τον τώρα: δεν μπορεί να εμφανιστεί ξανά (κρατιέται μόνο σε κρυπτογραφημένη μορφή).",
+    "readCodeKept": "Δώστε τον σε όποιον προορίζεται. Μένει εδώ στις Ρυθμίσεις, για να τον αντιγράψετε ξανά.",
+    "readCodeNotKept": "Φτιάχτηκε πριν το 37 Player αρχίσει να κρατά τον κωδικό για να τον εμφανίζει ξανά. Φτιάξτε έναν νέο για να τον δείτε εδώ.",
+    "readCodeCopied": "Ο κωδικός αντιγράφηκε.",
+    "readCodeOffToast": "Ο κωδικός μόνο για ανάγνωση απενεργοποιήθηκε.",
+    "readCodeNeedsServer": "Ο διακομιστής αυτής της βιβλιοθήκης (sync.php) χρειάζεται πρώτα ενημέρωση.",
+    "readCodeSaid": "Αυτή η συσκευή συμμετείχε με κωδικό μόνο για ανάγνωση: λαμβάνει τη βιβλιοθήκη και δεν στέλνει αλλαγές.",
+    "readCodeJoining": "Αυτός ο κωδικός μόνο διαβάζει: αυτή η συσκευή θα λάβει τη βιβλιοθήκη και δεν θα στείλει αλλαγές.",
+    "readCodeHow": "Συμμετείχε με κωδικό μόνο για ανάγνωση. Για αλλαγές, χρησιμοποιήστε μια συσκευή που συμμετείχε με τον κωδικό της ίδιας της βιβλιοθήκης.",
+    "readCodeNeedsEmpty": "Αυτός ο κωδικός μόνο διαβάζει, οπότε η κοινή βιβλιοθήκη έρχεται σε μια δική της βιβλιοθήκη. Δημιουργήστε πρώτα μια νέα βιβλιοθήκη (Ρυθμίσεις → Βιβλιοθήκη) και συμμετέχετε από εκεί.",
     "offerNeedsSending": "Αυτή η συσκευή μόνο λαμβάνει ενημερώσεις, οπότε δεν μπορεί να γίνει προσφορά από εδώ.",
     "offerNeedsSignIn": "Συνδεθείτε πρώτα ξανά στο Google (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
     "offerNeedsOne": "Μια προσφορά είναι μία λίστα ή ένας φάκελος: ανοίξτε τον στην Επεξεργασία λιστών και επιλέξτε τον παραπάνω.",
@@ -25350,9 +25630,9 @@ const STRINGS = {
     "modePartial": "Μόνο ό,τι επιλέγω",
     "modeEverythingNote": "Όλα έρχονται εδώ και μένουν συγχρονισμένα: τίποτα να σκεφτείτε.",
     "modePartialNote": "Αυτή η συσκευή κρατά ό,τι επιλέγετε στο «Τι υπάρχει σε αυτή τη συσκευή». Όσα κρατά μένουν συγχρονισμένα και προς τις δύο κατευθύνσεις, μαζί με νέα κομμάτια στις λίστες της.",
+    "modePartialReceiveNote": "Αυτή η συσκευή κρατά ό,τι επιλέγετε στο «Τι υπάρχει σε αυτή τη συσκευή», όπως το έχει η κοινή βιβλιοθήκη, μαζί με νέα κομμάτια στις λίστες της. Δεν στέλνει αλλαγές.",
     "autoNewLabel": "Οι νέες λίστες από άλλες συσκευές έρχονται μόνες τους",
     "autoNewNote": "Απενεργοποιημένο: περιμένουν στο «Τι υπάρχει σε αυτή τη συσκευή», σημειωμένες ως Νέο, μέχρι να τις επιλέξετε.",
-    "partialNoReceiveOnly": "Η «Μόνο λήψη ενημερώσεων» δεν συνδυάζεται με το «Μόνο ό,τι επιλέγω». Επιλέξτε πρώτα «Όλα όσα έχει η κοινή βιβλιοθήκη».",
     "rvWaitingOne": "1 αλλαγή για έλεγχο.",
     "rvWaitingMany": "{n} αλλαγές για έλεγχο.",
     "rvOpenBtn": "Έλεγχος αλλαγών…",
@@ -26514,6 +26794,9 @@ const STRINGS = {
     "libRemovePlaying": "Μια λίστα αυτής της βιβλιοθήκης παίζει αυτή τη στιγμή. Η αφαίρεση της βιβλιοθήκης τη σταματά.",
     "railLibReading": "Ανάγνωση…",
     "railLockOpen": "Η βιβλιοθήκη που είναι ανοιχτή εδώ: οι λίστες της μπορούν να αλλάξουν.",
+    "peekNewMark": "Νέο",
+    "peekNewShared": "Υπάρχουν νέα σε αυτή την κοινόχρηστη βιβλιοθήκη από την τελευταία φορά που ανοίχτηκε εδώ. Ανοίξτε αυτή τη βιβλιοθήκη για να έρθουν.",
+    "peekNewEdition": "Κυκλοφόρησε η έκδοση {edition} αυτής της προσφοράς. Ανοίξτε αυτή τη βιβλιοθήκη για να έρθει.",
     "railLockShut": "Εδώ μόνο για ανάγνωση. Πατήστε για να ανοίξει αυτή η βιβλιοθήκη στη θέση της.",
     "railLibNoPlaylists": "Δεν υπάρχουν ακόμη λίστες σε αυτή τη βιβλιοθήκη.",
     "railLibNeedsPermission": "Αυτό το πρόγραμμα περιήγησης χρειάζεται ξανά την άδειά σας για τον φάκελό της. Πατήστε εδώ για να τη δώσετε.",
@@ -26895,6 +27178,10 @@ const STRINGS = {
     "chkNameArtwork": "Εξώφυλλα που αναφέρει η βιβλιοθήκη αλλά δεν έχει, από τις ηχογραφήσεις",
     "chkNameRates": "Ρυθμοί δειγματοληψίας, διαβασμένοι από τα αρχεία",
     "chkNameBigArt": "Εξώφυλλα πολύ μεγάλα, μικρότερα",
+    "chkNameLengths": "Η διάρκεια κάθε κομματιού, σε σύγκριση με την ηχογράφησή του",
+    "chkStepLengths": "Έλεγχος της βιβλιοθήκης: η διάρκεια κάθε κομματιού, σε σύγκριση με την ηχογράφησή του, {done} από {total}…",
+    "chkLengthsFixed": "Κομμάτια των οποίων η διάρκεια δεν ήταν της ηχογράφησής τους, διαβασμένα ξανά και διορθωμένα: {n}. Οι κυματομορφές τους συμβαδίζουν πλέον με τον ήχο.",
+    "chkLengthsLeft": "Κομμάτια των οποίων η διάρκεια εξακολουθεί να μην ταιριάζει με την ηχογράφησή τους μετά από νέα ανάγνωση: {n}.",
     "chkCantPlayHere": "Κομμάτια ενός είδους που αυτή η συσκευή δεν παίζει ({kinds}): {n}. Εδώ σημειώνονται ως μη αναπαραγώγιμα· η μετατροπή τα κάνει να παίζουν παντού.",
     "endedTitle": "Το 37 Player έκλεισε απροσδόκητα",
     "endedAt": "Έκλεισε στις {time} ενώ ήταν στην οθόνη, χωρίς να το κλείσει ή να το βάλει κανείς στην άκρη.",
@@ -27117,7 +27404,34 @@ const STRINGS = {
     "owOfferNotPassed": "Questo link è un'offerta. Comparirà qui quando 37 Player si aprirà qui.",
     "exportFormatOffer": "Un link (un'offerta)",
     "exportFormatOfferDesc": "Offre una playlist, o una cartella con tutto ciò che contiene, ad altre persone tramite un link. Loro la copiano nel proprio 37 Player. Da qui non viene inviato nulla: le sue registrazioni sono già nel Google Drive di questa libreria.",
-    "offerNeedsDrive": "Per una libreria condivisa su Google Drive (Impostazioni → Libreria condivisa).",
+    "offerNeedsShared": "Per una libreria condivisa (Impostazioni → Libreria condivisa).",
+    "offerNeedsServer": "Il server di questa libreria (sync.php) va aggiornato prima che possa dare offerte.",
+    "offerDropletMissing": "{n} dei suoi file non sono ancora sul server. Aspetta che questo dispositivo abbia inviato tutto, poi riprova.",
+    "offerServerCant": "il server su cui si trova questa offerta non può ancora dare offerte",
+    "offerPickBtn": "Playlist da cartelle diverse…",
+    "offerPickTitle": "Che cosa contiene l'offerta",
+    "offerPickIntro": "Spunta le playlist e le cartelle che contiene, da qualsiasi punto di questa libreria. Insieme vanno in un'unica cartella, con il nome dell'offerta.",
+    "offerPickName": "Il suo nome",
+    "offerPickNone": "Non è ancora spuntato niente.",
+    "offeringWhatBtn": "Che cosa contiene…",
+    "readCodeTitle": "Un codice di accesso di sola lettura",
+    "readCodeNote": "Per un dispositivo o una persona che deve avere questa libreria senza modificarla: un dispositivo che si unisce con questo codice riceve la libreria, tutta o ciò che vi si sceglie, e non invia modifiche. Lo stesso codice serve per quanti dispositivi si vuole. Crearne uno nuovo fa smettere di funzionare il precedente.",
+    "readCodeHas": "Ce n'è uno, creato il {date}.",
+    "readCodeNone": "Non ce n'è nessuno.",
+    "readCodeMake": "Creane uno",
+    "readCodeMakeNew": "Creane uno nuovo",
+    "readCodeOff": "Disattivalo",
+    "readCodeStops": "Il codice di sola lettura smette di funzionare ora. I dispositivi che si sono uniti con esso tengono ciò che hanno e non ricevono più nulla.",
+    "readCodeShown": "Invialo alla persona a cui è destinato. Copialo ora: non potrà essere mostrato di nuovo (se ne conserva solo una forma cifrata).",
+    "readCodeKept": "Dallo a chi è destinato. Resta qui nelle Impostazioni, per copiarlo di nuovo.",
+    "readCodeNotKept": "È stato creato prima che 37 Player conservasse il codice per mostrarlo di nuovo. Creane uno nuovo per vederlo qui.",
+    "readCodeCopied": "Il codice è copiato.",
+    "readCodeOffToast": "Il codice di sola lettura è disattivato.",
+    "readCodeNeedsServer": "Prima va aggiornato il server di questa libreria (sync.php).",
+    "readCodeSaid": "Questo dispositivo si è unito con un codice di sola lettura: riceve la libreria e non invia modifiche.",
+    "readCodeJoining": "Questo codice legge soltanto: questo dispositivo riceverà la libreria e non invierà modifiche.",
+    "readCodeHow": "Si è unito con un codice di sola lettura. Per fare modifiche, usa un dispositivo che si è unito con il codice della libreria stessa.",
+    "readCodeNeedsEmpty": "Questo codice legge soltanto, quindi la libreria condivisa arriva in una libreria a sé. Crea prima una nuova libreria (Impostazioni → Libreria), poi unisciti da lì.",
     "offerNeedsSending": "Questo dispositivo riceve soltanto gli aggiornamenti, quindi da qui non si può fare un'offerta.",
     "offerNeedsSignIn": "Prima accedi di nuovo a Google (Impostazioni → Libreria condivisa).",
     "offerNeedsOne": "Un'offerta è una playlist o una cartella: aprila in Modifica playlist, poi sceglila qui sopra.",
@@ -27986,9 +28300,9 @@ const STRINGS = {
     "modePartial": "Solo ciò che scelgo",
     "modeEverythingNote": "Tutto arriva qui e resta allineato: niente a cui pensare.",
     "modePartialNote": "Questo dispositivo tiene ciò che spunti in «Cosa c'è su questo dispositivo». Ciò che tiene resta allineato nei due sensi, compresi i nuovi brani delle sue playlist.",
+    "modePartialReceiveNote": "Questo dispositivo tiene ciò che spunti in «Cosa c'è su questo dispositivo», così com'è nella libreria condivisa, compresi i nuovi brani delle sue playlist. Non invia modifiche.",
     "autoNewLabel": "Le nuove playlist degli altri dispositivi arrivano da sole",
     "autoNewNote": "Disattivato: aspettano in «Cosa c'è su questo dispositivo», segnate come Nuovo, finché non le spunti.",
-    "partialNoReceiveOnly": "Ricevi solo aggiornamenti non si può combinare con «Solo ciò che scelgo». Scegli prima «Tutto ciò che c'è nella libreria condivisa».",
     "rvWaitingOne": "1 modifica da esaminare.",
     "rvWaitingMany": "{n} modifiche da esaminare.",
     "rvOpenBtn": "Esamina modifiche…",
@@ -29150,6 +29464,9 @@ const STRINGS = {
     "libRemovePlaying": "Una playlist di questa libreria è in riproduzione in questo momento. Rimuovere la libreria la interrompe.",
     "railLibReading": "Lettura…",
     "railLockOpen": "La libreria aperta qui: le sue playlist si possono modificare.",
+    "peekNewMark": "Nuovo",
+    "peekNewShared": "C'è qualcosa di nuovo in questa libreria condivisa dall'ultima volta che è stata aperta qui. Apri questa libreria per portarlo qui.",
+    "peekNewEdition": "È uscita l'edizione {edition} di questa offerta. Apri questa libreria per portarla qui.",
     "railLockShut": "Qui in sola lettura. Premi per aprire questa libreria al suo posto.",
     "railLibNoPlaylists": "Non ci sono ancora playlist in questa libreria.",
     "railLibNeedsPermission": "Questo browser ha di nuovo bisogno del tuo permesso per la sua cartella. Premi qui per darlo.",
@@ -29531,6 +29848,10 @@ const STRINGS = {
     "chkNameArtwork": "Copertine che la libreria indica ma non ha, prese dalle registrazioni",
     "chkNameRates": "Frequenze di campionamento, lette dai file",
     "chkNameBigArt": "Copertine troppo grandi, rimpicciolite",
+    "chkNameLengths": "La durata di ogni brano, confrontata con la sua registrazione",
+    "chkStepLengths": "Controllo della libreria: la durata di ogni brano, confrontata con la sua registrazione, {done} di {total}…",
+    "chkLengthsFixed": "Brani la cui durata non era quella della loro registrazione, riletti e corretti: {n}. Le loro forme d'onda ora seguono il suono.",
+    "chkLengthsLeft": "Brani la cui durata ancora non corrisponde alla loro registrazione dopo una nuova lettura: {n}.",
     "chkCantPlayHere": "Tracce di un tipo che questo dispositivo non riproduce ({kinds}): {n}. Qui sono segnate come non riproducibili; convertirle le fa suonare ovunque.",
     "endedTitle": "37 Player si è chiuso in modo imprevisto",
     "endedAt": "Si è chiuso alle {time} mentre era sullo schermo, senza essere chiuso né messo da parte.",
@@ -31186,8 +31507,10 @@ function renderRailLibraries(libs, keep){
     head.dataset.lib = l.id;
     head.setAttribute("role", "button"); head.setAttribute("aria-expanded", String(l.id === open));
     const fo = followOf(l.id); // a followed offering: one quiet mark on its header, and what it is under it when open (2.12.008)
-    head.innerHTML = `<span class="rail-lib-name"></span>${fo ? `<span class="rail-lib-mark" title="${escapeHtmlText(t("followTitle"))}">${ICON_FOLLOWED}</span>` : ""}${l.id === playingLib && l.id !== open ? `<span class="playing-marker" title="${escapeHtmlText(t("currentlyPlayingTooltip"))}">${ICON_PLAYING}</span>` : ""}`;
+    const nw = bad ? 0 : peekNewOf(l); // something newer there, as a peek found (2.12.015)
+    head.innerHTML = `<span class="rail-lib-name"></span>${fo ? `<span class="rail-lib-mark" title="${escapeHtmlText(t("followTitle"))}">${ICON_FOLLOWED}</span>` : ""}${nw ? `<button type="button" class="backup-indicator warn rail-lib-new" title="${escapeHtmlText(peekNewWords(l, nw))}" aria-label="${escapeHtmlText(peekNewWords(l, nw))}">${escapeHtmlText(t("peekNewMark"))}</button>` : ""}${l.id === playingLib && l.id !== open ? `<span class="playing-marker" title="${escapeHtmlText(t("currentlyPlayingTooltip"))}">${ICON_PLAYING}</span>` : ""}`;
     head.querySelector(".rail-lib-name").textContent = libraryDisplayName(l);
+    if(nw) head.querySelector(".rail-lib-new").addEventListener("click", (e)=>{ e.stopPropagation(); switchLibrary(l.id); });
     head.addEventListener("click", ()=> railPressLibrary(l.id));
     if(!bad) head.appendChild(railLock(l));
     wrap.appendChild(head);
@@ -31201,7 +31524,16 @@ function renderRailLibraries(libs, keep){
     const body = document.createElement("div");
     body.className = "rail-lib-body"; body.dataset.lib = l.id;
     const o = l.id === LIBRARY_ID ? null : otherLibs.get(l.id), tree = l.id === LIBRARY_ID ? root.tree : o ? o.tree : null;
-    if(railFollowNotes(body, l.id, fo)){ /* followed, nothing of it here yet: said */ }
+    const saidFollow = railFollowNotes(body, l.id, fo);
+    if(nw){
+      // What its peek found, said where a touch screen can read it, and a way in.
+      const n = document.createElement("p");
+      n.className = "rail-lib-note rail-lib-new-line"; n.textContent = peekNewWords(l, nw) + " →";
+      n.setAttribute("role", "button"); n.style.cursor = "pointer";
+      n.addEventListener("click", ()=> switchLibrary(l.id));
+      body.appendChild(n);
+    }
+    if(saidFollow){ /* followed, nothing of it here yet: said */ }
     else if(!tree || !tree.length){
       const note = document.createElement("p");
       note.className = "rail-lib-note"; note.textContent = t(tree ? "railLibNoPlaylists" : "railLibReading");
@@ -31500,6 +31832,7 @@ function renderPlaylistOverlay(){
   wrap.addEventListener("mousedown", (e)=>{ if(e.target===wrap) closePlaylistOverlay(); });
 
   const list = wrap.querySelector(".plov-list");
+  setTimeColumnWidth(list, items);
   items.forEach((it, i)=>{
     const row = document.createElement("div");
     const kindClass = it.kind==="silence" ? " silence-row" : (it.kind==="stop" ? " stop-row" : "");
@@ -35124,6 +35457,19 @@ function breadcrumbFor(id){
 }
 
 let lastFollowedItemId = null;
+// Playing's time column (2.12.019; kr37, 22 Dec 2026, from report
+// 2026-12-22-062700-bceeff): as wide as the list's longest time (fmtTime's
+// figures; .item-row .tdur), its numbers right-aligned, so the albums beside
+// it end in one straight line. A stop's words ("Manual") don't count: a stop
+// has no album beside it.
+function setTimeColumnWidth(listEl, items){
+  let n = 0;
+  for(const it of items){
+    const s = it.kind === "silence" ? it.seconds : it.kind === "track" ? (findLibraryTrack(it.refId) || {}).duration : null;
+    if(s != null) n = Math.max(n, fmtTime(s || 0).length);
+  }
+  if(n) listEl.style.setProperty("--tdur-w", n + "ch"); else listEl.style.removeProperty("--tdur-w");
+}
 function renderPlayer(){
   snapshotPlayingOrder();
   otherLibsTidy(); // another library's copy nothing points to any more is let go
@@ -35306,6 +35652,7 @@ function renderPlayer(){
     listWrap.id = "playingTrackList";
     listWrap.className = "tracklist" + (mismatched ? " mismatch-dim" : "");
     const items = sortedItems(browsedPl);
+    setTimeColumnWidth(listWrap, items);
     const showAlbumCol = !!root.settings.showAlbumColumn;
     const showPlayLoud = !!root.settings.showPlayLoudness;
     // "Played" only means anything relative to the playlist actually
@@ -42654,6 +43001,245 @@ async function readNativeAudioParams(blob){
   }
   return null;
 }
+// A recording's own length, in seconds, from what the file itself holds
+// (2.12.019; kp's report 2026-12-22-064552-e7941f): an .m4a's sound track
+// (its sample table and edit list), the data in a WAV, the sample counts an
+// AIFF, FLAC or Ogg file gives, a WebM's Duration, and an MP3's or plain
+// AAC's frames. A decoder can be wrong about a length: an album of iTunes
+// .m4a files in kp's library had every length stored at exactly double
+// (1:59 for 59.6 s), the waveform the right shape spread over twice the
+// time, so the sound ended halfway along the waveform and a press on the
+// last part went past the end. The same files measure right in Chrome and
+// in kr37's desktop app; most likely a whole decode in WebKit on an iPad or
+// iPhone, not reproduced (decode-test.html is for finding out). An MP3's
+// header (Xing, Info, VBRI) is taken only when the number of bytes it gives
+// is the file's, since a file cut short by a tool that keeps the header
+// still says the old length; otherwise the frames are counted, which reads
+// the whole file, so only when opts.walk is set (Check library, or a file
+// just decoded whole). Plain AAC (ADTS) likewise. Reads go through
+// recordingBytes (Chromium's stored slices near the start). 0 when the file
+// doesn't say, or isn't read here.
+async function recordingOwnLength(blob, opts){
+  const walk = !!(opts && opts.walk);
+  const ok = s=> isFinite(s) && s > 0 ? s : 0;
+  try{
+    if(!blob || !(blob.size > 0)) return 0;
+    const fmt = await sniffAudioFormat(blob);
+    const at = (from, len)=> recordingBytes(blob, from, Math.min(blob.size, from + len));
+    const ascii = (b, i, n)=> String.fromCharCode(...b.subarray(i, i + n));
+    const be32 = (b, i)=> ((b[i] << 24) | (b[i+1] << 16) | (b[i+2] << 8) | b[i+3]) >>> 0;
+    const le32 = (b, i)=> (b[i] | (b[i+1] << 8) | (b[i+2] << 16) | (b[i+3] << 24)) >>> 0;
+    const id3 = async()=>{ const h = await at(0, 10); return h.length >= 10 && ascii(h, 0, 3) === "ID3" ? id3TotalSize(h) : 0; };
+    if(fmt.kind === "mp4") return ok(await mp4OwnLength(blob));
+    if(fmt.kind === "wav" || fmt.kind === "aiff"){
+      const wav = fmt.kind === "wav";
+      let pos = 12, fmtRate = 0, align = 0, frames = 0;
+      for(let n = 0; n < 64 && pos + 8 <= blob.size; n++){
+        const h = await at(pos, 8), id = ascii(h, 0, 4), size = wav ? le32(h, 4) : be32(h, 4);
+        if(wav && id === "fmt "){
+          const c = await at(pos + 8, 16), tag = c[0] | (c[1] << 8);
+          if(tag !== 1 && tag !== 3 && tag !== 0xFFFE) return 0; // a compressed WAV: the decoder's length stands
+          fmtRate = le32(c, 4); align = c[12] | (c[13] << 8);
+        }
+        else if(wav && id === "data"){
+          if(!fmtRate || !align) return 0;
+          const left = blob.size - (pos + 8), len = (size === 0 || size === 0xFFFFFFFF || size > left) ? left : size;
+          return ok(Math.floor(len / align) / fmtRate);
+        }
+        else if(!wav && id === "COMM"){
+          const c = await at(pos + 8, 22), dv = new DataView(c.buffer, c.byteOffset, c.byteLength);
+          // An AIFF-C that isn't plain samples counts packets, not samples
+          // (IMA4: 64 a packet): its decoder's length stands.
+          if(ascii(await at(8, 4), 0, 4) === "AIFC" && !/^(NONE|sowt|twos|raw |fl32|FL32|fl64|FL64|in24|in32)$/.test(ascii(c, 18, 4))) return 0;
+          frames = dv.getUint32(2, false);
+          const exp = ((c[8] & 0x7F) << 8 | c[9]) - 16383, mant = dv.getUint32(10, false);
+          return ok(frames / (mant * Math.pow(2, exp - 31)));
+        }
+        pos += 8 + size + (size & 1);
+      }
+      return 0;
+    }
+    if(fmt.kind === "flac"){
+      const start = await id3();
+      const d = await at(start, 26);
+      if(ascii(d, 0, 4) !== "fLaC") return 0;
+      const rate = (d[18] << 12) | (d[19] << 4) | (d[20] >> 4);
+      const total = (d[21] & 15) * 4294967296 + be32(d, 22); // 0: the encoder didn't know
+      return rate ? ok(total / rate) : 0;
+    }
+    if(fmt.kind === "ogg"){
+      const b = await at(0, 300), p = 27 + b[26], serial = le32(b, 14);
+      let rate = 0, preSkip = 0;
+      if(ascii(b, p, 8) === "OpusHead"){ rate = 48000; preSkip = b[p+10] | (b[p+11] << 8); }
+      else if(ascii(b, p + 1, 6) === "vorbis") rate = le32(b, p + 12);
+      if(!rate) return 0;
+      const tailLen = Math.min(blob.size, 256 * 1024), t = await at(blob.size - tailLen, tailLen);
+      for(let i = t.length - 27; i >= 0; i--){
+        if(t[i] !== 0x4F || ascii(t, i, 4) !== "OggS" || t[i+4] !== 0 || le32(t, i + 14) !== serial) continue;
+        const lo = le32(t, i + 6), hi = le32(t, i + 10);
+        if(lo === 0xFFFFFFFF && hi === 0xFFFFFFFF) continue; // a page where no packet ends
+        return ok((hi * 4294967296 + lo - preSkip) / rate);
+      }
+      return 0;
+    }
+    if(fmt.kind === "webm"){
+      const L = await webmLayout(blob); if(!L) return 0;
+      const info = await webmReadElement(blob, L, 0x1549A966); if(!info) return 0;
+      const kids = ebmlChildren(info, 0, info.length);
+      const sc = kids.find(k=> k.id === 0x2AD7B1), du = kids.find(k=> k.id === 0x4489);
+      if(!du) return 0;
+      const n = du.end - du.dataStart, dv = new DataView(info.buffer, info.byteOffset + du.dataStart, n);
+      const ticks = n === 4 ? dv.getFloat32(0, false) : n === 8 ? dv.getFloat64(0, false) : 0;
+      const scale = sc ? ebmlReadUint(info.subarray(sc.dataStart, sc.end)) : 1000000;
+      return ok(ticks * scale / 1e9);
+    }
+    if(fmt.kind === "mp3"){
+      const start = await id3();
+      const look = await at(start, 65536);
+      const first = nextMp3FrameAt(look, 0);
+      if(first < 0) return 0;
+      const f = mp3FrameInfo(look, first);
+      if(!f) return 0;
+      // The header frame, if there is one: no sound in it.
+      let frames = 0, bytes = 0, header = false;
+      const text = ascii(look, first, Math.min(48, look.length - first));
+      const x = text.search(/Xing|Info/);
+      if(x >= 0){
+        header = true;
+        let q = first + x + 4;
+        const flags = be32(look, q); q += 4;
+        if(flags & 1){ frames = be32(look, q); q += 4; }
+        if(flags & 2) bytes = be32(look, q);
+      } else if(ascii(look, first + 36, 4) === "VBRI"){
+        header = true; bytes = be32(look, first + 46); frames = be32(look, first + 50);
+      }
+      let end = blob.size;
+      const tail = await at(Math.max(0, blob.size - 128), 128);
+      if(tail.length === 128 && ascii(tail, 0, 3) === "TAG") end -= 128;
+      const sound = end - (start + first);
+      if(header && frames && bytes && Math.abs(bytes - sound) <= Math.max(4096, sound * 0.005)) return ok(frames * f.spf / f.sr);
+      if(!walk) return 0;
+      return ok(await framesLength(blob, start + first + (header ? f.len : 0), "mp3"));
+    }
+    if(fmt.kind === "aac"){
+      if(!walk) return 0;
+      return ok(await framesLength(blob, await id3(), "aac"));
+    }
+    return 0;
+  }catch(err){ return 0; }
+}
+// An .m4a's sound track: its frames (the sample table's total, in the
+// track's own time units), or the edit list's play length when it has one,
+// as players go by; a file with neither (one made in fragments) by the
+// track header's length.
+async function mp4OwnLength(blob){
+  const be32 = (b, i)=> ((b[i] << 24) | (b[i+1] << 16) | (b[i+2] << 8) | b[i+3]) >>> 0;
+  let pos = 0, moov = null;
+  for(let n = 0; n < 64 && pos + 8 <= blob.size; n++){
+    const h = await recordingBytes(blob, pos, Math.min(blob.size, pos + 16));
+    let size = be32(h, 0), hdr = 8;
+    const type = String.fromCharCode(h[4], h[5], h[6], h[7]);
+    if(size === 1){ size = be32(h, 8) * 4294967296 + be32(h, 12); hdr = 16; }
+    else if(size === 0) size = blob.size - pos;
+    if(size < hdr) return 0;
+    if(type === "moov"){ moov = {start: pos, size: Math.min(size, blob.size - pos), hdr}; break; }
+    pos += size;
+  }
+  if(!moov) return 0;
+  const m = await recordingBytes(blob, moov.start, moov.start + moov.size), dv = new DataView(m.buffer, m.byteOffset, m.byteLength);
+  const kids = (from, to)=> mp4AtomChildren(m, from, to);
+  const kid = (a, type)=> kids(a.start + a.hdr, a.start + a.size).find(k=> k.type === type);
+  const top = kids(moov.hdr, m.length);
+  const mvhd = top.find(k=> k.type === "mvhd");
+  const mts = mvhd ? dv.getUint32(mvhd.start + mvhd.hdr + (m[mvhd.start + mvhd.hdr] === 1 ? 20 : 12), false) : 0;
+  for(const trak of top.filter(k=> k.type === "trak")){
+    const mdia = kid(trak, "mdia"); if(!mdia) continue;
+    const hdlr = kid(mdia, "hdlr");
+    if(!hdlr || String.fromCharCode(...m.subarray(hdlr.start + hdlr.hdr + 8, hdlr.start + hdlr.hdr + 12)) !== "soun") continue;
+    const mdhd = kid(mdia, "mdhd"); if(!mdhd) return 0;
+    const mb = mdhd.start + mdhd.hdr, v1 = m[mb] === 1;
+    const ts = dv.getUint32(mb + (v1 ? 20 : 12), false);
+    if(!ts) return 0;
+    const headerLen = v1 ? dv.getUint32(mb + 24, false) * 4294967296 + dv.getUint32(mb + 28, false) : dv.getUint32(mb + 16, false);
+    let ticks = 0;
+    const minf = kid(mdia, "minf"), stbl = minf && kid(minf, "stbl"), stts = stbl && kid(stbl, "stts");
+    if(stts){
+      const sb = stts.start + stts.hdr, n = dv.getUint32(sb + 4, false);
+      for(let i = 0; i < n && sb + 16 + i * 8 <= stts.start + stts.size; i++) ticks += dv.getUint32(sb + 8 + i * 8, false) * dv.getUint32(sb + 12 + i * 8, false);
+    }
+    let secs = (ticks || headerLen) / ts;
+    const edts = kid(trak, "edts"), elst = edts && kid(edts, "elst");
+    if(elst && mts){
+      const lb = elst.start + elst.hdr, lv = m[lb], n = dv.getUint32(lb + 4, false), step = lv === 1 ? 20 : 12;
+      let play = 0;
+      for(let i = 0; i < n && lb + 8 + (i + 1) * step <= elst.start + elst.size; i++){
+        const e = lb + 8 + i * step;
+        const sd = lv === 1 ? dv.getUint32(e, false) * 4294967296 + dv.getUint32(e + 4, false) : dv.getUint32(e, false);
+        const mt = lv === 1 ? dv.getInt32(e + 8, false) : dv.getInt32(e + 4, false);
+        if(mt >= 0) play += sd; // an empty edit (-1) is a pause before the sound, not sound
+      }
+      if(play > 0) secs = Math.min(secs, play / mts);
+    }
+    return secs;
+  }
+  return 0;
+}
+// The length of an MP3's (or plain AAC's) frames, counted as the file is
+// read from `start` to its end, as a stream (no slices). Seconds, or 0.
+async function framesLength(blob, start, kind){
+  const RATES = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350];
+  const adts = (b, i)=>{
+    if(i + 7 > b.length || b[i] !== 0xFF || (b[i+1] & 0xF6) !== 0xF0) return null;
+    const len = ((b[i+3] & 3) << 11) | (b[i+4] << 3) | (b[i+5] >> 5), sr = RATES[(b[i+2] >> 2) & 15];
+    return len >= 7 && sr ? {len, sr, spf: 1024 * ((b[i+6] & 3) + 1)} : null;
+  };
+  const frameAt = kind === "aac" ? adts : mp3FrameInfo;
+  const nextAt = kind === "aac"
+    ? (b, from)=>{ for(let i = from; i + 7 < b.length; i++){ const f = adts(b, i); if(f && i + f.len + 7 <= b.length && adts(b, i + f.len)) return i; } return -1; }
+    : nextMp3FrameAt;
+  // (A file put together from pieces, JoinedBlob, has no stream: read it
+  // 4 MB at a time instead.)
+  let sliceAt = 0;
+  const r = typeof blob.stream === "function" ? blob.stream().getReader() : {
+    async read(){ if(sliceAt >= blob.size) return {done: true}; const v = new Uint8Array(await blob.slice(sliceAt, Math.min(blob.size, sliceAt + 4194304)).arrayBuffer()); sliceAt += v.length; return {done: false, value: v}; },
+    cancel(){}
+  };
+  let pos = 0, carry = null, seconds = 0, reads = 0;
+  try{
+    for(;;){
+      const {done, value} = await r.read();
+      let buf;
+      if(done){ if(!carry) break; buf = carry; carry = null; }
+      else {
+        let v = value;
+        if(pos + v.length <= start){ pos += v.length; continue; }
+        if(pos < start) v = v.subarray(start - pos);
+        pos += value.length;
+        buf = carry ? joinBytes([carry, v]) : v;
+        carry = null;
+      }
+      let i = 0;
+      while(i + 4 <= buf.length){
+        const f = frameAt(buf, i);
+        if(f && i + f.len <= buf.length){ seconds += f.spf / f.sr; i += f.len; continue; }
+        if(f && !done) break; // the rest of this frame is in the next read
+        const nx = nextAt(buf, i + 1);
+        if(nx >= 0){ i = nx; continue; }
+        i = done ? buf.length : Math.max(i + 1, buf.length - 4096); // a frame that starts near the end is checked with the next read
+        break;
+      }
+      if(done) break;
+      if(i < buf.length) carry = buf.slice(i);
+      if(++reads % 32 === 0) await yieldToPage();
+    }
+  } finally { try{ Promise.resolve(r.cancel()).catch(()=>{}); }catch(err){} }
+  return seconds;
+}
+// Whether a length measured and the recording's own differ by more than a
+// rounding: a second, or 1% of a long one.
+function lengthsDisagree(measured, own){
+  return measured > 0 && own > 0 && Math.abs(measured - own) > Math.max(1, own * 0.01);
+}
 // Integrated loudness (EBU R128 / ITU-R BS.1770-4) — the measure ReplayGain 2
 // uses. K-weighting (a high shelf and a high-pass), 400 ms blocks every
 // 100 ms, then two gates: blocks below -70 LUFS are dropped (silence), and
@@ -43339,7 +43925,7 @@ async function analyzeWithConverter(blob){
       await an.push({sampleRate: rate, numberOfChannels: ch, length: n, getChannelData: k=> chans[k]}, Math.min(s + D, info.duration));
     }
     const r = an.finish();
-    return {duration: info.duration, sampleRate: info.rate || null, channels: info.channels || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false};
+    return {duration: info.duration, sampleRate: info.rate || null, channels: info.channels || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "converter"};
   };
   const began = performance.now();
   try{
@@ -43349,7 +43935,7 @@ async function analyzeWithConverter(blob){
   }catch(err){ console.warn("The converter couldn't measure it:", err); return null; }
   finally{ if(!convertRunning) converterStop(); }
 }
-async function analyzeAudio(fileOrBlob){
+async function measureAudio(fileOrBlob){
   const began = performance.now();
   try{
     const tooLong = await tooLongForWholeDecode(fileOrBlob);
@@ -43368,19 +43954,19 @@ async function analyzeAudio(fileOrBlob){
           const viaConv = await analyzeWithConverter(fileOrBlob);
           if(viaConv) return viaConv;
           const duration = await getDurationViaAudioElement(fileOrBlob);
-          return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, piecesError: String(err && err.message || err)};
+          return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, piecesError: String(err && err.message || err), how: "element"};
         }
         const elDur = await getDurationViaAudioElement(fileOrBlob);
         const secs = (performance.now() - began) / 1000;
         if(tooLong && typeof bgLog === "function") bgLog("waveform and loudness of a " + fmtTime(r.duration) + " recording, a piece at a time, took " + secs.toFixed(0) + " s");
-        return {duration: elDur || r.duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false};
+        return {duration: elDur || r.duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "pieces"};
       }
       if(tooLong){
         const viaConv = await analyzeWithConverter(fileOrBlob);
         if(viaConv) return viaConv;
         const duration = await getDurationViaAudioElement(fileOrBlob);
         console.warn("Too long to analyze whole on this device; stand-in waveform");
-        return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0};
+        return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, how: "element"};
       }
     }
     const arrBuf = await fileOrBlob.arrayBuffer();
@@ -43396,7 +43982,7 @@ async function analyzeAudio(fileOrBlob){
     tmpCtx.close && tmpCtx.close();
     const secs = (performance.now() - began) / 1000;
     if(secs > 3 && typeof bgLog === "function") bgLog("waveform and loudness of a " + fmtTime(duration) + " recording took " + secs.toFixed(0) + " s");
-    return {duration, sampleRate, channels, peaks, loudness, likelyUnplayable:false};
+    return {duration, sampleRate, channels, peaks, loudness, likelyUnplayable:false, how: "whole"};
   }catch(err){
     console.warn("Waveform analysis failed — falling back to duration from native playback metadata (no waveform for this track)", err);
     const duration = await getDurationViaAudioElement(fileOrBlob);
@@ -43406,8 +43992,28 @@ async function analyzeAudio(fileOrBlob){
     // the browser can decode this file at all (the common real-world case:
     // an .m4a that's actually ALAC, or a .wma file). That's worth telling
     // the operator plainly, rather than importing something silently dead.
-    return {duration, sampleRate:null, channels:null, peaks:new Array(PEAK_BUCKETS).fill(0.15), likelyUnplayable: duration===0};
+    return {duration, sampleRate:null, channels:null, peaks:new Array(PEAK_BUCKETS).fill(0.15), likelyUnplayable: duration===0, how: "element"};
   }
+}
+// Every measurement goes through here: the length a reading gives is held
+// against the recording's own (recordingOwnLength), and where they differ
+// by more than a rounding (lengthsDisagree) the recording's is kept, with
+// the waveform as measured spread over it (2.12.019; report
+// 2026-12-22-064552-e7941f: a whole decode, most likely WebKit's on an
+// iPad or iPhone, had made an album's lengths exactly double while the
+// waveforms kept their shape). A whole decode may count an MP3's or plain
+// AAC's frames (the file was just read whole); a reading a piece at a time
+// only takes what a header says, since counting frames would read a long
+// file a second time (its MP3 pieces are decoded at a fixed rate, the
+// others placed by the file's own timestamps). The converter's and the
+// player's lengths are the file's already.
+async function analyzeAudio(fileOrBlob){
+  const a = await measureAudio(fileOrBlob);
+  if(!a || !(a.duration > 0) || (a.how !== "whole" && a.how !== "pieces")) return a;
+  const own = await recordingOwnLength(fileOrBlob, {walk: a.how === "whole"});
+  if(!lengthsDisagree(a.duration, own)) return a;
+  if(typeof bgLog === "function") bgLog("a recording read as " + fmtTime(a.duration) + " is " + fmtTime(own) + " by its file: the file's length kept, the waveform spread over it");
+  return Object.assign({}, a, {duration: own, measuredDuration: a.duration});
 }
 
 function openInsertFromLibrary(pl){
@@ -44873,7 +45479,7 @@ async function repairStandInPeaks(track){
       bgLog("made the waveform of “" + (track.name || "") + "”");
       // Shared, replacing a flat one the server may hold, so the other
       // devices needn't make it again.
-      if(cfg && track.audioRev){
+      if(cfg && track.audioRev && !cfg.readCode){
         sharedFetch(cfg, {op: "file", kind: "peaks", name: sharedAudioName(track), replace: "1"}, {method: "PUT", body: JSON.stringify(track.peaks)}).catch(()=>{});
       }
     }
@@ -51026,8 +51632,8 @@ let checkLibraryRunning = false;
 // device is kept in the library's state record "checkLibrary"
 // ({version: 2, runs: {step: when}, ua, left}); a record of version 1 had
 // only when the whole check last ran ({at}), which counts for every step.
-const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart"];
-const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt"};
+const CHECK_LIBRARY_STEPS = ["dates", "files", "reread", "kinds", "playable", "sizes", "artwork", "rates", "bigart", "lengths"];
+const CHECK_LIBRARY_NAMES = {dates: "chkNameDates", files: "chkNameFiles", reread: "chkNameReread", kinds: "chkNameKinds", playable: "chkNamePlayable", sizes: "chkNameSizes", artwork: "chkNameArtwork", rates: "chkNameRates", bigart: "chkNameBigArt", lengths: "chkNameLengths"};
 async function checkLibraryRecord(){
   let v = null;
   try{ const r = await idbGet("state", "checkLibrary"); v = r && r.value || null; }catch(err){}
@@ -51072,6 +51678,7 @@ async function checkLibraryRecommended(rec){
   // recommended until it has run once here.)
   if(never("rates")) want.add("rates");
   if(never("bigart")) want.add("bigart");
+  if(never("lengths")) want.add("lengths"); // (it reads every recording to know)
   try{
     const pend = sharedConfig() ? await sharedLoadPending() : {audio: {}, art: {}};
     const listed = root.library.filter(tr=> tr.hasArtwork && pend.audio[tr.id] === undefined && !(pend.art && pend.art[tr.id] !== undefined) && !chkSkipTrack(tr));
@@ -51151,7 +51758,7 @@ async function checkLibrary(chosen){
   const STAGES = CHECK_LIBRARY_STEPS.filter(want).length; let stage = 0;
   const step = (text)=>{ if(stopped) throw {stopped: true}; setActiveOperationProgress((stage ? t("chkStageOf", {n: stage, total: STAGES}) : "") + text, stop); };
   const saving = async ()=>{ step(t("chkStepSaving")); await saveState(); };
-  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0};
+  const out = {dated: 0, damaged: 0, fixed: 0, left: 0, noWave: 0, noWaveList: [], incomplete: 0, typed: 0, mistyped: 0, cantHere: 0, cantHereKinds: [], cantHereIds: [], sized: 0, artFound: 0, artNone: 0, artChanged: 0, artShrunk: 0, artBefore: 0, artAfter: 0, lengthList: [], lengthLeft: 0};
   // Each step's run noted as it ends, so a Stop keeps those that finished.
   const rec = await checkLibraryRecord();
   const ran = async (k, extra)=>{
@@ -51272,6 +51879,36 @@ async function checkLibrary(chosen){
       await shrinkLibraryArtwork(out, (i, n)=> step(t("chkStepShrinkArt", {done: i + 1, total: n})), saving);
       await ran("bigart");
     }
+    // 10. Each track's length against its recording's own (2.12.019; kp's
+    // report 2026-12-22-064552-e7941f: an album of .m4a files with every
+    // length stored at double, so its waveforms ran at half the sound's
+    // pace). The recording's own length (recordingOwnLength) is read for
+    // each track whose recording is here and current; only those whose
+    // length disagrees are read again (recheckStoredAudio), and that
+    // reading keeps the recording's length (analyzeAudio). An MP3 without
+    // a header that can be trusted has its frames counted, which reads the
+    // whole file, as the stored files' check does.
+    if(begin("lengths")){
+      const lenIds = root.library.filter(tr=> tr.duration > 0 && !chkSkipTrack(tr) && pend.audio[tr.id] === undefined).map(tr=> tr.id);
+      const off = [], seen = new Map();
+      for(let i = 0; i < lenIds.length; i++){
+        step(t("chkStepLengths", {done: i + 1, total: lenIds.length}));
+        let rec = null; try{ rec = await idbGet("audio", lenIds[i]); }catch(err){}
+        if(!rec || !rec.blob || !rec.blob.size) continue;
+        const own = await recordingOwnLength(rec.blob, {walk: true});
+        const tr = findLibraryTrack(lenIds[i]); // (a sync may have replaced the library meanwhile)
+        if(tr && lengthsDisagree(tr.duration, own)){ off.push(tr.id); seen.set(tr.id, {before: tr.duration, own}); }
+      }
+      if(off.length){
+        await recheckStoredAudio(off, (d, n, name, task)=> step(name ? t("chkStepTrack", {done: Math.min(d + 1, n), total: n, name, task: t(task)}) : t(task === "chkTaskSaving" ? "chkStepSaving" : "chkStepTracks", {done: Math.min(d + 1, n), total: n})));
+        for(const id of off){
+          const tr = findLibraryTrack(id), s = seen.get(id);
+          if(tr && !lengthsDisagree(tr.duration, s.own)) out.lengthList.push({id, before: s.before, after: tr.duration});
+          else if(tr) out.lengthLeft++;
+        }
+      }
+      await ran("lengths");
+    }
   }catch(err){
     if(err && err.stopped){ if(settingsPageOpen() && settingsSection === "cleanup") renderSettingsSection(); return; } // Stop: no summary
     console.warn("Check library:", err);
@@ -51294,7 +51931,12 @@ async function checkLibrary(chosen){
   if(out.artNone) lines.push(t("chkArtNone", {n: out.artNone}));
   if(out.artChanged) lines.push(t("chkArtChanged", {n: out.artChanged}));
   if(out.artShrunk) lines.push(t("chkArtShrunk", {n: out.artShrunk, before: fmtBytes(out.artBefore), after: fmtBytes(out.artAfter)}));
+  if(out.lengthList.length) lines.push(t("chkLengthsFixed", {n: out.lengthList.length}));
+  if(out.lengthLeft) lines.push(t("chkLengthsLeft", {n: out.lengthLeft}));
   if(!lines.length) lines.push(t("chkNothing"));
+  // The tracks whose length was corrected, by name, before and after.
+  const lenFixed = out.lengthList.map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
+  const lenHtml = lenFixed.length ? `<ul class="chk-nowave">${lenFixed.slice(0, 50).map(x=> `<li><b>${escapeHtmlText(x.tr.name || x.tr.filename || "")}</b> · ${escapeHtmlText(fmtTimeLong(x.before))} → ${escapeHtmlText(fmtTimeLong(x.after))}</li>`).join("")}${lenFixed.length > 50 ? `<li>…</li>` : ""}</ul>` : "";
   // The tracks still without a waveform, by name, with their format, length
   // and why (1.4.108), and a way to find them.
   const nw = (out.noWaveList || []).map(x=> ({...x, tr: findLibraryTrack(x.id)})).filter(x=> x.tr);
@@ -51302,7 +51944,7 @@ async function checkLibrary(chosen){
   // The tracks of a kind this device can't play: converted from here, as from a playlist's banner.
   const hereConv = (out.cantHereIds || []).filter(id=> trackCanBeConverted(findLibraryTrack(id)) && !convertQueue.includes(id));
   whenNoModal(()=>{
-    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
+    openModal(`<h3>${escapeHtmlText(t("chkDoneTitle"))}</h3>${lines.map(l=> `<p>${escapeHtmlText(l)}</p>`).join("")}${lenHtml}${nwHtml}<div class="modal-actions">${hereConv.length ? `<button class="btn" id="chkConvertHere">${escapeHtmlText(t(hereConv.length === 1 ? "convertItNowBtn" : "convertThemNowBtn"))}</button>` : ""}${nw.length ? `<button class="btn" id="chkShowNoWave">${escapeHtmlText(t("chkShowInLibrary"))}</button>` : ""}<button class="btn primary" data-close>${t("ok")}</button></div>`);
     const b = document.getElementById("chkShowNoWave");
     if(b) b.addEventListener("click", ()=>{ closeModal(); if(settingsPageOpen()) closeSettingsPage(); showTracksInLibrary(nw.map(x=> x.id)); });
     const cv = document.getElementById("chkConvertHere");
@@ -51326,7 +51968,7 @@ async function renderOrphanList(ids){
     let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
     let dur = 0; try{ dur = await getDurationViaAudioElement(rec.blob); }catch(err){}
     const row = document.createElement("div"); row.className = "cleanup-row orphan-row";
-    row.innerHTML = `<button class="tbtn-sm" type="button" data-act="play">▶</button><div class="orphan-text"><b></b><div class="settings-note"></div></div><button class="btn ghost" type="button" data-act="add"></button><button class="btn ghost danger" type="button" data-act="del"></button>`;
+    row.innerHTML = `<button class="tbtn-sm" type="button" data-act="play">▶</button><div class="orphan-text"><b></b><div class="settings-note"></div></div><div class="orphan-acts"><button class="btn ghost" type="button" data-act="add"></button><button class="btn ghost danger" type="button" data-act="del"></button></div>`;
     row.querySelector("b").textContent = (tags && tags.title) || t("orphanNoTitle");
     row.querySelector(".orphan-text .settings-note").textContent = [tags && tags.artist, tags && tags.album, fmtTimeLong(dur), fmtBytes(rec.blob.size)].filter(Boolean).join(" · ");
     row.querySelector('[data-act="add"]').textContent = t("orphanAddBtnOne");
@@ -53040,6 +53682,7 @@ function openExportDialog(){
       <div style="display:flex; flex-wrap:wrap; gap:0 10px;">${OFFERING_LASTS.map(k=> `<label class="export-format" style="display:inline-flex; margin:0;"><input type="radio" name="offerLasts" value="${k}" ${k === "none" ? "checked" : ""}> <span>${escapeHtmlText(t(OFFERING_LASTS_KEYS[k]))}</span></label>`).join("")}</div>
       <div class="export-format-desc">${escapeHtmlText(t("offerLastsNote"))}</div>
     </div>
+    <p id="exportOfferPickLine" style="display:none; margin:0 0 8px 26px;"><button class="btn ghost" type="button" id="exportOfferPick" style="font-size:13px; padding:4px 10px;">${escapeHtmlText(t("offerPickBtn"))}</button></p>
     <label class="export-format" id="exportConvertRow" style="margin-left:26px; ${fmt==="portable"?"":"display:none;"}"><input type="checkbox" id="exportConvert" ${root.settings.exportConvert?"checked":""}> <span><strong>${escapeHtmlText(t("exportConvertLabel", {format: formatLabel()}))}</strong><br><span class="export-format-desc">${t("exportConvertDesc")}</span></span></label>
     <div id="exportSaveAs" style="display:none; margin-top:10px;">
       <label>${t("exportSaveAsLabel")}</label>
@@ -53078,6 +53721,8 @@ function openExportDialog(){
   const showOffer = ()=>{
     const c = choices[sel.selectedIndex], radio = document.querySelector('input[name="exportFmt"][value="offering"]');
     const why = offeringCantWhy() || (c.scope.type === "playlist" || c.scope.type === "folder" ? "" : t("offerNeedsOne"));
+    // Playlists from different folders (2.12.017): its own way in, whatever is chosen above, wherever one can be made.
+    document.getElementById("exportOfferPickLine").style.display = offeringCantWhy() ? "none" : "";
     radio.disabled = !!why;
     // The reason isn't dimmed with the row (2.11.039: kr37 met the grey choice twice, 20 Dec 2026, without seeing why).
     document.getElementById("exportOfferRow").style.opacity = why ? "0.6" : "";
@@ -53095,6 +53740,11 @@ function openExportDialog(){
     showSaveAs();
   }));
   sel.addEventListener("change", ()=>{ showOffer(); showSaveAs(); });
+  document.getElementById("exportOfferPick").addEventListener("click", ()=>{
+    const c = choices[sel.selectedIndex], lasts = (document.querySelector('input[name="offerLasts"]:checked') || {}).value || "none";
+    closeModal();
+    offeringPickAndMake(c.scope.type === "playlist" || c.scope.type === "folder" ? c.scope.id : null, lasts);
+  });
   showOffer();
   showSaveAs();
   document.getElementById("exportGo").addEventListener("click", async ()=>{
@@ -59353,6 +60003,9 @@ async function logExportText(kind, onlyHere){
    devices before 2.9.052); the hash keeps two devices whose names differ
    only in letters a file name can't carry apart. */
 const LOGS_SENT_KEY = "37player.logsSentAt", LOGS_EVERY_MS = 30 * 60 * 1000;
+// Whether the library's sync.php is at least this version (from the header of its last answer).
+function sharedServerHas(v){ return !!sharedServerVersion && sharedServerVersion !== "old" && compareVersions(sharedServerVersion, v) >= 0; }
+function readCodeSendsLogs(){ return sharedServerHas("2.12.021"); }
 function sharedLogsSupported(cfg){ return !!cfg && (cfg.kind === "gdrive" || (sharedServerVersion && sharedServerVersion !== "old" && compareVersions(sharedServerVersion, "1.4.137") >= 0)); }
 function logFileStem(){
   const dev = logDeviceName() || "device";
@@ -59363,7 +60016,9 @@ function logFileStem(){
 function sharedLogsSentAt(){ try{ return +localStorage.getItem(libScoped(LOGS_SENT_KEY)) || 0; }catch(err){ return 0; } }
 async function sharedSendLogs(force){
   const cfg = sharedConfig();
-  if(!sharedLogsSupported(cfg)) return;
+  // (A join code that only reads sends them too, 2.12.021, where its
+  // sync.php takes them: kr37, "Why can't [it] send logs?")
+  if(!sharedLogsSupported(cfg) || (cfg.readCode && !readCodeSendsLogs())) return;
   // Not where no sync round would run (runSharedSync): a newer window does
   // the syncing; a copy not yet named would replace the logs of the device
   // it was copied from, which have the same name; syncing stopped here.
@@ -59626,6 +60281,12 @@ async function sharedFetch(cfg, params, init){
   if(cfg.kind === "gdrive") return driveFetch(cfg, params, init || {});
   if(init && isDiskBlob(init.body)) init = Object.assign({}, init, {body: await realBlob(init.body)});
   init = init || {};
+  // A join code that only reads (2.12.018): nothing that writes is sent at
+  // all (sync.php would refuse it, and a refusal must never read as a wrong
+  // code), but its own log, where sync.php takes it (2.12.021). Every
+  // sending path is held by Receive updates only, which such a device
+  // always has; this catches any that isn't.
+  if(cfg.readCode && init.method && init.method !== "GET" && init.method !== "HEAD" && !(init.method === "POST" && params.op === "peaks") && !(init.method === "PUT" && params.op === "log" && readCodeSendsLogs())) throw new Error("this device joined with a join code that only reads");
   // URL-encoded: a passphrase may use any language's letters, and headers carry only plain ASCII.
   init.headers = Object.assign({"X-Library": encodeURIComponent(cfg.code.trim())}, init.headers || {});
   init.cache = "no-store";
@@ -59703,17 +60364,20 @@ async function driveAccessToken(cfg, force){
   const k = cfg.folderId || "";
   const c = driveTokens.get(k);
   if(!force && c && c.until > Date.now() + 60000) return c.token;
-  if(!cfg.refreshToken){ driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
+  // (cfg.peek: another library's settings, for a peek, 2.12.015: what it
+  // meets is that library's, so the open library's "sign in again" and
+  // "folder gone" are left as they are, and its round's clock isn't fed.)
+  if(!cfg.refreshToken){ if(!cfg.peek) driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
   let res;
-  try{ res = await fetchWithLimits(driveTokenUrl(cfg), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({refresh_token: cfg.refreshToken}), cache: "no-store"}); }
+  try{ res = await fetchWithLimits(driveTokenUrl(cfg), {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({refresh_token: cfg.refreshToken}), cache: "no-store"}, cfg.peek ? PEEK_HOW : undefined); }
   catch(err){ throw new Error("token.php unreachable"); }
   const j = await res.json().catch(()=> ({}));
   if(!res.ok || !j.access_token){
     // Revoked, or unused for six months: only a new sign-in helps.
-    if(res.status === 400 || res.status === 401 || j.error === "invalid_grant"){ driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
+    if(res.status === 400 || res.status === 401 || j.error === "invalid_grant"){ if(!cfg.peek) driveNeedsSignIn = true; const e = new Error("sign-in needed"); e.rejected = true; e.signin = true; throw e; }
     throw new Error("token " + res.status);
   }
-  driveNeedsSignIn = false;
+  if(!cfg.peek) driveNeedsSignIn = false;
   driveTokens.set(k, {token: j.access_token, until: Date.now() + (j.expires_in || 3600) * 1000});
   return j.access_token;
 }
@@ -59724,9 +60388,9 @@ async function driveCall(cfg, path, init){
   for(let attempt = 0; attempt < 2; attempt++){
     const token = await driveAccessToken(cfg, attempt > 0);
     init.headers = Object.assign({}, init.headers || {}, {Authorization: "Bearer " + token});
-    const res = await fetchWithLimits(/^https?:/.test(path) ? path : driveApi(cfg) + path, init);
+    const res = await fetchWithLimits(/^https?:/.test(path) ? path : driveApi(cfg) + path, init, cfg.peek ? PEEK_HOW : undefined);
     if(res.status === 401 && attempt === 0) continue;
-    if(res.status === 401){ driveNeedsSignIn = true; const e = new Error("rejected"); e.rejected = true; e.signin = true; throw e; }
+    if(res.status === 401){ if(!cfg.peek) driveNeedsSignIn = true; const e = new Error("rejected"); e.rejected = true; e.signin = true; throw e; }
     return res;
   }
 }
@@ -59771,10 +60435,10 @@ async function driveLibrary(cfg){
   let j;
   // Deleted for good, or not shared with this account: Drive says 404.
   try{ j = await driveJson(cfg, "/drive/v3/files/" + encodeURIComponent(k) + "?fields=id,name,trashed,appProperties"); }
-  catch(err){ if(err && err.status === 404){ driveLibraryGone = true; err.rejected = true; err.gone = true; } throw err; }
+  catch(err){ if(err && err.status === 404){ if(!cfg.peek) driveLibraryGone = true; err.rejected = true; err.gone = true; } throw err; }
   const ap = j.appProperties || {};
-  if(j.trashed || ap.p37 !== "library"){ driveLibraryGone = true; const e = new Error("not a 37 Player library (or in the trash)"); e.rejected = true; e.gone = true; throw e; }
-  driveLibraryGone = false;
+  if(j.trashed || ap.p37 !== "library"){ if(!cfg.peek) driveLibraryGone = true; const e = new Error("not a 37 Player library (or in the trash)"); e.rejected = true; e.gone = true; throw e; }
+  if(!cfg.peek) driveLibraryGone = false;
   const lib = {name: ap.nm || j.name || "", state: ap.st, audio: ap.au, artwork: ap.ar, peaks: ap.pk, logs: ap.lg || null, offerings: ap.of || null};
   driveFolders.set(k, lib);
   return lib;
@@ -60438,7 +61102,7 @@ async function sharedGetState(cfg, o){
   // only a round that goes on needs: sharedStateCopy. 2.9.005.)
   if(notModified){
     sharedNotModified++;
-    return {version, notModified: true, doc: o && o.lookOnly ? null : syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name};
+    return {version, notModified: true, doc: o && o.lookOnly ? null : syncClone(cached.doc), name: decodeURIComponent(res.headers.get("X-Library-Name") || "") || cached.name, readOnly: res.headers.get("X-Read-Only") === "1"};
   }
   sharedServerGzip = res.headers.get("X-Accepts-Gzip") === "1";
   const name = decodeURIComponent(res.headers.get("X-Library-Name") || "");
@@ -60450,7 +61114,7 @@ async function sharedGetState(cfg, o){
   // minutes with nothing really changed (seen with peaksTried, Oct 2026).
   (doc.tracks || []).forEach(t=> SYNC_LOCAL_TRACK_FIELDS.forEach(k=> delete t[k]));
   sharedStateCache = version > 0 ? {key, version, doc: syncClone(doc), name} : null;
-  return {version, doc, name};
+  return {version, doc, name, readOnly: res.headers.get("X-Read-Only") === "1"}; // (a join code that only reads, 2.12.018)
 }
 // A copy of the list last received, if it's still that version (null if not).
 function sharedStateCopy(cfg, version){
@@ -60642,6 +61306,7 @@ async function sharedDriveSettleBase(cfg){
 }
 async function sharedSaveBase(value){
   await idbPut("state", {key: "sharedBase", value}); sharedBaseVersionKnown = value ? (value.version || 0) : 0;
+  peekNoteHere(); // the version this device has, for another library's peek at this one (2.12.015)
   // Drive's settling marker beside it (2.9.009, above): only while it's this device's own save.
   if(value && value.own && value.versionId) await idbPut("state", {key: SHARED_BASE_MARK_KEY, version: value.version, versionId: value.versionId});
   else if((sharedConfig() || {}).kind === "gdrive") await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{});
@@ -61430,7 +62095,7 @@ async function sharedSyncOnce(opts){
       }
     }
     live("bringing new ones");
-    if(!opts.useShared && !cfg.receiveOnly && await sharedBringNewOnes(cfg)) return;
+    if(!opts.useShared && await sharedBringNewOnes(cfg)) return; // (only with Only what I choose; a device that only receives too, 2.12.021: its selection sends nothing)
     live("");
     // The answer just had is the loop's first (its list, if it was "not modified").
     if(first && !first.doc){ const d = sharedStateCopy(cfg, first.version); first = d ? Object.assign(first, {doc: d}) : null; }
@@ -61456,7 +62121,18 @@ async function sharedSyncOnce(opts){
       const baseDoc = keepBack ? syncBaseWithout(base.doc, keepBack.tracks, keepBack.nodes) : (base ? base.doc : null);
       let merged, conflicts = [];
       let mine = null, agreed = null; // partial sync: this device's part, and the new base
-      if(cfg.receiveOnly || opts.useShared){
+      if(cfg.receiveOnly && cfg.partial && !opts.useShared){
+        // Receive updates only with Only what I choose (2.12.021; agreed
+        // 31 Oct 2026, "Mirror only what I choose"): this device's part as
+        // the shared library has it now. What it holds is what it last
+        // agreed (its base, which What's on this device changes), so the
+        // partial merge is asked with that on this side too: nothing of
+        // this device's own goes in, and nothing is sent.
+        const held = base ? base.doc : syncEmptyDoc();
+        const r = syncMergePartial(held, held, remote.doc, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid});
+        merged = remote.doc; mine = r.local; agreed = r.base;
+        [mine, agreed].forEach(d=>{ if(remote.doc.policy) d.policy = syncClone(remote.doc.policy); if(remote.doc.keepers) d.keepers = syncClone(remote.doc.keepers); });
+      } else if(cfg.receiveOnly || opts.useShared){
         merged = remote.doc;
       } else if(cfg.partial){
         const r = syncMergePartial(base ? base.doc : null, local, remoteForMerge, {deviceName: cfg.deviceName || t("sharedThisDevice"), newId: uid, deleteEverywhere: new Set(cfg.deleteEverywhere || []), purge: new Set(cfg.purgeFromPlaylists || [])});
@@ -61516,7 +62192,7 @@ async function sharedSyncOnce(opts){
       // What the shared library now holds is this library, as it is now
       // (once its audio has gone up too: see sharedNoteCovered). A device
       // that only receives is in step only if it has changed nothing.
-      sharedSyncedFp = (!cfg.receiveOnly || syncEq(forHere, remote.doc)) ? libraryFingerprint() : null;
+      sharedSyncedFp = (!cfg.receiveOnly || forHere === mine || syncEq(forHere, remote.doc)) ? libraryFingerprint() : null; // (or its part of it: mine)
       if(cfg.receiveOnly) sharedNoteCovered();
       // "Delete everywhere" done: forget those IDs.
       if(cfg.deleteEverywhere && cfg.deleteEverywhere.length){
@@ -62485,7 +63161,7 @@ async function sharedReceiveOnDisk(cfg, store, name, onTotal, at){
      came, which the next try carries on from. The whole size is the
      offering's own file's, or Google's Content-Range, which the shell can
      read. */
-  if(cfg.kind === "offering" && offeringByShell()){
+  if(cfg.kind === "offering" && offeringByShell() && !offeringDropletFile((((await offeringLoadPending()).files[store] || {})[name] || [])[0])){ // (one on the droplet: below, as a droplet library's, 2.12.016)
     const f = ((await offeringLoadPending()).files[store] || {})[name];
     if(!f) throw new Error("download 404");
     if(total == null && f[1] > 0){ total = f[1]; onTotal(total); }
@@ -62938,6 +63614,32 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   const justStarter = libraryIsJustStarter(); // nothing of the person's own to keep or send
   const localCount = justStarter ? 0 : root.library.length, sharedCount = remote.doc.tracks.length;
   const localHasPlaylists = !justStarter && JSON.stringify(root.tree).includes('"kind":"track"');
+  // A join code that only reads (2.12.018; TODO #15, step 6): the library
+  // received and never sent to, so into a library with nothing of its own
+  // (what's here could neither go up nor stay beside it). Everything or
+  // Only what I choose is asked below, before anything downloads (2.12.021;
+  // kr37, 23 Dec 2026: "Why force the whole library to sync the first time?").
+  if(cfg.kind !== "gdrive" && remote.readOnly){
+    if(localCount || localHasPlaylists) return {error: t("readCodeNeedsEmpty")};
+    Object.assign(cfg, {readCode: true, receiveOnly: true});
+    bgLog("joining with a join code that only reads: this device receives the library and sends no changes");
+  }
+  // Asked before the first sync (31 Oct's joining fixes): whether this
+  // device only receives. On the choices that take the shared library as
+  // it is, all of it or, on a device with nothing of its own, what's
+  // chosen (2.12.021); a join code that only reads has it on, not to be
+  // changed.
+  let receiveOnlyAsked = !!cfg.readCode;
+  const receiveOnlyBox = (onFor)=> `<label class="export-format" id="joinReceiveOnlyRow" style="margin-top:8px;"><input type="checkbox" id="joinReceiveOnly" ${cfg.readCode ? "checked disabled" : ""} data-on-for="${escapeHtmlText(onFor.join(" "))}"> <span><strong>${escapeHtmlText(t("sharedReceiveOnlyLabel"))}</strong><br><span class="export-format-desc">${escapeHtmlText(cfg.readCode ? t("readCodeJoining") : receiveOnlyPlain())}</span></span></label>`;
+  const receiveOnlyWire = (options)=>{
+    const box = document.getElementById("joinReceiveOnly");
+    if(!box) return;
+    const on = box.dataset.onFor.split(" ");
+    const sync = ()=>{ const c = document.querySelector('#askRadios input:checked'), v = c && options ? options[+c.value].value : on[0]; const ok = on.includes(v) && !cfg.readCode; if(!cfg.readCode){ box.disabled = !ok; if(!ok) box.checked = false; } receiveOnlyAsked = !!cfg.readCode || (ok && box.checked); document.getElementById("joinReceiveOnlyRow").style.opacity = box.disabled && !cfg.readCode ? "0.6" : ""; };
+    box.addEventListener("change", sync);
+    document.querySelectorAll("#askRadios input").forEach(r=> r.addEventListener("change", sync));
+    sync();
+  };
   // A shared library with nothing in it yet (just made, on Google Drive say)
   // is joined like a new one: everything here goes up, nothing to choose.
   // ("Use the shared library" would have emptied this device.)
@@ -62951,12 +63653,16 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
     const down = bytes=> bytes > 0 ? t("joinOptDownloads", {size: fmtBytes(bytes)}) : t("joinOptDownloadsNothing");
     const sends = z.up > 0 ? t("joinOptSends", {size: fmtBytes(z.up), name: currentLibraryName()}) : t("joinOptSendsNothing", {name: currentLibraryName()});
     const here = currentLibraryName();
-    const choice = await askRadio(t("sharedChoiceTitleLib", {here}),
-      `<p>${escapeHtmlText(t(p.same + p.dupes ? "sharedChoiceBodyLib" : "sharedChoiceBodyLibNone", {shared: sharedCount, local: localCount, name: remote.name, same: p.same + p.dupes, here}))}</p>`, [
+    const options = [
       {label: t("sharedUseShared").replace(/\s*[(（].*$/, ""), value: "shared", desc: [p.mine ? t(p.mine === 1 ? "joinOptRemovesOne" : "joinOptRemoves", {n: p.mine}) : t("joinOptRemovesNothing"), down(z.useDown)]},
       {label: t("sharedCombine").replace(/\s*[(（].*$/, ""), value: "combine", desc: [sends, down(z.combDown), t("joinOptCombineBoth")]},
       {label: t("partialLabel"), value: "partial", desc: [sends, t("joinOptDownloadsChosen")]},
-    ], t("doItNowBtn"), opts.partial ? "partial" : "combine", `<p class="settings-note" style="margin:10px 0 16px;">${escapeHtmlText(t("sharedSizeHint"))}</p>`);
+    ];
+    const asking = askRadio(t("sharedChoiceTitleLib", {here}),
+      `<p>${escapeHtmlText(t(p.same + p.dupes ? "sharedChoiceBodyLib" : "sharedChoiceBodyLibNone", {shared: sharedCount, local: localCount, name: remote.name, same: p.same + p.dupes, here}))}</p>`,
+      options, t("doItNowBtn"), opts.partial ? "partial" : "combine", receiveOnlyBox(["shared"]) + `<p class="settings-note" style="margin:10px 0 16px;">${escapeHtmlText(t("sharedSizeHint"))}</p>`);
+    receiveOnlyWire(options);
+    const choice = await asking;
     if(!choice) return {cancelled: true};
     useShared = choice === "shared";
     if(choice === "partial") cfg.partial = true;
@@ -62965,24 +63671,40 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   } else {
     // Nothing to choose, but still say how much will travel before it starts.
     const z = sharedJoinSizes(remote.doc);
-    const bytes = hasShared ? z.useDown : z.up, n = hasShared ? z.useDownN : z.upN;
+    const bytes = hasShared ? z.useDown : z.up, n = hasShared ? z.useDownN : justStarter ? 0 : z.upN; // (the starter doesn't go up)
     if(n > 0){
       const offerPartial = hasShared;
       const title = t("sharedJoinTitle", {name: remote.name || cfg.code.split(" ")[0]});
       // A library just made on Google Drive: it's there now, whatever comes next.
       const hint = `<p class="settings-note">${escapeHtmlText(opts.justMade ? t("driveMadeSizeHint", {name: remote.name || ""}) : t("sharedSizeHint"))}</p>`;
       // Everything, or only what I choose: a choice, then Join.
-      const ok = offerPartial
-        ? await askRadio(title, hint, [
-            {value: "join", label: t("allValueEverything"), desc: t("sharedJoinDownloadBody", {size: fmtBytes(bytes), n})},
-            {value: "partial", label: t("partialLabel"), desc: t("partialJoinBody") + (z.upN ? " " + t("partialJoinSize", {up: fmtBytes(z.up)}) : "")},
-          ], t("doItNowBtn"), opts.partial ? "partial" : "join")
-        : await askChoice(title, `<p>${escapeHtmlText(t(hasShared ? "sharedJoinDownloadBody" : "sharedJoinUploadBody", {size: fmtBytes(bytes), n}))}</p>` + hint,
+      const options = [
+        {value: "join", label: t("allValueEverything"), desc: t("sharedJoinDownloadBody", {size: fmtBytes(bytes), n})},
+        {value: "partial", label: t("partialLabel"), desc: cfg.readCode ? t("joinOptDownloadsChosen") : t("partialJoinBody") + (z.upN && !justStarter ? " " + t("partialJoinSize", {up: fmtBytes(z.up)}) : "")},
+      ];
+      const asking = offerPartial
+        ? askRadio(title, hint, options, t("doItNowBtn"), opts.partial ? "partial" : "join", receiveOnlyBox(["join", "partial"]))
+        : askChoice(title, `<p>${escapeHtmlText(t(hasShared ? "sharedJoinDownloadBody" : "sharedJoinUploadBody", {size: fmtBytes(bytes), n}))}</p>` + hint + (hasShared ? receiveOnlyBox(["join"]) : ""),
             [{label: t("doItNowBtn"), value: "join", kind: "primary"}, {label: t("cancel"), value: null}]);
+      receiveOnlyWire(offerPartial ? options : null);
+      const ok = await asking;
       if(ok !== "join" && ok !== "partial") return {cancelled: true};
       if(ok === "partial"){ cfg.partial = true; await sharedFoldDuplicates(remote.doc); }
     } else if(opts.partial && hasShared){ cfg.partial = true; await sharedFoldDuplicates(remote.doc); } // nothing to ask about: as ticked
     if(hasShared && !cfg.partial) useShared = true;
+  }
+  // (With Only what I choose it's asked only where this device has nothing
+  // of its own: the question above with Everything.)
+  if(receiveOnlyAsked && (useShared || cfg.partial)){ cfg.receiveOnly = true; if(!cfg.readCode) bgLog("joining: this device was set to receive updates only, before its first sync" + (cfg.partial ? " (only what I choose)" : "")); }
+  // The starter (31 Oct's joining fixes): a library that's only it brings
+  // nothing of its own, so it goes before the first sync, rather than up
+  // into the shared library with Only what I choose or a new one.
+  if(justStarter && (root.library.length || root.tree.length) && !useShared){
+    const ids = root.library.map(tr=> tr.id);
+    if(viewedPlaylistId === root.settings.starterPlaylistId) viewedPlaylistId = null;
+    root.library = []; root.tree = []; delete root.settings.starterPlaylistId;
+    for(const id of ids) await idbDelete("audio", id).catch(()=>{});
+    bgLog("joining: the starter prayer was removed first, so it doesn't go into the shared library");
   }
   // The sharing check (2.5.060): what goes up, of kinds not every device
   // plays, is offered for converting first.
@@ -63013,6 +63735,7 @@ async function leaveSharedLibrary(){
   sharedCoveredFp = null; sharedSyncedFp = null;
   await idbDelete("state", "sharedCovered").catch(()=>{});
   await idbDelete("state", "sharedBase").catch(()=>{}); await idbDelete("state", SHARED_BASE_MARK_KEY).catch(()=>{}); sharedBaseVersionKnown = 0;
+  peekNoteHere(); // nothing for a peek any more
   sharedPending = {audio: {}, art: {}};
   await sharedSavePending();
   clearTimeout(sharedSyncTimer);
@@ -63221,7 +63944,7 @@ function sharedSyncInit(){
   sharedNoteDownloadCrash();
   // A line every 10 minutes, so a gap shows when the app stopped: a line
   // of housekeeping (bgStillRunning, on every device since 2.9.052).
-  sharedLoadBase().then(b=>{ if(b){ sharedStatus.version = b.version; } });
+  sharedLoadBase().then(b=>{ if(b){ sharedStatus.version = b.version; } peekNoteHere(); });
   sharedLoadCovered().then(updateBackupIndicator);
   sharedSetStatus({libraryName: sharedConfig().libraryName || ""});
   scheduleSharedSync(3000);
@@ -65247,8 +65970,98 @@ const OFFERING_LINK_BASE = window.__p37OfferingBase
   : location.protocol === "https:" && !window.__TAURI_INTERNALS__ ? new URL("offering", location.href).href.replace(/[?#].*$/, "")
   : "https://37player.com/offering");
 // What names the offering goes after "#", so no server sees or logs it.
-// "g.": its own file's ID on Google Drive (the droplet's will have another letter).
-function offeringLink(fileId){ return OFFERING_LINK_BASE + "#g." + fileId; }
+// "g.": its own file's ID on Google Drive; "d.": one on the droplet
+// (2.12.016, offeringToken). Always an offering of the open library's.
+function offeringLink(fileId){ return offeringLinkOf(offeringToken(sharedConfig(), fileId)); }
+/* ---- Offerings from the droplet's libraries (2.12.016; TODO #15, step 4) ----
+   desktop/PLAN-sharing.md, "4. Offerings from the droplet's libraries"
+   (kr37: "allow offerings from the droplet as well"; "It might only ever
+   hold a few libraries from my friends"). sync.php keeps each offering's
+   own file (offerings/<id>.json) and, to anyone with its link and no join
+   code, serves that file and the files it lists, nothing else of the
+   library, and those only while it is current (not turned off, not past
+   its expiry: sync.php keeps the date itself, so no device has to close
+   one that ran out). So on the droplet there is nothing to open or close
+   file by file, as Google Drive needs: making one, its next edition and
+   turning it off are each one request (PUT op=offering), which says which
+   files aren't there yet (409) and fills in their sizes from the disk.
+   The link names the offering's ID, the library's name and, when it isn't
+   37player.com's, the server: d.<ID>_<library>[_<its address>]. A taker
+   reads with no sign-in and no key (offeringRead, offeringKeyFetch), in
+   the apps too, where no shell is needed (sync.php answers any page). The
+   rest is the same code as Drive's: the doc, its files' entries (each one
+   given the address it is read from as it is read: offeringDropletFiles),
+   import, Follow, keeping up, the peek. Older sync.php: making says the
+   server needs updating; a link to one says it can't give offerings yet. */
+const OFFERING_DROPLET_SINCE = "2.12.016"; // sync.php with offerings
+function offeringOnDroplet(cfg){ return !!cfg && cfg.kind !== "gdrive"; }
+function dropletLibraryName(cfg){ const m = /^([A-Za-z0-9]{1,40})[\s:\-]+/.exec(String((cfg && cfg.code) || "").trim()); return m ? m[1].toLowerCase() : ""; }
+function base64Url(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function base64UrlText(s){ try{ return decodeURIComponent(escape(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")))); }catch(err){ return ""; } }
+function offeringToken(cfg, fileId){
+  if(!offeringOnDroplet(cfg)) return "g." + fileId;
+  return "d." + fileId + "_" + dropletLibraryName(cfg) + (cfg.url === SHARED_DEFAULT_SERVER ? "" : "_" + base64Url(cfg.url));
+}
+// A droplet offering's token: {id, lib, url}, or null. Its server is
+// https and a sync.php (http only from a page that is itself, the tests').
+function offeringDropletOf(token){
+  const m = /^d\.([A-Za-z0-9-]{16,64})_([a-z0-9]{1,40})(?:_([\w-]+))?$/.exec(token || "");
+  if(!m) return null;
+  const url = m[3] ? base64UrlText(m[3]) : SHARED_DEFAULT_SERVER;
+  if(!/\/sync\.php$/.test(url) || !(/^https:\/\//.test(url) || (location.protocol === "http:" && /^http:\/\//.test(url)))) return null;
+  return {id: m[1], lib: m[2], url};
+}
+// A file of a droplet offering, as its entry in the doc names it once read (offeringDropletFiles).
+function offeringDropletFile(fileId){
+  const m = /^d\|(.+)\|(audio|artwork|peaks)\|([^|]+)$/.exec(fileId || "");
+  const o = m && offeringDropletOf(m[1]);
+  return o ? Object.assign(o, {kind: m[2], name: m[3]}) : null;
+}
+// Each file the doc lists, given where it's read from: "d|<token>|<kind>|<name>".
+function offeringDropletFiles(doc, token){
+  ["audio", "artwork", "peaks"].forEach(k=>{
+    const files = (doc.files || {})[k] || {};
+    Object.keys(files).forEach(name=>{ const v = files[name]; files[name] = ["d|" + token + "|" + k + "|" + name, Array.isArray(v) ? (+v[1] || 0) : 0]; });
+  });
+  return doc;
+}
+function offeringDropletUrl(o, params){ return sharedUrl({url: o.url}, Object.assign({lib: o.lib, id: o.id}, params)); }
+function dropletServerOld(){ return !!sharedServerVersion && (sharedServerVersion === "old" || compareVersions(sharedServerVersion, OFFERING_DROPLET_SINCE) < 0); }
+// The library's offerings on the droplet, newest first, as driveOfferings gives Drive's.
+async function dropletOfferings(cfg){
+  const res = await sharedFetch(cfg, {op: "offerings"});
+  if(res.status === 400) throw new Error(t("offerNeedsServer"));
+  if(!res.ok) throw new Error("sync.php " + res.status);
+  const list = await res.json();
+  return (Array.isArray(list) ? list : []).filter(x=> x && x.doc && x.doc.p37 === "offering")
+    .map(x=> ({fileId: x.id, state: x.doc.ended ? "ended" : "open", doc: x.doc, made: x.time || 0}))
+    .sort((a, b)=> (b.doc.published || b.made) - (a.doc.published || a.made));
+}
+async function offeringsList(cfg){ return offeringOnDroplet(cfg) ? dropletOfferings(cfg) : driveOfferings(cfg); }
+// Its files by name, as sync.php lists them (their sizes are sync.php's to
+// fill in). Returns the tracks whose recording isn't there yet.
+async function dropletFillFiles(cfg, doc){
+  const res = await sharedFetch(cfg, {op: "list"});
+  if(!res.ok) throw new Error("list " + res.status);
+  const j = await res.json(), have = k=> new Set(Array.isArray(j[k]) ? j[k] : []);
+  const audio = have("audio"), peaks = have("peaks"), art = have("artwork"), notYet = [];
+  doc.tracks.forEach(tr=>{
+    const name = sharedAudioName(tr);
+    if(!audio.has(name)){ notYet.push(tr); return; }
+    doc.files.audio[name] = [name, 0];
+    if(peaks.has(name)) doc.files.peaks[name] = [name, 0];
+    if(tr.hasArtwork && art.has(sharedArtName(tr))) doc.files.artwork[sharedArtName(tr)] = [sharedArtName(tr), 0];
+  });
+  return notYet;
+}
+// Written to sync.php (made, its next edition, turned off): the doc as it keeps it.
+async function dropletOfferingPut(cfg, doc){
+  const res = await sharedFetch(cfg, {op: "offering", id: doc.id}, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(doc)});
+  if(res.status === 400 && dropletServerOld()) throw new Error(t("offerNeedsServer"));
+  if(res.status === 409){ const j = await res.json().catch(()=> ({})); throw new Error(t("offerDropletMissing", {n: (j.missing || []).length})); }
+  if(!res.ok){ let why = ""; try{ why = (await res.json()).error || ""; }catch(err){} throw new Error("sync.php " + res.status + (why ? ": " + why : "")); }
+  return (await res.json()).doc;
+}
 let offeringRunning = false;
 window.addEventListener("beforeunload", (e)=>{ if(offeringRunning && !leavingOnPurpose){ e.preventDefault(); e.returnValue = ""; } });
 // The library's Offerings folder (made the first time one is offered).
@@ -65423,18 +66236,174 @@ async function offeringOpenAll(cfg, fileId, doc, onStep, stopped){
 // One playlist or one folder of the open library, as an offering's file
 // (its files' Drive IDs still to fill in). null: not there any more.
 function offeringBuild(scope, libName){
+  if(scope && scope.type === "pick") return offeringBuildPick(scope, libName);
   const found = scope && scope.id ? findNode(scope.id) : null;
   if(!found || (found.node.kind !== "playlist" && found.node.kind !== "folder")) return null;
-  const node = JSON.parse(JSON.stringify(found.node));
+  // Its tracks as the shared library's document has them, without who is to send what (offeringBuildOf).
+  return offeringBuildOf(JSON.parse(JSON.stringify(found.node)), libName);
+}
+/* ---- The picker (2.12.017; TODO #15, step 5) ----
+   desktop/PLAN-sharing.md, "5. The picker": playlists from different
+   folders in one offering, chosen on What's on this device's tree (kr37:
+   "'What's on this device' is perfect!"). The doc needed no new form
+   (its tree was a list from the start): what's picked goes into one
+   folder by the offering's name, so every taker, older ones too, imports
+   and follows it as a folder offering. Its ID stays the same from edition
+   to edition (covers.id), and covers.picked lists what it holds, so the
+   next edition is built from the same picks, and "What it holds…" in
+   Settings → Offerings shows them on the same tree, to change at the next
+   edition. One thing picked is an ordinary offering of it. */
+function offeringBuildPick(scope, libName){
+  const nodes = (scope.ids || []).map(id=> findNode(id)).filter(f=> f && (f.node.kind === "playlist" || f.node.kind === "folder")).map(f=> JSON.parse(JSON.stringify(f.node)));
+  if(!nodes.length) return null;
+  nodes.forEach((n, i)=>{ n.order = i; });
+  const node = {id: scope.id || uid(), kind: "folder", name: scope.name || "", order: 0, children: nodes};
+  const doc = offeringBuildOf(node, libName);
+  doc.covers.picked = nodes.map(n=> n.id);
+  return doc;
+}
+function offeringBuildOf(node, libName){
   const used = new Set();
   collectUsedLibraryIds([node], used);
-  // As the shared library's document has them, without who is to send what.
   const tracks = root.library.filter(tr=> used.has(tr.id)).map(tr=>{ const c = syncTrackForDoc(tr); delete c.audioFrom; return c; });
   let playlists = 0;
   (function walk(n){ if(n.kind === "playlist") playlists++; (n.children || []).forEach(walk); })(node);
   return {p37: "offering", format: OFFERING_FORMAT, id: uid(), name: node.name || "", from: libName || "", edition: 1, published: Date.now(),
     covers: {kind: node.kind, id: node.id, playlists, tracks: tracks.length, bytes: 0},
     tree: [node], tracks, files: {audio: {}, artwork: {}, peaks: {}}};
+}
+// What an offering is built from at its next edition: its picks, or its one playlist or folder.
+function offeringScopeOf(doc){
+  const c = (doc && doc.covers) || {};
+  return Array.isArray(c.picked) ? {type: "pick", id: c.id, ids: c.picked.slice(), name: doc.name || ""} : {type: c.kind || "playlist", id: c.id};
+}
+// What the picker gave, as a scope: one thing is an ordinary offering of it.
+// keepId: the picks' folder's ID from the edition before, kept.
+function offeringPickScope(pick, keepId){
+  if(pick.ids.length === 1){ const f = findNode(pick.ids[0]); return {type: f ? f.node.kind : "playlist", id: pick.ids[0]}; }
+  return {type: "pick", id: keepId || uid(), ids: pick.ids.slice(), name: pick.name};
+}
+// The tree with tick boxes, in What's on this device's look. Resolves to
+// {ids, name} (what's ticked, the fewest nodes: a whole folder as itself,
+// in the library's order) or null. opts: {ticked, name, go (the button's
+// words), title, same (true when what's ticked and the name are as they
+// were: the button then waits for a change)}.
+function offeringPicker(opts){
+  opts = opts || {};
+  return new Promise(resolve=>{
+    const ticked = new Set(), open = new Set();
+    const flat = new Map(); (function w(a, parentId){ (a || []).forEach(n=>{ if(isOtherId(n.id) || (n.kind !== "folder" && n.kind !== "playlist")) return; flat.set(n.id, {n, parentId}); if(n.children) w(n.children, n.id); }); })(root.tree, null);
+    const sorted = a=> (a || []).filter(n=> flat.has(n.id)).slice().sort((x, y)=> (x.order || 0) - (y.order || 0));
+    const stateOf = n=>{
+      if(n.kind !== "folder") return ticked.has(n.id) ? "all" : "none";
+      const pls = choosePlaylistsIn(n);
+      if(!pls.length) return ticked.has(n.id) ? "all" : "none";
+      const k = pls.filter(id=> ticked.has(id)).length;
+      return k === 0 ? "none" : k === pls.length ? "all" : "some";
+    };
+    (opts.ticked || []).forEach(id=>{ const f = flat.get(id); if(f) chooseSubtree(f.n).forEach(x=> ticked.add(x)); });
+    // Open: the folders on the way to each thing it holds (not inside a whole folder it holds).
+    (opts.ticked || []).forEach(id=>{ for(let p = (flat.get(id) || {}).parentId; p; p = (flat.get(p) || {}).parentId) open.add(p); });
+    const picked = ()=>{
+      const out = [];
+      (function w(a){ sorted(a).forEach(n=>{ const st = stateOf(n); if(st === "all") out.push(n.id); else if(st === "some" && n.kind === "folder") w(n.children); }); })(root.tree);
+      return out;
+    };
+    const byId = new Map(root.library.map(tr=> [tr.id, tr]));
+    const size = ids=>{ let b = 0; ids.forEach(id=>{ const tr = byId.get(id); if(tr) b += tr.fileSize || 0; }); return b; };
+    // A name it suggests while none is typed: the one thing's, or the folder all of it is in.
+    let typed = !!opts.name;
+    const suggest = ids=>{
+      if(ids.length === 1) return (flat.get(ids[0]) || {n: {}}).n.name || "";
+      const parents = new Set(ids.map(id=> (flat.get(id) || {}).parentId || ""));
+      const p = parents.size === 1 ? flat.get([...parents][0]) : null;
+      return p ? p.n.name || "" : "";
+    };
+    openModal(`<h3></h3><p class="settings-note" id="offerPickIntro"></p>
+      <label for="offerPickName">${escapeHtmlText(t("offerPickName"))}</label><input type="text" id="offerPickName" maxlength="120" autocomplete="off">
+      <p class="ch-total" id="offerPickTotal"></p>
+      <div class="ch-list" id="offerPickList" style="max-height:min(46vh, 420px); overflow-y:auto;"></div>
+      <div class="modal-actions"><button class="btn ghost" data-close>${escapeHtmlText(t("cancel"))}</button><button class="btn primary" id="offerPickGo"></button></div>`, "wide");
+    document.querySelector(".modal h3").textContent = opts.title || t("offerPickTitle");
+    document.getElementById("offerPickIntro").textContent = t("offerPickIntro");
+    const nameEl = document.getElementById("offerPickName"), list = document.getElementById("offerPickList"), go = document.getElementById("offerPickGo");
+    go.textContent = opts.go || t("offerBtn");
+    nameEl.value = opts.name || "";
+    const startIds = picked().join("|"), startName = opts.name || "";
+    let settled = false;
+    const box = (state, id)=> `<button type="button" class="ch-box ${state}" data-node="${escapeHtmlText(id)}" aria-label="${escapeHtmlText(t("chooseTickLabel"))}">${state === "all" ? "✓" : state === "some" ? "–" : ""}</button>`;
+    const draw = ()=>{
+      const rows = [];
+      (function w(a, depth){
+        sorted(a).forEach(n=>{
+          const pad = `style="padding-left:${10 + depth * 22}px;--d:${depth}"`, sz = fmtBytes(size(chooseRefs(n)));
+          if(n.kind === "folder"){
+            const isOpen = open.has(n.id);
+            rows.push(`<div class="ch-row ch-folder" ${pad}><button class="ch-twist" type="button" data-twist="${escapeHtmlText(n.id)}" aria-expanded="${isOpen}"></button>${box(stateOf(n), n.id)}
+              <span class="ch-name" data-twist="${escapeHtmlText(n.id)}">${ICON_FOLDER} ${escapeHtmlText(n.name || "")}</span><span class="ch-size">${sz}</span></div>`);
+            if(isOpen) w(n.children, depth + 1);
+          } else rows.push(`<div class="ch-row" ${pad} data-node="${escapeHtmlText(n.id)}"><span class="ch-twist-space"></span>${box(stateOf(n), n.id)}<span class="ch-name">${escapeHtmlText(n.name || "")}</span><span class="ch-size">${sz}</span></div>`);
+        });
+      })(root.tree, 0);
+      const keep = list.scrollTop;
+      list.innerHTML = rows.join("");
+      list.scrollTop = keep;
+      const ids = picked(), refs = new Set();
+      let playlists = 0;
+      ids.forEach(id=>{ const n = flat.get(id).n; chooseRefs(n).forEach(x=> refs.add(x)); playlists += choosePlaylistsIn(n).length || (n.kind === "playlist" ? 1 : 0); });
+      document.getElementById("offerPickTotal").textContent = ids.length ? t("offerCardCounts", {playlists, tracks: refs.size, size: fmtBytes(size(refs))}) : t("offerPickNone");
+      // One thing picked goes by its own name.
+      nameEl.disabled = ids.length === 1;
+      if(ids.length === 1) nameEl.value = suggest(ids);
+      else if(!typed) nameEl.value = suggest(ids);
+      const name = nameEl.value.trim();
+      go.disabled = !ids.length || (ids.length > 1 && !name) || (!!opts.same && ids.join("|") === startIds && name === startName);
+    };
+    const tick = id=>{
+      const f = flat.get(id);
+      if(!f) return;
+      const on = stateOf(f.n) !== "all";
+      chooseSubtree(f.n).forEach(x=>{ if(on) ticked.add(x); else ticked.delete(x); });
+      // A folder's own tick follows the playlists inside (an empty one keeps its own).
+      for(let p = f.parentId; p; p = (flat.get(p) || {}).parentId){ const pn = flat.get(p).n; if(choosePlaylistsIn(pn).every(x=> ticked.has(x))) ticked.add(p); else ticked.delete(p); }
+      draw();
+    };
+    list.addEventListener("click", e=>{
+      const tw = e.target.closest("[data-twist]");
+      if(tw){ const id = tw.dataset.twist; if(open.has(id)) open.delete(id); else open.add(id); draw(); return; }
+      const b = e.target.closest("[data-node]");
+      if(b) tick(b.dataset.node);
+    });
+    nameEl.addEventListener("input", ()=>{ typed = !!nameEl.value.trim(); draw(); });
+    go.addEventListener("click", ()=>{
+      const ids = picked(), name = nameEl.value.trim();
+      if(go.disabled || !ids.length) return;
+      settled = true; closeModal(); resolve({ids, name: ids.length === 1 ? suggest(ids) : name});
+    });
+    const obs = new MutationObserver(()=>{ if(!document.getElementById("offerPickGo")){ obs.disconnect(); if(!settled) resolve(null); } });
+    obs.observe(document.body, {childList: true, subtree: true});
+    draw();
+  });
+}
+// Export → A link → "Playlists from different folders…": the picker, then making it.
+async function offeringPickAndMake(firstId, lasts){
+  if(offeringCantWhy() || offeringRunning || offeringEntering) return;
+  const pick = await offeringPicker({ticked: firstId ? [firstId] : []});
+  if(!pick) return;
+  bgLog("an offering's contents were picked: " + pick.ids.length + " playlist" + (pick.ids.length === 1 ? "" : "s") + " and folders");
+  return offeringMake(offeringPickScope(pick), lasts);
+}
+// Settings → Offerings → "What it holds…": the same tree, showing what its
+// edition holds; changed, it leads to publishing the next edition of that.
+async function offeringWhatItHolds(fileId){
+  if(offeringRunning || offeringEntering) return;
+  const of = ((offeringsShown && offeringsShown.list) || []).find(o=> o.fileId === fileId);
+  if(!of) return;
+  const scope = offeringScopeOf(of.doc), next = (of.doc.edition || 1) + 1;
+  const ids = scope.type === "pick" ? scope.ids : [scope.id];
+  const pick = await offeringPicker({ticked: ids.filter(id=> findNode(id)), name: scope.type === "pick" ? scope.name : "", go: t("offeringPublish", {edition: next}), title: of.doc.name || t("offerPickTitle"), same: !offeringCantWhy() && ids.every(id=> findNode(id))});
+  if(!pick || offeringCantWhy()) return;
+  return offeringPublish(fileId, offeringPickScope(pick, scope.type === "pick" ? scope.id : null));
 }
 // Each track's recording, waveform and artwork as Drive lists them now
 // (sharedFetch's list fills driveNames), with their Drive IDs and sizes.
@@ -65498,12 +66467,12 @@ function offeringLook(tree, tracks){
 }
 const offeringChangedSeen = new Map(); // fileId → {key, changed}
 function offeringChangedSince(of){
-  const doc = (of && of.doc) || {}, id = (doc.covers || {}).id;
-  if(!id || !findNode(id)) return null;
+  const doc = (of && of.doc) || {}, scope = offeringScopeOf(doc);
+  if(!scope.id || (scope.type === "pick" ? !scope.ids.some(x=> findNode(x)) : !findNode(scope.id))) return null;
   const key = (lastLibraryHash || "") + "|" + (doc.edition || 1) + "|" + (doc.published || 0);
   const seen = offeringChangedSeen.get(of.fileId);
   if(lastLibraryHash && seen && seen.key === key) return seen.changed;
-  const now = offeringBuild({id}, "");
+  const now = offeringBuild(scope, "");
   const changed = !!now && offeringLook(now.tree, now.tracks) !== offeringLook(doc.tree, doc.tracks);
   offeringChangedSeen.set(of.fileId, {key, changed});
   return changed;
@@ -65517,9 +66486,10 @@ function offeringKeptBy(all, fileId){
 // Why an offering can't be made from here just now, in words, or "".
 function offeringCantWhy(){
   const cfg = sharedConfig();
-  if(!cfg || cfg.kind !== "gdrive") return t("offerNeedsDrive");
+  if(!cfg) return t("offerNeedsShared");
   if(cfg.receiveOnly) return t("offerNeedsSending");
-  if(driveNeedsSignIn) return t("offerNeedsSignIn");
+  if(cfg.kind === "gdrive" && driveNeedsSignIn) return t("offerNeedsSignIn");
+  if(offeringOnDroplet(cfg) && dropletServerOld()) return t("offerNeedsServer"); // (known from its last answer; before any, making finds out)
   return "";
 }
 function offeringSaidBefore(){ try{ return localStorage.getItem(OFFERING_SAID_KEY) === "1"; }catch(err){ return false; } }
@@ -65573,7 +66543,7 @@ async function offeringMake(scope, lasts){
   try{
   // The library's folder already open to anyone with its link (2.11.044):
   // said before one is made, since Turn off couldn't close it.
-  {
+  if(!offeringOnDroplet(cfg)){
     let open = null;
     setActiveOperationProgress(t("offerLooking"), null, "offering");
     try{ open = await offeringFolderOpen(cfg); }catch(err){} finally { clearActiveOperation("offering"); }
@@ -65590,7 +66560,7 @@ async function offeringMake(scope, lasts){
   {
     let all = [];
     setActiveOperationProgress(t("offerLooking"), null, "offering");
-    try{ all = await driveOfferings(cfg); }catch(err){} finally { clearActiveOperation("offering"); }
+    try{ all = await offeringsList(cfg); }catch(err){} finally { clearActiveOperation("offering"); }
     const mine = all.find(o=> o.state === "open" && !offeringRanOut(o.doc) && (o.doc.covers || {}).id === scope.id);
     if(mine){
       const next = (mine.doc.edition || 1) + 1;
@@ -65618,11 +66588,27 @@ async function offeringMake(scope, lasts){
   offeringRunning = true;
   try{
     setActiveOperationProgress(t("offerLooking"), stop, KEY);
-    const lib = await driveLibrary(cfg);
-    doc = offeringBuild(scope, lib.name || cfg.libraryName || "");
+    const drop = offeringOnDroplet(cfg), lib = drop ? null : await driveLibrary(cfg);
+    doc = offeringBuild(scope, drop ? (cfg.libraryName || "") : lib.name || cfg.libraryName || "");
     if(!doc || !doc.tracks.length){ over(); await offeringSay(t("exportFormatOffer"), `<p>${escapeHtmlText(t("offerNothing"))}</p>`); return; }
     const expires = offeringExpiresFrom(lasts);
     if(expires) doc.expires = expires;
+    if(drop){
+      // On the droplet: one request, which sync.php answers with the doc as it keeps it (its files' sizes filled in).
+      const notYet = await dropletFillFiles(cfg, doc);
+      if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
+      if(stopped){ over(); return; }
+      bgLog("making an offering on the droplet: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks" + (expires ? ", expiring in " + Math.round((expires - Date.now()) / 86400000) + " days" : ""));
+      setActiveOperationProgress(t("offerOpening", {name: doc.name, done: 1, total: 1}), null, KEY);
+      doc = await dropletOfferingPut(cfg, doc);
+      fileId = doc.id;
+      over();
+      bgLog("an offering was made on the droplet (" + fmtBytes((doc.covers || {}).bytes || 0) + ")");
+      offeringsChanged();
+      await myModalTurn(t("offerReadyTitle"));
+      offeringShowLink(doc, fileId);
+      return;
+    }
     // What Drive has of it now: a track still being sent can't be offered yet.
     const notYet = await offeringFillFiles(cfg, lib, doc);
     if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
@@ -65645,6 +66631,7 @@ async function offeringMake(scope, lasts){
   }catch(err){
     over();
     console.warn("Making an offering:", err);
+    if(offeringOnDroplet(cfg)) fileId = null; // (nothing is left half made there)
     bgLog("making an offering failed: " + errText(err) + (fileId ? " (left unfinished)" : ""));
     offeringsChanged();
     await offeringSay(t("offerFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>` + (fileId ? `<p>${escapeHtmlText(t("offerFailedLeft"))}</p>` : ""));
@@ -65703,19 +66690,20 @@ function offeringShowLink(doc, fileId, opts){
    closed, unless another offering lists them. From its row in Settings
    (Publish edition N) or from Export choosing an offered playlist or
    folder again (offeringMake). A person's own request, like the making. */
-async function offeringPublish(fileId){
+// scope: what the picker gave (offeringWhatItHolds); otherwise what it held.
+async function offeringPublish(fileId, newScope){
   const cfg = sharedConfig();
   if(offeringCantWhy() || offeringRunning || offeringEntering) return;
   let all, mine, lasts;
   offeringEntering = true;
   try{
     setActiveOperationProgress(t("offerLooking"), null, "offering");
-    try{ all = await driveOfferings(cfg); }catch(err){ clearActiveOperation("offering"); await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>`); return; }
+    try{ all = await offeringsList(cfg); }catch(err){ clearActiveOperation("offering"); await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>`); return; }
     clearActiveOperation("offering");
     mine = all.find(o=> o.fileId === fileId);
     if(!mine || mine.state !== "open" || offeringRanOut(mine.doc)) return offeringsChanged();
     const old = mine.doc, next = (old.edition || 1) + 1;
-    const changed = offeringChangedSince(mine);
+    const changed = newScope ? true : offeringChangedSince(mine);
     if(changed === null){ await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
     const until = lasts=> t("offerLastsUntil", {date: fmtDate(offeringExpiresFrom(lasts))});
     const options = (old.expires ? [{value: "keep", label: t("offerLastsKeep"), desc: t("offerLastsUntil", {date: fmtDate(old.expires)})}] : [])
@@ -65733,13 +66721,15 @@ async function offeringPublish(fileId){
   const over = ()=>{ offeringRunning = false; clearActiveOperation(KEY); };
   offeringRunning = true;
   drawOfferings();
+  const scope = newScope || offeringScopeOf(old);
+  if(offeringOnDroplet(cfg)) return offeringPublishOnDroplet(cfg, fileId, old, next, lasts, over, scope);
   try{
     setActiveOperationProgress(t("offerLooking"), stop, KEY);
     const lib = await driveLibrary(cfg);
-    const doc = offeringBuild({id: (old.covers || {}).id}, lib.name || cfg.libraryName || old.from || "");
+    const doc = offeringBuild(scope, lib.name || cfg.libraryName || old.from || "");
     if(!doc || !doc.tracks.length){ over(); await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(doc ? t("offerNothing") : t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
-    const expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts);
-    Object.assign(doc, {id: old.id, edition: next, published: Date.now()});
+    const now = Date.now(), expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts, now); // (one moment: an expiry exactly its time from publishing)
+    Object.assign(doc, {id: old.id, edition: next, published: now});
     if(expires) doc.expires = expires;
     const notYet = await offeringFillFiles(cfg, lib, doc);
     if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
@@ -65790,6 +66780,36 @@ async function offeringPublish(fileId){
     await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p><p>${escapeHtmlText(wrote ? t("offerEditionFailedNew", {edition: next}) : t("offerEditionFailedOld", {edition: old.edition || 1}))}</p>`);
   }
 }
+// The next edition on the droplet (2.12.016): the doc rewritten under its
+// ID, which sync.php then serves, and the files only the edition before
+// listed no longer. One request: nothing half done to finish later.
+async function offeringPublishOnDroplet(cfg, fileId, old, next, lasts, over, scope){
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, "offering");
+    let doc = offeringBuild(scope, cfg.libraryName || old.from || "");
+    if(!doc || !doc.tracks.length){ over(); await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(doc ? t("offerNothing") : t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
+    const now = Date.now(), expires = lasts === "keep" ? (old.expires || null) : offeringExpiresFrom(lasts, now); // (one moment: an expiry exactly its time from publishing)
+    Object.assign(doc, {id: old.id, edition: next, published: now});
+    if(expires) doc.expires = expires;
+    const notYet = await dropletFillFiles(cfg, doc);
+    if(notYet.length){ over(); await offeringSayNotYet(doc, notYet); return; }
+    bgLog("publishing edition " + next + " of an offering on the droplet: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks" + (expires ? ", expiring in " + Math.round((expires - Date.now()) / 86400000) + " days" : ", no expiry"));
+    setActiveOperationProgress(t("offerPublishing", {name: doc.name, edition: next, done: 1, total: 1}), null, "offering");
+    doc = await dropletOfferingPut(cfg, doc);
+    over();
+    offeringChangedSeen.delete(fileId);
+    bgLog("edition " + next + " of an offering was published on the droplet");
+    offeringsChanged();
+    await myModalTurn(t("offerEditionReadyTitle", {edition: next}));
+    offeringShowLink(doc, fileId, {edition: true});
+  }catch(err){
+    over();
+    console.warn("Publishing an edition:", err);
+    bgLog("publishing an edition on the droplet failed: " + errText(err) + " (the link still gives edition " + (old.edition || 1) + ")");
+    offeringsChanged();
+    await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p><p>${escapeHtmlText(t("offerEditionFailedOld", {edition: old.edition || 1}))}</p>`);
+  }
+}
 // Files an edition opened, or was to close, that its file still names
 // (`loose`: an edition stopped or interrupted, or closing that failed):
 // closed, unless the edition or another offering lists them (its row's
@@ -65824,7 +66844,8 @@ async function offeringCloseLoose(cfg, mine, all){
 // its row says it ran out, with Finish.
 async function offeringEnd(fileId, how, quiet){
   const cfg = sharedConfig();
-  if(!cfg || cfg.kind !== "gdrive" || offeringRunning) return;
+  if(!cfg || offeringRunning) return;
+  if(offeringOnDroplet(cfg)){ if(how === "off") await offeringTurnOffOnDroplet(cfg, fileId); return; } // (nothing unfinished there, and sync.php keeps the expiry itself)
   const KEY = "offering", ran = how === "ran";
   let name = "";
   offeringRunning = true;
@@ -65878,6 +66899,34 @@ async function offeringEnd(fileId, how, quiet){
       bgLog("the library's folder is shared by link in Google Drive: its files can't be closed one by one until that's taken off");
       await offeringSay(t("offeringsTitle"), (how === "off" ? `<p>${escapeHtmlText(t("offerEndLinkSays", {name}))}</p>` : "") + `<p>${escapeHtmlText(t("offerFolderOpen", {folder: open.name}))}</p><p>${escapeHtmlText(t("offerEndFolderOpen"))}</p>`);
     } else await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offeringEndFailed", {error: errText(err)}))}</p>`);
+  }finally{
+    offeringRunning = false; clearActiveOperation(KEY);
+    offeringsChanged();
+  }
+}
+// Turned off on the droplet (2.12.016): its doc rewritten as only that it
+// ended and when, which sync.php keeps; from then on its link says so and
+// none of its files are served.
+async function offeringTurnOffOnDroplet(cfg, fileId){
+  const KEY = "offering";
+  let name = "";
+  offeringRunning = true;
+  drawOfferings();
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, KEY);
+    const mine = (await dropletOfferings(cfg)).find(o=> o.fileId === fileId);
+    if(!mine || mine.state === "ended") return;
+    const doc = mine.doc;
+    name = doc.name || "";
+    const said = {p37: "offering", format: OFFERING_FORMAT, id: doc.id, name, from: doc.from || "", edition: doc.edition || 1, published: doc.published || null, ended: Date.now()};
+    if(doc.expires) said.expires = doc.expires;
+    await dropletOfferingPut(cfg, said);
+    bgLog("an offering on the droplet was turned off");
+    showToast(t("offeringOffToast", {name}));
+  }catch(err){
+    offeringRunning = false; clearActiveOperation(KEY);
+    bgLog("turning off an offering on the droplet failed: " + errText(err));
+    await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offeringEndFailed", {error: errText(err)}))}</p>`);
   }finally{
     offeringRunning = false; clearActiveOperation(KEY);
     offeringsChanged();
@@ -65956,18 +67005,20 @@ function offeringsChanged(){
   if(settingsPageOpen() && settingsSection === "shared") fillDriveOfferings(sharedConfig());
 }
 async function fillDriveOfferings(cfg){
-  if(!cfg || cfg.kind !== "gdrive" || !document.getElementById("shOfferings")) return;
-  if(offeringsShown && offeringsShown.folderId !== cfg.folderId) offeringsShown = null;
+  if(!cfg || !document.getElementById("shOfferings")) return;
+  const where = cfg.folderId || cfg.code; // (which library's list it is: the droplet's too, 2.12.016)
+  if(offeringsShown && offeringsShown.folderId !== where) offeringsShown = null;
   if(offeringsShown) drawOfferings();
   if(offeringsShown && Date.now() - offeringsShown.at < 30000) return;
   const at = Date.now();
   let next;
-  try{ next = {folderId: cfg.folderId, at, list: await driveOfferings(cfg)}; }
-  catch(err){ next = {folderId: cfg.folderId, at: 0, error: err && err.signin ? "" : errText(err)}; }
-  if((sharedConfig() || {}).folderId !== cfg.folderId) return;
+  try{ next = {folderId: where, at, list: await offeringsList(cfg)}; }
+  catch(err){ next = {folderId: where, at: 0, error: err && err.signin ? "" : errText(err)}; }
+  const now = sharedConfig() || {};
+  if((now.folderId || now.code) !== where) return;
   offeringsShown = next;
   drawOfferings();
-  offeringLookClosed(cfg, next.list || []);
+  if(!offeringOnDroplet(cfg)) offeringLookClosed(cfg, next.list || []); // (on the droplet there are no files to open or close)
 }
 // Each open offering's files looked at in the background, at most every ten
 // minutes (2.12.003): its row then says how many aren't shared by link any
@@ -66028,6 +67079,7 @@ function drawOfferings(){
     if(of.state === "open" && ran) btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
     if(live){
       if(changed !== null && !offeringCantWhy()) btn("offeringPublish", ()=> offeringPublish(of.fileId), changed && !shut && !loose ? "primary" : "ghost", {edition: (of.doc.edition || 1) + 1});
+      btn("offeringWhatBtn", ()=> offeringWhatItHolds(of.fileId)); // (2.12.017: the picker)
       btn("offeringCopyLink", async ()=>{ showToast(await copyTextToClipboard(offeringLink(of.fileId)) ? t("offeringLinkCopied") : offeringLink(of.fileId)); });
       // The link with how to open it, as "Copy a message to send" gives it when an offering is made (2.12.012: kr37, 22 Dec 2026).
       btn("offeringCopyMessage", async ()=>{ showToast(await copyTextToClipboard(t("offerMessage", {name: of.doc.name || "", link: offeringLink(of.fileId)})) ? t("offerMessageCopied") : offeringLink(of.fileId)); }).title = t("offerCopyMessageLine");
@@ -66059,7 +67111,7 @@ async function offeringCloseRanOut(){
   if(offeringRunning || offeringEntering) return; // busy making or publishing: the next turn
   // Looked, even where no offering can be made (not a Drive library, or one that only receives): six hours till the next.
   try{ localStorage.setItem(OFFERING_RAN_OUT_KEY + LIBRARY_ID, String(Date.now())); }catch(err){}
-  if(offeringCantWhy()) return;
+  if(offeringCantWhy() || offeringOnDroplet(cfg)) return; // (on the droplet sync.php stops one at its expiry itself)
   const folder = await driveOfferingsFolder(cfg, false);
   if(!folder) return;
   const now = Date.now();
@@ -66186,7 +67238,8 @@ function desktopLinksStart(){
    page can't: Google's hold on downloads by nobody signed in comes back as
    `held`, with no asking around (offeringWhyUnread is a browser's). */
 function offeringByShell(){ try{ return !!(IN_DESKTOP_APP && desktopShell && desktopShell.offering); }catch(err){ return false; } }
-function offeringCanTakeHere(){ return !window.__p37NoOfferingTake && (IN_DESKTOP_APP ? offeringByShell() : /^https?:$/.test(location.protocol)); }
+// token: one on the droplet is read by the page itself, in the apps too (2.12.016).
+function offeringCanTakeHere(token){ return !window.__p37NoOfferingTake && (IN_DESKTOP_APP ? offeringByShell() || /^d\./.test(token || "") : /^https?:$/.test(location.protocol)); }
 async function offeringShellFetch(fileId, init){
   const h = (init && init.headers) || {}, m = /bytes=(\d+)-(\d*)/.exec(h.Range || h.range || "");
   const args = {file: fileId};
@@ -66205,8 +67258,11 @@ function offeringStartToken(){ try{ return sessionStorage.getItem(OFFERING_START
 function offeringStartForget(token){
   try{ if(!token || sessionStorage.getItem(OFFERING_START_KEY) === token) sessionStorage.removeItem(OFFERING_START_KEY); }catch(err){}
 }
-// One file of an offering, read with the key (nobody signed in).
+// One file of an offering, read with the key (nobody signed in); one on
+// the droplet from sync.php, with no key at all (2.12.016).
 function offeringKeyFetch(fileId, init){
+  const d = offeringDropletFile(fileId);
+  if(d) return fetchWithLimits(offeringDropletUrl(d, {op: "offeringfile", kind: d.kind, name: d.name}), Object.assign({cache: "no-store"}, init || {}), {outside: true, label: "sync.php, a file of an offering"});
   if(offeringByShell()) return offeringShellFetch(fileId, init);
   return fetchWithLimits(GDRIVE_API + "/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media&key=" + encodeURIComponent(OFFERING_KEY),
     Object.assign({referrerPolicy: "strict-origin-when-cross-origin"}, init || {}), {outside: true, label: "Google Drive, a file of an offering"});
@@ -66263,6 +67319,7 @@ async function offeringWhyUnread(fileId, asked){
 // its expiry passed, offeringRanOut, 2.12.006), "gone", "newer", "notOne",
 // or "unreachable" (error), which says nothing final.
 async function offeringRead(token){
+  if(/^d\./.test(token || "")) return offeringReadDroplet(token);
   const m = /^g\.(.+)$/.exec(token || "");
   if(!m) return {how: "notOne"};
   let res;
@@ -66285,6 +67342,100 @@ async function offeringRead(token){
   if((doc.format || 0) > OFFERING_FORMAT) return {how: "newer", doc};
   if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
   return {how: "ok", doc};
+}
+/* ---- A join code that only reads (2.12.018; TODO #15, step 6) ----
+   desktop/PLAN-sharing.md, "6. A whole library read-only": "On the
+   droplet, a join code that reads but can't save." sync.php keeps its
+   hash beside the full code's (meta.json `readHash`), answers it every
+   read but the logs, refuses every write but its device's own log, and
+   says so (X-Read-Only). A device of the library made it here
+   (op=readcode), or kr37 on the droplet (php sync.php readcode). One at a
+   time, for any number of devices: a new one stops the last. Joined with
+   it, a device has Receive updates only, held on (cfg.readCode),
+   Everything or Only what I choose, and sends no changes, not a waveform
+   it made (joinSharedLibraryHere, sharedFetch); its logs it does send.
+   Since 2.12.021 sync.php keeps the code itself too, and every device
+   that sends changes shows it with Copy (kr37, 23 Dec 2026: a second room
+   joined later needs the same one, and the paper may be lost). */
+async function readCodeFill(cfg){
+  const el = document.getElementById("shReadCode");
+  if(!el) return;
+  let has = null, made = null, code = null, why = "";
+  try{
+    const res = await sharedFetch(cfg, {op: "readcode"});
+    if(res.ok){ const j = await res.json(); has = !!j.has; made = j.made || null; code = j.code || null; }
+    else why = res.status === 400 ? t("readCodeNeedsServer") : "sync.php " + res.status;
+  }catch(err){ why = errText(err); }
+  if(document.getElementById("shReadCode") !== el) return;
+  el.innerHTML = "";
+  const p = document.createElement("p"); p.className = "settings-note";
+  p.textContent = why || (has ? t("readCodeHas", {date: made ? fmtDate(Date.parse(made)) : ""}) : t("readCodeNone"));
+  el.appendChild(p);
+  if(why) return;
+  // The code itself, to copy again; one made before sync.php kept it says so.
+  if(has && code){
+    const r = document.createElement("div"); r.className = "settings-row"; r.style.flexWrap = "nowrap"; r.style.maxWidth = "560px";
+    r.innerHTML = `<input type="text" id="shReadCodeText" readonly style="flex:1; min-width:0; font-family:var(--mono, monospace);"><button class="btn" type="button" id="shReadCodeCopy">${escapeHtmlText(t("copyBtn"))}</button>`;
+    r.querySelector("input").value = code;
+    r.querySelector("button").addEventListener("click", async ()=>{ showToast(await copyTextToClipboard(code) ? t("readCodeCopied") : code); });
+    el.appendChild(r);
+  } else if(has && sharedServerHas("2.12.021")){
+    const n = document.createElement("p"); n.className = "settings-note"; n.id = "shReadCodeNotKept"; n.textContent = t("readCodeNotKept");
+    el.appendChild(n);
+  }
+  const row = document.createElement("div"); row.className = "settings-row"; row.style.flexWrap = "wrap";
+  const btn = (key, fn, kind)=>{ const b = document.createElement("button"); b.type = "button"; b.className = "btn " + (kind || ""); b.dataset.act = key; b.textContent = t(key); b.addEventListener("click", fn); row.appendChild(b); return b; };
+  btn(has ? "readCodeMakeNew" : "readCodeMake", ()=> readCodeMake(cfg, has));
+  if(has) btn("readCodeOff", ()=> readCodeMake(cfg, has, true));
+  el.appendChild(row);
+}
+// A new one (shown with Copy; it stays in Settings where sync.php keeps it), or none.
+async function readCodeMake(cfg, had, off){
+  if(had){
+    const go = await askChoice(t(off ? "readCodeOff" : "readCodeMakeNew"), `<p>${escapeHtmlText(t("readCodeStops"))}</p>`, [{label: t(off ? "readCodeOff" : "readCodeMakeNew"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+    if(go !== "go") return;
+  }
+  let code = null;
+  try{
+    const res = await sharedFetch(cfg, off ? {op: "readcode", off: "1"} : {op: "readcode"}, {method: "POST"});
+    if(!res.ok) throw new Error(res.status === 400 ? t("readCodeNeedsServer") : "sync.php " + res.status);
+    code = (await res.json()).code;
+  }catch(err){
+    bgLog("a join code that only reads couldn't be " + (off ? "turned off" : "made") + ": " + errText(err));
+    await askChoice(t("readCodeTitle"), `<p>${escapeHtmlText(errText(err))}</p>`, [{label: t("ok"), value: null, kind: "primary"}]);
+    return;
+  }
+  bgLog(off ? "the join code that only reads was turned off" : "a join code that only reads was made" + (had ? " (the last one no longer works)" : ""));
+  if(off) showToast(t("readCodeOffToast"));
+  else if(code){
+    const body = `<p>${escapeHtmlText(t(sharedServerHas("2.12.021") ? "readCodeKept" : "readCodeShown"))}</p><div class="settings-row" style="flex-wrap:nowrap;"><input type="text" id="readCodeText" readonly style="flex:1; font-family:var(--mono, monospace);"><button class="btn" type="button" id="readCodeCopy">${escapeHtmlText(t("copyBtn"))}</button></div>`;
+    const asking = askChoice(t("readCodeTitle"), body, [{label: t("closeBtn"), value: null, kind: "primary"}]);
+    const input = document.getElementById("readCodeText");
+    input.value = code;
+    document.getElementById("readCodeCopy").addEventListener("click", async ()=>{ showToast(await copyTextToClipboard(code) ? t("readCodeCopied") : code); });
+    await asking;
+  }
+  if(settingsPageOpen() && settingsSection === "shared") readCodeFill(sharedConfig());
+}
+// The same, for one on the droplet (2.12.016): sync.php's answer, its files
+// given where each is read from. A sync.php from before offerings asks for
+// a join code (401): it can't give one yet, which says nothing final.
+async function offeringReadDroplet(token){
+  const o = offeringDropletOf(token);
+  if(!o) return {how: "notOne"};
+  let res;
+  try{ res = await fetchWithLimits(offeringDropletUrl(o, {op: "offering"}), {cache: "no-store"}, {outside: true, label: "sync.php, an offering's own file"}); }
+  catch(err){ return {how: "unreachable", error: errText(err), noAnswer: true}; }
+  if(res.status === 404) return {how: "gone"};
+  if(res.status === 401 || res.status === 400) return {how: "unreachable", error: t("offerServerCant")};
+  if(!res.ok) return {how: "unreachable", error: "sync.php " + res.status};
+  let doc = null;
+  try{ doc = await res.json(); }catch(err){ return {how: "notOne"}; }
+  if(!doc || doc.p37 !== "offering") return {how: "notOne"};
+  if(doc.ended || offeringRanOut(doc)) return {how: "ended", doc};
+  if((doc.format || 0) > OFFERING_FORMAT) return {how: "newer", doc};
+  if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
+  return {how: "ok", doc: offeringDropletFiles(doc, token)};
 }
 // ---- The card
 let offeringCardFor = null;
@@ -66333,7 +67484,7 @@ async function offeringOpen(token){
     if(said) said.textContent = ok ? t("offeringLinkCopied") : link;
   });
   // The apps, and a copy opened as a file: Google refuses the key there.
-  if(!offeringCanTakeHere()){
+  if(!offeringCanTakeHere(token)){
     body.innerHTML = "";
     para(t("offerCardNotHere"));
     const d = document.createElement("div"); d.style.cssText = "margin-top:14px;";
@@ -66551,7 +67702,7 @@ async function offeringDownloadPending(){
           else if(!asked && !full && !offeringByShell() && !(err && err.netGivenUp) && err instanceof TypeError && navigator.onLine !== false){ // (what did answer? asked once a pass)
             asked = true;
             const f = p.files[kind === "audio" ? "audio" : "artwork"][id + "." + (kind === "audio" ? p.audio : p.art)[id]];
-            if(f){ const a = offeringAskDetails(f[0]); offeringWhyUnread(f[0], a); held = (await a).held; }
+            if(f && !offeringDropletFile(f[0])){ const a = offeringAskDetails(f[0]); offeringWhyUnread(f[0], a); held = (await a).held; }
             if(held){ offeringHeldSince = Date.now(); redrawSoon(); }
           }
           const stop = full || held || ++failsInRow >= 3;
@@ -66787,7 +67938,9 @@ function followNoteEntry(){
   const f = {token: followInfo.token, from: followInfo.from || "", edition: followInfo.edition || 0, published: followInfo.published || 0};
   if(followInfo.expires) f.expires = followInfo.expires; // (so its header on another library's rail says when it has ended)
   if(followInfo.ended) f.ended = {how: followInfo.ended.how, date: followInfo.ended.date || 0};
-  if(JSON.stringify(e.follows || null) === JSON.stringify(f)) return;
+  const caught = e.peeked && e.peeked.seen && e.peeked.seen <= f.edition; // what a peek found is here now (2.12.015)
+  if(caught) delete e.peeked.seen;
+  if(JSON.stringify(e.follows || null) === JSON.stringify(f) && !caught) return;
   e.follows = f;
   writeLibraryList(reg);
 }
@@ -66841,7 +67994,7 @@ async function followFill(){
     delete followInfo.problem;
     setActiveOperationProgress(t("followFilling", {name: followInfo.name || currentLibraryName()}), null, KEY);
     drawn();
-    const r = offeringCanTakeHere() ? await offeringRead(token) : {how: "notHere"};
+    const r = offeringCanTakeHere(token) ? await offeringRead(token) : {how: "notHere"};
     bgLog("a followed offering was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.error ? " (" + r.error + ")" : ""));
     if(r.how !== "ok"){
       followInfo.problem = {how: r.how, at: Date.now(), error: r.error || ""};
@@ -67099,7 +68252,7 @@ async function followLook(why){
   followLooking = true;
   const KEY = "followLook";
   try{
-    const r = offeringCanTakeHere() ? await offeringRead(f.token) : {how: "notHere"};
+    const r = offeringCanTakeHere(f.token) ? await offeringRead(f.token) : {how: "notHere"};
     if(followInfo !== f) return "";
     f.lookedAt = Date.now();
     followLookOwed = false;
@@ -67246,7 +68399,7 @@ async function receiveOnlyExplain(){
 // read-write", with "View settings" for the button. Until then the second
 // paragraph said why (the next sync would replace the change) and gave the
 // path to the switch, and the button was named for its section.
-function receiveOnlyWords(){ return `<p id="receiveOnlySentence"><strong>${t("receiveOnlySentence")}</strong></p><p>${escapeHtmlText(t("receiveOnlyHow"))}</p>`; }
+function receiveOnlyWords(){ const c = sharedConfig(); return `<p id="receiveOnlySentence"><strong>${t("receiveOnlySentence")}</strong></p><p>${escapeHtmlText(t(c && c.readCode ? "readCodeHow" : "receiveOnlyHow"))}</p>`; }
 function receiveOnlyPlain(){ return t("receiveOnlySentence").replace(/<\/?em>/g, ""); } // (a tooltip, a small note: no italics)
 function receiveOnlyToSetting(){ sharedMoreOpen = true; openSharedSettings(); }
 // Settings reached from Playing: through Edit Playlists, where it lives,
@@ -67362,13 +68515,13 @@ function renderSharedSection(body){
       <button class="btn" id="shChoose" type="button">${escapeHtmlText(t("chooseBtn"))}</button>
       ${cfg.reviewMode ? `<button class="btn" id="shReview" type="button">${escapeHtmlText(t("rvOpenBtn"))}</button>` : ""}</div>
     <p class="settings-note">${escapeHtmlText(t(cfg.kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>
-    ${cfg.kind === "gdrive" ? `<h3 class="settings-h3" style="margin-bottom:4px;">${escapeHtmlText(t("offeringsTitle"))}</h3><div id="shOfferings"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>` : ""}
+    <h3 class="settings-h3" style="margin-bottom:4px;">${escapeHtmlText(t("offeringsTitle"))}</h3><div id="shOfferings"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>
     <div class="sh-mode" role="radiogroup" aria-label="${escapeHtmlText(t("onDeviceLabel"))}">
       <div class="sh-mode-title">${escapeHtmlText(t("onDeviceLabel"))}</div>
       <label><input type="radio" name="shMode" value="all" ${cfg.partial ? "" : "checked"}> ${escapeHtmlText(t("modeEverything"))}</label>
       <label><input type="radio" name="shMode" value="partial" ${cfg.partial ? "checked" : ""}> ${escapeHtmlText(t("modePartial"))}</label>
     </div>
-    <p class="settings-note">${escapeHtmlText(t(cfg.partial ? "modePartialNote" : "modeEverythingNote"))}</p>
+    <p class="settings-note" id="shModeNote">${escapeHtmlText(t(cfg.partial ? (cfg.receiveOnly ? "modePartialReceiveNote" : "modePartialNote") : "modeEverythingNote"))}</p>
     ${cfg.partial ? `<div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:6px;">
       <span>${escapeHtmlText(t("autoNewLabel"))}</span>
       <label class="switch"><input type="checkbox" id="shAutoNew" ${cfg.autoNew ? "checked" : ""}><span class="track"></span></label>
@@ -67377,14 +68530,15 @@ function renderSharedSection(body){
     <details class="sh-more" id="shMore" ${sharedMoreOpen ? "open" : ""}><summary><span class="sh-more-title">${escapeHtmlText(t("sharedMore"))}</span> <span class="settings-note">${escapeHtmlText(t("sharedMoreNote"))}</span></summary>
     <div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:14px;">
       <span>${escapeHtmlText(t("rvModeLabel"))}</span>
-      <label class="switch"><input type="checkbox" id="shReviewMode" ${cfg.reviewMode ? "checked" : ""}><span class="track"></span></label>
+      <label class="switch"><input type="checkbox" id="shReviewMode" ${cfg.reviewMode ? "checked" : ""} ${cfg.readCode ? "disabled" : ""}><span class="track"></span></label>
     </div>
     <p class="settings-note">${escapeHtmlText(t("rvModeNote"))}</p>
     <div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:14px;">
       <span>${escapeHtmlText(t("sharedReceiveOnlyLabel"))}</span>
-      <label class="switch"><input type="checkbox" id="shReceiveOnly" ${cfg.receiveOnly ? "checked" : ""}><span class="track"></span></label>
+      <label class="switch"><input type="checkbox" id="shReceiveOnly" ${cfg.receiveOnly ? "checked" : ""} ${cfg.readCode ? "disabled" : ""}><span class="track"></span></label>
     </div>
-    <p class="settings-note">${escapeHtmlText(t("sharedReceiveOnlyNote"))}</p>
+    <p class="settings-note">${escapeHtmlText(t(cfg.readCode ? "readCodeSaid" : "sharedReceiveOnlyNote"))}</p>
+    ${cfg.kind !== "gdrive" && !cfg.receiveOnly ? `<h3 class="settings-h3" style="margin:16px 0 4px;">${escapeHtmlText(t("readCodeTitle"))}</h3><p class="settings-note">${escapeHtmlText(t("readCodeNote"))}</p><div id="shReadCode"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>` : ""}
     <div id="shAwakeRow" style="margin-top:14px;"></div>
     ${idleLinkHtml()}
     ${sharedServerVersion ? `<p class="settings-note" style="margin-top:10px;">${escapeHtmlText(sharedServerVersion === "old" ? t("sharedServerOld") : t("sharedServerVersion", {version: sharedServerVersion}))}</p>` : ""}
@@ -67393,10 +68547,11 @@ function renderSharedSection(body){
   renderSharedStatusInto();
   wireIdleLinks(body);
   document.getElementById("shSyncNow").addEventListener("click", ()=> runSharedSync({force: true}));
-  if(cfg.kind === "gdrive"){ fillDriveSpace(cfg); fillDriveOfferings(cfg); }
+  if(cfg.kind === "gdrive") fillDriveSpace(cfg);
+  fillDriveOfferings(cfg); // (the droplet's too, 2.12.016)
+  if(document.getElementById("shReadCode")) readCodeFill(cfg);
   document.getElementById("shReceiveOnly").addEventListener("change", (e)=>{
-    cfg.receiveOnly = e.target.checked;
-    if(cfg.receiveOnly && cfg.partial){ e.target.checked = false; cfg.receiveOnly = false; alert(t("partialNoReceiveOnly")); return; }
+    cfg.receiveOnly = e.target.checked; // (with Only what I choose too, since 2.12.021)
     if(cfg.receiveOnly && cfg.reviewMode){ cfg.reviewMode = false; body.querySelector("#shReviewMode").checked = false; sharedSetStatus({reviewCount: 0}); }
     saveState();
     readOnlyMark(); // the editing tabs dim at once; Playing comes when Settings closes (refreshCurrentView)
@@ -67424,7 +68579,6 @@ function renderSharedSection(body){
   body.querySelectorAll('input[name="shMode"]').forEach(radio=> radio.addEventListener("change", async (e)=>{
     if(!e.target.checked) return;
     if(e.target.value === "partial"){
-      if(cfg.receiveOnly){ alert(t("partialNoReceiveOnly")); renderSettingsSection(); return; }
       cfg.partial = true;
       saveState();
       renderSettingsSection();
@@ -69847,6 +71001,160 @@ function startQuestions(){
   whenNoModal(()=> offerRemoveBrowserCopy().catch(err=> console.warn(err)));
 }
 
+/* ---- The peek (2.12.015; TODO #15 step 3, desktop/PLAN-sharing.md) ----
+   kr37's idea, 19 Dec 2026: "if we occasionally checked all the libraries
+   that are shared - peeking into their shared library to see if there's
+   been a version change, and then putting an asterisk [on] their header bar
+   on the Playing rail? Then they know there's an update, but still need to
+   switch into the library." Only the open library syncs; another shared or
+   followed library on this device used to say nothing until it was opened.
+   Now housekeeping's line (peekOthers) looks at each of them now and then,
+   one small read each, and changes nothing there: a shared library hourly
+   (its newest version: sync.php's op=changes, which answers the versions it
+   keeps; on Drive the newest state file's name), a followed offering every
+   six hours as its own look (one read of the offering's own file, against
+   the key's allowance). What it found newer than this device has marks the
+   library's header on Playing's rail with "New", in the top bar's "new in
+   the shared library" look, and, when that header is open, a line saying
+   so; either one pressed opens that library (switchLibrary), whose own
+   round or look brings it in. Never a dialog. A library whose sign-in ran
+   out, or whose shared library refuses, is passed over quietly (its own
+   opening says why), as is one this device can't read now. Heavy, so never
+   while anything plays: no read, no redraw.
+   What a peek compares with is the version this device has of that
+   library, noted in the device's list of libraries by the library itself
+   while it is the open one (peekNoteHere: {kind, v}, nothing secret); what
+   a peek needs to ask is that library's own settings, read once a session
+   from its own storage ("view", as otherLibraryPin does) and kept in memory
+   only, so its join code or Drive sign-in is never copied anywhere else.
+   A peek's requests leave the open library's own state alone: on Drive the
+   settings carry `peek`, so a refusal doesn't set the open library's
+   "sign in again" or "folder gone" (driveAccessToken, driveCall,
+   driveLibrary), and they count as requests outside its round. */
+const PEEK_EVERY_MS = window.__peekMs || 60 * 60 * 1000;
+const PEEK_FOLLOW_EVERY_MS = window.__peekFollowMs || FOLLOW_LOOK_EVERY_MS;
+const PEEK_HOW = {outside: true, label: "a peek at another library's shared library"};
+const peekAsks = new Map(); // library ID → the sharing part of its settings (or null): read once a session
+// The open library notes the version it has (and how it's shared) in the
+// device's list, quietly: nothing on the screen changes for it. Called as
+// its base is saved (sharedSaveBase), at its start and when it leaves.
+function peekNoteHere(){
+  const cfg = (()=>{ try{ return sharedConfig(); }catch(err){ return null; } })();
+  const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID);
+  if(!e) return;
+  const v = cfg ? (sharedBaseVersionKnown || 0) : 0;
+  const was = JSON.stringify([e.peek || null, e.peeked || null]);
+  if(!cfg){ delete e.peek; delete e.peeked; }
+  else if(v){
+    e.peek = {kind: cfg.kind === "gdrive" ? "gdrive" : "droplet", v};
+    if(e.peeked && e.peeked.seen && e.peeked.seen <= v) delete e.peeked.seen; // what a peek found is here now
+  }
+  if(JSON.stringify([e.peek || null, e.peeked || null]) !== was) peekWriteQuiet(reg);
+}
+// The list written without drawing anything again (writeLibraryList redraws the rail).
+function peekWriteQuiet(reg){ try{ localStorage.setItem(LIBRARY_LIST_KEY, JSON.stringify(reg)); }catch(err){} }
+// What a library has that's newer than this device has of it, as its peek
+// found: the version or the edition, or 0.
+function peekNewOf(l){
+  if(!l || l.id === LIBRARY_ID || !l.peeked || !l.peeked.seen) return 0;
+  const have = l.follows ? (l.follows.edition || 0) : l.peek ? (l.peek.v || 0) : Infinity;
+  return l.peeked.seen > have ? l.peeked.seen : 0;
+}
+function peekNewWords(l, n){ return l.follows ? t("peekNewEdition", {edition: n}) : t("peekNewShared"); }
+// The ones worth a look: shared (noted by the library itself) or followed
+// (with an edition), not the open one. A followed offering that was turned
+// off or ran out is final (followEnded): no more editions will come, so
+// it isn't looked at; one simply gone may come back, as its own look knows.
+function peekLibraries(){
+  const now = Date.now();
+  return readLibraryList().list.filter(l=> l.id !== LIBRARY_ID && (l.follows ? !!(l.follows.token && l.follows.edition && !(l.follows.ended && l.follows.ended.how !== "gone") && !(l.follows.expires && l.follows.expires <= now)) : !!(l.peek && l.peek.v)));
+}
+function peekDue(l, now){
+  const every = l.follows ? PEEK_FOLLOW_EVERY_MS : PEEK_EVERY_MS;
+  return now - ((l.peeked && l.peeked.at) || 0) >= every - HOUSEKEEPING_SLACK_MS;
+}
+// Housekeeping's line: each one that's due, one at a time; anything played or
+// pressed meanwhile leaves the rest for a later turn.
+async function peekOthers(){
+  if(SHARED_OFF) return;
+  for(const l of peekLibraries()){
+    if(housekeepingHeld()) return;
+    if(!peekDue(l, Date.now())) continue;
+    await peekOne(l);
+  }
+}
+// The sharing part of another library's settings, from its own storage.
+async function peekAskRead(libId){
+  if(peekAsks.has(libId)) return peekAsks.get(libId);
+  const read = (async ()=>{
+    if(!(await libraryStorageThere(libId))) return null;
+    const d = storageOpen(libId);
+    try{
+      const view = await d.get("state", "view").catch(()=> null);
+      const s = view && view.value && view.value.settings;
+      const c = s && s.sharedLibrary;
+      if(!c || !c.code) return null;
+      return c.kind === "gdrive" ? {kind: "gdrive", folderId: c.folderId, refreshToken: c.refreshToken || "", api: c.api || "", tokenUrl: c.tokenUrl || "", code: c.code}
+        : {kind: "droplet", url: c.url, code: c.code};
+    } finally { try{ d.close(); }catch(err){} }
+  })();
+  const got = await playReadWithin(read, OTHER_LIB_READ_MS);
+  if(got === PLAY_READ_LATE) throw new Error("its storage didn't answer within " + Math.round(OTHER_LIB_READ_MS / 1000) + " s");
+  peekAsks.set(libId, got);
+  return got;
+}
+// A shared library's newest version: one request (on Drive, a token first
+// when none is at hand, and the folder's details the first time).
+async function peekLatest(ask, have){
+  if(ask.kind === "gdrive"){
+    const c = Object.assign({}, ask, {peek: true});
+    const lib = await driveLibrary(c);
+    return (await driveLatest(c, lib)).version;
+  }
+  const res = await fetchWithLimits(sharedUrl(ask, {op: "changes", since: have}), {headers: {"X-Library": encodeURIComponent(String(ask.code).trim())}, cache: "no-store"}, PEEK_HOW);
+  if(res.status === 401 || res.status === 403){ const e = new Error("refused"); e.rejected = true; throw e; }
+  if(!res.ok) throw new Error("sync.php " + res.status);
+  const j = await res.json();
+  const kept = Array.isArray(j && j.kept) ? j.kept.map(Number).filter(n=> n > 0) : [];
+  return kept.reduce((a, b)=> b > a ? b : a, 0);
+}
+// One library looked at. Answers what it found newer (0 for nothing), or
+// null where nothing could be known.
+async function peekOne(l){
+  const name = libraryDisplayName(l);
+  let found = null, how = "";
+  try{
+    if(l.follows){
+      if(!offeringCanTakeHere(l.follows.token)) return null; // (an app whose shell can't read offerings: its own opening says so)
+      const r = await offeringRead(l.follows.token);
+      if(r.how === "ok") found = r.doc.edition || 1;
+      else how = r.how; // ended, gone, held…: said when it's opened, by its own look
+    } else {
+      const ask = await peekAskRead(l.id);
+      if(!ask) how = "not shared";
+      else found = await peekLatest(ask, l.peek.v);
+    }
+  }catch(err){
+    how = err && err.signin ? "sign-in needed" : err && err.rejected ? "refused" : errText(err);
+  }
+  const reg = readLibraryList(), e = reg.list.find(x=> x.id === l.id);
+  if(!e) return null;
+  const before = peekNewOf(e), was = (e.peeked && e.peeked.how) || "", seen = (e.peeked && e.peeked.seen) || 0;
+  e.peeked = {at: Date.now()};
+  if(found != null) e.peeked.seen = found;
+  else{ if(seen) e.peeked.seen = seen; if(how) e.peeked.how = how; } // (what an earlier peek found still stands)
+  const after = peekNewOf(e);
+  const have = e.follows ? (e.follows.edition || 0) : e.peek ? e.peek.v : 0;
+  if(after !== before){
+    writeLibraryList(reg); // the rail drawn again: its mark
+    bgLogLib("a peek at “" + name + "”: " + (after ? (e.follows ? "edition " + after + " is out (this device has " + have + ")" : "version " + after + " is in its shared library (this device has " + have + ")") + "; its header is marked" : "nothing newer there now; its mark taken off"), l.id);
+  } else {
+    peekWriteQuiet(reg);
+    if(how && how !== was) bgLogLib("a peek at “" + name + "”: passed over (" + how + ")", l.id); // (once while it lasts)
+  }
+  return found != null ? after : null;
+}
+
 /* ---- Housekeeping: one home for periodic work (2.9.051; the timing audit's fix 13, home 2) ----
    desktop/AUDIT-timing.md, "Fix 13: what moves into each home" (agreed by
    kr37, 10 Dec 2026), and his rule of 31 Oct: no jobs scattered through the
@@ -69889,6 +71197,11 @@ const housekeepingTable = [
   // by when it last looked, and at once while this opening's look is owed.
   // Heavy: a new edition never comes in while anything plays.
   {name: "a followed offering's new edition looked for", every: FOLLOW_LOOK_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> followLookedAt(), run: ()=> followLook("turn")},
+  // The peek (2.12.015): the other shared and followed libraries, each by
+  // its own clock (hourly; a followed one six-hourly), so this line is
+  // asked every turn and does nothing where none is due. Heavy: never while
+  // anything plays, as its mark redraws the rail.
+  {name: "the other libraries peeked at", every: HOUSEKEEPING_EVERY_MS, heavy: true, wait: 120000, run: ()=> peekOthers()},
 ];
 let housekeepingTimer = null, housekeepingBusy = false;
 const housekeepingRan = []; // [name, Date.now(), how it ended]: for tests

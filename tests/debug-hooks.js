@@ -56,6 +56,11 @@ window.__st = ()=>({src: audioEl.src, paused: audioEl.paused, t: audioEl.current
   artist: navigator.mediaSession && navigator.mediaSession.metadata && navigator.mediaSession.metadata.artist});
 window.__log = ()=>logLines(PLAY_LOG).slice();
 window.__bglog = ()=> logLines(BG_LOG).slice(); // the background log (2.9.052)
+// 2.12.018: joining with the dialogs left to the test, a log sent now, a request as sharedFetch sends it (readcode.js)
+window.__dbg3.joinAsk = (u, c, n, o)=>{ window.__joinResult = null; joinSharedLibrary(u, c, n, o).then(r=>{ window.__joinResult = r; }); };
+window.__dbg3.fetchShared = (params, init)=> sharedFetch(sharedConfig(), params, init);
+window.__dbg3.justStarter = ()=> libraryIsJustStarter();
+window.__logsSend = ()=> sharedSendLogs(true);
 window.__chk = ()=> checkLibrary(); // playablehere.js
 window.__playable = {check: (f)=> checkPlayableHere(f), here: ()=> playableHere(), cantPlay: (id)=> trackCantPlay(id), canConvert: (id)=> trackCanBeConverted(findLibraryTrack(id)), forget: ()=>{ playableCache = undefined; }};
 { const _sop = setActiveOperationProgress; setActiveOperationProgress = function(text){ (window.__opTexts = window.__opTexts || []).push(text); return _sop.apply(this, arguments); }; }
@@ -164,7 +169,9 @@ window.__openWith = (files)=> openWithFiles(files);
 // automatic restore (restore.js)
 window.__ar = {send: ()=> autoRestoreSend(), on: ()=> autoRestoreOn(), entry: ()=> autoRestoreEntry(), backupInfo: ()=> backupInfo};
 window.__ops = {set: (text, key)=> setActiveOperationProgress(text, null, key), stop: (text, fn)=> setActiveOperationProgress(text, fn), clear: (key)=> clearActiveOperation(key)};
-window.__check = {run: ()=> checkLibrary(), standIn: (p)=> isStandInPeaks(p)};
+window.__check = {run: ()=> checkLibrary(), runSteps: (ks)=> checkLibrary(new Set(ks)), recommended: async()=> [...(await checkLibraryRecommended())], standIn: (p)=> isStandInPeaks(p)};
+// A recording's own length (2.12.019, lengths.js)
+window.__len = {own: (b, o)=> recordingOwnLength(b, o), disagree: (a, b)=> lengthsDisagree(a, b), measure: (b)=> measureAudio(b)};
 // added to the MP3 one above (pk2.js calls __pieces itself; replacing it broke pk2 from 1.4.108)
 Object.assign(window.__pieces, {m4a: (b)=> analyzeM4aInPieces(b), whole: (b)=> analyzeAudio(b), any: (b, k)=> analyzeInPieces(b, k),
   // the whole file decoded at once, through the same measuring as the pieces
@@ -416,7 +423,7 @@ window.__placeLook = {other: ()=>{ askChoice("Another dialog", "<p>Opened while 
 // a playlist or album dragged into a playlist, or onto an empty column B (eddrag.js, 2.11.032)
 Object.assign(window.__edLib, {setEditing: (id)=>{ editingPlaylistId = id; selectedB.clear(); renderEditorScreen(); }, unlocked: ()=> unlockedDrag});
 // Offerings (2.11.037): offering.js
-window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> driveOfferings(sharedConfig()), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
+window.__offer = {make: (scope)=> offeringMake(scope), list: ()=> offeringsList(sharedConfig()), cant: ()=> offeringCantWhy(), pickMake: (first, lasts)=> offeringPickAndMake(first, lasts), what: (id)=> offeringWhatItHolds(id), build: (scope)=> offeringBuild(scope, 'x'), scopeOf: (doc)=> offeringScopeOf(doc), changed: (of)=> offeringChangedSince(of), serverIs: (v)=>{ sharedServerVersion = v; }, token: (id)=> offeringToken(sharedConfig(), id), dropletOf: (tk)=> offeringDropletOf(tk), link: (id)=> offeringLink(id), running: ()=> offeringRunning, end: (id, how)=> offeringEnd(id, how),
   tidyPlan: (days)=> driveTidyPlan(sharedConfig(), days), saidKey: OFFERING_SAID_KEY, ids: (doc)=> [...offeringFileIds(doc)],
   // 2.12.006: editions and expiry
   publish: (id)=> offeringPublish(id), ranOut: ()=> offeringCloseRanOut(), ranOutKey: ()=> OFFERING_RAN_OUT_KEY + LIBRARY_ID, expiresFrom: (lasts, from)=> offeringExpiresFrom(lasts, from),
@@ -436,3 +443,19 @@ window.__follow = {info: ()=> followInfo, why: ()=> libraryReadOnlyWhy(), of: (i
   look: (why)=> followLook(why || "asked"), lookNow: ()=> followLookNow(), looking: ()=> followLooking, owed: ()=> followLookOwed, lookedAt: ()=> followLookedAt(), every: ()=> FOLLOW_LOOK_EVERY_MS, again: ()=> FOLLOW_LOOK_AGAIN_MS,
   ended: (f)=> followEnded(f), endedLine: (f)=> followEndedLine(f), line: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).name,
   set: async (o)=>{ Object.assign(followInfo, o); Object.keys(o).forEach(k=>{ if(o[k] === null) delete followInfo[k]; }); await followSave(); }};
+// The peek (2.12.015): peek.js
+window.__peek = {others: ()=> peekOthers(), one: (id)=> peekOne(libraryEntry(id)), newOf: (id)=> peekNewOf(libraryEntry(id)), entry: (id)=> libraryEntry(id), note: ()=> peekNoteHere(), asks: ()=> [...peekAsks.keys()], forget: ()=> peekAsks.clear(),
+  drive: ()=> ({signin: driveNeedsSignIn, gone: driveLibraryGone}), base: ()=> sharedBaseVersionKnown, ran: ()=> housekeepingRan.slice()};
+// The starter prayer, told by its id only (2.12.018 on). A join first takes
+// away a library that holds nothing but the starter prayer, so that it
+// isn't sent into the shared library; the page knows the starter by the id
+// its own fetch noted (settings.starterTrackId) or by its file's name. Many
+// tests import that very file, named starter.mp3, as their one track and
+// then join, and the join took their track for the starter (undo, dbl,
+// dlcrash, full, hist, pieces, piecesdisk stopped). In the test copy the
+// name alone doesn't make a track the starter, unless a test sets
+// window.__starterByName.
+{ const _ljs = libraryIsJustStarter; libraryIsJustStarter = function(lib, tree, settings){
+  if(!window.__starterByName){ const l = lib || root.library, s = settings || root.settings || {}; if(l.length === 1 && l[0].id !== s.starterTrackId) return false; }
+  return _ljs.apply(this, arguments);
+}; }

@@ -23,7 +23,12 @@ A change here can reach these; read the other file's part first.
   makes the test copy fail to load: fix the hook in the same commit. The
   page also reads a few switches only tests set (`__playableCheckMs`,
   `__p37WebKit`, `__noAutoConverter`, `__startJobsMs`,
-  `__housekeepingMs`, `__housekeepingWaitMs`).
+  `__housekeepingMs`, `__housekeepingWaitMs`). In the test copy a
+  track is the starter prayer only by its id, not by its file's name
+  (`libraryIsJustStarter` wrapped in debug-hooks.js, which names the
+  switch that undoes it): many
+  tests import that file as their one track and then join, and a join
+  takes a starter-only library away first (2.12.018).
 - **The desktop app** (desktop-app.md): the page's side of the shell is
   tested against a stand-in (`tests/fake-shell.js`). A new shell command,
   or a change in what one answers, needs the stand-in changed too, or the
@@ -661,6 +666,12 @@ of them touches a 37 Player library.
   page"; playback.md]
 - `pcloud-test.html`: pCloud's API from a page (3 Nov 2026), before pCloud
   was put aside. [1.x · 1 Nov, "pCloud"]
+- `decode-test.html` (at the site's root): one recording's length three
+  ways, the file's own, the player's and the decoder's (at the device's
+  rate and at 44.1 kHz), with the device's audio rate, and again with the
+  microphone open; Copy for a report. For finding what doubled a friend's
+  .m4a lengths on an iPad (report 2026-12-22-064552-e7941f); kr37's to
+  have tried there. [2.12 · 2.12.019; platforms.md]
 - `drive-share-test.html` (branch `driveshare`, not merged; kr37 copies it
   to test.37player.com): a Drive folder or file shared by link, read and
   played with 37 Player's API key and nobody signed in (5 Dec 2026).
