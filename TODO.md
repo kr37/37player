@@ -50,12 +50,14 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **About to start:** the Wi-Fi share (desktop/PLAN-wifi-share.md;
-  kr37, 23 Dec), in a Claude Code session on kr37's Mac with the iPad
-  and the Pixel attached. It will touch `desktop` (step 0: Android's
-  local network permission, the iOS sentence, the disk's free space),
-  then on `dev` sync.php, `sharedFetch`, receiving and sending, the
-  join dialog. That session puts its own line under "In progress".
+- **In progress:** the Wi-Fi share, steps 0 and 1
+  (desktop/PLAN-wifi-share.md; kr37, 23 Dec), in a Claude Code session
+  on kr37's Mac with the iPad and the Pixel attached. Step 0 on
+  `desktop`: Android's local network permission and its asking, the iOS
+  sentence, a command for the disk's free space (shell 2.13.0). Step 1
+  on `dev`: the noticeboard in sync.php (to deploy to the test site),
+  the connection between two devices in the page, and Settings' "Try a
+  connection to another device". It stops after step 1 for the audit.
 - **Branches not merged:** `wifitest` (the Wi-Fi share's old test
   page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
   (a test page, 5 Dec), `chat` and
