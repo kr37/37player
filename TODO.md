@@ -295,8 +295,6 @@ Agreed work. kr37 orders and numbers these.
   [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
-- The status bar: clicking a job's message should open that job's dialog,
-  not the newest one's. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete: done for Tracks
   with missing audio (2.9.073); Tracks that can't be played and the other
   sections still do. [list 11 Nov; 2.9 · 2.9.073]

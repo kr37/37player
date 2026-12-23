@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.025">
+<meta name="app-version" content="2.12.026">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -428,9 +428,9 @@
   .global-operation-bar{ flex-direction:column; align-items:stretch; row-gap:4px; }
   .global-operation-bar .op-part{ display:flex; align-items:center; gap:8px; min-width:0; }
   .global-operation-bar .op-text{ flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  .global-operation-bar.reopens{ cursor:pointer; }
+  .global-operation-bar .op-part.reopens{ cursor:pointer; }
   .review-pl-choice > label{ display:block; margin:3px 0; font-size:14px; cursor:pointer; }
-  .global-operation-bar.reopens:hover span{ text-decoration:underline; }
+  .global-operation-bar .op-part.reopens:hover span{ text-decoration:underline; }
   .library-import-status-bar button{ font-size:12px; padding:4px 10px; flex-shrink:0; }
   .modal label.bulk-renumber{ display:flex; align-items:center; gap:8px; margin:14px 0 6px; color:var(--text); font-size:13.5px; cursor:pointer; }
   .modal .bulk-renumber input[type=number]{ width:5.5em !important; flex:none; padding:4px 8px; margin:0; }
@@ -38028,8 +38028,15 @@ function desktopSayBusy(){
   if(wait) desktopBusyTimer = setTimeout(say, wait); else say();
 }
 function markOperationStopping(key){ const op = activeOps.get(key); if(op){ op.stopping = true; renderOperationBar(); } }
-function reopenOperationDialog(){
-  const d = ([...activeOps.values()].reverse().find(o=> o.dialog) || {}).dialog;
+// The line that was clicked brings back its own job's dialog (2.12.026; with
+// several jobs it was always the newest one's, whichever line was clicked).
+// A job with no dialog of its own does nothing; a click between the lines
+// takes the newest, as before.
+function reopenOperationDialog(e){
+  const part = e && e.target && e.target.closest ? e.target.closest(".op-part") : null;
+  let d = null;
+  if(part){ for(const [key, line] of opBarLines){ if(line.part === part){ d = (activeOps.get(key) || {}).dialog || null; break; } } }
+  else d = ([...activeOps.values()].reverse().find(o=> o.dialog) || {}).dialog;
   if(!d || backdrop.classList.contains("show")) return; // already showing, or another dialog is open
   modalBody.className = d.className;
   modalBody.replaceChildren(...d.nodes);
@@ -38047,9 +38054,6 @@ function renderOperationBar(){
   for(const k of [...opBarLines.keys()]) if(!activeOps.has(k)) opBarLines.delete(k);
   if(!activeOps.size){ bar.replaceChildren(); bar.style.display = "none"; return; }
   bar.style.display = "";
-  const anyDialog = [...activeOps.values()].some(o=> o.dialog);
-  bar.classList.toggle("reopens", anyDialog);
-  bar.title = anyDialog ? t("operationBarShowDialog") : "";
   // Each job on a line of its own: its words, cut short where they don't
   // fit (all of them on hover), then its buttons at the right edge.
   const parts = [];
@@ -38088,6 +38092,9 @@ function renderOperationBar(){
     // off mid-decode), so say at once that it was heard.
     const text = op.stopping ? t("operationStopping") + " " + op.text : op.text;
     if(line.span.textContent !== text){ line.span.textContent = text; line.span.title = text; }
+    // A line whose job has a dialog to bring back shows it (a hand, underlined on hover).
+    line.part.classList.toggle("reopens", !!op.dialog);
+    line.part.title = op.dialog ? t("operationBarShowDialog") : "";
     parts.push(line.part);
   });
   // Moved only when the lines change, never while one is being pressed.

@@ -460,3 +460,5 @@ window.__ipcSwitched = (cmd)=> desktopIpcSwitched(cmd); // leaving.js: Tauri's s
   if(!window.__starterByName){ const l = lib || root.library, s = settings || root.settings || {}; if(l.length === 1 && l[0].id !== s.starterTrackId) return false; }
   return _ljs.apply(this, arguments);
 }; }
+// opbar.js (2.12.026): a job with a progress dialog of its own, as an import has
+window.__opDialog = (text, key, words)=>{ openModal(`<h3>${words}</h3><p>${text}</p><div class="modal-actions"><button class="btn ghost" data-close>Close</button></div>`); rememberOperationDialog(); setActiveOperationProgress(text, ()=>{ window.__opStopped = key; }, key); };
