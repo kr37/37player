@@ -182,8 +182,6 @@ Agreed work. kr37 orders and numbers these.
   start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **A copy into a receive-only library** still goes at its next round,
   unsaid. [2.12 · 2.12.013]
-- **A recording analysed twice at once** when it arrives with no
-  waveform (a phone at 670 MB). [2.11 · 2.11.041]
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).

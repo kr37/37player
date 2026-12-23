@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.026">
+<meta name="app-version" content="2.12.027">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -45446,6 +45446,16 @@ async function rescanNativeSampleRates(onStep, skip){
 // (on Playing too since 2.9.039), since each needs a full decode. A file
 // that can't be decoded is marked so it isn't tried again.
 let loudnessBusy = false, loudnessUnsaved = 0;
+// One recording analysed at a time (2.12.027). The background scan
+// (measureMissingLoudness), the waveform made for a recording that arrived
+// without one (sharedQueuePeaks) and Duplicates' measuring each take their
+// turn here: the first two ran side by side, and on the same recording (it
+// arrives with no waveform and no loudness, so both wanted it), each
+// decoding it whole. On a Pixel taking an offering that was 400 to 670 MB
+// for a minute (19 Dec 2026). Whoever's turn comes looks again at whether
+// the work is still wanted.
+let analysisTurn = Promise.resolve();
+function analysisInTurn(fn){ const run = analysisTurn.then(fn); analysisTurn = run.catch(()=>{}); return run; }
 async function measureTrackLoudness(track){
   const rec = await idbGet("audio", track.id);
   if(!rec || !rec.blob){ track.loudness = {i: null, failed: 1}; return; }
@@ -45561,7 +45571,7 @@ async function measureMissingLoudness(){
     const pk = root.library.find(t=> t.duration > 0 && isStandInPeaks(t.peaks) && !t.peaksTried && t.analysisCrashed !== APP_VERSION && !(typeof sharedPending !== "undefined" && sharedPending && sharedPending.audio[t.id] !== undefined));
     if(pk){
       loudnessBusy = true;
-      try{ await guardedAnalysis(pk, ()=> repairStandInPeaks(pk)); await saveState(); }
+      try{ await analysisInTurn(async ()=>{ if(isStandInPeaks(pk.peaks)) await guardedAnalysis(pk, ()=> repairStandInPeaks(pk)); }); await saveState(); }
       finally{ loudnessBusy = false; }
       return true;
     }
@@ -45571,7 +45581,8 @@ async function measureMissingLoudness(){
   loudnessBusy = true;
   try{
     const retry = !!(track.loudness && track.loudness.failed);
-    await guardedAnalysis(track, ()=> measureTrackLoudness(track));
+    // (Measured meanwhile, with the waveform made as it arrived: nothing to do.)
+    await analysisInTurn(async ()=>{ if(retry || !track.loudness) await guardedAnalysis(track, ()=> measureTrackLoudness(track)); });
     if(retry && track.loudness && track.loudness.failed) track.loudness.retried = 1;
     if(retry || ++loudnessUnsaved >= 20){ loudnessUnsaved = 0; await saveState(); }
   }finally{ loudnessBusy = false; }
@@ -53307,7 +53318,7 @@ async function dupMeasureNow(tracks){
   try{
     for(const tr of todo){
       if(dupState !== s) break;
-      await measureTrackLoudness(tr);
+      await analysisInTurn(()=> measureTrackLoudness(tr));
       if(dupState === s) renderDuplicatesPage();
     }
     await saveState();
@@ -61693,7 +61704,9 @@ function sharedWaitForTransfers(){ return sharedWaitUntilFree(sharedTransferHold
 // Waveforms are made here, not downloaded: only playback matters.
 function sharedWaitWhilePlaying(){ return sharedWaitUntilFree(()=> convertShouldWait() ? "playing" : null); }
 // Waveforms made here for audio that arrived without one: one at a time,
-// never while playing.
+// never while playing, and in turn with the background scan
+// (analysisInTurn). The loudness the same analysis measures is kept too
+// (2.12.027): thrown away, the scan decoded the recording again for it.
 const sharedPeaksQueue = [];
 let sharedPeaksRunning = false;
 async function sharedQueuePeaks(id){
@@ -61709,9 +61722,9 @@ async function sharedQueuePeaks(id){
       try{
         const rec = await idbGet("audio", tid);
         if(!rec || !rec.blob) continue;
-        const a = await guardedAnalysis(tr, ()=> analyzeAudio(rec.blob));
+        const a = await analysisInTurn(()=>{ const t0 = findLibraryTrack(tid); return t0 && !(t0.peaks && t0.peaks.length) ? guardedAnalysis(t0, ()=> analyzeAudio(rec.blob)) : null; });
         const now = findLibraryTrack(tid);
-        if(a && a.peaks && now){ now.peaks = a.peaks; await saveState(); }
+        if(a && a.peaks && now){ now.peaks = a.peaks; if(!now.loudness && a.loudness) now.loudness = a.loudness; await saveState(); }
       }catch(err){}
     }
   } finally { sharedPeaksRunning = false; }

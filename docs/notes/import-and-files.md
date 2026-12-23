@@ -501,7 +501,12 @@ page's layout"; 2.9.077):
   (`repairStandInPeaks`). Not only old imports: a measurement can fail
   today, and a recording too long for one device is tried on one that can
   take more. Old tracks' sample rates are Check library's (step 8) since
-  2.9.040.
+  2.9.040. **One recording is analysed at a time** (`analysisInTurn`):
+  the scan, the waveform made for a recording that arrived without one
+  (`sharedQueuePeaks`, which keeps the loudness the same analysis
+  measures) and Duplicates' measuring take turns, and whoever's turn comes
+  looks again at whether the work is still wanted. Before, a recording
+  arriving bare was decoded twice, side by side. [2.12 · 2.12.027]
 - **These background scans run by events, not on a clock** (2.9.038; the
   timing audit's fix 12): when a recording is written (`idbPut`'s
   "audio": imported, received, converted, replaced, brought back, split),
