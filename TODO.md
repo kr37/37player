@@ -50,16 +50,18 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **In progress:** the Wi-Fi share, steps 0 and 1
-  (desktop/PLAN-wifi-share.md; kr37, 23 Dec), in a Claude Code session
-  on kr37's Mac with the iPad and the Pixel attached. Step 0 is in
+- **The Wi-Fi share, steps 0 and 1: built and tried, waiting for step
+  1's audit** (desktop/PLAN-wifi-share.md; kr37, 23 Dec: "Stop after step
+  1 for its audit, before building the library on top"). Step 0 is in
   `desktop` (shell 2.13.0: Android's local network permission and its
   asking, the iOS sentence, the disk's free space), and on the iPad and
-  the Pixel. Step 1 is on `dev` as 2.13.000 (sync.php's noticeboard, the
-  connection between two devices, Settings → Shared library → More, "Try a
-  connection to another device") and **needs sync.php 2.13.000 on the
-  test site**. Next: the trial across the devices, the plan's table, then
-  its audit, before step 2.
+  the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.003, with sync.php
+  2.13.000 on the test site: the noticeboard, the connection between two
+  devices, Settings → Shared library → More, "Try a connection to another
+  device". Tried across eleven instances on 23 Dec: the plan's table, the
+  decision that the shell supplies no address, and the audit's list from
+  the trial. Still unexplained: Android's Chrome, which doesn't connect.
+  Step 2 (the library on top) is not begun.
 - **Branches not merged:** `wifitest` (the Wi-Fi share's old test
   page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -189,6 +191,12 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **A 131 MB recording didn't arrive in Safari on a Mac** from a droplet
+  library: "couldn't store …: NotReadableError: The I/O read operation
+  failed", then "it came out as -1 bytes instead of 137825106", which
+  blames the file's size. Seen in the Wi-Fi share's trial (report
+  2026-12-23-225828-55ae6a); not looked into. [2.13 · 23 Dec, "The Wi-Fi
+  share: step 1's trial"]
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **The desktop app's folder look-through reads every picture** under

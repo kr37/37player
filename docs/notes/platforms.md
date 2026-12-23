@@ -377,6 +377,30 @@ the engine's.
 - **A CSS transform blurs,** so Size is the webview's zoom in the app.
   [screens.md]
 
+### A direct connection between two devices (WebRTC)
+
+How each engine behaves when two devices of a library connect on one
+Wi-Fi (sync.md, "Meeting another device"; the trial of 23 Dec, with each
+pair and its speeds, in desktop/PLAN-wifi-share.md's table).
+[2.13 · 23 Dec, "The Wi-Fi share: step 1's trial"]
+
+- **WebKit (Safari, the Mac app, the iPad app), WebView2, Edge and
+  Firefox offer `.local` names** in place of their addresses, and
+  resolved each other's.
+- **Android's web view and Chrome offer real addresses,** IPv4 and IPv6,
+  and don't use another's names: the app connects when the other device
+  reaches it. So the shell supplies no address.
+- **The Android app needs Android 17's local network permission,**
+  asked for by `peerAllowed` (shell 2.13.0; desktop-app.md). The Mac and iPad apps were asked
+  nothing.
+- **Android's Chrome has never connected** (21 Nov, 23 Dec): nothing
+  reaches it. Its own question about the local network, or Android 17's
+  permission for Chrome, is suspected.
+- **A page off screen** doesn't answer until its sync next runs, and a
+  phone's browser loses its connection when it leaves the screen.
+- **Speeds over one Wi-Fi:** WebKit sent 2 to 6 MB/s, the iPad app 0.5
+  (not explained), Android's web view 11.6.
+
 ### What plays where
 
 - **MP3, and AAC in M4A,** play on every device; the recommended setting

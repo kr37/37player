@@ -242,8 +242,8 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   `NSPrivacyAccessedAPICategoryDiskSpace`; the reason that fits is
   E174.1, shown to the person or used to decide whether there is room to
   write): the privacy manifest above names it.
-- **The device's local address:** only if the connection trials call for
-  it (the plan's table).
+- **The device's local address:** not wanted; the connection's trial of
+  23 Dec didn't call for it (the plan's table).
 
 **Both: pages that update themselves.** Apple's guideline 2.5.2 bars
 downloaded code that adds or changes features; its developer agreement
