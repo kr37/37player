@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.000">
+<meta name="app-version" content="2.13.001">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -32664,6 +32664,32 @@ function addRootEndDropZone(bar){
   });
 }
 
+// Column A's empty space takes another library's playlist or folder too, to
+// the end, as the bar does (2.13.001; kr37, 23 Dec 2026, dragging into a
+// library with nothing in it: column A "doesn't look receptive", and
+// "dropping it does nothing"). Only the rows and the bar were targets, and an
+// empty library has no rows; the bar lights up for it, so there's one look
+// for "to the end". Wired once: the column outlives its redraws. Dragover is
+// heard on the way down, since a row that takes a drag stops it going up.
+function addColumnEndDrop(col){
+  if(col.p37endDrop) return;
+  col.p37endDrop = true;
+  const bar = ()=> col.querySelector(".rail-root-actions");
+  const onSpace = (e)=> !(e.target.closest && e.target.closest(".folder-head, .playlist-row, .rail-root-actions"));
+  const light = (on)=>{ const b = bar(); if(b) b.classList.toggle("insert-end-hover", on); };
+  col.addEventListener("dragover", (e)=>{
+    if(!bringDrag || !unlockedDrag) return;
+    if(!onSpace(e)){ if(!(bar() && bar().contains(e.target))) light(false); return; } // (a row's own mark, or the bar's own)
+    e.preventDefault(); light(true);
+  }, true);
+  col.addEventListener("dragleave", (e)=>{ if(!col.contains(e.relatedTarget)) light(false); });
+  col.addEventListener("drop", (e)=>{
+    if(!bringDrag || !onSpace(e)) return;
+    light(false);
+    e.preventDefault(); const src = bringDrag.id; bringDrag = null; bringInNode(src, {parentId: null, beforeId: null});
+  });
+}
+
 /* ===================== Full-screen playlist editor ===================== */
 let editingPlaylistId = null;   // playlist shown/edited in Column B
 let browsingPlaylistId = null;  // playlist shown (read-only) in Column D, Playlists tab
@@ -34701,7 +34727,7 @@ function renderEditorFolderTree(containerEl, opts){
     btns[0].addEventListener("click", ()=>{ unfilter(); addFolder(root.tree); });
     btns[1].addEventListener("click", ()=>{ unfilter(); addPlaylist(root.tree); });
     containerEl.appendChild(addBar);
-    if(opts.allowDrag!==false) addRootEndDropZone(addBar);
+    if(opts.allowDrag!==false){ addRootEndDropZone(addBar); addColumnEndDrop(containerEl); }
   }
 }
 /* ===================== Printable playlist sheets =====================

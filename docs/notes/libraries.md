@@ -902,7 +902,7 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
 - **Whole playlists and folders** (2.11.027; kr37: "that can just be a
   button"): `bringInNode`, through the same `bringInRun`. A row of C dragged into
   column A (`bringDrag`, `wireBringDrag`, `addDrag`) lands where it's
-  dropped; "Copy into this library" (the row's ⋯ menu,
+  dropped (A's empty space: the end, `addColumnEndDrop`); "Copy into this library" (the row's ⋯ menu,
   `edOtherNodeMenu`, and D's button for the playlist shown) puts it
   into folders of the same names, as Copy to another library does
   (`placeIncoming`, `mergeIncomingNode`). A playlist already here by its

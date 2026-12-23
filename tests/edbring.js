@@ -201,6 +201,22 @@ const toast = p=> p.evaluate(()=> (document.querySelector('#toast.show') || {}).
   ok(await p.evaluate(async()=> !(await window.__undo.get('audio', 't2'))), 'and the recording that landed afterwards is taken out');
   await p.evaluate(()=> window.__edLib.fast());
 
+  // Column A's empty space (2.13.001): it takes the drag as the bar does, to the end, and the bar shows it.
+  const d5 = await p.evaluate(new Function(`const src = (${rowOf})('editorColCList', 'Session two'); if(!src) return {no: 'source'};
+    src.dispatchEvent(new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer: new DataTransfer()}));
+    const col = document.getElementById('editorColA'), r = col.getBoundingClientRect(), at = {bubbles: true, cancelable: true, dataTransfer: new DataTransfer(), clientX: r.left + 20, clientY: r.bottom - 10};
+    const over = new DragEvent('dragover', at); col.dispatchEvent(over);
+    const lit = col.querySelector('.rail-root-actions').classList.contains('insert-end-hover');
+    const row = col.querySelector('.folder-head, .playlist-row'), onRow = new DragEvent('dragover', at); row.dispatchEvent(onRow);
+    const rowLit = col.querySelector('.rail-root-actions').classList.contains('insert-end-hover');
+    col.dispatchEvent(new DragEvent('dragover', at)); col.dispatchEvent(new DragEvent('drop', at)); src.dispatchEvent(new DragEvent('dragend', {bubbles: true}));
+    return {taken: over.defaultPrevented, lit, rowLit, after: col.querySelector('.rail-root-actions').classList.contains('insert-end-hover')};`));
+  await idle(p); await sleep(500);
+  const t10 = await treeNow(p);
+  console.log(JSON.stringify(d5), JSON.stringify(t10));
+  ok(d5.taken === true && d5.lit === true && d5.rowLit === false && d5.after === false, 'column A\'s empty space takes the drag, lighting the bar under the list (not while over a row, nor after the drop): ' + JSON.stringify(d5));
+  ok(/ Session two\(t2\)$/.test(t10.tree) && t10.jobs === 0, 'and dropped there it goes to the end: ' + t10.tree);
+
   await p.screenshot({path: 'shots/edbring-1.png'});
   ok(errors.length === 0, 'no page errors: ' + errors.join(' | '));
   await b.close();
