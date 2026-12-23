@@ -185,14 +185,6 @@ Agreed work. kr37 orders and numbers these.
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
   (report 2026-12-20-064540-f1c667). For the desktop work.
-- **Two pages saving a log at once lose one's lines** (twolog, about one
-  run in five in Chrome under load, and in WebKit before; the same on the
-  page from before 2.11.015, so not the storage event's going in
-  2.11.018). A save reads what's stored, merges and writes; two at the
-  same moment each read before the other wrote. With one window at a
-  time only a window standing aside can race the one that has it, and it
-  writes few lines. A lock around the read and write (Web Locks) would
-  close it. [testing.md; 2.9.052]
 - **busy fails in Chrome too** (19 Dec, full run): "once done, nothing
   under way is said"; the same on the page from before 2.11.015.
 

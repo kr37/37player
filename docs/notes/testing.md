@@ -393,8 +393,11 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   window's new or changed lines by id, sorts by time and writes that (found
   8 Dec, 2.9.014: each window had written its whole copy). With one window
   at a time the other is a window standing aside, which still writes its
-  own; the views, the exports and the counted line take in what's stored
-  (`deviceLogFresh`; the storage event did until 2.11.018). A playback log
+  own few lines. Two saves in the same instant can still lose one's lines
+  (each reads before the other has written): accepted, with no lock (kr37,
+  23 Dec 2026), so twolog's two windows save in turn. The views, the
+  exports and the counted line take in what's stored (`deviceLogFresh`;
+  the storage event did until 2.11.018). A playback log
   kept as plain text (before 2.9.052) is still read, its lines first.
 - **The playback log** (Settings → Playback, `playLog()`, `PLAY_LOG`, key
   `37player.playLog`): the last 400 lines. What playing did: the audio

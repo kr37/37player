@@ -31,13 +31,20 @@ async function open(b, name){
   try{
   const A = await open(b, 'A'), B = await open(b, 'B');
   ok(await A.evaluate(()=> window.__dlogs.window()) !== await B.evaluate(()=> window.__dlogs.window()), 'each window marks its own lines');
-  // Lines from both windows, one after another, faster than a save.
+  // Lines from both windows in turn, each saved before the other writes, as
+  // the window that has the library and one standing aside do. (Until 23 Dec
+  // 2026 both wrote together and saved in the same instant, which only two
+  // windows that both had the library could: each then read what's stored
+  // before the other had written, and one's lines were lost about one run
+  // in five under load. With one window at a time that is at most one of a
+  // standing-aside window's few lines; kr37, 23 Dec: accepted, no lock.)
   for(let i = 0; i < 6; i++){
-    await A.evaluate((i)=>{ window.__dlogs.playLog('window A line ' + i); window.__dlogs.bgLog('window A background ' + i); }, i);
-    await B.evaluate((i)=>{ window.__dlogs.playLog('window B line ' + i); window.__dlogs.bgLog('window B background ' + i); }, i);
-    await sleep(120);
+    await A.evaluate((i)=>{ window.__dlogs.playLog('window A line ' + i); window.__dlogs.bgLog('window A background ' + i); window.__dlogs.flush(); }, i);
+    await sleep(150);
+    await B.evaluate((i)=>{ window.__dlogs.playLog('window B line ' + i); window.__dlogs.bgLog('window B background ' + i); window.__dlogs.flush(); }, i);
+    await sleep(150);
   }
-  await sleep(1200);
+  await sleep(600);
   const stored = (key)=> A.evaluate((key)=> JSON.parse(localStorage.getItem(key) || '[]').map(e=> e.l || e).join('\n'), key);
   const count = (text, re)=> (text.match(re) || []).length;
   const play = await stored('37player.playLog'), bgs = await stored('37player.backgroundLog');
