@@ -29,9 +29,11 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`:** 2.12.022–028, seven fixes from this
-  list that needed no decision (kr37, 23 Dec); their pull request is open.
-- **Released:** #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
+- **In progress:** 2.12.029 on `dev`: an offering's first visit in Safari
+  or Firefox on a computer (the trial's Copy the address; offering.js in
+  WebKit). Touches `startTrial`.
+- **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
+  no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
   **sync.php 2.12.021 to deploy**, then a new read-only code made once.
   #79, 2.12.005–014 (step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
