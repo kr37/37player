@@ -29,9 +29,10 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** 2.12.029 on `dev`: an offering's first visit in Safari
-  or Firefox on a computer (the trial's Copy the address; offering.js in
-  WebKit). Touches `startTrial`.
+- **In progress:** on `dev`, 2.12.029 (an offering's first visit in Safari
+  or Firefox on a computer; `startTrial`), then what kr37 decided on
+  23 Dec of #11's list, marked "decided" below: a copy between libraries,
+  the import's unreadable files, Library → Table.
 - **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
   no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
   **sync.php 2.12.021 to deploy**, then a new read-only code made once.
@@ -179,7 +180,8 @@ Agreed work. kr37 orders and numbers these.
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **A copy into a receive-only library** still goes at its next round,
-  unsaid. [2.12 · 2.12.013]
+  unsaid. Decided (kr37, 23 Dec): refused at the copy, with the Receive
+  updates only dialog. [2.12 · 2.12.013]
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
@@ -212,7 +214,7 @@ Agreed work. kr37 orders and numbers these.
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
 
-- **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
+- **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). Decided (kr37, 23 Dec): such tracks are kept, marked, and tried again at the next start. A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
 
 
 - **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
@@ -287,9 +289,13 @@ Agreed work. kr37 orders and numbers these.
   go back to just the glass. [2.0-2.4 · 7 Nov]
 - Drag an album onto column A to start a new playlist with its name.
   kr37, 6 Nov. [1.x · 6 Nov]
-- Library → Table: a path column. [list 11 Nov]
-- Switching from partial to full sync: say how much disk space is free.
+- Library → Table: a path column. Decided (kr37, 23 Dec): the file's
+  place on disk; a recording kept in the browser's storage says so.
   [list 11 Nov]
+- Switching from partial to full sync: say how much disk space is free.
+  Decided (kr37, 23 Dec): in the apps only, the disk's real number (a
+  browser knows only its own allowance); needs a new shell command, so
+  with the next shell work. [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete: done for Tracks
