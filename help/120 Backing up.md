@@ -26,7 +26,7 @@ Firefox, Safari, and browsers on phones and tablets can't write to a folder, so 
 
 Browsers save downloads to their Downloads folder unless told otherwise, and 37 Player can't choose the folder for them. So set your browser to ask where to save — in Firefox, Settings → General → **Always ask you where to save files**; in Safari, Settings → General → File download location → **Ask for each download** — then choose your backups folder once, and the browser remembers it next time.
 
-It's also worth keeping a copy of 37 Player itself in that folder, so your backups never depend on the website: download **37-player.html** from 37player.com (37 Player offers it during setup, too). Opened from the file, it keeps a library of its own — restore into it from your backups.
+It's also worth keeping a copy of 37 Player itself in that folder, so your backups never depend on the website: download **37-player.html** from 37player.com, or use **Set up locally** in Help's 'Runs in a browser'. Opened from the file, it keeps a library of its own — restore into it from your backups.
 
 If the library isn't protected (no shared library, no automatic backups), has changes that aren't backed up, and hasn't been backed up for over a day, 37 Player asks once a day, the first time you open 'Edit Playlists' or 'Library': **Time for a backup**, with the ways to stop needing it. Nothing asks when you leave those screens: the red button says it instead.
 

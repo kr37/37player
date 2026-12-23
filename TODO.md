@@ -217,8 +217,6 @@ Agreed work. kr37 orders and numbers these.
   twowin and `old.html`, as 2.11.018 did once ("the version announcement
   goes"). [libraries.md, "One window at a time"]
 
-- **Inspect Element fills with a warning** in the desktop app (kr37, 20 Dec): the page's built-in manifest, "The value of \"scope\" is not a valid URL". The apps need no manifest.
-
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
 
 - **What's on this device, from Library** (kr37, report 2026-12-17-152044-cf914e, on the iPad): "On Library, shrink the search bar to allow a What's on this device button (for partial sync libraries)." Only in a shared library joined with Only what I choose; it opens the same page as Settings and the top bar (`openSharedChoose`).
@@ -233,7 +231,9 @@ Agreed work. kr37 orders and numbers these.
   kept for details a device filled in); clocklead.js and relink.js were
   the tests' own (18 Dec, the tests branch). Still: welcome.js's 3
   daily-prompt checks failed on main on 9 Dec, on 2.9.030 and 2.9.050–051;
-  passed on 2.9.046, in that run, and 8 runs of 18 Dec.
+  passed on 2.9.046, in that run, and 8 runs of 18 Dec. On kr37's
+  MacBook, 23 Dec (2.12.021–023): zipwebkit (the WMA converted from
+  storage) and dbl (its first checks, then an error). [2.12 · 2.12.023]
 
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
@@ -266,10 +266,6 @@ Agreed work. kr37 orders and numbers these.
   [desktop/PLAN-sync-cleanup.md, "Automatic remedies"]
 - Google Drive full: small changes should keep flowing when only big files
   can't go. [1.x · 1.4.140]
-- One test for WebKit, written three times: `WEBKIT_ENGINE` and
-  `IS_WEBKIT` are the same user-agent test, and `LEVEL_ROUTE_ALLOWED`
-  makes it again inline. One name would do. Found 30 Nov.
-  [docs/notes/platforms.md]
 - **Engine tests, not yet known** (18–19 Dec; each passes in Chrome):
   silenceshell in WebKit; stoplock and bridge3 in WebKit now and then (a
   track starting off screen refused, code 4; each passed when run again,
@@ -284,15 +280,6 @@ Agreed work. kr37 orders and numbers these.
   "Check stored files". [2.5 · 2.5.035, "Less of a recording in memory"]
 - Play it now (a file opened with 37 Player): an MP3 may not seek
   correctly. kr37, 20 Nov. [2.5 · 20 Nov, "The silent WebM, settled"]
-- Stale wording about backups and the local copy: the backup folder's
-  README.txt says to choose the folder "in its setup" (setup hasn't
-  offered a backup folder since 1.4.092; Settings → Backups → Choose
-  folder… does); help 120 says setup offers 37-player.html (Help's "Runs
-  in a browser" does, Set up locally); that button's fallback says
-  "index.html and sw.js were downloaded" (only 37-player.html is,
-  `setupLocallyFallbackInstructions`); the comment above `backupInfo`
-  still describes a "Save?" prompt on leaving Edit Playlists (gone in
-  1.4.092). Found 30 Nov. [docs/notes/backups.md; 1.x · 1.4.092]
 - History: a way to jump to a date in a long list; a track moved to
   another artist reads as a renamed artist. [2.5 · 14 Nov, "History redesign"]
 - Edit several tracks at once on Edit Playlists (column B). kr37, 20 Nov.

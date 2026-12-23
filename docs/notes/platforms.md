@@ -83,9 +83,9 @@ WebKit, as Safari is. [as-of, "Ways to run it"; 2.0-2.4 · 2.3.000]
 ### Telling them apart
 
 - **By engine or by what a browser can do,** not by a device's name:
-  `WEBKIT_ENGINE` (and `IS_WEBKIT`, the same test: AppleWebKit without
-  Chrome, Chromium or Edg in the user agent; `window.__p37WebKit` pretends
-  it in tests), `IN_DESKTOP_APP`, `backupFolderSupported()`
+  `WEBKIT_ENGINE` (AppleWebKit without Chrome, Chromium or Edg in the
+  user agent, the one test for it since 2.12.023; `window.__p37WebKit`
+  pretends it in tests), `IN_DESKTOP_APP`, `backupFolderSupported()`
   (`showDirectoryPicker`), `COARSE_POINTER` (a finger), `hover:none` in the
   styles, `VOLUME_CONTROLLABLE` (a player's volume can be set),
   `LEVEL_ROUTE_ALLOWED` (WebKit without `aspect-ratio` is older than Safari
