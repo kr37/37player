@@ -598,10 +598,11 @@ A second question, not another kind:
 | **Follow** | an offering's link | not designed (same building only) | no |
 | **Share** | today's shared libraries | the Wi-Fi share | no |
 
-The middle column is the `wifitest` branch's design (21 Nov): only the
-recordings stay off the cloud there. The core of sharing (steps 1 and 2)
-comes before it; it then adds a way for recordings to travel, not kinds
-or screens of its own.
+The middle column is the design of 21 Nov: only the recordings stay off
+the cloud there. The core of sharing (steps 1 and 2) came before it; it
+adds a way for recordings to travel, not kinds or screens of its own.
+The Wi-Fi share is planned in desktop/PLAN-wifi-share.md (23 Dec), with
+Nearby after it.
 
 ## Cases
 

@@ -533,7 +533,7 @@ What was seen on kr37's parents' Mac mini (Late 2012), 26–27 Nov 2026:
   playback.md]
 - **No Bluetooth between devices** (20 Nov 2026): far too slow, and no web
   page can use it on an iPhone or iPad. A library without the cloud would
-  go over WebRTC (TODO.md, Big features). [2.5 · 20 Nov, "Idea: personal
+  go over WebRTC (desktop/PLAN-wifi-share.md). [2.5 · 20 Nov, "Idea: personal
   libraries without cloud storage"]
 
 ## Agreed, not built

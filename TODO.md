@@ -50,8 +50,14 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **Branches not merged:** `wifitest` (the Wi-Fi share test
-  page; its design in that branch's NOTES.md), `driveshare`
+- **About to start:** the Wi-Fi share (desktop/PLAN-wifi-share.md;
+  kr37, 23 Dec), in a Claude Code session on kr37's Mac with the iPad
+  and the Pixel attached. It will touch `desktop` (step 0: Android's
+  local network permission, the iOS sentence, the disk's free space),
+  then on `dev` sync.php, `sharedFetch`, receiving and sending, the
+  join dialog. That session puts its own line under "In progress".
+- **Branches not merged:** `wifitest` (the Wi-Fi share's old test
+  page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing waits on them). `ios` and
   `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
@@ -79,6 +85,8 @@ Agreed work. kr37 orders and numbers these.
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+
+(Not numbered yet.) **The Wi-Fi share** (kr37, 20–21 Nov; to build, 23 Dec): a shared library whose records are on the droplet and whose recordings pass straight between its devices on one Wi-Fi, so IKRC's devices stay alike with no cloud library; made from the app by anyone; Nearby (part of a big library copied to a phone before a trip) after it. Steps 0–4, the devices' permissions and what's open: [desktop/PLAN-wifi-share.md]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
@@ -335,11 +343,6 @@ Agreed work. kr37 orders and numbers these.
   automatically, on a device with no copy (kr37, 9 Dec); telling devices
   with one name apart. Questions for kr37 at its end.
   [desktop/PLAN-sync-cleanup.md]
-- **A library without the cloud ("Wi-Fi share", "Nearby").** kr37, 20–21
-  Nov: IKRC's devices kept alike with no cloud library; part of a big
-  library copied to a phone before a trip. The test page and the design so
-  far are on `wifitest`. [2.5 · 20 Nov, "Idea: personal libraries without
-  cloud storage"; desktop/PLAN-protections.md, "Later"]
 - **Sharing by link, Borrow, Mirror, and one home for periodic work.**
   Designed 31 Oct: "Receive updates only" renamed Mirror (the joining
   fixes built, 2.12.018; only what I choose with it, 2.12.021), static

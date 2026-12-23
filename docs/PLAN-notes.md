@@ -392,8 +392,9 @@ history-and-undo, backups, google-drive, screens, platforms, testing.
 
 ## Still to do
 
-- **`wifitest`'s notes.** The Wi-Fi share design so far is in that
-  branch's NOTES.md; it comes into docs/history/ when that work resumes.
+- **`wifitest`'s notes:** done, 23 Dec 2026. The design of 21 Nov is in
+  docs/history/2.12.md (23 Dec, "The Wi-Fi share: the plan to build
+  it"), and the plan in desktop/PLAN-wifi-share.md.
 - **Comments in 37-player.html** that say `NOTES.md, "<title>"` (eleven)
   are left as they are: changing the page would make a release. The title
   still finds the entry by a search of `docs/`. They're corrected when

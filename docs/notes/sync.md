@@ -949,7 +949,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   from the app. [2.0-2.4 · 7 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered (desktop/PLAN-protections.md, "Later").
-- **A library without the cloud** (Wi-Fi share): TODO.md, Big features.
+- **The Wi-Fi share** (no cloud copy): desktop/PLAN-wifi-share.md.
 - Things to try on a device, and the older loose ends (a QR join code, new
   items highlighted in What's on this device), are in TODO.md.
 
