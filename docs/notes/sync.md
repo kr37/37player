@@ -590,8 +590,8 @@ token.php's status. Send feedback and restore.php keep their own limits.
   File conversion (`RECEIVE_NO_SECTIONS`), with where the switch is
   (`receiveOnlyExplain`; past the PIN, `settingsFromPlaying`). Switched on
   from an editing tab, Playing comes when Settings closes
-  (`refreshCurrentView`). Not covered: a copy from another library
-  (`applyIncomingCopies`) still goes at the next round.
+  (`refreshCurrentView`). A copy into it from another library here is
+  refused too (`otherLibraryOnlyReceives`; libraries.md).
 - **Review changes before syncing** (`cfg.reviewMode`; not with Receive
   updates only): a round only looks, and nothing changes here or there
   until Synchronize; recordings already agreed still travel. The top bar

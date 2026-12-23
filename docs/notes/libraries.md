@@ -630,9 +630,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 
 Import / Export → Copy to another library, shown with more than one
 library (`openCopyToLibraryDialog`, `copyToLibrary`, 1.4.126): what to
-copy as for Export, then a library list that starts at "Choose a
-library…" every time. A library with a PIN of its own is asked for it
-before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
+copy as for Export, then the library. One this device only receives
+takes nothing in and says so (`copyIntoReceiveOnlyRefused`; sync.md);
+one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
 
 - **Version marks stay behind** (2.9.003, `COPY_DROP_TRACK_FIELDS`):
   `audioRev` and `artRev` are this library's shared library's own, and

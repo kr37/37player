@@ -29,10 +29,11 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** on `dev`, 2.12.029 (an offering's first visit in Safari
-  or Firefox on a computer; `startTrial`), then what kr37 decided on
-  23 Dec of #11's list, marked "decided" below: a copy between libraries,
-  the import's unreadable files, Library → Table.
+- **In progress:** on `dev`, what kr37 decided on 23 Dec of #11's list:
+  a copy into a receive-only library refused (2.12.030); next the
+  import's unreadable files and Library → Table's path column, marked
+  "decided" below. Also there, not yet in `main`: 2.12.029 (an offering's
+  first visit in Safari or Firefox on a computer).
 - **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
   no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
   **sync.php 2.12.021 to deploy**, then a new read-only code made once.
@@ -179,9 +180,6 @@ Agreed work. kr37 orders and numbers these.
 
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
-- **A copy into a receive-only library** still goes at its next round,
-  unsaid. Decided (kr37, 23 Dec): refused at the copy, with the Receive
-  updates only dialog. [2.12 · 2.12.013]
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).

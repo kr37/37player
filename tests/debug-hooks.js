@@ -193,6 +193,7 @@ window.__copyLib.awaiting = async (libId, id, rev, size)=>{ const d = storageOpe
   const r = await d.get("state", "root"); r.value.library.forEach(t=>{ if(t.id === id){ if(rev) t.audioRev = rev; else delete t.audioRev; if(size) t.fileSize = size; } }); await d.put("state", r);
 } finally { d.close(); } };
 window.__copyLib.forCopy = (tr)=> trackForCopy(tr);
+window.__copyLib.waitingIn = async (libId)=>{ const d = storageOpen(libId); try{ const r = await d.get("state", INCOMING_KEY); return r && Array.isArray(r.value) ? r.value.length : 0; } finally { d.close(); } };
 window.__copyLib.pendingIn = async (libId)=>{ const d = storageOpen(libId); try{ const r = await d.get("state", "sharedPending"); return r && r.value || null; } finally { d.close(); } };
 window.__splitter.mark = (t)=> splitAddMark(t); window.__splitter.playPiece = (k)=> splitPlayPiece(k);
 // devices' logs in the shared library (sharedlogs.js)
