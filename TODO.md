@@ -189,9 +189,6 @@ Agreed work. kr37 orders and numbers these.
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
   (report 2026-12-20-064540-f1c667). For the desktop work.
-- **Redo loses a track it added** (found 19 Dec, 2.11.026's entry): add a
-  track with its playlist entry (an import, a drag in), Undo, Redo: the
-  entry is back, the track isn't (`undoPlan`, `step.full`).
 - **Two pages saving a log at once lose one's lines** (twolog, about one
   run in five in Chrome under load, and in WebKit before; the same on the
   page from before 2.11.015, so not the storage event's going in

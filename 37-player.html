@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.024">
+<meta name="app-version" content="2.12.025">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -30930,6 +30930,12 @@ async function undoApply(step, dir){
   const lib = [];
   (root.library || []).forEach(tr=>{ if(T.has(tr.id)) lib.push(undoMergeTrack(tr, T.get(tr.id))); });
   restored.forEach(id=>{ if(!objs.has(id)) lib.push(undoMergeTrack(syncClone(step.full[id]), T.get(id))); });
+  // A track this takes away is kept whole in the step, so that going the
+  // other way can bring it back. A step that deleted a track had it from
+  // the start (undoNoteSaved); one that added a track didn't, so Undo took
+  // the track, and Redo brought back its playlist entry without it
+  // (2.12.025; found 19 Dec 2026).
+  removed.forEach(id=>{ const tr = objs.get(id); if(tr && !(step.full && step.full[id])) (step.full = step.full || {})[id] = undoFullTrack(tr); });
   snapshotPlayingOrder();
   root.library = lib;
   root.tree = tree;
