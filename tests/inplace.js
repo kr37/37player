@@ -119,10 +119,22 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   await putFile(p, T + '/Geshe-la/Heart Jewel/03 Tone again.mp3', TONE, 2048);
   await p.evaluate((rid)=> window.__disk.placeLookForNew(rid), rid);
   for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
+  const rev3 = await p.evaluate(()=> ((document.getElementById('folderImportPlaylistCollisionsList') || {}).innerText || '').replace(/\n+/g, ' | '));
+  ok(/Heart Jewel/.test(rev3) && /Add to it/.test(rev3) && !/Replace/.test(rev3) && /Skip/.test(rev3), 'its review offers to add to the folder\'s playlist, not to replace it (' + rev3 + ')');
   await p.click('#folderImportGo').catch(()=>{});
-  await waitFor(p, ()=> window.__dbg.getRoot().library.length === 3, null, 30000); await sleep(1500); await closeModals(p);
+  await waitFor(p, ()=> window.__dbg.getRoot().library.length === 3, null, 30000);
+  const sum3 = (await waitModal(p, /Import finished/, 15000)).replace(/\s+/g, ' ');
+  await sleep(1500); await closeModals(p);
   const n3 = await p.evaluate(async()=> ({n: window.__dbg.getRoot().library.length, refs: (await window.__disk.libStore().placeRefs()).size}));
   ok(n3.n === 3 && n3.refs === 3, 'Look for new files brings in a recording added to the folder, used in place too (' + JSON.stringify(n3) + ')');
+  // (2.12.032: the folder's playlist was replaced by one of only the new files)
+  const pl3 = await p.evaluate(()=>{
+    const find = (ns)=>{ for(const n of ns){ if(n.kind === 'playlist' && n.name === 'Heart Jewel') return n; if(n.children){ const f = find(n.children); if(f) return f; } } return null; };
+    const pl = find(window.__dbg.getRoot().tree), lib = window.__dbg.getRoot().library;
+    return pl ? [...pl.items].sort((a, b)=> a.order - b.order).map(it=> it.kind === 'track' ? (lib.find(t=> t.id === it.refId) || {}).filename : it.kind) : null;
+  });
+  ok(pl3 && pl3.length === 3 && /^01 /.test(pl3[0]) && /^02 /.test(pl3[1]) && /^03 /.test(pl3[2]), 'and adds it to the folder\'s playlist, which keeps what it had (' + JSON.stringify(pl3) + ')');
+  ok(/1 existing playlist\(s\) had the new tracks added\./.test(sum3) && !/replaced/.test(sum3), 'the summary says the playlist had the new track added (' + sum3.slice(0, 160) + ')');
 
   // A track that's the library's own now (as after converting a .wma and
   // letting its original go): its file isn't new to Look for new files.

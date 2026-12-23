@@ -8,7 +8,9 @@
 //  - the summary counts them as skipped and names the folder; on a Mac it
 //    says where macOS keeps an app out of a folder;
 //  - the background log has the line;
-//  - readable again, importing from the folder once more takes in just those;
+//  - the folder's playlist holds a Stop for each, flagged;
+//  - readable again, importing from the folder once more takes in just
+//    those, each in its Stop's place in the playlist (2.12.032);
 //  - Library cleanup's Check again leaves a track whose file can't be read
 //    just now as it is;
 //  - Copy into the library skips them the same way.
@@ -43,6 +45,12 @@ const importFolder = async (p, pick, mode)=>{
   return (await waitModal(p, /Import finished/, 40000)).replace(/\n+/g, ' | ');
 };
 const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
+// The folder's playlist, as file names and "stop"s, and whether it's flagged.
+const playlistOf = (p, name)=> p.evaluate((name)=>{
+  const find = (ns)=>{ for(const n of ns){ if(n.kind === 'playlist' && n.name === name) return n; if(n.children){ const f = find(n.children); if(f) return f; } } return null; };
+  const pl = find(window.__dbg.getRoot().tree), l = window.__dbg.getRoot().library;
+  return pl ? {items: [...pl.items].sort((a, b)=> a.order - b.order).map(it=> it.kind === 'track' ? (l.find(t=> t.id === it.refId) || {}).filename : it.kind + ':' + (it.name || '')), flagged: !!pl.needsAttention} : null;
+}, name);
 const lib = (p)=> p.evaluate(async()=>{
   const D = window.__disk, l = window.__dbg.getRoot().library;
   return {n: l.length, files: l.map(t=> t.filename).sort(), marked: l.filter(t=> t.needsConvert).length, silent: l.filter(t=> !(t.duration > 0)).length,
@@ -80,6 +88,8 @@ const lib = (p)=> p.evaluate(async()=>{
   await p.screenshot({path: 'shots/unreadimport.png'});
   ok(await p.evaluate(()=> window.__dlogs.bg().some(e=> /import: 2 files couldn't be read and were skipped/.test(e.l))), 'the background log notes them');
   ok(!alerts.length, 'no alert');
+  let pl = await playlistOf(p, 'Retreat');
+  ok(pl && pl.items.length === 3 && pl.items[0] === '001 open.mp3' && /^stop:MISSING TRACK: 002 locked/.test(pl.items[1]) && /^stop:MISSING TRACK: 003 locked/.test(pl.items[2]) && pl.flagged, 'the folder\'s playlist holds a Stop where each skipped file belongs, and is flagged: ' + JSON.stringify(pl));
   await closeModals(p); await sleep(300);
   // elsewhere than a Mac, the same without macOS's settings
   const other = await p.evaluate((ua)=>{ Object.defineProperty(navigator, 'userAgent', {value: ua, configurable: true}); return window.__conv.unreadLine(2, 'D:/Talks'); }, WIN_UA);
@@ -93,6 +103,10 @@ const lib = (p)=> p.evaluate(async()=>{
   await sleep(1500);
   s = await lib(p);
   ok(s.n === 3 && s.silent === 0 && s.marked === 0 && s.refs === 3 && /2 tracks added/.test(sum) && !/couldn't be read/.test(sum), 'once they can be read, choosing the folder again imports just those two, whole: ' + JSON.stringify(s.files) + ' ' + sum.slice(0, 90));
+  // (2.12.032: the playlist was replaced by one of only the two new files)
+  pl = await playlistOf(p, 'Retreat');
+  ok(pl && JSON.stringify(pl.items) === JSON.stringify(['001 open.mp3', '002 locked.mp3', '003 locked.mp3']) && !pl.flagged, 'and they take their Stops\' places in the folder\'s playlist, which keeps what it had and is no longer flagged: ' + JSON.stringify(pl));
+  ok(/1 existing playlist\(s\) had the new tracks added\./.test(sum), 'the summary says the playlist had the new tracks added');
   await closeModals(p); await sleep(300);
 
   // ---- Library cleanup's Check again: a file that can't be read just now isn't marked

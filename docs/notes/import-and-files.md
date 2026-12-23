@@ -93,7 +93,12 @@ A change here can reach these; read the other file's part first.
 - **Playlists:** `.m3u8` (and other playlist files), `.xspf`
   (`playlistFromXspf`) and Music.app's library XML
   (`playlistsFromMusicLibraryXml`) become playlists; so, if chosen, does
-  each folder (`folderPlaylistPlans`, ordered by track number).
+  each folder (`folderPlaylistPlans`, ordered by track number). A folder
+  chosen again refreshes the playlist it made (Replace in the review, or
+  Skip, or Import as new). Look for new files hands over only the files
+  the library doesn't have, so there the playlist is added to (2.12.032;
+  replaced, it was left with only the new ones): each new track where an
+  earlier import left a Stop for its file, else at the end.
 - **Artwork:** a folder's cover image; the artwork pickers
   (`ARTWORK_ACCEPT`) take `image/*` and the extensions by name, since some
   pickers hide a .gif otherwise. [1.x · 1.4.166]

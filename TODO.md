@@ -31,9 +31,9 @@ when it finishes, and brings the rest up to date.
   (desktop/PLAN-stores.md).
 - **In progress:** on `dev`, what kr37 decided on 23 Dec of #11's list:
   a copy into a receive-only library refused (2.12.030), an import's
-  unreadable files skipped (2.12.031); next Look for new files adding to
-  a folder's playlist, then Library → Table's path column, marked
-  "decided" below. Also there, not yet in `main`: 2.12.029 (an offering's
+  unreadable files skipped (2.12.031), Look for new files adding to a
+  folder's playlist (2.12.032, found on the way); next Library → Table's
+  path column, marked "decided" below. Also there, not yet in `main`: 2.12.029 (an offering's
   first visit in Safari or Firefox on a computer).
 - **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
   no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
