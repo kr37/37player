@@ -135,6 +135,7 @@ splreplay       import-and-files
 mp3crc          import-and-files
 feedback        testing            quick
 sharedlogs      testing
+leaving         testing
 id3read         import-and-files   quick
 savefast        libraries
 analyzebar      import-and-files
@@ -211,6 +212,7 @@ readagain       playback
 opbar           screens
 presscoming     playback
 chooseorder     sync
+libondevice     sync
 artnothere      sync
 chkart          import-and-files
 stuckstart      libraries
@@ -232,6 +234,7 @@ playread        playback
 rounddead       sync
 printopts       screens            chrome        # PDFs from Chrome's own printing (page.pdf)
 scanevents      import-and-files
+anaturn         import-and-files sync
 nativerate      import-and-files
 chkincomplete   import-and-files
 idleimport      import-and-files

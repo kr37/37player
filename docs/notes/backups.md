@@ -417,7 +417,8 @@ name only, or the last file's name, with the date) whenever that changes
   (`setupCarryQuery`: the language, the shared library's code and server,
   or its Drive folder, the device's and library's names; never a sign-in),
   and the page points its manifest at `manifest.php` with the same query,
-  so the Home Screen app starts there. The app reads them once
+  so the Home Screen app starts there (in the apps the page takes its
+  manifest out: they need none, 2.12.023). The app reads them once
   (`SETUP_CARRY`), sets the language without asking, and asks **Join your
   shared library here?** (`setupCarryJoin`). [2.5 · 2.5.051]
 - **The guide carries on** after the browser's own install or a move to a

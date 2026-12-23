@@ -98,7 +98,10 @@ A change here can reach these; read the other file's part first.
   shared library, its recording and artwork are fetched again. After 36
   hours (`UNDO_TRASH_MS`) `undoTrashPurge` removes the files unless the
   track is back. Marks made before 2.8.004 hold the files inside them and
-  still work. [1.x · 1.4.084; 2.8 · 2.8.004]
+  still work. **A track that Undo or Redo itself takes away** (a step
+  that added it, undone) is kept in that step the same way as it goes
+  (`undoApply`, 2.12.025), so the other direction brings it back with
+  its playlist entry. [1.x · 1.4.084; 2.8 · 2.8.004]
 - **Replaced recordings and artwork are steps** (2.5.012). The three places
   a person does it (`commitEditFields` in Edit track details, Edit several
   tracks, Replace audio file) call `undoKeepFile` first: the file goes

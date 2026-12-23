@@ -86,6 +86,35 @@ async function device(b, name){
   const back = await A.evaluate(async (id)=>{ const r = window.__dbg.getRoot(); const t = r.library.find(x=> x.id === id); let inPl = false; (function w(ns){ ns.forEach(n=>{ if(n.kind==='playlist' && n.items.some(i=> i.refId === id)) inPl = true; if(n.children) w(n.children); }); })(r.tree); const a = await window.__dmg.get(id).catch(()=> null); return {track: !!t, inPl, audio: !!(a && a.size), peaks: !!(t && t.peaks && t.peaks.length)}; }, id);
   ok(back.track && back.inPl && back.audio && back.peaks, 'Undo brings the deleted track back, in its playlist, with its audio and waveform ' + JSON.stringify(back));
 
+  // A track added with its playlist entry (an import, a drag in): Undo takes
+  // both, and Redo brings both back, the track with its audio (2.12.025;
+  // until then Redo brought the entry without its track).
+  await sleep(1500);
+  await A.evaluate(async (b64)=>{
+    const r = window.__dbg.getRoot();
+    await window.__dbg3.put('audio', {id: 'added1', blob: new Blob([Uint8Array.from(atob(b64), c=> c.charCodeAt(0))], {type: 'audio/mpeg'})});
+    r.library.push({id: 'added1', name: 'Added later', artist: 'A', album: 'B', duration: 30, peaks: new Array(720).fill(0.2)});
+    let pl = null; (function w(ns){ ns.forEach(n=>{ if(n.kind === 'playlist' && !pl) pl = n; if(n.children) w(n.children); }); })(r.tree);
+    pl.items.push({id: 'itAdded1', kind: 'track', refId: 'added1', order: pl.items.length});
+    await window.__dbg.saveState();
+  }, STARTER);
+  await sleep(500);
+  const added = ()=> A.evaluate(async ()=>{ const r = window.__dbg.getRoot(); let inPl = false; (function w(ns){ ns.forEach(n=>{ if(n.kind === 'playlist' && n.items.some(i=> i.refId === 'added1')) inPl = true; if(n.children) w(n.children); }); })(r.tree); const a = await window.__dmg.get('added1').catch(()=> null); return {track: r.library.some(t=> t.id === 'added1'), inPl, audio: !!(a && a.size)}; });
+  let ad = await added();
+  ok(ad.track && ad.inPl && ad.audio, 'a track is added with its playlist entry ' + JSON.stringify(ad));
+  await A.evaluate(()=> window.__undo.undo()); await sleep(800);
+  ad = await added();
+  ok(!ad.track && !ad.inPl, 'Undo takes the track and its entry ' + JSON.stringify(ad));
+  await A.evaluate(()=> window.__undo.redo()); await sleep(800);
+  ad = await added();
+  ok(ad.track && ad.inPl && ad.audio, 'Redo brings back the entry and the track, with its audio ' + JSON.stringify(ad));
+  await A.evaluate(()=> window.__undo.undo()); await sleep(800);
+  ad = await added();
+  ok(!ad.track && !ad.inPl, 'and Undo takes them again ' + JSON.stringify(ad));
+  await A.evaluate(()=> window.__undo.redo()); await sleep(800);
+  ok((await added()).track, 'and Redo brings them again');
+  await A.evaluate(()=> window.__undo.undo()); await sleep(800); // as the test goes on: without it
+
   // Changed since: left as it is
   await sleep(1500);
   await edit(A, "r.library[0].name='Step name';");

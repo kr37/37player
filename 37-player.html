@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.021">
+<meta name="app-version" content="2.12.028">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -20,6 +20,9 @@
 (function(){
   try{
     const link = document.querySelector('link[rel="manifest"]');
+    // The apps need no manifest, and theirs filled Inspect Element with
+    // "The value of "scope" is not a valid URL" (kr37, 20 Dec 2026; 2.12.023).
+    if(location.protocol === "tauri:" || location.hostname === "tauri.localhost"){ link.remove(); return; }
     const here = location.href.split(/[?#]/)[0];
     // With choices carried in the address (an iPhone's Install, 2.5.051): manifest.php, the same manifest with them in its start address.
     if(/^https?:$/.test(location.protocol) && /\/37-player\.html$/.test(new URL(here).pathname)){ link.href = new URL(/[?&](lang|sk)=/.test(location.search) ? "manifest.php" + location.search : "manifest.webmanifest", here).href; return; }
@@ -425,9 +428,9 @@
   .global-operation-bar{ flex-direction:column; align-items:stretch; row-gap:4px; }
   .global-operation-bar .op-part{ display:flex; align-items:center; gap:8px; min-width:0; }
   .global-operation-bar .op-text{ flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  .global-operation-bar.reopens{ cursor:pointer; }
+  .global-operation-bar .op-part.reopens{ cursor:pointer; }
   .review-pl-choice > label{ display:block; margin:3px 0; font-size:14px; cursor:pointer; }
-  .global-operation-bar.reopens:hover span{ text-decoration:underline; }
+  .global-operation-bar .op-part.reopens:hover span{ text-decoration:underline; }
   .library-import-status-bar button{ font-size:12px; padding:4px 10px; flex-shrink:0; }
   .modal label.bulk-renumber{ display:flex; align-items:center; gap:8px; margin:14px 0 6px; color:var(--text); font-size:13.5px; cursor:pointer; }
   .modal .bulk-renumber input[type=number]{ width:5.5em !important; flex:none; padding:4px 8px; margin:0; }
@@ -5237,6 +5240,24 @@ async function desktopGetBytes(args){
   return r.arrayBuffer();
 }
 function desktopInvokeMoving(cmd, args){ return desktopNoteRoute(cmd, window.__TAURI_INTERNALS__.invoke(cmd, args)); }
+/* The page on its way out (2.12.022). A reload the page makes (Update now,
+   a library switch, the window's restart) or a closing cuts off whatever
+   requests are under way, and each one's failure was logged as if something
+   had gone wrong: "receiving stopped: Load failed", "sync failed: TypeError:
+   Load failed", and in the desktop app "the app's messages now go by Tauri's
+   slower route" (Tauri sends a cut-off call again by its other route; kr37's
+   MacBook, 10-11 Dec 2026, and the Mac's and iPad's logs of 22-23 Dec). So
+   the leaving is noted: when it's asked for (beforeunload, which a "Leave
+   site?" may still refuse, so that only counts for PAGE_GOING_MS) and when
+   it happens (pagehide, unless the browser keeps the page to come back to).
+   Those lines ask pageGoing() first and say nothing; the playback log's "the
+   page was left" is the record. No clock: a time compared when asked. */
+const PAGE_GOING_MS = window.__pageGoingMs || 10000; // (a test sets it lower: leaving.js)
+let pageGoingAt = 0, pageGone = false;
+window.addEventListener("beforeunload", ()=>{ pageGoingAt = Date.now(); });
+window.addEventListener("pagehide", (e)=>{ if(e.persisted) pageGoingAt = Date.now(); else pageGone = true; });
+window.addEventListener("pageshow", (e)=>{ if(e.persisted){ pageGone = false; pageGoingAt = 0; } });
+function pageGoing(){ return pageGone || Date.now() - pageGoingAt < PAGE_GOING_MS; }
 /* Tauri's switch to its slower route (2.7.000, shell 2.7.0;
    desktop/AUDIT-boundaries.md 1.1, fix 3, A). Every call above goes to the
    shell as a request on Tauri's own route (a fetch to
@@ -5279,6 +5300,7 @@ function desktopIpcCanSave(){ try{ return !!(desktopShell && desktopShell.slow_r
 function desktopIpcOnlyRoute(){ return /\bAndroid\b/.test(navigator.userAgent || ""); }
 function desktopIpcSwitched(cmd){
   if(desktopIpcSwitch) return;
+  if(pageGoing()) return; // a call cut off by the page's leaving, sent again by the other route: nothing switched for the page that comes
   desktopIpcSwitch = {at: Date.now(), cmd, askedAt: 0};
   if(desktopIpcOnlyRoute()){ playLog("the app's messages go by Tauri's slower route, its only one on Android (noticed on " + cmd + ")"); return; }
   let v = "?"; try{ v = (desktopShell && desktopShell.version) || "?"; }catch(err){}
@@ -7635,7 +7657,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "All set",
     "setupLocallyDoneBody": "Your local copy is ready. To actually run it, open that folder and open 37-player.html — or for the best experience, use your browser's \"Create shortcut\" (choosing \"Open as window\") on it, to get a proper desktop icon.",
     "setupLocallyDoneLibraryBody": "Your current library was also exported into a \"libraries\" folder alongside it.",
-    "setupLocallyFallbackInstructions": "index.html and sw.js were downloaded to your browser's usual downloads location. Move both files together into a folder of your choice, then open index.html from there.",
+    "setupLocallyFallbackInstructions": "37-player.html was downloaded to your browser's usual downloads location. Move it into a folder of your choice, then open it from there.",
     "setupLocallyBtn": "Set up locally",
     "playlistDetailsTitle": "Playlist Details",
     "notesLabel": "Notes",
@@ -8306,6 +8328,7 @@ const STRINGS = {
     "ctxSilence": "Silence",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicates",
+    "ctxOnDevice": "On this device",
     "ctxLoudness": "Loudness",
     "ctxColumns": "Columns",
     "ctxCopyTrack": "Copy track",
@@ -10306,7 +10329,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "Todo listo",
     "setupLocallyDoneBody": "Tu copia local está lista. Para ejecutarla, abre esa carpeta y abre 37-player.html — o, para la mejor experiencia, usa la opción \"Crear acceso directo\" de tu navegador (eligiendo \"Abrir como ventana\") para obtener un icono de escritorio propio.",
     "setupLocallyDoneLibraryBody": "Tu biblioteca actual también se exportó a una carpeta \"libraries\" junto a ella.",
-    "setupLocallyFallbackInstructions": "index.html y sw.js se descargaron a la ubicación habitual de descargas de tu navegador. Mueve ambos archivos juntos a una carpeta de tu elección y luego abre index.html desde ahí.",
+    "setupLocallyFallbackInstructions": "37-player.html se descargó a la ubicación habitual de descargas de tu navegador. Muévelo a una carpeta de tu elección y ábrelo desde ahí.",
     "setupLocallyBtn": "Configurar localmente",
     "playlistDetailsTitle": "Detalles de la lista",
     "notesLabel": "Notas",
@@ -10976,6 +10999,7 @@ const STRINGS = {
     "ctxSilence": "Silencio",
     "ctxStop": "Parada",
     "ctxDuplicates": "Duplicados",
+    "ctxOnDevice": "En este dispositivo",
     "ctxLoudness": "Volumen",
     "ctxColumns": "Columnas",
     "ctxCopyTrack": "Duplicar pista",
@@ -12976,7 +13000,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "C'est prêt",
     "setupLocallyDoneBody": "Votre copie locale est prête. Pour l'exécuter, ouvrez ce dossier puis 37-player.html — ou, pour une meilleure expérience, utilisez l'option « Créer un raccourci » de votre navigateur (en choisissant « Ouvrir en tant que fenêtre ») pour obtenir une véritable icône de bureau.",
     "setupLocallyDoneLibraryBody": "Votre bibliothèque actuelle a également été exportée dans un dossier « libraries » à côté.",
-    "setupLocallyFallbackInstructions": "index.html et sw.js ont été téléchargés dans l'emplacement habituel des téléchargements de votre navigateur. Déplacez les deux fichiers ensemble dans un dossier de votre choix, puis ouvrez index.html depuis cet endroit.",
+    "setupLocallyFallbackInstructions": "37-player.html a été téléchargé dans l'emplacement habituel des téléchargements de votre navigateur. Déplacez-le dans un dossier de votre choix, puis ouvrez-le depuis cet endroit.",
     "setupLocallyBtn": "Configurer en local",
     "playlistDetailsTitle": "Détails de la playlist",
     "notesLabel": "Notes",
@@ -13646,6 +13670,7 @@ const STRINGS = {
     "ctxSilence": "Silence",
     "ctxStop": "Arrêt",
     "ctxDuplicates": "Doublons",
+    "ctxOnDevice": "Sur cet appareil",
     "ctxLoudness": "Volume",
     "ctxColumns": "Colonnes",
     "ctxCopyTrack": "Dupliquer",
@@ -15646,7 +15671,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "Tudo pronto",
     "setupLocallyDoneBody": "Sua cópia local está pronta. Para executá-la, abra essa pasta e abra o 37-player.html — ou, para a melhor experiência, use a opção \"Criar atalho\" do seu navegador (escolhendo \"Abrir como janela\") para obter um ícone de área de trabalho de verdade.",
     "setupLocallyDoneLibraryBody": "Sua biblioteca atual também foi exportada para uma pasta \"libraries\" ao lado.",
-    "setupLocallyFallbackInstructions": "index.html e sw.js foram baixados para o local habitual de downloads do seu navegador. Mova os dois arquivos juntos para uma pasta de sua escolha e depois abra o index.html a partir dali.",
+    "setupLocallyFallbackInstructions": "37-player.html foi baixado para o local habitual de downloads do seu navegador. Mova-o para uma pasta de sua escolha e depois abra-o a partir dali.",
     "setupLocallyBtn": "Configurar localmente",
     "playlistDetailsTitle": "Detalhes da playlist",
     "notesLabel": "Notas",
@@ -16316,6 +16341,7 @@ const STRINGS = {
     "ctxSilence": "Silêncio",
     "ctxStop": "Paragem",
     "ctxDuplicates": "Duplicados",
+    "ctxOnDevice": "Neste dispositivo",
     "ctxLoudness": "Volume",
     "ctxColumns": "Colunas",
     "ctxCopyTrack": "Duplicar faixa",
@@ -18316,7 +18342,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "Fertig eingerichtet",
     "setupLocallyDoneBody": "Ihre lokale Kopie ist fertig. Um sie auszuführen, öffnen Sie diesen Ordner und dann 37-player.html — oder nutzen Sie für das beste Ergebnis die Option „Verknüpfung erstellen“ Ihres Browsers (mit „Als Fenster öffnen“), um ein echtes Desktop-Symbol zu erhalten.",
     "setupLocallyDoneLibraryBody": "Ihre aktuelle Bibliothek wurde außerdem in einen Ordner „libraries“ daneben exportiert.",
-    "setupLocallyFallbackInstructions": "index.html und sw.js wurden am üblichen Download-Ort Ihres Browsers gespeichert. Verschieben Sie beide Dateien zusammen in einen Ordner Ihrer Wahl und öffnen Sie dann index.html von dort aus.",
+    "setupLocallyFallbackInstructions": "37-player.html wurde am üblichen Download-Ort Ihres Browsers gespeichert. Verschieben Sie die Datei in einen Ordner Ihrer Wahl und öffnen Sie sie dann von dort aus.",
     "setupLocallyBtn": "Lokal einrichten",
     "playlistDetailsTitle": "Playlist-Details",
     "notesLabel": "Notizen",
@@ -18986,6 +19012,7 @@ const STRINGS = {
     "ctxSilence": "Stille",
     "ctxStop": "Stopp",
     "ctxDuplicates": "Duplikate",
+    "ctxOnDevice": "Auf diesem Gerät",
     "ctxLoudness": "Lautheit",
     "ctxColumns": "Spalten",
     "ctxCopyTrack": "Titel duplizieren",
@@ -20986,7 +21013,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "设置完成",
     "setupLocallyDoneBody": "本地副本已准备就绪。要运行它，请打开该文件夹并打开 37-player.html——或者，为获得最佳体验，使用浏览器的“创建快捷方式”选项（选择“作为窗口打开”），获得一个真正的桌面图标。",
     "setupLocallyDoneLibraryBody": "你当前的曲库也已导出到旁边的“libraries”文件夹中。",
-    "setupLocallyFallbackInstructions": "index.html 和 sw.js 已下载到浏览器的默认下载位置。请将这两个文件一起移动到你选择的文件夹中，然后从那里打开 index.html。",
+    "setupLocallyFallbackInstructions": "37-player.html 已下载到浏览器的默认下载位置。请将它移动到你选择的文件夹中，然后从那里打开。",
     "setupLocallyBtn": "本地设置",
     "playlistDetailsTitle": "播放列表详情",
     "notesLabel": "备注",
@@ -21656,6 +21683,7 @@ const STRINGS = {
     "ctxSilence": "静音",
     "ctxStop": "暂停点",
     "ctxDuplicates": "重复项",
+    "ctxOnDevice": "此设备上",
     "ctxLoudness": "响度",
     "ctxColumns": "列",
     "ctxCopyTrack": "复制曲目",
@@ -23656,7 +23684,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "Đã hoàn tất",
     "setupLocallyDoneBody": "Bản sao cục bộ của bạn đã sẵn sàng. Để chạy nó, hãy mở thư mục đó rồi mở 37-player.html — hoặc, để có trải nghiệm tốt nhất, hãy dùng tùy chọn \"Tạo lối tắt\" của trình duyệt (chọn \"Mở dưới dạng cửa sổ\") để có một biểu tượng trên màn hình nền thực sự.",
     "setupLocallyDoneLibraryBody": "Thư viện hiện tại của bạn cũng đã được xuất vào một thư mục \"libraries\" bên cạnh.",
-    "setupLocallyFallbackInstructions": "index.html và sw.js đã được tải xuống vị trí tải xuống thông thường của trình duyệt. Hãy di chuyển cả hai tệp cùng nhau vào một thư mục bạn chọn, sau đó mở index.html từ đó.",
+    "setupLocallyFallbackInstructions": "37-player.html đã được tải xuống vị trí tải xuống thông thường của trình duyệt. Hãy di chuyển tệp vào một thư mục bạn chọn, sau đó mở tệp từ đó.",
     "setupLocallyBtn": "Thiết lập cục bộ",
     "playlistDetailsTitle": "Chi tiết danh sách phát",
     "notesLabel": "Ghi chú",
@@ -24326,6 +24354,7 @@ const STRINGS = {
     "ctxSilence": "Lặng",
     "ctxStop": "Điểm dừng",
     "ctxDuplicates": "Trùng lặp",
+    "ctxOnDevice": "Trên thiết bị này",
     "ctxLoudness": "Độ lớn",
     "ctxColumns": "Cột",
     "ctxCopyTrack": "Nhân bản",
@@ -26326,7 +26355,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "Όλα έτοιμα",
     "setupLocallyDoneBody": "Το τοπικό σας αντίγραφο είναι έτοιμο. Για να το εκτελέσετε, ανοίξτε αυτόν τον φάκελο και ανοίξτε το 37-player.html — ή, για την καλύτερη εμπειρία, χρησιμοποιήστε την επιλογή «Δημιουργία συντόμευσης» του browser σας (επιλέγοντας «Άνοιγμα ως παράθυρο») για ένα πραγματικό εικονίδιο επιφάνειας εργασίας.",
     "setupLocallyDoneLibraryBody": "Η τρέχουσα βιβλιοθήκη σας εξήχθη επίσης σε έναν φάκελο «libraries» δίπλα του.",
-    "setupLocallyFallbackInstructions": "Τα index.html και sw.js λήφθηκαν στη συνήθη τοποθεσία λήψεων του browser σας. Μετακινήστε και τα δύο αρχεία μαζί σε έναν φάκελο της επιλογής σας και μετά ανοίξτε το index.html από εκεί.",
+    "setupLocallyFallbackInstructions": "Το 37-player.html λήφθηκε στη συνήθη τοποθεσία λήψεων του browser σας. Μετακινήστε το σε έναν φάκελο της επιλογής σας και μετά ανοίξτε το από εκεί.",
     "setupLocallyBtn": "Ρύθμιση τοπικά",
     "playlistDetailsTitle": "Λεπτομέρειες λίστας αναπαραγωγής",
     "notesLabel": "Σημειώσεις",
@@ -26996,6 +27025,7 @@ const STRINGS = {
     "ctxSilence": "Σιωπή",
     "ctxStop": "Στάση",
     "ctxDuplicates": "Διπλότυπα",
+    "ctxOnDevice": "Σε αυτή τη συσκευή",
     "ctxLoudness": "Ένταση",
     "ctxColumns": "Στήλες",
     "ctxCopyTrack": "Αντίγραφο",
@@ -28996,7 +29026,7 @@ const STRINGS = {
     "setupLocallyDoneTitle": "Tutto pronto",
     "setupLocallyDoneBody": "La tua copia locale è pronta. Per eseguirla, apri quella cartella e apri 37-player.html — oppure, per la migliore esperienza, usa l'opzione \"Crea collegamento\" del tuo browser (scegliendo \"Apri come finestra\") per ottenere una vera icona sul desktop.",
     "setupLocallyDoneLibraryBody": "La tua libreria attuale è stata anche esportata in una cartella \"libraries\" accanto ad esso.",
-    "setupLocallyFallbackInstructions": "index.html e sw.js sono stati scaricati nella posizione di download abituale del tuo browser. Sposta entrambi i file insieme in una cartella a tua scelta, poi apri index.html da lì.",
+    "setupLocallyFallbackInstructions": "37-player.html è stato scaricato nella posizione di download abituale del tuo browser. Spostalo in una cartella a tua scelta, poi aprilo da lì.",
     "setupLocallyBtn": "Configura in locale",
     "playlistDetailsTitle": "Dettagli playlist",
     "notesLabel": "Note",
@@ -29666,6 +29696,7 @@ const STRINGS = {
     "ctxSilence": "Silenzio",
     "ctxStop": "Stop",
     "ctxDuplicates": "Duplicati",
+    "ctxOnDevice": "Su questo dispositivo",
     "ctxLoudness": "Volume",
     "ctxColumns": "Colonne",
     "ctxCopyTrack": "Duplica traccia",
@@ -30899,6 +30930,12 @@ async function undoApply(step, dir){
   const lib = [];
   (root.library || []).forEach(tr=>{ if(T.has(tr.id)) lib.push(undoMergeTrack(tr, T.get(tr.id))); });
   restored.forEach(id=>{ if(!objs.has(id)) lib.push(undoMergeTrack(syncClone(step.full[id]), T.get(id))); });
+  // A track this takes away is kept whole in the step, so that going the
+  // other way can bring it back. A step that deleted a track had it from
+  // the start (undoNoteSaved); one that added a track didn't, so Undo took
+  // the track, and Redo brought back its playlist entry without it
+  // (2.12.025; found 19 Dec 2026).
+  removed.forEach(id=>{ const tr = objs.get(id); if(tr && !(step.full && step.full[id])) (step.full = step.full || {})[id] = undoFullTrack(tr); });
   snapshotPlayingOrder();
   root.library = lib;
   root.tree = tree;
@@ -33601,6 +33638,7 @@ const CTX_ICONS = {
   silence: "M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",
   stop: "M7.86 2h8.28L22 7.86v8.28L16.14 22H7.86L2 16.14V7.86z M9 9h6v6H9z",
   dups: "M4 4h10v10H4z M10 10h10v10H10z",
+  device: "M7 2h10v20H7z M11 18.5h2 M10 7.5h4 M10 11h4",
   loud: "M3 10v4 M7 7v10 M11 9v6 M15 5v14 M19 9v6",
   levelOff: "M11 5 6 9H2v6h4l5 4z M16 9l5 6 M21 9l-5 6",
   note: "M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
@@ -34262,8 +34300,13 @@ function libFocusTrackId(){
 // Table's actions are on its lower bar.
 function buildLibraryCtxActions(){
   const el = document.getElementById("libCtxActions");
-  if(libTableOn()){ fillCtxBar(el, []); return; }
-  fillCtxBar(el, [{icon: "dups", label: t("ctxDuplicates"), tip: libSelectedAlbums.size ? t("dupFindInAlbumsBtn") : t("dupFindBtn"), act: ()=> openDuplicatesPage(libSelectedAlbums.size ? libSelectedAlbums : null)}]);
+  // What's on this device, from Library too, on a device that holds only
+  // what's chosen (kr37's iPad, report 2026-12-17-152044-cf914e; 2.12.024):
+  // the same page as Settings and the top bar open. Browse and Table.
+  const cfg = sharedConfig();
+  const here = cfg && cfg.partial ? {icon: "device", label: t("ctxOnDevice"), tip: t("chooseTitle"), id: "libOnDevice", act: ()=> openSharedChoose()} : null;
+  if(libTableOn()){ fillCtxBar(el, [here]); return; }
+  fillCtxBar(el, [{icon: "dups", label: t("ctxDuplicates"), tip: libSelectedAlbums.size ? t("dupFindInAlbumsBtn") : t("dupFindBtn"), act: ()=> openDuplicatesPage(libSelectedAlbums.size ? libSelectedAlbums : null)}, here]);
   document.getElementById("libTracksHeadName").textContent = t("libHeadTracks");
   const bar = document.getElementById("libTracksBar");
   const anySel = ()=> libSelectedIds().length > 0;
@@ -37755,7 +37798,6 @@ async function repairDamagedAudio(id){
 // header + old file + old file + new tags, and stopped playing. So on WebKit
 // a re-tagged file is first read into memory as one piece, and what was
 // stored is read back and checked; if it's wrong, the old file goes back.
-const IS_WEBKIT = window.__p37WebKit != null ? !!window.__p37WebKit : /AppleWebKit/.test(navigator.userAgent) && !/(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
 // The library is one of the desktop app's folders (not its browser storage).
 function desktopFolderStore(){ try{ return STORAGE_KIND === "desktop" && libStore instanceof FolderLibraryStore; }catch(err){ return false; } }
 async function putRewrittenAudio(id, newBlob, oldBlob){
@@ -37771,7 +37813,7 @@ async function putRewrittenAudio(id, newBlob, oldBlob){
     if(!back || !back.blob || back.blob.size !== newBlob.size) throw new Error("the rewritten file is " + (back && back.blob ? back.blob.size : "not there") + " bytes on the disk instead of " + newBlob.size);
     return back.blob;
   }
-  if(!IS_WEBKIT){ await idbPut("audio", {id, blob: newBlob, rev: uid()}); return newBlob; }
+  if(!WEBKIT_ENGINE){ await idbPut("audio", {id, blob: newBlob, rev: uid()}); return newBlob; }
   const bytes = await newBlob.arrayBuffer();
   if(bytes.byteLength !== newBlob.size) throw new Error("the rewritten file came out " + bytes.byteLength + " bytes instead of " + newBlob.size);
   const whole = new Blob([bytes], {type: newBlob.type || (oldBlob && oldBlob.type) || ""});
@@ -37851,7 +37893,7 @@ async function rewriteFileTagsIfPossible(libraryId){
     // A recording used in place is never changed (kr37, 5 Nov 2026: b):
     // the library's details are its own, and go into exported copies.
     if(isDiskBlob(blob) && blob.inPlace){ if(!track.filename && blob.name) track.filename = blob.name; return false; }
-    if(((IS_WEBKIT && typeof IdbLibraryStore !== "undefined" && libStore instanceof IdbLibraryStore) || isDiskBlob(blob)) && blob.size > BIG_REWRITE_BYTES){
+    if(((WEBKIT_ENGINE && typeof IdbLibraryStore !== "undefined" && libStore instanceof IdbLibraryStore) || isDiskBlob(blob)) && blob.size > BIG_REWRITE_BYTES){
       if(!track.filename && blob.name) track.filename = blob.name;
       return false;
     }
@@ -37986,8 +38028,15 @@ function desktopSayBusy(){
   if(wait) desktopBusyTimer = setTimeout(say, wait); else say();
 }
 function markOperationStopping(key){ const op = activeOps.get(key); if(op){ op.stopping = true; renderOperationBar(); } }
-function reopenOperationDialog(){
-  const d = ([...activeOps.values()].reverse().find(o=> o.dialog) || {}).dialog;
+// The line that was clicked brings back its own job's dialog (2.12.026; with
+// several jobs it was always the newest one's, whichever line was clicked).
+// A job with no dialog of its own does nothing; a click between the lines
+// takes the newest, as before.
+function reopenOperationDialog(e){
+  const part = e && e.target && e.target.closest ? e.target.closest(".op-part") : null;
+  let d = null;
+  if(part){ for(const [key, line] of opBarLines){ if(line.part === part){ d = (activeOps.get(key) || {}).dialog || null; break; } } }
+  else d = ([...activeOps.values()].reverse().find(o=> o.dialog) || {}).dialog;
   if(!d || backdrop.classList.contains("show")) return; // already showing, or another dialog is open
   modalBody.className = d.className;
   modalBody.replaceChildren(...d.nodes);
@@ -38005,9 +38054,6 @@ function renderOperationBar(){
   for(const k of [...opBarLines.keys()]) if(!activeOps.has(k)) opBarLines.delete(k);
   if(!activeOps.size){ bar.replaceChildren(); bar.style.display = "none"; return; }
   bar.style.display = "";
-  const anyDialog = [...activeOps.values()].some(o=> o.dialog);
-  bar.classList.toggle("reopens", anyDialog);
-  bar.title = anyDialog ? t("operationBarShowDialog") : "";
   // Each job on a line of its own: its words, cut short where they don't
   // fit (all of them on hover), then its buttons at the right edge.
   const parts = [];
@@ -38046,6 +38092,9 @@ function renderOperationBar(){
     // off mid-decode), so say at once that it was heard.
     const text = op.stopping ? t("operationStopping") + " " + op.text : op.text;
     if(line.span.textContent !== text){ line.span.textContent = text; line.span.title = text; }
+    // A line whose job has a dialog to bring back shows it (a hand, underlined on hover).
+    line.part.classList.toggle("reopens", !!op.dialog);
+    line.part.title = op.dialog ? t("operationBarShowDialog") : "";
     parts.push(line.part);
   });
   // Moved only when the lines change, never while one is being pressed.
@@ -39901,7 +39950,7 @@ async function storeAudioFromRange(id, header, src, from, to, type, tail){
     if(!back || !back.blob || back.blob.size !== want) throw new Error("The new track wasn't saved whole");
     return back.blob;
   }
-  if(!IS_WEBKIT){
+  if(!WEBKIT_ENGINE){
     const blob = new Blob([header, src.slice(from, to), tail], {type});
     await idbPut("audio", {id, blob});
     return blob;
@@ -45397,6 +45446,16 @@ async function rescanNativeSampleRates(onStep, skip){
 // (on Playing too since 2.9.039), since each needs a full decode. A file
 // that can't be decoded is marked so it isn't tried again.
 let loudnessBusy = false, loudnessUnsaved = 0;
+// One recording analysed at a time (2.12.027). The background scan
+// (measureMissingLoudness), the waveform made for a recording that arrived
+// without one (sharedQueuePeaks) and Duplicates' measuring each take their
+// turn here: the first two ran side by side, and on the same recording (it
+// arrives with no waveform and no loudness, so both wanted it), each
+// decoding it whole. On a Pixel taking an offering that was 400 to 670 MB
+// for a minute (19 Dec 2026). Whoever's turn comes looks again at whether
+// the work is still wanted.
+let analysisTurn = Promise.resolve();
+function analysisInTurn(fn){ const run = analysisTurn.then(fn); analysisTurn = run.catch(()=>{}); return run; }
 async function measureTrackLoudness(track){
   const rec = await idbGet("audio", track.id);
   if(!rec || !rec.blob){ track.loudness = {i: null, failed: 1}; return; }
@@ -45434,8 +45493,13 @@ async function measureTrackLoudness(track){
 // (out of memory), it would start the same analysis again on reopening and
 // be closed again, over and over. So the track being analyzed is noted
 // first; one still noted at startup is the one that crashed, and this device
-// doesn't analyze it again.
+// doesn't analyze it again. A page that leaves in the ordinary way (a
+// reload for Update now, a library switch, a closed tab) takes the note
+// with it: that was no crash, and the version it reloads into should make
+// the waveform (2.12.022; report 2026-12-08-212838, a Pixel). A page the
+// system closes gets no pagehide, so its note stays.
 const ANALYZING_KEY = libScoped("37player.analyzing");
+window.addEventListener("pagehide", (e)=>{ if(!e.persisted){ try{ localStorage.removeItem(ANALYZING_KEY); }catch(err){} } });
 async function guardedAnalysis(track, fn){
   try{ localStorage.setItem(ANALYZING_KEY, JSON.stringify({id: track.id, name: track.name || ""})); }catch(err){}
   try{ return await fn(); }
@@ -45507,7 +45571,7 @@ async function measureMissingLoudness(){
     const pk = root.library.find(t=> t.duration > 0 && isStandInPeaks(t.peaks) && !t.peaksTried && t.analysisCrashed !== APP_VERSION && !(typeof sharedPending !== "undefined" && sharedPending && sharedPending.audio[t.id] !== undefined));
     if(pk){
       loudnessBusy = true;
-      try{ await guardedAnalysis(pk, ()=> repairStandInPeaks(pk)); await saveState(); }
+      try{ await analysisInTurn(async ()=>{ if(isStandInPeaks(pk.peaks)) await guardedAnalysis(pk, ()=> repairStandInPeaks(pk)); }); await saveState(); }
       finally{ loudnessBusy = false; }
       return true;
     }
@@ -45517,7 +45581,8 @@ async function measureMissingLoudness(){
   loudnessBusy = true;
   try{
     const retry = !!(track.loudness && track.loudness.failed);
-    await guardedAnalysis(track, ()=> measureTrackLoudness(track));
+    // (Measured meanwhile, with the waveform made as it arrived: nothing to do.)
+    await analysisInTurn(async ()=>{ if(retry || !track.loudness) await guardedAnalysis(track, ()=> measureTrackLoudness(track)); });
     if(retry && track.loudness && track.loudness.failed) track.loudness.retried = 1;
     if(retry || ++loudnessUnsaved >= 20){ loudnessUnsaved = 0; await saveState(); }
   }finally{ loudnessBusy = false; }
@@ -45879,8 +45944,7 @@ document.addEventListener("keydown", ()=>{ ensureLevelCtx(); hookInLoadedPlayers
 // apart by something Safari 15 brought (aspect-ratio).
 const LEVEL_ROUTE_ALLOWED = (function(){
   try{
-    const ua = navigator.userAgent;
-    if(!/AppleWebKit/.test(ua) || /Chrome|Chromium|Edg\//.test(ua)) return true;
+    if(!WEBKIT_ENGINE) return true;
     return !!(window.CSS && CSS.supports && CSS.supports("aspect-ratio", "1"));
   }catch(err){ return true; }
 })();
@@ -49727,7 +49791,7 @@ const HELP_TOPICS = [
   {
     "id": "backing-up",
     "title": "Backing up",
-    "bodyHtml": "\u003cp>37 Player keeps your whole library inside the browser, and several everyday things can erase it there — clearing the browser's data above all (see 'Reliability'). The only real protection is a copy outside the browser, as ordinary files: a backup.\u003c/p>\n\u003ch3>Automatic backups (Chrome, Edge, and similar browsers on a computer)\u003c/h3>\n\u003cp>In Chrome or Edge on a computer (Windows, Mac, Linux, or Chromebook), 37 Player can keep a backup folder up to date by itself, a few seconds after every change. Most other browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Setting it up:\u003c/strong> Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder. Create a new, empty folder and choose it — not your existing music folder. You can change it later in Settings. If Chrome asks whether 37 Player may keep access to the folder, choose \u003cstrong>Allow on every visit\u003c/strong>; otherwise it will ask again each time you open 37 Player (the button at the top will say \u003cstrong>Resume backups\u003c/strong> — click it to continue).\u003c/li>\n\u003cli>\u003cstrong>A synced folder\u003c/strong> (Dropbox, Google Drive, Syncthing, or similar) also gives you a copy off this computer.\u003c/li>\n\u003cli>\u003cstrong>The button at the top\u003c/strong> shows how things stand, on every tab: \u003cstrong>✓ Backed up\u003c/strong> when all is well, \u003cstrong>Backing up…\u003c/strong> while it catches up.\u003c/li>\n\u003cli>\u003cstrong>Only when you say so:\u003c/strong> under Settings → Backups → \u003cstrong>When to back up\u003c/strong>, choose \u003cstrong>Only when I press Back up now\u003c/strong> to keep your backups in the folder but write them only when you ask. The button at the top then turns red when there are changes, and pressing it brings the folder up to date.\u003c/li>\n\u003cli>\u003cstrong>Stop using this folder\u003c/strong> (Settings → Backups) lets the folder go, leaving everything in it as it is; backups are then made by hand, as files (below). Choosing the same folder again later picks up where it left off, without asking, unless it would remove tracks from the folder that are no longer in your library.\u003c/li>\n\u003c/ul>\n\u003ch3>A library kept in a folder\u003c/h3>\n\u003cp>A library kept in a folder (Chrome or Edge on a computer; see 'Libraries') isn't in the browser at all, so nothing the browser does can erase it, and it needs no backup folder: the folder is the library. The button at the top says \u003cstrong>In a folder\u003c/strong>. Back that folder up as you back up the rest of the computer, or make a manual backup (.37p) now and then.\u003c/p>\n\u003ch3>Manual backups (other browsers, phones, and tablets)\u003c/h3>\n\u003cp>Firefox, Safari, and browsers on phones and tablets can't write to a folder, so backups there are manual — at your own risk. When the library has changes that haven't been backed up, a \u003cstrong>Back up library\u003c/strong> button appears at the top, red straight away. Clicking it downloads a backup file, ending in \u003cstrong>.37p\u003c/strong> (a zip inside; before version 1.4.092 backups ended in .zip, and still restore). Keep it somewhere safe; installed as an app on a computer, double-clicking a .37p file opens 37 Player and offers to restore it. The first one is a full backup of everything. After that you can choose between backing up just the changes since the full backup — usually tiny and quick — or a new full backup; 37 Player shows the size of each, and recommends a new full backup once the changes grow past half its size, or the full backup is more than two weeks old. A changes backup is no use without the full backup it builds on, and 37 Player can't see your files: if you've deleted that full backup, or aren't sure you still have it, choose \u003cstrong>New full backup\u003c/strong>. When a changes backup would be the usual choice, 37 Player asks first whether you still have that full backup (at most once a week), naming its file.\u003c/p>\n\u003cp>\u003cstrong>Check my backup files\u003c/strong> (Settings → Backups) looks at the backup files you choose, or the folder they're in, and says which to keep (the latest full backup and the latest changes made on it) and which can be deleted, with the total. It reads only each file's list of contents, so even a large backup takes a moment. It can't delete files itself: delete them in Files or your file manager. If the full backup that 37 Player's next changes backup would build on isn't among them, \u003cstrong>Make the next backup a full one\u003c/strong> starts afresh.\u003c/p>\n\u003cp>\u003cstrong>On an iPad or iPhone,\u003c/strong> a backup file of a large library takes many minutes: 37 Player builds it, and then Safari copies it, needing that much free space meanwhile. When it's ready, choose \u003cstrong>Save to Files…\u003c/strong> and where to keep it. Where that isn't offered, Safari shows a page with the file: tap \u003cstrong>Open in…\u003c/strong> or the share button, then \u003cstrong>Save to Files\u003c/strong>, since until then the file isn't kept. A phone or tablet in a shared library doesn't need backup files at all: the shared library is its backup, and \u003cstrong>Back up library\u003c/strong> says so first. A mistake that reached every device is undone with \u003cstrong>History…\u003c/strong> (Settings → Shared library or Backups), which keeps the shared library's earlier versions. Keep your backup files together in one folder — for example \u003cstrong>37 Player backups\u003c/strong> in your Music folder: to restore, use 'Import / Export' → Restore backup from folder and choose that folder, and 37 Player puts the newest full backup and its latest changes together for you.\u003c/p>\n\u003cp>Browsers save downloads to their Downloads folder unless told otherwise, and 37 Player can't choose the folder for them. So set your browser to ask where to save — in Firefox, Settings → General → \u003cstrong>Always ask you where to save files\u003c/strong>; in Safari, Settings → General → File download location → \u003cstrong>Ask for each download\u003c/strong> — then choose your backups folder once, and the browser remembers it next time.\u003c/p>\n\u003cp>It's also worth keeping a copy of 37 Player itself in that folder, so your backups never depend on the website: download \u003cstrong>37-player.html\u003c/strong> from 37player.com (37 Player offers it during setup, too). Opened from the file, it keeps a library of its own — restore into it from your backups.\u003c/p>\n\u003cp>If the library isn't protected (no shared library, no automatic backups), has changes that aren't backed up, and hasn't been backed up for over a day, 37 Player asks once a day, the first time you open 'Edit Playlists' or 'Library': \u003cstrong>Time for a backup\u003c/strong>, with the ways to stop needing it. Nothing asks when you leave those screens: the red button says it instead.\u003c/p>\n\u003cp>Anyone can back up, even without the PIN — a backup never changes the library.\u003c/p>\n\u003ch3>What's in the backup folder\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Library - do not touch\u003c/strong> — the library itself. Please don't edit, rename, or rearrange anything in it; 37 Player relies on it exactly as it is. Its files are named by internal ID, not by title.\u003c/li>\n\u003cli>\u003cstrong>contents.csv\u003c/strong> — a list of every track, with its artist, album, name, and playlists. Open it in any spreadsheet program to find a particular recording.\u003c/li>\n\u003cli>\u003cstrong>37-player.html\u003c/strong> — 37 Player itself, for running without the website (see below).\u003c/li>\n\u003cli>\u003cstrong>README.txt\u003c/strong> — a short explanation, for anyone who comes across the folder.\u003c/li>\n\u003c/ul>\n\u003cp>The backup is a mirror, not a history: something deleted in 37 Player is removed from the backup too. For a snapshot you can go back to, use 'Import / Export' → Export now and then, and keep that file somewhere else.\u003c/p>\n\u003ch3>Devices in a shared library\u003c/h3>\n\u003cp>A device in a shared library doesn't need backups of its own: the shared library keeps everything, and 37 Player stops asking once everything on the device has reached it. One computer that keeps a backup folder is still worth having, for mistakes that reach everyone. See 'Shared library'.\u003c/p>\n\u003ch3>Restoring\u003c/h3>\n\u003cp>If the browser's data is ever cleared, 37 Player starts as if new. Choose the same backup folder (Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder) and pick \u003cstrong>Restore this backup\u003c/strong> — everything comes back, and backups carry on in that folder.\u003c/p>\n\u003cp>You can also restore at any time, in any browser, from 'Import / Export' → \u003cstrong>Restore backup from folder\u003c/strong>.\u003c/p>\n\u003ch3>Automatic restore (on 37player.com)\u003c/h3>\n\u003cp>Turn on \u003cstrong>Automatic restore\u003c/strong> in Settings → Backups, and 37 Player keeps a note, with the website, of how each library on this device could be brought back: its shared library (the join code, or which Google Drive library) and where its backups went (the folder's name — browsers never tell a website a folder's full location — or the last backup file's, with the date). The note is sealed so only 37player.com can read it, and kept in a cookie the browser holds apart from the library, so it survives what usually erases a library: Safari's one-week rule and the browser making room. Clearing the browser's data on purpose removes it too.\u003c/p>\n\u003cp>If 37 Player then opens with nothing in it, it asks \u003cstrong>Bring your library back?\u003c/strong>, naming what it found. \u003cstrong>Bring it back\u003c/strong> joins the shared library again in one tap; for a Google Drive library it asks you to sign in to Google again; for backups, it says where they were and opens the folder or file picker. \u003cstrong>Start fresh\u003c/strong> carries on with an empty library and doesn't ask again there. Turning the switch off forgets the note. It's only on the website, not in a copy opened from a file.\u003c/p>\n\u003ch3>One folder, one copy of 37 Player\u003c/h3>\n\u003cp>Each copy of 37 Player — in a particular browser, on a particular computer — has its own library. If two copies back up to the same folder (for example, two computers sharing a synced folder), each would keep replacing the other's library. So when 37 Player finds that another copy has taken over its backup folder, it stops and shows \u003cstrong>Backup paused\u003c/strong>; click it to choose what to do. Restoring from a folder hands it over to the copy that restored it.\u003c/p>\n\u003ch3>Running without the website\u003c/h3>\n\u003cp>As soon as you choose a backup folder, 37 Player puts a copy of itself there: 37-player.html. Open it in Chrome or Edge to run 37 Player without the website or an internet connection. If your backup was made from the website, the copy may start with an empty library of its own — restore from the same folder as described above.\u003c/p>\n\u003cp>That copy keeps itself up to date: when a newer version is published and there's an internet connection, it shows an Update button at the top. Updating keeps your library exactly as it is. Keep the file in its backup folder — that's what lets it update itself. Chrome or Edge on a computer only.\u003c/p>"
+    "bodyHtml": "\u003cp>37 Player keeps your whole library inside the browser, and several everyday things can erase it there — clearing the browser's data above all (see 'Reliability'). The only real protection is a copy outside the browser, as ordinary files: a backup.\u003c/p>\n\u003ch3>Automatic backups (Chrome, Edge, and similar browsers on a computer)\u003c/h3>\n\u003cp>In Chrome or Edge on a computer (Windows, Mac, Linux, or Chromebook), 37 Player can keep a backup folder up to date by itself, a few seconds after every change. Most other browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Setting it up:\u003c/strong> Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder. Create a new, empty folder and choose it — not your existing music folder. You can change it later in Settings. If Chrome asks whether 37 Player may keep access to the folder, choose \u003cstrong>Allow on every visit\u003c/strong>; otherwise it will ask again each time you open 37 Player (the button at the top will say \u003cstrong>Resume backups\u003c/strong> — click it to continue).\u003c/li>\n\u003cli>\u003cstrong>A synced folder\u003c/strong> (Dropbox, Google Drive, Syncthing, or similar) also gives you a copy off this computer.\u003c/li>\n\u003cli>\u003cstrong>The button at the top\u003c/strong> shows how things stand, on every tab: \u003cstrong>✓ Backed up\u003c/strong> when all is well, \u003cstrong>Backing up…\u003c/strong> while it catches up.\u003c/li>\n\u003cli>\u003cstrong>Only when you say so:\u003c/strong> under Settings → Backups → \u003cstrong>When to back up\u003c/strong>, choose \u003cstrong>Only when I press Back up now\u003c/strong> to keep your backups in the folder but write them only when you ask. The button at the top then turns red when there are changes, and pressing it brings the folder up to date.\u003c/li>\n\u003cli>\u003cstrong>Stop using this folder\u003c/strong> (Settings → Backups) lets the folder go, leaving everything in it as it is; backups are then made by hand, as files (below). Choosing the same folder again later picks up where it left off, without asking, unless it would remove tracks from the folder that are no longer in your library.\u003c/li>\n\u003c/ul>\n\u003ch3>A library kept in a folder\u003c/h3>\n\u003cp>A library kept in a folder (Chrome or Edge on a computer; see 'Libraries') isn't in the browser at all, so nothing the browser does can erase it, and it needs no backup folder: the folder is the library. The button at the top says \u003cstrong>In a folder\u003c/strong>. Back that folder up as you back up the rest of the computer, or make a manual backup (.37p) now and then.\u003c/p>\n\u003ch3>Manual backups (other browsers, phones, and tablets)\u003c/h3>\n\u003cp>Firefox, Safari, and browsers on phones and tablets can't write to a folder, so backups there are manual — at your own risk. When the library has changes that haven't been backed up, a \u003cstrong>Back up library\u003c/strong> button appears at the top, red straight away. Clicking it downloads a backup file, ending in \u003cstrong>.37p\u003c/strong> (a zip inside; before version 1.4.092 backups ended in .zip, and still restore). Keep it somewhere safe; installed as an app on a computer, double-clicking a .37p file opens 37 Player and offers to restore it. The first one is a full backup of everything. After that you can choose between backing up just the changes since the full backup — usually tiny and quick — or a new full backup; 37 Player shows the size of each, and recommends a new full backup once the changes grow past half its size, or the full backup is more than two weeks old. A changes backup is no use without the full backup it builds on, and 37 Player can't see your files: if you've deleted that full backup, or aren't sure you still have it, choose \u003cstrong>New full backup\u003c/strong>. When a changes backup would be the usual choice, 37 Player asks first whether you still have that full backup (at most once a week), naming its file.\u003c/p>\n\u003cp>\u003cstrong>Check my backup files\u003c/strong> (Settings → Backups) looks at the backup files you choose, or the folder they're in, and says which to keep (the latest full backup and the latest changes made on it) and which can be deleted, with the total. It reads only each file's list of contents, so even a large backup takes a moment. It can't delete files itself: delete them in Files or your file manager. If the full backup that 37 Player's next changes backup would build on isn't among them, \u003cstrong>Make the next backup a full one\u003c/strong> starts afresh.\u003c/p>\n\u003cp>\u003cstrong>On an iPad or iPhone,\u003c/strong> a backup file of a large library takes many minutes: 37 Player builds it, and then Safari copies it, needing that much free space meanwhile. When it's ready, choose \u003cstrong>Save to Files…\u003c/strong> and where to keep it. Where that isn't offered, Safari shows a page with the file: tap \u003cstrong>Open in…\u003c/strong> or the share button, then \u003cstrong>Save to Files\u003c/strong>, since until then the file isn't kept. A phone or tablet in a shared library doesn't need backup files at all: the shared library is its backup, and \u003cstrong>Back up library\u003c/strong> says so first. A mistake that reached every device is undone with \u003cstrong>History…\u003c/strong> (Settings → Shared library or Backups), which keeps the shared library's earlier versions. Keep your backup files together in one folder — for example \u003cstrong>37 Player backups\u003c/strong> in your Music folder: to restore, use 'Import / Export' → Restore backup from folder and choose that folder, and 37 Player puts the newest full backup and its latest changes together for you.\u003c/p>\n\u003cp>Browsers save downloads to their Downloads folder unless told otherwise, and 37 Player can't choose the folder for them. So set your browser to ask where to save — in Firefox, Settings → General → \u003cstrong>Always ask you where to save files\u003c/strong>; in Safari, Settings → General → File download location → \u003cstrong>Ask for each download\u003c/strong> — then choose your backups folder once, and the browser remembers it next time.\u003c/p>\n\u003cp>It's also worth keeping a copy of 37 Player itself in that folder, so your backups never depend on the website: download \u003cstrong>37-player.html\u003c/strong> from 37player.com, or use \u003cstrong>Set up locally\u003c/strong> in Help's 'Runs in a browser'. Opened from the file, it keeps a library of its own — restore into it from your backups.\u003c/p>\n\u003cp>If the library isn't protected (no shared library, no automatic backups), has changes that aren't backed up, and hasn't been backed up for over a day, 37 Player asks once a day, the first time you open 'Edit Playlists' or 'Library': \u003cstrong>Time for a backup\u003c/strong>, with the ways to stop needing it. Nothing asks when you leave those screens: the red button says it instead.\u003c/p>\n\u003cp>Anyone can back up, even without the PIN — a backup never changes the library.\u003c/p>\n\u003ch3>What's in the backup folder\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>Library - do not touch\u003c/strong> — the library itself. Please don't edit, rename, or rearrange anything in it; 37 Player relies on it exactly as it is. Its files are named by internal ID, not by title.\u003c/li>\n\u003cli>\u003cstrong>contents.csv\u003c/strong> — a list of every track, with its artist, album, name, and playlists. Open it in any spreadsheet program to find a particular recording.\u003c/li>\n\u003cli>\u003cstrong>37-player.html\u003c/strong> — 37 Player itself, for running without the website (see below).\u003c/li>\n\u003cli>\u003cstrong>README.txt\u003c/strong> — a short explanation, for anyone who comes across the folder.\u003c/li>\n\u003c/ul>\n\u003cp>The backup is a mirror, not a history: something deleted in 37 Player is removed from the backup too. For a snapshot you can go back to, use 'Import / Export' → Export now and then, and keep that file somewhere else.\u003c/p>\n\u003ch3>Devices in a shared library\u003c/h3>\n\u003cp>A device in a shared library doesn't need backups of its own: the shared library keeps everything, and 37 Player stops asking once everything on the device has reached it. One computer that keeps a backup folder is still worth having, for mistakes that reach everyone. See 'Shared library'.\u003c/p>\n\u003ch3>Restoring\u003c/h3>\n\u003cp>If the browser's data is ever cleared, 37 Player starts as if new. Choose the same backup folder (Settings → \u003cstrong>Backups\u003c/strong> → Choose backup folder) and pick \u003cstrong>Restore this backup\u003c/strong> — everything comes back, and backups carry on in that folder.\u003c/p>\n\u003cp>You can also restore at any time, in any browser, from 'Import / Export' → \u003cstrong>Restore backup from folder\u003c/strong>.\u003c/p>\n\u003ch3>Automatic restore (on 37player.com)\u003c/h3>\n\u003cp>Turn on \u003cstrong>Automatic restore\u003c/strong> in Settings → Backups, and 37 Player keeps a note, with the website, of how each library on this device could be brought back: its shared library (the join code, or which Google Drive library) and where its backups went (the folder's name — browsers never tell a website a folder's full location — or the last backup file's, with the date). The note is sealed so only 37player.com can read it, and kept in a cookie the browser holds apart from the library, so it survives what usually erases a library: Safari's one-week rule and the browser making room. Clearing the browser's data on purpose removes it too.\u003c/p>\n\u003cp>If 37 Player then opens with nothing in it, it asks \u003cstrong>Bring your library back?\u003c/strong>, naming what it found. \u003cstrong>Bring it back\u003c/strong> joins the shared library again in one tap; for a Google Drive library it asks you to sign in to Google again; for backups, it says where they were and opens the folder or file picker. \u003cstrong>Start fresh\u003c/strong> carries on with an empty library and doesn't ask again there. Turning the switch off forgets the note. It's only on the website, not in a copy opened from a file.\u003c/p>\n\u003ch3>One folder, one copy of 37 Player\u003c/h3>\n\u003cp>Each copy of 37 Player — in a particular browser, on a particular computer — has its own library. If two copies back up to the same folder (for example, two computers sharing a synced folder), each would keep replacing the other's library. So when 37 Player finds that another copy has taken over its backup folder, it stops and shows \u003cstrong>Backup paused\u003c/strong>; click it to choose what to do. Restoring from a folder hands it over to the copy that restored it.\u003c/p>\n\u003ch3>Running without the website\u003c/h3>\n\u003cp>As soon as you choose a backup folder, 37 Player puts a copy of itself there: 37-player.html. Open it in Chrome or Edge to run 37 Player without the website or an internet connection. If your backup was made from the website, the copy may start with an empty library of its own — restore from the same folder as described above.\u003c/p>\n\u003cp>That copy keeps itself up to date: when a newer version is published and there's an internet connection, it shows an Update button at the top. Updating keeps your library exactly as it is. Keep the file in its backup folder — that's what lets it update itself. Chrome or Edge on a computer only.\u003c/p>"
   },
   {
     "id": "shared-library",
@@ -52529,22 +52593,24 @@ async function renderSettingsSection(fromTimer){
     });
     if(zero.length){
       const list = document.getElementById("zeroList");
+      let listed = zero.slice(); // what's still listed; a removal takes its own out
       const again = document.createElement("button");
       again.className = "btn ghost"; again.style.margin = "4px 8px 12px 0";
       again.textContent = t("checkAgainBtn");
       again.addEventListener("click", async ()=>{
         again.disabled = true;
         const note = document.getElementById("zeroRecheckNote");
-        const r = await recheckStoredAudio(zero.map(x=> x.id), (d, n)=>{ if(note) note.textContent = t("checkAgainProgress", {done: d, total: n}); });
+        const r = await recheckStoredAudio(listed.map(x=> x.id), (d, n)=>{ if(note) note.textContent = t("checkAgainProgress", {done: d, total: n}); });
         refreshCurrentView();
         await renderSettingsSection();
         const note2 = document.getElementById("zeroRecheckNote");
         if(note2) note2.textContent = t("checkAgainResult", {fixed: r.fixed + r.noWave, left: r.left + r.noFile}); // playing again counts, waveform or not
       });
       list.appendChild(again);
-      const convertible = zero.filter(x=> trackCanBeConverted(x)).map(x=> x.id);
+      let convertible = zero.filter(x=> trackCanBeConverted(x)).map(x=> x.id);
+      let conv = null;
       if(convertible.length){
-        const conv = document.createElement("button");
+        conv = document.createElement("button");
         conv.className = "btn primary"; conv.style.margin = "4px 8px 12px 0";
         conv.textContent = t("convertAllBtn", {n: convertible.length});
         conv.disabled = convertible.every(id=> convertQueue.includes(id));
@@ -52554,11 +52620,25 @@ async function renderSettingsSection(fromTimer){
       const all = document.createElement("button");
       all.className = "btn danger"; all.style.margin = "4px 0 12px 0";
       all.textContent = t("removeAllZeroBtn", {n: zero.length});
-      all.addEventListener("click", ()=> confirmDeleteTracksFromLibrary(zero.map(x=>x.id), ()=>{ const done = deleteLibraryTracks(zero.map(x=>x.id)); renderSettingsSection(); return done; }));
+      all.addEventListener("click", ()=>{ const ids = listed.map(x=> x.id); confirmDeleteTracksFromLibrary(ids, ()=>{ const done = deleteLibraryTracks(ids); renderSettingsSection(); return done; }); });
       list.appendChild(all);
       const usage = playlistsUsingTracks();
+      // One removed: its row goes where it stands (2.12.028, as Tracks with
+      // missing audio since 2.9.073); the buttons' counts go down, the rows'
+      // "Used in" lines follow a playlist that went with it, and only when
+      // the last one goes is the section drawn again, to say None.
+      const removed = (id, row)=>{
+        row.remove();
+        listed = listed.filter(x=> x.id !== id);
+        if(!listed.length){ renderSettingsSection(); return; }
+        all.textContent = t("removeAllZeroBtn", {n: listed.length});
+        convertible = convertible.filter(x=> x !== id);
+        if(conv){ if(convertible.length) conv.textContent = t("convertAllBtn", {n: convertible.length}); else { conv.remove(); conv = null; } }
+        const u = playlistsUsingTracks();
+        list.querySelectorAll(".zero-row").forEach(r=>{ if(r.fillUsed) r.fillUsed(u); });
+      };
       zero.forEach(tr=>{
-        const row = cleanupTrackRow(tr, usage, true);
+        const row = cleanupTrackRow(tr, usage, true, removed);
         if(trackCanBeConverted(tr)){
           const b = document.createElement("button");
           b.className = "btn outline"; b.type = "button"; b.style.cssText = "font-size:12.5px; padding:5px 10px; flex-shrink:0;";
@@ -53254,7 +53334,7 @@ async function dupMeasureNow(tracks){
   try{
     for(const tr of todo){
       if(dupState !== s) break;
-      await measureTrackLoudness(tr);
+      await analysisInTurn(()=> measureTrackLoudness(tr));
       if(dupState === s) renderDuplicatesPage();
     }
     await saveState();
@@ -54028,8 +54108,9 @@ document.getElementById("btnImportExport").addEventListener("click", openImportE
    something deleted in the app is deleted from the backup too.
 
    Manual (every other browser, or before a folder is chosen): the top-bar
-   indicator and a "Save?" prompt when leaving 'Edit Playlists'/'Library'
-   ask for a backup, which downloads a native archive.
+   indicator turns red, and once a day "Time for a backup" asks at the first
+   visit to 'Edit Playlists' or 'Library' (1.4.092; nothing asks on leaving
+   them any more); a backup downloads a native archive.
 
    All of this is tracked in one record, key "backup", in the "state"
    store — deliberately kept when a library is replaced (see
@@ -54499,8 +54580,8 @@ function buildBackupReadme(){
     "TO RESTORE",
     "----------",
     "Open 37 Player, then either:",
-    "  - in its setup, choose this folder as the backup folder and pick",
-    "    \"Restore this backup\"; or",
+    "  - Settings -> Backups -> Choose folder..., choose this folder, and",
+    "    pick \"Restore this backup\"; or",
     "  - Import / Export -> Restore backup from folder, and choose this folder.",
     "",
     "Choosing this folder as the backup folder hands it over to that copy of",
@@ -57464,7 +57545,7 @@ async function buildMusicEntries(usedIds, onProgress, opts){
     let blob = rec.blob, ext;
     // A damaged stored file would come out as a consistent-looking but broken
     // one once new tags are written around it: left out instead, and named.
-    if(damagedAudio.ids.has(id) || await audioLooksWrong(rec.blob) || (IS_WEBKIT && (await blobReadableBytes(rec.blob)) !== rec.blob.size)){
+    if(damagedAudio.ids.has(id) || await audioLooksWrong(rec.blob) || (WEBKIT_ENGINE && (await blobReadableBytes(rec.blob)) !== rec.blob.size)){
       damagedAudioNote(id); zipSkippedEarly.push(track.name || track.filename || id); continue;
     }
     // "Convert to the preferred format": the file (or its kept original) as
@@ -60077,7 +60158,7 @@ document.addEventListener("click", async (e)=>{
     // ClipboardItem for exactly this.
     let ok = false;
     try{
-      if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && IS_WEBKIT){
+      if(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write && WEBKIT_ENGINE){
         await navigator.clipboard.write([new ClipboardItem({"text/plain": logExportText(kind).then(tx=> new Blob([tx], {type: "text/plain"}))})]);
         ok = true;
       }
@@ -61639,7 +61720,9 @@ function sharedWaitForTransfers(){ return sharedWaitUntilFree(sharedTransferHold
 // Waveforms are made here, not downloaded: only playback matters.
 function sharedWaitWhilePlaying(){ return sharedWaitUntilFree(()=> convertShouldWait() ? "playing" : null); }
 // Waveforms made here for audio that arrived without one: one at a time,
-// never while playing.
+// never while playing, and in turn with the background scan
+// (analysisInTurn). The loudness the same analysis measures is kept too
+// (2.12.027): thrown away, the scan decoded the recording again for it.
 const sharedPeaksQueue = [];
 let sharedPeaksRunning = false;
 async function sharedQueuePeaks(id){
@@ -61655,9 +61738,9 @@ async function sharedQueuePeaks(id){
       try{
         const rec = await idbGet("audio", tid);
         if(!rec || !rec.blob) continue;
-        const a = await guardedAnalysis(tr, ()=> analyzeAudio(rec.blob));
+        const a = await analysisInTurn(()=>{ const t0 = findLibraryTrack(tid); return t0 && !(t0.peaks && t0.peaks.length) ? guardedAnalysis(t0, ()=> analyzeAudio(rec.blob)) : null; });
         const now = findLibraryTrack(tid);
-        if(a && a.peaks && now){ now.peaks = a.peaks; await saveState(); }
+        if(a && a.peaks && now){ now.peaks = a.peaks; if(!now.loudness && a.loudness) now.loudness = a.loudness; await saveState(); }
       }catch(err){}
     }
   } finally { sharedPeaksRunning = false; }
@@ -62076,7 +62159,7 @@ async function sharedSyncOnce(opts){
     }catch(err){
       if(err && err.roundGivenUp) throw err;
       console.warn("Shared library check:", err);
-      bgLogCounted("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
+      if(!pageGoing()) bgLogCounted("check failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : ""));
       sharedSetStatus({state: "error", message: sharedFailText(err)});
     }
     return;
@@ -62231,7 +62314,7 @@ async function sharedSyncOnce(opts){
     if(err && err.roundGivenUp) throw err; // (given up: runSharedSync has said so)
     console.warn("Shared library sync:", err);
     if(err && err.driveFull) sharedDriveFullAt = Date.now();
-    bgLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
+    if(!pageGoing()) bgLogCounted("sync failed: " + errText(err) + (isQuotaError(err) ? " (this device is full)" : err && err.driveFull ? " (Google Drive is full)" : "")); // (in a row: one line, counted; 2.9.020)
     sharedSetStatus({state: "error", message: sharedFailText(err)});
     if(err && err.wentBack) sharedNoteWentBack(err.wentBack, opts);
     if(err && err.gone){ sharedWentBack = null; updateBackupIndicator(); } // (not gone back: the folder's gone; 2.9.069)
@@ -62562,7 +62645,7 @@ async function sharedUploadFiles(cfg, doc){
       // Not the desktop app's folders (2.5.035): the fault read through for
       // is Safari's browser storage, and reading the whole recording just
       // to check it was one more pass through the page per file sent.
-      if(j.kind === "audio" && (await audioLooksWrong(body) || (IS_WEBKIT && !desktopFolderStore() && (await blobReadableBytes(body)) !== body.size))){
+      if(j.kind === "audio" && (await audioLooksWrong(body) || (WEBKIT_ENGINE && !desktopFolderStore() && (await blobReadableBytes(body)) !== body.size))){
         damagedAudioNote(j.id);
         const dt = findLibraryTrack(j.id);
         bgLog("not sending “" + ((dt && dt.name) || j.id) + "”: its stored data is damaged (Settings → Library cleanup → Damaged files)");
@@ -62705,7 +62788,7 @@ async function sharedUploadInBackgroundHere(cfg){
     console.warn("Shared library upload paused:", err);
     if(err && err.driveFull){ sharedDriveFullAt = Date.now(); sharedDriveFullSaid = false; sharedSetStatus({state: "error", message: sharedFailText(err)}); }
     sharedSendLookedAt = 0; // (the next round sends again, even one that ends early: 2.9.010)
-    bgLog("sending stopped: " + (err && err.message || err));
+    if(!pageGoing()) bgLog("sending stopped: " + (err && err.message || err));
   }
   finally{
     sharedUploading = false;
@@ -62984,14 +63067,14 @@ async function sharedDownloadPendingHere(cfg){
         if(err && (err.netGivenUp || err instanceof TypeError)) netFails++;
         // Said once per file and reason, not at every retry.
         const note = id + " " + errText(err);
-        if(!sharedFetchErrorsSaid.has(note)){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
+        if(!sharedFetchErrorsSaid.has(note) && !pageGoing()){ sharedFetchErrorsSaid.add(note); bgLog("couldn't receive " + what + ": " + errText(err)); }
       }
       done++;
     }
     passed = true;
   }catch(err){
     console.warn("Shared library download paused:", err);
-    bgLog("receiving stopped: " + (err && err.message || err));
+    if(!pageGoing()) bgLog("receiving stopped: " + (err && err.message || err));
   } finally {
     sharedDownloading = false;
     if(passed && !netFails && !full) sharedSendYieldDone();
@@ -63293,7 +63376,7 @@ async function sharedFetchFileOnce(cfg, kind, id){
       // (1.4.016): checked, and the old file put back if it came out wrong.
       const back = await idbGet(store, id).catch(()=> null);
       const n = back && back.blob ? await blobReadableBytes(back.blob).catch(()=> -1) : -1;
-      const doubled = IS_WEBKIT && !doubledAlready && await looksDoubled(back.blob);
+      const doubled = WEBKIT_ENGINE && !doubledAlready && await looksDoubled(back.blob);
       if(n !== got.total || doubled){
         syncWritingFiles = true;
         try{ if(before && before.blob) await idbPut(store, before); else await idbDelete(store, id); }catch(err){}
