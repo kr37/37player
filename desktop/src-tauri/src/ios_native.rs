@@ -126,3 +126,20 @@ pub async fn p37_busy(app: tauri::AppHandle, text: Option<String>) -> Result<(),
     #[cfg(not(target_os = "android"))]
     { let _ = (app, text); Err("only in the Android app".into()) }
 }
+
+// The local network, for the Wi-Fi share (shell 2.13.0): whether this app
+// may reach other devices on the Wi-Fi, and, with `ask`, the system's
+// question first when it hasn't been answered. Only Android 17 on has
+// something to ask (ACCESS_LOCAL_NETWORK, the plugin's `localNetwork`: an
+// app built for Android 17 is kept off the local network, its web view
+// too). Everywhere else the answer is "none", nothing to ask here: a
+// WKWebView's traffic needs no permission on a Mac, iPad or iPhone
+// (Apple's TN3179), nor WebView2's or WebKitGTK's. Answers {state}: "none",
+// "granted", "denied" or "ask" (not asked yet).
+#[tauri::command]
+pub async fn p37_local_network(app: tauri::AppHandle, ask: Option<bool>) -> Result<serde_json::Value, String> {
+    #[cfg(target_os = "android")]
+    { crate::blocking(move || run(&app, "localNetwork", serde_json::json!({ "ask": ask.unwrap_or(false) }))).await }
+    #[cfg(not(target_os = "android"))]
+    { let _ = (app, ask); Ok(serde_json::json!({ "state": "none" })) }
+}

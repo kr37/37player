@@ -13,6 +13,12 @@
        by their paths, to be copied in. -->
   <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+  <!-- The Wi-Fi share (shell 2.13.0): recordings pass straight between a
+       library's devices on one Wi-Fi (the page's WebRTC). Android 17 keeps
+       an app built for it off the local network, its web view too, without
+       this; asked for where a connection to another device is first tried
+       (the plugin's localNetwork). -->
+  <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
   <application>
     <service
       android:name="com.player37.nativeaudio.BusyService"

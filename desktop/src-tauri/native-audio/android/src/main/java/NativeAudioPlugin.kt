@@ -154,9 +154,15 @@ class PathArgs {
   var path: String = ""
 }
 
+@InvokeArg
+class AskArgs {
+  var ask: Boolean = false
+}
+
 @TauriPlugin(permissions = [
   Permission(strings = ["android.permission.READ_MEDIA_AUDIO"], alias = "audio"),
   Permission(strings = ["android.permission.READ_EXTERNAL_STORAGE"], alias = "storage"),
+  Permission(strings = ["android.permission.ACCESS_LOCAL_NETWORK"], alias = "localNetwork"),
 ])
 class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   private var signinWaiting: Invoke? = null
@@ -335,6 +341,49 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
         invoke.reject("couldn't say it: " + e.message)
       }
     }
+  }
+
+  // The local network (shell 2.13.0), for the Wi-Fi share: recordings pass
+  // straight between a library's devices on one Wi-Fi, by the page's WebRTC.
+  // Android 17 keeps an app built for it (targetSdk 37) off the local
+  // network, its web view too, until the person allows
+  // ACCESS_LOCAL_NETWORK (the Nearby devices group); before Android 17
+  // there is nothing to ask. Answers {state}: "none" (nothing to ask
+  // here), "granted", "denied" (refused: Android won't ask again by
+  // itself; Settings › Apps › 37 Player › Permissions), or "ask" (not
+  // asked yet, or refused once). With `ask`, Android's question is put
+  // first when the answer isn't yes already; the page asks so only where
+  // a connection to another device is about to be tried.
+  private fun localNetworkState(): String {
+    if (Build.VERSION.SDK_INT < 37) return "none"
+    return when (getPermissionState("localNetwork")) {
+      PermissionState.GRANTED -> "granted"
+      PermissionState.DENIED -> "denied"
+      else -> "ask"
+    }
+  }
+
+  @Command
+  fun localNetwork(invoke: Invoke) {
+    val ask = try { invoke.parseArgs(AskArgs::class.java).ask } catch (e: Exception) { false }
+    P37.main.post {
+      try {
+        val st = localNetworkState()
+        android.util.Log.i("p37", "localNetwork: $st (ask $ask)")
+        if (!ask || st == "none" || st == "granted") invoke.resolve(JSObject().put("state", st))
+        else requestPermissionForAlias("localNetwork", invoke, "localNetworkAnswered")
+      } catch (e: Throwable) {
+        android.util.Log.i("p37", "localNetwork failed: $e")
+        invoke.reject("couldn't ask about the local network: " + e.message)
+      }
+    }
+  }
+
+  @PermissionCallback
+  fun localNetworkAnswered(invoke: Invoke) {
+    val st = localNetworkState()
+    android.util.Log.i("p37", "localNetwork: answered, $st")
+    invoke.resolve(JSObject().put("state", st))
   }
 
   // Import → A folder: Android's folder picker, then the folder's path, so

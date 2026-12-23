@@ -29,6 +29,11 @@ tauri-plugin-dialog = "2"
 # on iOS and Android an offering's https link. links.rs.
 tauri-plugin-deep-link = "2"
 
+# The disk's free space (files::disk_free, shell 2.13.0): statvfs. The version
+# already in the build (Cargo.lock).
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [profile.release]
 # Symbols in a separate .dSYM on the Mac (attached to each test build), so a
 # crash report can be read; the app itself is still stripped.

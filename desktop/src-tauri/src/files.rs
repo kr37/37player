@@ -396,6 +396,56 @@ pub async fn fs_root_info(app: tauri::AppHandle, id: String) -> Result<RootInfo,
     }).await
 }
 
+// ---- The disk's free space (shell 2.13.0): how much room is left on the
+// drive that holds a library's folder (`root`, one on the list), or, with
+// no root, the libraries' place. For the Wi-Fi share, whose deleted
+// recordings are kept while there's room (desktop/PLAN-wifi-share.md), and
+// for saying how much is free before a device takes a whole shared library;
+// a browser knows only its own allowance. `free` is what this app may still
+// write (on a Mac without what the system could clear for it, so less than
+// Finder says), `total` the drive's size, in bytes. A folder that isn't
+// there yet is asked by the nearest one above it that is; a root whose
+// drive is unplugged is an error.
+#[derive(serde::Serialize, Debug)]
+pub struct DiskFree { pub free: u64, pub total: u64 }
+
+// The nearest folder at or above p that exists.
+pub fn nearest_existing(p: &Path) -> Option<&Path> { p.ancestors().find(|a| a.exists()) }
+
+#[cfg(unix)]
+pub fn disk_free(p: &Path) -> Result<DiskFree, String> {
+    use std::os::unix::ffi::OsStrExt;
+    let c = std::ffi::CString::new(p.as_os_str().as_bytes()).map_err(|e| e.to_string())?;
+    // SAFETY: c is a NUL-terminated path; s is writable and of statvfs's own size.
+    let mut s: libc::statvfs = unsafe { std::mem::zeroed() };
+    if unsafe { libc::statvfs(c.as_ptr(), &mut s) } != 0 { return Err(std::io::Error::last_os_error().to_string()); }
+    let unit = if s.f_frsize > 0 { s.f_frsize as u64 } else { s.f_bsize as u64 };
+    Ok(DiskFree { free: (s.f_bavail as u64).saturating_mul(unit), total: (s.f_blocks as u64).saturating_mul(unit) })
+}
+#[cfg(windows)]
+pub fn disk_free(p: &Path) -> Result<DiskFree, String> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+    let wide: Vec<u16> = p.as_os_str().encode_wide().chain(Some(0)).collect();
+    let (mut free, mut total) = (0u64, 0u64);
+    // SAFETY: wide is NUL-terminated; the two numbers are writable; the third isn't asked for.
+    if unsafe { GetDiskFreeSpaceExW(wide.as_ptr(), &mut free, &mut total, std::ptr::null_mut()) } == 0 { return Err(std::io::Error::last_os_error().to_string()); }
+    Ok(DiskFree { free, total })
+}
+
+#[tauri::command]
+pub async fn fs_disk_free(app: tauri::AppHandle, root: Option<String>) -> Result<DiskFree, String> {
+    crate::blocking(move || {
+        // A root's own folder must be there (a drive unplugged would answer
+        // with the system disk's room); the libraries' place may not be made yet.
+        let p = match root {
+            Some(id) => { let p = roots(&app).get(&id)?; if !p.is_dir() { return Err("that folder isn't there now".into()); } p }
+            None => { let p = place(&app)?; nearest_existing(&p).ok_or("no folder there")?.to_path_buf() }
+        };
+        disk_free(&p)
+    }).await
+}
+
 // Opens one of the folders on the list in Finder, Explorer or the like
 // (Settings → Library → Library folder → Show).
 #[tauri::command]
@@ -1393,6 +1443,18 @@ pub fn mime_for(rel: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_disks_free_space() {
+        let d = std::env::temp_dir().join(format!("p37-free-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        let f = disk_free(&d).unwrap();
+        assert!(f.total > 0 && f.free > 0 && f.free <= f.total, "{f:?}");
+        // A folder not made yet is asked by the nearest one above it that is.
+        let deep = d.join("not").join("made yet");
+        assert_eq!(nearest_existing(&deep), Some(d.as_path()));
+        assert!(disk_free(&deep).is_err());
+        let _ = fs::remove_dir_all(&d);
+    }
     #[test]
     fn chosen_files_folder() {
         let a = PathBuf::from("/u/me/Downloads/a.mp3");

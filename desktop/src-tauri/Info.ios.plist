@@ -13,5 +13,10 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<!-- The Wi-Fi share (shell 2.13.0): recordings pass straight between a library's devices on
+	     one Wi-Fi, by the page's WebRTC. Apple's TN3179 says a WKWebView's traffic needs no local
+	     network permission, so iOS probably never asks; if it ever does, these are its words. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>37 Player copies a shared library's recordings between its devices on the same Wi-Fi.</string>
 </dict>
 </plist>

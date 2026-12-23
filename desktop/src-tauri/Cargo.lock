@@ -2737,6 +2737,7 @@ name = "player37-desktop"
 version = "1.4.160"
 dependencies = [
  "base64 0.22.1",
+ "libc",
  "minisign",
  "minisign-verify 0.2.5",
  "objc2-app-kit",
