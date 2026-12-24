@@ -117,8 +117,9 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   t0 = Date.now();
   r = await A.evaluate(()=> window.__peer.pull('iPad', 1000));
   ok(r.given && /Failed to fetch \(no answer from iPad in 4 s\)/.test(r.error) && Date.now() - t0 > 3500 && Date.now() - t0 < 8000 && /a request was given up \(no answer from iPad in 4 s\)/.test(await said(A)), 'a request the iPad never answers is given up after its limit and said (' + r.error + ')');
-  await A.evaluate(()=> window.__peer.close('iPad'));
-  ok(await until(async ()=> !(await links(B)).length, 5000) && /the connection to Laptop closed: Laptop closed it \(the test\)/.test(await said(B)), 'closed on the Laptop: the iPad hears why');
+  // and the connection goes with it (2.13.006): the next thing asked doesn't wait on a device that answers nothing.
+  ok(!(await links(A)).length && /the connection to iPad closed: no answer from iPad in 4 s/.test(await said(A)), 'and the Laptop closes the connection, saying why');
+  ok(await until(async ()=> !(await links(B)).length, 5000) && /the connection to Laptop closed: Laptop closed it \(no answer\)/.test(await said(B)), 'the iPad, if it is still there, hears why');
 
   // By the round: nobody at the iPad; its round finds the offer and answers just before the Laptop looks.
   await B.evaluate(()=> window.__peer.board({due: 6}));
@@ -153,6 +154,8 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(/its offer is the one used/.test(await said(B)) && /this device's offer stands/.test(await said(A)), 'each says which offer stood');
   r = await B.evaluate(()=> window.__peer.pull('Laptop', 100000));
   ok(r.bytes === 100000 && r.right, 'and it carries bytes');
+  await A.evaluate(()=> window.__peer.close('iPad'));
+  ok(await until(async ()=> !(await links(B)).length, 5000) && /the connection to Laptop closed: Laptop closed it \(the test\)/.test(await said(B)), 'closed on the Laptop: the iPad hears why');
 
   // Idle: closed by itself (4 s here), the other end told why.
   // (The Laptop's limit only: with the same limit both ends close at the same moment, each by itself.)

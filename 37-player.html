@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.005">
+<meta name="app-version" content="2.13.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -61225,7 +61225,11 @@ function peerMessage(link, data){
    pieces go to onChunk as they come, in turn; resolves with {head, end,
    bytes}. Limits: NET_SMALL_MS for the answer to begin, then NET_QUIET_MS
    of silence; one timeout, set again only when it runs out and something
-   came meanwhile. */
+   came meanwhile. A request given up at a limit takes the connection with
+   it (2.13.006): a device that answers nothing for that long isn't one to
+   ask the next thing of, and whoever asks next makes a new connection or
+   goes elsewhere. Measured: a frozen page's connection stayed "open" and
+   took a second request, which waited out its own 30 s. */
 function peerAsk(link, what, onChunk){
   return new Promise((resolve, reject)=>{
     if(link.state !== "open") return reject(netGivenUp("not connected to " + link.name));
@@ -61244,6 +61248,7 @@ function peerReqWatch(link, req){
   peerLog("a request was given up (" + why + ")");
   try{ peerSend(link, {t: "stop", q: req.q}); }catch(err){}
   peerReqEnd(link, req, netGivenUp(why));
+  peerClose(link, why, {bye: "no answer"});
 }
 function peerReqEnd(link, req, err){
   if(link.reqs.get(req.q) !== req) return;

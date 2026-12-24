@@ -832,6 +832,7 @@ on sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
   come, never after the last (`peerOffered`). Both at once: the earlier
   name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
+  one given up at a limit closes the connection (`peerReqWatch`, 2.13.006);
   answered one at a time (`peerServe`), not while playing where During
   playback holds transfers; closed when idle 3 minutes.
 - **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and

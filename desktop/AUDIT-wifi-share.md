@@ -728,6 +728,7 @@ once.
 and makes another at its next round. (This is a computer's case, a tab
 frozen with its connection kept: a phone's connection is dropped for it
 within 24 s, measured.)
+**Done, 2.13.006** (`peerReqWatch`).
 
 **F5. A device that isn't running rounds is "in" for 7 minutes and can't
 say so.** Code. A dialog or Review left open, syncing halted, a page in
