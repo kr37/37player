@@ -20,12 +20,12 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 const waitIdle = async (p)=>{ for(let k=0;k<400;k++){ const s = await p.evaluate(()=>({st: window.__dbg3.status().state, tr: window.__dbg3.status().transfer})); if(s.st!=='syncing' && !s.tr) return; await sleep(200); } };
 const board = async (body, code)=>{ const r = await fetch(URL_SYNC + '?op=board', {method: 'POST', headers: {'X-Library': encodeURIComponent(code || CODE), 'Content-Type': 'application/json'}, body: JSON.stringify(body)}); return {status: r.status, json: await r.json().catch(()=> null)}; };
-const state = async (q)=>{ const r = await fetch(URL_SYNC + '?op=state' + q, {headers: {'X-Library': encodeURIComponent(CODE)}}); await r.arrayBuffer(); const h = r.headers.get('X-Devices-In'); return {status: r.status, in: h == null ? null : JSON.parse(decodeURIComponent(h)), notes: r.headers.get('X-Notes')}; };
+const state = async (q, key)=>{ const r = await fetch(URL_SYNC + '?op=state' + q, {headers: Object.assign({'X-Library': encodeURIComponent(CODE)}, key ? {'X-Device-Key': key} : {})}); await r.arrayBuffer(); const h = r.headers.get('X-Devices-In'); return {status: r.status, in: h == null ? null : JSON.parse(decodeURIComponent(h)), notes: r.headers.get('X-Notes'), held: r.headers.get('X-Board')}; };
 async function device(b, name){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=>console.log(name,'PAGE ERROR:', e.message));
   p.on('dialog', d=> d.dismiss());
-  p.states = []; p.boards = []; p.on('request', r=>{ const u = r.url(); if(/sync\.php/.test(u) && /op=state/.test(u) && r.method() === 'GET') p.states.push(u); if(/sync\.php/.test(u) && /op=board/.test(u) && r.method() === 'POST') p.boards.push(r.postData() || ''); });
+  p.states = []; p.boards = []; p.keyed = []; p.on('request', r=>{ const u = r.url(); if(/sync\.php/.test(u) && /op=state/.test(u) && r.method() === 'GET'){ p.states.push(u); p.keyed.push(!!r.headers()['x-device-key']); } if(/sync\.php/.test(u) && /op=board/.test(u) && r.method() === 'POST') p.boards.push(r.postData() || ''); });
   // 2 MB for the panel's test; requests to a device that says nothing given up after 4 s; idle as the test sets it.
   await p.evaluateOnNewDocument(()=>{ window.__peerTestBytes = 2 * 1024 * 1024; window.__netSmallMs = 4000; try{ const v = localStorage.getItem('test.peerIdleMs'); if(v) window.__peerIdleMs = +v; const l = localStorage.getItem('test.peerRoundLongMs'); if(l) window.__peerRoundLongMs = +l; }catch(e){} });
   await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
@@ -69,6 +69,45 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   const inFile = JSON.parse(fs.readFileSync(path.join(bdir, 'in.json'), 'utf8'));
   ok(JSON.stringify(inFile) === '{}' && !/127\.0\.0\.1/.test(fs.readFileSync(path.join(bdir, 'in.json'), 'utf8')), 'the board keeps no address');
 
+  // ---- whose name it is (2.13.012): a device's key ----
+  const K1 = 'key-one-0123456789abcdef', K2 = 'key-two-0123456789abcdef';
+  const inNames = async ()=> ((await board({dev: 'n watcher'})).json.in || []).map(d=> d[0]);
+  r = await board({dev: 'k one', key: K1, due: 100});
+  ok(r.status === 200, 'a device checks in with a key of its own');
+  r = await board({dev: 'k one', key: K2}); const r2 = await board({dev: 'k one'});
+  ok(r.status === 409 && /Another device is on the noticeboard under this name/.test(r.json.error) && r2.status === 409, 'another under its name, with another key or none, is refused (409: never 403, which a page reads as a wrong join code)');
+  r = await state('&dev=' + encodeURIComponent('k one')); const r3 = await state('&dev=' + encodeURIComponent('k one'), K1);
+  ok(r.status === 200 && r.in === null && r.held === 'held' && r3.in && r3.held === null, 'by a round\'s first request too: the request itself is answered, the board says "held" and nothing more; with the key it is let in');
+  await board({dev: 'n two', put: [{to: 'k one', kind: 'offer', body: {id: 'k', sdp: 'for the real one'}}]});
+  r = await board({dev: 'k one', key: K2, take: true});
+  ok(r.status === 409 && (await board({dev: 'k one', key: K1})).json.waiting === 1, 'its notes can\'t be taken by another');
+  r = await board({dev: 'k one', key: K2, leave: true});
+  ok(r.status === 409 && (await inNames()).includes('k one'), 'nor can another make it leave');
+  r = await board({dev: 'k one', key: K2, put: [{to: 'n two', kind: 'offer', body: 1}]});
+  ok(r.status === 409 && (await board({dev: 'n two', take: true})).json.notes.length === 0, 'nor leave a note as it');
+  { const rc = await (await fetch(URL_SYNC + '?op=readcode', {method: 'POST', headers: {'X-Library': encodeURIComponent(CODE)}})).json();
+    r = await board({dev: 'k one', key: K2, take: true}, rc.code); const r4 = await board({dev: 'k reads', key: K2}, rc.code);
+    ok(r.status === 409 && r4.status === 200 && r4.json.in.some(d=> d[0] === 'k one'), 'a join code that only reads meets under its own name, and can\'t be another device either');
+    await board({dev: 'k reads', key: K2, leave: true}, rc.code); }
+  const bdir0 = path.join(__dirname, 'syncdata', LIB, 'board'), inFile0 = ()=> JSON.parse(fs.readFileSync(path.join(bdir0, 'in.json'), 'utf8'));
+  ok(!fs.readFileSync(path.join(bdir0, 'in.json'), 'utf8').includes(K1), 'the board keeps the key only as a hash');
+  // Seven minutes unheard, the name is free: a device whose storage was cleared comes back with a new key. What waited for the old one is dropped.
+  { const now = inFile0(); now['k one'][0] -= 421; fs.writeFileSync(path.join(bdir0, 'in.json'), JSON.stringify(now)); }
+  r = await board({dev: 'k one', key: K2, take: true});
+  ok(r.status === 200 && r.json.notes.length === 0 && (await board({dev: 'k one', key: K1})).status === 409, 'seven minutes after it was last heard, another key may have the name, takes nothing that waited for the last, and holds it in turn');
+  await board({dev: 'k one', key: K2, leave: true});
+  // A name checked in with no key (a page before 2.13.012) is as it was, until a key comes with it.
+  await board({dev: 'k old'});
+  ok((await board({dev: 'k old'})).status === 200 && (await board({dev: 'k old', key: K1})).status === 200 && (await board({dev: 'k old'})).status === 409, 'a name in with no key (an older page) stays open to all, until a key comes with it');
+  await board({dev: 'k old', key: K1, leave: true});
+  // A closing page's leave that arrives after its reload has checked in isn't the new page's.
+  await board({dev: 'k page', key: K1, page: 'page-before'}); await board({dev: 'k page', key: K1, page: 'page-after'});
+  r = await board({dev: 'k page', key: K1, page: 'page-before', leave: true});
+  ok(r.status === 200 && (await inNames()).includes('k page'), 'a leave from the page before the reload, arriving late, is ignored');
+  await board({dev: 'k page', key: K1, page: 'page-after', leave: true});
+  ok(!(await inNames()).includes('k page'), 'and the page that is there leaves as ever');
+  await board({dev: 'n watcher', leave: true}); await board({dev: 'n two', leave: true});
+
   // ---- two pages ----
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox']});
   const A = await device(b, 'A'), B = await device(b, 'B');
@@ -82,6 +121,12 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(A.states.every(u=> /[?&]dev=Laptop(&|$)/.test(u) && /[?&]due=180(&|$)/.test(u)), 'switched on, its round names it and says the next is due in 180 s');
   let pin = await A.evaluate(()=> window.__peer.in());
   ok(pin && pin.list.length === 1 && pin.list[0].name === 'iPad' && pin.list[0].same === true && pin.list[0].due > 150, 'the Laptop\'s round told it the iPad is in, on the same network (' + JSON.stringify(pin && pin.list) + ')');
+
+  // The pages' keys (2.13.012): each install has its own; a round's first request carries it once the server's version is known.
+  r = await board({dev: 'Laptop', take: true}); const kA = await A.evaluate(()=> localStorage.getItem('37player.meetKey')), kB = await B.evaluate(()=> localStorage.getItem('37player.meetKey'));
+  ok(r.status === 409 && /^[A-Za-z0-9_-]{32,128}$/.test(kA || '') && kA !== kB, 'someone else with the join code can\'t take the Laptop\'s notes: it is in under its own key');
+  A.keyed = []; A.boards = []; await round(A);
+  ok(A.keyed.length >= 1 && A.keyed.every(Boolean) && !A.boards.length && !A.states.some(u=> u.includes(kA)), 'its round sends the key in a header, never in the address, and needs no second request');
 
   // By hand: asked for at the panel, answered at Look now on the other.
   let t0 = Date.now();
@@ -311,6 +356,18 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   B.states = []; await hide(B, false);
   ok(await until(async ()=> (await whoIn()).includes('iPad'), 8000) && B.states.some(u=> /[?&]dev=iPad/.test(u)), 'seen again, its round checks it in');
   await B.evaluate(()=>{ window.__peerPhone = null; window.__early.cancelTimer(); }); await waitIdle(B);
+
+  // Two devices under one name (2.13.012): the second is refused and says so, in the log and the panel; it is let in once the first has been gone seven minutes.
+  // (The iPad's page is given another key, as another device named "iPad" would have.)
+  await B.evaluate(()=> window.__peer.look()); await sleep(300);
+  await B.evaluate(()=> window.__peer.newKey('another-ipad-0123456789abcdef'));
+  B.keyed = []; B.boards = []; await round(B); await sleep(600);
+  await panel(B);
+  r = await B.evaluate(()=> ({held: (document.getElementById('peerHeldNote') || {}).innerText || '', said: window.__peer.said().join('\n'), list: document.getElementById('peerList') ? document.getElementById('peerList').innerText : ''}));
+  ok(/Another device is here under this device's name, “iPad”/.test(r.held) && /another device is on the noticeboard under this device's name \(“iPad”\)/.test(r.said), 'a second device under a name that is in is told so, in the panel and the log (' + r.held.slice(0, 70) + '…)');
+  { const now = inFile0(); now.iPad[0] -= 421; fs.writeFileSync(path.join(bdir0, 'in.json'), JSON.stringify(now)); }
+  await round(B); await sleep(600);
+  ok(await B.evaluate(()=> !document.getElementById('peerHeldNote')) && (await whoIn()).includes('iPad'), 'seven minutes after the first was last heard, it is let in, and the panel\'s note goes');
 
   // A page that closes leaves the noticeboard as it goes (2.13.004).
   await B.evaluate(()=> window.__peer.look()); await sleep(500);

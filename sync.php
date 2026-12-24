@@ -1,7 +1,7 @@
 <?php
 /*
  * 37 Player — shared library sync server.
- * Version 2.13.000 (the 37 Player version this file was last changed for;
+ * Version 2.13.012 (the 37 Player version this file was last changed for;
  * keep it the same as SYNC_VERSION below).
  *
  * One file, plain PHP (7.4+), no database. It keeps each shared library in
@@ -98,7 +98,22 @@
  *   Notes: small messages for another device (a connection's offer and its
  *     answer), 64 KB at most, one per sender, receiver and kind (a new one
  *     replaces the last), gone after 10 minutes or once taken.
- *   POST op=board                 {"dev": D, "due": S, "put": [{"to", "kind", "body"}, …],
+ *   A device's key (2.13.012): a secret of its own, sent with every board
+ *     request ("key" in POST op=board, the header X-Device-Key on GET
+ *     op=state), kept here as a hash. While a device that gave one is in,
+ *     its name is its own: a request under that name with another key, or
+ *     none, is refused (409 on op=board, "Another device is on the
+ *     noticeboard under this name"; on op=state the header X-Board: held
+ *     and nothing of the board), so nobody else can be listed as it, take
+ *     its notes, leave notes as it or make it leave. Seven minutes after
+ *     it was last heard the name is free again (a device whose storage was
+ *     cleared has a new key), and what waited for the old one is dropped. A
+ *     name checked in without a key (a page before 2.13.012) is as it was,
+ *     until a key comes with it. "page": an id new with each load of the
+ *     app; a leave from a page that isn't the one last heard from is a
+ *     closing page's, arriving after its reload checked in, and is ignored.
+ *   POST op=board                 {"dev": D, "key": K, "page": P, "due": S,
+ *                                 "put": [{"to", "kind", "body"}, …],
  *                                 "take": true, "leave": true}, all but dev
  *                                 optional: checks in (or, with leave, is
  *                                 forgotten), leaves the notes, and answers
@@ -179,7 +194,7 @@ const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.13.000';
+const SYNC_VERSION = '2.13.012';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
@@ -189,8 +204,8 @@ if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 ini_set('display_errors', '0');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, HEAD, OPTIONS');
-header('Access-Control-Allow-Headers: X-Library, Content-Type, Range, X-Body-Gzip, X-Saved-By, X-Change');
-header('Access-Control-Expose-Headers: X-Version, X-Library-Name, X-Accepts-Gzip, X-Sync-Version, X-Read-Only, X-Devices-In, X-Notes, Content-Range, Content-Length, Accept-Ranges');
+header('Access-Control-Allow-Headers: X-Library, Content-Type, Range, X-Body-Gzip, X-Saved-By, X-Change, X-Device-Key');
+header('Access-Control-Expose-Headers: X-Version, X-Library-Name, X-Accepts-Gzip, X-Sync-Version, X-Read-Only, X-Devices-In, X-Notes, X-Board, Content-Range, Content-Length, Accept-Ranges');
 header('X-Sync-Version: ' . SYNC_VERSION);
 header('Cache-Control: no-store');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
@@ -232,9 +247,13 @@ if ($op === 'state' && $method === 'GET') {
     // A device that asks to be found checks in with its round's first
     // request (2.13.000): who else is in, and whether a note waits for it.
     if (isset($_GET['dev']) && ($dev = board_dev($_GET['dev'])) !== null) {
-        $in = json_encode(board_check_in($dir, $dev, false, $_GET['due'] ?? null), JSON_UNESCAPED_SLASHES);
-        header('X-Devices-In: ' . (strlen(rawurlencode($in)) <= 1500 ? rawurlencode($in) : '+'));
-        header('X-Notes: ' . count(board_notes($dir, $dev, false)));
+        $in = board_check_in($dir, $dev, false, $_GET['due'] ?? null, board_key($_SERVER['HTTP_X_DEVICE_KEY'] ?? null), board_page($_GET['page'] ?? null));
+        if ($in === null) header('X-Board: held'); // the name is another device's just now (2.13.012): syncing goes on, and nothing of the board is said
+        else {
+            $in = json_encode($in, JSON_UNESCAPED_SLASHES);
+            header('X-Devices-In: ' . (strlen(rawurlencode($in)) <= 1500 ? rawurlencode($in) : '+'));
+            header('X-Notes: ' . count(board_notes($dir, $dev, false)));
+        }
     }
     // The device already has this version (?have=N, 37 Player 2.5.043): an
     // empty "not modified" instead of the whole list again (361 KB for
@@ -481,13 +500,15 @@ if ($op === 'board' && $method === 'POST') {
     $req = $body === false || strlen($body) > 8 * MAX_NOTE_BYTES ? null : json_decode($body, true);
     $dev = is_array($req) ? board_dev($req['dev'] ?? null) : null;
     if ($dev === null) fail(400, 'Bad device name');
-    if (!empty($req['leave'])) { board_check_in($dir, $dev, true); json_out(['in' => [], 'waiting' => 0, 'notes' => []]); }
+    // Who it is comes first (2.13.012): nothing is left, taken or forgotten under a name that is another device's.
+    $in = board_check_in($dir, $dev, !empty($req['leave']), $req['due'] ?? null, board_key($req['key'] ?? null), board_page($req['page'] ?? null));
+    if ($in === null) fail(409, 'Another device is on the noticeboard under this name');
+    if (!empty($req['leave'])) json_out(['in' => [], 'waiting' => 0, 'notes' => []]);
     foreach ((is_array($req['put'] ?? null) ? $req['put'] : []) as $n) {
         $to = is_array($n) ? board_dev($n['to'] ?? null) : null; $kind = is_array($n) ? ($n['kind'] ?? '') : '';
         if ($to === null || !is_string($kind) || !preg_match('/^[a-z]{1,20}$/', $kind) || !array_key_exists('body', $n)) fail(400, 'Bad note');
         board_put($dir, $dev, $to, $kind, $n['body']);
     }
-    $in = board_check_in($dir, $dev, false, $req['due'] ?? null);
     $take = !empty($req['take']);
     $notes = board_notes($dir, $dev, $take);
     json_out(['in' => $in, 'waiting' => $take ? 0 : count($notes), 'notes' => $take ? $notes : []]);
@@ -509,14 +530,24 @@ function board_net($dir) {
     $meta = json_decode((string)@file_get_contents("$dir/meta.json"), true);
     return [strlen($bin) === 4 ? 4 : 6, substr(hash('sha256', ($meta['hash'] ?? '') . '|' . (strlen($bin) === 4 ? $bin : substr($bin, 0, 8))), 0, 16)];
 }
+// A device's own key for the noticeboard (2.13.012; see the top): 16 to 128
+// letters, digits, - or _, kept only as a hash. And the page a request
+// comes from: a short id, new with each load of the app.
+function board_key($s) { return is_string($s) && preg_match('/^[A-Za-z0-9_-]{16,128}$/', $s) ? substr(hash('sha256', $s), 0, 32) : null; }
+function board_page($s) { return is_string($s) && preg_match('/^[A-Za-z0-9_-]{6,64}$/', $s) ? $s : null; }
+// What waits for a name, dropped when the name passes to another device.
+function board_drop_notes($dir, $dev) { foreach (glob("$dir/board/n-" . substr(sha1($dev), 0, 16) . '-*.json') ?: [] as $f) @unlink($f); }
 // Notes that this device is in (or, $leave, forgets it), and returns who
 // else is: [[name, seconds ago, same network: 1, 0 or null, seconds until
 // its next round is due or null], …], the latest first. $due: in how many
 // seconds this device's next round is due, if it says (kept from its last
 // check-in if not). A device not heard from for a day is forgotten. If the
-// board can't be written (the disk full), nobody is in: syncing goes on
-// without it.
-function board_check_in($dir, $dev, $leave = false, $due = null) {
+// board can't be opened or written (the disk full), nobody is in: syncing
+// goes on without it.
+// $key (2.13.012): null is returned, and nothing done, when the name is in
+// under another key (in.json keeps, per name: when heard, the network's
+// kind and hash, when its round is due, the key's hash, the page's id).
+function board_check_in($dir, $dev, $leave = false, $due = null, $key = null, $page = null) {
     $b = "$dir/board";
     if (!is_dir($b)) @mkdir($b, 0770, true);
     $lock = @fopen("$b/lock", 'c');
@@ -526,11 +557,18 @@ function board_check_in($dir, $dev, $leave = false, $due = null) {
     if (!is_array($in)) $in = [];
     $now = time(); $net = board_net($dir);
     foreach ($in as $name => $rec) if (!is_array($rec) || count($rec) < 3 || $now - $rec[0] > 86400) unset($in[$name]);
-    if ($leave) unset($in[$dev]);
-    elseif (isset($in[$dev]) || count($in) < BOARD_MAX_DEVICES)
-        $in[$dev] = [$now, $net[0], $net[1], is_numeric($due) ? $now + max(0, min(3600, intval($due))) : ($in[$dev][3] ?? null)];
-    write_whole("$b/in.json", json_encode((object)$in, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    $rec = $in[$dev] ?? null; $has = $rec[4] ?? null;
+    if ($has !== null && $has !== $key && $now - $rec[0] <= BOARD_IN_SECONDS) { flock($lock, LOCK_UN); fclose($lock); return null; }
+    $wrote = true;
+    if ($leave && $rec && $page !== null && ($rec[5] ?? null) !== null && $rec[5] !== $page) $leave = 'not this page'; // (a closing page's leave, after its reload checked in)
+    elseif ($leave) unset($in[$dev]);
+    elseif ($rec || count($in) < BOARD_MAX_DEVICES) {
+        if ($has !== null && $has !== $key) board_drop_notes($dir, $dev);
+        $in[$dev] = [$now, $net[0], $net[1], is_numeric($due) ? $now + max(0, min(3600, intval($due))) : ($rec[3] ?? null), $key, $page ?? ($rec[5] ?? null)];
+    }
+    if ($leave !== 'not this page') $wrote = write_whole("$b/in.json", json_encode((object)$in, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     flock($lock, LOCK_UN); fclose($lock);
+    if (!$wrote) return [];
     $out = [];
     foreach ($in as $name => $rec) {
         if ((string)$name === $dev || $now - $rec[0] > BOARD_IN_SECONDS) continue;

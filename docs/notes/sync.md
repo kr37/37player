@@ -807,35 +807,35 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 
 ### Meeting another device (the Wi-Fi share's step 1)
 
-Built of desktop/PLAN-wifi-share.md so far: two devices of a library find
-each other and connect directly; no file travels that way yet. Only with
-Settings → Shared library → More's switch on (`peerMeets`), on sync.php
-2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
+Two devices of a library find each other and connect directly; no file
+travels that way yet (desktop/PLAN-wifi-share.md). Only with Settings →
+Shared library → More's switch on (`peerMeets`), on sync.php 2.13.000 or
+newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
 
 - **The noticeboard** (sync.php, `board/`): a round's first request names
-  the device and when its next round is due (`sharedGetState`); the
-  answer's headers say who else is in and whether a note waits
-  (`peerHeard`). `op=board` checks in, leaves and takes notes
+  the device and when its next round is due (`sharedGetState`,
+  `peerDueSaid`; a long round checks in again as it ends,
+  `peerRoundEnded`); the answer says who else is in and whether a note
+  waits (`peerHeard`). `op=board` checks in, leaves and takes notes
   (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a hash of its
-  network, never the address. In for 7 minutes, or until the switch
-  goes off, the page closes (`peerLeaveOnClose`) or a phone's or
-  tablet's is hidden (`peerHidden`). Listed past its due time, a device
-  is said to be overdue (`peerOverdue`).
-- **Connecting** (WebRTC, no STUN or TURN): `peerConnect`'s offer carries
+  network, never the address. In for 7 minutes, or until the switch goes
+  off, the page closes (`peerLeaveOnClose`) or a phone's is hidden
+  (`peerHidden`); past its due time a device is overdue (`peerOverdue`).
+- **Whose name:** each install has a key (`peerKey`), and while a device
+  is in, sync.php 2.13.012 refuses its name to any other
+  (`peerNameHeld`): a second under one name is told.
+- **Connecting** (WebRTC, no servers): `peerConnect`'s offer carries
   its looks (`peerLooks`: when it asks for the answer, after the other's
-  round is due); the other answers just before a look still to
-  come, by its clock when it gets there (`peerOffered`,
-  `peerAnswerSoon`); finding the offer after the last, it offers in
-  return, once. Both at once: the earlier name's stands. A round says
-  when the next is due (`peerDueSaid`: 3 minutes after it ends), and a
-  long one checks in again as it ends (`peerRoundEnded`).
+  round is due); the other answers just before a look still to come
+  (`peerOffered`, `peerAnswerSoon`), or, too late for the last, offers
+  in return, once. Both at once: the earlier name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
-  one given up closes the connection (`peerReqWatch`);
-  answered one at a time (`peerServe`), not while playing where During
-  playback holds transfers; closed when idle 3 minutes.
+  one given up closes the connection (`peerReqWatch`); answered one at a
+  time (`peerServe`), not while playing where During playback
+  says so; closed after 3 idle minutes.
 - **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and
-  test; its lines are in the background log ("meeting: …"). Each
-  device's way: platforms.md.
+  test; its lines go to the background log ("meeting: …"). By
+  engine: platforms.md.
 
 ## Decisions, and why
 

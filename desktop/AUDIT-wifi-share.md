@@ -723,6 +723,14 @@ that only reads would still want to receive from others).
 its name is held for a day: it needs a rule (the name frees after 7
 minutes unheard, say). sync.php and the page change together, so an
 older page on a newer server must still be let in.
+**Done, 2.13.012** (sync.php 2.13.012: `board_key`, `board_check_in`;
+the page: `peerKey`, `peerNameHeld`). The key is the install's own, made
+for this and kept in localStorage, not `installId`, which a copied
+library and a backup carry. A read-only code may use the board (kr37, 23
+Dec), under its own key. The name frees 7 minutes after its device was
+last heard. What the key doesn't do: notes are still addressed by name,
+so the first device in under a name is that device to the others; a
+check of what travels is step 2's.
 
 **F4. A request given up leaves the connection open to a device that
 can't answer.** Seen (measured).
@@ -759,6 +767,9 @@ as not there) is in the plan.
 board refuses a second device under a name it heard from another
 address within the last minutes.
 *Risk:* with F3, none of its own.
+**Done, 2.13.012**, the second way, by the key: the second device under
+a name that is in is refused and told (the panel and the log), since
+notes go by name and two under one couldn't be told apart.
 
 **F7. An offer can leave with no usable address, and the page can't
 tell.** Seen (the system log).

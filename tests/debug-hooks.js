@@ -493,6 +493,8 @@ window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig())
   resume: (name, past)=>{ const l = peerLinks.get(name); if(past) l.looksAt = l.looksAt.map(()=> Date.now() - 1000); peerAnswerSoon(l, false); },
   // a connection that never began: its offer left, taken as answered, closed as its limit would with ICE still "new" (meet.js, 2.13.009)
   neverBegan: (name)=>{ const l = peerLinks.get(name); if(!l || l.state !== "offered") return l ? l.state : null; l.state = "connecting"; peerClose(l, "no connection within 30 s of its answer (" + peerIceSaid(l) + ")"); return "closed"; },
+  // this install given another key for the noticeboard, as another device would have (meet.js, 2.13.012)
+  newKey: (k)=>{ localStorage.setItem(PEER_KEY_KEY, k); peerKeyCache = null; return peerKey(); },
   // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
   iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }
