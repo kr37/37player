@@ -477,7 +477,7 @@ window.__queuePeaks = (id)=> sharedQueuePeaks(id);
 window.__dupMeasure = async (tracks)=>{ const keep = dupState, r = renderDuplicatesPage; dupState = {measuring: new Set()}; renderDuplicatesPage = ()=>{}; try{ await dupMeasureNow(tracks); } finally { dupState = keep; renderDuplicatesPage = r; } };
 // Meeting another device (meet.js; 2.13.000). window.__peerPlaying, when set,
 // counts as "playing with During playback at Only when not playing".
-window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig()),
+window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig()), due: ()=> peerDue(), dueSaid: ()=> peerDueSaid(),
   meet: (on)=>{ const c = sharedConfig(); if(on) c.meet = true; else delete c.meet; return saveState(); },
   connect: (name, o)=> peerConnect(sharedConfig(), name, o).then(l=> ({state: l.state, role: l.role}), e=> ({error: errText(e)})),
   test: (name)=> peerTest(sharedConfig(), name), look: ()=> peerLookNow(sharedConfig()), board: (body)=> peerBoard(sharedConfig(), body),

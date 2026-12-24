@@ -705,6 +705,11 @@ an offer made at the panel.
 *Risk:* (a) and (c) low. (b) is new behaviour in the block: more
 connections nobody may still want (they close idle after 3 minutes) and
 more cases of both offering at once, which is handled and tested.
+**Done, 2.13.010** (`peerDueSaid`, `peerRoundEnded`, `PEER_LOOKS_LATE`,
+`peerOffered`). Two things beyond the wording above: a round that took
+over 10 s checks in again as it ends, with the true time (the last
+round's length is a poor guess of this one's), and an offer made in
+return is never itself answered with another.
 
 **F3. The board trusts a name: any code holder, read-only too, can see
 presence, be any device, take its notes and stand between two devices.**

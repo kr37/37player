@@ -167,9 +167,8 @@ A change here can reach these; read the other file's part first.
   background (`sharedDownloadPending`, `sharedUploadInBackground`). If the
   library changes here while the shared one is on its way, the round
   starts over. The device's logs go up at most every half hour, a line of
-  housekeeping (`sharedSendLogs`).
-  "still running" goes into the background log every 10 minutes, another
-  line, on every device, joined or not (`bgStillRunning`).
+  housekeeping (`sharedSendLogs`); "still running" every 10 minutes is
+  another, on every device (`bgStillRunning`).
 - **A round with no progress for 10 minutes is given up** (2.9.024; the
   timing audit's fix 11): `sharedRoundBegin` watches it every 15 s while
   it runs; progress is a step begun (`sharedRoundLive`, which names the
@@ -178,10 +177,9 @@ A change here can reach these; read the other file's part first.
   Given up, the log names the step and what was under way, the status is
   an error, the round's lock is let go and the next comes in 3 minutes.
   If what it waited on answers later, it stops at its next step, before
-  any write of its own (`roundGivenUp`). Before, a round that never ended
-  stopped syncing until a reload. A request of a receiving or sending pass
-  counts as progress too, so a round stuck while files move isn't given
-  up until they stop. [2.9 · 2.9.024]
+  any write of its own (`roundGivenUp`). A request of a receiving or
+  sending pass counts as progress too, so a round stuck while files move
+  isn't given up until they stop. [2.9 · 2.9.024]
 - **A round that finds nothing new ends early** (2.9.005): a round that
   finishes notes what it left (`sharedRoundLeft`: the version, which is
   also the base's; the library's hash as the round merged it, or as
@@ -221,8 +219,7 @@ A change here can reach these; read the other file's part first.
   last received (`sharedStateCache`) and asks with `?have=N`; sync.php
   answers 304 with no body, and Drive's backend answers the same when the
   newest file listed is that version. A save still posts the whole list.
-  Since 2.9.005 a round told so, with nothing changed here, ends there
-  (above). [2.5 · 2.5.043]
+  A round told so, with nothing changed here, ends there (above). [2.5 · 2.5.043]
 - **Each save says who and what** for History: `X-Saved-By` and
   `X-Change` (`syncChangeSummary`: tracks, playlists and folders added,
   deleted and changed, with a name each). sync.php works out the ids that
@@ -298,9 +295,8 @@ Comparing each with the base says who changed what.
   in Settings → Shared library → More, by a device that sends changes
   (`readCodeFill`, `readCodeMake`): shown with Copy, there and afterwards
   on every such device; one serves any number of devices; a new one stops
-  the last. (kr37, 23 Dec 2026: "we've gone overboard on the limitations":
-  until 2.12.021 it sent no logs, took the whole library, and was shown
-  once.) [2.12 · 2.12.018, 2.12.021]
+  the last. (kr37, 23 Dec 2026, of its stricter first form: "we've gone
+  overboard on the limitations".) [2.12 · 2.12.018, 2.12.021]
 - **Matching on Combine:** tracks by name, album, artist and length;
   folders and playlists by name and place; playlists with the same tracks
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
@@ -827,9 +823,11 @@ Settings → Shared library → More's switch on (`peerMeets`), on sync.php
 - **Connecting** (WebRTC, no STUN or TURN): `peerConnect`'s offer carries
   its looks (`peerLooks`: when it asks for the answer, after the other's
   round is due); the other answers just before a look still to
-  come, by its clock when it gets there, never after the last
-  (`peerOffered`, `peerAnswerSoon`). Both at once: the earlier
-  name's stands.
+  come, by its clock when it gets there (`peerOffered`,
+  `peerAnswerSoon`); finding the offer after the last, it offers in
+  return, once. Both at once: the earlier name's stands. A round says
+  when the next is due (`peerDueSaid`: 3 minutes after it ends), and a
+  long one checks in again as it ends (`peerRoundEnded`).
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
   one given up closes the connection (`peerReqWatch`);
   answered one at a time (`peerServe`), not while playing where During

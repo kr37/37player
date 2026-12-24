@@ -25,9 +25,9 @@ async function device(b, name){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=>console.log(name,'PAGE ERROR:', e.message));
   p.on('dialog', d=> d.dismiss());
-  p.states = []; p.on('request', r=>{ const u = r.url(); if(/sync\.php/.test(u) && /op=state/.test(u) && r.method() === 'GET') p.states.push(u); });
+  p.states = []; p.boards = []; p.on('request', r=>{ const u = r.url(); if(/sync\.php/.test(u) && /op=state/.test(u) && r.method() === 'GET') p.states.push(u); if(/sync\.php/.test(u) && /op=board/.test(u) && r.method() === 'POST') p.boards.push(r.postData() || ''); });
   // 2 MB for the panel's test; requests to a device that says nothing given up after 4 s; idle as the test sets it.
-  await p.evaluateOnNewDocument(()=>{ window.__peerTestBytes = 2 * 1024 * 1024; window.__netSmallMs = 4000; try{ const v = localStorage.getItem('test.peerIdleMs'); if(v) window.__peerIdleMs = +v; }catch(e){} });
+  await p.evaluateOnNewDocument(()=>{ window.__peerTestBytes = 2 * 1024 * 1024; window.__netSmallMs = 4000; try{ const v = localStorage.getItem('test.peerIdleMs'); if(v) window.__peerIdleMs = +v; const l = localStorage.getItem('test.peerRoundLongMs'); if(l) window.__peerRoundLongMs = +l; }catch(e){} });
   await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
   for(const x of ['^English$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
@@ -91,7 +91,7 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(c.state === 'open' && c.role === 'offer', 'asked for by hand and found at Look now on the iPad: connected in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s (' + JSON.stringify(c) + ')');
   ok(await open(B, 'Laptop'), 'and open on the iPad too');
   let sa = await said(A), sb = await said(B);
-  ok(/an offer left for iPad \(addresses: .*looked for 8, 18, 30, 45, 60, 90, 120, \d+, \d+, \d+ s from now/.test(sa) && /iPad answered \(addresses: /.test(sa) && /connected to iPad [\d.]+ s after offering; the path: host/.test(sa), 'the Laptop\'s lines: the offer and its looks, the answer, the path');
+  ok(/an offer left for iPad \(addresses: .*looked for 8, 18, 30, 45, 60, 90, 120, \d+, \d+, \d+, \d+, \d+ s from now/.test(sa) && /iPad answered \(addresses: /.test(sa) && /connected to iPad [\d.]+ s after offering; the path: host/.test(sa), 'the Laptop\'s lines: the offer and its looks (asked for by hand: the early ones, three after the iPad\'s round is due, and two later), the answer, the path');
   ok(/Laptop asked to connect; it next looks for the answer in \d+ s, so the answer is made in \d+ s/.test(sb) && /answered Laptop's offer/.test(sb) && /connected to Laptop/.test(sb), 'the iPad\'s: the answer made just before the look');
   ok(!/\d+\.\d+\.\d+\.\d+|[0-9a-f-]{20,}\.local/.test(sa + sb), 'no address in either');
   await sleep(300);
@@ -141,8 +141,18 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   t0 = Date.now();
   c = await A.evaluate(()=> window.__peer.connect('iPad'));
   ok(/no answer from iPad \(looked for 3 times/.test(c.error || '') && Date.now() - t0 > 24000 && Date.now() - t0 < 40000, 'an offer nobody answers is let go after its last look (' + ((Date.now() - t0) / 1000).toFixed(0) + ' s)') || console.log(await said(A));
+  // The iPad, finding it after that, offers in return (2.13.010): the Laptop wanted a connection, and its round is on time.
+  await A.evaluate(()=> window.__peer.board({due: 6}));
+  t0 = Date.now();
   await B.evaluate(()=> window.__peer.look());
-  ok(/Laptop's offer came too late to answer/.test(await said(B)) && !(await links(B)).length, 'the iPad, finding it after that, leaves it alone');
+  ok(await until(async ()=> (await links(B)).some(l=> l.name === 'Laptop' && l.role === 'offer' && l.state === 'offered'), 8000) && /Laptop's offer came too late to answer \(it was left \d+ s ago and is no longer looked for\): offering to it in return/.test(await said(B)), 'the iPad, finding it after that, can\'t answer it, and offers to the Laptop in return');
+  await sleep(Math.max(0, 5500 - (Date.now() - t0))); await round(A);
+  ok(await open(A, 'iPad') && await open(B, 'Laptop') && (await links(A))[0].role === 'answer', 'the Laptop answers at its round: connected ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s later, instead of never');
+  await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
+  // An offer made in return, found too late itself, is left: one bounce, never a volley.
+  await B.evaluate(()=> window.__peer.board({put: [{to: 'Laptop', kind: 'offer', body: {id: 'in-return', sdp: 'made up', looks: [0], back: true}}]}));
+  await A.evaluate(()=> window.__peer.look());
+  ok(/iPad's offer came too late to answer \(.*\): left$/.test(await said(A)) && !(await links(A)).length, 'an offer made in return and found too late is left alone');
 
   // An answer whose moment comes late (2.13.007; a hidden tab's timers can be a minute late): the clock is read again.
   // The Laptop offers by hand (looks at 8, 18, 30 … s); the iPad finds it at once, but its timeout to answer doesn't come until the first look has passed.
@@ -190,6 +200,17 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   await sleep(6500);
   sa = await said(A); sb = await said(B);
   ok(!(await links(A)).length && !(await links(B)).length && /nothing asked for 0 minutes/.test(sa) && /Laptop closed it \(idle\)/.test(sb), 'with nothing asked, it closes by itself and the other end hears "idle"') || console.log(sa + '\n--\n' + sb + '\n' + JSON.stringify([await links(A), await links(B), await A.evaluate(()=> window.__peerIdleMs)]));
+
+  // A truer due (2.13.010): a round says its next is due three minutes after it ends, taking this one to last as the last did;
+  // and a round that took long checks in again as it ends, with the true time (here every round counts as long: 1 ms).
+  r = await A.evaluate(()=> ({said: window.__peer.dueSaid(), due: window.__peer.due()}));
+  A.boards = []; A.states = []; await round(A);
+  ok(r.said >= 180 && r.said <= 182 && A.boards.length === 0 && /[?&]due=18[0-2](&|$)/.test(A.states[0] || ''), 'a quick round says about 180 s and asks nothing more of the noticeboard (' + JSON.stringify(r) + ')');
+  await B.evaluate(()=> localStorage.setItem('test.peerRoundLongMs', '1')); await B.reload({waitUntil: 'networkidle0'}); await sleep(1200); await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B);
+  B.boards = []; await round(B); await sleep(500);
+  r = await B.evaluate(()=> window.__peer.due());
+  ok(B.boards.length === 1 && /"due":1(79|80)/.test(B.boards[0]) && /"take":true/.test(B.boards[0]) && r >= 178 && r <= 180, 'a round that took long checks in once more as it ends: its next round due in 180 s from then, and any offer taken (' + B.boards.join(' | ') + ')');
+  await B.evaluate(()=> localStorage.removeItem('test.peerRoundLongMs')); await B.reload({waitUntil: 'networkidle0'}); await sleep(1200); await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B);
 
   // The panel in Settings → Shared library → More.
   const panel = async (p)=>{ await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('shared'); }); await sleep(600); await p.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300); };

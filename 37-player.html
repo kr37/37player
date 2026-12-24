@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.009">
+<meta name="app-version" content="2.13.010">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -60899,6 +60899,19 @@ async function sharedFetch(cfg, params, init){
    (peerOffered). Times between devices are only ever "seconds ago" by
    sync.php's clock, so a device's wrong clock changes nothing.
 
+   Being on time (2.13.010; the audit's F2). All of that rests on a device
+   saying truly when its next round is due, and on its round coming then.
+   So: a round says its next is due in three minutes plus as long as the
+   last round took (the next one's clock starts when this one ends:
+   peerDueSaid), and a round that took long checks in again as it ends,
+   with the true time, taking any offer left meanwhile (peerRoundEnded: one
+   request, after long rounds only). An offer made at the panel is looked
+   for twice more, later (PEER_LOOKS_LATE). And a device that finds an
+   offer after its last look offers back (peerOffered): the device that
+   wanted a connection is open and on time, so it comes a round later
+   instead of never. Such an offer says it is one (`back`), and found too
+   late itself it is left: one bounce, never a volley.
+
    On the channel: text messages are JSON ({t: "hello" | "req" | "head" |
    "end" | "no" | "stop" | "bye"}), and a binary message is a piece of an
    answer: 8 bytes (the request's number, the piece's place in turn), then
@@ -60918,11 +60931,15 @@ const PEER_GATHER_MS = window.__peerGatherMs || 5000;    // a device's own addre
 const PEER_OPEN_MS = window.__peerOpenMs || 30000;       // from the answer to an open channel
 const PEER_IDLE_MS = window.__peerIdleMs || 3 * 60 * 1000;
 const PEER_LOOKS_AFTER = [5, 15, 25];      // seconds after the other device's next round is due: when an offer's answer is asked for
+const PEER_LOOKS_LATE = [40, 60];          // and these too, when a person made it at the panel: a round can come late (2.13.010)
+const PEER_ROUND_LONG_MS = window.__peerRoundLongMs || 10000; // a round this long checks in again as it ends (peerRoundEnded)
 const PEER_LOOKS_EARLY = [8, 18, 30, 45, 60, 90, 120]; // and these after the offer, when a person made it at the panel and is on the way to the other device (2.13.003: with 8 and 18 alone, kr37's Pixel waited 175 s for a Mac whose Look now came after them)
 const PEER_ANSWER_LEAD_S = 4, PEER_ANSWER_MIN_S = 2; // an answer is made this long before the look that finds it; with less than the second left, the look after
 const PEER_TEST_BYTES = 20 * 1024 * 1024, PEER_TEST_MAX = 64 * 1024 * 1024;
 let peerIn = null;             // what the noticeboard last said: {at, list: [{name, ago, same, due}] or null, waiting}
 let peerRoundAt = 0;           // when a round of this device last checked in
+let peerNextAt = 0;            // when its next round is expected, as far as it knows
+let peerRoundMs = 0;           // how long its last round took
 let peerTaking = null;         // the notes being taken (one request at a time)
 const peerLinks = new Map();   // the other device's name → the connection to it, made or being made
 const peerSaid = [];           // this session's lines, for the panel
@@ -60944,8 +60961,22 @@ function peerLog(msg){
 function peerDrawn(){ try{ if(document.getElementById("peerBox")) peerFill(); }catch(err){ console.warn(err); } }
 // In how many seconds this device's next round is due, as far as it knows (null: not known).
 function peerDue(){
-  const left = peerRoundAt ? (peerRoundAt + SHARED_SYNC_EVERY_MS - Date.now()) / 1000 : null;
+  const left = peerNextAt ? (peerNextAt - Date.now()) / 1000 : null;
   return left == null || left < -30 ? null : Math.max(0, Math.round(left));
+}
+// What a round says as it begins: its next is due SHARED_SYNC_EVERY_MS after this one ends, and this one is taken to last as the last did.
+function peerDueSaid(){ return Math.round((SHARED_SYNC_EVERY_MS + Math.min(peerRoundMs, 10 * 60 * 1000)) / 1000); }
+/* A round has ended (runSharedSync), `tookMs` after it began, and the next
+   is set for `nextMs` from now. If it checked in, this device now knows
+   when its next round is; and if it took long, the noticeboard was told
+   wrongly and may hold an offer left meanwhile: one request says the true
+   time and takes it (answered at once if its looks are still to come). */
+function peerRoundEnded(tookMs, nextMs){
+  if(peerRoundAt < Date.now() - tookMs - 1000) return; // this round didn't check in (the switch off, another window's round, a failure)
+  peerRoundMs = tookMs;
+  peerNextAt = Date.now() + nextMs;
+  const cfg = sharedConfig();
+  if(tookMs >= PEER_ROUND_LONG_MS && nextMs >= PEER_ROUND_LONG_MS && peerMeets(cfg)) peerTakeNotes(cfg).catch(err=> peerLog("checking in after a long sync round: " + errText(err)));
 }
 function peerList(rows){
   return (Array.isArray(rows) ? rows : []).filter(r=> Array.isArray(r) && typeof r[0] === "string")
@@ -60955,7 +60986,7 @@ function peerList(rows){
 function peerHeard(cfg, res){
   const h = res.headers.get("X-Devices-In");
   if(h == null || cfg !== sharedConfig()) return;
-  peerRoundAt = Date.now();
+  peerRoundAt = Date.now(); peerNextAt = peerRoundAt + peerDueSaid() * 1000;
   const waiting = parseInt(res.headers.get("X-Notes") || "0", 10) || 0;
   let list = null;
   if(h !== "+"){ try{ list = peerList(JSON.parse(decodeURIComponent(h))); }catch(err){} } // ("+": too many for a header; the board is asked when the list is needed)
@@ -61086,13 +61117,14 @@ function peerWhy(err){
 }
 // The seconds after an offer at which its answer is asked for.
 function peerLooks(due, byHand){
-  const after = PEER_LOOKS_AFTER.map(s=> Math.round(due + s));
+  const after = PEER_LOOKS_AFTER.concat(byHand ? PEER_LOOKS_LATE : []).map(s=> Math.round(due + s));
   const early = byHand ? PEER_LOOKS_EARLY.filter(s=> s <= after[0] - 5) : [];
   return early.concat(after);
 }
 /* The connection to another device: the one there is, or a new one, begun
    by this device's offer. Resolves with the link once its channel is open;
-   rejects with why not. o.byHand: asked for by a person at the panel. */
+   rejects with why not. o.byHand: asked for by a person at the panel.
+   o.back: offered in return for an offer found too late. */
 function peerConnect(cfg, name, o){
   const had = peerLinks.get(name);
   if(had && had.state !== "closed") return had.opened;
@@ -61113,7 +61145,7 @@ async function peerOffer(link, o){
   if(!d) throw new Error(name + " hasn't been open, with this switched on, in the last few minutes");
   const due = Math.max(0, (d.due == null ? SHARED_SYNC_EVERY_MS / 1000 - d.ago : d.due) - (Date.now() - peerIn.at) / 1000);
   const looks = peerLooks(due, o.byHand);
-  await peerBoard(cfg, {put: [{to: name, kind: "offer", body: {id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}}]});
+  await peerBoard(cfg, {put: [{to: name, kind: "offer", body: Object.assign({id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}, o.back ? {back: true} : {})}]});
   if(link.state === "closed") return;
   link.state = "offered";
   peerLog("an offer left for " + name + " (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "); its next sync is due in about " + Math.round(due) + " s, and its answer is looked for " + looks.join(", ") + " s from now");
@@ -61153,8 +61185,14 @@ function peerOffered(cfg, note){
   if(!peerMeets(cfg)){ peerLog(from + " asked to connect, but this device has that switched off: left"); return; }
   if(typeof body.sdp !== "string" || !body.id) return;
   const looks = (Array.isArray(body.looks) ? body.looks : []).map(s=> s - ago).filter(s=> s >= PEER_ANSWER_MIN_S); // seconds from now
-  if(!looks.length){ peerLog(from + "'s offer came too late to answer (it was left " + Math.round(ago) + " s ago and is no longer looked for): it offers again if it still wants something"); return; }
   const had = peerLinks.get(from);
+  if(!looks.length){
+    const said = from + "'s offer came too late to answer (it was left " + Math.round(ago) + " s ago and is no longer looked for)";
+    if(body.back || (had && had.state !== "closed")){ peerLog(said + ": left"); return; }
+    peerLog(said + ": offering to it in return, since it wanted a connection");
+    peerConnect(cfg, from, {back: true}).catch(()=>{}); // (why not is logged as it closes)
+    return;
+  }
   if(had && had.state !== "closed"){
     if(had.role === "offer" && (had.state === "making" || had.state === "offered") && cfg.deviceName < from){ peerLog(from + " offered at the same moment: this device's offer stands (the earlier name's)"); return; }
     if(had.role === "offer" && had.answeredAt && Date.now() - ago * 1000 < had.answeredAt + 2000){ peerLog("an offer " + from + " made before it answered this device's: left"); return; }
@@ -61366,7 +61404,7 @@ function peerCloseAll(why, now){ [...peerLinks.values()].forEach(link=> peerClos
 // This device stops meeting in this library: its connections close and the noticeboard forgets it.
 function peerLeave(cfg, why){
   peerCloseAll(why);
-  peerIn = null; peerRoundAt = 0;
+  peerIn = null; peerRoundAt = 0; peerNextAt = 0;
   if(cfg && cfg.kind !== "gdrive" && cfg.deviceName && sharedServerHas(PEER_SERVER_NEEDED)) peerBoard(cfg, {leave: true}).catch(()=>{});
   peerDrawn();
 }
@@ -62287,8 +62325,8 @@ async function sharedGetState(cfg, o){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
   // A round's first request checks this device in at the noticeboard, where
   // it meets the library's other devices (2.13.000, peerMeets): its name,
-  // and that its next round is due in three minutes.
-  const meets = sharedSyncRunning && cfg === sharedConfig() && peerMeets(cfg) ? {dev: cfg.deviceName, due: Math.round(SHARED_SYNC_EVERY_MS / 1000)} : {};
+  // and when its next round is due (three minutes after this one ends).
+  const meets = sharedSyncRunning && cfg === sharedConfig() && peerMeets(cfg) ? {dev: cfg.deviceName, due: peerDueSaid()} : {};
   let res = await sharedFetch(cfg, Object.assign(cached ? {op: "state", have: cached.version} : {op: "state"}, meets));
   if(meets.dev) peerHeard(cfg, res);
   const notModified = res.status === 304 && !!cached;
@@ -62942,7 +62980,7 @@ async function runSharedSync(opts){
   // A dialog may be editing a track or playlist that a sync would replace.
   if(backdrop.classList.contains("show") && !opts.force){ sharedSyncPutOff(); return; }
   sharedChangeWaiting = false;
-  const round = sharedRoundBegin(opts);
+  const round = sharedRoundBegin(opts), roundFrom = Date.now();
   // Given up (sharedRoundBegin), the round's lock is let go at once; what
   // it was waiting on may still answer later, and then it stops at its next
   // step (sharedRoundLive) and anything it throws is only noted.
@@ -62958,7 +62996,9 @@ async function runSharedSync(opts){
     boardSay("noRound"); // the notice board: whoever waits for the round to end (2.9.055)
     sharedAwakeCheck();   // screen-off syncing: the round may have found something to fetch
     clearTimeout(sharedSyncTimer);
-    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS);
+    const nextIn = sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS;
+    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), nextIn);
+    if(!sharedHalted) peerRoundEnded(Date.now() - roundFrom, nextIn); // the noticeboard: when this device's next round really is (2.13.010)
     sharedSyncAgain = false;
   }
 }
