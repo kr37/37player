@@ -4,8 +4,10 @@ Agreed with kr37 on 23 Dec 2026 ("Wifi sharing"), to build now, in a
 Claude Code session on his Mac with the iPad and the Pixel attached.
 **Built so far** (23 Dec): step 0 (shell 2.13.0) and step 1 (page and
 sync.php 2.13.000; docs/history/2.13.md, and docs/notes/sync.md, "Meeting
-another device"). Step 1's trial across the devices and its audit come
-before step 2. It gathers the design of 21 Nov (talked through
+another device"). Step 1 was tried across the devices and audited
+(desktop/AUDIT-wifi-share.md), and the audit's fixes are made (2.13.005
+to 2.13.014, sync.php 2.13.012; 24 Dec). Step 2 is next: "Step 2, after
+the audit" below has what the audit and the talk of 23 Dec added to it. It gathers the design of 21 Nov (talked through
 in "Wi-Fi library sync for 37player"; until now only in the `wifitest`
 branch's NOTES.md, and since today word for word in docs/history/2.12.md,
 23 Dec, "The Wi-Fi share: the plan to build it"), where it sits among the
@@ -311,7 +313,7 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
    page calls makes this 2.13.000 and shell 2.13.0 (NOTES.md, "Version
    numbers"). desktop/PLAN-stores.md lists them with the rest of the
    shell's store work.
-1. **The connection** (built, 2.13.000 to 2.13.004, 23 Dec; tried the same day, the table above; its audit to come). The noticeboard in sync.php; in the page, checking
+1. **The connection** (built, 2.13.000 to 2.13.004, 23 Dec; tried the same day, the table above; audited, and the audit's fixes made, 2.13.005 to 2.13.014). The noticeboard in sync.php; in the page, checking
    in, notes, connecting, and a request for a piece of a file with its
    limits; a small panel in Settings ("Try a connection to another
    device": who's in, connect, a 20 MB test each way, the path taken), so
@@ -379,7 +381,9 @@ other at once, a device under two names, a clock that's wrong.
 **Done, 23 Dec: desktop/AUDIT-wifi-share.md.** It settles the trial's
 list above (the Mac app's first try, the 131 MB file, a page frozen in
 the middle of a transfer), says what step 2 leans on, and ends with
-twelve findings in order, none fixed yet: kr37 chooses.
+its findings in order. F1 to F11 are fixed (2.13.005 to 2.13.014); F12
+is to try on devices; F13 (the Mac app suspended when its window can't
+be seen) is kr37's to decide.
 
 ## Tests
 
@@ -392,6 +396,62 @@ twelve findings in order, none fixed yet: kr37 chooses.
   (share, e2e, pieces, piecesdisk, presscoming, receivepace, netlimits,
   earlyend, leave) and ask before a full run.
 - On real devices: step 1's panel, its results sent with Send feedback.
+
+## Step 2, after the audit
+
+What the audit (desktop/AUDIT-wifi-share.md) and the talk about its
+findings (kr37, 23 Dec) settled for step 2, beyond "How a file travels".
+
+- **sync.php advises who holds what.** kr37: "I think I was expecting
+  that sync.php had clear understanding of the library on each device,
+  and would be advising where to get files, and that requests would
+  always be to gather files from somewhere else." So each device's list
+  (the recordings it holds, by ID and revision) goes up with its round,
+  and a device wanting a file is told which devices that are in hold it.
+  A request goes only to a device said to hold the file; nothing is
+  asked around.
+- **A fingerprint for each piece.** kr37: "It seems that anyone on that
+  wifi library could send the wrong audio." The device that adds a
+  recording writes a fingerprint of each of its pieces into the
+  library's records, which only a device with the full code can change;
+  the receiving device checks every piece it is given against it, and a
+  piece that doesn't match is dropped and asked of another device. Then
+  it doesn't matter who served it: a device that only reads, a damaged
+  copy, or someone under a device's name. This is what closes the gap
+  the noticeboard's keys leave (2.13.012: the first device in under a
+  name is that device to the others), down to who appears to be there.
+  To settle first: the hash (the page has no SHA-256 of its own, and
+  `crypto.subtle` wants a secure context), and where the fingerprints
+  live so the library's list doesn't grow by them.
+- **Pieces of one file from several devices.** kr37: "So, we're getting
+  pretty close here to basic Bit Torrent functionality." With pieces
+  asked for by Range and checked one by one, two devices can each serve
+  different pieces of one file, and a piece lost with one connection is
+  asked of another. Built in that order: one device at a time first, the
+  rest following from the first two points.
+- **"The connection was lost" is how a phone's turn ends.** Measured on
+  the Pixel: a page that leaves the screen stops carrying bytes within
+  8 s, and both ends call the connection lost 24 s after. Not a fault,
+  and not said as one: the receiver keeps the pieces it has and goes on
+  with another device, or with that one when it is back.
+- **What the fixes already give step 2:** a device past its due time is
+  taken as not there (`peerOverdue`, 2.13.011) and isn't waited for; a
+  request given up closes its connection, so the next goes elsewhere
+  (2.13.006); a device that found an offer too late offers in return
+  (2.13.010); a phone working in the background does the asking, and
+  isn't on the noticeboard meanwhile (2.13.011).
+- **Still against "a computer left open will serve":** the Mac app's
+  page is suspended by WebKit four minutes after its window can't be
+  seen (the audit's F13); the shell has to ask not to be, which is
+  kr37's to decide. And Chrome slows a hidden tab's timers, so its
+  rounds come late (covered by 2.13.010, not cured).
+- **Serving from a browser's storage:** "a browser slices the stored
+  blob" (above) holds for WebKit, where a slice is only read. Chromium
+  must not slice a stored recording (`recordingBytes`; platforms.md): it
+  serves by reading the stream to the place wanted, or from a copy it
+  already holds in pieces. To measure before it is built.
+- **The three idle minutes** before a connection closes are looked at
+  again once files travel.
 
 ## Open
 

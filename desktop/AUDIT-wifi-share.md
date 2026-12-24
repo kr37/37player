@@ -4,6 +4,13 @@ A report for kr37's review, 23 December 2026. **Nothing in the code was
 changed.** Two measuring scripts were added under `tests/timing/` (at the
 end). The list of fixes is at the end, for kr37 to choose from.
 
+**Since** (kr37, 23 Dec: "Yes, I agree to all of that"): F1 to F11 are
+fixed, each as a version of its own, 2.13.005 to 2.13.014 with sync.php
+2.13.012 (docs/history/2.13.md); each finding below says what was done.
+F12 is to try on devices, and F13, found on the way, is kr37's to
+decide. The text below is the report as written: where it says "today"
+or "not fixed", read 23 December.
+
 Read against:
 
 - `main` at 0d47a2f: page 2.13.004, sync.php 2.13.000, with the switch

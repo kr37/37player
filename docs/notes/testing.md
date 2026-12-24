@@ -205,11 +205,14 @@ A change here can reach these; read the other file's part first.
   `meet.sh` there (23 Dec) is the Wi-Fi share's: the page left idle with
   the switch off, on, with another device in, and connected (about an
   hour); `FROZEN=1 ./meet.sh` connects two pages and freezes one in the
-  middle of a transfer; `PHONE=1 ./meet.sh` does it with an Android
+  middle of a transfer (since 2.13.006 the request given up closes the
+  connection); `PHONE=1 ./meet.sh` does it with an Android
   phone on USB, whose Chrome is sent from the screen (and ends with the
   phone locked). `wkbig/run.sh` (a Mac only) opens a plain window
   on the system's WebKit and shows which reads of a big stored recording
-  it refuses (desktop/AUDIT-wifi-share.md).
+  it refuses, and that `blobReadThrough` gets through them (2.13.005;
+  desktop/AUDIT-wifi-share.md). `bigread` is the same in the suite, with
+  the refusal pretended.
 - **One file, one name space:** every function in 37-player.html is in the
   same scope, so a new helper with an existing name silently replaces the
   old one. `names` fails if the page declares a top-level name twice

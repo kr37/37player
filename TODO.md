@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (23 Dec 2026)
+## Right now (24 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -29,12 +29,11 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** the Wi-Fi share audit's fixes, F1 to F11
-  (desktop/AUDIT-wifi-share.md), on `dev` (kr37, 23 Dec: "Yes, I agree to
-  all of that"): 37-player.html's `peer…` block, the WebKit reads under a
-  received recording (`blobReadableBytes`, `webkitOwnBytes`), and
-  sync.php's board. F1 first, as a version of its own.
-- **On `dev`, not yet in `main`:** nothing.
+- **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
+  audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
+  each a version of its own, with **sync.php 2.13.012** for kr37 to
+  deploy (either order with the page works). Before `main`: 2.13.005's
+  big files tried on the iPad ("For kr37", below).
 - **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
   an import's unreadable files skipped, Library → Table's Path column),
@@ -55,10 +54,11 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **The Wi-Fi share, steps 0 and 1: built, tried and audited; the
-  audit's fixes wait for kr37's choice** (desktop/AUDIT-wifi-share.md, 23
-  Dec, its findings F1 to F12 in order; "Don't fix anything yet … put
-  the list to me first"). The plan is desktop/PLAN-wifi-share.md (kr37,
+- **The Wi-Fi share, steps 0 and 1: built, tried, audited, and the
+  audit's fixes made** (desktop/AUDIT-wifi-share.md, 23 Dec; F1 to F11
+  fixed on `dev`, F12 to try on devices, F13 for kr37 to decide). The
+  plan is desktop/PLAN-wifi-share.md, with what the audit added to step
+  2 under "Step 2, after the audit" (kr37,
   23 Dec: "Stop after step 1 for its audit, before building the library
   on top"). Step 0 is in
   `desktop` (shell 2.13.0: Android's local network permission and its
@@ -66,9 +66,8 @@ when it finishes, and brings the rest up to date.
   the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.004, with sync.php
   2.13.000 on the test site: the noticeboard, the connection between two
   devices, Settings → Shared library → More, "Try a connection to another
-  device". Tried across eleven instances on 23 Dec: the plan's table, the
-  decision that the shell supplies no address, and the audit's list from
-  the trial. Android's Chrome connects only once Android's "Nearby devices" is
+  device". Tried across eleven instances on 23 Dec (the plan's table).
+  Android's Chrome connects only once Android's "Nearby devices" is
   allowed for Chrome, and asks for nothing.
   Step 2 (the library on top) is not begun.
 - **Branches not merged:** `wifitest` (the Wi-Fi share's old test
@@ -108,9 +107,14 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To try (2.13.005, before it goes to main): a recording of about
-  130 MB and one of about 600 MB received in Safari on the iPad from a
-  shared library, and the 131 MB one in the Mac's Safari again.
+- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014, on `dev`).
+  To deploy: sync.php 2.13.012 (the noticeboard's keys), on the test
+  site and then the droplet; the page works with the older one meanwhile.
+  To try before `main` (2.13.005): a recording of about 130 MB and one
+  of about 600 MB received in Safari on the iPad from a shared library,
+  and the 131 MB one in the Mac's Safari again.
+  To try with the switch on: Connect and test, and a phone leaving 37
+  Player and coming back (off the other device's list, then on again).
   To decide: the Mac app's page is suspended while its window can't be
   seen, so it neither syncs nor serves then (desktop/AUDIT-wifi-share.md,
   F13): one line in the shell stops that, in a new build.
