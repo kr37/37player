@@ -211,18 +211,41 @@ viral, then 300 rooms would need to increase."
   one-at-a-time rule would be code of its own. Built open to several;
   his rule is in reserve if step 2's trial shows a giver struggling.
 
+- **Give first, Follow after it has been tried** (kr37, 24 Dec: "Yes").
+- **A recording the giver has since deleted or replaced** (kr37, 24 Dec:
+  "Agreed. It might be good to tell the giver when they delete
+  something that track is in an offering."): nothing is held back
+  specially. The giver serves a recording while the device still has
+  it; a taker is told which ones are no longer there and gets the rest;
+  the giver's row says to publish the next edition. In a library used
+  in place a file can be removed outside 37 Player, which nothing here
+  could prevent. For step 2: deleting a track that a Nearby offering
+  lists says so first.
+- **Only while the giving library is the open one** on the giver's
+  device (kr37, 24 Dec: "Fair enough. Let's try this out for a while
+  before adding complexity."). Another library open, takers see that
+  the giver isn't there just now, and carry on when it is back.
+- **A phone as the giver** is allowed (kr37, 24 Dec: "Yes"), the dialog
+  on a phone saying to keep 37 Player in front with the screen on while
+  it is being taken. The Pixel gave 86 MB at 2 MB a second so.
+- **The words** (kr37, 24 Dec: "I think Wi-Fi isn't quite clear enough,
+  as some people may think of Wi-Fi as just how they connect to the
+  internet. How about 'local wifi'?"): "local Wi-Fi" wherever the page
+  said "over Wi-Fi", written as the page writes Wi-Fi; "Nearby" and
+  "from this device" stand.
+
 ## Open, for kr37
 
 - **The link is the key,** as with every offering ("Anyone who has the
   link can copy these recordings"), or the giver approves each taker?
-  Suggested: the link is the key.
-- **Give first, Follow after it has been tried?** Suggested: yes.
-- **A recording the giver has since deleted or replaced:** the edition
-  says it has it. Kept until the offering ends, as cleanups keep what a
-  cloud offering lists; or told as "publish the next edition". To settle
-  at step 2.
-- **Only while the giving library is the open one** on the giver's
-  device, or from any of its libraries? Simplest: the open one.
-- **A phone as the giver** works only with the app in front. Givers are
-  expected to be computers; the offering's dialog says so on a phone.
-- **The words:** "Nearby", "over Wi-Fi", "from this device".
+  Suggested: the link is the key, the row showing who is taking. kr37,
+  24 Dec, asked whether this is about wide copying: "for a classically
+  shared cloud library, an offering is set up to be widely disseminated,
+  perhaps greatly infringing copyright laws. I see that as somewhat
+  useful if our international leaders wanted to share a playlist to
+  Centers [...] Other than that, maybe it's not so terribly good to be
+  widely disseminating. I could take some pop star's songs and share
+  them, and someone puts the link on Twitter." Answered: a Nearby link
+  passed on gives nothing to anyone off the giver's network or while
+  the giver's 37 Player is closed; approving would only matter on a
+  network shared with strangers. His choice awaited.
