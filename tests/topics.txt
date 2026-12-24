@@ -63,6 +63,7 @@ moved           backups
 emptyshared     sync
 webkitstore     platforms
 webkitkeep      platforms
+bigread         platforms          chrome        # it stands in for WebKit's refusal by patching Blob's stream; the real thing is tests/timing/wkbig
 damaged         import-and-files
 starter         backups
 openwith        import-and-files

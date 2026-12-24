@@ -108,13 +108,15 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- To decide: which of the Wi-Fi share audit's findings to fix before
-  step 2, and in what order (desktop/AUDIT-wifi-share.md, "The findings,
-  in order": F1 the 100 MB read in Safari, F2 meeting a device whose sync
-  runs late, F3 the noticeboard trusting a name, with whether a
-  read-only code may use it at all). To try, for F12: the iPad playing
-  while Connect and test runs; the iPad leaving the screen in the middle
-  of a test (the Pixel's Chrome is measured). [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
+- To try (2.13.005, before it goes to main): a recording of about
+  130 MB and one of about 600 MB received in Safari on the iPad from a
+  shared library, and the 131 MB one in the Mac's Safari again.
+  To decide: the Mac app's page is suspended while its window can't be
+  seen, so it neither syncs nor serves then (desktop/AUDIT-wifi-share.md,
+  F13): one line in the shell stops that, in a new build.
+  To try, for F12: the iPad playing while Connect and test runs; the
+  iPad leaving the screen in the middle of a test (the Pixel's Chrome is
+  measured). [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
   connection"]
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
@@ -209,14 +211,18 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- **A recording over about 100 MB doesn't arrive in Safari on a Mac**
-  (report 2026-12-23-225828-55ae6a: 131 MB, "couldn't store …:
-  NotReadableError", then "it came out as -1 bytes"). The cause is found:
-  WebKit 27.3 refuses one read of a stored file past about 100 MB, and
-  `blobReadableBytes` and `webkitOwnBytes` each read it whole; in 32 MB
-  slices every byte is there. Not fixed: desktop/AUDIT-wifi-share.md, F1
-  (tests/timing/wkbig/run.sh shows it). To measure on the iPad.
-  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
+- **WebKit refuses one read of a stored recording past about 100 MB**
+  (macOS 27.3; platforms.md, "WebKit, everywhere it runs"). Receiving is
+  fixed (2.13.005). **Put off** (kr37, 23 Dec: "Maybe we just put those
+  off for the future. We can put them off again."): the other places
+  that read a whole stored recording at once, which would fail the same
+  way there for a file that size: measuring and analysing
+  (`measureAudio`, `decodeBlobToBuffer`, `measureTrackLoudness`), the
+  Splitter (`splitByDecoding`, `splitFineAnalysis`), a .zip export
+  (`buildMusicEntries`, `buildZipBlob`), a repair (`repairDamagedAudio`),
+  and naming a format's fault (`describeFormatProblem`). Not looked at
+  one by one: some may already be kept from big files by their own
+  limits. [2.13 · 2.13.005]
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **The desktop app's folder look-through reads every picture** under

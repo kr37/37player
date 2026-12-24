@@ -21,6 +21,7 @@ if(/[#&]sizes=/.test(location.hash)) (function(){
   const one = async (bytes, rep)=>{
     const out = {mb: (bytes / MB).toFixed(1), rep}, id = 'wkbig-' + bytes + '-' + rep, keys = [];
     try{
+      await say({step: 'fetching', mb: out.mb});
       // As received: 16 MB pieces, each stored as a state record.
       for(let o = 0, i = 0; o < bytes; o += 16 * MB, i++){
         const res = await fetch('/big.bin', {headers: {Range: 'bytes=' + o + '-' + (Math.min(bytes, o + 16 * MB) - 1)}});
@@ -28,11 +29,25 @@ if(/[#&]sizes=/.test(location.hash)) (function(){
       }
       // Put together from the stored pieces, stored as a recording (in WebKit idbPut copies it first: webkitOwnBytes), and read back.
       const whole = new Blob(await sharedReadPieces(keys), {type: 'audio/mpeg'});
+      await say({step: 'pieces stored'});
       out.pieces = await readSet(whole);
+      await say({step: 'pieces read', pieces: out.pieces});
       try{ await idbPut('audio', {id, blob: whole}); out.stored = 'stored'; }catch(err){ out.stored = 'NOT STORED (' + (err && err.name) + ')'; }
+      await say({step: out.stored});
       const back = out.stored === 'stored' ? await idbGet('audio', id).catch(()=> null) : null;
       if(back && back.blob) out.back = await readSet(back.blob);
+      // The page's own check of a received file, as sharedFetchFileOnce makes it (2.13.005: it reads on in slices).
+      if(back && back.blob){ const n = await blobReadableBytes(back.blob).catch(err=> 'threw ' + (err && err.name)); out.check = n === bytes ? 'all ' + bytes + ' bytes' : 'WRONG: ' + n + ' of ' + bytes; }
     }catch(err){ out.threw = (err && err.name) + ': ' + (err && err.message); }
+    // And that what was stored is what was sent, 16 MB at a time.
+    try{
+      const back = out.stored === 'stored' ? await idbGet('audio', id) : null; let wrong = -1;
+      for(let o = 0; back && o < bytes && wrong < 0; o += 16 * MB){
+        const end = Math.min(bytes, o + 16 * MB), sent = new Uint8Array(await (await fetch('/big.bin', {headers: {Range: 'bytes=' + o + '-' + (end - 1)}})).arrayBuffer()), kept = new Uint8Array(await back.blob.slice(o, end).arrayBuffer());
+        if(sent.length !== kept.length) wrong = o; else for(let i = 0; i < sent.length; i++) if(sent[i] !== kept[i]){ wrong = o + i; break; }
+      }
+      if(back) out.same = wrong < 0 ? 'the bytes that were sent' : 'DIFFERENT from byte ' + wrong;
+    }catch(err){ out.same = 'not compared (' + (err && err.name) + ')'; }
     try{ await idbDelete('audio', id); }catch(err){}
     try{ await idbDeleteMany('state', keys); }catch(err){}
     await say(out);

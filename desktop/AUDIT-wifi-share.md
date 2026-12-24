@@ -688,6 +688,10 @@ stored **slices** wrongly before; the copy stays bytes of its own (a
 slice is only read, never stored), which is the rule that has held. Needs
 the engine tests, and a 130 MB and a 600 MB file on the iPad before it
 goes to main.
+**Done, 2.13.005** (`blobReadThrough`), more narrowly than this: the one
+stream stays, and only a read WebKit refuses carries on in slices from
+the byte it had reached, so a file under 100 MB is read exactly as
+before. The other whole reads are put off (kr37, 23 Dec; TODO.md).
 
 **F2. Meeting fails, the same way each time, when the other device's
 round is late.** Seen (320 s late in the trial; frozen on the Pixel
@@ -780,6 +784,25 @@ two "boards" share a name.
 *Fix:* each a line or two.
 *Risk:* none.
 
+**F13. The Mac app's page is suspended when its window can't be seen.**
+Found while F1 was being fixed (23 Dec); seen in the Mac's own log.
+WebKit puts a page whose window is covered, minimised or behind a
+sleeping display into "Background", and four minutes later suspends it:
+nothing in it runs. This Mac's 37 Player app was suspended at 7:31 PM
+until the display next came on at 8:32, ran four minutes, and was
+suspended again; the same at 8:57, and from 9:48 on. So a Mac "left
+open" with the app behind other windows makes no rounds and serves
+nothing, as a phone in a pocket (1.2's table), and its ordinary syncing
+stops too. Playing keeps it awake (the spike's test 8). The trial didn't
+meet it because each app was in front when it was tried.
+*Fix:* in the shell (`desktop`), not the page: Tauri's
+`backgroundThrottling: "disabled"` for the window, which is WebKit's
+`inactiveSchedulingPolicy = none` (macOS 14 and iOS 17 on). The audit's
+own test window needed the same line to stop stalling.
+*Risk:* low in itself, but it is a new shell build, and a page that
+never sleeps uses a little power all day; AUDIT-timing's idle numbers
+(0.01 s of work a minute) say how little. **Not done: kr37 to decide.**
+
 **F12. To measure before the switch is on for everyone.** Playing on the
 iPad while a connection is made and 20 MB passes each way (question 1).
 The 100 MB read on the iPad (F1). A page leaving the screen in the
@@ -824,6 +847,8 @@ the apps at Quit.
 - `tests/timing/wkbig/run.sh`: F1's table, on a Mac. It builds a plain
   window on the system's WebKit (Swift), serves the page and a made-up
   132 MB file from this machine, and prints which reads were refused.
+  Since 2.13.005 it also says what the page itself made of each file:
+  stored, checked, and the same bytes as were sent.
 - The Mac app's first try: `/usr/bin/log show` over the minute, for the
   name service's and WebKit's lines about `.local` names. The system
   keeps them only some days.

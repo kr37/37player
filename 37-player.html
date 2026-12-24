@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.004">
+<meta name="app-version" content="2.13.005">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2622,6 +2622,35 @@ function webkitNeedsOwnBytes(blob){
   if(blob.size > 1536 * 1048576){ console.warn("Stored as it is (too big to copy first):", blob.size, "bytes"); return false; }
   return true;
 }
+// A Blob read through from its first byte to its last, each read handed to
+// onChunk in turn; resolves with how many bytes there really were. One
+// stream, as ever. But WebKit (macOS 27.3, 23 Dec 2026) refuses one read of
+// a stored file, or of a Blob made of stored pieces, past about 100 MB:
+// "NotReadableError: The I/O read operation failed", at once, though every
+// byte is there (a 131 MB recording never arrived in Safari: report
+// 2026-12-23-225828-55ae6a; stored and read back whole, 3 of 3 at 100 MB
+// and 0 of 14 from 104 MB up, and complete every time 32 MB at a time:
+// tests/timing/wkbig). So in WebKit a read that fails carries on from the
+// byte it had reached in slices of 32 MB, each read as a stream of its own.
+// A slice is only ever read here, never stored (the note above). Only on a
+// failure, so a file whose data is longer than it says is still found by
+// the one stream, as before (blobReadableBytes); and never in Chromium,
+// where slicing stored recordings can end the page (recordingBytes).
+const WEBKIT_READ_PART = window.__wkReadPart || 32 * 1048576; // (a test sets it lower: bigread.js)
+async function blobReadThrough(blob, onChunk){
+  let at = 0;
+  const pass = async (b)=>{
+    const r = b.stream().getReader(); let n = 0;
+    for(;;){ const {done, value} = await r.read(); if(done) return n; n += value.byteLength; at += value.byteLength; if(onChunk) onChunk(value); }
+  };
+  try{ await pass(blob); return at; }
+  catch(err){
+    if(!WEBKIT_ENGINE || at >= blob.size) throw err;
+    if(!blobReadThrough.said){ blobReadThrough.said = true; console.warn("A read of " + blob.size + " bytes was refused at " + at + " (" + errText(err) + "): reading on 32 MB at a time"); }
+  }
+  while(at < blob.size){ if(!(await pass(blob.slice(at, at + WEBKIT_READ_PART)))) break; } // (a slice with nothing in it: a file shorter than it says)
+  return at;
+}
 // Read as a stream into one 32 MB buffer, used again and again: each time
 // it's full, a Blob of its own is made from it (the bytes copied out of the
 // page), so the page holds that one buffer, whatever the file's size
@@ -2635,17 +2664,14 @@ function webkitNeedsOwnBytes(blob){
 // and a received file is read back and checked after.
 async function webkitOwnBytes(blob){
   const parts = [], CHUNK = 32 * 1048576, buf = new Uint8Array(Math.max(1, Math.min(CHUNK, blob.size)));
-  const reader = blob.stream().getReader();
   let fill = 0;
-  for(;;){
-    const {done, value} = await reader.read();
-    if(done) break;
+  await blobReadThrough(blob, value=>{
     for(let off = 0; off < value.length; ){
       const n = Math.min(value.length - off, buf.length - fill);
       buf.set(value.subarray(off, off + n), fill); fill += n; off += n;
       if(fill === buf.length){ parts.push(new Blob([buf])); fill = 0; }
     }
-  }
+  });
   if(fill) parts.push(new Blob([buf.subarray(0, fill)]));
   const own = blob instanceof File ? new File(parts, blob.name, {type: blob.type || "", lastModified: blob.lastModified}) : new Blob(parts, {type: blob.type || ""});
   if(own.size !== blob.size) throw new Error("a copy came out " + own.size + " bytes instead of " + blob.size);
@@ -37978,8 +38004,7 @@ function damagedAudioNote(id){ damagedAudio.ids.add(id); }
 // How many bytes can really be read: streamed, so a big file never sits
 // in memory whole.
 async function blobReadableBytes(blob){
-  const r = blob.stream().getReader(); let n = 0;
-  for(;;){ const {done, value} = await r.read(); if(done) return n; n += value.byteLength; }
+  return blobReadThrough(blob); // (in WebKit, past a read it refuses for the size alone: see there)
 }
 // Bytes from..to of a recording, for the checks that look at a file's first
 // bytes. Chromium (158, Dec 2026) now and then ends the page ("Bad blob

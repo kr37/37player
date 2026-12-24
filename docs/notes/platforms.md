@@ -170,12 +170,25 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   WebKit 27.3, 23 Dec: "NotReadableError: The I/O read operation
   failed", at once, from `stream()` and `arrayBuffer()` alike). Every
   byte is stored: the first 100 MB reads, and the whole reads back
-  complete 32 MB at a time. `webkitOwnBytes` and the check after a
-  received file (`blobReadableBytes`) each read the whole in one stream,
-  so a recording over about 100 MB can't be received there. **Not fixed**
-  (desktop/AUDIT-wifi-share.md, F1; tests/timing/wkbig/run.sh). Not yet
-  measured on an iPad, which received 637 MB on 11 Dec.
-  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
+  complete 32 MB at a time. So `blobReadThrough`, under the copy
+  (`webkitOwnBytes`) and the check after a received file
+  (`blobReadableBytes`), reads as one stream and, where WebKit refuses,
+  carries on in slices of 32 MB from the byte it had reached (2.13.005):
+  only on a refusal, so a file whose data is longer than it says is still
+  found, and never in Chromium, where slices of stored recordings can end
+  the page. A slice is only read there, never stored. Other reads of a
+  whole stored recording (analysing and measuring, the Splitter, a .zip
+  export, a repair) are as they were: TODO.md. Not yet tried on an iPad,
+  which received 637 MB on 11 Dec.
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
+- **A page whose window can't be seen is suspended** (macOS 27.3, the
+  Mac's own log, 23 Dec): covered, minimised or behind a sleeping
+  display, WebKit calls it "Background" and four minutes later suspends
+  it, and nothing in it runs until it is seen again. The Mac's 37 Player
+  app spent most of an evening so. Playing keeps a page awake. A web view
+  can ask not to be (WebKit's inactive scheduling policy, which Tauri
+  calls background throttling), which the shell doesn't yet
+  (desktop/AUDIT-wifi-share.md, F13). [2.13 · 2.13.005]
 - **Storage keeps a Blob read from it, stored again, as the same file.**
   A Blob read from an IndexedDB record and stored in another record points
   at the first record's file: once that record was replaced or deleted,
