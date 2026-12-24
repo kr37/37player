@@ -410,11 +410,13 @@ Agreed work. kr37 orders and numbers these.
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - Rename a library's "37 Player's own files" folder (kr37: perhaps
   "Database"). [2.11.006]
-- Other storage for shared libraries: Dropbox; pCloud (it can't serve
-  files back to a web page; kr37: "not worth much", the desktop app only
-  if ever); iCloud and MEGA put aside.
-  [1.x · 20 Oct, "Other storage"; 1.x · 1 Nov, "pCloud";
-  desktop/RESEARCH-icloud-mega.md]
+- **pCloud for shared libraries, in the apps** (kr37, 24 Dec: "Let's
+  just put pCloud on the TODO.md list"). It can't serve files back to a
+  web page; with an app on every platform it would leave out only the
+  website in a browser (requests from the shell, not the page). Built:
+  only `pcloud-test.html`. [1.x · 1 Nov, "pCloud"]
+- Other storage for shared libraries: Dropbox; iCloud and MEGA put
+  aside. [1.x · 20 Oct, "Other storage"; desktop/RESEARCH-icloud-mega.md]
 - A QR join code. [1.x · "Sync"]
 - Whether, and how, the desktop app encourages a backup or a shared
   library. kr37, 7 Nov. [2.0-2.4 · 7 Nov; list 11 Nov]
