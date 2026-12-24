@@ -126,12 +126,30 @@ page, under 100 in sync.php, and the tests beside them; some 150 to 250
 of step 1's lines go in the tidying. Against 2,500 to 3,500 for the Wi-Fi
 share's remaining steps.
 
+## Decided (kr37, 24 Dec)
+
+- **The droplet is the meeting place for anyone's devices:** "Yes, as a
+  meeting place is totally fine." A room stores nothing of theirs; it
+  gets a limit on rooms and their size.
+- **Finding each other on the local network, without the droplet**
+  (kr37: "it could even be possible for devices to just find each other
+  on a local network (maybe not all guest networks)?"): later, and in
+  the apps only. A web page can't look around a network; the shell could
+  announce itself and listen (Bonjour/mDNS, with iOS's and Android's
+  permissions for it). Its gain is working with no internet at all. A
+  guest network that keeps devices apart defeats both ways: the two
+  can't connect however they met.
+- **Several takers at once if it comes easily, not otherwise** (kr37:
+  "While it seems preferable that multiple followers could receive
+  simultaneously, not strongly so. I'd consider telling the giver that
+  it only works one receiver at a time, if that were helpful"). The
+  connection keeps a line to each device and answers each in turn
+  (`peerLinks`, `peerServe`), so several is the natural form and a
+  one-at-a-time rule would be code of its own. Built open to several;
+  his rule is in reserve if step 2's trial shows a giver struggling.
+
 ## Open, for kr37
 
-- **The droplet as the meeting place for anyone's devices.** A room
-  stores nothing of theirs, but it is the droplet answering for people
-  kr37 hasn't set up. Without it two browsers can't find each other.
-  Suggested: yes, with a limit on rooms and their size.
 - **The link is the key,** as with every offering ("Anyone who has the
   link can copy these recordings"), or the giver approves each taker?
   Suggested: the link is the key.
