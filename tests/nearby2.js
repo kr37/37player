@@ -152,7 +152,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await G.evaluate(()=> window.__nearby.closeAll());
   const awayNote = await until(()=> T2.evaluate((id)=>{ const m = window.__nearby2.missing(id); return m && m.m.away != null ? m.note : ''; }, big.id), 10000, 100);
   ok(had >= 8 && /Not on this device yet: it comes from .* ·\w{4}, when that is on the same local Wi-Fi with 37 Player open/.test(awayNote || ''), 'cut off after ' + had + ' pieces: the taker\'s track says whose device it comes from, and when: ' + awayNote);
-  ok(/isn't on this local Wi-Fi with 37 Player open just now\. This carries on by itself/.test(await toast(T2)), 'and a toast says that device isn\'t on this local Wi-Fi just now, and that it carries on by itself: ' + await toast(T2));
+  ok(/^The connection to .* ·\w{4} stopped part-way\. This carries on by itself once that device is on the same local Wi-Fi with 37 Player open/.test(await toast(T2)), 'and a toast says the connection to that device stopped part-way (not that the device isn\'t there: 2.13.018), and that it carries on by itself: ' + await toast(T2));
   rows = await until(async ()=>{ const r = await rowsOf(G); return /stopped part-way/.test(r[0].text) ? r : null; }, 5000, 150) || await rowsOf(G);
   ok(/stopped part-way\. Recordings still to go: [12]\. It carries on when both are on the same local Wi-Fi/.test(rows[0].text), 'the giver\'s row says that device stopped part-way, and how many are still to go: ' + rows[0].text.split('\n').slice(2).join(' / ') + ' ' + JSON.stringify(await G.evaluate(()=> window.__nearby2.takers())));
   const keptPieces = await T2.evaluate(()=> window.__nearby.pieces());

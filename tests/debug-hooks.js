@@ -565,8 +565,14 @@ window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
   if(!blob || !f || f.n <= 0) return blob;
   return {size: blob.size, type: blob.type, slice: (a, b)=> blob.slice(a, b), stream: ()=>{
     const real = blob.stream(); if(f.n <= 0) return real;
-    f.n--; let got = 0; const r = real.getReader();
-    return {getReader: ()=> ({read: async ()=>{ if(got >= f.after) throw new TypeError("network error"); const x = await r.read(); if(!x.done) got += x.value.byteLength; return x; }, cancel: ()=> r.cancel()})};
+    // (Given out 64 KB at most at a time: Chrome may hand a small stored file over in one piece, and then nothing was left to fail on.)
+    f.n--; f.chunks = []; let got = 0, held = null; const r = real.getReader();
+    return {getReader: ()=> ({read: async ()=>{
+      if(got >= f.after) throw new TypeError("network error");
+      if(!held){ const x = await r.read(); if(x.done) return x; f.chunks.push(x.value.byteLength); held = x.value; }
+      const n = Math.min(held.byteLength, 65536), value = held.subarray(0, n); held = n < held.byteLength ? held.subarray(n) : null; got += n;
+      return {done: false, value};
+    }, cancel: ()=> r.cancel()})};
   }};
 }; }
 { const _psp = peerSendPiece; peerSendPiece = async function(link){ if(window.__nearbySlow && link.cfg.kind === "room") await new Promise(r=> setTimeout(r, window.__nearbySlow)); return _psp.apply(this, arguments); }; }

@@ -230,9 +230,9 @@ const N = p=> ({
     await slow(0); await G.evaluate(()=> window.__nearby.closeAll());
     await forget(T, small); await want(T, small, altered.size);
     await G.evaluate(()=>{ window.__peer.sayNothing(); window.__nearby.failStreams(1, 500000); });
-    await t.fetch();
+    const fetched = await t.fetch();
     st = await t.stored(small.id);
-    ok(st && st.sha === altered.sha && /reading “.*” for .* failed at \d+ \(TypeError: network error\); read again from a new stream/.test(await g.said()), 'a stream of the stored file that fails half-way on the giver is read again from a new one: the recording still arrives whole, byte for byte');
+    ok(st && st.sha === altered.sha && /reading “.*” for .* failed at \d+ \(TypeError: network error\); read again from a new stream/.test(await g.said()), 'a stream of the stored file that fails half-way on the giver is read again from a new one: the recording still arrives whole, byte for byte (the stream gave it in pieces of ' + (await G.evaluate(()=> (window.__nearbyFail.chunks || []).join(', '))) + ' bytes)') || console.log('     the pass: ' + JSON.stringify(fetched) + '; stored: ' + JSON.stringify(st) + '\n     the giver said: ' + (await g.said()).split('\n').slice(-6).join(' / ') + '\n     the taker said: ' + (await t.said()).split('\n').slice(-6).join(' / ') + '\n     the taker logged: ' + (await T.evaluate(()=> window.__early.log().slice(-6).join(' / '))));
     await t.ask(fileId, 'bytes=1000-1999');
     await G.evaluate(()=> window.__nearby.failStreams(2, 100000));
     t0 = Date.now(); r = await t.ask(fileId, 'bytes=0-999999');

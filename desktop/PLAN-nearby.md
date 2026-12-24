@@ -1,8 +1,8 @@
 # Nearby: an offering given from one device, over the same Wi-Fi
 
 A plan for kr37 to read, 24 Dec 2026. **Steps 1 and 2 are built**
-(2.13.016 and 2.13.017, on `dev`: "Step 1, as built" and "Step 2, as
-built" below): Give works; Follow, step 3, is next. It takes
+(2.13.016 and 2.13.017–018, on `dev`: "Step 1, as built" and "Step 2,
+as built" below): Give works; Follow, step 3, is next. It takes
 the place of the Wi-Fi share's steps 2 to 4 (desktop/PLAN-wifi-share.md),
 which are put aside. "Nearby" is the working word, from PLAN-sharing.md's
 table ("How the recordings travel"); the app's own words are open.
@@ -190,7 +190,7 @@ viral, then 300 rooms would need to increase."
   (`offeringRead` has no `n.` yet), waveforms, one room for each
   offering or one for the device, and the pace above.
 
-## Step 2, as built (2.13.017)
+## Step 2, as built (2.13.017, 2.13.018)
 
 Give, with its screens. docs/notes/sync.md, "Meeting another device",
 says how it works, and tests/nearby2.js goes through all of it; here,
@@ -221,17 +221,19 @@ what was chosen in building it, for kr37 before step 3.
   a device was seen in its room, and after anything was given (kept
   through a reload); otherwise at housekeeping's five minutes. So a
   link opened while the giver has sat idle can wait five minutes, as
-  the plan agreed; one opened soon after it was made connected in 5 to
-  12 seconds in the trials.
+  the plan agreed; one opened soon after it was made was offered Import
+  11 to 13 seconds later in the trial.
 - **The giver isn't there:** "<the device> isn't on this local Wi-Fi with
   37 Player open just now. This carries on by itself once that device
   is on the same local Wi-Fi with 37 Player open." On the card, which
   asks again every ten seconds while it is open; after Import, a toast
   once, and each track still to come says "Not on this device yet: it
   comes from <the device>, when that is on the same local Wi-Fi with
-  37 Player open". A pass cut off part-way is tried once more half a
-  minute later; after that the recordings wait for housekeeping's turn
-  (one small request to the room each five minutes while any wait).
+  37 Player open". A connection that drops part-way says "The
+  connection to <the device> stopped part-way" (2.13.018) and is tried
+  once more half a minute later; after that the recordings wait for
+  housekeeping's turn (one small request to the room each five minutes
+  while any wait).
 - **Who is taking.** Each request for a recording says which offering
   it is for and how many recordings that device still waits for, and a
   device that has them all says so. The giver's row: "<the device> is
@@ -272,6 +274,18 @@ what was chosen in building it, for kr37 before step 3.
   from the apps, 37player.com. That page can read a Nearby link only
   from 2.13.017, so a link made in an app works for others once this
   is on `main` and 37player.com.
+- **Tried** (docs/history/2.13.md, 2.13.018;
+  tests/timing/nearby/trial2.js): the Mac's Chrome, the Pixel's Chrome
+  and the iPad's Safari on one Wi-Fi, each giving 89 MB in two
+  recordings to the other two at once, every connection of the giver's
+  cut once part-way. Nine takings of nine arrived whole, the same
+  bytes; each cut taker carried on by itself; the giver's row and
+  status bar followed. 1.3 MB a second between the iPad and the Pixel,
+  2 to 6 or more with the Mac. In browsers only, not the apps.
+- **Names.** A device that was never in a shared library has no name,
+  so its taker reads "A device ·c063 is there" and its giver "A device
+  ·4a4c is taking it" (step 1's names in a room). Open: whether making
+  a first Nearby offering should ask what to call this device.
 - **Size:** about 870 lines in the page (with 29 sentences in nine
   languages, 260 of them), none in sync.php; tests/nearby2.js, 275.
 
