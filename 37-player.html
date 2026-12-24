@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.020">
+<meta name="app-version" content="2.13.021">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -4304,12 +4304,38 @@ async function showDesktopStartNote(){
   await askChoice(t("desktopFoundTitle"), `<p>${escapeHtmlText(body)}</p><ul>${n.names.map(x=> `<li>${escapeHtmlText(x)}</li>`).join("")}</ul><p class="settings-note">${escapeHtmlText(t("desktopFoundAfter"))}</p>`,
     [{label: t("ok"), value: "ok", kind: "primary"}]);
 }
+/* Find a library folder… in the phone and tablet apps, whose shell has no
+   folder chooser ("no folder chooser here"; kr37's Pixel, 24 Dec 2026: a
+   library taken off the list couldn't be brought back, though the question
+   before removing it says this brings it back). Their libraries are all in
+   the app's own place, so the ones there that aren't on the list are
+   offered by name. The shell's search puts every folder it finds on its
+   own list; the ones not chosen are taken off it again. */
+async function desktopFindInPlace(){
+  let found = [];
+  try{ found = await desktopInvoke("fs_find_libraries") || []; }
+  catch(err){ alert(t("desktopFindFailed", {error: errText(err)})); return null; }
+  desktopRootsCache = null;
+  const listed = new Set(readLibraryList().list.map(l=> l.id)), off = [];
+  for(const f of found) if(!listed.has(f.id) && !off.some(o=> o.id === f.id)) off.push(f);
+  if(!off.length){ await askChoice(t("desktopFindHereTitle"), `<p>${escapeHtmlText(t("desktopFindHereNone"))}</p>`, [{label: t("ok"), value: null, kind: "primary"}]); return null; }
+  const folderOf = (f)=> String(f.path).split(/[\\/]/).filter(Boolean).pop() || f.path;
+  const c = await askChoice(t("desktopFindHereTitle"), `<p>${escapeHtmlText(t("desktopFindHereBody"))}</p>`,
+    off.map(f=> ({label: f.name || folderOf(f), value: f.id})).concat([{label: t("cancel"), value: null}]));
+  for(const f of off) if(f.id !== c){ try{ await desktopInvoke("fs_root_forget", {id: desktopRootOf(f.id)}); }catch(err){} }
+  desktopRootsCache = null;
+  return off.find(f=> f.id === c) || null;
+}
 // Find a library folder…: one anywhere, put on the list. The found entry,
 // or null.
 async function desktopFindLibraryFolder(){
   let f;
   try{ f = await pickerHeld("a library folder", ()=> desktopInvoke("fs_root_choose_library", {title: t("desktopFindTitle")})); }
-  catch(err){ alert(/not a library/i.test(String((err && err.message) || err)) ? t("desktopFindNotLibrary") : t("desktopFindFailed", {error: (err && err.message) || String(err)})); return null; }
+  catch(err){
+    const m = String((err && err.message) || err);
+    if(/no folder chooser/i.test(m)) f = await desktopFindInPlace();
+    else { alert(/not a library/i.test(m) ? t("desktopFindNotLibrary") : t("desktopFindFailed", {error: m})); return null; }
+  }
   desktopRootsCache = null;
   if(!f) return null;
   const reg = readLibraryList();
@@ -7370,13 +7396,14 @@ const STRINGS = {
     "libForgetBody": "37 Player forgets this library. Its folder and everything in it, recordings included, stay on this computer; the shared library, if it’s joined to one, isn’t touched. Find a library folder… brings it back.",
     "libForgetConfirmBtn": "Remove from the list",
     "libTrashBtn": "Remove and move its folder to the Trash…",
-    "libShowBtn": "Remove and show its folder",
-    "libShowNote": "37 Player can't delete a folder here itself. “Remove and show its folder” opens the folder, for you to delete it.",
-    "libShowDoneTitle": "“{name}” is off the list",
-    "libShowDone": "Its folder “{folder}” is still here, and has been opened. Delete it if you don't need it.",
-    "libShowDoneMobile": "Its folder is still here, and the Files app has opened inside it. To delete it: in Files, go back one level, touch and hold the folder “{folder}”, and choose Delete.",
-    "libShowDoneAndroid": "Its folder is still here, and the Files app has opened where the libraries are kept. To delete it: touch and hold the folder “{folder}” there, then choose Delete.",
-    "libShowFailed": "Its folder is still here, but it couldn't be opened ({error}). To delete it, look for it in your file manager: {path}",
+    "libShowBtn": "Show its folder",
+    "libShowNote": "37 Player can't delete a folder here itself. To delete the folder “{folder}”, show it and delete it there.",
+    "libShowNoteMobile": "37 Player can't delete a folder here itself. To delete it, show it in the Files app: there, go back one level, touch and hold the folder “{folder}”, and choose Delete.",
+    "libShowNoteAndroid": "37 Player can't delete a folder here itself. To delete it, show it in the Files app: there, touch and hold the folder “{folder}”, then choose Delete.",
+    "libShowFailed": "The folder couldn't be opened ({error}). It is {path}",
+    "desktopFindHereTitle": "Bring back a library",
+    "desktopFindHereBody": "These libraries have a folder here but aren't on the list. Which one do you want back?",
+    "desktopFindHereNone": "Every library folder here is already on the list.",
     "libTrashBtnWin": "Remove and move its folder to the Recycle Bin…",
     "libTrashLooking": "Looking at what's in it…",
     "libTrashTitle": "Move “{name}” to the Trash?",
@@ -10110,13 +10137,14 @@ const STRINGS = {
     "libForgetBody": "37 Player olvida esta biblioteca. Su carpeta y todo lo que contiene, incluidas las grabaciones, se quedan en este ordenador; la biblioteca compartida, si está unida a una, no se toca. Buscar la carpeta de una biblioteca… la recupera.",
     "libForgetConfirmBtn": "Quitar de la lista",
     "libTrashBtn": "Quitar y mover su carpeta a la Papelera…",
-    "libShowBtn": "Quitar y mostrar su carpeta",
-    "libShowNote": "37 Player no puede eliminar una carpeta aquí por sí mismo. «Quitar y mostrar su carpeta» abre la carpeta, para que la elimines tú.",
-    "libShowDoneTitle": "«{name}» ya no está en la lista",
-    "libShowDone": "Su carpeta «{folder}» sigue aquí, y se ha abierto. Elimínala si no la necesitas.",
-    "libShowDoneMobile": "Su carpeta sigue aquí, y la app Archivos se ha abierto dentro de ella. Para eliminarla: en Archivos, vuelve un nivel atrás, mantén pulsada la carpeta «{folder}» y elige Eliminar.",
-    "libShowDoneAndroid": "Su carpeta sigue aquí, y la app Archivos se ha abierto donde se guardan las bibliotecas. Para eliminarla: mantén pulsada ahí la carpeta «{folder}» y elige Eliminar.",
-    "libShowFailed": "Su carpeta sigue aquí, pero no se pudo abrir ({error}). Para eliminarla, búscala en tu gestor de archivos: {path}",
+    "libShowBtn": "Mostrar su carpeta",
+    "libShowNote": "37 Player no puede eliminar una carpeta aquí por sí mismo. Para eliminar la carpeta «{folder}», muéstrala y elimínala ahí.",
+    "libShowNoteMobile": "37 Player no puede eliminar una carpeta aquí por sí mismo. Para eliminarla, muéstrala en la app Archivos: ahí, vuelve un nivel atrás, mantén pulsada la carpeta «{folder}» y elige Eliminar.",
+    "libShowNoteAndroid": "37 Player no puede eliminar una carpeta aquí por sí mismo. Para eliminarla, muéstrala en la app Archivos: ahí, mantén pulsada la carpeta «{folder}» y elige Eliminar.",
+    "libShowFailed": "No se pudo abrir la carpeta ({error}). Es {path}",
+    "desktopFindHereTitle": "Recuperar una biblioteca",
+    "desktopFindHereBody": "Estas bibliotecas tienen una carpeta aquí pero no están en la lista. ¿Cuál quieres recuperar?",
+    "desktopFindHereNone": "Todas las carpetas de bibliotecas que hay aquí ya están en la lista.",
     "libTrashBtnWin": "Quitar y mover su carpeta a la Papelera de reciclaje…",
     "libTrashLooking": "Mirando qué contiene…",
     "libTrashTitle": "¿Mover «{name}» a la Papelera?",
@@ -12849,13 +12877,14 @@ const STRINGS = {
     "libForgetBody": "37 Player oublie cette bibliothèque. Son dossier et tout ce qu’il contient, enregistrements compris, restent sur cet ordinateur ; la bibliothèque partagée, si elle y est reliée, n’est pas touchée. Retrouver le dossier d’une bibliothèque… la fait revenir.",
     "libForgetConfirmBtn": "Retirer de la liste",
     "libTrashBtn": "Retirer et mettre son dossier à la Corbeille…",
-    "libShowBtn": "Retirer et afficher son dossier",
-    "libShowNote": "37 Player ne peut pas supprimer un dossier ici lui-même. « Retirer et afficher son dossier » ouvre le dossier, pour que vous le supprimiez.",
-    "libShowDoneTitle": "« {name} » n'est plus dans la liste",
-    "libShowDone": "Son dossier « {folder} » est toujours ici, et il a été ouvert. Supprimez-le si vous n'en avez plus besoin.",
-    "libShowDoneMobile": "Son dossier est toujours ici, et l'app Fichiers s'est ouverte à l'intérieur. Pour le supprimer : dans Fichiers, remontez d'un niveau, touchez longuement le dossier « {folder} », puis choisissez Supprimer.",
-    "libShowDoneAndroid": "Son dossier est toujours ici, et l'app Fichiers s'est ouverte là où sont rangées les bibliothèques. Pour le supprimer : touchez longuement le dossier « {folder} », puis choisissez Supprimer.",
-    "libShowFailed": "Son dossier est toujours ici, mais il n'a pas pu être ouvert ({error}). Pour le supprimer, cherchez-le dans votre gestionnaire de fichiers : {path}",
+    "libShowBtn": "Afficher son dossier",
+    "libShowNote": "37 Player ne peut pas supprimer un dossier ici lui-même. Pour supprimer le dossier « {folder} », affichez-le et supprimez-le là.",
+    "libShowNoteMobile": "37 Player ne peut pas supprimer un dossier ici lui-même. Pour le supprimer, affichez-le dans l'app Fichiers : là, remontez d'un niveau, touchez longuement le dossier « {folder} », puis choisissez Supprimer.",
+    "libShowNoteAndroid": "37 Player ne peut pas supprimer un dossier ici lui-même. Pour le supprimer, affichez-le dans l'app Fichiers : là, touchez longuement le dossier « {folder} », puis choisissez Supprimer.",
+    "libShowFailed": "Le dossier n'a pas pu être ouvert ({error}). C'est {path}",
+    "desktopFindHereTitle": "Faire revenir une bibliothèque",
+    "desktopFindHereBody": "Ces bibliothèques ont un dossier ici mais ne sont pas dans la liste. Laquelle voulez-vous faire revenir ?",
+    "desktopFindHereNone": "Tous les dossiers de bibliothèques présents ici sont déjà dans la liste.",
     "libTrashBtnWin": "Retirer et mettre son dossier à la Corbeille…",
     "libTrashLooking": "Examen de son contenu…",
     "libTrashTitle": "Mettre « {name} » à la Corbeille ?",
@@ -15588,13 +15617,14 @@ const STRINGS = {
     "libForgetBody": "O 37 Player esquece esta biblioteca. A pasta e tudo o que contém, incluindo as gravações, ficam neste computador; a biblioteca partilhada, se estiver ligada a uma, não é tocada. Procurar a pasta de uma biblioteca… trá-la de volta.",
     "libForgetConfirmBtn": "Retirar da lista",
     "libTrashBtn": "Remover e mover a pasta para o Lixo…",
-    "libShowBtn": "Remover e mostrar a pasta",
-    "libShowNote": "O 37 Player não consegue apagar uma pasta aqui por si. “Remover e mostrar a pasta” abre a pasta, para que a apague.",
-    "libShowDoneTitle": "“{name}” já não está na lista",
-    "libShowDone": "A pasta “{folder}” continua aqui, e foi aberta. Apague-a se não precisar dela.",
-    "libShowDoneMobile": "A pasta continua aqui, e a app Ficheiros abriu-se dentro dela. Para a apagar: em Ficheiros, volte um nível atrás, toque sem soltar na pasta “{folder}” e escolha Apagar.",
-    "libShowDoneAndroid": "A pasta continua aqui, e a app Ficheiros abriu-se onde as bibliotecas estão guardadas. Para a apagar: toque sem soltar na pasta “{folder}” e escolha Apagar.",
-    "libShowFailed": "A pasta continua aqui, mas não foi possível abri-la ({error}). Para a apagar, procure-a no seu gestor de ficheiros: {path}",
+    "libShowBtn": "Mostrar a pasta",
+    "libShowNote": "O 37 Player não consegue apagar uma pasta aqui por si. Para apagar a pasta “{folder}”, mostre-a e apague-a aí.",
+    "libShowNoteMobile": "O 37 Player não consegue apagar uma pasta aqui por si. Para a apagar, mostre-a na app Ficheiros: aí, volte um nível atrás, toque sem soltar na pasta “{folder}” e escolha Apagar.",
+    "libShowNoteAndroid": "O 37 Player não consegue apagar uma pasta aqui por si. Para a apagar, mostre-a na app Ficheiros: aí, toque sem soltar na pasta “{folder}” e escolha Apagar.",
+    "libShowFailed": "Não foi possível abrir a pasta ({error}). É {path}",
+    "desktopFindHereTitle": "Trazer de volta uma biblioteca",
+    "desktopFindHereBody": "Estas bibliotecas têm uma pasta aqui mas não estão na lista. Qual quer trazer de volta?",
+    "desktopFindHereNone": "Todas as pastas de bibliotecas que há aqui já estão na lista.",
     "libTrashBtnWin": "Remover e mover a pasta para a Lixeira…",
     "libTrashLooking": "Vendo o que há nela…",
     "libTrashTitle": "Mover “{name}” para o Lixo?",
@@ -18327,13 +18357,14 @@ const STRINGS = {
     "libForgetBody": "37 Player vergisst diese Bibliothek. Ihr Ordner und alles darin, auch die Aufnahmen, bleiben auf diesem Computer; die gemeinsame Bibliothek, falls sie einer beigetreten ist, wird nicht berührt. „Ordner einer Bibliothek suchen…“ holt sie zurück.",
     "libForgetConfirmBtn": "Aus der Liste nehmen",
     "libTrashBtn": "Entfernen und den Ordner in den Papierkorb legen…",
-    "libShowBtn": "Entfernen und den Ordner zeigen",
-    "libShowNote": "37 Player kann hier selbst keinen Ordner löschen. „Entfernen und den Ordner zeigen“ öffnet den Ordner, damit du ihn löschen kannst.",
-    "libShowDoneTitle": "„{name}“ ist nicht mehr in der Liste",
-    "libShowDone": "Ihr Ordner „{folder}“ ist noch hier und wurde geöffnet. Lösche ihn, wenn du ihn nicht mehr brauchst.",
-    "libShowDoneMobile": "Ihr Ordner ist noch hier, und die App „Dateien“ hat sich darin geöffnet. Zum Löschen: in „Dateien“ eine Ebene zurückgehen, den Ordner „{folder}“ gedrückt halten und „Löschen“ wählen.",
-    "libShowDoneAndroid": "Ihr Ordner ist noch hier, und die App „Dateien“ hat sich dort geöffnet, wo die Bibliotheken liegen. Zum Löschen: den Ordner „{folder}“ dort gedrückt halten und „Löschen“ wählen.",
-    "libShowFailed": "Ihr Ordner ist noch hier, konnte aber nicht geöffnet werden ({error}). Zum Löschen suche ihn in deinem Dateimanager: {path}",
+    "libShowBtn": "Ordner zeigen",
+    "libShowNote": "37 Player kann hier selbst keinen Ordner löschen. Um den Ordner „{folder}“ zu löschen, lass ihn dir zeigen und lösche ihn dort.",
+    "libShowNoteMobile": "37 Player kann hier selbst keinen Ordner löschen. Zum Löschen lass ihn dir in der App „Dateien“ zeigen: dort eine Ebene zurückgehen, den Ordner „{folder}“ gedrückt halten und „Löschen“ wählen.",
+    "libShowNoteAndroid": "37 Player kann hier selbst keinen Ordner löschen. Zum Löschen lass ihn dir in der App „Dateien“ zeigen: dort den Ordner „{folder}“ gedrückt halten und „Löschen“ wählen.",
+    "libShowFailed": "Der Ordner konnte nicht geöffnet werden ({error}). Er ist {path}",
+    "desktopFindHereTitle": "Eine Bibliothek zurückholen",
+    "desktopFindHereBody": "Diese Bibliotheken haben hier einen Ordner, stehen aber nicht in der Liste. Welche möchtest du zurückholen?",
+    "desktopFindHereNone": "Alle Bibliotheksordner hier stehen schon in der Liste.",
     "libTrashBtnWin": "Entfernen und den Ordner in den Papierkorb legen…",
     "libTrashLooking": "Inhalt wird angesehen…",
     "libTrashTitle": "„{name}“ in den Papierkorb legen?",
@@ -21066,13 +21097,14 @@ const STRINGS = {
     "libForgetBody": "37 Player 会忘记这个曲库。它的文件夹和其中的一切（包括录音）都留在这台电脑上；如果它加入了共享曲库，共享曲库不受影响。用“查找曲库文件夹…”可以把它找回来。",
     "libForgetConfirmBtn": "从列表中移除",
     "libTrashBtn": "移除并将其文件夹移到废纸篓…",
-    "libShowBtn": "移除并显示其文件夹",
-    "libShowNote": "37 Player 无法在这里自行删除文件夹。“移除并显示其文件夹”会打开该文件夹，由你来删除。",
-    "libShowDoneTitle": "“{name}”已从列表中移除",
-    "libShowDone": "它的文件夹“{folder}”仍在这里，并已打开。如果不再需要，请删除它。",
-    "libShowDoneMobile": "它的文件夹仍在这里，“文件”App 已在其中打开。要删除它：在“文件”中返回上一级，按住文件夹“{folder}”，然后选择“删除”。",
-    "libShowDoneAndroid": "它的文件夹仍在这里，“文件”应用已在存放曲库的位置打开。要删除它：在那里按住文件夹“{folder}”，然后选择“删除”。",
-    "libShowFailed": "它的文件夹仍在这里，但无法打开（{error}）。要删除它，请在文件管理器中找到它：{path}",
+    "libShowBtn": "显示其文件夹",
+    "libShowNote": "37 Player 无法在这里自行删除文件夹。要删除文件夹“{folder}”，请显示它并在那里删除。",
+    "libShowNoteMobile": "37 Player 无法在这里自行删除文件夹。要删除它，请在“文件”App 中显示它：在那里返回上一级，按住文件夹“{folder}”，然后选择“删除”。",
+    "libShowNoteAndroid": "37 Player 无法在这里自行删除文件夹。要删除它，请在“文件”应用中显示它：在那里按住文件夹“{folder}”，然后选择“删除”。",
+    "libShowFailed": "无法打开该文件夹（{error}）。它位于 {path}",
+    "desktopFindHereTitle": "找回曲库",
+    "desktopFindHereBody": "这些曲库在这里有文件夹，但不在列表中。你想找回哪一个？",
+    "desktopFindHereNone": "这里的每个曲库文件夹都已在列表中。",
     "libTrashBtnWin": "移除并将其文件夹移到回收站…",
     "libTrashLooking": "正在查看其中内容…",
     "libTrashTitle": "将“{name}”移到废纸篓？",
@@ -23805,13 +23837,14 @@ const STRINGS = {
     "libForgetBody": "37 Player quên thư viện này. Thư mục của nó và mọi thứ bên trong, kể cả các bản ghi, vẫn ở trên máy tính này; thư viện chung, nếu nó đã tham gia, không bị đụng đến. Tìm thư mục của một thư viện… sẽ đưa nó trở lại.",
     "libForgetConfirmBtn": "Bỏ khỏi danh sách",
     "libTrashBtn": "Gỡ và chuyển thư mục vào Thùng rác…",
-    "libShowBtn": "Gỡ và hiện thư mục của nó",
-    "libShowNote": "37 Player không thể tự xóa thư mục ở đây. “Gỡ và hiện thư mục của nó” mở thư mục ra để bạn xóa.",
-    "libShowDoneTitle": "“{name}” đã ra khỏi danh sách",
-    "libShowDone": "Thư mục “{folder}” của nó vẫn ở đây, và đã được mở. Hãy xóa nó nếu bạn không cần nữa.",
-    "libShowDoneMobile": "Thư mục của nó vẫn ở đây, và ứng dụng Tệp đã mở bên trong nó. Để xóa: trong Tệp, quay lại một cấp, chạm và giữ thư mục “{folder}”, rồi chọn Xóa.",
-    "libShowDoneAndroid": "Thư mục của nó vẫn ở đây, và ứng dụng Tệp đã mở ở nơi lưu các thư viện. Để xóa: chạm và giữ thư mục “{folder}” ở đó, rồi chọn Xóa.",
-    "libShowFailed": "Thư mục của nó vẫn ở đây, nhưng không mở được ({error}). Để xóa, hãy tìm nó trong trình quản lý tệp: {path}",
+    "libShowBtn": "Hiện thư mục của nó",
+    "libShowNote": "37 Player không thể tự xóa thư mục ở đây. Để xóa thư mục “{folder}”, hãy hiện nó ra rồi xóa ở đó.",
+    "libShowNoteMobile": "37 Player không thể tự xóa thư mục ở đây. Để xóa, hãy hiện nó trong ứng dụng Tệp: ở đó, quay lại một cấp, chạm và giữ thư mục “{folder}”, rồi chọn Xóa.",
+    "libShowNoteAndroid": "37 Player không thể tự xóa thư mục ở đây. Để xóa, hãy hiện nó trong ứng dụng Tệp: ở đó, chạm và giữ thư mục “{folder}”, rồi chọn Xóa.",
+    "libShowFailed": "Không mở được thư mục ({error}). Nó ở {path}",
+    "desktopFindHereTitle": "Đưa một thư viện trở lại",
+    "desktopFindHereBody": "Các thư viện này có thư mục ở đây nhưng không có trong danh sách. Bạn muốn đưa thư viện nào trở lại?",
+    "desktopFindHereNone": "Mọi thư mục thư viện ở đây đều đã có trong danh sách.",
     "libTrashBtnWin": "Gỡ và chuyển thư mục vào Thùng rác (Recycle Bin)…",
     "libTrashLooking": "Đang xem bên trong có gì…",
     "libTrashTitle": "Chuyển “{name}” vào Thùng rác?",
@@ -26544,13 +26577,14 @@ const STRINGS = {
     "libForgetBody": "Το 37 Player ξεχνά αυτή τη βιβλιοθήκη. Ο φάκελός της και ό,τι περιέχει, μαζί με τις ηχογραφήσεις, μένουν σε αυτόν τον υπολογιστή· η κοινόχρηστη βιβλιοθήκη, αν έχει ενταχθεί σε κάποια, δεν αγγίζεται. Η Εύρεση φακέλου βιβλιοθήκης… τη φέρνει πίσω.",
     "libForgetConfirmBtn": "Αφαίρεση από τη λίστα",
     "libTrashBtn": "Αφαίρεση και μεταφορά του φακέλου στον Κάδο…",
-    "libShowBtn": "Αφαίρεση και εμφάνιση του φακέλου",
-    "libShowNote": "Το 37 Player δεν μπορεί να διαγράψει το ίδιο έναν φάκελο εδώ. Η «Αφαίρεση και εμφάνιση του φακέλου» ανοίγει τον φάκελο, για να τον διαγράψετε εσείς.",
-    "libShowDoneTitle": "Η «{name}» δεν είναι πια στη λίστα",
-    "libShowDone": "Ο φάκελός της «{folder}» είναι ακόμη εδώ, και άνοιξε. Διαγράψτε τον αν δεν τον χρειάζεστε.",
-    "libShowDoneMobile": "Ο φάκελός της είναι ακόμη εδώ, και η εφαρμογή Αρχεία άνοιξε μέσα του. Για να τον διαγράψετε: στα Αρχεία, πηγαίνετε ένα επίπεδο πίσω, αγγίξτε παρατεταμένα τον φάκελο «{folder}» και επιλέξτε Διαγραφή.",
-    "libShowDoneAndroid": "Ο φάκελός της είναι ακόμη εδώ, και η εφαρμογή Αρχεία άνοιξε εκεί όπου φυλάσσονται οι βιβλιοθήκες. Για να τον διαγράψετε: αγγίξτε παρατεταμένα εκεί τον φάκελο «{folder}» και επιλέξτε Διαγραφή.",
-    "libShowFailed": "Ο φάκελός της είναι ακόμη εδώ, αλλά δεν μπόρεσε να ανοίξει ({error}). Για να τον διαγράψετε, αναζητήστε τον στη διαχείριση αρχείων σας: {path}",
+    "libShowBtn": "Εμφάνιση του φακέλου",
+    "libShowNote": "Το 37 Player δεν μπορεί να διαγράψει το ίδιο έναν φάκελο εδώ. Για να διαγράψετε τον φάκελο «{folder}», εμφανίστε τον και διαγράψτε τον εκεί.",
+    "libShowNoteMobile": "Το 37 Player δεν μπορεί να διαγράψει το ίδιο έναν φάκελο εδώ. Για να τον διαγράψετε, εμφανίστε τον στην εφαρμογή Αρχεία: εκεί, πηγαίνετε ένα επίπεδο πίσω, αγγίξτε παρατεταμένα τον φάκελο «{folder}» και επιλέξτε Διαγραφή.",
+    "libShowNoteAndroid": "Το 37 Player δεν μπορεί να διαγράψει το ίδιο έναν φάκελο εδώ. Για να τον διαγράψετε, εμφανίστε τον στην εφαρμογή Αρχεία: εκεί, αγγίξτε παρατεταμένα τον φάκελο «{folder}» και επιλέξτε Διαγραφή.",
+    "libShowFailed": "Ο φάκελος δεν μπόρεσε να ανοίξει ({error}). Είναι {path}",
+    "desktopFindHereTitle": "Επαναφορά βιβλιοθήκης",
+    "desktopFindHereBody": "Αυτές οι βιβλιοθήκες έχουν φάκελο εδώ αλλά δεν είναι στη λίστα. Ποια θέλετε να επαναφέρετε;",
+    "desktopFindHereNone": "Όλοι οι φάκελοι βιβλιοθηκών εδώ είναι ήδη στη λίστα.",
     "libTrashBtnWin": "Αφαίρεση και μεταφορά του φακέλου στον Κάδο Ανακύκλωσης…",
     "libTrashLooking": "Εξετάζεται τι περιέχει…",
     "libTrashTitle": "Μεταφορά της «{name}» στον Κάδο;",
@@ -29283,13 +29317,14 @@ const STRINGS = {
     "libForgetBody": "37 Player dimentica questa libreria. La sua cartella e tutto ciò che contiene, registrazioni comprese, restano su questo computer; la libreria condivisa, se è unita a una, non viene toccata. Trova la cartella di una libreria… la riporta.",
     "libForgetConfirmBtn": "Togli dall’elenco",
     "libTrashBtn": "Rimuovi e sposta la sua cartella nel Cestino…",
-    "libShowBtn": "Rimuovi e mostra la sua cartella",
-    "libShowNote": "37 Player non può eliminare da sé una cartella qui. “Rimuovi e mostra la sua cartella” apre la cartella, perché tu possa eliminarla.",
-    "libShowDoneTitle": "“{name}” non è più nell'elenco",
-    "libShowDone": "La sua cartella “{folder}” è ancora qui, ed è stata aperta. Eliminala se non ti serve.",
-    "libShowDoneMobile": "La sua cartella è ancora qui, e l'app File si è aperta al suo interno. Per eliminarla: in File, torna indietro di un livello, tieni premuta la cartella “{folder}” e scegli Elimina.",
-    "libShowDoneAndroid": "La sua cartella è ancora qui, e l'app File si è aperta dove sono conservate le librerie. Per eliminarla: tieni premuta lì la cartella “{folder}” e scegli Elimina.",
-    "libShowFailed": "La sua cartella è ancora qui, ma non è stato possibile aprirla ({error}). Per eliminarla, cercala nel tuo gestore di file: {path}",
+    "libShowBtn": "Mostra la sua cartella",
+    "libShowNote": "37 Player non può eliminare da sé una cartella qui. Per eliminare la cartella “{folder}”, mostrala ed eliminala lì.",
+    "libShowNoteMobile": "37 Player non può eliminare da sé una cartella qui. Per eliminarla, mostrala nell'app File: lì, torna indietro di un livello, tieni premuta la cartella “{folder}” e scegli Elimina.",
+    "libShowNoteAndroid": "37 Player non può eliminare da sé una cartella qui. Per eliminarla, mostrala nell'app File: lì, tieni premuta la cartella “{folder}” e scegli Elimina.",
+    "libShowFailed": "Non è stato possibile aprire la cartella ({error}). È {path}",
+    "desktopFindHereTitle": "Riporta una libreria",
+    "desktopFindHereBody": "Queste librerie hanno una cartella qui ma non sono nell'elenco. Quale vuoi riportare?",
+    "desktopFindHereNone": "Tutte le cartelle di librerie presenti qui sono già nell'elenco.",
     "libTrashBtnWin": "Rimuovi e sposta la sua cartella nel Cestino…",
     "libTrashLooking": "Controllo del contenuto…",
     "libTrashTitle": "Spostare “{name}” nel Cestino?",
@@ -72636,25 +72671,15 @@ async function libraryTrashFacts(id){
 function canTrashLibraries(){ return STORAGE_KIND === "desktop" && !!(desktopShell && desktopShell.trash); }
 function trashWord(key, vars){ return t(deviceOs() === "windows" ? key + "Win" : key, vars); } // Trash or Recycle Bin
 /* Where the app can't move a library's folder to the Trash (the iPad and
-   Android apps; a shell before 2.5.2), removing the library can open its
-   folder in the device's file manager, for the person to delete it there
-   (kr37, 24 Dec 2026: "could we try to help them get to the folder in
-   their file manager?"). Nothing is deleted by 37 Player. The file manager
-   comes in front of the app, so what to do there is said in a dialog that
-   waits for them to come back. */
+   Android apps; a shell before 2.5.2), the question before removing a
+   library says so, with what to do in the device's file manager and a
+   button that opens the folder there (kr37, 24 Dec 2026: "could we try to
+   help them get to the folder in their file manager?"; of 2.13.020's third
+   button beside Remove from the list, the same day: "I didn't notice the
+   new option. On the dialog that says 37p can't delete, that'd be a good
+   place for a button to go to the folder"). The question stays open
+   behind the file manager. Nothing is deleted by 37 Player. */
 function canShowLibraryFolders(){ return STORAGE_KIND === "desktop" && !canTrashLibraries(); }
-async function removeLibraryShowing(l){
-  const name = libraryDisplayName(l);
-  const roots = await desktopRoots(true).catch(()=> ({}));
-  const path = roots[desktopRootOf(l.id)] || "";
-  const folder = path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || name;
-  const res = await deleteLibrary(l.id, {show: true});
-  updateLibrarySwitch();
-  renderSettingsSection();
-  // (libShowDone has its Android and Mobile words: what to do in each one's Files app.)
-  const how = res && res.showError ? t("libShowFailed", {error: res.showError, path}) : t("libShowDone", {folder});
-  await askChoice(t("libShowDoneTitle", {name}), `<p>${escapeHtmlText(how)}</p>`, [{label: t("ok"), value: null, kind: "primary"}]);
-}
 // The second question (libraryTrashFacts), then the folder to the Trash.
 async function trashLibraryAsked(l){
   const name = libraryDisplayName(l);
@@ -72701,12 +72726,10 @@ async function deleteLibrary(id, opts){
   // answering kr37's "would that delete any audio?", 13 Nov 2026).
   if(libraryInDesktopFolder(id)){
     // To the Trash, if asked (libraryTrashFacts), once other windows have let go of it.
-    let trashError = null, showError = null;
+    let trashError = null;
     if(opts && opts.trash){ try{ await desktopInvoke("fs_root_trash", {id: desktopRootOf(id), dry: false}); desktopRootsCache = null; }catch(err){ trashError = errText(err); } }
-    // Or shown in the file manager (removeLibraryShowing), before it is forgotten: the shell shows only a folder on its list.
-    if(opts && opts.show){ try{ await desktopInvoke("fs_root_show", {id: desktopRootOf(id)}); }catch(err){ showError = errText(err); } }
     await storageRemove(id);
-    return {trashError, showError};
+    return {trashError};
   }
   if(id === MAIN_LIBRARY_ID){
     // Everything but the converter (backup and libraryInfo go too).
@@ -72805,19 +72828,27 @@ function renderLibrariesSection(body){
         // (2.4.003, kr37, 13 Nov 2026: "would that delete any audio?").
         const kept = !!l.folder || libraryInDesktopFolder(l.id);
         const trashable = kept && canTrashLibraries(), showable = kept && canShowLibraryFolders();
+        let showPath = "";
+        if(showable){ try{ showPath = (await desktopRoots(true))[desktopRootOf(l.id)] || ""; }catch(err){} }
+        const showName = showPath.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || libraryDisplayName(l);
         // Its playlist playing on Playing right now: said first, in the colours of what's playing (2.11.021).
         const playingIt = isOtherId(currentItemId) && libOfId(currentItemId) === l.id && (silenceState.active || (!audioEl.paused && !audioEl.ended));
         const asked = askChoice(t(kept ? "libForgetTitle" : "libDeleteTitle", {name: libraryDisplayName(l)}), (playingIt ? `<p class="delete-playing">${ICON_PLAYING}<strong>${escapeHtmlText(t("libRemovePlaying"))}</strong></p>` : "") + `<p>${escapeHtmlText(t(kept ? "libForgetBody" : "libDeleteBody"))}</p>`
           + (folder ? `<label class="join-partial" style="font-weight:normal;"><input type="checkbox" id="libDelBackup"> ${escapeHtmlText(t("libDeleteBackupCheck", {folder: folder.name}))}</label>` : "")
           + (hadFiles ? `<p class="settings-note">${escapeHtmlText(t("libDeleteBackupFiles", {name: fileSlug(libraryDisplayName(l)) || "…"}))}</p>` : "")
           + (l.folder ? `<p class="settings-note">${escapeHtmlText(t("folderLibDeleteNote", {name: l.folder}))}</p>` : "")
-          + (showable ? `<p class="settings-note">${escapeHtmlText(t("libShowNote"))}</p>` : ""),
-          [{label: t(kept ? "libForgetConfirmBtn" : "libDeleteConfirmBtn"), value: "delete", kind: "danger"}].concat(trashable ? [{label: trashWord("libTrashBtn"), value: "trash", kind: "danger"}] : []).concat(showable ? [{label: t("libShowBtn"), value: "show", kind: "danger"}] : []).concat([{label: t("cancel"), value: null}]));
+          + (showable ? `<p class="settings-note">${escapeHtmlText(t("libShowNote", {folder: showName}))}</p><p><button class="btn" id="libShowFolder" type="button">${escapeHtmlText(t("libShowBtn"))}</button></p><p class="settings-note" id="libShowWhy" style="display:none;color:var(--rust-bright);"></p>` : ""),
+          [{label: t(kept ? "libForgetConfirmBtn" : "libDeleteConfirmBtn"), value: "delete", kind: "danger"}].concat(trashable ? [{label: trashWord("libTrashBtn"), value: "trash", kind: "danger"}] : []).concat([{label: t("cancel"), value: null}]));
+        const showBtn = document.getElementById("libShowFolder");
+        if(showBtn) showBtn.addEventListener("click", ()=>{
+          const why = document.getElementById("libShowWhy");
+          desktopInvoke("fs_root_show", {id: desktopRootOf(l.id)}).then(()=>{ if(why) why.style.display = "none"; },
+            err=>{ if(why){ why.textContent = t("libShowFailed", {error: errText(err), path: showPath}); why.style.display = ""; } });
+        });
         const box = document.getElementById("libDelBackup");
         if(box) box.addEventListener("change", ()=>{ wantBackup = box.checked; });
         const ok = await asked;
         if(ok === "trash"){ await trashLibraryAsked(l); return; }
-        if(ok === "show"){ await removeLibraryShowing(l); return; }
         if(ok !== "delete") return;
         // Asked for straight away, while the click still counts as the person's.
         let allowed = false;

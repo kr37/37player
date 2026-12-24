@@ -469,17 +469,17 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   the shell doesn't know, the shell looks directly inside the libraries'
   place for folders with a marker (`fs_find_libraries`) and lists them.
   Elsewhere: Settings → Libraries → **Find a library folder…**
-  (`fs_root_choose_library`). A folder without a marker (a backup from
-  before 2.0) isn't a library.
+  (`fs_root_choose_library`; in the phone and tablet apps, which have no
+  folder chooser, the place's library folders that are off the list, by
+  name: `desktopFindInPlace`, 2.13.021). A folder without a marker (a
+  backup from before 2.0) isn't a library.
 - **Copies of one library** in the place (2.2.041): of folders with the
   same ID the shell takes one that can be saved in, then the newest
   (`best_copy`), and the page asks **Copies of “…”**, with each folder's
-  date and a read-only mark (`askWhichLibraryCopy`). A folder isn't
-  renamed beside a copy holding its name. [2.0-2.4 · 2.2.041]
+  date and a read-only mark (`askWhichLibraryCopy`). [2.0-2.4 · 2.2.041]
 - **A folder that can't be found** (a drive unplugged, a folder moved) is
-  asked about before the library opens (`ensureDesktopFolder`: Try again /
-  Find a library folder… / Open another library), never made again
-  empty. [1.x · 1.4.195]
+  asked about before the library opens (`ensureDesktopFolder`), never
+  made again empty. [1.x · 1.4.195]
 - **The webview's storage wiped** (the wipe test, 2.0.004): a library's
   own small values in localStorage are kept in its folder too, as
   `37 Player's own files/local.json` (`libraryMirrorKeys`), and put back as
@@ -711,11 +711,11 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   the only copy of this library". The shell's `fs_root_trash` moves only a
   library's own folder holding its marker. Nothing is ever deleted
   outright. [2.5 · 2.5.032]
-- **Remove and show its folder** (2.13.020; kr37, 24 Dec 2026), where the
-  app can't use the Trash (the iPad and Android apps;
-  `canShowLibraryFolders`): the folder is opened in the file manager
-  (`fs_root_show`) before it is forgotten (`removeLibraryShowing`), and a
-  dialog that waits says what to do in Files. 37 Player deletes nothing.
+- **Where the app can't use the Trash** (the iPad and Android apps;
+  `canShowLibraryFolders`; kr37, 24 Dec 2026): Remove from list… says so,
+  with what to do in Files and **Show its folder** under that line
+  (`fs_root_show`; the question stays open). 37 Player deletes nothing.
+  [2.13 · 2.13.021]
 - **A removed library's folder isn't made again:** `desktopLibraryDir`
   never makes a folder for a library that's off the list and isn't this
   window's. [2.5 · 2.5.032, "Removing no longer makes an empty folder"]

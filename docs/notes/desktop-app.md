@@ -602,7 +602,7 @@ A change here can reach these; read the other file's part first.
 - **The Trash** for a removed library's folder, never a deletion
   (`fs_root_trash`, `canTrashLibraries`, `trashWord`); where there is
   none (the phone and tablet apps), its folder shown in the file manager
-  (`removeLibraryShowing`; libraries.md). [2.5 · 2.5.032; 2.13 · 2.13.020]
+  (`canShowLibraryFolders`; libraries.md). [2.5 · 2.5.032; 2.13 · 2.13.021]
 - **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
   a d build links to test.37player.com and says it's a test build
   (`aboutTestBuild`), and, like test.37player.com, shows the version in

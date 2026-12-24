@@ -260,6 +260,7 @@
         r['lib-' + args.id] = args.path; await writeRoots(r); return null;
       }
       case 'fs_root_choose_library': {
+        if(window.__fakeShellNoChooser) throw new Error('no folder chooser here'); // (the phone and tablet apps)
         const pick = window.__fakeShellPick; window.__fakeShellPicked = (window.__fakeShellPicked || 0) + 1;
         if(pick == null) return null;
         const d = await pathDir(pick), m = d && await markerOf(d);
