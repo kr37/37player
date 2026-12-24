@@ -58,24 +58,18 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **The Wi-Fi share, steps 0 and 1: built, tried, audited, and the
-  audit's fixes made** (desktop/AUDIT-wifi-share.md, 23 Dec; F1 to F11
-  fixed, F12 to try on devices, F13 fixed in shell 2.13.1). The
-  plan is desktop/PLAN-wifi-share.md, with what the audit added to step
-  2 under "Step 2, after the audit" (kr37,
-  23 Dec: "Stop after step 1 for its audit, before building the library
-  on top"). Step 0 is in
-  `desktop` (shell 2.13.0: Android's local network permission and its
-  asking, the iOS sentence, the disk's free space), and on the iPad and
-  the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.004, with sync.php
-  2.13.000 on the test site: the noticeboard, the connection between two
-  devices, Settings → Shared library → More, "Try a connection to another
-  device". Tried across eleven instances on 23 Dec (the plan's table).
-  Steps 2 to 4 are put aside for Nearby.
+- **The Wi-Fi share is put aside for Nearby** (kr37, 24 Dec). What was
+  built stays until Nearby's step 4 tidies it: step 0 in the apps (shell
+  2.13.0), step 1 and the audit's fixes in `main` (2.13.000 to 2.13.014:
+  the noticeboard, the connection, Settings → Shared library → More,
+  off unless switched on). [desktop/PLAN-wifi-share.md,
+  desktop/AUDIT-wifi-share.md]
 - **Branches not merged:** `wifitest` (the Wi-Fi share's old test
   page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
   (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing waits on them). `ios` and
+  `ffmpeg-nosimd` (old; nothing waits on them). Wholly in `main`, to
+  delete when kr37 says: `fixes`, `tests`, `swipeback`,
+  `notes-structure`. `ios` and
   `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
   keeps `ios` step by step.
 
@@ -231,9 +225,6 @@ Agreed work. kr37 orders and numbers these.
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
   (report 2026-12-20-064540-f1c667). For the desktop work.
-- **busy fails in Chrome too** (19 Dec, full run): "once done, nothing
-  under way is said"; the same on the page from before 2.11.015.
-
 - **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
   50531313836 and 50533246474): the Ogg copy with its header gain raised
   decodes 6.02 dB louder but its player gets "stuck"; the original plays.
@@ -250,18 +241,6 @@ Agreed work. kr37 orders and numbers these.
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
 
-
-- **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
-  9r": "one of these days we'll need to investigate them"). The full run
-  of 11 Dec on 2.9.054: 221 of 228 pass. brake.js, leaveunsent.js and
-  missdel.js had one cause, fixed in 2.9.060 (a track deleted elsewhere
-  kept for details a device filled in); clocklead.js and relink.js were
-  the tests' own (18 Dec, the tests branch). Still: welcome.js's 3
-  daily-prompt checks failed on main on 9 Dec, on 2.9.030 and 2.9.050–051;
-  passed on 2.9.046, in that run, and 8 runs of 18 Dec. On kr37's
-  MacBook, 23 Dec: zipwebkit (the WMA converted from storage) and
-  bkcheck ("no file sharing here: downloaded"), on `main`'s page too.
-  [2.12 · 2.12.023, 2.12.021's tests entry]
 
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
@@ -325,8 +304,8 @@ Agreed work. kr37 orders and numbers these.
   kr37, 6 Nov. [1.x · 6 Nov]
 - Switching from partial to full sync: say how much disk space is free.
   Decided (kr37, 23 Dec): in the apps only, the disk's real number (a
-  browser knows only its own allowance); needs a new shell command, so
-  with the next shell work. [list 11 Nov]
+  browser knows only its own allowance). The shell gives it since
+  2.13.0 (`fs_disk_free`); left: saying it at the switch. [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete: done for Tracks
