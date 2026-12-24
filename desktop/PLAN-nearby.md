@@ -183,8 +183,8 @@ viral, then 300 rooms would need to increase."
   From the Mac to the iPad 5 MB a second; from the iPad or the Pixel, or
   to the Pixel, 1.2 to 2.5, so 10 GB is half an hour to two and a half
   hours. The Pixel as giver showed Chrome there failing a read of a
-  stored file now and then; the giver reads again, and says so when it
-  can't (not yet seen again on the Pixel itself). Not yet in any app.
+  stored file four times in five; repaired, it gave four times of four.
+  Not yet in any app.
 - **Left for step 2:** the offering's own file read through this door
   (`offeringRead` has no `n.` yet), waveforms, one room for each
   offering or one for the device, and the pace above.

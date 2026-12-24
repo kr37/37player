@@ -357,9 +357,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   few seconds to 20 s into a stream kept open from one piece to the
   next). A giving device
   reads so (sync.md, "Meeting another device", a room): it keeps the blob
-  with its stream, and when a read fails it reads again from a new stream
-  (`peerServeFile`, 2.13.016). Which of the two cures it isn't known: the
-  Pixel left the cord before the trial could be run again.
+  with its stream, which cured it (the same Pixel, four transfers of
+  four, no read failing), and should a read fail it reads again from a
+  new stream (`peerServeFile`, 2.13.016). So a stream there doesn't keep
+  its blob readable once nothing else holds the blob.
 - **Installing:** Chrome and Edge offer it (`beforeinstallprompt`,
   `promptInstall`), and move the open tab into the app's window without
   reloading it, so the top bar follows the display mode
