@@ -763,6 +763,8 @@ use the original's name on the board.** Code.
 *Fix:* `peerMeets` is false while `sharedDeviceUnconfirmed()`; naming the
 copy as a new device clears `meet`.
 *Risk:* very low.
+**Done, 2.13.008** (`peerCopyUnnamed`; the noticeboard's requests refuse
+there too, and the panel shows why in place of its switch).
 
 **F9. An answer made late isn't checked against the time again.** Code.
 *Fix:* `peerAnswerNow` looks at the clock when it runs and takes the

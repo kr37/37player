@@ -908,8 +908,8 @@ Settings → Shared library → More's switch on (`peerMeets`), on sync.php
   sending reads from the disk a piece at a time, and the desktop app
   receives onto one file. [2.0-2.4 · 2.2.010; 2.5 · 2.5.035]
 - **The device's name is its identity in the library,** so a copied
-  library must be told which device it is before it syncs.
-  [2.0-2.4 · 2.2.021]
+  library must be told which device it is before it syncs or meets
+  (`peerCopyUnnamed`). [2.0-2.4 · 2.2.021; 2.13 · 2.13.008]
 - **Delete everywhere from a device holding part** (kr37's answer, 6 Nov
   2026): it asks about playlists it doesn't hold that use the tracks;
   unreachable, they're kept for them. Playlists the tidy-up empties go

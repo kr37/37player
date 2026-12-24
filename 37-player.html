@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.007">
+<meta name="app-version" content="2.13.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -60931,7 +60931,10 @@ let peerNetState = null;       // Android's answer about the local network ("non
 let peerChromeStuck = false;   // Chrome on Android: a connection here didn't open, so the panel says what to allow (peerChromeOnAndroid)
 function peerCan(){ return typeof RTCPeerConnection === "function"; }
 // Whether this device meets others in this library: the panel's switch, on a library of sync.php's.
-function peerMeets(cfg){ return !!(cfg && cfg.meet && cfg.kind !== "gdrive" && cfg.kind !== "offering" && cfg.deviceName && peerCan()); }
+// Not a copy of a library that hasn't yet been told which device it is (2.13.008): it carries the
+// original's name and switch, and on the noticeboard would be the original.
+function peerCopyUnnamed(cfg){ return cfg === sharedConfig() && sharedDeviceUnconfirmed(); }
+function peerMeets(cfg){ return !!(cfg && cfg.meet && cfg.kind !== "gdrive" && cfg.kind !== "offering" && cfg.deviceName && peerCan() && !peerCopyUnnamed(cfg)); }
 function peerLog(msg){
   bgLog("meeting: " + msg);
   peerSaid.push(new Date().toTimeString().slice(0, 8) + " " + msg);
@@ -60962,6 +60965,7 @@ function peerHeard(cfg, res){
 }
 // One request to the noticeboard: checks in, and leaves or takes notes.
 async function peerBoard(cfg, body){
+  if(peerCopyUnnamed(cfg)) throw new Error("this copy of the library hasn't been told which device it is (Sync now asks)");
   const due = peerDue();
   const res = await sharedFetch(cfg, {op: "board"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({dev: cfg.deviceName}, due == null ? {} : {due}, body || {}))});
   if(!res.ok){
@@ -61445,6 +61449,7 @@ function peerFill(){
   if(!box || !cfg) return;
   if(!peerCan()){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerCant"))}</p>`; return; }
   if(sharedServerVersion && !sharedServerHas(PEER_SERVER_NEEDED)){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerNeedsServer", {version: PEER_SERVER_NEEDED}))}</p>`; return; }
+  if(peerCopyUnnamed(cfg)){ box.innerHTML = `<p class="settings-note" id="peerHeld">${escapeHtmlText(t("sdHeldStatus"))}</p>`; return; }
   const on = !!cfg.meet, list = (peerIn && peerIn.list) || [];
   const net = d=> t(d.same === true ? "peerSameNet" : d.same === false ? "peerOtherNet" : "peerNetUnknown");
   const ago = d=>{ const s = Math.round(d.ago + (Date.now() - peerIn.at) / 1000); return s < 100 ? s + " s" : Math.round(s / 60) + " min"; };
@@ -65118,7 +65123,9 @@ async function askSharedDeviceCopy(){
       if(!nm || nm.toLowerCase() === old.toLowerCase()){ note = t("sdNameNeeded", {device: old}); continue; }
       now.deviceName = nm; now.installs = [installId()];
       root.settings.sharedLastDevice = nm;
-      bgLog("a copy of the library from “" + old + "”: this device is now “" + nm + "”");
+      const met = !!now.meet;
+      delete now.meet; // (a new device: meeting others is its own to switch on, 2.13.008)
+      bgLog("a copy of the library from “" + old + "”: this device is now “" + nm + "”" + (met ? " (meeting other devices, switched on where it was copied from, is off here)" : ""));
       break;
     }
     await saveState();
