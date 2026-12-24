@@ -31,8 +31,8 @@ when it finishes, and brings the rest up to date.
   (desktop/PLAN-stores.md).
 - **On `dev`, not yet in `main`:** 2.13.016, Nearby's step 1 (a room in
   sync.php, a recording carried from the giver's device; no screens),
-  with **sync.php 2.13.016** for kr37 to deploy: nothing uses a room
-  yet, and either order works. Tried between the Mac's Chrome and its
+  with **sync.php 2.13.016**, which is on 37player.com (kr37, 24 Dec;
+  the test site not said): nothing uses a room yet. Tried between the Mac's Chrome and its
   WebKit, the Pixel's Chrome and the iPad's Safari; kr37, 24 Dec, of
   what was chosen in building it: "I like everything". Step 2 waits for
   his word.
