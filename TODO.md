@@ -49,8 +49,8 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.13.1 (24 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** shell 2.12.2
-  (the iPad's start) is only in 116d. Not yet tried: Windows and Linux
+- **Open:** the newest test build is 118d (shell 2.13.1, the Mac's page
+  kept running unseen; 24 Dec). Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
@@ -115,7 +115,7 @@ Agreed work. kr37 orders and numbers these.
   and the 131 MB one in the Mac's Safari again.
   To try with the switch on: Connect and test, and a phone leaving 37
   Player and coming back (off the other device's list, then on again).
-  To try (shell 2.13.1, F13): the Mac app left behind other windows for
+  To try (build 118d, F13): the Mac app left behind other windows for
   an evening still syncs (its log has rounds all through).
   To try, for F12: the iPad playing while Connect and test runs; the
   iPad leaving the screen in the middle of a test (the Pixel's Chrome is
