@@ -29,18 +29,16 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** Nearby, step 1 is built on branch `nearby` (2.13.016;
-  off `dev` until #83 is merged), for kr37 to read before step 2.
-  sync.php 2.13.016 isn't deployed; still to try: the iPad, the Pixel
-  again (tests/timing/nearby). Touches sync.php, the page's `peer…` and
-  receiving.
-- **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
-  audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
-  with **sync.php 2.13.012** for kr37 to deploy (either order with the
-  page works; deployed 24 Dec); 2.13.015, tests only, after a full run
-  in Chrome (24 Dec: nothing wrong in the page). 2.13.005's big files
-  are tried ("For kr37", below); #83 waits on GitHub's runs.
-- **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
+- **On `dev`, not yet in `main`:** 2.13.016, Nearby's step 1 (a room in
+  sync.php, a recording carried from the giver's device; no screens),
+  with **sync.php 2.13.016** for kr37 to deploy: nothing uses a room
+  yet, and either order works. Tried between the Mac's Chrome, its
+  WebKit and the Pixel's Chrome; kr37, 24 Dec, of what was chosen in
+  building it: "I like everything". Still to try: the iPad, and the
+  Pixel again as giver (tests/timing/nearby). Step 2 waits for his word.
+- **Released:** #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
+  F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
+  #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
   an import's unreadable files skipped, Library → Table's Path column),
   Look for new files adding to a folder's playlist, an offering's row and
@@ -62,7 +60,7 @@ when it finishes, and brings the rest up to date.
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
 - **The Wi-Fi share, steps 0 and 1: built, tried, audited, and the
   audit's fixes made** (desktop/AUDIT-wifi-share.md, 23 Dec; F1 to F11
-  fixed on `dev`, F12 to try on devices, F13 fixed in shell 2.13.1). The
+  fixed, F12 to try on devices, F13 fixed in shell 2.13.1). The
   plan is desktop/PLAN-wifi-share.md, with what the audit added to step
   2 under "Step 2, after the audit" (kr37,
   23 Dec: "Stop after step 1 for its audit, before building the library

@@ -3,8 +3,9 @@
 // and recordings go from one to the other over the connection, each way.
 //   node trial.js wk       the other is this Mac's own WebKit, in a plain window (../wkbig/window.swift)
 //   node trial.js chrome   the other is a second Chrome on this Mac
-//   node trial.js ipad     the other is Safari on the iPad on USB, opened by devicectl; it reaches this
-//                          Mac over the Wi-Fi they share (IPAD=<its identifier>; the iPad unlocked)
+//   node trial.js ipad     the other is any browser on the same Wi-Fi, opened by hand: it prints one short
+//                          address to type there (devicectl can't make the iPad's Safari open one), and
+//                          the page there takes and then gives by itself
 //   node trial.js pixel    the other is Chrome on the Android phone on USB, opened by adb (ADB=<adb>; the
 //                          phone unlocked and on the same Wi-Fi; its tab is closed again at the end)
 // FILES="ten.mp3 long2h.mp3" (from tests/www) are the recordings; ONLY=1 or ONLY=2 runs one direction. Nothing is
@@ -25,7 +26,6 @@ const rows = ()=>{ try{ return fs.readFileSync(path.join(WORK, 'report.log'), 'u
 const wait = async (test, secs)=>{ const until = Date.now() + secs * 1000; for(;;){ const r = rows().find(test); if(r || Date.now() > until) return r || null; await sleep(1000); } };
 const open = (url, secs)=>{
   if(OTHER === 'wk'){ const k = spawn(path.join(WORK, 'p37nearby'), [url, String(secs)], {stdio: 'ignore'}); kids.push(k); return k; }
-  if(OTHER === 'ipad') return console.log(execFileSync('xcrun', ['devicectl', 'device', 'process', 'launch', '--device', process.env.IPAD, 'com.apple.mobilesafari', '--payload-url', url], {encoding: 'utf8'}).trim().split('\n').pop());
   if(OTHER === 'pixel') return execFileSync(ADB, ['shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', "'" + url + "'", 'com.android.chrome']);
 };
 (async()=>{
@@ -44,18 +44,23 @@ const open = (url, secs)=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME, args: ['--no-sandbox'], protocolTimeout: 900000});
   const here = async (hash)=>{ const p = await (await b.createBrowserContext()).newPage(); p.on('pageerror', e=> console.log('PAGE ERROR here:', e.message)); await p.goto('http://localhost:' + PAGE_PORT + '/37-player.html#' + hash); return p; };
   const there = (hash, secs, n)=> OTHER === 'chrome' ? here(hash) : open('http://' + HOST + ':' + PAGE_PORT + '/37-player.html?d=' + n + '#' + hash, secs);
-  const SECS = +process.env.SECS || 240;
-  for(const [n, giver] of [[1, 'this Mac\'s Chrome'], [2, 'the other']].filter(x=> (process.env.ONLY || '12').includes(String(x[0])))){
-    const run = 'd' + n + '-' + Date.now().toString(36), own = crypto.randomBytes(18).toString('hex'), room = crypto.createHash('sha256').update('room|' + own).digest('hex').slice(0, 32);
-    const common = '&run=' + run + '&sync=' + encodeURIComponent(SYNC) + '&files=' + encodeURIComponent(FILES.join(','));
+  const SECS = +process.env.SECS || 240, BY_HAND = OTHER === 'ipad', WAIT = +process.env.WAIT || 1500;
+  const plans = [1, 2].map(n=>{ const own = crypto.randomBytes(18).toString('hex'); return {n, run: 'd' + n + '-' + Date.now().toString(36), own, room: crypto.createHash('sha256').update('room|' + own).digest('hex').slice(0, 32)}; });
+  const filesArg = '&sync=' + encodeURIComponent(SYNC) + '&files=' + encodeURIComponent(FILES.join(','));
+  for(const {n, run, own, room} of plans.filter(x=> BY_HAND || (process.env.ONLY || '12').includes(String(x.n)))){
+    const common = '&run=' + run + filesArg;
     const give = 'nearby=give&own=' + own + '&for=' + (n === 1 ? 3600 : SECS) + common, take = 'nearby=take&room=' + room + common;
     console.log('\n#### ' + (n === 1 ? 'This Mac\'s Chrome gives, the other takes' : 'The other gives, this Mac\'s Chrome takes'));
-    const G = n === 1 ? await here(give) : await there(give, SECS + 120, n);
-    const giving = await wait(r=> r.run === run && r.who === 'give' && (r.giving != null || r.threw), 180);
+    // Opened by hand: one short address, typed once, and the page there takes and then gives by itself.
+    const byHand = ()=>{ if(n !== 1) return; fs.writeFileSync(path.join(WORK, 't.url'), 'http://' + HOST + ':' + PAGE_PORT + '/37-player.html#nearby=both&room=' + room + '&run=' + run + '&own=' + plans[1].own + '&run2=' + plans[1].run + '&for=1800' + filesArg); console.log('OPEN ON THE OTHER DEVICE: http://' + HOST + ':' + PAGE_PORT + '/t   (waiting up to ' + Math.round(WAIT / 60) + ' minutes for it)'); };
+    const G = n === 1 ? await here(give) : (BY_HAND ? null : await there(give, SECS + 120, n));
+    const giving = await wait(r=> r.run === run && r.who === 'give' && (r.giving != null || r.threw), BY_HAND ? 600 : 180);
     const asked = ()=>{ try{ return fs.readFileSync(path.join(WORK, 'asked.log'), 'utf8').split('\n').filter(l=> /^another device .*37-player\.html/.test(l)).length; }catch(err){ return 0; } };
     if(!giving || !giving.giving){ console.log('the giver never held its room: ' + JSON.stringify(giving || rows().filter(r=> r.run === run)) + (OTHER === 'ipad' ? '; requests for the page from another device so far: ' + asked() : '')); continue; }
-    const T = n === 1 ? await there(take, SECS + 120, n) : await here(take);
+    const T = n === 1 ? (BY_HAND ? byHand() : await there(take, SECS + 120, n)) : await here(take);
+    if(BY_HAND && n === 1 && !(await wait(r=> r.run === run && r.who === 'take' && r.engine, WAIT))){ console.log('nobody opened the address in ' + Math.round(WAIT / 60) + ' minutes'); break; }
     const done = await wait(r=> r.run === run && r.who === 'take' && r.done, SECS);
+    fs.writeFileSync(path.join(WORK, 'www', 'stop-' + run), 'stop');
     if(n === 1) await G.evaluate(()=>{ window.__nearbyStop = true; }); else if(OTHER === 'chrome') await G.evaluate(()=>{ window.__nearbyStop = true; });
     await wait(r=> r.run === run && r.who === 'give' && r.done, n === 1 || OTHER === 'chrome' ? 20 : (OTHER === 'wk' ? 5 : SECS));
     const mine = rows().filter(r=> r.run === run), has = {};

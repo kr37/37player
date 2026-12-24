@@ -1,7 +1,7 @@
 # Nearby: an offering given from one device, over the same Wi-Fi
 
 A plan for kr37 to read, 24 Dec 2026. **Step 1 is built** (2.13.016, on
-the branch `nearby`: "Step 1, as built" below); nothing has a screen yet. It takes
+`dev`: "Step 1, as built" below); nothing has a screen yet. It takes
 the place of the Wi-Fi share's steps 2 to 4 (desktop/PLAN-wifi-share.md),
 which are put aside. "Nearby" is the working word, from PLAN-sharing.md's
 table ("How the recordings travel"); the app's own words are open.
@@ -131,8 +131,13 @@ share's remaining steps.
 
 No screen: the room and the carrying are there for step 2 to use, and
 tests/nearby.js drives them. docs/notes/sync.md, "Meeting another
-device", says how it works; here, what was chosen in building it, each
-for kr37 to change.
+device", says how it works; here, what was chosen in building it. kr37,
+24 Dec, of the first five as they were put to him (the giver's key, a
+room only while its giver is in and its limits, the giver's looks and a
+brisk pace while the offering's dialog is open or a taker is part-way,
+nothing served while the giver plays, names in a room): "I like
+everything in 'For you before step 2'. I suppose if 37 Player app goes
+viral, then 300 rooms would need to increase."
 
 - **The room belongs to its giver's key.** The giver sends a key only it
   has, and sync.php works the room's name out from it (a hash); the link
@@ -145,7 +150,8 @@ for kr37 to change.
   meanwhile it answers "nobody here" and keeps nothing, so a link passed
   around costs the droplet nothing while the giver is away.
 - **The limits** (the "limit on rooms and their size" of Decided): 300
-  rooms, 20 made from one network, 40 devices in a room, 40 notes
+  rooms (`ROOM_MAX` in sync.php, to raise if the app is taken up widely:
+  kr37, above), 20 made from one network, 40 devices in a room, 40 notes
   waiting, a note 16 KB. A room keeps what a library's noticeboard
   keeps: names, when heard, a hash of the network, never an address.
 - **Names in a room.** A library's devices have names the person gave;
@@ -156,8 +162,8 @@ for kr37 to change.
   like everything periodic; a taker's offer is timed to the giver's next
   look, as between a library's devices. So a first connection can take
   five minutes. A giver can be told to look briskly for a while (a pace
-  of its own on the room): step 2 would set it while the offering's
-  dialog is open or a taker is part-way. To settle at step 2.
+  of its own on the room): step 2 sets it while the offering's dialog is
+  open or a taker is part-way (agreed, above).
 - **The third door** is a file ID of its own form, `n|<token>|kind|name`,
   beside Google's and the droplet's under `offeringKeyFetch`, so
   receiving is the code every recording already comes through: pieces

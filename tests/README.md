@@ -429,15 +429,15 @@ CHROME=/usr/bin/google-chrome ./joinprobe.sh 5   # does Chrome end the page afte
 
 ### Nearby, across real devices (tests/timing/nearby/)
 
-`node trial.js wk` (or `chrome`, `ipad`, `pixel`), with `CHROME` set: this
+`node trial.js wk` (or `chrome`, `pixel`, `ipad`), with `CHROME` set: this
 Mac's Chrome and another browser hold a room on a sync.php started for it,
 and two recordings (tests/www's ten.mp3 and long2h.mp3, or `FILES`) go from
 one to the other and then back the other way, each timed and compared byte
 for byte (a sum). The other is this Mac's WebKit in a plain window, a
-second Chrome, Safari on the iPad on USB (opened by `devicectl`; it reaches
-the Mac over the Wi-Fi they share, so the page and sync.php are served to
-the local network while it runs), or Chrome on the Android phone on USB
-(`adb`). `probe.js` is what the copy of the page runs, told everything by
+second Chrome, Chrome on the Android phone on USB (`adb`), or with `ipad`
+any browser on the same Wi-Fi opened by hand: it prints one short address
+to type there, and that page takes and then gives by itself (the page and
+sync.php are served to the local network while it runs). `probe.js` is what the copy of the page runs, told everything by
 its address. Nothing is written in the repo.
 
 ## The converter test page (tests/convert/)
