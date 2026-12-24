@@ -29,21 +29,21 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** Nearby's step 3, Follow (desktop/PLAN-nearby.md), on
-  `dev`: the offering's card, `followFill`, `followLook`, the peek,
-  Settings → The offering, tests/nearby3.js. Not sync.php.
-- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.021, Nearby's steps
-  1 and 2: Give works (Export → A link → "This device, over local
-  Wi-Fi"; the taker's Import; who is taking in the row and the status
-  bar). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the test
-  site not said), and step 2 needs nothing more of it. Tried between
-  the Mac's Chrome, the Pixel's Chrome and the iPad's Safari, each
-  giving to the other two at once; not yet in the apps, where a link
-  made leads to 37player.com, which reads one only from 2.13.017.
-  2.13.019: All settings → Server address is a box (another sync.php,
-  for joining and for Nearby's rooms). 2.13.020–021: removing a library in
-  the iPad and Android apps can show its folder in Files, and Find a
-  library folder… works there (kr37 is trying them).
+- **In progress:** Nearby's step 3, Follow, on `dev`: built (2.13.022);
+  its trial across the Mac, the Pixel and the iPad
+  (tests/timing/nearby/trial3.js) is still to run.
+- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.022, Nearby's steps
+  1 to 3 (desktop/PLAN-nearby.md): Give, and Follow (2.13.022: the
+  card's "Follow it"; the next edition taken when the two devices
+  meet). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the
+  test site not said), and steps 2 and 3 need nothing more of it. Give
+  was tried between the Mac's Chrome, the Pixel's Chrome and the iPad's
+  Safari, each giving to the other two at once; not yet in the apps,
+  where a link made leads to 37player.com, which reads one only from
+  2.13.017. 2.13.019: All settings → Server address is a box (another
+  sync.php, for joining and for Nearby's rooms). 2.13.020–021: removing
+  a library in the iPad and Android apps can show its folder in Files,
+  and Find a library folder… works there (kr37 is trying them).
 - **Released:** #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
   F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
   #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
@@ -104,7 +104,7 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 and 2 are built (Right now); step 3, Follow, once kr37 has tried Give. Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 3 are built (Right now); step 4, Tidying, once kr37 has tried Follow. Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 

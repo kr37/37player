@@ -560,6 +560,14 @@ window.__nearby2 = {
   // the server All settings names (2.13.019), the one this library's room is on, the one kept with it, and its first live offering's link
   server: ()=>{ const d = nearbyGive && nearbyGive.list.find(nearbyLive); return {def: defaultServer(), nearby: nearbyServer(), kept: (nearbyGive && nearbyGive.url) || "", link: d ? nearbyLinkOf(d) : ""}; },
 };
+// Nearby, step 3 (nearby3.js; 2.13.022): Follow. An offering made, published and turned off without their dialogs, the
+// giver's looks made brisk; a follower's "the two may have met again", and housekeeping's own run of its line.
+window.__nearby3 = {
+  make: (scope)=>{ try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(e){} nearbyMake(scope, "none"); },
+  publish: (id)=> nearbyPublish(id, true), end: (id)=> nearbyEnd(id), brisk: ()=> nearbyBriskFor(),
+  met: (why)=> followMetAgain(why || "the test says the two may have met"), metForget: ()=>{ followMetAt = 0; }, metEvery: ()=> FOLLOW_MET_EVERY_MS,
+  turn: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).run(), near: ()=> followNear(),
+};
 // a giver whose next n streams of a stored file fail once `after` bytes have been read (nearby.js: a Pixel's Chrome, 24 Dec 2026)
 window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
 { const _prf = peerRoomFile; peerRoomFile = async function(){

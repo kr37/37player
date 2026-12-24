@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.021">
+<meta name="app-version" content="2.13.022">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6181,6 +6181,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} is playing, and gives nothing while it plays.",
     "nearbyNoPath": "{device} is there, but no connection to it could be made. Both devices need to be on the same local Wi-Fi.",
     "nearbyCut": "The connection to {device} stopped part-way.",
+    "nearbyFollowLine": "It becomes a library of its own on this device, “{name}”, beside the ones here: played from and copied from like any other, not changed here. Each new edition comes from {device} when the two devices are next on the same local Wi-Fi with 37 Player open.",
+    "nearbyFollowKeepsUp": "A new edition comes when this device and {device} are on the same local Wi-Fi with 37 Player open. It is looked for when this library is opened, when 37 Player comes back to the front, and now and then.",
+    "nearbyFollowShare": "This link gives the offering to anyone on the same local Wi-Fi as {device}, while 37 Player is open there:",
+    "nearbyItsDevice": "the device that gives it",
     "nearbyNameTitle": "A name for this device",
     "nearbyNameBody": "Whoever takes the offering is told which device it comes from, and you see the name of theirs. What should this one be called? For example “Office Mac”.",
     "nearbyNameNeeded": "Type a name for this device.",
@@ -8921,6 +8925,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} está reproduciendo, y no da nada mientras reproduce.",
     "nearbyNoPath": "{device} está ahí, pero no se pudo conectar con él. Ambos dispositivos tienen que estar en la misma Wi-Fi local.",
     "nearbyCut": "La conexión con {device} se cortó a medias.",
+    "nearbyFollowLine": "Pasa a ser una biblioteca propia en este dispositivo, «{name}», junto a las que ya hay: se reproduce y se copia de ella como de cualquier otra, aquí no se modifica. Cada nueva edición llega de {device} cuando los dos dispositivos vuelven a estar en la misma Wi-Fi local con 37 Player abierto.",
+    "nearbyFollowKeepsUp": "Una nueva edición llega cuando este dispositivo y {device} están en la misma Wi-Fi local con 37 Player abierto. Se busca al abrir esta biblioteca, cuando 37 Player vuelve a primer plano, y de vez en cuando.",
+    "nearbyFollowShare": "Este enlace da la oferta a cualquiera que esté en la misma Wi-Fi local que {device}, mientras 37 Player esté abierto allí:",
+    "nearbyItsDevice": "el dispositivo que lo da",
     "nearbyNameTitle": "Un nombre para este dispositivo",
     "nearbyNameBody": "A quien reciba la oferta se le dice de qué dispositivo viene, y tú ves el nombre del suyo. ¿Cómo debe llamarse este? Por ejemplo «Mac de la oficina».",
     "nearbyNameNeeded": "Escribe un nombre para este dispositivo.",
@@ -11661,6 +11669,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} est en lecture, et ne donne rien pendant la lecture.",
     "nearbyNoPath": "{device} est là, mais aucune connexion n'a pu être établie avec lui. Les deux appareils doivent être sur le même Wi-Fi local.",
     "nearbyCut": "La connexion avec {device} s'est interrompue en cours de route.",
+    "nearbyFollowLine": "Elle devient une bibliothèque à part sur cet appareil, « {name} », à côté de celles qui s'y trouvent : on la lit et on en copie comme de toute autre, elle n'est pas modifiée ici. Chaque nouvelle édition vient de {device} quand les deux appareils se retrouvent sur le même Wi-Fi local avec 37 Player ouvert.",
+    "nearbyFollowKeepsUp": "Une nouvelle édition arrive quand cet appareil et {device} sont sur le même Wi-Fi local avec 37 Player ouvert. Elle est cherchée à l'ouverture de cette bibliothèque, quand 37 Player revient au premier plan, et de temps en temps.",
+    "nearbyFollowShare": "Ce lien donne l'offre à toute personne sur le même Wi-Fi local que {device}, tant que 37 Player y est ouvert :",
+    "nearbyItsDevice": "l'appareil qui la donne",
     "nearbyNameTitle": "Un nom pour cet appareil",
     "nearbyNameBody": "La personne qui prend l'offre voit de quel appareil elle vient, et vous voyez le nom du sien. Comment celui-ci doit-il s'appeler ? Par exemple « Mac du bureau ».",
     "nearbyNameNeeded": "Saisissez un nom pour cet appareil.",
@@ -14401,6 +14413,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} está a reproduzir, e não dá nada enquanto reproduz.",
     "nearbyNoPath": "{device} está lá, mas não foi possível ligar a ele. Os dois dispositivos têm de estar no mesmo Wi-Fi local.",
     "nearbyCut": "A ligação a {device} parou a meio.",
+    "nearbyFollowLine": "Passa a ser uma biblioteca própria neste dispositivo, “{name}”, ao lado das que já aqui estão: toca-se e copia-se dela como de qualquer outra, aqui não é alterada. Cada nova edição vem de {device} quando os dois dispositivos voltam a estar no mesmo Wi-Fi local com o 37 Player aberto.",
+    "nearbyFollowKeepsUp": "Uma nova edição chega quando este dispositivo e {device} estão no mesmo Wi-Fi local com o 37 Player aberto. É procurada ao abrir esta biblioteca, quando o 37 Player volta para a frente, e de vez em quando.",
+    "nearbyFollowShare": "Este link dá a oferta a quem estiver no mesmo Wi-Fi local que {device}, enquanto o 37 Player estiver aberto lá:",
+    "nearbyItsDevice": "o dispositivo que a dá",
     "nearbyNameTitle": "Um nome para este dispositivo",
     "nearbyNameBody": "Quem receber a oferta fica a saber de que dispositivo vem, e você vê o nome do dele. Como se deve chamar este? Por exemplo «Mac do escritório».",
     "nearbyNameNeeded": "Escreva um nome para este dispositivo.",
@@ -17141,6 +17157,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} spielt gerade und gibt währenddessen nichts.",
     "nearbyNoPath": "{device} ist da, aber es kam keine Verbindung zustande. Beide Geräte müssen im selben lokalen WLAN sein.",
     "nearbyCut": "Die Verbindung zu {device} ist mittendrin abgebrochen.",
+    "nearbyFollowLine": "Es wird auf diesem Gerät eine eigene Bibliothek, „{name}“, neben den vorhandenen: Man spielt und kopiert daraus wie aus jeder anderen, hier wird sie nicht geändert. Jede neue Ausgabe kommt von {device}, sobald beide Geräte wieder im selben lokalen WLAN sind und 37 Player geöffnet ist.",
+    "nearbyFollowKeepsUp": "Eine neue Ausgabe kommt, wenn dieses Gerät und {device} im selben lokalen WLAN sind und 37 Player geöffnet ist. Danach wird gesucht, wenn diese Bibliothek geöffnet wird, wenn 37 Player wieder in den Vordergrund kommt, und ab und zu.",
+    "nearbyFollowShare": "Dieser Link gibt das Angebot jedem, der im selben lokalen WLAN wie {device} ist, solange 37 Player dort geöffnet ist:",
+    "nearbyItsDevice": "das Gerät, das es gibt",
     "nearbyNameTitle": "Ein Name für dieses Gerät",
     "nearbyNameBody": "Wer das Angebot nimmt, erfährt, von welchem Gerät es kommt, und du siehst den Namen des anderen. Wie soll dieses heißen? Zum Beispiel „Büro-Mac“.",
     "nearbyNameNeeded": "Gib einen Namen für dieses Gerät ein.",
@@ -19881,6 +19901,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} 正在播放，播放时不提供任何东西。",
     "nearbyNoPath": "{device} 在，但无法与它建立连接。两台设备需要处于同一本地 Wi-Fi。",
     "nearbyCut": "与 {device} 的连接中途断开了。",
+    "nearbyFollowLine": "它会成为此设备上一个独立的曲库“{name}”，与这里已有的曲库并列：可以像其他曲库一样播放和复制，不能在这里更改。当两台设备再次处于同一本地 Wi-Fi 并开着 37 Player 时，每一新版会从 {device} 传来。",
+    "nearbyFollowKeepsUp": "当此设备与 {device} 处于同一本地 Wi-Fi 并开着 37 Player 时，新版就会到来。打开此曲库时、37 Player 回到前台时，以及不时地，都会查找新版。",
+    "nearbyFollowShare": "只要 37 Player 在 {device} 上开着，与它处于同一本地 Wi-Fi 的任何人都可以用此链接获取这份分享：",
+    "nearbyItsDevice": "提供它的设备",
     "nearbyNameTitle": "为此设备起个名字",
     "nearbyNameBody": "接收分享的人会看到它来自哪台设备，你也会看到对方设备的名字。这台设备叫什么？例如“办公室的 Mac”。",
     "nearbyNameNeeded": "请为此设备输入一个名字。",
@@ -22621,6 +22645,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} đang phát, và không tặng gì trong khi phát.",
     "nearbyNoPath": "{device} đang có mặt, nhưng không kết nối được với nó. Cả hai thiết bị cần ở trên cùng một Wi-Fi cục bộ.",
     "nearbyCut": "Kết nối với {device} đã bị ngắt giữa chừng.",
+    "nearbyFollowLine": "Nó trở thành một thư viện riêng trên thiết bị này, “{name}”, bên cạnh các thư viện đã có: phát và sao chép từ nó như mọi thư viện khác, không thay đổi được ở đây. Mỗi ấn bản mới đến từ {device} khi hai thiết bị lại ở trên cùng một Wi-Fi cục bộ và mở 37 Player.",
+    "nearbyFollowKeepsUp": "Ấn bản mới đến khi thiết bị này và {device} ở trên cùng một Wi-Fi cục bộ và mở 37 Player. Nó được tìm khi mở thư viện này, khi 37 Player trở lại phía trước, và thỉnh thoảng.",
+    "nearbyFollowShare": "Liên kết này trao bộ chia sẻ cho bất kỳ ai ở trên cùng Wi-Fi cục bộ với {device}, khi 37 Player đang mở ở đó:",
+    "nearbyItsDevice": "thiết bị trao nó",
     "nearbyNameTitle": "Đặt tên cho thiết bị này",
     "nearbyNameBody": "Người nhận sẽ được biết nó đến từ thiết bị nào, và bạn thấy tên thiết bị của họ. Thiết bị này nên được gọi là gì? Ví dụ “Mac văn phòng”.",
     "nearbyNameNeeded": "Hãy nhập tên cho thiết bị này.",
@@ -25361,6 +25389,10 @@ const STRINGS = {
     "nearbyPlaying": "Η συσκευή {device} παίζει, και δεν δίνει τίποτα όσο παίζει.",
     "nearbyNoPath": "Η συσκευή {device} είναι εκεί, αλλά δεν μπόρεσε να γίνει σύνδεση μαζί της. Και οι δύο συσκευές πρέπει να είναι στο ίδιο τοπικό Wi-Fi.",
     "nearbyCut": "Η σύνδεση με τη συσκευή {device} διακόπηκε στη μέση.",
+    "nearbyFollowLine": "Γίνεται ξεχωριστή βιβλιοθήκη σε αυτή τη συσκευή, «{name}», δίπλα σε όσες υπάρχουν: παίζετε και αντιγράφετε από αυτήν όπως από κάθε άλλη, εδώ δεν αλλάζει. Κάθε νέα έκδοση έρχεται από τη συσκευή {device} όταν οι δύο συσκευές βρεθούν ξανά στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό.",
+    "nearbyFollowKeepsUp": "Μια νέα έκδοση έρχεται όταν αυτή η συσκευή και η συσκευή {device} είναι στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό. Αναζητείται όταν ανοίγει αυτή η βιβλιοθήκη, όταν το 37 Player επιστρέφει στο προσκήνιο, και πού και πού.",
+    "nearbyFollowShare": "Αυτός ο σύνδεσμος δίνει την προσφορά σε όποιον βρίσκεται στο ίδιο τοπικό Wi-Fi με τη συσκευή {device}, όσο το 37 Player είναι ανοιχτό εκεί:",
+    "nearbyItsDevice": "που τη δίνει",
     "nearbyNameTitle": "Ένα όνομα για αυτή τη συσκευή",
     "nearbyNameBody": "Όποιος πάρει την προσφορά μαθαίνει από ποια συσκευή έρχεται, κι εσείς βλέπετε το όνομα της δικής του. Πώς να λέγεται αυτή; Για παράδειγμα «Mac του γραφείου».",
     "nearbyNameNeeded": "Γράψτε ένα όνομα για αυτή τη συσκευή.",
@@ -28101,6 +28133,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} sta riproducendo, e non dà nulla mentre riproduce.",
     "nearbyNoPath": "{device} c'è, ma non è stato possibile connettersi. Entrambi i dispositivi devono essere sullo stesso Wi-Fi locale.",
     "nearbyCut": "La connessione con {device} si è interrotta a metà.",
+    "nearbyFollowLine": "Diventa una libreria a sé su questo dispositivo, «{name}», accanto a quelle già presenti: si riproduce e si copia da essa come da qualsiasi altra, qui non viene modificata. Ogni nuova edizione arriva da {device} quando i due dispositivi si ritrovano sullo stesso Wi-Fi locale con 37 Player aperto.",
+    "nearbyFollowKeepsUp": "Una nuova edizione arriva quando questo dispositivo e {device} sono sullo stesso Wi-Fi locale con 37 Player aperto. Viene cercata all'apertura di questa libreria, quando 37 Player torna in primo piano, e di tanto in tanto.",
+    "nearbyFollowShare": "Questo link dà l'offerta a chiunque sia sullo stesso Wi-Fi locale di {device}, finché 37 Player è aperto lì:",
+    "nearbyItsDevice": "il dispositivo che la dà",
     "nearbyNameTitle": "Un nome per questo dispositivo",
     "nearbyNameBody": "Chi prende l'offerta vede da quale dispositivo arriva, e tu vedi il nome del suo. Come deve chiamarsi questo? Per esempio «Mac dell'ufficio».",
     "nearbyNameNeeded": "Scrivi un nome per questo dispositivo.",
@@ -70274,11 +70310,12 @@ async function offeringOpen(token){
   if(cant || followInfo) use.disabled = true;
   // Follow (2.12.008): the offering as a read-only library of its own on
   // this device. One that's followed here already is opened instead.
-  if(!near){ // (one given from a device is imported; following one is Nearby's step 3)
+  // One given from a device too (2.13.022, Nearby's step 3): its line says when its editions come.
+  {
     const has = followFind(token);
     if(has && has.id === LIBRARY_ID) way("offerFollowBtn", "", t("offerFollowIsThis"), ()=>{}).disabled = true;
     else if(has) way("offerFollowOpenBtn", "", t("offerFollowHas", {name: libraryDisplayName(has)}), ()=>{ closeModal(); switchLibrary(has.id); });
-    else way("offerFollowBtn", followInfo ? "primary" : "", t("offerFollowLine", {name: doc.name || ""}), ()=>{ closeModal(); followStart(doc, token); });
+    else way("offerFollowBtn", followInfo ? "primary" : "", near ? t("nearbyFollowLine", {name: doc.name || "", device: doc.device || ""}) : t("offerFollowLine", {name: doc.name || ""}), ()=>{ closeModal(); followStart(doc, token); });
   }
   if(homeFirst){ use.classList.remove("primary"); body.insertBefore(copyWay("primary").parentElement, use.parentElement); }
   appWay();
@@ -70740,6 +70777,7 @@ function followLine(f){
 function followProblemLine(){
   const pr = followInfo && followInfo.problem;
   if(!pr) return "";
+  if(pr.away) return followAwayLine(pr); // (given from a device that isn't to be had just now)
   return pr.how === "ended" ? (pr.ranOut ? t("offerCardRanOut", {name: followInfo.name || "", date: fmtDate(pr.date)}) : t("offerCardEnded", {name: followInfo.name || "", date: fmtDate(pr.date)}))
     : pr.how === "gone" ? t("offerCardGone")
     : pr.how === "newer" ? t("offerCardNewer")
@@ -70747,6 +70785,18 @@ function followProblemLine(){
     : pr.how === "notHere" ? t("offerCardNotHere")
     : pr.how === "notOne" ? t("offerCardNotOne")
     : t("offerCardUnreachable", {error: pr.error || ""});
+}
+/* A followed offering given from a device (Nearby's step 3, 2.13.022):
+   its file and its recordings come from that device, so a fill or a look
+   that finds it away isn't a failure. It says whose device is waited for
+   (followAwayLine, the card's words), and tries again: at housekeeping's
+   turns, further apart each time as any look with no answer (followLookedAt,
+   followTurn), and when this device comes back on line or 37 Player back in
+   front (followMetAgain): the two meeting again is what brings an edition. */
+function followNear(f){ f = f === undefined ? followInfo : f; return !!(f && nearbyOf(f.token)); }
+function followAwayLine(pr){
+  const a = (pr && pr.away) || {};
+  return nearbyAwayLine({why: a.why, device: a.device || (followInfo && followInfo.device) || ""}) + " " + t("nearbyWaits");
 }
 // From the card: a library of its own for this offering, and into it. The
 // switch asks first when something is playing (switchLibrary); declined,
@@ -70759,7 +70809,9 @@ async function followStart(doc, token){
   let name = base, k = 2;
   while(taken.has(name)) name = base + " (" + (k++) + ")";
   bgLogDevice("an offering is followed: a library of its own is made for it");
-  await createLibrary(name, null, {follow: {token, name: doc.name || "", from: doc.from || "", followedAt: Date.now()}});
+  const follow = {token, name: doc.name || "", from: doc.from || "", followedAt: Date.now()};
+  if(nearbyOf(token) && doc.device) follow.device = doc.device; // (given from a device: whose, for its lines before anything of it has come)
+  await createLibrary(name, null, {follow});
   if(leavingOnPurpose) return; // on its way into it
   showToast(t("followLaterToast", {name})); // still here: the switch was declined
   if(appMode === "playing") renderRail();
@@ -70776,14 +70828,18 @@ async function followFill(){
   followFilling = true;
   const KEY = "followFill", token = followInfo.token;
   const drawn = followDrawn;
+  const followFillTries = (followInfo.problem && followInfo.problem.away && followInfo.problem.tries) || 0; // (the device away, try after try: further apart each time)
   try{
     delete followInfo.problem;
     setActiveOperationProgress(t("followFilling", {name: followInfo.name || currentLibraryName()}), null, KEY);
     drawn();
     const r = offeringCanTakeHere(token) ? await offeringRead(token) : {how: "notHere"};
-    bgLog("a followed offering was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.error ? " (" + r.error + ")" : ""));
+    const awayStill = !!(r.away && r.away.why !== "mine");
+    if(!(awayStill && followFillTries)) bgLog("a followed offering was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.error ? " (" + r.error + ")" : "") + (awayStill ? "; tried again by itself, and when the two next meet" : "")); // (its device away: said once while it lasts)
     if(r.how !== "ok"){
+      const tries = followFillTries;
       followInfo.problem = {how: r.how, at: Date.now(), error: r.error || ""};
+      if(awayStill){ followInfo.problem.away = {why: r.away.why || "", device: r.away.device || followInfo.device || ""}; followInfo.problem.tries = tries + 1; }
       if(r.how === "ended" && r.doc){ const e = followEndedOf(r); followInfo.problem.ranOut = e.how === "ranOut"; followInfo.problem.date = e.date; } // (2.12.010: one closed after running out said "turned off")
       await followSave();
       return;
@@ -70868,6 +70924,7 @@ async function followApply(doc, KEY){
   });
   // What's to fetch is noted first, then the tracks and the tree in one save (as an import does).
   p.names[token] = name;
+  if(nearbyOf(token)){ p.devices = p.devices || {}; p.devices[token] = doc.device || f.device || ""; if(doc.device) f.device = doc.device; }
   await offeringSavePending();
   const foldersBefore = new Set();
   (function walk(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "folder"){ foldersBefore.add(n.id); walk(n.children); } }); })(root.tree);
@@ -71013,7 +71070,9 @@ async function followNoteEnded(r){
 // the six hours; one that Google answered, its hold too, counts in full.
 function followLookedAt(){
   const f = followInfo;
-  if(!f || !f.edition) return Date.now();
+  if(!f) return Date.now();
+  // Nothing of it here yet, and its device was away: its fill is tried again, as a look with no answer is (followTurn).
+  if(!f.edition) return f.problem && f.problem.away ? (f.problem.at || 0) - Math.max(0, FOLLOW_LOOK_EVERY_MS - FOLLOW_LOOK_AGAIN_MS * Math.pow(2, (f.problem.tries || 1) - 1)) : Date.now();
   if(followLookOwed) return 0;
   if(f.ended && f.ended.how !== "gone") return Date.now();
   if(f.lookProblem && f.lookProblem.tries) return (f.lookedAt || 0) - Math.max(0, FOLLOW_LOOK_EVERY_MS - FOLLOW_LOOK_AGAIN_MS * Math.pow(2, f.lookProblem.tries - 1));
@@ -71080,8 +71139,9 @@ async function followLook(why){
     const tries = r.noAnswer ? (((f.lookProblem || {}).tries || 0) + 1) : 0;
     f.lookProblem = {how: r.how, at: Date.now(), error: r.error || ""};
     if(tries) f.lookProblem.tries = tries;
+    if(r.away && r.away.why !== "mine") f.lookProblem.away = {why: r.away.why || "", device: r.away.device || f.device || ""};
     await followSave();
-    if(tries < 2) bgLog("a followed offering was looked at (" + why + "): " + said + (r.error ? " (" + r.error + ")" : "") + (tries ? "; no answer at all, so it looks again soon" : "")); // (said once while it lasts)
+    if(tries < 2) bgLog("a followed offering was looked at (" + why + "): " + (f.lookProblem.away ? "the device that gives it isn't to be had just now" : said) + (r.error ? " (" + r.error + ")" : "") + (tries ? (f.lookProblem.away ? "; it looks again soon, and when the two next meet" : "; no answer at all, so it looks again soon") : "")); // (said once while it lasts)
     return r.how;
   }catch(err){
     console.error(err);
@@ -71093,6 +71153,36 @@ async function followLook(why){
     followDrawn();
   }
 }
+// Housekeeping's line: the look, or, with nothing of it here yet and its device away at the last try, the fill.
+function followTurn(){ return followInfo && !followInfo.edition ? followFill() : followLook("turn"); }
+/* The two may have met again: this device came back on line, or 37 Player
+   back in front (a phone taken out at the Center, a laptop opened there).
+   Nothing else tells a follower that the device it follows is near, and a
+   look that keeps finding it away is hours apart by then. So, where the
+   last try found the device away: this library's look or fill, a moment
+   on, as at a start; and the other libraries that follow such a one are
+   made due for housekeeping's peek. At most once in FOLLOW_MET_EVERY_MS,
+   and one small request each where the device is still away. */
+const FOLLOW_MET_EVERY_MS = window.__followMetMs || 5 * 60 * 1000;
+let followMetAt = 0;
+function followMetAgain(why){
+  if(document.hidden || Date.now() - followMetAt < FOLLOW_MET_EVERY_MS) return;
+  const f = followInfo, pr = f && followNear(f) ? (f.edition ? f.lookProblem : f.problem) : null;
+  const here = !!(pr && pr.away) && !followLooking && !followFilling;
+  const reg = readLibraryList();
+  let others = 0;
+  reg.list.forEach(l=>{ if(l.id !== LIBRARY_ID && l.follows && nearbyOf(l.follows.token) && l.peeked && l.peeked.at && l.peeked.how === "unreachable"){ l.peeked.at = 0; others++; } });
+  if(!here && !others) return;
+  followMetAt = Date.now();
+  if(others) peekWriteQuiet(reg);
+  bgLog("a followed offering given from a device: " + why + ", so " + (here ? "this library's is looked for again" : "") + (here && others ? ", and " : "") + (others ? "the other libraries' at housekeeping's next turn" : ""));
+  if(here) setTimeout(async ()=>{
+    try{ await startStepAside(); if(followInfo !== f) return; if(f.edition) await followLook("the two may have met"); else if(!playingHere()) await followFill(); } // (never while anything plays: a fill at housekeeping's turn then)
+    catch(err){ bgLog("a followed offering: its look on coming back failed: " + errText(err)); }
+  }, FOLLOW_LOOK_AFTER_START_MS);
+}
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) followMetAgain("37 Player is back in front"); });
+window.addEventListener("online", ()=> followMetAgain("this device is back on line"));
 // The start of a followed library that has an edition: its look, 3 s
 // after (not on the start's list: as a shared library's first round).
 function followLookInit(){
@@ -71107,6 +71197,7 @@ async function followLookNow(){
   if(!f) return;
   const text = how === "same" ? t("followNothingNew", {edition: f.edition}) : how === "playing" ? t("followLookPlaying")
     : how === "held" ? t("offerCardHeld") : how === "newer" ? t("offerCardNewer") : how === "notHere" ? t("offerCardNotHere") : how === "notOne" ? t("offerCardNotOne")
+    : how === "unreachable" && f.lookProblem && f.lookProblem.away ? followAwayLine(f.lookProblem)
     : how === "unreachable" || how === "failed" ? t("offerCardUnreachable", {error: (f.lookProblem && f.lookProblem.error) || ""}) : "";
   followLookSaid = text ? {text, at: Date.now()} : null;
   followDrawn();
@@ -71228,8 +71319,8 @@ function renderFollowSection(body){
     body.querySelector("#followLookSaid").textContent = followLooking ? t("offerCardReading") : followLookSaid && Date.now() - followLookSaid.at < 60000 ? followLookSaid.text : "";
     const looked = body.querySelector("#followLooked");
     looked.style.display = "";
-    looked.textContent = (ended ? "" : t("followKeepsUp") + " ") + (f.lookedAt ? t("followLooked", {when: fmtWhenShort(f.lookedAt)}) : "")
-      + (pr && !ended ? " " + (pr.how === "held" ? t("offerCardHeld") : pr.how === "newer" ? t("offerCardNewer") : pr.how === "notHere" ? t("offerCardNotHere") : pr.how === "notOne" ? t("offerCardNotOne") : t("offerCardUnreachable", {error: pr.error || ""})) : "");
+    looked.textContent = (ended ? "" : (followNear(f) ? t("nearbyFollowKeepsUp", {device: f.device || t("nearbyItsDevice")}) : t("followKeepsUp")) + " ") + (f.lookedAt ? t("followLooked", {when: fmtWhenShort(f.lookedAt)}) : "")
+      + (pr && !ended ? " " + (pr.away ? followAwayLine(pr) : pr.how === "held" ? t("offerCardHeld") : pr.how === "newer" ? t("offerCardNewer") : pr.how === "notHere" ? t("offerCardNotHere") : pr.how === "notOne" ? t("offerCardNotOne") : t("offerCardUnreachable", {error: pr.error || ""})) : "");
   }
   body.querySelector("#followLink").textContent = link;
   body.querySelector("#followCopy").addEventListener("click", async ()=>{ const ok = await copyTextToClipboard(link), s = body.querySelector("#followCopied"); if(s){ s.textContent = ok ? t("offeringLinkCopied") : ""; s.style.opacity = "1"; } });
@@ -71237,6 +71328,8 @@ function renderFollowSection(body){
   // Not once its offering has ended: the link then gives nothing to anyone.
   body.querySelector("#followCopyMsg").addEventListener("click", async ()=>{ const ok = await copyTextToClipboard(t("offerMessage", {name: f.name || currentLibraryName(), link})), s = body.querySelector("#followCopied"); if(s){ s.textContent = ok ? t("offerMessageCopied") : ""; s.style.opacity = "1"; } });
   if(followEndedLine()){ body.querySelector("#followShareLine").style.display = "none"; body.querySelector("#followCopyMsg").style.display = "none"; }
+  // Given from a device: the link serves only someone on that device's local Wi-Fi, and the message's words are the giver's own.
+  else if(followNear(f)){ body.querySelector("#followShareLine").textContent = t("nearbyFollowShare", {device: f.device || t("nearbyItsDevice")}); body.querySelector("#followCopyMsg").style.display = "none"; }
 }
 // A window standing aside for another, opened by an offering's link: the
 // link goes to the window that has 37 Player's library, which shows its
@@ -74032,7 +74125,7 @@ const housekeepingTable = [
   // A followed library (2.12.010): one read of its offering's file, six-hourly
   // by when it last looked, and at once while this opening's look is owed.
   // Heavy: a new edition never comes in while anything plays.
-  {name: "a followed offering's new edition looked for", every: FOLLOW_LOOK_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> followLookedAt(), run: ()=> followLook("turn")},
+  {name: "a followed offering's new edition looked for", every: FOLLOW_LOOK_EVERY_MS, heavy: true, wait: 120000, lastAt: ()=> followLookedAt(), run: ()=> followTurn()},
   // The peek (2.12.015): the other shared and followed libraries, each by
   // its own clock (hourly; a followed one six-hourly), so this line is
   // asked every turn and does nothing where none is due. Heavy: never while

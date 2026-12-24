@@ -297,6 +297,72 @@ what was chosen in building it, for kr37 before step 3.
 - **Size:** about 870 lines in the page (with 29 sentences in nine
   languages, 260 of them), none in sync.php; tests/nearby2.js, 275.
 
+## Step 3, as built (2.13.022)
+
+Follow. docs/notes/google-drive.md, "Keeping up", says how a followed
+library keeps up, and tests/nearby3.js goes through this; here, what was
+chosen in building it, for kr37 before step 4.
+
+- **Follow sat above the door, as planned.** `followLook` and
+  `followApply` didn't change: an edition from a device comes in as one
+  from Google or the droplet does, whole, and what was here plays until
+  the new recordings land. What was built is the one thing following
+  never met before: the place an offering is read from being away most
+  of the time.
+- **The card has "Follow it"** for an offering given from a device,
+  with a line of its own: "Each new edition comes from <the device>
+  when the two devices are next on the same local Wi-Fi with 37 Player
+  open." The followed library remembers whose device gives it.
+- **The device away is the ordinary state, not a failure.** Wherever a
+  followed library said "The offering couldn't be reached (error)", one
+  given from a device says the card's words: "<the device> isn't on
+  this local Wi-Fi with 37 Player open just now. This carries on by
+  itself once that device is on the same local Wi-Fi with 37 Player
+  open." On the rail, in Settings → The offering, and as the answer to
+  "Look for a new edition now". Once in the log while it lasts.
+- **When a follower asks.** There is no way to be told that the giver
+  has come near: the follower has to ask the room. It asks (one small
+  request to the droplet when the giver isn't there):
+  - 3 seconds after the followed library is opened, as any followed
+    library looks;
+  - when this device comes back on line, or 37 Player back in front (a
+    phone taken out at the Center, a laptop opened there), if the last
+    try found the device away; at most once in five minutes;
+  - at housekeeping's turns: 4 minutes after a try that found the device
+    away, then 8, 16… up to every 6 hours, as a look that got no answer
+    always did;
+  - "Look for a new edition now", and Try again.
+  A library followed while its giver was away, with nothing of it here
+  yet, is filled the same ways (before, a first fill was tried again
+  only at a start or by a press).
+- **From another library** the six-hourly peek reads a followed Nearby
+  offering as any other and marks "New" on its header; coming back on
+  line or in front makes that peek due at housekeeping's next turn
+  where the last one found the device away.
+- **How long the meeting has to last.** The giver looks at its room
+  every 5 minutes when nobody is about (step 2), so a follower that
+  finds it there can wait up to 5 minutes for its answer; from then the
+  giver looks every 15 seconds. Then the edition's file, then its new
+  recordings at step 2's speeds. A follower that leaves part-way keeps
+  the edition it had, and the recordings carry on at the next meeting
+  (step 2's waits).
+- **Never while playing,** on either side: a follower reads nothing
+  while it plays (the look is owed, and made at housekeeping's first
+  turn after), and a giver that plays gives nothing where During
+  playback says so (the follower then says "<the device> is playing").
+- **Turned off:** the giver keeps "turned off" for thirty days and its
+  followers' looks say kr37's words for it ("Access to this library has
+  been terminated by the offerer…"); after that, or with the giving
+  library gone, a follower only ever finds the device away.
+- **Settings → The offering** says how such a library keeps up, and
+  that its link serves anyone on that device's local Wi-Fi; "Link with
+  instructions" is left out there, its words being the giver's own.
+- **Nothing in sync.php changed.**
+- **Left for step 4 (Tidying):** Help and privacy.html say nothing of
+  Nearby yet; step 1's switch, check-in and panel are still there.
+- **Size:** about 75 lines in the page (with 4 sentences in nine
+  languages, 36 of them); tests/nearby3.js, 190.
+
 ## Decided (kr37, 24 Dec)
 
 - **The droplet is the meeting place for anyone's devices:** "Yes, as a

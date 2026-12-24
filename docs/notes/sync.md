@@ -816,10 +816,10 @@ put aside): only with Settings → Shared library → More's switch on
   is in, sync.php 2.13.012 refuses its name to any other
   (`peerNameHeld`).
 - **Connecting** (WebRTC, no servers): `peerConnect`'s offer carries
-  its looks (`peerLooks`: when it asks for the answer, after the other's
-  round is due); the other answers just before a look still to come
-  (`peerOffered`, `peerAnswerSoon`), or, too late for the last, offers
-  in return, once. Both at once: the earlier name's stands.
+  its looks (`peerLooks`: when it asks for the answer); the other
+  answers just before one still to come (`peerOffered`,
+  `peerAnswerSoon`), or, too late, offers in return, once. Both at
+  once: the earlier name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
   one given up closes the connection (`peerReqWatch`); answered one at a
   time (`peerServe`), not while playing where During playback
@@ -848,6 +848,7 @@ put aside): only with Settings → Shared library → More's switch on
 - **Nearby, taking:** the giver away or playing, the card says so and
   asks again while open (`nearbyAwayLine`); a pass leaves that offering
   waiting, saying for whom (`nearbyAway`), and tries once 30 s after a cut.
+  Followed (2.13.022): google-drive.md, "Keeping up".
 
 ## Decisions, and why
 

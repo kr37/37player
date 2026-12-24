@@ -201,7 +201,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   ok(/ ·\w{4} is playing, and gives nothing while it plays\.$/.test(playing || ''), 'the giver back but playing: the card says that device is playing, by its name: ' + playing);
   await G.evaluate(()=>{ window.__peerPlaying = false; });
   const cameBy = await until(()=> text(T4, '#offerCardNear'), 20000, 150);
-  ok(/^Its recordings come from Hall Mac ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with 37 Player open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and no Follow (step 3): ' + cameBy);
+  ok(/^Its recordings come from Hall Mac ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with 37 Player open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !!document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and Follow it (step 3, 2.13.022: nearby3.js): ' + cameBy);
   await T4.screenshot({path: 'shots/nearby2-card.png'});
   await closeModals(T4);
   // The giver's own link.
@@ -233,7 +233,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   ok(/^“Evening”: recordings the device that gives it no longer has, so they won't come: 1\.$/.test(goneToast) && t4.big && t4.big.sha === gs.big.sha && !t4.small && t4.miss && t4.miss.m.ended, 'a taker gets the rest and is told which won\'t come: ' + goneToast);
   // Publish edition 2: the document built again from the library as it is.
   await G.evaluate(()=> document.querySelector('#shNearby button[data-act="offeringPublish"]').click()); await sleep(600);
-  ok(/It has changed since edition 1/.test(await modal(G)), 'Publish edition 2 asks first, saying it has changed');
+  ok(await until(async ()=> /It has changed since edition 1/.test(await modal(G)), 8000, 150), 'Publish edition 2 asks first, saying it has changed' + ' (' + (await modal(G)).replace(/\s+/g, ' ').slice(0, 120) + ')');
   await clickText(G, '.modal button', '^Publish edition 2$');
   await until(()=> G.evaluate(()=> !!document.getElementById('offerLink')), 15000, 150);
   const give2 = await G.evaluate(()=> window.__nearby2.give()), link2 = await G.evaluate(()=> document.getElementById('offerLink').value);

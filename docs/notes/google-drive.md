@@ -633,14 +633,13 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **It fills at its first start** (`followFirstStart`, in place of the
   welcome, with nothing asked about backups; `followFill` → `offeringRead`,
   one read of the offering's file → `followApply`): its tree is the
-  offering's, the giver's IDs and all (no Received folder: the library is
-  the offering; a playlist offered alone is its one playlist), its tracks
+  offering's, the giver's IDs and all (no Received folder; a
+  playlist offered alone is its one playlist), its tracks
   with their waveforms at once (`offeringFetchPeaks`) and their
   recordings after, the way an import's come (`offeringQueueTrack`, the
   list of what's still to come, `offeringDownloadPending`): by the key in
-  a browser, by the shell's read in the apps, into this library's own
-  folder, so the shell needed nothing new. An offering that can't be read
-  then leaves the library empty, saying why in the card's words
+  a browser, by the shell's read in the apps. One that can't be read
+  leaves the library empty, saying why in the card's words
   (`followProblemLine`) on the rail and in Settings, each with Try again;
   a start tries again while nothing of it is here.
 - **Read-only, refused plainly** (`libraryCanBeEdited` says no;
@@ -654,9 +653,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   those two offer the playlist looked at on Playing with its folders
   (`exportChoices`; in any library since 2.12.012). Settings has "The
   offering" where Shared library is (`renderFollowSection`: the sentence,
-  the edition, since when, the link for passing on with Copy and Link
-  with instructions (2.12.012; not once ended), and how to stop: remove
-  the library) and leaves out History, Library cleanup, File conversion
+  the edition, since when, the link with Copy and Link with instructions
+  (not once ended), and how to stop: remove the library) and leaves out History, Library cleanup, File conversion
   and Backups (`FOLLOW_NO_SECTIONS`). Nothing of it is converted
   (`convertTracks`, `runStandardizeStepHere`): its files stay the giver's,
   so an edition's revisions go on matching. It needs no backup
@@ -664,8 +662,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   doesn't list it as a place to copy into (`copyTargets`).
 - **It says what it is:** the top bar's button reads "Read-only
   offering" (`updateBackupIndicator`; a press opens the dialog), its
-  header on the rail has a mark and, open, a line under it ("A read-only
-  offering from “…”. Edition N, date."; `railFollowNotes`, `followLine`),
+  header on the rail has a mark and, open, a line under it
+  (`railFollowNotes`, `followLine`),
   and Settings → Library's "Syncing with".
 - **From another library it is like any other:** on the rail, played
   from, brought from in Edit Playlists' column C; a copy is one-time. Its
@@ -698,18 +696,22 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   longer has leaves the device at once, files and all (nothing here to
   Undo); what was loaded stays loaded if the edition has it. A toast and
   the background log say what came.
+- **Given from a device** (2.13.022; desktop/PLAN-nearby.md, step
+  3): that device away is no failure. A fill or a look
+  says whose is waited for (`followAwayLine`) and comes again as a look
+  with no answer does, the fill too (`followTurn`), and when this
+  device is back on line or in front (`followMetAgain`).
 - **Ended** (`followEnded`, `followEndedLine`, `followNoteEnded`): what's
   here stays and plays, and it says so on the rail (under its line, and
   under its header from another library: the entry's `follows.ended`),
   the top bar ("Offering ended"), the dialog, Settings and one toast.
   Turned off (the file says so): kr37's words, "Access to this library
   has been terminated by the offerer. No more updates will arrive.",
-  then "What is here stays." Ran out: "This offering ran out on …",
-  known from its date before any look; one look when the date passes
-  settles it. Both are final: looked at again only when next opened. No
-  longer there: "This offering has ended. What's here stays; no more
-  updates will come.", and still looked for every 6 hours, since a file
-  can come back; then it is no longer ended and its downloads go on.
+  then "What is here stays." Ran out: known from its date before any
+  look; one look when the date passes settles it. Both are final: looked
+  at again only when next opened. No longer there: still looked for
+  every 6 hours, since a file can come back; then it is no longer ended
+  and its downloads go on.
   What hadn't arrived is marked as not coming (`followEndPending`), and
   a press says so (`showAudioMissing`).
 
