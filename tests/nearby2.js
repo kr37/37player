@@ -27,7 +27,7 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 const until = async (fn, ms, step)=>{ const end = Date.now() + ms; for(;;){ const v = await fn(); if(v || Date.now() > end) return v; await sleep(step || 200); } };
 const settle = async p=>{ for(const x of ['^English$','^Start a library on this device$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); } await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=>b.click())); await sleep(300); };
-const prep = (p)=> p.evaluateOnNewDocument((n, url)=>{ window.__pieceBytes = n; window.__netSmallMs = 8000; window.__nearbyServer = url; window.__nearbyTimes = {brisk: 1500, wait: 1500, again: 2500, idle: 2000}; }, PIECE, URL_SYNC);
+const prep = (p)=> p.evaluateOnNewDocument((n, url)=>{ window.__pieceBytes = n; window.__netSmallMs = 8000; window.__syncUrl = url; window.__nearbyTimes = {brisk: 1500, wait: 1500, again: 2500, idle: 2000}; }, PIECE, URL_SYNC);
 async function device(b, name){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=>console.log(name,'PAGE ERROR:', e.message));
@@ -35,7 +35,8 @@ async function device(b, name){
   await prep(p);
   await p.goto('http://localhost:8861/37-player.html',{waitUntil: 'domcontentloaded'}); await sleep(1500);
   await settle(p);
-  await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
+  // (The test's sync.php is All settings' server address here, 2.13.019: the rooms are made there, and each link says so.)
+  await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; r.settings.serverUrl = window.__syncUrl; await window.__dbg.saveState(); });
   return p;
 }
 const text = (p, sel)=> p.evaluate((sel)=>{ const e = document.querySelector(sel); return e ? e.textContent : null; }, sel);
@@ -84,7 +85,17 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await G.evaluate(()=> document.getElementById('exportGo').click()); await sleep(500);
   ok(/Offer only what is yours to offer/.test(await modal(G)), 'the sentence before a first offering is put, as for any offering');
   await clickText(G, '.modal button', '^Offer it$');
+  // A device nobody has named is asked what it is called, once (2.13.019).
+  await until(()=> G.evaluate(()=> !!document.getElementById('nearName')), 5000, 100);
+  let nm = await modal(G);
+  ok(/A name for this device/.test(nm) && /Whoever takes the offering is told which device it comes from/.test(nm) && /This device’s name/.test(nm), 'a device with no name is asked for one before its first offering from here: ' + nm.replace(/\s+/g, ' ').slice(0, 150));
+  await clickText(G, '.modal button', '^OK$'); await sleep(400);
+  nm = await modal(G);
+  ok(/Type a name for this device\./.test(nm) && !(await G.evaluate(()=> !!document.getElementById('offerLink'))), 'no name typed: it says one is needed, and nothing is made');
+  await G.evaluate(()=>{ const i = document.getElementById('nearName'); i.value = '  Hall Mac '; i.dispatchEvent(new Event('input')); });
+  await clickText(G, '.modal button', '^OK$');
   await until(()=> G.evaluate(()=> !!document.getElementById('offerLink')), 15000, 150);
+  ok(await G.evaluate(()=> window.__dbg.getRoot().settings.sharedLastDevice) === 'Hall Mac', 'named: it is the device\'s name of Settings');
   const link = await G.evaluate(()=> document.getElementById('offerLink').value), TOKEN = link.split('#')[1] || '';
   const give = await G.evaluate(()=> window.__nearby2.give());
   const doc = give.list[0] || {};
@@ -151,7 +162,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   const had = await until(()=> T2.evaluate(()=> window.__nearby.pieces().then(n=> n >= 8 ? n : 0)), 40000, 100); // (more pieces than the small one has: part-way through the big one)
   await G.evaluate(()=> window.__nearby.closeAll());
   const awayNote = await until(()=> T2.evaluate((id)=>{ const m = window.__nearby2.missing(id); return m && m.m.away != null ? m.note : ''; }, big.id), 10000, 100);
-  ok(had >= 8 && /Not on this device yet: it comes from .* ·\w{4}, when that is on the same local Wi-Fi with 37 Player open/.test(awayNote || ''), 'cut off after ' + had + ' pieces: the taker\'s track says whose device it comes from, and when: ' + awayNote);
+  ok(had >= 8 && /Not on this device yet: it comes from Hall Mac ·\w{4}, when that is on the same local Wi-Fi with 37 Player open/.test(awayNote || ''), 'cut off after ' + had + ' pieces: the taker\'s track says whose device it comes from, and when: ' + awayNote);
   ok(/^The connection to .* ·\w{4} stopped part-way\. This carries on by itself once that device is on the same local Wi-Fi with 37 Player open/.test(await toast(T2)), 'and a toast says the connection to that device stopped part-way (not that the device isn\'t there: 2.13.018), and that it carries on by itself: ' + await toast(T2));
   rows = await until(async ()=>{ const r = await rowsOf(G); return /stopped part-way/.test(r[0].text) ? r : null; }, 5000, 150) || await rowsOf(G);
   ok(/stopped part-way\. Recordings still to go: [12]\. It carries on when both are on the same local Wi-Fi/.test(rows[0].text), 'the giver\'s row says that device stopped part-way, and how many are still to go: ' + rows[0].text.split('\n').slice(2).join(' / ') + ' ' + JSON.stringify(await G.evaluate(()=> window.__nearby2.takers())));
@@ -190,7 +201,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   ok(/ ·\w{4} is playing, and gives nothing while it plays\.$/.test(playing || ''), 'the giver back but playing: the card says that device is playing, by its name: ' + playing);
   await G.evaluate(()=>{ window.__peerPlaying = false; });
   const cameBy = await until(()=> text(T4, '#offerCardNear'), 20000, 150);
-  ok(/^Its recordings come from .* ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with 37 Player open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and no Follow (step 3): ' + cameBy);
+  ok(/^Its recordings come from Hall Mac ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with 37 Player open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and no Follow (step 3): ' + cameBy);
   await T4.screenshot({path: 'shots/nearby2-card.png'});
   await closeModals(T4);
   // The giver's own link.
@@ -233,6 +244,13 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await until(()=> text(T5, '#offerCardNear'), 30000, 150);
   ok(/Tracks: 1\./.test(await modal(T5)) && /Edition 2/i.test(await modal(T5)), 'and whoever opens it from now on gets edition 2: ' + (await modal(T5)).replace(/\s+/g, ' ').slice(0, 140));
   await closeModals(T5);
+
+  // ---- All settings' server address changed while something is given: the links already given stay on the server they were made on
+  const svWas = await G.evaluate(()=> window.__nearby2.server());
+  await G.evaluate(async()=>{ window.__dbg.getRoot().settings.serverUrl = 'http://127.0.0.1:8870/elsewhere.php'; await window.__dbg.saveState(); });
+  const svNow = await G.evaluate(()=> window.__nearby2.server());
+  ok(svWas.def === URL_SYNC && svWas.nearby === URL_SYNC && svWas.kept === URL_SYNC && svNow.def === 'http://127.0.0.1:8870/elsewhere.php' && svNow.nearby === URL_SYNC && svNow.link === svWas.link && svWas.link.split('#')[1] === TOKEN, 'the rooms are on the server All settings names; another address set there while an offering is given leaves it, and its link, where they were (' + JSON.stringify({was: svWas.nearby, set: svNow.def, still: svNow.nearby}) + ')');
+  await G.evaluate(async()=>{ window.__dbg.getRoot().settings.serverUrl = window.__syncUrl; await window.__dbg.saveState(); });
 
   // ---- Turn off
   await settingsShared(G);

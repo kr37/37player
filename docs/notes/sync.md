@@ -267,6 +267,10 @@ Comparing each with the base says who changed what.
   now**. Weighty choices are radio buttons (`askRadio`). The status bar
   says "Joining “name”…" while the first sync runs (`sharedJoiningNamed`).
   [1.x · 1.4.071, 1.4.075; 2.0-2.4 · 2.2.009]
+- **Which sync.php:** the dialog's Server address, offering All settings'
+  (`defaultServer`, `setServerUrl`: a device setting, empty for
+  37player.com's; 2.13.019), else the last one joined. A link or code
+  that names none means 37player.com's.
 - **From a library that has tracks** (`askJoinWhere`): having looked at the
   shared library with the code, it names and counts both, and offers **Make
   a new library on this device for “X”** (recommended) or **Join from “My
@@ -280,8 +284,7 @@ Comparing each with the base says who changed what.
   here going up. The library takes the shared library's name
   (`libraryAdoptSharedName`, into its folder's marker too).
   [1.x · 1.4.012; 2.0-2.4 · 2.0.001]
-- **Receive updates only, asked in the join** (2.12.018, 31 Oct's joining
-  fixes): a box under the choices that take the shared library as it is
+- **Receive updates only, asked in the join** (2.12.018): a box under the choices that take the shared library as it is
   (Use the shared library, Everything; on a device with nothing of its
   own, Only what I choose too), set before the first sync, so nothing of
   this device's goes up first.
@@ -295,8 +298,7 @@ Comparing each with the base says who changed what.
   in Settings → Shared library → More, by a device that sends changes
   (`readCodeFill`, `readCodeMake`): shown with Copy, there and afterwards
   on every such device; one serves any number of devices; a new one stops
-  the last. (kr37, 23 Dec 2026, of its stricter first form: "we've gone
-  overboard on the limitations".) [2.12 · 2.12.018, 2.12.021]
+  the last. [2.12 · 2.12.018, 2.12.021]
 - **Matching on Combine:** tracks by name, album, artist and length;
   folders and playlists by name and place; playlists with the same tracks
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
@@ -310,7 +312,7 @@ Comparing each with the base says who changed what.
   (3) the server's is damaged (wrong size, a .zip or a doubled WAV at its
   start): this device's; (4) both good and different: the newer revision,
   this device's older copy kept a day in Undo's trash; (5) this device's
-  missing or damaged: the shared one. Each in the background log; if the server
+  missing or damaged: the shared one. Each is logged; if the server
   can't be listed, the shared one. [1.x · 1.4.190]
 - **Other kinds converted first:** when this device's tracks will go up,
   any that aren't MP3 or M4A are offered for converting (`shareCheckConvert`),
@@ -320,9 +322,9 @@ Comparing each with the base says who changed what.
   and the desktop app's device.json). A library opened by another install
   (a copied folder, a reinstall, another browser) doesn't sync until it's
   asked **Is this another device?** (`askSharedDeviceCopy`): another
-  device, under a new name, or **This is still “X”**. Device names are how
-  devices tell each other apart ("waiting for X", kept-both copies, logs).
-  There's no way to rename a device later. [2.0-2.4 · 2.2.021]
+  device, under a new name, or **This is still “X”**. Device names tell
+  devices apart ("waiting for X", kept-both copies, logs); a device can't
+  be renamed later. [2.0-2.4 · 2.2.021]
 
 ### Sending
 
@@ -340,17 +342,15 @@ Comparing each with the base says who changed what.
   read from the disk a piece at a time as it goes, never held whole. The
   status bar names the file and how much has gone, and, at the end, how
   much is left to send in all ("12.34 GB to go.", `sharedBarToGo`: the
-  recordings' sizes, each taken off when done with, the one going in
-  pieces counting down; artwork left out). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  recordings' sizes; artwork left out). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
   2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
   a file this device can't read, said once in the log, and the library
   isn't counted as all in the shared library meanwhile (2.2.017); a
   damaged recording, ever (`audioLooksWrong`); artwork marked here with
   nothing stored here, passed over each round, the set named once in the
-  log (`sharedNoteArtNotHere`, 2.8.026: what's here, what versions the
-  shared library has; Check library's step 7 reads them from the
-  recordings, 2.8.027). Drive full waits half an
+  log (`sharedNoteArtNotHere`, 2.8.026; Check library's step 7 reads
+  them from the recordings, 2.8.027). Drive full waits half an
   hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
   space.
 - **Sending gives way to receiving:** a small request (a sync, a download)
@@ -360,11 +360,11 @@ Comparing each with the base says who changed what.
   (`sharedWaitForSending`) until a receiving pass gets through without a
   request given up (`sharedSendYieldDone`), or for an hour at most
   (`SEND_YIELD_MAX_MS`, one timeout); the notice board carries the
-  sending on (`sendingsTurn`). On a good connection nothing changes.
+  sending on (`sendingsTurn`).
   [2.8 · 2.8.011; 2.9 · 2.9.055]
 - **Leaving while sending:** switching library asks in words (Still
-  sending audio: Cancel / Switch anyway, `leavingOnPurpose`), not with the
-  browser's "Leave this page?"; closing the window asks too.
+  sending audio: Cancel / Switch anyway, `leavingOnPurpose`); closing the
+  window asks too.
   [1.x · 1.4.087]
 
 ### Receiving
@@ -834,8 +834,9 @@ put aside): only with Settings → Shared library → More's switch on
   under `offeringKeyFetch`), then checked against the giver's first and
   last 64 KB (`nearbyCheckArrived`).
 - **Nearby, giving** (2.13.017; desktop/PLAN-nearby.md): Export's offering with "This device, over local Wi-Fi", any
-  library (`nearbyMake`). Its file stays on the device
-  (`nearbyOfferings`); one room for the library, held while it is open
+  library (`nearbyMake`; a device with no name is asked one,
+  `nearbyAskName`). Its file stays on the device (`nearbyOfferings`), with
+  the server its room is on (`nearbyServer`: All settings'); one room for the library, held while it is open
   (`nearbyGiveStart`); the link is `n.<room>-<ID>` (`nearbyToken`). Looks:
   housekeeping's (`peerRoomsLook`), every 15 s while its link shows or a
   taker is about (`nearbyBrisk`). Served: its file (`nearbyServeDoc`,

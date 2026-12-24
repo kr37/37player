@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.018">
+<meta name="app-version" content="2.13.019">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1193,6 +1193,7 @@
   .all-settings td.all-name{ font-weight:600; width:24%; }
   .all-settings td.all-value{ width:26%; overflow-wrap:anywhere; }
   .all-settings td.all-value select{ max-width:100%; }
+  .all-settings td.all-value input[type="text"]{ width:100%; box-sizing:border-box; }
   .all-settings .all-desc-link{ display:inline-block; margin-top:4px; }
   .all-settings .switch{ display:inline-block; vertical-align:middle; }
   @media (max-width: 700px){ .all-settings td.all-name, .all-settings td.all-value{ width:auto; } }
@@ -6154,6 +6155,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} is playing, and gives nothing while it plays.",
     "nearbyNoPath": "{device} is there, but no connection to it could be made. Both devices need to be on the same local Wi-Fi.",
     "nearbyCut": "The connection to {device} stopped part-way.",
+    "nearbyNameTitle": "A name for this device",
+    "nearbyNameBody": "Whoever takes the offering is told which device it comes from, and you see the name of theirs. What should this one be called? For example “Office Mac”.",
+    "nearbyNameNeeded": "Type a name for this device.",
+    "allServerBad": "That isn't an address: one begins with https:// or http://.",
     "notHereNearby": "Not on this device yet: it comes from {device}, when that is on the same local Wi-Fi with 37 Player open",
     "notHereNearbyUnknown": "Not on this device yet: it comes from the device that gives it, when that is on the same local Wi-Fi with 37 Player open",
     "nearbyGoneToast": "“{name}”: recordings the device that gives it no longer has, so they won't come: {n}.",
@@ -8474,7 +8479,7 @@ const STRINGS = {
     "allDescKeepScreen": "The screen doesn't dim or lock while 37 Player is showing, where the device allows it.",
     "allDescIdle": "Whether converting and a shared library's file transfers may run while something is playing.",
     "allDescDeviceName": "The name other devices see for this one in a shared library. Offered when joining.",
-    "allDescServer": "The sync server offered when joining a shared library. Change it only if you run your own.",
+    "allDescServer": "The sync server (sync.php) this device uses unless something names another: offered when joining a shared library, and where devices find each other for an offering given over local Wi-Fi. Empty means 37player.com's. Change it only if you run your own.",
     "allDescUpdate": "Where 37 Player checks for a newer version of itself.",
     "allDescStarter": "Where a new library's first track comes from.",
     "allDescPin": "Asked before Edit Playlists and Library, so nothing changes by accident during a session.",
@@ -8882,6 +8887,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} está reproduciendo, y no da nada mientras reproduce.",
     "nearbyNoPath": "{device} está ahí, pero no se pudo conectar con él. Ambos dispositivos tienen que estar en la misma Wi-Fi local.",
     "nearbyCut": "La conexión con {device} se cortó a medias.",
+    "nearbyNameTitle": "Un nombre para este dispositivo",
+    "nearbyNameBody": "A quien reciba la oferta se le dice de qué dispositivo viene, y tú ves el nombre del suyo. ¿Cómo debe llamarse este? Por ejemplo «Mac de la oficina».",
+    "nearbyNameNeeded": "Escribe un nombre para este dispositivo.",
+    "allServerBad": "Eso no es una dirección: empieza por https:// o http://.",
     "notHereNearby": "Aún no está en este dispositivo: viene de {device}, cuando esté en la misma Wi-Fi local con 37 Player abierto",
     "notHereNearbyUnknown": "Aún no está en este dispositivo: viene del dispositivo que lo da, cuando esté en la misma Wi-Fi local con 37 Player abierto",
     "nearbyGoneToast": "«{name}»: grabaciones que el dispositivo que lo da ya no tiene, y que no vendrán: {n}.",
@@ -11202,7 +11211,7 @@ const STRINGS = {
     "allDescKeepScreen": "La pantalla no se atenúa ni se bloquea mientras se ve 37 Player, si el dispositivo lo permite.",
     "allDescIdle": "Si convertir y los envíos de archivos de una biblioteca compartida pueden hacerse mientras algo suena.",
     "allDescDeviceName": "El nombre con que los demás dispositivos ven a este en una biblioteca compartida. Se ofrece al unirse.",
-    "allDescServer": "El servidor de sincronización que se ofrece al unirse a una biblioteca compartida. Cámbialo solo si tienes uno propio.",
+    "allDescServer": "El servidor de sincronización (sync.php) que usa este dispositivo salvo que algo indique otro: el que se ofrece al unirse a una biblioteca compartida, y donde los dispositivos se encuentran para una oferta dada por la Wi-Fi local. Vacío significa el de 37player.com. Cámbialo solo si tienes uno propio.",
     "allDescUpdate": "Dónde busca 37 Player una versión más nueva.",
     "allDescStarter": "De dónde viene la primera pista de una biblioteca nueva.",
     "allDescPin": "Se pide antes de Editar listas y Biblioteca, para que nada cambie por accidente durante una sesión.",
@@ -11610,6 +11619,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} est en lecture, et ne donne rien pendant la lecture.",
     "nearbyNoPath": "{device} est là, mais aucune connexion n'a pu être établie avec lui. Les deux appareils doivent être sur le même Wi-Fi local.",
     "nearbyCut": "La connexion avec {device} s'est interrompue en cours de route.",
+    "nearbyNameTitle": "Un nom pour cet appareil",
+    "nearbyNameBody": "La personne qui prend l'offre voit de quel appareil elle vient, et vous voyez le nom du sien. Comment celui-ci doit-il s'appeler ? Par exemple « Mac du bureau ».",
+    "nearbyNameNeeded": "Saisissez un nom pour cet appareil.",
+    "allServerBad": "Ce n'est pas une adresse : elle commence par https:// ou http://.",
     "notHereNearby": "Pas encore sur cet appareil : vient de {device}, quand il sera sur le même Wi-Fi local avec 37 Player ouvert",
     "notHereNearbyUnknown": "Pas encore sur cet appareil : vient de l'appareil qui la donne, quand il sera sur le même Wi-Fi local avec 37 Player ouvert",
     "nearbyGoneToast": "« {name} » : enregistrements que l'appareil qui la donne n'a plus, et qui ne viendront pas : {n}.",
@@ -13930,7 +13943,7 @@ const STRINGS = {
     "allDescKeepScreen": "L'écran ne s'assombrit pas et ne se verrouille pas tant que 37 Player est affiché, si l'appareil le permet.",
     "allDescIdle": "Si la conversion et les transferts de fichiers d'une bibliothèque partagée peuvent avoir lieu pendant la lecture.",
     "allDescDeviceName": "Le nom sous lequel les autres appareils voient celui-ci dans une bibliothèque partagée. Proposé en la rejoignant.",
-    "allDescServer": "Le serveur de synchronisation proposé pour rejoindre une bibliothèque partagée. À changer seulement si vous avez le vôtre.",
+    "allDescServer": "Le serveur de synchronisation (sync.php) qu'utilise cet appareil sauf indication contraire : proposé pour rejoindre une bibliothèque partagée, et là où les appareils se trouvent pour une offre donnée par le Wi-Fi local. Vide signifie celui de 37player.com. À changer seulement si vous avez le vôtre.",
     "allDescUpdate": "Où 37 Player cherche une version plus récente.",
     "allDescStarter": "D'où vient la première piste d'une nouvelle bibliothèque.",
     "allDescPin": "Demandé avant Modifier les playlists et Bibliothèque, pour que rien ne change par accident pendant une session.",
@@ -14338,6 +14351,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} está a reproduzir, e não dá nada enquanto reproduz.",
     "nearbyNoPath": "{device} está lá, mas não foi possível ligar a ele. Os dois dispositivos têm de estar no mesmo Wi-Fi local.",
     "nearbyCut": "A ligação a {device} parou a meio.",
+    "nearbyNameTitle": "Um nome para este dispositivo",
+    "nearbyNameBody": "Quem receber a oferta fica a saber de que dispositivo vem, e você vê o nome do dele. Como se deve chamar este? Por exemplo «Mac do escritório».",
+    "nearbyNameNeeded": "Escreva um nome para este dispositivo.",
+    "allServerBad": "Isso não é um endereço: começa por https:// ou http://.",
     "notHereNearby": "Ainda não está neste dispositivo: vem de {device}, quando estiver no mesmo Wi-Fi local com o 37 Player aberto",
     "notHereNearbyUnknown": "Ainda não está neste dispositivo: vem do dispositivo que a dá, quando estiver no mesmo Wi-Fi local com o 37 Player aberto",
     "nearbyGoneToast": "“{name}”: gravações que o dispositivo que a dá já não tem, e que não virão: {n}.",
@@ -16658,7 +16675,7 @@ const STRINGS = {
     "allDescKeepScreen": "O ecrã não escurece nem bloqueia enquanto o 37 Player está à vista, se o dispositivo deixar.",
     "allDescIdle": "Se converter e as transferências de ficheiros de uma biblioteca partilhada podem decorrer enquanto algo toca.",
     "allDescDeviceName": "O nome com que os outros dispositivos veem este numa biblioteca partilhada. Oferecido ao juntar-se.",
-    "allDescServer": "O servidor de sincronização oferecido ao juntar-se a uma biblioteca partilhada. Mude-o só se tiver o seu.",
+    "allDescServer": "O servidor de sincronização (sync.php) que este dispositivo usa, salvo indicação de outro: o oferecido ao juntar-se a uma biblioteca partilhada, e onde os dispositivos se encontram para uma oferta dada pelo Wi-Fi local. Vazio significa o de 37player.com. Mude-o só se tiver o seu.",
     "allDescUpdate": "Onde o 37 Player procura uma versão mais nova.",
     "allDescStarter": "De onde vem a primeira faixa de uma biblioteca nova.",
     "allDescPin": "Pedido antes de Editar listas e Biblioteca, para que nada mude por engano durante uma sessão.",
@@ -17066,6 +17083,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} spielt gerade und gibt währenddessen nichts.",
     "nearbyNoPath": "{device} ist da, aber es kam keine Verbindung zustande. Beide Geräte müssen im selben lokalen WLAN sein.",
     "nearbyCut": "Die Verbindung zu {device} ist mittendrin abgebrochen.",
+    "nearbyNameTitle": "Ein Name für dieses Gerät",
+    "nearbyNameBody": "Wer das Angebot nimmt, erfährt, von welchem Gerät es kommt, und du siehst den Namen des anderen. Wie soll dieses heißen? Zum Beispiel „Büro-Mac“.",
+    "nearbyNameNeeded": "Gib einen Namen für dieses Gerät ein.",
+    "allServerBad": "Das ist keine Adresse: Sie beginnt mit https:// oder http://.",
     "notHereNearby": "Noch nicht auf diesem Gerät: kommt von {device}, sobald es im selben lokalen WLAN ist und 37 Player dort geöffnet ist",
     "notHereNearbyUnknown": "Noch nicht auf diesem Gerät: kommt von dem Gerät, das es gibt, sobald es im selben lokalen WLAN ist und 37 Player dort geöffnet ist",
     "nearbyGoneToast": "„{name}“: Aufnahmen, die das gebende Gerät nicht mehr hat und die nicht mehr kommen: {n}.",
@@ -19386,7 +19407,7 @@ const STRINGS = {
     "allDescKeepScreen": "Der Bildschirm wird nicht dunkel und sperrt nicht, solange 37 Player zu sehen ist, wo das Gerät es erlaubt.",
     "allDescIdle": "Ob Umwandeln und die Dateiübertragungen einer geteilten Bibliothek laufen dürfen, während etwas spielt.",
     "allDescDeviceName": "Der Name, unter dem andere Geräte dieses in einer geteilten Bibliothek sehen. Wird beim Beitreten angeboten.",
-    "allDescServer": "Der Sync-Server, der beim Beitreten angeboten wird. Nur ändern, wenn du einen eigenen betreibst.",
+    "allDescServer": "Der Sync-Server (sync.php), den dieses Gerät verwendet, wenn nichts einen anderen nennt: beim Beitreten angeboten, und der Ort, an dem sich Geräte für ein Angebot über das lokale WLAN finden. Leer bedeutet den von 37player.com. Nur ändern, wenn du einen eigenen betreibst.",
     "allDescUpdate": "Wo 37 Player nach einer neueren Version sucht.",
     "allDescStarter": "Woher der erste Titel einer neuen Bibliothek kommt.",
     "allDescPin": "Wird vor Playlists bearbeiten und Bibliothek abgefragt, damit sich während einer Sitzung nichts versehentlich ändert.",
@@ -19794,6 +19815,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} 正在播放，播放时不提供任何东西。",
     "nearbyNoPath": "{device} 在，但无法与它建立连接。两台设备需要处于同一本地 Wi-Fi。",
     "nearbyCut": "与 {device} 的连接中途断开了。",
+    "nearbyNameTitle": "为此设备起个名字",
+    "nearbyNameBody": "接收分享的人会看到它来自哪台设备，你也会看到对方设备的名字。这台设备叫什么？例如“办公室的 Mac”。",
+    "nearbyNameNeeded": "请为此设备输入一个名字。",
+    "allServerBad": "这不是一个地址：地址以 https:// 或 http:// 开头。",
     "notHereNearby": "尚未在此设备上：来自 {device}，待它处于同一本地 Wi-Fi 且开着 37 Player 时传来",
     "notHereNearbyUnknown": "尚未在此设备上：来自提供它的设备，待它处于同一本地 Wi-Fi 且开着 37 Player 时传来",
     "nearbyGoneToast": "“{name}”：提供它的设备已不再有、因而不会传来的录音：{n}。",
@@ -22114,7 +22139,7 @@ const STRINGS = {
     "allDescKeepScreen": "显示 37 Player 时屏幕不变暗也不锁定（设备允许时）。",
     "allDescIdle": "播放时是否可以进行转换和共享曲库的文件传输。",
     "allDescDeviceName": "在共享曲库中其他设备看到的这台设备的名称。加入时会预填。",
-    "allDescServer": "加入共享曲库时预填的同步服务器。只有自己运行服务器时才需更改。",
+    "allDescServer": "此设备在未另行指定时使用的同步服务器（sync.php）：加入共享曲库时预填，也是通过本地 Wi-Fi 分享时设备互相找到对方的地方。留空表示 37player.com 的服务器。只有自己运行服务器时才需更改。",
     "allDescUpdate": "37 Player 检查新版本的地址。",
     "allDescStarter": "新曲库第一首曲目的来源。",
     "allDescPin": "进入“编辑播放列表”和“曲库”前需要输入，避免在活动中误改。",
@@ -22522,6 +22547,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} đang phát, và không tặng gì trong khi phát.",
     "nearbyNoPath": "{device} đang có mặt, nhưng không kết nối được với nó. Cả hai thiết bị cần ở trên cùng một Wi-Fi cục bộ.",
     "nearbyCut": "Kết nối với {device} đã bị ngắt giữa chừng.",
+    "nearbyNameTitle": "Đặt tên cho thiết bị này",
+    "nearbyNameBody": "Người nhận sẽ được biết nó đến từ thiết bị nào, và bạn thấy tên thiết bị của họ. Thiết bị này nên được gọi là gì? Ví dụ “Mac văn phòng”.",
+    "nearbyNameNeeded": "Hãy nhập tên cho thiết bị này.",
+    "allServerBad": "Đó không phải là một địa chỉ: địa chỉ bắt đầu bằng https:// hoặc http://.",
     "notHereNearby": "Chưa có trên thiết bị này: đến từ {device}, khi thiết bị đó ở trên cùng Wi-Fi cục bộ và đang mở 37 Player",
     "notHereNearbyUnknown": "Chưa có trên thiết bị này: đến từ thiết bị tặng nó, khi thiết bị đó ở trên cùng Wi-Fi cục bộ và đang mở 37 Player",
     "nearbyGoneToast": "“{name}”: bản ghi âm mà thiết bị tặng nó không còn giữ, nên sẽ không đến: {n}.",
@@ -24842,7 +24871,7 @@ const STRINGS = {
     "allDescKeepScreen": "Màn hình không tối hay khóa khi đang hiển thị 37 Player, nếu thiết bị cho phép.",
     "allDescIdle": "Việc chuyển đổi và truyền tệp của thư viện chia sẻ có được chạy khi đang phát không.",
     "allDescDeviceName": "Tên mà các thiết bị khác thấy cho thiết bị này trong thư viện chia sẻ. Được điền sẵn khi tham gia.",
-    "allDescServer": "Máy chủ đồng bộ được điền sẵn khi tham gia thư viện chia sẻ. Chỉ đổi nếu bạn tự chạy máy chủ.",
+    "allDescServer": "Máy chủ đồng bộ (sync.php) mà thiết bị này dùng khi không có gì chỉ định máy chủ khác: được điền sẵn khi tham gia thư viện chia sẻ, và là nơi các thiết bị tìm thấy nhau khi chia sẻ qua Wi-Fi cục bộ. Để trống nghĩa là máy chủ của 37player.com. Chỉ đổi nếu bạn tự chạy máy chủ.",
     "allDescUpdate": "Nơi 37 Player kiểm tra phiên bản mới hơn.",
     "allDescStarter": "Nơi bản nhạc đầu tiên của một thư viện mới được lấy về.",
     "allDescPin": "Được hỏi trước khi vào Sửa danh sách phát và Thư viện, để không có gì bị đổi nhầm trong buổi lễ.",
@@ -25250,6 +25279,10 @@ const STRINGS = {
     "nearbyPlaying": "Η συσκευή {device} παίζει, και δεν δίνει τίποτα όσο παίζει.",
     "nearbyNoPath": "Η συσκευή {device} είναι εκεί, αλλά δεν μπόρεσε να γίνει σύνδεση μαζί της. Και οι δύο συσκευές πρέπει να είναι στο ίδιο τοπικό Wi-Fi.",
     "nearbyCut": "Η σύνδεση με τη συσκευή {device} διακόπηκε στη μέση.",
+    "nearbyNameTitle": "Ένα όνομα για αυτή τη συσκευή",
+    "nearbyNameBody": "Όποιος πάρει την προσφορά μαθαίνει από ποια συσκευή έρχεται, κι εσείς βλέπετε το όνομα της δικής του. Πώς να λέγεται αυτή; Για παράδειγμα «Mac του γραφείου».",
+    "nearbyNameNeeded": "Γράψτε ένα όνομα για αυτή τη συσκευή.",
+    "allServerBad": "Αυτό δεν είναι διεύθυνση: αρχίζει με https:// ή http://.",
     "notHereNearby": "Όχι ακόμη σε αυτή τη συσκευή: έρχεται από τη συσκευή {device}, όταν βρεθεί στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό",
     "notHereNearbyUnknown": "Όχι ακόμη σε αυτή τη συσκευή: έρχεται από τη συσκευή που τη δίνει, όταν βρεθεί στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό",
     "nearbyGoneToast": "«{name}»: ηχογραφήσεις που η συσκευή που τη δίνει δεν έχει πια, και δεν θα έρθουν: {n}.",
@@ -27570,7 +27603,7 @@ const STRINGS = {
     "allDescKeepScreen": "Η οθόνη δεν σκοτεινιάζει ούτε κλειδώνει όσο φαίνεται το 37 Player, όπου το επιτρέπει η συσκευή.",
     "allDescIdle": "Αν η μετατροπή και οι μεταφορές αρχείων μιας κοινόχρηστης βιβλιοθήκης επιτρέπονται ενώ παίζει κάτι.",
     "allDescDeviceName": "Το όνομα με το οποίο βλέπουν αυτή τη συσκευή οι άλλες σε μια κοινόχρηστη βιβλιοθήκη. Προτείνεται κατά τη σύνδεση.",
-    "allDescServer": "Ο διακομιστής συγχρονισμού που προτείνεται κατά τη σύνδεση. Αλλάξτε τον μόνο αν έχετε δικό σας.",
+    "allDescServer": "Ο διακομιστής συγχρονισμού (sync.php) που χρησιμοποιεί αυτή η συσκευή όταν τίποτα δεν ορίζει άλλον: προτείνεται κατά τη σύνδεση, και εκεί βρίσκουν η μία την άλλη οι συσκευές για μια προσφορά μέσω του τοπικού Wi-Fi. Κενό σημαίνει του 37player.com. Αλλάξτε τον μόνο αν έχετε δικό σας.",
     "allDescUpdate": "Πού ελέγχει το 37 Player για νεότερη έκδοση.",
     "allDescStarter": "Από πού έρχεται το πρώτο κομμάτι μιας νέας βιβλιοθήκης.",
     "allDescPin": "Ζητείται πριν από την Επεξεργασία λιστών και τη Βιβλιοθήκη, ώστε τίποτα να μην αλλάξει κατά λάθος σε μια συνεδρία.",
@@ -27978,6 +28011,10 @@ const STRINGS = {
     "nearbyPlaying": "{device} sta riproducendo, e non dà nulla mentre riproduce.",
     "nearbyNoPath": "{device} c'è, ma non è stato possibile connettersi. Entrambi i dispositivi devono essere sullo stesso Wi-Fi locale.",
     "nearbyCut": "La connessione con {device} si è interrotta a metà.",
+    "nearbyNameTitle": "Un nome per questo dispositivo",
+    "nearbyNameBody": "Chi prende l'offerta vede da quale dispositivo arriva, e tu vedi il nome del suo. Come deve chiamarsi questo? Per esempio «Mac dell'ufficio».",
+    "nearbyNameNeeded": "Scrivi un nome per questo dispositivo.",
+    "allServerBad": "Questo non è un indirizzo: inizia con https:// o http://.",
     "notHereNearby": "Non ancora su questo dispositivo: arriva da {device}, quando sarà sullo stesso Wi-Fi locale con 37 Player aperto",
     "notHereNearbyUnknown": "Non ancora su questo dispositivo: arriva dal dispositivo che la dà, quando sarà sullo stesso Wi-Fi locale con 37 Player aperto",
     "nearbyGoneToast": "«{name}»: registrazioni che il dispositivo che la dà non ha più, e che non arriveranno: {n}.",
@@ -30298,7 +30335,7 @@ const STRINGS = {
     "allDescKeepScreen": "Lo schermo non si scurisce né si blocca mentre si vede 37 Player, dove il dispositivo lo consente.",
     "allDescIdle": "Se la conversione e i trasferimenti di file di una libreria condivisa possono avvenire mentre qualcosa suona.",
     "allDescDeviceName": "Il nome con cui gli altri dispositivi vedono questo in una libreria condivisa. Proposto quando ti unisci.",
-    "allDescServer": "Il server di sincronizzazione proposto quando ti unisci. Cambialo solo se ne gestisci uno tuo.",
+    "allDescServer": "Il server di sincronizzazione (sync.php) che questo dispositivo usa se nient'altro ne indica un altro: proposto quando ti unisci, e dove i dispositivi si trovano per un'offerta data tramite il Wi-Fi locale. Vuoto significa quello di 37player.com. Cambialo solo se ne gestisci uno tuo.",
     "allDescUpdate": "Dove 37 Player cerca una versione più recente.",
     "allDescStarter": "Da dove arriva la prima traccia di una nuova libreria.",
     "allDescPin": "Chiesto prima di Modifica playlist e Libreria, così niente cambia per sbaglio durante una sessione.",
@@ -30942,7 +30979,7 @@ function scheduleSpareLibrary(value, rev){
 // kept once per device (localStorage) and laid over whichever library's own
 // settings are open, so switching library never changes the language, the
 // look, or how playback behaves with the screen off.
-const DEVICE_SETTING_KEYS = ["turnUpVia", "volume", "language", "theme", "uiScale", "moreContrast", "density", "wrapNames", "showAlbumColumn", "showTrackWaveforms", "showLoudness", "showPlayLoudness", "columnWidths", "narrowColumnWidths", "keepScreenOn", "stopLockScreen", "showEdPreviewBar", "standardizeOnlyWhenIdle", "updateUrl", "librariesUrl", "sharedLastDevice", "sharedLastUrl", "feedbackReply"];
+const DEVICE_SETTING_KEYS = ["turnUpVia", "volume", "language", "theme", "uiScale", "moreContrast", "density", "wrapNames", "showAlbumColumn", "showTrackWaveforms", "showLoudness", "showPlayLoudness", "columnWidths", "narrowColumnWidths", "keepScreenOn", "stopLockScreen", "showEdPreviewBar", "standardizeOnlyWhenIdle", "updateUrl", "librariesUrl", "sharedLastDevice", "sharedLastUrl", "serverUrl", "feedbackReply"];
 function readDeviceSettings(){ try{ const v = JSON.parse(localStorage.getItem(DEVICE_SETTINGS_KEY) || "null"); return v && typeof v === "object" ? v : null; }catch(err){ return null; } }
 function applyDeviceSettings(settings){
   const dev = readDeviceSettings();
@@ -59130,7 +59167,7 @@ function allSettingsRows(){
   if(silentLoopUsed()) add({name: t("stopLockLabel"), scope: "device", control: {kind: "bool", get: stopsKeepLockScreen, set: v=>{ root.settings.stopLockScreen = v; saveState(); if(!v && stopHold){ stopHold = false; updateLoopHold(); updateMediaSessionMetadata(); updateMediaSessionPlaybackState(); } if(!v && pauseHold) setPauseHold(false, "setting off"); }}, desc: t("stopLockNote"), link: link("playback")});
   add({name: t("allNameIdle"), scope: "device", control: {kind: "choice", options: [[true, t("fmtIdleOn")], [false, t("fmtIdleOff")]], get: standardizeOnlyWhenIdle, set: v=>{ root.settings.standardizeOnlyWhenIdle = v; saveState(); duringPlaybackChanged(); }}, desc: t("allDescIdle"), link: link("playback")});
   add({name: t("sharedDeviceLabel"), scope: "device", value: root.settings.sharedLastDevice || "—", desc: t("allDescDeviceName"), link: link("shared")});
-  add({name: t("sharedServerLabel"), scope: "device", value: root.settings.sharedLastUrl || SHARED_DEFAULT_SERVER, desc: t("allDescServer"), link: link("shared")});
+  add({name: t("sharedServerLabel"), scope: "device", control: {kind: "text", placeholder: SHARED_DEFAULT_SERVER, get: ()=> String(root.settings.serverUrl || ""), set: setServerUrl}, desc: t("allDescServer")});
   add({name: t("allNameUpdate"), scope: "device", value: updateSetting(), desc: t("allDescUpdate")});
   add({name: t("allNameStarter"), scope: "device", value: librariesBaseUrl(), desc: t("allDescStarter")});
   // This library
@@ -59211,6 +59248,13 @@ function renderAllSettings(body){
         else c.set(box.checked);
       });
       val.appendChild(lab);
+    }
+    else if(c.kind === "text"){
+      // A box: set when it is left or Enter is pressed; what can't be taken is said under it, and the box keeps what was typed.
+      const box = document.createElement("input"); box.type = "text"; box.spellcheck = false; box.autocapitalize = "off"; box.value = c.get(); box.placeholder = c.placeholder || ""; box.setAttribute("aria-label", r.name);
+      const bad = document.createElement("div"); bad.className = "settings-note"; bad.style.color = "var(--rust-bright)"; bad.style.display = "none";
+      box.addEventListener("change", ()=>{ const why = c.set(box.value); bad.textContent = why || ""; bad.style.display = why ? "" : "none"; if(!why) box.value = c.get(); });
+      val.appendChild(box); val.appendChild(bad);
     }
     else if(c.kind === "choice"){
       const sel = document.createElement("select"), cur = c.get();
@@ -60481,6 +60525,27 @@ function syncBaseWithout(base, trackIds, nodeIds){
    into view, and from "Sync now". Never while a dialog is open (one might
    be editing a track that's about to be replaced). */
 const SHARED_DEFAULT_SERVER = "https://37player.com/sync.php";
+/* The sync.php this device uses where nothing names another (kr37, 24 Dec
+   2026, for whoever runs their own, or forks): Settings → All settings →
+   Server address, a device setting; empty means 37player.com's. It is what
+   joining a shared library offers, and where this device's offerings given
+   over local Wi-Fi have their room (nearbyServer). A join code's link, an
+   offering's link and a library already joined carry their own server, and
+   one that names none means 37player.com's, whatever is set here. */
+function defaultServer(){ return String((root.settings && root.settings.serverUrl) || "").trim() || SHARED_DEFAULT_SERVER; }
+// All settings' box: "" puts 37player.com's back. Returns why not, or "".
+function setServerUrl(v){
+  v = String(v || "").trim();
+  let ok = !v;
+  if(v){ try{ const u = new URL(v); ok = /^https?:$/.test(u.protocol) && !!u.hostname && !/\s/.test(v); }catch(err){ ok = false; } }
+  if(!ok) return t("allServerBad");
+  if(v === SHARED_DEFAULT_SERVER) v = "";
+  if(v === String(root.settings.serverUrl || "")) return "";
+  root.settings.serverUrl = v;
+  saveState();
+  bgLog("All settings: the server address is " + (v ? "another server's now (" + v.replace(/^(https?:\/\/[^\/]+).*$/, "$1") + ")" : "37player.com's again"));
+  return "";
+}
 const SHARED_SYNC_EVERY_MS = 3 * 60 * 1000;
 const SHARED_AFTER_CHANGE_MS = 8000;
 let sharedSyncTimer = null, sharedSyncRunning = false, sharedSyncAgain = false;
@@ -65527,7 +65592,7 @@ async function joinSharedLibrary(url, code, deviceName, opts){
 async function joinSharedLibraryHere(url, code, deviceName, opts){
   opts = opts || {};
   const cfg = opts.cfg ? Object.assign({}, opts.cfg, {deviceName: (deviceName || "").trim() || t("sharedThisDevice"), receiveOnly: false, installs: [installId()]})
-    : {url: url.trim() || SHARED_DEFAULT_SERVER, code: code.trim(), deviceName: deviceName.trim() || t("sharedThisDevice"), receiveOnly: false, installs: [installId()]};
+    : {url: url.trim() || defaultServer(), code: code.trim(), deviceName: deviceName.trim() || t("sharedThisDevice"), receiveOnly: false, installs: [installId()]};
   let remote;
   try{ remote = await sharedGetState(cfg); }
   catch(err){ return {error: err && err.rejected ? sharedRejectedText(cfg) : t("sharedUnreachable")}; }
@@ -67663,12 +67728,12 @@ function openSharedJoinDialog(opts){
     if(message) msg.textContent = message;
     document.getElementById("sjBack2").addEventListener("click", stepOne);
     if(isCode){
-      document.getElementById("sjUrl").value = root.settings.sharedLastUrl || SHARED_DEFAULT_SERVER;
+      document.getElementById("sjUrl").value = String(root.settings.serverUrl || "").trim() || root.settings.sharedLastUrl || SHARED_DEFAULT_SERVER; // (All settings' server address, where one is set; else the last one joined)
       document.getElementById("sjDevice").value = root.settings.sharedLastDevice || "";
       if(opts.code) document.getElementById("sjCode").value = opts.code;
       const go = ()=>{
         const code = document.getElementById("sjCode").value.trim(), device = document.getElementById("sjDevice").value.trim();
-        const url = document.getElementById("sjUrl").value.trim() || SHARED_DEFAULT_SERVER, partial = !!opts.partial;
+        const url = document.getElementById("sjUrl").value.trim() || defaultServer(), partial = !!opts.partial;
         if(!code){ document.getElementById("sjCode").focus(); return; }
         root.settings.sharedLastUrl = url; root.settings.sharedLastDevice = device;
         closeModal();
@@ -69552,7 +69617,12 @@ function nearbyDeviceOf(token){ const p = offeringPending; return (p && p.device
      and when, which its link is answered with for thirty days, then it is
      forgotten. An expiry works as a cloud offering's (offeringRanOut).
    Following one is step 3; this is Give. */
-let NEARBY_SERVER = SHARED_DEFAULT_SERVER; // whose rooms they are (let, like the times below: the tests set them)
+let NEARBY_SERVER = "";            // (the tests': whose rooms they are, whatever is set; let, like the times below)
+/* Whose rooms this library's are: the server its room was first made on,
+   kept with what it gives (nearbyGive.url), so the links already given go
+   on working when All settings' server address changes; that is taken up
+   once the library gives nothing any more (nearbyMake). */
+function nearbyServer(){ return NEARBY_SERVER || (nearbyGive && nearbyGive.url) || defaultServer(); }
 let NEARBY_BRISK_MS = 15000;
 const NEARBY_BRISK_FOR_MS = 10 * 60 * 1000;
 let NEARBY_WAIT_MS = 10000;        // a card waiting for a giver asks again this often (offeringOpen)
@@ -69583,7 +69653,8 @@ async function nearbyGiveLoad(){
   if(nearbyGive) return nearbyGive;
   let v = null;
   try{ const r = await idbGet("state", "nearbyOfferings"); v = r && r.value || null; }catch(err){}
-  if(!nearbyGive) nearbyGive = Object.assign({own: "", room: "", list: []}, v || {});
+  if(!nearbyGive) nearbyGive = Object.assign({own: "", room: "", url: "", list: []}, v || {});
+  if(nearbyGive.room && !nearbyGive.url) nearbyGive.url = SHARED_DEFAULT_SERVER; // (made at 2.13.017 or .018, where it could only be there)
   nearbyNamesMake();
   return nearbyGive;
 }
@@ -69641,11 +69712,11 @@ async function nearbySayNotHere(doc, notHere){
   bgLog("an offering given from this device wasn't made or published: " + notHere.length + " of its " + doc.tracks.length + " tracks have no recording on this device");
   await offeringSay(t("exportFormatOffer"), `<p>${escapeHtmlText(t("nearbyNotHereBody", {n: notHere.length, eg}))}</p>`);
 }
-function nearbyLinkOf(doc){ return offeringLinkOf(nearbyToken(NEARBY_SERVER, nearbyGive.room, doc.id)); }
+function nearbyLinkOf(doc){ return offeringLinkOf(nearbyToken(nearbyServer(), nearbyGive.room, doc.id)); }
 // The room, held: this device is in it from its first look.
 function nearbyRoomOpen(){
   if(nearbyPlace && peerRooms.get(nearbyPlace.key) === nearbyPlace) return nearbyPlace;
-  nearbyPlace = peerRoom({url: NEARBY_SERVER, own: nearbyGive.own});
+  nearbyPlace = peerRoom({url: nearbyServer(), own: nearbyGive.own});
   nearbyPlace.give = true;
   return nearbyPlace;
 }
@@ -69683,6 +69754,31 @@ function nearbyChanged(){
   nearbyDrawSoon();
   if(nearbyGive && !nearbyGive.list.length && nearbyPlace){ peerRoomLeave(nearbyPlace, "it gives nothing any more"); nearbyPlace = null; }
 }
+/* A device nobody has named (one never in a shared library) is asked what
+   it is called before its first offering from here (kr37, 24 Dec 2026:
+   takers read "<the device> is there", and this one "<theirs> is taking
+   it", which said "A device ·c063"). It is the device's name of Settings
+   (sharedLastDevice), which joining a shared library offers too. */
+async function nearbyAskName(){
+  let name = "", note = "";
+  await myModalTurn("");
+  for(;;){
+    const asked = askChoice(t("nearbyNameTitle"), `<p>${escapeHtmlText(t("nearbyNameBody"))}</p>
+      <label for="nearName" class="join-field">${escapeHtmlText(t("sharedDeviceLabel"))}</label><input type="text" id="nearName" maxlength="60">`
+      + (note ? `<p class="settings-note" style="color:var(--rust-bright);">${escapeHtmlText(note)}</p>` : ""),
+      [{label: t("ok"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+    const input = document.getElementById("nearName");
+    if(input){ input.value = name; input.addEventListener("input", ()=>{ name = input.value; }); setTimeout(()=> input.focus(), 50); }
+    if((await asked) !== "go") return false;
+    const nm = (name || "").trim().slice(0, 60);
+    if(!nm){ note = t("nearbyNameNeeded"); continue; }
+    root.settings.sharedLastDevice = nm;
+    await saveState();
+    if(nearbyPlace) nearbyPlace.deviceName = peerRoomName();
+    bgLog("this device was given a name, for the offerings it gives");
+    return true;
+  }
+}
 // Export's "A link (an offering)" with "This device, over local Wi-Fi". scope, lasts: offeringMake's.
 async function nearbyMake(scope, lasts){
   if(nearbyCantWhy() || offeringRunning || offeringEntering) return;
@@ -69703,6 +69799,7 @@ async function nearbyMake(scope, lasts){
       if(go !== "go") return;
       try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(err){}
     }
+    if(!edition && !logDeviceName() && !(await nearbyAskName())) return;
   }finally{ offeringEntering = false; }
   if(edition) return nearbyPublish(edition, true);
   if(offeringRunning) return;
@@ -69720,6 +69817,12 @@ async function nearbyMake(scope, lasts){
     await peerAllowed(true); // (Android's own question, in the app, before the first connection is wanted)
     // The room, and its name, which only sync.php can say: without it there is no link to give.
     if(!g.own){ g.own = (uid() + uid()).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64); g.room = ""; }
+    // Nothing given from here any more, and All settings names another server now: its room is made there.
+    if(g.url && !NEARBY_SERVER && g.url !== defaultServer() && !g.list.some(nearbyLive)){
+      if(nearbyPlace){ peerRoomLeave(nearbyPlace, "its offerings are given through another server now"); nearbyPlace = null; }
+      g.url = ""; g.room = "";
+    }
+    if(!g.url) g.url = nearbyServer();
     const place = nearbyRoomOpen();
     nearbyShowing++; // (brisk from the first look: its link is about to be shown)
     try{ await peerRoomLook(place); } finally { nearbyShowing--; }
@@ -72766,7 +72869,7 @@ function newAddressFor(url){
 }
 function moveOldAddresses(settings){
   if(!settings) return;
-  ["sharedLastUrl", "librariesUrl", "updateUrl"].forEach(k=>{ if(settings[k]) settings[k] = newAddressFor(settings[k]); });
+  ["sharedLastUrl", "serverUrl", "librariesUrl", "updateUrl"].forEach(k=>{ if(settings[k]) settings[k] = newAddressFor(settings[k]); });
   const sh = settings.sharedLibrary;
   if(sh){ if(sh.url) sh.url = newAddressFor(sh.url); if(sh.tokenUrl) sh.tokenUrl = newAddressFor(sh.tokenUrl); }
 }

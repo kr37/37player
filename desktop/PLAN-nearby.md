@@ -1,7 +1,7 @@
 # Nearby: an offering given from one device, over the same Wi-Fi
 
 A plan for kr37 to read, 24 Dec 2026. **Steps 1 and 2 are built**
-(2.13.016 and 2.13.017–018, on `dev`: "Step 1, as built" and "Step 2,
+(2.13.016 and 2.13.017–019, on `dev`: "Step 1, as built" and "Step 2,
 as built" below): Give works; Follow, step 3, is next. It takes
 the place of the Wi-Fi share's steps 2 to 4 (desktop/PLAN-wifi-share.md),
 which are put aside. "Nearby" is the working word, from PLAN-sharing.md's
@@ -190,7 +190,7 @@ viral, then 300 rooms would need to increase."
   (`offeringRead` has no `n.` yet), waveforms, one room for each
   offering or one for the device, and the pace above.
 
-## Step 2, as built (2.13.017, 2.13.018)
+## Step 2, as built (2.13.017 to 2.13.019)
 
 Give, with its screens. docs/notes/sync.md, "Meeting another device",
 says how it works, and tests/nearby2.js goes through all of it; here,
@@ -282,10 +282,18 @@ what was chosen in building it, for kr37 before step 3.
   bytes; each cut taker carried on by itself; the giver's row and
   status bar followed. 1.3 MB a second between the iPad and the Pixel,
   2 to 6 or more with the Mac. In browsers only, not the apps.
-- **Names.** A device that was never in a shared library has no name,
-  so its taker reads "A device ·c063 is there" and its giver "A device
-  ·4a4c is taking it" (step 1's names in a room). Open: whether making
-  a first Nearby offering should ask what to call this device.
+- **Names.** A device that was never in a shared library had no name,
+  so its taker read "A device ·c063 is there". kr37, 24 Dec: "Yes, ask
+  for a name for a first Nearby offering." Asked once, before a
+  nameless device's first (2.13.019); it becomes the device's name of
+  Settings. A taker that has none is still "A device ·4a4c" on the
+  giver's row.
+- **Which server the room is on** (kr37, 24 Dec, for whoever runs their
+  own or forks: "a text box for a link to something other than
+  sync.php"): Settings → All settings → Server address, empty for
+  37player.com's (2.13.019). A library's room stays on the server it
+  was made on while it gives anything, so its links keep working; the
+  link carries the server, so a taker needs no setting.
 - **Size:** about 870 lines in the page (with 29 sentences in nine
   languages, 260 of them), none in sync.php; tests/nearby2.js, 275.
 

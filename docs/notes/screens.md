@@ -565,8 +565,9 @@ A change here can reach these; read the other file's part first.
   Setting / Value / What it does, grouped This device / This library /
   Everyone in the shared library. Display settings, language, the
   lock-screen switch, work during playback and loudness change in the
-  table (the display ones by working the menu's own controls); the rest
-  link to their page (`goToSettingsSection`). [1.x · 1.4.031]
+  table (the display ones through the menu's controls), the server
+  address in a box (sync.md, "Joining"); the rest link to theirs.
+  [1.x · 1.4.031]
 - **About** (`aboutSectionInto`, shared with Help's), in this order (kr37,
   11 Dec 2026): the page's version, where it runs from (the desktop app's
   version), the converter's (`aboutConverterLine`), a d build's note that
@@ -585,8 +586,7 @@ A change here can reach these; read the other file's part first.
   order). `help/generate_help.py` embeds them into `37-player.html`
   between `HELP_TOPICS:BEGIN` and `END`, and those are the help
   (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
-  `help.json`, which the page no longer fetches (2.8.013;
-  desktop/AUDIT-timing.md, 2.11 b). A body's
+  `help.json`, which the page no longer fetches (2.8.013). A body's
   `{{setup-locally}}` is filled in at render. English only, by design.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),

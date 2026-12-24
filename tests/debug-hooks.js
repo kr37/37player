@@ -557,6 +557,8 @@ window.__nearby2 = {
   open: (token)=>{ offeringOpen(token); }, missing: (id)=>{ const m = offeringMissing(id); return m ? {m, note: sharedMissingNote(m)} : null; },
   leave: ()=> nearbyPlace ? peerRoomLeave(nearbyPlace, "left by the test").then(()=> true) : false, start: ()=> nearbyGiveStart().then(()=> true),
   left: (token)=> nearbyLeft(token),
+  // the server All settings names (2.13.019), the one this library's room is on, the one kept with it, and its first live offering's link
+  server: ()=>{ const d = nearbyGive && nearbyGive.list.find(nearbyLive); return {def: defaultServer(), nearby: nearbyServer(), kept: (nearbyGive && nearbyGive.url) || "", link: d ? nearbyLinkOf(d) : ""}; },
 };
 // a giver whose next n streams of a stored file fail once `after` bytes have been read (nearby.js: a Pixel's Chrome, 24 Dec 2026)
 window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
