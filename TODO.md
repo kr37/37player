@@ -31,8 +31,8 @@ when it finishes, and brings the rest up to date.
   (desktop/PLAN-stores.md).
 - **In progress:** Nearby, step 1 is built on branch `nearby` (2.13.016;
   off `dev` until #83 is merged), for kr37 to read before step 2.
-  sync.php 2.13.016 isn't deployed; the iPad and the Pixel are still to
-  try (tests/timing/nearby). Touches sync.php, the page's `peer…` and
+  sync.php 2.13.016 isn't deployed; still to try: the iPad, the Pixel
+  again (tests/timing/nearby). Touches sync.php, the page's `peer…` and
   receiving.
 - **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
   audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
