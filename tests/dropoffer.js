@@ -191,8 +191,8 @@ const treeOf = p=> p.evaluate(()=>{ const out = []; (function w(a, d){ (a||[]).s
     // ================= An older sync.php =================
     const O = await device(b, 'O');
     await O.evaluate((c,u)=> window.__dbg3.join(u, c, 'Old one'), CODE2, URL_SYNC); await waitIdle(O);
-    await O.evaluate(()=> window.__offer.serverIs('2.8.008'));
-    ok(await O.evaluate(()=> window.__offer.cant()) === 'This library\'s server (sync.php) needs updating before it can give offerings.', 'a library whose sync.php is from before offerings: Export\'s offering says the server needs updating');
+    // (said and asked in one go: a request still being answered says the real version again, which is how this failed now and then in Firefox on GitHub, 24 Dec 2026)
+    ok(await O.evaluate(()=>{ window.__offer.serverIs('2.8.008'); return window.__offer.cant(); }) === 'This library\'s server (sync.php) needs updating before it can give offerings.', 'a library whose sync.php is from before offerings: Export\'s offering says the server needs updating');
     const oldTk = token.replace(OID, '00000000-0000-0000-0000-000000000000');
     const ro = await T.evaluate((tk)=> window.__offerTake.read(tk).then(r=> r.how), oldTk);
     ok(ro === 'gone', 'a link to no such offering: gone');

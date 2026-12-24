@@ -15,6 +15,8 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
   const ctx = b.defaultBrowserContext();
   await ctx.overridePermissions('http://localhost:8861', ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
   const p = await b.newPage(); await p.setViewport({width:1300,height:900});
+  // No file sharing, as in the Chrome GitHub runs (Linux): Chrome on a Mac has navigator.share, and Share… would open its sheet.
+  await p.evaluateOnNewDocument(()=>{ try{ Object.defineProperty(Navigator.prototype, 'share', {value: undefined, configurable: true}); Object.defineProperty(Navigator.prototype, 'canShare', {value: undefined, configurable: true}); }catch(err){} });
   p.on('pageerror', e=>console.log('PAGE ERROR:', e.message));
   const dl = fs.mkdtempSync(path.join(os.tmpdir(), 'p37logs-'));
   const cdp = await p.createCDPSession(); await cdp.send('Page.setDownloadBehavior', {behavior: 'allow', downloadPath: dl});

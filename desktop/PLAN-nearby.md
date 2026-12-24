@@ -1,0 +1,165 @@
+# Nearby: an offering given from one device, over the same Wi-Fi
+
+A plan for kr37 to read, 24 Dec 2026. **Nothing of it is built.** It takes
+the place of the Wi-Fi share's steps 2 to 4 (desktop/PLAN-wifi-share.md),
+which are put aside. "Nearby" is the working word, from PLAN-sharing.md's
+table ("How the recordings travel"); the app's own words are open.
+
+## Why this and not the Wi-Fi share
+
+kr37, 24 Dec, after the audit of steps 0 and 1 and a night of asking what
+the whole would cost ("If it can work well and isn't adding thousands of
+lines of code, then OK, but if this one feature is making 37 Player giant
+and too complicated, then I need to rethink"):
+
+- "OK, option 1 and 2 are out." Option 1 was the Wi-Fi share as planned:
+  a two-way shared library whose recordings have no cloud copy. Option 2
+  was handing the transfer to a torrent client, bundled or not.
+- Of option 1: "I have the feeling that #1 really adds a lot of
+  complexity - different ways of dealing with missing audio, etc." That
+  is where its 2,500 to 3,500 further lines would have gone. With a
+  cloud a recording that isn't on a device has one answer (fetch it);
+  without one it has four (here, on a device that is present, on one
+  that is away, nowhere any more), and Play, joining, leaving, a full
+  device, Roll back, Bring back, Review changes, converting, offerings
+  and backups each need to tell them apart.
+- Of a torrent client: a web page (and so the iPad's and iPhone's page)
+  can't speak BitTorrent, only WebRTC, which the built connection uses;
+  a client bundled in the apps would leave out the website and risk
+  Apple's store; and a torrent is a fixed set of files, where a library
+  changes daily, so the hard part would still be ours.
+- Of free storage by other means: Centers with Google for Nonprofits
+  have 100 TB of Drive ("At least some do already have this"), and Drive
+  libraries work. Hosting other people's libraries is not the way:
+  "I don't think my personal involvement for anybody's libraries is the
+  way to go as a broad plan. Just keeping the droplet for some cases at
+  this point."
+- "So, Option 3": Wi-Fi for giving and following only. "Is there just
+  the one giving device … even if [it is] giving the same thing to two
+  other machines? At this point, that sounds less complicated. Users
+  would just know that they have to keep their machine on to complete
+  the transfer."
+
+## What it is
+
+**An offering whose recordings come from the giver's device.** Nothing
+else is new: the taker imports it (Give) or follows it (Follow) as it
+does an offering on Drive or the droplet today, with the same Received
+folder, the same followed library on the rail, the same editions.
+
+- **One giver.** The device that made the offering holds every recording
+  it lists, and every taker takes everything from it, each on a
+  connection of its own. Takers never serve each other, and one that has
+  finished doesn't pass it on. So no recording is ever "missing": the
+  giver has it, or the offering wouldn't list it.
+- **Both open, same Wi-Fi.** The giver's 37 Player open with that library,
+  the taker's open, both on one network, until it finishes. Cut off, it
+  carries on from the recording it had reached the next time they meet:
+  what an offering's recordings still to come already do
+  (`offeringDownloadPending`).
+- **From any library,** shared or not. Today an offering needs a shared
+  library, since its recordings must be in the cloud already
+  (`offeringCantWhy`). This one doesn't: it serves people with no cloud
+  at all, and big copies inside one building (kr37's aim of 21 Nov: part
+  of a 100 GB library onto a phone before a trip).
+- **Static, by editions,** as every offering: the giver chooses the
+  moment, and a follower takes the next edition when the two next meet.
+  A follower keeps the edition it has, whole, until the next has wholly
+  arrived (`followApply` already works so).
+
+## How it fits what exists
+
+- **The page's offerings come through two doors already,** by the
+  token's first letter: `g.` Google (`offeringRead`, `offeringFetch`
+  with the key) and `d.` the droplet (`offeringReadDroplet`). A third,
+  for a giving device: the offering's own file read over the
+  connection, and `offeringFetch`'s requests for a recording, its
+  artwork and its waveform answered over it. Import (`offeringImport`)
+  and Follow (`followLook`, `followApply`) sit above that door and
+  shouldn't change.
+- **The connection is built and audited** (steps 0 and 1; 2.13.000 to
+  2.13.014; shell 2.13.0 and 2.13.1): finding each other on sync.php's
+  noticeboard, connecting (WebRTC, no servers), asking and answering
+  with limits (`peerAsk`, `peerServe`), each engine's permissions. What
+  it doesn't do yet is carry a real file into storage: that is this
+  plan's main new code, in its simplest form (one source, in order).
+- **A room on the droplet, not a library.** Today the noticeboard
+  belongs to a shared library on the droplet. An offering from a library
+  that isn't there needs a board of its own: a room named by the
+  offering's link, holding who is in for a few minutes and the notes two
+  devices pass to connect. No recording, no list of tracks, nothing kept
+  once they've gone. sync.php's board functions take a folder already,
+  so this is one small op and its limits.
+- **Checking what arrived:** its size and its first and last 64 KB
+  against the offering's file, as offerings compare files today
+  (`offeringSameFile`). A direct connection to the one giver needs no
+  fingerprint for each piece: that was for pieces from several devices.
+
+## What a person does
+
+- **Giving:** Export → "A link (an offering)", with a choice that says
+  the recordings will come from this device over Wi-Fi. The link (or a
+  QR code of it) goes to the taker by any means. The offering's row says
+  when it is being taken, by whom and how far.
+- **Taking:** opening the link shows the offering as now. If the giver
+  isn't there: "<the giver's device> isn't on this Wi-Fi with 37 Player
+  open just now", and it waits. Then Import or Follow, a progress line,
+  and what to do if it stops (both stay open; it carries on).
+- **Speed, to say honestly:** the trials of 21 Nov and 23 Dec measured 1
+  to 8 MB a second. 10 GB is 20 minutes to 3 hours; 100 GB is a night.
+
+## Order of building
+
+Each step tried on the Mac app, the iPad and the Pixel before the next.
+
+1. **The room** in sync.php, and a recording carried over the connection
+   into storage (a test page's worth, no screens).
+2. **Give:** making one from any library, the taker's Import, one giver
+   with two takers at once, cut off and carried on.
+3. **Follow:** the next edition taken when the two meet.
+4. **Tidying:** step 1's tie to shared libraries taken out (the switch
+   under Shared library → More, the check-in on every sync round, the
+   panel), Help, privacy.html, the words in each language.
+
+**Size, a guess before any design in code:** 800 to 1,100 lines in the
+page, under 100 in sync.php, and the tests beside them; some 150 to 250
+of step 1's lines go in the tidying. Against 2,500 to 3,500 for the Wi-Fi
+share's remaining steps.
+
+## Decided (kr37, 24 Dec)
+
+- **The droplet is the meeting place for anyone's devices:** "Yes, as a
+  meeting place is totally fine." A room stores nothing of theirs; it
+  gets a limit on rooms and their size.
+- **Finding each other on the local network, without the droplet**
+  (kr37: "it could even be possible for devices to just find each other
+  on a local network (maybe not all guest networks)?"): later, and in
+  the apps only. A web page can't look around a network; the shell could
+  announce itself and listen (Bonjour/mDNS, with iOS's and Android's
+  permissions for it). Its gain is working with no internet at all. A
+  guest network that keeps devices apart defeats both ways: the two
+  can't connect however they met.
+- **Several takers at once if it comes easily, not otherwise** (kr37:
+  "While it seems preferable that multiple followers could receive
+  simultaneously, not strongly so. I'd consider telling the giver that
+  it only works one receiver at a time, if that were helpful"). The
+  connection keeps a line to each device and answers each in turn
+  (`peerLinks`, `peerServe`), so several is the natural form and a
+  one-at-a-time rule would be code of its own. Built open to several;
+  his rule is in reserve if step 2's trial shows a giver struggling.
+
+## Open, for kr37
+
+- **The link is the key,** as with every offering ("Anyone who has the
+  link can copy these recordings"), or the giver approves each taker?
+  Suggested: the link is the key.
+- **Give first, Follow after it has been tried?** Suggested: yes.
+- **A recording the giver has since deleted or replaced:** the edition
+  says it has it. Kept until the offering ends, as cleanups keep what a
+  cloud offering lists; or told as "publish the next edition". To settle
+  at step 2.
+- **Only while the giving library is the open one** on the giver's
+  device, or from any of its libraries? Simplest: the open one.
+- **A phone as the giver** works only with the app in front. Givers are
+  expected to be computers; the offering's dialog says so on a phone.
+- **The words:** "Nearby", "over Wi-Fi", "from this device".

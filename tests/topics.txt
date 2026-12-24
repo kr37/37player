@@ -7,6 +7,7 @@
 #   chrome  Chrome only, with why after the # (docs/notes/testing.md, "In
 #           WebKit and Firefox too"): run-engines.sh skips it
 #   nofirefox  the same, in Firefox only
+#   nowebkit   the same, in WebKit only
 #   apart   not run by run-all.sh: not a test of the app in a browser
 #           (tests/README.md says how each runs)
 # test            topic              marks
@@ -63,6 +64,7 @@ moved           backups
 emptyshared     sync
 webkitstore     platforms
 webkitkeep      platforms
+bigread         platforms          chrome        # it stands in for WebKit's refusal by patching Blob's stream; the real thing is tests/timing/wkbig
 damaged         import-and-files
 starter         backups
 openwith        import-and-files
@@ -290,4 +292,4 @@ eddrag          screens            quick
 dragscroll      screens
 edfilter        screens            quick
 lengths         import-and-files
-meet            sync
+meet            sync               nowebkit      # two pages of Playwright's WebKit on Linux never connect (ICE stays new: each has only an mDNS name for the other); Safari and the apps connect (the trials of 23 and 24 Dec)

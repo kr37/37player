@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.004">
+<meta name="app-version" content="2.13.015">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -2622,6 +2622,35 @@ function webkitNeedsOwnBytes(blob){
   if(blob.size > 1536 * 1048576){ console.warn("Stored as it is (too big to copy first):", blob.size, "bytes"); return false; }
   return true;
 }
+// A Blob read through from its first byte to its last, each read handed to
+// onChunk in turn; resolves with how many bytes there really were. One
+// stream, as ever. But WebKit (macOS 27.3, 23 Dec 2026) refuses one read of
+// a stored file, or of a Blob made of stored pieces, past about 100 MB:
+// "NotReadableError: The I/O read operation failed", at once, though every
+// byte is there (a 131 MB recording never arrived in Safari: report
+// 2026-12-23-225828-55ae6a; stored and read back whole, 3 of 3 at 100 MB
+// and 0 of 14 from 104 MB up, and complete every time 32 MB at a time:
+// tests/timing/wkbig). So in WebKit a read that fails carries on from the
+// byte it had reached in slices of 32 MB, each read as a stream of its own.
+// A slice is only ever read here, never stored (the note above). Only on a
+// failure, so a file whose data is longer than it says is still found by
+// the one stream, as before (blobReadableBytes); and never in Chromium,
+// where slicing stored recordings can end the page (recordingBytes).
+const WEBKIT_READ_PART = window.__wkReadPart || 32 * 1048576; // (a test sets it lower: bigread.js)
+async function blobReadThrough(blob, onChunk){
+  let at = 0;
+  const pass = async (b)=>{
+    const r = b.stream().getReader(); let n = 0;
+    for(;;){ const {done, value} = await r.read(); if(done) return n; n += value.byteLength; at += value.byteLength; if(onChunk) onChunk(value); }
+  };
+  try{ await pass(blob); return at; }
+  catch(err){
+    if(!WEBKIT_ENGINE || at >= blob.size) throw err;
+    if(!blobReadThrough.said){ blobReadThrough.said = true; console.warn("A read of " + blob.size + " bytes was refused at " + at + " (" + errText(err) + "): reading on 32 MB at a time"); }
+  }
+  while(at < blob.size){ if(!(await pass(blob.slice(at, at + WEBKIT_READ_PART)))) break; } // (a slice with nothing in it: a file shorter than it says)
+  return at;
+}
 // Read as a stream into one 32 MB buffer, used again and again: each time
 // it's full, a Blob of its own is made from it (the bytes copied out of the
 // page), so the page holds that one buffer, whatever the file's size
@@ -2635,17 +2664,14 @@ function webkitNeedsOwnBytes(blob){
 // and a received file is read back and checked after.
 async function webkitOwnBytes(blob){
   const parts = [], CHUNK = 32 * 1048576, buf = new Uint8Array(Math.max(1, Math.min(CHUNK, blob.size)));
-  const reader = blob.stream().getReader();
   let fill = 0;
-  for(;;){
-    const {done, value} = await reader.read();
-    if(done) break;
+  await blobReadThrough(blob, value=>{
     for(let off = 0; off < value.length; ){
       const n = Math.min(value.length - off, buf.length - fill);
       buf.set(value.subarray(off, off + n), fill); fill += n; off += n;
       if(fill === buf.length){ parts.push(new Blob([buf])); fill = 0; }
     }
-  }
+  });
   if(fill) parts.push(new Blob([buf.subarray(0, fill)]));
   const own = blob instanceof File ? new File(parts, blob.name, {type: blob.type || "", lastModified: blob.lastModified}) : new Blob(parts, {type: blob.type || ""});
   if(own.size !== blob.size) throw new Error("a copy came out " + own.size + " bytes instead of " + blob.size);
@@ -6896,6 +6922,8 @@ const STRINGS = {
     "peerSameNet": "same network",
     "peerOtherNet": "another network",
     "peerNetUnknown": "network not known",
+    "peerOverdue": "sync overdue: open 37 Player there",
+    "peerNameHeld": "Another device is here under this device's name, “{name}”, so this one can't be found until that one has been closed for 7 minutes. Two devices of a library need different names.",
     "peerTestBtn": "Connect and test",
     "peerSaidNote": "In English. These lines are also in the background log (Settings → About).",
     "peerThisDevice": "This device ({name}):",
@@ -9593,6 +9621,8 @@ const STRINGS = {
     "peerSameNet": "misma red",
     "peerOtherNet": "otra red",
     "peerNetUnknown": "red desconocida",
+    "peerOverdue": "sincronización atrasada: abra 37 Player allí",
+    "peerNameHeld": "Otro dispositivo está aquí con el nombre de este, «{name}», así que este no puede encontrarse hasta que aquel lleve 7 minutos cerrado. Dos dispositivos de una biblioteca necesitan nombres distintos.",
     "peerTestBtn": "Conectar y probar",
     "peerSaidNote": "En inglés. Estas líneas también están en el registro en segundo plano (Ajustes → Acerca de).",
     "peerThisDevice": "Este dispositivo ({name}):",
@@ -12289,6 +12319,8 @@ const STRINGS = {
     "peerSameNet": "même réseau",
     "peerOtherNet": "autre réseau",
     "peerNetUnknown": "réseau inconnu",
+    "peerOverdue": "synchronisation en retard : ouvrez 37 Player sur cet appareil",
+    "peerNameHeld": "Un autre appareil est ici sous le nom de celui-ci, « {name} » : celui-ci ne peut donc pas être trouvé tant que l’autre n’est pas fermé depuis 7 minutes. Deux appareils d’une bibliothèque doivent avoir des noms différents.",
     "peerTestBtn": "Connecter et tester",
     "peerSaidNote": "En anglais. Ces lignes sont aussi dans le journal d’arrière-plan (Paramètres → À propos).",
     "peerThisDevice": "Cet appareil ({name}) :",
@@ -14985,6 +15017,8 @@ const STRINGS = {
     "peerSameNet": "mesma rede",
     "peerOtherNet": "outra rede",
     "peerNetUnknown": "rede desconhecida",
+    "peerOverdue": "sincronização atrasada: abra o 37 Player lá",
+    "peerNameHeld": "Outro dispositivo está aqui com o nome deste, “{name}”, por isso este não pode ser encontrado até aquele estar fechado há 7 minutos. Dois dispositivos de uma biblioteca precisam de nomes diferentes.",
     "peerTestBtn": "Ligar e testar",
     "peerSaidNote": "Em inglês. Estas linhas também estão no registo em segundo plano (Configurações → Sobre).",
     "peerThisDevice": "Este dispositivo ({name}):",
@@ -17681,6 +17715,8 @@ const STRINGS = {
     "peerSameNet": "gleiches Netzwerk",
     "peerOtherNet": "anderes Netzwerk",
     "peerNetUnknown": "Netzwerk unbekannt",
+    "peerOverdue": "Synchronisierung überfällig: 37 Player dort öffnen",
+    "peerNameHeld": "Ein anderes Gerät ist hier unter dem Namen dieses Geräts, „{name}“, daher kann dieses erst gefunden werden, wenn jenes seit 7 Minuten geschlossen ist. Zwei Geräte einer Bibliothek brauchen verschiedene Namen.",
     "peerTestBtn": "Verbinden und testen",
     "peerSaidNote": "Auf Englisch. Diese Zeilen stehen auch im Hintergrundprotokoll (Einstellungen → Über).",
     "peerThisDevice": "Dieses Gerät ({name}):",
@@ -20377,6 +20413,8 @@ const STRINGS = {
     "peerSameNet": "同一网络",
     "peerOtherNet": "其他网络",
     "peerNetUnknown": "网络未知",
+    "peerOverdue": "同步已逾期：请在那台设备上打开 37 Player",
+    "peerNameHeld": "另一台设备正在这里使用此设备的名称“{name}”，因此在那台设备关闭满 7 分钟之前，无法找到此设备。同一曲库的两台设备需要不同的名称。",
     "peerTestBtn": "连接并测试",
     "peerSaidNote": "以英文显示。这些内容也在后台日志中（设置 → 关于）。",
     "peerThisDevice": "此设备（{name}）：",
@@ -23073,6 +23111,8 @@ const STRINGS = {
     "peerSameNet": "cùng mạng",
     "peerOtherNet": "mạng khác",
     "peerNetUnknown": "không rõ mạng",
+    "peerOverdue": "đồng bộ bị trễ: hãy mở 37 Player trên thiết bị đó",
+    "peerNameHeld": "Một thiết bị khác đang ở đây dưới tên của thiết bị này, “{name}”, nên thiết bị này không thể được tìm thấy cho đến khi thiết bị kia đã đóng được 7 phút. Hai thiết bị của một thư viện cần có tên khác nhau.",
     "peerTestBtn": "Kết nối và thử",
     "peerSaidNote": "Bằng tiếng Anh. Các dòng này cũng có trong nhật ký nền (Cài đặt → Giới thiệu).",
     "peerThisDevice": "Thiết bị này ({name}):",
@@ -25769,6 +25809,8 @@ const STRINGS = {
     "peerSameNet": "ίδιο δίκτυο",
     "peerOtherNet": "άλλο δίκτυο",
     "peerNetUnknown": "άγνωστο δίκτυο",
+    "peerOverdue": "ο συγχρονισμός καθυστερεί: ανοίξτε το 37 Player εκεί",
+    "peerNameHeld": "Μια άλλη συσκευή βρίσκεται εδώ με το όνομα αυτής, «{name}», οπότε αυτή δεν μπορεί να βρεθεί μέχρι εκείνη να έχει μείνει κλειστή για 7 λεπτά. Δύο συσκευές μιας βιβλιοθήκης χρειάζονται διαφορετικά ονόματα.",
     "peerTestBtn": "Σύνδεση και δοκιμή",
     "peerSaidNote": "Στα αγγλικά. Οι γραμμές αυτές υπάρχουν και στο αρχείο παρασκηνίου (Ρυθμίσεις → Σχετικά).",
     "peerThisDevice": "Αυτή η συσκευή ({name}):",
@@ -28465,6 +28507,8 @@ const STRINGS = {
     "peerSameNet": "stessa rete",
     "peerOtherNet": "altra rete",
     "peerNetUnknown": "rete sconosciuta",
+    "peerOverdue": "sincronizzazione in ritardo: apri 37 Player lì",
+    "peerNameHeld": "Un altro dispositivo è qui con il nome di questo, «{name}», quindi questo non può essere trovato finché quello non è chiuso da 7 minuti. Due dispositivi di una libreria devono avere nomi diversi.",
     "peerTestBtn": "Connetti e prova",
     "peerSaidNote": "In inglese. Queste righe sono anche nel registro in background (Impostazioni → Informazioni).",
     "peerThisDevice": "Questo dispositivo ({name}):",
@@ -37978,8 +38022,7 @@ function damagedAudioNote(id){ damagedAudio.ids.add(id); }
 // How many bytes can really be read: streamed, so a big file never sits
 // in memory whole.
 async function blobReadableBytes(blob){
-  const r = blob.stream().getReader(); let n = 0;
-  for(;;){ const {done, value} = await r.read(); if(done) return n; n += value.byteLength; }
+  return blobReadThrough(blob); // (in WebKit, past a read it refuses for the size alone: see there)
 }
 // Bytes from..to of a recording, for the checks that look at a file's first
 // bytes. Chromium (158, Dec 2026) now and then ends the page ("Bad blob
@@ -39299,6 +39342,8 @@ async function converterConvert(blob, sourceName, onFraction, target){
 }
 
 /* ---- The notice board: "when it's free" (2.9.055) ----
+   (Not sync.php's noticeboard, where a library's devices meet: that one is
+   the server's, reached with op=board by peerBoard, and shares only the word.)
    The timing audit's fix 13, home 3 (desktop/AUDIT-timing.md). Until now,
    whatever had to wait for a dialog to close, a sync round to end or
    playing to stop looked again on a clock of its own: every 150 ms, 700 ms,
@@ -60852,7 +60897,9 @@ async function sharedFetch(cfg, params, init){
    device's own setting for this library), and only on a library kept by
    sync.php 2.13.000 or newer. With the switch off nothing here runs.
 
-   Meeting (sync.php's noticeboard): the round's first request
+   Meeting (sync.php's noticeboard; nothing to do with the page's own notice
+   board of boardWhen and boardSay, which only has a like name): the round's
+   first request
    (sharedGetState) says the device's name and when its next round is due,
    and its answer's headers say who else is in and whether a note waits
    (peerHeard). No clock of its own: checking in rides on the round. A note
@@ -60874,6 +60921,51 @@ async function sharedFetch(cfg, params, init){
    (peerOffered). Times between devices are only ever "seconds ago" by
    sync.php's clock, so a device's wrong clock changes nothing.
 
+   Being on time (2.13.010; the audit's F2). All of that rests on a device
+   saying truly when its next round is due, and on its round coming then.
+   So: a round says its next is due in three minutes plus as long as the
+   last round took (the next one's clock starts when this one ends:
+   peerDueSaid), and a round that took long checks in again as it ends,
+   with the true time, taking any offer left meanwhile (peerRoundEnded: one
+   request, after long rounds only). An offer made at the panel is looked
+   for twice more, later (PEER_LOOKS_LATE). And a device that finds an
+   offer after its last look offers back (peerOffered): the device that
+   wanted a connection is open and on time, so it comes a round later
+   instead of never. Such an offer says it is one (`back`), and found too
+   late itself it is left: one bounce, never a volley.
+
+   A device whose rounds aren't running (2.13.011; the audit's F5): a
+   dialog or Review left open, syncing halted, a page in the background.
+   The noticeboard goes on listing it for its 7 minutes, with a due time
+   that has passed. Past by PEER_OVERDUE_S, the panel's row and an offer's
+   line say so (peerOverdue), and an offer made at the panel is looked for
+   over the next two minutes, while the person opens it there. A phone or
+   tablet goes further: its page, hidden, has about a minute to run and
+   then none (measured on the Pixel), and nothing tells it so. It leaves
+   the noticeboard as it is hidden (peerHidden: the request a closing page
+   sends), a round it still runs while hidden doesn't check in (it may be
+   its last), and the round as it is seen again does. A computer's hidden
+   page goes on syncing and stays in.
+
+   Whose name it is (2.13.012; the audit's F3 and F6). The noticeboard
+   took any request under any name: anyone with the join code, a code that
+   only reads too, could be listed as a device, take the notes left for it
+   and answer them. Now each install has a key of its own (peerKey: made
+   once, kept in localStorage, never in a library), sent with every board
+   request, and sync.php keeps a name for the key it is in under: a request
+   under that name with another key is refused (peerNameHeld says so), until
+   seven minutes after that device was last heard. So two devices given
+   one name can't share a place and take each other's notes: the second is
+   told. Notes are still addressed by name, so whoever is first under a
+   name is that device to the others: a key keeps a device's place while
+   it is in, and no more than that (what may travel between devices is
+   step 2's to check). The key rides in the request's body, or in a header
+   on a round's first request, never in an address; a round's first
+   request before the server's version is known goes without it, and is
+   followed at once by one with it (peerHeard). Each load of the app has
+   an id too (PEER_PAGE), so a closing page's leave, arriving after its
+   reload has checked in, isn't taken for the new page's.
+
    On the channel: text messages are JSON ({t: "hello" | "req" | "head" |
    "end" | "no" | "stop" | "bye"}), and a binary message is a piece of an
    answer: 8 bytes (the request's number, the piece's place in turn), then
@@ -60887,26 +60979,64 @@ async function sharedFetch(cfg, params, init){
    does (netGivenUp) and is said in the background log ("meeting: …"). A
    connection with nothing asked of it for PEER_IDLE_MS closes. */
 const PEER_SERVER_NEEDED = "2.13.000";
+const PEER_KEY_SERVER = "2.13.012";         // sync.php from here keeps a name for the key it is in under
+const PEER_KEY_KEY = "37player.meetKey";
+const PEER_PAGE = uid().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24); // this load of the app
 const PEER_CHUNK = 65536 - 8;              // a channel message is 64 KB at most: 8 bytes saying whose piece it is, then the bytes
 const PEER_BUFFER_HIGH = 4 * 1024 * 1024, PEER_BUFFER_LOW = 1024 * 1024; // sending waits above the first until the channel's buffer is down to the second
 const PEER_GATHER_MS = window.__peerGatherMs || 5000;    // a device's own addresses: found in well under a second
 const PEER_OPEN_MS = window.__peerOpenMs || 30000;       // from the answer to an open channel
 const PEER_IDLE_MS = window.__peerIdleMs || 3 * 60 * 1000;
 const PEER_LOOKS_AFTER = [5, 15, 25];      // seconds after the other device's next round is due: when an offer's answer is asked for
+const PEER_LOOKS_LATE = [40, 60];          // and these too, when a person made it at the panel: a round can come late (2.13.010)
+const PEER_OVERDUE_S = 30;                  // a device's round this late is said to be overdue (peerOverdue)
+const PEER_ROUND_LONG_MS = window.__peerRoundLongMs || 10000; // a round this long checks in again as it ends (peerRoundEnded)
 const PEER_LOOKS_EARLY = [8, 18, 30, 45, 60, 90, 120]; // and these after the offer, when a person made it at the panel and is on the way to the other device (2.13.003: with 8 and 18 alone, kr37's Pixel waited 175 s for a Mac whose Look now came after them)
 const PEER_ANSWER_LEAD_S = 4, PEER_ANSWER_MIN_S = 2; // an answer is made this long before the look that finds it; with less than the second left, the look after
 const PEER_TEST_BYTES = 20 * 1024 * 1024, PEER_TEST_MAX = 64 * 1024 * 1024;
+const PEER_ALLOW_MS = window.__peerAllowMs || 60000;     // how long a press waits on Android's own question (peerAllowed)
 let peerIn = null;             // what the noticeboard last said: {at, list: [{name, ago, same, due}] or null, waiting}
 let peerRoundAt = 0;           // when a round of this device last checked in
+let peerNextAt = 0;            // when its next round is expected, as far as it knows
+let peerRoundMs = 0;           // how long its last round took
 let peerTaking = null;         // the notes being taken (one request at a time)
 const peerLinks = new Map();   // the other device's name → the connection to it, made or being made
 const peerSaid = [];           // this session's lines, for the panel
 let peerBusy = "", peerLooking = false; // the panel: the device a test is running with; a look under way
 let peerNetState = null;       // Android's answer about the local network ("none" where nothing asks)
 let peerChromeStuck = false;   // Chrome on Android: a connection here didn't open, so the panel says what to allow (peerChromeOnAndroid)
+let peerHeld = false;          // the noticeboard said this device's name is another device's just now (peerNameHeld)
+let peerKeyCache = null;
+// This install's key for the noticeboard (see the top): made once, 16 to 128 letters, digits, - or _.
+function peerKey(){
+  if(peerKeyCache) return peerKeyCache;
+  try{ peerKeyCache = localStorage.getItem(PEER_KEY_KEY); }catch(err){}
+  if(!peerKeyCache || !/^[A-Za-z0-9_-]{16,128}$/.test(peerKeyCache)){
+    peerKeyCache = (uid() + uid()).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 128);
+    try{ localStorage.setItem(PEER_KEY_KEY, peerKeyCache); }catch(err){}
+  }
+  return peerKeyCache;
+}
+// The noticeboard refused this device its name: another device is in under it. Said once, until it is let in again.
+function peerNameHeld(cfg){
+  if(!peerHeld){ peerHeld = true; peerLog("another device is on the noticeboard under this device's name (“" + cfg.deviceName + "”): this one can't meet until that one has been closed for 7 minutes"); }
+  if(cfg === sharedConfig()) peerIn = null;
+  peerDrawn();
+}
 function peerCan(){ return typeof RTCPeerConnection === "function"; }
 // Whether this device meets others in this library: the panel's switch, on a library of sync.php's.
-function peerMeets(cfg){ return !!(cfg && cfg.meet && cfg.kind !== "gdrive" && cfg.kind !== "offering" && cfg.deviceName && peerCan()); }
+// Not a copy of a library that hasn't yet been told which device it is (2.13.008): it carries the
+// original's name and switch, and on the noticeboard would be the original.
+function peerCopyUnnamed(cfg){ return cfg === sharedConfig() && sharedDeviceUnconfirmed(); }
+// A phone's or tablet's page that isn't on screen: it isn't on the noticeboard while it is so (see the top).
+function peerPhoneAway(){ return document.hidden && (window.__peerPhone != null ? !!window.__peerPhone : COARSE_POINTER); }
+// By how many seconds a listed device's round is overdue, if by PEER_OVERDUE_S or more (0: on time, or never said).
+function peerOverdue(d){
+  if(!d || d.due == null || !peerIn) return 0;
+  const late = (Date.now() - peerIn.at) / 1000 - d.due;
+  return late >= PEER_OVERDUE_S ? Math.round(late) : 0;
+}
+function peerMeets(cfg){ return !!(cfg && cfg.meet && cfg.kind !== "gdrive" && cfg.kind !== "offering" && cfg.deviceName && peerCan() && !peerCopyUnnamed(cfg)); }
 function peerLog(msg){
   bgLog("meeting: " + msg);
   peerSaid.push(new Date().toTimeString().slice(0, 8) + " " + msg);
@@ -60916,34 +61046,57 @@ function peerLog(msg){
 function peerDrawn(){ try{ if(document.getElementById("peerBox")) peerFill(); }catch(err){ console.warn(err); } }
 // In how many seconds this device's next round is due, as far as it knows (null: not known).
 function peerDue(){
-  const left = peerRoundAt ? (peerRoundAt + SHARED_SYNC_EVERY_MS - Date.now()) / 1000 : null;
+  const left = peerNextAt ? (peerNextAt - Date.now()) / 1000 : null;
   return left == null || left < -30 ? null : Math.max(0, Math.round(left));
+}
+// What a round says as it begins: its next is due SHARED_SYNC_EVERY_MS after this one ends, and this one is taken to last as the last did.
+function peerDueSaid(){ return Math.round((SHARED_SYNC_EVERY_MS + Math.min(peerRoundMs, 10 * 60 * 1000)) / 1000); }
+/* A round has ended (runSharedSync), `tookMs` after it began, and the next
+   is set for `nextMs` from now. If it checked in, this device now knows
+   when its next round is; and if it took long, the noticeboard was told
+   wrongly and may hold an offer left meanwhile: one request says the true
+   time and takes it (answered at once if its looks are still to come). */
+function peerRoundEnded(tookMs, nextMs){
+  if(peerRoundAt < Date.now() - tookMs - 1000) return; // this round didn't check in (the switch off, another window's round, a failure)
+  peerRoundMs = tookMs;
+  peerNextAt = Date.now() + nextMs;
+  const cfg = sharedConfig();
+  if(tookMs >= PEER_ROUND_LONG_MS && nextMs >= PEER_ROUND_LONG_MS && peerMeets(cfg)) peerTakeNotes(cfg).catch(err=> peerLog("checking in after a long sync round: " + errText(err)));
 }
 function peerList(rows){
   return (Array.isArray(rows) ? rows : []).filter(r=> Array.isArray(r) && typeof r[0] === "string")
     .map(r=> ({name: r[0], ago: +r[1] || 0, same: r[2] === 1 ? true : r[2] === 0 ? false : null, due: r[3] == null ? null : +r[3]}));
 }
 // The answer to a round's first request (sharedGetState): who else is in, and whether a note waits.
-function peerHeard(cfg, res){
-  const h = res.headers.get("X-Devices-In");
-  if(h == null || cfg !== sharedConfig()) return;
-  peerRoundAt = Date.now();
+// keyed: the request carried this device's key. One that didn't, answered by a server that keeps keys
+// (a page's first request: the server's version wasn't known yet), is followed by one that does.
+function peerHeard(cfg, res, keyed){
+  if(cfg !== sharedConfig()) return;
+  const h = res.headers.get("X-Devices-In"), held = res.headers.get("X-Board") === "held";
+  if(h == null && !held) return;
+  peerRoundAt = Date.now(); peerNextAt = peerRoundAt + peerDueSaid() * 1000;
+  if(!keyed && sharedServerHas(PEER_KEY_SERVER)){ peerTakeNotes(cfg).catch(err=> peerLog("checking in at the noticeboard: " + errText(err))); return; }
+  if(held){ peerNameHeld(cfg); return; }
+  peerHeld = false;
   const waiting = parseInt(res.headers.get("X-Notes") || "0", 10) || 0;
   let list = null;
-  if(h !== "+"){ try{ list = peerList(JSON.parse(decodeURIComponent(h))); }catch(err){} } // ("+": too many for a header; the board is asked when the list is needed)
+  if(h !== "+"){ try{ list = peerList(JSON.parse(decodeURIComponent(h))); }catch(err){} } // ("+": too many for a header; the board is asked when the list is needed: peerFill)
   peerIn = {at: Date.now(), list, waiting};
   peerDrawn();
   if(waiting && peerMeets(cfg)) peerTakeNotes(cfg).catch(err=> peerLog("the notes left for this device couldn't be read: " + errText(err)));
 }
 // One request to the noticeboard: checks in, and leaves or takes notes.
 async function peerBoard(cfg, body){
+  if(peerCopyUnnamed(cfg)) throw new Error("this copy of the library hasn't been told which device it is (Sync now asks)");
   const due = peerDue();
-  const res = await sharedFetch(cfg, {op: "board"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({dev: cfg.deviceName}, due == null ? {} : {due}, body || {}))});
+  const res = await sharedFetch(cfg, {op: "board"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({dev: cfg.deviceName, key: peerKey(), page: PEER_PAGE}, due == null ? {} : {due}, body || {}))});
   if(!res.ok){
     if(!sharedServerHas(PEER_SERVER_NEEDED)) throw new Error("the library's server has no noticeboard (it needs sync.php " + PEER_SERVER_NEEDED + " or newer)");
+    if(res.status === 409 && sharedServerHas(PEER_KEY_SERVER)){ peerNameHeld(cfg); throw new Error("another device is on the noticeboard as “" + cfg.deviceName + "”"); }
     throw new Error("the noticeboard said " + res.status + " (" + (((await res.json().catch(()=> null)) || {}).error || "no reason") + ")");
   }
   const r = await res.json();
+  peerHeld = false;
   if(cfg === sharedConfig() && !(body && body.leave)) peerIn = {at: Date.now(), list: peerList(r.in), waiting: r.waiting || 0};
   peerDrawn();
   return r;
@@ -61056,14 +61209,16 @@ function peerWhy(err){
   return m ? m[1] : errText(err);
 }
 // The seconds after an offer at which its answer is asked for.
-function peerLooks(due, byHand){
-  const after = PEER_LOOKS_AFTER.map(s=> Math.round(due + s));
+function peerLooks(due, byHand, overdue){
+  if(overdue && byHand) return PEER_LOOKS_EARLY.slice(); // its round isn't coming by itself: the person has these two minutes to open it there
+  const after = PEER_LOOKS_AFTER.concat(byHand ? PEER_LOOKS_LATE : []).map(s=> Math.round(due + s));
   const early = byHand ? PEER_LOOKS_EARLY.filter(s=> s <= after[0] - 5) : [];
   return early.concat(after);
 }
 /* The connection to another device: the one there is, or a new one, begun
    by this device's offer. Resolves with the link once its channel is open;
-   rejects with why not. o.byHand: asked for by a person at the panel. */
+   rejects with why not. o.byHand: asked for by a person at the panel.
+   o.back: offered in return for an offer found too late. */
 function peerConnect(cfg, name, o){
   const had = peerLinks.get(name);
   if(had && had.state !== "closed") return had.opened;
@@ -61083,11 +61238,12 @@ async function peerOffer(link, o){
   const d = peerIn && peerIn.list ? peerIn.list.find(x=> x.name === name) : null;
   if(!d) throw new Error(name + " hasn't been open, with this switched on, in the last few minutes");
   const due = Math.max(0, (d.due == null ? SHARED_SYNC_EVERY_MS / 1000 - d.ago : d.due) - (Date.now() - peerIn.at) / 1000);
-  const looks = peerLooks(due, o.byHand);
-  await peerBoard(cfg, {put: [{to: name, kind: "offer", body: {id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}}]});
+  const late = peerOverdue(d), looks = peerLooks(due, o.byHand, late);
+  if(late) peerLog(name + "'s sync is overdue by " + (late < 100 ? late + " s" : Math.round(late / 60) + " min") + ": it may be busy with a question or in the background, and answers once 37 Player is opened there");
+  await peerBoard(cfg, {put: [{to: name, kind: "offer", body: Object.assign({id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}, o.back ? {back: true} : {})}]});
   if(link.state === "closed") return;
   link.state = "offered";
-  peerLog("an offer left for " + name + " (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "); its next sync is due in about " + Math.round(due) + " s, and its answer is looked for " + looks.join(", ") + " s from now");
+  peerLog("an offer left for " + name + " (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "); " + (late ? "" : "its next sync is due in about " + Math.round(due) + " s, and ") + "its answer is looked for " + looks.join(", ") + " s from now");
   looks.forEach((s, i)=> peerLater(link, s * 1000, ()=> peerLook(link, looks.length, i === looks.length - 1)));
 }
 async function peerLook(link, of, last){
@@ -61112,14 +61268,26 @@ async function peerAnswered(note){
    and the other device answers it. A device that offers while this one
    still holds a connection to it has lost its end (a reload): the old one
    goes. An offer made before that device answered this one's is the one it
-   gave up: left. */
+   gave up: left.
+   The looks are kept as times by this device's clock (link.looksAt), and
+   the clock is read again whenever something of this runs late (2.13.007:
+   a hidden tab's timers can be a minute late, and finding its own
+   addresses and leaving the note take seconds): peerAnswerSoon aims at the
+   next look still to come, and peerAnswerNow sets its limit by the look
+   its note was really in time for, or lets go. */
 function peerOffered(cfg, note){
   const from = note.from, body = note.body || {}, ago = +note.ago || 0;
   if(!peerMeets(cfg)){ peerLog(from + " asked to connect, but this device has that switched off: left"); return; }
   if(typeof body.sdp !== "string" || !body.id) return;
   const looks = (Array.isArray(body.looks) ? body.looks : []).map(s=> s - ago).filter(s=> s >= PEER_ANSWER_MIN_S); // seconds from now
-  if(!looks.length){ peerLog(from + "'s offer came too late to answer (it was left " + Math.round(ago) + " s ago and is no longer looked for): it offers again if it still wants something"); return; }
   const had = peerLinks.get(from);
+  if(!looks.length){
+    const said = from + "'s offer came too late to answer (it was left " + Math.round(ago) + " s ago and is no longer looked for)";
+    if(body.back || (had && had.state !== "closed")){ peerLog(said + ": left"); return; }
+    peerLog(said + ": offering to it in return, since it wanted a connection");
+    peerConnect(cfg, from, {back: true}).catch(()=>{}); // (why not is logged as it closes)
+    return;
+  }
   if(had && had.state !== "closed"){
     if(had.role === "offer" && (had.state === "making" || had.state === "offered") && cfg.deviceName < from){ peerLog(from + " offered at the same moment: this device's offer stands (the earlier name's)"); return; }
     if(had.role === "offer" && had.answeredAt && Date.now() - ago * 1000 < had.answeredAt + 2000){ peerLog("an offer " + from + " made before it answered this device's: left"); return; }
@@ -61131,14 +61299,29 @@ function peerOffered(cfg, note){
   const link = peerNewLink(cfg, from, "answer", body.id);
   link.state = "waiting";
   if(had && had.heir) link.opened.then(had.settle.resolve, had.settle.reject);
-  const wait = Math.max(0, looks[0] - PEER_ANSWER_LEAD_S);
-  const go = ()=> peerAnswerNow(link, body, looks[0] - wait).catch(err=> peerClose(link, errText(err)));
-  if(wait < 0.5){ go(); return; }
-  peerLog(from + " asked to connect; it next looks for the answer in " + Math.round(looks[0]) + " s, so the answer is made in " + Math.round(wait) + " s");
-  peerLater(link, wait * 1000, go);
+  const now = Date.now();
+  link.looksAt = looks.map(s=> now + s * 1000); link.offer = body;
+  peerAnswerSoon(link, true);
 }
-async function peerAnswerNow(link, body, lookIn){
+// An offer's looks still to come, in seconds from now, leaving out any nearer than `min`.
+function peerLooksLeft(link, min){
+  const now = Date.now();
+  return link.looksAt.map(at=> (at - now) / 1000).filter(s=> s >= min);
+}
+// Makes the answer PEER_ANSWER_LEAD_S before the offer's next look: now, or at one timeout (and again, had that come late).
+function peerAnswerSoon(link, first){
   if(link.state !== "waiting") return;
+  const looks = peerLooksLeft(link, PEER_ANSWER_MIN_S);
+  if(!looks.length){ peerClose(link, "this device came to " + link.name + "'s offer after its last look: it offers again if it still wants something"); return; }
+  const wait = looks[0] - PEER_ANSWER_LEAD_S;
+  if(wait < 0.5){ peerAnswerNow(link).catch(err=> peerClose(link, errText(err))); return; }
+  peerLog(first ? link.name + " asked to connect; it next looks for the answer in " + Math.round(looks[0]) + " s, so the answer is made in " + Math.round(wait) + " s"
+    : "this device was late for " + link.name + "'s look: the answer is made in " + Math.round(wait) + " s, for its next, in " + Math.round(looks[0]) + " s");
+  peerLater(link, wait * 1000, ()=> peerAnswerSoon(link, false));
+}
+async function peerAnswerNow(link){
+  if(link.state !== "waiting") return;
+  const body = link.offer;
   link.state = "answering";
   const pc = link.pc;
   pc.addEventListener("datachannel", e=> peerWire(link, e.channel));
@@ -61150,8 +61333,10 @@ async function peerAnswerNow(link, body, lookIn){
   if(link.state !== "answering") return;
   link.state = "connecting";
   peerLog("answered " + link.name + "'s offer (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "; its " + peerSdpSaid(body.sdp) + "); connecting");
-  // From its look for this answer (and the one after, had this been late for it) to an open channel.
-  const limit = Math.max(0, lookIn) * 1000 + 10000 + PEER_OPEN_MS;
+  // From the look this answer is in time for (and the one after, had it only just missed) to an open channel.
+  const looks = peerLooksLeft(link, 0);
+  if(!looks.length){ peerClose(link, "the answer was left after " + link.name + "'s last look: it offers again if it still wants something"); return; }
+  const limit = looks[0] * 1000 + 10000 + PEER_OPEN_MS;
   peerLater(link, limit, ()=>{ if(link.state === "connecting") peerClose(link, "no connection within " + Math.round(limit / 1000) + " s of answering (" + peerIceSaid(link) + ")"); });
 }
 function peerWire(link, dc){
@@ -61200,11 +61385,22 @@ function peerMessage(link, data){
    pieces go to onChunk as they come, in turn; resolves with {head, end,
    bytes}. Limits: NET_SMALL_MS for the answer to begin, then NET_QUIET_MS
    of silence; one timeout, set again only when it runs out and something
-   came meanwhile. */
+   came meanwhile. A request given up at a limit takes the connection with
+   it (2.13.006): a device that answers nothing for that long isn't one to
+   ask the next thing of, and whoever asks next makes a new connection or
+   goes elsewhere. Measured: a frozen page's connection stayed "open" and
+   took a second request, which waited out its own 30 s.
+   A "pull" (the test's other direction) is answered by the other device
+   asking this one for bytes, and says nothing itself until they have all
+   arrived: while this device is sending them it is going well, however
+   slowly, so each piece sent counts as heard (link.sentAt; 2.13.013: under
+   a third of a megabyte a second, 20 MB took over NET_QUIET_MS and a test
+   going well was given up). A device that takes nothing is caught where
+   the bytes are sent (peerDrained). */
 function peerAsk(link, what, onChunk){
   return new Promise((resolve, reject)=>{
     if(link.state !== "open") return reject(netGivenUp("not connected to " + link.name));
-    const req = {q: link.nextQ++, onChunk, seq: 0, bytes: 0, head: null, end: null, heardAt: Date.now(), resolve, reject, timer: null};
+    const req = {q: link.nextQ++, onChunk, seq: 0, bytes: 0, head: null, end: null, heardAt: Date.now(), resolve, reject, timer: null, pull: !!(what && what.what === "pull")};
     link.reqs.set(req.q, req); link.busy++;
     clearTimeout(link.idleTimer);
     peerReqWatch(link, req);
@@ -61213,12 +61409,13 @@ function peerAsk(link, what, onChunk){
   });
 }
 function peerReqWatch(link, req){
-  const limit = req.head ? NET_QUIET_MS : NET_SMALL_MS, left = req.heardAt + limit - Date.now();
+  const limit = req.head ? NET_QUIET_MS : NET_SMALL_MS, left = Math.max(req.heardAt, req.pull ? link.sentAt || 0 : 0) + limit - Date.now();
   if(left > 0){ req.timer = setTimeout(()=> peerReqWatch(link, req), left + 20); return; }
   const why = (req.head ? "nothing more from " : "no answer from ") + link.name + " in " + Math.round(limit / 1000) + " s";
   peerLog("a request was given up (" + why + ")");
   try{ peerSend(link, {t: "stop", q: req.q}); }catch(err){}
   peerReqEnd(link, req, netGivenUp(why));
+  peerClose(link, why, {bye: "no answer"});
 }
 function peerReqEnd(link, req, err){
   if(link.reqs.get(req.q) !== req) return;
@@ -61263,7 +61460,7 @@ async function peerServe(link, m){
       view.setUint32(0, q); view.setUint32(4, seq);
       piece.set(n === PEER_CHUNK ? pattern : pattern.subarray(0, n), 8);
       link.dc.send(piece);
-      sent += n; seq++;
+      sent += n; seq++; link.sentAt = Date.now();
     }
     peerSend(link, {t: "end", q, bytes: sent});
   }else if(m.what === "pull"){
@@ -61293,6 +61490,9 @@ function peerClose(link, why, o){
   clearTimeout(link.idleTimer);
   if(peerLinks.get(link.name) === link) peerLinks.delete(link.name);
   const err = netGivenUp(why);
+  // Offer and answer exchanged, and this end never began to look for a path (peerTest tries such a one again).
+  let iceNew = false; try{ iceNew = was === "connecting" && link.pc.iceConnectionState === "new"; }catch(e){}
+  if(iceNew) err.peerIceNew = true;
   [...link.reqs.values()].forEach(req=> peerReqEnd(link, req, err));
   if(o && o.heir) link.heir = true; else link.settle.reject(err);
   // Said to the other end first, when it's this device's choice; the channel sends what it holds before it closes.
@@ -61306,7 +61506,7 @@ function peerCloseAll(why, now){ [...peerLinks.values()].forEach(link=> peerClos
 // This device stops meeting in this library: its connections close and the noticeboard forgets it.
 function peerLeave(cfg, why){
   peerCloseAll(why);
-  peerIn = null; peerRoundAt = 0;
+  peerIn = null; peerRoundAt = 0; peerNextAt = 0;
   if(cfg && cfg.kind !== "gdrive" && cfg.deviceName && sharedServerHas(PEER_SERVER_NEEDED)) peerBoard(cfg, {leave: true}).catch(()=>{});
   peerDrawn();
 }
@@ -61325,27 +61525,48 @@ function peerLeaveOnClose(){
   try{
     fetch(sharedUrl(cfg, {op: "board"}), {method: "POST", keepalive: true, cache: "no-store",
       headers: {"Content-Type": "application/json", "X-Library": encodeURIComponent(cfg.code.trim())},
-      body: JSON.stringify({dev: cfg.deviceName, leave: true})}).catch(()=>{});
+      body: JSON.stringify({dev: cfg.deviceName, key: peerKey(), page: PEER_PAGE, leave: true})}).catch(()=>{});
   }catch(err){}
 }
 window.addEventListener("pagehide", ()=>{ peerCloseAll("its page closed", true); peerLeaveOnClose(); });
+// A phone or tablet leaves the noticeboard as its page is hidden (2.13.011; see the top). Its connections are left: they end by themselves if the page stops.
+function peerHidden(){
+  if(!peerPhoneAway() || !peerMeets(sharedConfig())) return;
+  bgLog("meeting: off screen, so this device leaves the noticeboard until it is seen again");
+  peerLeaveOnClose();
+}
+document.addEventListener("visibilitychange", peerHidden);
 /* Android 17 keeps an app off the local network until the person allows it
    (shell 2.13.0, p37_local_network): its state, and with `ask` Android's own
    question when it hasn't been put yet. "none" where nothing asks (a
    browser, a computer, iOS, Android before 17). The question is Android's
-   dialog and has no limit of ours: only the press that led here waits on it. */
+   dialog. The press that led here waits on it for PEER_ALLOW_MS and then
+   carries on without the answer (2.13.013: with no limit, a question that
+   never came back left the panel's buttons disabled until the page was
+   loaded again); an answer that comes later is still taken. */
 async function peerAllowed(ask){
   if(!(IN_DESKTOP_APP && desktopShell && desktopShell.local_network)) return (peerNetState = "none");
   try{
     let st = (await desktopInvoke("p37_local_network", {ask: false})).state;
     if(st === "ask" && ask){
       peerLog("Android is asked to let 37 Player use the local network");
-      st = (await desktopInvoke("p37_local_network", {ask: true})).state;
-      peerLog("Android's answer: " + st);
+      const asked = desktopInvoke("p37_local_network", {ask: true}).then(r=> r.state);
+      const got = await peerWithin(asked, PEER_ALLOW_MS);
+      if(got.late){
+        peerLog("Android's question hasn't been answered in " + Math.round(PEER_ALLOW_MS / 1000) + " s: carrying on without it");
+        asked.then(late=>{ peerNetState = late; peerLog("Android's answer, late: " + late); peerDrawn(); }, ()=>{});
+      }else{ st = got.value; peerLog("Android's answer: " + st); }
     }
     peerNetState = st;
   }catch(err){ peerNetState = "?"; peerLog("the app couldn't say whether it may use the local network: " + errText(err)); }
   return peerNetState;
+}
+// A promise's value if it settles within `ms` ({value}), or {late: true}: one timeout, cleared when the promise settles first.
+function peerWithin(promise, ms){
+  return new Promise((resolve, reject)=>{
+    const timer = setTimeout(()=> resolve({late: true}), ms);
+    promise.then(value=>{ clearTimeout(timer); resolve({value}); }, err=>{ clearTimeout(timer); reject(err); });
+  });
 }
 // What this device is, for a test's first line.
 function peerHereSaid(){
@@ -61354,7 +61575,14 @@ function peerHereSaid(){
 }
 /* The panel's test with one device: connect (or use the connection there
    is), 20 MB from it, 20 MB to it, the path taken. Every line goes to the
-   background log, so Send feedback carries it. */
+   background log, so Send feedback carries it.
+   A connection that never began ("ICE new" at its limit, with offer and
+   answer exchanged) is tried once more, and said (2.13.009): an offer can
+   leave with no address the other device can use, and nothing on the page
+   shows it (the Mac app's first use of the local network, 23 Dec 2026: the
+   system was seconds late giving it its names, and its next try
+   connected). Not in Chrome on Android, where that is what a permission
+   not given looks like and a second try changes nothing. */
 async function peerTest(cfg, name){
   if(peerBusy) return;
   peerBusy = name; peerDrawn();
@@ -61363,7 +61591,13 @@ async function peerTest(cfg, name){
   try{
     await peerAllowed(true);
     peerLog("trying a connection to " + name + " (this device: " + peerHereSaid() + ")");
-    const link = await peerConnect(cfg, name, {byHand: true});
+    let link;
+    try{ link = await peerConnect(cfg, name, {byHand: true}); }
+    catch(err){
+      if(!err.peerIceNew || peerChromeOnAndroid()) throw err;
+      peerLog("that try never began to connect, which a device's first try can do: trying once more (" + name + " answers at Look now there, or when its sync next runs)");
+      link = await peerConnect(cfg, name, {byHand: true});
+    }
     if(link.hello) peerLog(name + " runs 37 Player " + link.hello.v);
     const down = await peerPull(link, size);
     peerLog("received " + rate(down) + " from " + name);
@@ -61392,7 +61626,11 @@ function peerFill(){
   if(!box || !cfg) return;
   if(!peerCan()){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerCant"))}</p>`; return; }
   if(sharedServerVersion && !sharedServerHas(PEER_SERVER_NEEDED)){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerNeedsServer", {version: PEER_SERVER_NEEDED}))}</p>`; return; }
+  if(peerCopyUnnamed(cfg)){ box.innerHTML = `<p class="settings-note" id="peerHeld">${escapeHtmlText(t("sdHeldStatus"))}</p>`; return; }
   const on = !!cfg.meet, list = (peerIn && peerIn.list) || [];
+  // Who's in wasn't said (too many for a round's header, 2.13.014: the panel read that as nobody): asked once, and nothing shown meanwhile.
+  const unsaid = !!peerIn && peerIn.list == null;
+  if(on && unsaid && !peerIn.asked && !peerLooking){ peerIn.asked = true; peerLookNow(cfg); }
   const net = d=> t(d.same === true ? "peerSameNet" : d.same === false ? "peerOtherNet" : "peerNetUnknown");
   const ago = d=>{ const s = Math.round(d.ago + (Date.now() - peerIn.at) / 1000); return s < 100 ? s + " s" : Math.round(s / 60) + " min"; };
   box.innerHTML = `
@@ -61402,10 +61640,11 @@ function peerFill(){
     </div>
     <p class="settings-note">${escapeHtmlText(t("peerMeetNote"))}</p>
     ${on && peerNetState === "denied" ? `<p class="settings-note" style="color:var(--rust-bright);">${escapeHtmlText(t("peerAndroidDenied"))}</p>` : ""}
+    ${on && peerHeld ? `<p class="settings-note" id="peerHeldNote" style="color:var(--rust-bright);">${escapeHtmlText(t("peerNameHeld", {name: cfg.deviceName || ""}))}</p>` : ""}
     ${on && peerChromeStuck ? `<p class="settings-note" id="peerChromeNote" style="color:var(--rust-bright);">${escapeHtmlText(t("peerChromeAndroid"))}</p>` : ""}
     ${on ? `<p class="settings-note" id="peerHere" style="user-select:text;"></p>
     <div class="settings-row" style="flex-wrap:wrap;"><button class="btn" id="peerLook" type="button" ${peerLooking ? "disabled" : ""}>${escapeHtmlText(t("peerLookBtn"))}</button><span class="settings-note">${escapeHtmlText(peerLooking ? t("checkingLabel") : "")}</span></div>
-    <div id="peerList">${!peerIn ? "" : !list.length ? `<p class="settings-note">${escapeHtmlText(t("peerNobody"))}</p>` : list.map((d, i)=> `<div class="settings-row" style="flex-wrap:wrap; justify-content:space-between; max-width:560px;"><span style="user-select:text;"><strong>${escapeHtmlText(d.name)}</strong> <span class="settings-note">· ${escapeHtmlText(ago(d))} · ${escapeHtmlText(net(d))}${peerLinks.get(d.name) && peerLinks.get(d.name).state === "open" ? " · ✓" : ""}</span></span><button class="btn" type="button" data-peer="${i}" ${peerBusy ? "disabled" : ""}>${escapeHtmlText(t("peerTestBtn"))}</button></div>`).join("")}</div>` : ""}
+    <div id="peerList">${!peerIn || unsaid ? "" : !list.length ? `<p class="settings-note">${escapeHtmlText(t("peerNobody"))}</p>` : list.map((d, i)=> `<div class="settings-row" style="flex-wrap:wrap; justify-content:space-between; max-width:560px;"><span style="user-select:text;"><strong>${escapeHtmlText(d.name)}</strong> <span class="settings-note">· ${escapeHtmlText(ago(d))} · ${escapeHtmlText(net(d))}${peerLinks.get(d.name) && peerLinks.get(d.name).state === "open" ? " · ✓" : ""}${peerOverdue(d) ? ` · <span data-overdue style="color:var(--rust-bright);">${escapeHtmlText(t("peerOverdue"))}</span>` : ""}</span></span><button class="btn" type="button" data-peer="${i}" ${peerBusy ? "disabled" : ""}>${escapeHtmlText(t("peerTestBtn"))}</button></div>`).join("")}</div>` : ""}
     ${peerSaid.length ? `<pre id="peerSaid" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre>
     <div class="settings-row"><button class="btn ghost" id="peerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button><span class="settings-note">${escapeHtmlText(t("peerSaidNote"))}</span></div>` : ""}`;
   const said = box.querySelector("#peerSaid");
@@ -62213,10 +62452,13 @@ async function sharedGetState(cfg, o){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
   // A round's first request checks this device in at the noticeboard, where
   // it meets the library's other devices (2.13.000, peerMeets): its name,
-  // and that its next round is due in three minutes.
-  const meets = sharedSyncRunning && cfg === sharedConfig() && peerMeets(cfg) ? {dev: cfg.deviceName, due: Math.round(SHARED_SYNC_EVERY_MS / 1000)} : {};
-  let res = await sharedFetch(cfg, Object.assign(cached ? {op: "state", have: cached.version} : {op: "state"}, meets));
-  if(meets.dev) peerHeard(cfg, res);
+  // and when its next round is due (three minutes after this one ends).
+  // Not a phone's or tablet's page off screen (2.13.011): this may be its last round for hours.
+  // Its key rides in a header, where the server is known to take one (2.13.012; an older sync.php would refuse the header).
+  const meets = sharedSyncRunning && cfg === sharedConfig() && peerMeets(cfg) && !peerPhoneAway() ? {dev: cfg.deviceName, due: peerDueSaid(), page: PEER_PAGE} : {};
+  const keyed = !!meets.dev && sharedServerHas(PEER_KEY_SERVER);
+  let res = await sharedFetch(cfg, Object.assign(cached ? {op: "state", have: cached.version} : {op: "state"}, meets), keyed ? {headers: {"X-Device-Key": peerKey()}} : undefined);
+  if(meets.dev) peerHeard(cfg, res, keyed);
   const notModified = res.status === 304 && !!cached;
   if(!notModified && !res.ok) throw new Error("state " + res.status);
   let version = notModified ? cached.version : parseInt(res.headers.get("X-Version") || "0", 10) || 0;
@@ -62868,7 +63110,7 @@ async function runSharedSync(opts){
   // A dialog may be editing a track or playlist that a sync would replace.
   if(backdrop.classList.contains("show") && !opts.force){ sharedSyncPutOff(); return; }
   sharedChangeWaiting = false;
-  const round = sharedRoundBegin(opts);
+  const round = sharedRoundBegin(opts), roundFrom = Date.now();
   // Given up (sharedRoundBegin), the round's lock is let go at once; what
   // it was waiting on may still answer later, and then it stops at its next
   // step (sharedRoundLive) and anything it throws is only noted.
@@ -62884,7 +63126,9 @@ async function runSharedSync(opts){
     boardSay("noRound"); // the notice board: whoever waits for the round to end (2.9.055)
     sharedAwakeCheck();   // screen-off syncing: the round may have found something to fetch
     clearTimeout(sharedSyncTimer);
-    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS);
+    const nextIn = sharedSyncAgain && !opts.givenUp ? 1000 : SHARED_SYNC_EVERY_MS;
+    if(!sharedHalted) sharedSyncTimer = setTimeout(()=> runSharedSync(), nextIn);
+    if(!sharedHalted) peerRoundEnded(Date.now() - roundFrom, nextIn); // the noticeboard: when this device's next round really is (2.13.010)
     sharedSyncAgain = false;
   }
 }
@@ -65065,7 +65309,9 @@ async function askSharedDeviceCopy(){
       if(!nm || nm.toLowerCase() === old.toLowerCase()){ note = t("sdNameNeeded", {device: old}); continue; }
       now.deviceName = nm; now.installs = [installId()];
       root.settings.sharedLastDevice = nm;
-      bgLog("a copy of the library from “" + old + "”: this device is now “" + nm + "”");
+      const met = !!now.meet;
+      delete now.meet; // (a new device: meeting others is its own to switch on, 2.13.008)
+      bgLog("a copy of the library from “" + old + "”: this device is now “" + nm + "”" + (met ? " (meeting other devices, switched on where it was copied from, is off here)" : ""));
       break;
     }
     await saveState();

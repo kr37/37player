@@ -22,7 +22,7 @@ esac
 # A test file topics.txt doesn't name would be left out of every run unseen.
 for f in *.js; do
   n=${f%.js}
-  case " debug-hooks fake-google fake-shell " in *" $n "*) continue;; esac
+  case " debug-hooks fake-google fake-shell quiet " in *" $n "*) continue;; esac
   grep -q -E "^$n\s" topics.txt || echo "! $n.js isn't in topics.txt, so no run has it"
 done
 
@@ -38,6 +38,10 @@ trap "kill $PHP $HTTP 2>/dev/null" EXIT
 sleep 1.5
 # The merge engine's tests, in plain Node: a few seconds, so every run has them.
 (cd engine && python3 extract-engine.py > /dev/null && for t in filled-test rev-test part-test part2 keepers-test hist-test brake-test doc-test; do printf "%-10s " "$t"; node $t.js | tail -1; done)
+# In Chrome, a navigation that waits for the network to go quiet doesn't wait
+# on a paused player's audio request, which Chrome may leave open for good
+# (quiet.js). The other engines have their adapter (run-engines.sh).
+[ -n "$ENGINE" ] || export NODE_OPTIONS="--require $PWD/quiet.js${NODE_OPTIONS:+ $NODE_OPTIONS}"
 START=$SECONDS
 for t in $TESTS; do
   printf "%-10s " "$t"

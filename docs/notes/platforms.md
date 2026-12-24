@@ -166,6 +166,35 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   before is found by its pattern (`looksDoubled`: a second RIFF header at
   byte 12, or ID3 then ID3; `looksLikeZipStart`: "PK" at the start).
   [1.x · 1.4.016, 1.4.018, 1.4.173]
+- **One read of a stored file past about 100 MB is refused** (the Mac's
+  WebKit 27.3, 23 Dec: "NotReadableError: The I/O read operation
+  failed", at once, from `stream()` and `arrayBuffer()` alike). Every
+  byte is stored: the first 100 MB reads, and the whole reads back
+  complete 32 MB at a time. So `blobReadThrough`, under the copy
+  (`webkitOwnBytes`) and the check after a received file
+  (`blobReadableBytes`), reads as one stream and, where WebKit refuses,
+  carries on in slices of 32 MB from the byte it had reached (2.13.005):
+  only on a refusal, so a file whose data is longer than it says is still
+  found, and never in Chromium, where slices of stored recordings can end
+  the page. A slice is only read there, never stored. Other reads of a
+  whole stored recording (analysing and measuring, the Splitter, a .zip
+  export, a repair) are as they were: TODO.md. Not yet tried on an iPad,
+  which received 637 MB on 11 Dec.
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
+- **WebKit suspends a page whose window can't be seen** (macOS 27.3, the
+  Mac's own log, 23 Dec): covered, minimised or behind a sleeping
+  display, WebKit calls it "Background" and four minutes later suspends
+  it (a page never seen, within seconds), and nothing in it runs until
+  it is seen again. The Mac's 37 Player app spent most of an evening so.
+  Playing keeps a page awake. **The Mac app asks not to be, from shell
+  2.13.1** (kr37, 23 Dec: "Yes, let's fix in the shell"): WebKit's
+  inactive scheduling policy "none", which Tauri calls background
+  throttling, on macOS 14 and later; measured, a hidden copy ran on
+  where one without it was suspended in 7 s. Only the Mac: the iPad and
+  iPhone apps are as they were, the page held back behind a locked
+  screen (playback.md), and Safari and a Mac before macOS 14 still
+  suspend. (desktop/AUDIT-wifi-share.md, F13; docs/history/shell.md on
+  `desktop`.) [2.13 · 2.13.005; shell 2.13.1]
 - **Storage keeps a Blob read from it, stored again, as the same file.**
   A Blob read from an IndexedDB record and stored in another record points
   at the first record's file: once that record was replaced or deleted,
@@ -391,7 +420,8 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   and don't use another's names: the app connects when the other device
   reaches it. So the shell supplies no address.
 - **The Android app needs Android 17's local network permission,**
-  asked for by `peerAllowed` (shell 2.13.0; desktop-app.md). The Mac and iPad apps were asked
+  asked for by `peerAllowed` (shell 2.13.0; desktop-app.md), which waits
+  a minute for the answer and then carries on (2.13.013). The Mac and iPad apps were asked
   nothing.
 - **Android's Chrome connects only with "Nearby devices" allowed for
   Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
@@ -400,7 +430,25 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   doesn't open there says what to allow, in its reason and in the panel
   (`peerChromeOnAndroid`, 2.13.004).
 - **A page off screen** doesn't answer until its sync next runs, and a
-  phone's browser loses its connection when it leaves the screen.
+  phone's browser loses its connection when it leaves the screen: in the
+  Pixel's Chrome (Home or the power button, in mid-transfer or idle) the
+  bytes stop within 8 s, both ends call it lost 24 s after, and the page
+  itself runs on for about a minute; coming back connects nothing again
+  (desktop/AUDIT-wifi-share.md; tests/timing/meet-phone.js). Android
+  freezes a browser or the app left in the background or behind the lock
+  screen: nothing in it runs (the Pixel, 23 Dec, by adb). So a phone or
+  tablet (a coarse pointer) leaves the noticeboard as its page is hidden
+  and checks in again when seen (`peerHidden`, `peerPhoneAway`,
+  2.13.011); a computer's hidden page stays in.
+- **WebKit offers its IPv6 address under a name it never registers**
+  (it registers `.local` names for IPv4 only), so of a WebKit device's
+  "2 host udp name" one is usable. And an app's **first** use of local
+  names on macOS is held up for seconds while the system sets the app up:
+  the Mac app's first offer left with only the dead name, and the next
+  try worked (the Mac's own log, 23 Dec). So the panel's test tries a
+  connection that never began ("ICE new" at its limit) once more by
+  itself (`peerTest`, 2.13.009).
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 - **Speeds over one Wi-Fi:** 1 to 6 MB/s for one connection, where
   plain TCP carried 12: about 1 packet in 100 was lost on the way to
   and from the Pixel, and a data channel's congestion control slows

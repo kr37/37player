@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (23 Dec 2026)
+## Right now (24 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -29,7 +29,17 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`:** nothing.
+- **In progress:** Nearby, step 1 is built on branch `nearby` (2.13.016;
+  off `dev` until #83 is merged), for kr37 to read before step 2.
+  sync.php 2.13.016 isn't deployed; the iPad and the Pixel are still to
+  try (tests/timing/nearby). Touches sync.php, the page's `peer…` and
+  receiving.
+- **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
+  audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
+  with **sync.php 2.13.012** for kr37 to deploy (either order with the
+  page works; deployed 24 Dec); 2.13.015, tests only, after a full run
+  in Chrome (24 Dec: nothing wrong in the page). 2.13.005's big files
+  are tried ("For kr37", below); #83 waits on GitHub's runs.
 - **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
   an import's unreadable files skipped, Library → Table's Path column),
@@ -42,27 +52,28 @@ when it finishes, and brings the rest up to date.
   sync.php 2.12.021 is on the droplet (kr37, 23 Dec). A new read-only code
   is only for seeing it in Settings; it stops the earlier one working.
   #79, 2.12.005–014 (step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
-  `desktop` has shell 2.13.0 (23 Dec) of its own and
+  `desktop` has shell 2.13.1 (24 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** shell 2.12.2
-  (the iPad's start) is only in 116d. Not yet tried: Windows and Linux
+- **Open:** the newest test build is 118d (shell 2.13.1, the Mac's page
+  kept running unseen; 24 Dec). Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **The Wi-Fi share, steps 0 and 1: built and tried, waiting for step
-  1's audit** (desktop/PLAN-wifi-share.md; kr37, 23 Dec: "Stop after step
-  1 for its audit, before building the library on top"). Step 0 is in
+- **The Wi-Fi share, steps 0 and 1: built, tried, audited, and the
+  audit's fixes made** (desktop/AUDIT-wifi-share.md, 23 Dec; F1 to F11
+  fixed on `dev`, F12 to try on devices, F13 fixed in shell 2.13.1). The
+  plan is desktop/PLAN-wifi-share.md, with what the audit added to step
+  2 under "Step 2, after the audit" (kr37,
+  23 Dec: "Stop after step 1 for its audit, before building the library
+  on top"). Step 0 is in
   `desktop` (shell 2.13.0: Android's local network permission and its
   asking, the iOS sentence, the disk's free space), and on the iPad and
   the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.004, with sync.php
   2.13.000 on the test site: the noticeboard, the connection between two
   devices, Settings → Shared library → More, "Try a connection to another
-  device". Tried across eleven instances on 23 Dec: the plan's table, the
-  decision that the shell supplies no address, and the audit's list from
-  the trial. Android's Chrome connects only once Android's "Nearby devices" is
-  allowed for Chrome, and asks for nothing.
-  Step 2 (the library on top) is not begun.
+  device". Tried across eleven instances on 23 Dec (the plan's table).
+  Steps 2 to 4 are put aside for Nearby.
 - **Branches not merged:** `wifitest` (the Wi-Fi share's old test
   page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
   (a test page, 5 Dec), `chat` and
@@ -93,12 +104,26 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **The Wi-Fi share** (kr37, 20–21 Nov; to build, 23 Dec): a shared library whose records are on the droplet and whose recordings pass straight between its devices on one Wi-Fi, so IKRC's devices stay alike with no cloud library; made from the app by anyone; Nearby (part of a big library copied to a phone before a trip) after it. Steps 0–4, the devices' permissions and what's open: [desktop/PLAN-wifi-share.md]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Step 1 is built (Right now): [desktop/PLAN-nearby.md]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
 
 ## For kr37: to do, to try, to decide
+
+- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014, on `dev`; #83).
+  sync.php 2.13.012 is deployed (24 Dec); Connect and test passed on it,
+  and 2.13.005 is tried: the iPad's Safari and the Mac's each received
+  and played a 645 MB recording on 2.13.015 (kr37, 24 Dec; the
+  reports of that day). Before `main`: only GitHub's runs for #83.
+  To try with the switch on: a phone leaving 37 Player and coming back
+  (off the other device's list, then on again).
+  To try (build 118d, F13): the Mac app left behind other windows for
+  an evening still syncs (its log has rounds all through).
+  To try, for F12: the iPad playing while Connect and test runs; the
+  iPad leaving the screen in the middle of a test (the Pixel's Chrome is
+  measured). [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
+  connection"]
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):
@@ -192,12 +217,18 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- **A 131 MB recording didn't arrive in Safari on a Mac** from a droplet
-  library: "couldn't store …: NotReadableError: The I/O read operation
-  failed", then "it came out as -1 bytes instead of 137825106", which
-  blames the file's size. Seen in the Wi-Fi share's trial (report
-  2026-12-23-225828-55ae6a); not looked into. [2.13 · 23 Dec, "The Wi-Fi
-  share: step 1's trial"]
+- **WebKit refuses one read of a stored recording past about 100 MB**
+  (macOS 27.3; platforms.md, "WebKit, everywhere it runs"). Receiving is
+  fixed (2.13.005). **Put off** (kr37, 23 Dec: "Maybe we just put those
+  off for the future. We can put them off again."): the other places
+  that read a whole stored recording at once, which would fail the same
+  way there for a file that size: measuring and analysing
+  (`measureAudio`, `decodeBlobToBuffer`, `measureTrackLoudness`), the
+  Splitter (`splitByDecoding`, `splitFineAnalysis`), a .zip export
+  (`buildMusicEntries`, `buildZipBlob`), a repair (`repairDamagedAudio`),
+  and naming a format's fault (`describeFormatProblem`). Not looked at
+  one by one: some may already be kept from big files by their own
+  limits. [2.13 · 2.13.005]
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **The desktop app's folder look-through reads every picture** under
@@ -274,9 +305,6 @@ Agreed work. kr37 orders and numbers these.
   on 2.11.010 too). The four real ones
   found on 18 Dec are fixed (2.11.011–2.11.014).
   [docs/notes/testing.md, "Where they stand"]
-- follow.js now and then gets no result in GitHub's Chrome: its reload
-  after the held recording is let go doesn't end in 30 s (seen on 2.12.020
-  and 2.12.028; never in WebKit or on a Mac). Not looked into (23 Dec).
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
@@ -384,11 +412,13 @@ Agreed work. kr37 orders and numbers these.
   (Merge brings both). kr37, 18 Dec. [2.11.007]
 - Rename a library's "37 Player's own files" folder (kr37: perhaps
   "Database"). [2.11.006]
-- Other storage for shared libraries: Dropbox; pCloud (it can't serve
-  files back to a web page; kr37: "not worth much", the desktop app only
-  if ever); iCloud and MEGA put aside.
-  [1.x · 20 Oct, "Other storage"; 1.x · 1 Nov, "pCloud";
-  desktop/RESEARCH-icloud-mega.md]
+- **pCloud for shared libraries, in the apps** (kr37, 24 Dec: "Let's
+  just put pCloud on the TODO.md list"). It can't serve files back to a
+  web page; with an app on every platform it would leave out only the
+  website in a browser (requests from the shell, not the page). Built:
+  only `pcloud-test.html`. [1.x · 1 Nov, "pCloud"]
+- Other storage for shared libraries: Dropbox; iCloud and MEGA put
+  aside. [1.x · 20 Oct, "Other storage"; desktop/RESEARCH-icloud-mega.md]
 - A QR join code. [1.x · "Sync"]
 - Whether, and how, the desktop app encourages a backup or a shared
   library. kr37, 7 Nov. [2.0-2.4 · 7 Nov; list 11 Nov]

@@ -167,9 +167,8 @@ A change here can reach these; read the other file's part first.
   background (`sharedDownloadPending`, `sharedUploadInBackground`). If the
   library changes here while the shared one is on its way, the round
   starts over. The device's logs go up at most every half hour, a line of
-  housekeeping (`sharedSendLogs`).
-  "still running" goes into the background log every 10 minutes, another
-  line, on every device, joined or not (`bgStillRunning`).
+  housekeeping (`sharedSendLogs`); "still running" every 10 minutes is
+  another, on every device (`bgStillRunning`).
 - **A round with no progress for 10 minutes is given up** (2.9.024; the
   timing audit's fix 11): `sharedRoundBegin` watches it every 15 s while
   it runs; progress is a step begun (`sharedRoundLive`, which names the
@@ -178,10 +177,9 @@ A change here can reach these; read the other file's part first.
   Given up, the log names the step and what was under way, the status is
   an error, the round's lock is let go and the next comes in 3 minutes.
   If what it waited on answers later, it stops at its next step, before
-  any write of its own (`roundGivenUp`). Before, a round that never ended
-  stopped syncing until a reload. A request of a receiving or sending pass
-  counts as progress too, so a round stuck while files move isn't given
-  up until they stop. [2.9 · 2.9.024]
+  any write of its own (`roundGivenUp`). A request of a receiving or
+  sending pass counts as progress too, so a round stuck while files move
+  isn't given up until they stop. [2.9 · 2.9.024]
 - **A round that finds nothing new ends early** (2.9.005): a round that
   finishes notes what it left (`sharedRoundLeft`: the version, which is
   also the base's; the library's hash as the round merged it, or as
@@ -221,8 +219,7 @@ A change here can reach these; read the other file's part first.
   last received (`sharedStateCache`) and asks with `?have=N`; sync.php
   answers 304 with no body, and Drive's backend answers the same when the
   newest file listed is that version. A save still posts the whole list.
-  Since 2.9.005 a round told so, with nothing changed here, ends there
-  (above). [2.5 · 2.5.043]
+  A round told so, with nothing changed here, ends there (above). [2.5 · 2.5.043]
 - **Each save says who and what** for History: `X-Saved-By` and
   `X-Change` (`syncChangeSummary`: tracks, playlists and folders added,
   deleted and changed, with a name each). sync.php works out the ids that
@@ -298,9 +295,8 @@ Comparing each with the base says who changed what.
   in Settings → Shared library → More, by a device that sends changes
   (`readCodeFill`, `readCodeMake`): shown with Copy, there and afterwards
   on every such device; one serves any number of devices; a new one stops
-  the last. (kr37, 23 Dec 2026: "we've gone overboard on the limitations":
-  until 2.12.021 it sent no logs, took the whole library, and was shown
-  once.) [2.12 · 2.12.018, 2.12.021]
+  the last. (kr37, 23 Dec 2026, of its stricter first form: "we've gone
+  overboard on the limitations".) [2.12 · 2.12.018, 2.12.021]
 - **Matching on Combine:** tracks by name, album, artist and length;
   folders and playlists by name and place; playlists with the same tracks
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
@@ -400,13 +396,11 @@ Comparing each with the base says who changed what.
   (`sharedDiskLookAgain`). The log says why each one not found wasn't,
   once for the same ones (2.8.028). A recording
   still waiting that already has a file here is taken as "a new revision
-  is coming" and is downloaded, never compared with the file here: after
-  kr37's MacBook lost its per-track files in files/audio (29 Nov), about
-  2,170 recordings it had were received again over days, while Library
-  cleanup listed 3 waiting. Left as it is (kr37, 3 Dec 2026: "I don't want
-  to build anything for just this one circumstance"); comparing the first
-  and last 64 KB before downloading was the idea. [2.8 · 3 Dec, report
-  2026-12-03-225111-7135f0]
+  is coming" and is downloaded, never compared with the file here (after
+  kr37's MacBook lost its per-track files, 29 Nov, about 2,170 recordings
+  it had were received again). Left as it is (kr37, 3 Dec 2026: "I don't
+  want to build anything for just this one circumstance"). [2.8 · 3 Dec,
+  report 2026-12-03-225111-7135f0]
 - **How often** (2.8.028; the timing audit's fix 2, finding 2.2): a pass
   that ends with anything still on its way sets up the next, every 30 s
   for ten minutes after something lively (a file arrived, a new version,
@@ -463,8 +457,7 @@ Comparing each with the base says who changed what.
   at that line and nothing of theirs runs: the notice board carries them
   on when the fact for the reason that holds comes true
   (`sharedWaitUntilFree`, `SHARED_HOLD_FACT`: `freeOfPlaying`,
-  `noReview`, `noChoose`, `noHolds`; they looked again every 2 s before
-  2.9.055). "picker": a file picker is open (`pickFiles`, `pickerHeld`;
+  `noReview`, `noChoose`, `noHolds`; 2.9.055). "picker": a file picker is open (`pickFiles`, `pickerHeld`;
   import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
   2 Dec: "background processes of syncing should behave themselves"). The
   status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).
@@ -516,8 +509,7 @@ token.php's status. Send feedback and restore.php keep their own limits.
   (`sharedRecordingHere`) and don't fetch first, and the shared library's
   version comes in its turn (kr37, 5 Dec 2026: "make the notice more
   precise and less bold, so people don't think they can't play it";
-  reports 2026-12-06-051449-97860f, -051533-253c0a). Before, playing waited
-  for the download, from the Library's preview as long as it took. So a
+  reports 2026-12-06-051449-97860f, -051533-253c0a). So a
   recording replaced on another device plays here as it was until the new
   one arrives: kr37's decision, 5 Dec 2026, "Temple first - play at once".
 - **Deleting one still to come** on a device holding everything
@@ -815,28 +807,35 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 
 ### Meeting another device (the Wi-Fi share's step 1)
 
-Built of desktop/PLAN-wifi-share.md so far: two devices of a library find
-each other and connect directly; no file travels that way yet. Only with Settings → Shared library → More's switch on (`peerMeets`),
-on sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
+Two devices of a library find each other and connect directly; no file
+travels that way yet (desktop/PLAN-wifi-share.md). Only with Settings →
+Shared library → More's switch on (`peerMeets`), on sync.php 2.13.000 or
+newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
 
 - **The noticeboard** (sync.php, `board/`): a round's first request names
-  the device and when its next round is due (`sharedGetState`); the
-  answer's headers say who else is in and whether a note waits
-  (`peerHeard`). `op=board` checks in, leaves and takes notes
+  the device and when its next round is due (`sharedGetState`,
+  `peerDueSaid`; a long round checks in again as it ends,
+  `peerRoundEnded`); the answer says who else is in and whether a note
+  waits (`peerHeard`). `op=board` checks in, leaves and takes notes
   (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a hash of its
-  network, never the address. In for 7 minutes, or until the switch
-  goes off or the page closes (`peerLeaveOnClose`).
-- **Connecting** (WebRTC, no STUN or TURN): `peerConnect`'s offer carries
+  network, never the address. In for 7 minutes, or until the switch goes
+  off, the page closes (`peerLeaveOnClose`) or a phone's is hidden
+  (`peerHidden`); past its due time a device is overdue (`peerOverdue`).
+- **Whose name:** each install has a key (`peerKey`), and while a device
+  is in, sync.php 2.13.012 refuses its name to any other
+  (`peerNameHeld`): a second under one name is told.
+- **Connecting** (WebRTC, no servers): `peerConnect`'s offer carries
   its looks (`peerLooks`: when it asks for the answer, after the other's
-  round is due); the other answers just before a look still to
-  come, never after the last (`peerOffered`). Both at once: the earlier
-  name's stands.
+  round is due); the other answers just before a look still to come
+  (`peerOffered`, `peerAnswerSoon`), or, too late for the last, offers
+  in return, once. Both at once: the earlier name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
-  answered one at a time (`peerServe`), not while playing where During
-  playback holds transfers; closed when idle 3 minutes.
+  one given up closes the connection (`peerReqWatch`); answered one at a
+  time (`peerServe`), not while playing where During playback
+  says so; closed after 3 idle minutes.
 - **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and
-  test; its lines go to the background log as "meeting: …". Each
-  device's way (`peerChromeOnAndroid`): platforms.md.
+  test; its lines go to the background log ("meeting: …"). By
+  engine: platforms.md.
 
 ## Decisions, and why
 
@@ -908,8 +907,8 @@ on sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
   sending reads from the disk a piece at a time, and the desktop app
   receives onto one file. [2.0-2.4 · 2.2.010; 2.5 · 2.5.035]
 - **The device's name is its identity in the library,** so a copied
-  library must be told which device it is before it syncs.
-  [2.0-2.4 · 2.2.021]
+  library must be told which device it is before it syncs or meets
+  (`peerCopyUnnamed`). [2.0-2.4 · 2.2.021; 2.13 · 2.13.008]
 - **Delete everywhere from a device holding part** (kr37's answer, 6 Nov
   2026): it asks about playlists it doesn't hold that use the tracks;
   unreachable, they're kept for them. Playlists the tidy-up empties go

@@ -64,11 +64,17 @@ const GOING_MS = 4000;
 
     // ---- A reload in the middle of a track's analysis is no crash
     await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.library.push({id: 'midway', name: 'Midway', duration: 600, peaks: new Array(720).fill(0.15)}); await window.__dbg.saveState(); localStorage.setItem('37player.analyzing', JSON.stringify({id: 'midway', name: 'Midway'})); });
+    const saidBefore = new Set((await bg(p)).split('\n')); // (the failure made on purpose above is among them)
     await p.reload({waitUntil: 'networkidle0'}); await sleep(2500);
     const after = await p.evaluate(()=>({note: localStorage.getItem('37player.analyzing'), crashed: (window.__dbg.getRoot().library.find(t=> t.id === 'midway') || {}).analysisCrashed || null, there: !!window.__dbg.getRoot().library.find(t=> t.id === 'midway')}));
     ok(after.there && !after.crashed, 'after a reload in the middle of a track\'s analysis, the track isn\'t marked as the one that crashed (' + JSON.stringify(after) + ')');
     ok(!/was closed while analyzing/.test(await bg(p)), 'and the log doesn\'t say 37 Player was closed while analyzing it');
-    ok(!/(sync|check) failed|receiving stopped|sending stopped/.test((await bg(p)).split('\n').slice(-4).join('\n')), 'the reload itself left no failure in the log');
+    // Only what the log gained over the reload: the last few lines may still hold
+    // the failure made on purpose above, where an engine logs less after it
+    // (WebKit and Firefox on GitHub, 24 Dec 2026).
+    const gained = (await bg(p)).split('\n').filter(l=> !saidBefore.has(l));
+    const bad = gained.filter(l=> /(sync|check) failed|receiving stopped|sending stopped/.test(l));
+    ok(!bad.length, 'the reload itself left no failure in the log' + (bad.length ? ': ' + bad.join(' | ') : ''));
   }catch(err){ console.log('ERROR', err && err.stack || err); fails++; }
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

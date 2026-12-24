@@ -139,6 +139,8 @@ window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedD
   setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; }};
 // what WebKit stores as bytes of its own (webkitkeep.js)
 window.__wkKeep = {engine: ()=> WEBKIT_ENGINE};
+// A read WebKit refuses for its size alone (bigread.js; 2.13.005).
+window.__bigread = {readable: (b)=> blobReadableBytes(b), own: (b)=> webkitOwnBytes(b)};
 // re-tagging on Safari (webkitstore.js)
 window.__wk = {rewrite: rewriteFileTagsIfPossible, stored: async (id)=>{ const r = await idbGet("audio", id); return r ? {size: r.blob.size, read: (await r.blob.arrayBuffer()).byteLength, type: r.blob.type} : null; }, tags: async (id)=>{ const r = await idbGet("audio", id); return parseAudioTags(r.blob); }};
 // damaged stored files (damaged.js)
@@ -475,7 +477,7 @@ window.__queuePeaks = (id)=> sharedQueuePeaks(id);
 window.__dupMeasure = async (tracks)=>{ const keep = dupState, r = renderDuplicatesPage; dupState = {measuring: new Set()}; renderDuplicatesPage = ()=>{}; try{ await dupMeasureNow(tracks); } finally { dupState = keep; renderDuplicatesPage = r; } };
 // Meeting another device (meet.js; 2.13.000). window.__peerPlaying, when set,
 // counts as "playing with During playback at Only when not playing".
-window.__peer = {cfg: ()=> sharedConfig(),
+window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig()), due: ()=> peerDue(), dueSaid: ()=> peerDueSaid(),
   meet: (on)=>{ const c = sharedConfig(); if(on) c.meet = true; else delete c.meet; return saveState(); },
   connect: (name, o)=> peerConnect(sharedConfig(), name, o).then(l=> ({state: l.state, role: l.role}), e=> ({error: errText(e)})),
   test: (name)=> peerTest(sharedConfig(), name), look: ()=> peerLookNow(sharedConfig()), board: (body)=> peerBoard(sharedConfig(), body),
@@ -486,6 +488,16 @@ window.__peer = {cfg: ()=> sharedConfig(),
   // a device that takes requests and never answers them (meet.js: a request's limit)
   stall: (name)=>{ peerLinks.get(name).serving = new Promise(()=>{}); },
   close: (name)=> peerClose(peerLinks.get(name), "closed by the test", {bye: "the test"}), leave: ()=> peerLeave(sharedConfig(), "the test"),
+  // an answer whose timeout comes late (meet.js, 2.13.007): its timeout taken away, run by the test when it likes; and every look of the offer already past
+  hold: (name)=>{ const l = peerLinks.get(name); l.timers.forEach(t=> clearTimeout(t)); l.timers.clear(); return l.state; },
+  resume: (name, past)=>{ const l = peerLinks.get(name); if(past) l.looksAt = l.looksAt.map(()=> Date.now() - 1000); peerAnswerSoon(l, false); },
+  // a connection that never began: its offer left, taken as answered, closed as its limit would with ICE still "new" (meet.js, 2.13.009)
+  neverBegan: (name)=>{ const l = peerLinks.get(name); if(!l || l.state !== "offered") return l ? l.state : null; l.state = "connecting"; peerClose(l, "no connection within 30 s of its answer (" + peerIceSaid(l) + ")"); return "closed"; },
+  // this install given another key for the noticeboard, as another device would have (meet.js, 2.13.012)
+  newKey: (k)=>{ localStorage.setItem(PEER_KEY_KEY, k); peerKeyCache = null; return peerKey(); },
+  // a wait with a limit (meet.js, 2.13.013: Android's question); and a device that sends slowly: its channel's buffer always reads full, and is said to have drained every so often, so each piece waits that long
+  within: (ms, after)=> peerWithin(after == null ? new Promise(()=>{}) : new Promise(r=> setTimeout(()=> r("answered"), after)), ms),
+  slow: (name, ms)=>{ const l = peerLinks.get(name), dc = l.dc; Object.defineProperty(dc, "bufferedAmount", {configurable: true, get: ()=> PEER_BUFFER_HIGH + 1}); l.slowTimer = setInterval(()=> dc.dispatchEvent(new Event("bufferedamountlow")), ms); },
   // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
   iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }

@@ -19,6 +19,8 @@
 //   node keepup.js        (needs the app server from serve.sh on 8861)
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path'), {spawn} = require('child_process');
+// "02 loud.mp3" as make-fixtures.sh made it here: its size differs by the ffmpeg that made it (LOUD_BYTES where this was written; not on GitHub's, 24 Dec 2026).
+const LOUD_BYTES = fs.statSync(path.join(__dirname, 'www', 'ovt', 'M', 'Art', 'Alb', '02 loud.mp3')).size;
 const google = require('./fake-google');
 const APP = 'http://localhost:8861/37-player.html', TOKEN = 'http://127.0.0.1:8871/token.php', DRIVE = 'http://127.0.0.1:8872';
 const SITE2 = 'http://localhost:8862', LINK_BASE = SITE2 + '/offering';
@@ -393,7 +395,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     how = await C.evaluate(()=> window.__follow.look('asked'));
     await sleep(500);
     pend = await C.evaluate(()=> window.__offerTake.pending());
-    ok(how === 'new' && pend.audio[ids.loud] === 'r77' && pend.has && pend.has[ids.loud] && await C.evaluate((id)=> window.__offerTake.missing(id), ids.loud) === null && await sizeOf(C, ids.loud) === 481533, 'edition 5 replaces a recording: the new one is listed to fetch, and the one here is still the track\'s recording meanwhile');
+    ok(how === 'new' && pend.audio[ids.loud] === 'r77' && pend.has && pend.has[ids.loud] && await C.evaluate((id)=> window.__offerTake.missing(id), ids.loud) === null && await sizeOf(C, ids.loud) === LOUD_BYTES, 'edition 5 replaces a recording: the new one is listed to fetch, and the one here is still the track\'s recording meanwhile');
     lg = await followLog(C, 2);
     ok(/edition 5 came in \(this library had edition 4\): 1 playlist, 1 track; 0 new, 1 recording changed, 0 gone; 1 to fetch/.test(lg.join('\n')), 'the log: ' + lg.slice(-1));
     await C.evaluate(()=> window.__play('i2'));
@@ -485,7 +487,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(!en.e && en.miss && !en.miss.ended && en.bar === 'Read-only offering' && /nothing new, edition 1; it is there again/.test(lg[0]), 'put back, the next look finds it: no longer ended, and its recording is to come again (' + lg[0] + ')');
     g.keyHoldParent = null; g.keyHoldRelease();
     await noPending(C, 60000);
-    ok(await sizeOf(C, ids.loud) === 481533, 'which then arrives');
+    ok(await sizeOf(C, ids.loud) === LOUD_BYTES, 'which then arrives');
     // ran out: an edition with an expiry, then its date passes
     const dA2 = await publish(oA.f.id, 2, '^A week$');
     ok(dA2.edition === 2 && dA2.expires > Date.now(), 'the giver publishes edition 2 of "Apart", expiring in a week');

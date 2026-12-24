@@ -35,6 +35,10 @@ async function start(b, busy){
 }
 async function importSome(p){
   await p.evaluate(async()=>{
+    // The imported WAV stays as it is: converting it next is work under way too,
+    // and takes over a minute in WebKit on GitHub (24 Dec 2026). This test is
+    // the import's words.
+    { const r = window.__dbg.getRoot(); r.formatPolicy = {preset: 'standard', when: 'untouched', noAsk: true}; await window.__dbg.saveState(); }
     const files = [];
     for(const [from, as] of [['ten.mp3', 'One.mp3'], ['w_mono48.wav', 'Two.wav'], ['ten.mp3', 'Three.mp3']]){ const blob = await (await fetch('/' + from)).blob(); files.push(new File([blob], as, {type: blob.type || 'audio/mpeg'})); }
     window.__dbg.bulkImportFolder(files);
@@ -51,7 +55,8 @@ async function importSome(p){
   await p.evaluate(()=>{ window.__fakeBusySaid = []; const real = window.__TAURI_INTERNALS__.invoke; window.__TAURI_INTERNALS__.invoke = (cmd, args, o)=>{ if(cmd === 'p37_busy') (window.__fakeBusyAt = window.__fakeBusyAt || []).push(Date.now()); return real(cmd, args, o); }; });
   ok(await importSome(p), 'an import of three recordings finished');
   // (off screen, as a headless WebKit page may be, "nothing" waits 3 s: 2.11.010)
-  for(let k = 0; k < 30 && (await p.evaluate(()=> window.__fakeBusySaid.slice(-1)[0])) !== null; k++) await sleep(200);
+  // (the converter, should anything be queued for it all the same, is waited for too)
+  for(let k = 0; k < 300 && (await p.evaluate(()=>{ const c = window.__conv && window.__conv.state(); return window.__fakeBusySaid.slice(-1)[0] !== null || !!(c && (c.running || c.queue.length)); })); k++) await sleep(200);
   await sleep(500);
   said = await p.evaluate(()=> window.__fakeBusySaid.slice());
   const at = await p.evaluate(()=> window.__fakeBusyAt.slice());

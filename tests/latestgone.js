@@ -118,15 +118,17 @@ const ask = (q, o)=> fetch(URL_SYNC + '?' + q, Object.assign({headers: {'X-Libra
   ok(res.status === 500 && versionsNow() === kept, '"latest" behind the versions kept: a save is refused (' + res.status + '), no version written over');
   fs.writeFileSync(latestFile, String(after + 1));
   // The reserve: a second sync.php that wants more space free than this disk has.
-  const php = spawn('php', ['-S', '127.0.0.1:8871', '-t', path.join(__dirname, '..')], {env: Object.assign({}, process.env, {SYNC37_DATA_DIR: path.join(__dirname, 'syncdata'), SYNC37_RESERVE_BYTES: String(1e15)}), stdio: 'ignore'});
+  // (On a port nothing else has: 8871 is the Drive tests' token server, and one left running by a test that stopped would answer here instead, with 403.)
+  const port = await new Promise(done=>{ const srv = require('net').createServer(); srv.listen(0, '127.0.0.1', ()=>{ const n = srv.address().port; srv.close(()=> done(n)); }); });
+  const php = spawn('php', ['-S', '127.0.0.1:' + port, '-t', path.join(__dirname, '..')], {env: Object.assign({}, process.env, {SYNC37_DATA_DIR: path.join(__dirname, 'syncdata'), SYNC37_RESERVE_BYTES: String(1e15)}), stdio: 'ignore'});
   await sleep(1200);
   try{
     const body = Buffer.alloc(100000, 7);
-    res = await fetch('http://127.0.0.1:8871/sync.php?op=file&kind=audio&name=X9.1', {method: 'PUT', headers: {'X-Library': encodeURIComponent(CODE)}, body});
+    res = await fetch('http://127.0.0.1:' + port + '/sync.php?op=file&kind=audio&name=X9.1', {method: 'PUT', headers: {'X-Library': encodeURIComponent(CODE)}, body});
     const r1 = res.status;
-    res = await fetch('http://127.0.0.1:8871/sync.php?op=file&kind=audio&name=X9.1&at=0&total=200000', {method: 'PUT', headers: {'X-Library': encodeURIComponent(CODE)}, body});
+    res = await fetch('http://127.0.0.1:' + port + '/sync.php?op=file&kind=audio&name=X9.1&at=0&total=200000', {method: 'PUT', headers: {'X-Library': encodeURIComponent(CODE)}, body});
     ok(r1 === 507 && res.status === 507 && !fs.existsSync(path.join(DIR, 'audio', 'X9.1')) && !fs.existsSync(path.join(DIR, 'audio', 'X9.1.part')), 'an upload that would leave less than the reserve free is refused, whole or in pieces (' + r1 + ', ' + res.status + '), nothing kept');
-    res = await fetch('http://127.0.0.1:8871/sync.php?op=state', {headers: {'X-Library': encodeURIComponent(CODE)}});
+    res = await fetch('http://127.0.0.1:' + port + '/sync.php?op=state', {headers: {'X-Library': encodeURIComponent(CODE)}});
     ok(res.ok && +res.headers.get('X-Version') === after + 1, 'while the list can still be read (' + res.status + ')');
   } finally { php.kill(); }
   console.log(fails ? fails+' FAILED' : 'ALL OK'); await b.close();

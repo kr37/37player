@@ -113,6 +113,8 @@ const modalText = p=> p.evaluate(()=> document.getElementById('modalBackdrop')?.
     playing = await B.evaluate(()=>{ const st = window.__st(); return {on: !st.paused && !!st.src, at: st.t, cur: window.__dbg.getRoot().session.currentItemId}; });
   }
   ok(playing && playing.on && playing.cur === q.item, 'once it can be fetched, Play plays it (' + JSON.stringify(playing) + ')');
+  // (Playing is seen a moment before the place it was put back to is taken up: in WebKit on GitHub it once read 0.0 s here, 24 Dec 2026. Up to 5 s for it.)
+  for(let k = 0; k < 25 && playing && playing.on && playing.at < 7; k++){ await sleep(200); playing.at = await B.evaluate(()=> window.__st().t); }
   ok(playing && playing.at >= 7, 'from where it was (' + (playing && playing.at.toFixed(1)) + ' s)');
   if(fails) console.log('the playback log:\n  ' + (await logOf()).slice(-15).join('\n  '));
   console.log(fails ? fails+' FAILED' : 'ALL OK');
