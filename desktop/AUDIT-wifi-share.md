@@ -59,7 +59,11 @@ connection the browser owns. Step 2 will send a library's files over it.
    connected pages) is handled: the asker gives up after 60 s, both ends
    recover when it wakes, and a receiver frozen for 75 s still got its
    64 MB whole. One gap: the connection stays "open" to a device that
-   can't answer, so each further request costs 30 s. **F4.**
+   can't answer, so each further request costs 30 s. **F4.** **A real
+   phone is kinder than that:** the Pixel's Chrome, leaving the screen in
+   mid-transfer, stopped carrying bytes within 8 s, and both ends closed
+   the connection by themselves 24 s after, the request given up. Nothing
+   hung, and nothing connects again by itself when it comes back.
 
 ## How to read this
 
@@ -72,7 +76,7 @@ Each finding says a fix and that fix's risk, and how we know:
 - **Code:** read in the source, not yet seen happen.
 - **Inferred:** reasoned from how the parts work.
 - **To measure:** needs a measurement that couldn't be made today (the
-  iPad's page can't be driven from the Mac, and the Pixel was locked).
+  iPad's page can't be driven from the Mac).
 
 Who owns it: **ours** (both ends are 37 Player), **ours to stop
 triggering** (inside a browser or the system, but we set it off), or
@@ -263,10 +267,10 @@ request.
   limit firing late only waits longer. The measurement in 1.4 is the
   extreme (no timers at all). What ends the connection is the system
   cutting the network: Firefox on the Pixel lost its connections 7 to
-  20 s after leaving the screen (**seen**, the trial). The moment of
-  leaving the screen in the middle of a real transfer, on the Pixel and
-  the iPad, is **to measure**: the Pixel was locked today, and the script
-  is ready for it.
+  20 s after leaving the screen (**seen**, the trial), and the Pixel's
+  Chrome, leaving in the middle of a transfer, 24 s after (**seen**,
+  measured: "A page hidden in the middle of a transfer", below). The
+  iPad is **to measure**.
 - **An app the system ends.** No `pagehide`, so no leave: "in" for up to
   7 minutes, during which an offer waits out its looks (25 s past `due`)
   and says "no answer". The other end of an open connection sees "gone
@@ -556,10 +560,43 @@ can't show it.
 
 ### A page hidden in the middle of a transfer
 
-Settled as far as it can be without an unlocked phone: 1.4's table (a
-frozen page, either way round, recovers; F4 is the gap), 1.2 (a frozen
-phone can't be met at all), and 1.6. What a file part-way needs from
-this is below.
+Settled for a computer's browser and for Android's Chrome. 1.4's table
+is a page frozen with its connection kept alive, which a computer's
+browser can do to a tab: both ends recover, and F4 is the gap. A phone
+is different, and simpler.
+
+**Measured on the Pixel** (Android 17, Chrome 159; the Mac's Chrome at
+the other end, over the Wi-Fi; tests/timing/meet-phone.js; kr37 unlocked
+it for this, 23 Dec). Four times, counted from the moment the phone's
+Chrome left the screen:
+
+| Left the screen | Bytes went on for | "Gone quiet" at both ends | Both ends closed, "the connection was lost" | The request |
+|---|---|---|---|---|
+| Home, while serving 64 MB (2 MB/s) | 6 to 8 s | 13 s | 24 s | the Mac's, given up 24 s after |
+| Home, while receiving 32 MB (1.5 MB/s) | 6 to 8 s | 13 to 15 s | 21 to 24 s | the phone's own, given up 24 s after |
+| Home, connected and idle | | 13 s | 21 to 24 s | none |
+| The power button (screen off, locked), while serving 64 MB | 6 to 8 s | 15 s | 24 s | the Mac's, given up 24 s after |
+
+- **Nothing hangs and nothing waits out a limit.** The browser's own
+  "failed" ends it 10 s after "gone quiet", well inside the request's
+  60 s; `peerClose` ends the request as given up at both ends, and the
+  serving end logs "answering …: the channel closed". Sound.
+- **The page goes on running for about a minute, with no network to the
+  other device.** Hidden, it answered the Mac's questions over USB until
+  60 s after and not from 65 s. So the phone's page sees its own
+  connection close and can note it; what it can't do is carry on.
+- **Coming back to the screen (70 s after) connects nothing again.**
+  Both ends are closed and say so. In step 1 a connection is made by
+  hand, so that is right; step 2 makes another at the phone's next
+  round, and the pieces already stored are kept.
+- **`pagehide` doesn't fire for Home or the power button,** so no leave
+  is sent: the phone stays "in" on the board for up to 7 minutes while
+  its page is stopped. That is F5, with a cheap fix for phones there.
+- Not measured: coming back inside the 13 to 24 s, when "it may come back
+  by itself" could be true; the iPad; the apps (the trial saw the Pixel's
+  app take 114 s to call a quiet connection lost).
+
+What a file part-way needs from this is below.
 
 ### The speeds
 
@@ -628,6 +665,13 @@ computer left open will. A phone in a pocket won't, and can't be woken:
 are pages in the background and rounds put off, where F2's fixes turn a
 lost try into a connection one round later.
 
+**And a phone that leaves the screen while it serves or receives** costs
+the other device 24 s, once, and then that device knows (measured, "A
+page hidden in the middle of a transfer"). Step 2 should take "the
+connection was lost" as the ordinary end of a phone's turn: go to the
+next source or the server at once, keep the pieces, and not offer to
+that phone again until it has checked in afresh.
+
 ## The findings, in order
 
 Each with a fix and that fix's risk. Nothing here has been done.
@@ -677,7 +721,9 @@ can't answer.** Seen (measured).
 as a serve that can't drain does; step 2 then goes to another source at
 once.
 *Risk:* low. A device alive but stalled for 30 s loses its connection
-and makes another at its next round.
+and makes another at its next round. (This is a computer's case, a tab
+frozen with its connection kept: a phone's connection is dropped for it
+within 24 s, measured.)
 
 **F5. A device that isn't running rounds is "in" for 7 minutes and can't
 say so.** Code. A dialog or Review left open, syncing halted, a page in
@@ -685,8 +731,14 @@ the background.
 *Fix:* the offerer, finding the other device's `due` already past, says
 so in the panel and the log ("its sync is overdue: it may be busy or in
 the background; open it there"), and step 2 takes such a device as not
-there instead of waiting out three looks.
-*Risk:* low.
+there instead of waiting out three looks. And for a phone: its page
+leaves the board when it goes hidden (the same one request a closing
+page sends), since it has about a minute to run and then none; its next
+round, when it is seen again, checks it in. Measured on the Pixel: the
+page runs 60 s hidden, and `pagehide` doesn't fire.
+*Risk:* low. A person flicking between apps leaves and comes back on
+the board; only a phone or tablet should do it, since a computer's
+hidden page goes on syncing.
 
 **F6. Two devices under one name share one place on the board.** Code.
 *Fix:* F3's token makes them two; the list shows both. Without F3: the
@@ -731,8 +783,9 @@ two "boards" share a name.
 **F12. To measure before the switch is on for everyone.** Playing on the
 iPad while a connection is made and 20 MB passes each way (question 1).
 The 100 MB read on the iPad (F1). A page leaving the screen in the
-middle of a transfer, on the Pixel and the iPad. The closing page's
-request in Firefox and from the apps at Quit.
+middle of a transfer on the iPad, and in the phone apps (done for the
+Pixel's Chrome, 23 Dec). The closing page's request in Firefox and from
+the apps at Quit.
 
 ## Checked and found sound
 
@@ -775,4 +828,6 @@ request in Firefox and from the apps at Quit.
   name service's and WebKit's lines about `.local` names. The system
   keeps them only some days.
 - The Pixel: `adb shell dumpsys activity processes com.android.chrome`,
-  for `isFrozen`.
+  for `isFrozen`. And `PHONE=1 ./meet.sh` (`meet-phone.js`): the phone's
+  Chrome, driven over USB, leaving the screen in mid-transfer; it ends
+  with the phone locked.

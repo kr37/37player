@@ -108,8 +108,8 @@ Agreed work. kr37 orders and numbers these.
   in order": F1 the 100 MB read in Safari, F2 meeting a device whose sync
   runs late, F3 the noticeboard trusting a name, with whether a
   read-only code may use it at all). To try, for F12: the iPad playing
-  while Connect and test runs; a phone leaving the screen in the middle
-  of a test. [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
+  while Connect and test runs; the iPad leaving the screen in the middle
+  of a test (the Pixel's Chrome is measured). [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
   connection"]
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's

@@ -410,7 +410,11 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   doesn't open there says what to allow, in its reason and in the panel
   (`peerChromeOnAndroid`, 2.13.004).
 - **A page off screen** doesn't answer until its sync next runs, and a
-  phone's browser loses its connection when it leaves the screen. Android
+  phone's browser loses its connection when it leaves the screen: in the
+  Pixel's Chrome (Home or the power button, in mid-transfer or idle) the
+  bytes stop within 8 s, both ends call it lost 24 s after, and the page
+  itself runs on for about a minute; coming back connects nothing again
+  (desktop/AUDIT-wifi-share.md; tests/timing/meet-phone.js). Android
   freezes a browser or the app left in the background or behind the lock
   screen: nothing in it runs (the Pixel, 23 Dec, by adb).
 - **WebKit offers its IPv6 address under a name it never registers**
