@@ -32,10 +32,10 @@ when it finishes, and brings the rest up to date.
 - **On `dev`, not yet in `main`:** 2.13.016, Nearby's step 1 (a room in
   sync.php, a recording carried from the giver's device; no screens),
   with **sync.php 2.13.016** for kr37 to deploy: nothing uses a room
-  yet, and either order works. Tried between the Mac's Chrome, its
-  WebKit and the Pixel's Chrome; kr37, 24 Dec, of what was chosen in
-  building it: "I like everything". Still to try: the iPad, and the
-  Pixel again as giver (tests/timing/nearby). Step 2 waits for his word.
+  yet, and either order works. Tried between the Mac's Chrome and its
+  WebKit, the Pixel's Chrome and the iPad's Safari; kr37, 24 Dec, of
+  what was chosen in building it: "I like everything". Still to try:
+  the Pixel again as giver (tests/timing/nearby). Step 2 waits for his word.
 - **Released:** #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
   F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
   #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that

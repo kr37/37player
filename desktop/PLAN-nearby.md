@@ -177,13 +177,14 @@ viral, then 300 rooms would need to increase."
   playing" (a phone's and tablet's setting from the start) it serves
   nothing, as it sends nothing to a shared library; the taker's pass
   ends and tries again at its next turn.
-- **Tried** (docs/history/2.13.md, 2.13.016): the Mac's Chrome and the
-  Mac's WebKit each way, and the Mac's Chrome and the Pixel's Chrome each
-  way over Wi-Fi, 7 MB and 86 MB whole and the same bytes; with the Pixel
-  1.2 to 2.5 MB a second, so 10 GB is one to two and a half hours. The
-  Pixel as giver showed Chrome there failing a read of a stored file now
-  and then; the giver reads again, and says so when it can't. Not yet on
-  the iPad, nor in any app.
+- **Tried** (docs/history/2.13.md, 2.13.016): the Mac's Chrome with the
+  Mac's WebKit, with the Pixel's Chrome and with the iPad's Safari, each
+  way, the last two over Wi-Fi: 7 MB and 86 MB whole and the same bytes.
+  From the Mac to the iPad 5 MB a second; from the iPad or the Pixel, or
+  to the Pixel, 1.2 to 2.5, so 10 GB is half an hour to two and a half
+  hours. The Pixel as giver showed Chrome there failing a read of a
+  stored file now and then; the giver reads again, and says so when it
+  can't (not yet seen again on the Pixel itself). Not yet in any app.
 - **Left for step 2:** the offering's own file read through this door
   (`offeringRead` has no `n.` yet), waveforms, one room for each
   offering or one for the device, and the pace above.
