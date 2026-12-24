@@ -32,9 +32,9 @@ when it finishes, and brings the rest up to date.
 - **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
   audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
   with **sync.php 2.13.012** for kr37 to deploy (either order with the
-  page works); 2.13.015, tests only, after a full run in Chrome (24 Dec:
-  nothing wrong in the page). Before `main`: 2.13.005's big files tried
-  on the iPad ("For kr37", below).
+  page works; deployed 24 Dec); 2.13.015, tests only, after a full run
+  in Chrome (24 Dec: nothing wrong in the page). 2.13.005's big files
+  are tried ("For kr37", below); #83 waits on GitHub's runs.
 - **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
   an import's unreadable files skipped, Library → Table's Path column),
@@ -110,9 +110,9 @@ Agreed work. kr37 orders and numbers these.
 
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014, on `dev`; #83).
   sync.php 2.13.012 is deployed (24 Dec); Connect and test passed on it,
-  and the iPad's Safari received and played 645 MB on 2.13.015
-  (reports of 24 Dec). To try before `main` (2.13.005): the 131 MB
-  recording in the Mac's Safari, whose tab was still on 2.13.003.
+  and 2.13.005 is tried: the iPad's Safari and the Mac's each received
+  and played a 645 MB recording on 2.13.015 (kr37, 24 Dec; the
+  reports of that day). Before `main`: only GitHub's runs for #83.
   To try with the switch on: a phone leaving 37 Player and coming back
   (off the other device's list, then on again).
   To try (build 118d, F13): the Mac app left behind other windows for
