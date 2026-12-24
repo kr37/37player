@@ -429,7 +429,10 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   itself runs on for about a minute; coming back connects nothing again
   (desktop/AUDIT-wifi-share.md; tests/timing/meet-phone.js). Android
   freezes a browser or the app left in the background or behind the lock
-  screen: nothing in it runs (the Pixel, 23 Dec, by adb).
+  screen: nothing in it runs (the Pixel, 23 Dec, by adb). So a phone or
+  tablet (a coarse pointer) leaves the noticeboard as its page is hidden
+  and checks in again when seen (`peerHidden`, `peerPhoneAway`,
+  2.13.011); a computer's hidden page stays in.
 - **WebKit offers its IPv6 address under a name it never registers**
   (it registers `.local` names for IPv4 only), so of a WebKit device's
   "2 host udp name" one is usable. And an app's **first** use of local

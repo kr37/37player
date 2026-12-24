@@ -509,8 +509,7 @@ token.php's status. Send feedback and restore.php keep their own limits.
   (`sharedRecordingHere`) and don't fetch first, and the shared library's
   version comes in its turn (kr37, 5 Dec 2026: "make the notice more
   precise and less bold, so people don't think they can't play it";
-  reports 2026-12-06-051449-97860f, -051533-253c0a). Before, playing waited
-  for the download, from the Library's preview as long as it took. So a
+  reports 2026-12-06-051449-97860f, -051533-253c0a). So a
   recording replaced on another device plays here as it was until the new
   one arrives: kr37's decision, 5 Dec 2026, "Temple first - play at once".
 - **Deleting one still to come** on a device holding everything
@@ -819,7 +818,9 @@ Settings → Shared library → More's switch on (`peerMeets`), on sync.php
   (`peerHeard`). `op=board` checks in, leaves and takes notes
   (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a hash of its
   network, never the address. In for 7 minutes, or until the switch
-  goes off or the page closes (`peerLeaveOnClose`).
+  goes off, the page closes (`peerLeaveOnClose`) or a phone's or
+  tablet's is hidden (`peerHidden`). Listed past its due time, a device
+  is said to be overdue (`peerOverdue`).
 - **Connecting** (WebRTC, no STUN or TURN): `peerConnect`'s offer carries
   its looks (`peerLooks`: when it asks for the answer, after the other's
   round is due); the other answers just before a look still to

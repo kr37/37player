@@ -749,6 +749,10 @@ page runs 60 s hidden, and `pagehide` doesn't fire.
 *Risk:* low. A person flicking between apps leaves and comes back on
 the board; only a phone or tablet should do it, since a computer's
 hidden page goes on syncing.
+**Done, 2.13.011** (`peerOverdue`, `peerHidden`, `peerPhoneAway`). An
+offer made at the panel to an overdue device is looked for at 8 to 120
+s, while the person opens it there. Step 2's part (taking such a device
+as not there) is in the plan.
 
 **F6. Two devices under one name share one place on the board.** Code.
 *Fix:* F3's token makes them two; the list shows both. Without F3: the

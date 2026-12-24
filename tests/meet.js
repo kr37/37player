@@ -259,6 +259,23 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   sa = await said(A);
   ok(/the test with iPad failed: no connection within 30 s of its answer \(ICE new/.test(sa) && (sa.match(/trying once more/g) || []).length === 1 && !(await links(A)).length, 'a second that never begins is the end: it fails with its reason, and isn\'t tried a third time');
   await B.evaluate(()=> window.__peer.look()); await sleep(500);
+  // A device whose rounds aren't running (2.13.011): still listed, its due time past. Said in the row and in an offer's line,
+  // and an offer made at the panel is looked for over the next two minutes, while the person opens it there.
+  { const f = path.join(bdir, 'in.json'), inNow = JSON.parse(fs.readFileSync(f, 'utf8')); inNow.iPad[3] = Math.floor(Date.now() / 1000) - 60; fs.writeFileSync(f, JSON.stringify(inNow)); }
+  await A.click('#peerLook'); await sleep(800);
+  ok(await A.evaluate(()=>{ const o = document.querySelector('#peerList [data-overdue]'); return !!o && /sync overdue: open 37 Player there/.test(o.textContent); }), 'a device whose sync is a minute overdue is shown so in its row');
+  await A.evaluate(()=> window.__peer.sayNothing());
+  conn = A.evaluate(()=> window.__peer.connect('iPad', {byHand: true}));
+  await until(async ()=> /an offer left for iPad/.test(await said(A)), 8000);
+  sa = await said(A);
+  ok(/iPad's sync is overdue by (5\d|6\d) s: it may be busy with a question or in the background, and answers once 37 Player is opened there/.test(sa) && /\); its answer is looked for 8, 18, 30, 45, 60, 90, 120 s from now/.test(sa), 'an offer to it says so, and is looked for over the next two minutes (' + sa.split('\n').pop().replace(/^.*\); /, '') + ')');
+  await B.evaluate(()=> window.__peer.look());
+  c = await conn;
+  ok(c.state === 'open', 'and opened there (Look now), it answers and they connect');
+  await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
+  await round(B);
+  await A.click('#peerLook'); await sleep(800);
+  ok(await A.evaluate(()=> !document.querySelector('#peerList [data-overdue]')), 'its row no longer says overdue once its sync has run');
   // Another language: the panel's own words (the results stay in English).
   await A.evaluate(async ()=>{ window.__dbg.getRoot().settings.language = 'de'; await window.__dbg.saveState(); window.__dbg4.section('shared'); }); await sleep(600);
   await A.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300);
@@ -278,9 +295,25 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(/the test with iPad failed/.test(sa) && !/trying once more/.test(sa) && /Nearby devices/.test(sa), 'in Chrome on Android it isn\'t tried again: the reason says what to allow');
   await A.evaluate(()=>{ window.__peerChromeAndroid = null; });
 
+  // A phone or tablet leaves the noticeboard while its page is hidden (2.13.011), and a round it still runs doesn't check it in; a computer stays.
+  const whoIn = async ()=> ((await board({dev: 'n watcher'})).json.in || []).map(d=> d[0]);
+  const hide = (p, on)=> p.evaluate((on)=>{ if(on) Object.defineProperty(document, 'hidden', {configurable: true, get: ()=> true}); else delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }, on);
+  await B.evaluate(()=> window.__peer.look()); await A.evaluate(()=> window.__peer.look()); await sleep(500);
+  await hide(A, true); await sleep(1200);
+  A.states = []; await round(A);
+  ok((await whoIn()).includes('Laptop') && A.states.some(u=> /[?&]dev=Laptop/.test(u)), 'a computer whose page is hidden stays in, and its round checks in as ever');
+  await hide(A, false); await sleep(300); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A);
+  await B.evaluate(()=>{ window.__peerPhone = true; });
+  await hide(B, true);
+  ok(await until(async ()=> !(await whoIn()).includes('iPad'), 5000) && /meeting: off screen, so this device leaves the noticeboard/.test(await B.evaluate(()=> window.__early.log().join('\n'))), 'a tablet whose page is hidden leaves the noticeboard at once, and logs it');
+  B.states = []; await round(B);
+  ok(B.states.length >= 1 && !B.states.some(u=> /[?&]dev=/.test(u)) && !(await whoIn()).includes('iPad'), 'a round it still runs while hidden doesn\'t check it in');
+  B.states = []; await hide(B, false);
+  ok(await until(async ()=> (await whoIn()).includes('iPad'), 8000) && B.states.some(u=> /[?&]dev=iPad/.test(u)), 'seen again, its round checks it in');
+  await B.evaluate(()=>{ window.__peerPhone = null; window.__early.cancelTimer(); }); await waitIdle(B);
+
   // A page that closes leaves the noticeboard as it goes (2.13.004).
   await B.evaluate(()=> window.__peer.look()); await sleep(500);
-  const whoIn = async ()=> ((await board({dev: 'n watcher'})).json.in || []).map(d=> d[0]);
   ok((await whoIn()).includes('iPad'), 'the iPad, open and switched on, is in');
   await B.goto('about:blank'); 
   ok(await until(async ()=> !(await whoIn()).includes('iPad'), 5000), 'its page closed: it is no longer in, without waiting seven minutes');
