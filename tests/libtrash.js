@@ -6,7 +6,10 @@
 //    stern to be: the only copy (sternest), not all sent to its shared
 //    library (stern), all in its shared library or its backup (calm);
 //  - Cancel leaves everything; Move to the Trash takes the folder off the
-//    disk (to the Trash) and the library off the list.
+//    disk (to the Trash) and the library off the list;
+//  - where the app can't use the Trash (the iPad and Android apps), "Remove
+//    and show its folder" opens the folder in the file manager and says
+//    what to do there (2.13.020).
 //   node libtrash.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -120,7 +123,29 @@ const removeRow = (p, name)=> p.evaluate((name)=>{
   await p.evaluate(()=> window.__trash.noTrash());
   await openLibraries(p); await removeRow(p, 'All shared');
   m = await waitModal(p, /from the list\?/);
-  ok(!/to the Trash/.test(m) && /Remove from the list/.test(m), 'with a shell before 2.5.2: only Remove from the list');
-  await clickText(p, '.modal button', '^Cancel$');
+  ok(!/to the Trash/.test(m) && /Remove from the list/.test(m), 'with a shell that can\'t use the Trash (the iPad and Android apps; one before 2.5.2): no Trash button');
+  // ---- 2.13.020: there, "Remove and show its folder" opens the folder in the file manager, to be deleted by hand.
+  ok(/Remove and show its folder/.test(m) && /37 Player can't delete a folder here itself\. “Remove and show its folder” opens the folder, for you to delete it\./.test(m), 'it offers "Remove and show its folder", and says why');
+  await clickText(p, '.modal button', '^Cancel$'); await sleep(500);
+  ok(!(await p.evaluate(()=> window.__fakeShellShown)) && await p.evaluate(()=> window.__disk.readLibraryList().list.some(l=> l.id === 'shared1')), 'Cancel: nothing opened, the library stays');
+  const beforeShow = await libDirs(p);
+  await openLibraries(p); await removeRow(p, 'All shared'); await waitModal(p, /from the list\?/);
+  await clickText(p, '.modal button', '^Remove and show its folder$');
+  m = await waitModal(p, /is off the list/);
+  const shown = await p.evaluate(()=> window.__fakeShellShown || '');
+  ok(/All shared$/.test(shown), 'Remove and show its folder: the shell is asked to show that library\'s folder (' + shown + ')');
+  ok(/“All shared” is off the list/.test(m) && /Its folder “All shared” is still here, and has been opened\. Delete it if you don't need it\./.test(m), 'and a dialog that waits says where it is and what to do: ' + m.replace(/\n+/g, ' / ').slice(0, 200));
+  await clickText(p, '.modal button', '^OK$'); await sleep(800);
+  ok(await p.evaluate(()=> !window.__disk.readLibraryList().list.some(l=> l.id === 'shared1')) && JSON.stringify(await libDirs(p)) === JSON.stringify(beforeShow), 'the library is off the list, and its folder is where it was: 37 Player deleted nothing');
+  ok(await p.evaluate(async()=> !('lib-shared1' in await window.__trash.roots())), 'and the shell has forgotten the folder, as for Remove from the list');
+  // the words for the iPad's and Android's Files, and a folder that couldn't be opened
+  const said = await p.evaluate(()=> ({ios: window.__dbgT.t('libShowDoneMobile', {folder: 'Evening'}), android: window.__dbgT.t('libShowDoneAndroid', {folder: 'Evening'})}));
+  ok(/in Files, go back one level, touch and hold the folder “Evening”, and choose Delete/.test(said.ios) && /touch and hold the folder “Evening” there, then choose Delete/.test(said.android), 'on the iPad and on Android it says what to do in the Files app (the string\'s Mobile and Android words)');
+  await p.evaluate(()=>{ window.__fakeShellShowFails = true; });
+  await openLibraries(p); await removeRow(p, 'Not all sent'); await waitModal(p, /from the list\?/);
+  await clickText(p, '.modal button', '^Remove and show its folder$');
+  m = await waitModal(p, /is off the list/);
+  ok(/Its folder is still here, but it couldn't be opened \(.*no app here can show a folder.*\)\. To delete it, look for it in your file manager: .*Not all sent/.test(m) && await p.evaluate(()=> !window.__disk.readLibraryList().list.some(l=> l.id === 'unsent1')), 'a folder the device couldn\'t open: the library still leaves the list, and it says where the folder is: ' + m.replace(/\n+/g, ' / ').slice(0, 220));
+  await clickText(p, '.modal button', '^OK$');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

@@ -29,7 +29,7 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.019, Nearby's steps
+- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.020, Nearby's steps
   1 and 2: Give works (Export → A link → "This device, over local
   Wi-Fi"; the taker's Import; who is taking in the row and the status
   bar). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the test
@@ -38,7 +38,9 @@ when it finishes, and brings the rest up to date.
   giving to the other two at once; not yet in the apps, where a link
   made leads to 37player.com, which reads one only from 2.13.017.
   2.13.019: All settings → Server address is a box (another sync.php,
-  for joining and for Nearby's rooms).
+  for joining and for Nearby's rooms). 2.13.020: removing a library in
+  the iPad and Android apps can show its folder in Files (not tried on
+  them yet).
 - **Released:** #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
   F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
   #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that

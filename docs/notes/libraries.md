@@ -562,25 +562,22 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   reference into the folder, is copied too, before the folder is
   forgotten (2.9.075).
 - **Move takes it all to the Trash** (2.10.000 with shell 2.10.0, kr37 17
-  Dec 2026: "maybe everything should be Move to trash"; "if the user is
-  choosing Move, then part of their intention is to clean up their own
-  hard drive"; decided up front, `desktopCanTrashFiles`): each original
+  Dec 2026: "maybe everything should be Move to trash"; decided up
+  front, `desktopCanTrashFiles`): each original
   once its copy is checked; the files the import found identical to one
   the library has (the review's "already in your library": the same size,
   then every byte, `sameFileBytes`), kept as `pendingPlaceImport.dupes` and
   taken where the library's copy is its own and still that size, or, where
   the library had it only as a reference into another folder used in place,
   once the track has taken this copy as its own, the reference dropped and
-  the other folder's file left as it was (`placeTrashDupes`, 2.10.002, kr37:
-  "the user's current wishes should supersede their former wishes"); then the
+  the other folder's file left as it was (`placeTrashDupes`, 2.10.002); then the
   folders that leaves empty (`placeTrashEmptied`): the folder itself when
   nothing of the person's is left, else each topmost emptied folder
-  (`placeEmptiedFolders`, `placeLeftover`: folders that held a file taken,
-  and those above them, holding only the system's leftovers and folders
-  found empty; an empty folder of the person's keeps its parent). All
+  (`placeEmptiedFolders`, `placeLeftover`; an empty folder of the
+  person's keeps its parent). All
   through the shell's `fs_trash`, which takes a folder only when it holds
   nothing more (`only_empty`) and never deletes: where there's no Trash (a
-  network drive, many USB sticks on Windows) the file stays and is counted.
+  network drive) the file stays and is counted.
   A file stored as the library's own at once, with no reference to copy (an
   AIFF comes in as a WAV made from it), has its original taken afterwards
   (`placeNoteTaken`, `placeTrashTaken`, 2.10.004). The review says it
@@ -588,8 +585,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   went, how much space until the Trash is emptied, what stayed for want of
   a Trash, and whatever else is still in the folder (a kind of file it
   doesn't take, `placeLeftInFolder`; videos counted apart, since their
-  sound is offered next and they stay where they are, 2.10.007) join the
-  import's summary
+  sound is offered next, 2.10.007) join the import's summary
   (`placeTrashReport`, `importDoneAdd`).
   A library's own folder inside the folder chosen isn't looked in
   (`placeListFiles`). **An older shell** (no `trash_files`) deletes the
@@ -715,6 +711,11 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   the only copy of this library". The shell's `fs_root_trash` moves only a
   library's own folder holding its marker. Nothing is ever deleted
   outright. [2.5 · 2.5.032]
+- **Remove and show its folder** (2.13.020; kr37, 24 Dec 2026), where the
+  app can't use the Trash (the iPad and Android apps;
+  `canShowLibraryFolders`): the folder is opened in the file manager
+  (`fs_root_show`) before it is forgotten (`removeLibraryShowing`), and a
+  dialog that waits says what to do in Files. 37 Player deletes nothing.
 - **A removed library's folder isn't made again:** `desktopLibraryDir`
   never makes a folder for a library that's off the list and isn't this
   window's. [2.5 · 2.5.032, "Removing no longer makes an empty folder"]

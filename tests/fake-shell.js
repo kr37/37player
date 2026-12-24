@@ -183,7 +183,7 @@
         await copy(tmp, await pathDir(to, true)); await parent.removeEntry('.renaming', {recursive: true});
         r[args.id] = to; await writeRoots(r); return to;
       }
-      case 'fs_root_show': { const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list'); window.__fakeShellShown = r[args.id]; return null; }
+      case 'fs_root_show': { const r = await readRoots(); if(!(args.id in r)) throw new Error('no folder called ' + args.id + ' on the list'); if(window.__fakeShellShowFails) throw new Error('no app here can show a folder'); window.__fakeShellShown = r[args.id]; return null; }
       // files.rs places_to_restore: the library's own record names its folders.
       case 'fs_places_restore': {
         const r = await readRoots(), libId = args.id.replace(/^lib-/, ''), lib = r[args.id];

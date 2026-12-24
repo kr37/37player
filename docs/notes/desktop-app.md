@@ -600,7 +600,9 @@ A change here can reach these; read the other file's part first.
   127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
   [1.x · 1.4.200; google-drive.md]
 - **The Trash** for a removed library's folder, never a deletion
-  (`fs_root_trash`, `canTrashLibraries`, `trashWord`). [2.5 · 2.5.032]
+  (`fs_root_trash`, `canTrashLibraries`, `trashWord`); where there is
+  none (the phone and tablet apps), its folder shown in the file manager
+  (`removeLibraryShowing`; libraries.md). [2.5 · 2.5.032; 2.13 · 2.13.020]
 - **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
   a d build links to test.37player.com and says it's a test build
   (`aboutTestBuild`), and, like test.37player.com, shows the version in
