@@ -108,14 +108,13 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014, on `dev`).
-  To deploy: sync.php 2.13.012 (the noticeboard's keys), on the test
-  site and then the droplet; the page works with the older one meanwhile.
-  To try before `main` (2.13.005): a recording of about 130 MB and one
-  of about 600 MB received in Safari on the iPad from a shared library,
-  and the 131 MB one in the Mac's Safari again.
-  To try with the switch on: Connect and test, and a phone leaving 37
-  Player and coming back (off the other device's list, then on again).
+- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014, on `dev`; #83).
+  sync.php 2.13.012 is deployed (24 Dec); Connect and test passed on it,
+  and the iPad's Safari received and played 645 MB on 2.13.015
+  (reports of 24 Dec). To try before `main` (2.13.005): the 131 MB
+  recording in the Mac's Safari, whose tab was still on 2.13.003.
+  To try with the switch on: a phone leaving 37 Player and coming back
+  (off the other device's list, then on again).
   To try (build 118d, F13): the Mac app left behind other windows for
   an evening still syncs (its log has rounds all through).
   To try, for F12: the iPad playing while Connect and test runs; the
