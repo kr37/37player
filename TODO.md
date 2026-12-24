@@ -31,9 +31,10 @@ when it finishes, and brings the rest up to date.
   (desktop/PLAN-stores.md).
 - **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
   audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
-  each a version of its own, with **sync.php 2.13.012** for kr37 to
-  deploy (either order with the page works). Before `main`: 2.13.005's
-  big files tried on the iPad ("For kr37", below).
+  with **sync.php 2.13.012** for kr37 to deploy (either order with the
+  page works); 2.13.015, tests only, after a full run in Chrome (24 Dec:
+  nothing wrong in the page). Before `main`: 2.13.005's big files tried
+  on the iPad ("For kr37", below).
 - **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
   an import's unreadable files skipped, Library → Table's Path column),

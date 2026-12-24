@@ -35,6 +35,8 @@ const import_ = (p, names)=> p.evaluate(async(names)=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox','--autoplay-policy=no-user-gesture-required'], protocolTimeout: 120000});
   const A = await device(b, 'A');
   await A.evaluate((c,u)=> window.__dbg3.join(u,c,'Laptop'), CODE, URL_SYNC); await waitIdle(A);
+  // (The playlist is made after the join: since 2.12.018 a join takes away a library with nothing in it but one empty playlist.)
+  await A.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = [{id:'pl1', kind:'playlist', name:'Powa', items:[]}]; await window.__dbg.saveState(); });
   const B = await device(b, 'B');
   await B.evaluate((c,u)=> window.__dbg3.join(u,c,'iPad'), CODE, URL_SYNC); await waitIdle(B);
   ok(!(await A.evaluate(()=> window.__conv.stored())), 'the converter isn\'t on A yet');

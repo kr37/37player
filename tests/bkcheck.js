@@ -25,6 +25,8 @@ async function open(b, ua){
   // backup files… uses showOpenFilePicker to start in the backup folder or
   // Downloads; bkmanual checks that).
   await p.evaluateOnNewDocument(()=>{ try{ delete window.showOpenFilePicker; }catch(e){} });
+  // No file sharing, as in the Chrome GitHub runs (Linux): Chrome on a Mac has navigator.share, and the backup would go to its sheet.
+  await p.evaluateOnNewDocument(()=>{ try{ Object.defineProperty(Navigator.prototype, 'share', {value: undefined, configurable: true}); Object.defineProperty(Navigator.prototype, 'canShare', {value: undefined, configurable: true}); }catch(err){} });
   if(ua){ await p.setUserAgent(ua); await p.evaluateOnNewDocument(()=> Object.defineProperty(navigator, 'maxTouchPoints', {get: ()=> 5})); }
   p.on('pageerror', e=>console.log('PAGE ERROR:', e.message));
   p.dl = fs.mkdtempSync(path.join(os.tmpdir(), 'p37bk-'));

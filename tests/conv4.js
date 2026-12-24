@@ -64,7 +64,9 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   // The switch off: it converts while playing.
   await B.evaluate(async()=>{ window.__dbg.getRoot().settings.standardizeOnlyWhenIdle = false; await window.__dbg.saveState(); });
   await A.evaluate((id)=>{ window.__play(id); }, ids.play); await sleep(5000);
-  await B.evaluate((id)=>{ window.__conv.convert([id]); }, ids.long); await sleep(5000);
+  // (Looked at as soon as it is converting, not after a fixed 5 s: a fast computer has the whole file converted by then.)
+  await B.evaluate((id)=>{ window.__conv.convert([id]); }, ids.long);
+  for(let k = 0; k < 40; k++){ const s = await B.evaluate(()=> window.__conv.state()); if(s.worker && /^Converting/.test(s.bar || '')) break; await sleep(250); }
   const s2 = await B.evaluate(()=> window.__conv.state());
   console.log('with the switch off:', JSON.stringify(s2));
   ok(!(await A.evaluate(()=> window.__st().paused)) && s2.worker && /^Converting/.test(s2.bar || ''), 'with "Only when nothing is playing" off, it converts while playing');

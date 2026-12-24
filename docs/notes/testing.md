@@ -149,7 +149,26 @@ A change here can reach these; read the other file's part first.
   converter in `www/ffmpeg/`. Only `fixtures/` (the starter track and a
   tone) is in git. With the converter there, the default setting converts
   imported WAVs: a test that needs one kept sets `when: 'untouched'`.
-  [1.x · 24 Oct, "Full test run"]
+  On a Mac with Homebrew's ffmpeg the script uses ffmpeg's own Vorbis
+  encoder, and one file can't be made (GSM: `moreformats` fails there on
+  it); the converter comes from `scripts/get_ffmpeg.sh`'s release, or
+  from a desk build's `desktop/dist/ffmpeg/`.
+  [1.x · 24 Oct, "Full test run"; 2.13.015]
+- **A wait for the network to go quiet doesn't wait on a paused player**
+  (`tests/quiet.js`, loaded by run-all.sh in Chrome; 2.13.015). When a
+  paused track is put back at a start, Chrome sometimes leaves one
+  request for its blob open for good, though the audio element has the
+  whole track; Puppeteer's `networkidle0` then never came, and the test
+  stopped at its reload after 30 s (three tests in one full run on a
+  MacBook; later firstplay seven times in ten). So once the page's load
+  has come and only audio requests have been open for a second, the
+  navigation counts as settled. Every other navigation ends as Puppeteer
+  has it. A test run by hand: `node -r ./quiet.js x.js`.
+- **A test says what its browser can't do.** Chrome on a Mac can share
+  files (`navigator.share`), Chrome on GitHub's Linux can't: a test of
+  "no file sharing here" takes it away itself (logs, bkcheck, saveout).
+  A test that starts a server of its own takes a free port (latestgone):
+  one left running by a test that stopped answers instead.
 
 ### Running them
 

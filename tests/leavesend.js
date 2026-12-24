@@ -53,7 +53,8 @@ async function joined(b, busy){
   // ---- With busy (the Android app): a change, then leaving at once
   let p = await joined(b, true);
   const v0 = await serverVersion();
-  ok(v0 >= 1, 'joined the test shared library (version ' + v0 + ')');
+  // (Version 0: since 2.12.018 a device with nothing but the starter prayer puts nothing up when it joins.)
+  ok(v0 >= 0, 'joined the test shared library (version ' + v0 + ')');
   await record(p);
   await change(p, 'Made just before leaving');
   await sleep(200); await hide(p);

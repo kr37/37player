@@ -573,7 +573,8 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await waitFor(F, ()=> /Received/.test(JSON.stringify(window.__dbg.getRoot().tree)) && !window.__offerTake.downloading() && /asked again to see why/.test(window.__bglog().join('\n')), 30000);
     let fLog = await F.evaluate(()=> window.__bglog().join('\n')), fPend = await F.evaluate(()=> window.__offerTake.pending());
     const heldNote = await F.evaluate(()=>{ const id = Object.keys(window.__offerTake.pending().audio)[0]; return window.__offerTake.note(id); });
-    ok(/didn't come: TypeError: Failed to fetch \(Google is holding back downloads from this network\); stopped, and tried again later/.test(fLog) && !/received \d+ files of an offering/.test(fLog) && Object.keys(fPend.audio).length === 2, 'Google holding back: the pass stops at once, both still to come: ' + (fLog.match(/an offering's recordings: [^\n]*/) || [''])[0]);
+    // (The failure's own words are the engine's: Chrome's "Failed to fetch", WebKit's "Load failed", Firefox's "NetworkError when attempting to fetch resource.")
+    ok(/didn't come: TypeError: (Failed to fetch|Load failed|NetworkError[^(]*?) \(Google is holding back downloads from this network\); stopped, and tried again later/.test(fLog) && !/received \d+ files of an offering/.test(fLog) && Object.keys(fPend.audio).length === 2, 'Google holding back: the pass stops at once, both still to come: ' + (fLog.match(/an offering's recordings: [^\n]*/) || [''])[0]);
     ok(/Google is holding back downloads from this network for a while/.test(heldNote), 'and their rows say why: ' + heldNote);
     ok(/asked again to see why: its details with the key: HTTP 200/.test(fLog), 'and the log says what answered');
     // ---- one that fails some other way (a readable error) is passed by, and the pass goes on (2.11.041)

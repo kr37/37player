@@ -51,7 +51,8 @@ async function importSome(p){
   await p.evaluate(()=>{ window.__fakeBusySaid = []; const real = window.__TAURI_INTERNALS__.invoke; window.__TAURI_INTERNALS__.invoke = (cmd, args, o)=>{ if(cmd === 'p37_busy') (window.__fakeBusyAt = window.__fakeBusyAt || []).push(Date.now()); return real(cmd, args, o); }; });
   ok(await importSome(p), 'an import of three recordings finished');
   // (off screen, as a headless WebKit page may be, "nothing" waits 3 s: 2.11.010)
-  for(let k = 0; k < 30 && (await p.evaluate(()=> window.__fakeBusySaid.slice(-1)[0])) !== null; k++) await sleep(200);
+  // (and where the converter is there, the imported WAV is converted next, which is work under way too: waited for, up to a minute)
+  for(let k = 0; k < 300 && (await p.evaluate(()=>{ const c = window.__conv && window.__conv.state(); return window.__fakeBusySaid.slice(-1)[0] !== null || !!(c && (c.running || c.queue.length)); })); k++) await sleep(200);
   await sleep(500);
   said = await p.evaluate(()=> window.__fakeBusySaid.slice());
   const at = await p.evaluate(()=> window.__fakeBusyAt.slice());

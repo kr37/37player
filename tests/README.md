@@ -36,6 +36,13 @@ By hand: `./serve.sh` in one terminal (servers on ports 8861 and 8870), then
 `node miss.js "$(./new-library.sh)"` in another. `e2e.js` takes two codes:
 `node e2e.js "$(./new-library.sh)" "$(./new-library.sh)"`.
 
+`run-all.sh` loads `quiet.js` into each test run in Chrome, and a test run by
+hand can have it too: `node -r ./quiet.js firstplay.js`. With it, a goto or
+reload that waits for the network to go quiet (`networkidle0`) doesn't wait
+on a paused player's audio request, which Chrome sometimes leaves open for
+good; without it such a test now and then stops at "Navigation timeout of
+30000 ms exceeded", for no fault of the page's.
+
 **On the files store:** `STORE=opfs python3 make-debug-copy.py` builds a test copy whose libraries are files (OPFS) instead of IndexedDB, so the same tests check that storage. Tests that open IndexedDB themselves (conv, e2e, full, libs, notloaded, …) can't run that way.
 
 ## How it fits together
@@ -337,7 +344,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | printopts | The Print dialog (2.9.025): its defaults, the preview following the choices, row numbers by place (stops and silences included), albums and numbers left out, fit making a long playlist one page on Letter and A4 (Chrome's own PDF) and never enlarging a short one, Print keeping the choices and printing with them under the playlist's (or folder's) name, the title back afterwards |
 | mac/printpdf.swift | Not part of the run: on a Mac, `swift tests/mac/printpdf.swift [sheet.html]` prints a sheet through WebKit as the Mac app does (Fit, the app's zoom, the print view's zoom), to PDFs in /tmp, three ways (as 2.9.026, zoom only, as 2.9.027), and says the pages and where page 1's printing sits. Its sheet, mac/wishfulfilling-sheet.html, is a 26-row playlist with two stops and a silence (2.9.027) |
 | startjobs | The start's jobs in one list (2.9.046–2.9.048, fix 13 home 1): only the first at once, the rest at 20 s or a press, in the agreed order; a press held holds them; a job that fails or runs past its wait is logged by name; the start's questions take turns; a slow first job doesn't hold back the 20 s or a press |
-| housekeeping | Housekeeping (2.9.051, fix 13 home 2): one call every 5 minutes, its table of five lines (name, how often, heavy); a line runs when due and not before, once; Undo's line waits while this window plays or something is pressed, and runs the next turn, the light line meanwhile; an error logged by name, a line past its wait logged and not started again while it runs; the logs no longer sent after a round, their time kept through a reload, and a turn sends them once due |
+| housekeeping | Housekeeping (2.9.051, fix 13 home 2): one call every 5 minutes, its table of nine lines (name, how often, heavy); a line runs when due and not before, once; Undo's line waits while this window plays or something is pressed, and runs the next turn, the light line meanwhile; an error logged by name, a line past its wait logged and not started again while it runs; the logs no longer sent after a round, their time kept through a reload, and a turn sends them once due |
 | board | The notice board (2.9.055, fix 13 home 3): with nobody waiting nothing runs; a dialog closing, a sync round ending and playing starting each call their waiters at once, playing stopping 2 s later; the gap between two tracks and the wait between items call nobody; two facts; a wait with a limit; the 30 s safety net finds a missed report (no 4 s clock while playing since 2.11.018), calls its waiter and logs it; a second part that throws is logged and the rest run |
 | railhide | Playing's playlists column folds away by a tab saying Playlists (in the page's language), still stretchable, kept per browser, no tab in the ☰ layout; Auto-hide folds the toolbar and the column after a minute with nothing pressed (2.9.059) 2.11.042: open at the first start after switching library (a phone's drawer too), and only then. |
 | raillibs | Several libraries on Playing's rail (2.11.021): no headers with one library; with two, a header each, the active one on top and open, nothing of the other read until its header is pressed; one open at a time; another library's playlist shown with no Edit, a missing recording marked, played; the playing bars on a closed header; the overlay across libraries; the open header after a reload; a library that can't be read, greyed with why; many headers scroll with the list; a phone's drawer; removing a library that's playing says so and stops it |
