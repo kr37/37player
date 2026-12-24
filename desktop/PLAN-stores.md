@@ -221,6 +221,30 @@ nothing for the stores. kr37 looked in the droplet's access logs on
   screen). Look at BusyService against newer Android's time limits for
   `dataSync`.
 
+**For the Wi-Fi share** (desktop/PLAN-wifi-share.md, step 0; kr37,
+23 Dec: in the first store versions, so they needn't wait for an update).
+**In the shell since 2.13.0** (23 Dec; docs/history/shell.md):
+- **Android:** `ACCESS_LOCAL_NETWORK` in the manifest, and
+  `p37_local_network`, which says how it stands and puts Android's own
+  question (a runtime permission of the Nearby devices group). The app is
+  built for Android 17 (`targetSdk` 37), which keeps it off the local
+  network without it. Still to do for Play: a line on why in its Data
+  safety and permissions pages (recordings copied between the person's own
+  devices on one Wi-Fi).
+- **iOS:** `NSLocalNetworkUsageDescription` in Info.ios.plist ("37 Player
+  copies a shared library's recordings between its devices on the same
+  Wi-Fi."). Apple's TN3179 says a WKWebView's traffic needs no local
+  network permission, so the prompt probably never shows; the sentence is
+  there in case it does. Still to do: the review notes say what the local
+  network is used for.
+- **Everywhere:** `fs_disk_free`, the disk's free space. It calls
+  `statvfs`, one of Apple's required-reason calls (disk space,
+  `NSPrivacyAccessedAPICategoryDiskSpace`; the reason that fits is
+  E174.1, shown to the person or used to decide whether there is room to
+  write): the privacy manifest above names it.
+- **The device's local address:** not wanted; the connection's trial of
+  23 Dec didn't call for it (the plan's table).
+
 **Both: pages that update themselves.** Apple's guideline 2.5.2 bars
 downloaded code that adds or changes features; its developer agreement
 leaves room for interpreted code such as JavaScript, provided the app's

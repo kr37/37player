@@ -375,6 +375,8 @@
   // An address's "/.p37type.<ext>" tail comes off, as shell 2.5.6 does (files::strip_type_suffix), and "/.p37gain.<n>.mp3" before it (shell 2.8.0); the paths asked for are kept for typedpath.js and mp3turnshell.js.
   window.__fileUrlPaths = [];
   window.__p37FileUrl = async (root, path)=>{ window.__fileUrlPaths.push(path);
+    // A file that can't be read (`__fakeReadFail`) can't be read by address either: an address nothing answers (unreadimport.js).
+    if(window.__fakeReadFail && window.__fakeReadFail.test(path)){ const u = URL.createObjectURL(new Blob([])); URL.revokeObjectURL(u); return u; }
     // Silence made to length (shell 2.7.4): 8 kHz 8-bit mono, as the shell makes it (silenceshell.js).
     if(root === '_silence'){ (window.__fakeSilences = window.__fakeSilences || []).push(+path); const n = Math.max(1, +path * 8), b = new ArrayBuffer(44 + n), v = new DataView(b), w = (o, t)=> [...t].forEach((c, i)=> v.setUint8(o + i, c.charCodeAt(0)));
       w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); new Uint8Array(b, 44).fill(128);

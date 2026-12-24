@@ -12,6 +12,11 @@
 //   tracks whose stored length disagrees are read again (two of four), they
 //   come out right, and the summary names them with their lengths before
 //   and after; the next run finds nothing.
+// - the player's length (2.13.002; report 2026-12-23-200808-6db984: Safari's
+//   player on an iPhone says double for some .m4a files): with a player made
+//   to say double (window.__doubleElement), a reading in pieces keeps its
+//   own count; Playing's time, its waveform press, its lock screen use the
+//   track's length (lengthFor: the shorter of the two, either alone);
 // - Playing's time column (report 2026-12-22-062700-bceeff): one width, so
 //   the albums beside "1:59" and "11:44" end at the same place; the column
 //   as wide as the longest time, so wider with "115:24" in the list.
@@ -22,11 +27,17 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
 const near = (a, b, d)=> Math.abs(a - b) <= (d || 0.3);
 (async()=>{
-  const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox']});
+  const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
   p.on('pageerror', e=>{ console.log('PAGE ERROR:', e.message); fails++; });
   await p.evaluateOnNewDocument(()=>{
     window.__noAutoConverter = true; window.__noScans = true;
+    // A player that says every recording lasts twice as long, when asked
+    // (as Safari's on an iPhone does for some .m4a files); and the lock
+    // screen's last length, kept.
+    const dur = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'duration');
+    Object.defineProperty(HTMLMediaElement.prototype, 'duration', {configurable: true, get(){ const d = dur.get.call(this); return window.__doubleElement && isFinite(d) ? d * 2 : d; }});
+    if(navigator.mediaSession && navigator.mediaSession.setPositionState){ const sp = navigator.mediaSession.setPositionState.bind(navigator.mediaSession); navigator.mediaSession.setPositionState = (st)=>{ window.__lockLen = st && st.duration; return sp(st); }; }
     // A decoder that gives every recording twice its length, its sound
     // stretched (as the waveforms in the report were), when asked.
     const real = BaseAudioContext.prototype.decodeAudioData;
@@ -141,5 +152,50 @@ const near = (a, b, d)=> Math.abs(a - b) <= (d || 0.3);
   const c2 = await col(true);
   console.log(JSON.stringify(c2));
   ok(c2.hours === '6ch' && new Set(c2.albumRight).size === 1 && c2.durWidth[0] > c1.durWidth[0], 'with 100 minutes or more in the list (' + c2.texts[4] + '), a wider column, still one place for the albums');
+  // The player's length (2.13.002), last: it leaves a playlist queued.
+  const pm = await p.evaluate(async()=>{
+    window.__doubleElement = true; window.__forcePieces = true;
+    const blob = await (await fetch('/len/it.m4a')).blob();
+    const a = await window.__len.measure(blob);
+    window.__forcePieces = false;
+    return {d: a.duration, how: a.how};
+  });
+  ok(pm.how === 'pieces' && near(pm.d, 20, 0.2), 'read in pieces with a player saying double: its own count kept, before any guard (' + pm.d + ', ' + pm.how + ')');
+  const lf = await p.evaluate(()=>{
+    const R = window.__dbg.getRoot();
+    R.library.push({id: 'lf', name: 'Lf', duration: 20, peaks: [0.2]});
+    const f = (d, id)=> window.__len.lengthFor({duration: d}, id);
+    const out = [f(40, 'lf'), f(10, 'lf'), f(NaN, 'lf'), f(40, 'none'), f(Infinity, 'lf')];
+    R.library = R.library.filter(t=> t.id !== 'lf');
+    return out;
+  });
+  ok(JSON.stringify(lf) === '[20,10,20,40,20]', 'lengthFor: the shorter of the player\'s and the track\'s, either alone (' + JSON.stringify(lf) + ')');
+  await p.evaluate(async()=>{
+    document.querySelectorAll('.modal [data-close]').forEach(x=> x.click());
+    const R = window.__dbg.getRoot();
+    const blob = await (await fetch('/len/it.m4a')).blob();
+    await window.__dbg3.put('audio', {id: 'pl', blob: new File([blob], 'pl.m4a', {type: 'audio/mp4'})});
+    R.library.push({id: 'pl', name: 'Played', filename: 'pl.m4a', fileType: 'm4a', fileSize: blob.size, duration: 20, peaks: new Array(720).fill(0.4), sampleRate: 44100, loudness: {i: -20}, addedAt: Date.now()});
+    R.tree.push({id: 'plA', kind: 'playlist', name: 'Played list', items: [{id: 'ipl', kind: 'track', refId: 'pl', order: 0}]});
+    await window.__dbg.saveState(); window.__dbg.setMode('playing');
+    window.__doubleElement = true;
+    window.__play('ipl');
+  });
+  for(let k = 0; k < 40; k++){ if(await p.evaluate(()=> { const el = window.__len.el(); return !el.paused && el.currentTime > 0.5; })) break; await sleep(250); }
+  const pl = await p.evaluate(async()=>{
+    const el = window.__len.el(); el.pause();
+    await new Promise(r=> setTimeout(r, 300));
+    const said = el.duration, time = document.getElementById('timeDur').textContent, lock = window.__lockLen;
+    const c = document.getElementById('waveform'), r = c.getBoundingClientRect();
+    c.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: r.left + r.width * 0.75, clientY: r.top + r.height / 2}));
+    await new Promise(res=> setTimeout(res, 300));
+    return {said, time, lock, at: el.currentTime, len: window.__len.playing()};
+  });
+  console.log(JSON.stringify(pl));
+  ok(near(pl.said, 40, 0.3) && pl.time === '0:20' && near(pl.len, 20, 0.2), 'Playing\'s time says the track\'s 0:20, though its player says ' + pl.said.toFixed(1) + ' s');
+  ok(near(pl.at, 15, 0.4), 'a press at three quarters of the waveform goes to 0:15, not 0:30 past the end (' + pl.at.toFixed(2) + ')');
+  ok(pl.lock == null || near(pl.lock, 20, 0.2), 'the lock screen is told 20 s (' + pl.lock + ')');
+  await p.evaluate(()=>{ window.__doubleElement = false; const el = window.__len.el(); el.pause(); });
+
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

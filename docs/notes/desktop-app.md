@@ -120,8 +120,11 @@ A change here can reach these; read the other file's part first.
   `bytes_http` (the Android app's server, for file bytes), `save_out`
   (the Android app's Save to… screen), `busy` (the Android app's
   notification while busy), `offering` (it can read offerings: only a
-  build that was given the apps' key) and `links` (links that open the
-  app). The page
+  build that was given the apps' key), `links` (links that open the
+  app), and for the Wi-Fi share (2.13.0) `disk_free` (`fs_disk_free`: a
+  library's disk's free and whole size) and `local_network`
+  (`p37_local_network`: Android 17's permission, its state or its
+  question; "none" elsewhere). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -453,7 +456,7 @@ A change here can reach these; read the other file's part first.
   (Move's files to the Trash, `fs_trash`), 2.11 (Choose audio files… by
   path, `fs_files_choose`), 2.12 (offerings read by the shell,
   `p37_offering_read`; links are 2.12.1 and page 2.12.001, an optional
-  flag). A shell
+  flag), 2.13 (the Wi-Fi share's two). A shell
   change the page doesn't call
   on moves only the third number. [2.0-2.4 · 2.3.000, "The minor version follows the shell"]
 - **The bridge** is what the shell can do that a page may need; 2 since
@@ -911,7 +914,8 @@ Run the ones for what you changed (tests/README.md).
   offering.rs against a stand-in Google on 127.0.0.1 (the address asked,
   a stretch and its whole size, appending only where the file is as long
   as said, Google's hold, its words without the key or the ID), links.rs (only
-  the app's own links kept, one of a pair, a few at most).
+  the app's own links kept, one of a pair, a few at most), the disk's
+  free space.
   The Mac-only and Windows-only parts compile only on their runners; the
   patched wry's and the shell's Mac code can be type-checked on Linux with
   a Rust library for aarch64-apple-darwin built from source (2.8.017).

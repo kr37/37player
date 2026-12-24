@@ -30,6 +30,7 @@ window.__placeConv = {reading: (id)=>{ convertReadingId = id; if(!id) boardSay("
 window.__conv = {importFiles, recheck: recheckStoredAudio, cantPlay: trackCantPlay, describe: describeFormatProblem, isAlac: isAppleLosslessFile,
   convert: (ids)=>convertTracks(ids), state: ()=>({queue: convertQueue.slice(), running: convertRunning, worker: !!converterWorker, bar: activeOperation && activeOperation.text}), stored: ()=>converterStored().then(r=>!!r), libPreview: (id)=>playLibraryPreview(id), overlay: (id)=>openPlaylistOverlay(id), put: (js, wasm, version)=> mainStatePut({key: "converter", version, js, wasm, size: js.size + wasm.size, at: Date.now()}).then(()=>{ converterRecCache = undefined; converterRefetched = false; }), version: ()=> converterStored().then(r=> r && r.version), stop: ()=> converterStop(), garbleProbes: (n)=>{ const real = window.__realConverterAsk || (window.__realConverterAsk = converterAsk); let left = n; converterAsk = (msg)=>{ if(left > 0 && msg && msg.file && !msg.outName){ left--; msg = Object.assign({}, msg, {file: new File([new Uint8Array(msg.file.size).fill(0x5a)], msg.file.name)}); } return real(msg); }; },
   musicEntries: (ids, convert)=>buildMusicEntries(new Set(ids), null, {convert: !!convert}), dropOriginal: (id)=>dropKeptOriginal(findLibraryTrack(id)), policy: ()=>formatPolicy(), matches: (id)=>trackMatchesPolicy(findLibraryTrack(id)), queueRecord: ()=>idbGet("state", "convertQueue").then(r=> r && r.value || null)};
+window.__conv.unreadLine = (n, where)=> typeof importUnreadLine === "function" ? importUnreadLine(n, where) : "(not in this page)"; // (unreadimport.js)
 // No quiet converter download 20 s after opening, unless a test asks for it.
 window.__noAutoConverter = true;
 // The Heads-up at the first import and the once-a-day backup prompt (1.4.092)
@@ -171,7 +172,7 @@ window.__ar = {send: ()=> autoRestoreSend(), on: ()=> autoRestoreOn(), entry: ()
 window.__ops = {set: (text, key)=> setActiveOperationProgress(text, null, key), stop: (text, fn)=> setActiveOperationProgress(text, fn), clear: (key)=> clearActiveOperation(key)};
 window.__check = {run: ()=> checkLibrary(), runSteps: (ks)=> checkLibrary(new Set(ks)), recommended: async()=> [...(await checkLibraryRecommended())], standIn: (p)=> isStandInPeaks(p)};
 // A recording's own length (2.12.019, lengths.js)
-window.__len = {own: (b, o)=> recordingOwnLength(b, o), disagree: (a, b)=> lengthsDisagree(a, b), measure: (b)=> measureAudio(b)};
+window.__len = {own: (b, o)=> recordingOwnLength(b, o), disagree: (a, b)=> lengthsDisagree(a, b), measure: (b)=> measureAudio(b), lengthFor: (el, id)=> lengthFor(el, id), playing: ()=> playingLength(), el: ()=> audioEl};
 // added to the MP3 one above (pk2.js calls __pieces itself; replacing it broke pk2 from 1.4.108)
 Object.assign(window.__pieces, {m4a: (b)=> analyzeM4aInPieces(b), whole: (b)=> analyzeAudio(b), any: (b, k)=> analyzeInPieces(b, k),
   // the whole file decoded at once, through the same measuring as the pieces
@@ -193,6 +194,7 @@ window.__copyLib.awaiting = async (libId, id, rev, size)=>{ const d = storageOpe
   const r = await d.get("state", "root"); r.value.library.forEach(t=>{ if(t.id === id){ if(rev) t.audioRev = rev; else delete t.audioRev; if(size) t.fileSize = size; } }); await d.put("state", r);
 } finally { d.close(); } };
 window.__copyLib.forCopy = (tr)=> trackForCopy(tr);
+window.__copyLib.waitingIn = async (libId)=>{ const d = storageOpen(libId); try{ const r = await d.get("state", INCOMING_KEY); return r && Array.isArray(r.value) ? r.value.length : 0; } finally { d.close(); } };
 window.__copyLib.pendingIn = async (libId)=>{ const d = storageOpen(libId); try{ const r = await d.get("state", "sharedPending"); return r && r.value || null; } finally { d.close(); } };
 window.__splitter.mark = (t)=> splitAddMark(t); window.__splitter.playPiece = (k)=> splitPlayPiece(k);
 // devices' logs in the shared library (sharedlogs.js)
@@ -471,3 +473,19 @@ window.__ana = {on: false, now: 0, max: 0, calls: [], slow: 0};
 }
 window.__queuePeaks = (id)=> sharedQueuePeaks(id);
 window.__dupMeasure = async (tracks)=>{ const keep = dupState, r = renderDuplicatesPage; dupState = {measuring: new Set()}; renderDuplicatesPage = ()=>{}; try{ await dupMeasureNow(tracks); } finally { dupState = keep; renderDuplicatesPage = r; } };
+// Meeting another device (meet.js; 2.13.000). window.__peerPlaying, when set,
+// counts as "playing with During playback at Only when not playing".
+window.__peer = {cfg: ()=> sharedConfig(),
+  meet: (on)=>{ const c = sharedConfig(); if(on) c.meet = true; else delete c.meet; return saveState(); },
+  connect: (name, o)=> peerConnect(sharedConfig(), name, o).then(l=> ({state: l.state, role: l.role}), e=> ({error: errText(e)})),
+  test: (name)=> peerTest(sharedConfig(), name), look: ()=> peerLookNow(sharedConfig()), board: (body)=> peerBoard(sharedConfig(), body),
+  said: ()=> peerSaid.slice(), sayNothing: ()=>{ peerSaid.length = 0; }, in: ()=> peerIn,
+  links: ()=> [...peerLinks.values()].map(l=> ({name: l.name, state: l.state, role: l.role, busy: l.busy, hello: l.hello})),
+  pull: (name, size)=> peerPull(peerLinks.get(name), size).catch(e=> ({error: errText(e), given: !!e.netGivenUp})),
+  ask: (name, what)=> peerAsk(peerLinks.get(name), what).then(r=> ({head: r.head, end: r.end, bytes: r.bytes}), e=> ({error: errText(e), given: !!e.netGivenUp, refused: e.refused})),
+  // a device that takes requests and never answers them (meet.js: a request's limit)
+  stall: (name)=>{ peerLinks.get(name).serving = new Promise(()=>{}); },
+  close: (name)=> peerClose(peerLinks.get(name), "closed by the test", {bye: "the test"}), leave: ()=> peerLeave(sharedConfig(), "the test"),
+  // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
+  iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
+{ const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }

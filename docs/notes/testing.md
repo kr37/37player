@@ -115,7 +115,9 @@ A change here can reach these; read the other file's part first.
   never answers (`__fakeHang`, startwatch), writes held (`__fakeWriteHold`,
   closeseen), what the watch reports (`__fakeWatch`, watchlog), a read-only
   folder (`__fakeReadOnly`, denied), a piece that lands twice
-  (`__fakeLandTwice`, appendtwice), the slower route (`__fakeSlowRoute`),
+  (`__fakeLandTwice`, appendtwice), a file that can't be read, by command
+  or by address (`__fakeReadFail`, unreadimport), the slower route
+  (`__fakeSlowRoute`),
   Android's file server for bytes (`__fakeBytesHttp`, byteshttp.js),
   Android's Save to… (`__fakeSaveOut`: 'save', 'cancel' or 'fail'; what
   arrived in `__fakeSavedOut`; saveout.js), the Android app's busy
@@ -393,8 +395,11 @@ splitter's `concatBytes(a, b)`. [1.x · 24 Oct; 1.x · 23 Oct; 2.0-2.4 ·
   window's new or changed lines by id, sorts by time and writes that (found
   8 Dec, 2.9.014: each window had written its whole copy). With one window
   at a time the other is a window standing aside, which still writes its
-  own; the views, the exports and the counted line take in what's stored
-  (`deviceLogFresh`; the storage event did until 2.11.018). A playback log
+  own few lines. Two saves in the same instant can still lose one's lines
+  (each reads before the other has written): accepted, with no lock (kr37,
+  23 Dec 2026), so twolog's two windows save in turn. The views, the
+  exports and the counted line take in what's stored (`deviceLogFresh`;
+  the storage event did until 2.11.018). A playback log
   kept as plain text (before 2.9.052) is still read, its lines first.
 - **The playback log** (Settings → Playback, `playLog()`, `PLAY_LOG`, key
   `37player.playLog`): the last 400 lines. What playing did: the audio
@@ -676,9 +681,9 @@ of them touches a 37 Player library.
 - `decode-test.html` (at the site's root): one recording's length three
   ways, the file's own, the player's and the decoder's (at the device's
   rate and at 44.1 kHz), with the device's audio rate, and again with the
-  microphone open; Copy for a report. For finding what doubled a friend's
-  .m4a lengths on an iPad (report 2026-12-22-064552-e7941f); kr37's to
-  have tried there. [2.12 · 2.12.019; platforms.md]
+  microphone open; Copy for a report. Made for what doubled a friend's
+  .m4a lengths; his iPhone's log answered it first (Safari's player:
+  report 2026-12-23-200808-6db984). [2.12 · 2.12.019; platforms.md]
 - `drive-share-test.html` (branch `driveshare`, not merged; kr37 copies it
   to test.37player.com): a Drive folder or file shared by link, read and
   played with 37 Player's API key and nobody signed in (5 Dec 2026).
@@ -823,4 +828,4 @@ names:
   `__owAnswerMs` and `__owReleaseMs` shorten the waits).
 - The adapter itself: `./run-engines.sh chromium`.
 
-<!-- names not in the page: __fakeShellLinks, __fakeLink, __fakeLinkAtStart, __fakeShellOffering, __fakeOfferingReads, __fakeOfferingHeld, __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->
+<!-- names not in the page: __fakeShellLinks, __fakeLink, __fakeLinkAtStart, __fakeShellOffering, __fakeOfferingReads, __fakeOfferingHeld, __p37WouldStandAside, goBack, emulateMediaType, emulateMediaFeatures, __fakeBusy, __fakeBusySaid, launchPersistentContext, FakeCDP, setOfflineMode, __fakeOut, __dbg3, __fakeHang, __fakeWriteHold, __fakeWatch, __fakeReadOnly, __fakeLandTwice, __fakeReadFail, __fakeSlowRoute, __fakeBytesHttp, __fakeSaveOut, __fakeSavedOut, __headsUpOn, evaluateOnNewDocument, waitForFileChooser -->

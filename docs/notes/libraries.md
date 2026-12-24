@@ -630,9 +630,9 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 
 Import / Export → Copy to another library, shown with more than one
 library (`openCopyToLibraryDialog`, `copyToLibrary`, 1.4.126): what to
-copy as for Export, then a library list that starts at "Choose a
-library…" every time. A library with a PIN of its own is asked for it
-before anything is copied into it (`askOtherLibraryPin`, 2.11.022).
+copy as for Export, then the library. One this device only receives
+takes nothing in and says so (`copyIntoReceiveOnlyRefused`; sync.md);
+one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
 
 - **Version marks stay behind** (2.9.003, `COPY_DROP_TRACK_FIELDS`):
   `audioRev` and `artRev` are this library's shared library's own, and
@@ -902,7 +902,7 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
 - **Whole playlists and folders** (2.11.027; kr37: "that can just be a
   button"): `bringInNode`, through the same `bringInRun`. A row of C dragged into
   column A (`bringDrag`, `wireBringDrag`, `addDrag`) lands where it's
-  dropped; "Copy into this library" (the row's ⋯ menu,
+  dropped (A's empty space: the end, `addColumnEndDrop`); "Copy into this library" (the row's ⋯ menu,
   `edOtherNodeMenu`, and D's button for the playlist shown) puts it
   into folders of the same names, as Copy to another library does
   (`placeIncoming`, `mergeIncomingNode`). A playlist already here by its
@@ -938,8 +938,8 @@ leaves there for the active library is copied in (TODO #14 step 2; kr37,
   then Check library's size step (out of the start since 2.8.013)
   compares each file with its own record. [2.5 · 20 Nov, "The 8-second
   size check"]
-- Ideas not decided (two import modes; a path column in Library → Table; encouraging a backup
-  in the desktop app) are in TODO.md.
+- Ideas not decided (two import modes; encouraging a backup in the
+  desktop app) are in TODO.md.
 
 ## Tests
 

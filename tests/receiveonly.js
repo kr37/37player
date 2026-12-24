@@ -202,6 +202,36 @@ const NOEDIT = /To make changes, either turn off the read-only setting “Receiv
     s = await screen(R);
     m = await modal(R);
     ok(s.playing && !s.editor && s.mark && !/PIN/.test(m) && !SENTENCE.test(m), 'reloaded from Edit Playlists with Receive updates only on: Playing, with no PIN asked and nothing said: ' + JSON.stringify(s) + ' ' + JSON.stringify(m.slice(0, 80)));
+
+    // ---- a copy into it from the other library here (2.12.030): refused before anything is handed over
+    const own = await R.evaluate(()=> window.__lib.list().list.find(l=> l.name === 'Own').id);
+    await reloading(R, ()=>{ R.evaluate((id)=>{ window.__lib.switchTo(id); }, own).catch(()=>{}); }); await settle(R);
+    const copyInto = async ()=>{
+      await R.evaluate(()=> window.__copyLib.open()); await sleep(300);
+      const name = await R.evaluate((id)=>{ const to = document.getElementById('copyTo'), i = [...to.options].findIndex(o=> o.value === id); to.selectedIndex = i; to.dispatchEvent(new Event('change')); return i > 0 ? to.options[i].textContent : null; }, shared);
+      await R.evaluate(()=> document.getElementById('copyGo').click());
+      return name;
+    };
+    const sharedName = await copyInto();
+    m = await waitModal(R, /only receives its shared library on this device/);
+    ok(sharedName && /^Receive updates only/.test(m.trim()) && m.includes('“' + sharedName + '” only receives its shared library on this device, so nothing can be copied into it here.') && /turn off the read-only setting “Receive updates only”/.test(m), 'a copy into it from the other library here is refused, the library named: ' + m.replace(/\n/g, ' | ').slice(0, 230));
+    ok(await R.evaluate(()=> document.querySelector('#copyReceiveOnlySentence em')?.textContent) === 'receives' && !/PIN/.test(m), 'the same lean on "receives", and its PIN isn\'t asked for first');
+    await R.screenshot({path: 'shots/receiveonly-copy.png'});
+    ok(await R.evaluate((id)=> window.__copyLib.waitingIn(id), shared) === 0, 'nothing was handed over to it');
+    await clickText(R, '.modal button', '^OK$'); await sleep(400);
+    ok(!(await modal(R)) && await R.evaluate(()=> window.__lib.id()) === own, 'OK: back in the library it was copied from, nothing else said');
+    ok(await R.evaluate(()=> window.__dlogs.bg().some(e=> /receive updates only: a copy into “.+” was asked for and refused/.test(e.l))), 'the background log notes the copy refused');
+    await copyInto();
+    m = await waitModal(R, /only receives its shared library on this device/);
+    await reloading(R, ()=>{ clickText(R, '.modal button', '^Open “').catch(()=>{}); }); await settle(R);
+    ok(await R.evaluate(()=> window.__lib.id()) === shared && (await screen(R)).mark, 'its other button opens that library, where the lock leads to the switch');
+    // with the switch off there, the copy goes
+    await R.evaluate(async()=>{ delete window.__dbg.getRoot().settings.sharedLibrary.receiveOnly; await window.__dbg.saveState(); });
+    await reloading(R, ()=>{ R.evaluate((id)=>{ window.__lib.switchTo(id); }, own).catch(()=>{}); }); await settle(R);
+    await copyInto();
+    m = await waitModal(R, /PIN|Copied to/, 15000);
+    if(/PIN/.test(m)){ await R.evaluate(()=>{ document.getElementById('otherPinInput').value = '1234'; document.getElementById('otherPinGo').click(); }); m = await waitModal(R, /Copied to/, 15000); }
+    ok(/Copied to/.test(m) && await R.evaluate((id)=> window.__copyLib.waitingIn(id), shared) === 1, 'with the switch off there, the copy goes (past its PIN): ' + m.replace(/\n/g, ' | ').slice(0, 90));
   }catch(err){ console.log('FAIL threw: ' + (err && err.stack || err)); fails++; }
   console.log(fails ? fails + ' FAILED' : 'ALL OK');
   await b.close();

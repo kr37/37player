@@ -38,7 +38,8 @@ A change here can reach these; read the other file's part first.
   both.
 - **Google Drive** (google-drive.md): `driveFetch` answers the requests
   sync.php answers, so everything above `sharedFetch` is the same code for
-  both, offerings too ("sync.php on the droplet"). What only Drive does
+  both, offerings too ("sync.php on the droplet"; an offering's row reads
+  `cfg.partial`). What only Drive does
   (no lock: a save adds the next number; two saves of one version; an
   empty list; Free up space) is there.
 - **Libraries** (libraries.md): only the open library syncs, with locks and
@@ -590,8 +591,8 @@ token.php's status. Send feedback and restore.php keep their own limits.
   File conversion (`RECEIVE_NO_SECTIONS`), with where the switch is
   (`receiveOnlyExplain`; past the PIN, `settingsFromPlaying`). Switched on
   from an editing tab, Playing comes when Settings closes
-  (`refreshCurrentView`). Not covered: a copy from another library
-  (`applyIncomingCopies`) still goes at the next round.
+  (`refreshCurrentView`). A copy into it from another library here is
+  refused too (`otherLibraryOnlyReceives`; libraries.md).
 - **Review changes before syncing** (`cfg.reviewMode`; not with Receive
   updates only): a round only looks, and nothing changes here or there
   until Synchronize; recordings already agreed still travel. The top bar
@@ -771,7 +772,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   with `base=N`, and `next=N` to put a library up), `list`, `file` (GET
   with Range; PUT whole, or a piece with `at` and `total`), `peaks`,
   `history`, `changes&since=N`, `log`, `logs`, `offerings`, `offering`,
-  `readcode`.
+  `readcode`, `board`.
   The page sends what an older
   sync.php would refuse only when the server's version says it can take
   it. Setup, the data folder and Apache's upload limit (`LimitRequestBody
@@ -811,6 +812,31 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   writes but its device's own log (2.12.021; no new one past 200,
   `MAX_READ_LOGS`), the other logs and `readcode` are refused (403, "This
   join code only reads"). POST makes a new one; `&off=1` removes it.
+
+### Meeting another device (the Wi-Fi share's step 1)
+
+Built of desktop/PLAN-wifi-share.md so far: two devices of a library find
+each other and connect directly; no file travels that way yet. Only with Settings → Shared library → More's switch on (`peerMeets`),
+on sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
+
+- **The noticeboard** (sync.php, `board/`): a round's first request names
+  the device and when its next round is due (`sharedGetState`); the
+  answer's headers say who else is in and whether a note waits
+  (`peerHeard`). `op=board` checks in, leaves and takes notes
+  (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a hash of its
+  network, never the address. In for 7 minutes, or until the switch
+  goes off or the page closes (`peerLeaveOnClose`).
+- **Connecting** (WebRTC, no STUN or TURN): `peerConnect`'s offer carries
+  its looks (`peerLooks`: when it asks for the answer, after the other's
+  round is due); the other answers just before a look still to
+  come, never after the last (`peerOffered`). Both at once: the earlier
+  name's stands.
+- **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
+  answered one at a time (`peerServe`), not while playing where During
+  playback holds transfers; closed when idle 3 minutes.
+- **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and
+  test; its lines go to the background log as "meeting: …". Each
+  device's way (`peerChromeOnAndroid`): platforms.md.
 
 ## Decisions, and why
 
@@ -909,48 +935,28 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 
 ## Agreed, not built
 
-- **"Stop waiting"** for a sender that vanished without leaving (kr37,
-  13 Nov 2026): in Library cleanup (less likely to be pressed by
-  accident), linked from the tracks; marked as given up on, not deleted, so
-  a sender that comes back keeps its tracks and sends them; their places
-  in playlists become Stops named for the track, and a returning track
-  goes back in place of its Stop. Now part of a sync cleanup page, where
-  a person settles what sync can't (desktop/PLAN-sync-cleanup.md, 9 Dec).
-  [2.0-2.4 · 13 Nov, "Files promised and never sent"]
-- **Joining fixes, Mirror, sharing by link, housekeeping** (talked through
-  31 Oct 2026). [1.x · 31 Oct, "Planned (talked through 31 Oct 2026…"]
-  - **Joining:** built (the starter removed, Receive updates only asked,
-    2.12.018; the chooser's way out, OK, 2.9.072).
-  - **Mirror,** Receive updates only renamed (kr37; his 22 Dec wording
-    keeps "Receive updates only"). Only what I choose with it: built.
-  - **Sharing by link** became offerings and the join code that only
-    reads (google-drive.md, "Offerings"; desktop/PLAN-sharing.md: a whole
-    Drive library read-only: not to be built, kr37, 23 Dec).
-  - **Housekeeping** (built: 2.9.051; screens.md, "Redraws"). Still to
-    come as its lines: a daily Drive tidy by one device (tagged on the
-    library's folder), other Drive libraries included, and the shares'
-    clean-up. The backup keepers' note stays set off by a backup
-    written (`noteBackupKept`): on a clock it would claim backups that
-    didn't run.
+- **"Stop waiting"** for a sender that vanished (kr37, 13 Nov 2026):
+  part of desktop/PLAN-sync-cleanup.md. [2.13 · 2.13.000,
+  "Moved"]
+- **Housekeeping's lines still to come** (the rest of what was talked
+  through on 31 Oct 2026 is built): a daily Drive tidy by one device,
+  other Drive libraries included, and the shares' clean-up. The backup
+  keepers' note stays set off by a backup written (`noteBackupKept`).
+  [2.13 · 2.13.000, "Moved"]
 - **Each stored recording records the revision it is** (direction to
-  explore), in the record beside it, so "the same audio" is exact and the
-  files still to fetch can't drift; old data with nothing recorded is
-  taken as current when nothing is pending and the size agrees (no repair
-  pass). The size check is only in Check library since 2.8.013 (kr37,
-  20 Nov 2026: it "isn't sync-state aware"). [2.5 · 20 Nov, "The 8-second
-  size check"]
-- **A shared library's storage filling up** (kr37, 30 Oct 2026): on the
-  droplet, a quota per library and a warning before a library outgrows its
-  share; small changes kept flowing when only big files can't go. Drive's
-  parts are built (google-drive.md). [1.x · 30 Oct; 1.x · 1.4.140]
+  explore; kr37, 20 Nov 2026). [2.13 · 2.13.000, "Moved"]
+- **A shared library's storage filling up** on the droplet (kr37, 30 Oct
+  2026): a quota and a warning; Drive's parts are built.
+  [1.x · 30 Oct; 2.13 · 2.13.000, "Moved"]
 - **Shared Library Management inside 37 Player** (kr37, 7 Nov 2026): what
   `sync.php list` and `cleanup` show and do, for the droplet and Drive,
   from the app. [2.0-2.4 · 7 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered (desktop/PLAN-protections.md, "Later").
-- **A library without the cloud** (Wi-Fi share): TODO.md, Big features.
-- Things to try on a device, and the older loose ends (a QR join code, new
-  items highlighted in What's on this device), are in TODO.md.
+- **The Wi-Fi share** (no cloud copy): desktop/PLAN-wifi-share.md;
+  steps 0 and 1 are built (above).
+- Things to try on a device and older loose ends (a QR join code, new
+  items highlighted): TODO.md.
 
 ## Tests
 
@@ -972,8 +978,9 @@ served and a new library, `new-library.sh`).
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend
   (a round with nothing new: one request, "not modified").
+- Meeting another device: meet.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.
 - The other libraries on the device: peek, receiveonly.
-- Offerings from a droplet library: dropoffer.
+- Offerings from a droplet library: dropoffer, offerpart.

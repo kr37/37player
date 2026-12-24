@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.12.028">
+<meta name="app-version" content="2.13.004">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -407,7 +407,24 @@
   .lib-table td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, var(--bg-deep); }
   .lib-table tr.lt-row:hover td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(var(--bg-panel-raised), var(--bg-panel-raised)), var(--bg-deep); }
   .lib-table tr.lt-row.selected td.c-name.lt-wave{ background:var(--wave) bottom left / 100% 100% no-repeat, linear-gradient(rgba(217,164,65,0.45), rgba(217,164,65,0.45)), var(--bg-deep); }
-  body.wrap-names .lib-table td.c-name, body.wrap-names .lib-table td.c-artist, body.wrap-names .lib-table td.c-album, body.wrap-names .lib-table td.c-file{ white-space:normal; overflow-wrap:anywhere; }
+  /* With Wrap on, every column wraps at its words, headings too (2.12.035;
+     kr37, 23 Dec 2026: "maybe most columns could word-wrap when that's
+     turned on"), so "In playlists" and "−17.5 LUFS" give their width to
+     the names. break-word, so a column of words is never narrower than its
+     longest word (the table scrolls sideways first); a file's name and
+     path have no words and break anywhere, as all five text columns did
+     before, the only ones that wrapped: beside number columns at their
+     full width they had a few letters each on a phone. A library kept in
+     the browser has a sentence for a path (.path-words). */
+  body.wrap-names .lib-table th, body.wrap-names .lib-table td{ white-space:normal; overflow-wrap:break-word; }
+  body.wrap-names .lib-table td.c-file, body.wrap-names .lib-table td.c-path{ overflow-wrap:anywhere; }
+  /* Those two keep a least width, the table scrolling sideways sooner
+     (2.12.036): breaking anywhere, Path gave way to the width of its
+     heading, four letters a line and a row of twenty-five lines (kr37's
+     Pixel, 23 Dec 2026). Not in Fit, which keeps to the window. */
+  body.wrap-names .lib-table-wrap:not(.w-fit) .lib-table td.c-path{ min-width:12em; }
+  body.wrap-names .lib-table-wrap:not(.w-fit) .lib-table td.c-file{ min-width:8em; }
+  body.wrap-names .lib-table-wrap.path-words .lib-table td.c-path{ overflow-wrap:break-word; min-width:0; }
 
   /* ---------- Top-level mode tabs ---------- */
   .mode-tabs{ display:flex; gap:3px; background:var(--bg-panel-raised); border-radius:99px; padding:3px; flex-shrink:0; }
@@ -463,12 +480,13 @@
   .lib-table-totals{ position:sticky; left:0; display:flex; align-items:center; gap:14px; padding:4px 16px; font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
   table.lib-table{ border-collapse:separate; border-spacing:0; width:100%; font-size:14px; }
   .lib-table th{ position:sticky; top:0; z-index:2; background:var(--bg-panel); text-align:left; font-weight:600; font-size:12.5px; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; user-select:none; }
-  .lib-table th[data-sorted]::after{ content:" ▾"; color:var(--text-dim); }
-  .lib-table th[data-sorted="up"]::after{ content:" ▴"; }
+  .lib-table th[data-sorted]::after{ content:"\00a0▾"; color:var(--text-dim); } /* (no-break: with Wrap on a heading wraps, and its arrow stays with its last word) */
+  .lib-table th[data-sorted="up"]::after{ content:"\00a0▴"; }
   .lib-table th.num, .lib-table td.num{ text-align:right; }
   .lib-table td{ padding:calc(6px * var(--density)) 8px; background:var(--bg-deep); border-bottom:1px solid var(--line-row); white-space:nowrap; max-width:300px; overflow:hidden; text-overflow:ellipsis; user-select:none; cursor:default; }
   .lib-table td.num{ font-variant-numeric:tabular-nums; }
   .lib-table td.c-name{ max-width:360px; }
+  .lib-table td.c-path{ max-width:480px; }
   .lib-table tr.lt-row td:first-child{ border-left:4px solid transparent; }
   /* Name stays in view while the table scrolls sideways (an iPad's width).
      Cells have solid backgrounds for that, so the row tints are laid over them. */
@@ -1153,6 +1171,16 @@
   .settings-log-shown > .settings-log-body{ border-left:2px solid var(--line); margin:2px 0 0 2px; padding:1px 0 5px 15px; }
   .settings-saved{ color:var(--amber); font-size:13px; opacity:0; transition:opacity .3s; }
   .settings-table td{ padding:4px 24px 4px 0; }
+  /* An offering's row on a phone (2.12.034): its buttons under its words.
+     Side by side, the table gave the words a third of the row, a word or
+     two a line, beside a column of buttons with room to spare. */
+  @media (max-width:600px){
+    .offer-table, .offer-table tr, .offer-table td{ display:block; }
+    .offer-table tr{ padding:6px 0 8px; border-bottom:1px solid var(--line); }
+    .offer-table tr:last-child{ border-bottom:none; }
+    .offer-table td{ padding:0; }
+    .offer-table td:last-child{ text-align:left !important; margin:4px 0 0 -6px; }
+  }
   .fmt-list{ margin-top:10px; }
   .open-list{ display:flex; flex-direction:column; gap:4px; max-height:40vh; overflow:auto; margin:4px 0; }
   .open-item{ text-align:left; justify-content:flex-start; }
@@ -5577,7 +5605,13 @@ const DISK_TYPES = {mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "audio/mp4", aac: 
 function desktopPlayerDiagnostics(){
   if(!desktopFilesHttp() || audioEl._p37diag) return;
   audioEl._p37diag = true;
-  audioEl.addEventListener("loadedmetadata", ()=> playLog("the player has the track: length " + (isFinite(audioEl.duration) ? audioEl.duration.toFixed(1) + " s" : String(audioEl.duration)) + (audioEl.crossOrigin ? ", marked cross-origin" : "")));
+  audioEl.addEventListener("loadedmetadata", ()=>{
+    // Where the library's length differs from the player's, both (Playing
+    // goes by the shorter: lengthFor; 2.13.002).
+    const ctx = findPlayingContext(), tr = ctx && ctx.item && ctx.item.kind === "track" ? findLibraryTrack(ctx.item.refId) : null;
+    const differs = tr && isFinite(audioEl.duration) && lengthsDisagree(audioEl.duration, tr.duration) ? ", the library's " + tr.duration.toFixed(1) + " s" : "";
+    playLog("the player has the track: length " + (isFinite(audioEl.duration) ? audioEl.duration.toFixed(1) + " s" : String(audioEl.duration)) + differs + (audioEl.crossOrigin ? ", marked cross-origin" : ""));
+  });
   audioEl.addEventListener("seeking", ()=> playLog("seeking to " + fmtTime(audioEl.currentTime)));
   audioEl.addEventListener("durationchange", ()=>{ if(isFinite(audioEl.duration) && audioEl.duration > 0) playLog("length now " + audioEl.duration.toFixed(1) + " s"); });
 }
@@ -6149,6 +6183,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Ran out {date}: its files are still to be closed.",
     "offeringChanged": "Changed since edition {edition}.",
     "offeringGone": "Not in this library any more, so no new edition can be published.",
+    "offeringNotAllHere": "Not all of it is on this device: an edition published from here would leave the rest out.",
     "offeringPublish": "Publish edition {edition}",
     "offeringLoose": "An edition wasn't finished: {n} files it opened, or was to close, are still shared by link.",
     "offerEditionTitle": "Publish edition {edition} of “{name}”?",
@@ -6156,6 +6191,7 @@ const STRINGS = {
     "offerEditionSame": "Nothing in it has changed since edition {edition} ({date}).",
     "offerEditionBody": "Under the same link: whoever opens it from now on gets edition {edition}. What people have already copied stays with them.",
     "offerEditionGone": "“{name}” isn't in this library any more, so there is nothing to publish. The offering stays at edition {edition}.",
+    "offerEditionNotHere": "Not all of “{name}” is on this device, and an edition published from here would leave the rest out. The offering stays at edition {edition}.",
     "offerPublishing": "“{name}”: opening the files new in edition {edition}, {done} of {total}…",
     "offerEditionReadyTitle": "Edition {edition} is published",
     "offerEditionReadyNote": "The link is the same as before, so it needn't be sent again. Whoever opens it from now on gets this edition, and the people who follow it get it by themselves. What people copied before stays with them.",
@@ -6847,6 +6883,22 @@ const STRINGS = {
     "sharedTooBigNote": "Too big for the server's upload limit, so not sent: {names}. See the background log (Settings → About).",
     "sharedServerVersion": "Server: sync.php {version}",
     "sharedServerOld": "Server: a sync.php from before 1.3.043",
+    "peerTitle": "Try a connection to another device",
+    "peerNote": "A trial of something being built: a shared library whose recordings pass straight between its devices on the same Wi-Fi. This connects this device to another of the library's devices and sends 20 MB of test data each way. Nothing of the library itself is sent.",
+    "peerMeetLabel": "Let this library's other devices find this one",
+    "peerMeetNote": "While this is on, each sync tells the library's server that this device is open, with its name and which network it is on, and this device answers another that asks to connect.",
+    "peerCant": "This device can't make such a connection (no WebRTC here).",
+    "peerNeedsServer": "This needs sync.php {version} or newer on the library's server.",
+    "peerAndroidDenied": "Android isn't letting 37 Player use the local network. Allow “Nearby devices” for 37 Player in Android's settings.",
+    "peerChromeAndroid": "If connections never open in Chrome on Android: allow “Nearby devices” for Chrome in Android's settings (Apps, Chrome, Permissions). Chrome doesn't ask for it itself.",
+    "peerLookBtn": "Look now",
+    "peerNobody": "No other device has been open, with this switched on, in the last few minutes.",
+    "peerSameNet": "same network",
+    "peerOtherNet": "another network",
+    "peerNetUnknown": "network not known",
+    "peerTestBtn": "Connect and test",
+    "peerSaidNote": "In English. These lines are also in the background log (Settings → About).",
+    "peerThisDevice": "This device ({name}):",
     "sharedLockPaused": "Paused · {what}",
     "stopLockLabel": "Keep the lock screen ready at stops and pauses (mobile devices)",
     "stopLockNote": "At a stop, or after pausing with the screen locked, the lock screen (and headphones) keep showing the stop or the paused track, and pressing play there carries on without unlocking. For that, 37 Player plays silence in the background: through a stop for as long as it lasts, after a pause for up to 30 minutes. It uses a little battery. Turn it off to save battery; then carry on from 37 Player itself.",
@@ -6947,6 +6999,7 @@ const STRINGS = {
     "libColAdded": "Added",
     "libColChanged": "Changed",
     "libColFile": "File name",
+    "libColPath": "Path",
     "libColHere": "On this device",
     "libTableTotals": "{n} tracks · {size} · {time}",
     "libTableTotalsOne": "1 track · {size} · {time}",
@@ -7723,6 +7776,9 @@ const STRINGS = {
     "convertPlaceGone": "the file it uses in place isn't there (moved, renamed or deleted, or its drive isn't connected)",
     "folderImportMissingLine": "{n} playlist track(s) couldn't be found and were left out — check the flagged playlist(s) for details.",
     "folderImportFailedLine": "{n} file(s) couldn't be read and were skipped.",
+    "importUnreadWhere": "They are in {path}.",
+    "importUnreadMac": "macOS may be keeping 37 Player out of that folder: System Settings → Privacy & Security → Files & Folders.",
+    "importUnreadAgain": "Once they can be read, import from that folder again: what the library already has is skipped.",
     "importStoppedEarlyLine": "Stopped early — not everything was processed.",
     "importOutOfSpaceTitle": "Out of storage space",
     "importOutOfSpaceShort": "This browser has no more room for the library, so the import stopped. A private (incognito) window gets only a little room; a normal window has much more.",
@@ -7757,6 +7813,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Replace",
     "folderImportSkipBtn": "Skip - don't import",
     "folderImportPlaylistsReplacedLine": "{n} existing playlist(s) had their contents replaced.",
+    "folderImportAddBtn": "Add to it",
+    "folderImportPlaylistsAddedLine": "{n} existing playlist(s) had the new tracks added.",
     "folderImportPlaylistsSkippedLine": "{n} existing playlist(s) were left untouched, as you chose.",
     "reviewPlMissingOne": "A playlist here is missing some of its audio — it may be out of date.",
     "reviewPlMissingMany": "{n} of the {total} playlists here are missing some of their audio — they may be out of date.",
@@ -7929,6 +7987,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Tracks left out, with no audio on this device: {n}. They were taken out of the playlists.",
     "copyMissingDoneSkip": "Tracks left out, with no audio on this device: {n}. Playlists left out with them: {pls}.",
     "copyLibOpenBtn": "Open “{name}”",
+    "copyLibReceiveOnly": "“{name}” only <em>receives</em> its shared library on this device, so nothing can be copied into it here.",
     "copyLibArrivedToast": "Copied in from “{name}”. Tracks: {tracks}. Playlists: {playlists}.",
     "copyLibPlaceholdersNone": "Silences and stops live only inside playlists, so they can't be copied on their own. Copy the playlist instead.",
     "copyLibPlaceholdersSome": "Silences and stops live only inside playlists, so only the selected tracks will be copied.",
@@ -8820,6 +8879,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Caducó el {date}: aún hay que cerrar sus archivos.",
     "offeringChanged": "Ha cambiado desde la edición {edition}.",
     "offeringGone": "Ya no está en esta biblioteca, así que no se puede publicar una nueva edición.",
+    "offeringNotAllHere": "No todo está en este dispositivo: una edición publicada desde aquí dejaría fuera el resto.",
     "offeringPublish": "Publicar la edición {edition}",
     "offeringLoose": "Una edición no se terminó: {n} archivos que abrió, o que tenía que cerrar, siguen compartidos por enlace.",
     "offerEditionTitle": "¿Publicar la edición {edition} de «{name}»?",
@@ -8827,6 +8887,7 @@ const STRINGS = {
     "offerEditionSame": "No ha cambiado nada desde la edición {edition} ({date}).",
     "offerEditionBody": "Con el mismo enlace: quien lo abra a partir de ahora recibe la edición {edition}. Lo que ya hayan copiado se queda con ellos.",
     "offerEditionGone": "«{name}» ya no está en esta biblioteca, así que no hay nada que publicar. El ofrecimiento sigue en la edición {edition}.",
+    "offerEditionNotHere": "No todo «{name}» está en este dispositivo, y una edición publicada desde aquí dejaría fuera el resto. El ofrecimiento sigue en la edición {edition}.",
     "offerPublishing": "«{name}»: abriendo los archivos nuevos de la edición {edition}, {done} de {total}…",
     "offerEditionReadyTitle": "La edición {edition} está publicada",
     "offerEditionReadyNote": "El enlace es el mismo de antes, así que no hace falta enviarlo de nuevo. Quien lo abra a partir de ahora recibe esta edición, y quienes lo siguen la reciben por sí solos. Lo que se copió antes se queda con quien lo copió.",
@@ -9519,6 +9580,22 @@ const STRINGS = {
     "sharedTooBigNote": "Demasiado grande para el límite de subida del servidor, así que no se envió: {names}. Vea el registro en segundo plano (Ajustes → Acerca de).",
     "sharedServerVersion": "Servidor: sync.php {version}",
     "sharedServerOld": "Servidor: un sync.php anterior a 1.3.043",
+    "peerTitle": "Probar una conexión con otro dispositivo",
+    "peerNote": "Una prueba de algo en construcción: una biblioteca compartida cuyas grabaciones pasan directamente entre sus dispositivos en la misma Wi-Fi. Conecta este dispositivo con otro de la biblioteca y envía 20 MB de datos de prueba en cada sentido. No se envía nada de la biblioteca.",
+    "peerMeetLabel": "Permitir que los otros dispositivos de esta biblioteca encuentren este",
+    "peerMeetNote": "Mientras esté activado, cada sincronización indica al servidor de la biblioteca que este dispositivo está abierto, con su nombre y en qué red está, y este dispositivo responde a otro que pida conectarse.",
+    "peerCant": "Este dispositivo no puede hacer una conexión así (aquí no hay WebRTC).",
+    "peerNeedsServer": "Esto necesita sync.php {version} o posterior en el servidor de la biblioteca.",
+    "peerAndroidDenied": "Android no deja que 37 Player use la red local. Permita «Dispositivos cercanos» para 37 Player en los ajustes de Android.",
+    "peerChromeAndroid": "Si en Chrome para Android las conexiones no se abren: permita «Dispositivos cercanos» para Chrome en los ajustes de Android (Aplicaciones, Chrome, Permisos). Chrome no lo pide por sí mismo.",
+    "peerLookBtn": "Mirar ahora",
+    "peerNobody": "Ningún otro dispositivo ha estado abierto, con esto activado, en los últimos minutos.",
+    "peerSameNet": "misma red",
+    "peerOtherNet": "otra red",
+    "peerNetUnknown": "red desconocida",
+    "peerTestBtn": "Conectar y probar",
+    "peerSaidNote": "En inglés. Estas líneas también están en el registro en segundo plano (Ajustes → Acerca de).",
+    "peerThisDevice": "Este dispositivo ({name}):",
     "sharedLockPaused": "En pausa · {what}",
     "stopLockLabel": "Mantener la pantalla de bloqueo lista en paradas y pausas (dispositivos móviles)",
     "stopLockNote": "En una parada, o tras pausar con la pantalla bloqueada, la pantalla de bloqueo (y los auriculares) siguen mostrando la parada o la pista en pausa, y pulsar reproducir allí continúa sin desbloquear. Para ello, 37 Player reproduce silencio en segundo plano: durante toda la parada, y tras una pausa hasta 30 minutos. Gasta un poco de batería. Desactívelo para ahorrar batería; entonces continúe desde el propio 37 Player.",
@@ -9619,6 +9696,7 @@ const STRINGS = {
     "libColAdded": "Añadida",
     "libColChanged": "Cambiada",
     "libColFile": "Nombre de archivo",
+    "libColPath": "Ruta",
     "libColHere": "En este dispositivo",
     "libTableTotals": "{n} pistas · {size} · {time}",
     "libTableTotalsOne": "1 pista · {size} · {time}",
@@ -10395,6 +10473,9 @@ const STRINGS = {
     "convertPlaceGone": "el archivo que usa en su sitio no está (movido, renombrado o borrado, o su disco no está conectado)",
     "folderImportMissingLine": "No se encontraron {n} pista(s) de listas y se omitieron — revisa las listas marcadas para más detalles.",
     "folderImportFailedLine": "No se pudieron leer {n} archivo(s) y se omitieron.",
+    "importUnreadWhere": "Están en {path}.",
+    "importUnreadMac": "Puede que macOS no deje entrar a 37 Player en esa carpeta: Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas.",
+    "importUnreadAgain": "Cuando se puedan leer, vuelve a importar desde esa carpeta: lo que la biblioteca ya tiene se omite.",
     "importStoppedEarlyLine": "Se detuvo antes de tiempo — no todo se procesó.",
     "importOutOfSpaceTitle": "Sin espacio de almacenamiento",
     "importOutOfSpaceShort": "Este navegador no tiene más espacio para la biblioteca, así que la importación se detuvo. Una ventana privada (incógnito) tiene poco espacio; una ventana normal tiene mucho más.",
@@ -10429,6 +10510,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Reemplazar",
     "folderImportSkipBtn": "Omitir: no importar",
     "folderImportPlaylistsReplacedLine": "Se reemplazó el contenido de {n} lista(s) existente(s).",
+    "folderImportAddBtn": "Añadir a la lista",
+    "folderImportPlaylistsAddedLine": "Se añadieron las pistas nuevas a {n} lista(s) existente(s).",
     "folderImportPlaylistsSkippedLine": "Se dejaron sin cambios {n} lista(s) existente(s), como elegiste.",
     "reviewPlMissingOne": "A una lista de aquí le falta parte de su audio; puede estar desactualizada.",
     "reviewPlMissingMany": "A {n} de las {total} listas de aquí les falta parte de su audio; pueden estar desactualizadas.",
@@ -10601,6 +10684,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Pistas sin copiar, por no tener audio en este dispositivo: {n}. Se quitaron de las listas.",
     "copyMissingDoneSkip": "Pistas sin copiar, por no tener audio en este dispositivo: {n}. Listas sin copiar con ellas: {pls}.",
     "copyLibOpenBtn": "Abrir «{name}»",
+    "copyLibReceiveOnly": "«{name}» solo <em>recibe</em> su biblioteca compartida en este dispositivo, así que aquí no se puede copiar nada en ella.",
     "copyLibArrivedToast": "Copiado desde «{name}». Pistas: {tracks}. Listas: {playlists}.",
     "copyLibPlaceholdersNone": "Los silencios y paradas solo existen dentro de las listas, así que no se pueden copiar solos. Copia la lista en su lugar.",
     "copyLibPlaceholdersSome": "Los silencios y paradas solo existen dentro de las listas, así que solo se copiarán las pistas seleccionadas.",
@@ -11491,6 +11575,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Expirée le {date} : ses fichiers restent à fermer.",
     "offeringChanged": "A changé depuis l'édition {edition}.",
     "offeringGone": "N'est plus dans cette bibliothèque : aucune nouvelle édition ne peut être publiée.",
+    "offeringNotAllHere": "Tout n'est pas sur cet appareil : une édition publiée d'ici laisserait le reste de côté.",
     "offeringPublish": "Publier l'édition {edition}",
     "offeringLoose": "Une édition n'a pas été terminée : {n} fichiers qu'elle a ouverts, ou devait fermer, sont encore partagés par lien.",
     "offerEditionTitle": "Publier l'édition {edition} de « {name} » ?",
@@ -11498,6 +11583,7 @@ const STRINGS = {
     "offerEditionSame": "Rien n'a changé depuis l'édition {edition} ({date}).",
     "offerEditionBody": "Sous le même lien : quiconque l'ouvre désormais reçoit l'édition {edition}. Ce que les gens ont déjà copié leur reste.",
     "offerEditionGone": "« {name} » n'est plus dans cette bibliothèque : il n'y a rien à publier. L'offre reste à l'édition {edition}.",
+    "offerEditionNotHere": "« {name} » n'est pas en entier sur cet appareil, et une édition publiée d'ici laisserait le reste de côté. L'offre reste à l'édition {edition}.",
     "offerPublishing": "« {name} » : ouverture des fichiers nouveaux dans l'édition {edition}, {done} sur {total}…",
     "offerEditionReadyTitle": "L'édition {edition} est publiée",
     "offerEditionReadyNote": "Le lien est le même qu'avant : inutile de le renvoyer. Quiconque l'ouvre désormais reçoit cette édition, et les personnes qui la suivent la reçoivent d'elles-mêmes. Ce qui a été copié avant reste à ceux qui l'ont copié.",
@@ -12190,6 +12276,22 @@ const STRINGS = {
     "sharedTooBigNote": "Trop gros pour la limite d’envoi du serveur, donc non envoyé : {names}. Voir le journal d’arrière-plan (Paramètres → À propos).",
     "sharedServerVersion": "Serveur : sync.php {version}",
     "sharedServerOld": "Serveur : un sync.php antérieur à 1.3.043",
+    "peerTitle": "Essayer une connexion avec un autre appareil",
+    "peerNote": "Un essai de quelque chose en construction : une bibliothèque partagée dont les enregistrements passent directement entre ses appareils sur le même Wi-Fi. Ceci connecte cet appareil à un autre appareil de la bibliothèque et envoie 20 Mo de données d’essai dans chaque sens. Rien de la bibliothèque n’est envoyé.",
+    "peerMeetLabel": "Laisser les autres appareils de cette bibliothèque trouver celui-ci",
+    "peerMeetNote": "Tant que c’est activé, chaque synchronisation indique au serveur de la bibliothèque que cet appareil est ouvert, avec son nom et le réseau où il se trouve, et cet appareil répond à un autre qui demande à se connecter.",
+    "peerCant": "Cet appareil ne peut pas établir une telle connexion (pas de WebRTC ici).",
+    "peerNeedsServer": "Il faut sync.php {version} ou plus récent sur le serveur de la bibliothèque.",
+    "peerAndroidDenied": "Android ne laisse pas 37 Player utiliser le réseau local. Autorisez « Appareils à proximité » pour 37 Player dans les paramètres d’Android.",
+    "peerChromeAndroid": "Si, dans Chrome sur Android, les connexions ne s’ouvrent pas : autorisez « Appareils à proximité » pour Chrome dans les paramètres d’Android (Applications, Chrome, Autorisations). Chrome ne le demande pas de lui-même.",
+    "peerLookBtn": "Regarder maintenant",
+    "peerNobody": "Aucun autre appareil n’a été ouvert, avec ceci activé, ces dernières minutes.",
+    "peerSameNet": "même réseau",
+    "peerOtherNet": "autre réseau",
+    "peerNetUnknown": "réseau inconnu",
+    "peerTestBtn": "Connecter et tester",
+    "peerSaidNote": "En anglais. Ces lignes sont aussi dans le journal d’arrière-plan (Paramètres → À propos).",
+    "peerThisDevice": "Cet appareil ({name}) :",
     "sharedLockPaused": "En pause · {what}",
     "stopLockLabel": "Garder l’écran verrouillé prêt aux arrêts et aux pauses (appareils mobiles)",
     "stopLockNote": "À un arrêt, ou après une pause écran verrouillé, l’écran verrouillé (et les écouteurs) affichent toujours l’arrêt ou la piste en pause, et appuyer sur lecture y poursuit sans déverrouiller. Pour cela, 37 Player joue du silence en arrière-plan : pendant tout l’arrêt, et jusqu’à 30 minutes après une pause. Cela consomme un peu de batterie. Désactivez-le pour économiser la batterie ; continuez alors depuis 37 Player lui-même.",
@@ -12290,6 +12392,7 @@ const STRINGS = {
     "libColAdded": "Ajoutée",
     "libColChanged": "Modifiée",
     "libColFile": "Nom du fichier",
+    "libColPath": "Chemin",
     "libColHere": "Sur cet appareil",
     "libTableTotals": "{n} pistes · {size} · {time}",
     "libTableTotalsOne": "1 piste · {size} · {time}",
@@ -13066,6 +13169,9 @@ const STRINGS = {
     "convertPlaceGone": "le fichier qu'elle utilise sur place n'y est pas (déplacé, renommé ou supprimé, ou son disque n'est pas branché)",
     "folderImportMissingLine": "{n} piste(s) de playlist introuvable(s) et omise(s) — consultez les playlists signalées pour plus de détails.",
     "folderImportFailedLine": "{n} fichier(s) n'a/ont pas pu être lu(s) et a/ont été ignoré(s).",
+    "importUnreadWhere": "Ils se trouvent dans {path}.",
+    "importUnreadMac": "macOS empêche peut-être 37 Player d'accéder à ce dossier : Réglages Système → Confidentialité et sécurité → Fichiers et dossiers.",
+    "importUnreadAgain": "Une fois qu'ils peuvent être lus, importez à nouveau depuis ce dossier : ce que la bibliothèque possède déjà est ignoré.",
     "importStoppedEarlyLine": "Arrêté prématurément — tout n'a pas été traité.",
     "importOutOfSpaceTitle": "Plus d'espace de stockage",
     "importOutOfSpaceShort": "Ce navigateur n'a plus de place pour la bibliothèque, l'importation s'est donc arrêtée. Une fenêtre privée (navigation privée) a peu de place ; une fenêtre normale en a bien plus.",
@@ -13100,6 +13206,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Remplacer",
     "folderImportSkipBtn": "Ignorer - ne pas importer",
     "folderImportPlaylistsReplacedLine": "Le contenu de {n} playlist(s) existante(s) a été remplacé.",
+    "folderImportAddBtn": "Ajouter à la playlist",
+    "folderImportPlaylistsAddedLine": "Les nouvelles pistes ont été ajoutées à {n} playlist(s) existante(s).",
     "folderImportPlaylistsSkippedLine": "{n} playlist(s) existante(s) n'ont pas été modifiées, comme vous l'avez choisi.",
     "reviewPlMissingOne": "Il manque une partie de l'audio d'une playlist ici — elle est peut-être périmée.",
     "reviewPlMissingMany": "Il manque une partie de l'audio de {n} des {total} playlists ici — elles sont peut-être périmées.",
@@ -13272,6 +13380,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Pistes non copiées, faute d'audio sur cet appareil : {n}. Elles ont été retirées des listes.",
     "copyMissingDoneSkip": "Pistes non copiées, faute d'audio sur cet appareil : {n}. Listes non copiées avec elles : {pls}.",
     "copyLibOpenBtn": "Ouvrir « {name} »",
+    "copyLibReceiveOnly": "« {name} » ne fait que <em>recevoir</em> sa bibliothèque partagée sur cet appareil : rien ne peut y être copié ici.",
     "copyLibArrivedToast": "Copié depuis « {name} ». Pistes : {tracks}. Playlists : {playlists}.",
     "copyLibPlaceholdersNone": "Les silences et arrêts n'existent qu'à l'intérieur des playlists : ils ne peuvent pas être copiés seuls. Copiez plutôt la playlist.",
     "copyLibPlaceholdersSome": "Les silences et arrêts n'existent qu'à l'intérieur des playlists : seules les pistes sélectionnées seront copiées.",
@@ -14162,6 +14271,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Expirou em {date}: os seus arquivos ainda têm de ser fechados.",
     "offeringChanged": "Mudou desde a edição {edition}.",
     "offeringGone": "Já não está nesta biblioteca, por isso não se pode publicar uma nova edição.",
+    "offeringNotAllHere": "Nem tudo está neste dispositivo: uma edição publicada daqui deixaria o resto de fora.",
     "offeringPublish": "Publicar a edição {edition}",
     "offeringLoose": "Uma edição não foi terminada: {n} arquivos que ela abriu, ou devia fechar, continuam compartilhados por link.",
     "offerEditionTitle": "Publicar a edição {edition} de “{name}”?",
@@ -14169,6 +14279,7 @@ const STRINGS = {
     "offerEditionSame": "Nada mudou desde a edição {edition} ({date}).",
     "offerEditionBody": "Com o mesmo link: quem o abrir a partir de agora recebe a edição {edition}. O que as pessoas já copiaram fica com elas.",
     "offerEditionGone": "“{name}” já não está nesta biblioteca, por isso não há nada para publicar. A oferta fica na edição {edition}.",
+    "offerEditionNotHere": "Nem tudo de “{name}” está neste dispositivo, e uma edição publicada daqui deixaria o resto de fora. A oferta fica na edição {edition}.",
     "offerPublishing": "“{name}”: abrindo os arquivos novos da edição {edition}, {done} de {total}…",
     "offerEditionReadyTitle": "A edição {edition} está publicada",
     "offerEditionReadyNote": "O link é o mesmo de antes, por isso não é preciso enviá-lo de novo. Quem o abrir a partir de agora recebe esta edição, e quem a segue recebe-a por si. O que foi copiado antes fica com quem o copiou.",
@@ -14861,6 +14972,22 @@ const STRINGS = {
     "sharedTooBigNote": "Grande demais para o limite de envio do servidor, por isso não foi enviado: {names}. Veja o registo em segundo plano (Configurações → Sobre).",
     "sharedServerVersion": "Servidor: sync.php {version}",
     "sharedServerOld": "Servidor: um sync.php anterior a 1.3.043",
+    "peerTitle": "Experimentar uma ligação a outro dispositivo",
+    "peerNote": "Um ensaio de algo em construção: uma biblioteca partilhada cujas gravações passam diretamente entre os seus dispositivos na mesma Wi-Fi. Liga este dispositivo a outro da biblioteca e envia 20 MB de dados de teste em cada sentido. Nada da biblioteca é enviado.",
+    "peerMeetLabel": "Deixar os outros dispositivos desta biblioteca encontrar este",
+    "peerMeetNote": "Enquanto estiver ativado, cada sincronização diz ao servidor da biblioteca que este dispositivo está aberto, com o seu nome e em que rede está, e este dispositivo responde a outro que peça para se ligar.",
+    "peerCant": "Este dispositivo não consegue fazer uma ligação assim (não há WebRTC aqui).",
+    "peerNeedsServer": "Isto precisa do sync.php {version} ou mais recente no servidor da biblioteca.",
+    "peerAndroidDenied": "O Android não deixa o 37 Player usar a rede local. Permita “Dispositivos próximos” para o 37 Player nas definições do Android.",
+    "peerChromeAndroid": "Se no Chrome para Android as ligações não abrirem: permita “Dispositivos próximos” para o Chrome nas definições do Android (Aplicações, Chrome, Permissões). O Chrome não o pede por si.",
+    "peerLookBtn": "Ver agora",
+    "peerNobody": "Nenhum outro dispositivo esteve aberto, com isto ativado, nos últimos minutos.",
+    "peerSameNet": "mesma rede",
+    "peerOtherNet": "outra rede",
+    "peerNetUnknown": "rede desconhecida",
+    "peerTestBtn": "Ligar e testar",
+    "peerSaidNote": "Em inglês. Estas linhas também estão no registo em segundo plano (Configurações → Sobre).",
+    "peerThisDevice": "Este dispositivo ({name}):",
     "sharedLockPaused": "Em pausa · {what}",
     "stopLockLabel": "Manter o ecrã de bloqueio pronto nas paradas e pausas (dispositivos móveis)",
     "stopLockNote": "Numa parada, ou depois de pausar com o ecrã bloqueado, o ecrã de bloqueio (e os auscultadores) continuam a mostrar a parada ou a faixa em pausa, e premir reproduzir aí continua sem desbloquear. Para isso, o 37 Player toca silêncio em segundo plano: durante toda a parada e, depois de uma pausa, até 30 minutos. Gasta um pouco de bateria. Desligue para poupar bateria; continue então a partir do próprio 37 Player.",
@@ -14961,6 +15088,7 @@ const STRINGS = {
     "libColAdded": "Adicionada",
     "libColChanged": "Alterada",
     "libColFile": "Nome do arquivo",
+    "libColPath": "Caminho",
     "libColHere": "Neste dispositivo",
     "libTableTotals": "{n} faixas · {size} · {time}",
     "libTableTotalsOne": "1 faixa · {size} · {time}",
@@ -15737,6 +15865,9 @@ const STRINGS = {
     "convertPlaceGone": "o ficheiro que usa no seu lugar não está lá (movido, renomeado ou apagado, ou o disco não está ligado)",
     "folderImportMissingLine": "{n} faixa(s) de playlist não foram encontradas e ficaram de fora — verifique as playlists sinalizadas para detalhes.",
     "folderImportFailedLine": "{n} arquivo(s) não puderam ser lidos e foram ignorados.",
+    "importUnreadWhere": "Eles estão em {path}.",
+    "importUnreadMac": "O macOS pode estar impedindo o 37 Player de acessar essa pasta: Ajustes do Sistema → Privacidade e Segurança → Arquivos e Pastas.",
+    "importUnreadAgain": "Quando puderem ser lidos, importe dessa pasta de novo: o que a biblioteca já tem é ignorado.",
     "importStoppedEarlyLine": "Interrompido antes do fim — nem tudo foi processado.",
     "importOutOfSpaceTitle": "Sem espaço de armazenamento",
     "importOutOfSpaceShort": "Este navegador não tem mais espaço para a biblioteca, então a importação parou. Uma janela privada (anônima) tem pouco espaço; uma janela normal tem muito mais.",
@@ -15771,6 +15902,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Substituir",
     "folderImportSkipBtn": "Ignorar - não importar",
     "folderImportPlaylistsReplacedLine": "O conteúdo de {n} playlist(s) existente(s) foi substituído.",
+    "folderImportAddBtn": "Adicionar à playlist",
+    "folderImportPlaylistsAddedLine": "As faixas novas foram adicionadas a {n} playlist(s) existente(s).",
     "folderImportPlaylistsSkippedLine": "{n} playlist(s) existente(s) foram mantidas sem alterações, conforme você escolheu.",
     "reviewPlMissingOne": "Falta parte do áudio de uma lista aqui — pode estar desatualizada.",
     "reviewPlMissingMany": "Falta parte do áudio de {n} das {total} listas aqui — podem estar desatualizadas.",
@@ -15943,6 +16076,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Faixas não copiadas, sem áudio neste dispositivo: {n}. Foram tiradas das playlists.",
     "copyMissingDoneSkip": "Faixas não copiadas, sem áudio neste dispositivo: {n}. Playlists não copiadas com elas: {pls}.",
     "copyLibOpenBtn": "Abrir “{name}”",
+    "copyLibReceiveOnly": "“{name}” apenas <em>recebe</em> a sua biblioteca partilhada neste dispositivo, por isso nada pode ser copiado para ela aqui.",
     "copyLibArrivedToast": "Copiado de “{name}”. Faixas: {tracks}. Playlists: {playlists}.",
     "copyLibPlaceholdersNone": "Silêncios e paradas só existem dentro de playlists, então não podem ser copiados sozinhos. Copie a playlist.",
     "copyLibPlaceholdersSome": "Silêncios e paradas só existem dentro de playlists, então só as faixas selecionadas serão copiadas.",
@@ -16833,6 +16967,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Am {date} abgelaufen: Seine Dateien müssen noch geschlossen werden.",
     "offeringChanged": "Geändert seit Ausgabe {edition}.",
     "offeringGone": "Nicht mehr in dieser Bibliothek, daher kann keine neue Ausgabe veröffentlicht werden.",
+    "offeringNotAllHere": "Nicht alles davon ist auf diesem Gerät: Eine von hier veröffentlichte Ausgabe würde den Rest weglassen.",
     "offeringPublish": "Ausgabe {edition} veröffentlichen",
     "offeringLoose": "Eine Ausgabe wurde nicht fertig: {n} Dateien, die sie geöffnet hat oder schließen sollte, sind noch per Link freigegeben.",
     "offerEditionTitle": "Ausgabe {edition} von „{name}“ veröffentlichen?",
@@ -16840,6 +16975,7 @@ const STRINGS = {
     "offerEditionSame": "Seit Ausgabe {edition} ({date}) hat sich nichts daran geändert.",
     "offerEditionBody": "Unter demselben Link: Wer ihn von jetzt an öffnet, bekommt Ausgabe {edition}. Was schon kopiert wurde, bleibt bei den Menschen.",
     "offerEditionGone": "„{name}“ ist nicht mehr in dieser Bibliothek, es gibt also nichts zu veröffentlichen. Das Angebot bleibt bei Ausgabe {edition}.",
+    "offerEditionNotHere": "Nicht alles von „{name}“ ist auf diesem Gerät, und eine von hier veröffentlichte Ausgabe würde den Rest weglassen. Das Angebot bleibt bei Ausgabe {edition}.",
     "offerPublishing": "„{name}“: Die neuen Dateien von Ausgabe {edition} werden geöffnet, {done} von {total}…",
     "offerEditionReadyTitle": "Ausgabe {edition} ist veröffentlicht",
     "offerEditionReadyNote": "Der Link ist derselbe wie zuvor und muss nicht noch einmal verschickt werden. Wer ihn von jetzt an öffnet, bekommt diese Ausgabe, und wer dem Angebot folgt, bekommt sie von selbst. Was vorher kopiert wurde, bleibt bei denen, die es kopiert haben.",
@@ -17532,6 +17668,22 @@ const STRINGS = {
     "sharedTooBigNote": "Zu groß für das Upload-Limit des Servers, daher nicht gesendet: {names}. Siehe Hintergrundprotokoll (Einstellungen → Über).",
     "sharedServerVersion": "Server: sync.php {version}",
     "sharedServerOld": "Server: ein sync.php von vor 1.3.043",
+    "peerTitle": "Eine Verbindung zu einem anderen Gerät ausprobieren",
+    "peerNote": "Ein Versuch für etwas, das gerade entsteht: eine geteilte Bibliothek, deren Aufnahmen direkt zwischen ihren Geräten im selben WLAN übertragen werden. Dies verbindet dieses Gerät mit einem anderen Gerät der Bibliothek und sendet 20 MB Testdaten in jede Richtung. Von der Bibliothek selbst wird nichts gesendet.",
+    "peerMeetLabel": "Andere Geräte dieser Bibliothek dieses Gerät finden lassen",
+    "peerMeetNote": "Solange dies eingeschaltet ist, teilt jeder Abgleich dem Server der Bibliothek mit, dass dieses Gerät geöffnet ist, mit seinem Namen und in welchem Netzwerk es ist, und dieses Gerät antwortet einem anderen, das sich verbinden möchte.",
+    "peerCant": "Dieses Gerät kann eine solche Verbindung nicht herstellen (kein WebRTC hier).",
+    "peerNeedsServer": "Dafür braucht der Server der Bibliothek sync.php {version} oder neuer.",
+    "peerAndroidDenied": "Android lässt 37 Player das lokale Netzwerk nicht verwenden. Erlauben Sie „Geräte in der Nähe“ für 37 Player in den Android-Einstellungen.",
+    "peerChromeAndroid": "Wenn in Chrome unter Android keine Verbindung zustande kommt: Erlauben Sie „Geräte in der Nähe“ für Chrome in den Android-Einstellungen (Apps, Chrome, Berechtigungen). Chrome fragt nicht von selbst danach.",
+    "peerLookBtn": "Jetzt nachsehen",
+    "peerNobody": "Kein anderes Gerät war in den letzten Minuten geöffnet und hatte dies eingeschaltet.",
+    "peerSameNet": "gleiches Netzwerk",
+    "peerOtherNet": "anderes Netzwerk",
+    "peerNetUnknown": "Netzwerk unbekannt",
+    "peerTestBtn": "Verbinden und testen",
+    "peerSaidNote": "Auf Englisch. Diese Zeilen stehen auch im Hintergrundprotokoll (Einstellungen → Über).",
+    "peerThisDevice": "Dieses Gerät ({name}):",
     "sharedLockPaused": "Pausiert · {what}",
     "stopLockLabel": "Sperrbildschirm an Stopps und Pausen bereit halten (Mobilgeräte)",
     "stopLockNote": "An einem Stopp oder nach einer Pause bei gesperrtem Bildschirm zeigen Sperrbildschirm (und Kopfhörer) weiter den Stopp oder den pausierten Titel, und Wiedergabe dort macht ohne Entsperren weiter. Dafür spielt 37 Player im Hintergrund Stille: während des ganzen Stopps, nach einer Pause bis zu 30 Minuten. Das kostet etwas Akku. Zum Akkusparen ausschalten; dann in 37 Player selbst weitermachen.",
@@ -17632,6 +17784,7 @@ const STRINGS = {
     "libColAdded": "Hinzugefügt",
     "libColChanged": "Geändert",
     "libColFile": "Dateiname",
+    "libColPath": "Pfad",
     "libColHere": "Auf diesem Gerät",
     "libTableTotals": "{n} Titel · {size} · {time}",
     "libTableTotalsOne": "1 Titel · {size} · {time}",
@@ -18408,6 +18561,9 @@ const STRINGS = {
     "convertPlaceGone": "die an Ort und Stelle genutzte Datei ist nicht da (verschoben, umbenannt oder gelöscht, oder ihr Laufwerk ist nicht angeschlossen)",
     "folderImportMissingLine": "{n} Playlist-Titel wurden nicht gefunden und ausgelassen — Details in den markierten Playlists.",
     "folderImportFailedLine": "{n} Datei(en) konnten nicht gelesen werden und wurden übersprungen.",
+    "importUnreadWhere": "Sie liegen in {path}.",
+    "importUnreadMac": "Möglicherweise lässt macOS 37 Player nicht in diesen Ordner: Systemeinstellungen → Datenschutz & Sicherheit → Dateien & Ordner.",
+    "importUnreadAgain": "Sobald sie gelesen werden können, importieren Sie erneut aus diesem Ordner: Was die Bibliothek schon hat, wird übersprungen.",
     "importStoppedEarlyLine": "Vorzeitig gestoppt — es wurde nicht alles verarbeitet.",
     "importOutOfSpaceTitle": "Kein Speicherplatz mehr",
     "importOutOfSpaceShort": "Dieser Browser hat keinen Platz mehr für die Bibliothek, daher wurde der Import angehalten. Ein privates (Inkognito-)Fenster bekommt nur wenig Platz; ein normales Fenster viel mehr.",
@@ -18442,6 +18598,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Ersetzen",
     "folderImportSkipBtn": "Überspringen – nicht importieren",
     "folderImportPlaylistsReplacedLine": "Der Inhalt von {n} vorhandenen Playlist(s) wurde ersetzt.",
+    "folderImportAddBtn": "Hinzufügen",
+    "folderImportPlaylistsAddedLine": "Die neuen Titel wurden zu {n} vorhandenen Playlist(s) hinzugefügt.",
     "folderImportPlaylistsSkippedLine": "{n} vorhandene Playlist(s) wurden wie gewählt unverändert gelassen.",
     "reviewPlMissingOne": "Einer Playlist hier fehlt ein Teil ihres Audios — sie ist vielleicht veraltet.",
     "reviewPlMissingMany": "{n} der {total} Playlists hier fehlt ein Teil ihres Audios — sie sind vielleicht veraltet.",
@@ -18614,6 +18772,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Ausgelassene Titel, ohne Audio auf diesem Gerät: {n}. Sie wurden aus den Playlists genommen.",
     "copyMissingDoneSkip": "Ausgelassene Titel, ohne Audio auf diesem Gerät: {n}. Mit ihnen ausgelassene Playlists: {pls}.",
     "copyLibOpenBtn": "„{name}“ öffnen",
+    "copyLibReceiveOnly": "„{name}“ <em>empfängt</em> ihre gemeinsame Bibliothek auf diesem Gerät nur, deshalb kann hier nichts hineinkopiert werden.",
     "copyLibArrivedToast": "Aus „{name}“ kopiert. Titel: {tracks}. Playlists: {playlists}.",
     "copyLibPlaceholdersNone": "Stillen und Stopps gibt es nur innerhalb von Playlists, sie lassen sich nicht allein kopieren. Kopieren Sie stattdessen die Playlist.",
     "copyLibPlaceholdersSome": "Stillen und Stopps gibt es nur innerhalb von Playlists, daher werden nur die ausgewählten Titel kopiert.",
@@ -19504,6 +19663,7 @@ const STRINGS = {
     "offeringRanOutOpen": "已于 {date} 到期：它的文件还有待关闭。",
     "offeringChanged": "自第 {edition} 版以来已有改动。",
     "offeringGone": "已不在这个曲库中，因此无法发布新版。",
+    "offeringNotAllHere": "它没有全部在此设备上：从这里发布的新版会漏掉其余部分。",
     "offeringPublish": "发布第 {edition} 版",
     "offeringLoose": "有一版没有完成：它开放的、或本应关闭的 {n} 个文件仍通过链接共享。",
     "offerEditionTitle": "发布“{name}”的第 {edition} 版？",
@@ -19511,6 +19671,7 @@ const STRINGS = {
     "offerEditionSame": "自第 {edition} 版（{date}）以来没有任何改动。",
     "offerEditionBody": "使用同一个链接：从现在起打开它的人会得到第 {edition} 版。别人已经复制的内容仍归他们所有。",
     "offerEditionGone": "“{name}”已不在这个曲库中，因此没有可发布的内容。馈赠仍停留在第 {edition} 版。",
+    "offerEditionNotHere": "“{name}”没有全部在此设备上，从这里发布的新版会漏掉其余部分。馈赠仍停留在第 {edition} 版。",
     "offerPublishing": "“{name}”：正在开放第 {edition} 版新增的文件，第 {done} 个，共 {total} 个…",
     "offerEditionReadyTitle": "第 {edition} 版已发布",
     "offerEditionReadyNote": "链接与之前相同，无需再发送一次。从现在起打开它的人会得到这一版，关注它的人会自动收到。之前复制的内容仍归复制的人所有。",
@@ -20203,6 +20364,22 @@ const STRINGS = {
     "sharedTooBigNote": "超出服务器的上传限制，因此未发送：{names}。请查看后台日志（设置 → 关于）。",
     "sharedServerVersion": "服务器：sync.php {version}",
     "sharedServerOld": "服务器：1.3.043 之前的 sync.php",
+    "peerTitle": "尝试连接另一台设备",
+    "peerNote": "这是对一项开发中功能的试验：共享曲库的录音在同一 Wi-Fi 下的设备之间直接传送。它会把此设备与曲库的另一台设备连接起来，并向每个方向发送 20 MB 测试数据。不会发送曲库本身的任何内容。",
+    "peerMeetLabel": "让此曲库的其他设备找到这台设备",
+    "peerMeetNote": "开启后，每次同步都会告诉曲库的服务器此设备已打开，以及它的名称和所在的网络；其他设备请求连接时，此设备会应答。",
+    "peerCant": "此设备无法建立这种连接（这里没有 WebRTC）。",
+    "peerNeedsServer": "这需要曲库的服务器上有 sync.php {version} 或更新版本。",
+    "peerAndroidDenied": "Android 不允许 37 Player 使用本地网络。请在 Android 的设置中为 37 Player 允许“附近的设备”。",
+    "peerChromeAndroid": "如果在 Android 的 Chrome 中连接一直打不开：请在 Android 的设置中为 Chrome 允许“附近的设备”（应用、Chrome、权限）。Chrome 不会自己询问。",
+    "peerLookBtn": "立即查看",
+    "peerNobody": "最近几分钟内没有其他设备在开启此项的情况下打开。",
+    "peerSameNet": "同一网络",
+    "peerOtherNet": "其他网络",
+    "peerNetUnknown": "网络未知",
+    "peerTestBtn": "连接并测试",
+    "peerSaidNote": "以英文显示。这些内容也在后台日志中（设置 → 关于）。",
+    "peerThisDevice": "此设备（{name}）：",
     "sharedLockPaused": "已暂停 · {what}",
     "stopLockLabel": "在暂停点和暂停时保持锁屏就绪（移动设备）",
     "stopLockNote": "在暂停点，或锁屏状态下暂停后，锁屏（和耳机）会继续显示该暂停点或暂停的曲目，在那里按播放即可继续，无需解锁。为此 37 Player 会在后台播放静音：暂停点期间一直播放，暂停后最多 30 分钟。会耗一点电。关闭可省电；之后请在 37 Player 中继续。",
@@ -20303,6 +20480,7 @@ const STRINGS = {
     "libColAdded": "添加时间",
     "libColChanged": "修改时间",
     "libColFile": "文件名",
+    "libColPath": "路径",
     "libColHere": "在此设备上",
     "libTableTotals": "{n} 首曲目 · {size} · {time}",
     "libTableTotalsOne": "1 首曲目 · {size} · {time}",
@@ -21079,6 +21257,9 @@ const STRINGS = {
     "convertPlaceGone": "它原地使用的文件不在（被移动、重命名或删除，或所在的驱动器未连接）",
     "folderImportMissingLine": "有 {n} 首播放列表曲目未找到，已被略过——详情请查看被标记的播放列表。",
     "folderImportFailedLine": "有 {n} 个文件无法读取，已跳过。",
+    "importUnreadWhere": "它们位于 {path}。",
+    "importUnreadMac": "macOS 可能不允许 37 Player 访问该文件夹：系统设置 → 隐私与安全 → 文件与文件夹。",
+    "importUnreadAgain": "可以读取后，请再次从该文件夹导入：曲库中已有的会跳过。",
     "importStoppedEarlyLine": "已提前停止——并非所有内容都已处理。",
     "importOutOfSpaceTitle": "存储空间不足",
     "importOutOfSpaceShort": "这个浏览器已没有空间存放资料库，所以导入停止了。隐身（无痕）窗口只有很少的空间；普通窗口则多得多。",
@@ -21113,6 +21294,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "替换",
     "folderImportSkipBtn": "跳过——不导入",
     "folderImportPlaylistsReplacedLine": "已替换 {n} 个现有播放列表的内容。",
+    "folderImportAddBtn": "添加到其中",
+    "folderImportPlaylistsAddedLine": "已将新曲目添加到 {n} 个现有播放列表。",
     "folderImportPlaylistsSkippedLine": "已按你的选择保留 {n} 个现有播放列表不变。",
     "reviewPlMissingOne": "这里有一个播放列表缺少部分音频——可能已经过时。",
     "reviewPlMissingMany": "这里 {total} 个播放列表中有 {n} 个缺少部分音频——可能已经过时。",
@@ -21285,6 +21468,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "因本设备上没有音频而未复制的曲目：{n}。已从播放列表中移除。",
     "copyMissingDoneSkip": "因本设备上没有音频而未复制的曲目：{n}。随之未复制的播放列表：{pls}。",
     "copyLibOpenBtn": "打开“{name}”",
+    "copyLibReceiveOnly": "“{name}”在此设备上只<em>接收</em>它的共享曲库，所以在这里无法向它复制任何内容。",
     "copyLibArrivedToast": "已从“{name}”复制过来。曲目：{tracks}。播放列表：{playlists}。",
     "copyLibPlaceholdersNone": "静音和暂停点只存在于播放列表中，不能单独复制。请改为复制播放列表。",
     "copyLibPlaceholdersSome": "静音和暂停点只存在于播放列表中，因此只会复制选中的曲目。",
@@ -22175,6 +22359,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Đã hết hạn ngày {date}: các tệp của nó vẫn còn phải đóng.",
     "offeringChanged": "Đã thay đổi kể từ ấn bản {edition}.",
     "offeringGone": "Không còn trong thư viện này, nên không thể xuất bản ấn bản mới.",
+    "offeringNotAllHere": "Không phải tất cả đều có trên thiết bị này: một ấn bản xuất bản từ đây sẽ bỏ sót phần còn lại.",
     "offeringPublish": "Xuất bản ấn bản {edition}",
     "offeringLoose": "Một ấn bản chưa hoàn tất: {n} tệp mà nó đã mở, hoặc lẽ ra phải đóng, vẫn đang được chia sẻ bằng liên kết.",
     "offerEditionTitle": "Xuất bản ấn bản {edition} của “{name}”?",
@@ -22182,6 +22367,7 @@ const STRINGS = {
     "offerEditionSame": "Không có gì thay đổi kể từ ấn bản {edition} ({date}).",
     "offerEditionBody": "Vẫn liên kết cũ: ai mở nó từ giờ sẽ nhận ấn bản {edition}. Những gì mọi người đã sao chép vẫn thuộc về họ.",
     "offerEditionGone": "“{name}” không còn trong thư viện này, nên không có gì để xuất bản. Phần tặng vẫn ở ấn bản {edition}.",
+    "offerEditionNotHere": "“{name}” không có đầy đủ trên thiết bị này, và một ấn bản xuất bản từ đây sẽ bỏ sót phần còn lại. Phần tặng vẫn ở ấn bản {edition}.",
     "offerPublishing": "“{name}”: đang mở các tệp mới trong ấn bản {edition}, {done} trên {total}…",
     "offerEditionReadyTitle": "Ấn bản {edition} đã được xuất bản",
     "offerEditionReadyNote": "Liên kết vẫn như trước, nên không cần gửi lại. Ai mở nó từ giờ sẽ nhận ấn bản này, và những người theo dõi nó sẽ tự nhận được. Những gì đã được sao chép trước đó vẫn thuộc về người đã sao chép.",
@@ -22874,6 +23060,22 @@ const STRINGS = {
     "sharedTooBigNote": "Quá lớn so với giới hạn tải lên của máy chủ nên chưa gửi: {names}. Xem nhật ký nền (Cài đặt → Giới thiệu).",
     "sharedServerVersion": "Máy chủ: sync.php {version}",
     "sharedServerOld": "Máy chủ: sync.php cũ hơn 1.3.043",
+    "peerTitle": "Thử kết nối với một thiết bị khác",
+    "peerNote": "Thử nghiệm cho một tính năng đang được xây dựng: thư viện dùng chung mà các bản ghi được chuyển thẳng giữa các thiết bị của nó trên cùng một Wi-Fi. Thao tác này kết nối thiết bị này với một thiết bị khác của thư viện và gửi 20 MB dữ liệu thử theo mỗi chiều. Không có gì của thư viện được gửi đi.",
+    "peerMeetLabel": "Cho phép các thiết bị khác của thư viện này tìm thấy thiết bị này",
+    "peerMeetNote": "Khi bật, mỗi lần đồng bộ sẽ báo cho máy chủ của thư viện biết thiết bị này đang mở, cùng tên của nó và mạng nó đang dùng, và thiết bị này trả lời thiết bị khác yêu cầu kết nối.",
+    "peerCant": "Thiết bị này không thể tạo kết nối như vậy (ở đây không có WebRTC).",
+    "peerNeedsServer": "Việc này cần sync.php {version} trở lên trên máy chủ của thư viện.",
+    "peerAndroidDenied": "Android không cho 37 Player dùng mạng cục bộ. Hãy cho phép “Thiết bị ở gần” cho 37 Player trong cài đặt của Android.",
+    "peerChromeAndroid": "Nếu trong Chrome trên Android kết nối không mở được: hãy cho phép “Thiết bị ở gần” cho Chrome trong cài đặt của Android (Ứng dụng, Chrome, Quyền). Chrome không tự hỏi điều này.",
+    "peerLookBtn": "Xem ngay",
+    "peerNobody": "Không có thiết bị nào khác đang mở, có bật mục này, trong vài phút vừa qua.",
+    "peerSameNet": "cùng mạng",
+    "peerOtherNet": "mạng khác",
+    "peerNetUnknown": "không rõ mạng",
+    "peerTestBtn": "Kết nối và thử",
+    "peerSaidNote": "Bằng tiếng Anh. Các dòng này cũng có trong nhật ký nền (Cài đặt → Giới thiệu).",
+    "peerThisDevice": "Thiết bị này ({name}):",
     "sharedLockPaused": "Tạm dừng · {what}",
     "stopLockLabel": "Giữ màn hình khóa sẵn sàng ở điểm dừng và khi tạm dừng (thiết bị di động)",
     "stopLockNote": "Ở điểm dừng, hoặc sau khi tạm dừng lúc màn hình khóa, màn hình khóa (và tai nghe) vẫn hiện điểm dừng hoặc bài đang tạm dừng, và bấm phát ở đó sẽ tiếp tục mà không cần mở khóa. Để vậy, 37 Player phát im lặng trong nền: suốt điểm dừng, và sau khi tạm dừng tối đa 30 phút. Việc này tốn một chút pin. Tắt đi để tiết kiệm pin; khi đó hãy tiếp tục ngay trong 37 Player.",
@@ -22974,6 +23176,7 @@ const STRINGS = {
     "libColAdded": "Ngày thêm",
     "libColChanged": "Ngày sửa",
     "libColFile": "Tên tệp",
+    "libColPath": "Đường dẫn",
     "libColHere": "Trên thiết bị này",
     "libTableTotals": "{n} bài · {size} · {time}",
     "libTableTotalsOne": "1 bài · {size} · {time}",
@@ -23750,6 +23953,9 @@ const STRINGS = {
     "convertPlaceGone": "tệp nó dùng tại chỗ không có ở đó (bị di chuyển, đổi tên hoặc xóa, hoặc ổ đĩa chưa kết nối)",
     "folderImportMissingLine": "Không tìm thấy {n} bài hát trong danh sách phát và đã bị bỏ qua — kiểm tra (các) danh sách phát được gắn cờ để biết chi tiết.",
     "folderImportFailedLine": "Không thể đọc {n} tệp và đã bị bỏ qua.",
+    "importUnreadWhere": "Chúng nằm trong {path}.",
+    "importUnreadMac": "macOS có thể đang không cho 37 Player vào thư mục đó: Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Tệp & Thư mục.",
+    "importUnreadAgain": "Khi đã đọc được, hãy nhập lại từ thư mục đó: những gì thư viện đã có sẽ được bỏ qua.",
     "importStoppedEarlyLine": "Đã dừng sớm — không phải mọi thứ đều được xử lý.",
     "importOutOfSpaceTitle": "Hết dung lượng lưu trữ",
     "importOutOfSpaceShort": "Trình duyệt này không còn chỗ cho thư viện nên việc nhập đã dừng. Cửa sổ ẩn danh chỉ có ít chỗ; cửa sổ thường có nhiều hơn nhiều.",
@@ -23784,6 +23990,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Thay thế",
     "folderImportSkipBtn": "Bỏ qua - không nhập",
     "folderImportPlaylistsReplacedLine": "Nội dung của {n} danh sách phát hiện có đã được thay thế.",
+    "folderImportAddBtn": "Thêm vào đó",
+    "folderImportPlaylistsAddedLine": "Đã thêm các bản nhạc mới vào {n} danh sách phát hiện có.",
     "folderImportPlaylistsSkippedLine": "{n} danh sách phát hiện có được giữ nguyên theo lựa chọn của bạn.",
     "reviewPlMissingOne": "Một danh sách phát ở đây thiếu một phần âm thanh — có thể đã cũ.",
     "reviewPlMissingMany": "{n} trong {total} danh sách phát ở đây thiếu một phần âm thanh — có thể đã cũ.",
@@ -23956,6 +24164,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Số bài bỏ lại vì không có âm thanh trên thiết bị này: {n}. Đã bỏ chúng khỏi các danh sách.",
     "copyMissingDoneSkip": "Số bài bỏ lại vì không có âm thanh trên thiết bị này: {n}. Số danh sách bỏ lại cùng chúng: {pls}.",
     "copyLibOpenBtn": "Mở “{name}”",
+    "copyLibReceiveOnly": "“{name}” chỉ <em>nhận</em> thư viện dùng chung của nó trên thiết bị này, nên không thể sao chép gì vào đó ở đây.",
     "copyLibArrivedToast": "Đã sao chép từ “{name}”. Bài: {tracks}. Danh sách phát: {playlists}.",
     "copyLibPlaceholdersNone": "Khoảng lặng và điểm dừng chỉ tồn tại trong danh sách phát nên không thể sao chép riêng. Hãy sao chép danh sách phát.",
     "copyLibPlaceholdersSome": "Khoảng lặng và điểm dừng chỉ tồn tại trong danh sách phát nên chỉ các bài đã chọn được sao chép.",
@@ -24846,6 +25055,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Έληξε στις {date}: τα αρχεία της πρέπει ακόμη να κλείσουν.",
     "offeringChanged": "Έχει αλλάξει από την έκδοση {edition}.",
     "offeringGone": "Δεν βρίσκεται πια σε αυτή τη βιβλιοθήκη, οπότε δεν μπορεί να δημοσιευτεί νέα έκδοση.",
+    "offeringNotAllHere": "Δεν βρίσκεται ολόκληρο σε αυτή τη συσκευή: μια έκδοση που δημοσιεύεται από εδώ θα άφηνε έξω τα υπόλοιπα.",
     "offeringPublish": "Δημοσίευση έκδοσης {edition}",
     "offeringLoose": "Μια έκδοση δεν ολοκληρώθηκε: {n} αρχεία που άνοιξε, ή έπρεπε να κλείσει, κοινοποιούνται ακόμη με σύνδεσμο.",
     "offerEditionTitle": "«{name}»: δημοσίευση της έκδοσης {edition};",
@@ -24853,6 +25063,7 @@ const STRINGS = {
     "offerEditionSame": "Τίποτα δεν έχει αλλάξει από την έκδοση {edition} ({date}).",
     "offerEditionBody": "Με τον ίδιο σύνδεσμο: όποιος τον ανοίγει από εδώ και πέρα παίρνει την έκδοση {edition}. Ό,τι έχουν ήδη αντιγράψει παραμένει σε αυτούς.",
     "offerEditionGone": "«{name}»: δεν βρίσκεται πια σε αυτή τη βιβλιοθήκη, οπότε δεν υπάρχει τίποτα για δημοσίευση. Η προσφορά μένει στην έκδοση {edition}.",
+    "offerEditionNotHere": "«{name}»: δεν βρίσκεται ολόκληρο σε αυτή τη συσκευή, και μια έκδοση που δημοσιεύεται από εδώ θα άφηνε έξω τα υπόλοιπα. Η προσφορά μένει στην έκδοση {edition}.",
     "offerPublishing": "«{name}»: άνοιγμα των νέων αρχείων της έκδοσης {edition}, {done} από {total}…",
     "offerEditionReadyTitle": "Η έκδοση {edition} δημοσιεύτηκε",
     "offerEditionReadyNote": "Ο σύνδεσμος είναι ο ίδιος με πριν, οπότε δεν χρειάζεται να σταλεί ξανά. Όποιος τον ανοίγει από εδώ και πέρα παίρνει αυτή την έκδοση, και όσοι την ακολουθούν τη λαμβάνουν μόνοι τους. Ό,τι αντιγράφηκε πριν μένει σε όσους το αντέγραψαν.",
@@ -25545,6 +25756,22 @@ const STRINGS = {
     "sharedTooBigNote": "Πολύ μεγάλο για το όριο αποστολής του διακομιστή, οπότε δεν στάλθηκε: {names}. Δείτε το αρχείο παρασκηνίου (Ρυθμίσεις → Σχετικά).",
     "sharedServerVersion": "Διακομιστής: sync.php {version}",
     "sharedServerOld": "Διακομιστής: sync.php παλαιότερο από 1.3.043",
+    "peerTitle": "Δοκιμή σύνδεσης με άλλη συσκευή",
+    "peerNote": "Δοκιμή για κάτι που φτιάχνεται: μια κοινόχρηστη βιβλιοθήκη της οποίας οι ηχογραφήσεις περνούν απευθείας ανάμεσα στις συσκευές της στο ίδιο Wi-Fi. Συνδέει αυτή τη συσκευή με μια άλλη συσκευή της βιβλιοθήκης και στέλνει 20 MB δοκιμαστικών δεδομένων προς κάθε κατεύθυνση. Δεν στέλνεται τίποτα από τη βιβλιοθήκη.",
+    "peerMeetLabel": "Να μπορούν οι άλλες συσκευές αυτής της βιβλιοθήκης να βρίσκουν αυτή",
+    "peerMeetNote": "Όσο είναι ενεργό, κάθε συγχρονισμός λέει στον διακομιστή της βιβλιοθήκης ότι αυτή η συσκευή είναι ανοιχτή, με το όνομά της και το δίκτυο στο οποίο βρίσκεται, και αυτή η συσκευή απαντά σε άλλη που ζητά να συνδεθεί.",
+    "peerCant": "Αυτή η συσκευή δεν μπορεί να κάνει τέτοια σύνδεση (δεν υπάρχει WebRTC εδώ).",
+    "peerNeedsServer": "Χρειάζεται sync.php {version} ή νεότερο στον διακομιστή της βιβλιοθήκης.",
+    "peerAndroidDenied": "Το Android δεν αφήνει το 37 Player να χρησιμοποιήσει το τοπικό δίκτυο. Επιτρέψτε τις «Κοντινές συσκευές» για το 37 Player στις ρυθμίσεις του Android.",
+    "peerChromeAndroid": "Αν στο Chrome σε Android οι συνδέσεις δεν ανοίγουν: επιτρέψτε τις «Κοντινές συσκευές» για το Chrome στις ρυθμίσεις του Android (Εφαρμογές, Chrome, Άδειες). Το Chrome δεν το ζητά μόνο του.",
+    "peerLookBtn": "Έλεγχος τώρα",
+    "peerNobody": "Καμία άλλη συσκευή δεν ήταν ανοιχτή, με αυτό ενεργό, τα τελευταία λεπτά.",
+    "peerSameNet": "ίδιο δίκτυο",
+    "peerOtherNet": "άλλο δίκτυο",
+    "peerNetUnknown": "άγνωστο δίκτυο",
+    "peerTestBtn": "Σύνδεση και δοκιμή",
+    "peerSaidNote": "Στα αγγλικά. Οι γραμμές αυτές υπάρχουν και στο αρχείο παρασκηνίου (Ρυθμίσεις → Σχετικά).",
+    "peerThisDevice": "Αυτή η συσκευή ({name}):",
     "sharedLockPaused": "Σε παύση · {what}",
     "stopLockLabel": "Οθόνη κλειδώματος έτοιμη σε στάσεις και παύσεις (κινητές συσκευές)",
     "stopLockNote": "Σε μια στάση, ή μετά από παύση με κλειδωμένη οθόνη, η οθόνη κλειδώματος (και τα ακουστικά) συνεχίζουν να δείχνουν τη στάση ή το κομμάτι σε παύση, και το πάτημα αναπαραγωγής εκεί συνεχίζει χωρίς ξεκλείδωμα. Για αυτό το 37 Player παίζει σιωπή στο παρασκήνιο: σε όλη τη στάση, και μετά από παύση έως 30 λεπτά. Καταναλώνει λίγη μπαταρία. Απενεργοποιήστε το για εξοικονόμηση· τότε συνεχίστε από το ίδιο το 37 Player.",
@@ -25645,6 +25872,7 @@ const STRINGS = {
     "libColAdded": "Προστέθηκε",
     "libColChanged": "Άλλαξε",
     "libColFile": "Όνομα αρχείου",
+    "libColPath": "Διαδρομή",
     "libColHere": "Σε αυτή τη συσκευή",
     "libTableTotals": "{n} κομμάτια · {size} · {time}",
     "libTableTotalsOne": "1 κομμάτι · {size} · {time}",
@@ -26421,6 +26649,9 @@ const STRINGS = {
     "convertPlaceGone": "το αρχείο που χρησιμοποιεί επί τόπου δεν υπάρχει (μετακινήθηκε, μετονομάστηκε ή διαγράφηκε, ή ο δίσκος του δεν είναι συνδεδεμένος)",
     "folderImportMissingLine": "{n} κομμάτι(α) λίστας δεν βρέθηκαν και παραλείφθηκαν — ελέγξτε τις επισημασμένες λίστες για λεπτομέρειες.",
     "folderImportFailedLine": "{n} αρχείο(α) δεν ήταν δυνατό να διαβαστούν και παραλείφθηκαν.",
+    "importUnreadWhere": "Βρίσκονται στο {path}.",
+    "importUnreadMac": "Το macOS ίσως δεν αφήνει το 37 Player να μπει σε αυτόν τον φάκελο: Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Αρχεία και φάκελοι.",
+    "importUnreadAgain": "Μόλις μπορούν να διαβαστούν, κάντε ξανά εισαγωγή από αυτόν τον φάκελο: ό,τι έχει ήδη η βιβλιοθήκη παραλείπεται.",
     "importStoppedEarlyLine": "Διακόπηκε νωρίς — δεν επεξεργάστηκαν όλα.",
     "importOutOfSpaceTitle": "Δεν υπάρχει χώρος αποθήκευσης",
     "importOutOfSpaceShort": "Αυτό το πρόγραμμα περιήγησης δεν έχει άλλο χώρο για τη βιβλιοθήκη, οπότε η εισαγωγή σταμάτησε. Ένα ιδιωτικό (ανώνυμο) παράθυρο έχει λίγο χώρο· ένα κανονικό πολύ περισσότερο.",
@@ -26455,6 +26686,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Αντικατάσταση",
     "folderImportSkipBtn": "Παράλειψη - να μην εισαχθεί",
     "folderImportPlaylistsReplacedLine": "Το περιεχόμενο {n} υπαρχουσών λιστών αναπαραγωγής αντικαταστάθηκε.",
+    "folderImportAddBtn": "Προσθήκη σε αυτήν",
+    "folderImportPlaylistsAddedLine": "Τα νέα κομμάτια προστέθηκαν σε {n} υπάρχουσες λίστες αναπαραγωγής.",
     "folderImportPlaylistsSkippedLine": "{n} υπάρχουσες λίστες αναπαραγωγής παρέμειναν αμετάβλητες, όπως επιλέξατε.",
     "reviewPlMissingOne": "Σε μια λίστα εδώ λείπει μέρος του ήχου της — ίσως είναι παλιά.",
     "reviewPlMissingMany": "Σε {n} από τις {total} λίστες εδώ λείπει μέρος του ήχου τους — ίσως είναι παλιές.",
@@ -26627,6 +26860,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Κομμάτια που παραλείφθηκαν, χωρίς ήχο σε αυτή τη συσκευή: {n}. Αφαιρέθηκαν από τις λίστες.",
     "copyMissingDoneSkip": "Κομμάτια που παραλείφθηκαν, χωρίς ήχο σε αυτή τη συσκευή: {n}. Λίστες που παραλείφθηκαν μαζί τους: {pls}.",
     "copyLibOpenBtn": "Άνοιγμα «{name}»",
+    "copyLibReceiveOnly": "Η «{name}» μόνο <em>λαμβάνει</em> την κοινόχρηστη βιβλιοθήκη της σε αυτή τη συσκευή, οπότε τίποτα δεν μπορεί να αντιγραφεί σε αυτήν εδώ.",
     "copyLibArrivedToast": "Αντιγράφηκε από «{name}». Κομμάτια: {tracks}. Λίστες: {playlists}.",
     "copyLibPlaceholdersNone": "Οι σιωπές και οι στάσεις υπάρχουν μόνο μέσα σε λίστες, οπότε δεν αντιγράφονται μόνες τους. Αντιγράψτε τη λίστα.",
     "copyLibPlaceholdersSome": "Οι σιωπές και οι στάσεις υπάρχουν μόνο μέσα σε λίστες, οπότε θα αντιγραφούν μόνο τα επιλεγμένα κομμάτια.",
@@ -27517,6 +27751,7 @@ const STRINGS = {
     "offeringRanOutOpen": "Scaduta il {date}: i suoi file sono ancora da chiudere.",
     "offeringChanged": "Ci sono cambiamenti dall'edizione {edition}.",
     "offeringGone": "Non è più in questa libreria, quindi non si può pubblicare una nuova edizione.",
+    "offeringNotAllHere": "Non è tutto su questo dispositivo: un'edizione pubblicata da qui lascerebbe fuori il resto.",
     "offeringPublish": "Pubblica l'edizione {edition}",
     "offeringLoose": "Un'edizione non è stata completata: {n} file che ha aperto, o doveva chiudere, sono ancora condivisi tramite link.",
     "offerEditionTitle": "Pubblicare l'edizione {edition} di «{name}»?",
@@ -27524,6 +27759,7 @@ const STRINGS = {
     "offerEditionSame": "Nulla è cambiato dall'edizione {edition} ({date}).",
     "offerEditionBody": "Con lo stesso link: chi lo apre d'ora in poi riceve l'edizione {edition}. Ciò che le persone hanno già copiato resta a loro.",
     "offerEditionGone": "«{name}» non è più in questa libreria, quindi non c'è nulla da pubblicare. L'offerta resta all'edizione {edition}.",
+    "offerEditionNotHere": "«{name}» non è tutto su questo dispositivo, e un'edizione pubblicata da qui lascerebbe fuori il resto. L'offerta resta all'edizione {edition}.",
     "offerPublishing": "«{name}»: apertura dei file nuovi nell'edizione {edition}, {done} di {total}…",
     "offerEditionReadyTitle": "L'edizione {edition} è pubblicata",
     "offerEditionReadyNote": "Il link è lo stesso di prima, quindi non serve inviarlo di nuovo. Chi lo apre d'ora in poi riceve questa edizione, e chi la segue la riceve da sé. Ciò che è stato copiato prima resta a chi l'ha copiato.",
@@ -28216,6 +28452,22 @@ const STRINGS = {
     "sharedTooBigNote": "Troppo grande per il limite di caricamento del server, quindi non inviato: {names}. Vedi il registro in background (Impostazioni → Informazioni).",
     "sharedServerVersion": "Server: sync.php {version}",
     "sharedServerOld": "Server: un sync.php precedente alla 1.3.043",
+    "peerTitle": "Prova una connessione con un altro dispositivo",
+    "peerNote": "Una prova di qualcosa in costruzione: una libreria condivisa le cui registrazioni passano direttamente tra i suoi dispositivi sulla stessa Wi-Fi. Collega questo dispositivo a un altro della libreria e invia 20 MB di dati di prova in ciascuna direzione. Non viene inviato nulla della libreria.",
+    "peerMeetLabel": "Consenti agli altri dispositivi di questa libreria di trovare questo",
+    "peerMeetNote": "Finché è attivo, ogni sincronizzazione dice al server della libreria che questo dispositivo è aperto, con il suo nome e la rete su cui si trova, e questo dispositivo risponde a un altro che chiede di connettersi.",
+    "peerCant": "Questo dispositivo non può fare una connessione di questo tipo (qui non c’è WebRTC).",
+    "peerNeedsServer": "Serve sync.php {version} o successivo sul server della libreria.",
+    "peerAndroidDenied": "Android non permette a 37 Player di usare la rete locale. Consenti «Dispositivi nelle vicinanze» per 37 Player nelle impostazioni di Android.",
+    "peerChromeAndroid": "Se in Chrome su Android le connessioni non si aprono: consenti «Dispositivi nelle vicinanze» per Chrome nelle impostazioni di Android (App, Chrome, Autorizzazioni). Chrome non lo chiede da solo.",
+    "peerLookBtn": "Guarda ora",
+    "peerNobody": "Nessun altro dispositivo è stato aperto, con questa opzione attiva, negli ultimi minuti.",
+    "peerSameNet": "stessa rete",
+    "peerOtherNet": "altra rete",
+    "peerNetUnknown": "rete sconosciuta",
+    "peerTestBtn": "Connetti e prova",
+    "peerSaidNote": "In inglese. Queste righe sono anche nel registro in background (Impostazioni → Informazioni).",
+    "peerThisDevice": "Questo dispositivo ({name}):",
     "sharedLockPaused": "In pausa · {what}",
     "stopLockLabel": "Tieni pronta la schermata di blocco a pause e interruzioni (dispositivi mobili)",
     "stopLockNote": "A una pausa del programma, o dopo aver messo in pausa a schermo bloccato, la schermata di blocco (e le cuffie) continuano a mostrare la pausa o il brano fermo, e premere riproduci lì prosegue senza sbloccare. Per questo 37 Player riproduce silenzio in sottofondo: per tutta la pausa del programma, e fino a 30 minuti dopo averlo messo in pausa. Consuma un po’ di batteria. Disattivalo per risparmiare batteria; poi prosegui da 37 Player stesso.",
@@ -28316,6 +28568,7 @@ const STRINGS = {
     "libColAdded": "Aggiunta",
     "libColChanged": "Modificata",
     "libColFile": "Nome del file",
+    "libColPath": "Percorso",
     "libColHere": "Su questo dispositivo",
     "libTableTotals": "{n} brani · {size} · {time}",
     "libTableTotalsOne": "1 brano · {size} · {time}",
@@ -29092,6 +29345,9 @@ const STRINGS = {
     "convertPlaceGone": "il file che usa sul posto non c'è (spostato, rinominato o eliminato, o il suo disco non è collegato)",
     "folderImportMissingLine": "{n} brano/i della playlist non trovato/i e omesso/i — controlla le playlist contrassegnate per i dettagli.",
     "folderImportFailedLine": "{n} file non è stato possibile leggerlo/i ed è stato/i saltato/i.",
+    "importUnreadWhere": "Si trovano in {path}.",
+    "importUnreadMac": "macOS potrebbe impedire a 37 Player di accedere a quella cartella: Impostazioni di Sistema → Privacy e sicurezza → File e cartelle.",
+    "importUnreadAgain": "Quando potranno essere letti, importa di nuovo da quella cartella: ciò che la libreria ha già viene saltato.",
     "importStoppedEarlyLine": "Interrotto in anticipo — non tutto è stato elaborato.",
     "importOutOfSpaceTitle": "Spazio di archiviazione esaurito",
     "importOutOfSpaceShort": "Questo browser non ha più spazio per la libreria, quindi l'importazione si è fermata. Una finestra privata (in incognito) ha poco spazio; una finestra normale molto di più.",
@@ -29126,6 +29382,8 @@ const STRINGS = {
     "folderImportReplaceBtn": "Sostituisci",
     "folderImportSkipBtn": "Salta - non importare",
     "folderImportPlaylistsReplacedLine": "Il contenuto di {n} playlist esistenti è stato sostituito.",
+    "folderImportAddBtn": "Aggiungi alla playlist",
+    "folderImportPlaylistsAddedLine": "Le nuove tracce sono state aggiunte a {n} playlist esistenti.",
     "folderImportPlaylistsSkippedLine": "{n} playlist esistenti sono state lasciate invariate, come hai scelto.",
     "reviewPlMissingOne": "A una playlist qui manca parte dell'audio — forse è superata.",
     "reviewPlMissingMany": "A {n} delle {total} playlist qui manca parte dell'audio — forse sono superate.",
@@ -29298,6 +29556,7 @@ const STRINGS = {
     "copyMissingDoneRemove": "Brani non copiati, senza audio su questo dispositivo: {n}. Sono stati tolti dalle playlist.",
     "copyMissingDoneSkip": "Brani non copiati, senza audio su questo dispositivo: {n}. Playlist non copiate con loro: {pls}.",
     "copyLibOpenBtn": "Apri «{name}»",
+    "copyLibReceiveOnly": "«{name}» <em>riceve</em> soltanto la sua libreria condivisa su questo dispositivo, quindi qui non vi si può copiare nulla.",
     "copyLibArrivedToast": "Copiato da «{name}». Brani: {tracks}. Playlist: {playlists}.",
     "copyLibPlaceholdersNone": "Silenzi e pause esistono solo all'interno delle playlist, quindi non si possono copiare da soli. Copia invece la playlist.",
     "copyLibPlaceholdersSome": "Silenzi e pause esistono solo all'interno delle playlist, quindi verranno copiati solo i brani selezionati.",
@@ -31982,7 +32241,7 @@ async function startFromOverlay(itemId, startRatio){
     return;
   }
   if(startRatio > 0 && ctx.item.kind==="track"){
-    const seek = ()=>{ try{ audioEl.currentTime = startRatio * (audioEl.duration || 0); }catch(err){} };
+    const seek = ()=>{ try{ audioEl.currentTime = startRatio * playingLength(); }catch(err){} };
     if(audioEl.readyState >= 1) seek(); else audioEl.addEventListener("loadedmetadata", seek, {once:true});
   }
   saveState();
@@ -32417,6 +32676,32 @@ function addRootEndDropZone(bar){
     e.preventDefault();
     moveTreeNodeToEnd(dragCtx.siblingsArray, dragCtx.id, root.tree);
     dragCtx=null; crossDragItems=null; dragSource=null;
+  });
+}
+
+// Column A's empty space takes another library's playlist or folder too, to
+// the end, as the bar does (2.13.001; kr37, 23 Dec 2026, dragging into a
+// library with nothing in it: column A "doesn't look receptive", and
+// "dropping it does nothing"). Only the rows and the bar were targets, and an
+// empty library has no rows; the bar lights up for it, so there's one look
+// for "to the end". Wired once: the column outlives its redraws. Dragover is
+// heard on the way down, since a row that takes a drag stops it going up.
+function addColumnEndDrop(col){
+  if(col.p37endDrop) return;
+  col.p37endDrop = true;
+  const bar = ()=> col.querySelector(".rail-root-actions");
+  const onSpace = (e)=> !(e.target.closest && e.target.closest(".folder-head, .playlist-row, .rail-root-actions"));
+  const light = (on)=>{ const b = bar(); if(b) b.classList.toggle("insert-end-hover", on); };
+  col.addEventListener("dragover", (e)=>{
+    if(!bringDrag || !unlockedDrag) return;
+    if(!onSpace(e)){ if(!(bar() && bar().contains(e.target))) light(false); return; } // (a row's own mark, or the bar's own)
+    e.preventDefault(); light(true);
+  }, true);
+  col.addEventListener("dragleave", (e)=>{ if(!col.contains(e.relatedTarget)) light(false); });
+  col.addEventListener("drop", (e)=>{
+    if(!bringDrag || !onSpace(e)) return;
+    light(false);
+    e.preventDefault(); const src = bringDrag.id; bringDrag = null; bringInNode(src, {parentId: null, beforeId: null});
   });
 }
 
@@ -34457,7 +34742,7 @@ function renderEditorFolderTree(containerEl, opts){
     btns[0].addEventListener("click", ()=>{ unfilter(); addFolder(root.tree); });
     btns[1].addEventListener("click", ()=>{ unfilter(); addPlaylist(root.tree); });
     containerEl.appendChild(addBar);
-    if(opts.allowDrag!==false) addRootEndDropZone(addBar);
+    if(opts.allowDrag!==false){ addRootEndDropZone(addBar); addColumnEndDrop(containerEl); }
   }
 }
 /* ===================== Printable playlist sheets =====================
@@ -35432,6 +35717,29 @@ const playerEl = document.getElementById("player");
 const audioEl = document.getElementById("audioEl");
 if(window.__p37NativeAudio) iosNativeElement(audioEl); // the iOS app: its own player behind this element (iosNativeElement)
 let peaksForCurrent = null;
+// A player's length, for its progress, its times, a press on its waveform
+// and the lock screen: the track's length as the library has it, not only
+// the player's (2.13.002; report 2026-12-23-200808-6db984). On an iPhone
+// and an iPad, Safari's player says some iTunes .m4a files last twice as
+// long as they do, while their sound plays and ends at the real time: on
+// Playing the progress ran at half pace, a press past halfway went past
+// the end of the sound (the track skipped), and the times said double.
+// The library's length is held against the recording's own (analyzeAudio;
+// Check library's lengths). With both known the shorter is taken, so a
+// length stored double before 2.12.019, on a device whose player is right,
+// is no worse than before; with one, that one. `trackId` is the track
+// loaded in `el`; `el.duration` is still what a player says is loaded.
+function lengthFor(el, trackId){
+  const said = el && isFinite(el.duration) && el.duration > 0 ? el.duration : 0;
+  const tr = trackId ? findLibraryTrack(trackId) : null;
+  const stored = tr && isFinite(tr.duration) && tr.duration > 0 ? tr.duration : 0;
+  return said && stored ? Math.min(said, stored) : (said || stored);
+}
+// Playing's player's: the track in it (findPlayingContext).
+function playingLength(){
+  const ctx = findPlayingContext();
+  return lengthFor(audioEl, ctx && ctx.item && ctx.item.kind === "track" ? ctx.item.refId : null);
+}
 
 // Unified play-state so a "silence" item can drive the same transport as an audio track.
 let silenceState = { active:false, seconds:0, elapsedMs:0, lastTick:null, raf:null };
@@ -35843,7 +36151,7 @@ function renderPlayer(){
       const rect = canvas.getBoundingClientRect();
       const ratio = Math.min(1,Math.max(0,(e.clientX - rect.left)/rect.width));
       if(silenceState.active){ silenceState.elapsedMs = ratio*silenceState.seconds*1000; updateSilenceUI(); }
-      else if(currentItemId && audioEl.duration){ audioEl.currentTime = ratio*audioEl.duration; }
+      else if(currentItemId && audioEl.duration){ audioEl.currentTime = ratio*playingLength(); }
     });
     const hoverTimeEl = document.getElementById("waveformHoverTime");
     document.getElementById("waveform").addEventListener("mousemove",(e)=>{
@@ -35851,7 +36159,7 @@ function renderPlayer(){
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const ratio = Math.min(1,Math.max(0, x/rect.width));
-      const totalSeconds = silenceState.active ? silenceState.seconds : (audioEl.duration || 0);
+      const totalSeconds = silenceState.active ? silenceState.seconds : playingLength();
       if(!totalSeconds || !hoverTimeEl) return;
       // rect.left/width are on-screen (post-zoom) pixels, but style.left is
       // interpreted in pre-zoom pixels by the #app transform — divide by the
@@ -38172,7 +38480,7 @@ async function importFiles(fileList, targetPlaylist, insertAt, keepOrder){
     return 0; // no track numbers to go on — keep original order
   });
 
-  let imported = 0, failed = 0;
+  let imported = 0, failed = 0, unread = 0;
   const unplayableNames = [], droppedIds = [], newItems = [];
   for(const {file, tags} of withTags){
     if(stopped) break;
@@ -38186,7 +38494,7 @@ async function importFiles(fileList, targetPlaylist, insertAt, keepOrder){
       imported++; droppedIds.push(id);
     }catch(err){
       console.warn("Skipped during import:", file.name, err);
-      failed++;
+      failed++; if(err && err.unreadable) unread++;
     }
     const done = imported+failed;
     if(done % 5===0 || done===withTags.length){
@@ -38204,6 +38512,7 @@ async function importFiles(fileList, targetPlaylist, insertAt, keepOrder){
     rest.forEach((it, i)=>{ it.order = i; targetPlaylist.items.push(it); });
   }
   recordLastImport(droppedIds);
+  importUnreadLog(unread, "");
   await saveState();
   closeOwnModal("#importFilesStatus"); // never a dialog in use (2.2.028)
   clearActiveOperation(opStop);
@@ -38312,6 +38621,31 @@ async function isAiffFile(file){
   try{ const h = new Uint8Array(await file.slice(0, 12).arrayBuffer()); const s = String.fromCharCode(...h); return s.startsWith("FORM") && (s.slice(8) === "AIFF" || s.slice(8) === "AIFC"); }
   catch(err){ return false; }
 }
+// ---- Files the import can't read
+// A file that can't be read at all isn't a file that can't be played
+// (2.12.031; report 2026-12-14-184619-fd1c4f: 105 MP3s used in place came in
+// marked as needing conversion and were queued for the converter). The
+// desktop app's import takes a file by reference, so nothing had read it by
+// the time its analysis failed, and the failure looked like a format this
+// device can't decode. Asked before anything is stored: the file is skipped
+// and counted, never a track with no sound (which a shared library would
+// send to its other devices).
+async function fileCantBeRead(file){
+  if(!file || !(file.size > 0)) return false; // (an empty file is told as before)
+  try{ return !(await recordingBytes(file, 0, 16)).byteLength; }catch(err){ return true; }
+}
+async function importReadCheck(file){
+  if(!(await fileCantBeRead(file))) return;
+  const e = new Error("the file can't be read"); e.unreadable = true; throw e;
+}
+// What the import's summary adds about them where it can name the folder
+// (the desktop app): where they are, on a Mac where macOS keeps an app out
+// of a folder, and that importing again takes just those. Plain text.
+function importUnreadLine(n, where){
+  if(!n || !where) return "";
+  return t("importUnreadWhere", {path: where}) + (deviceOs() === "mac" ? " " + t("importUnreadMac") : "") + " " + t("importUnreadAgain");
+}
+function importUnreadLog(n, where){ if(n) bgLog("import: " + n + " file" + (n === 1 ? "" : "s") + " couldn't be read and " + (n === 1 ? "was" : "were") + " skipped" + (where ? ", in " + where : "")); }
 // ---- Files this browser can't play
 // A file this browser can't play (Windows Media Audio, Apple Lossless in
 // Chrome, compressed AIFF…) is kept, not thrown away: its track is marked
@@ -39825,6 +40159,7 @@ async function discardUnplayableTrack(track){
   try{ await idbDelete("audio", track.id); await idbDelete("artwork", track.id); }catch(err){}
 }
 async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
+  await importReadCheck(file); // (throws: skipped and counted, not kept as "can't be played")
   // AIFF comes in as WAV, with its tags and artwork (see aiffToWav).
   let convertedFromAiff = false;
   if(await isAiffFile(file)){
@@ -39868,6 +40203,7 @@ async function importOneAudioFile(file, precomputedAnalysis, precomputedTags){
 // field-by-field review dialog, since a batch folder import isn't the
 // place for a prompt per overwritten file.
 async function overwriteLibraryTrackAudio(track, file, precomputedAnalysis){
+  await importReadCheck(file); // (throws before the track's own audio is touched)
   await dropKeptOriginal(track);
   await idbPut("audio", {id: track.id, blob:file});
   const {duration, peaks, sampleRate, channels, loudness, likelyUnplayable} = precomputedAnalysis || await analyzeAudio(file);
@@ -41702,7 +42038,10 @@ function folderPlaylistPlans(audioFiles){
       resolvedEntries: d.files.map(f=> ({entry: {path: f.webkitRelativePath, title: ""}, resolvedPath: f.webkitRelativePath, matchedFile: f})),
       existingPlaylist,
       // Choosing the same folder again is a refresh of what came from it.
-      choice: existingPlaylist ? "replace" : null,
+      // Look for new files gives only the files the library doesn't have,
+      // so there the playlist is added to (2.12.032: replaced, it was left
+      // holding only the new ones).
+      choice: existingPlaylist ? (pendingPlaceImport && pendingPlaceImport.adding ? "add" : "replace") : null,
     };
   });
 }
@@ -41824,7 +42163,7 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
       // 20-30 minutes before the review. The waveform and loudness are
       // measured after Import, only for the files that come in.
       const newTags = await parseAudioTags(file);
-      const newDuration = await getDurationViaAudioElement(file);
+      const newDuration = await recordingLengthAsSaid(file); // (the file's length before the player's: 2.13.002)
       const pathGuess = deriveArtistAlbumFromPath(file.webkitRelativePath||file.name);
       const newName = (newTags && newTags.title) || file.name.replace(/\.[^.]+$/,"");
       const newArtist = (newTags && newTags.artist) || pathGuess.artist || "";
@@ -42126,7 +42465,7 @@ async function showFolderImportReview(analysis){
         <div class="playlist-collision-name" style="font-weight:600; margin-bottom:4px;"></div>
         <div class="playlist-collision-info" style="font-size:13px; color:var(--text-dim); margin-bottom:8px;"></div>
         <div class="seg-control" style="display:flex; gap:4px;">
-          <button type="button" class="replace-choice-btn active" data-choice="replace" style="flex:0 0 auto;"></button>
+          <button type="button" class="replace-choice-btn active" data-choice="${pl.choice === "add" ? "add" : "replace"}" style="flex:0 0 auto;"></button>
           <button type="button" class="replace-choice-btn" data-choice="skip" style="flex:0 0 auto;"></button>
           <button type="button" class="replace-choice-btn" data-choice="import-new" style="flex:0 0 auto;"></button>
         </div>
@@ -42138,7 +42477,7 @@ async function showFolderImportReview(analysis){
       row.querySelector(".playlist-collision-info").textContent = t("folderImportPlaylistCollisionInfo",
         {oldCount: pl.existingPlaylist.items.length, newCount: newResolvedCount});
       const btns = row.querySelectorAll(".replace-choice-btn");
-      btns[0].textContent = t("folderImportReplaceBtn");
+      btns[0].textContent = t(pl.choice === "add" ? "folderImportAddBtn" : "folderImportReplaceBtn");
       btns[1].textContent = t("folderImportSkipBtn");
       btns[2].textContent = t("folderImportAsNewBtn");
       btns.forEach(btn=> btn.addEventListener("click", ()=>{
@@ -42353,7 +42692,7 @@ async function commitFolderImportSteps(analysis){
   openProgress(0);
 
   const resolvedPathToTrackId = new Map();
-  let imported = 0, failed = 0, deduped = 0, overwritten = 0, done = 0, artAdded = 0;
+  let imported = 0, failed = 0, unread = 0, deduped = 0, overwritten = 0, done = 0, artAdded = 0;
   const touched = []; // for the "Last import" filter
   const unplayableNames = [];
   let leftOut = 0;
@@ -42433,7 +42772,7 @@ async function commitFolderImportSteps(analysis){
       // here and say so, rather than "skipping" the rest one by one.
       if(isQuotaError(err)){ outOfSpace = true; stopped = true; console.warn("Out of storage space at:", plan.file.name, err); break; }
       console.warn("Skipped during folder import:", plan.file.name, err);
-      failed++;
+      failed++; if(err && err.unreadable) unread++;
     }
     done++;
     {
@@ -42455,7 +42794,7 @@ async function commitFolderImportSteps(analysis){
   break;
   }
 
-  let playlistsCreated = 0, playlistsFromFiles = 0, playlistsReplaced = 0, playlistsSkipped = 0, tracksMissing = 0;
+  let playlistsCreated = 0, playlistsFromFiles = 0, playlistsReplaced = 0, playlistsAddedTo = 0, playlistsSkipped = 0, tracksMissing = 0;
   const choice = analysis.playlistChoice || "all";
   const chosenPlaylistPlans = playlistPlans.filter(pl=> choice === "all" || (choice === "complete" && !pl.missing));
   let playlistsLeftOut = playlistPlans.length - chosenPlaylistPlans.length;
@@ -42490,6 +42829,29 @@ async function commitFolderImportSteps(analysis){
         items.push({id:uid(), kind:"stop", name: missingTrackStopName(re), order: idx});
       });
 
+      if(pl.existingPlaylist && pl.choice==="add"){
+        // Look for new files: the playlist keeps what it has. A new track
+        // takes the place of the Stop an earlier import left for its file
+        // (one it couldn't read then), else goes at the end; a file that
+        // failed again keeps its Stop.
+        const target = pl.existingPlaylist, list = sortedItems(target);
+        let filled = 0;
+        entries.forEach((re, idx)=>{
+          const it = items[idx], gapName = missingTrackStopName(re);
+          const gap = list.findIndex(x=> x.kind === "stop" && x.name === gapName);
+          if(it.kind !== "track"){ if(gap < 0) list.push(it); return; }
+          if(list.some(x=> x.kind === "track" && x.refId === it.refId)) return;
+          if(gap >= 0){ list[gap] = it; filled++; } else list.push(it);
+        });
+        list.forEach((x, i)=>{ x.order = i; });
+        target.items = list;
+        if(missingList.length){
+          target.notes = t("importMissingFilesNote",{list: missingList.join("\n\n")});
+          target.needsAttention = true;
+        } else if(filled) target.needsAttention = false;
+        playlistsAddedTo++;
+        continue;
+      }
       if(pl.existingPlaylist && pl.choice==="replace"){
         // Same playlist, same id/order/name — only its contents change.
         // A clean re-import (nothing missing this time) clears the warning
@@ -42529,7 +42891,7 @@ async function commitFolderImportSteps(analysis){
 
   const lines = [];
   recordLastImport(touched);
-  if(imported || !(deduped || overwritten || playlistsCreated || playlistsReplaced)) lines.push(imported===1 ? t("alertFolderImportDoneOne") : t("alertFolderImportDoneMany",{n:imported}));
+  if(imported || !(deduped || overwritten || playlistsCreated || playlistsReplaced || playlistsAddedTo)) lines.push(imported===1 ? t("alertFolderImportDoneOne") : t("alertFolderImportDoneMany",{n:imported}));
   if(deduped) lines.push(t("folderImportDedupedLine",{n:deduped}));
   if(leftOut) lines.push(leftOut===1 ? t("folderImportLeftOutOne") : t("folderImportLeftOutMany",{n:leftOut}));
   if(artAdded) lines.push(artAdded===1 ? t("folderImportArtAddedOne") : t("folderImportArtAddedMany",{n:artAdded}));
@@ -42539,10 +42901,15 @@ async function commitFolderImportSteps(analysis){
   if(playlistsFromFiles) lines.push(t("folderImportPlaylistsFromFilesLine",{n:playlistsFromFiles}));
   if(playlistsCreated - playlistsFromFiles) lines.push(t("folderImportPlaylistsLine",{n:playlistsCreated - playlistsFromFiles}));
   if(playlistsReplaced) lines.push(t("folderImportPlaylistsReplacedLine",{n:playlistsReplaced}));
+  if(playlistsAddedTo) lines.push(t("folderImportPlaylistsAddedLine",{n:playlistsAddedTo}));
   if(playlistsSkipped) lines.push(t("folderImportPlaylistsSkippedLine",{n:playlistsSkipped}));
   if(playlistsLeftOut) lines.push(playlistsLeftOut===1 ? t("folderImportPlLeftOutOne") : t("folderImportPlLeftOutMany", {n: playlistsLeftOut}));
   if(tracksMissing) lines.push(t("folderImportMissingLine",{n:tracksMissing}));
   if(failed) lines.push(t("folderImportFailedLine",{n:failed}));
+  // Ones that couldn't be read at all: where they are, and what to do (2.12.031).
+  { const where = (pendingPlaceImport && pendingPlaceImport.label) || "", said = importUnreadLine(unread, where);
+    if(said) lines.push(`<span id="importUnreadWhere" style="overflow-wrap:anywhere;">${escapeHtmlText(said)}</span>`);
+    importUnreadLog(unread, where); }
   if(outOfSpace) lines.unshift(escapeHtmlText(t("importOutOfSpaceBody", {n: imported + overwritten, total: audioPlan.length})));
   else if(stopped) lines.push(t("importStoppedEarlyLine"));
   const summaryHtml = `
@@ -43930,6 +44297,7 @@ async function analyzeM4aInPieces(blob){
 }
 // Whether this file is too long to decode whole on this device.
 async function tooLongForWholeDecode(blob, durationHint){
+  if(window.__forcePieces) return true; // (tests: lengths.js)
   // Phones and tablets: an MP3 or WAV is always done a piece at a time, at
   // any length — memory stays small, and a page that runs out of it is
   // closed by the system ("A problem repeatedly occurred" on an iPad).
@@ -43984,6 +44352,17 @@ async function analyzeWithConverter(blob){
   }catch(err){ console.warn("The converter couldn't measure it:", err); return null; }
   finally{ if(!convertRunning) converterStop(); }
 }
+// A recording's length where it couldn't be measured: the player's say
+// decides whether it plays at all (0: likely it can't be played here), and
+// when it does, the length the file itself states is taken before the
+// player's (recordingOwnLength, headers only; 2.13.002, report
+// 2026-12-23-200808-6db984: Safari's player on an iPhone or an iPad can
+// say double).
+async function recordingLengthAsSaid(blob){
+  const said = await getDurationViaAudioElement(blob);
+  if(!(said > 0)) return said || 0;
+  return (await recordingOwnLength(blob)) || said;
+}
 async function measureAudio(fileOrBlob){
   const began = performance.now();
   try{
@@ -44002,18 +44381,22 @@ async function measureAudio(fileOrBlob){
           console.warn("Couldn't read it a piece at a time:", err);
           const viaConv = await analyzeWithConverter(fileOrBlob);
           if(viaConv) return viaConv;
-          const duration = await getDurationViaAudioElement(fileOrBlob);
+          const duration = await recordingLengthAsSaid(fileOrBlob);
           return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, piecesError: String(err && err.message || err), how: "element"};
         }
-        const elDur = await getDurationViaAudioElement(fileOrBlob);
+        // Its own count of the sound first, the player's only without one
+        // (2.13.002; report 2026-12-23-200808-6db984: on an iPhone or an
+        // iPad Safari's player says some iTunes .m4a files last twice as
+        // long as they do, and its length had been taken over this one's).
+        const elDur = r.duration > 0 ? 0 : await getDurationViaAudioElement(fileOrBlob);
         const secs = (performance.now() - began) / 1000;
         if(tooLong && typeof bgLog === "function") bgLog("waveform and loudness of a " + fmtTime(r.duration) + " recording, a piece at a time, took " + secs.toFixed(0) + " s");
-        return {duration: elDur || r.duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "pieces"};
+        return {duration: r.duration || elDur, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || r.channels, peaks: r.peaks, loudness: r.loudness, likelyUnplayable: false, how: "pieces"};
       }
       if(tooLong){
         const viaConv = await analyzeWithConverter(fileOrBlob);
         if(viaConv) return viaConv;
-        const duration = await getDurationViaAudioElement(fileOrBlob);
+        const duration = await recordingLengthAsSaid(fileOrBlob);
         console.warn("Too long to analyze whole on this device; stand-in waveform");
         return {duration, sampleRate: (native && native.sampleRate) || null, channels: (native && native.channels) || null, peaks: new Array(PEAK_BUCKETS).fill(0.15), loudness: {i: null, failed: 1, tooLong: Math.round(wholeDecodeBudgetBytes() / 1e6)}, likelyUnplayable: duration===0, how: "element"};
       }
@@ -44034,7 +44417,7 @@ async function measureAudio(fileOrBlob){
     return {duration, sampleRate, channels, peaks, loudness, likelyUnplayable:false, how: "whole"};
   }catch(err){
     console.warn("Waveform analysis failed — falling back to duration from native playback metadata (no waveform for this track)", err);
-    const duration = await getDurationViaAudioElement(fileOrBlob);
+    const duration = await recordingLengthAsSaid(fileOrBlob);
     if(duration > 0){ const viaConv = await analyzeWithConverter(fileOrBlob); if(viaConv) return viaConv; } // it plays: the converter may read it
     // If the browser's own, more permissive <audio> pipeline ALSO couldn't
     // even get a duration, this isn't just a missing waveform — nothing in
@@ -47005,7 +47388,7 @@ async function playLibraryPreview(trackId, seekRatio){
   if(seekRatio!=null){
     audioEl.addEventListener("loadedmetadata", function onLoaded(){
       audioEl.removeEventListener("loadedmetadata", onLoaded);
-      audioEl.currentTime = seekRatio*audioEl.duration;
+      audioEl.currentTime = seekRatio*lengthFor(audioEl, trackId);
     });
   }
   audioEl.play().catch(()=>{});
@@ -47062,7 +47445,7 @@ function drawLibPreviewWaveform(){
   const peaks = track ? track.peaks : null;
   if(!peaks){ ctx.strokeStyle="#343947"; ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke(); return; }
   const isActivelyLoaded = displayId===libPreviewTrackId;
-  const progress = isActivelyLoaded && audioEl.duration ? (audioEl.currentTime/audioEl.duration) : 0;
+  const progress = isActivelyLoaded && audioEl.duration ? Math.min(1, audioEl.currentTime / lengthFor(audioEl, libPreviewTrackId)) : 0;
   const barW = w/peaks.length;
   peaks.forEach((p,i)=>{
     const x = i*barW;
@@ -47315,7 +47698,7 @@ function renderLibraryPreviewPanel(){
     const canvas = e.target;
     const rect = canvas.getBoundingClientRect();
     const ratio = Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
-    if(libPreviewTrackId && audioEl.duration){ audioEl.currentTime = ratio*audioEl.duration; }
+    if(libPreviewTrackId && audioEl.duration){ audioEl.currentTime = ratio*lengthFor(audioEl, libPreviewTrackId); }
     else if(displayId){ playLibraryPreview(displayId, ratio); }
   });
   drawLibPreviewWaveform();
@@ -47356,7 +47739,7 @@ function updateLibPreviewPlayIcon(){
     drawLibPreviewWaveform();
     const cur = document.getElementById("libTimeCur"), dur = document.getElementById("libTimeDur");
     if(cur) cur.textContent = fmtTime(audioEl.currentTime);
-    if(dur) dur.textContent = fmtTime(audioEl.duration||0);
+    if(dur) dur.textContent = fmtTime(lengthFor(audioEl, libPreviewTrackId));
   });
   // The bars' buttons (Split and the rest) follow the preview's audio when it
   // loads or changes, not at every position update (2.7.017): refreshing
@@ -47598,13 +47981,16 @@ const LIB_TABLE_KEY = "37player.libTable";
 // Since 1.4.097 (v: 2): the file's technical details start hidden (Columns
 // shows them), and the width is chosen in the bar (fit / scroll / full;
 // scroll is how it always was).
-const LIB_TABLE_DEFAULT = {v: 3, on: false, key: "album", up: true, width: "scroll", hidden: ["trackNo", "file", "type", "size", "kbps", "rate", "ch", "added"]};
+const LIB_TABLE_DEFAULT = {v: 4, on: false, key: "album", up: true, width: "scroll", hidden: ["trackNo", "file", "path", "type", "size", "kbps", "rate", "ch", "added"]};
 let libTable = (()=>{
   try{
     const saved = JSON.parse(localStorage.getItem(LIB_TABLE_KEY) || "{}");
     if(!saved.v || saved.v < 2) saved.hidden = [...new Set((saved.hidden || []).concat(LIB_TABLE_DEFAULT.hidden))];
-    else if(saved.v < 3) saved.hidden = [...new Set((saved.hidden || []).concat(["added"]))]; // 1.4.100: Changed shows, Added is in Columns
-    saved.v = 3;
+    else {
+      if(saved.v < 3) saved.hidden = [...new Set((saved.hidden || []).concat(["added"]))]; // 1.4.100: Changed shows, Added is in Columns
+      if(saved.v < 4) saved.hidden = [...new Set((saved.hidden || []).concat(["path"]))]; // 2.12.033: Path is in Columns
+    }
+    saved.v = 4;
     return Object.assign({}, LIB_TABLE_DEFAULT, saved);
   }catch(err){ return Object.assign({}, LIB_TABLE_DEFAULT); }
 })();
@@ -47615,6 +48001,45 @@ function libUsageCounts(){
   const m = new Map();
   (function w(nodes){ (nodes || []).forEach(n=>{ if(n.kind === "playlist") (n.items || []).forEach(it=>{ if(it.kind === "track") m.set(it.refId, (m.get(it.refId) || 0) + 1); }); else w(n.children); }); })(root.tree);
   return m;
+}
+// The Path column (2.12.033; kr37, 23 Dec 2026: "the place on disk"): where
+// each recording's file is. A library kept in a folder: the file's path
+// (whole in the apps, from the folder's name in a browser, which is told no
+// more), or where a recording used in place lies. A library in the browser's
+// storage has no place to name, and says so in the words the New library
+// dialog uses. Not on this device: nothing. The store keeps its list of
+// recordings in memory (recordingList), so this reads the disk only if
+// nothing has yet; asked for when the Table is drawn with the column
+// showing, and the Table is drawn again only if a path changed.
+let libPaths = null, libPathsBusy = false;
+function libPathsInFolder(){ try{ return libStore instanceof FolderLibraryStore && STORAGE_KIND !== "opfs"; }catch(err){ return false; } }
+function libPathText(tr){
+  if(sharedTrackMissing(tr.id)) return "";
+  if(!libPathsInFolder()) return t("libWhereBrowser");
+  return libPaths ? libPaths.get(tr.id) || "" : "…";
+}
+async function libPathsWork(){
+  const out = new Map();
+  if(!libPathsInFolder()) return out;
+  const base = await libraryFolderShown(), roots = STORAGE_KIND === "desktop" ? await desktopRoots() : {};
+  // (Windows: C:\Users\…, so the rest goes with backslashes too)
+  const join = (a, b)=> !a ? b : /\\/.test(a) && !/\//.test(a) ? a.replace(/\\+$/, "") + "\\" + b.replace(/\//g, "\\") : a.replace(/\/+$/, "") + "/" + b;
+  for(const [id, ph] of await libStore.recordingList()){
+    if(!ph || String(id).startsWith(ORIGINAL_KEY_PREFIX)) continue;
+    if(typeof ph.$place === "string") out.set(id, join(roots[ph.$place] || "", ph.$at || ""));
+    else if(typeof ph.$path === "string") out.set(id, join(base, ph.$path));
+    else if(typeof ph.$blob === "string") out.set(id, join(base, "audio/" + ph.$blob));
+  }
+  return out;
+}
+function libPathsRefresh(){
+  if(libPathsBusy || !libPathsInFolder()) return;
+  libPathsBusy = true;
+  libPathsWork().then(m=>{
+    const same = libPaths && libPaths.size === m.size && [...m].every(([k, v])=> libPaths.get(k) === v);
+    libPaths = m;
+    if(!same && appMode === "library" && libTableOn()) renderLibraryTable(); // (still busy here: that draw doesn't ask again)
+  }).catch(err=> console.warn("Table: the recordings' paths", err)).finally(()=>{ libPathsBusy = false; });
 }
 function libTableColumns(usage){
   const dash = "—";
@@ -47633,6 +48058,7 @@ function libTableColumns(usage){
     {key: "loud", label: t("libColLoudness"), num: true, val: tr=> tr.loudness && tr.loudness.i != null ? tr.loudness.i : -Infinity,
       html: tr=>{ const L = tr.loudness; const v = L && L.i != null ? fmtLufs(L.i) + " LUFS" : L ? "–" : "…"; return escapeHtmlText(v) + (Number(tr.volumeDb) ? `<span class="ladj">${escapeHtmlText(fmtDb(Number(tr.volumeDb)))}</span>` : ""); }},
     {key: "file", label: t("libColFile"), text: true, val: tr=> tr.filename || ""},
+    {key: "path", label: t("libColPath"), text: true, val: tr=> libPathText(tr), show: tr=> libPathText(tr) || dash, tip: tr=> libPathText(tr)},
     {key: "added", label: t("libColAdded"), num: true, val: tr=> tr.addedAt || 0, show: tr=> fmtWhenShort(tr.addedAt), tip: tr=> tr.addedAt ? new Date(tr.addedAt).toLocaleString() : ""},
     {key: "changed", label: t("libColChanged"), num: true, val: tr=> tr.changedAt || tr.addedAt || 0, show: tr=> fmtWhenShort(tr.changedAt || tr.addedAt), tip: tr=> tr.changedAt || tr.addedAt ? new Date(tr.changedAt || tr.addedAt).toLocaleString() : ""},
   ];
@@ -47672,12 +48098,14 @@ function renderLibraryTable(){
   const usage = libUsageCounts();
   const allCols = libTableColumns(usage);
   const cols = allCols.filter(c=> c.always || !(libTable.hidden || []).includes(c.key));
+  if(cols.some(c=> c.key === "path")) libPathsRefresh();
   const tracks = getLibraryTableTracks(allCols);
   libTableIds = tracks.map(x=> x.id);
   const totalBytes = tracks.reduce((n, x)=> n + (x.fileSize || 0), 0), totalSecs = tracks.reduce((n, x)=> n + (x.duration || 0), 0);
   const head = cols.map(c=> `<th class="c-${c.key}${c.num ? " num" : ""}" data-key="${c.key}" title="${escapeHtmlText(c.key === "trackNo" ? t("libColTrackNo") : c.label)}"${c.key === libTable.key ? ` data-sorted="${libTable.up ? "up" : "down"}"` : ""}>${escapeHtmlText(c.label)}</th>`).join("") + "<th class=\"c-acts\"></th>";
   const totals = t(tracks.length === 1 ? "libTableTotalsOne" : "libTableTotals", {n: tracks.length.toLocaleString(), size: fmtBytes(totalBytes), time: fmtTimeLong(totalSecs)});
   ["fit", "scroll", "full"].forEach(m=> wrap.classList.toggle("w-" + m, (libTable.width || "scroll") === m));
+  wrap.classList.toggle("path-words", !libPathsInFolder()); // (Path is a sentence there, wrapped at its words: 2.12.035)
   // The bar with the count and the view controls sits above the player,
   // outside the scrolling table (1.4.098).
   const bar = document.getElementById("libTableTotals");
@@ -47716,12 +48144,23 @@ function keptCellText(c, tr){
   if(c.key === "loud") return tr.loudness && tr.loudness.i != null ? fmtLufs(tr.loudness.i) + " LUFS" : "—";
   return String(c.show ? c.show(tr) : c.val(tr)) || "—";
 }
+// A name, artist or album for its cell. With Wrap on these wrap at their
+// words and their column is never narrower than its longest (2.12.035), so
+// a run of more than 18 characters with no space (a name that is a file's:
+// "2024-05-01_morning_part2") is given places to break, after _ - . and
+// at least every 18 characters; one such name would hold Name, which stays
+// in view, wider than a phone.
+const LIB_WORD_COLS = new Set(["name", "artist", "album"]);
+function libTableBreaks(text){
+  return String(text == null ? "" : text).split(/(\s+)/).map(run=> run.length <= 18 ? escapeHtmlText(run)
+    : (run.match(/[^_\-.]{1,18}[_\-.]*|[_\-.]+/g) || [run]).map(x=> escapeHtmlText(x)).join("<wbr>")).join("");
+}
 function libTableRowHtml(tr, cols){
   const cant = trackCantPlay(tr.id), missing = sharedTrackMissing(tr.id);
   const cls = "lt-row" + (libSelectedTracks.has(tr.id) ? " selected" : "") + (tr.id === libPreviewTrackId ? " previewing" : "") + (missing ? " not-here" : "");
   const why = cant ? cant.note : missing ? sharedMissingNote(missing) : "";
   const cells = cols.map(c=>{
-    let inner = c.html ? c.html(tr) : escapeHtmlText(c.show ? c.show(tr) : c.val(tr));
+    let inner = c.html ? c.html(tr) : LIB_WORD_COLS.has(c.key) ? libTableBreaks(c.val(tr)) : escapeHtmlText(c.show ? c.show(tr) : c.val(tr));
     if(libQuickFilter === "kept" && tr.original && KEPT_COMPARE.has(c.key)){
       // Same in both: one value, centred in the row's height. Changed: the
       // current above the original.
@@ -47906,7 +48345,7 @@ function renderEditorPreviewBar(){
   const btn = document.getElementById("edPreviewPlay");
   btn.disabled = !tr;
   setPlayGlyph(btn, !!(loaded && !a.paused));
-  const dur = (loaded && a.duration) ? a.duration : (tr ? tr.duration : 0);
+  const dur = loaded ? lengthFor(a, edPreviewTrackId) : (tr ? tr.duration : 0);
   document.getElementById("edPreviewTime").textContent = tr ? fmtTime(loaded ? a.currentTime : 0) + " / " + fmtTime(dur) : "-:-- / -:--";
   drawEditorPreviewWave();
 }
@@ -47923,7 +48362,7 @@ function drawEditorPreviewWave(){
   const played = css.getPropertyValue("--amber").trim() || "#B8792E";
   const rest = css.getPropertyValue("--text-faint").trim() || "#999";
   const a = edPreviewEl();
-  const frac = (tr && a.dataset.trackId===edPreviewTrackId && a.duration) ? a.currentTime / a.duration : 0;
+  const frac = (tr && a.dataset.trackId===edPreviewTrackId && a.duration) ? Math.min(1, a.currentTime / lengthFor(a, edPreviewTrackId)) : 0;
   const peaks = (tr && tr.peaks && tr.peaks.length>1) ? tr.peaks : null;
   if(!peaks){ ctx.fillStyle = rest; ctx.fillRect(0, h/2-1, w, 2); ctx.fillStyle = played; ctx.fillRect(0, h/2-1, w*frac, 2); return; }
   const bars = Math.max(1, Math.floor(w/3));
@@ -47983,10 +48422,10 @@ async function ensureEditorPreviewSource(){
     if(!el) return;
     // The length not known yet (the wait above ran out): seek once it is,
     // if it's still this track (another chosen meanwhile empties the player).
-    if(el.duration) el.currentTime = ratio * el.duration;
+    if(el.duration) el.currentTime = ratio * lengthFor(el, el.dataset.trackId);
     else {
       const id = el.dataset.trackId;
-      const seek = ()=>{ off(); if(el.dataset.trackId === id && edPreviewTrackId === id){ try{ el.currentTime = ratio * el.duration; }catch(err){} } };
+      const seek = ()=>{ off(); if(el.dataset.trackId === id && edPreviewTrackId === id){ try{ el.currentTime = ratio * lengthFor(el, id); }catch(err){} } };
       const off = ()=>{ el.removeEventListener("loadedmetadata", seek); el.removeEventListener("emptied", off); };
       el.addEventListener("loadedmetadata", seek); el.addEventListener("emptied", off);
     }
@@ -47996,7 +48435,7 @@ async function ensureEditorPreviewSource(){
   const wave = document.getElementById("edPreviewWave"), hoverEl = document.getElementById("edPreviewHoverTime");
   wave.addEventListener("mousemove", (e)=>{
     const tr = edPreviewTrackId ? findLibraryTrack(edPreviewTrackId) : null;
-    const len = (a.dataset.trackId===edPreviewTrackId && a.duration) || (tr && tr.duration) || 0;
+    const len = (a.dataset.trackId===edPreviewTrackId && lengthFor(a, edPreviewTrackId)) || (tr && tr.duration) || 0;
     if(!len){ hoverEl.style.display = "none"; return; }
     const r = wave.getBoundingClientRect();
     const x = e.clientX - r.left, ratio = Math.min(1, Math.max(0, x / r.width));
@@ -48398,7 +48837,7 @@ function selectPlayingItem(itemId){
 let selStart = {id: null, ratio: 0};
 function seekNewlyStarted(itemId, ratio){
   if(!(ratio > 0) || currentItemId !== itemId) return;
-  const seek = ()=>{ try{ audioEl.currentTime = ratio * (audioEl.duration || 0); }catch(err){} };
+  const seek = ()=>{ try{ audioEl.currentTime = ratio * playingLength(); }catch(err){} };
   if(audioEl.readyState >= 1) seek(); else audioEl.addEventListener("loadedmetadata", seek, {once: true});
 }
 function drawStartWave(canvas, peaks, ratio){
@@ -48921,7 +49360,7 @@ if("mediaSession" in navigator){
       return;
     }
     if(!audioEl.src || !isFinite(audioEl.duration)) return;
-    audioEl.currentTime = Math.max(0, Math.min(audioEl.duration - 0.5, audioEl.currentTime + secs));
+    audioEl.currentTime = Math.max(0, Math.min(playingLength() - 0.5, audioEl.currentTime + secs));
     updateMediaSessionPosition();
   };
   try{
@@ -49412,7 +49851,7 @@ function togglePlay(){
     if(w && w.itemId === currentItemId){
       Promise.resolve(playItem(currentItemId)).then(()=>{
         if(sessionAudioWaiting || currentItemId !== w.itemId || !w.pos) return;
-        const at = ()=>{ try{ audioEl.currentTime = Math.min(w.pos, audioEl.duration || w.pos); }catch(e){} };
+        const at = ()=>{ try{ audioEl.currentTime = Math.min(w.pos, playingLength() || w.pos); }catch(e){} };
         if(audioEl.readyState >= 1) at(); else audioEl.addEventListener("loadedmetadata", at, {once: true});
       });
       return;
@@ -49602,14 +50041,16 @@ audioEl.addEventListener("playing", ()=>{ if(pressTiming && pressTiming.until ==
 audioEl.addEventListener("pause", ()=>{ if(pressTiming && pressTiming.until === "paused") pressTimingEnd("paused"); });
 function updateMediaSessionPosition(){
   if("mediaSession" in navigator && audioEl.duration && isFinite(audioEl.duration)){
-    try{ navigator.mediaSession.setPositionState({ duration:audioEl.duration, playbackRate:audioEl.playbackRate||1, position:Math.min(audioEl.duration, audioEl.currentTime) }); }catch(e){}
+    const len = playingLength();
+    try{ navigator.mediaSession.setPositionState({ duration:len, playbackRate:audioEl.playbackRate||1, position:Math.min(len, audioEl.currentTime) }); }catch(e){}
   }
 }
 ["loadedmetadata","play","pause","seeked"].forEach(ev=> audioEl.addEventListener(ev, updateMediaSessionPosition));
 audioEl.addEventListener("timeupdate", ()=>{
   drawWaveform(); updateTimeLabels();
   if("mediaSession" in navigator && audioEl.duration && isFinite(audioEl.duration)){
-    try{ navigator.mediaSession.setPositionState({ duration:audioEl.duration, playbackRate:audioEl.playbackRate||1, position:audioEl.currentTime }); }catch(e){}
+    const len = playingLength();
+    try{ navigator.mediaSession.setPositionState({ duration:len, playbackRate:audioEl.playbackRate||1, position:Math.min(len, audioEl.currentTime) }); }catch(e){}
   }
 });
 
@@ -49621,7 +50062,7 @@ function updateTimeLabels(){
     dur.textContent = fmtTime(silenceState.seconds);
   } else {
     cur.textContent = fmtTime(audioEl.currentTime);
-    dur.textContent = fmtTime(audioEl.duration||0);
+    dur.textContent = fmtTime(playingLength());
   }
 }
 
@@ -49649,7 +50090,7 @@ function drawWaveform(){
     return;
   }
   const peaks = peaksForCurrent;
-  const progress = (currentItemId && audioEl.duration) ? (audioEl.currentTime/audioEl.duration) : 0;
+  const progress = (currentItemId && audioEl.duration) ? Math.min(1, audioEl.currentTime / (playingLength() || audioEl.duration)) : 0;
   if(!peaks){
     ctx.strokeStyle = "#343947"; ctx.beginPath(); ctx.moveTo(0,mid); ctx.lineTo(w,mid); ctx.stroke();
     return;
@@ -50083,20 +50524,33 @@ async function libraryStorageThere(id){
   if(STORAGE_KIND === "opfs"){ const r = await filesRootDir(false); return !!(r && await folderChild(r, fileKeyOf(id), false)); } // (the tests' files store)
   return true;
 }
-async function otherLibraryPin(id){
-  if(id === LIBRARY_ID) return root.settings.pin || "";
+// Another library's settings as its storage has them, read without opening
+// it; null when its storage isn't there or doesn't answer in time.
+async function otherLibrarySettings(id){
   const read = (async ()=>{
-    if(!(await libraryStorageThere(id))) return "";
+    if(!(await libraryStorageThere(id))) return null;
     const d = storageOpen(id);
     try{
       const view = await d.get("state", "view").catch(()=> null);
       let s = view && view.value && view.value.settings;
       if(!s){ const rec = await d.get("state", "root").catch(()=> null); s = rec && rec.value && rec.value.settings; } // (a library from before settings had their own record)
-      return (s && typeof s.pin === "string" && s.pin.trim()) || "";
+      return s || null;
     } finally { try{ d.close(); }catch(err){} }
-  })().catch(()=> "");
-  const pin = await playReadWithin(read, OTHER_LIB_READ_MS);
-  return pin === PLAY_READ_LATE ? "" : pin;
+  })().catch(()=> null);
+  const s = await playReadWithin(read, OTHER_LIB_READ_MS);
+  return s === PLAY_READ_LATE ? null : s;
+}
+async function otherLibraryPin(id){
+  if(id === LIBRARY_ID) return root.settings.pin || "";
+  const s = await otherLibrarySettings(id);
+  return (s && typeof s.pin === "string" && s.pin.trim()) || "";
+}
+// Whether that library only receives its shared library on this device:
+// "receive" (its switch), "readCode" (joined with a code that only reads),
+// or "". Asked before anything is copied into it (2.12.030).
+async function otherLibraryOnlyReceives(id){
+  const s = await otherLibrarySettings(id), c = s && s.sharedLibrary;
+  return c && c.code && c.receiveOnly ? (c.readCode ? "readCode" : "receive") : "";
 }
 // Resolves true to go on: the library has no PIN here, or its PIN was given.
 async function askOtherLibraryPin(l){
@@ -51586,6 +52040,10 @@ async function recheckStoredAudio(ids, onStep){
     let rec = null;
     try{ rec = await idbGet("audio", id); }catch(err){}
     if(!rec || !rec.blob || !rec.blob.size){ noFile++; continue; }
+    // One whose file can't be read just now (used in place, and the app
+    // kept out of its folder, say) is left as it is: not marked as a format
+    // this device can't play (2.12.031).
+    if(await fileCantBeRead(rec.blob)){ noFile++; continue; }
     try{
       let blob = rec.blob, convertedFromAiff = false;
       if(await isAiffFile(blob)){
@@ -52030,7 +52488,7 @@ async function renderOrphanList(ids){
     if(!document.getElementById("orphanList")) return; // the section was closed meanwhile
     if(!rec || !rec.blob) continue;
     let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
-    let dur = 0; try{ dur = await getDurationViaAudioElement(rec.blob); }catch(err){}
+    let dur = 0; try{ dur = await recordingLengthAsSaid(rec.blob); }catch(err){}
     const row = document.createElement("div"); row.className = "cleanup-row orphan-row";
     row.innerHTML = `<button class="tbtn-sm" type="button" data-act="play">▶</button><div class="orphan-text"><b></b><div class="settings-note"></div></div><div class="orphan-acts"><button class="btn ghost" type="button" data-act="add"></button><button class="btn ghost danger" type="button" data-act="del"></button></div>`;
     row.querySelector("b").textContent = (tags && tags.title) || t("orphanNoTitle");
@@ -55967,8 +56425,8 @@ function setupAddress(hash){
   const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : "https://37player.com/37-player.html";
   return base + hash;
 }
-async function copySetupAddress(hash){
-  const a = setupAddress(hash);
+async function copySetupAddress(hash, whole){
+  const a = whole || setupAddress(hash);
   let copied = false;
   try{ await navigator.clipboard.writeText(a); copied = true; }catch(err){}
   return (copied ? "" : escapeHtmlText(a) + "<br>") + t("setupCopiedBody");
@@ -55987,7 +56445,10 @@ async function startTrial(){
   // A computer in Safari, Firefox (or Brave without folder access).
   const c = await askChoice(t("sgTryTitle"), `<p>${t("sgTryChromeBody")}</p>${env.macSafari && !env.standalone ? `<p>${t("sgSafariTest")}</p>` : ""}`,
     [{label: t("setupCopyAddressBtn"), value: "copy", kind: "primary"}, {label: t("sgTryHereBtn"), value: "here"}]);
-  if(c === "copy") await askChoice(t("sgTryTitle"), `<p>${await copySetupAddress("#try")}</p>`, [{label: t("ok"), value: "ok", kind: "primary"}]);
+  // A tab opened with an offering's link: that link is the address to take
+  // to Chrome or Edge, so the offering opens there too (2.12.029).
+  const offered = offeringStartToken();
+  if(c === "copy") await askChoice(t("sgTryTitle"), `<p>${await copySetupAddress("#try", offered ? offeringLinkOf(offered) : "")}</p>`, [{label: t("ok"), value: "ok", kind: "primary"}]);
 }
 // Each import during the trial counts; the fifth, or the first after two
 // days, ends it with the guide (then the import goes ahead). True when the
@@ -58737,7 +59198,7 @@ async function restoreSession(){
           if(IN_DESKTOP_APP) playLog("put back “" + ((findLibraryTrack(ctx.item.refId) || {}).name || "?") + "”" + (isDesktopHttpUrl(url) ? ", from the app's local address" : /^blob:/.test(url) ? ", from memory" : isP37libUrl(url) ? ", from the app's file address" : ""), libOfId(sess.currentItemId));
           const pos = sess.positionSeconds || 0;
           audioEl.addEventListener("loadedmetadata", function onMeta(){
-            try{ audioEl.currentTime = Math.min(pos, audioEl.duration||pos); }catch(e){}
+            try{ audioEl.currentTime = Math.min(pos, playingLength() || pos); }catch(e){}
             audioEl.removeEventListener("loadedmetadata", onMeta);
           }, {once:true});
         }
@@ -60364,10 +60825,11 @@ async function sharedFetch(cfg, params, init){
   init = init || {};
   // A join code that only reads (2.12.018): nothing that writes is sent at
   // all (sync.php would refuse it, and a refusal must never read as a wrong
-  // code), but its own log, where sync.php takes it (2.12.021). Every
+  // code), but its own log, where sync.php takes it (2.12.021), and the
+  // noticeboard, through which devices meet (2.13.000, peerBoard). Every
   // sending path is held by Receive updates only, which such a device
   // always has; this catches any that isn't.
-  if(cfg.readCode && init.method && init.method !== "GET" && init.method !== "HEAD" && !(init.method === "POST" && params.op === "peaks") && !(init.method === "PUT" && params.op === "log" && readCodeSendsLogs())) throw new Error("this device joined with a join code that only reads");
+  if(cfg.readCode && init.method && init.method !== "GET" && init.method !== "HEAD" && !(init.method === "POST" && params.op === "peaks") && !(init.method === "PUT" && params.op === "log" && readCodeSendsLogs()) && !(init.method === "POST" && params.op === "board")) throw new Error("this device joined with a join code that only reads");
   // URL-encoded: a passphrase may use any language's letters, and headers carry only plain ASCII.
   init.headers = Object.assign({"X-Library": encodeURIComponent(cfg.code.trim())}, init.headers || {});
   init.cache = "no-store";
@@ -60375,6 +60837,606 @@ async function sharedFetch(cfg, params, init){
   sharedServerVersion = res.headers.get("X-Sync-Version") || (sharedServerVersion || "old");
   if(res.status === 401 || res.status === 403){ const e = new Error("rejected"); e.rejected = true; throw e; }
   return res;
+}
+
+/* ===================== Meeting another device (2.13.000) =====================
+   Step 1 of the Wi-Fi share (desktop/PLAN-wifi-share.md; kr37, 23 Dec 2026):
+   two devices of one shared library, on the same network, connected
+   straight to each other (WebRTC, one ordered data channel), so that later
+   steps can pass a library's files that way. Nothing of a library travels
+   yet: what is here is the meeting, the connection, a request with its
+   limits, and Settings → Shared library → More's "Try a connection to
+   another device", which tries it with 20 MB of made-up bytes each way.
+
+   Only on a device where that panel's switch is on (`cfg.meet`, this
+   device's own setting for this library), and only on a library kept by
+   sync.php 2.13.000 or newer. With the switch off nothing here runs.
+
+   Meeting (sync.php's noticeboard): the round's first request
+   (sharedGetState) says the device's name and when its next round is due,
+   and its answer's headers say who else is in and whether a note waits
+   (peerHeard). No clock of its own: checking in rides on the round. A note
+   is taken with one request (peerTakeNotes).
+
+   Connecting, with no servers but sync.php (no STUN or TURN: the same
+   network only). The device that starts makes the offer, waits for its own
+   addresses (peerGathered, limited), and leaves it as a note with a list of
+   "looks": the seconds after the note at which it will ask for the answer,
+   set just after the other device's next round is due (three, ten seconds
+   apart; an offer made by a person at the panel also looks twice early, in
+   case someone presses Look now on the other device). Each look is one
+   timeout set once; after the last the attempt is let go. The other device
+   finds the offer at its round and answers just before a look that is
+   still to come (peerOffered: one timeout), because once it has answered
+   its own attempt to connect lasts well under a minute and nothing can tell
+   the first device to hurry. An offer whose looks have all passed isn't
+   answered. Both offering at once: the offer of the earlier name stands
+   (peerOffered). Times between devices are only ever "seconds ago" by
+   sync.php's clock, so a device's wrong clock changes nothing.
+
+   On the channel: text messages are JSON ({t: "hello" | "req" | "head" |
+   "end" | "no" | "stop" | "bye"}), and a binary message is a piece of an
+   answer: 8 bytes (the request's number, the piece's place in turn), then
+   up to 64 KB less those of bytes. A device answers one request at a time
+   per connection, holds back while the channel's buffer is full
+   (peerDrained), and refuses while anything plays where "During playback"
+   says "Only when not playing" (convertShouldWait: the one meaning of that
+   switch). Every wait has an end: the channel opening (PEER_OPEN_MS), a
+   request's first answer (NET_SMALL_MS), a silence in an answer or a buffer
+   that doesn't drain (NET_QUIET_MS); each fails as a request to a server
+   does (netGivenUp) and is said in the background log ("meeting: …"). A
+   connection with nothing asked of it for PEER_IDLE_MS closes. */
+const PEER_SERVER_NEEDED = "2.13.000";
+const PEER_CHUNK = 65536 - 8;              // a channel message is 64 KB at most: 8 bytes saying whose piece it is, then the bytes
+const PEER_BUFFER_HIGH = 4 * 1024 * 1024, PEER_BUFFER_LOW = 1024 * 1024; // sending waits above the first until the channel's buffer is down to the second
+const PEER_GATHER_MS = window.__peerGatherMs || 5000;    // a device's own addresses: found in well under a second
+const PEER_OPEN_MS = window.__peerOpenMs || 30000;       // from the answer to an open channel
+const PEER_IDLE_MS = window.__peerIdleMs || 3 * 60 * 1000;
+const PEER_LOOKS_AFTER = [5, 15, 25];      // seconds after the other device's next round is due: when an offer's answer is asked for
+const PEER_LOOKS_EARLY = [8, 18, 30, 45, 60, 90, 120]; // and these after the offer, when a person made it at the panel and is on the way to the other device (2.13.003: with 8 and 18 alone, kr37's Pixel waited 175 s for a Mac whose Look now came after them)
+const PEER_ANSWER_LEAD_S = 4, PEER_ANSWER_MIN_S = 2; // an answer is made this long before the look that finds it; with less than the second left, the look after
+const PEER_TEST_BYTES = 20 * 1024 * 1024, PEER_TEST_MAX = 64 * 1024 * 1024;
+let peerIn = null;             // what the noticeboard last said: {at, list: [{name, ago, same, due}] or null, waiting}
+let peerRoundAt = 0;           // when a round of this device last checked in
+let peerTaking = null;         // the notes being taken (one request at a time)
+const peerLinks = new Map();   // the other device's name → the connection to it, made or being made
+const peerSaid = [];           // this session's lines, for the panel
+let peerBusy = "", peerLooking = false; // the panel: the device a test is running with; a look under way
+let peerNetState = null;       // Android's answer about the local network ("none" where nothing asks)
+let peerChromeStuck = false;   // Chrome on Android: a connection here didn't open, so the panel says what to allow (peerChromeOnAndroid)
+function peerCan(){ return typeof RTCPeerConnection === "function"; }
+// Whether this device meets others in this library: the panel's switch, on a library of sync.php's.
+function peerMeets(cfg){ return !!(cfg && cfg.meet && cfg.kind !== "gdrive" && cfg.kind !== "offering" && cfg.deviceName && peerCan()); }
+function peerLog(msg){
+  bgLog("meeting: " + msg);
+  peerSaid.push(new Date().toTimeString().slice(0, 8) + " " + msg);
+  if(peerSaid.length > 120) peerSaid.shift();
+  peerDrawn();
+}
+function peerDrawn(){ try{ if(document.getElementById("peerBox")) peerFill(); }catch(err){ console.warn(err); } }
+// In how many seconds this device's next round is due, as far as it knows (null: not known).
+function peerDue(){
+  const left = peerRoundAt ? (peerRoundAt + SHARED_SYNC_EVERY_MS - Date.now()) / 1000 : null;
+  return left == null || left < -30 ? null : Math.max(0, Math.round(left));
+}
+function peerList(rows){
+  return (Array.isArray(rows) ? rows : []).filter(r=> Array.isArray(r) && typeof r[0] === "string")
+    .map(r=> ({name: r[0], ago: +r[1] || 0, same: r[2] === 1 ? true : r[2] === 0 ? false : null, due: r[3] == null ? null : +r[3]}));
+}
+// The answer to a round's first request (sharedGetState): who else is in, and whether a note waits.
+function peerHeard(cfg, res){
+  const h = res.headers.get("X-Devices-In");
+  if(h == null || cfg !== sharedConfig()) return;
+  peerRoundAt = Date.now();
+  const waiting = parseInt(res.headers.get("X-Notes") || "0", 10) || 0;
+  let list = null;
+  if(h !== "+"){ try{ list = peerList(JSON.parse(decodeURIComponent(h))); }catch(err){} } // ("+": too many for a header; the board is asked when the list is needed)
+  peerIn = {at: Date.now(), list, waiting};
+  peerDrawn();
+  if(waiting && peerMeets(cfg)) peerTakeNotes(cfg).catch(err=> peerLog("the notes left for this device couldn't be read: " + errText(err)));
+}
+// One request to the noticeboard: checks in, and leaves or takes notes.
+async function peerBoard(cfg, body){
+  const due = peerDue();
+  const res = await sharedFetch(cfg, {op: "board"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({dev: cfg.deviceName}, due == null ? {} : {due}, body || {}))});
+  if(!res.ok){
+    if(!sharedServerHas(PEER_SERVER_NEEDED)) throw new Error("the library's server has no noticeboard (it needs sync.php " + PEER_SERVER_NEEDED + " or newer)");
+    throw new Error("the noticeboard said " + res.status + " (" + (((await res.json().catch(()=> null)) || {}).error || "no reason") + ")");
+  }
+  const r = await res.json();
+  if(cfg === sharedConfig() && !(body && body.leave)) peerIn = {at: Date.now(), list: peerList(r.in), waiting: r.waiting || 0};
+  peerDrawn();
+  return r;
+}
+function peerTakeNotes(cfg){
+  if(peerTaking) return peerTaking;
+  peerTaking = (async ()=>{
+    const r = await peerBoard(cfg, {take: true});
+    for(const n of (r.notes || [])){
+      try{
+        if(n.kind === "offer") peerOffered(cfg, n);
+        else if(n.kind === "answer") await peerAnswered(n);
+      }catch(err){ peerLog("a note from " + n.from + " couldn't be used: " + errText(err)); }
+    }
+    return r;
+  })().finally(()=>{ peerTaking = null; });
+  return peerTaking;
+}
+/* A connection, made or being made. Its states: "making" (an offer being
+   put together), "offered" (left as a note; its looks set), "waiting" (the
+   other's offer taken; the answer is made just before a look), "answering",
+   "connecting" (both descriptions set; the channel not yet open), "open",
+   "closed". `opened` settles once: with the link when the channel opens,
+   or with why not. */
+function peerNewLink(cfg, name, role, id){
+  const pc = new RTCPeerConnection({iceServers: []});
+  const link = {cfg, name, role, id, pc, dc: null, state: "making", began: Date.now(), timers: new Set(), reqs: new Map(), nextQ: 1, stopped: new Set(), serving: Promise.resolve(), busy: 0, idleTimer: null, hello: null, quiet: false};
+  link.opened = new Promise((resolve, reject)=>{ link.settle = {resolve, reject}; });
+  link.opened.catch(()=>{}); // (whoever waits for it hears; with nobody waiting it isn't an error of the page's)
+  const look = ()=>{
+    if(link.state === "closed") return;
+    const s = pc.connectionState || pc.iceConnectionState;
+    if(s === "failed" || pc.iceConnectionState === "failed") peerClose(link, link.state === "open" ? "the connection was lost" : "the two devices couldn't reach each other (" + peerIceSaid(link) + ")");
+    else if(s === "disconnected" && link.state === "open" && !link.quiet){ link.quiet = true; peerLog("the connection to " + name + " has gone quiet; it may come back by itself"); }
+    else if(s === "connected" && link.quiet){ link.quiet = false; peerLog("the connection to " + name + " is back"); }
+  };
+  pc.addEventListener("connectionstatechange", look);
+  pc.addEventListener("iceconnectionstatechange", look);
+  peerLinks.set(name, link);
+  return link;
+}
+function peerLater(link, ms, fn){
+  const timer = setTimeout(()=>{ link.timers.delete(timer); fn(); }, ms);
+  link.timers.add(timer);
+  return timer;
+}
+// Once the connection has found this device's own addresses, or after PEER_GATHER_MS (false).
+function peerGathered(link){
+  const pc = link.pc;
+  return new Promise(resolve=>{
+    if(pc.iceGatheringState === "complete") return resolve(true);
+    const done = (whole)=>{ clearTimeout(timer); link.timers.delete(timer); pc.removeEventListener("icegatheringstatechange", look); resolve(whole); };
+    const look = ()=>{ if(pc.iceGatheringState === "complete") done(true); };
+    const timer = setTimeout(()=> done(false), PEER_GATHER_MS);
+    link.timers.add(timer);
+    pc.addEventListener("icegatheringstatechange", look);
+  });
+}
+// What a description offers, for the log: how many addresses of each sort, never the addresses.
+function peerSdpSaid(sdp){
+  const n = {};
+  String(sdp || "").split(/\r?\n/).forEach(line=>{
+    const m = /^a=candidate:\S+ \d+ (\S+) \d+ (\S+) \d+ typ (\S+)/.exec(line);
+    if(!m) return;
+    const k = m[3] + " " + m[1].toLowerCase() + " " + (/\.local$/i.test(m[2]) ? "name" : m[2].includes(":") ? "IPv6" : "IPv4");
+    n[k] = (n[k] || 0) + 1;
+  });
+  const parts = Object.keys(n).sort().map(k=> n[k] + " " + k);
+  return parts.length ? "addresses: " + parts.join(", ") : "no addresses";
+}
+function peerIceSaid(link){
+  const pc = link.pc, chrome = peerChromeOnAndroid();
+  if(chrome && !peerChromeStuck){ peerChromeStuck = true; peerDrawn(); }
+  return "ICE " + pc.iceConnectionState + "; this device's " + peerSdpSaid(pc.localDescription && pc.localDescription.sdp) + "; " + link.name + "'s " + peerSdpSaid(pc.remoteDescription && pc.remoteDescription.sdp)
+    + (chrome ? "; in Chrome on Android this is what happens until “Nearby devices” is allowed for Chrome in Android's settings, which Chrome doesn't ask for" : "");
+}
+/* Chrome on Android, as a browser (2.13.004). Android 17 keeps Chrome off
+   the local network until "Nearby devices" is allowed for Chrome in
+   Android's settings, and Chrome asks for nothing: a connection there
+   stays at "ICE new" and nothing reaches it (kr37's Pixel, 23 Dec 2026:
+   five tries failed, and it connected in 9 s once he allowed it). The page
+   can't ask or tell, so a connection that didn't open says so, in its
+   reason and in the panel. Other Android browsers built on Chrome name
+   themselves and are left out: not tried. */
+function peerChromeOnAndroid(){
+  if(window.__peerChromeAndroid != null) return !!window.__peerChromeAndroid; // (a test's)
+  const ua = navigator.userAgent || "";
+  return !IN_DESKTOP_APP && /Android/i.test(ua) && /Chrome\//.test(ua) && !/Firefox\/|EdgA\/|SamsungBrowser\/|OPR\//.test(ua);
+}
+// The path a connection took: the sorts of the two addresses in use, and the protocol.
+async function peerPath(link){
+  try{
+    const stats = await link.pc.getStats(), by = new Map();
+    let pair = null;
+    stats.forEach(s=> by.set(s.id, s));
+    stats.forEach(s=>{ if(s.type === "transport" && s.selectedCandidatePairId && by.get(s.selectedCandidatePairId)) pair = by.get(s.selectedCandidatePairId); });
+    if(!pair) stats.forEach(s=>{ if(!pair && s.type === "candidate-pair" && (s.selected || (s.nominated && s.state === "succeeded"))) pair = s; });
+    if(!pair) return "the path isn't known";
+    const sort = c=>{ const a = (c && (c.address || c.ip)) || ""; return ((c && c.candidateType) || "?") + (a ? (/\.local$/i.test(a) ? " name" : a.includes(":") ? " IPv6" : " IPv4") : ""); };
+    const l = by.get(pair.localCandidateId), r = by.get(pair.remoteCandidateId);
+    return "the path: " + sort(l) + " here to " + sort(r) + " there, over " + ((l && l.protocol) || (r && r.protocol) || "?");
+  }catch(err){ return "the path isn't known (" + errText(err) + ")"; }
+}
+// Why something of this failed, for a person: a wait given up is a failed
+// fetch to the code that asked (`netGivenUp`), and here only its reason is
+// wanted ("failed: TypeError: Failed to fetch (… hasn't been open …)" read as
+// a network fault on kr37's Mac, 23 Dec 2026, when no request had failed).
+function peerWhy(err){
+  const m = err && err.netGivenUp && /^Failed to fetch \(([\s\S]*)\)$/.exec(err.message || "");
+  return m ? m[1] : errText(err);
+}
+// The seconds after an offer at which its answer is asked for.
+function peerLooks(due, byHand){
+  const after = PEER_LOOKS_AFTER.map(s=> Math.round(due + s));
+  const early = byHand ? PEER_LOOKS_EARLY.filter(s=> s <= after[0] - 5) : [];
+  return early.concat(after);
+}
+/* The connection to another device: the one there is, or a new one, begun
+   by this device's offer. Resolves with the link once its channel is open;
+   rejects with why not. o.byHand: asked for by a person at the panel. */
+function peerConnect(cfg, name, o){
+  const had = peerLinks.get(name);
+  if(had && had.state !== "closed") return had.opened;
+  const link = peerNewLink(cfg, name, "offer", uid());
+  peerOffer(link, o || {}).catch(err=> peerClose(link, errText(err)));
+  return link.opened;
+}
+async function peerOffer(link, o){
+  const cfg = link.cfg, pc = link.pc, name = link.name;
+  peerWire(link, pc.createDataChannel("p37"));
+  await pc.setLocalDescription(await pc.createOffer());
+  const whole = await peerGathered(link);
+  if(link.state === "closed") return;
+  // When the other device's next round is due: asked now (what a round heard minutes ago may have changed).
+  await peerBoard(cfg, {});
+  if(link.state === "closed") return;
+  const d = peerIn && peerIn.list ? peerIn.list.find(x=> x.name === name) : null;
+  if(!d) throw new Error(name + " hasn't been open, with this switched on, in the last few minutes");
+  const due = Math.max(0, (d.due == null ? SHARED_SYNC_EVERY_MS / 1000 - d.ago : d.due) - (Date.now() - peerIn.at) / 1000);
+  const looks = peerLooks(due, o.byHand);
+  await peerBoard(cfg, {put: [{to: name, kind: "offer", body: {id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}}]});
+  if(link.state === "closed") return;
+  link.state = "offered";
+  peerLog("an offer left for " + name + " (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "); its next sync is due in about " + Math.round(due) + " s, and its answer is looked for " + looks.join(", ") + " s from now");
+  looks.forEach((s, i)=> peerLater(link, s * 1000, ()=> peerLook(link, looks.length, i === looks.length - 1)));
+}
+async function peerLook(link, of, last){
+  if(link.state !== "offered") return;
+  try{ await peerTakeNotes(link.cfg); }catch(err){ peerLog("looking for " + link.name + "'s answer: " + errText(err)); }
+  if(last && link.state === "offered") peerClose(link, "no answer from " + link.name + " (looked for " + of + " times: it answers when its sync next runs, or at Look now there)");
+}
+// The answer to this device's offer.
+async function peerAnswered(note){
+  const body = note.body || {}, link = peerLinks.get(note.from);
+  if(!link || link.role !== "offer" || link.id !== body.id || link.state !== "offered"){ peerLog("an answer from " + note.from + " to an offer no longer open: left"); return; }
+  link.timers.forEach(t=> clearTimeout(t)); link.timers.clear(); // its looks
+  link.state = "connecting"; link.answeredAt = Date.now();
+  peerLog(note.from + " answered (" + peerSdpSaid(body.sdp) + "); connecting");
+  peerLater(link, PEER_OPEN_MS, ()=>{ if(link.state === "connecting") peerClose(link, "no connection within " + Math.round(PEER_OPEN_MS / 1000) + " s of its answer (" + peerIceSaid(link) + ")"); });
+  try{ await link.pc.setRemoteDescription({type: "answer", sdp: body.sdp}); }
+  catch(err){ peerClose(link, "its answer couldn't be used (" + errText(err) + ")"); }
+}
+/* Another device's offer. Answered just before one of its looks still to
+   come; left alone if they have all passed (it offers again when it still
+   wants something). Both offering at once: the earlier name's offer stands,
+   and the other device answers it. A device that offers while this one
+   still holds a connection to it has lost its end (a reload): the old one
+   goes. An offer made before that device answered this one's is the one it
+   gave up: left. */
+function peerOffered(cfg, note){
+  const from = note.from, body = note.body || {}, ago = +note.ago || 0;
+  if(!peerMeets(cfg)){ peerLog(from + " asked to connect, but this device has that switched off: left"); return; }
+  if(typeof body.sdp !== "string" || !body.id) return;
+  const looks = (Array.isArray(body.looks) ? body.looks : []).map(s=> s - ago).filter(s=> s >= PEER_ANSWER_MIN_S); // seconds from now
+  if(!looks.length){ peerLog(from + "'s offer came too late to answer (it was left " + Math.round(ago) + " s ago and is no longer looked for): it offers again if it still wants something"); return; }
+  const had = peerLinks.get(from);
+  if(had && had.state !== "closed"){
+    if(had.role === "offer" && (had.state === "making" || had.state === "offered") && cfg.deviceName < from){ peerLog(from + " offered at the same moment: this device's offer stands (the earlier name's)"); return; }
+    if(had.role === "offer" && had.answeredAt && Date.now() - ago * 1000 < had.answeredAt + 2000){ peerLog("an offer " + from + " made before it answered this device's: left"); return; }
+    if(had.id === body.id) return; // the same offer, come twice
+    // (This device's own offer given up for the other's: whoever waits for it waits for that one instead.)
+    const glare = had.role === "offer" && !had.answeredAt;
+    peerClose(had, glare ? from + " offered at the same moment: its offer is the one used (the earlier name's)" : from + " asked to connect afresh", {heir: glare});
+  }
+  const link = peerNewLink(cfg, from, "answer", body.id);
+  link.state = "waiting";
+  if(had && had.heir) link.opened.then(had.settle.resolve, had.settle.reject);
+  const wait = Math.max(0, looks[0] - PEER_ANSWER_LEAD_S);
+  const go = ()=> peerAnswerNow(link, body, looks[0] - wait).catch(err=> peerClose(link, errText(err)));
+  if(wait < 0.5){ go(); return; }
+  peerLog(from + " asked to connect; it next looks for the answer in " + Math.round(looks[0]) + " s, so the answer is made in " + Math.round(wait) + " s");
+  peerLater(link, wait * 1000, go);
+}
+async function peerAnswerNow(link, body, lookIn){
+  if(link.state !== "waiting") return;
+  link.state = "answering";
+  const pc = link.pc;
+  pc.addEventListener("datachannel", e=> peerWire(link, e.channel));
+  await pc.setRemoteDescription({type: "offer", sdp: body.sdp});
+  await pc.setLocalDescription(await pc.createAnswer());
+  const whole = await peerGathered(link);
+  if(link.state === "closed") return;
+  await peerBoard(link.cfg, {put: [{to: link.name, kind: "answer", body: {id: link.id, sdp: pc.localDescription.sdp, v: APP_VERSION}}]});
+  if(link.state !== "answering") return;
+  link.state = "connecting";
+  peerLog("answered " + link.name + "'s offer (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "; its " + peerSdpSaid(body.sdp) + "); connecting");
+  // From its look for this answer (and the one after, had this been late for it) to an open channel.
+  const limit = Math.max(0, lookIn) * 1000 + 10000 + PEER_OPEN_MS;
+  peerLater(link, limit, ()=>{ if(link.state === "connecting") peerClose(link, "no connection within " + Math.round(limit / 1000) + " s of answering (" + peerIceSaid(link) + ")"); });
+}
+function peerWire(link, dc){
+  link.dc = dc;
+  dc.binaryType = "arraybuffer";
+  try{ dc.bufferedAmountLowThreshold = PEER_BUFFER_LOW; }catch(err){}
+  dc.addEventListener("open", ()=> peerOpened(link));
+  dc.addEventListener("close", ()=> peerClose(link, link.byeSaid ? link.name + " closed it (" + link.byeSaid + ")" : "its channel closed"));
+  dc.addEventListener("message", e=>{ try{ peerMessage(link, e.data); }catch(err){ peerLog("a message from " + link.name + " couldn't be read: " + errText(err)); } });
+  if(dc.readyState === "open") peerOpened(link);
+}
+function peerSend(link, m){ link.dc.send(JSON.stringify(m)); }
+function peerOpened(link){
+  if(link.state === "closed" || link.state === "open") return;
+  link.state = "open"; link.openAt = Date.now();
+  peerChromeStuck = false;
+  link.timers.forEach(t=> clearTimeout(t)); link.timers.clear();
+  try{ peerSend(link, {t: "hello", name: link.cfg.deviceName, v: APP_VERSION}); }catch(err){}
+  peerPath(link).then(path=> peerLog("connected to " + link.name + " " + ((link.openAt - link.began) / 1000).toFixed(1) + " s after " + (link.role === "offer" ? "offering" : "its offer came") + "; " + path));
+  peerIdle(link);
+  link.settle.resolve(link);
+}
+function peerMessage(link, data){
+  if(typeof data !== "string"){
+    // A piece of an answer.
+    const view = new DataView(data), req = link.reqs.get(view.getUint32(0));
+    if(!req) return; // (to a request given up: its last pieces still arriving)
+    if(view.getUint32(4) !== req.seq){ try{ peerSend(link, {t: "stop", q: req.q}); }catch(err){} peerReqEnd(link, req, netGivenUp("a piece from " + link.name + " came out of turn")); return; }
+    req.seq++; req.bytes += data.byteLength - 8; req.heardAt = Date.now();
+    if(req.onChunk){ try{ req.onChunk(new Uint8Array(data, 8)); }catch(err){ try{ peerSend(link, {t: "stop", q: req.q}); }catch(e2){} peerReqEnd(link, req, err); } }
+    return;
+  }
+  const m = JSON.parse(data);
+  if(m.t === "hello"){ link.hello = {name: String(m.name || ""), v: String(m.v || "")}; return; }
+  if(m.t === "bye"){ link.byeSaid = String(m.why || "").slice(0, 200); return; }
+  if(m.t === "stop"){ link.stopped.add(m.q); return; }
+  if(m.t === "req"){ link.busy++; link.serving = link.serving.then(()=> peerServe(link, m)).catch(err=>{ peerLog("answering " + link.name + ": " + errText(err)); if(err && err.netGivenUp) peerClose(link, errText(err)); }).finally(()=>{ link.busy--; link.stopped.delete(m.q); peerIdle(link); }); return; }
+  const req = link.reqs.get(m.q);
+  if(!req) return;
+  req.heardAt = Date.now();
+  if(m.t === "head") req.head = m;
+  else if(m.t === "no") peerReqEnd(link, req, Object.assign(new Error(m.why === "playing" ? link.name + " is playing, and serves nothing meanwhile" : link.name + " refused (" + String(m.why || "?").slice(0, 80) + ")"), {refused: m.why || "?"}));
+  else if(m.t === "end"){ req.end = m; peerReqEnd(link, req, m.bytes === req.bytes ? null : netGivenUp(link.name + "'s answer came short (" + req.bytes + " of " + m.bytes + " bytes)")); }
+}
+/* One request to the device at the other end: {what, …}. Its answer's
+   pieces go to onChunk as they come, in turn; resolves with {head, end,
+   bytes}. Limits: NET_SMALL_MS for the answer to begin, then NET_QUIET_MS
+   of silence; one timeout, set again only when it runs out and something
+   came meanwhile. */
+function peerAsk(link, what, onChunk){
+  return new Promise((resolve, reject)=>{
+    if(link.state !== "open") return reject(netGivenUp("not connected to " + link.name));
+    const req = {q: link.nextQ++, onChunk, seq: 0, bytes: 0, head: null, end: null, heardAt: Date.now(), resolve, reject, timer: null};
+    link.reqs.set(req.q, req); link.busy++;
+    clearTimeout(link.idleTimer);
+    peerReqWatch(link, req);
+    try{ peerSend(link, Object.assign({t: "req", q: req.q}, what)); }
+    catch(err){ peerReqEnd(link, req, netGivenUp("the request couldn't be sent to " + link.name + " (" + errText(err) + ")")); }
+  });
+}
+function peerReqWatch(link, req){
+  const limit = req.head ? NET_QUIET_MS : NET_SMALL_MS, left = req.heardAt + limit - Date.now();
+  if(left > 0){ req.timer = setTimeout(()=> peerReqWatch(link, req), left + 20); return; }
+  const why = (req.head ? "nothing more from " : "no answer from ") + link.name + " in " + Math.round(limit / 1000) + " s";
+  peerLog("a request was given up (" + why + ")");
+  try{ peerSend(link, {t: "stop", q: req.q}); }catch(err){}
+  peerReqEnd(link, req, netGivenUp(why));
+}
+function peerReqEnd(link, req, err){
+  if(link.reqs.get(req.q) !== req) return;
+  link.reqs.delete(req.q); clearTimeout(req.timer); link.busy--;
+  peerIdle(link);
+  if(err) req.reject(err); else req.resolve({head: req.head || {}, end: req.end || {}, bytes: req.bytes});
+}
+// Until the channel's buffer has drained (or NET_QUIET_MS: the other end is taking nothing).
+function peerDrained(link){
+  return new Promise((resolve, reject)=>{
+    const dc = link.dc;
+    const done = (err)=>{ clearTimeout(timer); dc.removeEventListener("bufferedamountlow", low); dc.removeEventListener("close", gone); if(err) reject(err); else resolve(); };
+    const low = ()=> done(), gone = ()=> done(netGivenUp("the channel closed"));
+    const timer = setTimeout(()=> done(netGivenUp(link.name + " took nothing for " + Math.round(NET_QUIET_MS / 1000) + " s")), NET_QUIET_MS);
+    dc.addEventListener("bufferedamountlow", low);
+    dc.addEventListener("close", gone);
+    if(dc.bufferedAmount <= PEER_BUFFER_LOW) done(); // (it drained meanwhile)
+  });
+}
+let peerPatternBytes = null;
+function peerPattern(){
+  if(!peerPatternBytes){ peerPatternBytes = new Uint8Array(PEER_CHUNK); for(let i = 0; i < PEER_CHUNK; i++) peerPatternBytes[i] = (i * 7 + 13) & 255; }
+  return peerPatternBytes;
+}
+/* Answers one request (one at a time per connection: peerMessage's chain).
+   "test": that many made-up bytes. "pull": this device asks the other for
+   that many and says how it went (the test's other direction). Nothing is
+   served while playing where "During playback" holds transfers. */
+async function peerServe(link, m){
+  const q = m.q;
+  if(link.state !== "open" || link.stopped.has(q)) return;
+  if(convertShouldWait()){ peerSend(link, {t: "no", q, why: "playing"}); peerLog(link.name + " asked for something while this device is playing: refused, as During playback says"); return; }
+  if(m.what === "test"){
+    const size = Math.max(0, Math.min(Math.floor(+m.size || 0), PEER_TEST_MAX)), pattern = peerPattern();
+    peerSend(link, {t: "head", q, size});
+    let sent = 0, seq = 0;
+    while(sent < size){
+      if(link.stopped.has(q) || link.state !== "open") return;
+      if(link.dc.bufferedAmount > PEER_BUFFER_HIGH) await peerDrained(link);
+      if(link.state !== "open") return;
+      const n = Math.min(PEER_CHUNK, size - sent), piece = new Uint8Array(8 + n), view = new DataView(piece.buffer);
+      view.setUint32(0, q); view.setUint32(4, seq);
+      piece.set(n === PEER_CHUNK ? pattern : pattern.subarray(0, n), 8);
+      link.dc.send(piece);
+      sent += n; seq++;
+    }
+    peerSend(link, {t: "end", q, bytes: sent});
+  }else if(m.what === "pull"){
+    peerSend(link, {t: "head", q, size: 0});
+    const result = await peerPull(link, Math.max(0, Math.min(Math.floor(+m.size || 0), PEER_TEST_MAX)));
+    if(link.state === "open") peerSend(link, {t: "end", q, bytes: 0, result});
+  }else peerSend(link, {t: "no", q, why: "unknown"});
+}
+// Asks the other device for `size` made-up bytes: {bytes, ms, right}.
+async function peerPull(link, size){
+  const t0 = performance.now(), pattern = peerPattern();
+  let right = true;
+  const r = await peerAsk(link, {what: "test", size}, piece=>{ const n = piece.length; if(!n || piece[0] !== pattern[0] || piece[n - 1] !== pattern[n - 1] || piece[n >> 1] !== pattern[n >> 1]) right = false; });
+  return {bytes: r.bytes, ms: Math.round(performance.now() - t0), right: right && r.bytes === size};
+}
+// With nothing asked either way for PEER_IDLE_MS, the connection closes (one timeout, set when it falls idle).
+function peerIdle(link){
+  clearTimeout(link.idleTimer);
+  if(link.state !== "open" || link.busy > 0) return;
+  link.idleTimer = setTimeout(()=> peerClose(link, "nothing asked for " + Math.round(PEER_IDLE_MS / 60000) + " minutes", {bye: "idle"}), PEER_IDLE_MS);
+}
+function peerClose(link, why, o){
+  if(link.state === "closed") return;
+  const was = link.state;
+  link.state = "closed"; link.why = why;
+  link.timers.forEach(t=> clearTimeout(t)); link.timers.clear();
+  clearTimeout(link.idleTimer);
+  if(peerLinks.get(link.name) === link) peerLinks.delete(link.name);
+  const err = netGivenUp(why);
+  [...link.reqs.values()].forEach(req=> peerReqEnd(link, req, err));
+  if(o && o.heir) link.heir = true; else link.settle.reject(err);
+  // Said to the other end first, when it's this device's choice; the channel sends what it holds before it closes.
+  if(was === "open" && o && o.bye){ try{ peerSend(link, {t: "bye", why: o.bye}); }catch(e){} }
+  try{ if(link.dc) link.dc.close(); }catch(e){}
+  const end = ()=>{ try{ link.pc.close(); }catch(e){} };
+  if(was === "open" && o && o.bye && !o.now) setTimeout(end, 1000); else end();
+  peerLog((was === "open" ? "the connection to " + link.name + " closed: " : "no connection to " + link.name + ": ") + why);
+}
+function peerCloseAll(why, now){ [...peerLinks.values()].forEach(link=> peerClose(link, why, {bye: why, now})); }
+// This device stops meeting in this library: its connections close and the noticeboard forgets it.
+function peerLeave(cfg, why){
+  peerCloseAll(why);
+  peerIn = null; peerRoundAt = 0;
+  if(cfg && cfg.kind !== "gdrive" && cfg.deviceName && sharedServerHas(PEER_SERVER_NEEDED)) peerBoard(cfg, {leave: true}).catch(()=>{});
+  peerDrawn();
+}
+/* A page that closes leaves the noticeboard as it goes (2.13.004; kr37, 23
+   Dec 2026), as the switch going off does (peerLeave): otherwise the
+   library's other devices are told it's there for the BOARD_IN_SECONDS
+   its last round still counts, and a try with it waits for an answer that
+   can't come (the trial of 23 Dec). One request, sent to outlive the page
+   (keepalive) and never read, so it goes straight to fetch: a limit's
+   timer would die with the page. A page kept to come back to leaves too,
+   and its next round checks it in again. Where the request doesn't get
+   out (an app the system ends), the 7 minutes stand as before. */
+function peerLeaveOnClose(){
+  const cfg = sharedConfig();
+  if(!peerMeets(cfg) || !sharedServerHas(PEER_SERVER_NEEDED) || !(peerIn || peerRoundAt)) return;
+  try{
+    fetch(sharedUrl(cfg, {op: "board"}), {method: "POST", keepalive: true, cache: "no-store",
+      headers: {"Content-Type": "application/json", "X-Library": encodeURIComponent(cfg.code.trim())},
+      body: JSON.stringify({dev: cfg.deviceName, leave: true})}).catch(()=>{});
+  }catch(err){}
+}
+window.addEventListener("pagehide", ()=>{ peerCloseAll("its page closed", true); peerLeaveOnClose(); });
+/* Android 17 keeps an app off the local network until the person allows it
+   (shell 2.13.0, p37_local_network): its state, and with `ask` Android's own
+   question when it hasn't been put yet. "none" where nothing asks (a
+   browser, a computer, iOS, Android before 17). The question is Android's
+   dialog and has no limit of ours: only the press that led here waits on it. */
+async function peerAllowed(ask){
+  if(!(IN_DESKTOP_APP && desktopShell && desktopShell.local_network)) return (peerNetState = "none");
+  try{
+    let st = (await desktopInvoke("p37_local_network", {ask: false})).state;
+    if(st === "ask" && ask){
+      peerLog("Android is asked to let 37 Player use the local network");
+      st = (await desktopInvoke("p37_local_network", {ask: true})).state;
+      peerLog("Android's answer: " + st);
+    }
+    peerNetState = st;
+  }catch(err){ peerNetState = "?"; peerLog("the app couldn't say whether it may use the local network: " + errText(err)); }
+  return peerNetState;
+}
+// What this device is, for a test's first line.
+function peerHereSaid(){
+  return "37 Player " + APP_VERSION + (IN_DESKTOP_APP ? ", the app (shell " + ((desktopShell && desktopShell.version) || "?") + ")" : ", a browser")
+    + (peerCan() ? "" : ", no WebRTC") + (peerNetState && peerNetState !== "none" ? ", Android's local network permission: " + peerNetState : "");
+}
+/* The panel's test with one device: connect (or use the connection there
+   is), 20 MB from it, 20 MB to it, the path taken. Every line goes to the
+   background log, so Send feedback carries it. */
+async function peerTest(cfg, name){
+  if(peerBusy) return;
+  peerBusy = name; peerDrawn();
+  const size = window.__peerTestBytes || PEER_TEST_BYTES;
+  const rate = r=> (r.bytes / 1048576).toFixed(1) + " MB in " + (r.ms / 1000).toFixed(1) + " s (" + (r.bytes / 1048576 / Math.max(r.ms, 1) * 1000).toFixed(1) + " MB/s)" + (r.right ? "" : ", NOT as sent");
+  try{
+    await peerAllowed(true);
+    peerLog("trying a connection to " + name + " (this device: " + peerHereSaid() + ")");
+    const link = await peerConnect(cfg, name, {byHand: true});
+    if(link.hello) peerLog(name + " runs 37 Player " + link.hello.v);
+    const down = await peerPull(link, size);
+    peerLog("received " + rate(down) + " from " + name);
+    const up = await peerAsk(link, {what: "pull", size});
+    const r = up.end && up.end.result;
+    peerLog(r ? name + " received " + rate(r) + " from this device" : name + " didn't say how its receiving went");
+    peerLog("the test with " + name + " is done; " + await peerPath(link));
+  }catch(err){ peerLog("the test with " + name + " failed: " + peerWhy(err)); }
+  finally{ peerBusy = ""; peerDrawn(); }
+}
+// The panel's Look now: checks in, takes any note (an offer is answered), and shows who's in.
+async function peerLookNow(cfg){
+  if(peerLooking) return;
+  peerLooking = true; peerDrawn();
+  try{ await peerTakeNotes(cfg); }
+  catch(err){ peerLog("looking at the noticeboard: " + errText(err)); }
+  finally{ peerLooking = false; peerDrawn(); }
+}
+// The panel, in Settings → Shared library → More (renderSharedSection): #peerBox, drawn again as things change.
+function peerPanelHtml(cfg){
+  if(cfg.kind === "gdrive") return "";
+  return `<h3 class="settings-h3" style="margin:18px 0 4px;">${escapeHtmlText(t("peerTitle"))}</h3><p class="settings-note">${escapeHtmlText(t("peerNote"))}</p><div id="peerBox"></div>`;
+}
+function peerFill(){
+  const box = document.getElementById("peerBox"), cfg = sharedConfig();
+  if(!box || !cfg) return;
+  if(!peerCan()){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerCant"))}</p>`; return; }
+  if(sharedServerVersion && !sharedServerHas(PEER_SERVER_NEEDED)){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerNeedsServer", {version: PEER_SERVER_NEEDED}))}</p>`; return; }
+  const on = !!cfg.meet, list = (peerIn && peerIn.list) || [];
+  const net = d=> t(d.same === true ? "peerSameNet" : d.same === false ? "peerOtherNet" : "peerNetUnknown");
+  const ago = d=>{ const s = Math.round(d.ago + (Date.now() - peerIn.at) / 1000); return s < 100 ? s + " s" : Math.round(s / 60) + " min"; };
+  box.innerHTML = `
+    <div class="settings-row has-switch" style="justify-content:space-between; max-width:560px; margin-top:6px;">
+      <span>${escapeHtmlText(t("peerMeetLabel"))}</span>
+      <label class="switch"><input type="checkbox" id="peerMeet" ${on ? "checked" : ""}><span class="track"></span></label>
+    </div>
+    <p class="settings-note">${escapeHtmlText(t("peerMeetNote"))}</p>
+    ${on && peerNetState === "denied" ? `<p class="settings-note" style="color:var(--rust-bright);">${escapeHtmlText(t("peerAndroidDenied"))}</p>` : ""}
+    ${on && peerChromeStuck ? `<p class="settings-note" id="peerChromeNote" style="color:var(--rust-bright);">${escapeHtmlText(t("peerChromeAndroid"))}</p>` : ""}
+    ${on ? `<p class="settings-note" id="peerHere" style="user-select:text;"></p>
+    <div class="settings-row" style="flex-wrap:wrap;"><button class="btn" id="peerLook" type="button" ${peerLooking ? "disabled" : ""}>${escapeHtmlText(t("peerLookBtn"))}</button><span class="settings-note">${escapeHtmlText(peerLooking ? t("checkingLabel") : "")}</span></div>
+    <div id="peerList">${!peerIn ? "" : !list.length ? `<p class="settings-note">${escapeHtmlText(t("peerNobody"))}</p>` : list.map((d, i)=> `<div class="settings-row" style="flex-wrap:wrap; justify-content:space-between; max-width:560px;"><span style="user-select:text;"><strong>${escapeHtmlText(d.name)}</strong> <span class="settings-note">· ${escapeHtmlText(ago(d))} · ${escapeHtmlText(net(d))}${peerLinks.get(d.name) && peerLinks.get(d.name).state === "open" ? " · ✓" : ""}</span></span><button class="btn" type="button" data-peer="${i}" ${peerBusy ? "disabled" : ""}>${escapeHtmlText(t("peerTestBtn"))}</button></div>`).join("")}</div>` : ""}
+    ${peerSaid.length ? `<pre id="peerSaid" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre>
+    <div class="settings-row"><button class="btn ghost" id="peerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button><span class="settings-note">${escapeHtmlText(t("peerSaidNote"))}</span></div>` : ""}`;
+  const said = box.querySelector("#peerSaid");
+  if(said){ said.textContent = peerSaid.join("\n"); said.scrollTop = said.scrollHeight; }
+  const here = box.querySelector("#peerHere");
+  if(here) here.textContent = t("peerThisDevice", {name: cfg.deviceName || ""}) + " " + peerHereSaid() + (peerDiskSaid ? ", " + peerDiskSaid : "");
+  box.querySelector("#peerMeet").addEventListener("change", async (e)=>{
+    if(e.target.checked){
+      cfg.meet = true; saveState();
+      bgLog("meeting: switched on (this device can be found by this library's other devices)");
+      peerDrawn();
+      await peerAllowed(true);
+      peerLookNow(cfg);
+    }else{
+      delete cfg.meet; saveState();
+      bgLog("meeting: switched off");
+      peerLeave(cfg, "switched off there");
+    }
+  });
+  if(box.querySelector("#peerLook")) box.querySelector("#peerLook").addEventListener("click", ()=> peerLookNow(cfg));
+  box.querySelectorAll("[data-peer]").forEach(b=> b.addEventListener("click", ()=>{ const d = list[+b.dataset.peer]; if(d) peerTest(cfg, d.name); }));
+  if(box.querySelector("#peerCopy")) box.querySelector("#peerCopy").addEventListener("click", ()=> copyTextToClipboard(peerSaid.join("\n")));
+}
+// The panel as Settings draws it: the box, and once per opening the disk's free space (shell 2.13.0, fs_disk_free) and Android's state.
+let peerDiskSaid = "";
+function peerPanelStart(cfg){
+  peerFill();
+  if(!cfg.meet) return;
+  peerAllowed(false).then(()=> peerDrawn());
+  if(IN_DESKTOP_APP && desktopShell && desktopShell.disk_free && !peerDiskSaid)
+    desktopInvoke("fs_disk_free", STORAGE_KIND === "desktop" ? {root: desktopRootOf(LIBRARY_ID)} : {}).then(d=>{ peerDiskSaid = "its disk has " + fmtBytes(d.free) + " free of " + fmtBytes(d.total); peerDrawn(); }).catch(err=>{ peerDiskSaid = "its disk's free space isn't known (" + errText(err) + ")"; peerDrawn(); });
 }
 
 /* ===================== Shared library on Google Drive =====================
@@ -61149,7 +62211,12 @@ let sharedNotModified = 0;   // syncs answered "not modified" this session (test
 function sharedStateKey(cfg){ return cfg.kind === "gdrive" ? "gd:" + cfg.folderId : (cfg.url || "") + "|" + String(cfg.code || "").trim(); }
 async function sharedGetState(cfg, o){
   const key = sharedStateKey(cfg), cached = sharedStateCache && sharedStateCache.key === key ? sharedStateCache : null;
-  let res = await sharedFetch(cfg, cached ? {op: "state", have: cached.version} : {op: "state"});
+  // A round's first request checks this device in at the noticeboard, where
+  // it meets the library's other devices (2.13.000, peerMeets): its name,
+  // and that its next round is due in three minutes.
+  const meets = sharedSyncRunning && cfg === sharedConfig() && peerMeets(cfg) ? {dev: cfg.deviceName, due: Math.round(SHARED_SYNC_EVERY_MS / 1000)} : {};
+  let res = await sharedFetch(cfg, Object.assign(cached ? {op: "state", have: cached.version} : {op: "state"}, meets));
+  if(meets.dev) peerHeard(cfg, res);
   const notModified = res.status === 304 && !!cached;
   if(!notModified && !res.ok) throw new Error("state " + res.status);
   let version = notModified ? cached.version : parseInt(res.headers.get("X-Version") || "0", 10) || 0;
@@ -63813,6 +64880,7 @@ async function joinSharedLibraryHere(url, code, deviceName, opts){
   return {ok: true};
 }
 async function leaveSharedLibrary(){
+  if(root.settings.sharedLibrary && root.settings.sharedLibrary.meet) peerLeave(root.settings.sharedLibrary, "it left the library"); // (2.13.000: its connections close, the noticeboard forgets it)
   delete root.settings.sharedLibrary;
   root.backupKeepers = null;
   sharedCoveredFp = null; sharedSyncedFp = null;
@@ -66548,6 +67616,19 @@ function offeringLook(tree, tracks){
   const tr = (tracks || []).map(x=> [x.id, syncMeaningTrack(x)]).sort((a, b)=> a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
   return syncStable([nodes, tr]);
 }
+// On a device with Only what I choose, a playlist or folder of the edition
+// that isn't here may still be in the shared library, and an edition
+// published from here would leave it out (2.12.034). The device can't tell
+// that from one deleted without asking, so the row says so and doesn't
+// offer Publish; What it holds… still chooses from what is here.
+function offeringNotAllHere(doc){
+  const cfg = sharedConfig();
+  if(!cfg || !cfg.partial || !doc) return false;
+  const picked = Array.isArray((doc.covers || {}).picked); // (a pick's own folder is the offering's, not the library's)
+  let missing = false;
+  (function walk(arr, top){ (arr || []).forEach(n=>{ if(!(picked && top) && !findNode(n.id)) missing = true; walk(n.children, false); }); })(doc.tree, true);
+  return missing;
+}
 const offeringChangedSeen = new Map(); // fileId → {key, changed}
 function offeringChangedSince(of){
   const doc = (of && of.doc) || {}, scope = offeringScopeOf(doc);
@@ -66786,6 +67867,7 @@ async function offeringPublish(fileId, newScope){
     mine = all.find(o=> o.fileId === fileId);
     if(!mine || mine.state !== "open" || offeringRanOut(mine.doc)) return offeringsChanged();
     const old = mine.doc, next = (old.edition || 1) + 1;
+    if(!newScope && offeringNotAllHere(old)){ await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offerEditionNotHere", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
     const changed = newScope ? true : offeringChangedSince(mine);
     if(changed === null){ await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
     const until = lasts=> t("offerLastsUntil", {date: fmtDate(offeringExpiresFrom(lasts))});
@@ -67132,7 +68214,7 @@ function drawOfferings(){
   if(o.error !== undefined){ if(o.error) note(t("offeringsFailed", {error: o.error})); return; }
   if(!o.list.length){ note(t("offeringsNone", {choice: t("exportFormatOffer")})); return; }
   const table = document.createElement("table");
-  table.className = "settings-table";
+  table.className = "settings-table offer-table";
   o.list.forEach(of=>{
     const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
     tr.dataset.offering = of.fileId; tr.dataset.state = of.state;
@@ -67145,11 +68227,14 @@ function drawOfferings(){
     a.append(name, line);
     const btn = (key, fn, kind, vars)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin:2px 0 2px 6px; white-space:nowrap;"; x.textContent = t(key, vars); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); return x; };
     const say = (act, text, color)=>{ const w = document.createElement("div"); w.className = "settings-note"; w.dataset.act = act; if(color) w.style.color = color; w.textContent = text; a.appendChild(w); };
-    // The buttons on one line where there's room, one above another on a phone (2.12.006: three or four now).
+    // The buttons on one line where there's room; on a phone, under the words (.offer-table, 2.12.034).
     b.style.textAlign = "right";
-    // Changed since its edition (2.12.006: the plan's mark on an offered playlist or folder), or not in this library any more.
-    const changed = live ? offeringChangedSince(of) : false;
-    if(changed) say("offeringChangedLine", t("offeringChanged", {edition: of.doc.edition || 1}), "var(--amber)");
+    // Changed since its edition (2.12.006: the plan's mark on an offered playlist or folder), or not in this library
+    // any more; on a device with Only what I choose, not all of it here (2.12.034: neither can be told there).
+    const part = live && offeringNotAllHere(of.doc);
+    const changed = live && !part ? offeringChangedSince(of) : false;
+    if(part) say("offeringPartLine", t("offeringNotAllHere"));
+    else if(changed) say("offeringChangedLine", t("offeringChanged", {edition: of.doc.edition || 1}), "var(--amber)");
     else if(changed === null) say("offeringGoneLine", t("offeringGone"));
     const loose = live && !offeringRunning ? (of.doc.loose || []).length : 0;
     if(loose) say("offeringLooseLine", t("offeringLoose", {n: loose}), "var(--rust-bright)");
@@ -67161,7 +68246,7 @@ function drawOfferings(){
     if(loose && !shut) btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
     if(of.state === "open" && ran) btn("offeringFinish", ()=> offeringFinish(of.fileId), "primary");
     if(live){
-      if(changed !== null && !offeringCantWhy()) btn("offeringPublish", ()=> offeringPublish(of.fileId), changed && !shut && !loose ? "primary" : "ghost", {edition: (of.doc.edition || 1) + 1});
+      if(changed !== null && !part && !offeringCantWhy()) btn("offeringPublish", ()=> offeringPublish(of.fileId), changed && !shut && !loose ? "primary" : "ghost", {edition: (of.doc.edition || 1) + 1});
       btn("offeringWhatBtn", ()=> offeringWhatItHolds(of.fileId)); // (2.12.017: the picker)
       btn("offeringCopyLink", async ()=>{ showToast(await copyTextToClipboard(offeringLink(of.fileId)) ? t("offeringLinkCopied") : offeringLink(of.fileId)); });
       // The link with how to open it, as "Copy a message to send" gives it when an offering is made (2.12.012: kr37, 22 Dec 2026).
@@ -68625,10 +69710,12 @@ function renderSharedSection(body){
     <div id="shAwakeRow" style="margin-top:14px;"></div>
     ${idleLinkHtml()}
     ${sharedServerVersion ? `<p class="settings-note" style="margin-top:10px;">${escapeHtmlText(sharedServerVersion === "old" ? t("sharedServerOld") : t("sharedServerVersion", {version: sharedServerVersion}))}</p>` : ""}
+    ${peerPanelHtml(cfg)}
     </details>
     <div class="settings-row" style="margin-top:18px;"><button class="btn danger" id="shLeave" type="button">${escapeHtmlText(t("sharedLeaveBtn"))}</button></div>`;
   renderSharedStatusInto();
   wireIdleLinks(body);
+  if(document.getElementById("peerBox")) peerPanelStart(cfg); // Try a connection to another device (2.13.000)
   document.getElementById("shSyncNow").addEventListener("click", ()=> runSharedSync({force: true}));
   if(cfg.kind === "gdrive") fillDriveSpace(cfg);
   fillDriveOfferings(cfg); // (the droplet's too, 2.12.016)
@@ -69280,6 +70367,8 @@ function openCopyToLibraryDialog(){
     const sc = c.scope, placeholders = sc.type === "tracks" && sc.placeholders && sc.placeholders.length;
     if(placeholders && !sc.ids.length){ alert(t("copyLibPlaceholdersNone")); return; }
     closeModal();
+    // A library this device only receives takes nothing in (2.12.030).
+    if(await copyIntoReceiveOnlyRefused(target)) return;
     // The library copied into has its own PIN: asked for first (2.11.022).
     if(!(await askOtherLibraryPin(target))) return;
     if(placeholders){
@@ -69289,6 +70378,25 @@ function openCopyToLibraryDialog(){
     }
     copyToLibrary(sc, target);
   });
+}
+// A copy into a library this device only receives (2.12.030; kr37, 23 Dec
+// 2026: refused, with the Receive updates only dialog). Until then the copy
+// arrived there and went at that library's next round, with nothing said:
+// the round takes the shared library as it is. That library's own settings
+// say whether it only receives, so they are read from its storage first, as
+// its PIN is. True when refused (and said): the dialog names the library,
+// and offers to open it, where its lock leads to the switch.
+async function copyIntoReceiveOnlyRefused(target){
+  const only = await otherLibraryOnlyReceives(target.id);
+  if(!only) return false;
+  const name = libraryDisplayName(target);
+  bgLog("receive updates only: a copy into “" + name + "” was asked for and refused");
+  await myModalTurn(t("sharedReceiveOnlyLabel"));
+  const pick = await askChoice(t("sharedReceiveOnlyLabel"),
+    `<p id="copyReceiveOnlySentence"><strong>${t("copyLibReceiveOnly", {name: escapeHtmlText(name)})}</strong></p><p>${escapeHtmlText(t(only === "readCode" ? "readCodeHow" : "receiveOnlyHow"))}</p>`,
+    [{label: t("ok"), value: null, kind: "primary"}, {label: t("copyLibOpenBtn", {name}), value: "open"}]);
+  if(pick === "open") switchLibrary(target.id);
+  return true;
 }
 // What a scope copies: its tracks, and where its playlists and folders go
 // (each with the names of the folders above it, outermost first).

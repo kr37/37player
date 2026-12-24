@@ -29,10 +29,18 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`:** 2.12.022–028, seven fixes from this
-  list that needed no decision (kr37, 23 Dec); their pull request is open.
-- **Released:** #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
-  **sync.php 2.12.021 to deploy**, then a new read-only code made once.
+- **On `dev`, not yet in `main`** (no pull request open): 2.12.029–036,
+  23 Dec. What kr37 decided that day of the old #11's list (a copy into a
+  receive-only library refused, an import's unreadable files skipped,
+  Library → Table's Path column), Look for new files adding to a folder's
+  playlist, an offering's row on a phone and on a device with Only what I
+  choose, the Table's columns wrapping at their words with Wrap on, and
+  an offering's first visit in Safari or Firefox on a
+  computer, whose WebKit check hasn't run yet (it runs on a pull request).
+- **Released:** #81, 2.12.022–028 (seven fixes from this list that needed
+  no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
+  sync.php 2.12.021 is on the droplet (kr37, 23 Dec). A new read-only code
+  is only for seeing it in Settings; it stops the earlier one working.
   #79, 2.12.005–014 (step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
   `desktop` has shell 2.12.2 (21 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
@@ -42,8 +50,21 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **Branches not merged:** `wifitest` (the Wi-Fi share test
-  page; its design in that branch's NOTES.md), `driveshare`
+- **The Wi-Fi share, steps 0 and 1: built and tried, waiting for step
+  1's audit** (desktop/PLAN-wifi-share.md; kr37, 23 Dec: "Stop after step
+  1 for its audit, before building the library on top"). Step 0 is in
+  `desktop` (shell 2.13.0: Android's local network permission and its
+  asking, the iOS sentence, the disk's free space), and on the iPad and
+  the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.004, with sync.php
+  2.13.000 on the test site: the noticeboard, the connection between two
+  devices, Settings → Shared library → More, "Try a connection to another
+  device". Tried across eleven instances on 23 Dec: the plan's table, the
+  decision that the shell supplies no address, and the audit's list from
+  the trial. Android's Chrome connects only once Android's "Nearby devices" is
+  allowed for Chrome, and asks for nothing.
+  Step 2 (the library on top) is not begun.
+- **Branches not merged:** `wifitest` (the Wi-Fi share's old test
+  page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
   (a test page, 5 Dec), `chat` and
   `ffmpeg-nosimd` (old; nothing waits on them). `ios` and
   `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
@@ -66,13 +87,13 @@ Agreed work. kr37 orders and numbers these.
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
 
-#11. Review the Fixes and small changes section of this document, looking for the easy ones. List them for me for a final decision to do them.
-
 #12. **Personal use mode:** playback speed (for spoken voice) and each playlist's place kept on this device; switches in All settings, off to begin with. kr37, 14 Dec. [list 14 Dec]
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
 
-#15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 to deploy); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+#15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
+
+(Not numbered yet.) **The Wi-Fi share** (kr37, 20–21 Nov; to build, 23 Dec): a shared library whose records are on the droplet and whose recordings pass straight between its devices on one Wi-Fi, so IKRC's devices stay alike with no cloud library; made from the app by anyone; Nearby (part of a big library copied to a phone before a trip) after it. Steps 0–4, the devices' permissions and what's open: [desktop/PLAN-wifi-share.md]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
@@ -147,9 +168,6 @@ Agreed work. kr37 orders and numbers these.
 
 - To try, an iPhone (kp): paused off screen, record a WhatsApp voice
   message: 37 Player stays quiet. [2.11 · 2.11.036]
-- For kp, on his iPad (2.12.019): Check library's lengths step mends his
-  doubled lengths; decode-test.html with one of those .m4a files may find
-  the cause (and which device imported them?). [2.12 · 2.12.019]
 - To try, an iPhone: after a call with the screen locked, does Playing
   carry on by itself? [2.6-2.7 · 2.7.012]
 - To try, an iPhone: the Home Screen app keeps the choices made in Safari.
@@ -174,23 +192,19 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **A 131 MB recording didn't arrive in Safari on a Mac** from a droplet
+  library: "couldn't store …: NotReadableError: The I/O read operation
+  failed", then "it came out as -1 bytes instead of 137825106", which
+  blames the file's size. Seen in the Wi-Fi share's trial (report
+  2026-12-23-225828-55ae6a); not looked into. [2.13 · 23 Dec, "The Wi-Fi
+  share: step 1's trial"]
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
-- **A copy into a receive-only library** still goes at its next round,
-  unsaid. [2.12 · 2.12.013]
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
   (report 2026-12-20-064540-f1c667). For the desktop work.
-- **Two pages saving a log at once lose one's lines** (twolog, about one
-  run in five in Chrome under load, and in WebKit before; the same on the
-  page from before 2.11.015, so not the storage event's going in
-  2.11.018). A save reads what's stored, merges and writes; two at the
-  same moment each read before the other wrote. With one window at a
-  time only a window standing aside can race the one that has it, and it
-  writes few lines. A lock around the read and write (Web Locks) would
-  close it. [testing.md; 2.9.052]
 - **busy fails in Chrome too** (19 Dec, full run): "once done, nothing
   under way is said"; the same on the page from before 2.11.015.
 
@@ -209,8 +223,6 @@ Agreed work. kr37 orders and numbers these.
   goes"). [libraries.md, "One window at a time"]
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
-
-- **Can't read is not can't play, at import** (report 2026-12-14-184619-fd1c4f, kr37 14 Dec): 105 real MP3s (ID3v2.3), used in place from a folder Safari had just unzipped into Downloads, were queued for converting, and sending then logged each as "its file can't be read on this device". Most likely macOS kept the app out of Downloads, so the import's playability check couldn't read them and `keepUnplayableImport` marked them as needing conversion (`convertAfterImport` → the converter, which can't read them either). A file the import can't *read* should be told apart from one it can't *play*: said as such ("can't be read here", with where it is and a hint about the folder's permission), not marked `needsConvert` or queued, and tried again once it can be read. A WAV inside a .mp3 name is still converted to MP3, as now (kr37).
 
 
 - **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
@@ -262,6 +274,9 @@ Agreed work. kr37 orders and numbers these.
   on 2.11.010 too). The four real ones
   found on 18 Dec are fixed (2.11.011–2.11.014).
   [docs/notes/testing.md, "Where they stand"]
+- follow.js now and then gets no result in GitHub's Chrome: its reload
+  after the held recording is let go doesn't end in 30 s (seen on 2.12.020
+  and 2.12.028; never in WebKit or on a Mac). Not looked into (23 Dec).
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
@@ -285,9 +300,10 @@ Agreed work. kr37 orders and numbers these.
   go back to just the glass. [2.0-2.4 · 7 Nov]
 - Drag an album onto column A to start a new playlist with its name.
   kr37, 6 Nov. [1.x · 6 Nov]
-- Library → Table: a path column. [list 11 Nov]
 - Switching from partial to full sync: say how much disk space is free.
-  [list 11 Nov]
+  Decided (kr37, 23 Dec): in the apps only, the disk's real number (a
+  browser knows only its own allowance); needs a new shell command, so
+  with the next shell work. [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete: done for Tracks
@@ -337,11 +353,6 @@ Agreed work. kr37 orders and numbers these.
   automatically, on a device with no copy (kr37, 9 Dec); telling devices
   with one name apart. Questions for kr37 at its end.
   [desktop/PLAN-sync-cleanup.md]
-- **A library without the cloud ("Wi-Fi share", "Nearby").** kr37, 20–21
-  Nov: IKRC's devices kept alike with no cloud library; part of a big
-  library copied to a phone before a trip. The test page and the design so
-  far are on `wifitest`. [2.5 · 20 Nov, "Idea: personal libraries without
-  cloud storage"; desktop/PLAN-protections.md, "Later"]
 - **Sharing by link, Borrow, Mirror, and one home for periodic work.**
   Designed 31 Oct: "Receive updates only" renamed Mirror (the joining
   fixes built, 2.12.018; only what I choose with it, 2.12.021), static

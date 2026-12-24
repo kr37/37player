@@ -53,7 +53,7 @@ async function taker(b, name, url, opts){
   const ctx = opts.ctx || await b.createBrowserContext();
   const p = await ctx.newPage(); await p.setViewport({width: 1300, height: 900});
   if(opts.ua) await p.setUserAgent(opts.ua);
-  await p.evaluateOnNewDocument((d, l, o)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; if(o.welcome) window.__welcomeOn = true; if(o.noTake) window.__p37NoOfferingTake = true; if(o.piece) window.__pieceBytes = o.piece; }, DRIVE, LINK_BASE, {welcome: !!opts.welcome, noTake: !!opts.noTake, piece: opts.piece || 0});
+  await p.evaluateOnNewDocument((d, l, o)=>{ window.__noAutoConverter = true; window.__p37DriveApi = d; window.__p37DriveKey = 'test-key'; window.__p37OfferingBase = l; window.__pressWaitMs = 6000; if(o.welcome) window.__welcomeOn = true; if(o.noTake) window.__p37NoOfferingTake = true; if(o.piece) window.__pieceBytes = o.piece; if(o.noFolder) delete window.showDirectoryPicker; }, DRIVE, LINK_BASE, {welcome: !!opts.welcome, noTake: !!opts.noTake, piece: opts.piece || 0, noFolder: !!opts.noFolder});
   p.on('pageerror', e=> console.log(name, 'PAGE ERROR:', e.message));
   p.on('dialog', d=>{ console.log(name, 'ALERT:', d.message()); d.dismiss(); });
   await p.goto(url, {waitUntil: 'networkidle0'}); await sleep(700);
@@ -285,7 +285,8 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     console.log('C first:', m.replace(/\n/g, ' | ').slice(0, 120));
     ok(await C.evaluate(()=> location.pathname === '/37-player.html' && !location.hash), 'the link opens 37 Player\'s page, and the address is the app\'s own at once, the offering\'s name out of it: ' + await C.evaluate(()=> location.href));
     ok(await C.evaluate(()=> window.__offerTake.atStart()) === 'g.' + f2.id, 'the page knows which offering it was opened with');
-    for(let k = 0; k < 6 && !/An offering/.test(await modal(C)); k++){ await clickText(C, '.modal button', '^English$'); await sleep(600); }
+    // (Safari or Firefox on a computer suggests Chrome or Edge first: 'Try it here' goes on; that dialog has its own part below)
+    for(let k = 0; k < 8 && !/An offering/.test(await modal(C)); k++){ (await clickText(C, '.modal button', '^English$')) || (await clickText(C, '.modal button', '^Try it here$')); await sleep(600); }
     m = await waitModal(C, /Import now/, 15000);
     ok(/An offering/.test(m) && !/Try it out|Install/.test(m), 'a first visit: after the language, the welcome is answered as trying it out, and the card comes: ' + m.replace(/\n/g, ' | ').slice(0, 100));
     ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Edition 1/.test(m), 'the card: its name, whose library, playlists, tracks, size, edition: ' + m.replace(/\n/g, ' | ').slice(0, 260));
@@ -306,6 +307,23 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await C.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
     await C.evaluate(()=> document.querySelector('.modal [data-act="offerCopyLinkBtn"]').click()); await sleep(300);
     ok(await C.evaluate(()=> window.__copied) === link2, 'Copy the link gives the link as it was sent');
+    // ---- a first visit in a browser without folder access (Safari or Firefox on a computer; 2.12.029): the trial's
+    // suggestion of Chrome or Edge comes before the card, and its Copy gives the offering's link, not the app's address alone
+    {
+      const N = await taker(b, 'N', link2, {welcome: true, noFolder: true});
+      for(let k = 0; k < 6 && !/works best in Chrome or Edge/.test(await modal(N)); k++){ await clickText(N, '.modal button', '^English$'); await sleep(600); }
+      let mn = await modal(N);
+      ok(/works best in Chrome or Edge/.test(mn) && !/An offering/.test(mn), 'a first visit with no folder access: Chrome or Edge is suggested before the card: ' + mn.replace(/\n/g, ' | ').slice(0, 90));
+      await N.evaluate(()=>{ window.__copied = null; navigator.clipboard.writeText = async (x)=>{ window.__copied = x; }; });
+      await clickText(N, '.modal button', '^Copy the address');
+      mn = await waitModal(N, /paste it into the address bar/, 5000);
+      const copiedN = await N.evaluate(()=> window.__copied);
+      ok(copiedN === link2 && /paste it into the address bar/.test(mn), 'its Copy the address gives the offering\'s link, so the offering opens in Chrome or Edge too: ' + copiedN);
+      await clickText(N, '.modal button', '^OK$');
+      mn = await waitModal(N, /Import now/, 15000);
+      ok(/An offering/.test(mn) && /Retreat/.test(mn), 'and the card still comes here');
+      await N.__ctx.close();
+    }
     // ---- Safari on an iPad, not the Home Screen app (2.12.005): copying the link comes first, with the Home Screen steps
     {
       const I = await taker(b, 'I', SITE2 + '/37-player.html', {ua: 'Mozilla/5.0 (iPad; CPU OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'}); await settle(I);

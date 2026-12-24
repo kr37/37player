@@ -93,7 +93,12 @@ A change here can reach these; read the other file's part first.
 - **Playlists:** `.m3u8` (and other playlist files), `.xspf`
   (`playlistFromXspf`) and Music.app's library XML
   (`playlistsFromMusicLibraryXml`) become playlists; so, if chosen, does
-  each folder (`folderPlaylistPlans`, ordered by track number).
+  each folder (`folderPlaylistPlans`, ordered by track number). A folder
+  chosen again refreshes the playlist it made (Replace in the review, or
+  Skip, or Import as new). Look for new files hands over only the files
+  the library doesn't have, so there the playlist is added to (2.12.032;
+  replaced, it was left with only the new ones): each new track where an
+  earlier import left a Stop for its file, else at the end.
 - **Artwork:** a folder's cover image; the artwork pickers
   (`ARTWORK_ACCEPT`) take `image/*` and the extensions by name, since some
   pickers hide a .gif otherwise. [1.x · 1.4.166]
@@ -132,6 +137,19 @@ A change here can reach these; read the other file's part first.
   (libraries.md). Only that import can be in place. Its **Choose audio
   files…** (shell 2.11.0) offers Copy or Move for the files chosen, by
   path; dropped files are copied in by their contents. [2.11 · 2.11.000]
+- **A file that can't be read isn't one that can't be played** (2.12.031;
+  report 2026-12-14-184619-fd1c4f): the desktop app takes a file by
+  reference, so nothing had read it when its analysis failed, and it was
+  kept as a format to convert. `importReadCheck` asks for its first bytes
+  before anything is stored (`fileCantBeRead`); one that gives none is
+  skipped and counted, never a track, under Use in place, Copy and Move
+  alike. The summary says where they are and to import from the folder
+  again (`importUnreadLine`; on a Mac, where macOS keeps an app out of a
+  folder), and the log has a line. Check again leaves a track whose file
+  can't be read just now as it is. Skipped, not kept and marked as kr37
+  first agreed on 23 Dec 2026: a kept one would go to a shared library's
+  other devices with no sound and its file's name. Told that, he agreed
+  to skipping the same day.
 - **Opening files with 37 Player:** "Open with" on a computer
   (`manifest.webmanifest`'s `file_handlers`, Chromium), Android's Share
   (`share_target`, kept by `sw.js` and read by `takeSharedFiles`), and the
@@ -490,10 +508,13 @@ page's layout"; 2.9.077):
   Counting frames reads the whole file, so only a whole decode does it
   (the file was just read); in pieces only a header counts. A compressed
   WAV or AIFF-C, FLAC in Ogg, and a WebM without Duration say nothing,
-  and the decoder's length stands. Found by a friend's album of iTunes
-  .m4a files with every length stored at exactly double, most likely a
-  WebKit whole decode on an iPad or iPhone, not reproduced (platforms.md,
-  "The iPad and the iPhone"). [2.12 · 2.12.019]
+  and the decoder's length stands. A reading in pieces takes its own count
+  over the player's (2.13.002), and where only the player can say (a
+  stand-in), its 0 still means it can't play here but the file's own length
+  comes first (`recordingLengthAsSaid`). Found by a friend's album of
+  iTunes .m4a files stored at exactly double: Safari's player on an iPhone
+  or an iPad says double for them (platforms.md, "The iPad and the
+  iPhone"). [2.12 · 2.12.019; 2.13 · 2.13.002]
 - **Tracks without a loudness** are measured in the background, one at a
   time, while nothing plays (`measureMissingLoudness`); a file that can't
   be decoded is marked so it isn't tried again. A track with only the

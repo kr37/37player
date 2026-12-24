@@ -70,6 +70,8 @@ openshell       desktop-app
 exportfile      import-and-files
 allsettings     screens            quick
 table           screens            quick
+tablepath       screens
+tablewrap       screens
 folderpl        import-and-files   quick
 samename        import-and-files
 dropfolder      import-and-files   quick
@@ -198,6 +200,7 @@ brake           sync               quick
 receiveonly     sync               quick
 peek            sync
 dropoffer       sync
+offerpart       sync
 pick            google-drive
 readcode        sync
 wentback        sync
@@ -282,7 +285,9 @@ libpin          screens            quick
 edlibs          screens            quick
 edbring         screens            quick
 placelook       import-and-files
+unreadimport    import-and-files
 eddrag          screens            quick
 dragscroll      screens
 edfilter        screens            quick
 lengths         import-and-files
+meet            sync

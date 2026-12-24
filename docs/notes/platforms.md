@@ -274,18 +274,20 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   WebKit's bug with two Home Screen web apps (bugs.webkit.org 235243),
   nothing in the page. A restart of the iPad brought it back. One install
   per device.
-- **A length doubled by a whole decode** (report
-  2026-12-22-064552-e7941f, kp's iPad mini, iPadOS 18.7): an album of
-  iTunes .m4a files (AAC-LC, 44.1 kHz, 2009) had every length stored at
-  exactly double, the waveform's shape right; the same files measure right
-  in Chrome and in kr37's desktop app, and in his library. The path that can
-  give it is a whole decode (`measureAudio` takes `audioBuffer.duration`),
-  which an iPad or iPhone uses for an .m4a. The cause isn't known; a guess
-  is the device's audio at another rate at that moment (Bluetooth, or the
-  microphone taken by another app). decode-test.html measures a file three
-  ways on the device, and again with the microphone on. Since 2.12.019 the
-  file's own length wins (`recordingOwnLength`, import-and-files.md), and
-  Check library's tenth step mends lengths stored before. [2.12 · 2.12.019]
+- **Safari's player says double for some .m4a files** (reports
+  2026-12-22-064552-e7941f and 2026-12-23-200808-6db984, kp's iPad mini
+  and iPhone, iOS 18.7): iTunes 8 AAC .m4a files (44.1 kHz, 2009) whose
+  every box says the right length are given twice their length by the
+  `<audio>` element's `duration`, while their sound plays and ends at the
+  real time; decoding them is right (the iPhone's log: its piece reading
+  0:20, the player 0:40). Not seen on a Mac, in the desktop app or in
+  Chrome; why, not known. Its length had been stored over 37 Player's own
+  count, and Playing's progress, time, waveform presses and lock screen
+  went by it: half pace, and a press past halfway went past the end.
+  Since 2.12.019 the file's own length wins at measuring (import-and-files.md,
+  "The length is held against the recording's own"; Check library's tenth
+  step mends old ones), and since 2.13.002 the players go by the track's
+  length (`lengthFor`, playback.md). [2.12 · 2.12.019; 2.13 · 2.13.002]
 - **Not there:** folder access; Open with and Share to 37 Player; any web
   page's use of Bluetooth.
 - **The screen's left edge is the phone's:** a swipe from it is Safari's
@@ -374,6 +376,37 @@ the engine's.
   every drag carries at least a name. [2.6-2.7 · 2.7.033]
 - **A CSS transform blurs,** so Size is the webview's zoom in the app.
   [screens.md]
+
+### A direct connection between two devices (WebRTC)
+
+How each engine behaves when two devices of a library connect on one
+Wi-Fi (sync.md, "Meeting another device"; the trial of 23 Dec, with each
+pair and its speeds, in desktop/PLAN-wifi-share.md's table).
+[2.13 · 23 Dec, "The Wi-Fi share: step 1's trial"]
+
+- **WebKit (Safari, the Mac app, the iPad app), WebView2, Edge and
+  Firefox offer `.local` names** in place of their addresses, and
+  resolved each other's.
+- **Android's web view and Chrome offer real addresses,** IPv4 and IPv6,
+  and don't use another's names: the app connects when the other device
+  reaches it. So the shell supplies no address.
+- **The Android app needs Android 17's local network permission,**
+  asked for by `peerAllowed` (shell 2.13.0; desktop-app.md). The Mac and iPad apps were asked
+  nothing.
+- **Android's Chrome connects only with "Nearby devices" allowed for
+  Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
+  ask for it: without it the page offers its addresses, takes the answer
+  and stays at "ICE new", and nothing reaches it. A connection that
+  doesn't open there says what to allow, in its reason and in the panel
+  (`peerChromeOnAndroid`, 2.13.004).
+- **A page off screen** doesn't answer until its sync next runs, and a
+  phone's browser loses its connection when it leaves the screen.
+- **Speeds over one Wi-Fi:** 1 to 6 MB/s for one connection, where
+  plain TCP carried 12: about 1 packet in 100 was lost on the way to
+  and from the Pixel, and a data channel's congestion control slows
+  for each. Piece size and buffer marks change nothing; several
+  connections at once carry more (8 gave 3.9 MB/s where 1 gave 1.0).
+  [2.13 · 23 Dec, "The Wi-Fi share: why a connection is slow"]
 
 ### What plays where
 
@@ -533,7 +566,7 @@ What was seen on kr37's parents' Mac mini (Late 2012), 26–27 Nov 2026:
   playback.md]
 - **No Bluetooth between devices** (20 Nov 2026): far too slow, and no web
   page can use it on an iPhone or iPad. A library without the cloud would
-  go over WebRTC (TODO.md, Big features). [2.5 · 20 Nov, "Idea: personal
+  go over WebRTC (desktop/PLAN-wifi-share.md). [2.5 · 20 Nov, "Idea: personal
   libraries without cloud storage"]
 
 ## Agreed, not built
