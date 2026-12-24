@@ -29,10 +29,11 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** Nearby, step 1 (kr37, 24 Dec), on branch `nearby`
-  (off `dev` until #83 is merged): the room in sync.php and a recording
-  carried over the connection into storage; tests, no screens. Touches
-  sync.php, the page's `peer…` and an offering's receiving.
+- **In progress:** Nearby, step 1 is built on branch `nearby` (2.13.016;
+  off `dev` until #83 is merged), for kr37 to read before step 2.
+  sync.php 2.13.016 isn't deployed; the iPad and the Pixel are still to
+  try (tests/timing/nearby). Touches sync.php, the page's `peer…` and
+  receiving.
 - **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
   audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
   with **sync.php 2.13.012** for kr37 to deploy (either order with the
@@ -103,7 +104,7 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Step 1 is under way (Right now): [desktop/PLAN-nearby.md]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Step 1 is built (Right now): [desktop/PLAN-nearby.md]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
