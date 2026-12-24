@@ -234,18 +234,20 @@ viral, then 300 rooms would need to increase."
   said "over Wi-Fi", written as the page writes Wi-Fi; "Nearby" and
   "from this device" stand.
 
+- **The link is the key,** as with every offering: no approval of each
+  taker (kr37, 24 Dec: "At this point, I'd rather avoid the extra
+  approval step."). He had asked whether the question was about wide
+  copying, as a cloud offering's link allows ("someone puts the link on
+  Twitter"); a Nearby link passed on gives nothing to anyone off the
+  giver's network or while the giver's 37 Player is closed. Approval
+  stays possible later, for a network shared with strangers.
+- **The giver sees who is taking,** in two places (kr37, 24 Dec: "The
+  giver's row seems quite handy. How about something similar in the
+  status bar as well?"): the offering's row in Settings → Shared
+  library → Offerings (which device, how far; Turn off beside it), and
+  the status bar while a device is taking, as it carries every other
+  job.
+
 ## Open, for kr37
 
-- **The link is the key,** as with every offering ("Anyone who has the
-  link can copy these recordings"), or the giver approves each taker?
-  Suggested: the link is the key, the row showing who is taking. kr37,
-  24 Dec, asked whether this is about wide copying: "for a classically
-  shared cloud library, an offering is set up to be widely disseminated,
-  perhaps greatly infringing copyright laws. I see that as somewhat
-  useful if our international leaders wanted to share a playlist to
-  Centers [...] Other than that, maybe it's not so terribly good to be
-  widely disseminating. I could take some pop star's songs and share
-  them, and someone puts the link on Twitter." Answered: a Nearby link
-  passed on gives nothing to anyone off the giver's network or while
-  the giver's 37 Player is closed; approving would only matter on a
-  network shared with strangers. His choice awaited.
+Nothing: all six were answered on 24 Dec ("Decided", above).
