@@ -267,11 +267,19 @@ docs/history/2.12.md with the design; the trial's, in docs/history/2.13.md
   - A connection ends when a phone's browser leaves the screen
     (Firefox, and the Pixel's app when its Wi-Fi went off), so a file
     part-way must pick up where it stopped.
-  - The speeds: the Pixel received slowly from every WebKit sender
-    (0.5 MB/s from the iPad app, 0.9 from the iPad's Safari, 2.5 from
-    the Mac app) and sent quickly (3.6 to 11.6); WebKit to WebKit ran 2
-    to 6. Find the reason before step 2 leans on it (the piece size,
-    the 4 MB and 1 MB marks, how the Pixel's side takes pieces).
+  - The speeds, looked into the same evening (docs/history/2.13.md,
+    "The Wi-Fi share: why a connection is slow"): it isn't our sending.
+    About 1 packet in 100 is lost between the Mac and the Pixel over
+    this Wi-Fi, either way, and the connection's own congestion control
+    then holds one connection to about 1 MB/s to the Pixel and 2 from
+    it, whatever the piece size or the buffer marks. Plain TCP over the
+    same Wi-Fi carried 12 MB/s both ways, and Chrome to Chrome on one
+    machine 28 to 44. Several connections at once carry more: 1, 2, 4
+    and 8 gave 1.0, 1.7, 2.7 and 3.9 MB/s to the Pixel. **For step 2 to
+    decide:** one connection (an hour-long MP3 in about a minute, a
+    first fill of a big library in hours), or a few at once for a big
+    transfer; pieces are asked for one by one, so more connections can
+    come later without changing what travels.
   - The Mac app's first try (above): whether a first use needs a second
     go, or macOS's local network record matters (the app has no
     `NSLocalNetworkUsageDescription` on macOS; the record made for it at
