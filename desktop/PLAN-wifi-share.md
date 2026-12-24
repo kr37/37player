@@ -1,5 +1,11 @@
 # The Wi-Fi share: a shared library whose recordings stay on its devices
 
+**Put aside on 24 Dec 2026** (kr37: "OK, option 1 and 2 are out", this
+plan being option 1; desktop/PLAN-nearby.md has his words and what takes
+its place: an offering given from one device). Steps 0 and 1 below are
+built and stay as the connection Nearby uses; steps 2 to 4 are not to be
+built. The rest of this file is as it stood that morning.
+
 Agreed with kr37 on 23 Dec 2026 ("Wifi sharing"), to build now, in a
 Claude Code session on his Mac with the iPad and the Pixel attached.
 **Built so far** (23 Dec): step 0 (shell 2.13.0) and step 1 (page and

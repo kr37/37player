@@ -595,14 +595,17 @@ A second question, not another kind:
 | | Cloud (Drive or the droplet) | Device to device, same Wi-Fi | A file |
 |---|---|---|---|
 | **Give** | an offering's link | Nearby | a .37p |
-| **Follow** | an offering's link | not designed (same building only) | no |
-| **Share** | today's shared libraries | the Wi-Fi share | no |
+| **Follow** | an offering's link | Nearby | no |
+| **Share** | today's shared libraries | not to be built (the Wi-Fi share) | no |
 
 The middle column is the design of 21 Nov: only the recordings stay off
 the cloud there. The core of sharing (steps 1 and 2) came before it; it
 adds a way for recordings to travel, not kinds or screens of its own.
-The Wi-Fi share is planned in desktop/PLAN-wifi-share.md (23 Dec), with
-Nearby after it.
+The Wi-Fi share (desktop/PLAN-wifi-share.md, 23 Dec) was put aside on
+24 Dec with its connection built: a two-way library with no cloud copy
+cost too much (kr37: "different ways of dealing with missing audio").
+Nearby, an offering given from one device, is planned in its place:
+desktop/PLAN-nearby.md.
 
 ## Cases
 
