@@ -574,9 +574,30 @@ fn offer_quit(app: &tauri::AppHandle) {
         .show(move |quit| { closing.end_offer(); if quit { quit_now(&app2); } });
 }
 
+// A Mac's page keeps running while its window can't be seen (shell 2.13.1;
+// kr37, 23 Dec 2026: "Yes, let's fix in the shell"). WebKit calls a page
+// "Background" once its window is minimized, hidden, wholly covered, on
+// another Space or behind a sleeping display, and suspends it about four
+// minutes later unless it plays: then it neither syncs nor answers another
+// device (desktop/AUDIT-wifi-share.md on dev, F13), until the window is seen
+// again. Tauri's `backgroundThrottling: disabled` is WebKit's
+// inactiveSchedulingPolicy "none" (macOS 14 and later; an older Mac stays as
+// it was). Set here, not in tauri.conf.json, so that it is the Mac's alone:
+// the iPad and iPhone are left as they are, where the page held back behind a
+// locked screen is what the app's own player is built around (shell 2.10.3).
+fn keep_running_unseen<R: tauri::Runtime>(context: &mut tauri::Context<R>) {
+    #[cfg(target_os = "macos")]
+    for w in context.config_mut().app.windows.iter_mut() {
+        w.background_throttling = Some(tauri::utils::config::BackgroundThrottlingPolicy::Disabled);
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = context;
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut context = tauri::generate_context!();
+    keep_running_unseen(&mut context);
     // The page in use: the newest good one downloaded, or the bundled one.
     let inner = context.set_assets(Box::new(pages::NoAssets));
     let bundled = inner.get(&"/index.html".into()).and_then(|b| pages::meta(&b, "app-version")).unwrap_or_else(|| "0.0.000".into());
