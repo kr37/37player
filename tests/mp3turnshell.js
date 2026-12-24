@@ -71,9 +71,10 @@ async function play(p){
   await sleep(2000);
   const id = await p.evaluate(()=> window.__dbg.getRoot().library[0].id);
   await p.evaluate((id)=>{ window.__fileUrlPaths.length = 0; window.__audioBlobUrls = 0; window.__conv.libPreview(id); }, id);
-  const prev = await waitFor(p, ()=>{ const a = document.getElementById('libPreviewAudio'); return a && a.currentTime > 0.5; }, 10000);
+  // (30 s: in WebKit on GitHub the preview now and then took over 10 s to get going through the stand-in shell, on main and dev alike, 24 Dec 2026)
+  const prev = await waitFor(p, ()=>{ const a = document.getElementById('libPreviewAudio'); return a && a.currentTime > 0.5; }, 30000);
   const pr = await p.evaluate((id)=> ({paths: window.__fileUrlPaths.slice(), blobs: window.__audioBlobUrls, gain: window.__mp3g.of(document.getElementById('libPreviewAudio'))}), id);
-  ok(prev && pr.blobs === 0 && pr.gain && pr.gain.steps === 8, 'the Library\'s player too (' + JSON.stringify(pr) + ')');
+  ok(prev && pr.blobs === 0 && pr.gain && pr.gain.steps === 8, 'the Library\'s player too (' + JSON.stringify(pr) + (prev ? '' : '; it never got past 0.5 s: ' + await p.evaluate(()=>{ const a = document.getElementById('libPreviewAudio'); return a ? JSON.stringify({t: a.currentTime, paused: a.paused, rs: a.readyState, err: a.error && a.error.code}) : 'no player'; })) + ')');
   // The shell can't read its frames: the page's copy.
   p = await start(b, 'cannot');
   r = await play(p);
