@@ -109,11 +109,8 @@ Agreed work. kr37 orders and numbers these.
 
 ## For kr37: to do, to try, to decide
 
-- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014, on `dev`; #83).
-  sync.php 2.13.012 is deployed (24 Dec); Connect and test passed on it,
-  and 2.13.005 is tried: the iPad's Safari and the Mac's each received
-  and played a 645 MB recording on 2.13.015 (kr37, 24 Dec; the
-  reports of that day). Before `main`: only GitHub's runs for #83.
+- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
+  its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try with the switch on: a phone leaving 37 Player and coming back
   (off the other device's list, then on again).
   To try (build 118d, F13): the Mac app left behind other windows for
