@@ -29,6 +29,11 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
+- **In progress:** the Wi-Fi share audit's fixes, F1 to F11
+  (desktop/AUDIT-wifi-share.md), on `dev` (kr37, 23 Dec: "Yes, I agree to
+  all of that"): 37-player.html's `peer…` block, the WebKit reads under a
+  received recording (`blobReadableBytes`, `webkitOwnBytes`), and
+  sync.php's board. F1 first, as a version of its own.
 - **On `dev`, not yet in `main`:** nothing.
 - **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
