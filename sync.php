@@ -1,7 +1,7 @@
 <?php
 /*
  * 37 Player — shared library sync server.
- * Version 2.13.012 (the 37 Player version this file was last changed for;
+ * Version 2.13.016 (the 37 Player version this file was last changed for;
  * keep it the same as SYNC_VERSION below).
  *
  * One file, plain PHP (7.4+), no database. It keeps each shared library in
@@ -24,6 +24,11 @@
  *     board/               the noticeboard (2.13.000): in.json, when each device
  *                          that asked to be found last checked in; n-*.json,
  *                          notes left by one device for another
+ *
+ *   DATA_DIR/_rooms/<room>/      a room (2.13.016): a noticeboard that belongs to no
+ *                          library (see below). giver: its giver's network, as a
+ *                          hash; board/, as a library's. Gone with its giver.
+ *   DATA_DIR/_rooms/salt         what the rooms' "giver" hashes are salted with
  *
  * Every request carries the library's join code in an "X-Library" header
  * (URL-encoded): the library's name, then its passphrase — "ikrc Death comes
@@ -122,6 +127,30 @@
  *                                 take, which removes them). Times are seconds
  *                                 by this server's clock, never a device's.
  *
+ * A room (2.13.016; desktop/PLAN-nearby.md): a noticeboard that belongs to no
+ * library, where the device that gives an offering from itself and the
+ * devices that take it find each other. No join code, and nothing of
+ * anyone's is kept: who is in, and the notes two devices pass to connect.
+ *   POST op=room                  the body of op=board, and one of:
+ *                                 "own": the giver's key for this room (22 to
+ *                                 128 letters, digits, - or _), made by its
+ *                                 device and never passed on; the room's name
+ *                                 is worked out from it here, so only that
+ *                                 device can be the room's giver;
+ *                                 "room": the name (32 hex digits), which is
+ *                                 what the offering's link carries.
+ *                                 Answers as op=board does, with "room" (its
+ *                                 name), and in "in" a fifth value for each
+ *                                 device: 1 for the giver, 0 for the rest.
+ *   A room is there only while its giver is: made by the giver's first
+ *   request, removed when it leaves or, once it hasn't been heard for
+ *   BOARD_IN_SECONDS, by the next request for it or for a new room. Asked
+ *   for meanwhile, it answers as an empty room and nothing is kept. Every
+ *   device in one gives a key. Limits: ROOM_MAX rooms at once and ROOM_MAX_PER_NET made
+ *   from one network (507 "Too many rooms"), ROOM_MAX_DEVICES devices and
+ *   ROOM_MAX_NOTES notes of ROOM_NOTE_BYTES in each. A device's name is its
+ *   own by its key, as on a library's noticeboard.
+ *
  * A join code that only reads (2.12.018; TODO.md #15, step 6): every read
  * above but the logs, and nothing that writes (403 "This join code only
  * reads") except its device's own log (PUT op=log, 2.12.021: whoever looks
@@ -185,6 +214,14 @@ if (!defined('BOARD_NOTE_SECONDS')) define('BOARD_NOTE_SECONDS', 600);
 if (!defined('MAX_NOTE_BYTES')) define('MAX_NOTE_BYTES', 64 * 1024);
 if (!defined('BOARD_MAX_DEVICES')) define('BOARD_MAX_DEVICES', 200);
 if (!defined('BOARD_MAX_NOTES')) define('BOARD_MAX_NOTES', 200);
+// A room (2.13.016): how many there may be at once, how many made from one
+// network, and how many devices and notes, of what size, each holds: at
+// the worst 300 rooms of 40 notes of 16 KB, under 200 MB.
+if (!defined('ROOM_MAX')) define('ROOM_MAX', 300);
+if (!defined('ROOM_MAX_PER_NET')) define('ROOM_MAX_PER_NET', 20);
+if (!defined('ROOM_MAX_DEVICES')) define('ROOM_MAX_DEVICES', 40);
+if (!defined('ROOM_MAX_NOTES')) define('ROOM_MAX_NOTES', 40);
+if (!defined('ROOM_NOTE_BYTES')) define('ROOM_NOTE_BYTES', 16 * 1024);
 // Space always left free on the disk for the libraries' lists (2.8.002): an
 // upload that would leave less is refused ("out of space", 507), so big
 // recordings can never fill the disk and leave a list half written.
@@ -194,7 +231,7 @@ const KINDS = ['audio', 'artwork', 'peaks'];
 // The 37 Player version this file was last changed for (it doesn't change
 // with every release of the app, only when this file does). Shown in the
 // app's Settings → Shared library, and by `php sync.php version`.
-const SYNC_VERSION = '2.13.012';
+const SYNC_VERSION = '2.13.016';
 
 if (PHP_SAPI === 'cli') { exit(cli($argv)); }
 
@@ -212,6 +249,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
 // An offering's link: no join code (see the top).
 if (in_array($_GET['op'] ?? '', ['offering', 'offeringfile'], true) && in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true) && isset($_GET['lib'])) offering_public();
+
+// A room: no join code either (see the top).
+if (($_GET['op'] ?? '') === 'room' && $_SERVER['REQUEST_METHOD'] === 'POST') room_request();
 
 $readOnly = false;
 $lib = authenticate($readOnly);
@@ -522,13 +562,13 @@ function board_dev($s) { return is_string($s) && ($s = trim($s)) !== '' && strle
 // The network a request comes from, to compare with another's: [4 or 6, a
 // hash]. An IPv4 address whole (devices behind one router share it); an IPv6
 // address's first 64 bits (a network's prefix). Hashed with the library's
-// own, so what's kept can be compared but isn't an address.
+// own (a room's: its name), so what's kept can be compared but isn't an address.
 function board_net($dir) {
     $bin = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
     if ($bin === false) return [0, ''];
     if (strlen($bin) === 16 && substr($bin, 0, 12) === "\0\0\0\0\0\0\0\0\0\0\xff\xff") $bin = substr($bin, 12); // IPv4 written as IPv6
     $meta = json_decode((string)@file_get_contents("$dir/meta.json"), true);
-    return [strlen($bin) === 4 ? 4 : 6, substr(hash('sha256', ($meta['hash'] ?? '') . '|' . (strlen($bin) === 4 ? $bin : substr($bin, 0, 8))), 0, 16)];
+    return [strlen($bin) === 4 ? 4 : 6, substr(hash('sha256', ($meta['hash'] ?? basename($dir)) . '|' . (strlen($bin) === 4 ? $bin : substr($bin, 0, 8))), 0, 16)]; // (a room has no meta.json: its own name)
 }
 // A device's own key for the noticeboard (2.13.012; see the top): 16 to 128
 // letters, digits, - or _, kept only as a hash. And the page a request
@@ -547,7 +587,9 @@ function board_drop_notes($dir, $dev) { foreach (glob("$dir/board/n-" . substr(s
 // $key (2.13.012): null is returned, and nothing done, when the name is in
 // under another key (in.json keeps, per name: when heard, the network's
 // kind and hash, when its round is due, the key's hash, the page's id).
-function board_check_in($dir, $dev, $leave = false, $due = null, $key = null, $page = null) {
+// A room's (2.13.016): $max devices, and $mark, 1 for its giver and 0 for
+// the rest, kept with the name and given as each row's fifth value.
+function board_check_in($dir, $dev, $leave = false, $due = null, $key = null, $page = null, $max = BOARD_MAX_DEVICES, $mark = null) {
     $b = "$dir/board";
     if (!is_dir($b)) @mkdir($b, 0770, true);
     $lock = @fopen("$b/lock", 'c');
@@ -562,9 +604,10 @@ function board_check_in($dir, $dev, $leave = false, $due = null, $key = null, $p
     $wrote = true;
     if ($leave && $rec && $page !== null && ($rec[5] ?? null) !== null && $rec[5] !== $page) $leave = 'not this page'; // (a closing page's leave, after its reload checked in)
     elseif ($leave) unset($in[$dev]);
-    elseif ($rec || count($in) < BOARD_MAX_DEVICES) {
+    elseif ($rec || count($in) < $max) {
         if ($has !== null && $has !== $key) board_drop_notes($dir, $dev);
         $in[$dev] = [$now, $net[0], $net[1], is_numeric($due) ? $now + max(0, min(3600, intval($due))) : ($rec[3] ?? null), $key, $page ?? ($rec[5] ?? null)];
+        if ($mark !== null) $in[$dev][] = $mark;
     }
     if ($leave !== 'not this page') $wrote = write_whole("$b/in.json", json_encode((object)$in, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     flock($lock, LOCK_UN); fclose($lock);
@@ -573,18 +616,19 @@ function board_check_in($dir, $dev, $leave = false, $due = null, $key = null, $p
     foreach ($in as $name => $rec) {
         if ((string)$name === $dev || $now - $rec[0] > BOARD_IN_SECONDS) continue;
         $out[] = [(string)$name, max(0, $now - $rec[0]), !$net[0] || !$rec[1] || $net[0] !== $rec[1] ? null : ($net[1] === $rec[2] ? 1 : 0), isset($rec[3]) ? $rec[3] - $now : null];
+        if ($mark !== null) $out[count($out) - 1][] = $rec[6] ?? 0;
     }
     usort($out, fn($a, $b) => $a[1] - $b[1]);
     return $out;
 }
 function board_note_file($dir, $to, $from, $kind) { return "$dir/board/n-" . substr(sha1($to), 0, 16) . '-' . substr(sha1($from . "\n" . $kind), 0, 16) . '.json'; }
 // Leaves a note, in place of the last of its kind from this device to that one.
-function board_put($dir, $from, $to, $kind, $body) {
+function board_put($dir, $from, $to, $kind, $body, $maxBytes = MAX_NOTE_BYTES, $maxNotes = BOARD_MAX_NOTES) {
     $json = json_encode(['from' => $from, 'to' => $to, 'kind' => $kind, 'body' => $body], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    if ($json === false || strlen($json) > MAX_NOTE_BYTES) fail(413, 'Note too big');
+    if ($json === false || strlen($json) > $maxBytes) fail(413, 'Note too big');
     if (!is_dir("$dir/board")) @mkdir("$dir/board", 0770, true);
     $f = board_note_file($dir, $to, $from, $kind);
-    if (!is_file($f) && count(glob("$dir/board/n-*.json") ?: []) >= BOARD_MAX_NOTES) { board_notes($dir, '', false); if (count(glob("$dir/board/n-*.json") ?: []) >= BOARD_MAX_NOTES) fail(507, 'Too many notes'); }
+    if (!is_file($f) && count(glob("$dir/board/n-*.json") ?: []) >= $maxNotes) { board_notes($dir, '', false); if (count(glob("$dir/board/n-*.json") ?: []) >= $maxNotes) fail(507, 'Too many notes'); }
     room_for($dir, strlen($json));
     if (!write_whole($f, $json)) fail(507, 'The server is out of space');
 }
@@ -605,6 +649,81 @@ function board_notes($dir, $dev, $take) {
     }
     usort($out, fn($a, $b) => $b['ago'] - $a['ago']);
     return $out;
+}
+
+// ---------- a room (2.13.016; see the top) ----------
+// Whether a room's giver is in: heard within BOARD_IN_SECONDS.
+// The network a room was made from, for ROOM_MAX_PER_NET: hashed as a
+// noticeboard hashes one, with a salt the server makes once for its rooms
+// (a room's own noticeboard salts with the room's name, so one room's list
+// says nothing of another's).
+function room_net() {
+    $f = DATA_DIR . '/_rooms/salt';
+    $salt = @file_get_contents($f);
+    if (!is_string($salt) || strlen($salt) < 32) {
+        @mkdir(DATA_DIR . '/_rooms', 0770, true);
+        $salt = bin2hex(random_bytes(16));
+        if (!write_whole($f, $salt)) return '';
+        $salt = (string)@file_get_contents($f);   // (two first requests at once: the one that was kept)
+    }
+    $bin = @inet_pton($_SERVER['REMOTE_ADDR'] ?? '');
+    if ($bin === false) return '';
+    if (strlen($bin) === 16 && substr($bin, 0, 12) === "\0\0\0\0\0\0\0\0\0\0\xff\xff") $bin = substr($bin, 12);
+    return substr(hash('sha256', $salt . '|' . (strlen($bin) === 4 ? $bin : substr($bin, 0, 8))), 0, 16);
+}
+// A room whose giver is gone without a word. (One made this moment has no
+// giver on its list yet: its "giver" file is that new.)
+function room_gone($dir) {
+    return !room_has_giver($dir) && time() - (int)@filemtime("$dir/giver") > 10;
+}
+function room_has_giver($dir) {
+    $in = json_decode((string)@file_get_contents("$dir/board/in.json"), true);
+    foreach (is_array($in) ? $in : [] as $rec) if (is_array($rec) && ($rec[6] ?? 0) === 1 && time() - $rec[0] <= BOARD_IN_SECONDS) return true;
+    return false;
+}
+function room_remove($dir) {
+    foreach (glob("$dir/board/*") ?: [] as $f) @unlink($f);
+    @rmdir("$dir/board"); @unlink("$dir/giver"); @rmdir($dir);
+}
+function room_request() {
+    $body = file_get_contents('php://input', false, null, 0, 4 * ROOM_NOTE_BYTES + 1);
+    $req = $body === false || strlen($body) > 4 * ROOM_NOTE_BYTES ? null : json_decode($body, true);
+    $dev = is_array($req) ? board_dev($req['dev'] ?? null) : null;
+    if ($dev === null) fail(400, 'Bad device name');
+    $own = $req['own'] ?? null; $room = $req['room'] ?? null; $giver = $own !== null;
+    if ($giver && is_string($own) && preg_match('/^[A-Za-z0-9_-]{22,128}$/', $own)) $room = substr(hash('sha256', 'room|' . $own), 0, 32);
+    elseif ($giver || !is_string($room) || !preg_match('/^[0-9a-f]{32}$/', $room)) fail(400, 'Bad room');
+    $base = DATA_DIR . '/_rooms'; $dir = "$base/$room"; $leave = !empty($req['leave']);
+    $none = ['room' => $room, 'in' => [], 'waiting' => 0, 'notes' => []];
+    // Its giver gone without a word: the room goes, and is made afresh if this is the giver back.
+    if (is_dir($dir) && room_gone($dir)) room_remove($dir);
+    if (!is_dir($dir)) {
+        if (!$giver || $leave) json_out($none);
+        // A new room: those whose givers are gone go first, then the limits.
+        $net = room_net(); $rooms = 0; $mine = 0;
+        foreach (is_dir($base) ? (scandir($base) ?: []) : [] as $n) {
+            if (!preg_match('/^[0-9a-f]{32}$/', $n)) continue;
+            if (room_gone("$base/$n")) { room_remove("$base/$n"); continue; }
+            $rooms++; if ($net !== '' && @file_get_contents("$base/$n/giver") === $net) $mine++;
+        }
+        if ($rooms >= ROOM_MAX || $mine >= ROOM_MAX_PER_NET) fail(507, 'Too many rooms');
+        room_for(DATA_DIR, ROOM_NOTE_BYTES);
+        if (!@mkdir("$dir/board", 0770, true) || !write_whole("$dir/giver", $net)) { room_remove($dir); fail(507, 'The server is out of space'); }
+    }
+    // Every device in a room has a key: without one its name, the giver's too, could be taken over.
+    $key = board_key($req['key'] ?? null);
+    if ($key === null) fail(400, 'Bad key');
+    $in = board_check_in($dir, $dev, $leave, $req['due'] ?? null, $key, board_page($req['page'] ?? null), ROOM_MAX_DEVICES, $giver ? 1 : 0);
+    if ($in === null) fail(409, 'Another device is in the room under this name');
+    if ($leave) { if ($giver ? !room_has_giver($dir) : room_gone($dir)) room_remove($dir); json_out($none); }
+    foreach ((is_array($req['put'] ?? null) ? $req['put'] : []) as $n) {
+        $to = is_array($n) ? board_dev($n['to'] ?? null) : null; $kind = is_array($n) ? ($n['kind'] ?? '') : '';
+        if ($to === null || !is_string($kind) || !preg_match('/^[a-z]{1,20}$/', $kind) || !array_key_exists('body', $n)) fail(400, 'Bad note');
+        board_put($dir, $dev, $to, $kind, $n['body'], ROOM_NOTE_BYTES, ROOM_MAX_NOTES);
+    }
+    $take = !empty($req['take']);
+    $notes = board_notes($dir, $dev, $take);
+    json_out(['room' => $room, 'in' => $in, 'waiting' => $take ? 0 : count($notes), 'notes' => $take ? $notes : []]);
 }
 
 // ---------- offerings (2.12.016) ----------
