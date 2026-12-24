@@ -29,6 +29,11 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
+- **In progress:** the Wi-Fi share's audit of the connection (steps 0
+  and 1, before step 2), on `dev`: it reads the peer… block of
+  37-player.html and sync.php's board and writes
+  desktop/AUDIT-wifi-share.md; it changes no code beyond a log line a
+  measurement needs (kr37, 23 Dec: "Don't fix anything yet").
 - **On `dev`, not yet in `main`:** nothing.
 - **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
