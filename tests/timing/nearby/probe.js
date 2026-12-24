@@ -32,8 +32,17 @@ if(/[#&]nearby=/.test(location.hash)) (function(){
     const p = peerRoom({url: arg('sync'), own: arg('own')}); p.files = {audio: map}; p.every = 2000;
     await peerRoomLook(p).catch(err=> say({threw: errText(err)}));
     await say({giving: !!p.in, room: p.room, as: p.deviceName, said: peerSaid.slice(-2)});
-    const until = Date.now() + (+arg('for') || 120) * 1000; let told = 0;
-    while(Date.now() < until && !window.__nearbyStop){ await sleep(2000); if(window.__nearbyServed.length !== told){ told = window.__nearbyServed.length; await say({served: told, hidden: document.hidden}); } }
+    // Each request for a file's bytes, timed; and every 4 s while one is being answered, how far it is.
+    const reqs = [], real = peerServeFile;
+    peerServeFile = async function(link, m){ const r = {from: +m.from, to: +m.to, t0: Date.now()}; reqs.push(r); window.__serving = {r, link}; try{ return await real.apply(this, arguments); } finally { r.ms = Date.now() - r.t0; window.__serving = null; } };
+    const until = Date.now() + (+arg('for') || 120) * 1000; let told = 0, n = 0;
+    while(Date.now() < until && !window.__nearbyStop){
+      await sleep(2000); n++;
+      const g = window.__serving;
+      if(g && n % 2 === 0) await say({serving: [g.r.from, g.r.to], forMs: Date.now() - g.r.t0, readTo: g.link.cursor ? g.link.cursor.at : null, buffered: g.link.dc ? g.link.dc.bufferedAmount : null, channel: g.link.dc && g.link.dc.readyState, hidden: document.hidden});
+      if(reqs.filter(r=> r.ms != null).length !== told){ told = reqs.filter(r=> r.ms != null).length; await say({served: told, last: reqs.slice(-3).map(r=> [r.from, r.to, r.ms]), hidden: document.hidden}); }
+    }
+    await say({requests: reqs.map(r=> [r.from, r.to, r.ms == null ? 'unanswered' : r.ms])});
     await peerRoomLeave(p, 'the trial is over');
     for(const f of files) await idbDelete('audio', f.id).catch(()=>{});
     await say({said: peerSaid.slice(), done: true});

@@ -61402,12 +61402,12 @@ function peerMessage(link, data){
   if(m.t === "hello"){ link.hello = {name: String(m.name || ""), v: String(m.v || "")}; return; }
   if(m.t === "bye"){ link.byeSaid = String(m.why || "").slice(0, 200); return; }
   if(m.t === "stop"){ link.stopped.add(m.q); return; }
-  if(m.t === "req"){ link.busy++; link.serving = link.serving.then(()=> peerServe(link, m)).catch(err=>{ peerLog("answering " + link.name + ": " + errText(err)); if(err && err.netGivenUp) peerClose(link, errText(err)); }).finally(()=>{ link.busy--; link.stopped.delete(m.q); peerIdle(link); }); return; }
+  if(m.t === "req"){ link.busy++; link.serving = link.serving.then(()=> peerServe(link, m)).catch(err=>{ peerLog("answering " + link.name + ": " + errText(err)); if(err && err.netGivenUp) peerClose(link, errText(err)); else if(link.state === "open"){ try{ peerSend(link, {t: "no", q: m.q, why: "failed"}); }catch(e2){} } }).finally(()=>{ link.busy--; link.stopped.delete(m.q); peerIdle(link); }); return; }
   const req = link.reqs.get(m.q);
   if(!req) return;
   req.heardAt = Date.now();
   if(m.t === "head") req.head = m;
-  else if(m.t === "no") peerReqEnd(link, req, Object.assign(new Error(m.why === "playing" ? link.name + " is playing, and serves nothing meanwhile" : link.name + " refused (" + String(m.why || "?").slice(0, 80) + ")"), {refused: m.why || "?"}));
+  else if(m.t === "no") peerReqEnd(link, req, Object.assign(new Error(m.why === "playing" ? link.name + " is playing, and serves nothing meanwhile" : m.why === "failed" ? link.name + " couldn't answer (its own log says why)" : link.name + " refused (" + String(m.why || "?").slice(0, 80) + ")"), {refused: m.why || "?"}));
   else if(m.t === "end"){ req.end = m; peerReqEnd(link, req, m.bytes === req.bytes ? null : netGivenUp(link.name + "'s answer came short (" + req.bytes + " of " + m.bytes + " bytes)")); }
 }
 /* One request to the device at the other end: {what, …}. Its answer's
@@ -61546,17 +61546,28 @@ async function peerServeFile(link, m){
     }
   }else{
     const key = kind + "/" + name;
-    let cur = link.cursor;
-    if(!cur || cur.key !== key || cur.size !== size || cur.at > from){ peerCursorEnd(link); cur = link.cursor = {key, size, at: 0, held: null, reader: blob.stream().getReader()}; link.streams = (link.streams || 0) + 1; }
+    let cur = link.cursor, again = 0;
+    // (The cursor keeps the blob its stream came from: the stream alone didn't keep it readable in Chrome on Android.)
+    const fresh = ()=>{ peerCursorEnd(link); cur = link.cursor = {key, size, at: 0, held: null, blob, reader: blob.stream().getReader()}; link.streams = (link.streams || 0) + 1; };
+    if(!cur || cur.key !== key || cur.size !== size || cur.at > from) fresh();
     // cur.at: the place in the file of the next byte the stream gives (or of cur.held's first: what was read past the last piece's end).
     while(cur.at < to){
       let value = cur.held; cur.held = null;
       if(!value){
-        const r = await cur.reader.read();
+        let r;
+        try{ r = await cur.reader.read(); }
+        catch(err){
+          // A stream that fails part-way (a Pixel's Chrome, 24 Dec 2026: "network error" some seconds into a stored
+          // file's stream): once more from a new stream, which reads up to where this answer had got to.
+          if(again++ || link.state !== "open") throw err;
+          peerLog("reading “" + name + "” for " + link.name + " failed at " + cur.at + " (" + errText(err) + "); read again from a new stream");
+          fresh();
+          continue;
+        }
         if(r.done) break;
         value = r.value;
       }
-      const a = Math.max(from, cur.at), b = Math.min(to, cur.at + value.byteLength);
+      const a = Math.max(from + sent, cur.at), b = Math.min(to, cur.at + value.byteLength);
       if(b > a && !(await send(value.subarray(a - cur.at, b - cur.at)))){ peerCursorEnd(link); return; }
       if(cur.at + value.byteLength > to){ cur.held = value.subarray(to - cur.at); cur.at = to; }
       else cur.at += value.byteLength;

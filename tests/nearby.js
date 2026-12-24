@@ -225,6 +225,22 @@ const N = p=> ({
   st = await t.stored(small.id); served = await g.served();
   ok((!before3 || before3.size === 0) && st && st.sha === altered.sha && served[0][1] === 0, 'nothing of it was stored; the next try starts afresh and brings the file as it is now');
 
+  // A read of the stored file that fails part-way on the giver (a Pixel's Chrome did, 24 Dec 2026): read again from a new stream, the answer carrying on where it was; failing again, the taker is told at once.
+  if(streamed){
+    await slow(0); await G.evaluate(()=> window.__nearby.closeAll());
+    await forget(T, small); await want(T, small, altered.size);
+    await G.evaluate(()=>{ window.__peer.sayNothing(); window.__nearby.failStreams(1, 500000); });
+    await t.fetch();
+    st = await t.stored(small.id);
+    ok(st && st.sha === altered.sha && /reading “.*” for .* failed at \d+ \(TypeError: network error\); read again from a new stream/.test(await g.said()), 'a stream of the stored file that fails half-way on the giver is read again from a new one: the recording still arrives whole, byte for byte');
+    await t.ask(fileId, 'bytes=1000-1999');
+    await G.evaluate(()=> window.__nearby.failStreams(2, 100000));
+    t0 = Date.now(); r = await t.ask(fileId, 'bytes=0-999999');
+    ok(r.error && r.refused === 'failed' && /couldn't answer/.test(r.error) && Date.now() - t0 < 4000 && (await t.links()).some(l=> l.state === 'open'), 'failing again, the giver says so and the taker hears at once, with no wait for a limit; the connection stays (' + r.error + ', ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s)');
+    r = await t.ask(fileId, 'bytes=0-999999');
+    ok(r.status === 206 && r.bytes === 1000000, 'and the next request is answered');
+  }
+
   // The desktop app (the stand-in shell): onto one file; and two takers at once.
   const D = await device(b, 'D', {desktop: true}), d = N(D);
   await D.evaluate(()=>{ window.__fakeShellWriteBytes = 0; window.__fakeShellBiggestWrite = 0; });

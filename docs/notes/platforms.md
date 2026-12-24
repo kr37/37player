@@ -351,6 +351,15 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   10 Dec: "reasonable enough to leave alone"): a few slices of 1–4 MB a
   second, each followed by decoding, against the join's hundreds of tiny
   ones; the probe hasn't run them. [2.9 · 2.9.044]
+- **A stream of a stored recording can fail some seconds in, in Chrome on
+  Android** (`read()` rejects with "network error"; the Pixel, Chrome 159,
+  24 Dec 2026: in four transfers of five of an 86 MB recording, from a
+  few seconds to 20 s into a stream kept open from one piece to the
+  next). A giving device
+  reads so (sync.md, "Meeting another device", a room): it keeps the blob
+  with its stream, and when a read fails it reads again from a new stream
+  (`peerServeFile`, 2.13.016). Which of the two cures it isn't known: the
+  Pixel left the cord before the trial could be run again.
 - **Installing:** Chrome and Edge offer it (`beforeinstallprompt`,
   `promptInstall`), and move the open tab into the app's window without
   reloading it, so the top bar follows the display mode

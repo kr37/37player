@@ -542,4 +542,15 @@ window.__nearby = {
   forget: async (id)=>{ root.library = root.library.filter(t=> t.id !== id); await idbDelete("audio", id).catch(()=>{}); await saveState(); },
   // one request over the connection to a room's other device, as it stands
   askRoom: (room, what)=>{ const l = [...peerLinks.values()].find(x=> x.cfg.kind === "room" && x.cfg.room === room && x.state === "open"); return l ? peerAsk(l, what).then(r=> ({head: r.head, end: r.end, bytes: r.bytes}), e=> ({error: errText(e), given: !!e.netGivenUp, refused: e.refused})) : {error: "no connection"}; }};
+// a giver whose next n streams of a stored file fail once `after` bytes have been read (nearby.js: a Pixel's Chrome, 24 Dec 2026)
+window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
+{ const _prf = peerRoomFile; peerRoomFile = async function(){
+  const blob = await _prf.apply(this, arguments), f = window.__nearbyFail;
+  if(!blob || !f || f.n <= 0) return blob;
+  return {size: blob.size, type: blob.type, slice: (a, b)=> blob.slice(a, b), stream: ()=>{
+    const real = blob.stream(); if(f.n <= 0) return real;
+    f.n--; let got = 0; const r = real.getReader();
+    return {getReader: ()=> ({read: async ()=>{ if(got >= f.after) throw new TypeError("network error"); const x = await r.read(); if(!x.done) got += x.value.byteLength; return x; }, cancel: ()=> r.cancel()})};
+  }};
+}; }
 { const _psp = peerSendPiece; peerSendPiece = async function(link){ if(window.__nearbySlow && link.cfg.kind === "room") await new Promise(r=> setTimeout(r, window.__nearbySlow)); return _psp.apply(this, arguments); }; }
