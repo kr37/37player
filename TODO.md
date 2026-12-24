@@ -29,11 +29,6 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** the Wi-Fi share's audit of the connection (steps 0
-  and 1, before step 2), on `dev`: it reads the peer… block of
-  37-player.html and sync.php's board and writes
-  desktop/AUDIT-wifi-share.md; it changes no code beyond a log line a
-  measurement needs (kr37, 23 Dec: "Don't fix anything yet").
 - **On `dev`, not yet in `main`:** nothing.
 - **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
@@ -55,9 +50,12 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **The Wi-Fi share, steps 0 and 1: built and tried, waiting for step
-  1's audit** (desktop/PLAN-wifi-share.md; kr37, 23 Dec: "Stop after step
-  1 for its audit, before building the library on top"). Step 0 is in
+- **The Wi-Fi share, steps 0 and 1: built, tried and audited; the
+  audit's fixes wait for kr37's choice** (desktop/AUDIT-wifi-share.md, 23
+  Dec, its findings F1 to F12 in order; "Don't fix anything yet … put
+  the list to me first"). The plan is desktop/PLAN-wifi-share.md (kr37,
+  23 Dec: "Stop after step 1 for its audit, before building the library
+  on top"). Step 0 is in
   `desktop` (shell 2.13.0: Android's local network permission and its
   asking, the iOS sentence, the disk's free space), and on the iPad and
   the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.004, with sync.php
@@ -104,6 +102,15 @@ Agreed work. kr37 orders and numbers these.
 
 
 ## For kr37: to do, to try, to decide
+
+- To decide: which of the Wi-Fi share audit's findings to fix before
+  step 2, and in what order (desktop/AUDIT-wifi-share.md, "The findings,
+  in order": F1 the 100 MB read in Safari, F2 meeting a device whose sync
+  runs late, F3 the noticeboard trusting a name, with whether a
+  read-only code may use it at all). To try, for F12: the iPad playing
+  while Connect and test runs; a phone leaving the screen in the middle
+  of a test. [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
+  connection"]
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):
@@ -197,12 +204,14 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- **A 131 MB recording didn't arrive in Safari on a Mac** from a droplet
-  library: "couldn't store …: NotReadableError: The I/O read operation
-  failed", then "it came out as -1 bytes instead of 137825106", which
-  blames the file's size. Seen in the Wi-Fi share's trial (report
-  2026-12-23-225828-55ae6a); not looked into. [2.13 · 23 Dec, "The Wi-Fi
-  share: step 1's trial"]
+- **A recording over about 100 MB doesn't arrive in Safari on a Mac**
+  (report 2026-12-23-225828-55ae6a: 131 MB, "couldn't store …:
+  NotReadableError", then "it came out as -1 bytes"). The cause is found:
+  WebKit 27.3 refuses one read of a stored file past about 100 MB, and
+  `blobReadableBytes` and `webkitOwnBytes` each read it whole; in 32 MB
+  slices every byte is there. Not fixed: desktop/AUDIT-wifi-share.md, F1
+  (tests/timing/wkbig/run.sh shows it). To measure on the iPad.
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 - **"Loading library" mid-screen at the very first paint,** for a slow
   start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **The desktop app's folder look-through reads every picture** under

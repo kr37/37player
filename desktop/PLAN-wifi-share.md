@@ -376,6 +376,10 @@ and for this crossing only: what each side does when the other vanishes
 at each point, a page hidden or a screen locked mid-piece (25 s of
 silence, then back by itself, on 21 Nov), two devices offering to each
 other at once, a device under two names, a clock that's wrong.
+**Done, 23 Dec: desktop/AUDIT-wifi-share.md.** It settles the trial's
+list above (the Mac app's first try, the 131 MB file, a page frozen in
+the middle of a transfer), says what step 2 leans on, and ends with
+twelve findings in order, none fixed yet: kr37 chooses.
 
 ## Tests
 

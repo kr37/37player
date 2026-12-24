@@ -202,6 +202,12 @@ A change here can reach these; read the other file's part first.
   shows Chrome's fault with no 37 Player code (platforms.md, "A slice of a
   blob read from IndexedDB"). [2.8 · 1 Dec, "The timing audit, done
   again"; 2.9 · 10 Dec, "Chrome ends the page after a join"; 2.9.044]
+  `meet.sh` there (23 Dec) is the Wi-Fi share's: the page left idle with
+  the switch off, on, with another device in, and connected (about an
+  hour); `FROZEN=1 ./meet.sh` connects two pages and freezes one in the
+  middle of a transfer. `wkbig/run.sh` (a Mac only) opens a plain window
+  on the system's WebKit and shows which reads of a big stored recording
+  it refuses (desktop/AUDIT-wifi-share.md).
 - **One file, one name space:** every function in 37-player.html is in the
   same scope, so a new helper with an existing name silently replaces the
   old one. `names` fails if the page declares a top-level name twice

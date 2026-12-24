@@ -166,6 +166,16 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   before is found by its pattern (`looksDoubled`: a second RIFF header at
   byte 12, or ID3 then ID3; `looksLikeZipStart`: "PK" at the start).
   [1.x · 1.4.016, 1.4.018, 1.4.173]
+- **One read of a stored file past about 100 MB is refused** (the Mac's
+  WebKit 27.3, 23 Dec: "NotReadableError: The I/O read operation
+  failed", at once, from `stream()` and `arrayBuffer()` alike). Every
+  byte is stored: the first 100 MB reads, and the whole reads back
+  complete 32 MB at a time. `webkitOwnBytes` and the check after a
+  received file (`blobReadableBytes`) each read the whole in one stream,
+  so a recording over about 100 MB can't be received there. **Not fixed**
+  (desktop/AUDIT-wifi-share.md, F1; tests/timing/wkbig/run.sh). Not yet
+  measured on an iPad, which received 637 MB on 11 Dec.
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 - **Storage keeps a Blob read from it, stored again, as the same file.**
   A Blob read from an IndexedDB record and stored in another record points
   at the first record's file: once that record was replaced or deleted,
@@ -400,7 +410,16 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   doesn't open there says what to allow, in its reason and in the panel
   (`peerChromeOnAndroid`, 2.13.004).
 - **A page off screen** doesn't answer until its sync next runs, and a
-  phone's browser loses its connection when it leaves the screen.
+  phone's browser loses its connection when it leaves the screen. Android
+  freezes a browser or the app left in the background or behind the lock
+  screen: nothing in it runs (the Pixel, 23 Dec, by adb).
+- **WebKit offers its IPv6 address under a name it never registers**
+  (it registers `.local` names for IPv4 only), so of a WebKit device's
+  "2 host udp name" one is usable. And an app's **first** use of local
+  names on macOS is held up for seconds while the system sets the app up:
+  the Mac app's first offer left with only the dead name, and the next
+  try worked (the Mac's own log, 23 Dec).
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 - **Speeds over one Wi-Fi:** 1 to 6 MB/s for one connection, where
   plain TCP carried 12: about 1 packet in 100 was lost on the way to
   and from the Pixel, and a data channel's congestion control slows
