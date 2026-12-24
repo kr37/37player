@@ -189,12 +189,19 @@ Agreed work. kr37 orders and numbers these.
 - To try, IKRC's old MacBook: converting while playing. Only if it shows
   "the window didn't respond" is the audit's fix 17 needed.
   [2.5 · 20 Nov, "The audit of every place"]
-- To decide (kr37, 24 Dec): a cloud offering's link can be passed on
-  to anyone ("someone puts the link on Twitter"; good for a teacher's
+- To decide (kr37, 24 Dec): an offering's link can be passed on to
+  anyone ("someone puts the link on Twitter"; good for a teacher's
   playlist to Centers, "other than that, maybe it's not so terribly good
-  to be widely disseminating"). Anything to limit it? Today: its expiry,
-  and ending it. [desktop/PLAN-sharing.md; 2.13 · 24 Dec, "Nearby: the
-  plan's open questions"]
+  to be widely disseminating"). His idea: "maybe our libraries can have
+  some limits built in - that they track the number of different
+  receivers, and cap them at, say 50, with owner approval needed to
+  increase the cap." A real cap where sync.php or the giver's device
+  hands out the recordings (the droplet, Nearby); on Drive only the
+  page can refuse, the files being readable from Google directly. A
+  receiver is one install. Open: who the owner is (the offering's
+  giver, or kr37 for all of 37 Player); the count kept on the droplet,
+  for privacy.html. After Nearby's step 2. [desktop/PLAN-sharing.md;
+  2.13 · 24 Dec, "Nearby: the plan's open questions"]
 - To decide: Roll back's temporary switch, "Show unchanged in grey" or
   "Only what changed". One of them goes (`rbMode`). [2.5 · 14 Nov,
   "History redesign"]
