@@ -29,6 +29,9 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
+- **In progress:** Nearby's step 3, Follow (desktop/PLAN-nearby.md), on
+  `dev`: the offering's card, `followFill`, `followLook`, the peek,
+  Settings → The offering, tests/nearby3.js. Not sync.php.
 - **On `dev`, not yet in `main`:** 2.13.016 to 2.13.021, Nearby's steps
   1 and 2: Give works (Export → A link → "This device, over local
   Wi-Fi"; the taker's Import; who is taking in the row and the status
