@@ -280,9 +280,10 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   static: nothing follows the library afterwards until its next edition
   is published, under the same link (below).
 - **Made from Export's third choice,** "A link (an offering)"
-  (`openExportDialog` → `offeringMake`), where the library is shared (on
-  the droplet too since 2.12.016: sync.md, "sync.php on the droplet") and the device sends changes (`offeringCantWhy` says why not, on a line of
-  its own under the dimmed row, at full strength: 2.11.039).
+  (`openExportDialog` → `offeringMake`). Chosen, it asks where its
+  recordings come from (2.13.017): the shared library, where the device sends changes (`offeringCantWhy` says why
+  not, under that choice), or this device over local Wi-Fi, any
+  library (sync.md, "Meeting another device").
   Before a person's first, once on a device (`OFFERING_SAID_KEY`), kr37's
   sentence: "Anyone who has the link can copy these recordings. Offer only
   what is yours to offer." Drive is listed first (`list`): a track whose
@@ -306,9 +307,9 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   `offeringShareFile`, `OFFERING_AT_ONCE`): `permissions.create`
   `{type: anyone, role: reader}` on each file it lists, then on its own
   file last (`offeringOpenAll`), so the link works only once all it lists
-  can be read. Never a folder. The status bar counts them, with Stop.
+  can be read. Never a folder. The status bar counts, with Stop.
   Google's "slow down" (`driveError`'s `slowDown`: 429, or a rate reason)
-  is waited out four times, 1, 2, 4 and 8 s.
+  is waited out four times (1 to 8 s).
 - **How far it got** is on its file (`appProperties` `st`: "making",
   "open", "ending", "ended"; `offeringSetState`). One interrupted (the
   window closed, the connection lost, Stop) stays "making": the list
@@ -330,12 +331,13 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **The link** is `<the site>/offering#g.<its file's ID>` (`offeringLink`,
   `OFFERING_LINK_BASE`: the page's own site over https, else
   37player.com). After `#`, so no server sees which; `g.` says Google
-  Drive, `d.` the droplet (`offeringToken`). Shown with Copy
+  Drive, `d.` the droplet, `n.` a giving device (`offeringToken`). Shown with Copy
   (`offeringShowLink`), and Copy a message to send: the link with how to
   open it, the steps for an iPhone or iPad's Home Screen app included
   (2.12.005); a line says a copy can also be given as a file.
 - **The list:** Settings → Shared library → Offerings, on every device of
-  the library (`fillDriveOfferings`, `drawOfferings`; `driveOfferings`
+  the library (one given from a device: on it alone, under them,
+  `nearbyDraw`; `fillDriveOfferings`, `drawOfferings`; `driveOfferings`
   reads each offering's file once and again only when Drive says it
   changed, `driveOfferingDocs`; read at most every half minute, or after a
   change made here, `offeringsChanged`). Publish edition N (below),
@@ -355,14 +357,12 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   edition and "changed since" are built from `offeringScopeOf`. What it
   holds… shows an edition's picks; changed, it publishes the next
   edition of the new ones.
-- **The next edition** (`offeringPublish`, 2.12.006; the plan's "Publish
-  the next edition"): the playlist or folder as it is now, under the
+- **The next edition** (`offeringPublish`, 2.12.006): the playlist or folder as it is now, under the
   offering's own file, so the link and its ID stay; `edition` one more,
   `published` now. It asks first (`askRadio`): changed or not since
   edition N, that whoever opens the link from now on gets the new one
   and what was copied stays, and the expiry, "As now" first (the date it
-  has). From the row's **Publish edition N** (the main button once it
-  has changed), or from Export choosing an open offering's playlist or
+  has). From the row's **Publish edition N**, or from Export choosing an open offering's playlist or
   folder again, which asks first whether to publish its next edition
   (chosen to begin with) or make a new offering with a link of its own.
   The link gives the edition before until the new one's files can all be
@@ -386,8 +386,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   loudness, length or file details filled in by themselves). Worked out
   when the list is drawn, once for each library state (`lastLibraryHash`)
   and edition (`offeringChangedSeen`). The plan's "mark on a folder that
-  has changed" is this line on the row, where the 20 Dec talk put it,
-  not a mark in Edit Playlists. With Only what I choose, a playlist or
+  has changed" is this line (the 20 Dec talk), not a mark in Edit
+  Playlists. With Only what I choose, a playlist or
   folder of the edition that isn't here (`offeringNotAllHere`) may still
   be in the library: the row says not all of it is on this device, with
   no Publish (an edition from there would leave it out; 2.12.034), and

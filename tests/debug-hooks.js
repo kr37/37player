@@ -542,6 +542,22 @@ window.__nearby = {
   forget: async (id)=>{ root.library = root.library.filter(t=> t.id !== id); await idbDelete("audio", id).catch(()=>{}); await saveState(); },
   // one request over the connection to a room's other device, as it stands
   askRoom: (room, what)=>{ const l = [...peerLinks.values()].find(x=> x.cfg.kind === "room" && x.cfg.room === room && x.state === "open"); return l ? peerAsk(l, what).then(r=> ({head: r.head, end: r.end, bytes: r.bytes}), e=> ({error: errText(e), given: !!e.netGivenUp, refused: e.refused})) : {error: "no connection"}; }};
+// Nearby, step 2 (nearby2.js; 2.13.017): giving. The server its rooms are on and its times, set by the test before the page loads
+// (window.__nearbyServer, __nearbyTimes: {brisk, wait, again, idle}); the giver's record, its room, who is taking, the status bar's lines;
+// a taker's offerings whose giving device is away; a link opened as the app's start opens one.
+if(window.__nearbyServer) NEARBY_SERVER = window.__nearbyServer;
+{ const n = window.__nearbyTimes || {}; if(n.brisk) NEARBY_BRISK_MS = n.brisk; if(n.wait) NEARBY_WAIT_MS = n.wait; if(n.again) NEARBY_AGAIN_MS = n.again; if(n.idle) NEARBY_GIVING_IDLE_MS = n.idle; }
+window.__nearby2 = {
+  give: async ()=> JSON.parse(JSON.stringify(await nearbyGiveLoad())),
+  place: ()=> nearbyPlace ? {room: nearbyPlace.room, every: nearbyPlace.every, in: nearbyPlace.in, meet: nearbyPlace.meet, lastError: nearbyPlace.lastError || "", held: peerRooms.get(nearbyPlace.key) === nearbyPlace} : null,
+  takers: ()=> [...nearbyTakers.values()].map(t=> Object.assign({}, t)),
+  away: ()=> [...nearbyAway.keys()],
+  brisk: ()=> nearbyBrisk(), briskOff: ()=>{ nearbyBriskUntil = 0; try{ sessionStorage.removeItem(libScoped("37player.nearbyBrisk")); }catch(e){} },
+  bar: ()=> [...activeOps.entries()].map(([k, o])=> k + ": " + o.text),
+  open: (token)=>{ offeringOpen(token); }, missing: (id)=>{ const m = offeringMissing(id); return m ? {m, note: sharedMissingNote(m)} : null; },
+  leave: ()=> nearbyPlace ? peerRoomLeave(nearbyPlace, "left by the test").then(()=> true) : false, start: ()=> nearbyGiveStart().then(()=> true),
+  left: (token)=> nearbyLeft(token),
+};
 // a giver whose next n streams of a stored file fail once `after` bytes have been read (nearby.js: a Pixel's Chrome, 24 Dec 2026)
 window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
 { const _prf = peerRoomFile; peerRoomFile = async function(){

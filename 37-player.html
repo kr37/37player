@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.016">
+<meta name="app-version" content="2.13.017">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -6125,8 +6125,37 @@ const STRINGS = {
     "owOfferPassed": "This link's offering is waiting for you in the other tab or window, where 37 Player is open.",
     "owOfferNotPassed": "This link is an offering. It will show here once 37 Player opens here.",
     "exportFormatOffer": "A link (an offering)",
-    "exportFormatOfferDesc": "Offers one playlist, or one folder with everything in it, to other people by a link. They copy it into their own 37 Player. Nothing is sent from here: its recordings are already in this library's Google Drive.",
+    "exportFormatOfferDesc": "Offers one playlist, or one folder with everything in it, to other people by a link. They copy it into their own 37 Player.",
     "offerNeedsShared": "For a library that is shared (Settings → Shared library).",
+    "offerFromLabel": "Its recordings come from",
+    "offerFromCloud": "The shared library. Nothing is sent from here: they are already there.",
+    "offerFromNear": "This device, over local Wi-Fi (Nearby). Nothing is uploaded: whoever opens the link gets them from this device, while both are on the same local Wi-Fi with 37 Player open here.",
+    "nearbyNotHereBody": "{n} of its tracks have no recording on this device ({eg}), so it can't be given from here.",
+    "nearbyMakeFailed": "Its link couldn't be made. That takes the internet, once, for the place where the two devices find each other ({error}).",
+    "nearbyReadyNote": "Its recordings come from this device. While people take it, keep 37 Player open here with this library, on the same local Wi-Fi as theirs. If it stops, it carries on when the devices next meet.",
+    "nearbyReadyPhone": "On a phone or tablet, keep 37 Player in front with the screen on.",
+    "nearbyRowLine": "Given from this device, over local Wi-Fi.",
+    "nearbyTaking": "{device} is taking it. Recordings still to go: {n}.",
+    "nearbyTaken": "{device} has all of it ({time}).",
+    "nearbyCutOff": "{device} stopped part-way. Recordings still to go: {n}. It carries on when both are on the same local Wi-Fi with 37 Player open.",
+    "nearbyNoRoom": "Other devices can't find this one just now ({error}). It is tried again by itself.",
+    "nearbyGivingBar": "Giving “{name}” to {device}. Recordings still to go: {n}",
+    "nearbyGivingBarMany": "Giving offerings from this device. Devices taking: {devices}",
+    "nearbyTakenToast": "{device} has all of “{name}”.",
+    "nearbyMessageMore": "Its recordings come straight from my device: open the link while we are on the same local Wi-Fi.",
+    "nearbyDeleteNote": "Given from this device over local Wi-Fi: {names}. Whoever takes it is told these recordings are no longer there. Publish its next edition afterwards (Settings → Shared library → Offerings).",
+    "nearbyLooking": "Looking for the device that gives it…",
+    "nearbyFound": "{device} is there. Connecting: this can take up to five minutes, and is quicker while that device shows the offering's link.",
+    "nearbyWaits": "This carries on by itself once that device is on the same local Wi-Fi with 37 Player open.",
+    "nearbyMine": "This offering is given from this very device. Open its link on another device on the same local Wi-Fi.",
+    "nearbyCardLine": "Its recordings come from {device}, over local Wi-Fi. Keep both devices on the same Wi-Fi with 37 Player open until they have all arrived. If it stops, it carries on when the two next meet.",
+    "nearbyAway": "{device} isn't on this local Wi-Fi with 37 Player open just now.",
+    "nearbyAwayUnknown": "The device that gives it isn't on this local Wi-Fi with 37 Player open just now.",
+    "nearbyPlaying": "{device} is playing, and gives nothing while it plays.",
+    "nearbyNoPath": "{device} is there, but no connection to it could be made. Both devices need to be on the same local Wi-Fi.",
+    "notHereNearby": "Not on this device yet: it comes from {device}, when that is on the same local Wi-Fi with 37 Player open",
+    "notHereNearbyUnknown": "Not on this device yet: it comes from the device that gives it, when that is on the same local Wi-Fi with 37 Player open",
+    "nearbyGoneToast": "“{name}”: recordings the device that gives it no longer has, so they won't come: {n}.",
     "offerNeedsServer": "This library's server (sync.php) needs updating before it can give offerings.",
     "offerDropletMissing": "{n} of its files aren't on the server yet. Wait until this device has sent everything, then try again.",
     "offerServerCant": "the server this offering is on can't give offerings yet",
@@ -8823,8 +8852,37 @@ const STRINGS = {
     "owOfferPassed": "El ofrecimiento de este enlace te espera en la otra pestaña o ventana, donde 37 Player está abierto.",
     "owOfferNotPassed": "Este enlace es un ofrecimiento. Se mostrará aquí cuando 37 Player se abra aquí.",
     "exportFormatOffer": "Un enlace (un ofrecimiento)",
-    "exportFormatOfferDesc": "Ofrece una lista, o una carpeta con todo lo que contiene, a otras personas mediante un enlace. Ellas la copian a su propio 37 Player. Desde aquí no se envía nada: sus grabaciones ya están en el Google Drive de esta biblioteca.",
+    "exportFormatOfferDesc": "Ofrece una lista, o una carpeta con todo lo que contiene, a otras personas mediante un enlace. Ellas la copian a su propio 37 Player.",
     "offerNeedsShared": "Para una biblioteca compartida (Ajustes → Biblioteca compartida).",
+    "offerFromLabel": "Sus grabaciones vienen de",
+    "offerFromCloud": "La biblioteca compartida. Desde aquí no se envía nada: ya están allí.",
+    "offerFromNear": "Este dispositivo, por la Wi-Fi local (Cerca). No se sube nada: quien abra el enlace las recibe de este dispositivo, mientras ambos estén en la misma Wi-Fi local con 37 Player abierto aquí.",
+    "nearbyNotHereBody": "{n} de sus pistas no tienen grabación en este dispositivo ({eg}), así que no se puede dar desde aquí.",
+    "nearbyMakeFailed": "No se pudo crear su enlace. Hace falta internet, una vez, para el lugar donde los dos dispositivos se encuentran ({error}).",
+    "nearbyReadyNote": "Sus grabaciones vienen de este dispositivo. Mientras alguien lo recibe, mantén 37 Player abierto aquí con esta biblioteca, en la misma Wi-Fi local que la suya. Si se detiene, continúa cuando los dispositivos vuelvan a encontrarse.",
+    "nearbyReadyPhone": "En un teléfono o una tableta, mantén 37 Player en primer plano con la pantalla encendida.",
+    "nearbyRowLine": "Se da desde este dispositivo, por la Wi-Fi local.",
+    "nearbyTaking": "{device} lo está recibiendo. Grabaciones que faltan: {n}.",
+    "nearbyTaken": "{device} ya lo tiene todo ({time}).",
+    "nearbyCutOff": "{device} se detuvo a medias. Grabaciones que faltan: {n}. Continúa cuando ambos estén en la misma Wi-Fi local con 37 Player abierto.",
+    "nearbyNoRoom": "Los demás dispositivos no pueden encontrar este ahora mismo ({error}). Se vuelve a intentar solo.",
+    "nearbyGivingBar": "Dando «{name}» a {device}. Grabaciones que faltan: {n}",
+    "nearbyGivingBarMany": "Dando ofrecimientos desde este dispositivo. Dispositivos que reciben: {devices}",
+    "nearbyTakenToast": "{device} ya tiene todo «{name}».",
+    "nearbyMessageMore": "Sus grabaciones vienen directamente de mi dispositivo: abre el enlace mientras estemos en la misma Wi-Fi local.",
+    "nearbyDeleteNote": "Se da desde este dispositivo por la Wi-Fi local: {names}. A quien lo reciba se le dirá que estas grabaciones ya no están. Publica después su siguiente edición (Ajustes → Biblioteca compartida → Ofrecimientos).",
+    "nearbyLooking": "Buscando el dispositivo que lo da…",
+    "nearbyFound": "{device} está ahí. Conectando: puede tardar hasta cinco minutos, y es más rápido mientras ese dispositivo muestra el enlace del ofrecimiento.",
+    "nearbyWaits": "Continúa solo en cuanto ese dispositivo esté en la misma Wi-Fi local con 37 Player abierto.",
+    "nearbyMine": "Este ofrecimiento se da desde este mismo dispositivo. Abre su enlace en otro dispositivo de la misma Wi-Fi local.",
+    "nearbyCardLine": "Sus grabaciones vienen de {device}, por la Wi-Fi local. Mantén ambos dispositivos en la misma Wi-Fi con 37 Player abierto hasta que hayan llegado todas. Si se detiene, continúa cuando los dos vuelvan a encontrarse.",
+    "nearbyAway": "{device} no está en esta Wi-Fi local con 37 Player abierto ahora mismo.",
+    "nearbyAwayUnknown": "El dispositivo que lo da no está en esta Wi-Fi local con 37 Player abierto ahora mismo.",
+    "nearbyPlaying": "{device} está reproduciendo, y no da nada mientras reproduce.",
+    "nearbyNoPath": "{device} está ahí, pero no se pudo conectar con él. Ambos dispositivos tienen que estar en la misma Wi-Fi local.",
+    "notHereNearby": "Aún no está en este dispositivo: viene de {device}, cuando esté en la misma Wi-Fi local con 37 Player abierto",
+    "notHereNearbyUnknown": "Aún no está en este dispositivo: viene del dispositivo que lo da, cuando esté en la misma Wi-Fi local con 37 Player abierto",
+    "nearbyGoneToast": "«{name}»: grabaciones que el dispositivo que lo da ya no tiene, y que no vendrán: {n}.",
     "offerNeedsServer": "El servidor de esta biblioteca (sync.php) necesita actualizarse antes de poder dar ofrecimientos.",
     "offerDropletMissing": "{n} de sus archivos aún no están en el servidor. Espera a que este dispositivo lo haya enviado todo y vuelve a intentarlo.",
     "offerServerCant": "el servidor donde está este ofrecimiento aún no puede dar ofrecimientos",
@@ -11521,8 +11579,37 @@ const STRINGS = {
     "owOfferPassed": "L'offre de ce lien vous attend dans l'autre onglet ou fenêtre, où 37 Player est ouvert.",
     "owOfferNotPassed": "Ce lien est une offre. Elle s'affichera ici quand 37 Player s'ouvrira ici.",
     "exportFormatOffer": "Un lien (une offre)",
-    "exportFormatOfferDesc": "Offre une playlist, ou un dossier avec tout son contenu, à d'autres personnes par un lien. Elles la copient dans leur propre 37 Player. Rien n'est envoyé d'ici : ses enregistrements sont déjà dans le Google Drive de cette bibliothèque.",
+    "exportFormatOfferDesc": "Offre une playlist, ou un dossier avec tout son contenu, à d'autres personnes par un lien. Elles la copient dans leur propre 37 Player.",
     "offerNeedsShared": "Pour une bibliothèque partagée (Paramètres → Bibliothèque partagée).",
+    "offerFromLabel": "Ses enregistrements viennent de",
+    "offerFromCloud": "La bibliothèque partagée. Rien n'est envoyé d'ici : ils y sont déjà.",
+    "offerFromNear": "Cet appareil, par le Wi-Fi local (À proximité). Rien n'est mis en ligne : la personne qui ouvre le lien les reçoit de cet appareil, tant que les deux sont sur le même Wi-Fi local avec 37 Player ouvert ici.",
+    "nearbyNotHereBody": "{n} de ses pistes n'ont pas d'enregistrement sur cet appareil ({eg}) : elle ne peut donc pas être donnée d'ici.",
+    "nearbyMakeFailed": "Son lien n'a pas pu être créé. Il faut Internet, une fois, pour l'endroit où les deux appareils se retrouvent ({error}).",
+    "nearbyReadyNote": "Ses enregistrements viennent de cet appareil. Pendant que quelqu'un la reçoit, gardez 37 Player ouvert ici avec cette bibliothèque, sur le même Wi-Fi local que le sien. Si cela s'arrête, cela reprend quand les appareils se retrouvent.",
+    "nearbyReadyPhone": "Sur un téléphone ou une tablette, gardez 37 Player au premier plan, écran allumé.",
+    "nearbyRowLine": "Donnée depuis cet appareil, par le Wi-Fi local.",
+    "nearbyTaking": "{device} la reçoit. Enregistrements restants : {n}.",
+    "nearbyTaken": "{device} a tout reçu ({time}).",
+    "nearbyCutOff": "{device} s'est arrêté en cours de route. Enregistrements restants : {n}. Cela reprend quand les deux sont sur le même Wi-Fi local avec 37 Player ouvert.",
+    "nearbyNoRoom": "Les autres appareils ne peuvent pas trouver celui-ci pour le moment ({error}). Un nouvel essai se fait tout seul.",
+    "nearbyGivingBar": "Envoi de « {name} » à {device}. Enregistrements restants : {n}",
+    "nearbyGivingBarMany": "Offres données depuis cet appareil. Appareils qui reçoivent : {devices}",
+    "nearbyTakenToast": "{device} a tout « {name} ».",
+    "nearbyMessageMore": "Ses enregistrements viennent directement de mon appareil : ouvrez le lien pendant que nous sommes sur le même Wi-Fi local.",
+    "nearbyDeleteNote": "Donnée depuis cet appareil par le Wi-Fi local : {names}. Les personnes qui la reçoivent sauront que ces enregistrements n'y sont plus. Publiez ensuite sa prochaine édition (Paramètres → Bibliothèque partagée → Offres).",
+    "nearbyLooking": "Recherche de l'appareil qui la donne…",
+    "nearbyFound": "{device} est là. Connexion : cela peut prendre jusqu'à cinq minutes, et va plus vite tant que cet appareil affiche le lien de l'offre.",
+    "nearbyWaits": "Cela reprend tout seul dès que cet appareil est sur le même Wi-Fi local avec 37 Player ouvert.",
+    "nearbyMine": "Cette offre est donnée depuis cet appareil même. Ouvrez son lien sur un autre appareil du même Wi-Fi local.",
+    "nearbyCardLine": "Ses enregistrements viennent de {device}, par le Wi-Fi local. Gardez les deux appareils sur le même Wi-Fi avec 37 Player ouvert jusqu'à ce qu'ils soient tous arrivés. Si cela s'arrête, cela reprend quand les deux se retrouvent.",
+    "nearbyAway": "{device} n'est pas sur ce Wi-Fi local avec 37 Player ouvert pour le moment.",
+    "nearbyAwayUnknown": "L'appareil qui la donne n'est pas sur ce Wi-Fi local avec 37 Player ouvert pour le moment.",
+    "nearbyPlaying": "{device} est en lecture, et ne donne rien pendant la lecture.",
+    "nearbyNoPath": "{device} est là, mais aucune connexion n'a pu être établie avec lui. Les deux appareils doivent être sur le même Wi-Fi local.",
+    "notHereNearby": "Pas encore sur cet appareil : vient de {device}, quand il sera sur le même Wi-Fi local avec 37 Player ouvert",
+    "notHereNearbyUnknown": "Pas encore sur cet appareil : vient de l'appareil qui la donne, quand il sera sur le même Wi-Fi local avec 37 Player ouvert",
+    "nearbyGoneToast": "« {name} » : enregistrements que l'appareil qui la donne n'a plus, et qui ne viendront pas : {n}.",
     "offerNeedsServer": "Le serveur de cette bibliothèque (sync.php) doit être mis à jour avant de pouvoir donner des offres.",
     "offerDropletMissing": "{n} de ses fichiers ne sont pas encore sur le serveur. Attendez que cet appareil ait tout envoyé, puis réessayez.",
     "offerServerCant": "le serveur où se trouve cette offre ne peut pas encore donner d'offres",
@@ -14219,8 +14306,37 @@ const STRINGS = {
     "owOfferPassed": "A oferta deste link está à sua espera na outra aba ou janela, onde o 37 Player está aberto.",
     "owOfferNotPassed": "Este link é uma oferta. Aparecerá aqui quando o 37 Player abrir aqui.",
     "exportFormatOffer": "Um link (uma oferta)",
-    "exportFormatOfferDesc": "Oferece uma playlist, ou uma pasta com tudo o que contém, a outras pessoas por um link. Elas copiam-na para o seu próprio 37 Player. Nada é enviado daqui: as suas gravações já estão no Google Drive desta biblioteca.",
+    "exportFormatOfferDesc": "Oferece uma playlist, ou uma pasta com tudo o que contém, a outras pessoas por um link. Elas copiam-na para o seu próprio 37 Player.",
     "offerNeedsShared": "Para uma biblioteca partilhada (Configurações → Biblioteca partilhada).",
+    "offerFromLabel": "As suas gravações vêm de",
+    "offerFromCloud": "A biblioteca partilhada. Nada é enviado daqui: já lá estão.",
+    "offerFromNear": "Este dispositivo, pelo Wi-Fi local (Por perto). Nada é carregado: quem abrir o link recebe-as deste dispositivo, enquanto ambos estiverem no mesmo Wi-Fi local com o 37 Player aberto aqui.",
+    "nearbyNotHereBody": "{n} das suas faixas não têm gravação neste dispositivo ({eg}), por isso não pode ser dada a partir daqui.",
+    "nearbyMakeFailed": "Não foi possível criar o link. É precisa a internet, uma vez, para o lugar onde os dois dispositivos se encontram ({error}).",
+    "nearbyReadyNote": "As suas gravações vêm deste dispositivo. Enquanto alguém a recebe, mantenha o 37 Player aberto aqui com esta biblioteca, no mesmo Wi-Fi local que o dessa pessoa. Se parar, continua quando os dispositivos voltarem a encontrar-se.",
+    "nearbyReadyPhone": "Num telefone ou tablet, mantenha o 37 Player em primeiro plano com o ecrã ligado.",
+    "nearbyRowLine": "Dada a partir deste dispositivo, pelo Wi-Fi local.",
+    "nearbyTaking": "{device} está a recebê-la. Gravações em falta: {n}.",
+    "nearbyTaken": "{device} já tem tudo ({time}).",
+    "nearbyCutOff": "{device} parou a meio. Gravações em falta: {n}. Continua quando ambos estiverem no mesmo Wi-Fi local com o 37 Player aberto.",
+    "nearbyNoRoom": "Os outros dispositivos não conseguem encontrar este neste momento ({error}). Tenta-se de novo sozinho.",
+    "nearbyGivingBar": "A dar “{name}” a {device}. Gravações em falta: {n}",
+    "nearbyGivingBarMany": "A dar ofertas a partir deste dispositivo. Dispositivos a receber: {devices}",
+    "nearbyTakenToast": "{device} já tem tudo de “{name}”.",
+    "nearbyMessageMore": "As gravações vêm diretamente do meu dispositivo: abra o link enquanto estivermos no mesmo Wi-Fi local.",
+    "nearbyDeleteNote": "Dada a partir deste dispositivo pelo Wi-Fi local: {names}. Quem a receber será informado de que estas gravações já não estão lá. Publique depois a sua próxima edição (Configurações → Biblioteca partilhada → Ofertas).",
+    "nearbyLooking": "À procura do dispositivo que a dá…",
+    "nearbyFound": "{device} está lá. A ligar: pode demorar até cinco minutos, e é mais rápido enquanto esse dispositivo mostra o link da oferta.",
+    "nearbyWaits": "Continua sozinho assim que esse dispositivo estiver no mesmo Wi-Fi local com o 37 Player aberto.",
+    "nearbyMine": "Esta oferta é dada a partir deste mesmo dispositivo. Abra o link noutro dispositivo do mesmo Wi-Fi local.",
+    "nearbyCardLine": "As suas gravações vêm de {device}, pelo Wi-Fi local. Mantenha os dois dispositivos no mesmo Wi-Fi com o 37 Player aberto até chegarem todas. Se parar, continua quando os dois voltarem a encontrar-se.",
+    "nearbyAway": "{device} não está neste Wi-Fi local com o 37 Player aberto neste momento.",
+    "nearbyAwayUnknown": "O dispositivo que a dá não está neste Wi-Fi local com o 37 Player aberto neste momento.",
+    "nearbyPlaying": "{device} está a reproduzir, e não dá nada enquanto reproduz.",
+    "nearbyNoPath": "{device} está lá, mas não foi possível ligar a ele. Os dois dispositivos têm de estar no mesmo Wi-Fi local.",
+    "notHereNearby": "Ainda não está neste dispositivo: vem de {device}, quando estiver no mesmo Wi-Fi local com o 37 Player aberto",
+    "notHereNearbyUnknown": "Ainda não está neste dispositivo: vem do dispositivo que a dá, quando estiver no mesmo Wi-Fi local com o 37 Player aberto",
+    "nearbyGoneToast": "“{name}”: gravações que o dispositivo que a dá já não tem, e que não virão: {n}.",
     "offerNeedsServer": "O servidor desta biblioteca (sync.php) precisa de ser atualizado antes de poder dar ofertas.",
     "offerDropletMissing": "{n} dos seus ficheiros ainda não estão no servidor. Espere até este dispositivo ter enviado tudo e tente de novo.",
     "offerServerCant": "o servidor onde está esta oferta ainda não pode dar ofertas",
@@ -16917,8 +17033,37 @@ const STRINGS = {
     "owOfferPassed": "Das Angebot dieses Links wartet im anderen Tab oder Fenster auf Sie, wo 37 Player geöffnet ist.",
     "owOfferNotPassed": "Dieser Link ist ein Angebot. Es wird hier angezeigt, sobald 37 Player hier geöffnet wird.",
     "exportFormatOffer": "Ein Link (ein Angebot)",
-    "exportFormatOfferDesc": "Bietet eine Playlist oder einen Ordner mit allem darin anderen per Link an. Sie kopieren es in ihren eigenen 37 Player. Von hier wird nichts gesendet: Die Aufnahmen liegen schon im Google Drive dieser Bibliothek.",
+    "exportFormatOfferDesc": "Bietet eine Playlist oder einen Ordner mit allem darin anderen per Link an. Sie kopieren es in ihren eigenen 37 Player.",
     "offerNeedsShared": "Für eine gemeinsame Bibliothek (Einstellungen → Gemeinsame Bibliothek).",
+    "offerFromLabel": "Woher seine Aufnahmen kommen",
+    "offerFromCloud": "Aus der gemeinsamen Bibliothek. Von hier wird nichts gesendet: Sie liegen schon dort.",
+    "offerFromNear": "Von diesem Gerät, über das lokale WLAN (In der Nähe). Es wird nichts hochgeladen: Wer den Link öffnet, bekommt sie von diesem Gerät, solange beide im selben lokalen WLAN sind und 37 Player hier geöffnet ist.",
+    "nearbyNotHereBody": "{n} seiner Titel haben keine Aufnahme auf diesem Gerät ({eg}), deshalb kann es von hier nicht gegeben werden.",
+    "nearbyMakeFailed": "Der Link konnte nicht erstellt werden. Dafür ist einmal das Internet nötig: für den Ort, an dem sich die beiden Geräte finden ({error}).",
+    "nearbyReadyNote": "Seine Aufnahmen kommen von diesem Gerät. Solange jemand es empfängt, lassen Sie 37 Player hier mit dieser Bibliothek geöffnet, im selben lokalen WLAN wie das andere Gerät. Wenn es abbricht, geht es weiter, sobald sich die Geräte wieder treffen.",
+    "nearbyReadyPhone": "Auf einem Telefon oder Tablet: 37 Player im Vordergrund lassen, mit eingeschaltetem Bildschirm.",
+    "nearbyRowLine": "Wird von diesem Gerät gegeben, über das lokale WLAN.",
+    "nearbyTaking": "{device} empfängt es. Aufnahmen, die noch fehlen: {n}.",
+    "nearbyTaken": "{device} hat alles ({time}).",
+    "nearbyCutOff": "{device} hat mittendrin aufgehört. Aufnahmen, die noch fehlen: {n}. Es geht weiter, wenn beide im selben lokalen WLAN sind und 37 Player geöffnet ist.",
+    "nearbyNoRoom": "Andere Geräte können dieses gerade nicht finden ({error}). Es wird von selbst erneut versucht.",
+    "nearbyGivingBar": "„{name}“ wird an {device} gegeben. Aufnahmen, die noch fehlen: {n}",
+    "nearbyGivingBarMany": "Angebote werden von diesem Gerät gegeben. Empfangende Geräte: {devices}",
+    "nearbyTakenToast": "{device} hat „{name}“ vollständig.",
+    "nearbyMessageMore": "Die Aufnahmen kommen direkt von meinem Gerät: Öffnen Sie den Link, solange wir im selben lokalen WLAN sind.",
+    "nearbyDeleteNote": "Wird von diesem Gerät über das lokale WLAN gegeben: {names}. Wer es empfängt, erfährt, dass diese Aufnahmen nicht mehr da sind. Veröffentlichen Sie danach die nächste Ausgabe (Einstellungen → Gemeinsame Bibliothek → Angebote).",
+    "nearbyLooking": "Das Gerät, das es gibt, wird gesucht…",
+    "nearbyFound": "{device} ist da. Verbindung wird aufgebaut: Das kann bis zu fünf Minuten dauern und geht schneller, solange jenes Gerät den Link des Angebots anzeigt.",
+    "nearbyWaits": "Es geht von selbst weiter, sobald jenes Gerät im selben lokalen WLAN ist und 37 Player dort geöffnet ist.",
+    "nearbyMine": "Dieses Angebot wird von genau diesem Gerät gegeben. Öffnen Sie den Link auf einem anderen Gerät im selben lokalen WLAN.",
+    "nearbyCardLine": "Seine Aufnahmen kommen von {device}, über das lokale WLAN. Lassen Sie beide Geräte im selben WLAN und 37 Player geöffnet, bis alle angekommen sind. Wenn es abbricht, geht es weiter, sobald sich die beiden wieder treffen.",
+    "nearbyAway": "{device} ist gerade nicht mit geöffnetem 37 Player in diesem lokalen WLAN.",
+    "nearbyAwayUnknown": "Das Gerät, das es gibt, ist gerade nicht mit geöffnetem 37 Player in diesem lokalen WLAN.",
+    "nearbyPlaying": "{device} spielt gerade und gibt währenddessen nichts.",
+    "nearbyNoPath": "{device} ist da, aber es kam keine Verbindung zustande. Beide Geräte müssen im selben lokalen WLAN sein.",
+    "notHereNearby": "Noch nicht auf diesem Gerät: kommt von {device}, sobald es im selben lokalen WLAN ist und 37 Player dort geöffnet ist",
+    "notHereNearbyUnknown": "Noch nicht auf diesem Gerät: kommt von dem Gerät, das es gibt, sobald es im selben lokalen WLAN ist und 37 Player dort geöffnet ist",
+    "nearbyGoneToast": "„{name}“: Aufnahmen, die das gebende Gerät nicht mehr hat und die nicht mehr kommen: {n}.",
     "offerNeedsServer": "Der Server dieser Bibliothek (sync.php) muss aktualisiert werden, bevor er Angebote geben kann.",
     "offerDropletMissing": "{n} seiner Dateien sind noch nicht auf dem Server. Warten, bis dieses Gerät alles gesendet hat, dann noch einmal versuchen.",
     "offerServerCant": "der Server, auf dem dieses Angebot liegt, kann noch keine Angebote geben",
@@ -19615,8 +19760,37 @@ const STRINGS = {
     "owOfferPassed": "这个链接的馈赠正在另一个标签页或窗口中等您，37 Player 在那里打开着。",
     "owOfferNotPassed": "这个链接是一份馈赠。37 Player 在这里打开后，它会显示在这里。",
     "exportFormatOffer": "一个链接（一份馈赠）",
-    "exportFormatOfferDesc": "通过链接把一个播放列表，或一个文件夹及其中的全部内容，提供给其他人。他们把它复制到自己的 37 Player 中。这里不会发送任何东西：它的录音已经在此曲库的 Google 云端硬盘里。",
+    "exportFormatOfferDesc": "通过链接把一个播放列表，或一个文件夹及其中的全部内容，提供给其他人。他们把它复制到自己的 37 Player 中。",
     "offerNeedsShared": "适用于共享的曲库（设置 → 共享曲库）。",
+    "offerFromLabel": "它的录音来自",
+    "offerFromCloud": "共享曲库。这里不会发送任何东西：录音已经在那里。",
+    "offerFromNear": "此设备，通过本地 Wi-Fi（附近）。不会上传任何东西：打开链接的人直接从此设备获得录音，前提是两台设备在同一本地 Wi-Fi 上，且这里开着 37 Player。",
+    "nearbyNotHereBody": "其中 {n} 首曲目在此设备上没有录音（{eg}），所以无法从这里提供。",
+    "nearbyMakeFailed": "无法生成它的链接。这需要联网一次，用来设立两台设备相互找到的地方（{error}）。",
+    "nearbyReadyNote": "它的录音来自此设备。有人接收时，请让 37 Player 在这里保持打开并停留在此曲库，且与对方处于同一本地 Wi-Fi。如果中断，两台设备再次相遇时会继续。",
+    "nearbyReadyPhone": "在手机或平板上，请让 37 Player 保持在前台并亮着屏幕。",
+    "nearbyRowLine": "由此设备通过本地 Wi-Fi 提供。",
+    "nearbyTaking": "{device} 正在接收。尚未传完的录音：{n}。",
+    "nearbyTaken": "{device} 已全部收到（{time}）。",
+    "nearbyCutOff": "{device} 中途停了。尚未传完的录音：{n}。两台设备处于同一本地 Wi-Fi 且开着 37 Player 时会继续。",
+    "nearbyNoRoom": "其他设备暂时找不到此设备（{error}）。会自动重试。",
+    "nearbyGivingBar": "正在把“{name}”传给 {device}。尚未传完的录音：{n}",
+    "nearbyGivingBarMany": "正在从此设备提供馈赠。接收中的设备：{devices}",
+    "nearbyTakenToast": "{device} 已收到“{name}”的全部内容。",
+    "nearbyMessageMore": "它的录音直接来自我的设备：请在我们处于同一本地 Wi-Fi 时打开链接。",
+    "nearbyDeleteNote": "由此设备通过本地 Wi-Fi 提供：{names}。接收的人会被告知这些录音已不在。之后请发布它的下一版（设置 → 共享曲库 → 馈赠）。",
+    "nearbyLooking": "正在寻找提供它的设备…",
+    "nearbyFound": "{device} 在。正在连接：最多可能需要五分钟；对方设备显示着馈赠链接时会更快。",
+    "nearbyWaits": "一旦那台设备处于同一本地 Wi-Fi 且开着 37 Player，就会自动继续。",
+    "nearbyMine": "这份馈赠正是由此设备提供的。请在同一本地 Wi-Fi 上的另一台设备上打开它的链接。",
+    "nearbyCardLine": "它的录音通过本地 Wi-Fi 来自 {device}。请让两台设备保持在同一 Wi-Fi 上并开着 37 Player，直到全部到达。如果中断，两台设备再次相遇时会继续。",
+    "nearbyAway": "{device} 目前不在此本地 Wi-Fi 上，或没有开着 37 Player。",
+    "nearbyAwayUnknown": "提供它的设备目前不在此本地 Wi-Fi 上，或没有开着 37 Player。",
+    "nearbyPlaying": "{device} 正在播放，播放时不提供任何东西。",
+    "nearbyNoPath": "{device} 在，但无法与它建立连接。两台设备需要处于同一本地 Wi-Fi。",
+    "notHereNearby": "尚未在此设备上：来自 {device}，待它处于同一本地 Wi-Fi 且开着 37 Player 时传来",
+    "notHereNearbyUnknown": "尚未在此设备上：来自提供它的设备，待它处于同一本地 Wi-Fi 且开着 37 Player 时传来",
+    "nearbyGoneToast": "“{name}”：提供它的设备已不再有、因而不会传来的录音：{n}。",
     "offerNeedsServer": "这个曲库的服务器（sync.php）需要更新后才能提供馈赠。",
     "offerDropletMissing": "其中 {n} 个文件还不在服务器上。请等此设备全部发送完毕后再试。",
     "offerServerCant": "这个馈赠所在的服务器还不能提供馈赠",
@@ -22313,8 +22487,37 @@ const STRINGS = {
     "owOfferPassed": "Phần tặng của liên kết này đang chờ bạn ở thẻ hoặc cửa sổ kia, nơi 37 Player đang mở.",
     "owOfferNotPassed": "Liên kết này là một phần tặng. Nó sẽ hiện ở đây khi 37 Player mở ở đây.",
     "exportFormatOffer": "Một liên kết (một phần tặng)",
-    "exportFormatOfferDesc": "Tặng một danh sách phát, hoặc một thư mục cùng mọi thứ bên trong, cho người khác qua một liên kết. Họ sao chép nó vào 37 Player của riêng mình. Không có gì được gửi đi từ đây: các bản ghi âm đã nằm sẵn trong Google Drive của thư viện này.",
+    "exportFormatOfferDesc": "Tặng một danh sách phát, hoặc một thư mục cùng mọi thứ bên trong, cho người khác qua một liên kết. Họ sao chép nó vào 37 Player của riêng mình.",
     "offerNeedsShared": "Dành cho thư viện dùng chung (Cài đặt → Thư viện dùng chung).",
+    "offerFromLabel": "Các bản ghi âm của nó đến từ",
+    "offerFromCloud": "Thư viện dùng chung. Không có gì được gửi đi từ đây: chúng đã nằm sẵn ở đó.",
+    "offerFromNear": "Thiết bị này, qua Wi-Fi cục bộ (Ở gần). Không có gì được tải lên: ai mở liên kết sẽ nhận chúng từ thiết bị này, khi cả hai cùng ở trên một Wi-Fi cục bộ và 37 Player đang mở ở đây.",
+    "nearbyNotHereBody": "{n} bài trong đó không có bản ghi âm trên thiết bị này ({eg}), nên không thể tặng từ đây.",
+    "nearbyMakeFailed": "Không tạo được liên kết. Cần có Internet, một lần, cho nơi hai thiết bị tìm thấy nhau ({error}).",
+    "nearbyReadyNote": "Các bản ghi âm của nó đến từ thiết bị này. Trong khi có người nhận, hãy để 37 Player mở ở đây với thư viện này, trên cùng Wi-Fi cục bộ với họ. Nếu bị ngừng, nó sẽ tiếp tục khi hai thiết bị gặp lại nhau.",
+    "nearbyReadyPhone": "Trên điện thoại hoặc máy tính bảng, hãy để 37 Player ở phía trước và bật màn hình.",
+    "nearbyRowLine": "Được tặng từ thiết bị này, qua Wi-Fi cục bộ.",
+    "nearbyTaking": "{device} đang nhận. Bản ghi âm còn lại: {n}.",
+    "nearbyTaken": "{device} đã có đủ ({time}).",
+    "nearbyCutOff": "{device} đã dừng giữa chừng. Bản ghi âm còn lại: {n}. Sẽ tiếp tục khi cả hai cùng ở trên một Wi-Fi cục bộ và 37 Player đang mở.",
+    "nearbyNoRoom": "Lúc này các thiết bị khác không tìm thấy thiết bị này ({error}). Sẽ tự thử lại.",
+    "nearbyGivingBar": "Đang tặng “{name}” cho {device}. Bản ghi âm còn lại: {n}",
+    "nearbyGivingBarMany": "Đang tặng từ thiết bị này. Số thiết bị đang nhận: {devices}",
+    "nearbyTakenToast": "{device} đã có đủ “{name}”.",
+    "nearbyMessageMore": "Các bản ghi âm đến thẳng từ thiết bị của tôi: hãy mở liên kết khi chúng ta ở trên cùng một Wi-Fi cục bộ.",
+    "nearbyDeleteNote": "Được tặng từ thiết bị này qua Wi-Fi cục bộ: {names}. Người nhận sẽ được báo rằng các bản ghi âm này không còn nữa. Sau đó hãy xuất bản ấn bản tiếp theo (Cài đặt → Thư viện dùng chung → Phần tặng).",
+    "nearbyLooking": "Đang tìm thiết bị tặng nó…",
+    "nearbyFound": "{device} đang có mặt. Đang kết nối: có thể mất đến năm phút, và nhanh hơn khi thiết bị đó đang hiển thị liên kết của phần tặng.",
+    "nearbyWaits": "Việc này sẽ tự tiếp tục ngay khi thiết bị đó ở trên cùng Wi-Fi cục bộ và đang mở 37 Player.",
+    "nearbyMine": "Phần tặng này được tặng từ chính thiết bị này. Hãy mở liên kết của nó trên một thiết bị khác ở cùng Wi-Fi cục bộ.",
+    "nearbyCardLine": "Các bản ghi âm của nó đến từ {device}, qua Wi-Fi cục bộ. Hãy để cả hai thiết bị ở trên cùng một Wi-Fi và mở 37 Player cho đến khi tất cả đã đến. Nếu bị ngừng, nó sẽ tiếp tục khi hai thiết bị gặp lại nhau.",
+    "nearbyAway": "Lúc này {device} không ở trên Wi-Fi cục bộ này với 37 Player đang mở.",
+    "nearbyAwayUnknown": "Lúc này thiết bị tặng nó không ở trên Wi-Fi cục bộ này với 37 Player đang mở.",
+    "nearbyPlaying": "{device} đang phát, và không tặng gì trong khi phát.",
+    "nearbyNoPath": "{device} đang có mặt, nhưng không kết nối được với nó. Cả hai thiết bị cần ở trên cùng một Wi-Fi cục bộ.",
+    "notHereNearby": "Chưa có trên thiết bị này: đến từ {device}, khi thiết bị đó ở trên cùng Wi-Fi cục bộ và đang mở 37 Player",
+    "notHereNearbyUnknown": "Chưa có trên thiết bị này: đến từ thiết bị tặng nó, khi thiết bị đó ở trên cùng Wi-Fi cục bộ và đang mở 37 Player",
+    "nearbyGoneToast": "“{name}”: bản ghi âm mà thiết bị tặng nó không còn giữ, nên sẽ không đến: {n}.",
     "offerNeedsServer": "Máy chủ của thư viện này (sync.php) cần được cập nhật trước khi có thể đưa phần tặng.",
     "offerDropletMissing": "{n} tệp của nó chưa có trên máy chủ. Hãy đợi thiết bị này gửi xong mọi thứ rồi thử lại.",
     "offerServerCant": "máy chủ chứa phần tặng này chưa thể đưa phần tặng",
@@ -25011,8 +25214,37 @@ const STRINGS = {
     "owOfferPassed": "Η προσφορά αυτού του συνδέσμου σας περιμένει στην άλλη καρτέλα ή παράθυρο, όπου είναι ανοιχτό το 37 Player.",
     "owOfferNotPassed": "Αυτός ο σύνδεσμος είναι προσφορά. Θα εμφανιστεί εδώ μόλις ανοίξει εδώ το 37 Player.",
     "exportFormatOffer": "Ένας σύνδεσμος (μια προσφορά)",
-    "exportFormatOfferDesc": "Προσφέρει μια λίστα, ή έναν φάκελο με όλα όσα περιέχει, σε άλλους με έναν σύνδεσμο. Εκείνοι την αντιγράφουν στο δικό τους 37 Player. Τίποτα δεν στέλνεται από εδώ: οι ηχογραφήσεις της βρίσκονται ήδη στο Google Drive αυτής της βιβλιοθήκης.",
+    "exportFormatOfferDesc": "Προσφέρει μια λίστα, ή έναν φάκελο με όλα όσα περιέχει, σε άλλους με έναν σύνδεσμο. Εκείνοι την αντιγράφουν στο δικό τους 37 Player.",
     "offerNeedsShared": "Για κοινόχρηστη βιβλιοθήκη (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη).",
+    "offerFromLabel": "Οι ηχογραφήσεις της προέρχονται από",
+    "offerFromCloud": "Την κοινόχρηστη βιβλιοθήκη. Τίποτα δεν στέλνεται από εδώ: βρίσκονται ήδη εκεί.",
+    "offerFromNear": "Αυτή τη συσκευή, μέσω του τοπικού Wi-Fi (Κοντά). Τίποτα δεν ανεβαίνει: όποιος ανοίξει τον σύνδεσμο τις παίρνει από αυτή τη συσκευή, όσο και οι δύο είναι στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό εδώ.",
+    "nearbyNotHereBody": "{n} από τα κομμάτια της δεν έχουν ηχογράφηση σε αυτή τη συσκευή ({eg}), οπότε δεν μπορεί να δοθεί από εδώ.",
+    "nearbyMakeFailed": "Ο σύνδεσμός της δεν μπόρεσε να δημιουργηθεί. Χρειάζεται το διαδίκτυο, μία φορά, για το μέρος όπου οι δύο συσκευές βρίσκουν η μία την άλλη ({error}).",
+    "nearbyReadyNote": "Οι ηχογραφήσεις της προέρχονται από αυτή τη συσκευή. Όσο κάποιος την παίρνει, κρατήστε το 37 Player ανοιχτό εδώ με αυτή τη βιβλιοθήκη, στο ίδιο τοπικό Wi-Fi με τη δική του συσκευή. Αν σταματήσει, συνεχίζει όταν οι συσκευές ξανασυναντηθούν.",
+    "nearbyReadyPhone": "Σε τηλέφωνο ή tablet, κρατήστε το 37 Player σε πρώτο πλάνο με την οθόνη ανοιχτή.",
+    "nearbyRowLine": "Δίνεται από αυτή τη συσκευή, μέσω του τοπικού Wi-Fi.",
+    "nearbyTaking": "Η συσκευή {device} την παίρνει. Ηχογραφήσεις που απομένουν: {n}.",
+    "nearbyTaken": "Η συσκευή {device} τα έχει όλα ({time}).",
+    "nearbyCutOff": "Η συσκευή {device} σταμάτησε στη μέση. Ηχογραφήσεις που απομένουν: {n}. Συνεχίζει όταν και οι δύο είναι στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό.",
+    "nearbyNoRoom": "Οι άλλες συσκευές δεν μπορούν να βρουν αυτήν προς το παρόν ({error}). Γίνεται νέα προσπάθεια από μόνη της.",
+    "nearbyGivingBar": "Δίνεται η «{name}» στη συσκευή {device}. Ηχογραφήσεις που απομένουν: {n}",
+    "nearbyGivingBarMany": "Δίνονται προσφορές από αυτή τη συσκευή. Συσκευές που παίρνουν: {devices}",
+    "nearbyTakenToast": "Η συσκευή {device} έχει ολόκληρη την «{name}».",
+    "nearbyMessageMore": "Οι ηχογραφήσεις της έρχονται απευθείας από τη συσκευή μου: ανοίξτε τον σύνδεσμο όσο είμαστε στο ίδιο τοπικό Wi-Fi.",
+    "nearbyDeleteNote": "Δίνεται από αυτή τη συσκευή μέσω του τοπικού Wi-Fi: {names}. Όποιος την παίρνει θα ενημερωθεί ότι αυτές οι ηχογραφήσεις δεν υπάρχουν πια. Δημοσιεύστε έπειτα την επόμενη έκδοσή της (Ρυθμίσεις → Κοινόχρηστη βιβλιοθήκη → Προσφορές).",
+    "nearbyLooking": "Αναζήτηση της συσκευής που τη δίνει…",
+    "nearbyFound": "Η συσκευή {device} είναι εκεί. Γίνεται σύνδεση: μπορεί να πάρει έως πέντε λεπτά, και είναι πιο γρήγορη όσο εκείνη η συσκευή δείχνει τον σύνδεσμο της προσφοράς.",
+    "nearbyWaits": "Συνεχίζει από μόνο του μόλις εκείνη η συσκευή βρεθεί στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό.",
+    "nearbyMine": "Αυτή η προσφορά δίνεται από αυτήν ακριβώς τη συσκευή. Ανοίξτε τον σύνδεσμό της σε άλλη συσκευή στο ίδιο τοπικό Wi-Fi.",
+    "nearbyCardLine": "Οι ηχογραφήσεις της προέρχονται από τη συσκευή {device}, μέσω του τοπικού Wi-Fi. Κρατήστε και τις δύο συσκευές στο ίδιο Wi-Fi με το 37 Player ανοιχτό μέχρι να φτάσουν όλες. Αν σταματήσει, συνεχίζει όταν οι δύο ξανασυναντηθούν.",
+    "nearbyAway": "Η συσκευή {device} δεν είναι αυτή τη στιγμή σε αυτό το τοπικό Wi-Fi με το 37 Player ανοιχτό.",
+    "nearbyAwayUnknown": "Η συσκευή που τη δίνει δεν είναι αυτή τη στιγμή σε αυτό το τοπικό Wi-Fi με το 37 Player ανοιχτό.",
+    "nearbyPlaying": "Η συσκευή {device} παίζει, και δεν δίνει τίποτα όσο παίζει.",
+    "nearbyNoPath": "Η συσκευή {device} είναι εκεί, αλλά δεν μπόρεσε να γίνει σύνδεση μαζί της. Και οι δύο συσκευές πρέπει να είναι στο ίδιο τοπικό Wi-Fi.",
+    "notHereNearby": "Όχι ακόμη σε αυτή τη συσκευή: έρχεται από τη συσκευή {device}, όταν βρεθεί στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό",
+    "notHereNearbyUnknown": "Όχι ακόμη σε αυτή τη συσκευή: έρχεται από τη συσκευή που τη δίνει, όταν βρεθεί στο ίδιο τοπικό Wi-Fi με το 37 Player ανοιχτό",
+    "nearbyGoneToast": "«{name}»: ηχογραφήσεις που η συσκευή που τη δίνει δεν έχει πια, και δεν θα έρθουν: {n}.",
     "offerNeedsServer": "Ο διακομιστής αυτής της βιβλιοθήκης (sync.php) χρειάζεται ενημέρωση για να μπορεί να δίνει προσφορές.",
     "offerDropletMissing": "{n} από τα αρχεία της δεν είναι ακόμη στον διακομιστή. Περιμένετε να στείλει όλα αυτή η συσκευή και δοκιμάστε ξανά.",
     "offerServerCant": "ο διακομιστής όπου βρίσκεται αυτή η προσφορά δεν μπορεί ακόμη να δίνει προσφορές",
@@ -27709,8 +27941,37 @@ const STRINGS = {
     "owOfferPassed": "L'offerta di questo link ti aspetta nell'altra scheda o finestra, dove 37 Player è aperto.",
     "owOfferNotPassed": "Questo link è un'offerta. Comparirà qui quando 37 Player si aprirà qui.",
     "exportFormatOffer": "Un link (un'offerta)",
-    "exportFormatOfferDesc": "Offre una playlist, o una cartella con tutto ciò che contiene, ad altre persone tramite un link. Loro la copiano nel proprio 37 Player. Da qui non viene inviato nulla: le sue registrazioni sono già nel Google Drive di questa libreria.",
+    "exportFormatOfferDesc": "Offre una playlist, o una cartella con tutto ciò che contiene, ad altre persone tramite un link. Loro la copiano nel proprio 37 Player.",
     "offerNeedsShared": "Per una libreria condivisa (Impostazioni → Libreria condivisa).",
+    "offerFromLabel": "Le sue registrazioni arrivano da",
+    "offerFromCloud": "La libreria condivisa. Da qui non viene inviato nulla: sono già lì.",
+    "offerFromNear": "Questo dispositivo, tramite il Wi-Fi locale (Nelle vicinanze). Non viene caricato nulla: chi apre il link le riceve da questo dispositivo, finché entrambi sono sullo stesso Wi-Fi locale con 37 Player aperto qui.",
+    "nearbyNotHereBody": "{n} dei suoi brani non hanno la registrazione su questo dispositivo ({eg}), quindi non può essere data da qui.",
+    "nearbyMakeFailed": "Non è stato possibile creare il link. Serve Internet, una volta, per il luogo in cui i due dispositivi si trovano ({error}).",
+    "nearbyReadyNote": "Le sue registrazioni arrivano da questo dispositivo. Mentre qualcuno la riceve, tieni 37 Player aperto qui con questa libreria, sullo stesso Wi-Fi locale del suo dispositivo. Se si interrompe, riprende quando i dispositivi si ritrovano.",
+    "nearbyReadyPhone": "Su un telefono o un tablet, tieni 37 Player in primo piano con lo schermo acceso.",
+    "nearbyRowLine": "Data da questo dispositivo, tramite il Wi-Fi locale.",
+    "nearbyTaking": "{device} la sta ricevendo. Registrazioni ancora da passare: {n}.",
+    "nearbyTaken": "{device} ha tutto ({time}).",
+    "nearbyCutOff": "{device} si è fermato a metà. Registrazioni ancora da passare: {n}. Riprende quando entrambi sono sullo stesso Wi-Fi locale con 37 Player aperto.",
+    "nearbyNoRoom": "Per ora gli altri dispositivi non riescono a trovare questo ({error}). Si riprova da solo.",
+    "nearbyGivingBar": "Invio di «{name}» a {device}. Registrazioni ancora da passare: {n}",
+    "nearbyGivingBarMany": "Offerte date da questo dispositivo. Dispositivi che ricevono: {devices}",
+    "nearbyTakenToast": "{device} ha tutta «{name}».",
+    "nearbyMessageMore": "Le registrazioni arrivano direttamente dal mio dispositivo: apri il link mentre siamo sullo stesso Wi-Fi locale.",
+    "nearbyDeleteNote": "Data da questo dispositivo tramite il Wi-Fi locale: {names}. Chi la riceve saprà che queste registrazioni non ci sono più. Pubblica poi la sua prossima edizione (Impostazioni → Libreria condivisa → Offerte).",
+    "nearbyLooking": "Ricerca del dispositivo che la dà…",
+    "nearbyFound": "{device} c'è. Connessione in corso: può richiedere fino a cinque minuti, ed è più rapida mentre quel dispositivo mostra il link dell'offerta.",
+    "nearbyWaits": "Riprende da solo non appena quel dispositivo è sullo stesso Wi-Fi locale con 37 Player aperto.",
+    "nearbyMine": "Questa offerta è data proprio da questo dispositivo. Apri il suo link su un altro dispositivo dello stesso Wi-Fi locale.",
+    "nearbyCardLine": "Le sue registrazioni arrivano da {device}, tramite il Wi-Fi locale. Tieni entrambi i dispositivi sullo stesso Wi-Fi con 37 Player aperto finché non sono arrivate tutte. Se si interrompe, riprende quando i due si ritrovano.",
+    "nearbyAway": "{device} al momento non è su questo Wi-Fi locale con 37 Player aperto.",
+    "nearbyAwayUnknown": "Il dispositivo che la dà al momento non è su questo Wi-Fi locale con 37 Player aperto.",
+    "nearbyPlaying": "{device} sta riproducendo, e non dà nulla mentre riproduce.",
+    "nearbyNoPath": "{device} c'è, ma non è stato possibile connettersi. Entrambi i dispositivi devono essere sullo stesso Wi-Fi locale.",
+    "notHereNearby": "Non ancora su questo dispositivo: arriva da {device}, quando sarà sullo stesso Wi-Fi locale con 37 Player aperto",
+    "notHereNearbyUnknown": "Non ancora su questo dispositivo: arriva dal dispositivo che la dà, quando sarà sullo stesso Wi-Fi locale con 37 Player aperto",
+    "nearbyGoneToast": "«{name}»: registrazioni che il dispositivo che la dà non ha più, e che non arriveranno: {n}.",
     "offerNeedsServer": "Il server di questa libreria (sync.php) va aggiornato prima che possa dare offerte.",
     "offerDropletMissing": "{n} dei suoi file non sono ancora sul server. Aspetta che questo dispositivo abbia inviato tutto, poi riprova.",
     "offerServerCant": "il server su cui si trova questa offerta non può ancora dare offerte",
@@ -47109,7 +47370,10 @@ function confirmDeleteTracksFromLibrary(trackIds, onConfirm, rowEl){
   }
   const playingHtml = playing.length ? `<p class="delete-playing">${ICON_PLAYING}<strong>${esc(t("deletePlayingNow", {name: (findLibraryTrack(playing[0]) || {}).name || ""}))}</strong></p>` : "";
   const placeHtml = trackIds.some(id=> placeOfTrack(id)) ? `<p class="settings-note">${esc(t("placeDeleteNote"))}</p>` : ""; // (used in place: the files stay)
-  confirmDelete(title, `${playingHtml}<ul class="delete-list">${lines}${more}</ul>${usedHtml}${esc(body)}${placeHtml}`, onConfirm, {tracks: trackIds});
+  // Listed by an offering given from this device (kr37, 24 Dec 2026): said first; a taker is told which are no longer there.
+  const near = nearbyListing(trackIds);
+  const nearHtml = near.length ? `<p class="settings-note" id="deleteNearNote">${esc(t("nearbyDeleteNote", {names: near.map(x=> "“" + x + "”").join(", ")}))}</p>` : "";
+  confirmDelete(title, `${playingHtml}<ul class="delete-list">${lines}${more}</ul>${usedHtml}${esc(body)}${placeHtml}${nearHtml}`, onConfirm, {tracks: trackIds});
   if(rowEl){
     rowEl.classList.add("pending-delete");
     modalCloseCallbacks.push(()=> rowEl.classList.remove("pending-delete"));
@@ -54265,6 +54529,13 @@ function openExportDialog(){
       <div style="display:flex; flex-wrap:wrap; gap:0 10px;">${OFFERING_LASTS.map(k=> `<label class="export-format" style="display:inline-flex; margin:0;"><input type="radio" name="offerLasts" value="${k}" ${k === "none" ? "checked" : ""}> <span>${escapeHtmlText(t(OFFERING_LASTS_KEYS[k]))}</span></label>`).join("")}</div>
       <div class="export-format-desc">${escapeHtmlText(t("offerLastsNote"))}</div>
     </div>
+    <div id="exportOfferFrom" style="display:none; margin:0 0 8px 26px;">
+      <div style="font-size:14px; font-weight:600; color:var(--text); margin-bottom:2px;">${escapeHtmlText(t("offerFromLabel"))}</div>
+      <label class="export-format" id="offerFromCloudRow" style="margin:0;"><input type="radio" name="offerFrom" value="cloud"> <span>${escapeHtmlText(t("offerFromCloud"))}</span></label>
+      <p id="offerFromCloudWhy" style="display:none; margin:-2px 0 6px 26px; font-size:14px; font-weight:600; color:var(--text);"></p>
+      <label class="export-format" id="offerFromNearRow" style="margin:0;"><input type="radio" name="offerFrom" value="near"> <span>${escapeHtmlText(t("offerFromNear"))}</span></label>
+      <p id="offerFromNearWhy" style="display:none; margin:-2px 0 6px 26px; font-size:14px; font-weight:600; color:var(--text);"></p>
+    </div>
     <p id="exportOfferPickLine" style="display:none; margin:0 0 8px 26px;"><button class="btn ghost" type="button" id="exportOfferPick" style="font-size:13px; padding:4px 10px;">${escapeHtmlText(t("offerPickBtn"))}</button></p>
     <label class="export-format" id="exportConvertRow" style="margin-left:26px; ${fmt==="portable"?"":"display:none;"}"><input type="checkbox" id="exportConvert" ${root.settings.exportConvert?"checked":""}> <span><strong>${escapeHtmlText(t("exportConvertLabel", {format: formatLabel()}))}</strong><br><span class="export-format-desc">${t("exportConvertDesc")}</span></span></label>
     <div id="exportSaveAs" style="display:none; margin-top:10px;">
@@ -54301,11 +54572,23 @@ function openExportDialog(){
   // A link (an offering, 2.11.037): one playlist or one folder of a library
   // shared on Google Drive, from a device that sends changes. Where it
   // can't be chosen, its row says why.
+  /* Where its recordings come from (2.13.017): the shared library, as
+     before, or this device over local Wi-Fi (Nearby), which any library
+     can do. The one that can't be chosen says why beside it; a library
+     that isn't shared has only the second. */
+  const cloudWhy = offeringCantWhy(), nearWhy = nearbyCantWhy();
+  const fromRadio = v=> document.querySelector('input[name="offerFrom"][value="' + v + '"]');
+  [["cloud", cloudWhy, "offerFromCloud"], ["near", nearWhy, "offerFromNear"]].forEach(([v, w, id])=>{
+    fromRadio(v).disabled = !!w;
+    if(w){ const el = document.getElementById(id + "Why"); el.textContent = w; el.style.display = ""; document.getElementById(id + "Row").style.opacity = "0.6"; }
+  });
+  fromRadio(cloudWhy ? "near" : "cloud").checked = true;
+  const offerNear = ()=> !nearWhy && (!!cloudWhy || fromRadio("near").checked);
   const showOffer = ()=>{
     const c = choices[sel.selectedIndex], radio = document.querySelector('input[name="exportFmt"][value="offering"]');
-    const why = offeringCantWhy() || (c.scope.type === "playlist" || c.scope.type === "folder" ? "" : t("offerNeedsOne"));
+    const why = (cloudWhy && nearWhy ? cloudWhy : "") || (c.scope.type === "playlist" || c.scope.type === "folder" ? "" : t("offerNeedsOne"));
     // Playlists from different folders (2.12.017): its own way in, whatever is chosen above, wherever one can be made.
-    document.getElementById("exportOfferPickLine").style.display = offeringCantWhy() ? "none" : "";
+    document.getElementById("exportOfferPickLine").style.display = cloudWhy && nearWhy ? "none" : "";
     radio.disabled = !!why;
     // The reason isn't dimmed with the row (2.11.039: kr37 met the grey choice twice, 20 Dec 2026, without seeing why).
     document.getElementById("exportOfferRow").style.opacity = why ? "0.6" : "";
@@ -54315,6 +54598,7 @@ function openExportDialog(){
     const cur = document.querySelector('input[name="exportFmt"]:checked').value;
     document.getElementById("exportConvertRow").style.display = cur === "portable" ? "" : "none";
     document.getElementById("exportOfferLasts").style.display = cur === "offering" ? "" : "none"; // its expiry (2.12.006)
+    document.getElementById("exportOfferFrom").style.display = cur === "offering" ? "" : "none";
     document.getElementById("exportGo").textContent = t(cur === "offering" ? "offerBtn" : "exportBtn");
   };
   document.querySelectorAll('input[name="exportSave"]').forEach(r=> r.addEventListener("change", ()=>{ saveAsChosen = true; }));
@@ -54324,9 +54608,9 @@ function openExportDialog(){
   }));
   sel.addEventListener("change", ()=>{ showOffer(); showSaveAs(); });
   document.getElementById("exportOfferPick").addEventListener("click", ()=>{
-    const c = choices[sel.selectedIndex], lasts = (document.querySelector('input[name="offerLasts"]:checked') || {}).value || "none";
+    const c = choices[sel.selectedIndex], lasts = (document.querySelector('input[name="offerLasts"]:checked') || {}).value || "none", near = offerNear();
     closeModal();
-    offeringPickAndMake(c.scope.type === "playlist" || c.scope.type === "folder" ? c.scope.id : null, lasts);
+    offeringPickAndMake(c.scope.type === "playlist" || c.scope.type === "folder" ? c.scope.id : null, lasts, near);
   });
   showOffer();
   showSaveAs();
@@ -54334,7 +54618,7 @@ function openExportDialog(){
     const choice = choices[sel.selectedIndex];
     const format = document.querySelector('input[name="exportFmt"]:checked').value;
     // The dialog closes first, then the work (the status bar says how far it is).
-    if(format === "offering"){ const lasts = (document.querySelector('input[name="offerLasts"]:checked') || {}).value || "none"; closeModal(); offeringMake(choice.scope, lasts); return; }
+    if(format === "offering"){ const lasts = (document.querySelector('input[name="offerLasts"]:checked') || {}).value || "none"; const near = offerNear(); closeModal(); offeringMake(choice.scope, lasts, near); return; }
     const convert = format === "portable" && document.getElementById("exportConvert").checked;
     if(!!root.settings.exportConvert !== convert){ root.settings.exportConvert = convert; saveState(); }
     if(root.settings.exportFormat !== format){ root.settings.exportFormat = format; saveState(); }
@@ -61476,6 +61760,7 @@ function peerPattern(){
 async function peerServe(link, m){
   const q = m.q;
   if(link.state !== "open" || link.stopped.has(q)) return;
+  if(m.what === "took" && link.cfg.kind === "room" && link.cfg.give){ nearbyTook(link, m); peerSend(link, {t: "head", q, size: 0}); peerSend(link, {t: "end", q, bytes: 0}); return; } // (a taker has all of an offering: nothing is asked of this device)
   if(convertShouldWait()){ peerSend(link, {t: "no", q, why: "playing"}); peerLog(link.name + " asked for something while this device is playing: refused, as During playback says"); return; }
   if(m.what === "test"){
     const size = Math.max(0, Math.min(Math.floor(+m.size || 0), PEER_TEST_MAX)), pattern = peerPattern();
@@ -61491,7 +61776,11 @@ async function peerServe(link, m){
     peerSend(link, {t: "head", q, size: 0});
     const result = await peerPull(link, Math.max(0, Math.min(Math.floor(+m.size || 0), PEER_TEST_MAX)));
     if(link.state === "open") peerSend(link, {t: "end", q, bytes: 0, result});
-  }else if(m.what === "file" && link.cfg.kind === "room" && link.cfg.own) await peerServeFile(link, m);
+  }else if(m.what === "file" && link.cfg.kind === "room" && link.cfg.own){
+    // (Who is taking, and how far, for the offering's row and the status bar: nearbyGiving, 2.13.017.)
+    nearbyGiving(link, m, true);
+    try{ await peerServeFile(link, m); } finally { nearbyGiving(link, m, false); }
+  }else if(m.what === "doc" && link.cfg.kind === "room" && link.cfg.give) await nearbyServeDoc(link, m);
   else peerSend(link, {t: "no", q, why: "unknown"});
 }
 // One piece of an answer (PEER_CHUNK bytes at most), once the channel's buffer has room: false if the request was stopped or the connection closed meanwhile.
@@ -61615,6 +61904,7 @@ function peerClose(link, why, o){
   const end = ()=>{ try{ link.pc.close(); }catch(e){} };
   if(was === "open" && o && o.bye && !o.now) setTimeout(end, 1000); else end();
   peerLog((was === "open" ? "the connection to " + link.name + " closed: " : "no connection to " + link.name + ": ") + why);
+  if(link.cfg.give) nearbyLinkClosed(link);
 }
 function peerCloseAll(why, now){ [...peerLinks.values()].forEach(link=> peerClose(link, why, {bye: why, now})); }
 // This device stops meeting in this library: its connections close and the noticeboard forgets it.
@@ -61707,9 +61997,10 @@ async function peerRoomBoard(place, body){
 function peerRoomLook(place){
   if(!place.meet || !place.own) return Promise.resolve(null);
   clearTimeout(place.timer); place.timer = null;
+  if(place.give) place.every = nearbyBrisk() ? NEARBY_BRISK_MS : 0; // (2.13.017: briskly while its link is being shown or a device is taking)
   place.nextAt = Date.now() + (place.every || HOUSEKEEPING_EVERY_MS);
   if(place.every) place.timer = setTimeout(()=> peerRoomLook(place), place.every);
-  return peerTakeNotes(place).catch(err=>{ peerLog("looking at a room: " + errText(err)); return null; });
+  return peerTakeNotes(place).then(r=>{ if(place.give) nearbyLooked(place); return r; }).catch(err=>{ peerLog("looking at a room: " + errText(err)); if(place.give) nearbyLooked(place, err); return null; });
 }
 // Housekeeping's line: the rooms this device gives in, each looked at (those with a pace of their own look by themselves). Not a hidden phone's: it has left (peerHidden).
 async function peerRoomsLook(){
@@ -61729,6 +62020,7 @@ function peerRoomLeave(place, why){
 // A file a room's giver serves there: only what the room lists. place.files: {audio: {"<id>.<rev>": the track's ID in
 // this library, …}, artwork: {…}} (step 1: set by whoever holds the room; step 2: the offering's own list).
 async function peerRoomFile(place, kind, name){
+  if(place.give) return nearbyGiveFile(kind, name); // (2.13.017: what this library's Nearby offerings list, as it is now)
   const names = place.files && (kind === "audio" || kind === "artwork") ? place.files[kind] : null;
   if(!names || !Object.prototype.hasOwnProperty.call(names, name)) return null;
   const rec = await idbGet(kind, names[name]);
@@ -61744,13 +62036,15 @@ function peerRoomGiverLink(place){
   if(had) return had.opened;
   if(place.connecting) return place.connecting;
   // (This device's own room: as a taker it would be in under the giver's name, and the room would lose its giver.)
-  if([...peerRooms.values()].some(mine=> mine.own && mine.url === place.url && mine.room === place.room)){ if(!place.in) peerRooms.delete(place.key); return Promise.reject(netGivenUp("this is the device that gives it")); }
+  if([...peerRooms.values()].some(mine=> mine.own && mine.url === place.url && mine.room === place.room)){ if(!place.in) peerRooms.delete(place.key); return Promise.reject(Object.assign(netGivenUp("this is the device that gives it"), {nearby: "mine"})); }
   place.connecting = (async ()=>{
     await peerRoomBoard(place, {});
     const g = (place.in.list || []).find(d=> d.giver);
-    if(!g) throw netGivenUp("the device that gives it isn't there: 37 Player isn't open on it, or it isn't on the internet");
+    if(!g) throw Object.assign(netGivenUp("the device that gives it isn't there: 37 Player isn't open on it, or it isn't on the internet"), {nearby: "away"});
     if(g.same === false) peerLog(g.name + " is in the room, but on another network: a connection is tried all the same");
-    return peerConnect(place, g.name, {});
+    if(place.onGiver){ try{ place.onGiver(g); }catch(err){} } // (an offering's card: found, and now its answer is waited for)
+    // (Found, and no connection: nearby "path", with its name, for the card and the rows.)
+    return peerConnect(place, g.name, {}).catch(err=>{ throw Object.assign(err, {nearby: "path", nearbyName: g.name}); });
   })().finally(()=>{ place.connecting = null; });
   return place.connecting;
 }
@@ -63003,6 +63297,7 @@ function sharedTrackMissing(id){
   return {waiting: sharedNotOnServer.has(id), from: (tr && tr.audioFrom) || ""};
 }
 function sharedMissingNote(m){
+  if(m.offering && m.away != null) return m.away ? t("notHereNearby", {device: m.away}) : t("notHereNearbyUnknown");
   if(m.offering) return t(m.ended ? "notHereOfferEnded" : offeringHeldSince ? "notHereOfferHeld" : "notHereOffer");
   // The server has it, so it comes from there, whichever device sent it.
   if(!m.waiting) return t("notHereArriving");
@@ -68005,12 +68300,12 @@ function offeringPicker(opts){
   });
 }
 // Export → A link → "Playlists from different folders…": the picker, then making it.
-async function offeringPickAndMake(firstId, lasts){
-  if(offeringCantWhy() || offeringRunning || offeringEntering) return;
+async function offeringPickAndMake(firstId, lasts, near){
+  if((near ? nearbyCantWhy() : offeringCantWhy()) || offeringRunning || offeringEntering) return;
   const pick = await offeringPicker({ticked: firstId ? [firstId] : []});
   if(!pick) return;
   bgLog("an offering's contents were picked: " + pick.ids.length + " playlist" + (pick.ids.length === 1 ? "" : "s") + " and folders");
-  return offeringMake(offeringPickScope(pick), lasts);
+  return offeringMake(offeringPickScope(pick), lasts, near);
 }
 // Settings → Offerings → "What it holds…": the same tree, showing what its
 // edition holds; changed, it leads to publishing the next edition of that.
@@ -68167,7 +68462,8 @@ async function offeringSay(title, bodyHtml){
 // Export's third choice. scope: {type: "playlist" | "folder", id}; lasts:
 // its expiry, one of OFFERING_LASTS (2.12.006).
 let offeringEntering = false; // a press being answered, before offeringRunning says so (2.12.003: Finish pressed three times ran three times)
-async function offeringMake(scope, lasts){
+async function offeringMake(scope, lasts, near){
+  if(near) return nearbyMake(scope, lasts); // (its recordings from this device over local Wi-Fi: 2.13.017)
   const cfg = sharedConfig();
   if(offeringCantWhy() || offeringRunning || offeringEntering) return;
   offeringEntering = true;
@@ -68274,7 +68570,7 @@ async function offeringMake(scope, lasts){
 // couldn't be closed.
 function offeringShowLink(doc, fileId, opts){
   opts = opts || {};
-  const link = offeringLink(fileId);
+  const link = opts.link || offeringLink(fileId); // (opts.link, opts.near: one given from this device, 2.13.017)
   openModal(`<h3>${escapeHtmlText(opts.edition ? t("offerEditionReadyTitle", {edition: doc.edition}) : t("offerReadyTitle"))}</h3>
     <p><b id="offerName"></b><br><span class="settings-note">${escapeHtmlText(offeringSummary(doc))}</span></p>
     ${opts.edition ? `<p id="offerReadyNote">${escapeHtmlText(t("offerEditionReadyNote"))}</p>` : ""}
@@ -68282,6 +68578,7 @@ function offeringShowLink(doc, fileId, opts){
     <div class="settings-row" style="gap:8px;"><input type="text" id="offerLink" readonly style="margin:0; flex:1; min-width:0;"><button class="btn primary" id="offerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button></div>
     <p class="settings-note" id="offerCopied" style="min-height:1.2em;" aria-live="polite"></p>
     <div style="margin:2px 0 4px;"><button class="btn" id="offerCopyMsg" type="button">${escapeHtmlText(t("offerCopyMessageBtn"))}</button><div class="settings-note" style="margin-top:4px;">${escapeHtmlText(t("offerCopyMessageLine"))}</div></div>
+    ${opts.near ? `<p id="offerNearNote" style="margin:12px 0 6px;">${escapeHtmlText(t("nearbyReadyNote"))}${COARSE_POINTER ? " " + escapeHtmlText(t("nearbyReadyPhone")) : ""}</p>` : ""}
     ${opts.edition ? "" : `<p class="settings-note" id="offerReadyNote">${escapeHtmlText(t("offerReadyNote"))}</p>`}
     <div id="offerAlbumsAt"></div>
     ${opts.left ? `<p class="settings-note" id="offerEditionLeft" style="color:var(--rust-bright);">${escapeHtmlText(t("offerEditionLeft", {n: opts.left}))}</p>` : ""}
@@ -68304,7 +68601,7 @@ function offeringShowLink(doc, fileId, opts){
   // these steps by hand for the first taker who wasn't him (21 Dec 2026, an
   // iPad's Home Screen app, which no link can open).
   document.getElementById("offerCopyMsg").addEventListener("click", async ()=>{
-    const ok = await copyTextToClipboard(t("offerMessage", {name: doc.name || "", link}));
+    const ok = await copyTextToClipboard(t("offerMessage", {name: doc.name || "", link}) + (opts.near ? "\n" + t("nearbyMessageMore") : ""));
     offeringSayCopied(document.getElementById("offerCopyMsg"), ok);
     const said = document.getElementById("offerCopied");
     if(said) said.textContent = ok ? t("offerMessageCopied") : "";
@@ -68680,7 +68977,7 @@ function drawOfferings(){
   el.innerHTML = "";
   const note = (text, dim)=>{ const p = document.createElement("p"); p.className = "settings-note"; p.textContent = text; if(dim) p.style.opacity = "0.75"; el.appendChild(p); return p; };
   if(o.error !== undefined){ if(o.error) note(t("offeringsFailed", {error: o.error})); return; }
-  if(!o.list.length){ note(t("offeringsNone", {choice: t("exportFormatOffer")})); return; }
+  if(!o.list.length){ if(!(nearbyGive && nearbyGive.list.length)) note(t("offeringsNone", {choice: t("exportFormatOffer")})); return; }
   const table = document.createElement("table");
   table.className = "settings-table offer-table";
   o.list.forEach(of=>{
@@ -68875,7 +69172,7 @@ function desktopLinksStart(){
    `held`, with no asking around (offeringWhyUnread is a browser's). */
 function offeringByShell(){ try{ return !!(IN_DESKTOP_APP && desktopShell && desktopShell.offering); }catch(err){ return false; } }
 // token: one on the droplet is read by the page itself, in the apps too (2.12.016).
-function offeringCanTakeHere(token){ return !window.__p37NoOfferingTake && (IN_DESKTOP_APP ? offeringByShell() || /^d\./.test(token || "") : /^https?:$/.test(location.protocol)); }
+function offeringCanTakeHere(token){ return !window.__p37NoOfferingTake && (IN_DESKTOP_APP ? offeringByShell() || /^[dn]\./.test(token || "") : /^https?:$/.test(location.protocol)); } // (one given from a device needs no shell either: 2.13.017)
 async function offeringShellFetch(fileId, init){
   const h = (init && init.headers) || {}, m = /bytes=(\d+)-(\d*)/.exec(h.Range || h.range || "");
   const args = {file: fileId};
@@ -68904,20 +69201,31 @@ function offeringStartForget(token){
    giver over the connection (peerRoomGiverLink, peerServeFile). So
    receiving in pieces, the desktop app's writing onto one file, carrying
    on after a break and a pressed track first are the code they were
-   (sharedReceive, sharedFetchFileOnce). Step 1 has this door and no way
-   yet to make or open such an offering: that is step 2's. */
-function nearbyToken(url, room){ return "n." + room + (url === SHARED_DEFAULT_SERVER ? "" : "_" + base64Url(url)); }
+   (sharedReceive, sharedFetchFileOnce).
+   Step 2 (2.13.017): one room for all the Nearby offerings a library
+   gives from a device, so the link names the offering too:
+   n.<room>-<the offering's ID>[_<its address>]. The offering's own file
+   comes through this door as well (offeringReadNearby: the request "doc"),
+   and each request for a file says which offering it is for and how many
+   of its recordings the taker still waits for, which is all the giver
+   knows of how far a taker is (nearbyGiving). */
+function nearbyToken(url, room, id){ return "n." + room + (id ? "-" + id : "") + (url === SHARED_DEFAULT_SERVER ? "" : "_" + base64Url(url)); }
 function nearbyOf(token){
-  const m = /^n\.([0-9a-f]{32})(?:_([\w-]+))?$/.exec(token || "");
+  const m = /^n\.([0-9a-f]{32})(?:-([A-Za-z0-9-]{6,64}))?(?:_([\w-]+))?$/.exec(token || "");
   if(!m) return null;
-  const url = m[2] ? base64UrlText(m[2]) : SHARED_DEFAULT_SERVER;
+  const url = m[3] ? base64UrlText(m[3]) : SHARED_DEFAULT_SERVER;
   if(!/\/sync\.php$/.test(url) || !(/^https:\/\//.test(url) || (location.protocol === "http:" && /^http:\/\//.test(url)))) return null;
-  return {room: m[1], url};
+  return {room: m[1], id: m[2] || "", url};
 }
 function nearbyFile(fileId){
   const m = /^n\|(.+)\|(audio|artwork|peaks)\|([^|]+)$/.exec(fileId || "");
   const o = m && nearbyOf(m[1]);
-  return o ? Object.assign(o, {kind: m[2], name: m[3]}) : null;
+  return o ? Object.assign(o, {token: m[1], kind: m[2], name: m[3]}) : null;
+}
+// How many of an offering's recordings this library still waits for (the one being asked for among them).
+function nearbyLeft(token){
+  const p = offeringPending;
+  return p ? Object.keys(p.audio).filter(id=> p.from[id] === token && !p.ended[id]).length : 0;
 }
 // f: nearbyFile's. Without a Range, the file's first PEER_FILE_MAX bytes (all of a small one).
 async function nearbyFetch(f, init){
@@ -68926,7 +69234,7 @@ async function nearbyFetch(f, init){
   const link = await peerRoomGiverLink(peerRoom({url: f.url, room: f.room}));
   const parts = [];
   let r;
-  try{ r = await peerAsk(link, {what: "file", kind: f.kind, name: f.name, from, to}, piece=> parts.push(piece)); }
+  try{ r = await peerAsk(link, Object.assign({what: "file", kind: f.kind, name: f.name, from, to}, f.id && f.kind !== "peaks" ? {of: f.id, left: nearbyLeft(f.token)} : {}), piece=> parts.push(piece)); }
   catch(err){
     if(err && err.refused === "not there") return driveResponse({error: "Not found"}, 404);
     if(err && err.refused === "past the end") return driveResponse({error: "Past the end"}, 416);
@@ -69029,6 +69337,7 @@ async function offeringWhyUnread(fileId, asked){
 // or "unreachable" (error), which says nothing final.
 async function offeringRead(token){
   if(/^d\./.test(token || "")) return offeringReadDroplet(token);
+  if(/^n\./.test(token || "")) return offeringReadNearby(token);
   const m = /^g\.(.+)$/.exec(token || "");
   if(!m) return {how: "notOne"};
   let res;
@@ -69146,6 +69455,489 @@ async function offeringReadDroplet(token){
   if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
   return {how: "ok", doc: offeringDropletFiles(doc, token)};
 }
+/* The same, for one given from a device (2.13.017; Nearby's step 2): asked
+   of the giver over the connection ("doc": nearbyServeDoc), so reading it
+   needs the giver there. A giver that can't be had says nothing final:
+   "unreachable", with `away` saying which way, for the card and the rows
+   ("away": not in the room, which is 37 Player closed there, another
+   library open, or no internet; "path": found, and no connection, which
+   is two networks or one that keeps its devices apart; "playing": it
+   serves nothing while it plays; "mine": this is the device that gives
+   it). A connection that never began is tried once more, as the panel's
+   test does (peerTest: a device's first use of the local network). */
+async function offeringReadNearby(token){
+  const o = nearbyOf(token);
+  if(!o || !o.id) return {how: "notOne"};
+  if(!peerCan()) return {how: "unreachable", error: t("peerCant")};
+  const away = (err, name)=> ({how: "unreachable", error: peerWhy(err), noAnswer: true, away: {why: err.nearby || (err.refused === "playing" ? "playing" : ""), device: name || err.nearbyName || nearbyDeviceOf(token)}});
+  const place = peerRoom({url: o.url, room: o.room});
+  let link;
+  try{
+    try{ link = await peerRoomGiverLink(place); }
+    catch(err){
+      if(!err.peerIceNew || peerChromeOnAndroid()) throw err;
+      peerLog("that try never began to connect, which a device's first try can do: trying once more");
+      link = await peerRoomGiverLink(place);
+    }
+  }catch(err){ return away(err); }
+  const parts = [];
+  let r;
+  try{ r = await peerAsk(link, {what: "doc", id: o.id}, piece=> parts.push(piece)); }
+  catch(err){
+    if(err && err.refused === "not there") return {how: "gone"};
+    return away(err, link.name);
+  }
+  let doc = null;
+  try{ doc = JSON.parse(await new Blob(parts).text()); }catch(err){ return {how: "notOne"}; }
+  if(!doc || doc.p37 !== "offering") return {how: "notOne"};
+  doc.device = link.name; // (the giver as the room knows it: what the taker's rows and waits call it)
+  if(doc.ended || offeringRanOut(doc)) return {how: "ended", doc};
+  if((doc.format || 0) > OFFERING_FORMAT) return {how: "newer", doc};
+  if(!Array.isArray(doc.tracks) || !Array.isArray(doc.tree) || !doc.files) return {how: "notOne"};
+  ["audio", "artwork", "peaks"].forEach(k=>{
+    const files = doc.files[k] || {};
+    Object.keys(files).forEach(name=>{ const v = files[name]; files[name] = ["n|" + token + "|" + k + "|" + name, Array.isArray(v) ? (+v[1] || 0) : 0]; });
+  });
+  return {how: "ok", doc};
+}
+// The giver of a Nearby offering this library is receiving, as its room named it ("" before any was read).
+function nearbyDeviceOf(token){ const p = offeringPending; return (p && p.devices && p.devices[token]) || ""; }
+/* ===================== Nearby: giving (2.13.017; desktop/PLAN-nearby.md, step 2) =====================
+   An offering whose recordings come from this device, over the local
+   Wi-Fi, to whoever opens its link there (kr37, 24 Dec 2026). Made from
+   Export's "A link (an offering)" like any other, with "This device, over
+   local Wi-Fi" chosen (offeringMake → nearbyMake), from any library, shared
+   or not: nothing is uploaded.
+   - Its own file is the same document a cloud offering has (offeringBuild),
+     kept on this device only, in the library's record "nearbyOfferings"
+     ({own, room, list}); each file it lists is named as the shared library
+     names it ("<id>.<rev>") with its size. A track whose recording isn't on
+     this device can't be offered so, and nothing is made.
+   - One room for the library on this device (peerRoom, `own`: a key made
+     once and kept in the record; sync.php works the room's name out from
+     it), whatever the number of offerings, so the link names the room and
+     the offering: n.<room>-<its ID> (nearbyToken). The device is in the
+     room whenever this library is the open one and has any Nearby offering
+     (nearbyGiveStart; a phone only while its page is seen, peerHidden).
+     Another library open, 37 Player closed, no internet: a taker is told
+     the device isn't there just now, and waits.
+   - A taker asks over the connection for the offering's own file ("doc":
+     nearbyServeDoc) and for the files it lists ("file": peerServeFile,
+     through peerRoomFile → nearbyGiveFile, which gives a file only while a
+     current offering lists it and the track still has that very revision:
+     one deleted or replaced since is "not there", and the taker says so).
+     Nothing while this device plays, where During playback says so
+     (peerServe).
+   - Who is taking: each request for a file says which offering it is for
+     and how many of its recordings that taker still waits for, and a taker
+     that has them all says so ("took"). The offering's row in Settings →
+     Shared library → Offerings and the status bar show it (nearbyTakers,
+     nearbyDraw, nearbyGivingSay); nothing of it is kept.
+   - The giver's looks at its room are housekeeping's, every five minutes,
+     and brisk (NEARBY_BRISK_MS) while a link's dialog is open, and for ten
+     minutes after one closes, a device is seen in the room or something is
+     served (nearbyBrisk; kept through a reload in sessionStorage), since a
+     taker's first connection waits for the giver's next look.
+   - Static, by editions: Publish edition N rebuilds the document from the
+     library as it is (nearbyPublish). Turn off leaves only that it ended
+     and when, which its link is answered with for thirty days, then it is
+     forgotten. An expiry works as a cloud offering's (offeringRanOut).
+   Following one is step 3; this is Give. */
+let NEARBY_SERVER = SHARED_DEFAULT_SERVER; // whose rooms they are (let, like the times below: the tests set them)
+let NEARBY_BRISK_MS = 15000;
+const NEARBY_BRISK_FOR_MS = 10 * 60 * 1000;
+let NEARBY_WAIT_MS = 10000;        // a card waiting for a giver asks again this often (offeringOpen)
+let NEARBY_AGAIN_MS = 30000;       // a pass cut off part-way is tried again after this (offeringDownloadPending)
+const NEARBY_ENDED_KEEP_MS = 30 * 86400000;
+let NEARBY_GIVING_IDLE_MS = 15000; // the status bar's line goes this long after the last request was answered
+const nearbyAway = new Map();   // a taker's: an offering's token → since when its giving device couldn't be had
+const nearbyGone = [];          // a taker's: tracks whose file the giving device no longer has, found in the pass under way
+let nearbyAgainTimer = null;
+let nearbyGive = null;          // the open library's record "nearbyOfferings", once read
+let nearbyPlace = null;         // its room
+let nearbyNames = null;         // what it serves there: {audio, artwork, peaks}, each a file's name → the track's ID
+let nearbyShowing = 0;          // dialogs open that show one's link
+let nearbyBriskUntil = 0;
+const nearbyTakers = new Map(); // "<the offering's ID>\n<the device>" → {id, name, left, at, open, done}
+let nearbyGivingTimer = null, nearbyBarOn = false;
+// What a taker is told while the giving device can't be had (a: offeringReadNearby's `away`).
+function nearbyAwayLine(a){
+  const device = (a && a.device) || "";
+  if(a && a.why === "playing" && device) return t("nearbyPlaying", {device});
+  if(a && a.why === "path" && device) return t("nearbyNoPath", {device});
+  return device ? t("nearbyAway", {device}) : t("nearbyAwayUnknown");
+}
+function nearbyLive(doc){ return !!doc && !doc.ended && !offeringRanOut(doc); }
+function nearbyCantWhy(){ return followInfo ? t("followSentence") : !peerCan() ? t("peerCant") : ""; }
+async function nearbyGiveLoad(){
+  if(nearbyGive) return nearbyGive;
+  let v = null;
+  try{ const r = await idbGet("state", "nearbyOfferings"); v = r && r.value || null; }catch(err){}
+  if(!nearbyGive) nearbyGive = Object.assign({own: "", room: "", list: []}, v || {});
+  nearbyNamesMake();
+  return nearbyGive;
+}
+async function nearbyGiveSave(){ nearbyNamesMake(); await idbPut("state", {key: "nearbyOfferings", value: nearbyGive}); }
+function nearbyNamesMake(){
+  const n = {audio: new Map(), artwork: new Map(), peaks: new Map()};
+  ((nearbyGive && nearbyGive.list) || []).filter(nearbyLive).forEach(doc=>{
+    const f = doc.files || {};
+    (doc.tracks || []).forEach(tr=>{
+      const an = sharedAudioName(tr), rn = sharedArtName(tr);
+      if((f.audio || {})[an]) n.audio.set(an, tr.id);
+      if((f.peaks || {})[an]) n.peaks.set(an, tr.id);
+      if((f.artwork || {})[rn]) n.artwork.set(rn, tr.id);
+    });
+  });
+  nearbyNames = n;
+}
+// One of its files, as the library has it now: null where no current offering lists it, or the track has gone or has another revision since.
+async function nearbyGiveFile(kind, name){
+  const id = nearbyNames && nearbyNames[kind] ? nearbyNames[kind].get(name) : null, tr = id ? findLibraryTrack(id) : null;
+  if(!tr) return null;
+  if(kind === "peaks") return sharedAudioName(tr) === name && Array.isArray(tr.peaks) && !isStandInPeaks(tr.peaks) ? new Blob([JSON.stringify(tr.peaks)], {type: "application/json"}) : null;
+  if((kind === "audio" ? sharedAudioName(tr) : sharedArtName(tr)) !== name) return null;
+  const rec = await idbGet(kind, id);
+  return rec && rec.blob ? rec.blob : null;
+}
+// The live Nearby offerings that list any of these tracks, by name (before they are deleted: confirmDeleteTracksFromLibrary).
+function nearbyListing(trackIds){
+  const ids = new Set(trackIds);
+  return ((nearbyGive && nearbyGive.list) || []).filter(doc=> nearbyLive(doc) && (doc.tracks || []).some(tr=> ids.has(tr.id))).map(doc=> doc.name || "");
+}
+// Each track's recording, artwork and waveform as this device has them, with their sizes. Returns the tracks whose recording isn't here.
+async function nearbyFillFiles(doc){
+  const notHere = [];
+  let next = 0;
+  const one = async ()=>{
+    while(next < doc.tracks.length){
+      const tr = doc.tracks[next++], mine = findLibraryTrack(tr.id), an = sharedAudioName(tr);
+      const size = mine ? await storedAudioSize(tr.id).catch(()=> null) : null;
+      if(!size){ notHere.push(tr); continue; }
+      doc.files.audio[an] = [an, size];
+      doc.covers.bytes += size;
+      if(Array.isArray(mine.peaks) && !isStandInPeaks(mine.peaks)) doc.files.peaks[an] = [an, 0];
+      if(tr.hasArtwork){
+        const art = await idbGet("artwork", tr.id).catch(()=> null);
+        if(art && art.blob && art.blob.size) doc.files.artwork[sharedArtName(tr)] = [sharedArtName(tr), art.blob.size];
+      }
+    }
+  };
+  await Promise.all(Array.from({length: Math.min(OFFERING_AT_ONCE, doc.tracks.length)}, one));
+  return notHere;
+}
+async function nearbySayNotHere(doc, notHere){
+  const eg = notHere.slice(0, 3).map(tr=> "“" + (tr.name || "") + "”").join(", ") + (notHere.length > 3 ? ", …" : "");
+  bgLog("an offering given from this device wasn't made or published: " + notHere.length + " of its " + doc.tracks.length + " tracks have no recording on this device");
+  await offeringSay(t("exportFormatOffer"), `<p>${escapeHtmlText(t("nearbyNotHereBody", {n: notHere.length, eg}))}</p>`);
+}
+function nearbyLinkOf(doc){ return offeringLinkOf(nearbyToken(NEARBY_SERVER, nearbyGive.room, doc.id)); }
+// The room, held: this device is in it from its first look.
+function nearbyRoomOpen(){
+  if(nearbyPlace && peerRooms.get(nearbyPlace.key) === nearbyPlace) return nearbyPlace;
+  nearbyPlace = peerRoom({url: NEARBY_SERVER, own: nearbyGive.own});
+  nearbyPlace.give = true;
+  return nearbyPlace;
+}
+function nearbyBrisk(){ return nearbyShowing > 0 || Date.now() < nearbyBriskUntil; }
+// Brisk from now for NEARBY_BRISK_FOR_MS; a room at housekeeping's pace is looked at now, which sets the new one.
+function nearbyBriskFor(noLook){
+  nearbyBriskUntil = Date.now() + NEARBY_BRISK_FOR_MS;
+  try{ sessionStorage.setItem(libScoped("37player.nearbyBrisk"), String(nearbyBriskUntil)); }catch(err){}
+  if(!noLook && nearbyPlace && nearbyPlace.meet && !nearbyPlace.every && !peerPhoneAway()) peerRoomLook(nearbyPlace);
+}
+// After each look at the room (peerRoomLook): its name kept, once said; a device seen there keeps the looks brisk; a look that failed ends them.
+function nearbyLooked(place, err){
+  const was = place.lastError || "";
+  place.lastError = err ? errText(err) : "";
+  if(was !== place.lastError) nearbyDrawSoon();
+  if(err){ if(!nearbyShowing) nearbyBriskUntil = 0; return; }
+  if(nearbyGive && place.room && nearbyGive.room !== place.room){ nearbyGive.room = place.room; nearbyGiveSave().catch(()=>{}); }
+  if(((place.in && place.in.list) || []).some(d=> !d.giver)) nearbyBriskFor();
+}
+// At a start, once the library is open: tidied, and into its room if it gives anything.
+async function nearbyGiveStart(){
+  if(followInfo || !peerCan()) return;
+  const g = await nearbyGiveLoad(), now = Date.now();
+  const keep = g.list.filter(d=>{ const over = d.ended || (offeringRanOut(d) ? d.expires : 0); return !(over && now - over > NEARBY_ENDED_KEEP_MS); });
+  if(keep.length !== g.list.length){ g.list = keep; await nearbyGiveSave(); bgLog("offerings given from this device that ended over thirty days ago were forgotten"); }
+  if(!g.list.length || !g.own) return;
+  try{ nearbyBriskUntil = +sessionStorage.getItem(libScoped("37player.nearbyBrisk")) || 0; }catch(err){}
+  bgLog("this library gives " + g.list.filter(nearbyLive).length + " offering" + (g.list.filter(nearbyLive).length === 1 ? "" : "s") + " from this device: in its room while it is open");
+  if(!peerPhoneAway()) peerRoomLook(nearbyRoomOpen());
+}
+// Made, an edition published, turned off: what is served follows, and the rows.
+function nearbyChanged(){
+  nearbyNamesMake();
+  drawOfferings();
+  nearbyDrawSoon();
+  if(nearbyGive && !nearbyGive.list.length && nearbyPlace){ peerRoomLeave(nearbyPlace, "it gives nothing any more"); nearbyPlace = null; }
+}
+// Export's "A link (an offering)" with "This device, over local Wi-Fi". scope, lasts: offeringMake's.
+async function nearbyMake(scope, lasts){
+  if(nearbyCantWhy() || offeringRunning || offeringEntering) return;
+  offeringEntering = true;
+  let edition = null;
+  try{
+    const g = await nearbyGiveLoad();
+    const mine = g.list.find(d=> nearbyLive(d) && (d.covers || {}).id === scope.id);
+    if(mine){
+      const next = (mine.edition || 1) + 1;
+      const go = await askRadio(t("offerAlreadyTitle", {name: mine.name || ""}), `<p>${escapeHtmlText(t("offerAlreadyBody", {edition: mine.edition || 1, date: fmtDate(mine.published)}))}</p>`,
+        [{value: "edition", label: t("offerAlreadyEdition", {edition: next})}, {value: "new", label: t("offerAlreadyNew")}], t("ok"), "edition");
+      if(!go) return;
+      if(go === "edition") edition = mine.id;
+    }
+    if(!edition && !offeringSaidBefore()){
+      const go = await askChoice(t("offerFirstTitle"), `<p>${escapeHtmlText(t("offerFirstBody"))}</p>`, [{label: t("offerFirstGo"), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+      if(go !== "go") return;
+      try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(err){}
+    }
+  }finally{ offeringEntering = false; }
+  if(edition) return nearbyPublish(edition, true);
+  if(offeringRunning) return;
+  const KEY = "offering", over = ()=>{ offeringRunning = false; clearActiveOperation(KEY); };
+  offeringRunning = true;
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, KEY);
+    const g = await nearbyGiveLoad();
+    const doc = offeringBuild(scope, libraryDisplayName(libraryEntry(LIBRARY_ID)));
+    if(!doc || !doc.tracks.length){ over(); await offeringSay(t("exportFormatOffer"), `<p>${escapeHtmlText(t("offerNothing"))}</p>`); return; }
+    const expires = offeringExpiresFrom(lasts);
+    if(expires) doc.expires = expires;
+    const notHere = await nearbyFillFiles(doc);
+    if(notHere.length){ over(); await nearbySayNotHere(doc, notHere); return; }
+    await peerAllowed(true); // (Android's own question, in the app, before the first connection is wanted)
+    // The room, and its name, which only sync.php can say: without it there is no link to give.
+    if(!g.own){ g.own = (uid() + uid()).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64); g.room = ""; }
+    const place = nearbyRoomOpen();
+    nearbyShowing++; // (brisk from the first look: its link is about to be shown)
+    try{ await peerRoomLook(place); } finally { nearbyShowing--; }
+    if(!place.room || place.lastError){
+      const why = place.lastError || "no answer";
+      over();
+      bgLog("an offering given from this device wasn't made: its room couldn't be had (" + why + ")");
+      if(!g.list.length){ peerRoomLeave(place, "nothing was made"); nearbyPlace = null; }
+      await offeringSay(t("offerFailedTitle"), `<p>${escapeHtmlText(t("nearbyMakeFailed", {error: why}))}</p>`);
+      return;
+    }
+    g.room = place.room;
+    g.list.unshift(doc);
+    await nearbyGiveSave();
+    over();
+    bgLog("an offering was made, given from this device: " + doc.covers.playlists + " playlist" + (doc.covers.playlists === 1 ? "" : "s") + ", " + doc.tracks.length + " tracks (" + fmtBytes(doc.covers.bytes) + ")" + (expires ? ", expiring in " + Math.round((expires - Date.now()) / 86400000) + " days" : ""));
+    nearbyChanged();
+    await myModalTurn(t("offerReadyTitle"));
+    nearbyShowLink(doc);
+  }catch(err){
+    over();
+    console.warn("Making an offering given from this device:", err);
+    bgLog("making an offering given from this device failed: " + errText(err));
+    await offeringSay(t("offerFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p>`);
+  }
+}
+// Its link's dialog (offeringShowLink's, with what a giving device has to do). While it is open the room is looked at briskly, and for a while after.
+function nearbyShowLink(doc, opts){
+  offeringShowLink(doc, doc.id, Object.assign({link: nearbyLinkOf(doc), near: true}, opts || {}));
+  nearbyShowing++;
+  modalCloseCallbacks.push(()=>{ nearbyShowing = Math.max(0, nearbyShowing - 1); nearbyBriskFor(); });
+  if(nearbyPlace && !nearbyPlace.every) peerRoomLook(nearbyPlace);
+}
+// The next edition under the same link: the document built again from the library as it is. asked: Export already put the question.
+async function nearbyPublish(id, asked){
+  if(offeringRunning || offeringEntering) return;
+  const g = await nearbyGiveLoad(), old = g.list.find(d=> d.id === id);
+  if(!old || !nearbyLive(old)) return nearbyChanged();
+  const next = (old.edition || 1) + 1, changed = offeringChangedSince({fileId: "near:" + id, doc: old});
+  if(changed === null){ await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
+  if(!asked){
+    offeringEntering = true;
+    let go;
+    try{
+      await myModalTurn(t("offerEditionTitle", {edition: next, name: old.name || ""}));
+      go = await askChoice(t("offerEditionTitle", {edition: next, name: old.name || ""}),
+        `<p>${escapeHtmlText(t(changed ? "offerEditionChanged" : "offerEditionSame", {edition: old.edition || 1, date: fmtDate(old.published)}))}</p><p>${escapeHtmlText(t("offerEditionBody", {edition: next}))}</p>`,
+        [{label: t("offeringPublish", {edition: next}), value: "go", kind: "primary"}, {label: t("cancel"), value: null}]);
+    }finally{ offeringEntering = false; }
+    if(go !== "go") return;
+  }
+  if(offeringRunning) return;
+  const KEY = "offering", over = ()=>{ offeringRunning = false; clearActiveOperation(KEY); };
+  offeringRunning = true;
+  try{
+    setActiveOperationProgress(t("offerLooking"), null, KEY);
+    const doc = offeringBuild(offeringScopeOf(old), old.from || libraryDisplayName(libraryEntry(LIBRARY_ID)));
+    if(!doc || !doc.tracks.length){ over(); await offeringSay(t("offeringsTitle"), `<p>${escapeHtmlText(doc ? t("offerNothing") : t("offerEditionGone", {name: old.name || "", edition: old.edition || 1}))}</p>`); return; }
+    Object.assign(doc, {id: old.id, edition: next, published: Date.now()});
+    if(old.expires) doc.expires = old.expires;
+    const notHere = await nearbyFillFiles(doc);
+    if(notHere.length){ over(); await nearbySayNotHere(doc, notHere); return; }
+    const at = g.list.indexOf(old);
+    if(at < 0){ over(); return; }
+    g.list[at] = doc;
+    await nearbyGiveSave();
+    over();
+    offeringChangedSeen.delete("near:" + id);
+    bgLog("edition " + next + " of an offering given from this device was published: " + doc.tracks.length + " tracks (" + fmtBytes(doc.covers.bytes) + ")");
+    nearbyChanged();
+    await myModalTurn(t("offerEditionReadyTitle", {edition: next}));
+    nearbyShowLink(doc, {edition: true});
+  }catch(err){
+    over();
+    bgLog("publishing an edition of an offering given from this device failed: " + errText(err) + " (the link still gives edition " + (old.edition || 1) + ")");
+    await offeringSay(t("offerEditionFailedTitle"), `<p>${escapeHtmlText(errText(err))}</p><p>${escapeHtmlText(t("offerEditionFailedOld", {edition: old.edition || 1}))}</p>`);
+  }
+}
+// Turn off: only that it ended and when is kept, which its link is answered with (for NEARBY_ENDED_KEEP_MS).
+async function nearbyEnd(id){
+  const g = await nearbyGiveLoad(), doc = g.list.find(d=> d.id === id);
+  if(!doc || doc.ended) return;
+  const said = {p37: "offering", format: OFFERING_FORMAT, id: doc.id, name: doc.name || "", from: doc.from || "", edition: doc.edition || 1, published: doc.published || null, ended: Date.now()};
+  if(doc.expires) said.expires = doc.expires;
+  g.list[g.list.indexOf(doc)] = said;
+  await nearbyGiveSave();
+  [...nearbyTakers.keys()].forEach(k=>{ if(nearbyTakers.get(k).id === id) nearbyTakers.delete(k); });
+  bgLog("an offering given from this device was turned off");
+  showToast(t("offeringOffToast", {name: doc.name || ""}));
+  nearbyChanged();
+  nearbyGivingSay();
+}
+// The offering's own file, to a device that has its link (peerServe, "doc").
+async function nearbyServeDoc(link, m){
+  const q = m.q, doc = ((nearbyGive && nearbyGive.list) || []).find(d=> d.id === String(m.id || ""));
+  if(!doc){ peerSend(link, {t: "no", q, why: "not there"}); return; }
+  const bytes = new TextEncoder().encode(JSON.stringify(doc));
+  peerSend(link, {t: "head", q, size: bytes.length, type: "application/json"});
+  let sent = 0, seq = 0;
+  for(let i = 0; i < bytes.length; i += PEER_CHUNK){
+    const piece = bytes.subarray(i, Math.min(i + PEER_CHUNK, bytes.length));
+    if(!(await peerSendPiece(link, q, seq, piece))) return;
+    sent += piece.length; seq++;
+  }
+  peerSend(link, {t: "end", q, bytes: sent});
+  peerLog(link.name + " read an offering's own file (edition " + (doc.edition || 1) + (doc.ended ? ", ended" : "") + ")");
+  nearbyBriskFor();
+}
+/* A request for a file, as it begins and ends (peerServe): who is taking
+   which offering, and how many of its recordings that device still waits
+   for (the request says: `of`, `left`). One entry for each device and
+   offering, for the row and the status bar; kept only in this page. */
+function nearbyGiving(link, m, on){
+  try{
+    const id = String(m.of || "");
+    if(!link.cfg.give || !id) return;
+    const key = id + "\n" + link.name, was = nearbyTakers.get(key), left = Math.max(0, Math.floor(+m.left || 0));
+    if(!on && link.state !== "open"){ if(was) was.busy = Math.max(0, was.busy - 1); return; } // (its connection closed under the request: nearbyLinkClosed has said so)
+    const tk = was || {id, name: link.name, left: -1, at: 0, open: false, done: 0, busy: 0};
+    const news = tk.left !== left || !tk.open || !!tk.done;
+    if(on && !tk.open) bgLog("an offering given from this device is being taken by " + link.name + " (recordings still to come there: " + left + ")");
+    tk.busy = Math.max(0, tk.busy + (on ? 1 : -1));
+    Object.assign(tk, {left, at: Date.now(), open: true, done: 0});
+    nearbyTakers.set(key, tk);
+    if(!on) nearbyBriskFor(true); // (a device that is taking: the looks stay brisk, with no look made for it)
+    if(news) nearbyDrawSoon();
+    nearbyGivingSay();
+  }catch(err){ console.warn(err); }
+}
+// A taker says it has everything of an offering (peerServe, "took").
+function nearbyTook(link, m){
+  const id = String(m.of || ""), doc = ((nearbyGive && nearbyGive.list) || []).find(d=> d.id === id);
+  if(!id || !doc) return;
+  const key = id + "\n" + link.name, tk = nearbyTakers.get(key) || {id, name: link.name};
+  Object.assign(tk, {left: 0, at: Date.now(), open: true, done: Date.now(), busy: 0});
+  nearbyTakers.set(key, tk);
+  bgLog(link.name + " has all of an offering given from this device");
+  showToast(t("nearbyTakenToast", {device: link.name, name: doc.name || ""}));
+  nearbyDrawSoon();
+  nearbyGivingSay();
+}
+// A giver's connection closed: its device is no longer taking; one that was part-way keeps the looks brisk, to carry on soon.
+function nearbyLinkClosed(link){
+  let any = false, partWay = false;
+  nearbyTakers.forEach(tk=>{ if(tk.name === link.name && tk.open){ tk.open = false; tk.busy = 0; any = true; if(!tk.done && tk.left > 0) partWay = true; } });
+  if(!any) return;
+  if(partWay){ bgLog(link.name + " was cut off part-way through an offering given from this device; it carries on when the two next meet"); nearbyBriskFor(); }
+  nearbyDrawSoon();
+  nearbyGivingSay();
+}
+/* The status bar while a device is taking (kr37, 24 Dec 2026: "How about
+   something similar in the status bar as well?"): which offering, to
+   whom, how many still to come; with two devices, how many devices. It
+   goes NEARBY_GIVING_IDLE_MS after the last request was answered (one
+   timeout, set as each begins or ends). */
+function nearbyGivingSay(){
+  const KEY = "nearbyGive", now = Date.now();
+  clearTimeout(nearbyGivingTimer); nearbyGivingTimer = null;
+  const act = [...nearbyTakers.values()].filter(tk=> tk.open && !tk.done && (tk.busy > 0 || now - tk.at < NEARBY_GIVING_IDLE_MS));
+  if(!act.length){ if(nearbyBarOn){ nearbyBarOn = false; clearActiveOperation(KEY); } return; }
+  const devices = new Set(act.map(tk=> tk.name)), tk = act[0], doc = ((nearbyGive && nearbyGive.list) || []).find(d=> d.id === tk.id) || {};
+  nearbyBarOn = true;
+  setActiveOperationProgress(devices.size > 1 ? t("nearbyGivingBarMany", {devices: devices.size}) : t("nearbyGivingBar", {name: doc.name || "", device: tk.name, n: tk.left}), null, KEY);
+  nearbyGivingTimer = setTimeout(nearbyGivingSay, NEARBY_GIVING_IDLE_MS + 50);
+}
+/* Their rows, in Settings → Shared library → Offerings (#shNearby, under
+   the shared library's own; in a library that isn't shared, the only
+   ones): the name, what it holds, that it is given from this device, who
+   is taking and how far (kr37, 24 Dec 2026: "The giver's row seems quite
+   handy"), whether it has changed since its edition, and Publish edition
+   N, Copy link, Link with instructions, Turn off. */
+let nearbyDrawTimer = null;
+function nearbyDrawSoon(){
+  if(nearbyDrawTimer || !document.getElementById("shNearby")) return;
+  nearbyDrawTimer = setTimeout(()=>{ nearbyDrawTimer = null; nearbyDraw(); }, 150);
+}
+function nearbyDraw(){
+  const el = document.getElementById("shNearby"), list = (nearbyGive && nearbyGive.list) || [];
+  if(!el) return;
+  el.innerHTML = "";
+  if(!list.length) return;
+  // (Where the library isn't shared there is no heading yet: drawn here.)
+  if(el.dataset.head){ const h = document.createElement("h3"); h.className = "settings-h3"; h.style.cssText = "margin:18px 0 4px;"; h.textContent = t("offeringsTitle"); el.appendChild(h); }
+  const table = document.createElement("table");
+  table.className = "settings-table offer-table";
+  list.forEach(doc=>{
+    const tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
+    const ran = offeringRanOut(doc), live = nearbyLive(doc);
+    tr.dataset.offering = doc.id; tr.dataset.state = doc.ended ? "ended" : "open"; tr.dataset.near = "1";
+    const name = document.createElement("b"); name.textContent = doc.name || "";
+    const line = document.createElement("div"); line.className = "settings-note";
+    line.textContent = doc.ended ? t("offeringEnded", {date: fmtDate(doc.ended)}) : ran ? t("offeringRanOut", {date: fmtDate(doc.expires)}) : offeringSummary(doc) + " " + t("nearbyRowLine");
+    if(!live) tr.style.opacity = "0.6";
+    a.append(name, line);
+    b.style.textAlign = "right";
+    const say = (act, text, color)=>{ const w = document.createElement("div"); w.className = "settings-note"; w.dataset.act = act; if(color) w.style.color = color; w.textContent = text; a.appendChild(w); return w; };
+    const btn = (key, fn, kind, vars)=>{ const x = document.createElement("button"); x.type = "button"; x.className = "btn " + (kind || "ghost"); x.style.cssText = "font-size:12px; padding:4px 9px; margin:2px 0 2px 6px; white-space:nowrap;"; x.textContent = t(key, vars); x.dataset.act = key; x.disabled = offeringRunning; x.addEventListener("click", fn); b.appendChild(x); return x; };
+    if(live){
+      nearbyTakers.forEach(tk=>{
+        if(tk.id !== doc.id) return;
+        if(tk.done) say("nearbyTakenLine", t("nearbyTaken", {device: tk.name, time: fmtWhenShort(tk.done)}));
+        else if(tk.open) say("nearbyTakingLine", t("nearbyTaking", {device: tk.name, n: tk.left})).style.fontWeight = "600";
+        else if(tk.left > 0) say("nearbyCutOffLine", t("nearbyCutOff", {device: tk.name, n: tk.left}));
+      });
+      if(nearbyPlace && nearbyPlace.lastError) say("nearbyNoRoomLine", t("nearbyNoRoom", {error: nearbyPlace.lastError}), "var(--rust-bright)");
+      const changed = offeringChangedSince({fileId: "near:" + doc.id, doc});
+      if(changed) say("offeringChangedLine", t("offeringChanged", {edition: doc.edition || 1}), "var(--amber)");
+      else if(changed === null) say("offeringGoneLine", t("offeringGone"));
+      if(changed !== null) btn("offeringPublish", ()=> nearbyPublish(doc.id), changed ? "primary" : "ghost", {edition: (doc.edition || 1) + 1});
+      const link = nearbyLinkOf(doc);
+      btn("offeringCopyLink", async ()=>{ showToast(await copyTextToClipboard(link) ? t("offeringLinkCopied") : link); });
+      btn("offeringCopyMessage", async ()=>{ showToast(await copyTextToClipboard(t("offerMessage", {name: doc.name || "", link}) + "\n" + t("nearbyMessageMore")) ? t("offerMessageCopied") : link); }).title = t("offerCopyMessageLine");
+      btn("offeringTurnOff", async ()=>{
+        const go = await askChoice(t("offeringTurnOffTitle"), `<p>${escapeHtmlText(t("offeringTurnOffBody", {name: doc.name || ""}))}</p>`, [{label: t("offeringTurnOff"), value: "off", kind: "danger"}, {label: t("cancel"), value: null}]);
+        if(go === "off") nearbyEnd(doc.id);
+      });
+    }
+    tr.append(a, b);
+    table.appendChild(tr);
+  });
+  el.appendChild(table);
+}
+// A taker's: everything of an offering has arrived, said to its giving device over the connection there is (none is made for it).
+function nearbyTellTook(token){
+  const o = nearbyOf(token), place = o && o.id ? peerRooms.get(o.url + "\n" + o.room) : null;
+  const link = place ? [...peerLinks.values()].find(l=> l.cfg === place && l.state === "open") : null;
+  if(link) peerAsk(link, {what: "took", of: o.id}).catch(()=>{});
+}
 // ---- The card
 let offeringCardFor = null;
 const offeringWaitingTurn = new Set(); // links whose card waits its turn among the dialogs
@@ -69157,7 +69949,7 @@ async function offeringOpen(token){
   try{ await myModalTurn(t("offerCardTitle")); } finally{ offeringWaitingTurn.delete(token); }
   offeringCardFor = token;
   const link = offeringLinkOf(token);
-  openModal(`<h3>${escapeHtmlText(t("offerCardTitle"))}</h3><div id="offerCardBody"><p class="settings-note">${escapeHtmlText(t("offerCardReading"))}</p></div>
+  openModal(`<h3>${escapeHtmlText(t("offerCardTitle"))}</h3><div id="offerCardBody"><p class="settings-note">${escapeHtmlText(t(nearbyOf(token) ? "nearbyLooking" : "offerCardReading"))}</p></div>
     <p class="settings-note" id="offerCardSaid" style="min-height:1.2em;" aria-live="polite"></p>
     <div class="modal-actions"><button class="btn ghost" data-close type="button">${escapeHtmlText(t("closeBtn"))}</button></div>`, "wide");
   // Answered, however it closes: not shown again at a reload, and a tab that passed it here is told.
@@ -69204,10 +69996,48 @@ async function offeringOpen(token){
     bgLogDevice("an offering's link was opened where it can't be read yet (the app, or a copy opened as a file): the browser offered");
     return;
   }
-  const r = await offeringRead(token);
-  if(offeringCardFor !== token || !document.getElementById("offerCardBody")) return; // closed meanwhile
+  /* One given from a device (2.13.017): its own file comes from the giver,
+     so with the giver not to be had the card says so and waits, asking
+     again by itself for as long as it is open (one timeout at a time,
+     which closing the card clears): every NEARBY_WAIT_MS at first, then
+     less often. Android's own question about the local network, in the
+     app, is put first (peerAllowed), as a press at the panel puts it. */
+  const near = !!nearbyOf(token);
+  let r, waits = 0, waitTimer = null, waitEnd = null;
+  if(near){
+    modalCloseCallbacks.push(()=>{ clearTimeout(waitTimer); if(waitEnd) waitEnd(false); });
+    await peerAllowed(true);
+  }
+  for(;;){
+    if(near){
+      // Found in its room: said, since its answer comes at its next look, which can be minutes away.
+      const o = nearbyOf(token), place = peerRoom({url: o.url, room: o.room});
+      place.onGiver = g=>{
+        if(offeringCardFor !== token || !document.getElementById("offerCardBody") || body.dataset.said === "found") return;
+        body.dataset.said = "found";
+        body.innerHTML = "";
+        para(t("nearbyFound", {device: g.name})).id = "offerCardFound";
+      };
+      try{ r = await offeringRead(token); } finally { place.onGiver = null; }
+    }else r = await offeringRead(token);
+    if(offeringCardFor !== token || !document.getElementById("offerCardBody")) return; // closed meanwhile
+    if(!r.away || r.away.why === "mine") break;
+    const line = nearbyAwayLine(r.away);
+    if(body.dataset.said !== line){
+      body.dataset.said = line;
+      bgLogDevice("an offering given from a device: " + (r.away.why === "path" ? "its device was found, and no connection could be made" : r.away.why === "playing" ? "its device is playing, and gives nothing meanwhile" : "its device isn't there just now") + " (" + r.error + "); the card waits, and asks again");
+      body.innerHTML = "";
+      para(line).id = "offerCardAway";
+      if(r.away.why === "path" && peerChromeOnAndroid()) para(t("peerChromeAndroid"), "settings-note");
+      para(t("nearbyWaits"), "settings-note");
+    }
+    const again = await new Promise(resolve=>{ waitEnd = resolve; waitTimer = setTimeout(()=> resolve(true), waits++ < 12 ? NEARBY_WAIT_MS : 3 * NEARBY_WAIT_MS); });
+    waitEnd = null;
+    if(!again || offeringCardFor !== token || !document.getElementById("offerCardBody")) return;
+  }
   body.innerHTML = "";
-  bgLogDevice("an offering's link was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.how) + (r.how === "unreachable" || r.how === "held" ? " (" + r.error + ")" : ""));
+  bgLogDevice("an offering's link was read: " + (r.how === "held" ? "Google is holding back downloads from this network" : r.away ? "this is the device that gives it" : r.how) + (r.how === "unreachable" || r.how === "held" ? " (" + r.error + ")" : ""));
+  if(r.away){ para(t("nearbyMine")); return; }
   if(r.how !== "ok"){
     para(r.how === "ended" ? (offeringRanOut(r.doc) ? t("offerCardRanOut", {name: r.doc.name || "", date: fmtDate(r.doc.expires)}) : t("offerCardEnded", {name: r.doc.name || "", date: fmtDate(r.doc.ended)}))
       : r.how === "gone" ? t("offerCardGone")
@@ -69221,6 +70051,7 @@ async function offeringOpen(token){
   const doc = r.doc, c = doc.covers || {};
   const name = document.createElement("p"); name.style.cssText = "font-size:17px; font-weight:600; margin:0 0 2px;"; name.textContent = doc.name || ""; name.id = "offerCardName"; body.appendChild(name);
   para((doc.from ? t("offerCardFrom", {from: doc.from}) + " " : "") + t("offerCardCounts", {playlists: c.playlists || 0, tracks: c.tracks || (doc.tracks || []).length, size: fmtBytes(c.bytes || 0)}) + " " + t("offerCardEdition", {edition: doc.edition || 1, date: fmtDate(doc.published)}) + (doc.expires ? " " + t("offeringExpires", {date: fmtDate(doc.expires)}) : ""), "settings-note");
+  if(near) para(t("nearbyCardLine", {device: doc.device || ""})).id = "offerCardNear"; // (where its recordings come from, and what that asks of both devices)
   // kr37's words (20 Dec 2026), shown when an offering is imported.
   const note = para(t("offerNote")); note.id = "offerNote"; note.style.cssText = "margin:14px 0 4px; padding:10px 12px; border-left:3px solid var(--rust-bright); background:var(--bg-panel-raised); border-radius:6px;";
   const albumsBox = offeringAlbumsBox(doc, t("offerAlbumsLabel"));
@@ -69232,7 +70063,7 @@ async function offeringOpen(token){
   if(cant || followInfo) use.disabled = true;
   // Follow (2.12.008): the offering as a read-only library of its own on
   // this device. One that's followed here already is opened instead.
-  {
+  if(!near){ // (one given from a device is imported; following one is Nearby's step 3)
     const has = followFind(token);
     if(has && has.id === LIBRARY_ID) way("offerFollowBtn", "", t("offerFollowIsThis"), ()=>{}).disabled = true;
     else if(has) way("offerFollowOpenBtn", "", t("offerFollowHas", {name: libraryDisplayName(has)}), ()=>{ closeModal(); switchLibrary(has.id); });
@@ -69284,7 +70115,8 @@ function offeringMissing(id){
   const p = offeringPending;
   if(!p || p.audio[id] === undefined || isOtherId(id)) return null;
   if(p.has && p.has[id]) return null; // here, and plays: a newer version is coming (a followed library's edition)
-  return {waiting: !!p.ended[id], from: "", offering: true, ended: !!p.ended[id]}; // (waiting, as a shared library's that can't be fetched: not offered to "Get them now")
+  const away = !p.ended[id] && nearbyAway.has(p.from[id]) ? (p.devices && p.devices[p.from[id]]) || "" : null; // (given from a device that isn't to be had just now: 2.13.017)
+  return {waiting: !!p.ended[id], from: "", offering: true, ended: !!p.ended[id], away}; // (waiting, as a shared library's that can't be fetched: not offered to "Get them now")
 }
 // sharedFetch's request for a file, answered from Google with the key.
 async function offeringFetch(params, init){
@@ -69303,6 +70135,7 @@ async function offeringFetch(params, init){
 async function offeringArrived(kind, id, rev){
   offeringHeldSince = 0; // Google let one through
   const p = offeringPending;
+  if(nearbyAway.delete(p.from[id])) redrawSoon(); // (its giving device is there again)
   if(p.missing) delete p.missing[id];
   if(kind === "audio" && p.has) delete p.has[id];
   delete p.files[kind === "audio" ? "audio" : "artwork"][id + "." + rev];
@@ -69331,7 +70164,14 @@ async function offeringNotThere(id){
      mistake in the making, each was marked as never coming, and mending
      the offering couldn't bring them). Passed by for an hour, then asked
      again, for a week; only then is it taken as gone. */
-  if(r.how === "ok"){
+  /* Given from a device (2.13.017; kr37, 24 Dec 2026: "a taker is told
+     which ones are no longer there and gets the rest"): the giver deleted
+     or replaced it since the edition, and under that name it won't come
+     back, so it is settled at once and the pass goes on; the pass says how
+     many at its end (nearbyGone). Taking the offering again asks for it
+     again (offeringImport). */
+  if(r.how === "ok" && nearbyOf(token)) nearbyGone.push(id);
+  else if(r.how === "ok"){
     p.missing = p.missing || {};
     const m = p.missing[id] || (p.missing[id] = {since: Date.now()});
     m.at = Date.now();
@@ -69367,25 +70207,28 @@ async function offeringDownloadPending(){
   let pruned = false;
   [["audio", p.audio], ["artwork", p.art]].forEach(([store, map])=> Object.keys(map).forEach(id=>{ if(!findLibraryTrack(id)){ delete p.files[store][id + "." + map[id]]; delete map[id]; pruned = true; } }));
   Object.keys(p.from).forEach(id=>{ if(p.audio[id] === undefined && p.art[id] === undefined){ delete p.from[id]; delete p.ended[id]; if(p.missing) delete p.missing[id]; pruned = true; } });
-  Object.keys(p.names).forEach(tk=>{ if(!Object.values(p.from).includes(tk)){ delete p.names[tk]; pruned = true; } });
+  Object.keys(p.names).forEach(tk=>{ if(!Object.values(p.from).includes(tk)){ delete p.names[tk]; if(p.devices) delete p.devices[tk]; nearbyAway.delete(tk); pruned = true; } });
   if(pruned) await offeringSavePending();
   const wanted = [...new Set([...Object.keys(p.audio), ...Object.keys(p.art)])].filter(id=> !p.ended[id] && !offeringMissingNow(p, id)); // tracks: each one's recording, then its artwork (one found missing waits its hour: 2.12.003)
   if(!wanted.length) return;
   offeringDownloading = true;
   const KEY = "offeringDown";
   let done = 0, got = 0, failsInRow = 0, asked = false, missingInPass = 0;
+  const awayNow = new Set(), gotFrom = new Set(); // Nearby: the offerings whose giving device couldn't be had in this pass; those something came from
+  let cutOff = false; // Nearby: a request failed over a connection that was open (cut off part-way)
   try{
     await sharedDropStalePieces(await sharedLoadPending()); // pieces of files no longer wanted (those still wanted here are kept)
     bgLog("receiving the recordings of " + wanted.length + " tracks of an offering");
     tracks: for(const id of wanted){
-      const tr = findLibraryTrack(id);
+      const tr = findLibraryTrack(id), fromTk = p.from[id]; // (noted now: its entry goes when its last file has arrived)
+      if(awayNow.has(fromTk)) continue; // (its giving device isn't to be had: the rest of that offering waits with it)
       for(const kind of ["audio", "art"]){
         if(!tr || (kind === "audio" ? p.audio : p.art)[id] === undefined || p.ended[id]) continue; // came meanwhile (pressed), or gone
         // Counted by tracks, as the toast counted them (2.11.039: it counted files, recordings and artwork alike).
         setActiveOperationProgress(t("offerReceiving", {done: workingOn(done, wanted.length), total: wanted.length}) + (tr.name ? ": " + tr.name : ""), null, KEY);
         await sharedWaitForTransfers();
         const revAsked = (kind === "audio" ? p.audio : p.art)[id];
-        try{ await sharedFetchFile(OFFERING_CFG, kind, id); got++; failsInRow = 0; }
+        try{ await sharedFetchFile(OFFERING_CFG, kind, id); got++; failsInRow = 0; gotFrom.add(fromTk); }
         catch(err){
           // A new edition came in while it was fetched (a followed library):
           // the file asked for is no longer the one listed. The next pass.
@@ -69406,6 +70249,20 @@ async function offeringDownloadPending(){
           // Google holding back downloads from this network (2.11.043): the
           // rest would be refused too, so it stops, and the rows say why.
           const full = isQuotaError(err && err.inner || err);
+          /* Given from a device, and the device not to be had (not in its
+             room, no connection, playing, cut off part-way): the rest of
+             that offering would fail the same way, so it waits, the rows
+             say for whom (nearbyAway), and other offerings' files go on.
+             Said once, when it begins. What had arrived of the file is
+             kept, and the next pass carries on from there. */
+          if(!full && nearbyOf(fromTk) && (err.netGivenUp || err.refused === "playing" || err.nearby)){
+            const tk = fromTk;
+            awayNow.add(tk);
+            if(!err.nearby && err.refused !== "playing") cutOff = true; // (the connection was there, and went)
+            bgLog("an offering's recordings: " + (kind === "art" ? "the artwork of " : "") + "“" + (tr.name || id) + "” didn't come: " + peerWhy(err) + "; the rest of what that device gives waits until it is there again");
+            if(!nearbyAway.has(tk)){ nearbyAway.set(tk, Date.now()); showToast(nearbyAwayLine({why: err.nearby || (err.refused === "playing" ? "playing" : "away"), device: nearbyDeviceOf(tk)}) + " " + t("nearbyWaits")); redrawSoon(); }
+            break;
+          }
           let held = !!(err && err.held); // (in the apps the shell says so itself: 2.12.000)
           if(held){ offeringHeldSince = Date.now(); redrawSoon(); }
           else if(!asked && !full && !offeringByShell() && !(err && err.netGivenUp) && err instanceof TypeError && navigator.onLine !== false){ // (what did answer? asked once a pass)
@@ -69423,11 +70280,16 @@ async function offeringDownloadPending(){
       done++;
     }
     if(got) bgLog("received " + got + " files of an offering" + (offeringPendingCount() ? ", " + offeringPendingCount() + " still to come" : ""));
+    gotFrom.forEach(tk=>{ if(nearbyOf(tk) && !awayNow.has(tk) && !nearbyLeft(tk)) nearbyTellTook(tk); }); // (given from a device: it is told that all of it is here)
   } finally {
     offeringDownloading = false;
     clearActiveOperation(KEY);
     redrawSoon();
     if(got && sharedConfig()) scheduleSharedSync(2000); // a shared library: they're sent on
+    if(nearbyGone.length){ const n = nearbyGone.length, name = p.names[p.from[nearbyGone[0]]] || ""; nearbyGone.length = 0; showToast(t("nearbyGoneToast", {n, name})); }
+    // Cut off part-way (the connection was open, or something had come from that device in this pass): once more in a
+    // while, without waiting for housekeeping's turn. A pass that finds no connection sets nothing, so this never repeats by itself.
+    if(cutOff || [...awayNow].some(tk=> gotFrom.has(tk))){ clearTimeout(nearbyAgainTimer); nearbyAgainTimer = setTimeout(offeringDownloadSoon, NEARBY_AGAIN_MS); }
     if(offeringDownloadAgain){ offeringDownloadAgain = false; offeringDownloadSoon(); }
   }
 }
@@ -69537,7 +70399,11 @@ async function offeringImport(doc, token){
       delete p.ended[tr.id]; if(p.missing) delete p.missing[tr.id];
       p.from[tr.id] = token; again++;
     });
-    if(coming.length || again){ p.names[token] = name; await offeringSavePending(); }
+    if(coming.length || again){
+      p.names[token] = name;
+      if(nearbyOf(token)){ p.devices = p.devices || {}; p.devices[token] = doc.device || ""; }
+      await offeringSavePending();
+    }
     coming.forEach(c=>{ if(!findLibraryTrack(c.id)) root.library.push(c); });
     const received = offeringReceivedFolder();
     let playlists = 0, firstPl = null;
@@ -70191,7 +71057,9 @@ function renderSharedSection(body){
     body.innerHTML = `
       <p>${escapeHtmlText(t("sharedIntroGeneral"))}</p>
       <div class="settings-row"><button class="btn primary" id="shJoinOrCreate" type="button">${escapeHtmlText(t("sharedJoinOrCreateBtn"))}</button></div>
-      <p id="shMsg" class="settings-note"></p>`;
+      <p id="shMsg" class="settings-note"></p>
+      <div id="shNearby" data-head="1"></div>`;
+    nearbyGiveLoad().then(nearbyDraw).catch(()=>{}); // (offerings given from this device: a library needn't be shared for those)
     const settingsJoin = (again)=> openSharedJoinDialog(Object.assign({
       title: t("sharedJoinOrCreateTitle"),
       onDrive: (v, msgEl)=> driveStartFrom(msgEl, {what: "connect", device: v.device, partial: v.partial}),
@@ -70224,7 +71092,7 @@ function renderSharedSection(body){
       <button class="btn" id="shChoose" type="button">${escapeHtmlText(t("chooseBtn"))}</button>
       ${cfg.reviewMode ? `<button class="btn" id="shReview" type="button">${escapeHtmlText(t("rvOpenBtn"))}</button>` : ""}</div>
     <p class="settings-note">${escapeHtmlText(t(cfg.kind === "gdrive" ? "histBtnNoteDrive" : "histBtnNote"))}</p>
-    <h3 class="settings-h3" style="margin-bottom:4px;">${escapeHtmlText(t("offeringsTitle"))}</h3><div id="shOfferings"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div>
+    <h3 class="settings-h3" style="margin-bottom:4px;">${escapeHtmlText(t("offeringsTitle"))}</h3><div id="shOfferings"><p class="settings-note">${escapeHtmlText(t("checkingLabel"))}</p></div><div id="shNearby"></div>
     <div class="sh-mode" role="radiogroup" aria-label="${escapeHtmlText(t("onDeviceLabel"))}">
       <div class="sh-mode-title">${escapeHtmlText(t("onDeviceLabel"))}</div>
       <label><input type="radio" name="shMode" value="all" ${cfg.partial ? "" : "checked"}> ${escapeHtmlText(t("modeEverything"))}</label>
@@ -70260,6 +71128,7 @@ function renderSharedSection(body){
   document.getElementById("shSyncNow").addEventListener("click", ()=> runSharedSync({force: true}));
   if(cfg.kind === "gdrive") fillDriveSpace(cfg);
   fillDriveOfferings(cfg); // (the droplet's too, 2.12.016)
+  nearbyGiveLoad().then(nearbyDraw).catch(()=>{}); // (and those given from this device, 2.13.017)
   if(document.getElementById("shReadCode")) readCodeFill(cfg);
   document.getElementById("shReceiveOnly").addEventListener("change", (e)=>{
     cfg.receiveOnly = e.target.checked; // (with Only what I choose too, since 2.12.021)
@@ -73100,6 +73969,7 @@ function housekeepingStart(){
   checkForAppUpdate();
   sharedSyncInit();
   followLookInit(); // a followed offering: its look for a new edition, 3 s on (2.12.010)
+  nearbyGiveStart().catch(err=> bgLog("offerings given from this device: " + errText(err))); // into its room, if this library gives any (2.13.017)
   showDesktopStartNote(); // the libraries the app found: the start's last question
   openedFilesNowReady();
   takeSharedFiles();

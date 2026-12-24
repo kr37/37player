@@ -731,18 +731,14 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   says that's probably 37 Player's own doing and offers What's on this
   device (`sharedStillToComeHere`, `storeFull`). [1.x · 1.4.064;
   2.5 · 2.5.044]
-- **The background log** (`bgLog`, Settings → About; 2.9.052, kr37,
-  11 Dec 2026): sync's lines are in the device's background log, with
-  everything else that goes on behind playing, tagged with the library.
-  Each file sent or received, each save, errors, and a line every 10
-  minutes, so a gap shows when 37 Player stopped; quiet rounds share one
-  line, counted, and so do failed rounds in a row with the same words
-  (testing.md, "The logs"). A failed round is tried again at the usual 3
-  minutes, no longer (kr37, 8 Dec 2026: a round already runs when the
-  device is back online or on screen). [2.9 · 2.9.020] Kept through
-  crashes; Copy all and Share… with a header (version, device, browser,
-  storage, the shared library and its settings). The first thing to ask
-  for. [1.x · 1.4.077; 2.9 · 2.9.052]
+- **The background log** (`bgLog`, Settings → About; 2.9.052): sync's
+  lines are in the device's background log, tagged with the library: each
+  file sent or received, each save, errors, and a line every 10 minutes;
+  quiet rounds share one line, and so do failed rounds in a row with the
+  same words (testing.md, "The logs"). A failed round is tried again at
+  the usual 3 minutes. Kept through crashes; Copy all and Share… with a
+  header. The first thing to ask for.
+  [1.x · 1.4.077; 2.9 · 2.9.020, 2.9.052; 2.13 · 2.13.017, "Moved"]
 - **Logs in the shared library:** at most every half hour, a line of
   housekeeping (screens.md, "Redraws"), not
   in the first two minutes, and not where no round would run (a newer
@@ -768,20 +764,17 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   it. Setup, the data folder and Apache's upload limit (`LimitRequestBody
   0` on both sites): SYNC-SETUP.md.
 - **Command line,** as www-data (`create` and `newcode` refuse anyone
-  else, so the web server can always write the library): `version`,
-  `create`, `newcode`, `readcode <library> [off]`, `list` (the space the newest version needs, and all
-  the library takes), and `cleanup [library] [days] [--versions N]
-  [--dry-run] [--list]`: keeps every version of the last 30 days and at
-  least the newest 300 (`KEEP_DAYS`, `KEEP_VERSIONS`), deletes the files no
-  kept version uses and stale `.part` pieces, never a file less than an
-  hour old. To free a big recording: delete its track in the app, then
-  clean up with few enough days and versions. [1.x · 1.4.197]
+  else): `version`, `create`, `newcode`, `readcode <library> [off]`,
+  `list`, and `cleanup [library] [days] [--versions N] [--dry-run]
+  [--list]`: keeps the last 30 days' versions and at least the newest 300
+  (`KEEP_DAYS`, `KEEP_VERSIONS`), never a file under an hour old
+  (SYNC-SETUP.md).
+  [1.x · 1.4.197; 2.13 · 2.13.017, "Moved"]
 - **Its version:** `SYNC_VERSION`, and the comment at the top, set to the
   app's version whenever sync.php changes, not otherwise. Settings → Shared
-  library shows it; `php sync.php version` prints it.
+  library and `php sync.php version` show it.
 - **Offerings** (2.12.016; TODO.md #15, step 4): a droplet library gives
-  them as a Drive library does (google-drive.md, "Offerings": what one is,
-  editions, Import and Follow). sync.php keeps each one's own file,
+  them as a Drive library does (google-drive.md, "Offerings"). sync.php keeps each one's own file,
   `offerings/<id>.json`. `PUT op=offering` writes it (made, an edition,
   turned off: `dropletOfferingPut`), filling in each file's size from the
   disk and refusing one not there (409). `op=offerings` lists them for Settings (`dropletOfferings`).
@@ -803,25 +796,25 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   `MAX_READ_LOGS`), the other logs and `readcode` are refused (403, "This
   join code only reads"). POST makes a new one; `&off=1` removes it.
 
-### Meeting another device (the Wi-Fi share's and Nearby's step 1)
+### Meeting another device (the Wi-Fi share's start, and Nearby)
 
-Two devices of a library find each other and connect directly; between
-them no file travels that way (desktop/PLAN-wifi-share.md, put aside).
-Only with Settings → Shared library → More's switch on (`peerMeets`), on
-sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000 to 2.13.016]
+Two devices find each other through sync.php and connect directly.
+Between a library's devices no file travels so (desktop/PLAN-wifi-share.md,
+put aside): only with Settings → Shared library → More's switch on
+(`peerMeets`), sync.php 2.13.000 or newer, not on Drive.
+[2.13 · 2.13.000 to 2.13.017]
 
-- **The noticeboard** (sync.php, `board/`): a round's first request names
+- **The noticeboard** (`board/`): a round's first request names
   the device and when its next round is due (`sharedGetState`,
-  `peerDueSaid`; a long round checks in again as it ends,
-  `peerRoundEnded`); the answer says who else is in and whether a note
-  waits (`peerHeard`). `op=board` checks in, leaves and takes notes
-  (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a hash of its
-  network, never the address. In for 7 minutes, or until the switch goes
-  off, the page closes (`peerLeaveOnClose`) or a phone's is hidden
-  (`peerHidden`); past its due time a device is overdue (`peerOverdue`).
+  `peerDueSaid`, `peerRoundEnded`); the answer says who else is in and
+  whether a note waits (`peerHeard`). `op=board` checks in, leaves and
+  takes notes (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a
+  hash of its network. In for 7 minutes, or until the switch goes off,
+  the page closes (`peerLeaveOnClose`) or a phone's is hidden
+  (`peerHidden`); then overdue (`peerOverdue`).
 - **Whose name:** each install has a key (`peerKey`), and while a device
   is in, sync.php 2.13.012 refuses its name to any other
-  (`peerNameHeld`): a second under one name is told.
+  (`peerNameHeld`).
 - **Connecting** (WebRTC, no servers): `peerConnect`'s offer carries
   its looks (`peerLooks`: when it asks for the answer, after the other's
   round is due); the other answers just before a look still to come
@@ -831,19 +824,29 @@ sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000 to 2.13.016]
   one given up closes the connection (`peerReqWatch`); answered one at a
   time (`peerServe`), not while playing where During playback
   says so; closed after 3 idle minutes.
-- **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and
-  test; its lines go to the background log ("meeting: …"). By
+- **The panel** (`peerFill`, `peerTest`): Look now, Connect and test. By
   engine: platforms.md.
-- **A room** (2.13.016; desktop/PLAN-nearby.md, "Step 1, as built"; no
-  screen yet): a noticeboard of no library, `op=room`, no join code
-  (`peerRoom`, `peerRoomBoard`). Its giver's key makes its name, so a
-  link's holder is never its giver; it lasts while the giver is in. The giver looks at housekeeping's turn
-  (`peerRoomsLook`). A taker connects to it (`peerRoomGiverLink`) and
-  asks for "file" bytes (`peerServeFile`: what the room lists). That is
-  an offering's third door, file ID `n|<token>|kind|name` (`nearbyFile`,
-  `nearbyFetch` under `offeringKeyFetch`): received in pieces like any
-  other, then checked against the giver's first and last 64 KB
-  (`nearbyCheckArrived`).
+- **A room** (2.13.016): a noticeboard of no library, `op=room`, no join
+  code (`peerRoom`, `peerRoomBoard`). Its giver's key makes its name; it
+  lasts while the giver is in. A taker connects (`peerRoomGiverLink`) and
+  asks for "file" bytes (`peerServeFile`, `peerRoomFile`): an offering's
+  third door, file ID `n|<token>|kind|name` (`nearbyFile`, `nearbyFetch`
+  under `offeringKeyFetch`), then checked against the giver's first and
+  last 64 KB (`nearbyCheckArrived`).
+- **Nearby, giving** (2.13.017; desktop/PLAN-nearby.md): Export's offering with "This device, over local Wi-Fi", any
+  library (`nearbyMake`). Its file stays on the device
+  (`nearbyOfferings`); one room for the library, held while it is open
+  (`nearbyGiveStart`); the link is `n.<room>-<ID>` (`nearbyToken`). Looks:
+  housekeeping's (`peerRoomsLook`), every 15 s while its link shows or a
+  taker is about (`nearbyBrisk`). Served: its file (`nearbyServeDoc`,
+  `offeringReadNearby`) and what an edition lists at the track's present
+  revision (`nearbyGiveFile`), else "not there". Requests say which
+  offering and how many are still wanted, for the row and the status bar
+  (`nearbyGiving`, `nearbyDraw`, `nearbyGivingSay`). `nearbyPublish`,
+  `nearbyEnd`.
+- **Nearby, taking:** the giver away or playing, the card says so and
+  asks again while open (`nearbyAwayLine`); a pass leaves that offering
+  waiting, saying for whom (`nearbyAway`), and tries once 30 s after a cut.
 
 ## Decisions, and why
 
@@ -953,7 +956,7 @@ sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000 to 2.13.016]
   from the app. [2.0-2.4 · 7 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered (desktop/PLAN-protections.md, "Later").
-- **Nearby:** desktop/PLAN-nearby.md; step 1 is built (above).
+- **Nearby's step 3, Follow:** desktop/PLAN-nearby.md.
 - Things to try on a device and older loose ends (a QR join code, new
   items highlighted): TODO.md.
 
@@ -977,7 +980,7 @@ served and a new library, `new-library.sh`).
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend
   (a round with nothing new: one request, "not modified").
-- Meeting another device: meet; a room and its giver: nearby.
+- Meeting another device: meet; a room: nearby; giving: nearby2.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.

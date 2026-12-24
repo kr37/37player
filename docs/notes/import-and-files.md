@@ -742,11 +742,13 @@ the track playable here).
   chosen folder where `showDirectoryPicker` exists (`saveUnzipped`: flat; a
   name already there gets " (2)"; each file checked against its size).
   [1.x · 1.4.030]
-- **A link (an offering)** (2.11.037), the third choice: one playlist or
-  one folder of a library shared on Google Drive, offered to other people
-  by a link, nothing sent or saved here (`offeringMake`; google-drive.md,
-  "Offerings"). Where it can't be chosen a line under its row says why, and the button
-  says "Make the link" when it is.
+- **A link (an offering)** (2.11.037), the third choice: playlists and
+  folders offered to other people by a link, nothing saved here
+  (`offeringMake`; google-drive.md, "Offerings"). Chosen, "Its recordings
+  come from" asks which (2.13.017): the shared library, or this device
+  over local Wi-Fi (Nearby; `nearbyMake`, sync.md, "Meeting another
+  device"); one that can't be chosen says why under it, and the button
+  says "Make the link".
 - **Copy to another library** is in Import / Export too (libraries.md).
 
 ### Big files in the desktop app

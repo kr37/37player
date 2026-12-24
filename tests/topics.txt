@@ -294,3 +294,4 @@ edfilter        screens            quick
 lengths         import-and-files
 meet            sync               nowebkit      # two pages of Playwright's WebKit on Linux never connect (ICE stays new: each has only an mDNS name for the other); Safari and the apps connect (the trials of 23 and 24 Dec)
 nearby          sync               nowebkit      # as meet: two pages of Playwright's WebKit never connect
+nearby2         sync               nowebkit      # as nearby

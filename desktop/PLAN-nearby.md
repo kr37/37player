@@ -1,7 +1,8 @@
 # Nearby: an offering given from one device, over the same Wi-Fi
 
-A plan for kr37 to read, 24 Dec 2026. **Step 1 is built** (2.13.016, on
-`dev`: "Step 1, as built" below); nothing has a screen yet. It takes
+A plan for kr37 to read, 24 Dec 2026. **Steps 1 and 2 are built**
+(2.13.016 and 2.13.017, on `dev`: "Step 1, as built" and "Step 2, as
+built" below): Give works; Follow, step 3, is next. It takes
 the place of the Wi-Fi share's steps 2 to 4 (desktop/PLAN-wifi-share.md),
 which are put aside. "Nearby" is the working word, from PLAN-sharing.md's
 table ("How the recordings travel"); the app's own words are open.
@@ -188,6 +189,91 @@ viral, then 300 rooms would need to increase."
 - **Left for step 2:** the offering's own file read through this door
   (`offeringRead` has no `n.` yet), waveforms, one room for each
   offering or one for the device, and the pace above.
+
+## Step 2, as built (2.13.017)
+
+Give, with its screens. docs/notes/sync.md, "Meeting another device",
+says how it works, and tests/nearby2.js goes through all of it; here,
+what was chosen in building it, for kr37 before step 3.
+
+- **Where it is chosen.** Export → "A link (an offering)" now asks "Its
+  recordings come from": "The shared library" (as before; closed, with
+  the reason, where the library isn't shared or the device only
+  receives) or "This device, over local Wi-Fi (Nearby)". So the third
+  choice can be chosen in any library. "Playlists from different
+  folders…" works for either.
+- **One room for a library on a device,** not one for each offering.
+  The link names the room and the offering (`n.<room>-<the offering's
+  ID>`), so one check-in serves every offering the library gives, and
+  the droplet's 300 rooms go as far as 300 giving devices.
+- **Nothing in sync.php changed.** A room is what step 1 made it.
+- **Making one takes the internet, once:** the room's name comes from
+  the droplet's first answer, and the link carries it. After that the
+  droplet is only where the two devices find each other.
+- **The offering's own file stays on the giver's device** (with the
+  library, in its own records) and is read over the connection. So the
+  card can't say what the offering holds until the two have connected:
+  it says "Looking for the device that gives it…", then "<the device>
+  is there. Connecting: this can take up to five minutes, and is quicker
+  while that device shows the offering's link", then the usual card.
+- **How long connecting takes.** A giver looks every 15 seconds while
+  the link's dialog is open and for ten minutes after it closes, after
+  a device was seen in its room, and after anything was given (kept
+  through a reload); otherwise at housekeeping's five minutes. So a
+  link opened while the giver has sat idle can wait five minutes, as
+  the plan agreed; one opened soon after it was made connected in 5 to
+  12 seconds in the trials.
+- **The giver isn't there:** "<the device> isn't on this local Wi-Fi with
+  37 Player open just now. This carries on by itself once that device
+  is on the same local Wi-Fi with 37 Player open." On the card, which
+  asks again every ten seconds while it is open; after Import, a toast
+  once, and each track still to come says "Not on this device yet: it
+  comes from <the device>, when that is on the same local Wi-Fi with
+  37 Player open". A pass cut off part-way is tried once more half a
+  minute later; after that the recordings wait for housekeeping's turn
+  (one small request to the room each five minutes while any wait).
+- **Who is taking.** Each request for a recording says which offering
+  it is for and how many recordings that device still waits for, and a
+  device that has them all says so. The giver's row: "<the device> is
+  taking it. Recordings still to go: 3.", "… stopped part-way. …" or
+  "… has all of it (2:14 PM)."; the status bar: "Giving “<name>” to <the
+  device>. Recordings still to go: 3", or with several, "Giving
+  offerings from this device. Devices taking: …"; a toast when a
+  device has it all. Kept only while the page is open, not stored.
+- **Where its row is:** Settings → Shared library → Offerings, under the
+  shared library's own, on the giving device only (no other device
+  knows of it). In a library that isn't shared that part of Settings
+  shows only these. Publish edition N, Copy link, Link with
+  instructions, Turn off. "What it holds…" isn't on these rows yet.
+- **Editions and Turn off** as every offering: the same link, the
+  edition's number one more; turned off, only that it ended is kept
+  (for 30 days, so an old link says so, while the giver is there).
+  Expiry as chosen in Export.
+- **A recording deleted or replaced since publishing:** the delete
+  dialog says so first ("Given from this device over local Wi-Fi:
+  <names>. Whoever takes it is told these recordings are no longer
+  there. Publish its next edition afterwards"); the taker gets the rest
+  and a toast ("recordings the device that gives it no longer has, so
+  they won't come: 1"); the giver's row says it has changed, with
+  Publish as its main button. A replaced recording counts the same:
+  what the edition listed is no longer there.
+- **A device that only receives** a shared library can give from
+  itself: nothing is sent to the shared library by it.
+- **The giver's own link** opened on the giving device says so. **A
+  giver that is playing** with During playback at "Only when not
+  playing": the card says "<the device> is playing, and gives nothing
+  while it plays".
+- **Follow isn't offered** on a Nearby offering's card: step 3.
+- **No QR code:** the page has nothing that draws one; the link is
+  copied, or sent with its instructions, which add "Its recordings
+  come straight from my device: open the link while we are on the
+  same local Wi-Fi."
+- **The link's address.** From the website, the site it was made on;
+  from the apps, 37player.com. That page can read a Nearby link only
+  from 2.13.017, so a link made in an app works for others once this
+  is on `main` and 37player.com.
+- **Size:** about 870 lines in the page (with 29 sentences in nine
+  languages, 260 of them), none in sync.php; tests/nearby2.js, 275.
 
 ## Decided (kr37, 24 Dec)
 

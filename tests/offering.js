@@ -124,9 +124,13 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // Not shared yet: the third choice is there, and says what it needs
     await openExport(A, one.id, '^Playlist: One$');
     let row = await offerRow(A);
-    ok(row && row.disabled && row.why === 'For a library that is shared (Settings → Shared library).', 'Export, a library that isn\'t shared: "A link (an offering)" is there, not to be chosen, and says why: ' + (row && row.why));
+    // (2.13.017: it can be chosen, to give from this device over local Wi-Fi; the shared library's way is closed there, and says why.)
+    ok(row && !row.disabled && !row.why, 'Export, a library that isn\'t shared: "A link (an offering)" is there, and can be chosen');
+    await chooseOffer(A); await sleep(100);
+    const from = await A.evaluate(()=>{ const q = v=> document.querySelector('input[name="offerFrom"][value="' + v + '"]'); return {cloud: q('cloud').disabled, why: document.getElementById('offerFromCloudWhy').textContent, near: q('near').checked}; });
+    ok(from.cloud && from.why === 'For a library that is shared (Settings → Shared library).' && from.near, 'chosen: its recordings can\'t come from a shared library, which says why, so "This device" is the choice: ' + from.why);
     ok(/A link \(an offering\)/.test(await modal(A)), 'its words: A link (an offering)');
-    ok(await A.evaluate(()=>{ const w = document.getElementById('exportOfferWhy'), r = document.getElementById('exportOfferRow'); return !r.contains(w) && w.offsetParent !== null && getComputedStyle(r).opacity === '0.6' && getComputedStyle(w).opacity === '1' && +getComputedStyle(w).fontWeight >= 600; }), 'the reason is on a line of its own, at full strength, not dimmed with the row (2.11.039)');
+    ok(await A.evaluate(()=>{ const w = document.getElementById('offerFromCloudWhy'), r = document.getElementById('offerFromCloudRow'); return !r.contains(w) && w.offsetParent !== null && getComputedStyle(r).opacity === '0.6' && getComputedStyle(w).opacity === '1' && +getComputedStyle(w).fontWeight >= 600; }), 'the reason is on a line of its own, at full strength, not dimmed with the row (2.11.039)');
     await A.evaluate(()=> document.querySelector('.modal [data-close]').click());
     // onto Google Drive
     await openShared(A);
@@ -273,7 +277,9 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const oneB = await node(B, 'One');
     await openExport(B, oneB.id, '^Playlist: One$');
     row = await offerRow(B);
-    ok(row.disabled && /only receives updates/.test(row.why), 'a device that only receives updates can\'t offer: ' + row.why);
+    await chooseOffer(B); await sleep(100);
+    const fromB = await B.evaluate(()=>{ const q = v=> document.querySelector('input[name="offerFrom"][value="' + v + '"]'); return {cloud: q('cloud').disabled, why: document.getElementById('offerFromCloudWhy').textContent, near: q('near').checked}; });
+    ok(!row.disabled && fromB.cloud && /only receives updates/.test(fromB.why) && fromB.near, 'a device that only receives updates can\'t offer from the shared library (from this device it can, 2.13.017): ' + fromB.why);
     await B.evaluate(()=> document.querySelector('.modal [data-close]').click());
     await B.evaluate(async()=>{ delete window.__dbg.getRoot().settings.sharedLibrary.receiveOnly; await window.__dbg.saveState(); });
 

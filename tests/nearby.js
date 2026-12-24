@@ -39,7 +39,7 @@ async function device(b, name, opts){
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width:1300,height:900});
   p.on('pageerror', e=>console.log(name,'PAGE ERROR:', e.message));
   p.on('dialog', d=> d.dismiss());
-  await p.evaluateOnNewDocument((n, shell, desktop, phone)=>{ window.__pieceBytes = n; window.__netSmallMs = 8000; if(phone) window.__peerPhone = true; if(desktop){ window.__noAutoConverter = true; window.__fakeShellNoPlace = true; (0, eval)(shell); } }, PIECE, SHELL, !!opts.desktop, !!opts.phone);
+  await p.evaluateOnNewDocument((n, shell, desktop, phone)=>{ window.__pieceBytes = n; window.__netSmallMs = 8000; window.__nearbyTimes = {again: 3600000}; /* (2.13.017: a pass cut off part-way is tried again by itself half a minute on; here every pass is the test's own) */ if(phone) window.__peerPhone = true; if(desktop){ window.__noAutoConverter = true; window.__fakeShellNoPlace = true; (0, eval)(shell); } }, PIECE, SHELL, !!opts.desktop, !!opts.phone);
   await p.goto('http://localhost:8861/37-player.html',{waitUntil: 'domcontentloaded'}); await sleep(1500);
   if(opts.desktop){ await clickText(p, '.modal button', '^Use this place$'); await sleep(1500); }
   await settle(p);
@@ -245,7 +245,7 @@ const N = p=> ({
   const D = await device(b, 'D', {desktop: true}), d = N(D);
   await D.evaluate(()=>{ window.__fakeShellWriteBytes = 0; window.__fakeShellBiggestWrite = 0; });
   await forget(T, big); await want(T, big, gs.big.size); await want(D, big, gs.big.size);
-  await slow(50); await G.evaluate(()=>{ window.__nearbyServed = []; });
+  await slow(90); // (slow enough that the first is still part-way when the second has connected, which takes 5 to 7 s by where the giver's looks stand) await G.evaluate(()=>{ window.__nearbyServed = []; });
   t0 = Date.now();
   await Promise.all([t.fetch(), d.fetch()]);
   // By the order the giver answered in: each asked for pieces between the other's first and last.
