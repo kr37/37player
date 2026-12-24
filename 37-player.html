@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.015">
+<meta name="app-version" content="2.13.016">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -60977,8 +60977,26 @@ async function sharedFetch(cfg, params, init){
    request's first answer (NET_SMALL_MS), a silence in an answer or a buffer
    that doesn't drain (NET_QUIET_MS); each fails as a request to a server
    does (netGivenUp) and is said in the background log ("meeting: …"). A
-   connection with nothing asked of it for PEER_IDLE_MS closes. */
+   connection with nothing asked of it for PEER_IDLE_MS closes.
+
+   A room (2.13.016; Nearby's step 1, desktop/PLAN-nearby.md, which takes
+   the Wi-Fi share's place): a noticeboard of sync.php's that belongs to no
+   library (op=room, no join code), where the device that gives an offering
+   from itself and the devices taking it meet. All of the above is used as
+   it is, with a room's place (peerRoom) where a library's settings were:
+   it says where the room is, this device's name there, who is in
+   (place.in, as peerIn), and for the giver what it serves. The giver has a
+   key for the room (place.own) from which sync.php works out the room's
+   name, so only that device is its giver (the list marks it); a taker has
+   the name. No sync round carries a room: its giver looks at it at
+   housekeeping's pace (peerRoomsLook), saying each time when it looks
+   next, and a taker's offer is timed to that as an offer is to a round.
+   Connections are kept by place and name (peerLinkKey). On the channel one
+   more request, "file": bytes from..to of a file the room's giver serves
+   there (peerServeFile), which is how a recording travels: the taker's end
+   of it is an offering's third door (nearbyFetch, with the offerings). */
 const PEER_SERVER_NEEDED = "2.13.000";
+const ROOM_SERVER_NEEDED = "2.13.016";      // sync.php with rooms
 const PEER_KEY_SERVER = "2.13.012";         // sync.php from here keeps a name for the key it is in under
 const PEER_KEY_KEY = "37player.meetKey";
 const PEER_PAGE = uid().replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24); // this load of the app
@@ -60995,12 +61013,15 @@ const PEER_LOOKS_EARLY = [8, 18, 30, 45, 60, 90, 120]; // and these after the of
 const PEER_ANSWER_LEAD_S = 4, PEER_ANSWER_MIN_S = 2; // an answer is made this long before the look that finds it; with less than the second left, the look after
 const PEER_TEST_BYTES = 20 * 1024 * 1024, PEER_TEST_MAX = 64 * 1024 * 1024;
 const PEER_ALLOW_MS = window.__peerAllowMs || 60000;     // how long a press waits on Android's own question (peerAllowed)
+const PEER_FILE_MAX = 16 * 1024 * 1024;    // the most of a file one request is answered with: a piece as receiving asks for it (SHARED_PIECE_BYTES)
+const PEER_FILE_READ = 4 * 1024 * 1024;    // and how much of it is read from storage at a time
 let peerIn = null;             // what the noticeboard last said: {at, list: [{name, ago, same, due}] or null, waiting}
 let peerRoundAt = 0;           // when a round of this device last checked in
 let peerNextAt = 0;            // when its next round is expected, as far as it knows
 let peerRoundMs = 0;           // how long its last round took
 let peerTaking = null;         // the notes being taken (one request at a time)
-const peerLinks = new Map();   // the other device's name → the connection to it, made or being made
+const peerLinks = new Map();   // the other device's name (in a room: peerLinkKey) → the connection to it, made or being made
+const peerRooms = new Map();   // the rooms this page is in: a room's key → its place (peerRoom)
 const peerSaid = [];           // this session's lines, for the panel
 let peerBusy = "", peerLooking = false; // the panel: the device a test is running with; a look under way
 let peerNetState = null;       // Android's answer about the local network ("none" where nothing asks)
@@ -61031,9 +61052,10 @@ function peerCopyUnnamed(cfg){ return cfg === sharedConfig() && sharedDeviceUnco
 // A phone's or tablet's page that isn't on screen: it isn't on the noticeboard while it is so (see the top).
 function peerPhoneAway(){ return document.hidden && (window.__peerPhone != null ? !!window.__peerPhone : COARSE_POINTER); }
 // By how many seconds a listed device's round is overdue, if by PEER_OVERDUE_S or more (0: on time, or never said).
-function peerOverdue(d){
-  if(!d || d.due == null || !peerIn) return 0;
-  const late = (Date.now() - peerIn.at) / 1000 - d.due;
+function peerOverdue(d, heard){
+  heard = heard || peerIn; // (a room's: place.in)
+  if(!d || d.due == null || !heard) return 0;
+  const late = (Date.now() - heard.at) / 1000 - d.due;
   return late >= PEER_OVERDUE_S ? Math.round(late) : 0;
 }
 function peerMeets(cfg){ return !!(cfg && cfg.meet && cfg.kind !== "gdrive" && cfg.kind !== "offering" && cfg.deviceName && peerCan() && !peerCopyUnnamed(cfg)); }
@@ -61045,8 +61067,9 @@ function peerLog(msg){
 }
 function peerDrawn(){ try{ if(document.getElementById("peerBox")) peerFill(); }catch(err){ console.warn(err); } }
 // In how many seconds this device's next round is due, as far as it knows (null: not known).
-function peerDue(){
-  const left = peerNextAt ? (peerNextAt - Date.now()) / 1000 : null;
+function peerDue(cfg){
+  const nextAt = cfg && cfg.kind === "room" ? cfg.nextAt : peerNextAt; // (a room: its giver's next look; a taker says none)
+  const left = nextAt ? (nextAt - Date.now()) / 1000 : null;
   return left == null || left < -30 ? null : Math.max(0, Math.round(left));
 }
 // What a round says as it begins: its next is due SHARED_SYNC_EVERY_MS after this one ends, and this one is taken to last as the last did.
@@ -61065,7 +61088,7 @@ function peerRoundEnded(tookMs, nextMs){
 }
 function peerList(rows){
   return (Array.isArray(rows) ? rows : []).filter(r=> Array.isArray(r) && typeof r[0] === "string")
-    .map(r=> ({name: r[0], ago: +r[1] || 0, same: r[2] === 1 ? true : r[2] === 0 ? false : null, due: r[3] == null ? null : +r[3]}));
+    .map(r=> ({name: r[0], ago: +r[1] || 0, same: r[2] === 1 ? true : r[2] === 0 ? false : null, due: r[3] == null ? null : +r[3], giver: r[4] === 1})); // (giver: a room's)
 }
 // The answer to a round's first request (sharedGetState): who else is in, and whether a note waits.
 // keyed: the request carried this device's key. One that didn't, answered by a server that keeps keys
@@ -61085,8 +61108,9 @@ function peerHeard(cfg, res, keyed){
   peerDrawn();
   if(waiting && peerMeets(cfg)) peerTakeNotes(cfg).catch(err=> peerLog("the notes left for this device couldn't be read: " + errText(err)));
 }
-// One request to the noticeboard: checks in, and leaves or takes notes.
+// One request to the noticeboard (a room's: peerRoomBoard): checks in, and leaves or takes notes.
 async function peerBoard(cfg, body){
+  if(cfg.kind === "room") return peerRoomBoard(cfg, body);
   if(peerCopyUnnamed(cfg)) throw new Error("this copy of the library hasn't been told which device it is (Sync now asks)");
   const due = peerDue();
   const res = await sharedFetch(cfg, {op: "board"}, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({dev: cfg.deviceName, key: peerKey(), page: PEER_PAGE}, due == null ? {} : {due}, body || {}))});
@@ -61102,18 +61126,20 @@ async function peerBoard(cfg, body){
   return r;
 }
 function peerTakeNotes(cfg){
-  if(peerTaking) return peerTaking;
-  peerTaking = (async ()=>{
+  const room = cfg.kind === "room"; // (one request at a time for the library, and for each room)
+  if(room ? cfg.taking : peerTaking) return room ? cfg.taking : peerTaking;
+  const taking = (async ()=>{
     const r = await peerBoard(cfg, {take: true});
     for(const n of (r.notes || [])){
       try{
         if(n.kind === "offer") peerOffered(cfg, n);
-        else if(n.kind === "answer") await peerAnswered(n);
+        else if(n.kind === "answer") await peerAnswered(cfg, n);
       }catch(err){ peerLog("a note from " + n.from + " couldn't be used: " + errText(err)); }
     }
     return r;
-  })().finally(()=>{ peerTaking = null; });
-  return peerTaking;
+  })().finally(()=>{ if(room) cfg.taking = null; else peerTaking = null; });
+  if(room) cfg.taking = taking; else peerTaking = taking;
+  return taking;
 }
 /* A connection, made or being made. Its states: "making" (an offer being
    put together), "offered" (left as a note; its looks set), "waiting" (the
@@ -61121,9 +61147,10 @@ function peerTakeNotes(cfg){
    "connecting" (both descriptions set; the channel not yet open), "open",
    "closed". `opened` settles once: with the link when the channel opens,
    or with why not. */
+function peerLinkKey(cfg, name){ return cfg.kind === "room" ? cfg.key + "\n" + name : name; }
 function peerNewLink(cfg, name, role, id){
   const pc = new RTCPeerConnection({iceServers: []});
-  const link = {cfg, name, role, id, pc, dc: null, state: "making", began: Date.now(), timers: new Set(), reqs: new Map(), nextQ: 1, stopped: new Set(), serving: Promise.resolve(), busy: 0, idleTimer: null, hello: null, quiet: false};
+  const link = {cfg, name, key: peerLinkKey(cfg, name), role, id, pc, dc: null, state: "making", began: Date.now(), timers: new Set(), reqs: new Map(), nextQ: 1, stopped: new Set(), serving: Promise.resolve(), busy: 0, idleTimer: null, hello: null, quiet: false};
   link.opened = new Promise((resolve, reject)=>{ link.settle = {resolve, reject}; });
   link.opened.catch(()=>{}); // (whoever waits for it hears; with nobody waiting it isn't an error of the page's)
   const look = ()=>{
@@ -61135,7 +61162,7 @@ function peerNewLink(cfg, name, role, id){
   };
   pc.addEventListener("connectionstatechange", look);
   pc.addEventListener("iceconnectionstatechange", look);
-  peerLinks.set(name, link);
+  peerLinks.set(link.key, link);
   return link;
 }
 function peerLater(link, ms, fn){
@@ -61220,7 +61247,7 @@ function peerLooks(due, byHand, overdue){
    rejects with why not. o.byHand: asked for by a person at the panel.
    o.back: offered in return for an offer found too late. */
 function peerConnect(cfg, name, o){
-  const had = peerLinks.get(name);
+  const had = peerLinks.get(peerLinkKey(cfg, name));
   if(had && had.state !== "closed") return had.opened;
   const link = peerNewLink(cfg, name, "offer", uid());
   peerOffer(link, o || {}).catch(err=> peerClose(link, errText(err)));
@@ -61235,15 +61262,16 @@ async function peerOffer(link, o){
   // When the other device's next round is due: asked now (what a round heard minutes ago may have changed).
   await peerBoard(cfg, {});
   if(link.state === "closed") return;
-  const d = peerIn && peerIn.list ? peerIn.list.find(x=> x.name === name) : null;
-  if(!d) throw new Error(name + " hasn't been open, with this switched on, in the last few minutes");
-  const due = Math.max(0, (d.due == null ? SHARED_SYNC_EVERY_MS / 1000 - d.ago : d.due) - (Date.now() - peerIn.at) / 1000);
-  const late = peerOverdue(d), looks = peerLooks(due, o.byHand, late);
-  if(late) peerLog(name + "'s sync is overdue by " + (late < 100 ? late + " s" : Math.round(late / 60) + " min") + ": it may be busy with a question or in the background, and answers once 37 Player is opened there");
+  const room = cfg.kind === "room", heard = room ? cfg.in : peerIn;
+  const d = heard && heard.list ? heard.list.find(x=> x.name === name) : null;
+  if(!d) throw new Error(room ? name + " is no longer in the room" : name + " hasn't been open, with this switched on, in the last few minutes");
+  const due = Math.max(0, (d.due == null ? (room ? 0 : SHARED_SYNC_EVERY_MS / 1000 - d.ago) : d.due) - (Date.now() - heard.at) / 1000);
+  const late = peerOverdue(d, heard), looks = peerLooks(due, o.byHand, late);
+  if(late) peerLog(name + (room ? "'s look at the room" : "'s sync") + " is overdue by " + (late < 100 ? late + " s" : Math.round(late / 60) + " min") + ": it may be busy with a question or in the background, and answers once 37 Player is opened there");
   await peerBoard(cfg, {put: [{to: name, kind: "offer", body: Object.assign({id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}, o.back ? {back: true} : {})}]});
   if(link.state === "closed") return;
   link.state = "offered";
-  peerLog("an offer left for " + name + " (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "); " + (late ? "" : "its next sync is due in about " + Math.round(due) + " s, and ") + "its answer is looked for " + looks.join(", ") + " s from now");
+  peerLog("an offer left for " + name + " (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "); " + (late ? "" : "its next " + (room ? "look" : "sync") + " is due in about " + Math.round(due) + " s, and ") + "its answer is looked for " + looks.join(", ") + " s from now");
   looks.forEach((s, i)=> peerLater(link, s * 1000, ()=> peerLook(link, looks.length, i === looks.length - 1)));
 }
 async function peerLook(link, of, last){
@@ -61252,8 +61280,8 @@ async function peerLook(link, of, last){
   if(last && link.state === "offered") peerClose(link, "no answer from " + link.name + " (looked for " + of + " times: it answers when its sync next runs, or at Look now there)");
 }
 // The answer to this device's offer.
-async function peerAnswered(note){
-  const body = note.body || {}, link = peerLinks.get(note.from);
+async function peerAnswered(cfg, note){
+  const body = note.body || {}, link = peerLinks.get(peerLinkKey(cfg, note.from));
   if(!link || link.role !== "offer" || link.id !== body.id || link.state !== "offered"){ peerLog("an answer from " + note.from + " to an offer no longer open: left"); return; }
   link.timers.forEach(t=> clearTimeout(t)); link.timers.clear(); // its looks
   link.state = "connecting"; link.answeredAt = Date.now();
@@ -61280,10 +61308,11 @@ function peerOffered(cfg, note){
   if(!peerMeets(cfg)){ peerLog(from + " asked to connect, but this device has that switched off: left"); return; }
   if(typeof body.sdp !== "string" || !body.id) return;
   const looks = (Array.isArray(body.looks) ? body.looks : []).map(s=> s - ago).filter(s=> s >= PEER_ANSWER_MIN_S); // seconds from now
-  const had = peerLinks.get(from);
+  const had = peerLinks.get(peerLinkKey(cfg, from));
   if(!looks.length){
     const said = from + "'s offer came too late to answer (it was left " + Math.round(ago) + " s ago and is no longer looked for)";
-    if(body.back || (had && had.state !== "closed")){ peerLog(said + ": left"); return; }
+    // (In a room nothing is offered in return: a taker looks only for the answers to its own offers, and offers again when it still wants something.)
+    if(body.back || cfg.kind === "room" || (had && had.state !== "closed")){ peerLog(said + ": left"); return; }
     peerLog(said + ": offering to it in return, since it wanted a connection");
     peerConnect(cfg, from, {back: true}).catch(()=>{}); // (why not is logged as it closes)
     return;
@@ -61453,21 +61482,94 @@ async function peerServe(link, m){
     peerSend(link, {t: "head", q, size});
     let sent = 0, seq = 0;
     while(sent < size){
-      if(link.stopped.has(q) || link.state !== "open") return;
-      if(link.dc.bufferedAmount > PEER_BUFFER_HIGH) await peerDrained(link);
-      if(link.state !== "open") return;
-      const n = Math.min(PEER_CHUNK, size - sent), piece = new Uint8Array(8 + n), view = new DataView(piece.buffer);
-      view.setUint32(0, q); view.setUint32(4, seq);
-      piece.set(n === PEER_CHUNK ? pattern : pattern.subarray(0, n), 8);
-      link.dc.send(piece);
-      sent += n; seq++; link.sentAt = Date.now();
+      const n = Math.min(PEER_CHUNK, size - sent);
+      if(!(await peerSendPiece(link, q, seq, n === PEER_CHUNK ? pattern : pattern.subarray(0, n)))) return;
+      sent += n; seq++;
     }
     peerSend(link, {t: "end", q, bytes: sent});
   }else if(m.what === "pull"){
     peerSend(link, {t: "head", q, size: 0});
     const result = await peerPull(link, Math.max(0, Math.min(Math.floor(+m.size || 0), PEER_TEST_MAX)));
     if(link.state === "open") peerSend(link, {t: "end", q, bytes: 0, result});
-  }else peerSend(link, {t: "no", q, why: "unknown"});
+  }else if(m.what === "file" && link.cfg.kind === "room" && link.cfg.own) await peerServeFile(link, m);
+  else peerSend(link, {t: "no", q, why: "unknown"});
+}
+// One piece of an answer (PEER_CHUNK bytes at most), once the channel's buffer has room: false if the request was stopped or the connection closed meanwhile.
+async function peerSendPiece(link, q, seq, bytes){
+  if(link.stopped.has(q) || link.state !== "open") return false;
+  if(link.dc.bufferedAmount > PEER_BUFFER_HIGH) await peerDrained(link);
+  if(link.stopped.has(q) || link.state !== "open") return false;
+  const piece = new Uint8Array(8 + bytes.length), view = new DataView(piece.buffer);
+  view.setUint32(0, q); view.setUint32(4, seq);
+  piece.set(bytes, 8);
+  link.dc.send(piece);
+  link.sentAt = Date.now();
+  return true;
+}
+/* "file" (2.13.016): bytes from..to of a file this device serves in the
+   room (peerRoomFile: only what the room lists), PEER_FILE_MAX at most,
+   which is a piece as receiving asks for one. The head says the file's
+   whole size and its type; the bytes follow in turn.
+   Read from where the file lies, PEER_FILE_READ at a time, never whole: a
+   slice of the stored recording (the desktop app's is read from the disk
+   through the shell, DiskBlob; WebKit and Firefox only read what a slice
+   names). Not in Chromium with the library in browser storage, where a
+   slice of a stored recording among other reads of stored recordings can
+   end the page (recordingBytes): there the file is read as a stream from
+   its start, and the stream is kept on the connection where it stopped
+   (link.cursor), so the next piece in turn goes on from that place. A
+   piece asked for out of turn (taken up again after a break) starts a new
+   stream and reads past what isn't wanted. */
+async function peerServeFile(link, m){
+  const q = m.q, kind = String(m.kind || ""), name = String(m.name || "");
+  const blob = await peerRoomFile(link.cfg, kind, name).catch(err=>{ peerLog("a file " + link.name + " asked for couldn't be read: " + errText(err)); return null; });
+  if(link.state !== "open") return;
+  if(!blob || !blob.size){ peerSend(link, {t: "no", q, why: "not there"}); return; }
+  const size = blob.size, from = Math.max(0, Math.floor(+m.from || 0)), to = Math.min(size, m.to == null ? size : Math.floor(+m.to || 0));
+  if(from >= size || to <= from){ peerSend(link, {t: "no", q, why: "past the end"}); return; }
+  if(to - from > PEER_FILE_MAX){ peerSend(link, {t: "no", q, why: "too much at once"}); return; }
+  peerSend(link, {t: "head", q, size, type: blob.type || ""});
+  let sent = 0, seq = 0;
+  const send = async (bytes)=>{
+    for(let i = 0; i < bytes.length; i += PEER_CHUNK){
+      const piece = bytes.subarray(i, Math.min(i + PEER_CHUNK, bytes.length));
+      if(!(await peerSendPiece(link, q, seq, piece))) return false;
+      sent += piece.length; seq++;
+    }
+    return true;
+  };
+  if(!storedSlicesEndPage()){
+    for(let at = from; at < to; at += PEER_FILE_READ){
+      const end = Math.min(at + PEER_FILE_READ, to), bytes = new Uint8Array(await blob.slice(at, end).arrayBuffer());
+      if(bytes.length !== end - at) throw new Error("“" + name + "” read short from storage (" + bytes.length + " of " + (end - at) + " bytes)");
+      if(!(await send(bytes))) return;
+    }
+  }else{
+    const key = kind + "/" + name;
+    let cur = link.cursor;
+    if(!cur || cur.key !== key || cur.size !== size || cur.at > from){ peerCursorEnd(link); cur = link.cursor = {key, size, at: 0, held: null, reader: blob.stream().getReader()}; link.streams = (link.streams || 0) + 1; }
+    // cur.at: the place in the file of the next byte the stream gives (or of cur.held's first: what was read past the last piece's end).
+    while(cur.at < to){
+      let value = cur.held; cur.held = null;
+      if(!value){
+        const r = await cur.reader.read();
+        if(r.done) break;
+        value = r.value;
+      }
+      const a = Math.max(from, cur.at), b = Math.min(to, cur.at + value.byteLength);
+      if(b > a && !(await send(value.subarray(a - cur.at, b - cur.at)))){ peerCursorEnd(link); return; }
+      if(cur.at + value.byteLength > to){ cur.held = value.subarray(to - cur.at); cur.at = to; }
+      else cur.at += value.byteLength;
+    }
+    if(sent !== to - from){ peerCursorEnd(link); throw new Error("“" + name + "” read short from storage (" + sent + " of " + (to - from) + " bytes)"); }
+  }
+  peerSend(link, {t: "end", q, bytes: sent});
+}
+// The stream a connection keeps on a file it is serving (peerServeFile) is let go.
+function peerCursorEnd(link){
+  const cur = link.cursor;
+  link.cursor = null;
+  if(cur){ try{ cur.reader.cancel().catch(()=>{}); }catch(err){} }
 }
 // Asks the other device for `size` made-up bytes: {bytes, ms, right}.
 async function peerPull(link, size){
@@ -61488,7 +61590,8 @@ function peerClose(link, why, o){
   link.state = "closed"; link.why = why;
   link.timers.forEach(t=> clearTimeout(t)); link.timers.clear();
   clearTimeout(link.idleTimer);
-  if(peerLinks.get(link.name) === link) peerLinks.delete(link.name);
+  peerCursorEnd(link);
+  if(peerLinks.get(link.key) === link) peerLinks.delete(link.key);
   const err = netGivenUp(why);
   // Offer and answer exchanged, and this end never began to look for a path (peerTest tries such a one again).
   let iceNew = false; try{ iceNew = was === "connecting" && link.pc.iceConnectionState === "new"; }catch(e){}
@@ -61521,21 +61624,125 @@ function peerLeave(cfg, why){
    out (an app the system ends), the 7 minutes stand as before. */
 function peerLeaveOnClose(){
   const cfg = sharedConfig();
-  if(!peerMeets(cfg) || !sharedServerHas(PEER_SERVER_NEEDED) || !(peerIn || peerRoundAt)) return;
-  try{
-    fetch(sharedUrl(cfg, {op: "board"}), {method: "POST", keepalive: true, cache: "no-store",
-      headers: {"Content-Type": "application/json", "X-Library": encodeURIComponent(cfg.code.trim())},
-      body: JSON.stringify({dev: cfg.deviceName, key: peerKey(), page: PEER_PAGE, leave: true})}).catch(()=>{});
-  }catch(err){}
+  if(peerMeets(cfg) && sharedServerHas(PEER_SERVER_NEEDED) && (peerIn || peerRoundAt)){
+    try{
+      fetch(sharedUrl(cfg, {op: "board"}), {method: "POST", keepalive: true, cache: "no-store",
+        headers: {"Content-Type": "application/json", "X-Library": encodeURIComponent(cfg.code.trim())},
+        body: JSON.stringify({dev: cfg.deviceName, key: peerKey(), page: PEER_PAGE, leave: true})}).catch(()=>{});
+    }catch(err){}
+  }
+  // And the rooms it is in (2.13.016): a giver's room goes with it.
+  peerRooms.forEach(place=>{
+    if(!place.in) return;
+    place.in = null;
+    try{ fetch(sharedUrl(place, {op: "room"}), {method: "POST", keepalive: true, cache: "no-store", headers: {"Content-Type": "application/json"}, body: JSON.stringify(peerRoomBody(place, {leave: true}))}).catch(()=>{}); }catch(err){}
+  });
 }
 window.addEventListener("pagehide", ()=>{ peerCloseAll("its page closed", true); peerLeaveOnClose(); });
 // A phone or tablet leaves the noticeboard as its page is hidden (2.13.011; see the top). Its connections are left: they end by themselves if the page stops.
 function peerHidden(){
-  if(!peerPhoneAway() || !peerMeets(sharedConfig())) return;
+  const rooms = [...peerRooms.values()].filter(place=> place.meet);
+  // Seen again: a giver's rooms are looked at, which checks it in (a library's next round does that for the library).
+  if(!document.hidden){ if(window.__peerPhone != null ? window.__peerPhone : COARSE_POINTER) rooms.forEach(place=>{ if(place.own && !place.in) peerRoomLook(place); }); return; }
+  if(!peerPhoneAway() || !(peerMeets(sharedConfig()) || rooms.some(place=> place.in))) return;
   bgLog("meeting: off screen, so this device leaves the noticeboard until it is seen again");
   peerLeaveOnClose();
 }
 document.addEventListener("visibilitychange", peerHidden);
+/* ---- A room (2.13.016; see the top) ----
+   A room's place: for a room, what a library's settings (cfg) are for its
+   noticeboard. o: {url, room} for a taker (the room's name, which the
+   offering's link carries), {url, own} for its giver (the key the name is
+   worked out from: sync.php says the name with its first answer). One
+   place a room on this page, kept in peerRooms until the room is left.
+   place.files, a giver's: what it serves there (peerRoomFile). place.every,
+   a giver's: its looks this far apart, by a timeout set at each look, for
+   as long as it is set (step 2: while someone is waiting at the offering's
+   dialog); without it, housekeeping's pace. */
+function peerRoom(o){
+  const key = o.url + "\n" + (o.own ? "own " + o.own : o.room);
+  let place = peerRooms.get(key);
+  if(!place){
+    place = {kind: "room", key, url: o.url, room: o.room || "", own: o.own || "", deviceName: peerRoomName(), meet: true, in: null, nextAt: 0, every: 0, timer: null, taking: null, connecting: null, files: null, held: false};
+    peerRooms.set(key, place);
+  }
+  return place;
+}
+// This device's name in a room: its name in a shared library, if it has had one, and a few letters of this
+// install's own, since the devices that take an offering never agreed on names (two called "iPad" would be one to the room).
+function peerRoomName(){ return (logDeviceName() || "A device").slice(0, 60) + " ·" + installId().replace(/[^A-Za-z0-9]/g, "").slice(-4); }
+function peerRoomBody(place, more){ return Object.assign(place.own ? {own: place.own} : {room: place.room}, {dev: place.deviceName, key: peerKey(), page: PEER_PAGE}, more || {}); }
+// One request to a room: as peerBoard's to a library's noticeboard, with no join code.
+async function peerRoomBoard(place, body){
+  const due = peerDue(place);
+  const res = await fetchWithLimits(sharedUrl(place, {op: "room"}), {method: "POST", cache: "no-store", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(peerRoomBody(place, Object.assign(due == null ? {} : {due}, body || {})))}, {outside: true, label: "sync.php, a room"});
+  if(!res.ok){
+    const v = res.headers.get("X-Sync-Version");
+    if(res.status === 401 || (v && compareVersions(v, ROOM_SERVER_NEEDED) < 0)) throw new Error("the server has no rooms (it needs sync.php " + ROOM_SERVER_NEEDED + " or newer)");
+    if(res.status === 409 && !place.held){ place.held = true; peerLog("another device is in the room under this device's name (“" + place.deviceName + "”)"); }
+    throw new Error("the room said " + res.status + " (" + (((await res.json().catch(()=> null)) || {}).error || "no reason") + ")");
+  }
+  const r = await res.json();
+  place.held = false;
+  if(r.room) place.room = r.room;
+  if(!(body && body.leave)) place.in = {at: Date.now(), list: peerList(r.in), waiting: r.waiting || 0};
+  return r;
+}
+/* A giver's look at its room: checks in, saying when it looks next, and
+   takes the offers left for it (each answered just before one of its own
+   looks: peerOffered). With place.every, the next look is one timeout set
+   here; without, housekeeping's next turn (peerRoomsLook). */
+function peerRoomLook(place){
+  if(!place.meet || !place.own) return Promise.resolve(null);
+  clearTimeout(place.timer); place.timer = null;
+  place.nextAt = Date.now() + (place.every || HOUSEKEEPING_EVERY_MS);
+  if(place.every) place.timer = setTimeout(()=> peerRoomLook(place), place.every);
+  return peerTakeNotes(place).catch(err=>{ peerLog("looking at a room: " + errText(err)); return null; });
+}
+// Housekeeping's line: the rooms this device gives in, each looked at (those with a pace of their own look by themselves). Not a hidden phone's: it has left (peerHidden).
+async function peerRoomsLook(){
+  if(peerPhoneAway()) return;
+  for(const place of [...peerRooms.values()]) if(place.own && place.meet && !place.every) await peerRoomLook(place);
+}
+// This device leaves a room: its connections there close, and the room is told (a giver's room goes with it).
+function peerRoomLeave(place, why){
+  place.meet = false;
+  clearTimeout(place.timer); place.timer = null;
+  [...peerLinks.values()].filter(link=> link.cfg === place).forEach(link=> peerClose(link, why, {bye: why}));
+  peerRooms.delete(place.key);
+  const was = place.in;
+  place.in = null; place.nextAt = 0;
+  return was ? peerRoomBoard(place, {leave: true}).catch(()=> null) : Promise.resolve(null);
+}
+// A file a room's giver serves there: only what the room lists. place.files: {audio: {"<id>.<rev>": the track's ID in
+// this library, …}, artwork: {…}} (step 1: set by whoever holds the room; step 2: the offering's own list).
+async function peerRoomFile(place, kind, name){
+  const names = place.files && (kind === "audio" || kind === "artwork") ? place.files[kind] : null;
+  if(!names || !Object.prototype.hasOwnProperty.call(names, name)) return null;
+  const rec = await idbGet(kind, names[name]);
+  return rec && rec.blob ? rec.blob : null;
+}
+/* A taker's connection to its room's giver: the one there is, or a new
+   one, offered now and answered at the giver's next look, so it can take
+   as long as the giver's looks are apart; it ends with the connection
+   open, or with why not (the giver not in the room: at once). One try at
+   a time for each room. */
+function peerRoomGiverLink(place){
+  const had = [...peerLinks.values()].find(link=> link.cfg === place && link.state !== "closed");
+  if(had) return had.opened;
+  if(place.connecting) return place.connecting;
+  // (This device's own room: as a taker it would be in under the giver's name, and the room would lose its giver.)
+  if([...peerRooms.values()].some(mine=> mine.own && mine.url === place.url && mine.room === place.room)){ if(!place.in) peerRooms.delete(place.key); return Promise.reject(netGivenUp("this is the device that gives it")); }
+  place.connecting = (async ()=>{
+    await peerRoomBoard(place, {});
+    const g = (place.in.list || []).find(d=> d.giver);
+    if(!g) throw netGivenUp("the device that gives it isn't there: 37 Player isn't open on it, or it isn't on the internet");
+    if(g.same === false) peerLog(g.name + " is in the room, but on another network: a connection is tried all the same");
+    return peerConnect(place, g.name, {});
+  })().finally(()=>{ place.connecting = null; });
+  return place.connecting;
+}
 /* Android 17 keeps an app off the local network until the person allows it
    (shell 2.13.0, p37_local_network): its state, and with `ask` Android's own
    question when it hasn't been put yet. "none" where nothing asks (a
@@ -64555,7 +64762,8 @@ async function sharedReceiveOnDisk(cfg, store, name, onTotal, at){
      came, which the next try carries on from. The whole size is the
      offering's own file's, or Google's Content-Range, which the shell can
      read. */
-  if(cfg.kind === "offering" && offeringByShell() && !offeringDropletFile((((await offeringLoadPending()).files[store] || {})[name] || [])[0])){ // (one on the droplet: below, as a droplet library's, 2.12.016)
+  const fileId = cfg.kind === "offering" ? (((await offeringLoadPending()).files[store] || {})[name] || [])[0] : null;
+  if(cfg.kind === "offering" && offeringByShell() && !offeringDropletFile(fileId) && !nearbyFile(fileId)){ // (one on the droplet, or from a giving device: below, as a droplet library's, 2.12.016, 2.13.016)
     const f = ((await offeringLoadPending()).files[store] || {})[name];
     if(!f) throw new Error("download 404");
     if(total == null && f[1] > 0){ total = f[1]; onTotal(total); }
@@ -64652,6 +64860,9 @@ async function sharedFetchFileOnce(cfg, kind, id){
       if(total > 50e6) bgLog("receiving " + what + " (#" + id.slice(0, 4) + ", " + fmtBytes(total) + ")");
     });
     if(map[id] !== rev) return false; // replaced again meanwhile
+    // From a giving device (2.13.016): held against that device's file once more before it is stored.
+    const near = offer ? nearbyFile(((pending.files[store] || {})[id + "." + rev] || [])[0]) : null;
+    if(near) await nearbyCheckArrived(near, got);
     // Put together from the pieces as stored, so they're read from storage
     // rather than all held in memory at once.
     const pieces = got.pieceKeys ? await sharedReadPieces(got.pieceKeys) : null;
@@ -68672,9 +68883,82 @@ function offeringStartToken(){ try{ return sessionStorage.getItem(OFFERING_START
 function offeringStartForget(token){
   try{ if(!token || sessionStorage.getItem(OFFERING_START_KEY) === token) sessionStorage.removeItem(OFFERING_START_KEY); }catch(err){}
 }
+/* ---- Nearby: a file from the giver's own device (2.13.016; desktop/PLAN-nearby.md, step 1) ----
+   An offering's third door. A file's entry says where it is read from, as
+   a droplet offering's does (offeringDropletFiles): "n|<token>|<kind>|<name>",
+   the token naming the room where its giver is met and, when it isn't
+   37player.com's, the server: n.<room>[_<its address>]. offeringKeyFetch
+   hands such a file to nearbyFetch, which answers a Range request as
+   sync.php would (206, with the whole size in Content-Range), from the
+   giver over the connection (peerRoomGiverLink, peerServeFile). So
+   receiving in pieces, the desktop app's writing onto one file, carrying
+   on after a break and a pressed track first are the code they were
+   (sharedReceive, sharedFetchFileOnce). Step 1 has this door and no way
+   yet to make or open such an offering: that is step 2's. */
+function nearbyToken(url, room){ return "n." + room + (url === SHARED_DEFAULT_SERVER ? "" : "_" + base64Url(url)); }
+function nearbyOf(token){
+  const m = /^n\.([0-9a-f]{32})(?:_([\w-]+))?$/.exec(token || "");
+  if(!m) return null;
+  const url = m[2] ? base64UrlText(m[2]) : SHARED_DEFAULT_SERVER;
+  if(!/\/sync\.php$/.test(url) || !(/^https:\/\//.test(url) || (location.protocol === "http:" && /^http:\/\//.test(url)))) return null;
+  return {room: m[1], url};
+}
+function nearbyFile(fileId){
+  const m = /^n\|(.+)\|(audio|artwork|peaks)\|([^|]+)$/.exec(fileId || "");
+  const o = m && nearbyOf(m[1]);
+  return o ? Object.assign(o, {kind: m[2], name: m[3]}) : null;
+}
+// f: nearbyFile's. Without a Range, the file's first PEER_FILE_MAX bytes (all of a small one).
+async function nearbyFetch(f, init){
+  const h = (init && init.headers) || {}, m = /bytes=(\d+)-(\d*)/.exec(h.Range || h.range || "");
+  const from = m ? +m[1] : 0, to = m && m[2] !== "" ? Math.min(+m[2] + 1, from + PEER_FILE_MAX) : from + PEER_FILE_MAX;
+  const link = await peerRoomGiverLink(peerRoom({url: f.url, room: f.room}));
+  const parts = [];
+  let r;
+  try{ r = await peerAsk(link, {what: "file", kind: f.kind, name: f.name, from, to}, piece=> parts.push(piece)); }
+  catch(err){
+    if(err && err.refused === "not there") return driveResponse({error: "Not found"}, 404);
+    if(err && err.refused === "past the end") return driveResponse({error: "Past the end"}, 416);
+    throw err; // (the giver playing, the connection lost, a limit: as a request that failed)
+  }
+  const size = +r.head.size || 0, type = r.head.type || "application/octet-stream";
+  if(r.bytes !== Math.min(to, size) - from) throw netGivenUp(link.name + " sent " + r.bytes + " bytes where " + (Math.min(to, size) - from) + " were asked for");
+  return new Response(new Blob(parts, {type}), {status: 206, headers: {"Content-Type": type, "Content-Range": "bytes " + from + "-" + (from + r.bytes - 1) + "/" + size}});
+}
+/* What came from a giving device, held against the giver's file once more
+   before it is stored (the plan's "Checking what arrived"): its size, and
+   its first and last 64 KB, as offerings and joining compare two files
+   (offeringSameFile, sharedAdoptSameFiles). The pieces come in turn over a
+   connection that loses nothing; what this catches is a file that changed
+   on the giver's device under the same name between pieces, which a
+   download taken up again days later can straddle. One that differs is
+   dropped, so the next try starts afresh. got: sharedReceive's. */
+async function nearbyCheckArrived(f, got){
+  const total = got.blob ? got.blob.size : got.total, n = Math.min(AUDIO_MATCH_BYTES, total);
+  if(!n) return;
+  let first = got.blob, last = got.blob;
+  if(got.diskFile) first = last = new DiskBlob(got.diskFile.root, got.diskFile.path, total, "", "", Date.now());
+  else if(got.pieceKeys){ const pieces = await sharedReadPieces([got.pieceKeys[0], got.pieceKeys[got.pieceKeys.length - 1]]); first = pieces[0]; last = pieces[1]; }
+  const tailN = Math.min(n, last.size);
+  const head = await recordingBytes(first, 0, Math.min(n, first.size)), tail = await recordingBytes(last, last.size - tailN, last.size);
+  const theirs = async (from, to)=>{
+    const res = await nearbyFetch(f, {headers: {Range: "bytes=" + from + "-" + (to - 1)}});
+    if(res.status !== 206) return null;
+    const size = /\/(\d+)\s*$/.exec(res.headers.get("Content-Range") || "");
+    return size && +size[1] === total ? new Uint8Array(await res.arrayBuffer()) : null;
+  };
+  const a = await theirs(0, head.length), b = a && sameAudioBytes(a, head) ? await theirs(total - tail.length, total) : null;
+  if(b && sameAudioBytes(b, tail)) return;
+  if(got.pieceKeys) await idbDeleteMany("state", got.pieceKeys).catch(()=>{});
+  if(got.diskFile) await sharedDropDiskDownload(got);
+  throw new Error("as received it isn't the file the giving device has now (its size, or its first or last " + Math.round(AUDIO_MATCH_BYTES / 1024) + " KB): dropped, to be received afresh");
+}
 // One file of an offering, read with the key (nobody signed in); one on
-// the droplet from sync.php, with no key at all (2.12.016).
+// the droplet from sync.php, with no key at all (2.12.016); one of a
+// giving device's from that device (2.13.016).
 function offeringKeyFetch(fileId, init){
+  const near = nearbyFile(fileId);
+  if(near) return nearbyFetch(near, init);
   const d = offeringDropletFile(fileId);
   if(d) return fetchWithLimits(offeringDropletUrl(d, {op: "offeringfile", kind: d.kind, name: d.name}), Object.assign({cache: "no-store"}, init || {}), {outside: true, label: "sync.php, a file of an offering"});
   if(offeringByShell()) return offeringShellFetch(fileId, init);
@@ -72618,6 +72902,10 @@ const HOUSEKEEPING_SLACK_MS = 5000;
 // last: Date.now() when it last ran (from when housekeeping began);
 // lastAt, where given, reads it from where it's kept instead.
 const housekeepingTable = [
+  // Nearby (2.13.016): one small request for each room this device gives in, also while playing (what it serves
+  // then is During playback's to say: peerServe). Asked every turn, and first, since the devices taking from it
+  // time their offers to this look (peerRoomLook says when the next is); nothing where it gives in none.
+  {name: "the rooms this device gives in, looked at", every: HOUSEKEEPING_EVERY_MS, wait: 60000, run: ()=> peerRoomsLook()},
   {name: "Undo's old steps and kept files", every: 60 * 60 * 1000, heavy: true, wait: 60000, run: ()=> undoHourly()},
   {name: "the library's files tidied", every: FILES_TIDY_EVERY_MS, heavy: true, wait: 180000, run: ()=> filesTidyAgain()},
   // Also while playing (two small requests), as after a round before; when

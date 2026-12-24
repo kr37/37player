@@ -722,18 +722,19 @@ A change here can reach these; read the other file's part first.
   audit's fix 13, home 2; kr37's rule of 31 Oct): one call on one timer
   every 5 minutes (`HOUSEKEEPING_EVERY_MS`), and a table
   (`housekeepingTable`) of each line's name, how often and when it last
-  ran: Undo's old steps and kept files (hourly, heavy), the library's
+  ran: a giver's rooms looked at (5 minutes; sync.md, 2.13.016), Undo's
+  old steps and kept files (hourly, heavy), the library's
   files tidied (6 hours, heavy), the logs sent to the shared library
   (half-hourly; when they last went stays in localStorage,
   `sharedLogsSentAt`, so a reload doesn't send them again), "still
-  running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
+  running" in the background log (10 minutes) and the backup button's label
   (hourly, for what changes there with time alone; kr37, 10 Dec), an
   offering's recordings still to come (5 minutes; 2.11.038), offerings
   that ran out, closed, and a followed offering's new edition looked for
   (each 6 hours by its own time, heavy; 2.12.006, .010), the other
   libraries peeked at (each by its own clock, heavy; 2.12.015). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
-  while anything plays** (`playingHere`; in any window until 2.11.018)
+  while anything plays** (`playingHere`)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
   light line runs whenever it's due, the logs too, as after a round
   before. A line's error is logged with its name; past its wait (10 s to

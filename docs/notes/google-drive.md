@@ -64,7 +64,8 @@ A change here can reach these; read the other file's part first.
 - **Privacy** (privacy.html): an offering opens files of the library to
   anyone who has its link; the page says so.
 - **Sync** (sync.md): a droplet library's offerings are sync.php's
-  (`dropletOfferings`); the rest is one code.
+  (`dropletOfferings`), and a giving device's door is there
+  (`nearbyFetch`); the rest is one code.
 - **The droplet:** token.php is on it, so if the droplet is down, Drive
   libraries stop syncing once the hour's access token runs out. A change
   to token.php takes effect only when kr37 deploys it; the page must work
@@ -281,8 +282,7 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
 - **Made from Export's third choice,** "A link (an offering)"
   (`openExportDialog` → `offeringMake`), where the library is shared (on
   the droplet too since 2.12.016: sync.md, "sync.php on the droplet") and the device sends changes (`offeringCantWhy` says why not, on a line of
-  its own under the dimmed row, at full strength: 2.11.039, kr37 met the
-  grey choice twice without seeing why).
+  its own under the dimmed row, at full strength: 2.11.039).
   Before a person's first, once on a device (`OFFERING_SAID_KEY`), kr37's
   sentence: "Anyone who has the link can copy these recordings. Offer only
   what is yours to offer." Drive is listed first (`list`): a track whose

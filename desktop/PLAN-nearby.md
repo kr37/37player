@@ -1,6 +1,7 @@
 # Nearby: an offering given from one device, over the same Wi-Fi
 
-A plan for kr37 to read, 24 Dec 2026. **Nothing of it is built.** It takes
+A plan for kr37 to read, 24 Dec 2026. **Step 1 is built** (2.13.016, on
+the branch `nearby`: "Step 1, as built" below); nothing has a screen yet. It takes
 the place of the Wi-Fi share's steps 2 to 4 (desktop/PLAN-wifi-share.md),
 which are put aside. "Nearby" is the working word, from PLAN-sharing.md's
 table ("How the recordings travel"); the app's own words are open.
@@ -125,6 +126,54 @@ Each step tried on the Mac app, the iPad and the Pixel before the next.
 page, under 100 in sync.php, and the tests beside them; some 150 to 250
 of step 1's lines go in the tidying. Against 2,500 to 3,500 for the Wi-Fi
 share's remaining steps.
+
+## Step 1, as built (2.13.016)
+
+No screen: the room and the carrying are there for step 2 to use, and
+tests/nearby.js drives them. docs/notes/sync.md, "Meeting another
+device", says how it works; here, what was chosen in building it, each
+for kr37 to change.
+
+- **The room belongs to its giver's key.** The giver sends a key only it
+  has, and sync.php works the room's name out from it (a hash); the link
+  carries the name. So someone holding the link can be in the room but
+  can't pass for the giver, and takers always connect to the device that
+  made the room. Step 2 keeps that key with the offering.
+- **A room is there only while its giver is in.** Its first request
+  makes it; it goes when the giver leaves (the page closed, a phone's
+  page hidden) or hasn't been heard for seven minutes. Asked for
+  meanwhile it answers "nobody here" and keeps nothing, so a link passed
+  around costs the droplet nothing while the giver is away.
+- **The limits** (the "limit on rooms and their size" of Decided): 300
+  rooms, 20 made from one network, 40 devices in a room, 40 notes
+  waiting, a note 16 KB. A room keeps what a library's noticeboard
+  keeps: names, when heard, a hash of the network, never an address.
+- **Names in a room.** A library's devices have names the person gave;
+  strangers in a room may share one ("iPad"), and a device that was
+  never in a shared library has none. In a room each is its name, or "A
+  device", and four characters of its own ("iPad ·k3f9").
+- **When the giver looks.** At housekeeping's turn, every five minutes,
+  like everything periodic; a taker's offer is timed to the giver's next
+  look, as between a library's devices. So a first connection can take
+  five minutes. A giver can be told to look briskly for a while (a pace
+  of its own on the room): step 2 would set it while the offering's
+  dialog is open or a taker is part-way. To settle at step 2.
+- **The third door** is a file ID of its own form, `n|<token>|kind|name`,
+  beside Google's and the droplet's under `offeringKeyFetch`, so
+  receiving is the code every recording already comes through: pieces
+  of 16 MB, kept across a cut and a reload, the desktop app onto one
+  file. The giver sends no more than 16 MB for one request and only the
+  files the room lists.
+- **Checked on arrival:** size, and the first and last 64 KB asked of
+  the giver once more. A file changed on the giver's device between
+  pieces is dropped whole and comes afresh.
+- **While the giver plays** with During playback at "Only when not
+  playing" (a phone's and tablet's setting from the start) it serves
+  nothing, as it sends nothing to a shared library; the taker's pass
+  ends and tries again at its next turn.
+- **Left for step 2:** the offering's own file read through this door
+  (`offeringRead` has no `n.` yet), waveforms, one room for each
+  offering or one for the device, and the pace above.
 
 ## Decided (kr37, 24 Dec)
 
