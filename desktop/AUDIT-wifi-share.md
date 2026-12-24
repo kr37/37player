@@ -768,6 +768,7 @@ copy as a new device clears `meet`.
 *Fix:* `peerAnswerNow` looks at the clock when it runs and takes the
 next look still to come, or leaves the offer.
 *Risk:* very low.
+**Done, 2.13.007** (`peerAnswerSoon`, `peerLooksLeft`).
 
 **F10. The panel's test:** its second half can be given up while it is
 going well under 0.33 MB/s; two tests at each other wait 30 s and close;

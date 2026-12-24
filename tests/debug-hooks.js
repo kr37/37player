@@ -488,6 +488,9 @@ window.__peer = {cfg: ()=> sharedConfig(),
   // a device that takes requests and never answers them (meet.js: a request's limit)
   stall: (name)=>{ peerLinks.get(name).serving = new Promise(()=>{}); },
   close: (name)=> peerClose(peerLinks.get(name), "closed by the test", {bye: "the test"}), leave: ()=> peerLeave(sharedConfig(), "the test"),
+  // an answer whose timeout comes late (meet.js, 2.13.007): its timeout taken away, run by the test when it likes; and every look of the offer already past
+  hold: (name)=>{ const l = peerLinks.get(name); l.timers.forEach(t=> clearTimeout(t)); l.timers.clear(); return l.state; },
+  resume: (name, past)=>{ const l = peerLinks.get(name); if(past) l.looksAt = l.looksAt.map(()=> Date.now() - 1000); peerAnswerSoon(l, false); },
   // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
   iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }

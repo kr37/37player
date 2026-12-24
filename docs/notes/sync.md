@@ -827,7 +827,8 @@ Settings → Shared library → More's switch on (`peerMeets`), on sync.php
 - **Connecting** (WebRTC, no STUN or TURN): `peerConnect`'s offer carries
   its looks (`peerLooks`: when it asks for the answer, after the other's
   round is due); the other answers just before a look still to
-  come, never after the last (`peerOffered`). Both at once: the earlier
+  come, by its clock when it gets there, never after the last
+  (`peerOffered`, `peerAnswerSoon`). Both at once: the earlier
   name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
   one given up closes the connection (`peerReqWatch`);

@@ -144,6 +144,28 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   await B.evaluate(()=> window.__peer.look());
   ok(/Laptop's offer came too late to answer/.test(await said(B)) && !(await links(B)).length, 'the iPad, finding it after that, leaves it alone');
 
+  // An answer whose moment comes late (2.13.007; a hidden tab's timers can be a minute late): the clock is read again.
+  // The Laptop offers by hand (looks at 8, 18, 30 … s); the iPad finds it at once, but its timeout to answer doesn't come until the first look has passed.
+  await A.evaluate(()=> window.__peer.board({due: 100})); await B.evaluate(()=> window.__peer.board({due: 100}));
+  await B.evaluate(()=> window.__peer.sayNothing());
+  t0 = Date.now();
+  conn = A.evaluate(()=> window.__peer.connect('iPad', {byHand: true}));
+  await sleep(1500); await B.evaluate(()=> window.__peer.look()); await sleep(300);
+  ok(await B.evaluate(()=> window.__peer.hold('Laptop')) === 'waiting', 'the iPad has the offer and waits to answer');
+  await sleep(Math.max(0, 9000 - (Date.now() - t0)));
+  await B.evaluate(()=> window.__peer.resume('Laptop'));
+  sb = await said(B);
+  ok(/this device was late for Laptop's look: the answer is made in [3-6] s, for its next, in ([789]|10) s/.test(sb) && !/answered Laptop's offer/.test(sb), 'coming to it after the Laptop\'s first look, it aims at the next (' + sb.split('\n').pop() + ')');
+  c = await conn;
+  ok(c.state === 'open' && Date.now() - t0 > 17000 && Date.now() - t0 < 24000, 'and they connect at that look, ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s after the offer');
+  await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
+  // and with every look past, it lets the offer go
+  conn = A.evaluate(()=> window.__peer.connect('iPad'));
+  await sleep(1500); await B.evaluate(()=> window.__peer.look()); await sleep(300);
+  await B.evaluate(()=> window.__peer.hold('Laptop')); await B.evaluate(()=> window.__peer.resume('Laptop', true));
+  ok(!(await links(B)).length && /no connection to Laptop: this device came to Laptop's offer after its last look/.test(await said(B)), 'coming to it after the last look, it answers nothing and says so');
+  await A.evaluate(()=> window.__peer.links().length && window.__peer.close('iPad')); await conn;
+
   // Both at once: the earlier name's offer stands ("Laptop" comes before "iPad": capitals first).
   await A.evaluate(()=> window.__peer.board({due: 100})); await B.evaluate(()=> window.__peer.board({due: 100}));
   t0 = Date.now();

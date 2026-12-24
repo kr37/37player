@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.006">
+<meta name="app-version" content="2.13.007">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -61137,7 +61137,13 @@ async function peerAnswered(note){
    and the other device answers it. A device that offers while this one
    still holds a connection to it has lost its end (a reload): the old one
    goes. An offer made before that device answered this one's is the one it
-   gave up: left. */
+   gave up: left.
+   The looks are kept as times by this device's clock (link.looksAt), and
+   the clock is read again whenever something of this runs late (2.13.007:
+   a hidden tab's timers can be a minute late, and finding its own
+   addresses and leaving the note take seconds): peerAnswerSoon aims at the
+   next look still to come, and peerAnswerNow sets its limit by the look
+   its note was really in time for, or lets go. */
 function peerOffered(cfg, note){
   const from = note.from, body = note.body || {}, ago = +note.ago || 0;
   if(!peerMeets(cfg)){ peerLog(from + " asked to connect, but this device has that switched off: left"); return; }
@@ -61156,14 +61162,29 @@ function peerOffered(cfg, note){
   const link = peerNewLink(cfg, from, "answer", body.id);
   link.state = "waiting";
   if(had && had.heir) link.opened.then(had.settle.resolve, had.settle.reject);
-  const wait = Math.max(0, looks[0] - PEER_ANSWER_LEAD_S);
-  const go = ()=> peerAnswerNow(link, body, looks[0] - wait).catch(err=> peerClose(link, errText(err)));
-  if(wait < 0.5){ go(); return; }
-  peerLog(from + " asked to connect; it next looks for the answer in " + Math.round(looks[0]) + " s, so the answer is made in " + Math.round(wait) + " s");
-  peerLater(link, wait * 1000, go);
+  const now = Date.now();
+  link.looksAt = looks.map(s=> now + s * 1000); link.offer = body;
+  peerAnswerSoon(link, true);
 }
-async function peerAnswerNow(link, body, lookIn){
+// An offer's looks still to come, in seconds from now, leaving out any nearer than `min`.
+function peerLooksLeft(link, min){
+  const now = Date.now();
+  return link.looksAt.map(at=> (at - now) / 1000).filter(s=> s >= min);
+}
+// Makes the answer PEER_ANSWER_LEAD_S before the offer's next look: now, or at one timeout (and again, had that come late).
+function peerAnswerSoon(link, first){
   if(link.state !== "waiting") return;
+  const looks = peerLooksLeft(link, PEER_ANSWER_MIN_S);
+  if(!looks.length){ peerClose(link, "this device came to " + link.name + "'s offer after its last look: it offers again if it still wants something"); return; }
+  const wait = looks[0] - PEER_ANSWER_LEAD_S;
+  if(wait < 0.5){ peerAnswerNow(link).catch(err=> peerClose(link, errText(err))); return; }
+  peerLog(first ? link.name + " asked to connect; it next looks for the answer in " + Math.round(looks[0]) + " s, so the answer is made in " + Math.round(wait) + " s"
+    : "this device was late for " + link.name + "'s look: the answer is made in " + Math.round(wait) + " s, for its next, in " + Math.round(looks[0]) + " s");
+  peerLater(link, wait * 1000, ()=> peerAnswerSoon(link, false));
+}
+async function peerAnswerNow(link){
+  if(link.state !== "waiting") return;
+  const body = link.offer;
   link.state = "answering";
   const pc = link.pc;
   pc.addEventListener("datachannel", e=> peerWire(link, e.channel));
@@ -61175,8 +61196,10 @@ async function peerAnswerNow(link, body, lookIn){
   if(link.state !== "answering") return;
   link.state = "connecting";
   peerLog("answered " + link.name + "'s offer (" + peerSdpSaid(pc.localDescription.sdp) + (whole ? "" : "; not all found within " + Math.round(PEER_GATHER_MS / 1000) + " s") + "; its " + peerSdpSaid(body.sdp) + "); connecting");
-  // From its look for this answer (and the one after, had this been late for it) to an open channel.
-  const limit = Math.max(0, lookIn) * 1000 + 10000 + PEER_OPEN_MS;
+  // From the look this answer is in time for (and the one after, had it only just missed) to an open channel.
+  const looks = peerLooksLeft(link, 0);
+  if(!looks.length){ peerClose(link, "the answer was left after " + link.name + "'s last look: it offers again if it still wants something"); return; }
+  const limit = looks[0] * 1000 + 10000 + PEER_OPEN_MS;
   peerLater(link, limit, ()=>{ if(link.state === "connecting") peerClose(link, "no connection within " + Math.round(limit / 1000) + " s of answering (" + peerIceSaid(link) + ")"); });
 }
 function peerWire(link, dc){
