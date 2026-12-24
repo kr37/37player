@@ -400,13 +400,11 @@ Comparing each with the base says who changed what.
   (`sharedDiskLookAgain`). The log says why each one not found wasn't,
   once for the same ones (2.8.028). A recording
   still waiting that already has a file here is taken as "a new revision
-  is coming" and is downloaded, never compared with the file here: after
-  kr37's MacBook lost its per-track files in files/audio (29 Nov), about
-  2,170 recordings it had were received again over days, while Library
-  cleanup listed 3 waiting. Left as it is (kr37, 3 Dec 2026: "I don't want
-  to build anything for just this one circumstance"); comparing the first
-  and last 64 KB before downloading was the idea. [2.8 · 3 Dec, report
-  2026-12-03-225111-7135f0]
+  is coming" and is downloaded, never compared with the file here (after
+  kr37's MacBook lost its per-track files, 29 Nov, about 2,170 recordings
+  it had were received again). Left as it is (kr37, 3 Dec 2026: "I don't
+  want to build anything for just this one circumstance"). [2.8 · 3 Dec,
+  report 2026-12-03-225111-7135f0]
 - **How often** (2.8.028; the timing audit's fix 2, finding 2.2): a pass
   that ends with anything still on its way sets up the next, every 30 s
   for ten minutes after something lively (a file arrived, a new version,
@@ -463,8 +461,7 @@ Comparing each with the base says who changed what.
   at that line and nothing of theirs runs: the notice board carries them
   on when the fact for the reason that holds comes true
   (`sharedWaitUntilFree`, `SHARED_HOLD_FACT`: `freeOfPlaying`,
-  `noReview`, `noChoose`, `noHolds`; they looked again every 2 s before
-  2.9.055). "picker": a file picker is open (`pickFiles`, `pickerHeld`;
+  `noReview`, `noChoose`, `noHolds`; 2.9.055). "picker": a file picker is open (`pickFiles`, `pickerHeld`;
   import-and-files.md), for 3 minutes at most (`PICKER_HOLD_MS`; kr37,
   2 Dec: "background processes of syncing should behave themselves"). The
   status bar and Settings say each in its own words (`SHARED_HOLD_WORDS`).
@@ -816,8 +813,9 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 ### Meeting another device (the Wi-Fi share's step 1)
 
 Built of desktop/PLAN-wifi-share.md so far: two devices of a library find
-each other and connect directly; no file travels that way yet. Only with Settings → Shared library → More's switch on (`peerMeets`),
-on sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
+each other and connect directly; no file travels that way yet. Only with
+Settings → Shared library → More's switch on (`peerMeets`), on sync.php
+2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
 
 - **The noticeboard** (sync.php, `board/`): a round's first request names
   the device and when its next round is due (`sharedGetState`); the
@@ -832,12 +830,12 @@ on sync.php 2.13.000 or newer, not on Drive. [2.13 · 2.13.000]
   come, never after the last (`peerOffered`). Both at once: the earlier
   name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
-  one given up at a limit closes the connection (`peerReqWatch`, 2.13.006);
+  one given up closes the connection (`peerReqWatch`);
   answered one at a time (`peerServe`), not while playing where During
   playback holds transfers; closed when idle 3 minutes.
 - **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and
-  test; its lines go to the background log as "meeting: …". Each
-  device's way (`peerChromeOnAndroid`): platforms.md.
+  test; its lines are in the background log ("meeting: …"). Each
+  device's way: platforms.md.
 
 ## Decisions, and why
 
