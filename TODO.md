@@ -303,9 +303,6 @@ Agreed work. kr37 orders and numbers these.
   on 2.11.010 too). The four real ones
   found on 18 Dec are fixed (2.11.011–2.11.014).
   [docs/notes/testing.md, "Where they stand"]
-- follow.js now and then gets no result in GitHub's Chrome: its reload
-  after the held recording is let go doesn't end in 30 s (seen on 2.12.020
-  and 2.12.028; never in WebKit or on a Mac). Not looked into (23 Dec).
 - The first run's "Keeping it safe" step: the choices named for what they
   are, and a way back after "No". kr37, 26 Nov. [2.6-2.7 · 26 Nov]
 - MP3s are turned up without Web Audio; Opus, WAV, AIFF and AAC still go
