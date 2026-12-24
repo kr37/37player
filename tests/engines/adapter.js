@@ -45,6 +45,8 @@ class Page {
   // once for the page already loaded: drive's sign-in round trip).
   waitForNavigation(o){ return this.p.waitForNavigation(waitOpts(o)); }
   setViewport(v){ return this.p.setViewportSize({width: v.width, height: v.height}); }
+  // Puppeteer's viewport(): the size now set, or null (tablepath puts it back after a phone's; 24 Dec 2026).
+  viewport(){ return this.p.viewportSize(); }
   // Puppeteer's offline mode (hist.js: this device's changes while the
   // shared library can't be reached). Playwright's is the whole context's,
   // which here is the one device's.
@@ -158,7 +160,8 @@ class Page {
         this.watching = true;
         this.p.on('request', (req)=>{
           if(this.intercept) return;
-          const r = {url: ()=> req.url(), method: ()=> req.method(), headers: ()=> req.headers(), resourceType: ()=> req.resourceType(),
+          // (postData: meet.js reads what a device says to the noticeboard; 24 Dec 2026. WebKit gives none for a Blob body.)
+          const r = {url: ()=> req.url(), method: ()=> req.method(), headers: ()=> req.headers(), resourceType: ()=> req.resourceType(), postData: ()=>{ try{ return req.postData() || undefined; }catch(e){ return undefined; } },
             isInterceptResolutionHandled: ()=> true, respond: async ()=>{}, continue: async ()=>{}, abort: async ()=>{}};
           for(const h of this.requestHandlers) h(r);
         });
