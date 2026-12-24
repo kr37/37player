@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.013">
+<meta name="app-version" content="2.13.014">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -39342,6 +39342,8 @@ async function converterConvert(blob, sourceName, onFraction, target){
 }
 
 /* ---- The notice board: "when it's free" (2.9.055) ----
+   (Not sync.php's noticeboard, where a library's devices meet: that one is
+   the server's, reached with op=board by peerBoard, and shares only the word.)
    The timing audit's fix 13, home 3 (desktop/AUDIT-timing.md). Until now,
    whatever had to wait for a dialog to close, a sync round to end or
    playing to stop looked again on a clock of its own: every 150 ms, 700 ms,
@@ -60895,7 +60897,9 @@ async function sharedFetch(cfg, params, init){
    device's own setting for this library), and only on a library kept by
    sync.php 2.13.000 or newer. With the switch off nothing here runs.
 
-   Meeting (sync.php's noticeboard): the round's first request
+   Meeting (sync.php's noticeboard; nothing to do with the page's own notice
+   board of boardWhen and boardSay, which only has a like name): the round's
+   first request
    (sharedGetState) says the device's name and when its next round is due,
    and its answer's headers say who else is in and whether a note waits
    (peerHeard). No clock of its own: checking in rides on the round. A note
@@ -61076,7 +61080,7 @@ function peerHeard(cfg, res, keyed){
   peerHeld = false;
   const waiting = parseInt(res.headers.get("X-Notes") || "0", 10) || 0;
   let list = null;
-  if(h !== "+"){ try{ list = peerList(JSON.parse(decodeURIComponent(h))); }catch(err){} } // ("+": too many for a header; the board is asked when the list is needed)
+  if(h !== "+"){ try{ list = peerList(JSON.parse(decodeURIComponent(h))); }catch(err){} } // ("+": too many for a header; the board is asked when the list is needed: peerFill)
   peerIn = {at: Date.now(), list, waiting};
   peerDrawn();
   if(waiting && peerMeets(cfg)) peerTakeNotes(cfg).catch(err=> peerLog("the notes left for this device couldn't be read: " + errText(err)));
@@ -61624,6 +61628,9 @@ function peerFill(){
   if(sharedServerVersion && !sharedServerHas(PEER_SERVER_NEEDED)){ box.innerHTML = `<p class="settings-note">${escapeHtmlText(t("peerNeedsServer", {version: PEER_SERVER_NEEDED}))}</p>`; return; }
   if(peerCopyUnnamed(cfg)){ box.innerHTML = `<p class="settings-note" id="peerHeld">${escapeHtmlText(t("sdHeldStatus"))}</p>`; return; }
   const on = !!cfg.meet, list = (peerIn && peerIn.list) || [];
+  // Who's in wasn't said (too many for a round's header, 2.13.014: the panel read that as nobody): asked once, and nothing shown meanwhile.
+  const unsaid = !!peerIn && peerIn.list == null;
+  if(on && unsaid && !peerIn.asked && !peerLooking){ peerIn.asked = true; peerLookNow(cfg); }
   const net = d=> t(d.same === true ? "peerSameNet" : d.same === false ? "peerOtherNet" : "peerNetUnknown");
   const ago = d=>{ const s = Math.round(d.ago + (Date.now() - peerIn.at) / 1000); return s < 100 ? s + " s" : Math.round(s / 60) + " min"; };
   box.innerHTML = `
@@ -61637,7 +61644,7 @@ function peerFill(){
     ${on && peerChromeStuck ? `<p class="settings-note" id="peerChromeNote" style="color:var(--rust-bright);">${escapeHtmlText(t("peerChromeAndroid"))}</p>` : ""}
     ${on ? `<p class="settings-note" id="peerHere" style="user-select:text;"></p>
     <div class="settings-row" style="flex-wrap:wrap;"><button class="btn" id="peerLook" type="button" ${peerLooking ? "disabled" : ""}>${escapeHtmlText(t("peerLookBtn"))}</button><span class="settings-note">${escapeHtmlText(peerLooking ? t("checkingLabel") : "")}</span></div>
-    <div id="peerList">${!peerIn ? "" : !list.length ? `<p class="settings-note">${escapeHtmlText(t("peerNobody"))}</p>` : list.map((d, i)=> `<div class="settings-row" style="flex-wrap:wrap; justify-content:space-between; max-width:560px;"><span style="user-select:text;"><strong>${escapeHtmlText(d.name)}</strong> <span class="settings-note">· ${escapeHtmlText(ago(d))} · ${escapeHtmlText(net(d))}${peerLinks.get(d.name) && peerLinks.get(d.name).state === "open" ? " · ✓" : ""}${peerOverdue(d) ? ` · <span data-overdue style="color:var(--rust-bright);">${escapeHtmlText(t("peerOverdue"))}</span>` : ""}</span></span><button class="btn" type="button" data-peer="${i}" ${peerBusy ? "disabled" : ""}>${escapeHtmlText(t("peerTestBtn"))}</button></div>`).join("")}</div>` : ""}
+    <div id="peerList">${!peerIn || unsaid ? "" : !list.length ? `<p class="settings-note">${escapeHtmlText(t("peerNobody"))}</p>` : list.map((d, i)=> `<div class="settings-row" style="flex-wrap:wrap; justify-content:space-between; max-width:560px;"><span style="user-select:text;"><strong>${escapeHtmlText(d.name)}</strong> <span class="settings-note">· ${escapeHtmlText(ago(d))} · ${escapeHtmlText(net(d))}${peerLinks.get(d.name) && peerLinks.get(d.name).state === "open" ? " · ✓" : ""}${peerOverdue(d) ? ` · <span data-overdue style="color:var(--rust-bright);">${escapeHtmlText(t("peerOverdue"))}</span>` : ""}</span></span><button class="btn" type="button" data-peer="${i}" ${peerBusy ? "disabled" : ""}>${escapeHtmlText(t("peerTestBtn"))}</button></div>`).join("")}</div>` : ""}
     ${peerSaid.length ? `<pre id="peerSaid" style="white-space:pre-wrap; font-size:12px; max-height:240px; overflow:auto; margin:8px 0 0; user-select:text;"></pre>
     <div class="settings-row"><button class="btn ghost" id="peerCopy" type="button">${escapeHtmlText(t("copyBtn"))}</button><span class="settings-note">${escapeHtmlText(t("peerSaidNote"))}</span></div>` : ""}`;
   const said = box.querySelector("#peerSaid");

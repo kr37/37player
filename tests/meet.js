@@ -322,6 +322,14 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   sa = await said(A);
   ok(/the test with iPad failed: no connection within 30 s of its answer \(ICE new/.test(sa) && (sa.match(/trying once more/g) || []).length === 1 && !(await links(A)).length, 'a second that never begins is the end: it fails with its reason, and isn\'t tried a third time');
   await B.evaluate(()=> window.__peer.look()); await sleep(500);
+  // Too many devices in for a round's header (2.13.014): the header says "+", and the panel asks the board instead of saying nobody is there.
+  { const f = path.join(bdir, 'in.json'), keep = fs.readFileSync(f, 'utf8'), many = JSON.parse(keep), now = Math.floor(Date.now() / 1000);
+    for(let i = 0; i < 40; i++) many['A rather long name for device number ' + i + ' of the forty'] = [now, 4, 'feedfeedfeedfeed', now + 100, null, null];
+    fs.writeFileSync(f, JSON.stringify(many));
+    A.boards = []; await round(A);
+    ok(await until(()=> A.evaluate(()=> (document.getElementById('peerList').innerText.match(/of the forty/g) || []).length === 40 && !/No other device has been open/.test(document.getElementById('peerList').innerText)), 6000) && A.boards.length === 1, 'forty-one devices in: the round\'s header can\'t list them, and the panel asks the noticeboard once and shows them all');
+    const back = JSON.parse(fs.readFileSync(f, 'utf8')); Object.keys(back).forEach(k=>{ if(/of the forty$/.test(k)) delete back[k]; }); fs.writeFileSync(f, JSON.stringify(back));
+    await A.click('#peerLook'); await sleep(800); }
   // A device whose rounds aren't running (2.13.011): still listed, its due time past. Said in the row and in an offer's line,
   // and an offer made at the panel is looked for over the next two minutes, while the person opens it there.
   { const f = path.join(bdir, 'in.json'), inNow = JSON.parse(fs.readFileSync(f, 'utf8')); inNow.iPad[3] = Math.floor(Date.now() / 1000) - 60; fs.writeFileSync(f, JSON.stringify(inNow)); }
@@ -372,7 +380,7 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   B.states = []; await round(B);
   ok(B.states.length >= 1 && !B.states.some(u=> /[?&]dev=/.test(u)) && !(await whoIn()).includes('iPad'), 'a round it still runs while hidden doesn\'t check it in');
   B.states = []; await hide(B, false);
-  ok(await until(async ()=> (await whoIn()).includes('iPad'), 8000) && B.states.some(u=> /[?&]dev=iPad/.test(u)), 'seen again, its round checks it in');
+  ok(await until(async ()=> (await whoIn()).includes('iPad'), 8000) && B.states.some(u=> /[?&]dev=iPad/.test(u)), 'seen again, its round checks it in') || console.log(JSON.stringify([B.states, await whoIn(), await B.evaluate(()=> [document.hidden, window.__dbg3.status().state, window.__early.log().slice(-6)])]));
   await B.evaluate(()=>{ window.__peerPhone = null; window.__early.cancelTimer(); }); await waitIdle(B);
 
   // Two devices under one name (2.13.012): the second is refused and says so, in the log and the panel; it is let in once the first has been gone seven minutes.

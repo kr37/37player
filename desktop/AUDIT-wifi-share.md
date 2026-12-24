@@ -814,6 +814,12 @@ match a failed write; a leave can arrive after a reload's check-in; the
 two "boards" share a name.
 *Fix:* each a line or two.
 *Risk:* none.
+**Done:** the list too long for a header is asked for by the panel
+(2.13.014, `peerFill`); `board_check_in` answers nobody when it can't
+write, and a leave from the page before a reload is ignored (sync.php
+2.13.012); the two boards keep their names, which the protocol and a
+dozen functions carry, and each one's comment now says it isn't the
+other.
 
 **F13. The Mac app's page is suspended when its window can't be seen.**
 Found while F1 was being fixed (23 Dec); seen in the Mac's own log.
