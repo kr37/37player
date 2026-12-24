@@ -29,13 +29,17 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
+- **In progress:** Nearby's step 2, Give (kr37, 24 Dec), on `dev`: a
+  Nearby offering from Export, the taker's Import, who is taking, two
+  takers, cut off and carried on. Touches the page's offerings, Export
+  and Offerings rows, the status bar, `peer*`/`nearby*`, sync.php's
+  room. [desktop/PLAN-nearby.md]
 - **On `dev`, not yet in `main`:** 2.13.016, Nearby's step 1 (a room in
   sync.php, a recording carried from the giver's device; no screens),
   with **sync.php 2.13.016**, which is on 37player.com (kr37, 24 Dec;
   the test site not said): nothing uses a room yet. Tried between the Mac's Chrome and its
   WebKit, the Pixel's Chrome and the iPad's Safari; kr37, 24 Dec, of
-  what was chosen in building it: "I like everything". Step 2 waits for
-  his word.
+  what was chosen in building it: "I like everything".
 - **Released:** #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
   F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
   #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
