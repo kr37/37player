@@ -7,8 +7,8 @@ end). The list of fixes is at the end, for kr37 to choose from.
 **Since** (kr37, 23 Dec: "Yes, I agree to all of that"): F1 to F11 are
 fixed, each as a version of its own, 2.13.005 to 2.13.014 with sync.php
 2.13.012 (docs/history/2.13.md); each finding below says what was done.
-F12 is to try on devices, and F13, found on the way, is kr37's to
-decide. The text below is the report as written: where it says "today"
+F12 is to try on devices, and F13, found on the way, is fixed in shell
+2.13.1. The text below is the report as written: where it says "today"
 or "not fixed", read 23 December.
 
 Read against:
@@ -845,7 +845,12 @@ meet it because each app was in front when it was tried.
 own test window needed the same line to stop stalling.
 *Risk:* low in itself, but it is a new shell build, and a page that
 never sleeps uses a little power all day; AUDIT-timing's idle numbers
-(0.01 s of work a minute) say how little. **Not done: kr37 to decide.**
+(0.01 s of work a minute) say how little.
+**Done, shell 2.13.1** (kr37, 23 Dec: "Yes, let's fix in the shell"), for
+the Mac only and set in the shell's code, so the iPad and iPhone stay as
+they are. Measured with two copies started hidden: without it, suspended
+7 s after starting; with it, never, and its page ran on
+(docs/history/shell.md on `desktop`).
 
 **F12. To measure before the switch is on for everyone.** Playing on the
 iPad while a connection is made and 20 MB passes each way (question 1).

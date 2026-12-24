@@ -181,14 +181,20 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   export, a repair) are as they were: TODO.md. Not yet tried on an iPad,
   which received 637 MB on 11 Dec.
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"; 2.13.005]
-- **A page whose window can't be seen is suspended** (macOS 27.3, the
+- **WebKit suspends a page whose window can't be seen** (macOS 27.3, the
   Mac's own log, 23 Dec): covered, minimised or behind a sleeping
   display, WebKit calls it "Background" and four minutes later suspends
-  it, and nothing in it runs until it is seen again. The Mac's 37 Player
-  app spent most of an evening so. Playing keeps a page awake. A web view
-  can ask not to be (WebKit's inactive scheduling policy, which Tauri
-  calls background throttling), which the shell doesn't yet
-  (desktop/AUDIT-wifi-share.md, F13). [2.13 · 2.13.005]
+  it (a page never seen, within seconds), and nothing in it runs until
+  it is seen again. The Mac's 37 Player app spent most of an evening so.
+  Playing keeps a page awake. **The Mac app asks not to be, from shell
+  2.13.1** (kr37, 23 Dec: "Yes, let's fix in the shell"): WebKit's
+  inactive scheduling policy "none", which Tauri calls background
+  throttling, on macOS 14 and later; measured, a hidden copy ran on
+  where one without it was suspended in 7 s. Only the Mac: the iPad and
+  iPhone apps are as they were, the page held back behind a locked
+  screen (playback.md), and Safari and a Mac before macOS 14 still
+  suspend. (desktop/AUDIT-wifi-share.md, F13; docs/history/shell.md on
+  `desktop`.) [2.13 · 2.13.005; shell 2.13.1]
 - **Storage keeps a Blob read from it, stored again, as the same file.**
   A Blob read from an IndexedDB record and stored in another record points
   at the first record's file: once that record was replaced or deleted,

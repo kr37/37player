@@ -383,7 +383,7 @@ list above (the Mac app's first try, the 131 MB file, a page frozen in
 the middle of a transfer), says what step 2 leans on, and ends with
 its findings in order. F1 to F11 are fixed (2.13.005 to 2.13.014); F12
 is to try on devices; F13 (the Mac app suspended when its window can't
-be seen) is kr37's to decide.
+be seen) is fixed in shell 2.13.1.
 
 ## Tests
 
@@ -440,11 +440,12 @@ findings (kr37, 23 Dec) settled for step 2, beyond "How a file travels".
   (2.13.006); a device that found an offer too late offers in return
   (2.13.010); a phone working in the background does the asking, and
   isn't on the noticeboard meanwhile (2.13.011).
-- **Still against "a computer left open will serve":** the Mac app's
-  page is suspended by WebKit four minutes after its window can't be
-  seen (the audit's F13); the shell has to ask not to be, which is
-  kr37's to decide. And Chrome slows a hidden tab's timers, so its
-  rounds come late (covered by 2.13.010, not cured).
+- **"A computer left open will serve":** the Mac app does from shell
+  2.13.1, which asks WebKit not to suspend its page while the window
+  can't be seen (the audit's F13). Still against it: Safari on a Mac
+  suspends a hidden page after four minutes, as does the app on a Mac
+  before macOS 14; and Chrome slows a hidden tab's timers, so its rounds
+  come late (covered by 2.13.010, not cured).
 - **Serving from a browser's storage:** "a browser slices the stored
   blob" (above) holds for WebKit, where a slice is only read. Chromium
   must not slice a stored recording (`recordingBytes`; platforms.md): it

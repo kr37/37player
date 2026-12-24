@@ -46,7 +46,7 @@ when it finishes, and brings the rest up to date.
   sync.php 2.12.021 is on the droplet (kr37, 23 Dec). A new read-only code
   is only for seeing it in Settings; it stops the earlier one working.
   #79, 2.12.005–014 (step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
-  `desktop` has shell 2.13.0 (23 Dec) of its own and
+  `desktop` has shell 2.13.1 (24 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
 - **Open:** shell 2.12.2
@@ -56,7 +56,7 @@ when it finishes, and brings the rest up to date.
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
 - **The Wi-Fi share, steps 0 and 1: built, tried, audited, and the
   audit's fixes made** (desktop/AUDIT-wifi-share.md, 23 Dec; F1 to F11
-  fixed on `dev`, F12 to try on devices, F13 for kr37 to decide). The
+  fixed on `dev`, F12 to try on devices, F13 fixed in shell 2.13.1). The
   plan is desktop/PLAN-wifi-share.md, with what the audit added to step
   2 under "Step 2, after the audit" (kr37,
   23 Dec: "Stop after step 1 for its audit, before building the library
@@ -115,9 +115,8 @@ Agreed work. kr37 orders and numbers these.
   and the 131 MB one in the Mac's Safari again.
   To try with the switch on: Connect and test, and a phone leaving 37
   Player and coming back (off the other device's list, then on again).
-  To decide: the Mac app's page is suspended while its window can't be
-  seen, so it neither syncs nor serves then (desktop/AUDIT-wifi-share.md,
-  F13): one line in the shell stops that, in a new build.
+  To try (shell 2.13.1, F13): the Mac app left behind other windows for
+  an evening still syncs (its log has rounds all through).
   To try, for F12: the iPad playing while Connect and test runs; the
   iPad leaving the screen in the middle of a test (the Pixel's Chrome is
   measured). [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
