@@ -435,7 +435,9 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   "2 host udp name" one is usable. And an app's **first** use of local
   names on macOS is held up for seconds while the system sets the app up:
   the Mac app's first offer left with only the dead name, and the next
-  try worked (the Mac's own log, 23 Dec).
+  try worked (the Mac's own log, 23 Dec). So the panel's test tries a
+  connection that never began ("ICE new" at its limit) once more by
+  itself (`peerTest`, 2.13.009).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 - **Speeds over one Wi-Fi:** 1 to 6 MB/s for one connection, where
   plain TCP carried 12: about 1 packet in 100 was lost on the way to

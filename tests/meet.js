@@ -218,6 +218,26 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   await A.evaluate(()=> window.__peer.test('Nobody'));
   const why = await A.evaluate(()=> window.__peer.said().filter(l=> /the test with Nobody failed/.test(l)).pop() || '');
   ok(/the test with Nobody failed: Nobody hasn't been open/.test(why) && !/Failed to fetch|TypeError/.test(why), 'a test that fails gives its reason, not "Failed to fetch": ' + why);
+  // A connection that never began (2.13.009): the panel's test tries once more by itself, says so, and no more than once.
+  await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
+  await A.evaluate(()=> window.__peer.sayNothing());
+  let tested = A.evaluate(()=> window.__peer.test('iPad'));
+  ok(await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000), 'a test\'s connection ends as one that never began');
+  ok(await until(async ()=> /that try never began to connect.*trying once more/.test(await said(A)) && (await links(A)).some(l=> l.state === 'offered'), 8000), 'the test says so and offers again by itself');
+  await B.evaluate(()=> window.__peer.look());
+  await tested;
+  sa = await said(A);
+  ok(/the test with iPad is done/.test(sa) && !/failed/.test(sa) && (sa.match(/trying once more/g) || []).length === 1, 'and the second try connects and the test runs through');
+  await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
+  await A.evaluate(()=> window.__peer.sayNothing());
+  tested = A.evaluate(()=> window.__peer.test('iPad'));
+  await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000);
+  await until(async ()=> (await links(A)).some(l=> l.state === 'offered'), 8000);
+  await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000);
+  await tested;
+  sa = await said(A);
+  ok(/the test with iPad failed: no connection within 30 s of its answer \(ICE new/.test(sa) && (sa.match(/trying once more/g) || []).length === 1 && !(await links(A)).length, 'a second that never begins is the end: it fails with its reason, and isn\'t tried a third time');
+  await B.evaluate(()=> window.__peer.look()); await sleep(500);
   // Another language: the panel's own words (the results stay in English).
   await A.evaluate(async ()=>{ window.__dbg.getRoot().settings.language = 'de'; await window.__dbg.saveState(); window.__dbg4.section('shared'); }); await sleep(600);
   await A.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300);
@@ -228,6 +248,13 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(/^ICE new; this device's no addresses; X's no addresses$/.test(r.said) && !r.stuck && !r.note, 'elsewhere, a connection that didn\'t open says nothing of Chrome: ' + r.said);
   r = await A.evaluate(()=>{ window.__peerChromeAndroid = true; const said = window.__peer.iceSaid(); const n = document.getElementById('peerChromeNote'); return {said, stuck: window.__peer.chromeStuck(), note: n ? n.innerText : ''}; });
   ok(/Nearby devices.*allowed for Chrome in Android's settings/.test(r.said) && r.stuck && /Chrome/.test(r.note) && /Geräte in der Nähe/.test(r.note), 'in Chrome on Android it says to allow Nearby devices for Chrome, and the panel says so in the person\'s language: ' + r.note);
+  // and there a connection that never began isn't tried again (2.13.009)
+  await A.evaluate(()=>{ window.__peer.sayNothing(); });
+  tested = A.evaluate(()=> window.__peer.test('iPad'));
+  await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000);
+  await tested;
+  sa = await said(A);
+  ok(/the test with iPad failed/.test(sa) && !/trying once more/.test(sa) && /Nearby devices/.test(sa), 'in Chrome on Android it isn\'t tried again: the reason says what to allow');
   await A.evaluate(()=>{ window.__peerChromeAndroid = null; });
 
   // A page that closes leaves the noticeboard as it goes (2.13.004).

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.008">
+<meta name="app-version" content="2.13.009">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -61350,6 +61350,9 @@ function peerClose(link, why, o){
   clearTimeout(link.idleTimer);
   if(peerLinks.get(link.name) === link) peerLinks.delete(link.name);
   const err = netGivenUp(why);
+  // Offer and answer exchanged, and this end never began to look for a path (peerTest tries such a one again).
+  let iceNew = false; try{ iceNew = was === "connecting" && link.pc.iceConnectionState === "new"; }catch(e){}
+  if(iceNew) err.peerIceNew = true;
   [...link.reqs.values()].forEach(req=> peerReqEnd(link, req, err));
   if(o && o.heir) link.heir = true; else link.settle.reject(err);
   // Said to the other end first, when it's this device's choice; the channel sends what it holds before it closes.
@@ -61411,7 +61414,14 @@ function peerHereSaid(){
 }
 /* The panel's test with one device: connect (or use the connection there
    is), 20 MB from it, 20 MB to it, the path taken. Every line goes to the
-   background log, so Send feedback carries it. */
+   background log, so Send feedback carries it.
+   A connection that never began ("ICE new" at its limit, with offer and
+   answer exchanged) is tried once more, and said (2.13.009): an offer can
+   leave with no address the other device can use, and nothing on the page
+   shows it (the Mac app's first use of the local network, 23 Dec 2026: the
+   system was seconds late giving it its names, and its next try
+   connected). Not in Chrome on Android, where that is what a permission
+   not given looks like and a second try changes nothing. */
 async function peerTest(cfg, name){
   if(peerBusy) return;
   peerBusy = name; peerDrawn();
@@ -61420,7 +61430,13 @@ async function peerTest(cfg, name){
   try{
     await peerAllowed(true);
     peerLog("trying a connection to " + name + " (this device: " + peerHereSaid() + ")");
-    const link = await peerConnect(cfg, name, {byHand: true});
+    let link;
+    try{ link = await peerConnect(cfg, name, {byHand: true}); }
+    catch(err){
+      if(!err.peerIceNew || peerChromeOnAndroid()) throw err;
+      peerLog("that try never began to connect, which a device's first try can do: trying once more (" + name + " answers at Look now there, or when its sync next runs)");
+      link = await peerConnect(cfg, name, {byHand: true});
+    }
     if(link.hello) peerLog(name + " runs 37 Player " + link.hello.v);
     const down = await peerPull(link, size);
     peerLog("received " + rate(down) + " from " + name);

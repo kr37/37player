@@ -757,6 +757,8 @@ tell.** Seen (the system log).
 new" tries once more by itself, once, and says so. Step 2 tries again
 at the next round anyway.
 *Risk:* low.
+**Done, 2.13.009** (`peerTest`; this end's "ICE new" is what it can
+see; not in Chrome on Android, where the cause is the permission).
 
 **F8. A copied library takes the switch with it, and an unnamed copy can
 use the original's name on the board.** Code.

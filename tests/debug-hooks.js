@@ -491,6 +491,8 @@ window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig())
   // an answer whose timeout comes late (meet.js, 2.13.007): its timeout taken away, run by the test when it likes; and every look of the offer already past
   hold: (name)=>{ const l = peerLinks.get(name); l.timers.forEach(t=> clearTimeout(t)); l.timers.clear(); return l.state; },
   resume: (name, past)=>{ const l = peerLinks.get(name); if(past) l.looksAt = l.looksAt.map(()=> Date.now() - 1000); peerAnswerSoon(l, false); },
+  // a connection that never began: its offer left, taken as answered, closed as its limit would with ICE still "new" (meet.js, 2.13.009)
+  neverBegan: (name)=>{ const l = peerLinks.get(name); if(!l || l.state !== "offered") return l ? l.state : null; l.state = "connecting"; peerClose(l, "no connection within 30 s of its answer (" + peerIceSaid(l) + ")"); return "closed"; },
   // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
   iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }
