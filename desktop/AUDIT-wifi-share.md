@@ -802,6 +802,11 @@ answers. Code.
 Stop button; a limit on the wait for Android. Or leave it: step 2
 replaces most of the panel.
 *Risk:* low.
+**Done, 2.13.013,** the two that mislead (kr37, 23 Dec): the pieces a
+"pull" is sending count as heard (`peerReqWatch`), and the wait for
+Android's question ends after a minute (`peerAllowed`, `peerWithin`). No
+Stop button, and two tests at each other are left: step 2 replaces most
+of the panel.
 
 **F11. Small things on the board.** The panel says "nobody" when too
 many devices are in for a header; `board_check_in`'s comment doesn't

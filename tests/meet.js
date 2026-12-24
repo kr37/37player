@@ -27,7 +27,7 @@ async function device(b, name){
   p.on('dialog', d=> d.dismiss());
   p.states = []; p.boards = []; p.keyed = []; p.on('request', r=>{ const u = r.url(); if(/sync\.php/.test(u) && /op=state/.test(u) && r.method() === 'GET'){ p.states.push(u); p.keyed.push(!!r.headers()['x-device-key']); } if(/sync\.php/.test(u) && /op=board/.test(u) && r.method() === 'POST') p.boards.push(r.postData() || ''); });
   // 2 MB for the panel's test; requests to a device that says nothing given up after 4 s; idle as the test sets it.
-  await p.evaluateOnNewDocument(()=>{ window.__peerTestBytes = 2 * 1024 * 1024; window.__netSmallMs = 4000; try{ const v = localStorage.getItem('test.peerIdleMs'); if(v) window.__peerIdleMs = +v; const l = localStorage.getItem('test.peerRoundLongMs'); if(l) window.__peerRoundLongMs = +l; }catch(e){} });
+  await p.evaluateOnNewDocument(()=>{ window.__peerTestBytes = 2 * 1024 * 1024; window.__netSmallMs = 4000; try{ const v = localStorage.getItem('test.peerIdleMs'); if(v) window.__peerIdleMs = +v; const l = localStorage.getItem('test.peerRoundLongMs'); if(l) window.__peerRoundLongMs = +l; const q = localStorage.getItem('test.netQuietMs'); if(q) window.__netQuietMs = +q; }catch(e){} });
   await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
   for(const x of ['^English$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
@@ -256,6 +256,24 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   r = await B.evaluate(()=> window.__peer.due());
   ok(B.boards.length === 1 && /"due":1(79|80)/.test(B.boards[0]) && /"take":true/.test(B.boards[0]) && r >= 178 && r <= 180, 'a round that took long checks in once more as it ends: its next round due in 180 s from then, and any offer taken (' + B.boards.join(' | ') + ')');
   await B.evaluate(()=> localStorage.removeItem('test.peerRoundLongMs')); await B.reload({waitUntil: 'networkidle0'}); await sleep(1200); await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B);
+
+  // The test's other direction over a slow link (2.13.013): the Laptop asks the iPad to fetch 1 MB from it, and sends it at 64 KB every 0.3 s,
+  // so the request itself hears nothing for five seconds, past its limit for silence (3 s here). The bytes it is sending count as heard.
+  await A.evaluate(()=> localStorage.setItem('test.netQuietMs', '3000')); await A.reload({waitUntil: 'networkidle0'}); await sleep(1200); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A);
+  await round(A); await round(B);
+  conn = A.evaluate(()=> window.__peer.connect('iPad', {byHand: true}));
+  await sleep(1000); await B.evaluate(()=> window.__peer.look());
+  c = await conn;
+  await A.evaluate(()=> window.__peer.slow('iPad', 300));
+  t0 = Date.now();
+  r = await A.evaluate(()=> window.__peer.ask('iPad', {what: 'pull', size: 1024 * 1024}));
+  ok(c.state === 'open' && r.end && r.end.result && r.end.result.bytes === 1024 * 1024 && r.end.result.right && Date.now() - t0 > 4000 && (await links(A)).some(l=> l.state === 'open'), 'a slow sending, longer than the limit for silence, isn\'t given up while its bytes go: ' + JSON.stringify(r.end ? r.end.result : r) + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
+  await A.evaluate(()=> localStorage.removeItem('test.netQuietMs')); await A.reload({waitUntil: 'networkidle0'}); await sleep(1200); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A);
+  await until(async ()=> !(await links(B)).length, 8000);
+  await round(A); await round(B);
+  // A wait with a limit, as the wait for Android's question now is (2.13.013): late, it is let go; in time, it is the answer.
+  r = await A.evaluate(async ()=> [await window.__peer.within(300), await window.__peer.within(2000, 100)]);
+  ok(r[0].late === true && r[1].value === 'answered' && !r[1].late, 'a question never answered is waited on only so long: ' + JSON.stringify(r));
 
   // The panel in Settings → Shared library → More.
   const panel = async (p)=>{ await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('shared'); }); await sleep(600); await p.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300); };

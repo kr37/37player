@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.012">
+<meta name="app-version" content="2.13.013">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -60990,6 +60990,7 @@ const PEER_ROUND_LONG_MS = window.__peerRoundLongMs || 10000; // a round this lo
 const PEER_LOOKS_EARLY = [8, 18, 30, 45, 60, 90, 120]; // and these after the offer, when a person made it at the panel and is on the way to the other device (2.13.003: with 8 and 18 alone, kr37's Pixel waited 175 s for a Mac whose Look now came after them)
 const PEER_ANSWER_LEAD_S = 4, PEER_ANSWER_MIN_S = 2; // an answer is made this long before the look that finds it; with less than the second left, the look after
 const PEER_TEST_BYTES = 20 * 1024 * 1024, PEER_TEST_MAX = 64 * 1024 * 1024;
+const PEER_ALLOW_MS = window.__peerAllowMs || 60000;     // how long a press waits on Android's own question (peerAllowed)
 let peerIn = null;             // what the noticeboard last said: {at, list: [{name, ago, same, due}] or null, waiting}
 let peerRoundAt = 0;           // when a round of this device last checked in
 let peerNextAt = 0;            // when its next round is expected, as far as it knows
@@ -61384,11 +61385,18 @@ function peerMessage(link, data){
    it (2.13.006): a device that answers nothing for that long isn't one to
    ask the next thing of, and whoever asks next makes a new connection or
    goes elsewhere. Measured: a frozen page's connection stayed "open" and
-   took a second request, which waited out its own 30 s. */
+   took a second request, which waited out its own 30 s.
+   A "pull" (the test's other direction) is answered by the other device
+   asking this one for bytes, and says nothing itself until they have all
+   arrived: while this device is sending them it is going well, however
+   slowly, so each piece sent counts as heard (link.sentAt; 2.13.013: under
+   a third of a megabyte a second, 20 MB took over NET_QUIET_MS and a test
+   going well was given up). A device that takes nothing is caught where
+   the bytes are sent (peerDrained). */
 function peerAsk(link, what, onChunk){
   return new Promise((resolve, reject)=>{
     if(link.state !== "open") return reject(netGivenUp("not connected to " + link.name));
-    const req = {q: link.nextQ++, onChunk, seq: 0, bytes: 0, head: null, end: null, heardAt: Date.now(), resolve, reject, timer: null};
+    const req = {q: link.nextQ++, onChunk, seq: 0, bytes: 0, head: null, end: null, heardAt: Date.now(), resolve, reject, timer: null, pull: !!(what && what.what === "pull")};
     link.reqs.set(req.q, req); link.busy++;
     clearTimeout(link.idleTimer);
     peerReqWatch(link, req);
@@ -61397,7 +61405,7 @@ function peerAsk(link, what, onChunk){
   });
 }
 function peerReqWatch(link, req){
-  const limit = req.head ? NET_QUIET_MS : NET_SMALL_MS, left = req.heardAt + limit - Date.now();
+  const limit = req.head ? NET_QUIET_MS : NET_SMALL_MS, left = Math.max(req.heardAt, req.pull ? link.sentAt || 0 : 0) + limit - Date.now();
   if(left > 0){ req.timer = setTimeout(()=> peerReqWatch(link, req), left + 20); return; }
   const why = (req.head ? "nothing more from " : "no answer from ") + link.name + " in " + Math.round(limit / 1000) + " s";
   peerLog("a request was given up (" + why + ")");
@@ -61448,7 +61456,7 @@ async function peerServe(link, m){
       view.setUint32(0, q); view.setUint32(4, seq);
       piece.set(n === PEER_CHUNK ? pattern : pattern.subarray(0, n), 8);
       link.dc.send(piece);
-      sent += n; seq++;
+      sent += n; seq++; link.sentAt = Date.now();
     }
     peerSend(link, {t: "end", q, bytes: sent});
   }else if(m.what === "pull"){
@@ -61528,19 +61536,33 @@ document.addEventListener("visibilitychange", peerHidden);
    (shell 2.13.0, p37_local_network): its state, and with `ask` Android's own
    question when it hasn't been put yet. "none" where nothing asks (a
    browser, a computer, iOS, Android before 17). The question is Android's
-   dialog and has no limit of ours: only the press that led here waits on it. */
+   dialog. The press that led here waits on it for PEER_ALLOW_MS and then
+   carries on without the answer (2.13.013: with no limit, a question that
+   never came back left the panel's buttons disabled until the page was
+   loaded again); an answer that comes later is still taken. */
 async function peerAllowed(ask){
   if(!(IN_DESKTOP_APP && desktopShell && desktopShell.local_network)) return (peerNetState = "none");
   try{
     let st = (await desktopInvoke("p37_local_network", {ask: false})).state;
     if(st === "ask" && ask){
       peerLog("Android is asked to let 37 Player use the local network");
-      st = (await desktopInvoke("p37_local_network", {ask: true})).state;
-      peerLog("Android's answer: " + st);
+      const asked = desktopInvoke("p37_local_network", {ask: true}).then(r=> r.state);
+      const got = await peerWithin(asked, PEER_ALLOW_MS);
+      if(got.late){
+        peerLog("Android's question hasn't been answered in " + Math.round(PEER_ALLOW_MS / 1000) + " s: carrying on without it");
+        asked.then(late=>{ peerNetState = late; peerLog("Android's answer, late: " + late); peerDrawn(); }, ()=>{});
+      }else{ st = got.value; peerLog("Android's answer: " + st); }
     }
     peerNetState = st;
   }catch(err){ peerNetState = "?"; peerLog("the app couldn't say whether it may use the local network: " + errText(err)); }
   return peerNetState;
+}
+// A promise's value if it settles within `ms` ({value}), or {late: true}: one timeout, cleared when the promise settles first.
+function peerWithin(promise, ms){
+  return new Promise((resolve, reject)=>{
+    const timer = setTimeout(()=> resolve({late: true}), ms);
+    promise.then(value=>{ clearTimeout(timer); resolve({value}); }, err=>{ clearTimeout(timer); reject(err); });
+  });
 }
 // What this device is, for a test's first line.
 function peerHereSaid(){

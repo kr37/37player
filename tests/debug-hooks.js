@@ -495,6 +495,9 @@ window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig())
   neverBegan: (name)=>{ const l = peerLinks.get(name); if(!l || l.state !== "offered") return l ? l.state : null; l.state = "connecting"; peerClose(l, "no connection within 30 s of its answer (" + peerIceSaid(l) + ")"); return "closed"; },
   // this install given another key for the noticeboard, as another device would have (meet.js, 2.13.012)
   newKey: (k)=>{ localStorage.setItem(PEER_KEY_KEY, k); peerKeyCache = null; return peerKey(); },
+  // a wait with a limit (meet.js, 2.13.013: Android's question); and a device that sends slowly: its channel's buffer always reads full, and is said to have drained every so often, so each piece waits that long
+  within: (ms, after)=> peerWithin(after == null ? new Promise(()=>{}) : new Promise(r=> setTimeout(()=> r("answered"), after)), ms),
+  slow: (name, ms)=>{ const l = peerLinks.get(name), dc = l.dc; Object.defineProperty(dc, "bufferedAmount", {configurable: true, get: ()=> PEER_BUFFER_HIGH + 1}); l.slowTimer = setInterval(()=> dc.dispatchEvent(new Event("bufferedamountlow")), ms); },
   // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
   iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }

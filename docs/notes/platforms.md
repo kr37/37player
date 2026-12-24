@@ -414,7 +414,8 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   and don't use another's names: the app connects when the other device
   reaches it. So the shell supplies no address.
 - **The Android app needs Android 17's local network permission,**
-  asked for by `peerAllowed` (shell 2.13.0; desktop-app.md). The Mac and iPad apps were asked
+  asked for by `peerAllowed` (shell 2.13.0; desktop-app.md), which waits
+  a minute for the answer and then carries on (2.13.013). The Mac and iPad apps were asked
   nothing.
 - **Android's Chrome connects only with "Nearby devices" allowed for
   Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
