@@ -29,10 +29,10 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** Nearby's step 4, tidying, on `dev`: the peer
-  switch and panel, Help, privacy.html.
-- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.028, Nearby's steps
-  1 to 3 (desktop/PLAN-nearby.md): Give, and Follow (2.13.022: the
+- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.034, Nearby's steps
+  1 to 4 (desktop/PLAN-nearby.md; step 4, 2.13.034: the trial panel
+  under Shared library → More is gone, privacy.html has a section to
+  deploy): Give, and Follow (2.13.022: the
   card's "Follow it"; the next edition taken when the two devices
   meet; tried across the Mac, the Pixel and the iPad in browsers,
   each giving in turn). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the
@@ -104,7 +104,7 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 3 are built (Right now); step 4, Tidying, once kr37 has tried Follow. Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built (Right now). Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
@@ -113,14 +113,9 @@ Agreed work. kr37 orders and numbers these.
 
 - The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
   its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
-  To try with the switch on: a phone leaving 37 Player and coming back
-  (off the other device's list, then on again).
   To try (build 118d, F13): the Mac app left behind other windows for
   an evening still syncs (its log has rounds all through).
-  To try, for F12: the iPad playing while Connect and test runs; the
-  iPad leaving the screen in the middle of a test (the Pixel's Chrome is
-  measured). [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
-  connection"]
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):

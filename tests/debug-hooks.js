@@ -475,12 +475,13 @@ window.__ana = {on: false, now: 0, max: 0, calls: [], slow: 0};
 }
 window.__queuePeaks = (id)=> sharedQueuePeaks(id);
 window.__dupMeasure = async (tracks)=>{ const keep = dupState, r = renderDuplicatesPage; dupState = {measuring: new Set()}; renderDuplicatesPage = ()=>{}; try{ await dupMeasureNow(tracks); } finally { dupState = keep; renderDuplicatesPage = r; } };
-// Meeting another device (meet.js; 2.13.000). window.__peerPlaying, when set,
+// Meeting another device (meet.js; 2.13.000). `meet` sets what Settings' switch set until 2.13.034 (no screen
+// does now, and a library loses it as it loads); `look` is what the panel's Look now did. window.__peerPlaying, when set,
 // counts as "playing with During playback at Only when not playing".
 window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig()), due: ()=> peerDue(), dueSaid: ()=> peerDueSaid(),
   meet: (on)=>{ const c = sharedConfig(); if(on) c.meet = true; else delete c.meet; return saveState(); },
   connect: (name, o)=> peerConnect(sharedConfig(), name, o).then(l=> ({state: l.state, role: l.role}), e=> ({error: errText(e)})),
-  test: (name)=> peerTest(sharedConfig(), name), look: ()=> peerLookNow(sharedConfig()), board: (body)=> peerBoard(sharedConfig(), body),
+  look: ()=> peerTakeNotes(sharedConfig()).then(()=> true, err=>{ peerLog("looking at the noticeboard: " + errText(err)); return false; }), board: (body)=> peerBoard(sharedConfig(), body),
   said: ()=> peerSaid.slice(), sayNothing: ()=>{ peerSaid.length = 0; }, in: ()=> peerIn,
   links: ()=> [...peerLinks.values()].map(l=> ({name: l.name, state: l.state, role: l.role, busy: l.busy, hello: l.hello})),
   pull: (name, size)=> peerPull(peerLinks.get(name), size).catch(e=> ({error: errText(e), given: !!e.netGivenUp})),
@@ -499,7 +500,7 @@ window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig())
   within: (ms, after)=> peerWithin(after == null ? new Promise(()=>{}) : new Promise(r=> setTimeout(()=> r("answered"), after)), ms),
   slow: (name, ms)=>{ const l = peerLinks.get(name), dc = l.dc; Object.defineProperty(dc, "bufferedAmount", {configurable: true, get: ()=> PEER_BUFFER_HIGH + 1}); l.slowTimer = setInterval(()=> dc.dispatchEvent(new Event("bufferedamountlow")), ms); },
   // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
-  iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
+  iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}})};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }
 // Nearby, step 1 (nearby.js; 2.13.016): a room, and a recording carried from
 // the giver's device into storage. __nearbyServed: each "file" request a

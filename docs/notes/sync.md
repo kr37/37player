@@ -798,19 +798,18 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
 
 ### Meeting another device (the Wi-Fi share's start, and Nearby)
 
-Two devices find each other through sync.php and connect directly.
-Between a library's devices no file travels so (desktop/PLAN-wifi-share.md,
-put aside): only with Settings → Shared library → More's switch on
-(`peerMeets`), sync.php 2.13.000 or newer, not on Drive.
-[2.13 · 2.13.000 to 2.13.017]
+Two devices find each other through sync.php and connect directly:
+Nearby's rooms. Between a library's devices nothing travels so, and no
+screen sets it (`cfg.meet`, `peerMeets`; off at each load, the code kept:
+desktop/PLAN-nearby.md, step 4). Not on Drive.
+[2.13 · 2.13.000 to 2.13.034]
 
 - **The noticeboard** (`board/`): a round's first request names
   the device and when its next round is due (`sharedGetState`,
   `peerDueSaid`, `peerRoundEnded`); the answer says who else is in and
   whether a note waits (`peerHeard`). `op=board` checks in, leaves and
   takes notes (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a
-  hash of its network. In for 7 minutes, or until the switch goes off,
-  the page closes (`peerLeaveOnClose`) or a phone's is hidden
+  hash of its network. In for 7 minutes, or until the page closes (`peerLeaveOnClose`) or a phone's is hidden
   (`peerHidden`); then overdue (`peerOverdue`).
 - **Whose name:** each install has a key (`peerKey`), and while a device
   is in, sync.php 2.13.012 refuses its name to any other
@@ -824,8 +823,8 @@ put aside): only with Settings → Shared library → More's switch on
   one given up closes the connection (`peerReqWatch`); answered one at a
   time (`peerServe`), not while playing where During playback
   says so; closed after 3 idle minutes.
-- **The panel** (`peerFill`, `peerTest`): Look now, Connect and test. By
-  engine: platforms.md.
+- **The local network refused** by a system (`peerAllowed`): the card
+  says where to allow it (`peerDeniedSaid`). By engine: platforms.md.
 - **A room** (2.13.016): a noticeboard of no library, `op=room`, no join
   code (`peerRoom`, `peerRoomBoard`). Its giver's key makes its name; it
   lasts while the giver is in. A taker connects (`peerRoomGiverLink`) and

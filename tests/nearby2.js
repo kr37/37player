@@ -13,7 +13,8 @@
 // rows say whose device it waits for, the giver's row says it stopped, and
 // it carries on by itself. A page reloaded part-way carries on. A giver that
 // isn't there: the card says so, waits, and goes on by itself when it is; one
-// that is playing; a device with no WebRTC; the giver's own link. The giver's page loaded again still
+// that is playing; a device refused the local network by its system; a device
+// with no WebRTC; the giver's own link. The giver's page loaded again still
 // gives. A recording deleted on the giver's device: said before it is
 // deleted, the taker gets the rest and is told, the row says it has changed,
 // and the next edition is published. Turn off: its link says it has ended.
@@ -188,10 +189,15 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   // ---- A giver that isn't there: the card says so and waits
   await G.evaluate(()=> window.__nearby2.leave()); await sleep(400);
   const T4 = await device(b, 'T4');
+  await T4.evaluate(()=>{ window.__peerNet = 'denied'; }); // (as the iPad's, iPhone's or Android app says when the person refused it the local network)
   await openLink(T4, TOKEN);
   const awayCard = await until(()=> text(T4, '#offerCardAway'), 15000, 150);
   ok(/^The device that gives it isn't on this local Wi-Fi with 37 Player open just now\.$/.test(awayCard || '') && /This carries on by itself once that device is on the same local Wi-Fi with 37 Player open/.test(await modal(T4)), 'with the giver away the card says so, and that it carries on by itself: ' + awayCard);
   ok(/its device isn't there just now/.test(await log(T4)), 'said once in the log');
+  // The system has refused 37 Player the local network: the card says where to allow it (2.13.034; the iPad app could reach no Mac without it, shell 2.13.2).
+  const denied = await text(T4, '#offerCardDenied');
+  ok(/^This iPhone or iPad isn't letting 37 Player use the local network\. Turn it on in the Settings app: Privacy & Security → Local Network → 37 Player\.$/.test(denied || ''), 'where the system has refused the local network, the card says where to allow it: ' + denied);
+  ok(!(await text(T3, '#offerCardDenied')) && !(await T3.evaluate(()=> document.body.innerText.includes('Local Network'))), 'and nothing of it elsewhere');
   await T4.screenshot({path: 'shots/nearby2-away.png'});
   await sleep(3500);
   ok((await log(T4)).split('\n').filter(l=> /its device isn't there just now/.test(l)).length === 1 && await text(T4, '#offerCardAway'), 'it asks again by itself and says nothing more while nothing changes');

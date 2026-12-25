@@ -435,8 +435,9 @@ the engine's.
 
 ### A direct connection between two devices (WebRTC)
 
-How each engine behaves when two devices of a library connect on one
-Wi-Fi (sync.md, "Meeting another device"; the trial of 23 Dec, with each
+How each engine behaves when two devices connect on one Wi-Fi, as a
+Nearby offering's giver and taker do (sync.md, "Meeting another
+device"; the trial of 23 Dec, between a library's devices, with each
 pair and its speeds, in desktop/PLAN-wifi-share.md's table).
 [2.13 · 23 Dec, "The Wi-Fi share: step 1's trial"]
 
@@ -449,7 +450,9 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
 - **The Android app needs Android 17's local network permission,**
   asked for by `peerAllowed` (shell 2.13.0; desktop-app.md), which waits
   a minute for the answer and then carries on (2.13.013). The Mac app is
-  asked nothing.
+  asked nothing. Refused, there or on an iPad or iPhone, an offering's
+  card and its giver's dialog say where to allow it (`peerDeniedSaid`,
+  2.13.034).
 - **The iPad and iPhone app needs iPadOS's Local Network permission
   for names, and has to ask for it itself** (shell 2.13.2). A web
   view's traffic needs none (Apple's TN3179), which is why the iPad app
@@ -465,8 +468,8 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
   ask for it: without it the page offers its addresses, takes the answer
   and stays at "ICE new", and nothing reaches it. A connection that
-  doesn't open there says what to allow, in its reason and in the panel
-  (`peerChromeOnAndroid`, 2.13.004).
+  doesn't open there says what to allow, in its reason and on an
+  offering's card (`peerChromeOnAndroid`, 2.13.004).
 - **A page off screen** doesn't answer until its sync next runs, and a
   phone's browser loses its connection when it leaves the screen: in the
   Pixel's Chrome (Home or the power button, in mid-transfer or idle) the
@@ -483,9 +486,9 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   "2 host udp name" one is usable. And an app's **first** use of local
   names on macOS is held up for seconds while the system sets the app up:
   the Mac app's first offer left with only the dead name, and the next
-  try worked (the Mac's own log, 23 Dec). So the panel's test tries a
-  connection that never began ("ICE new" at its limit) once more by
-  itself (`peerTest`, 2.13.009).
+  try worked (the Mac's own log, 23 Dec). So reading a Nearby offering
+  tries a connection that never began ("ICE new" at its limit) once
+  more by itself (`offeringReadNearby`; the panel's test did, 2.13.009).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 - **Speeds over one Wi-Fi:** 1 to 6 MB/s for one connection, where
   plain TCP carried 12: about 1 packet in 100 was lost on the way to

@@ -1,8 +1,8 @@
 # Nearby: an offering given from one device, over the same Wi-Fi
 
-A plan for kr37 to read, 24 Dec 2026. **Steps 1 and 2 are built**
-(2.13.016 and 2.13.017–019, on `dev`: "Step 1, as built" and "Step 2,
-as built" below): Give works; Follow, step 3, is next. It takes
+A plan for kr37 to read, 24 Dec 2026. **All four steps are built**
+(2.13.016 to 2.13.034, on `dev`: "Step 1, as built" to "Step 4, as
+built" below): Give, Follow, and the tidying. It takes
 the place of the Wi-Fi share's steps 2 to 4 (desktop/PLAN-wifi-share.md),
 which are put aside. "Nearby" is the working word, from PLAN-sharing.md's
 table ("How the recordings travel"); the app's own words are open.
@@ -406,6 +406,63 @@ chosen in building it, for kr37 before step 4.
 - **Size:** about 75 lines in the page (with 4 sentences in nine
   languages, 36 of them); tests/nearby3.js, 214.
 
+## Step 4, as built (2.13.034)
+
+kr37, 25 Dec: "Yes, good. Let's do step 4.", to the tidying with one
+part left in: the check-in by which a shared library's devices find
+each other (see "Open, for kr37", answered).
+
+- **Gone from the screens:** Settings → Shared library → More's "Try a
+  connection to another device": its switch ("Let this library's other
+  devices find this one"), Look now, the list of devices, Connect and
+  test with its 20 MB each way, and their words in nine languages (15
+  phrases). The note under its title had gone untrue: "A trial of
+  something being built: a shared library whose recordings pass
+  straight between its devices".
+- **A library that had the switch on has it off** as it next loads
+  (`loadState`), so no device goes on checking in at its library's
+  noticeboard with no switch to stop it. The switch was in a release
+  (#83, 24 Dec), so it could be on anywhere.
+- **Left in, and reached by nothing on the screens:** the setting
+  itself (`cfg.meet`), the check-in on a sync round's first request,
+  and the connection between a library's devices, with its made-up
+  bytes. tests/meet.js sets the setting by its hook, and so goes on
+  trying the offers, answers, looks, limits and refusals that Nearby's
+  rooms use too: that is what keeping it buys today. A room is no
+  longer asked for made-up bytes (a taker could ask its giver for 64 MB
+  of them before). Some 150 lines are so kept. **For kr37 to know:**
+  the check-in exists only for a library on a server (sync.php's
+  noticeboard). A library on Google Drive has none, so the shortcut
+  for a Drive library (his own is one) would meet in a room, as Nearby
+  does, and wouldn't use this. Taking the rest out later is a deletion
+  in the page and a rewrite of meet.js onto rooms; sync.php's side can
+  stay either way.
+- **Refused the local network:** where Android, iPadOS or iOS has
+  refused it, an offering's card and its giver's "ready" dialog say
+  where to allow it (`peerDeniedSaid`; "Nearby devices" on Android,
+  Settings → Privacy & Security → Local Network on an iPad or iPhone).
+  Before, the card said only that no connection could be made. The
+  log's lines about the question say "the system", not "Android".
+- **Help:** "Giving playlists to other people: offerings" is rewritten
+  (help/125): the two kinds and what each is for, Import now and
+  Follow it, editions and expiry, opening a link in a browser or the
+  app, and what local Wi-Fi needs (both open, a phone in front, up to
+  five minutes to connect, carrying on, speeds as measured, the
+  system's question, guest networks, the Linux app). It had said an
+  offering needs a Drive library and that the apps can't open one.
+- **privacy.html** has "Offerings given from your device, over local
+  Wi-Fi": what the meeting place keeps (a device's name and four
+  characters, when heard, a hash of its network; a note each to
+  connect, with the device's address or name on the local network,
+  gone when read or after ten minutes; all of it for seven minutes at
+  most), what it never gets (the list, any recording), who can copy,
+  and the apps' permission. **kr37 deploys it** with the site.
+- **Nothing in sync.php changed:** its noticeboard still answers a page
+  that checks in (an older page with the switch on), and nothing needs
+  deploying for this step but the page and privacy.html.
+- **Size:** the page 220 lines shorter (294 out, 71 in), tests/meet.js
+  31 shorter.
+
 ## Decided (kr37, 24 Dec)
 
 - **The droplet is the meeting place for anyone's devices:** "Yes, as a
@@ -468,7 +525,7 @@ chosen in building it, for kr37 before step 4.
 ## Open, for kr37
 
 The six of 24 Dec were answered ("Decided", above). One since, before
-step 4:
+step 4, and answered (its end):
 
 - **Should a shared library's offerer choose where the recordings come
   from at all?** kr37, 24 Dec, after trying step 3: "When there is a
@@ -501,4 +558,10 @@ step 4:
   Drive library joined with "Only what I choose"; tracks keep their
   IDs, so the recordings fill in and nothing is fetched again
   (docs/notes/libraries.md, "Copy to another library"). Read in the
-  code, not run as a chain.
+  code, not run as a chain. **Answered, 25 Dec:** asked what keeping
+  the two apart saves, and told (the choice saves nothing by itself;
+  the shortcut means every device a giver, knowing who has what, two
+  sources for each recording, always looking, and the system's
+  question for everyone), he agreed to keep both as they are, with
+  the check-in left in: "Yes, good. Let's do step 4." ("Step 4, as
+  built").

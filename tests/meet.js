@@ -1,17 +1,22 @@
-// Meeting another device (2.13.000; the Wi-Fi share's step 1,
+// Meeting another device (2.13.000; begun as the Wi-Fi share's step 1,
 // desktop/PLAN-wifi-share.md): sync.php's noticeboard, and two pages of one
 // shared library, in one Chromium, connected straight to each other.
+// Since 2.13.034 (Nearby's step 4) no screen switches this on between a
+// library's devices: Settings' panel, its switch and its test are gone, and
+// a library that had the switch on has it off as it loads. The code stays
+// (kr37, 25 Dec 2026), and this test sets `cfg.meet` by its hook, after
+// every load, and so goes on trying the connection that Nearby's rooms use.
 // The noticeboard: checking in with a round's first request, who's in and on
 // which network, a note left and taken once, one that's too old or too big,
 // a join code that only reads, leaving. The page: nothing said to the board
-// with the switch off; a round checks in; a connection asked for by hand and
-// answered at Look now, and one answered at the other's round, the answer
+// with the setting off; a round checks in; a connection asked for by hand and
+// answered at a look, and one answered at the other's round, the answer
 // made just before a look; made-up bytes each way, right; a request the page
 // doesn't know, and one while "playing", refused; a request never answered
 // given up at its limit; the other page reloaded; an offer found too late
 // left alone; both offering at once (the earlier name's stands); closed
-// when idle; switched off; the panel in Settings; what Chrome on Android
-// is told; and a closing page leaving the noticeboard.
+// when idle; set off; nothing of it in Settings, and off after a load;
+// what Chrome on Android is told; and a closing page leaving the noticeboard.
 //   node meet.js <code>
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -26,8 +31,8 @@ async function device(b, name){
   p.on('pageerror', e=>console.log(name,'PAGE ERROR:', e.message));
   p.on('dialog', d=> d.dismiss());
   p.states = []; p.boards = []; p.keyed = []; p.on('request', r=>{ const u = r.url(); if(/sync\.php/.test(u) && /op=state/.test(u) && r.method() === 'GET'){ p.states.push(u); p.keyed.push(!!r.headers()['x-device-key']); } if(/sync\.php/.test(u) && /op=board/.test(u) && r.method() === 'POST') p.boards.push(r.postData() || ''); });
-  // 2 MB for the panel's test; requests to a device that says nothing given up after 4 s; idle as the test sets it.
-  await p.evaluateOnNewDocument(()=>{ window.__peerTestBytes = 2 * 1024 * 1024; window.__netSmallMs = 4000; try{ const v = localStorage.getItem('test.peerIdleMs'); if(v) window.__peerIdleMs = +v; const l = localStorage.getItem('test.peerRoundLongMs'); if(l) window.__peerRoundLongMs = +l; const q = localStorage.getItem('test.netQuietMs'); if(q) window.__netQuietMs = +q; }catch(e){} });
+  // Requests to a device that says nothing given up after 4 s; idle as the test sets it.
+  await p.evaluateOnNewDocument(()=>{ window.__netSmallMs = 4000; try{ const v = localStorage.getItem('test.peerIdleMs'); if(v) window.__peerIdleMs = +v; const l = localStorage.getItem('test.peerRoundLongMs'); if(l) window.__peerRoundLongMs = +l; const q = localStorage.getItem('test.netQuietMs'); if(q) window.__netQuietMs = +q; }catch(e){} });
   await p.goto('http://localhost:8861/37-player.html',{waitUntil:'networkidle0'}); await sleep(800);
   for(const x of ['^English$','^No, just start$','^Skip for now$','^Finish$']){ await clickText(p,'.modal button',x); await sleep(300); }
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
@@ -38,6 +43,8 @@ const round = async (p)=>{ await p.evaluate(()=> window.__early.round()); await 
 const said = (p)=> p.evaluate(()=> window.__peer.said().join('\n'));
 const links = (p)=> p.evaluate(()=> window.__peer.links());
 const until = async (fn, ms)=>{ const end = Date.now() + ms; for(;;){ const v = await fn(); if(v || Date.now() > end) return v; await sleep(200); } };
+// The setting no screen has any more (2.13.034): set by the hook, after each load of the page.
+const on = (p)=> p.evaluate(()=> window.__peer.meet(true));
 const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === name && l.state === 'open'), 40000);
 (async()=>{
   // ---- sync.php's noticeboard, by itself ----
@@ -115,10 +122,10 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   await B.evaluate((c,u)=> window.__dbg3.join(u, c, 'iPad'), CODE, URL_SYNC); await waitIdle(B); await sleep(1000); await waitIdle(B);
   for(const p of [A, B]) await p.evaluate(()=> window.__early.cancelTimer());
   A.states = []; await round(A);
-  ok(A.states.length >= 1 && !A.states.some(u=> /[?&]dev=/.test(u)), 'with the switch off, a round says nothing of the device');
+  ok(A.states.length >= 1 && !A.states.some(u=> /[?&]dev=/.test(u)), 'with the setting off, a round says nothing of the device');
   await A.evaluate(()=> window.__peer.meet(true)); await B.evaluate(()=> window.__peer.meet(true));
   A.states = []; await round(A); await round(B); await round(A);
-  ok(A.states.every(u=> /[?&]dev=Laptop(&|$)/.test(u) && /[?&]due=180(&|$)/.test(u)), 'switched on, its round names it and says the next is due in 180 s');
+  ok(A.states.every(u=> /[?&]dev=Laptop(&|$)/.test(u) && /[?&]due=180(&|$)/.test(u)), 'set on, its round names it and says the next is due in 180 s');
   let pin = await A.evaluate(()=> window.__peer.in());
   ok(pin && pin.list.length === 1 && pin.list[0].name === 'iPad' && pin.list[0].same === true && pin.list[0].due > 150, 'the Laptop\'s round told it the iPad is in, on the same network (' + JSON.stringify(pin && pin.list) + ')');
 
@@ -179,7 +186,7 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   // The iPad's page goes (a reload): the Laptop's end closes.
   await B.reload({waitUntil: 'networkidle0'}); await sleep(1500);
   ok(await until(async ()=> !(await links(A)).length, 8000) && /the connection to iPad closed: /.test(await said(A)), 'the iPad reloaded: the Laptop\'s end closes (' + (await said(A)).split('\n').pop() + ')');
-  await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B);
+  await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B); await on(B);
 
   // Found too late: every look has passed. Not answered, and said on both.
   await B.evaluate(()=> window.__peer.board({due: 0}));
@@ -236,7 +243,7 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
 
   // Idle: closed by itself (4 s here), the other end told why.
   // (The Laptop's limit only: with the same limit both ends close at the same moment, each by itself.)
-  for(const p of [A, B]){ if(p === A) await p.evaluate(()=> localStorage.setItem('test.peerIdleMs', '4000')); await p.reload({waitUntil: 'networkidle0'}); await sleep(1200); await p.evaluate(()=> window.__early.cancelTimer()); await waitIdle(p); }
+  for(const p of [A, B]){ if(p === A) await p.evaluate(()=> localStorage.setItem('test.peerIdleMs', '4000')); await p.reload({waitUntil: 'networkidle0'}); await sleep(1200); await p.evaluate(()=> window.__early.cancelTimer()); await waitIdle(p); await on(p); }
   await round(A); await round(B);
   conn = A.evaluate(()=> window.__peer.connect('iPad', {byHand: true}));
   await sleep(1000); await B.evaluate(()=> window.__peer.look());
@@ -251,15 +258,15 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   r = await A.evaluate(()=> ({said: window.__peer.dueSaid(), due: window.__peer.due()}));
   A.boards = []; A.states = []; await round(A);
   ok(r.said >= 180 && r.said <= 182 && A.boards.length === 0 && /[?&]due=18[0-2](&|$)/.test(A.states[0] || ''), 'a quick round says about 180 s and asks nothing more of the noticeboard (' + JSON.stringify(r) + ')');
-  await B.evaluate(()=> localStorage.setItem('test.peerRoundLongMs', '1')); await B.reload({waitUntil: 'networkidle0'}); await sleep(1200); await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B);
+  await B.evaluate(()=> localStorage.setItem('test.peerRoundLongMs', '1')); await B.reload({waitUntil: 'networkidle0'}); await sleep(1200); await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B); await on(B);
   B.boards = []; await round(B); await sleep(500);
   r = await B.evaluate(()=> window.__peer.due());
   ok(B.boards.length === 1 && /"due":1(79|80)/.test(B.boards[0]) && /"take":true/.test(B.boards[0]) && r >= 178 && r <= 180, 'a round that took long checks in once more as it ends: its next round due in 180 s from then, and any offer taken (' + B.boards.join(' | ') + ')');
-  await B.evaluate(()=> localStorage.removeItem('test.peerRoundLongMs')); await B.reload({waitUntil: 'networkidle0'}); await sleep(1200); await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B);
+  await B.evaluate(()=> localStorage.removeItem('test.peerRoundLongMs')); await B.reload({waitUntil: 'networkidle0'}); await sleep(1200); await B.evaluate(()=> window.__early.cancelTimer()); await waitIdle(B); await on(B);
 
   // The test's other direction over a slow link (2.13.013): the Laptop asks the iPad to fetch 1 MB from it, and sends it at 64 KB every 0.3 s,
   // so the request itself hears nothing for five seconds, past its limit for silence (3 s here). The bytes it is sending count as heard.
-  await A.evaluate(()=> localStorage.setItem('test.netQuietMs', '3000')); await A.reload({waitUntil: 'networkidle0'}); await sleep(1200); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A);
+  await A.evaluate(()=> localStorage.setItem('test.netQuietMs', '3000')); await A.reload({waitUntil: 'networkidle0'}); await sleep(1200); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A); await on(A);
   await round(A); await round(B);
   conn = A.evaluate(()=> window.__peer.connect('iPad', {byHand: true}));
   await sleep(1000); await B.evaluate(()=> window.__peer.look());
@@ -268,103 +275,66 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   t0 = Date.now();
   r = await A.evaluate(()=> window.__peer.ask('iPad', {what: 'pull', size: 1024 * 1024}));
   ok(c.state === 'open' && r.end && r.end.result && r.end.result.bytes === 1024 * 1024 && r.end.result.right && Date.now() - t0 > 4000 && (await links(A)).some(l=> l.state === 'open'), 'a slow sending, longer than the limit for silence, isn\'t given up while its bytes go: ' + JSON.stringify(r.end ? r.end.result : r) + ' in ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s');
-  await A.evaluate(()=> localStorage.removeItem('test.netQuietMs')); await A.reload({waitUntil: 'networkidle0'}); await sleep(1200); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A);
+  await A.evaluate(()=> localStorage.removeItem('test.netQuietMs')); await A.reload({waitUntil: 'networkidle0'}); await sleep(1200); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A); await on(A);
   await until(async ()=> !(await links(B)).length, 8000);
   await round(A); await round(B);
   // A wait with a limit, as the wait for Android's question now is (2.13.013): late, it is let go; in time, it is the answer.
   r = await A.evaluate(async ()=> [await window.__peer.within(300), await window.__peer.within(2000, 100)]);
   ok(r[0].late === true && r[1].value === 'answered' && !r[1].late, 'a question never answered is waited on only so long: ' + JSON.stringify(r));
 
-  // The panel in Settings → Shared library → More.
-  const panel = async (p)=>{ await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('shared'); }); await sleep(600); await p.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300); };
+  // Set off (the hook; the panel that had the switch is gone, 2.13.034): it leaves, and its rounds say nothing.
   await B.evaluate(()=> window.__peer.meet(false)); await B.evaluate(()=> window.__peer.leave()); await sleep(500);
-  await panel(A); await panel(B);
-  ok(await B.evaluate(()=> /Try a connection to another device/.test(document.getElementById('shMore').innerText) && !document.getElementById('peerMeet').checked && !document.getElementById('peerLook')), 'the panel is under More, its switch off on the iPad, and nothing more shown');
-  await A.click('#peerLook'); await sleep(800);
-  ok(await A.evaluate(()=> /No other device has been open/.test(document.getElementById('peerList').innerText)), 'the Laptop, looking, finds nobody (the iPad switched off and left)');
+  await A.evaluate(()=> window.__peer.look()); await sleep(300);
+  pin = await A.evaluate(()=> window.__peer.in());
+  ok(pin && pin.list && pin.list.length === 0, 'the Laptop, looking, finds nobody (the iPad set off and left)');
   B.states = []; await round(B);
   ok(B.states.length >= 1 && !B.states.some(u=> /[?&]dev=/.test(u)), 'and the iPad\'s round says nothing of it again');
-  await B.click('#peerMeet + .track').catch(()=> B.evaluate(()=> document.getElementById('peerMeet').click())); await sleep(1200);
-  ok(await B.evaluate(()=> window.__peer.cfg().meet === true && !!document.getElementById('peerLook') && /This device \(iPad\): 37 Player 2\.\d+\.\d+, a browser/.test(document.getElementById('peerHere').innerText)), 'switched on at the panel: Look now, and what this device is');
-  await A.click('#peerLook'); await sleep(800);
-  const row = await A.evaluate(()=> document.getElementById('peerList').innerText.replace(/\s+/g, ' '));
-  ok(/iPad · \d+ s · same network/.test(row) && /Connect and test/.test(row), 'the Laptop\'s list: ' + row.trim());
-  await A.click('#peerList [data-peer]'); await sleep(1200);
-  ok(await A.evaluate(()=> document.querySelector('#peerList [data-peer]').disabled && /trying a connection to iPad \(this device: 37 Player/.test(document.getElementById('peerSaid').textContent)), 'Connect and test: answered at once (the button held, the first line shown)');
-  await B.click('#peerLook');
-  const done = await until(()=> A.evaluate(()=> /the test with iPad (is done|failed)/.test(document.getElementById('peerSaid').textContent)), 45000);
-  const text = await A.evaluate(()=> document.getElementById('peerSaid').textContent);
-  ok(done && /received 2\.0 MB in [\d.]+ s \([\d.]+ MB\/s\) from iPad/.test(text) && /iPad received 2\.0 MB in [\d.]+ s \([\d.]+ MB\/s\) from this device/.test(text) && /the test with iPad is done; the path: host/.test(text) && !/NOT as sent/.test(text), 'the test: 2 MB each way with their rates, and the path\n' + text.split('\n').slice(-6).join('\n'));
-  ok(await A.evaluate(()=> /iPad · \d+ s · same network · ✓/.test(document.getElementById('peerList').innerText.replace(/\s+/g, ' ')) && !document.querySelector('#peerList [data-peer]').disabled), 'the row shows it connected, and the button is back');
-  const bg = await A.evaluate(()=> window.__early.log().join('\n'));
-  ok(/meeting: the test with iPad is done/.test(bg), 'its lines are in the background log, for a report');
-  // A failure is said by its reason alone (2.13.003).
-  await A.evaluate(()=> window.__peer.test('Nobody'));
-  const why = await A.evaluate(()=> window.__peer.said().filter(l=> /the test with Nobody failed/.test(l)).pop() || '');
-  ok(/the test with Nobody failed: Nobody hasn't been open/.test(why) && !/Failed to fetch|TypeError/.test(why), 'a test that fails gives its reason, not "Failed to fetch": ' + why);
-  // A connection that never began (2.13.009): the panel's test tries once more by itself, says so, and no more than once.
-  await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
-  await A.evaluate(()=> window.__peer.sayNothing());
-  let tested = A.evaluate(()=> window.__peer.test('iPad'));
-  ok(await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000), 'a test\'s connection ends as one that never began');
-  ok(await until(async ()=> /that try never began to connect.*trying once more/.test(await said(A)) && (await links(A)).some(l=> l.state === 'offered'), 8000), 'the test says so and offers again by itself');
-  await B.evaluate(()=> window.__peer.look());
-  await tested;
-  sa = await said(A);
-  ok(/the test with iPad is done/.test(sa) && !/failed/.test(sa) && (sa.match(/trying once more/g) || []).length === 1, 'and the second try connects and the test runs through');
-  await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
-  await A.evaluate(()=> window.__peer.sayNothing());
-  tested = A.evaluate(()=> window.__peer.test('iPad'));
-  await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000);
-  await until(async ()=> (await links(A)).some(l=> l.state === 'offered'), 8000);
-  await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000);
-  await tested;
-  sa = await said(A);
-  ok(/the test with iPad failed: no connection within 30 s of its answer \(ICE new/.test(sa) && (sa.match(/trying once more/g) || []).length === 1 && !(await links(A)).length, 'a second that never begins is the end: it fails with its reason, and isn\'t tried a third time');
-  await B.evaluate(()=> window.__peer.look()); await sleep(500);
-  // Too many devices in for a round's header (2.13.014): the header says "+", and the panel asks the board instead of saying nobody is there.
+  // Nothing of it in Settings → Shared library → More (2.13.034).
+  await A.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('shared'); }); await sleep(600);
+  await A.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300);
+  ok(await A.evaluate(()=>{ const d = document.getElementById('shMore'); return !!d && d.innerText.length > 40 && !/Try a connection to another device|Let this library's other devices find this one/.test(d.innerText) && !document.getElementById('peerBox') && !document.getElementById('peerMeet'); }), 'Settings → Shared library → More has no panel and no switch for it');
+  // A library that had the switch on (the Laptop's is saved so): off once the page has loaded again, and nothing is said to the noticeboard.
+  ok(await A.evaluate(()=> window.__peer.cfg().meet === true), 'the Laptop\'s library has it on, saved');
+  await A.reload({waitUntil: 'networkidle0'}); await sleep(1200); await A.evaluate(()=> window.__early.cancelTimer()); await waitIdle(A);
+  r = await A.evaluate(()=> ({meet: window.__peer.cfg().meet, meets: window.__peer.meets()}));
+  A.states = []; A.boards = []; await round(A);
+  ok(r.meet === undefined && !r.meets && A.states.length >= 1 && !A.states.some(u=> /[?&]dev=/.test(u)) && !A.boards.length, 'loaded again, it is off, and its round says nothing of the device (' + JSON.stringify(r) + ')');
+  await on(A); await on(B); await round(A); await round(B); await round(A);
+  pin = await A.evaluate(()=> window.__peer.in());
+  ok(pin && pin.list && pin.list.some(d=> d.name === 'iPad' && d.same === true), 'set on again by the hook, the two see each other as before');
+  // Too many devices in for a round's header (2.13.014): the header says "+", and who is in is left unsaid, not read as nobody (an offer asks the noticeboard).
   { const f = path.join(bdir, 'in.json'), keep = fs.readFileSync(f, 'utf8'), many = JSON.parse(keep), now = Math.floor(Date.now() / 1000);
     for(let i = 0; i < 40; i++) many['A rather long name for device number ' + i + ' of the forty'] = [now, 4, 'feedfeedfeedfeed', now + 100, null, null];
     fs.writeFileSync(f, JSON.stringify(many));
-    A.boards = []; await round(A);
-    ok(await until(()=> A.evaluate(()=> (document.getElementById('peerList').innerText.match(/of the forty/g) || []).length === 40 && !/No other device has been open/.test(document.getElementById('peerList').innerText)), 6000) && A.boards.length === 1, 'forty-one devices in: the round\'s header can\'t list them, and the panel asks the noticeboard once and shows them all');
+    await round(A);
+    pin = await A.evaluate(()=> window.__peer.in());
+    ok(pin && pin.list === null, 'forty-one devices in: the round\'s header can\'t list them, and the list is left unsaid');
+    await A.evaluate(()=> window.__peer.look()); await sleep(400);
+    pin = await A.evaluate(()=> window.__peer.in());
+    ok(pin && pin.list && pin.list.filter(d=> /of the forty$/.test(d.name)).length === 40, 'asked of the noticeboard, all of them are listed');
     const back = JSON.parse(fs.readFileSync(f, 'utf8')); Object.keys(back).forEach(k=>{ if(/of the forty$/.test(k)) delete back[k]; }); fs.writeFileSync(f, JSON.stringify(back));
-    await A.click('#peerLook'); await sleep(800); }
-  // A device whose rounds aren't running (2.13.011): still listed, its due time past. Said in the row and in an offer's line,
-  // and an offer made at the panel is looked for over the next two minutes, while the person opens it there.
+    await A.evaluate(()=> window.__peer.look()); await sleep(400); }
+  // A device whose rounds aren't running (2.13.011): still listed, its due time past. Said in an offer's line,
+  // and an offer made by hand is looked for over the next two minutes, while the person opens it there.
   { const f = path.join(bdir, 'in.json'), inNow = JSON.parse(fs.readFileSync(f, 'utf8')); inNow.iPad[3] = Math.floor(Date.now() / 1000) - 60; fs.writeFileSync(f, JSON.stringify(inNow)); }
-  await A.click('#peerLook'); await sleep(800);
-  ok(await A.evaluate(()=>{ const o = document.querySelector('#peerList [data-overdue]'); return !!o && /sync overdue: open 37 Player there/.test(o.textContent); }), 'a device whose sync is a minute overdue is shown so in its row');
   await A.evaluate(()=> window.__peer.sayNothing());
   conn = A.evaluate(()=> window.__peer.connect('iPad', {byHand: true}));
   await until(async ()=> /an offer left for iPad/.test(await said(A)), 8000);
   sa = await said(A);
-  ok(/iPad's sync is overdue by (5\d|6\d) s: it may be busy with a question or in the background, and answers once 37 Player is opened there/.test(sa) && /\); its answer is looked for 8, 18, 30, 45, 60, 90, 120 s from now/.test(sa), 'an offer to it says so, and is looked for over the next two minutes (' + sa.split('\n').pop().replace(/^.*\); /, '') + ')');
+  ok(/iPad's sync is overdue by (5\d|6\d) s: it may be busy with a question or in the background, and answers once 37 Player is opened there/.test(sa) && /\); its answer is looked for 8, 18, 30, 45, 60, 90, 120 s from now/.test(sa), 'an offer to a device whose sync is a minute overdue says so, and is looked for over the next two minutes (' + sa.split('\n').pop().replace(/^.*\); /, '') + ')');
   await B.evaluate(()=> window.__peer.look());
   c = await conn;
-  ok(c.state === 'open', 'and opened there (Look now), it answers and they connect');
+  ok(c.state === 'open', 'and looked at there, it answers and they connect');
+  const bg = await A.evaluate(()=> window.__early.log().join('\n'));
+  ok(/meeting: connected to iPad/.test(bg), 'its lines are in the background log, for a report');
   await A.evaluate(()=> window.__peer.close('iPad')); await until(async ()=> !(await links(B)).length, 5000);
   await round(B);
-  await A.click('#peerLook'); await sleep(800);
-  ok(await A.evaluate(()=> !document.querySelector('#peerList [data-overdue]')), 'its row no longer says overdue once its sync has run');
-  // Another language: the panel's own words (the results stay in English).
-  await A.evaluate(async ()=>{ window.__dbg.getRoot().settings.language = 'de'; await window.__dbg.saveState(); window.__dbg4.section('shared'); }); await sleep(600);
-  await A.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300);
-  ok(await A.evaluate(()=> /Eine Verbindung zu einem anderen Gerät ausprobieren/.test(document.getElementById('shMore').innerText) && /Jetzt nachsehen/.test(document.getElementById('peerLook').innerText)), 'in German: the panel\'s words');
 
-  // Chrome on Android (2.13.004): a connection that didn't open says what to allow, in its reason and in the panel.
-  r = await A.evaluate(()=> ({said: window.__peer.iceSaid(), stuck: window.__peer.chromeStuck(), note: !!document.getElementById('peerChromeNote')}));
-  ok(/^ICE new; this device's no addresses; X's no addresses$/.test(r.said) && !r.stuck && !r.note, 'elsewhere, a connection that didn\'t open says nothing of Chrome: ' + r.said);
-  r = await A.evaluate(()=>{ window.__peerChromeAndroid = true; const said = window.__peer.iceSaid(); const n = document.getElementById('peerChromeNote'); return {said, stuck: window.__peer.chromeStuck(), note: n ? n.innerText : ''}; });
-  ok(/Nearby devices.*allowed for Chrome in Android's settings/.test(r.said) && r.stuck && /Chrome/.test(r.note) && /Geräte in der Nähe/.test(r.note), 'in Chrome on Android it says to allow Nearby devices for Chrome, and the panel says so in the person\'s language: ' + r.note);
-  // and there a connection that never began isn't tried again (2.13.009)
-  await A.evaluate(()=>{ window.__peer.sayNothing(); });
-  tested = A.evaluate(()=> window.__peer.test('iPad'));
-  await until(()=> A.evaluate(()=> window.__peer.neverBegan('iPad') === 'closed'), 8000);
-  await tested;
-  sa = await said(A);
-  ok(/the test with iPad failed/.test(sa) && !/trying once more/.test(sa) && /Nearby devices/.test(sa), 'in Chrome on Android it isn\'t tried again: the reason says what to allow');
-  await A.evaluate(()=>{ window.__peerChromeAndroid = null; });
+  // Chrome on Android (2.13.004): a connection that didn't open says what to allow, in its reason (an offering's card says it too: nearby2.js).
+  r = await A.evaluate(()=> window.__peer.iceSaid());
+  ok(/^ICE new; this device's no addresses; X's no addresses$/.test(r), 'elsewhere, a connection that didn\'t open says nothing of Chrome: ' + r);
+  r = await A.evaluate(()=>{ window.__peerChromeAndroid = true; const said = window.__peer.iceSaid(); window.__peerChromeAndroid = null; return said; });
+  ok(/Nearby devices.*allowed for Chrome in Android's settings/.test(r), 'in Chrome on Android it says to allow Nearby devices for Chrome');
 
   // A phone or tablet leaves the noticeboard while its page is hidden (2.13.011), and a round it still runs doesn't check it in; a computer stays.
   const whoIn = async ()=> ((await board({dev: 'n watcher'})).json.in || []).map(d=> d[0]);
@@ -383,21 +353,20 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   ok(await until(async ()=> (await whoIn()).includes('iPad'), 8000) && B.states.some(u=> /[?&]dev=iPad/.test(u)), 'seen again, its round checks it in') || console.log(JSON.stringify([B.states, await whoIn(), await B.evaluate(()=> [document.hidden, window.__dbg3.status().state, window.__early.log().slice(-6)])]));
   await B.evaluate(()=>{ window.__peerPhone = null; window.__early.cancelTimer(); }); await waitIdle(B);
 
-  // Two devices under one name (2.13.012): the second is refused and says so, in the log and the panel; it is let in once the first has been gone seven minutes.
+  // Two devices under one name (2.13.012): the second is refused and says so, in the log; it is let in once the first has been gone seven minutes.
   // (The iPad's page is given another key, as another device named "iPad" would have.)
   await B.evaluate(()=> window.__peer.look()); await sleep(300);
   await B.evaluate(()=> window.__peer.newKey('another-ipad-0123456789abcdef'));
   B.keyed = []; B.boards = []; await round(B); await sleep(600);
-  await panel(B);
-  r = await B.evaluate(()=> ({held: (document.getElementById('peerHeldNote') || {}).innerText || '', said: window.__peer.said().join('\n'), list: document.getElementById('peerList') ? document.getElementById('peerList').innerText : ''}));
-  ok(/Another device is here under this device's name, “iPad”/.test(r.held) && /another device is on the noticeboard under this device's name \(“iPad”\)/.test(r.said), 'a second device under a name that is in is told so, in the panel and the log (' + r.held.slice(0, 70) + '…)');
+  r = await B.evaluate(()=> window.__peer.said().join('\n'));
+  ok(/another device is on the noticeboard under this device's name \(“iPad”\)/.test(r) && !(await B.evaluate(()=> window.__peer.in())), 'a second device under a name that is in is refused, and says so in the log');
   { const now = inFile0(); now.iPad[0] -= 421; fs.writeFileSync(path.join(bdir0, 'in.json'), JSON.stringify(now)); }
   await round(B); await sleep(600);
-  ok(await B.evaluate(()=> !document.getElementById('peerHeldNote')) && (await whoIn()).includes('iPad'), 'seven minutes after the first was last heard, it is let in, and the panel\'s note goes');
+  ok((await whoIn()).includes('iPad') && !!(await B.evaluate(()=> window.__peer.in())), 'seven minutes after the first was last heard, it is let in');
 
   // A page that closes leaves the noticeboard as it goes (2.13.004).
   await B.evaluate(()=> window.__peer.look()); await sleep(500);
-  ok((await whoIn()).includes('iPad'), 'the iPad, open and switched on, is in');
+  ok((await whoIn()).includes('iPad'), 'the iPad, open and set on, is in');
   await B.goto('about:blank'); 
   ok(await until(async ()=> !(await whoIn()).includes('iPad'), 5000), 'its page closed: it is no longer in, without waiting seven minutes');
 

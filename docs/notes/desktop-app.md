@@ -121,8 +121,9 @@ A change here can reach these; read the other file's part first.
   (the Android app's Save to… screen), `busy` (the Android app's
   notification while busy), `offering` (it can read offerings: only a
   build that was given the apps' key), `links` (links that open the
-  app), and for the Wi-Fi share (2.13.0) `disk_free` (`fs_disk_free`: a
-  library's disk's free and whole size) and `local_network`
+  app), and for the Wi-Fi share (2.13.0) "disk_free" (the shell's command for a
+  library's disk's free and whole size; the page asks it nothing since
+  2.13.034, when the panel that showed it went) and `local_network`
   (`p37_local_network`: Android 17's permission and, from shell 2.13.2,
   iPadOS's and iOS's Local Network, which has no call of its own, so the
   app announces a Bonjour service and looks for it: its state or its
