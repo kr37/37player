@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.037">
+<meta name="app-version" content="2.13.038">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -43162,7 +43162,7 @@ function reviewListenStart(){
   a.addEventListener("error", ()=>{
     const side = a._side, code = a.error ? a.error.code : 0;
     if(!side || !a._ready || !code) return;
-    a._ready = false;
+    a._ready = false; a._failed = true;
     const again = !a._played && !side.again;
     bgLog("import review: " + side.name + " wouldn't play (code " + code + (a.error.message ? ", " + a.error.message : "") + ")" + (again ? ": read again" : ""));
     if(again){ side.again = true; side.start(); return; }
@@ -43200,6 +43200,9 @@ function reviewListenCell(el, what, length, source, cantPlay){
     say(why){ problem.textContent = why || cantPlay || t("cantPlayNeedsConvertAny"); },
     async start(){
       const a = reviewAudio;
+      // Emptied after a failure, and given a moment: WebKit refuses the next
+      // recording too when it follows straight on (2.13.038).
+      if(a._failed){ a._failed = false; a.removeAttribute("src"); a.load(); await new Promise(r=> setTimeout(r, 250)); }
       const got = await source();
       if(reviewAudio !== a || a._side !== side){ if(got.url) URL.revokeObjectURL(got.url); return; } // closed, or the other pressed, meanwhile
       if(!got.url){ a._side = null; side.say(got.why); return; }
