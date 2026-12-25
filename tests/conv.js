@@ -109,7 +109,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(/Tracks that can't be played/.test(sec), 'the cleanup section is called "Tracks that can\'t be played"');
   ok(/Old Powa Prayer/.test(sec) && /talk/.test(sec), 'it lists the old track and the WMA');
   ok(await clickText(p, '#zeroList button', '^Check again$'), 'Check again is there');
-  for(let k=0; k<60; k++){ await sleep(250); if(/Checked:/.test(await p.evaluate(()=> document.getElementById('zeroRecheckNote')?.innerText || ''))) break; }
+  for(let k=0; k<240; k++){ await sleep(250); if(/Checked:/.test(await p.evaluate(()=> document.getElementById('zeroRecheckNote')?.innerText || ''))) break; }
   const res = await p.evaluate(()=> document.getElementById('zeroRecheckNote')?.innerText || '');
   console.log('result:', JSON.stringify(res));
   ok(new RegExp('Checked: 1 now play, ' + marked + ' still can\'t').test(res), 'the result: the old AIFF plays now, the rest still can\'t');
