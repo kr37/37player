@@ -326,7 +326,7 @@ A change here can reach these; read the other file's part first.
   Playing and its tracks with no recording here marked "Not on this
   device" (`markRowNotHere`, `otherTrackAway`). **With one library there
   are no headers.** Nothing of a library is read until its header
-  is pressed: it opens at once with "Reading…". A closed header
+  is pressed ("Reading…"). A closed header
   whose library is queued or playing shows the bars. At a start
   the open header is the library of what was put back, else the active
   one (`restoreSession`). A library that can't be read keeps its header,
@@ -471,7 +471,7 @@ A change here can reach these; read the other file's part first.
   Delete…; an item in B (`edItemMenu`): Edit…, Show in Library (a track),
   Remove from this playlist; an artist or album (`libGroupMenu`): Rename
   … everywhere…, Delete all of its tracks…; a track (`libTrackMenu`):
-  Edit details… (all the selected, on one of several), Duplicate,
+  Edit details… (all the selected, on one of several), Duplicate, Split track…,
   Delete…. Items hold IDs and find their things when chosen. Escape (back
   to the ⋯), Tab, a press elsewhere, the ⋯ again, a scroll, a resize, a
   dialog, a tab change, or a redraw that takes its ⋯ away (a
