@@ -61,8 +61,8 @@ when it finishes, and brings the rest up to date.
 - **Open:** the newest test build is 119d (shell 2.13.2; 25 Dec). Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
-  115m (app 2.12.1). The 2.13.2 m build (run 51804020189) waits for a
-  Mac at GitHub, 25 Dec.
+  115m (app 2.12.1). 120m (app 2.13.2, page 2.13.034) is built, 25 Dec;
+  kr37 runs "Desktop app on the home page" to offer it.
 - **The Wi-Fi share is put aside for Nearby** (kr37, 24 Dec). What was
   built stays until Nearby's step 4 tidies it: step 0 in the apps (shell
   2.13.0), step 1 and the audit's fixes in `main` (2.13.000 to 2.13.014:
