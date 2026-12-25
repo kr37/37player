@@ -48,26 +48,20 @@ when it finishes, and brings the rest up to date.
   library folder… there (iPad and Android apps).
 - #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
   F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
-  #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
-  day of the old #11's list (a copy into a receive-only library refused,
-  an import's unreadable files skipped, Library → Table's Path column),
-  Look for new files adding to a folder's playlist, an offering's row and
-  first visit, the Table's Wrap, an empty column A taking a dragged
-  playlist, Playing going by a track's length, and the Wi-Fi share's
-  step 1 (off unless switched on; kr37, 23 Dec: the main site's sync.php
-  is up to date). #81, 2.12.022–028 (seven fixes from this list that needed
+  #82, 2.12.029–2.13.004, 23 Dec (the old #11's list as kr37 decided
+  it; the Wi-Fi share's step 1). #81, 2.12.022–028 (seven fixes from this list that needed
   no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
   sync.php 2.12.021 is on the droplet (kr37, 23 Dec). A new read-only code
   is only for seeing it in Settings; it stops the earlier one working.
   #79, 2.12.005–014 (step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
-  `desktop` has shell 2.13.1 (24 Dec) of its own and
+  `desktop` has shell 2.13.2 (25 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** the newest test build is 118d (shell 2.13.1, the Mac's page
-  kept running unseen; 24 Dec). Not yet tried: Windows and Linux
+- **Open:** the newest test build is 119d (shell 2.13.2; 25 Dec). Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
-  100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
+  115m (app 2.12.1). The 2.13.2 m build (run 51804020189) waits for a
+  Mac at GitHub, 25 Dec.
 - **The Wi-Fi share is put aside for Nearby** (kr37, 24 Dec). What was
   built stays until Nearby's step 4 tidies it: step 0 in the apps (shell
   2.13.0), step 1 and the audit's fixes in `main` (2.13.000 to 2.13.014:
