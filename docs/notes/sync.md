@@ -78,7 +78,7 @@ A change here can reach these; read the other file's part first.
   in to Google). "Not syncing" (amber) is also a Drive library's folder
   gone, opening Settings, and a library gone back, asking again (2.9.070);
   Settings' status line is bold rust for any of these and for an error
-  (`.sh-error`). Receive updates only shuts the rail's lock and dims the
+  (`.sh-error`). Receive updates only dims the
   editing tabs (`readOnlyMark`).
 - **The desktop app** (desktop-app.md): a recording is read where it lies
   to be sent (a `DiskBlob`) and received onto one file (`fs_write`

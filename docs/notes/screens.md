@@ -315,11 +315,10 @@ A change here can reach these; read the other file's part first.
   one open at a time (`railOpenLib`, `railPressLibrary`): pressing a header
   opens it and closes the other; the open one pressed opens the next
   down, from the last the first, passing over the unreadable
-  (2.12.012). A lock ends each header (`railLock`): open, not pressable,
-  on the active library; shut on the others, a press making that one
-  active (`switchLibrary`); shut on an active followed offering or
-  receive-only library (2.12.013; sync.md), a press saying what it is;
-  none on an unreadable one. The open
+  (2.12.012). A ✓ marks the active one; a ⋯ ends each (`railLibMenu`,
+  2.13.030, where a lock was): Make this the active library, Info…
+  (`openLibraryInfo`, read without opening it), where it's shared
+  (`openLibrarySharing`; the active one's is Settings), Rename…. The open
   library's folders and playlists scroll between the headers
   (`.rail-lib-body`); any of them plays, another library's from its
   read-only copy (libraries.md, "Playing's own library"), with no Edit on

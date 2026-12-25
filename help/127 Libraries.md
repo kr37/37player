@@ -25,7 +25,14 @@ If something is playing, switching asks first, because it stops playback. Each l
 
 Once there's more than one library, 'Playing' lists them all: each library has a heading bar above its playlists, with the open library on top. Press a heading to see that library's playlists (one heading is open at a time), and play any of them as usual. A heading that's closed while its library plays shows the green playing bars.
 
-Only the open library can be edited, and only it syncs. Another library's playlists are as they were when that library was last open; they have no **Edit** button, and a track whose recording isn't on this device is marked "Not on this device" and passed by when the playlist comes to it. To change anything in that library, or to fetch what's missing, switch to it.
+Only the open library can be edited, and only it syncs. Another library's playlists are as they were when that library was last open; they have no **Edit** button, and a track whose recording isn't on this device is marked "Not on this device" and passed by when the playlist comes to it. To change anything in that library, or to fetch what's missing, switch to it (its ⋯, below).
+
+The ✓ marks the open library. The **⋯** at the end of each heading has:
+
+- **Make this the active library**, to open that one instead.
+- **Info…**: how many tracks and playlists it has, where it's kept, what it syncs with, its backups, its file types and how much room it takes, without opening it.
+- **Shared on Google Drive…** (or the server's name; **Sharing…** when it isn't shared): how it's shared. For the open library that's Settings → Shared library.
+- **Rename…**: a good place for it, with the library's playlists in sight. A library with a PIN asks for it.
 
 A greyed heading says why under it: a drive that isn't connected, or, in a browser tab, a library folder that needs your permission again. Press it to try again. With only one library, 'Playing' looks as it always has, with no headings.
 

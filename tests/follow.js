@@ -66,7 +66,7 @@ async function reloaded(p, act, until){
 }
 const railNow = p=> p.evaluate(()=>{
   const rail = document.getElementById('rail');
-  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), mark: !!h.querySelector('.rail-lib-mark'), bars: !!h.querySelector('.playing-marker'), lock: (l=> l ? l.dataset.lock + ':' + l.tagName : '')(h.querySelector('.rail-lib-lock'))}));
+  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), mark: !!h.querySelector('.rail-lib-mark'), bars: !!h.querySelector('.playing-marker'), menu: !!h.querySelector('button.rail-lib-menu'), active: !!h.querySelector('.rail-lib-active')}));
   const body = rail.querySelector('.rail-lib-body');
   return {libs: rail.classList.contains('has-libs'), heads, bodyLib: body ? body.dataset.lib : null,
     rows: [...rail.querySelectorAll('.folder-head .fname, .playlist-row .pname')].map(x=> x.textContent), notes: [...rail.querySelectorAll('.rail-lib-note')].map(x=> x.textContent)};
@@ -176,9 +176,9 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(bar.shown && bar.text === 'Read-only offering' && SENTENCE.test(bar.title), 'the top bar says "Read-only offering" where a library says how its backup stands');
     ok(await C.evaluate(()=> document.body.classList.contains('followed') && getComputedStyle(document.getElementById('tabEditing')).opacity === '0.5' && getComputedStyle(document.getElementById('tabLibrary')).opacity === '0.5' && getComputedStyle(document.getElementById('tabPlaying')).opacity === '1'), 'Edit Playlists and Library are dimmed; Playing is not');
     await C.screenshot({path: 'shots/follow-library.png'});
-    // ---- its lock (2.12.012): shut though it is the open library, as nothing in it can be changed; a press says what it is
-    ok(r.heads[0].lock === 'shut:BUTTON' && r.heads[1].lock === 'shut:BUTTON' && await C.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').title) === 'A read-only offering', 'its lock is shut, the open library though it is, and says "A read-only offering"; the taker\'s own library below is shut too: ' + r.heads.map(h=> h.lock).join(', '));
-    await C.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').click());
+    // ---- its header: Active, and what it is; the dimmed Edit Playlists says so too
+    ok(r.heads[0].active && !r.heads[1].active && r.heads.every(h=> h.menu) && await C.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-active').title) === 'Active. A read-only offering', 'it is the active one and says "A read-only offering"; each header has its menu');
+    await C.evaluate(()=> document.getElementById('tabEditing').click());
     m = await waitModal(C, SENTENCE, 8000);
     ok(SENTENCE.test(m) && /Nothing in it can be changed here\./.test(m) && (await railNow(C)).heads[0].open, 'a press on it says what the library is, and its header stays as it was');
     await clickText(C, '.modal button', '^OK$'); await sleep(300);
@@ -277,7 +277,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     await C.evaluate(()=> window.__dbg.setMode('playing')); await sleep(300);
     r = await railNow(C);
     ok(r.heads.length === 2 && r.heads[1].name === 'Retreat' && r.heads[1].mark && !r.heads[0].mark, 'on the rail of the taker\'s own library, the followed one has its header and its mark');
-    ok(r.heads[0].lock === 'open:SPAN' && r.heads[1].lock === 'shut:BUTTON', 'and the locks (2.12.012): the taker\'s own library open, the followed one shut');
+    ok(r.heads[0].active && !r.heads[1].active, 'and the taker\'s own library is the active one');
     await pressHead(C, 'Retreat'); await waitFor(C, ()=> !!document.querySelector('#rail .playlist-row, #rail .folder-head'), 8000);
     r = await railNow(C);
     console.log(JSON.stringify(r));
