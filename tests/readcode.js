@@ -192,7 +192,7 @@ const latest = dir=> +fs.readFileSync(path.join(dir, 'latest'), 'utf8');
     await openMore(S);
     await waitFor(S, ()=> !!document.querySelector('#shReadCode [data-act="readCodeMakeNew"]'), 8000);
     const old = await S.evaluate(()=> ({note: document.getElementById('shReadCodeNotKept')?.textContent || '', code: !!document.getElementById('shReadCodeText')}));
-    ok(/made before 37 Player kept the code to show again\. Make a new one to see it here\./.test(old.note) && !old.code && (await get(URL_SYNC + '?op=state', RCODE)).status === 200, 'one made before sync.php kept it still works, and Settings says why it can\'t be shown: ' + JSON.stringify(old));
+    ok(/made before PujaPlayer kept the code to show again\. Make a new one to see it here\./.test(old.note) && !old.code && (await get(URL_SYNC + '?op=state', RCODE)).status === 200, 'one made before sync.php kept it still works, and Settings says why it can\'t be shown: ' + JSON.stringify(old));
     // ---- a new one, and off
     await openMore(S);
     await waitFor(S, ()=> !!document.querySelector('#shReadCode [data-act="readCodeMakeNew"]'), 8000);

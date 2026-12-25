@@ -65,7 +65,7 @@ const libId = (p)=> p.evaluate(()=> window.__lib.id());
 
   const B = await open(ctx, 'B', {welcome: false});
   let pg = await page(B);
-  ok(!!pg && pg.title === '37 Player is open in another tab or window', 'a second window stands aside (' + (pg && pg.title) + ')');
+  ok(!!pg && pg.title === 'PujaPlayer is open in another tab or window', 'a second window stands aside (' + (pg && pg.title) + ')');
   ok(await role(B) === 'aside' && !(await B.evaluate(()=> window.__ow.read())) && await tracks(B) === 0, 'and reads nothing of the library');
   ok(pg && /playing there/.test(pg.state), 'it says the other is playing (' + (pg && pg.state) + ')');
   ok(await B.evaluate(()=> !document.getElementById('modalBackdrop').classList.contains('show')), 'no welcome or other dialog behind it');
@@ -95,7 +95,7 @@ const libId = (p)=> p.evaluate(()=> window.__lib.id());
   ok(await B.evaluate(()=> window.__37aside === false), 'the watchdog counts again');
   ok(await waitFor(A, ()=> !!document.getElementById('oneWindowPage') && window.__ow.role() === 'aside', 8000), 'the first window reloaded, standing aside');
   pg = await page(A);
-  ok(pg && pg.title === '37 Player is now open in another tab or window' && await tracks(A) === 0 && !(await A.evaluate(()=> window.__ow.read())), 'it says it moved, and holds no library (' + (pg && pg.title) + ')');
+  ok(pg && pg.title === 'PujaPlayer is now open in another tab or window' && await tracks(A) === 0 && !(await A.evaluate(()=> window.__ow.read())), 'it says it moved, and holds no library (' + (pg && pg.title) + ')');
   ok(/stood aside/.test(await A.evaluate(()=> window.__bglog().join('\n'))), 'its log says it stood aside');
 
   // The one that has it closed: the one standing aside opens it once it's shown again.

@@ -227,7 +227,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // 2.12.005: a message to send, with the steps for an iPhone or iPad's Home Screen app
     await A.evaluate(()=> document.getElementById('offerCopyMsg').click()); await sleep(300);
     const msg = await A.evaluate(()=> window.__copied);
-    ok(/^“One”, an offering for 37 Player:\n/.test(msg) && msg.includes('\n' + link1 + '\n') && /Open the link to take it\. If 37 Player is on your iPhone or iPad's Home Screen, open 37 Player there instead, then ☰ → Import \/ Export → Open an offering, and paste the link\.$/.test(msg) && /The message is copied/.test(await modal(A)), '"Copy a message to send": the link with how to open it, the Home Screen steps too: ' + JSON.stringify(msg));
+    ok(/^“One”, an offering for PujaPlayer:\n/.test(msg) && msg.includes('\n' + link1 + '\n') && /Open the link to take it\. If PujaPlayer is on your iPhone or iPad's Home Screen, open PujaPlayer there instead, then ☰ → Import \/ Export → Open an offering, and paste the link\.$/.test(msg) && /The message is copied/.test(await modal(A)), '"Copy a message to send": the link with how to open it, the Home Screen steps too: ' + JSON.stringify(msg));
     await sleep(1600);
     const givAlbums = await A.evaluate(()=> [...document.querySelectorAll('#offerAlbumsList li')].map(li=> li.textContent));
     ok(givAlbums.length >= 1 && givAlbums.every(a=> /^(First|Second) Album$/.test(a)) && /The people who take it are shown this list/.test(await modal(A)), 'the giver sees the albums in the offering, and that takers are shown them: ' + givAlbums.join(', '));
@@ -256,7 +256,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(await A.evaluate(()=> window.__copied) === link1, 'Copy link there gives the same link');
     await A.evaluate((id)=>{ window.__copied = null; document.querySelector('#shOfferings tr[data-offering="' + id + '"] button[data-act="offeringCopyMessage"]').click(); }, f1.id); await sleep(300);
     const msg1 = await A.evaluate(()=> window.__copied);
-    ok(typeof msg1 === 'string' && msg1.startsWith('“One”, an offering for 37 Player:\n' + link1 + '\nOpen the link to take it.') && /Import \/ Export → Open an offering, and paste the link\.$/.test(msg1), 'Link with instructions there gives the message "Copy a message to send" gives, with the same link: ' + String(msg1).replace(/\n/g, ' | ').slice(0, 120));
+    ok(typeof msg1 === 'string' && msg1.startsWith('“One”, an offering for PujaPlayer:\n' + link1 + '\nOpen the link to take it.') && /Import \/ Export → Open an offering, and paste the link\.$/.test(msg1), 'Link with instructions there gives the message "Copy a message to send" gives, with the same link: ' + String(msg1).replace(/\n/g, ' | ').slice(0, 120));
     const B = await device(b, 'B');
     await clickText(B, '.modal button', '^English$'); await sleep(400);
     await B.evaluate(()=> window.__joinFromWelcome()); await sleep(400);
@@ -307,9 +307,9 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(await C.evaluate(()=> window.__copied) === takAlbums.join('\n') && /^Copied/.test(await C.evaluate(()=> document.getElementById('offerAlbumsCopy').textContent)), 'its Copy puts the list on the clipboard and says Copied');
     const libLine = await C.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]').nextElementSibling.textContent);
     ok(/this browser's library: “[^”]+”\. Tracks there now: \d+\./.test(libLine), '"Import now" says what this browser holds: ' + libLine);
-    // "Open in the 37 Player app" (2.12.001): a link to the app's own address for this offering
+    // "Open in the PujaPlayer app" (2.12.001): a link to the app's own address for this offering
     const appA = await C.evaluate(()=>{ const a = document.querySelector('.modal a[data-act="offerOpenInApp"]'); return a ? {href: a.getAttribute('href'), text: a.textContent, note: a.nextElementSibling.textContent, line: getComputedStyle(a).textDecorationLine} : null; });
-    ok(appA && /^player37:\/\/offering\/g\.[\w-]{5,}$/.test(appA.href) && link2.endsWith('#' + appA.href.split('/').pop()) && /^Open in the 37 Player app$/.test(appA.text) && /If the 37 Player app is on this device/.test(appA.note) && /Without the app, nothing happens/.test(appA.note) && appA.line === 'none', 'in a browser the card offers "Open in the 37 Player app", a link to the app\'s own address for the offering: ' + JSON.stringify(appA && appA.href));
+    ok(appA && /^player37:\/\/offering\/g\.[\w-]{5,}$/.test(appA.href) && link2.endsWith('#' + appA.href.split('/').pop()) && /^Open in the PujaPlayer app$/.test(appA.text) && /If the PujaPlayer app is on this device/.test(appA.note) && /Without the app, nothing happens/.test(appA.note) && appA.line === 'none', 'in a browser the card offers "Open in the PujaPlayer app", a link to the app\'s own address for the offering: ' + JSON.stringify(appA && appA.href));
     ok(/Copy the link/.test(m) && /☰ → Import \/ Export → Open an offering/.test(m), '"Copy the link", with where to paste it elsewhere (☰ named: 2.12.005)');
     ok(await C.evaluate(()=>{ const bs = [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')); return bs.join(','); }) === 'offerUseHere*,offerFollowBtn,offerOpenInApp,offerCopyLinkBtn', 'in a browser elsewhere, "Use it here" comes first');
     await C.screenshot({path: 'shots/offering-card.png'});
@@ -340,7 +340,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       const im = await waitModal(I, /Import now/, 15000);
       const order = await I.evaluate(()=> [...document.querySelectorAll('#offerCardBody [data-act]')].map(b=> b.dataset.act + (b.classList.contains('primary') ? '*' : '')).join(','));
       ok(order === 'offerCopyLinkBtn*,offerUseHere,offerFollowBtn,offerOpenInApp', 'on an iPad in Safari, "Copy the link" comes first and is the main choice, "Import now" second: ' + order);
-      ok(/37 Player on this iPhone or iPad's Home Screen can't be opened by a link, and keeps a library apart from Safari's\. To use the offering there: copy the link, open 37 Player from the Home Screen, then ☰ → Import \/ Export → Open an offering, and paste it\./.test(im) && /this browser's library/.test(im), 'with the Home Screen steps, and "Use it here" still saying what Safari holds');
+      ok(/PujaPlayer on this iPhone or iPad's Home Screen can't be opened by a link, and keeps a library apart from Safari's\. To use the offering there: copy the link, open PujaPlayer from the Home Screen, then ☰ → Import \/ Export → Open an offering, and paste it\./.test(im) && /this browser's library/.test(im), 'with the Home Screen steps, and "Use it here" still saying what Safari holds');
       g.keyReads.length = 1; // (its read of the offering's file isn't the taker's below)
       await I.__ctx.close();
     }
@@ -445,7 +445,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const C2 = await taker(b, 'C2', link1, {ctx: C.__ctx});
     await waitFor(C2, ()=> /waiting for you in the other tab/.test(document.getElementById('owOffer')?.textContent || ''), 10000);
     const asideText = await C2.evaluate(()=> document.getElementById('oneWindowPage')?.innerText || '');
-    ok(/37 Player is open in another tab or window/.test(asideText) && /This link's offering is waiting for you in the other tab or window/.test(asideText), 'a second tab opened by a link stands aside, and says its offering is in the other tab: ' + asideText.replace(/\n/g, ' | ').slice(0, 220));
+    ok(/PujaPlayer is open in another tab or window/.test(asideText) && /This link's offering is waiting for you in the other tab or window/.test(asideText), 'a second tab opened by a link stands aside, and says its offering is in the other tab: ' + asideText.replace(/\n/g, ' | ').slice(0, 220));
     m = await waitModal(C, /Import now/, 10000);
     ok(/An offering/.test(m) && /One/.test(m) && /Playlists: 1\. Tracks: 1\./.test(m), 'the tab that has the library shows that offering\'s card');
     await C2.screenshot({path: 'shots/offering-aside.png'});
@@ -490,7 +490,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
       m = await waitModal(Q, /Import now|can't be opened here yet/, 15000);
       ok(/Retreat/.test(m) && /From the library “IKRC”\./.test(m) && /Playlists: 2\. Tracks: 2\./.test(m) && /Please buy your own copy/.test(m) && !/can't be opened here yet/.test(m), 'in an app whose shell reads offerings, a pasted link shows the card: ' + m.replace(/\n/g, ' | ').slice(0, 200));
       const appLine = await Q.evaluate(()=> document.querySelector('.modal [data-act="offerUseHere"]')?.nextElementSibling.textContent);
-      ok(await Q.evaluate(()=> !document.querySelector('.modal a[data-act="offerOpenInApp"]')), 'the app\'s own card doesn\'t offer "Open in the 37 Player app"');
+      ok(await Q.evaluate(()=> !document.querySelector('.modal a[data-act="offerOpenInApp"]')), 'the app\'s own card doesn\'t offer "Open in the PujaPlayer app"');
       ok(/copied into the library open here: “[^”]+”\. Tracks there now: \d+\./.test(appLine) && !/browser/.test(appLine), 'and says which library it goes into, not "this browser\'s": ' + appLine);
       let qr = await Q.evaluate(()=> window.__fakeOfferingReads);
       ok(qr.length === 1 && qr[0].file === f2.id && !qr[0].path && g.keyReads.length === 1, 'read by the shell alone, once, with its own key (the page\'s key would have been refused): ' + JSON.stringify(qr.map(r=> r.status)));

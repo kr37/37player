@@ -39,7 +39,7 @@ const importFolder = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  if(mode){ await waitModal(p, /How should 37 Player take these recordings/); await clickText(p, '.modal button', '^' + mode + '$'); }
+  if(mode){ await waitModal(p, /How should PujaPlayer take these recordings/); await clickText(p, '.modal button', '^' + mode + '$'); }
   for(let i = 0; i < 80; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
   await p.click('#folderImportGo').catch(()=>{});
   return (await waitModal(p, /Import finished/, 40000)).replace(/\n+/g, ' | ');
@@ -84,7 +84,7 @@ const lib = (p)=> p.evaluate(async()=>{
   ok(s.refs === 1, 'the library points at the one file, not at the two it couldn\'t read (' + s.refs + ')');
   ok(/1 track added/.test(sum) && /2 file\(s\) couldn't be read and were skipped\./.test(sum), 'the summary counts them as skipped: ' + sum.slice(0, 200));
   ok(sum.includes('They are in ' + T + '.') || sum.includes('They are in /' + T + '.'), 'and names the folder');
-  ok(/macOS may be keeping 37 Player out of that folder: System Settings → Privacy & Security → Files & Folders\./.test(sum) && /import from that folder again: what the library already has is skipped\./.test(sum), 'on a Mac it says where macOS keeps an app out, and to import from the folder again: ' + sum.slice(-260));
+  ok(/macOS may be keeping PujaPlayer out of that folder: System Settings → Privacy & Security → Files & Folders\./.test(sum) && /import from that folder again: what the library already has is skipped\./.test(sum), 'on a Mac it says where macOS keeps an app out, and to import from the folder again: ' + sum.slice(-260));
   await p.screenshot({path: 'shots/unreadimport.png'});
   ok(await p.evaluate(()=> window.__dlogs.bg().some(e=> /import: 2 files couldn't be read and were skipped/.test(e.l))), 'the background log notes them');
   ok(!alerts.length, 'no alert');

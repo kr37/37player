@@ -67,7 +67,7 @@ async function open(b){
   L = await p.evaluate(()=> window.__lvl());
   const st3 = await p.evaluate(()=> window.__st().paused);
   ok(!L.routed && st3, 'no engine to be had: the quiet track stays paused rather than play unboosted (routed ' + L.routed + ', paused ' + st3 + ')');
-  ok(/needs one click in 37 Player's window/.test(await p.evaluate(()=> document.getElementById('toast')?.textContent || '')), 'and says one click in the window is needed');
+  ok(/needs one click in PujaPlayer's window/.test(await p.evaluate(()=> document.getElementById('toast')?.textContent || '')), 'and says one click in the window is needed');
   await p.evaluate(()=>{ window.__noLevelStart = false; }); await p.mouse.click(640, 5); await sleep(300);
   await p.evaluate(()=> window.__play('it')); await sleep(1500);
   ok((await p.evaluate(()=> window.__lvl())).routed && !(await p.evaluate(()=> window.__st().paused)), 'after a click, Play plays it turned up');

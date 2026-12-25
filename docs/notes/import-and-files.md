@@ -255,7 +255,7 @@ A change here can reach these; read the other file's part first.
   Beside a same-named file both recordings can be played
   (`reviewListenCell`): one player (`reviewAudio`), not evened out,
   Playing's left alone; it pauses when the review is put aside, and
-  reads a refused recording once more. [2.13 · 2.13.036–037]
+  reads a refused recording again, twice at most. [2.13 · 2.13.036–039]
 - **Dialogs nobody asked for just then** (the summary, conversion
   failures, unplayable files) wait until no dialog is open
   (`showWhenFree`, `myModalTurn`), and work finishing closes only its own

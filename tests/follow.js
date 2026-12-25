@@ -230,7 +230,7 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     ok(/To share this library with others, send them this link:/.test(sec.text) && await C.evaluate(()=>{ const a = document.getElementById('followShareLine'), l = document.getElementById('followLink'); return a.offsetParent !== null && !!(a.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'a line over the link says what it is for (2.12.012)');
     await C.evaluate(()=>{ window.__copied = null; document.getElementById('followCopyMsg').click(); }); await sleep(300);
     const fmsg = await C.evaluate(()=> window.__copied);
-    ok(typeof fmsg === 'string' && fmsg.startsWith('“Retreat”, an offering for 37 Player:\n' + LINK_BASE + '#' + tkR + '\nOpen the link to take it.') && await C.evaluate(()=> document.getElementById('followCopyMsg').textContent) === 'Link with instructions', 'and "Link with instructions" copies the link with how to open it: ' + String(fmsg).replace(/\n/g, ' | ').slice(0, 110));
+    ok(typeof fmsg === 'string' && fmsg.startsWith('“Retreat”, an offering for PujaPlayer:\n' + LINK_BASE + '#' + tkR + '\nOpen the link to take it.') && await C.evaluate(()=> document.getElementById('followCopyMsg').textContent) === 'Link with instructions', 'and "Link with instructions" copies the link with how to open it: ' + String(fmsg).replace(/\n/g, ' | ').slice(0, 110));
     await C.screenshot({path: 'shots/follow-settings.png'});
     await C.evaluate(()=> window.__follow.goSection('backups')); await sleep(300);
     ok(await C.evaluate(()=> window.__follow.section()) === 'shared' && SENTENCE.test(await C.evaluate(()=> document.getElementById('settingsContent').innerText)), 'a way into Backups from elsewhere lands on The offering');

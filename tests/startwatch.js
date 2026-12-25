@@ -36,7 +36,7 @@ const log = (p)=> p.evaluate(()=> window.__bglog().join('\n'));
   // The next start: the shell doesn't answer while the libraries are found.
   await p.evaluate(()=> sessionStorage.setItem('hang', JSON.stringify(['fs_roots'])));
   await p.reload({waitUntil: 'domcontentloaded'});
-  m = await waitModal(p, /37 Player is taking long to start/, 14000);
+  m = await waitModal(p, /PujaPlayer is taking long to start/, 14000);
   ok(/It's waiting for the desktop app: finding the libraries\./.test(m) && /Try again/.test(m), 'after 8 s: it says which step waits (' + m.replace(/\s+/g, ' ').slice(0, 120) + ')');
   ok(/starting: waiting on finding the libraries \(\d+ s into the start\)/.test(await log(p)), 'and the playback log names it');
   // It answers: the start goes on, the dialog goes.
@@ -49,7 +49,7 @@ const log = (p)=> p.evaluate(()=> window.__bglog().join('\n'));
   // Stuck at a later step: the dialog follows it.
   await p.evaluate(()=> sessionStorage.setItem('hang', JSON.stringify(['fs_places_restore'])));
   await p.reload({waitUntil: 'domcontentloaded'});
-  m = await waitModal(p, /37 Player is taking long to start/, 14000);
+  m = await waitModal(p, /PujaPlayer is taking long to start/, 14000);
   ok(/the folders this library uses in place/.test(m), 'another step: named too (' + m.replace(/\s+/g, ' ').slice(0, 120) + ')');
   await p.evaluate(()=>{ window.__fakeHang = null; sessionStorage.removeItem('hang'); });
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();

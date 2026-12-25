@@ -47,7 +47,7 @@ const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i
   // Stuck at one of the app's steps: no progress while stuck, and the stuck message doesn't count it as started.
   await p.evaluate(()=> sessionStorage.setItem('hang', JSON.stringify(['fs_roots'])));
   await p.reload({waitUntil: 'domcontentloaded'});
-  await waitModal(p, /37 Player is taking long to start/, 14000);
+  await waitModal(p, /PujaPlayer is taking long to start/, 14000);
   const before = await p.evaluate(()=> (window.__fakeProgress || []).length);
   await sleep(5000);
   r = await p.evaluate(()=> ({progress: (window.__fakeProgress || []).length, ok: (window.__fakePageOk || []).length}));

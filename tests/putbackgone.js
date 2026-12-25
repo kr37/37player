@@ -43,7 +43,7 @@ const removeFile = (p, at)=> p.evaluate(async (at)=>{ let d = await (await navig
   await putFile(p, 'Users/Me/Music/In/Tone.mp3', TONE);
   await p.evaluate(()=>{ window.__fakeShellPick = 'Users/Me/Music/In'; window.__disk.openImportChoice(); }); await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  await waitModal(p, /How should 37 Player take these recordings/);
+  await waitModal(p, /How should PujaPlayer take these recordings/);
   await clickText(p, '.modal button', '^Copy into the library$');
   for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
   await p.click('#folderImportGo').catch(()=>{});

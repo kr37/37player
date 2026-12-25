@@ -73,7 +73,7 @@ const roundTrip = (p, id, n)=> p.evaluate(async(id, n)=>{
   await sleep(7000);
   ok(!/window should restart/.test(await modalText(p)), 'nothing is offered while something plays');
   await p.evaluate(()=> document.getElementById('audioEl').pause());
-  let m = await waitModal(p, /37 Player's window should restart/, 8000);
+  let m = await waitModal(p, /PujaPlayer's window should restart/, 8000);
   ok(/It takes a moment, and the playlist's place is kept/.test(m) && !/can't be saved/.test(m), 'once nothing plays, the restart is offered (' + m.replace(/\s+/g, ' ').slice(0, 120) + ')');
   await clickText(p, '.modal button', '^Not now$');
   await sleep(7000);
@@ -82,7 +82,7 @@ const roundTrip = (p, id, n)=> p.evaluate(async(id, n)=>{
   // Asked again later (the wait shortened), and Restart now reloads.
   await p.evaluate(()=> window.__dbgIpcAskSoon && window.__dbgIpcAskSoon());
   await p.evaluate(()=> sessionStorage.setItem('slowrouteMark', '1'));
-  m = await waitModal(p, /37 Player's window should restart/, 8000);
+  m = await waitModal(p, /PujaPlayer's window should restart/, 8000);
   if(m){
     const nav = p.waitForNavigation({timeout: 20000}).then(()=> true, ()=> false);
     await clickText(p, '.modal button', '^Restart now$');
@@ -95,7 +95,7 @@ const roundTrip = (p, id, n)=> p.evaluate(async(id, n)=>{
   ok(r.error && /must be the body/.test(r.error), 'an older shell refuses the write (' + JSON.stringify(r) + ')');
   L = await log(p);
   ok(/Tauri's slower route \(noticed on fs_write\): this app \(2\.0\.000\) can't save that way, so saves fail until the window restarts/.test(L), 'logged: saves fail until the window restarts');
-  m = await waitModal(p, /37 Player's window should restart/, 10000);
+  m = await waitModal(p, /PujaPlayer's window should restart/, 10000);
   ok(/Until it does, changes can't be saved/.test(m), 'the offer says changes can\'t be saved until then');
   // ---- Android: the slower route is the only one
   p = await start(b, true, 'Mozilla/5.0 (Linux; Android 16; Pixel 6a Build/BP4A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36');

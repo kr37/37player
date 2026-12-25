@@ -4,7 +4,7 @@ Most recordings play everywhere: **MP3** and **M4A** (AAC) play in every browser
 
 ### What it looks like
 
-- **A track won't start**, and 37 Player says it can't be played.
+- **A track won't start**, and PujaPlayer says it can't be played.
 - **The time runs, but there's no sound.**
 - **The length is wrong**, or moving to another point in the track doesn't land where it should.
 - **The same track plays well on another device.**
@@ -18,15 +18,15 @@ Converting makes the recording into the library's preferred format (Settings →
 3. Select the tracks that have trouble: click one, then Shift+click another to select everything between them.
 4. Click **Convert** on the toolbar.
 
-Converting needs 37 Player's converter, which it fetches the first time (about 26 MB) and then keeps, so it works offline afterwards. It waits while anything is playing, and shows how far it has got at the bottom of the window, with **Stop**. A track that is already in the preferred format is left as it is. Afterwards 37 Player asks whether to keep the originals too, for a later export (with **Don't touch my files** they are simply kept). In a browser, a recording over 4 hours long gets a warning first, since the converted file is held in memory until it's stored.
+Converting needs PujaPlayer's converter, which it fetches the first time (about 26 MB) and then keeps, so it works offline afterwards. It waits while anything is playing, and shows how far it has got at the bottom of the window, with **Stop**. A track that is already in the preferred format is left as it is. Afterwards PujaPlayer asks whether to keep the originals too, for a later export (with **Don't touch my files** they are simply kept). In a browser, a recording over 4 hours long gets a warning first, since the converted file is held in memory until it's stored.
 
-Convert goes by your choice, whatever the settings on the File conversion page say. With the recommended setting there (**Make every file playable everywhere**), 37 Player converts such files by itself as they come in, and a shared library always does.
+Convert goes by your choice, whatever the settings on the File conversion page say. With the recommended setting there (**Make every file playable everywhere**), PujaPlayer converts such files by itself as they come in, and a shared library always does.
 
 ### What Type shows
 
-Table's **Type** shows what kind of file a track really is, found from what's inside it, not only from its name: a file can be named .mp3 and be WebM inside. Tracks are recorded this way as they come in. For tracks that came in before 37 Player did this, Settings → Library cleanup → **Check library** finds out, and says how many were another kind than their names said.
+Table's **Type** shows what kind of file a track really is, found from what's inside it, not only from its name: a file can be named .mp3 and be WebM inside. Tracks are recorded this way as they come in. For tracks that came in before PujaPlayer did this, Settings → Library cleanup → **Check library** finds out, and says how many were another kind than their names said.
 
 ### When converting doesn't help
 
 - **A track that can't be played on any device** may have lost its file, or the file may be damaged. Settings → **Library cleanup** lists such tracks, with **Find or replace…** to give a track its file again.
-- **Still no sound?** Use **Send feedback…** in Help to tell the author of 37 Player, with a note of which track and what happened. The playback log goes with it, and says which kinds of file this device can play.
+- **Still no sound?** Use **Send feedback…** in Help to tell the author of PujaPlayer, with a note of which track and what happened. The playback log goes with it, and says which kinds of file this device can play.

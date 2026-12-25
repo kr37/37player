@@ -41,7 +41,7 @@ const importFolder = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  const q = await waitModal(p, /How should 37 Player take these recordings/);
+  const q = await waitModal(p, /How should PujaPlayer take these recordings/);
   if(!mode) return q;
   await clickText(p, '.modal button', '^' + mode + '$');
   for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
@@ -54,7 +54,7 @@ const importReview = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  await waitModal(p, /How should 37 Player take these recordings/);
+  await waitModal(p, /How should PujaPlayer take these recordings/);
   await clickText(p, '.modal button', '^' + mode + '$');
   for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
   const review = await modalText(p);
@@ -161,7 +161,7 @@ const importReview = async (p, pick, mode)=>{
   const before = await p.evaluate(()=> window.__dbg.getRoot().library.length);
   await importReview(p, 'Users/Me/Music/Vid', 'Move into the library');
   const sumV = (await waitModal(p, /library's own now/, 40000)).replace(/\s+/g, ' ');
-  ok(/A video, left where it is\. 37 Player asks next whether to take its sound as a track; the video itself stays\./.test(sumV) && !/Still in the folder, not taken in/.test(sumV), 'the summary says the video stays, its sound asked about next: ' + sumV.slice(0, 360));
+  ok(/A video, left where it is\. PujaPlayer asks next whether to take its sound as a track; the video itself stays\./.test(sumV) && !/Still in the folder, not taken in/.test(sumV), 'the summary says the video stays, its sound asked about next: ' + sumV.slice(0, 360));
   await clickText(p, '.modal button', '^OK$');
   const qV = await waitModal(p, /video file\(s\) found/, 20000);
   ok(/Teaching\.mp4/.test(qV), 'then the video is offered: ' + qV.replace(/\s+/g, ' ').slice(0, 140));

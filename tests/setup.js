@@ -47,10 +47,10 @@ const importOne = async (p)=>{
   // ---- Windows, Chrome in a tab: Install → the desktop app only.
   let p = await open(b, 'win', {ua: WIN_CHROME});
   let m = await modal(p);
-  ok(/Welcome to 37 Player/.test(m) && /Try it out/.test(m) && /Install/.test(m) && !/join \(or create\)/.test(m), 'the welcome asks Try it out or Install (' + short(m) + ')');
+  ok(/Welcome to PujaPlayer/.test(m) && /Try it out/.test(m) && /Install/.test(m) && !/join \(or create\)/.test(m), 'the welcome asks Try it out or Install (' + short(m) + ')');
   ok(await p.evaluate(()=> document.querySelector('.modal button.primary')?.textContent.trim()) === 'Install', 'Install is the highlighted choice');
   await clickText(p, '.modal button', '^Install$');
-  m = await waitModal(p, /Install 37 Player/);
+  m = await waitModal(p, /Install PujaPlayer/);
   const dl = await p.evaluate(()=> document.querySelector('.modal a[data-act="download"]')?.href || '');
   ok(/Get the desktop app/.test(m) && /Download for Windows/.test(m) && /37-Player-windows-setup\.exe$/.test(dl), 'Windows: the desktop app, a direct download (' + dl + ')');
   ok(/Windows protected your PC/.test(m) && /Run anyway/.test(m) && /Keep anyway/.test(m) && /black Delete button/.test(m), 'with how to get past the warnings, as Edge shows them');
@@ -60,11 +60,11 @@ const importOne = async (p)=>{
   ok(!/Bring this library along/.test(m), 'an empty library: nothing to bring along');
   await clickText(p, '.modal a', "^I can't install apps");
   m = await modal(p);
-  ok(/Install 37 Player as an app/.test(m) && /No Install button\?/.test(m) && /Keep the library in a folder/.test(m) && /once 37 Player is installed/.test(m) && /works well for multiple devices/.test(m), 'then: Chrome\'s way, installing first, the folder after (' + short(m) + ')');
+  ok(/Install PujaPlayer as an app/.test(m) && /No Install button\?/.test(m) && /Keep the library in a folder/.test(m) && /once PujaPlayer is installed/.test(m) && /works well for multiple devices/.test(m), 'then: Chrome\'s way, installing first, the folder after (' + short(m) + ')');
   await clickText(p, '.modal button', '^Close$'); await sleep(300);
   ok(!(await modal(p)) && await p.evaluate(()=> getComputedStyle(document.getElementById('btnInstall')).display !== 'none'), 'closed; the Install button is in the top bar');
   await p.evaluate(()=> document.getElementById('btnInstall').click());
-  m = await waitModal(p, /Install 37 Player/);
+  m = await waitModal(p, /Install PujaPlayer/);
   ok(/Get the desktop app/.test(m), 'the top bar\'s Install opens the same guide');
   await clickText(p, '.modal button', '^Close$'); await sleep(300);
   await p.browserContext().close();
@@ -114,18 +114,18 @@ const importOne = async (p)=>{
   ok(hrefs.length === 2 && /37-Player-linux-amd64\.deb$/.test(hrefs[0]) && /37-Player-linux-x86_64\.rpm$/.test(hrefs[1]), 'its downloads (' + hrefs.join(' ') + ')');
   await clickText(p, '.modal a', "^I can't install apps on this computer$"); await sleep(400);
   m = await modal(p);
-  ok(/Install 37 Player as an app/.test(m) && /Keep the library in a folder/.test(m), 'and Chrome\'s way, if apps can\'t be installed (' + short(m) + ')');
+  ok(/Install PujaPlayer as an app/.test(m) && /Keep the library in a folder/.test(m), 'and Chrome\'s way, if apps can\'t be installed (' + short(m) + ')');
   await clickText(p, '.modal button', '^Close$');
   await p.browserContext().close();
 
   // ---- Linux, Firefox: Install → Chrome or Edge only.
   p = await open(b, 'linuxff', {ua: LINUX_FF, noFolder: true});
   await clickText(p, '.modal button', '^Install$');
-  m = await waitModal(p, /Install 37 Player/);
+  m = await waitModal(p, /Install PujaPlayer/);
   ok(/Get the desktop app/.test(m), 'Linux, Firefox: the desktop app first (' + short(m) + ')');
   await clickText(p, '.modal a', "^I can't install apps on this computer$"); await sleep(400);
   m = await modal(p);
-  ok(/Open 37 Player in Chrome or Edge/.test(m) && /Get Chrome/.test(m) && /Get Edge/.test(m) && !/desktop app/.test(m) && !/Keep the library in a folder/.test(m), 'Linux, Firefox, apps can\'t be installed: Chrome or Edge only (' + short(m) + ')');
+  ok(/Open PujaPlayer in Chrome or Edge/.test(m) && /Get Chrome/.test(m) && /Get Edge/.test(m) && !/desktop app/.test(m) && !/Keep the library in a folder/.test(m), 'Linux, Firefox, apps can\'t be installed: Chrome or Edge only (' + short(m) + ')');
   await p.evaluate(()=> document.querySelector('.modal [data-act="copy"]').click()); await sleep(500);
   m = await modal(p);
   ok(/#setup/.test(m) || /paste it into the address bar/.test(m), 'Copy the address: the guide\'s own address, to carry on there');
@@ -136,14 +136,14 @@ const importOne = async (p)=>{
   // ---- iPad, Safari tab: the Home Screen.
   p = await open(b, 'ipad', {ua: MAC_SAFARI, noFolder: true, touch: true});
   await clickText(p, '.modal button', '^Install$');
-  m = await waitModal(p, /Install 37 Player/);
+  m = await waitModal(p, /Install PujaPlayer/);
   ok(/Home Screen/.test(m) && /choose Install there to finish/.test(m) && !/desktop app|Chrome or Edge/.test(m), 'iPad in Safari: the Home Screen app (' + short(m) + ')');
   await clickText(p, '.modal button', '^Close$');
   await p.browserContext().close();
 
   // ---- iPad, Home Screen app: straight to the guide; Google Drive or by hand.
   p = await open(b, 'ipadhome', {ua: MAC_SAFARI, noFolder: true, touch: true, standalone: true});
-  m = await waitModal(p, /Install 37 Player/);
+  m = await waitModal(p, /Install PujaPlayer/);
   ok(!/Try it out/.test(m) && /Keeping it safe/.test(m) && /Do you use Google Drive/.test(m), 'iPad Home Screen app: no welcome question, the guide: keeping it safe (' + short(m) + ')');
   ok(await p.evaluate(()=> getComputedStyle(document.getElementById('btnInstall')).display) === 'none', 'installed: no Install button in the top bar');
   await clickText(p, '.modal button', '^No$'); await sleep(300);
@@ -154,11 +154,11 @@ const importOne = async (p)=>{
 
   // ---- Linux, installed Chrome app: the folder step can be done here.
   p = await open(b, 'linuxapp', {ua: LINUX_CHROME, standalone: true});
-  m = await waitModal(p, /Install 37 Player/);
+  m = await waitModal(p, /Install PujaPlayer/);
   await clickText(p, '.modal a', "^I can't install apps on this computer$"); await sleep(400);
   m = await modal(p);
   const choose = await p.evaluate(()=> !!document.querySelector('.modal [data-act="folder"]'));
-  ok(/Keep the library in a folder/.test(m) && !/once 37 Player is installed/.test(m) && choose && !/Install 37 Player as an app/.test(m), 'Linux, installed: the folder step, with Choose where… (' + short(m) + ')');
+  ok(/Keep the library in a folder/.test(m) && !/once PujaPlayer is installed/.test(m) && choose && !/Install PujaPlayer as an app/.test(m), 'Linux, installed: the folder step, with Choose where… (' + short(m) + ')');
   await clickText(p, '.modal button', '^Close$');
   await p.browserContext().close();
 
@@ -167,13 +167,13 @@ const importOne = async (p)=>{
   p = await open(b, 'becomesapp', {ua: LINUX_CHROME, canBecomeApp: true});
   await p.screenshot({path: 'shots/setup-welcome.png'});
   await clickText(p, '.modal button', '^Install$');
-  m = await waitModal(p, /Install 37 Player/);
+  m = await waitModal(p, /Install PujaPlayer/);
   await clickText(p, '.modal a', "^I can't install apps on this computer$"); await sleep(400);
   m = await modal(p);
-  ok(/Install 37 Player as an app/.test(m) && await p.evaluate(()=> getComputedStyle(document.getElementById('btnInstall')).display !== 'none'), 'in the tab: the Install step, and Install in the top bar');
+  ok(/Install PujaPlayer as an app/.test(m) && await p.evaluate(()=> getComputedStyle(document.getElementById('btnInstall')).display !== 'none'), 'in the tab: the Install step, and Install in the top bar');
   await p.evaluate(()=>{ window.__isApp = true; window.__dmListeners.forEach(f=> f({matches: true})); }); await sleep(400);
   m = await modal(p);
-  ok(!/Install 37 Player as an app/.test(m) && /Keep the library in a folder/.test(m) && await p.evaluate(()=> !!document.querySelector('.modal [data-act="folder"]')), 'now the app\'s window: the guide redraws without the Install step, the folder step can be done (' + short(m) + ')');
+  ok(!/Install PujaPlayer as an app/.test(m) && /Keep the library in a folder/.test(m) && await p.evaluate(()=> !!document.querySelector('.modal [data-act="folder"]')), 'now the app\'s window: the guide redraws without the Install step, the folder step can be done (' + short(m) + ')');
   ok(await p.evaluate(()=> getComputedStyle(document.getElementById('btnInstall')).display) === 'none', 'and Install leaves the top bar');
   await clickText(p, '.modal button', '^Close$');
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.settings.sharedLibrary = {url: 'x', code: 'demo', deviceName: 'T', libraryName: 'kr37\'s library', installs: [localStorage.getItem('37player.install')]}; });
@@ -188,7 +188,7 @@ const importOne = async (p)=>{
   p = await open(b, 'hash', {ua: WIN_CHROME});
   await clickText(p, '.modal button', '^Try it out$'); await sleep(400);
   await p.goto('about:blank'); await p.goto(APP + '#setup', {waitUntil: 'networkidle0'});
-  m = await waitModal(p, /Install 37 Player/, 9000);
+  m = await waitModal(p, /Install PujaPlayer/, 9000);
   ok(/Get the desktop app/.test(m) && !(await p.evaluate(()=> location.hash)), '#setup opens the guide, and leaves the address');
   await p.browserContext().close();
 

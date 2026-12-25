@@ -42,7 +42,7 @@ const startImport = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  await waitFor(p, ()=> /How should 37 Player take these recordings/.test(document.getElementById('modalBody').textContent));
+  await waitFor(p, ()=> /How should PujaPlayer take these recordings/.test(document.getElementById('modalBody').textContent));
   await clickText(p, '.modal button', '^' + mode + '$');
 };
 (async()=>{
@@ -165,7 +165,7 @@ const startImport = async (p, pick, mode)=>{
   await p.evaluate(()=>{ window.__fakeReadFail = null; });
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, D);
   await sleep(400); await clickText(p, '.modal button', '^Choose a folder');
-  await waitFor(p, ()=> /How should 37 Player take these recordings/.test(document.getElementById('modalBody').textContent));
+  await waitFor(p, ()=> /How should PujaPlayer take these recordings/.test(document.getElementById('modalBody').textContent));
   await p.evaluate(()=>{ window.__fakeListFail = 'the drive went away'; });
   await clickText(p, '.modal button', '^Use in place$');
   ok(await waitFor(p, ()=> /Couldn't look through the folder/.test((document.querySelector('#modalBody h3') || {}).textContent || ''), null, 20000), 'a folder that can\'t be listed: a dialog says so');

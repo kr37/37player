@@ -40,7 +40,7 @@ const importFolder = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  const q = await waitModal(p, /How should 37 Player take these recordings/);
+  const q = await waitModal(p, /How should PujaPlayer take these recordings/);
   if(!mode) return q;
   await clickText(p, '.modal button', '^' + mode + '$');
   for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }

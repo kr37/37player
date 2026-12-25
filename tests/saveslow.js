@@ -41,7 +41,7 @@ const bar = (p)=> p.evaluate(()=>{ const b = document.getElementById('btnNotSavi
   await clickText(p, '.modal button', '^OK$');
   // Closing asks first.
   await p.evaluate(()=> window.__fakeEmit('p37-close-requested'));
-  m = await waitModal(p, /Close 37 Player\?/, 3000);
+  m = await waitModal(p, /Close PujaPlayer\?/, 3000);
   ok(/saving your last change/.test(m), 'closing asks first, naming the save');
   await clickText(p, '.modal button', '^Keep it open$');
   ok((await p.evaluate(()=> window.__fakeQuits || 0)) === 0, 'Keep it open: still running');

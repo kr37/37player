@@ -42,7 +42,7 @@ const importReview = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  await waitModal(p, /How should 37 Player take these recordings/);
+  await waitModal(p, /How should PujaPlayer take these recordings/);
   await clickText(p, '.modal button', '^' + mode + '$');
   for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
   await p.click('#folderImportGo').catch(()=>{});
@@ -51,7 +51,7 @@ const chooseFiles = async (p, pick)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPickFiles = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose audio files');
-  return waitModal(p, /How should 37 Player take these recordings|video file|library's own folder|No audio/);
+  return waitModal(p, /How should PujaPlayer take these recordings|video file|library's own folder|No audio/);
 };
 const goReview = async (p, mode)=>{
   await clickText(p, '.modal button', '^' + mode + '$');

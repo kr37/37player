@@ -29,7 +29,8 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`:** 2.13.035 to 2.13.038: an import's
+- **On `dev`, not yet in `main`:** 2.13.039: the page and Help say PujaPlayer.
+  2.13.035 to 2.13.038: an import's
   review says when a same-named track has no recording here (Replace
   chosen when name, album and size or length match), and plays both
   sides. To try: listening there on the iPad and the Pixel.
@@ -91,7 +92,7 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **Change the app name everywhere to PujaPlayer** (kr37, 25 Dec: "or Puja Player": "That's really its specialty, very descriptive, and doesn't make people wonder what 37 is all about."). Best before #1: the stores fix the app's ID (`com.player37.app`) at the first upload. **What people see:** the page, Help, privacy.html, nine languages, the apps' names and icon, the site. **What must go on working under the old name:** 37player.com (offering links, joining, installed apps' updates, page storage tied to its address), the names data is stored under (`37player-library`, `37player.…`), .37p files, Drive's "37 Player Libraries", a library folder's "37 Player's own files". To settle: one word or two; whether the ID changes (an installed app would then be another app, with its own storage). 25 Dec: pujaplayer.com and .org not registered, no app of the name found.
+(Not numbered yet.) **Change the app name everywhere to PujaPlayer** (kr37, 25 Dec: "or Puja Player": "That's really its specialty, very descriptive, and doesn't make people wonder what 37 is all about."). Best before #1: the stores fix the app's ID (`com.player37.app`) at the first upload. **Done on `dev`, 2.13.039:** the page's title, top bar, dialogs, nine languages and Help. **Left:** the apps' names and icon, manifest.webmanifest and manifest.php, privacy.html, the site. **What must go on working under the old name:** 37player.com (offering links, joining, installed apps' updates, page storage tied to its address), the names data is stored under (`37player-library`, `37player.…`), .37p files, Drive's "37 Player Libraries", a library folder's "37 Player's own files". To settle: one word or two; whether the ID changes (an installed app would then be another app, with its own storage). 25 Dec: pujaplayer.com and .org not registered, no app of the name found.
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@37player.com, the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 

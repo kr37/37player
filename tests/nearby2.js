@@ -102,7 +102,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   const doc = give.list[0] || {};
   ok(/^n\.[0-9a-f]{32}-[0-9a-f-]{36}_[\w-]+$/.test(TOKEN) && TOKEN.startsWith('n.' + give.room + '-' + doc.id), 'made: its link names the room and the offering (' + link.slice(0, 70) + '…)');
   const m = await modal(G);
-  ok(/Its recordings come from this device\. While people take it, keep 37 Player open here with this library, on the same local Wi-Fi as theirs/.test(m) && !/On a phone or tablet/.test(m), 'the dialog says what a giving device has to do (and nothing of phones on a computer)');
+  ok(/Its recordings come from this device\. While people take it, keep PujaPlayer open here with this library, on the same local Wi-Fi as theirs/.test(m) && !/On a phone or tablet/.test(m), 'the dialog says what a giving device has to do (and nothing of phones on a computer)');
   const an = x=> x.id + '.' + (x.audioRev ? String(x.audioRev) : '0');
   ok(doc.tracks.length === 2 && doc.files.audio[an(big)][1] === gs.big.size && doc.files.audio[an(small)][1] === gs.small.size && doc.covers.bytes === gs.big.size + gs.small.size && !JSON.stringify(doc).includes('127.0.0.1'), 'its own file, kept on this device, lists both recordings with their sizes, and no address');
   let place = await G.evaluate(()=> window.__nearby2.place());
@@ -163,8 +163,8 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   const had = await until(()=> T2.evaluate(()=> window.__nearby.pieces().then(n=> n >= 8 ? n : 0)), 40000, 100); // (more pieces than the small one has: part-way through the big one)
   await G.evaluate(()=> window.__nearby.closeAll());
   const awayNote = await until(()=> T2.evaluate((id)=>{ const m = window.__nearby2.missing(id); return m && m.m.away != null ? m.note : ''; }, big.id), 10000, 100);
-  ok(had >= 8 && /Not on this device yet: it comes from Hall Mac ·\w{4}, when that is on the same local Wi-Fi with 37 Player open/.test(awayNote || ''), 'cut off after ' + had + ' pieces: the taker\'s track says whose device it comes from, and when: ' + awayNote);
-  ok(/^The connection to .* ·\w{4} stopped part-way\. This carries on by itself once that device is on the same local Wi-Fi with 37 Player open/.test(await toast(T2)), 'and a toast says the connection to that device stopped part-way (not that the device isn\'t there: 2.13.018), and that it carries on by itself: ' + await toast(T2));
+  ok(had >= 8 && /Not on this device yet: it comes from Hall Mac ·\w{4}, when that is on the same local Wi-Fi with PujaPlayer open/.test(awayNote || ''), 'cut off after ' + had + ' pieces: the taker\'s track says whose device it comes from, and when: ' + awayNote);
+  ok(/^The connection to .* ·\w{4} stopped part-way\. This carries on by itself once that device is on the same local Wi-Fi with PujaPlayer open/.test(await toast(T2)), 'and a toast says the connection to that device stopped part-way (not that the device isn\'t there: 2.13.018), and that it carries on by itself: ' + await toast(T2));
   rows = await until(async ()=>{ const r = await rowsOf(G); return /stopped part-way/.test(r[0].text) ? r : null; }, 5000, 150) || await rowsOf(G);
   ok(/stopped part-way\. Recordings still to go: [12]\. It carries on when both are on the same local Wi-Fi/.test(rows[0].text), 'the giver\'s row says that device stopped part-way, and how many are still to go: ' + rows[0].text.split('\n').slice(2).join(' / ') + ' ' + JSON.stringify(await G.evaluate(()=> window.__nearby2.takers())));
   const keptPieces = await T2.evaluate(()=> window.__nearby.pieces());
@@ -192,11 +192,11 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await T4.evaluate(()=>{ window.__peerNet = 'denied'; }); // (as the iPad's, iPhone's or Android app says when the person refused it the local network)
   await openLink(T4, TOKEN);
   const awayCard = await until(()=> text(T4, '#offerCardAway'), 15000, 150);
-  ok(/^The device that gives it isn't on this local Wi-Fi with 37 Player open just now\.$/.test(awayCard || '') && /This carries on by itself once that device is on the same local Wi-Fi with 37 Player open/.test(await modal(T4)), 'with the giver away the card says so, and that it carries on by itself: ' + awayCard);
+  ok(/^The device that gives it isn't on this local Wi-Fi with PujaPlayer open just now\.$/.test(awayCard || '') && /This carries on by itself once that device is on the same local Wi-Fi with PujaPlayer open/.test(await modal(T4)), 'with the giver away the card says so, and that it carries on by itself: ' + awayCard);
   ok(/its device isn't there just now/.test(await log(T4)), 'said once in the log');
   // The system has refused 37 Player the local network: the card says where to allow it (2.13.034; the iPad app could reach no Mac without it, shell 2.13.2).
   const denied = await text(T4, '#offerCardDenied');
-  ok(/^This iPhone or iPad isn't letting 37 Player use the local network\. Turn it on in the Settings app: Privacy & Security → Local Network → 37 Player\.$/.test(denied || ''), 'where the system has refused the local network, the card says where to allow it: ' + denied);
+  ok(/^This iPhone or iPad isn't letting PujaPlayer use the local network\. Turn it on in the Settings app: Privacy & Security → Local Network → 37 Player\.$/.test(denied || ''), 'where the system has refused the local network, the card says where to allow it: ' + denied);
   ok(!(await text(T3, '#offerCardDenied')) && !(await T3.evaluate(()=> document.body.innerText.includes('Local Network'))), 'and nothing of it elsewhere');
   await T4.screenshot({path: 'shots/nearby2-away.png'});
   await sleep(3500);
@@ -207,14 +207,14 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   ok(/ ·\w{4} is playing, and gives nothing while it plays\.$/.test(playing || ''), 'the giver back but playing: the card says that device is playing, by its name: ' + playing);
   await G.evaluate(()=>{ window.__peerPlaying = false; });
   const cameBy = await until(()=> text(T4, '#offerCardNear'), 20000, 150);
-  ok(/^Its recordings come from Hall Mac ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with 37 Player open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !!document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and Follow it (step 3, 2.13.022: nearby3.js): ' + cameBy);
+  ok(/^Its recordings come from Hall Mac ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with PujaPlayer open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !!document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and Follow it (step 3, 2.13.022: nearby3.js): ' + cameBy);
   await T4.screenshot({path: 'shots/nearby2-card.png'});
   await closeModals(T4);
   // A device with no WebRTC (the Linux app's web view; kr37's report 2026-12-25-045242-9bd172): the card says so and what does work, with no Try again (2.13.025).
   await T4.evaluate(()=>{ window.__rtcWas = window.RTCPeerConnection; window.RTCPeerConnection = undefined; });
   await openLink(T4, TOKEN);
   const cant = await until(async ()=>{ const x = await modal(T4); return /WebRTC/.test(x) ? x : ''; }, 10000, 150);
-  ok(/This offering comes straight from another device over local Wi-Fi, and 37 Player can't make that kind of connection here \(no WebRTC on this device\)\. Its link works in a browser such as Firefox or Chrome, on this device or another\./.test(cant || '') && !/Try again|couldn't be read/.test(cant || ''), 'a device with no WebRTC is told so plainly, and where the link does work, with no Try again: ' + (cant || '').replace(/\n/g, ' / ').slice(0, 260));
+  ok(/This offering comes straight from another device over local Wi-Fi, and PujaPlayer can't make that kind of connection here \(no WebRTC on this device\)\. Its link works in a browser such as Firefox or Chrome, on this device or another\./.test(cant || '') && !/Try again|couldn't be read/.test(cant || ''), 'a device with no WebRTC is told so plainly, and where the link does work, with no Try again: ' + (cant || '').replace(/\n/g, ' / ').slice(0, 260));
   await T4.screenshot({path: 'shots/nearby2-cant.png'});
   await T4.evaluate(()=>{ window.RTCPeerConnection = window.__rtcWas; }); await closeModals(T4);
   // The giver's own link.

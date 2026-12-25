@@ -31,7 +31,7 @@ async function open(b, opts){
   ok(/\d+(\.\d+)? MB of 6(\.0)? MB/.test(m) && /Cancel/.test(m), 'Updating… shows how much has come, with Cancel (' + m.replace(/\n/g, ' | ').slice(0, 140) + ')');
   await sleep(2500);
   m = await modal(p);
-  ok(/Installing… 37 Player restarts by itself/.test(m) && !/Cancel/.test(m), 'once it\'s all here: installing, no Cancel');
+  ok(/Installing… PujaPlayer restarts by itself/.test(m) && !/Cancel/.test(m), 'once it\'s all here: installing, no Cancel');
   ok((await p.evaluate(()=> window.__fakeShellInstalled || 0)) === 1, 'and it installs');
   await p.close();
   // Cancel.

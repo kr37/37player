@@ -82,7 +82,7 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     ok(/Use Google Drive/.test(sec) && !/Join code/i.test(sec), 'choosing Google Drive shows only its part (' + sec.slice(0, 200).replace(/\n/g, ' | ') + ')');
     await signIn(A, ()=> document.getElementById('sjGo').click());
     let m = await modal(A);
-    ok(/37 Player libraries on Google Drive/.test(m) && /no 37 Player libraries/.test(m), 'back from signing in: the Drive chooser, with nothing there yet');
+    ok(/PujaPlayer libraries on Google Drive/.test(m) && /no PujaPlayer libraries/.test(m), 'back from signing in: the Drive chooser, with nothing there yet');
     ok(/Signed in as center@example\.org/.test(m), 'the chooser names the account signed in');
     await A.screenshot({path: 'shots/drive-chooser-empty.png'});
     ok(await A.evaluate(()=> document.getElementById('drLib').value === 'new' && document.getElementById('drNewBox').style.display !== 'none' && document.getElementById('drGo').textContent === 'Next'), 'nothing there yet: "Make a new library" chosen, its name field showing, one button');
@@ -100,7 +100,7 @@ const openShared = async p=>{ await p.evaluate(()=>{ window.__dbg.setMode('editi
     await A.evaluate(()=> document.getElementById('shJoinOrCreate').click()); await sleep(300);
     await A.evaluate(()=>{ document.querySelector('input[name=sjWhere][value=gdrive]').click(); document.getElementById('sjNext').click(); }); await sleep(300);
     await signIn(A, ()=> document.getElementById('sjGo').click());
-    ok(/no 37 Player libraries/.test(await modal(A)), 'the chooser doesn\'t list it');
+    ok(/no PujaPlayer libraries/.test(await modal(A)), 'the chooser doesn\'t list it');
     await A.evaluate(()=>{ document.getElementById('drName').value = 'IKRC'; document.getElementById('drDevice').value = 'Laptop'; document.getElementById('drGo').click(); });
     for(let k=0; k<40; k++){ if(await clickText(A, '.modal button', '^Do it now$')) break; await sleep(250); }
     await sleep(1000); console.log('A:', JSON.stringify(await waitIdle(A)));

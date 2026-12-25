@@ -118,7 +118,7 @@ const modalText = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.sh
   await p.reload({waitUntil:'networkidle0'}); await sleep(1200);
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   await p.evaluate(()=> window.__listeners['p37-close-requested']()); await sleep(800);
-  ok((await p.evaluate(()=> window.__quits)) === 1 && !/Close 37 Player/.test(await modalText(p)), 'nothing going on: it quits at once');
+  ok((await p.evaluate(()=> window.__quits)) === 1 && !/Close PujaPlayer/.test(await modalText(p)), 'nothing going on: it quits at once');
   // Something playing.
   await p.evaluate(async()=>{ const r = window.__dbg.getRoot(); r.tree = []; r.library = []; delete r.settings.starterPlaylistId; await window.__dbg.saveState(); });
   await p.evaluate((b64)=>{ const f = new File([Uint8Array.from(atob(b64), c=>c.charCodeAt(0))], 'starter.mp3', {type:'audio/mpeg'}); Object.defineProperty(f,'webkitRelativePath',{value: 'Set/starter.mp3'}); window.__dbg.bulkImportFolder([f]); }, STARTER);
@@ -131,7 +131,7 @@ const modalText = p=> p.evaluate(()=> document.querySelector('.modal-backdrop.sh
   ok(await p.evaluate(()=> !window.__aud().paused), 'playing');
   await p.evaluate(()=>{ window.__listeners['p37-close-requested'](); }); await sleep(600);
   const ask = await modalText(p);
-  ok(/Close 37 Player/.test(ask) && /what's playing/.test(ask), 'closing while playing asks, and says what would stop (' + ask.replace(/\n+/g, ' | ').slice(0, 90) + ')');
+  ok(/Close PujaPlayer/.test(ask) && /what's playing/.test(ask), 'closing while playing asks, and says what would stop (' + ask.replace(/\n+/g, ' | ').slice(0, 90) + ')');
   await clickText(p, '.modal button', '^Keep it open$'); await sleep(400);
   ok((await p.evaluate(()=> window.__quits)) === 1 && await p.evaluate(()=> !window.__aud().paused), '"Keep it open": still open, still playing');
   await p.evaluate(()=>{ window.__listeners['p37-close-requested'](); }); await sleep(600);

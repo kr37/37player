@@ -28,7 +28,7 @@ async function open(b, update){
   let p = await open(b, {version: '2.2.4', current: '2.2.3', notes: null});
   let m = '';
   for(let i = 0; i < 30; i++){ await sleep(200); m = await modal(p); if(/new version of the desktop app/i.test(m)) break; }
-  ok(/Version 2\.2\.4 of the 37 Player app is ready to install \(this one is 2\.2\.3\)/.test(m) && /Update and restart/.test(m), 'a newer app is offered a moment after starting (' + m.replace(/\n/g, ' | ').slice(0, 120) + ')');
+  ok(/Version 2\.2\.4 of the PujaPlayer app is ready to install \(this one is 2\.2\.3\)/.test(m) && /Update and restart/.test(m), 'a newer app is offered a moment after starting (' + m.replace(/\n/g, ' | ').slice(0, 120) + ')');
   const before = await p.evaluate(()=> window.__fakeShellCalls.length);
   await clickText(p, '.modal button', '^Update and restart$'); await sleep(800);
   const after = await p.evaluate((n)=> ({installed: window.__fakeShellInstalled || 0, calls: window.__fakeShellCalls.slice(n)}), before);
@@ -45,7 +45,7 @@ async function open(b, update){
   await p.evaluate(()=>{ window.__updates.check(); });
   await sleep(600);
   const again = await modal(p);
-  ok(/Version 2\.2\.4 of the 37 Player app/.test(again), 'Check for updates offers it again (' + again.replace(/\n/g, ' | ').slice(0, 80) + ')');
+  ok(/Version 2\.2\.4 of the PujaPlayer app/.test(again), 'Check for updates offers it again (' + again.replace(/\n/g, ' | ').slice(0, 80) + ')');
   await clickText(p, '.modal button', '^Not now$'); await sleep(300);
   ok(!(await p.evaluate(()=> window.__fakeShellInstalled || 0)), 'and nothing is installed without asking');
   await p.close();

@@ -47,7 +47,7 @@ const importFolder = async (p, pick, mode)=>{
   await p.evaluate((pick)=>{ window.__fakeShellPick = pick; window.__disk.openImportChoice(); }, pick);
   await sleep(400);
   await clickText(p, '.modal button', '^Choose a folder');
-  const q = await waitModal(p, /How should 37 Player take these recordings/);
+  const q = await waitModal(p, /How should PujaPlayer take these recordings/);
   if(!mode) return q;
   await clickText(p, '.modal button', '^' + mode + '$');
   for(let i = 0; i < 60; i++){ await sleep(250); if(await p.$('#folderImportGo')) break; }
@@ -214,7 +214,7 @@ const closeModals = (p)=> p.evaluate(()=> document.querySelectorAll('.modal [dat
   ok(/Folders used in place/.test(set1) && /not connected/.test(set1) && /Find this folder/.test(set1), 'Settings → Library lists the folder as not connected, with Find this folder… (' + set1.slice(0, 140) + ')');
   const where = await p.evaluate(()=> document.getElementById('settingsBody').innerText);
   const libPath0 = (await roots(p))['lib-main'];
-  ok(where.includes('the desktop app, version') && where.includes('Library folder') && where.includes(libPath0) && /1 in the library's folder, 1 used in place/.test(where) && /None needed from 37 Player/.test(where), 'Settings → Library says the desktop app, the library\'s folder, where its recordings are, and that it needs no backups of 37 Player\'s');
+  ok(where.includes('the desktop app, version') && where.includes('Library folder') && where.includes(libPath0) && /1 in the library's folder, 1 used in place/.test(where) && /None needed from PujaPlayer/.test(where), 'Settings → Library says the desktop app, the library\'s folder, where its recordings are, and that it needs no backups of 37 Player\'s');
   ok(!/IndexedDB|own storage|available|persistent/.test(where) && /In the library's folder: .*Used in place, in their own folders/.test(where), 'and nothing of the browser\'s storage (' + (where.match(/In the library's folder[^\n]*/) || [''])[0] + ')');
   await p.evaluate(()=> document.getElementById('infoShowFolder').click()); await sleep(300);
   ok(await p.evaluate(()=> window.__fakeShellShown) === libPath0, 'Show opens the library\'s folder');

@@ -4,7 +4,7 @@ Cool stuff
 
 - **No editing on 'Playing'** — the 'Playing' tab never lets you change a playlist, so an operator who's unsure or unpracticed can't accidentally break anything just by using it.
 - **PIN lockout** — set a PIN in Settings and both 'Edit Playlists' and 'Library' will ask for it before they open, if you want to keep them out of reach.
-- **Undo and redo** — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening 37 Player; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.
+- **Undo and redo** — on 'Edit Playlists' and 'Library', ↶ and ↷ beside Settings (or Ctrl/⌘-Z) take back and redo your last changes, even after reopening PujaPlayer; History (Settings → Undo history) goes further: a shared library can be rolled back to any version from the last 30 days, or one playlist or track brought back as it was. See 'History and Undo'.
 - **10-minute revert** — leave 'Edit Playlists' or 'Library' untouched for 10 minutes and the app quietly switches the display back to 'Playing' on its own — it doesn't start any playback, just brings that tab back to the front — so whoever finds it next isn't looking at an editing screen they didn't expect. An import still checking its files keeps it waiting, and an import's **Review before importing** isn't lost: it waits in the status bar and comes back the next time you open 'Library' or 'Edit Playlists'.
 
 ### Handy features
@@ -22,7 +22,7 @@ Cool stuff
 - **Side-by-side playlist editing** — the 'Edit Playlists' screen's two-pane layout makes it easy to build a playlist while browsing your library right alongside it. Drag a whole album, or another playlist, from the right-hand list into the playlist to add everything in it, in order, wherever you drop it. With no playlist open in the middle, dropping there makes a new one and asks its name. The magnifier at the top of a list filters it as you type, showing everything inside a folder that matches; in the left-hand list, click what you were looking for and the filter clears, leaving you at that spot in the whole list. **Select all** at the top of the right-hand list selects everything it shows. An album name used by different artists is listed once for each, with the artist under it.
 - **Folder lines** — in the playlist lists, an open folder's contents hang from a thin line down from the folder, and an open folder inside it has its own, so it's always clear what belongs where.
 - **Copy between libraries** — 'Import / Export' → **Copy to another library** copies tracks, playlists or folders into another library on this device. See 'Libraries'.
-- **Export** — two different formats, depending on what you need. One is a .zip meant purely for re-importing into 37 Player. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in 37 Player — they aren't written into the files as ReplayGain tags):
+- **Export** — two different formats, depending on what you need. One is a .zip meant purely for re-importing into PujaPlayer. The other unpacks into a plain folder structure any other player can use (volume adjustments and evening out stay behind in PujaPlayer — they aren't written into the files as ReplayGain tags):
 
 ```
 music/artist/album/files
