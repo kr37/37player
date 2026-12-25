@@ -413,4 +413,5 @@ Topics: libraries, desktop-app
 - **Not changed:** a place already chosen (it is on the list by its path); nobody's folder is renamed; the marker "37 Player library.json" and "37 Player's own files", which older pages and other devices look for.
 - **Stability:** none touched (two `exists` at the first question).
 - **Tests:** cargo test, 106 passed (the README's test now also has the three cases of `place_in`).
+- **Android:** built at the desk (debug, page 2.14.002) and installed on a Pixel 6a new to kr37 that had never had the app (Android 17): `com.pujaplayer.app` 2.14.1 started, its first run went through, and its libraries' folder is Android › media › com.pujaplayer.app › PujaPlayer Libraries.
 - **kr37's iPad:** the PujaPlayer installed an hour before had only the starter library, in "37 Player Libraries"; it was taken off and put on afresh with this build.
