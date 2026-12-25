@@ -375,6 +375,12 @@ chosen in building it, for kr37 before step 4.
   and 78 s and 121 s on the Pixel from the Mac and the iPad (step 2's
   speeds). Turned off said in kr37's words on all three. Not tried: the
   apps, and a real wait of minutes or hours between meetings.
+- **The Linux app can't take part** (kr37's T470 on Debian, the same
+  night): its web view has no WebRTC (docs/notes/platforms.md,
+  "WebKitGTK: the Linux app"). Its card said the offering couldn't be
+  read just now, with Try again; from 2.13.025 it says this device
+  can't make that kind of connection, and that the link works in a
+  browser such as Firefox or Chrome.
 - **Size:** about 75 lines in the page (with 4 sentences in nine
   languages, 36 of them); tests/nearby3.js, 214.
 
@@ -439,4 +445,26 @@ chosen in building it, for kr37 before step 4.
 
 ## Open, for kr37
 
-Nothing: all six were answered on 24 Dec ("Decided", above).
+The six of 24 Dec were answered ("Decided", above). One since, before
+step 4:
+
+- **Should a shared library's offerer choose where the recordings come
+  from at all?** kr37, 24 Dec, after trying step 3: "When there is a
+  shared library, it doesn't make so much sense to me that we make the
+  offerer choose which mode of sharing. Maybe it's more work for us
+  (too much complexity?) and maybe I just need to play with this all
+  more before I'll really be clear in my mind, but right now it seems
+  like it'd be simpler, when there's a shared library, for wifi sharing
+  to just be a way of reducing bandwidth usage with the ISP." Not
+  decided. What it would mean: in a shared library an offering is
+  always the shared library's (as before Nearby), and Export asks
+  nothing; "This device, over local Wi-Fi" is offered only where there
+  is no shared library to give from, so nobody ever chooses. The local
+  Wi-Fi then becomes a shortcut under both: a device that needs a
+  recording asks a device on the same Wi-Fi that has it, and fetches it
+  from the cloud as now when none answers. This is not option 1 (out,
+  above): every recording keeps its cloud copy, so one that isn't here
+  still has one answer. It would use what step 4 was to take out (the
+  check-in on a shared library's sync rounds, by which its devices find
+  each other), so **that part of step 4 waits for his answer**; Help,
+  privacy.html and the words don't.

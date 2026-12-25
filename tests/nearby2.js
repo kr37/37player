@@ -13,7 +13,7 @@
 // rows say whose device it waits for, the giver's row says it stopped, and
 // it carries on by itself. A page reloaded part-way carries on. A giver that
 // isn't there: the card says so, waits, and goes on by itself when it is; one
-// that is playing; the giver's own link. The giver's page loaded again still
+// that is playing; a device with no WebRTC; the giver's own link. The giver's page loaded again still
 // gives. A recording deleted on the giver's device: said before it is
 // deleted, the taker gets the rest and is told, the row says it has changed,
 // and the next edition is published. Turn off: its link says it has ended.
@@ -204,6 +204,13 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   ok(/^Its recordings come from Hall Mac ·\w{4}, over local Wi-Fi\. Keep both devices on the same Wi-Fi with 37 Player open until they have all arrived/.test(cameBy || '') && await T4.evaluate(()=> !!document.querySelector('.modal [data-act="offerUseHere"]') && !!document.querySelector('.modal [data-act="offerFollowBtn"]')), 'once it stops, the card goes on by itself: whose device the recordings come from, Import now, and Follow it (step 3, 2.13.022: nearby3.js): ' + cameBy);
   await T4.screenshot({path: 'shots/nearby2-card.png'});
   await closeModals(T4);
+  // A device with no WebRTC (the Linux app's web view; kr37's report 2026-12-25-045242-9bd172): the card says so and what does work, with no Try again (2.13.025).
+  await T4.evaluate(()=>{ window.__rtcWas = window.RTCPeerConnection; window.RTCPeerConnection = undefined; });
+  await openLink(T4, TOKEN);
+  const cant = await until(async ()=>{ const x = await modal(T4); return /WebRTC/.test(x) ? x : ''; }, 10000, 150);
+  ok(/This offering comes straight from another device over local Wi-Fi, and 37 Player can't make that kind of connection here \(no WebRTC on this device\)\. Its link works in a browser such as Firefox or Chrome, on this device or another\./.test(cant || '') && !/Try again|couldn't be read/.test(cant || ''), 'a device with no WebRTC is told so plainly, and where the link does work, with no Try again: ' + (cant || '').replace(/\n/g, ' / ').slice(0, 260));
+  await T4.screenshot({path: 'shots/nearby2-cant.png'});
+  await T4.evaluate(()=>{ window.RTCPeerConnection = window.__rtcWas; }); await closeModals(T4);
   // The giver's own link.
   await closeSettings(G); await openLink(G, TOKEN);
   const mine = await until(async ()=>{ const x = await modal(G); return /very device/.test(x) ? x : ''; }, 10000, 150);

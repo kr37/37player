@@ -419,6 +419,15 @@ the engine's.
   every drag carries at least a name. [2.6-2.7 · 2.7.033]
 - **A CSS transform blurs,** so Size is the webview's zoom in the app.
   [screens.md]
+- **No WebRTC** (`RTCPeerConnection` isn't there: kr37's T470 on
+  Debian, 25 Dec 2026, report 2026-12-25-045242-9bd172). WebKitGTK
+  needs it compiled in and then switched on (`enable-webrtc`), and
+  distributions' builds, Debian's among them, leave it out. So the Linux
+  app neither gives nor takes a Nearby offering: Export's choice is
+  closed with the reason (`nearbyCantWhy`), and a Nearby link's card
+  says so and that the link works in a browser such as Firefox or
+  Chrome (`offeringReadNearby`'s `cant`, 2.13.025; before, it said the
+  offering couldn't be read just now, with Try again). [2.13 · 2.13.025]
 
 ### A direct connection between two devices (WebRTC)
 

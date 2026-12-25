@@ -31,7 +31,7 @@ when it finishes, and brings the rest up to date.
   (desktop/PLAN-stores.md).
 - **In progress:** Browse's Make playlist button; Export's
   "Playlists from different folders…" up top (kr37, 24 Dec; `dev`).
-- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.022, Nearby's steps
+- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.025, Nearby's steps
   1 to 3 (desktop/PLAN-nearby.md): Give, and Follow (2.13.022: the
   card's "Follow it"; the next edition taken when the two devices
   meet; tried across the Mac, the Pixel and the iPad in browsers,
