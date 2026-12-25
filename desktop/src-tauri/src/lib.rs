@@ -43,6 +43,7 @@ mod fileserver;
 mod ios_native;
 mod mp3gain;
 mod watch;
+mod renamed;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Emitter, Manager, RunEvent, WindowEvent};
@@ -149,7 +150,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, carried: Option<String> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -206,7 +207,11 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         // disk_free: the room left on the drive that holds a library's folder, or the libraries' place (fs_disk_free, shell 2.13.0).
         disk_free: true,
         // local_network: whether the app may reach other devices on the Wi-Fi, and the system's question when it hasn't been asked (p37_local_network, shell 2.13.0); only Android 17 on has one.
-        local_network: true }
+        local_network: true,
+        // app_name: what this app is called on the device, for the page's sentences that name the app itself ("drag PujaPlayer into Applications"); shells up to 2.13.2 were "37 Player" and say nothing (renamed.rs, shell 2.14.0).
+        app_name: renamed::NAME,
+        // carried: at this start, what was brought from 37 Player's data folder, or why it couldn't be, for the page's log (renamed.rs, shell 2.14.0).
+        carried: renamed::CARRIED.get().cloned().flatten() }
 }
 
 // The Mac's version, from the kernel (kern.osproductversion, macOS 10.13.4
@@ -596,7 +601,15 @@ fn keep_running_unseen<R: tauri::Runtime>(context: &mut tauri::Context<R>) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // A Mac's app still called "37 Player.app" after its update takes its new
+    // name and starts again (renamed.rs): before anything else is begun.
+    #[cfg(target_os = "macos")]
+    renamed::mac_bundle_name();
     let mut context = tauri::generate_context!();
+    // 37 Player's settings brought into this app's data folder at its first
+    // start (renamed.rs), before the pages and device.json are read from it.
+    #[cfg(desktop)]
+    renamed::at_start(&context.config().identifier);
     keep_running_unseen(&mut context);
     // The page in use: the newest good one downloaded, or the bundled one.
     let inner = context.set_assets(Box::new(pages::NoAssets));
@@ -641,8 +654,8 @@ pub fn run() {
         use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
         builder = builder
             .menu(|app| {
-                let quit = MenuItem::with_id(app, "p37-quit", "Quit 37 Player", true, Some("CmdOrCtrl+Q"))?;
-                let app_menu = Submenu::with_items(app, "37 Player", true, &[
+                let quit = MenuItem::with_id(app, "p37-quit", "Quit PujaPlayer", true, Some("CmdOrCtrl+Q"))?;
+                let app_menu = Submenu::with_items(app, renamed::NAME, true, &[
                     &PredefinedMenuItem::about(app, None, None)?,
                     &PredefinedMenuItem::separator(app)?,
                     &PredefinedMenuItem::hide(app, None)?,
@@ -747,6 +760,9 @@ pub fn run() {
             // too (shell 2.10.3), counting only time in front.
             #[cfg(desktop)]
             watch::start(app.handle());
+            // A 37 Player still in Applications beside this app: asked once (renamed.rs).
+            #[cfg(target_os = "macos")]
+            { let h = app.handle().clone(); std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_secs(8)); let h2 = h.clone(); let _ = h.run_on_main_thread(move || renamed::offer_old_app_trash(&h2)); }); }
             // Linux's webview can't play recordings any other way (fileserver.rs).
             #[cfg(target_os = "linux")]
             if let Some(fs) = fileserver::start(app.handle(), false) { app.manage(fs); }

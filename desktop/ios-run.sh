@@ -37,7 +37,7 @@ if [ -z "$DEVICE" ]; then
 fi
 npx tauri ios build --debug
 OUT="$(mktemp -d)"
-unzip -q "src-tauri/gen/apple/build/arm64/37 Player.ipa" -d "$OUT"
-xcrun devicectl device install app --device "$DEVICE" "$OUT/Payload/37 Player.app"
-xcrun devicectl device process launch --device "$DEVICE" --terminate-existing com.player37.app
+unzip -q "src-tauri/gen/apple/build/arm64/PujaPlayer.ipa" -d "$OUT"
+xcrun devicectl device install app --device "$DEVICE" "$OUT/Payload/PujaPlayer.app"
+xcrun devicectl device process launch --device "$DEVICE" --terminate-existing com.pujaplayer.app
 rm -rf "$OUT"

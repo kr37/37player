@@ -14,7 +14,7 @@
 #   P37_PAGE_BRANCH= desktop/android-run.sh   this checkout's 37-player.html
 #   desktop/android-run.sh <serial>        that phone (adb devices), if several
 #
-# Installing over a running 37 Player restarts it: a playing track stops and
+# Installing over a running PujaPlayer restarts it: a playing track stops and
 # an import is cut off (and should carry on or say so when it starts again).
 set -e
 cd "$(dirname "$0")"
@@ -36,4 +36,4 @@ export TAURI_P37_DRIVE_KEY="${GOOGLE_DRIVE_APPS_KEY:-}"
 [ "$(adb get-state 2>/dev/null)" = device ] || { echo "No phone: plug it in with USB debugging on, and allow this computer on the phone (adb devices lists it)."; exit 1; }
 npx tauri android build --debug --apk --target aarch64
 adb install -r src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
-adb shell am start -n com.player37.app/.MainActivity
+adb shell am start -n com.pujaplayer.app/.MainActivity

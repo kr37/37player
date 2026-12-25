@@ -762,17 +762,17 @@ fn media_home_of(docs: &Path) -> Option<PathBuf> {
 // to a computer (kr37, 17 Dec: it "might imply ... these files are being
 // backed up, when they might not be"); the last lines are his.
 #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
-pub const TOP_README: &str = "These are 37 Player's files on this iPad.\r\n\r\n\
+pub const TOP_README: &str = "These are PujaPlayer's files on this iPad.\r\n\r\n\
 \"37 Player Libraries\" has a folder for each of your libraries. In each one,\r\n\
 \"music\" has the recordings, in a folder for each artist, then each album,\r\n\
 and \"playlists\" has each playlist as an .m3u8 file. You can play them or\r\n\
 copy them elsewhere.\r\n\r\n\
-Please don't rename, move, add or remove files here yourself: 37 Player keeps\r\n\
+Please don't rename, move, add or remove files here yourself: PujaPlayer keeps\r\n\
 the names in step with the details you edit in it, and a track whose file is\r\n\
-gone has no sound. To change a library, use 37 Player.\r\n\r\n\
-If you uninstall 37 Player, these files will be deleted. To keep a copy, use\r\n\
-37 Player's Export: Portable for other players, Native to bring the library\r\n\
-back into 37 Player.\r\n";
+gone has no sound. To change a library, use PujaPlayer.\r\n\r\n\
+If you uninstall PujaPlayer, these files will be deleted. To keep a copy, use\r\n\
+PujaPlayer's Export: Portable for other players, Native to bring the library\r\n\
+back into PujaPlayer.\r\n";
 // Writes `text` as dir/name unless it's there already as it is (whether written).
 #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
 pub fn keep_text_file(dir: &Path, name: &str, text: &str) -> std::io::Result<bool> {
@@ -981,7 +981,7 @@ pub async fn fs_root_choose(app: tauri::AppHandle, id: String, title: String) ->
     #[cfg(target_os = "android")]
     {
         let _ = title;
-        if !id.starts_with("in-") { return Err("On Android, 37 Player keeps its libraries in its own folder".into()); }
+        if !id.starts_with("in-") { return Err("On Android, PujaPlayer keeps its libraries in its own folder".into()); }
         return crate::blocking(move || {
             let v = crate::ios_native::run(&app, "chooseFolder", serde_json::json!({}))?;
             let Some(p) = v.get("path").and_then(|x| x.as_str()).map(str::to_string) else { return Ok(None) };
@@ -1474,7 +1474,7 @@ mod tests {
         assert!(super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
         assert!(!super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
         assert_eq!(std::fs::read_to_string(d.join("README.txt")).unwrap(), super::TOP_README);
-        assert!(super::TOP_README.starts_with("These are 37 Player's files on this iPad.\r\n\r\n\"37 Player Libraries\""));
+        assert!(super::TOP_README.starts_with("These are PujaPlayer's files on this iPad.\r\n\r\n\"37 Player Libraries\""));
         std::fs::write(d.join("README.txt"), "old words").unwrap();
         assert!(super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
         assert!(!d.join(".README.txt.new").exists());
@@ -1856,6 +1856,7 @@ mod tests {
         assert!(Roots::load(d.join("roots.json")).get("lib1").is_err());
         // Android's libraries: the media folder beside the data folder.
         assert_eq!(media_home_of(Path::new("/storage/emulated/0/Android/data/com.player37.app/files/Documents")), Some(PathBuf::from("/storage/emulated/0/Android/media/com.player37.app")));
+        assert_eq!(media_home_of(Path::new("/storage/emulated/0/Android/data/com.pujaplayer.app/files/Documents")), Some(PathBuf::from("/storage/emulated/0/Android/media/com.pujaplayer.app")));
         assert_eq!(media_home_of(Path::new("/data/user/0/x/files")), None);
         // Android's outbox: found like a root, never listed or saved.
         let r = Roots::load(d.join("roots.json"));

@@ -2,7 +2,7 @@
 name = "player37-desktop"
 version = "1.4.160"
 description = "Audio player with a waveform seekbar and playlists"
-authors = ["37 Player"]
+authors = ["PujaPlayer"]
 edition = "2024"
 
 [lib]

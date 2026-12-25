@@ -1,4 +1,4 @@
-package com.player37.app
+package com.pujaplayer.app
 
 import android.content.Intent
 import android.os.Bundle
@@ -46,7 +46,7 @@ class MainActivity : TauriActivity() {
   }
 
   // Back on screen, the web view told again that it's shown. The screen went
-  // off with 37 Player in front, and woken and unlocked, the app had the
+  // off with PujaPlayer in front, and woken and unlocked, the app had the
   // focus but its page still thought itself hidden (document.hidden) and
   // drew nothing: a white screen (kr37's Pixel 6a, 18 Dec 2026). The web
   // view hides its page while it's paused or its window isn't visible; both
@@ -104,7 +104,7 @@ class MainActivity : TauriActivity() {
 
   private var made: WebView? = null
 
-  // Back with nothing to go back to in the page: 37 Player goes to the
+  // Back with nothing to go back to in the page: PujaPlayer goes to the
   // background, as music players do, rather than its screen being closed
   // (which, with the app still running for its player, left a white screen
   // when it was opened again).

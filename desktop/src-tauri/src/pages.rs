@@ -531,7 +531,7 @@ mod tests {
     }
     fn page(version: &str, bridge: Option<u32>) -> Vec<u8> {
         let b = bridge.map(|b| format!("<meta name=\"desktop-bridge\" content=\"{b}\">\n")).unwrap_or_default();
-        let mut s = format!("<!DOCTYPE html>\n<meta name=\"app-version\" content=\"{version}\">\n{b}<title>37 Player</title>\n");
+        let mut s = format!("<!DOCTYPE html>\n<meta name=\"app-version\" content=\"{version}\">\n{b}<title>PujaPlayer</title>\n");
         s.push_str(&"x".repeat(MIN_PAGE_BYTES));
         s.into_bytes()
     }
@@ -823,8 +823,8 @@ mod tests {
     #[test]
     fn the_data_folder_is_tauris() {
         if cfg!(target_os = "linux") {
-            let d = data_dir("com.player37.app").unwrap();
-            assert!(d.ends_with("com.player37.app"));
+            let d = data_dir("com.pujaplayer.app").unwrap();
+            assert!(d.ends_with("com.pujaplayer.app"));
         }
     }
 }

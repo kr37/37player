@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "37 Player",
-  "version": "2.13.2",
-  "identifier": "com.player37.app",
+  "productName": "PujaPlayer",
+  "version": "2.14.0",
+  "identifier": "com.pujaplayer.app",
   "build": {
     "frontendDist": "../dist",
     "beforeDevCommand": "node copy-app.mjs",
@@ -11,7 +11,7 @@
   "app": {
     "windows": [
       {
-        "title": "37 Player",
+        "title": "PujaPlayer",
         "width": 1300,
         "height": 900,
         "minWidth": 360,
@@ -42,7 +42,33 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/hooks.nsh"
+      },
+      "wix": {
+        "upgradeCode": "6853ce30-57b0-56bf-9f4f-933551fa9d6a"
+      }
+    },
+    "linux": {
+      "deb": {
+        "conflicts": [
+          "37-player"
+        ],
+        "replaces": [
+          "37-player"
+        ]
+      },
+      "rpm": {
+        "obsoletes": [
+          "37-player"
+        ],
+        "conflicts": [
+          "37-player"
+        ]
+      }
+    }
   },
   "plugins": {
     "updater": {

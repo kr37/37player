@@ -952,7 +952,7 @@ class NativeAudioPlugin: Plugin {
   private func nowPlaying() {
     guard has else { return }
     guard let it = cur, !atEnd else {
-      MPNowPlayingInfoCenter.default().nowPlayingInfo = [MPMediaItemPropertyTitle: "37 Player", MPNowPlayingInfoPropertyPlaybackRate: 0.0]
+      MPNowPlayingInfoCenter.default().nowPlayingInfo = [MPMediaItemPropertyTitle: "PujaPlayer", MPNowPlayingInfoPropertyPlaybackRate: 0.0]
       return
     }
     var info: [String: Any] = [:]

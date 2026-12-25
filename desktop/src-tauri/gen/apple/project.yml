@@ -1,6 +1,6 @@
 name: player37-desktop
 options:
-  bundleIdPrefix: com.player37.app
+  bundleIdPrefix: com.pujaplayer.app
   deploymentTarget:
     iOS: 15.0
 fileGroups: [../../src]
@@ -10,8 +10,8 @@ configs:
 settingGroups:
   app:
     base:
-      PRODUCT_NAME: 37 Player
-      PRODUCT_BUNDLE_IDENTIFIER: com.player37.app
+      PRODUCT_NAME: PujaPlayer
+      PRODUCT_BUNDLE_IDENTIFIER: com.pujaplayer.app
 targetTemplates:
   app:
     type: application

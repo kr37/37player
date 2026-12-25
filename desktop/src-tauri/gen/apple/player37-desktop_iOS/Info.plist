@@ -60,7 +60,7 @@
 		</dict>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>37 Player copies recordings straight between devices on the same Wi-Fi.</string>
+	<string>PujaPlayer copies recordings straight between devices on the same Wi-Fi.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_p37player._tcp</string>

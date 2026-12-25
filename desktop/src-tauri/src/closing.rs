@@ -28,12 +28,12 @@ pub struct Texts {
 }
 impl Default for Texts {
     fn default() -> Texts {
-        Texts { title: "37 Player isn't responding".into(), body: "Its window hasn't answered. Quit anyway? Changes not saved yet may be lost.".into(), quit: "Quit".into(), wait: "Wait".into(),
+        Texts { title: "PujaPlayer isn't responding".into(), body: "Its window hasn't answered. Quit anyway? Changes not saved yet may be lost.".into(), quit: "Quit".into(), wait: "Wait".into(),
             ended_title: ENDED_TITLE.into(), ended_body: ENDED_BODY.into(), reload: "Reload".into() }
     }
 }
-const ENDED_TITLE: &str = "37 Player's window keeps stopping";
-const ENDED_BODY: &str = "Its page has stopped three times in two minutes, so it hasn't been started again by itself. Reload it, or quit 37 Player.";
+const ENDED_TITLE: &str = "PujaPlayer's window keeps stopping";
+const ENDED_BODY: &str = "Its page has stopped three times in two minutes, so it hasn't been started again by itself. Reload it, or quit PujaPlayer.";
 
 #[derive(Debug, PartialEq)]
 pub enum Next { AskPage, Offer }

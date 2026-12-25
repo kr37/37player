@@ -350,7 +350,7 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   // ACCESS_LOCAL_NETWORK (the Nearby devices group); before Android 17
   // there is nothing to ask. Answers {state}: "none" (nothing to ask
   // here), "granted", "denied" (refused: Android won't ask again by
-  // itself; Settings › Apps › 37 Player › Permissions), or "ask" (not
+  // itself; Settings › Apps › PujaPlayer › Permissions), or "ask" (not
   // asked yet, or refused once). With `ask`, Android's question is put
   // first when the answer isn't yes already; the page asks so only where
   // a connection to another device is about to be tried.
@@ -413,7 +413,7 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   fun readAnswered(invoke: Invoke) {
     android.util.Log.i("p37", "chooseFolder: answered, ${readAlias()} is ${getPermissionState(readAlias())}")
     if (getPermissionState(readAlias()) == PermissionState.GRANTED) pickTree(invoke)
-    else invoke.reject("37 Player needs to be allowed Music and audio to read a folder. You can allow it in Settings › Apps › 37 Player › Permissions.")
+    else invoke.reject("PujaPlayer needs to be allowed Music and audio to read a folder. You can allow it in Settings › Apps › PujaPlayer › Permissions.")
   }
 
   private fun pickTree(invoke: Invoke) {
@@ -446,7 +446,7 @@ class NativeAudioPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   // Settings → Library → Library folder → Show: the folder in Android's
-  // Files app (the libraries are in Android › media › com.player37.app,
+  // Files app (the libraries are in Android › media › com.pujaplayer.app,
   // which it shows).
   @Command
   fun showFolder(invoke: Invoke) {
@@ -888,7 +888,7 @@ class BusyService : Service() {
       val pi = open?.let { PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) }
       return Notification.Builder(ctx, CHANNEL)
         .setSmallIcon(R.drawable.ic_p37_notify) // one colour: Android draws only its shape
-        .setContentTitle("37 Player")
+        .setContentTitle("PujaPlayer")
         .setContentText(text ?: "")
         .setOngoing(true)
         .setOnlyAlertOnce(true)

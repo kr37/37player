@@ -7,7 +7,7 @@
 	<array>
 		<string>audio</string>
 	</array>
-	<!-- The libraries (Documents/37 Player Libraries) in the Files app, On My iPad › 37 Player,
+	<!-- The libraries (Documents/37 Player Libraries) in the Files app, On My iPad › PujaPlayer,
 	     as they are in Finder or Explorer on a computer; Settings' Show opens them there (files::root_show). -->
 	<key>UIFileSharingEnabled</key>
 	<true/>
@@ -19,7 +19,7 @@
 	     web view: the app asks by using Bonjour once (the plugin's localNetwork), which needs
 	     its service named here. These are the question's words. -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>37 Player copies recordings straight between devices on the same Wi-Fi.</string>
+	<string>PujaPlayer copies recordings straight between devices on the same Wi-Fi.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_p37player._tcp</string>

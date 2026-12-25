@@ -26,10 +26,10 @@ pub fn percent_encode(s: &str) -> String {
     s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{:02X}", b) }).collect()
 }
 
-const PAGE: &str = "<!DOCTYPE html><meta charset=utf-8><title>37 Player</title>\
+const PAGE: &str = "<!DOCTYPE html><meta charset=utf-8><title>PujaPlayer</title>\
 <body style=\"font:17px system-ui,sans-serif;margin:3em;max-width:34em\"><p id=m>Signing in…</p>\
 <script>fetch('/done?h='+encodeURIComponent(location.hash.slice(1))).then(function(){\
-document.getElementById('m').textContent='Done. You can close this tab and go back to 37 Player.'})</script>";
+document.getElementById('m').textContent='Done. You can close this tab and go back to PujaPlayer.'})</script>";
 
 fn answer(stream: &mut TcpStream, status: &str, kind: &str, body: &str) {
     let _ = write!(stream, "HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{}", status, kind, body.len(), body);

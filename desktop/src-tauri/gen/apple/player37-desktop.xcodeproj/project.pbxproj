@@ -37,7 +37,7 @@
 		71DBBAFD6A1CBF1DA106CCC3 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		726DAF77ABBB433269BD422C /* lib.rs */ = {isa = PBXFileReference; lastKnownFileType = text; path = lib.rs; sourceTree = "<group>"; };
 		831D28D5D482114B0E6C4AB2 /* mp3gain.rs */ = {isa = PBXFileReference; lastKnownFileType = text; path = mp3gain.rs; sourceTree = "<group>"; };
-		8EF2E54C33BC6C207E89DED8 /* 37 Player.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "37 Player.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8EF2E54C33BC6C207E89DED8 /* PujaPlayer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PujaPlayer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		93579865BBC0235CD7B5A828 /* watch.rs */ = {isa = PBXFileReference; lastKnownFileType = text; path = watch.rs; sourceTree = "<group>"; };
 		9551C9A945E9FF1EC9A67DC7 /* main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = main.mm; sourceTree = "<group>"; };
 		9F94B96D6A2E7EF0D853D12C /* bindings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = bindings.h; sourceTree = "<group>"; };
@@ -96,7 +96,7 @@
 		912D4C96036B79DD691A142B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				8EF2E54C33BC6C207E89DED8 /* 37 Player.app */,
+				8EF2E54C33BC6C207E89DED8 /* PujaPlayer.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -188,7 +188,7 @@
 			packageProductDependencies = (
 			);
 			productName = "player37-desktop_iOS";
-			productReference = 8EF2E54C33BC6C207E89DED8 /* 37 Player.app */;
+			productReference = 8EF2E54C33BC6C207E89DED8 /* PujaPlayer.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -357,8 +357,8 @@
 					"$(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME)",
 					"$(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.player37.app;
-				PRODUCT_NAME = "37 Player";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pujaplayer.app;
+				PRODUCT_NAME = PujaPlayer;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
@@ -461,8 +461,8 @@
 					"$(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME)",
 					"$(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.player37.app;
-				PRODUCT_NAME = "37 Player";
+				PRODUCT_BUNDLE_IDENTIFIER = com.pujaplayer.app;
+				PRODUCT_NAME = PujaPlayer;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALID_ARCHS = arm64;
