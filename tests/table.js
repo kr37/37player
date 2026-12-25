@@ -153,7 +153,7 @@ const bytes = s=>{ const m = /([\d.,]+)\s*(B|KB|MB|GB)/.exec(s); if(!m) return 0
   ok(await p.evaluate(()=> { const w = document.getElementById('libTableWrap'); return w.getBoundingClientRect().width > innerWidth - 4; }), 'at an iPad\'s width the table has the whole width: ' + await p.evaluate(()=> Math.round(document.getElementById('libTableWrap').getBoundingClientRect().width) + ' of ' + innerWidth));
   // Arrow keys follow the table's own order (not album by album) and keep
   // the highlighted row in view; Page Down / Up scroll a page (1.4.110).
-  await p.setViewport({width: 1300, height: 560}); await sleep(400);
+  await p.setViewport({width: 1300, height: 430}); await sleep(400);
   await p.evaluate(()=> document.querySelector('th.c-name').click()); await sleep(400);
   const order = await p.evaluate(()=> [...document.querySelectorAll('#libTableBody tr.lt-row')].map(r=> r.dataset.id));
   await p.evaluate(()=> document.querySelector('#libTableBody tr.lt-row').click()); await sleep(300);

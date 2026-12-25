@@ -130,7 +130,8 @@ const fileSize = (p, at)=> p.evaluate(async (at)=>{
     ok(names.every(n=> ps[n].title === ps[n].text), 'the whole path is the cell\'s tooltip');
     ok(await pathWrap(p) === 'anywhere/normal/true', 'with Wrap on, a path, which has no words, breaks anywhere: ' + await pathWrap(p));
     const ph = await pathOnPhone(p);
-    ok(ph && ph.w >= 200 && ph.lines <= 8, 'on a phone it keeps a least width (2.12.036): a path of ' + (ph && ph.longest) + ' characters takes ' + (ph && ph.lines) + ' lines in ' + (ph && ph.w) + ' px, not a line for every four letters');
+    ok(ph && ph.w >= 160 && ph.lines <= 8, // 12em: 168 px at Size 100%, a new device's since 2.14.004
+       'on a phone it keeps a least width (2.12.036): a path of ' + (ph && ph.longest) + ' characters takes ' + (ph && ph.lines) + ' lines in ' + (ph && ph.w) + ' px, not a line for every four letters');
     // sorting by it
     const order = ()=> p.evaluate(()=> [...document.querySelectorAll('#libTableWrap tr.lt-row td.c-path')].map(td=> td.textContent));
     await p.click('#libTableWrap th[data-key="path"]'); await sleep(500);
