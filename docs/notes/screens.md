@@ -376,9 +376,7 @@ A change here can reach these; read the other file's part first.
   two artists is listed once for each, the artist small under it. An
   album dragged into B goes in whole, in D's order (`albumTracksInOrder`),
   always a copy. [1.x · 1.4.130]
-- **A playlist's row in C is dragged the same way** (2.11.032; kr37, 19
-  Dec 2026: "drag either a playlist or an album into any location in a
-  playlist"): it carries its entries in order, silences and stops too
+- **A playlist's row in C is dragged the same way** (2.11.032): it carries its entries in order, silences and stops too
   (`wireBringDrag`; never a move within the tree, C only lends), and goes
   in before the row it's dropped on, or at the end below the rows
   (`performDrop`). On a touch screen a long press on a playlist's or
@@ -386,7 +384,8 @@ A change here can reach these; read the other file's part first.
   `p37drag`; no selecting in C). **Dropped on B with no playlist being
   edited** (tracks from D too), a dialog asks the new playlist's name,
   the dragged one's to begin with; it's made at the end of column A and
-  opened in B (`newPlaylistFromDrag`; B's empty text says so). Another
+  opened in B (`newPlaylistFromDrag`). A mouse carries a small tag beside
+  it, not the row's picture, which hid the line (`dragTag`, 2.13.032). Another
   library's playlist row carries both: its entries for a playlist, the
   whole of it for column A (`bringDrag`). [2.11 · 2.11.032]
 - **Another library in C and D** (2.11.026; TODO #14 step 2): with more
