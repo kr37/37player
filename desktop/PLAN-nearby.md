@@ -360,15 +360,21 @@ chosen in building it, for kr37 before step 4.
 - **Nothing in sync.php changed.**
 - **Left for step 4 (Tidying):** Help and privacy.html say nothing of
   Nearby yet; step 1's switch, check-in and panel are still there.
-- **Tried** between two Chromes on the Mac only
-  (tests/timing/nearby/trial3.js, ROUNDS=1): "Follow it" offered 17 s
-  after the link was opened and edition 1 whole 35 s after; the giver
-  away said by name, the next look 4 minutes on; edition 2 found 17 s
-  after the two met and whole (82 MB) 7 s later, every recording the
-  same bytes as the giver's; turned off said in kr37's words. **Not yet
-  across the Mac, the Pixel and the iPad** (kr37 away from them, 24
-  Dec): `node trial3.js pixel ipad`, about 20 minutes, the Pixel on USB
-  and one address typed in the iPad's Safari.
+- **Tried across the Mac, the Pixel and the iPad** (24 Dec;
+  tests/timing/nearby/trial3.js, the Mac's Chrome, the Pixel's Chrome
+  on USB, the iPad's Safari from the Mac's address), each giving in
+  turn to the others, 82 MB the second recording. Nothing failed and
+  every recording had the giver's bytes. "Follow it" was offered 16 to
+  18 s after the link was opened and edition 1 (7 MB) whole 34 to 44 s
+  after. The giver away: said by name on all three, the next look 4
+  minutes on. The giver back with edition 2: found 16 to 24 s after the
+  two met (the Pixel really sent behind its home screen and brought
+  back: its own coming back in front made the look), then whole after
+  5 s between Chromes on the Mac, 19 s on the iPad from the Mac, 28 s
+  on the iPad from the Pixel, about a minute on the Mac from either,
+  and 78 s and 121 s on the Pixel from the Mac and the iPad (step 2's
+  speeds). Turned off said in kr37's words on all three. Not tried: the
+  apps, and a real wait of minutes or hours between meetings.
 - **Size:** about 75 lines in the page (with 4 sentences in nine
   languages, 36 of them); tests/nearby3.js, 214.
 
