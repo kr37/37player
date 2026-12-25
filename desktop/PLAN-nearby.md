@@ -360,8 +360,17 @@ chosen in building it, for kr37 before step 4.
 - **Nothing in sync.php changed.**
 - **Left for step 4 (Tidying):** Help and privacy.html say nothing of
   Nearby yet; step 1's switch, check-in and panel are still there.
+- **Tried** between two Chromes on the Mac only
+  (tests/timing/nearby/trial3.js, ROUNDS=1): "Follow it" offered 17 s
+  after the link was opened and edition 1 whole 35 s after; the giver
+  away said by name, the next look 4 minutes on; edition 2 found 17 s
+  after the two met and whole (82 MB) 7 s later, every recording the
+  same bytes as the giver's; turned off said in kr37's words. **Not yet
+  across the Mac, the Pixel and the iPad** (kr37 away from them, 24
+  Dec): `node trial3.js pixel ipad`, about 20 minutes, the Pixel on USB
+  and one address typed in the iPad's Safari.
 - **Size:** about 75 lines in the page (with 4 sentences in nine
-  languages, 36 of them); tests/nearby3.js, 190.
+  languages, 36 of them); tests/nearby3.js, 214.
 
 ## Decided (kr37, 24 Dec)
 

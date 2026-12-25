@@ -29,13 +29,12 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** Nearby's step 3, Follow, on `dev`: built (2.13.022);
-  its trial across the Mac, the Pixel and the iPad
-  (tests/timing/nearby/trial3.js) is still to run.
 - **On `dev`, not yet in `main`:** 2.13.016 to 2.13.022, Nearby's steps
   1 to 3 (desktop/PLAN-nearby.md): Give, and Follow (2.13.022: the
   card's "Follow it"; the next edition taken when the two devices
-  meet). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the
+  meet; tried between Chromes on the Mac only, its trial across the
+  devices, tests/timing/nearby/trial3.js, waits for kr37 to be at
+  them). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the
   test site not said), and steps 2 and 3 need nothing more of it. Give
   was tried between the Mac's Chrome, the Pixel's Chrome and the iPad's
   Safari, each giving to the other two at once; not yet in the apps,
