@@ -58,6 +58,7 @@
 import AuthenticationServices
 import AVFoundation
 import MediaPlayer
+import Network
 import Tauri
 import UIKit
 import UniformTypeIdentifiers
@@ -752,6 +753,104 @@ class NativeAudioPlugin: Plugin {
       self.folderPick = d
       guard let top = self.topController() else { self.folderPick = nil; invoke.reject("no window to show the folder picker in"); return }
       top.present(p, animated: true)
+    }
+  }
+
+  // The local network (shell 2.13.2). A WKWebView's own traffic needs no
+  // permission (Apple's TN3179), but its WebRTC can neither announce this
+  // device's `.local` name nor look up another's until the person has allowed
+  // the app the local network, and iPadOS never asks for a web view's sake:
+  // kr37's iPad app gathered no address of its own and never reached a Mac,
+  // which offers names (report 2026-12-25-045753-677ef7; 37 Player wasn't in
+  // Settings > Privacy & Security > Local Network at all). So the app asks
+  // itself, the one way there is: by using Bonjour once (a service announced
+  // and looked for, `_p37player._tcp` in NSBonjourServices), which puts the
+  // system's question the first time. There is no call that reads the
+  // answer: announced or found means allowed, and Bonjour's "policy denied"
+  // means refused. Answers {state} as Android's does: "ask" (never put, with
+  // `ask` false), "granted", "denied", or "ask" again when neither came in
+  // time (the question still on screen). Allowed is remembered while the
+  // app runs, so only its first look of a run announces anything.
+  private var netListener: NWListener?
+  private var netBrowser: NWBrowser?
+  private var netWaiters: [(String) -> Void] = []
+  private var netGranted = false
+  private var netLook = 0  // each look; a signal or a time limit from an older one is ignored
+  private static let netAskedKey = "p37LocalNetworkAsked"
+  private static let netTry: Double = 4  // one try's seconds: a try begun before the answer never hears of it
+  struct NetState: Encodable { let state: String }
+
+  @objc public func localNetwork(_ invoke: Invoke) throws {
+    struct Args: Decodable { let ask: Bool? }
+    let ask = (try? invoke.parseArgs(Args.self))?.ask ?? false
+    DispatchQueue.main.async {
+      if self.netGranted { invoke.resolve(NetState(state: "granted")); return }
+      let asked = UserDefaults.standard.bool(forKey: NativeAudioPlugin.netAskedKey)
+      if !asked && !ask { invoke.resolve(NetState(state: "ask")); return }
+      // (Once the question has been put, looking again shows nothing: one short try says how it stands now.)
+      self.netProbe(seconds: asked ? NativeAudioPlugin.netTry : 60) { st in invoke.resolve(NetState(state: st)) }
+    }
+  }
+
+  private func netProbe(seconds: Double, _ done: @escaping (String) -> Void) {
+    netWaiters.append(done)
+    if netWaiters.count > 1 { return }  // one look at a time: its answer goes to everyone waiting
+    UserDefaults.standard.set(true, forKey: NativeAudioPlugin.netAskedKey)
+    netLook += 1
+    note("localNetwork: looking (" + String(Int(seconds)) + " s)")
+    netTryOnce(netLook, until: Date().addingTimeInterval(seconds))
+  }
+
+  private func netFinish(_ look: Int, _ st: String) {
+    DispatchQueue.main.async {
+      guard look == self.netLook, !self.netWaiters.isEmpty else { return }
+      self.netLook += 1
+      self.netListener?.cancel(); self.netListener = nil
+      self.netBrowser?.cancel(); self.netBrowser = nil
+      if st == "granted" { self.netGranted = true }
+      let w = self.netWaiters; self.netWaiters = []
+      self.note("localNetwork: " + st)
+      w.forEach { $0(st) }
+    }
+  }
+
+  // One try: the service announced and looked for. With no answer in netTry
+  // seconds it is made again until `until` (the first time, the person is
+  // reading the system's question meanwhile).
+  private func netTryOnce(_ look: Int, until: Date) {
+    guard look == netLook else { return }
+    netListener?.cancel(); netListener = nil
+    netBrowser?.cancel(); netBrowser = nil
+    let refused: (NWError) -> Bool = { e in if case .dns(let c) = e { return c == -65570 }; return false }  // kDNSServiceErr_PolicyDenied
+    do {
+      let l = try NWListener(using: .tcp)
+      l.service = NWListener.Service(name: UUID().uuidString, type: "_p37player._tcp")
+      l.newConnectionHandler = { $0.cancel() }
+      l.stateUpdateHandler = { [weak self] st in
+        switch st {
+        case .waiting(let e): self?.note("localNetwork: announcing, waiting (\(e))"); if refused(e) { self?.netFinish(look, "denied") }
+        case .failed(let e): self?.note("localNetwork: announcing, failed (\(e))"); if refused(e) { self?.netFinish(look, "denied") }
+        default: break
+        }
+      }
+      l.serviceRegistrationUpdateHandler = { [weak self] change in if case .add = change { self?.netFinish(look, "granted") } }
+      let b = NWBrowser(for: .bonjour(type: "_p37player._tcp", domain: nil), using: .tcp)
+      b.stateUpdateHandler = { [weak self] st in
+        switch st {
+        case .waiting(let e), .failed(let e): self?.note("localNetwork: looking for it, \(e)"); if refused(e) { self?.netFinish(look, "denied") }
+        default: break
+        }
+      }
+      b.browseResultsChangedHandler = { [weak self] results, _ in if !results.isEmpty { self?.netFinish(look, "granted") } }
+      netListener = l; netBrowser = b
+      l.start(queue: .main); b.start(queue: .main)
+    } catch {
+      note("localNetwork: couldn't look: " + error.localizedDescription)
+      netFinish(look, "ask"); return
+    }
+    DispatchQueue.main.asyncAfter(deadline: .now() + NativeAudioPlugin.netTry) { [weak self] in
+      guard let self = self, look == self.netLook else { return }
+      if Date().addingTimeInterval(1) < until { self.netTryOnce(look, until: until) } else { self.netFinish(look, "ask") }
     }
   }
 

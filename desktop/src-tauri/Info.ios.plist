@@ -13,10 +13,16 @@
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
-	<!-- The Wi-Fi share (shell 2.13.0): recordings pass straight between a library's devices on
-	     one Wi-Fi, by the page's WebRTC. Apple's TN3179 says a WKWebView's traffic needs no local
-	     network permission, so iOS probably never asks; if it ever does, these are its words. -->
+	<!-- Nearby (shell 2.13.2): recordings pass straight between devices on one Wi-Fi, by the
+	     page's WebRTC. A WKWebView's traffic needs no local network permission (Apple's TN3179),
+	     but its WebRTC gets no `.local` names until the app has it, and iPadOS doesn't ask for a
+	     web view: the app asks by using Bonjour once (the plugin's localNetwork), which needs
+	     its service named here. These are the question's words. -->
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>37 Player copies a shared library's recordings between its devices on the same Wi-Fi.</string>
+	<string>37 Player copies recordings straight between devices on the same Wi-Fi.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_p37player._tcp</string>
+	</array>
 </dict>
 </plist>
