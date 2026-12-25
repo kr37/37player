@@ -86,9 +86,17 @@ const DIR = n=> path.join(__dirname, 'www', 'samename', n);
     ok(/can't play this file/.test(s.nu.problem) && !s.nu.pause, 'a file that can\'t be played here says so: ' + s.nu.problem);
     await press('old'); s = await until(s=> s.a && !s.a.paused);
     ok(!s.a.paused && s.old.pause && !s.old.problem, 'the library\'s plays');
+    // A first read that is refused, though the recording is good (WebKit
+    // does that at times): read again once, from a fresh address.
+    await p.evaluate(()=>{ const f = URL.createObjectURL; window.__bad = 1; URL.createObjectURL = function(){ const u = f.apply(this, arguments); if(window.__bad-- > 0){ URL.revokeObjectURL(u); } return u; }; });
+    await press('new'); await until(s=> s.nu.problem); await p.evaluate(()=>{ window.__bad = 1; });
+    await press('old'); s = await until(s=> s.a && s.old.pause && s.a.at > 0.3 && s.a.d === 300);
+    ok(s.old.pause && !s.a.paused && s.a.d === 300 && !s.old.problem, 'a first read refused: read again, and it plays: ' + JSON.stringify(s));
     await p.click('#folderImportGo'); await sleep(300);
     ok(await p.evaluate(()=> window.__rev.paused), 'Import pressed: it stops');
   } else ok(false, 'a WMA named Session.mp3 is asked about');
+  const log = await p.evaluate(()=> window.__bglog().filter(l=> /import review:/.test(l)).slice(-12));
+  console.log('      the log: ' + JSON.stringify(log));
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.log('FAIL the test itself: ' + e.stack); process.exit(1); });

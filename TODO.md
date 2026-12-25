@@ -29,7 +29,7 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`:** 2.13.035 and 2.13.036: an import's
+- **On `dev`, not yet in `main`:** 2.13.035 to 2.13.037: an import's
   review says when a same-named track has no recording here (Replace
   chosen when name, album and size or length match), and plays both
   sides. To try: listening there on the iPad and the Pixel.

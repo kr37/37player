@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.036">
+<meta name="app-version" content="2.13.037">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -43150,14 +43150,23 @@ function reviewListenStart(){
   a.preload = "auto";
   a._side = null;    // whose recording it holds, or is getting
   a._ready = false;  // false while that is being got: what it holds is still the other's
-  a._url = null;
+  a._played = false; // since this source was given it
+  a._urls = [];      // let go when the review ends: WebKit may still be reading one left for the other side
   playerSaysPlaying(a);
   stopWhenUnplayable(a);
   ["timeupdate", "play", "pause", "ended", "seeked"].forEach(ev=> a.addEventListener(ev, ()=>{ if(a._side) a._side.draw(); }));
+  a.addEventListener("playing", ()=>{ a._played = true; });
+  // One that fails before it has played is read again once, from a fresh
+  // address: WebKit can refuse a good recording's first read (as
+  // playerReadAgain, 2.8.016; here the engine tests of 25 Dec 2026).
   a.addEventListener("error", ()=>{
-    const side = a._side;
-    if(!side || !a._ready) return;
-    a._side = null; a._ready = false;
+    const side = a._side, code = a.error ? a.error.code : 0;
+    if(!side || !a._ready || !code) return;
+    a._ready = false;
+    const again = !a._played && !side.again;
+    bgLog("import review: " + side.name + " wouldn't play (code " + code + (a.error.message ? ", " + a.error.message : "") + ")" + (again ? ": read again" : ""));
+    if(again){ side.again = true; side.start(); return; }
+    a._side = null;
     side.draw(); side.say();
   });
   modalCloseCallbacks.push(reviewListenEnd);
@@ -43166,7 +43175,7 @@ function reviewListenEnd(){
   const a = reviewAudio;
   if(!a) return;
   a.pause();
-  if(a._url) URL.revokeObjectURL(a._url);
+  a._urls.forEach(u=> URL.revokeObjectURL(u));
   a._side = null;
   reviewAudio = null;
 }
@@ -43181,6 +43190,7 @@ function reviewListenCell(el, what, length, source, cantPlay){
   const mine = ()=> !!reviewAudio && reviewAudio._side === side && reviewAudio._ready;
   const len = ()=> length > 0 ? length : mine() && isFinite(reviewAudio.duration) ? reviewAudio.duration : 0;
   const side = {
+    name: what, again: false, // read a second time already, since the last press
     draw(){
       if(mine() && reviewAudio.readyState > 0) at = reviewAudio.ended ? 0 : reviewAudio.currentTime;
       setPlayGlyph(btn, mine() && !reviewAudio.paused && !reviewAudio.ended);
@@ -43188,17 +43198,32 @@ function reviewListenCell(el, what, length, source, cantPlay){
       time.textContent = fmtTime(at) + " / " + (len() ? fmtTime(len()) : "-:--");
     },
     say(why){ problem.textContent = why || cantPlay || t("cantPlayNeedsConvertAny"); },
+    async start(){
+      const a = reviewAudio;
+      const got = await source();
+      if(reviewAudio !== a || a._side !== side){ if(got.url) URL.revokeObjectURL(got.url); return; } // closed, or the other pressed, meanwhile
+      if(!got.url){ a._side = null; side.say(got.why); return; }
+      a._urls.push(got.url);
+      const from = at;
+      if(from > 0) a.addEventListener("loadedmetadata", ()=>{ if(a._side === side && a._from === got.url) a.currentTime = from; }, {once: true});
+      a._from = got.url; a._played = false;
+      a.src = got.url;
+      a._ready = true;
+      a.volume = mainVolumeGain();
+      a.play().catch(()=>{});
+      side.draw();
+    },
   };
   bar.addEventListener("input", ()=>{
     at = bar.value / 1000 * len();
     if(mine()) reviewAudio.currentTime = at;
     time.textContent = fmtTime(at) + " / " + (len() ? fmtTime(len()) : "-:--");
   });
-  btn.addEventListener("click", async ()=>{
+  btn.addEventListener("click", ()=>{
     const a = reviewAudio;
     if(!a) return;
     if(a._side === side){
-      if(a._ready){ if(a.paused) a.play().catch(()=>{}); else a.pause(); }
+      if(a._ready){ if(a.paused) a.play().catch(()=>{}); else a.pause(); side.draw(); }
       return; // pressed again while it's being got
     }
     const lib = document.getElementById("libPreviewAudio"); if(lib && !lib.paused) lib.pause();
@@ -43208,17 +43233,8 @@ function reviewListenCell(el, what, length, source, cantPlay){
     a._side = side; a._ready = false;
     if(other) other.draw();
     problem.textContent = "";
-    const got = await source();
-    if(reviewAudio !== a || a._side !== side){ if(got.url) URL.revokeObjectURL(got.url); return; } // closed, or the other pressed, meanwhile
-    if(!got.url){ a._side = null; side.say(got.why); return; }
-    if(a._url) URL.revokeObjectURL(a._url);
-    a._url = got.url;
-    const from = at;
-    if(from > 0) a.addEventListener("loadedmetadata", ()=>{ if(a._url === got.url) a.currentTime = from; }, {once: true});
-    a.src = got.url;
-    a._ready = true;
-    a.volume = mainVolumeGain();
-    a.play().catch(()=>{});
+    side.again = false;
+    side.start();
   });
   side.draw();
 }
