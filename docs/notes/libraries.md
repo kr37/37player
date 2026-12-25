@@ -776,10 +776,10 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
 ### Messages
 
 - **"Your library is ordinary files (this is good!)"** (`maybeFilesNotice`,
-  2.2.022): once per library, after a save, a library kept as files that
-  has tracks and isn't in a shared library is told where it is and that
-  37 Player makes no second copy: include the folder in the computer's
-  backup, or join a shared library. [2.0-2.4 · 2.2.022]
+  2.2.022): once per library, a folder chosen in a browser that has
+  tracks and isn't shared is told where it is and that there's no second
+  copy. Not in the apps (`filesNoticeWanted`; kr37, 25 Dec 2026:
+  "installed apps don't need to show the dialog"). [2.14 · 2.14.002]
 - **Library cleanup's "Audio not in the library"** says the files are
   "stored with this library" (2.6.010), not "in this browser".
 

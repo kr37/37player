@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.001">
+<meta name="app-version" content="2.14.002">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -55823,10 +55823,15 @@ let lastStandardizeSwapAt = 0;
    its own single copy: 37 Player makes no backup folder beside it (rule 2),
    so it's as safe as the computer's disk. Said once, quietly, once it has
    tracks; never to a device in a shared library (everything there is also
-   in the shared library, rule 3), nor to tests that don't ask for it. */
+   in the shared library, rule 3), nor to tests that don't ask for it.
+   Not in the apps (2.14.002; kr37, 25 Dec 2026: "installed apps don't need
+   to show the dialog"): there every library is a folder and the first
+   start has said where; it is for a folder chosen in a browser, where
+   browser storage is the other way to keep a library. */
 let filesNoticeBusy = false;
+function filesNoticeWanted(){ return !!(!window.__noHeadsUp && !backupInfo.filesNoticeAt && STORAGE_KIND !== "desktop" && libraryIsFolder() && !sharedConfig() && !followInfo && root.library.length); }
 async function maybeFilesNotice(){
-  const wanted = ()=> !window.__noHeadsUp && !backupInfo.filesNoticeAt && libraryIsFolder() && !sharedConfig() && !followInfo && root.library.length;
+  const wanted = filesNoticeWanted;
   if(filesNoticeBusy || !wanted()) return;
   filesNoticeBusy = true;
   try{
@@ -55838,8 +55843,7 @@ async function maybeFilesNotice(){
     if(!wanted()) return; // changed while it waited
     backupInfo.filesNoticeAt = Date.now();
     await saveBackupInfo();
-    const full = STORAGE_KIND === "desktop" ? desktopRootsCache && desktopRootsCache[desktopRootOf(LIBRARY_ID)] : null;
-    const where = full ? String(full) : "“" + libraryFolderLabel() + "”";
+    const where = "“" + libraryFolderLabel() + "”";
     const c = await askChoice(t("filesNoticeTitle"), `<p>${t("filesNoticeBody", {path: `<b>${escapeHtmlText(where)}</b>`})}</p>`,
       [{label: t("ok"), value: "ok", kind: "primary"}, {label: t("setupJoinBtn"), value: "join"}]);
     if(c === "join") setupJoinStep(setupEnvironment(), "", null, {back: ()=> closeModal()});

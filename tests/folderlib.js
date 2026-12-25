@@ -300,6 +300,7 @@ const waitModal = async (p, re, ms)=>{ for(let i=0; i<(ms||15000)/200; i++){ con
   await p.click('#folderImportGo').catch(()=>{});
   for(let i=0; i<120; i++){ await sleep(250); if(await p.evaluate(()=> window.__dbg.getRoot().library.length > 0 && !document.getElementById('bulkImportStatus'))) break; }
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(b=> b.click())).catch(()=>{});
+  ok(await p.evaluate(()=> window.__filesNotice.wanted()), 'a folder chosen in the browser, with a track: the note about ordinary files is due');
   const notice = await waitModal(p, /ordinary files/, 20000);
   ok(/Your library is ordinary files/.test(notice) && /“Second”/.test(notice) && /Join a shared library/.test(notice), 'after the first import: "Your library is ordinary files", naming its folder (' + notice.slice(0, 160).replace(/\n/g, ' | ') + ')');
   await clickText(p, '.modal button', '^OK$'); await sleep(500);

@@ -241,6 +241,8 @@ window.__ad = {pending: ()=> afterDialogPending, idle: ()=> afterDialogIdle(), b
   art: (id)=> artworkUrlCache[id], copyPic: (blob)=>{ copiedArtworkBlob = blob; }};
 // Removing a library can move its folder to the Trash (2.5.032; libtrash.js).
 window.__trash = {fp: (r)=> libraryFingerprint(r), facts: (id)=> libraryTrashFacts(id), shell: ()=> desktopShell, noTrash: ()=>{ desktopShell = Object.assign({}, desktopShell, {trash: false}); }, roots: ()=> desktopRoots(true)};
+// "Your library is ordinary files": whether it would be said (2.14.002; desktoplibs.js, folderlib.js).
+window.__filesNotice = {wanted: ()=> filesNoticeWanted()};
 // What the app is called on this device (2.14.000; devicewords.js).
 window.__appName = {own: ()=> appOwnName(), shellSays: (n)=>{ desktopShell = Object.assign({}, desktopShell, {app_name: n}); }, denied: ()=> t("peerAppleDenied", {app: appOwnName()})};
 // A full device with files still to come (fullowned.js, 2.5.044).

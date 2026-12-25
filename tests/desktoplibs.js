@@ -74,6 +74,9 @@ const wipeWebview = (p)=> p.evaluate(async()=>{
   });
   await sleep(3000); // the readable names: moved a moment after a save
   const r1 = await roots(p), files1 = await shellFiles(p);
+  // "Your library is ordinary files" isn't said in the apps (2.14.002): a library of files with a track, in no shared library, asked for.
+  const fn = await p.evaluate(()=>{ const was = window.__noHeadsUp; window.__noHeadsUp = false; const r = {wanted: window.__filesNotice.wanted(), kind: window.__disk.kind(), tracks: window.__dbg.getRoot().library.length}; window.__noHeadsUp = was; return r; });
+  ok(fn.kind === 'desktop' && fn.tracks > 0 && fn.wanted === false, 'the app doesn\'t say "Your library is ordinary files" (' + JSON.stringify(fn) + ')');
   ok(r1.place === 'Music/37 Player Libraries' && /^Music\/37 Player Libraries\//.test(r1['lib-main'] || '') && r1['lib-teach1'] === 'Music/37 Player Libraries/Teachings', 'each library has a folder of its own in that place (' + JSON.stringify(r1) + ')');
   ok(files1.some(f=> /^Music\/37 Player Libraries\/[^/]+\/music\/.+\.mp3$/.test(f)) && files1.some(f=> /\/37 Player library\.json$/.test(f)) && files1.some(f=> /\/README\.txt$/.test(f)), 'the recording is in it under a readable name, with the marker and the README');
   const teach = await p.evaluate(async()=>{ const D = window.__disk; const st = D.storageOpen('teach1'); const a = await st.get('audio', 'tt1'); st.close(); return {disk: a && a.blob instanceof D.DiskBlob, size: a && a.blob.size, kind: D.kind(), idb: (await indexedDB.databases()).map(d=> d.name).filter(n=> /temple-sound-library/.test(n))}; });
