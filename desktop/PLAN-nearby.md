@@ -393,6 +393,11 @@ chosen in building it, for kr37 before step 4.
   Not yet known: whether that permission is on for 37 Player on the
   iPad, and whether the iPhone app is the same. The trial above used
   the iPad's Safari, which does connect. To settle before step 4.
+- **In the apps, by kr37 that night:** the Surface's app (Windows)
+  followed a 9-track offering given from the Mac app and had all of
+  it; the Mac's Chrome read the same link from the Mac app in 12 s.
+  So the Mac app gives as it should, and the iPad app's trouble is its
+  own.
 - **Size:** about 75 lines in the page (with 4 sentences in nine
   languages, 36 of them); tests/nearby3.js, 214.
 
