@@ -148,33 +148,15 @@ Agreed work. kr37 orders and numbers these.
   that one had measured its loudness or length meanwhile; a device that
   leaves with tracks it never sent, the others stop waiting for them.
   (The Android tab drag checked and good, 13 Dec.) [2.9 · 2.9.060]
-- To try (2.9.052, test.37player.com and the d app's page; one background
-  log per device):  On the MacBook, with a personal library and a
-  Drive library: Send feedback from another device in the Drive library,
-  choose the MacBook's two logs there, and check no personal library's
-  track names are in them (they are in the MacBook's own Send feedback,
-  marked "[library name]"). Help 125's "If something goes wrong" says
-  where the log is now. [2.9 · 2.9.052]
-
-- To try (2.9.051, test.37player.com and the d app's page; housekeeping):
-  Play something for over an
-  hour: no "housekeeping: …" line in the playback log meanwhile (Undo's
-  and the files' tidies wait until playing stops; a line there would mean
-  one failed or ran long). [2.9 · 2.9.051]
-
 - To try on Heruka's iPad (iPadOS 16.6; kr37 will): converting a long
   recording, 3–4 hours, from Library cleanup, since 2.9.050 lets every
   browser convert up to 4 hours by itself, on the strength of kr37's newer
   iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
   recordings"; 2.9 · 2.9.050]
-- To try (2.9.048, the MacBook's d app, with its folders used in place):
-  open 37 Player and press nothing for half a minute: the background log
-  should say "its jobs began 20.0 s after the screen was drawn", without
-  "(a press)" (it was 25.8 s). (The other half, a recording up to 4 hours
-  converting by itself after an import, tried by kr37 in Safari on
-  2.9.071, 15 Dec: it did.) [2.9 · 2.9.046, 2.9.047, 2.9.048]
 - To decide (report 2026-12-10-234248): when a same-name file's library
   track has no audio here, say so in the review and choose Replace for it?
+  Not built (looked at 25 Dec): the review starts every same-name file at
+  "Import as a separate track". kr37, 25 Dec, thought it was decided yes.
 - To look at (report 2026-12-11-055454): two big imports at once froze the
   app; the first review's same-name list never filled in, and OK and
   Cancel were out of reach. Not looked into yet.
@@ -218,7 +200,8 @@ Agreed work. kr37 orders and numbers these.
   be sent only when its sound changes; the files on disk stay current
   everywhere. kr37, 9 Dec: "syncing whole audio tracks for a few bytes of
   meta change seems wasteful too. I'm not sure what's best." The plan,
-  with questions at its end: desktop/PLAN-details-alone.md.
+  with questions at its end: desktop/PLAN-details-alone.md. Nothing of
+  it is built, and its four questions are open (looked at 25 Dec).
 
 ## Fixes and small changes
 
