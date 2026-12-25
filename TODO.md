@@ -30,8 +30,8 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
-  branch `pujaplayer` (from `desktop`), written and tried on a Mac;
-  waits for kr37's go to build. Don't start a build from it.
+  branch `pujaplayer` (from `desktop`). Its first build is 121d (25
+  Dec, on kr37's go), offered to every d install; not yet tried there.
 - **On `dev`, not yet in `main`:** 2.14.000: the site, manifests and
   .well-known say PujaPlayer (goes out with the first PujaPlayer build).
   2.13.039: the page and Help say PujaPlayer.
@@ -58,7 +58,7 @@ when it finishes, and brings the rest up to date.
   `desktop` has shell 2.13.2 (25 Dec) of its own and
   `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
   there.
-- **Open:** the newest test build is 119d (shell 2.13.2; 25 Dec). Not yet tried: Windows and Linux
+- **Open:** the newest test build is 121d (PujaPlayer, shell 2.14.0, from `pujaplayer`; 25 Dec). Not yet tried: Windows and Linux
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   120m (app 2.13.2, page 2.13.034) since 25 Dec.
@@ -90,7 +90,7 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page and Help (2.13.039); the site, manifests, privacy.html and .well-known with both IDs (2.14.000, `dev`); the apps as `com.pujaplayer.app`, shell 2.14.0, on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), tried on a Mac in a home folder of its own; Android builds. **Left, in order:** kr37's go for a GitHub build from `pujaplayer` (a d build reaches every d install by itself); try the Windows installer on the Surface (hooks.nsh has never been compiled) and the .deb on the Linux box; the iPad build (it registers the new App ID in his Apple account); his iPad and Pixel join again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push); the icon. **His:** Google's consent screen name; pujaplayer.com (his at Namecheap since 25 Dec, so the ID stands) could forward to 37player.com's home page, never serve the player, whose storage is tied to its address; deploy the site with the first PujaPlayer build. **Open:** whether names on disks and Drives ever change (recommended: no).
+(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page and Help (2.13.039); the site, manifests, privacy.html and .well-known with both IDs (2.14.000, `dev`); the apps as `com.pujaplayer.app`, shell 2.14.0, on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), tried on a Mac in a home folder of its own; Android builds. **Left, in order:** kr37 takes 121d's update on his Mac app and the Surface (hooks.nsh compiled; never yet run) and installs the .deb on the Linux box; the iPad build (it registers the new App ID in his Apple account); his iPad and Pixel join again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push); the icon. **His:** Google's consent screen name; pujaplayer.com (his at Namecheap since 25 Dec, so the ID stands) could forward to 37player.com's home page, never serve the player, whose storage is tied to its address; deploy the site with the first PujaPlayer build. **Open:** whether names on disks and Drives ever change (recommended: no).
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@37player.com, the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 
