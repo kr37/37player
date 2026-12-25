@@ -333,8 +333,7 @@ A change here can reach these; read the other file's part first.
   press tries again; for a folder library in a browser tab that needs its
   permission again, the browser asks inside that press. The headers stay
   put while they take at most half the rail's height; past that the
-  whole rail scrolls as one list (`.flow`, `railFitHeads`: after a
-  drawing, when the drawer opens, at a resize), on a phone's drawer too.
+  whole rail scrolls as one list (`.flow`, `railFitHeads`).
   Another library's playlist chosen while something plays opens in the
   overlay, as any other. Playing's toolbar stays the window's. A followed
   offering's header has a quiet mark and, open, a line under it
@@ -392,8 +391,10 @@ A change here can reach these; read the other file's part first.
   whole of it for column A (`bringDrag`). [2.11 · 2.11.032]
 - **Another library in C and D** (2.11.026; TODO #14 step 2): with more
   than one library, a choice at C's top ("From:", `renderEdLibPick`,
-  `edPickLibrary`; the active library first; drawn again only when what
-  it says changes, so a redraw doesn't close it). Chosen, C shows that
+  `edPickLibrary`; the active library first; not redrawn while it's the
+  same). **All libraries** (`ED_ALL`, 2.13.031) lists each under its
+  name (`renderEdAll`), C's filter going through all; what D shows then
+  goes by its own ID (`edDForeign`). Chosen, C shows that
   library's playlists and albums and D their tracks, from its read-only
   copy (`editorLibC`, `edLibOther`, `edAlbumGroups`; libraries.md,
   "Playing's own library"), "Reading…" until it's here and why when it
@@ -402,8 +403,7 @@ A change here can reach these; read the other file's part first.
   "Copy into this library" (`edOtherNodeMenu`; the playlist D shows has
   it as a button, `#edBringPlaylist`), D takes no drop, Edit, Split and
   L don't answer for its tracks (`getSingleSelectedForEdit`; the preview
-  does, `getSingleSelected`), and Export and Copy to another library
-  aren't offered them. What is dragged, double-clicked, pasted or added
+  does), and Export and Copy to another library aren't offered them. What is dragged, double-clicked, pasted or added
   from D into a playlist is copied in, and so is a row of C dragged into
   column A (`wireBringDrag`; column A's rows and the bar under them take
   it, `addDrag`, `addRootEndDropZone`): libraries.md, "Copying in from

@@ -210,12 +210,12 @@ it (below). [2.11 · 2.11.020]
   looked at (the rail's open header, `railOpenLib`: screens.md, "Several
   libraries on the rail"; an offering taken opens the active one's,
   google-drive.md; a playlist shown), and the one Edit Playlists'
-  column C shows or copies from (`editorLibC`, `bringIns`). A copy nothing
+  column C shows or copies from (`editorLibC`, `bringIns`; with All
+  libraries, each, while on that tab). A copy nothing
   points to (`otherLibsInUse`) is let go when another header opens, or
   when Playing is next drawn, after one drawing's grace (`otherLibsTidy`:
-  no clock of its own); the background log says when one is read and let
-  go, under that library's own ID (`bgLogLib`: its name goes only with
-  its own logs).
+  no clock); the background log says when one is read and let
+  go, under its own ID (`bgLogLib`).
 - **A library that can't be read** (off the list; its folder or database
   not there, which the read never makes, `libraryStorageThere`; no answer
   within `OTHER_LIB_READ_MS`, 10 s, or `OTHER_LIB_START_MS`, 4 s, at a
