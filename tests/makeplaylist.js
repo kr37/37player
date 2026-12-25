@@ -27,7 +27,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   const click = async(sel, id, key)=>{ if(key) await p.keyboard.down(key); await p.click(`${sel}[data-id="${id}"]`); if(key) await p.keyboard.up(key); await sleep(400); };
   const tree = ()=> p.evaluate(()=> window.__dbg.getRoot().tree.map(n=> n.name + ':' + (n.items || []).map(i=> i.refId).join(',')));
   const ask = async()=>{ await p.click('#libMakePlaylist'); await sleep(300); return p.evaluate(()=> ({title: document.querySelector('.modal h3')?.textContent, name: document.getElementById('renameInput')?.value})); };
-  const save = async(name)=>{ if(name){ await p.click('#renameInput', {count: 3}); await p.keyboard.type(name); } await p.click('#renameGo'); await sleep(500); };
+  const save = async(name)=>{ if(name) await p.keyboard.type(name); /* (the name offered is selected: typing replaces it) */ await p.click('#renameGo'); await sleep(500); };
   let x = await btn();
   ok(x && x.off && x.shown && x.words === 'Make playlist', 'nothing selected: the button is there, grey: ' + JSON.stringify(x));
   // An album, no track selected
