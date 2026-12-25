@@ -405,3 +405,12 @@ Topics: desktop-app, platforms, libraries
 - **Built** on GitHub on kr37's go ("Yes, please", 25 Dec): build 121d (run 51838297020), page 2.14.000. cargo test passed on all three (106 on the Mac and Linux, 104 on Windows); hooks.nsh compiled with makensis; the Mac's is signed and notarized, PujaPlayer.app, `com.pujaplayer.app`; the .deb is `puja-player`, Conflicts and Replaces `37-player`. desktop-latest-dev carries it, so every d install is offered it. Not yet taken on any of them.
 - **The iPad** (kr37, 25 Dec: "Are you able to update the iPad to 2.14.0?"): built at the desk with ios-run.sh and dev's page 2.14.000; Xcode's automatic signing made the App ID and profile for `com.pujaplayer.app` by itself. Installed over Wi-Fi and started: the iPad lists PujaPlayer 2.14.0 beside 37 Player 2.13.2, and the new app's device.json has "opened (2.14.000)". A new app there, with nothing of the old one's.
 - **Before any GitHub build from this branch:** a d build is offered to every d install by itself (desktop-latest.yml), and an m build becomes "the newest m build" that kr37's home-page run takes. Ask kr37 first.
+
+### Shell 2.14.1 · 25 Dec 2026 · The libraries' folder suggested is "PujaPlayer Libraries"
+Topics: libraries, desktop-app
+- **Found** by kr37 at the new iPad app's first question ("Where should your libraries live?", which showed …/Documents/37 Player Libraries), 25 Dec: "I said yes to the libraries being in some 37 player folder, though I regret that." Shell 2.14.0 had kept every name on disk.
+- **Changed:** files.rs's `place_in`: the suggestion is "PujaPlayer Libraries" (in Music on a computer, the app's Documents on an iPad, its media folder on Android), and "37 Player Libraries" where that is there already and the new name isn't, so an app that has lost its list still looks where its libraries are and nobody gets the two side by side. The iPad's top README names whichever is there (`top_readme`).
+- **Not changed:** a place already chosen (it is on the list by its path); nobody's folder is renamed; the marker "37 Player library.json" and "37 Player's own files", which older pages and other devices look for.
+- **Stability:** none touched (two `exists` at the first question).
+- **Tests:** cargo test, 106 passed (the README's test now also has the three cases of `place_in`).
+- **kr37's iPad:** the PujaPlayer installed an hour before had only the starter library, in "37 Player Libraries"; it was taken off and put on afresh with this build.

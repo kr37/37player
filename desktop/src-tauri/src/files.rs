@@ -455,7 +455,7 @@ fn root_show(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     if !p.is_dir() { return Err("the folder isn't there".into()); }
     // iOS: in the Files app (the app's Documents are shown there: Info.ios.plist).
     // Android (the android branch): in the Files app (the plugin's showFolder),
-    // a library's at "37 Player Libraries", one level up, where the libraries
+    // a library's at the libraries' folder, one level up, where the libraries
     // are side by side (kr37, 18 Dec 2026: "Our actual library structure
     // takes a little looking and thinking").
     #[cfg(target_os = "android")]
@@ -708,19 +708,32 @@ fn root_rename(app: &tauri::AppHandle, id: &str, name: &str) -> Result<String, S
 // where the app looks for them when its list is lost. The person chooses it
 // (the first start of 2.0 asks): on the list as the root "place" (chosen
 // with fs_root_choose, or fs_place_default); until then, the suggestion,
-// Music/37 Player Libraries. A library's folder is the root "lib-<id>".
+// Music/PujaPlayer Libraries (place_in). A library's folder is the root "lib-<id>".
 pub const MARKER: &str = "37 Player library.json";
+// The suggested folder's name (shell 2.14.1; kr37, 25 Dec 2026, of the new
+// app's first question on his iPad: "I said yes to the libraries being in
+// some 37 player folder, though I regret that"). It was "37 Player
+// Libraries" to shell 2.14.0: where that is there already and the new name
+// isn't, it is still the suggestion, so an app that has lost its list looks
+// where its libraries are, and nobody gets two such folders side by side.
+// A place once chosen is on the list and keeps its name.
+pub const PLACE_NAME: &str = "PujaPlayer Libraries";
+pub const OLD_PLACE_NAME: &str = "37 Player Libraries";
+pub fn place_in(parent: &Path) -> PathBuf {
+    let (new, old) = (parent.join(PLACE_NAME), parent.join(OLD_PLACE_NAME));
+    if !new.exists() && old.is_dir() { old } else { new }
+}
 fn default_place(app: &tauri::AppHandle) -> Result<PathBuf, String> {
     // Android (the android branch): the app's folder in Android › media,
     // which the Files app and other file managers show (android_home).
     #[cfg(target_os = "android")]
-    if let Some(h) = android_home(app) { return Ok(h.join("37 Player Libraries")); }
+    if let Some(h) = android_home(app) { return Ok(place_in(&h)); }
     // On iOS only the app's Documents (and Library) can be written.
     #[cfg(mobile)]
     let music = app.path().document_dir().map_err(|e| e.to_string())?;
     #[cfg(desktop)]
     let music = app.path().audio_dir().or_else(|_| app.path().home_dir().map(|h| h.join("Music"))).map_err(|e| e.to_string())?;
-    Ok(music.join("37 Player Libraries"))
+    Ok(place_in(&music))
 }
 fn place(app: &tauri::AppHandle) -> Result<PathBuf, String> { roots(app).get("place").or_else(|_| default_place(app)) }
 
@@ -728,7 +741,7 @@ fn place(app: &tauri::AppHandle) -> Result<PathBuf, String> { roots(app).get("pl
 // were in the app's folder in Android › data (Tauri's document folder),
 // which the Files app and other file managers can't open. Now they're in
 // its folder in Android › media ("/storage/emulated/0/Android/media/
-// com.player37.app/37 Player Libraries"), which they show, and Show opens.
+// <the app's ID>/PujaPlayer Libraries"), which they show, and Show opens.
 // Like an iPad's, it goes when the app is uninstalled, but Android asks
 // first whether to keep the app's data (hasFragileUserData in the app's
 // manifest). No folder elsewhere: a folder of the person's choosing needs
@@ -762,8 +775,10 @@ fn media_home_of(docs: &Path) -> Option<PathBuf> {
 // to a computer (kr37, 17 Dec: it "might imply ... these files are being
 // backed up, when they might not be"); the last lines are his.
 #[cfg_attr(not(target_os = "ios"), allow(dead_code))]
-pub const TOP_README: &str = "These are PujaPlayer's files on this iPad.\r\n\r\n\
-\"37 Player Libraries\" has a folder for each of your libraries. In each one,\r\n\
+pub fn top_readme(folder: &str) -> String { TOP_README.replace("{folder}", folder) }
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+const TOP_README: &str = "These are PujaPlayer's files on this iPad.\r\n\r\n\
+\"{folder}\" has a folder for each of your libraries. In each one,\r\n\
 \"music\" has the recordings, in a folder for each artist, then each album,\r\n\
 and \"playlists\" has each playlist as an .m3u8 file. You can play them or\r\n\
 copy them elsewhere.\r\n\r\n\
@@ -787,7 +802,9 @@ pub fn keep_text_file(dir: &Path, name: &str, text: &str) -> std::io::Result<boo
 #[cfg(target_os = "ios")]
 pub fn keep_top_readme(app: &tauri::AppHandle) {
     let Ok(docs) = app.path().document_dir() else { return };
-    if let Err(e) = keep_text_file(&docs, "README.txt", TOP_README) { eprintln!("37 Player: the Files app's README: {e}"); }
+    // Named as the libraries' folder there is (place_in: the older name where that is what's there).
+    let folder = place_in(&docs).file_name().and_then(|n| n.to_str()).unwrap_or(PLACE_NAME).to_string();
+    if let Err(e) = keep_text_file(&docs, "README.txt", &top_readme(&folder)) { eprintln!("PujaPlayer: the Files app's README: {e}"); }
 }
 
 // A library's folder says whose it is: (id, name) from its marker file.
@@ -861,7 +878,7 @@ pub fn fs_place(app: tauri::AppHandle) -> Result<Place, String> {
     Ok(Place { path: place(&app)?.to_string_lossy().into_owned(), chosen })
 }
 
-// The person took the suggestion: Music/37 Player Libraries, made.
+// The person took the suggestion: Music/PujaPlayer Libraries, made.
 #[tauri::command]
 pub async fn fs_place_default(app: tauri::AppHandle) -> Result<String, String> {
     crate::blocking(move || {
@@ -1471,12 +1488,20 @@ mod tests {
     fn the_top_readme_is_written_once_and_kept_in_step() {
         let d = std::env::temp_dir().join(format!("p37-readme-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
-        assert!(super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
-        assert!(!super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
-        assert_eq!(std::fs::read_to_string(d.join("README.txt")).unwrap(), super::TOP_README);
-        assert!(super::TOP_README.starts_with("These are PujaPlayer's files on this iPad.\r\n\r\n\"37 Player Libraries\""));
+        let words = super::top_readme(super::PLACE_NAME);
+        assert!(super::keep_text_file(&d, "README.txt", &words).unwrap());
+        assert!(!super::keep_text_file(&d, "README.txt", &words).unwrap());
+        assert_eq!(std::fs::read_to_string(d.join("README.txt")).unwrap(), words);
+        assert!(words.starts_with("These are PujaPlayer's files on this iPad.\r\n\r\n\"PujaPlayer Libraries\" has a folder") && !words.contains("{folder}"));
         std::fs::write(d.join("README.txt"), "old words").unwrap();
-        assert!(super::keep_text_file(&d, "README.txt", super::TOP_README).unwrap());
+        assert!(super::keep_text_file(&d, "README.txt", &words).unwrap());
+        // The libraries' folder suggested: the new name, or the older one where only that is there.
+        let p = d.join("place"); std::fs::create_dir_all(&p).unwrap();
+        assert_eq!(super::place_in(&p), p.join("PujaPlayer Libraries"), "nothing there yet");
+        std::fs::create_dir_all(p.join("37 Player Libraries")).unwrap();
+        assert_eq!(super::place_in(&p), p.join("37 Player Libraries"), "the older folder is there");
+        std::fs::create_dir_all(p.join("PujaPlayer Libraries")).unwrap();
+        assert_eq!(super::place_in(&p), p.join("PujaPlayer Libraries"), "both: the new one");
         assert!(!d.join(".README.txt.new").exists());
         let _ = std::fs::remove_dir_all(&d);
     }
