@@ -20,7 +20,7 @@ kr37 types anything here, in any form. The next session files it below and
 says where it went.
 
 
-## Right now (24 Dec 2026)
+## Right now (25 Dec 2026)
 
 Kept current, not added to. A conversation that starts work puts its line
 under "In progress" and pushes it to `dev` at once; it takes the line out
@@ -29,22 +29,19 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.034, Nearby's steps
-  1 to 4 (desktop/PLAN-nearby.md; step 4, 2.13.034: the trial panel
-  under Shared library → More is gone, privacy.html has a section to
-  deploy): Give, and Follow (2.13.022: the
-  card's "Follow it"; the next edition taken when the two devices
-  meet; tried across the Mac, the Pixel and the iPad in browsers,
-  each giving in turn). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the
-  test site not said), and steps 2 and 3 need nothing more of it. Give
-  was tried between the Mac's Chrome, the Pixel's Chrome and the iPad's
-  Safari, each giving to the other two at once; not yet in the apps,
-  where a link made leads to 37player.com, which reads one only from
-  2.13.017. 2.13.019: All settings → Server address is a box (another
-  sync.php, for joining and for Nearby's rooms). 2.13.020–021: removing
-  a library in the iPad and Android apps can show its folder in Files,
-  and Find a library folder… works there (kr37 is trying them).
-- **Released:** #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
+- **On `dev`, not yet in `main`:** 2.13.035 and 2.13.036: an import's
+  review says when a same-named track has no recording here (Replace
+  chosen when name, album and size or length match), and plays both
+  sides. To try: listening there on the iPad and the Pixel.
+- **Released:** #84, 2.13.016–034, 25 Dec: Nearby's steps 1 to 4
+  (desktop/PLAN-nearby.md): Give, and Follow (tried across the Mac, the
+  Pixel and the iPad), Server address in All settings (2.13.019),
+  Edit Playlists' All libraries, Make Playlist, mouse selection in
+  Library. sync.php 2.13.016 is on 37player.com (24 Dec), and needs
+  nothing more. **To deploy:** the page, help.json, privacy.html. To try:
+  2.13.020–021, a removed library's folder shown in Files, and Find a
+  library folder… there (iPad and Android apps).
+- #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
   F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
   #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
@@ -94,6 +91,8 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
+(Not numbered yet.) **Change the app name everywhere to PujaPlayer** (kr37, 25 Dec: "or Puja Player": "That's really its specialty, very descriptive, and doesn't make people wonder what 37 is all about."). Best before #1: the stores fix the app's ID (`com.player37.app`) at the first upload. **What people see:** the page, Help, privacy.html, nine languages, the apps' names and icon, the site. **What must go on working under the old name:** 37player.com (offering links, joining, installed apps' updates, page storage tied to its address), the names data is stored under (`37player-library`, `37player.…`), .37p files, Drive's "37 Player Libraries", a library folder's "37 Player's own files". To settle: one word or two; whether the ID changes (an installed app would then be another app, with its own storage). 25 Dec: pujaplayer.com and .org not registered, no app of the name found.
+
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@37player.com, the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 
 #9. On Duplicates, try to put together the best package for the user to decide on. If one track has no audio on this device, use a different track's audio, but if somehow the track without audio is the only one with an image, then Take from this copy: Artwork. If another track is the only one with an artist, use that one's artist. And in any event, give some note for any track that doesn't have audio (or maybe we even should have a dialog warning?
@@ -101,6 +100,8 @@ Agreed work. kr37 orders and numbers these.
 #12. **Personal use mode:** playback speed (for spoken voice) and each playlist's place kept on this device; switches in All settings, off to begin with. kr37, 14 Dec. [list 14 Dec]
 
 #13. **Stitch,** the Splitter's opposite: join consecutive selected tracks into one, from Edit Playlists' toolbar; and silences of a fraction of a second? kr37, 14 Dec. [list 14 Dec]
+
+(Not numbered yet.) **Bell:** a button in Edit Playlists beside Add stop and Add silence (kr37, 25 Dec). Its dialog: a drop-down of bells, some of which kr37 will provide; "Import new bell track", from a file or from the library ("handy because of our nice splitter"), so it needs a way to choose a track; a text field for the new bell's name. "Not sure if there's any reason to make the bell track name changeable on a per-playlist-placement basis (it's just a bell) but some might like a ding or slow double-gong, so I think we need to allow different tracks." Suggested: each bell is an ordinary library track with a mark, so it plays, syncs and exports as any track does, on older versions too, and has one name everywhere. To settle: where kr37's bells come from on a device offline (in the page, or fetched once).
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
@@ -129,12 +130,6 @@ Agreed work. kr37 orders and numbers these.
   English too (kr37, 22 Dec; what Kadampa's books say: PLAN-sharing.md,
   "Open"); whether to say when recordings stop coming.
   [2.11 · 2.11.037–2.11.044]
-
-- To try (2.11.019, test.37player.com): with a second tab standing
-  aside, reload the first (or switch library there): it stays in the
-  first. Close the first tab: the one shown next should now open by
-  itself. A window beside it still needs a click. Playing, converting and
-  syncing as before. [2.11 · 2.11.018–019]
 
 - To try (2.9.078–2.10.004, build 105d): Check library's box (run two,
   only they get a date); in a shared library, a stick used in place, then

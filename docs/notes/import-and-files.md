@@ -252,6 +252,10 @@ A change here can reach these; read the other file's part first.
   between files. A full device ends the import at once (`isQuotaError`),
   and the import always ends by closing its dialog and saying what
   happened. [1.x · 1.4.035]
+  Beside a same-named file both recordings can be played
+  (`reviewListenCell`): one player (`reviewAudio`), not evened out,
+  Playing's left alone; it pauses when the review is put aside.
+  [2.13 · 2.13.036]
 - **Dialogs nobody asked for just then** (the summary, conversion
   failures, unplayable files) wait until no dialog is open
   (`showWhenFree`, `myModalTurn`), and work finishing closes only its own

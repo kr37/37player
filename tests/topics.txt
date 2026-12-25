@@ -77,6 +77,7 @@ tablepath       screens
 tablewrap       screens
 folderpl        import-and-files   quick
 samename        import-and-files
+reviewlisten    import-and-files,playback
 dropfolder      import-and-files   quick
 plmiss          import-and-files
 stopimport      import-and-files

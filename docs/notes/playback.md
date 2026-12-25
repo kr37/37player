@@ -17,7 +17,7 @@ A change here can reach these; read the other file's part first.
 - **The notice board** (screens.md, "Redraws"): whatever waits for
   playing to stop is called by it, and this file's code is what tells it.
   "Playing" has one meaning there (2.9.055; kr37, 12 Dec 2026): any of
-  the four players (Playing's, Library's, Edit Playlists', the
+  the players (Playing's, Library's, Edit Playlists', an import review's, the
   Splitter's: `playingHere`), a silence, the wait between two items off
   screen (`playBridge`; with these, `playingAnywhere`), and the 2 s
   after (`playingLately`). Other windows counted until 2.11.018 (one
@@ -159,7 +159,7 @@ A change here can reach these; read the other file's part first.
   its own way. The log line gives the stored file's and the copy's sizes:
   why that first read was bad isn't known yet.
   A player whose source fails (code 3, won't decode; 4, can't be used) is
-  paused by the page itself (`stopWhenUnplayable`, all four players):
+  paused by the page itself (`stopWhenUnplayable`, every player):
   WebKit and Firefox, as the standard says, leave it "not paused" with its
   error, and Play then showed ⏸ and the lock screen said playing. Not a
   network error (2), whose buffered sound may still be playing.

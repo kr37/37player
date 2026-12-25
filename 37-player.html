@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.035">
+<meta name="app-version" content="2.13.036">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -1562,6 +1562,12 @@
   .review-art-cell img, .review-art-none{ width:84px; height:84px; border-radius:6px; object-fit:cover; display:block; background:var(--bg-panel); border:1px solid var(--line); }
   .review-art-none{ display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--text-faint); text-align:center; }
   .review-art-cap{ font-size:11px; color:var(--text-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:3px; }
+  .review-listen{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 9px; min-width:0; }
+  .review-listen .tbtn-play-sm{ width:32px; height:32px; }
+  .review-listen input[type="range"]{ flex:1 1 80px; min-width:0; margin:0; accent-color:var(--amber); }
+  .review-listen .time{ font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .review-listen .problem{ flex:1 0 100%; font-size:12.5px; color:var(--rust-bright); }
+  .review-listen .problem:empty{ display:none; }
   .review-cmp-art{ font-size:12px; color:var(--text-faint); }
   .review-cmp-art img{ width:56px; height:56px; border-radius:5px; object-fit:cover; display:block; }
   .delete-used{ color:var(--rust-bright); margin:10px 0; }
@@ -43129,6 +43135,102 @@ async function analyzeFolderImport(audioFiles, m3u8Files, imageFiles, xmlFiles){
   showFolderImportReview({audioPlan, playlistPlans, folderPlans, makeFolderPlaylists: folderPlans.length > 0 && !playlistPlans.length, folderCovers: covers, artPreview, addArtwork: true});
   }
 }
+/* Listening in the import's review (2.13.036; kr37, 25 Dec 2026: "to let the
+   operator be really sure"). Beside a file named like a track already here:
+   the new file, and the library's recording if it's here, each with a play
+   button and a place to press along it. One player for the whole review, so
+   starting one side stops the other; each side keeps its place. Both play at
+   their own level, not evened out: a difference in loudness is something to
+   hear too. Like Library's player it leaves Playing's alone. It ends with the
+   review, and pauses when the review is put aside. */
+let reviewAudio = null; // counts as playing (playingHere)
+function reviewListenStart(){
+  reviewListenEnd();
+  const a = reviewAudio = document.createElement("audio");
+  a.preload = "auto";
+  a._side = null;    // whose recording it holds, or is getting
+  a._ready = false;  // false while that is being got: what it holds is still the other's
+  a._url = null;
+  playerSaysPlaying(a);
+  stopWhenUnplayable(a);
+  ["timeupdate", "play", "pause", "ended", "seeked"].forEach(ev=> a.addEventListener(ev, ()=>{ if(a._side) a._side.draw(); }));
+  a.addEventListener("error", ()=>{
+    const side = a._side;
+    if(!side || !a._ready) return;
+    a._side = null; a._ready = false;
+    side.draw(); side.say();
+  });
+  modalCloseCallbacks.push(reviewListenEnd);
+}
+function reviewListenEnd(){
+  const a = reviewAudio;
+  if(!a) return;
+  a.pause();
+  if(a._url) URL.revokeObjectURL(a._url);
+  a._side = null;
+  reviewAudio = null;
+}
+// source: gives {url}, or {why} it can't be played. cantPlay: what's said when
+// the player itself refuses it.
+function reviewListenCell(el, what, length, source, cantPlay){
+  el.classList.add("review-listen");
+  const label = escapeHtmlText(t("playPause") + ": " + what);
+  el.innerHTML = `<button type="button" class="tbtn-play-sm" title="${label}" aria-label="${label}">▶</button><input type="range" min="0" max="1000" value="0" aria-label="${escapeHtmlText(what)}"><span class="time"></span><span class="problem"></span>`;
+  const btn = el.querySelector("button"), bar = el.querySelector("input"), time = el.querySelector(".time"), problem = el.querySelector(".problem");
+  let at = 0;
+  const mine = ()=> !!reviewAudio && reviewAudio._side === side && reviewAudio._ready;
+  const len = ()=> length > 0 ? length : mine() && isFinite(reviewAudio.duration) ? reviewAudio.duration : 0;
+  const side = {
+    draw(){
+      if(mine() && reviewAudio.readyState > 0) at = reviewAudio.ended ? 0 : reviewAudio.currentTime;
+      setPlayGlyph(btn, mine() && !reviewAudio.paused && !reviewAudio.ended);
+      bar.value = len() ? Math.round(Math.min(1, at / len()) * 1000) : 0;
+      time.textContent = fmtTime(at) + " / " + (len() ? fmtTime(len()) : "-:--");
+    },
+    say(why){ problem.textContent = why || cantPlay || t("cantPlayNeedsConvertAny"); },
+  };
+  bar.addEventListener("input", ()=>{
+    at = bar.value / 1000 * len();
+    if(mine()) reviewAudio.currentTime = at;
+    time.textContent = fmtTime(at) + " / " + (len() ? fmtTime(len()) : "-:--");
+  });
+  btn.addEventListener("click", async ()=>{
+    const a = reviewAudio;
+    if(!a) return;
+    if(a._side === side){
+      if(a._ready){ if(a.paused) a.play().catch(()=>{}); else a.pause(); }
+      return; // pressed again while it's being got
+    }
+    const lib = document.getElementById("libPreviewAudio"); if(lib && !lib.paused) lib.pause();
+    a.pause();
+    const other = a._side;
+    if(other) other.draw(); // its place, before the player moves on
+    a._side = side; a._ready = false;
+    if(other) other.draw();
+    problem.textContent = "";
+    const got = await source();
+    if(reviewAudio !== a || a._side !== side){ if(got.url) URL.revokeObjectURL(got.url); return; } // closed, or the other pressed, meanwhile
+    if(!got.url){ a._side = null; side.say(got.why); return; }
+    if(a._url) URL.revokeObjectURL(a._url);
+    a._url = got.url;
+    const from = at;
+    if(from > 0) a.addEventListener("loadedmetadata", ()=>{ if(a._url === got.url) a.currentTime = from; }, {once: true});
+    a.src = got.url;
+    a._ready = true;
+    a.volume = mainVolumeGain();
+    a.play().catch(()=>{});
+  });
+  side.draw();
+}
+async function reviewLibrarySource(id){
+  const cant = trackCantPlay(id);
+  if(cant) return {why: cant.note};
+  try{
+    const rec = await audioRecordForPlay(id);
+    if(rec && rec.blob && rec.blob.size) return {url: await audioObjectUrl(rec.blob, trackFileName(id))};
+  }catch(err){}
+  return {why: t("collisionNoAudio")};
+}
 async function showFolderImportReview(analysis){
   await myModalTurn(t("folderImportReviewTitle"), "#analyzingFolderFile");
   const {audioPlan, playlistPlans} = analysis;
@@ -43345,6 +43447,7 @@ async function showFolderImportReview(analysis){
 
   if(collisions.length){
     const listEl = document.getElementById("folderImportCollisionsList");
+    reviewListenStart();
     const playlistUse = playlistsUsingTracks();
     // Same filename, but every other field shown side by side — this is the
     // whole point: a library with many similarly-named tracks across
@@ -43356,10 +43459,10 @@ async function showFolderImportReview(analysis){
       row.style.cssText = "padding:12px 0; border-bottom:1px solid var(--line);";
       row.innerHTML = `
         <div class="collision-name" style="font-weight:600; margin-bottom:8px;"></div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; font-size:13px; margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 20px; font-size:13px; margin-bottom:10px; overflow-wrap:anywhere;">
           <div class="cmp-header-old" style="font-weight:600; color:var(--text-dim);"></div>
           <div class="cmp-header-new" style="font-weight:600; color:var(--text-dim);"></div>
-          ${c.noAudio ? `<div class="cmp-noaudio" style="font-weight:600;">${escapeHtmlText(t("collisionNoAudio"))}</div><div></div>` : ""}
+          ${c.noAudio ? `<div class="cmp-noaudio" style="font-weight:600; align-self:center;">${escapeHtmlText(t("collisionNoAudio"))}</div>` : `<div class="cmp-play-old"></div>`}<div class="cmp-play-new"></div>
           <div class="cmp-art-old review-cmp-art"></div><div class="cmp-art-new review-cmp-art"></div>
           <div class="cmp-name-old"></div><div class="cmp-name-new"></div>
           <div class="cmp-tn-old"></div><div class="cmp-tn-new"></div>
@@ -43370,11 +43473,11 @@ async function showFolderImportReview(analysis){
           <div class="cmp-size-old"></div><div class="cmp-size-new"></div>
           <div class="cmp-date-old"></div><div class="cmp-date-new"></div>
         </div>
-        <div class="seg-control" style="display:grid; grid-template-columns:1fr 1fr; gap:4px 20px; margin-top:4px;">
+        <div class="seg-control" style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:4px 20px; margin-top:4px; align-items:start;">
           <button type="button" class="replace-choice-btn" data-choice="existing" style="flex:0 0 auto; justify-self:start;"></button>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-            <button type="button" class="replace-choice-btn" data-choice="overwrite" style="flex:0 0 auto;"></button>
-            <button type="button" class="replace-choice-btn" data-choice="import-new" style="flex:0 0 auto;"></button>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <button type="button" class="replace-choice-btn" data-choice="overwrite" style="flex:0 1 auto;"></button>
+            <button type="button" class="replace-choice-btn" data-choice="import-new" style="flex:0 1 auto;"></button>
           </div>
         </div>
       `;
@@ -43403,6 +43506,10 @@ async function showFolderImportReview(analysis){
       const showArt = (el, blobOrUrl)=>{ if(!blobOrUrl){ el.textContent = t("reviewArtworkNone"); return; } const img = document.createElement("img"); img.src = typeof blobOrUrl === "string" ? blobOrUrl : URL.createObjectURL(blobOrUrl); el.appendChild(img); };
       if(c.existingTrack.hasArtwork) getArtworkUrl(c.existingTrack.id).then(u=> showArt(row.querySelector(".cmp-art-old"), u)); else showArt(row.querySelector(".cmp-art-old"), null);
       incomingArtwork(c.file, analysis.folderCovers, c.newTagsCache).then(a=> showArt(row.querySelector(".cmp-art-new"), a && a.blob));
+      if(!c.noAudio) reviewListenCell(row.querySelector(".cmp-play-old"), t("folderImportInLibrary"), c.existingTrack.duration, ()=> reviewLibrarySource(c.existingTrack.id));
+      reviewListenCell(row.querySelector(".cmp-play-new"), t("folderImportNewFile"), c.newDuration, async ()=>{
+        try{ return {url: await audioObjectUrl(c.file, c.file.name)}; }catch(err){ return {}; }
+      }, t("openCantPlay"));
       const btns = row.querySelectorAll(".replace-choice-btn");
       btns[0].textContent = t("collisionKeepBtn");
       btns[1].textContent = t("collisionReplaceBtn");
@@ -46460,7 +46567,8 @@ function isAnythingPlaying(){
 // with one window of 37 Player at a time there are none.
 function playingHere(){
   const ed = document.getElementById("edPreviewAudio"), sp = document.getElementById("spAudio");
-  return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error) || !!(sp && !sp.paused && !sp.ended && !sp.error);
+  return isAnythingPlaying() || silenceState.active || !!(ed && !ed.paused && !ed.error) || !!(sp && !sp.paused && !sp.ended && !sp.error)
+    || !!(reviewAudio && !reviewAudio.paused && !reviewAudio.ended && !reviewAudio.error);
 }
 let playingSaid = false;
 /* Tells the notice board what this window is doing (2.9.055). Called where
@@ -47452,7 +47560,7 @@ function levelGainWanted(el, trackId){
   const g = mp3GainOf(el, trackId);
   return g ? Math.min(1, raw / Math.pow(2, g.steps / 4)) : raw;
 }
-function levelPreviewEls(){ return ["libPreviewAudio", "edPreviewAudio", "dupAudio"].map(id=> document.getElementById(id)).filter(Boolean); }
+function levelPreviewEls(){ return ["libPreviewAudio", "edPreviewAudio", "dupAudio"].map(id=> document.getElementById(id)).concat(reviewAudio).filter(Boolean); }
 // Sets an element's level for a track. atStart: the track is just being
 // loaded (the only moment a route through Web Audio may be made).
 function applyLevel(el, trackId, atStart, gesture){
@@ -51104,6 +51212,7 @@ function setImportReviewAside(){
   if(importReviewAside || !backdrop.classList.contains("show") || !modalBody.querySelector("#folderImportGo")) return false;
   importReviewAside = {className: modalBody.className, nodes: Array.from(modalBody.childNodes), scrollTop: modalBody.scrollTop, callbacks: modalCloseCallbacks};
   modalCloseCallbacks = []; // the review's, kept for when it does close
+  if(reviewAudio) reviewAudio.pause();
   backdrop.classList.remove("show");
   modalBody.replaceChildren();
   modalBody.scrollTop = 0;
@@ -51180,7 +51289,7 @@ const HELP_TOPICS = [
   {
     "id": "importing-playlists",
     "title": "Importing playlists",
-    "bodyHtml": "\u003cp>Playlists from other players come in along with their audio: choose the folder that holds both, in 'Import / Export' → \u003cstrong>Choose a folder…\u003c/strong> (or a .zip of it, with \u003cstrong>Choose a .zip file…\u003c/strong>).\u003c/p>\n\u003ch3>What's read as a playlist\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>.m3u and .m3u8\u003c/strong> files, from almost any player — and from 37 Player's own Portable export.\u003c/li>\n\u003cli>\u003cstrong>.xspf\u003c/strong> files, from VLC and others.\u003c/li>\n\u003cli>\u003cstrong>Library.xml\u003c/strong>, exported from Music.app or iTunes (File → Library → Export Library…) — every playlist in it, in its playlist folders. See 'iTunes / Music.app'.\u003c/li>\n\u003c/ul>\n\u003cp>A playlist file can be anywhere in the folder you choose. Its tracks are found wherever they are in that folder too — by where the playlist says they are, or, when that's a path on another computer, by the last few folder names and the file name. A track that can't be found leaves a \u003cstrong>Stop\u003c/strong> named \"MISSING TRACK: …\" in its place, and the playlist is flagged.\u003c/p>\n\u003cp>\u003cstrong>Playlists with missing audio:\u003c/strong> when some playlists here refer to audio that isn't in the folder (old playlist files left behind, say), the review says how many, lists them with how much of each was found, and asks: \u003cstrong>import all\u003c/strong> of them (each missing track becomes a Stop), \u003cstrong>only the ones with all their audio\u003c/strong>, or \u003cstrong>no playlists, only the audio\u003c/strong>. It starts at \"all\" while every such playlist found at least half its tracks, and otherwise at \"only the ones with all their audio\". When every playlist is complete, nothing is asked.\u003c/p>\n\u003cp>\u003cstrong>Only what the playlists use:\u003c/strong> everything in the folder is imported unless you say otherwise. When the folder has playlists, the review before importing offers \u003cstrong>Import only tracks that are in playlists\u003c/strong> (off to begin with) — handy for bringing in a friend's session playlists without their whole music collection.\u003c/p>\n\u003ch3>Where the playlists end up\u003c/h3>\n\u003cp>Playlists keep the folders they're in, as folders in 'Edit Playlists' — counted from the folder you chose:\u003c/p>\n\u003cul>\n\u003cli>\u003ccode>Music/Morning.m3u8\u003c/code> → \u003cstrong>Morning\u003c/strong>, at the top level\u003c/li>\n\u003cli>\u003ccode>Music/Pujas/Heruka.m3u8\u003c/code> → \u003cstrong>Pujas\u003c/strong> → \u003cstrong>Heruka\u003c/strong>\u003c/li>\n\u003cli>\u003ccode>Music/Source Albums/Heart Jewel/Heart Jewel.m3u8\u003c/code> → \u003cstrong>Source Albums\u003c/strong> → \u003cstrong>Heart Jewel\u003c/strong> → \u003cstrong>Heart Jewel\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003cp>That last one is the thing to watch: a playlist saved beside its album's audio brings the album's folders along as playlist folders.\u003c/p>\n\u003cp>\u003cstrong>A folder called \"playlists\"\u003c/strong> (any capitalization, at any depth) changes that: it and everything above it are left out, and only the folders beneath it are kept.\u003c/p>\n\u003cul>\n\u003cli>\u003ccode>Music/PLAYLISTS/Kangso.xspf\u003c/code> → \u003cstrong>Kangso\u003c/strong>, at the top level\u003c/li>\n\u003cli>\u003ccode>Music/Playlists/Festivals/Spring/Day 1.m3u8\u003c/code> → \u003cstrong>Festivals\u003c/strong> → \u003cstrong>Spring\u003c/strong> → \u003cstrong>Day 1\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003cp>So for the tidiest result, gather the playlist files into a \"playlists\" folder, arranged the way you'd like them to appear. 37 Player's Portable export always does this, so importing one gives back the same folders you had.\u003c/p>\n\u003cp>Playlists from Music.app's Library.xml are the exception: they keep the playlist folders they had in Music.app.\u003c/p>\n\u003ch3>Folders as playlists\u003c/h3>\n\u003cp>A folder with no playlist files in it can still come in as playlists. The review before importing offers \u003cstrong>Make a playlist of each folder\u003c/strong> — selected to begin with when the folder has no playlists of its own, not selected when it does. Each folder holding audio becomes a playlist named after it, inside playlist folders arranged like the folders you chose, counting the chosen folder itself:\u003c/p>\n\u003cul>\n\u003cli>\u003ccode>Pujas/Heruka/…\u003c/code> and \u003ccode>Pujas/Tara/…\u003c/code> → \u003cstrong>Pujas\u003c/strong> → \u003cstrong>Heruka\u003c/strong>, and \u003cstrong>Pujas\u003c/strong> → \u003cstrong>Tara\u003c/strong>\u003c/li>\n\u003cli>\u003ccode>Heart Jewel/…\u003c/code> on its own → one playlist, \u003cstrong>Heart Jewel\u003c/strong>, at the top level\u003c/li>\n\u003cli>\u003ccode>Teachings/Intro.mp3\u003c/code> beside \u003ccode>Teachings/Day 1/…\u003c/code> → \u003cstrong>Teachings\u003c/strong> → \u003cstrong>Teachings\u003c/strong> (the loose tracks) and \u003cstrong>Teachings\u003c/strong> → \u003cstrong>Day 1\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003cp>Tracks are in track-number order, then by file name (\"2\" before \"10\"); a track with no number comes after the numbered ones. Since these playlists use every file, this and \u003cstrong>Import only tracks that are in playlists\u003c/strong> can't both be on.\u003c/p>\n\u003ch3>Dragging folders in\u003c/h3>\n\u003cp>You can drag folders from the file manager as well as choosing them. Dropped on the 'Library' tab, a folder goes through the same import as \u003cstrong>Choose a folder…\u003c/strong>, playlists and all. Dropped on a playlist, the recordings inside it (sub-folders included, in name order) go straight into that playlist.\u003c/p>\n\u003ch3>Stopping an import part-way\u003c/h3>\n\u003cp>\u003cstrong>Stop\u003c/strong> during an import doesn't throw anything away: the audio already in stays in. A short dialog says how far it got and how many playlists have all their tracks so far, and offers to make \u003cstrong>the complete playlists\u003c/strong>, \u003cstrong>all of them\u003c/strong> (tracks not imported yet become Stops, and the playlist is flagged), or \u003cstrong>none\u003c/strong> — or to \u003cstrong>carry on importing\u003c/strong> from where it stopped. Importing the same folder again later brings in the rest: what's already in is recognized, and a playlist made the first time is offered for \u003cstrong>Replace\u003c/strong>.\u003c/p>\n\u003ch3>When a playlist is already here\u003c/h3>\n\u003cp>A playlist with the same name, in the same folder, as one already in 'Edit Playlists' (from a playlist file, or a folder made into a playlist) is listed for review before anything is imported: \u003cstrong>Replace\u003c/strong> it (the usual choice when bringing in a newer version), \u003cstrong>Skip\u003c/strong> it, or \u003cstrong>Import as new\u003c/strong> alongside it.\u003c/p>"
+    "bodyHtml": "\u003cp>Playlists from other players come in along with their audio: choose the folder that holds both, in 'Import / Export' → \u003cstrong>Choose a folder…\u003c/strong> (or a .zip of it, with \u003cstrong>Choose a .zip file…\u003c/strong>).\u003c/p>\n\u003ch3>What's read as a playlist\u003c/h3>\n\u003cul>\n\u003cli>\u003cstrong>.m3u and .m3u8\u003c/strong> files, from almost any player — and from 37 Player's own Portable export.\u003c/li>\n\u003cli>\u003cstrong>.xspf\u003c/strong> files, from VLC and others.\u003c/li>\n\u003cli>\u003cstrong>Library.xml\u003c/strong>, exported from Music.app or iTunes (File → Library → Export Library…) — every playlist in it, in its playlist folders. See 'iTunes / Music.app'.\u003c/li>\n\u003c/ul>\n\u003cp>A playlist file can be anywhere in the folder you choose. Its tracks are found wherever they are in that folder too — by where the playlist says they are, or, when that's a path on another computer, by the last few folder names and the file name. A track that can't be found leaves a \u003cstrong>Stop\u003c/strong> named \"MISSING TRACK: …\" in its place, and the playlist is flagged.\u003c/p>\n\u003cp>\u003cstrong>Playlists with missing audio:\u003c/strong> when some playlists here refer to audio that isn't in the folder (old playlist files left behind, say), the review says how many, lists them with how much of each was found, and asks: \u003cstrong>import all\u003c/strong> of them (each missing track becomes a Stop), \u003cstrong>only the ones with all their audio\u003c/strong>, or \u003cstrong>no playlists, only the audio\u003c/strong>. It starts at \"all\" while every such playlist found at least half its tracks, and otherwise at \"only the ones with all their audio\". When every playlist is complete, nothing is asked.\u003c/p>\n\u003cp>\u003cstrong>Only what the playlists use:\u003c/strong> everything in the folder is imported unless you say otherwise. When the folder has playlists, the review before importing offers \u003cstrong>Import only tracks that are in playlists\u003c/strong> (off to begin with) — handy for bringing in a friend's session playlists without their whole music collection.\u003c/p>\n\u003ch3>Where the playlists end up\u003c/h3>\n\u003cp>Playlists keep the folders they're in, as folders in 'Edit Playlists' — counted from the folder you chose:\u003c/p>\n\u003cul>\n\u003cli>\u003ccode>Music/Morning.m3u8\u003c/code> → \u003cstrong>Morning\u003c/strong>, at the top level\u003c/li>\n\u003cli>\u003ccode>Music/Pujas/Heruka.m3u8\u003c/code> → \u003cstrong>Pujas\u003c/strong> → \u003cstrong>Heruka\u003c/strong>\u003c/li>\n\u003cli>\u003ccode>Music/Source Albums/Heart Jewel/Heart Jewel.m3u8\u003c/code> → \u003cstrong>Source Albums\u003c/strong> → \u003cstrong>Heart Jewel\u003c/strong> → \u003cstrong>Heart Jewel\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003cp>That last one is the thing to watch: a playlist saved beside its album's audio brings the album's folders along as playlist folders.\u003c/p>\n\u003cp>\u003cstrong>A folder called \"playlists\"\u003c/strong> (any capitalization, at any depth) changes that: it and everything above it are left out, and only the folders beneath it are kept.\u003c/p>\n\u003cul>\n\u003cli>\u003ccode>Music/PLAYLISTS/Kangso.xspf\u003c/code> → \u003cstrong>Kangso\u003c/strong>, at the top level\u003c/li>\n\u003cli>\u003ccode>Music/Playlists/Festivals/Spring/Day 1.m3u8\u003c/code> → \u003cstrong>Festivals\u003c/strong> → \u003cstrong>Spring\u003c/strong> → \u003cstrong>Day 1\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003cp>So for the tidiest result, gather the playlist files into a \"playlists\" folder, arranged the way you'd like them to appear. 37 Player's Portable export always does this, so importing one gives back the same folders you had.\u003c/p>\n\u003cp>Playlists from Music.app's Library.xml are the exception: they keep the playlist folders they had in Music.app.\u003c/p>\n\u003ch3>Folders as playlists\u003c/h3>\n\u003cp>A folder with no playlist files in it can still come in as playlists. The review before importing offers \u003cstrong>Make a playlist of each folder\u003c/strong> — selected to begin with when the folder has no playlists of its own, not selected when it does. Each folder holding audio becomes a playlist named after it, inside playlist folders arranged like the folders you chose, counting the chosen folder itself:\u003c/p>\n\u003cul>\n\u003cli>\u003ccode>Pujas/Heruka/…\u003c/code> and \u003ccode>Pujas/Tara/…\u003c/code> → \u003cstrong>Pujas\u003c/strong> → \u003cstrong>Heruka\u003c/strong>, and \u003cstrong>Pujas\u003c/strong> → \u003cstrong>Tara\u003c/strong>\u003c/li>\n\u003cli>\u003ccode>Heart Jewel/…\u003c/code> on its own → one playlist, \u003cstrong>Heart Jewel\u003c/strong>, at the top level\u003c/li>\n\u003cli>\u003ccode>Teachings/Intro.mp3\u003c/code> beside \u003ccode>Teachings/Day 1/…\u003c/code> → \u003cstrong>Teachings\u003c/strong> → \u003cstrong>Teachings\u003c/strong> (the loose tracks) and \u003cstrong>Teachings\u003c/strong> → \u003cstrong>Day 1\u003c/strong>\u003c/li>\n\u003c/ul>\n\u003cp>Tracks are in track-number order, then by file name (\"2\" before \"10\"); a track with no number comes after the numbered ones. Since these playlists use every file, this and \u003cstrong>Import only tracks that are in playlists\u003c/strong> can't both be on.\u003c/p>\n\u003ch3>Dragging folders in\u003c/h3>\n\u003cp>You can drag folders from the file manager as well as choosing them. Dropped on the 'Library' tab, a folder goes through the same import as \u003cstrong>Choose a folder…\u003c/strong>, playlists and all. Dropped on a playlist, the recordings inside it (sub-folders included, in name order) go straight into that playlist.\u003c/p>\n\u003ch3>Stopping an import part-way\u003c/h3>\n\u003cp>\u003cstrong>Stop\u003c/strong> during an import doesn't throw anything away: the audio already in stays in. A short dialog says how far it got and how many playlists have all their tracks so far, and offers to make \u003cstrong>the complete playlists\u003c/strong>, \u003cstrong>all of them\u003c/strong> (tracks not imported yet become Stops, and the playlist is flagged), or \u003cstrong>none\u003c/strong> — or to \u003cstrong>carry on importing\u003c/strong> from where it stopped. Importing the same folder again later brings in the rest: what's already in is recognized, and a playlist made the first time is offered for \u003cstrong>Replace\u003c/strong>.\u003c/p>\n\u003ch3>When a playlist is already here\u003c/h3>\n\u003cp>A playlist with the same name, in the same folder, as one already in 'Edit Playlists' (from a playlist file, or a folder made into a playlist) is listed for review before anything is imported: \u003cstrong>Replace\u003c/strong> it (the usual choice when bringing in a newer version), \u003cstrong>Skip\u003c/strong> it, or \u003cstrong>Import as new\u003c/strong> alongside it.\u003c/p>\n\u003cp>An audio file named like a track already in the library is listed the same way, the two side by side. Press ▶ on either to listen, then choose: \u003cstrong>Keep the library's\u003c/strong>, \u003cstrong>Replace with the new file\u003c/strong>, or \u003cstrong>Import as a separate track\u003c/strong>. If the library track's recording isn't on this device, that's said there; when the name, the album and the length also match, Replace is already chosen.\u003c/p>"
   },
   {
     "id": "backing-up",

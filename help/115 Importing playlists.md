@@ -54,3 +54,5 @@ You can drag folders from the file manager as well as choosing them. Dropped on 
 ### When a playlist is already here
 
 A playlist with the same name, in the same folder, as one already in 'Edit Playlists' (from a playlist file, or a folder made into a playlist) is listed for review before anything is imported: **Replace** it (the usual choice when bringing in a newer version), **Skip** it, or **Import as new** alongside it.
+
+An audio file named like a track already in the library is listed the same way, the two side by side. Press ▶ on either to listen, then choose: **Keep the library's**, **Replace with the new file**, or **Import as a separate track**. If the library track's recording isn't on this device, that's said there; when the name, the album and the length also match, Replace is already chosen.

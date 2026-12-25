@@ -85,6 +85,7 @@ const DIR = n=> path.join(__dirname, 'www', 'samename', n);
   ok(s1 && s1.old === 'My title' && s1.on === 'overwrite' && s1.said === "Its recording isn't on this device", 'of two tracks of that name, size and length, the one of its album; said, and Replace chosen');
   ok(t1 && t1.on === 'import-new' && t1.said === "Its recording isn't on this device", 'its album, but another length: said, and still a separate track');
   await (await p.$('#folderImportCollisionsList')).screenshot({path: 'shots/samename-noaudio.png'});
+  ok(await p.evaluate(()=> document.querySelectorAll('.cmp-play-new button').length === 2 && !document.querySelector('.cmp-play-old')), 'only the new files can be listened to there (2.13.036)');
   await go();
   const got = await p.evaluate(async ()=> ({n: window.__dbg.getRoot().library.length, t: window.__dbg.getRoot().library.find(t=> t.id === 'gone'), calls: window.__aaCalls}));
   ok(got.n === 4, 'the other files came in as tracks of their own (' + got.n + ')');
