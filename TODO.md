@@ -29,6 +29,8 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
+- **In progress:** Nearby's step 4, tidying, on `dev`: the peer
+  switch and panel, Help, privacy.html.
 - **On `dev`, not yet in `main`:** 2.13.016 to 2.13.028, Nearby's steps
   1 to 3 (desktop/PLAN-nearby.md): Give, and Follow (2.13.022: the
   card's "Follow it"; the next edition taken when the two devices
