@@ -96,7 +96,7 @@ pub fn read(base: &str, key: &str, ask: &Ask, into: Option<(&Path, &str, Option<
         .timeout_per_read(Some(Duration::from_secs(60)))
         .timeout_global(Some(Duration::from_secs(1800)))
         .http_status_as_error(false)
-        .user_agent("37 Player")
+        .user_agent("PujaPlayer")
         .build().into();
     let clean = |e: String| scrub(e, key, ask.file);
     let mut req = agent.get(&url);

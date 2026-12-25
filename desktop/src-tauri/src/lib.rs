@@ -150,7 +150,7 @@ const BRIDGE: u32 = 2;
 // Never on iOS.
 fn can_update_itself() -> bool { !cfg!(mobile) && (!cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some()) }
 #[derive(serde::Serialize)]
-struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, carried: Option<String> }
+struct ShellInfo { version: String, bridge: u32, pages: bool, device: bool, updates: bool, zoom: bool, trash: bool, trash_files: bool, files_choose: bool, watch: bool, append_range: bool, typed_path: bool, opened: bool, slow_route: bool, close_seen: bool, silence: bool, append_at: bool, page_progress: bool, update_progress: bool, mp3_gain: bool, native_audio: bool, system: Option<String>, files_http: Option<String>, bytes_http: Option<String>, save_out: bool, busy: bool, offering: bool, links: bool, disk_free: bool, local_network: bool, app_name: &'static str, zoom_min: f64, carried: Option<String> }
 
 // The shell's version is the page's version as of the shell's own last
 // change (tauri.conf.json "version"), like sync.php's.
@@ -210,6 +210,8 @@ fn p37_shell_info(app: tauri::AppHandle) -> ShellInfo {
         local_network: true,
         // app_name: what this app is called on the device, for the page's sentences that name the app itself ("drag PujaPlayer into Applications"); shells up to 2.13.2 were "37 Player" and say nothing (renamed.rs, shell 2.14.0).
         app_name: renamed::NAME,
+        // zoom_min: the smallest size p37_zoom goes to (shell 2.14.2; 1 in the shells before, which don't say).
+        zoom_min: ZOOM_MIN,
         // carried: at this start, what was brought from 37 Player's data folder, or why it couldn't be, for the page's log (renamed.rs, shell 2.14.0).
         carried: renamed::CARRIED.get().cloned().flatten() }
 }
@@ -241,8 +243,12 @@ fn system_name(raw: &[u8]) -> Option<String> {
 // The display's Size, by the webview's own zoom (as Ctrl-plus in a browser)
 // rather than the page magnifying itself with a CSS transform: WebKitGTK
 // drew transformed text blurred (kr37's T470, 13 Nov 2026), and this
-// way Settings, Help and dialogs follow the size too. Kept between 1 and 2.
-pub fn zoom_within(scale: f64) -> f64 { if scale.is_finite() { scale.clamp(1.0, 2.0) } else { 1.0 } }
+// way Settings, Help and dialogs follow the size too. Kept between ZOOM_MIN
+// and 2: between 1 and 2 to shell 2.14.1; the page's smallest size is 0.85
+// from 2.14.003 (kr37, 25 Dec 2026), and the shell says how small it goes
+// (`zoom_min`), so the page needn't shrink itself.
+pub const ZOOM_MIN: f64 = 0.5;
+pub fn zoom_within(scale: f64) -> f64 { if scale.is_finite() { scale.clamp(ZOOM_MIN, 2.0) } else { 1.0 } }
 #[tauri::command]
 fn p37_zoom(window: tauri::WebviewWindow, scale: f64) -> Result<(), String> {
     window.set_zoom(zoom_within(scale)).map_err(|e| e.to_string())

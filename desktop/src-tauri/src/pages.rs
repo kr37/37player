@@ -267,7 +267,7 @@ impl Pages {
             files.insert(format!("{name}.sig"), sig);
         }
         let html = &files["index.html"];
-        if html.len() < MIN_PAGE_BYTES { return Err("index.html is too small to be 37 Player".into()); }
+        if html.len() < MIN_PAGE_BYTES { return Err("index.html is too small to be PujaPlayer".into()); }
         match meta(html, "app-version") {
             Some(v) if v == version => {}
             other => return Err(format!("index.html says it's {:?}, not {version}", other)),
@@ -309,7 +309,7 @@ impl Pages {
                 if unconfirmed.get(&v).copied().unwrap_or(0) >= MAX_UNCONFIRMED { set_aside.push(v); continue; }
                 match self.load_kept(&v) {
                     Ok(files) => { pick = Some((v, files)); break; }
-                    Err(e) => { eprintln!("37 Player: page {v} not used: {e}"); }
+                    Err(e) => { eprintln!("PujaPlayer: page {v} not used: {e}"); }
                 }
             }
         }
@@ -397,7 +397,7 @@ impl Pages {
         let running = self.running();
         for v in self.kept() {
             if v != running && self.load_kept(&v).is_err() {
-                eprintln!("37 Player: kept page {v} is incomplete or altered: removed");
+                eprintln!("PujaPlayer: kept page {v} is incomplete or altered: removed");
                 let _ = std::fs::remove_dir_all(self.dir.join(&v));
             }
         }
@@ -507,7 +507,7 @@ pub fn data_dir(identifier: &str) -> Option<PathBuf> {
 pub fn http_get(url: &str) -> Result<Vec<u8>, String> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(std::time::Duration::from_secs(120)))
-        .user_agent("37 Player desktop")
+        .user_agent("PujaPlayer desktop")
         .build().into();
     let mut res = agent.get(url).call().map_err(|e| format!("{url}: {e}"))?;
     res.body_mut().with_config().limit(MAX_FILE_BYTES).read_to_vec().map_err(|e| format!("{url}: {e}"))

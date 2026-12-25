@@ -415,3 +415,10 @@ Topics: libraries, desktop-app
 - **Tests:** cargo test, 106 passed (the README's test now also has the three cases of `place_in`).
 - **Android:** built at the desk (debug, page 2.14.002) and installed on a Pixel 6a new to kr37 that had never had the app (Android 17): `com.pujaplayer.app` 2.14.1 started, its first run went through, and its libraries' folder is Android › media › com.pujaplayer.app › PujaPlayer Libraries.
 - **kr37's iPad:** the PujaPlayer installed an hour before had only the starter library, in "37 Player Libraries"; it was taken off and put on afresh with this build.
+
+### Shell 2.14.2 · 25 Dec 2026 · The window zooms below 1; the shell's own lines say PujaPlayer
+Topics: desktop-app, screens
+- **Asked:** kr37, 25 Dec: the Size setting's largest step taken out and a smaller one added (page 2.14.003: 0.85 to 1.3), and "Yes, change the log to PujaPlayer, please."
+- **Changed:** `zoom_within` keeps the zoom between `ZOOM_MIN` (0.5) and 2; it was 1 to 2, so the page's new smallest would have been drawn at 1. `p37_shell_info` says `zoom_min`, and the page then leaves the whole size to the shell; with a shell that doesn't say, it sets the shell to 1 and shrinks itself. The shell's own lines (pages.rs's messages) and the name it gives GitHub and Google when it fetches (`user_agent`) say PujaPlayer.
+- **Stability:** none touched.
+- **Tests:** cargo test, 106 passed. The page's side: tests/shellzoom.js on `dev`.
