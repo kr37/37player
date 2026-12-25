@@ -275,8 +275,8 @@ A change here can reach these; read the other file's part first.
   Not on this device; each with its count), Duplicates, **On this
   device** when it holds only what's chosen (2.12.024), the totals. In
   Browse each column has a heading and a bar (`libGroupTop`): Artists and
-  Albums have Delete, then Edit, which reads **Merge** with two or more
-  chosen (`ctxMerge`, `mergeLibraryGroups`); Tracks has the selection's
+  Albums have Delete, then Edit, **Merge** with two or more
+  (`mergeLibraryGroups`); Tracks has the selection's
   count and time, Undo, Redo | Wrap, Player, Loudness | Edit, Split,
   Convert, Delete. Table's lower bar (`buildLibTableViewControls`) is how
   it's shown (Fit / Scroll / Full, Wrap, Columns, Player, Waveforms) and
@@ -315,18 +315,17 @@ A change here can reach these; read the other file's part first.
   one open at a time (`railOpenLib`, `railPressLibrary`): pressing a header
   opens it and closes the other; the open one pressed opens the next
   down, from the last the first, passing over the unreadable
-  (2.12.012). A lock ends each header (`railLock`): open, not pressable,
-  on the active library; shut on the others, a press making that one
-  active (`switchLibrary`); shut on an active followed offering or
-  receive-only library (2.12.013; sync.md), a press saying what it is;
-  none on an unreadable one. The open
+  (2.12.012). A ✓ marks the active one; a ⋯ ends each (`railLibMenu`,
+  2.13.030, where a lock was): Make this the active library, Info…
+  (`openLibraryInfo`, read without opening it), where it's shared
+  (`openLibrarySharing`; the active one's is Settings), Rename…. The open
   library's folders and playlists scroll between the headers
   (`.rail-lib-body`); any of them plays, another library's from its
   read-only copy (libraries.md, "Playing's own library"), with no Edit on
   Playing and its tracks with no recording here marked "Not on this
   device" (`markRowNotHere`, `otherTrackAway`). **With one library there
   are no headers.** Nothing of a library is read until its header
-  is pressed: it opens at once with "Reading…". A closed header
+  is pressed ("Reading…"). A closed header
   whose library is queued or playing shows the bars. At a start
   the open header is the library of what was put back, else the active
   one (`restoreSession`). A library that can't be read keeps its header,
@@ -334,8 +333,7 @@ A change here can reach these; read the other file's part first.
   press tries again; for a folder library in a browser tab that needs its
   permission again, the browser asks inside that press. The headers stay
   put while they take at most half the rail's height; past that the
-  whole rail scrolls as one list (`.flow`, `railFitHeads`: after a
-  drawing, when the drawer opens, at a resize), on a phone's drawer too.
+  whole rail scrolls as one list (`.flow`, `railFitHeads`).
   Another library's playlist chosen while something plays opens in the
   overlay, as any other. Playing's toolbar stays the window's. A followed
   offering's header has a quiet mark and, open, a line under it
@@ -378,9 +376,7 @@ A change here can reach these; read the other file's part first.
   two artists is listed once for each, the artist small under it. An
   album dragged into B goes in whole, in D's order (`albumTracksInOrder`),
   always a copy. [1.x · 1.4.130]
-- **A playlist's row in C is dragged the same way** (2.11.032; kr37, 19
-  Dec 2026: "drag either a playlist or an album into any location in a
-  playlist"): it carries its entries in order, silences and stops too
+- **A playlist's row in C is dragged the same way** (2.11.032): it carries its entries in order, silences and stops too
   (`wireBringDrag`; never a move within the tree, C only lends), and goes
   in before the row it's dropped on, or at the end below the rows
   (`performDrop`). On a touch screen a long press on a playlist's or
@@ -388,13 +384,16 @@ A change here can reach these; read the other file's part first.
   `p37drag`; no selecting in C). **Dropped on B with no playlist being
   edited** (tracks from D too), a dialog asks the new playlist's name,
   the dragged one's to begin with; it's made at the end of column A and
-  opened in B (`newPlaylistFromDrag`; B's empty text says so). Another
+  opened in B (`newPlaylistFromDrag`). A mouse carries a small tag beside
+  it, not the row's picture, which hid the line (`dragTag`, 2.13.032). Another
   library's playlist row carries both: its entries for a playlist, the
   whole of it for column A (`bringDrag`). [2.11 · 2.11.032]
 - **Another library in C and D** (2.11.026; TODO #14 step 2): with more
   than one library, a choice at C's top ("From:", `renderEdLibPick`,
-  `edPickLibrary`; the active library first; drawn again only when what
-  it says changes, so a redraw doesn't close it). Chosen, C shows that
+  `edPickLibrary`; the active library first; not redrawn while it's the
+  same). **All libraries** (`ED_ALL`, 2.13.031) lists each under its
+  name (`renderEdAll`), C's filter going through all; what D shows then
+  goes by its own ID (`edDForeign`). Chosen, C shows that
   library's playlists and albums and D their tracks, from its read-only
   copy (`editorLibC`, `edLibOther`, `edAlbumGroups`; libraries.md,
   "Playing's own library"), "Reading…" until it's here and why when it
@@ -403,8 +402,7 @@ A change here can reach these; read the other file's part first.
   "Copy into this library" (`edOtherNodeMenu`; the playlist D shows has
   it as a button, `#edBringPlaylist`), D takes no drop, Edit, Split and
   L don't answer for its tracks (`getSingleSelectedForEdit`; the preview
-  does, `getSingleSelected`), and Export and Copy to another library
-  aren't offered them. What is dragged, double-clicked, pasted or added
+  does), and Export and Copy to another library aren't offered them. What is dragged, double-clicked, pasted or added
   from D into a playlist is copied in, and so is a row of C dragged into
   column A (`wireBringDrag`; column A's rows and the bar under them take
   it, `addDrag`, `addRootEndDropZone`): libraries.md, "Copying in from
@@ -471,7 +469,7 @@ A change here can reach these; read the other file's part first.
   Delete…; an item in B (`edItemMenu`): Edit…, Show in Library (a track),
   Remove from this playlist; an artist or album (`libGroupMenu`): Rename
   … everywhere…, Delete all of its tracks…; a track (`libTrackMenu`):
-  Edit details… (all the selected, on one of several), Duplicate,
+  Edit details… (all the selected, on one of several), Duplicate, Split track…,
   Delete…. Items hold IDs and find their things when chosen. Escape (back
   to the ⋯), Tab, a press elsewhere, the ⋯ again, a scroll, a resize, a
   dialog, a tab change, or a redraw that takes its ⋯ away (a
@@ -529,7 +527,11 @@ A change here can reach these; read the other file's part first.
   bars are refreshed only when its audio loads or changes, not at each
   position update (`canSplitLibraryPreviewNow`). [1.x · 1.4.168;
   2.6-2.7 · 2.7.017]
-- **Search** redraws once typing pauses (150 ms). [2.0-2.4 · 2.2.035]
+- **Make playlist** (Browse's Tracks bar, `libMakePlaylist`): the selected
+  tracks, or all of the selected albums' or artists'. [2.13.027]
+- **The mouse dragged over** Artists, Albums or Table selects
+  (`setupMouseDragSelect`). [2.13.033]
+- **Search** redraws when typing pauses. [2.0-2.4 · 2.2.035]
 - **Show → Kept originals** puts the current and original file under each
   name in Browse, and "c: …" over "o: …" in Table where they differ.
   [1.x · 1.4.097]
@@ -565,18 +567,17 @@ A change here can reach these; read the other file's part first.
   Setting / Value / What it does, grouped This device / This library /
   Everyone in the shared library. Display settings, language, the
   lock-screen switch, work during playback and loudness change in the
-  table (the display ones by working the menu's own controls); the rest
-  link to their page (`goToSettingsSection`). [1.x · 1.4.031]
+  table (the display ones through the menu's controls), the server
+  address in a box (sync.md, "Joining"); the rest link to theirs.
+  [1.x · 1.4.031]
 - **About** (`aboutSectionInto`, shared with Help's), in this order (kr37,
   11 Dec 2026): the page's version, where it runs from (the desktop app's
   version), the converter's (`aboutConverterLine`), a d build's note that
   it's a test build (`aboutTestBuild`), the site of its own channel
   (`aboutShowSite`), then Check for updates and Send feedback as plain
-  `.btn`s, like Settings → Library's Rename (2.9.054; 2.9.053 had them
-  between two lines, not what kr37 meant).
-  In Settings only, the background log, folded (kr37, 11 Dec 2026: under
-  Shared library it was "multiple steps, opening two dropdowns, and then
-  needing to scroll"; testing.md, "The logs").
+  `.btn`s, like Settings → Library's Rename (2.9.054).
+  In Settings only, the background log, folded (kr37, 11 Dec 2026;
+  testing.md, "The logs").
   [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049; 2.9 · 2.9.052, 2.9.053]
 
 ### Help
@@ -585,8 +586,7 @@ A change here can reach these; read the other file's part first.
   order). `help/generate_help.py` embeds them into `37-player.html`
   between `HELP_TOPICS:BEGIN` and `END`, and those are the help
   (`ACTIVE_HELP_TOPICS`), wherever the page runs. It also still writes
-  `help.json`, which the page no longer fetches (2.8.013;
-  desktop/AUDIT-timing.md, 2.11 b). A body's
+  `help.json`, which the page no longer fetches (2.8.013). A body's
   `{{setup-locally}}` is filled in at render. English only, by design.
 - **The page** (`renderHelpScreen`): the topics, then **About** (made by
   the app, `HELP_ABOUT_ID`, so it's there for people without the PIN),
@@ -722,18 +722,19 @@ A change here can reach these; read the other file's part first.
   audit's fix 13, home 2; kr37's rule of 31 Oct): one call on one timer
   every 5 minutes (`HOUSEKEEPING_EVERY_MS`), and a table
   (`housekeepingTable`) of each line's name, how often and when it last
-  ran: Undo's old steps and kept files (hourly, heavy), the library's
+  ran: a giver's rooms looked at (5 minutes; sync.md, 2.13.016), Undo's
+  old steps and kept files (hourly, heavy), the library's
   files tidied (6 hours, heavy), the logs sent to the shared library
   (half-hourly; when they last went stays in localStorage,
   `sharedLogsSentAt`, so a reload doesn't send them again), "still
-  running" in the background log (10 minutes, on every device since 2.9.052) and the backup button's label
+  running" in the background log (10 minutes) and the backup button's label
   (hourly, for what changes there with time alone; kr37, 10 Dec), an
   offering's recordings still to come (5 minutes; 2.11.038), offerings
   that ran out, closed, and a followed offering's new edition looked for
   (each 6 hours by its own time, heavy; 2.12.006, .010), the other
   libraries peeked at (each by its own clock, heavy; 2.12.015). A turn
   runs the lines that are due, one at a time. **A heavy line never runs
-  while anything plays** (`playingHere`; in any window until 2.11.018)
+  while anything plays** (`playingHere`)
   **or is pressed** (`pressHeld`, `pressTiming`): it waits for the next turn. A
   light line runs whenever it's due, the logs too, as after a round
   before. A line's error is logged with its name; past its wait (10 s to

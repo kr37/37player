@@ -231,6 +231,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 - **Player errors come more readily:** a passing error once left Pause
   playing instead (2.3.001); only a track used in place, in the desktop
   app, is ever marked stuck. [playback.md]
+- **It reads only `-webkit-user-select`:** `user-select: none` alone does
+  nothing there, so Shift-click on rows selected their text too. The style
+  sheet always says both, and tests/table.js checks that it does.
+  [2.13 · 2.13.024]
 - **No folder access** (`showDirectoryPicker`) in any WebKit browser.
 - **Timers in a hidden or covered window run late,** so a silence is timed
   by a silent recording's `ended` (`runSilenceClock`). [playback.md]
@@ -268,6 +272,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 
 ### The iPad and the iPhone
 
+- **A pressed mouse in the Mac app leaves `:hover` on every row it passes**
+  (kr37's picture, 25 Dec 2026), so rows dragged over look chosen.
+  Library's lists select them (`setupMouseDragSelect`) and colour nothing
+  else meanwhile. [2.13 · 2.13.033]
 - **Touch:** no hover, so a row's ⋯ shows once it's selected (its hover
   rule is under `(hover:hover)`: Safari would otherwise take a first tap as
   a hover, 2.9.064). Touch
@@ -351,6 +359,16 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   10 Dec: "reasonable enough to leave alone"): a few slices of 1–4 MB a
   second, each followed by decoding, against the join's hundreds of tiny
   ones; the probe hasn't run them. [2.9 · 2.9.044]
+- **A stream of a stored recording can fail some seconds in, in Chrome on
+  Android** (`read()` rejects with "network error"; the Pixel, Chrome 159,
+  24 Dec 2026: in four transfers of five of an 86 MB recording, from a
+  few seconds to 20 s into a stream kept open from one piece to the
+  next). A giving device
+  reads so (sync.md, "Meeting another device", a room): it keeps the blob
+  with its stream, which cured it (the same Pixel, four transfers of
+  four, no read failing), and should a read fail it reads again from a
+  new stream (`peerServeFile`, 2.13.016). So a stream there doesn't keep
+  its blob readable once nothing else holds the blob.
 - **Installing:** Chrome and Edge offer it (`beforeinstallprompt`,
   `promptInstall`), and move the open tab into the app's window without
   reloading it, so the top bar follows the display mode
@@ -405,11 +423,21 @@ the engine's.
   every drag carries at least a name. [2.6-2.7 · 2.7.033]
 - **A CSS transform blurs,** so Size is the webview's zoom in the app.
   [screens.md]
+- **No WebRTC** (`RTCPeerConnection` isn't there: kr37's T470 on
+  Debian, 25 Dec 2026, report 2026-12-25-045242-9bd172). WebKitGTK
+  needs it compiled in and then switched on (`enable-webrtc`), and
+  distributions' builds, Debian's among them, leave it out. So the Linux
+  app neither gives nor takes a Nearby offering: Export's choice is
+  closed with the reason (`nearbyCantWhy`), and a Nearby link's card
+  says so and that the link works in a browser such as Firefox or
+  Chrome (`offeringReadNearby`'s `cant`, 2.13.025; before, it said the
+  offering couldn't be read just now, with Try again). [2.13 · 2.13.025]
 
 ### A direct connection between two devices (WebRTC)
 
-How each engine behaves when two devices of a library connect on one
-Wi-Fi (sync.md, "Meeting another device"; the trial of 23 Dec, with each
+How each engine behaves when two devices connect on one Wi-Fi, as a
+Nearby offering's giver and taker do (sync.md, "Meeting another
+device"; the trial of 23 Dec, between a library's devices, with each
 pair and its speeds, in desktop/PLAN-wifi-share.md's table).
 [2.13 · 23 Dec, "The Wi-Fi share: step 1's trial"]
 
@@ -421,14 +449,27 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   reaches it. So the shell supplies no address.
 - **The Android app needs Android 17's local network permission,**
   asked for by `peerAllowed` (shell 2.13.0; desktop-app.md), which waits
-  a minute for the answer and then carries on (2.13.013). The Mac and iPad apps were asked
-  nothing.
+  a minute for the answer and then carries on (2.13.013). The Mac app is
+  asked nothing. Refused, there or on an iPad or iPhone, an offering's
+  card and its giver's dialog say where to allow it (`peerDeniedSaid`,
+  2.13.034).
+- **The iPad and iPhone app needs iPadOS's Local Network permission
+  for names, and has to ask for it itself** (shell 2.13.2). A web
+  view's traffic needs none (Apple's TN3179), which is why the iPad app
+  reached the Pixel's real addresses on 23 Dec; but without it the web
+  view neither announces its own `.local` name nor finds another's, so
+  it gathered no address and never reached the Mac app, which offers
+  names (kr37's iPad, report 2026-12-25-045753-677ef7). iPadOS doesn't
+  ask on a web view's behalf: the shell does, through the same
+  `peerAllowed`, by using Bonjour once (desktop-app.md). Allowed, it
+  connected to the Mac app in 8 to 17 s. An app at shell 2.13.1 or
+  older can take only from Android. [shell.md · Shell 2.13.2]
 - **Android's Chrome connects only with "Nearby devices" allowed for
   Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
   ask for it: without it the page offers its addresses, takes the answer
   and stays at "ICE new", and nothing reaches it. A connection that
-  doesn't open there says what to allow, in its reason and in the panel
-  (`peerChromeOnAndroid`, 2.13.004).
+  doesn't open there says what to allow, in its reason and on an
+  offering's card (`peerChromeOnAndroid`, 2.13.004).
 - **A page off screen** doesn't answer until its sync next runs, and a
   phone's browser loses its connection when it leaves the screen: in the
   Pixel's Chrome (Home or the power button, in mid-transfer or idle) the
@@ -445,9 +486,9 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   "2 host udp name" one is usable. And an app's **first** use of local
   names on macOS is held up for seconds while the system sets the app up:
   the Mac app's first offer left with only the dead name, and the next
-  try worked (the Mac's own log, 23 Dec). So the panel's test tries a
-  connection that never began ("ICE new" at its limit) once more by
-  itself (`peerTest`, 2.13.009).
+  try worked (the Mac's own log, 23 Dec). So reading a Nearby offering
+  tries a connection that never began ("ICE new" at its limit) once
+  more by itself (`offeringReadNearby`; the panel's test did, 2.13.009).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 - **Speeds over one Wi-Fi:** 1 to 6 MB/s for one connection, where
   plain TCP carried 12: about 1 packet in 100 was lost on the way to

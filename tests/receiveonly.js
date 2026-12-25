@@ -46,7 +46,7 @@ async function reloading(p, act){
 }
 const railNow = p=> p.evaluate(()=>{
   const rail = document.getElementById('rail');
-  return {heads: [...rail.querySelectorAll('.rail-lib-head')].map(h=>({name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), lock: (l=> l ? l.dataset.lock + ':' + l.tagName : '')(h.querySelector('.rail-lib-lock')), title: (h.querySelector('.rail-lib-lock') || {}).title || ''})),
+  return {heads: [...rail.querySelectorAll('.rail-lib-head')].map(h=>({name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), menu: !!h.querySelector('button.rail-lib-menu'), active: !!h.querySelector('.rail-lib-active'), title: (h.querySelector('.rail-lib-active') || {}).title || ''})),
     rows: [...rail.querySelectorAll('.folder-head .fname, .playlist-row .pname')].map(x=> x.textContent)};
 });
 const clickRail = (p, name)=> p.evaluate((name)=>{ const el = [...document.querySelectorAll('#rail .folder-head .fname, #rail .playlist-row .pname')].find(e=> e.textContent === name); if(!el) return false; el.parentElement.dispatchEvent(new MouseEvent('click', {bubbles: true})); return true; }, name);
@@ -84,7 +84,7 @@ const NOEDIT = /To make changes, either turn off the read-only setting “Receiv
     await reloading(R, ()=>{ R.evaluate((id)=>{ window.__lib.switchTo(id); }, shared).catch(()=>{}); }); await settle(R);
     await R.evaluate(()=> window.__dbg.setMode('playing')); await sleep(400);
     let r = await railNow(R);
-    ok(r.heads.length === 2 && r.heads[0].lock === 'open:SPAN' && r.heads[1].lock === 'shut:BUTTON' && await R.evaluate(()=> window.__follow.canEdit()) === true, 'sending its changes as every device does to begin with: its lock is open, the other library\'s shut: ' + r.heads.map(h=> h.name + ' ' + h.lock).join(', '));
+    ok(r.heads.length === 2 && r.heads[0].active && !r.heads[1].active && r.heads.every(h=> h.menu) && /can be changed/.test(r.heads[0].title) && await R.evaluate(()=> window.__follow.canEdit()) === true, 'sending its changes as every device does to begin with: it says Active, whose playlists can be changed; the other doesn\'t: ' + r.heads[0].title);
 
     // ---- switched on from Edit Playlists
     await R.evaluate(()=>{ window.__dbg.setMode('editing'); document.getElementById('btnSettings').click(); }); await sleep(500);
@@ -100,18 +100,18 @@ const NOEDIT = /To make changes, either turn off the read-only setting “Receiv
     ok(s.playing && !s.editor && !s.library && !s.settings && !(await modal(R)), 'Settings closed: Playing, where such a library lives, with nothing said: ' + JSON.stringify(s));
     ok(await R.evaluate(()=> window.__follow.canEdit()) === false, 'asked of the library: it can\'t be edited here');
 
-    // ---- the lock
+    // ---- what its header says, and the dimmed tabs
     r = await railNow(R);
-    ok(r.heads[0].lock === 'shut:BUTTON' && SENTENCE.test(r.heads[0].title) && r.heads[1].lock === 'shut:BUTTON' && r.rows.join() === 'Morning,Evening', 'its lock is shut, the open library though it is, and says why: ' + r.heads[0].title);
-    await R.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').click());
+    ok(r.heads[0].active && SENTENCE.test(r.heads[0].title) && !r.heads[1].active && r.rows.join() === 'Morning,Evening', 'its Active says it only receives: ' + r.heads[0].title);
+    await R.evaluate(()=> document.getElementById('tabEditing').click());
     let m = await waitModal(R, SENTENCE);
-    ok(/^Receive updates only/.test(m) && SENTENCE.test(m) && NOEDIT.test(m) && !/next sync/.test(m), 'the lock\'s press says what this is and how to make changes, in kr37\'s words: ' + m.replace(/\n/g, ' | ').slice(0, 330));
+    ok(/^Receive updates only/.test(m) && SENTENCE.test(m) && NOEDIT.test(m) && !/next sync/.test(m), 'a press on Edit Playlists says what this is and how to make changes, in kr37\'s words: ' + m.replace(/\n/g, ' | ').slice(0, 330));
     const em = await R.evaluate(()=>{ const e = document.querySelector('.modal #receiveOnlySentence em'); return e ? e.textContent + ':' + getComputedStyle(e).fontStyle : ''; });
-    ok(em === 'receives:italic' && !/[<>]/.test(r.heads[0].title), '"receives" is in italics there, and the lock\'s own title carries no markup: ' + em);
+    ok(em === 'receives:italic' && !/[<>]/.test(r.heads[0].title), '"receives" is in italics there, and its Active\'s own title carries no markup: ' + em);
     ok(await buttons(R) === 'OK|View settings', 'with OK, and View settings for the switch: ' + await buttons(R));
-    await R.screenshot({path: 'shots/receiveonly-lock.png'});
+    await R.screenshot({path: 'shots/receiveonly-says.png'});
     await clickText(R, '.modal button', '^OK$'); await sleep(800);
-    ok((await railNow(R)).heads[0].open && (await screen(R)).playing, 'the lock\'s press wasn\'t the header\'s: its list stays open');
+    ok((await railNow(R)).heads[0].open && (await screen(R)).playing, 'still on Playing, its list open');
 
     // ---- playing, and every door that would change it
     await clickRail(R, 'Morning'); await sleep(500);
@@ -178,20 +178,20 @@ const NOEDIT = /To make changes, either turn off the read-only setting “Receiv
     await reloading(R, ()=> R.reload()); await settle(R);
     s = await screen(R);
     ok(s.playing && s.mark && s.dim === '0.5/0.5' && !(await modal(R)), 'after a reload: Playing, the tabs dimmed from the start: ' + JSON.stringify(s));
-    await R.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock').click());
+    await R.evaluate(()=> document.getElementById('tabEditing').click());
     m = await waitModal(R, SENTENCE);
-    ok(SENTENCE.test(m), 'with a PIN set, the lock says the same, no word about the PIN');
+    ok(SENTENCE.test(m), 'with a PIN set, it says the same, no word about the PIN');
     await clickText(R, '.modal button', '^View settings$');
     ok(await waitFor(R, ()=> !!document.getElementById('pinInput2'), 6000) && !(await screen(R)).settings, 'View settings from there asks for the PIN first');
     await R.evaluate(()=>{ document.getElementById('pinInput2').value = '1234'; document.getElementById('pinGo2').click(); }); await sleep(800);
     ok((await screen(R)).settings && await R.evaluate(()=> window.__follow.section()) === 'shared' && await R.evaluate(()=> document.getElementById('shMore').open), 'the PIN entered: Settings → Shared library, More unfolded');
-    // ---- switched off: the lock opens and Edit Playlists does
+    // ---- switched off: its header and Edit Playlists does
     await R.evaluate(()=> document.getElementById('shReceiveOnly').click()); await sleep(400);
     s = await screen(R);
     ok(!s.mark && s.dim === '1/1', 'switched off: the tabs are whole again at once: ' + s.dim);
     await R.evaluate(()=> document.getElementById('settingsClose').click()); await sleep(600);
     r = await railNow(R);
-    ok(r.heads[0].lock === 'open:SPAN' && await R.evaluate(()=> window.__follow.canEdit()) === true, 'its lock is open again');
+    ok(/can be changed/.test(r.heads[0].title) && await R.evaluate(()=> window.__follow.canEdit()) === true, 'and its Active says its playlists can be changed again');
     await R.evaluate(()=> document.getElementById('tabEditing').click()); await sleep(600);
     s = await screen(R);
     ok(s.editor && !(await modal(R)), 'and Edit Playlists opens');
@@ -224,7 +224,7 @@ const NOEDIT = /To make changes, either turn off the read-only setting “Receiv
     await copyInto();
     m = await waitModal(R, /only receives its shared library on this device/);
     await reloading(R, ()=>{ clickText(R, '.modal button', '^Open “').catch(()=>{}); }); await settle(R);
-    ok(await R.evaluate(()=> window.__lib.id()) === shared && (await screen(R)).mark, 'its other button opens that library, where the lock leads to the switch');
+    ok(await R.evaluate(()=> window.__lib.id()) === shared && (await screen(R)).mark, 'its other button opens that library, where that leads to the switch');
     // with the switch off there, the copy goes
     await R.evaluate(async()=>{ delete window.__dbg.getRoot().settings.sharedLibrary.receiveOnly; await window.__dbg.saveState(); });
     await reloading(R, ()=>{ R.evaluate((id)=>{ window.__lib.switchTo(id); }, own).catch(()=>{}); }); await settle(R);

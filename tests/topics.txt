@@ -70,6 +70,7 @@ starter         backups
 openwith        import-and-files
 openshell       desktop-app
 exportfile      import-and-files
+exportpick      import-and-files
 allsettings     screens            quick
 table           screens            quick
 tablepath       screens
@@ -183,6 +184,8 @@ playaddr        desktop-app
 endwatch        testing
 libpreviewcalm  screens
 browsefill      screens
+dragselect      screens            quick         # rows selected by dragging over them (2.13.033)
+makeplaylist    screens
 thumbs          screens
 redrawgate      screens
 keepplace       screens
@@ -293,3 +296,6 @@ dragscroll      screens
 edfilter        screens            quick
 lengths         import-and-files
 meet            sync               nowebkit      # two pages of Playwright's WebKit on Linux never connect (ICE stays new: each has only an mDNS name for the other); Safari and the apps connect (the trials of 23 and 24 Dec)
+nearby          sync               nowebkit      # as meet: two pages of Playwright's WebKit never connect
+nearby2         sync               nowebkit      # as nearby
+nearby3         sync,google-drive  nowebkit      # as nearby

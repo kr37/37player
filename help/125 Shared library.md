@@ -137,13 +137,31 @@ For a player nobody edits on, such as a meditation room's laptop, turn on **Rece
 
 ### Giving playlists to other people: offerings
 
-A shared library keeps your own devices alike. To give one playlist, or a folder of them, to someone else, make an **offering**: a link they copy it from. It needs a shared library on Google Drive (the recordings are already there, so nothing is sent), on a device that sends changes.
+A shared library keeps your own devices alike. To give one playlist, or a folder of them, to someone else, make an **offering**: a link they take it from. There are two kinds, by where the recordings come from:
 
-- **Making one:** open the playlist in Edit Playlists, then Import / Export → Export. Choose the playlist or its folder, then **A link (an offering)** and **Make the link**. 37 Player opens that playlist's recordings in your Google Drive to "anyone with the link", and shows the link to copy and send. Anyone who has the link can copy those recordings, so offer only what is yours to offer.
-- **What it holds** is the playlist as it was at that moment. Later changes in your library don't reach it, and it goes on working if you delete the playlist.
-- **Your offerings** are listed in Settings → Shared library → **Offerings**, on every device of the library, each with **Copy link** and **Turn off**. Turning one off closes its recordings again and its link stops working; what people have already copied stays with them.
-- **Taking one:** the link opens 37 Player in a web browser and shows what is offered. **Use it here** copies it into that browser's library, under a folder called Received: the playlists at once, their recordings following in the background, and a track you press is fetched first. If your own library is in 37 Player somewhere else, use **Copy the link** and paste it there: ☰ → Import / Export → **Open an offering**. On an iPhone or iPad, 37 Player on the Home Screen keeps its own library apart from Safari's, and a link can't open it: copy the link and paste it there. When you make an offering, **Copy a message to send** gives the link with these steps, ready for a message. The desktop and phone apps can't open an offering yet; open the link in a browser for now.
-- A copy can also be given as a file, with no shared library at all: Export → Native makes a .37p to send any way you like.
+- **From the shared library.** For a library that is shared, on a device that sends changes. The recordings are already in the shared library, so nothing is sent from your device, and the link works for anyone, anywhere, until you turn it off.
+- **From this device, over local Wi-Fi.** For any library, shared or not. Nothing is uploaded. Whoever opens the link gets the recordings straight from your device, while both devices are on the same local Wi-Fi (the same home or building network) with 37 Player open. It uses none of your internet allowance, and suits large copies between devices in one place.
+
+How they work:
+
+- **Making one:** open the playlist in Edit Playlists, then Import / Export → Export. Choose the playlist or its folder (or **Playlists from different folders…**), then **A link (an offering)**. In a shared library, **Its recordings come from** asks which kind. **Make the link** shows the link to copy and send, and **Copy a message to send** gives it with the steps for opening it. Anyone who has the link can copy those recordings, so offer only what is yours to offer.
+- **What it holds** is the playlist as it was at that moment: an **edition**. Later changes in your library don't reach it until you publish the next edition. An **Expiry** can be set; with none, the link works until the offering is turned off.
+- **Your offerings** are listed in Settings → Shared library → **Offerings**, each with **Copy link**, **Publish edition** (the next one, under the same link) and **Turn off**. Turning one off stops its link for everyone; what people have already copied stays with them.
+- **Taking one:** the link opens 37 Player and shows what is offered. There are two ways to take it:
+  - **Import now** copies it into the library that is open, under a folder called Received: the playlists at once, their recordings following in the background, and a track you press is fetched first. After that it is yours, and nothing stays linked.
+  - **Follow it** makes it a library of its own on your device, beside your others. Nothing in it can be changed there, and each new edition the giver publishes arrives by itself. To change a playlist of it, copy it into a library of your own: ☰ → Import / Export → Copy to another library.
+- **Where the link opens:** in a web browser, 37 Player there. If your own library is in the 37 Player app, use **Open in the 37 Player app**, or **Copy the link** and paste it in the app: ☰ → Import / Export → **Open an offering**. On an iPhone or iPad, 37 Player on the Home Screen keeps its own library apart from Safari's, and a link can't open it: copy the link and paste it there.
+- **Over local Wi-Fi, what to expect:**
+  - Keep 37 Player open on both devices, with the library that gives it open on yours, until everything has arrived. On a phone or tablet, keep 37 Player in front with the screen on.
+  - The first connection can take up to five minutes, and is quicker while your device still shows the offering's link.
+  - If it stops (a device closed, or taken away), it carries on from where it was when the two are next on the same local Wi-Fi with 37 Player open.
+  - Your offering's row says which device is taking it and how many recordings are still to go.
+  - Roughly, as measured: between two computers a gigabyte takes a minute or two; to an iPad about five; to or from a phone, ten to twenty.
+  - A phone or tablet that is playing gives nothing meanwhile (the taker is told, and it carries on when playing stops).
+  - The first time, the 37 Player app on a phone or tablet asks to use the local network: allow it. In Chrome on Android, allow "Nearby devices" for Chrome in Android's settings.
+  - A guest network that keeps its devices apart won't work. Nor does the 37 Player app on Linux: open the link in Firefox or Chrome there instead.
+  - Someone following it gets each new edition when the two devices next meet in this way.
+- A copy can also be given as a file, with no link at all: Export → Native makes a .37p to send any way you like.
 
 ### Leaving
 

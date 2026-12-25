@@ -1,4 +1,4 @@
-// Housekeeping: one call on one timer, and its table of nine lines (2.9.051;
+// Housekeeping: one call on one timer, and its table of ten lines (2.9.051;
 // the sixth, an offering's recordings still to come, since 2.11.038; the
 // seventh, offerings that ran out, closed, since 2.12.006: keeping its own
 // time, and on a library where no offering can be made only noting that it
@@ -57,7 +57,7 @@ const plog = (p, re)=> p.evaluate((src)=> window.__bglog().filter(l=> new RegExp
     // 1. The table.
     ok(await p.evaluate(()=> window.__housekeeping.started() && window.__housekeeping.every() === 300000), 'started, on one timer every 5 minutes');
     const t = await table(p);
-    ok(JSON.stringify(t.map(l=> [l.name, l.every, l.heavy])) === JSON.stringify([[UNDO, HOUR, true], [TIDY, 6 * HOUR, true], [LOGS, 30 * MIN, false], [STILL, 10 * MIN, false], [LABEL, HOUR, false], ["an offering's recordings still to come", 5 * MIN, false], [RANOUT, 6 * HOUR, true], ["a followed offering's new edition looked for", 6 * HOUR, true], ["the other libraries peeked at", 5 * MIN, true]]), 'nine lines: names, how often, which are heavy (' + JSON.stringify(t.map(l=> [l.name, l.every / MIN, l.heavy])) + ')');
+    ok(JSON.stringify(t.map(l=> [l.name, l.every, l.heavy])) === JSON.stringify([["the rooms this device gives in, looked at", 5 * MIN, false], [UNDO, HOUR, true], [TIDY, 6 * HOUR, true], [LOGS, 30 * MIN, false], [STILL, 10 * MIN, false], [LABEL, HOUR, false], ["an offering's recordings still to come", 5 * MIN, false], [RANOUT, 6 * HOUR, true], ["a followed offering's new edition looked for", 6 * HOUR, true], ["the other libraries peeked at", 5 * MIN, true]]), 'ten lines: names, how often, which are heavy (' + JSON.stringify(t.map(l=> [l.name, l.every / MIN, l.heavy])) + ')');
     ok(t.filter(l=> l.name !== LOGS && l.name !== RANOUT).every(l=> Date.now() - l.last < 2 * MIN), 'each line\'s time begins when housekeeping did');
     // Offerings that ran out keep their own time; never looked here, its first turn looks. Not a Drive library: it notes that it looked, nothing more.
     const roKey = await p.evaluate(()=> window.__offer.ranOutKey());

@@ -29,18 +29,24 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** Nearby, step 1 is built on branch `nearby` (2.13.016;
-  off `dev` until #83 is merged), for kr37 to read before step 2.
-  sync.php 2.13.016 isn't deployed; the iPad and the Pixel are still to
-  try (tests/timing/nearby). Touches sync.php, the page's `peer…` and
-  receiving.
-- **On `dev`, not yet in `main`:** 2.13.005 to 2.13.014, the Wi-Fi share
-  audit's fixes F1 to F11 (kr37, 23 Dec: "Yes, I agree to all of that"),
-  with **sync.php 2.13.012** for kr37 to deploy (either order with the
-  page works; deployed 24 Dec); 2.13.015, tests only, after a full run
-  in Chrome (24 Dec: nothing wrong in the page). 2.13.005's big files
-  are tried ("For kr37", below); #83 waits on GitHub's runs.
-- **Released:** #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
+- **On `dev`, not yet in `main`:** 2.13.016 to 2.13.034, Nearby's steps
+  1 to 4 (desktop/PLAN-nearby.md; step 4, 2.13.034: the trial panel
+  under Shared library → More is gone, privacy.html has a section to
+  deploy): Give, and Follow (2.13.022: the
+  card's "Follow it"; the next edition taken when the two devices
+  meet; tried across the Mac, the Pixel and the iPad in browsers,
+  each giving in turn). **sync.php 2.13.016** is on 37player.com (kr37, 24 Dec; the
+  test site not said), and steps 2 and 3 need nothing more of it. Give
+  was tried between the Mac's Chrome, the Pixel's Chrome and the iPad's
+  Safari, each giving to the other two at once; not yet in the apps,
+  where a link made leads to 37player.com, which reads one only from
+  2.13.017. 2.13.019: All settings → Server address is a box (another
+  sync.php, for joining and for Nearby's rooms). 2.13.020–021: removing
+  a library in the iPad and Android apps can show its folder in Files,
+  and Find a library folder… works there (kr37 is trying them).
+- **Released:** #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
+  F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
+  #82, 2.12.029–2.13.004, 23 Dec: what kr37 decided that
   day of the old #11's list (a copy into a receive-only library refused,
   an import's unreadable files skipped, Library → Table's Path column),
   Look for new files adding to a folder's playlist, an offering's row and
@@ -60,24 +66,18 @@ when it finishes, and brings the rest up to date.
   114d on, an https offering link opening the iPad app.
 - **Builds:** on the Releases page; 37player.com's home page offers
   100m (app 2.9.1, page 2.9.003; kr37, 6 Dec).
-- **The Wi-Fi share, steps 0 and 1: built, tried, audited, and the
-  audit's fixes made** (desktop/AUDIT-wifi-share.md, 23 Dec; F1 to F11
-  fixed on `dev`, F12 to try on devices, F13 fixed in shell 2.13.1). The
-  plan is desktop/PLAN-wifi-share.md, with what the audit added to step
-  2 under "Step 2, after the audit" (kr37,
-  23 Dec: "Stop after step 1 for its audit, before building the library
-  on top"). Step 0 is in
-  `desktop` (shell 2.13.0: Android's local network permission and its
-  asking, the iOS sentence, the disk's free space), and on the iPad and
-  the Pixel. Step 1 is on `dev`, 2.13.000 to 2.13.004, with sync.php
-  2.13.000 on the test site: the noticeboard, the connection between two
-  devices, Settings → Shared library → More, "Try a connection to another
-  device". Tried across eleven instances on 23 Dec (the plan's table).
-  Steps 2 to 4 are put aside for Nearby.
+- **The Wi-Fi share is put aside for Nearby** (kr37, 24 Dec). What was
+  built stays until Nearby's step 4 tidies it: step 0 in the apps (shell
+  2.13.0), step 1 and the audit's fixes in `main` (2.13.000 to 2.13.014:
+  the noticeboard, the connection, Settings → Shared library → More,
+  off unless switched on). [desktop/PLAN-wifi-share.md,
+  desktop/AUDIT-wifi-share.md]
 - **Branches not merged:** `wifitest` (the Wi-Fi share's old test
   page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
   (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing waits on them). `ios` and
+  `ffmpeg-nosimd` (old; nothing waits on them). Wholly in `main`, to
+  delete when kr37 says: `fixes`, `tests`, `swipeback`,
+  `notes-structure`. `ios` and
   `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
   keeps `ios` step by step.
 
@@ -104,26 +104,18 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Step 1 is built (Right now): [desktop/PLAN-nearby.md]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built (Right now). Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
 
 ## For kr37: to do, to try, to decide
 
-- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014, on `dev`; #83).
-  sync.php 2.13.012 is deployed (24 Dec); Connect and test passed on it,
-  and 2.13.005 is tried: the iPad's Safari and the Mac's each received
-  and played a 645 MB recording on 2.13.015 (kr37, 24 Dec; the
-  reports of that day). Before `main`: only GitHub's runs for #83.
-  To try with the switch on: a phone leaving 37 Player and coming back
-  (off the other device's list, then on again).
+- The Wi-Fi share audit's fixes (2.13.005 to 2.13.014; released, #83,
+  its big files and sync.php 2.13.012 tried by kr37 on 24 Dec).
   To try (build 118d, F13): the Mac app left behind other windows for
   an evening still syncs (its log has rounds all through).
-  To try, for F12: the iPad playing while Connect and test runs; the
-  iPad leaving the screen in the middle of a test (the Pixel's Chrome is
-  measured). [2.13 · 23 Dec, "The Wi-Fi share: the audit of the
-  connection"]
+  [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):
@@ -200,6 +192,19 @@ Agreed work. kr37 orders and numbers these.
 - To try, IKRC's old MacBook: converting while playing. Only if it shows
   "the window didn't respond" is the audit's fix 17 needed.
   [2.5 · 20 Nov, "The audit of every place"]
+- To decide (kr37, 24 Dec): an offering's link can be passed on to
+  anyone ("someone puts the link on Twitter"; good for a teacher's
+  playlist to Centers, "other than that, maybe it's not so terribly good
+  to be widely disseminating"). His idea: "maybe our libraries can have
+  some limits built in - that they track the number of different
+  receivers, and cap them at, say 50, with owner approval needed to
+  increase the cap." A real cap where sync.php or the giver's device
+  hands out the recordings (the droplet, Nearby); on Drive only the
+  page can refuse, the files being readable from Google directly. A
+  receiver is one install. Open: who the owner is (the offering's
+  giver, or kr37 for all of 37 Player); the count kept on the droplet,
+  for privacy.html. After Nearby's step 2. [desktop/PLAN-sharing.md;
+  2.13 · 24 Dec, "Nearby: the plan's open questions"]
 - To decide: Roll back's temporary switch, "Show unchanged in grey" or
   "Only what changed". One of them goes (`rbMode`). [2.5 · 14 Nov,
   "History redesign"]
@@ -236,9 +241,6 @@ Agreed work. kr37 orders and numbers these.
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).
 - **The shell refuses a file name with ":"** (`safe_rel`), on a Mac too
   (report 2026-12-20-064540-f1c667). For the desktop work.
-- **busy fails in Chrome too** (19 Dec, full run): "once done, nothing
-  under way is said"; the same on the page from before 2.11.015.
-
 - **opusgain fails in WebKit** (GitHub's engines run, 19 Dec, runs
   50531313836 and 50533246474): the Ogg copy with its header gain raised
   decodes 6.02 dB louder but its player gets "stuck"; the original plays.
@@ -255,18 +257,6 @@ Agreed work. kr37 orders and numbers these.
 
 - **A .37p double-clicked opens nothing** (kr37, 18 Dec, Finder: "it didn't have any app associated"): the desktop app should own .37p and offer to import it. [docs/notes/desktop-app.md, "Agreed, not built"]
 
-
-- **The tests that fail, to look into together** (kr37, 11 Dec, "Cleanup
-  9r": "one of these days we'll need to investigate them"). The full run
-  of 11 Dec on 2.9.054: 221 of 228 pass. brake.js, leaveunsent.js and
-  missdel.js had one cause, fixed in 2.9.060 (a track deleted elsewhere
-  kept for details a device filled in); clocklead.js and relink.js were
-  the tests' own (18 Dec, the tests branch). Still: welcome.js's 3
-  daily-prompt checks failed on main on 9 Dec, on 2.9.030 and 2.9.050–051;
-  passed on 2.9.046, in that run, and 8 runs of 18 Dec. On kr37's
-  MacBook, 23 Dec: zipwebkit (the WMA converted from storage) and
-  bkcheck ("no file sharing here: downloaded"), on `main`'s page too.
-  [2.12 · 2.12.023, 2.12.021's tests entry]
 
 - **History doesn't show every kind of change** (report
   2026-12-11-155356-e24bb4, kr37: "a possible to-do for later"): Check
@@ -330,8 +320,8 @@ Agreed work. kr37 orders and numbers these.
   kr37, 6 Nov. [1.x · 6 Nov]
 - Switching from partial to full sync: say how much disk space is free.
   Decided (kr37, 23 Dec): in the apps only, the disk's real number (a
-  browser knows only its own allowance); needs a new shell command, so
-  with the next shell work. [list 11 Nov]
+  browser knows only its own allowance). The shell gives it since
+  2.13.0 (`fs_disk_free`); left: saying it at the switch. [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
 - Library cleanup redraws itself whole after each delete: done for Tracks

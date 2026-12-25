@@ -6,7 +6,12 @@
 //    stern to be: the only copy (sternest), not all sent to its shared
 //    library (stern), all in its shared library or its backup (calm);
 //  - Cancel leaves everything; Move to the Trash takes the folder off the
-//    disk (to the Trash) and the library off the list.
+//    disk (to the Trash) and the library off the list;
+//  - where the app can't use the Trash (the iPad and Android apps), the
+//    question says what to do in the file manager, with a button that
+//    opens the folder there (2.13.021); and Find a library folder…, with
+//    no folder chooser there, offers the app's own library folders that
+//    aren't on the list.
 //   node libtrash.js
 const puppeteer = require('puppeteer-core'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
 const fs = require('fs'), path = require('path');
@@ -120,7 +125,43 @@ const removeRow = (p, name)=> p.evaluate((name)=>{
   await p.evaluate(()=> window.__trash.noTrash());
   await openLibraries(p); await removeRow(p, 'All shared');
   m = await waitModal(p, /from the list\?/);
-  ok(!/to the Trash/.test(m) && /Remove from the list/.test(m), 'with a shell before 2.5.2: only Remove from the list');
-  await clickText(p, '.modal button', '^Cancel$');
+  ok(!/to the Trash/.test(m) && /Remove from the list/.test(m), 'with a shell that can\'t use the Trash (the iPad and Android apps; one before 2.5.2): no Trash button');
+  // ---- 2.13.021: there, the question says so, with a button under it that opens the folder in the file manager.
+  ok(/37 Player can't delete a folder here itself\. To delete the folder “All shared”, show it and delete it there\./.test(m) && await p.evaluate(()=>{ const b = document.querySelector('.modal #libShowFolder'); const bs = [...document.querySelectorAll('.modal .ask-buttons button')].map(x=> x.textContent.trim()); return !!b && b.textContent === 'Show its folder' && !b.closest('.ask-buttons') && bs.join('|') === 'Remove from the list|Cancel'; }), 'the question says 37 Player can\'t delete the folder, with "Show its folder" under that line (not among Remove from the list and Cancel)');
+  await (await p.$('.modal')).screenshot({path: 'shots/libtrash-show.png'});
+  await p.evaluate(()=> document.querySelector('.modal #libShowFolder').click()); await sleep(600);
+  const shown = await p.evaluate(()=> window.__fakeShellShown || '');
+  ok(/All shared$/.test(shown), 'Show its folder: the shell is asked to show that library\'s folder (' + shown + ')');
+  ok(/from the list\?/.test(await modalText(p)) && await p.evaluate(()=> window.__disk.readLibraryList().list.some(l=> l.id === 'shared1')), 'the question stays open behind the file manager, and the library is still on the list');
+  await p.evaluate(()=>{ window.__fakeShellShowFails = true; document.querySelector('.modal #libShowFolder').click(); }); await sleep(600);
+  const why = await p.evaluate(()=>{ const e = document.querySelector('.modal #libShowWhy'); return e && e.offsetParent ? e.textContent : ''; });
+  ok(/^The folder couldn't be opened \(.*no app here can show a folder.*\)\. It is .*All shared$/.test(why), 'a folder the device couldn\'t open: said under the button, with where it is: ' + why);
+  await p.evaluate(()=>{ window.__fakeShellShowFails = false; });
+  const said = await p.evaluate(()=> ({ios: window.__dbgT.t('libShowNoteMobile', {folder: 'Evening'}), android: window.__dbgT.t('libShowNoteAndroid', {folder: 'Evening'})}));
+  ok(/show it in the Files app: there, go back one level, touch and hold the folder “Evening”, and choose Delete/.test(said.ios) && /show it in the Files app: there, touch and hold the folder “Evening”, then choose Delete/.test(said.android), 'on the iPad and on Android it says what to do in the Files app (the string\'s Mobile and Android words)');
+  const beforeShow = await libDirs(p);
+  await clickText(p, '.modal button', '^Remove from the list$'); await sleep(1500);
+  ok(await p.evaluate(()=> !window.__disk.readLibraryList().list.some(l=> l.id === 'shared1')) && JSON.stringify(await libDirs(p)) === JSON.stringify(beforeShow), 'Remove from the list: off the list, its folder where it was (37 Player deleted nothing)');
+
+  // ---- 2.13.021: Find a library folder… where the shell has no folder chooser (the phone and tablet apps):
+  // the libraries in the app's own place that aren't on the list, by name.
+  await p.evaluate(()=>{ window.__fakeShellNoChooser = true; });
+  const findBtn = ()=> p.evaluate(()=>{ const b = document.getElementById('libFindFolder'); if(b) b.click(); return !!b; });
+  const choices = ()=> p.evaluate(()=> [...document.querySelectorAll('.modal .ask-buttons button')].map(x=> x.textContent.trim()));
+  await openLibraries(p); await findBtn();
+  m = await waitModal(p, /Bring back a library/);
+  let offered = await choices();
+  ok(/These libraries have a folder here but aren't on the list\. Which one do you want back\?/.test(m) && offered.join('|') === 'All shared|Backed up|Cancel', 'Find a library folder… with no folder chooser: the libraries here that are off the list are offered by name (' + offered.join(', ') + ')');
+  await clickText(p, '.modal button', '^Cancel$'); await sleep(800);
+  ok(await p.evaluate(async()=>{ const r = await window.__trash.roots(); return !('lib-shared1' in r) && !('lib-backed1' in r) && !window.__disk.readLibraryList().list.some(l=> l.id === 'shared1'); }), 'Cancel: nothing comes back, and the shell keeps none of them');
+  await openLibraries(p); await findBtn(); await waitModal(p, /Bring back a library/);
+  await clickText(p, '.modal button', '^All shared$'); await sleep(1500);
+  ok(await p.evaluate(async()=>{ const r = await window.__trash.roots(); return /All shared$/.test(r['lib-shared1'] || '') && !('lib-backed1' in r) && window.__disk.readLibraryList().list.some(l=> l.id === 'shared1' && l.desktopMade) && !(window.__disk.readLibraryList().deleted || []).includes('shared1'); }) && /All shared/.test(await toastText(p)), 'one chosen: it is back on the list with its folder, and the other stays off (' + await toastText(p) + ')');
+  await openLibraries(p); await findBtn(); await waitModal(p, /Bring back a library/);
+  await clickText(p, '.modal button', '^Backed up$'); await sleep(1500);
+  await openLibraries(p); await findBtn();
+  m = await waitModal(p, /Bring back a library/);
+  ok(/Every library folder here is already on the list\./.test(m), 'with none left off the list, it says so');
+  await clickText(p, '.modal button', '^OK$');
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); await b.close();
 })();

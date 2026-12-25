@@ -78,7 +78,7 @@ A change here can reach these; read the other file's part first.
   in to Google). "Not syncing" (amber) is also a Drive library's folder
   gone, opening Settings, and a library gone back, asking again (2.9.070);
   Settings' status line is bold rust for any of these and for an error
-  (`.sh-error`). Receive updates only shuts the rail's lock and dims the
+  (`.sh-error`). Receive updates only dims the
   editing tabs (`readOnlyMark`).
 - **The desktop app** (desktop-app.md): a recording is read where it lies
   to be sent (a `DiskBlob`) and received onto one file (`fs_write`
@@ -267,6 +267,10 @@ Comparing each with the base says who changed what.
   now**. Weighty choices are radio buttons (`askRadio`). The status bar
   says "Joining “name”…" while the first sync runs (`sharedJoiningNamed`).
   [1.x · 1.4.071, 1.4.075; 2.0-2.4 · 2.2.009]
+- **Which sync.php:** the dialog's Server address, offering All settings'
+  (`defaultServer`, `setServerUrl`: a device setting, empty for
+  37player.com's; 2.13.019), else the last one joined. A link or code
+  that names none means 37player.com's.
 - **From a library that has tracks** (`askJoinWhere`): having looked at the
   shared library with the code, it names and counts both, and offers **Make
   a new library on this device for “X”** (recommended) or **Join from “My
@@ -280,8 +284,7 @@ Comparing each with the base says who changed what.
   here going up. The library takes the shared library's name
   (`libraryAdoptSharedName`, into its folder's marker too).
   [1.x · 1.4.012; 2.0-2.4 · 2.0.001]
-- **Receive updates only, asked in the join** (2.12.018, 31 Oct's joining
-  fixes): a box under the choices that take the shared library as it is
+- **Receive updates only, asked in the join** (2.12.018): a box under the choices that take the shared library as it is
   (Use the shared library, Everything; on a device with nothing of its
   own, Only what I choose too), set before the first sync, so nothing of
   this device's goes up first.
@@ -295,8 +298,7 @@ Comparing each with the base says who changed what.
   in Settings → Shared library → More, by a device that sends changes
   (`readCodeFill`, `readCodeMake`): shown with Copy, there and afterwards
   on every such device; one serves any number of devices; a new one stops
-  the last. (kr37, 23 Dec 2026, of its stricter first form: "we've gone
-  overboard on the limitations".) [2.12 · 2.12.018, 2.12.021]
+  the last. [2.12 · 2.12.018, 2.12.021]
 - **Matching on Combine:** tracks by name, album, artist and length;
   folders and playlists by name and place; playlists with the same tracks
   become one, otherwise this device's is kept as "Name (device)" ⚠. A
@@ -310,7 +312,7 @@ Comparing each with the base says who changed what.
   (3) the server's is damaged (wrong size, a .zip or a doubled WAV at its
   start): this device's; (4) both good and different: the newer revision,
   this device's older copy kept a day in Undo's trash; (5) this device's
-  missing or damaged: the shared one. Each in the background log; if the server
+  missing or damaged: the shared one. Each is logged; if the server
   can't be listed, the shared one. [1.x · 1.4.190]
 - **Other kinds converted first:** when this device's tracks will go up,
   any that aren't MP3 or M4A are offered for converting (`shareCheckConvert`),
@@ -320,9 +322,9 @@ Comparing each with the base says who changed what.
   and the desktop app's device.json). A library opened by another install
   (a copied folder, a reinstall, another browser) doesn't sync until it's
   asked **Is this another device?** (`askSharedDeviceCopy`): another
-  device, under a new name, or **This is still “X”**. Device names are how
-  devices tell each other apart ("waiting for X", kept-both copies, logs).
-  There's no way to rename a device later. [2.0-2.4 · 2.2.021]
+  device, under a new name, or **This is still “X”**. Device names tell
+  devices apart ("waiting for X", kept-both copies, logs); a device can't
+  be renamed later. [2.0-2.4 · 2.2.021]
 
 ### Sending
 
@@ -340,18 +342,15 @@ Comparing each with the base says who changed what.
   read from the disk a piece at a time as it goes, never held whole. The
   status bar names the file and how much has gone, and, at the end, how
   much is left to send in all ("12.34 GB to go.", `sharedBarToGo`: the
-  recordings' sizes, each taken off when done with, the one going in
-  pieces counting down; artwork left out). kr37, 5 Dec 2026, sending many
-  GB of teachings. [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
+  recordings' sizes; artwork left out). [1.x · 1.4.187; 2.0-2.4 · 2.2.010, 2.2.011, 2.4.001;
   2.9 · 2.9.003]
 - **Not sent:** a file the server refused as too big (413) until Sync now;
   a file this device can't read, said once in the log, and the library
   isn't counted as all in the shared library meanwhile (2.2.017); a
   damaged recording, ever (`audioLooksWrong`); artwork marked here with
   nothing stored here, passed over each round, the set named once in the
-  log (`sharedNoteArtNotHere`, 2.8.026: what's here, what versions the
-  shared library has; Check library's step 7 reads them from the
-  recordings, 2.8.027). Drive full waits half an
+  log (`sharedNoteArtNotHere`, 2.8.026; Check library's step 7 reads
+  them from the recordings, 2.8.027). Drive full waits half an
   hour (`sharedDriveFullAt`); sync.php's 507 says the server is out of
   space.
 - **Sending gives way to receiving:** a small request (a sync, a download)
@@ -361,11 +360,11 @@ Comparing each with the base says who changed what.
   (`sharedWaitForSending`) until a receiving pass gets through without a
   request given up (`sharedSendYieldDone`), or for an hour at most
   (`SEND_YIELD_MAX_MS`, one timeout); the notice board carries the
-  sending on (`sendingsTurn`). On a good connection nothing changes.
+  sending on (`sendingsTurn`).
   [2.8 · 2.8.011; 2.9 · 2.9.055]
 - **Leaving while sending:** switching library asks in words (Still
-  sending audio: Cancel / Switch anyway, `leavingOnPurpose`), not with the
-  browser's "Leave this page?"; closing the window asks too.
+  sending audio: Cancel / Switch anyway, `leavingOnPurpose`); closing the
+  window asks too.
   [1.x · 1.4.087]
 
 ### Receiving
@@ -472,9 +471,8 @@ Every request to the shared library goes through `fetchWithLimits`: 30 s
 until the answer starts for the small ones (`NET_SMALL_MS`), an upload 60 s
 plus its time at 32 KB/s, and a download given up only after 60 s with
 nothing more arriving (`NET_QUIET_MS`), never for its length. Given up, it
-fails as a network failure does (Firefox too, 2.11.014), is tried again,
+fails as a network failure does, is tried again,
 and the log says why.
-Before 2.7.009 a silent server held the sync lock and sync simply stopped.
 [2.6-2.7 · 2.7.009] The page's other requests have the same limits
 through `fetchLimited` (`fetchWithLimits` with `outside`), logged in the
 background log untagged (they name nothing in a library), and never make
@@ -733,18 +731,14 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   says that's probably 37 Player's own doing and offers What's on this
   device (`sharedStillToComeHere`, `storeFull`). [1.x · 1.4.064;
   2.5 · 2.5.044]
-- **The background log** (`bgLog`, Settings → About; 2.9.052, kr37,
-  11 Dec 2026): sync's lines are in the device's background log, with
-  everything else that goes on behind playing, tagged with the library.
-  Each file sent or received, each save, errors, and a line every 10
-  minutes, so a gap shows when 37 Player stopped; quiet rounds share one
-  line, counted, and so do failed rounds in a row with the same words
-  (testing.md, "The logs"). A failed round is tried again at the usual 3
-  minutes, no longer (kr37, 8 Dec 2026: a round already runs when the
-  device is back online or on screen). [2.9 · 2.9.020] Kept through
-  crashes; Copy all and Share… with a header (version, device, browser,
-  storage, the shared library and its settings). The first thing to ask
-  for. [1.x · 1.4.077; 2.9 · 2.9.052]
+- **The background log** (`bgLog`, Settings → About; 2.9.052): sync's
+  lines are in the device's background log, tagged with the library: each
+  file sent or received, each save, errors, and a line every 10 minutes;
+  quiet rounds share one line, and so do failed rounds in a row with the
+  same words (testing.md, "The logs"). A failed round is tried again at
+  the usual 3 minutes. Kept through crashes; Copy all and Share… with a
+  header. The first thing to ask for.
+  [1.x · 1.4.077; 2.9 · 2.9.020, 2.9.052; 2.13 · 2.13.017, "Moved"]
 - **Logs in the shared library:** at most every half hour, a line of
   housekeeping (screens.md, "Redraws"), not
   in the first two minutes, and not where no round would run (a newer
@@ -764,26 +758,23 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   with `base=N`, and `next=N` to put a library up), `list`, `file` (GET
   with Range; PUT whole, or a piece with `at` and `total`), `peaks`,
   `history`, `changes&since=N`, `log`, `logs`, `offerings`, `offering`,
-  `readcode`, `board`.
+  `readcode`, `board`, `room`.
   The page sends what an older
   sync.php would refuse only when the server's version says it can take
   it. Setup, the data folder and Apache's upload limit (`LimitRequestBody
   0` on both sites): SYNC-SETUP.md.
 - **Command line,** as www-data (`create` and `newcode` refuse anyone
-  else, so the web server can always write the library): `version`,
-  `create`, `newcode`, `readcode <library> [off]`, `list` (the space the newest version needs, and all
-  the library takes), and `cleanup [library] [days] [--versions N]
-  [--dry-run] [--list]`: keeps every version of the last 30 days and at
-  least the newest 300 (`KEEP_DAYS`, `KEEP_VERSIONS`), deletes the files no
-  kept version uses and stale `.part` pieces, never a file less than an
-  hour old. To free a big recording: delete its track in the app, then
-  clean up with few enough days and versions. [1.x · 1.4.197]
+  else): `version`, `create`, `newcode`, `readcode <library> [off]`,
+  `list`, and `cleanup [library] [days] [--versions N] [--dry-run]
+  [--list]`: keeps the last 30 days' versions and at least the newest 300
+  (`KEEP_DAYS`, `KEEP_VERSIONS`), never a file under an hour old
+  (SYNC-SETUP.md).
+  [1.x · 1.4.197; 2.13 · 2.13.017, "Moved"]
 - **Its version:** `SYNC_VERSION`, and the comment at the top, set to the
   app's version whenever sync.php changes, not otherwise. Settings → Shared
-  library shows it; `php sync.php version` prints it.
+  library and `php sync.php version` show it.
 - **Offerings** (2.12.016; TODO.md #15, step 4): a droplet library gives
-  them as a Drive library does (google-drive.md, "Offerings": what one is,
-  editions, Import and Follow). sync.php keeps each one's own file,
+  them as a Drive library does (google-drive.md, "Offerings"). sync.php keeps each one's own file,
   `offerings/<id>.json`. `PUT op=offering` writes it (made, an edition,
   turned off: `dropletOfferingPut`), filling in each file's size from the
   disk and refusing one not there (409). `op=offerings` lists them for Settings (`dropletOfferings`).
@@ -805,37 +796,58 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   `MAX_READ_LOGS`), the other logs and `readcode` are refused (403, "This
   join code only reads"). POST makes a new one; `&off=1` removes it.
 
-### Meeting another device (the Wi-Fi share's step 1)
+### Meeting another device (the Wi-Fi share's start, and Nearby)
 
-Two devices of a library find each other and connect directly; no file
-travels that way yet (desktop/PLAN-wifi-share.md). Only with Settings →
-Shared library → More's switch on (`peerMeets`), on sync.php 2.13.000 or
-newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
+Two devices find each other through sync.php and connect directly:
+Nearby's rooms. Between a library's devices nothing travels so, and no
+screen sets it (`cfg.meet`, `peerMeets`; off at each load, the code kept:
+desktop/PLAN-nearby.md, step 4). Not on Drive.
+[2.13 · 2.13.000 to 2.13.034]
 
-- **The noticeboard** (sync.php, `board/`): a round's first request names
+- **The noticeboard** (`board/`): a round's first request names
   the device and when its next round is due (`sharedGetState`,
-  `peerDueSaid`; a long round checks in again as it ends,
-  `peerRoundEnded`); the answer says who else is in and whether a note
-  waits (`peerHeard`). `op=board` checks in, leaves and takes notes
-  (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a hash of its
-  network, never the address. In for 7 minutes, or until the switch goes
-  off, the page closes (`peerLeaveOnClose`) or a phone's is hidden
-  (`peerHidden`); past its due time a device is overdue (`peerOverdue`).
+  `peerDueSaid`, `peerRoundEnded`); the answer says who else is in and
+  whether a note waits (`peerHeard`). `op=board` checks in, leaves and
+  takes notes (`peerBoard`, `peerTakeNotes`). Kept: a name, when heard, a
+  hash of its network. In for 7 minutes, or until the page closes (`peerLeaveOnClose`) or a phone's is hidden
+  (`peerHidden`); then overdue (`peerOverdue`).
 - **Whose name:** each install has a key (`peerKey`), and while a device
   is in, sync.php 2.13.012 refuses its name to any other
-  (`peerNameHeld`): a second under one name is told.
+  (`peerNameHeld`).
 - **Connecting** (WebRTC, no servers): `peerConnect`'s offer carries
-  its looks (`peerLooks`: when it asks for the answer, after the other's
-  round is due); the other answers just before a look still to come
-  (`peerOffered`, `peerAnswerSoon`), or, too late for the last, offers
-  in return, once. Both at once: the earlier name's stands.
+  its looks (`peerLooks`: when it asks for the answer); the other
+  answers just before one still to come (`peerOffered`,
+  `peerAnswerSoon`), or, too late, offers in return, once. Both at
+  once: the earlier name's stands.
 - **On the channel:** `peerAsk`, with a request's limits (`netGivenUp`);
   one given up closes the connection (`peerReqWatch`); answered one at a
   time (`peerServe`), not while playing where During playback
   says so; closed after 3 idle minutes.
-- **The panel** (`peerFill`, `peerTest`): who's in, Look now, Connect and
-  test; its lines go to the background log ("meeting: …"). By
-  engine: platforms.md.
+- **The local network refused** by a system (`peerAllowed`): the card
+  says where to allow it (`peerDeniedSaid`). By engine: platforms.md.
+- **A room** (2.13.016): a noticeboard of no library, `op=room`, no join
+  code (`peerRoom`, `peerRoomBoard`). Its giver's key makes its name; it
+  lasts while the giver is in. A taker connects (`peerRoomGiverLink`) and
+  asks for "file" bytes (`peerServeFile`, `peerRoomFile`): an offering's
+  third door, file ID `n|<token>|kind|name` (`nearbyFile`, `nearbyFetch`
+  under `offeringKeyFetch`), then checked against the giver's first and
+  last 64 KB (`nearbyCheckArrived`).
+- **Nearby, giving** (2.13.017; desktop/PLAN-nearby.md): Export's offering with "This device, over local Wi-Fi", any
+  library (`nearbyMake`; a device with no name is asked one,
+  `nearbyAskName`). Its file stays on the device (`nearbyOfferings`), with
+  the server its room is on (`nearbyServer`: All settings'); one room for the library, held while it is open
+  (`nearbyGiveStart`); the link is `n.<room>-<ID>` (`nearbyToken`). Looks:
+  housekeeping's (`peerRoomsLook`), every 15 s while its link shows or a
+  taker is about (`nearbyBrisk`). Served: its file (`nearbyServeDoc`,
+  `offeringReadNearby`) and what an edition lists at the track's present
+  revision (`nearbyGiveFile`), else "not there". Requests say which
+  offering and how many are still wanted, for the row and the status bar
+  (`nearbyGiving`, `nearbyDraw`, `nearbyGivingSay`). `nearbyPublish`,
+  `nearbyEnd`.
+- **Nearby, taking:** the giver away or playing, the card says so and
+  asks again while open (`nearbyAwayLine`); a pass leaves that offering
+  waiting, saying for whom (`nearbyAway`), and tries once 30 s after a cut.
+  Followed (2.13.022): google-drive.md, "Keeping up".
 
 ## Decisions, and why
 
@@ -863,14 +875,12 @@ newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
   "Only when not playing". [1.x · 1.4.025, 1.4.026]
 - **A missing track must be big and clear** (3 Oct 2026), saying where
   it's coming from; and it names the sending device only when the shared
-  library doesn't have the file (kr37, 16 Nov 2026: his new Mac was told
-  another device still had to send a file that arrived moments later).
-  [2.5 · 2.5.033]
+  library doesn't have the file (kr37, 16 Nov 2026). [2.5 · 2.5.033]
 - **A shared library is a joined device's backup** (1.4.004): a joined
   device gets no backup advice. [1.x · 1.4.004]
 - **Files promised and never sent** (kr37, 13 Nov 2026): any device holding
   the very recording sends it, and a leaving device takes back its
-  promises. A sender that vanished: under Agreed, not built. Only the
+  promises. Only the
   named sender replaces a recording it no longer has with its own copy
   (`sharedDownloadPendingHere`; kr37, 9 Dec 2026: only the person really
   knows). [2.0-2.4 · 13 Nov, "Files promised and never sent"; 2.9 · 2.9.018]
@@ -886,9 +896,8 @@ newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
 - **Only what a person changes counts** (15 Nov 2026): a device filling in
   loudness, lengths and senders had made hundreds of tracks read as
   changed. The merge goes by it too: a track deleted on one side comes
-  back only if a person changed it on the other (`syncTrackFieldsMeaning`);
-  a device that had only tried to measure a track still on its way brought
-  it back after its sender left. [2.5 · 2.5.020; 2.9 · 2.9.060]
+  back only if a person changed it on the other (`syncTrackFieldsMeaning`).
+  [2.5 · 2.5.020; 2.9 · 2.9.060]
 - **A sync with nothing new downloads nothing** (kr37, 18 Nov 2026: about
   170 MB a day for a device left open). Sending only the changes wasn't
   worth its cost. Drive has no "latest" file on purpose: it can't make two
@@ -902,8 +911,7 @@ newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
   Receiving devices aren't asked: they can't tell what they can play,
   several converting one album would each send a new version, and they're
   often playback machines nobody watches. [2.5 · 2.5.060]
-- **No whole file through the page** (11 and 16 Nov 2026: kr37's Mac mini
-  froze sending a 2.7 GB WAV, his new Mac receiving a 51 MB recording):
+- **No whole file through the page** (11 and 16 Nov 2026):
   sending reads from the disk a piece at a time, and the desktop app
   receives onto one file. [2.0-2.4 · 2.2.010; 2.5 · 2.5.035]
 - **The device's name is its identity in the library,** so a copied
@@ -927,10 +935,8 @@ newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
 - **Putting a library up after it went back** (kr37, 30 Nov 2026).
   [2.8 · 2.8.008]
 - **Receiving first** (kr37, 30 Nov 2026). [2.8 · 2.8.011]
-- **sync.php's cleanup** checks every word: given a library's name, it had
-  read the name as 0 days, and only file permissions stopped it.
-  `create` and `newcode` run only as www-data, after three libraries made
-  as kr37's own user couldn't be saved into (2.2.001). [1.x · 1.4.197]
+- **sync.php's cleanup** checks every word, and `create` and `newcode`
+  run only as www-data. [1.x · 1.4.197; 2.0-2.4 · 2.2.001]
 
 ## Agreed, not built
 
@@ -939,8 +945,7 @@ newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
   "Moved"]
 - **Housekeeping's lines still to come** (the rest of what was talked
   through on 31 Oct 2026 is built): a daily Drive tidy by one device,
-  other Drive libraries included, and the shares' clean-up. The backup
-  keepers' note stays set off by a backup written (`noteBackupKept`).
+  other Drive libraries included, and the shares' clean-up.
   [2.13 · 2.13.000, "Moved"]
 - **Each stored recording records the revision it is** (direction to
   explore; kr37, 20 Nov 2026). [2.13 · 2.13.000, "Moved"]
@@ -952,8 +957,7 @@ newer, not on Drive. [2.13 · 2.13.000 to 2.13.012]
   from the app. [2.0-2.4 · 7 Nov]
 - **Droplet shares behind a switch in All settings,** Google Drive the one
   offered (desktop/PLAN-protections.md, "Later").
-- **The Wi-Fi share** (no cloud copy): desktop/PLAN-wifi-share.md;
-  steps 0 and 1 are built (above).
+- **Nearby's step 3, Follow:** desktop/PLAN-nearby.md.
 - Things to try on a device and older loose ends (a QR join code, new
   items highlighted): TODO.md.
 
@@ -977,7 +981,7 @@ served and a new library, `new-library.sh`).
 - A full device: full, fullowned.
 - The guards: latestgone, wentback, brake, undosync, twowin; earlyend
   (a round with nothing new: one request, "not modified").
-- Meeting another device: meet.
+- Meeting another device: meet; a room: nearby; giving: nearby2.
 - What each version changed: changes, hist.
 - The screen off: pausesync. Logs: logs, sharedlogs, failline.
 - Google Drive (the fake Google): drive.

@@ -137,7 +137,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   await p.keyboard.press('Escape'); await sleep(150);
   const trk = await p.evaluateHandle(()=> document.querySelector('#libColTracks .lib-row[data-id]'));
   await trk.hover(); await (await trk.$('[data-act="menu"]')).click(); await sleep(150);
-  ok(await items() === 'edit,dup,-,delete!', 'a track: Edit details…, Duplicate, then Delete…: ' + await items());
+  ok(await items() === 'edit,dup,split,-,delete!', 'a track: Edit details…, Duplicate, Split track…, then Delete…: ' + await items());
   await p.evaluate(()=>{ const c = document.getElementById('libColTracks'); c.dispatchEvent(new Event('scroll')); }); await sleep(150);
   ok(!await open(), 'a scroll closes it');
   await trk.hover(); await (await trk.$('[data-act="menu"]')).click(); await sleep(150);
@@ -148,14 +148,26 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
 
   // Table.
   await p.evaluate(()=> document.querySelector('.lib-view-toggle button[data-view="table"]').click()); await sleep(500);
-  const trow = await p.evaluateHandle(()=> document.querySelector('#libTableWrap tr.lt-row'));
+  let trow = await p.evaluateHandle(()=> document.querySelector('#libTableWrap tr.lt-row'));
   ok(await trow.evaluate(r=> r.querySelectorAll('td.c-acts [data-act]').length) === 1, 'a Table row has one ⋯');
   await trow.hover(); await (await trow.$('[data-act="menu"]')).click(); await sleep(150);
-  ok(await items() === 'edit,dup,-,delete!', 'with the same menu as Browse');
+  ok(await items() === 'edit,dup,split,-,delete!', 'with the same menu as Browse');
   await p.click('#rowMenu [data-act="edit"]'); await sleep(400);
   ok(await p.evaluate(()=> !!document.querySelector('.modal-backdrop.show .modal')), 'Edit details… opens the details');
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
   await p.screenshot({path: 'shots/rowmenu-2.png'});
+  // Split (2.13.029): the Splitter opens on that track; a track too short to split has no such item.
+  const splitName = await trow.evaluate(r=> r.dataset.id);
+  await p.evaluate(async(id)=>{ await window.__dbg3.put('audio', {id, blob: new File([new Uint8Array(4000)], 'x.mp3', {type: 'audio/mpeg'})}); }, splitName);
+  await trow.hover(); await (await trow.$('[data-act="menu"]')).click(); await sleep(150);
+  await p.click('#rowMenu [data-act="split"]'); await sleep(1200);
+  ok(await p.evaluate(id=> !!document.getElementById('splitPage') && document.getElementById('spTitle').textContent.includes(window.__dbg.getRoot().library.find(x=> x.id === id).name), splitName), 'Split track… opens the Splitter on that track');
+  await p.evaluate(()=>{ const c = document.getElementById('spClose'); if(c) c.click(); }); await sleep(600);
+  trow = await p.evaluateHandle(()=> document.querySelector('#libTableWrap tr.lt-row')); // (drawn again meanwhile)
+  await p.evaluate(id=>{ window.__dbg.getRoot().library.find(x=> x.id === id).duration = 0.3; }, await trow.evaluate(r=> r.dataset.id));
+  await trow.hover(); await (await trow.$('[data-act="menu"]')).click(); await sleep(150);
+  ok(await items() === 'edit,dup,-,delete!', 'a track too short to split has no Split');
+  await p.keyboard.press('Escape'); await sleep(150);
   // A tab change closes it.
   await trow.hover(); await (await trow.$('[data-act="menu"]')).click(); await sleep(150);
   await p.evaluate(()=> window.__dbg.setMode('editing')); await sleep(300);

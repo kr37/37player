@@ -240,7 +240,7 @@ window.__ad = {pending: ()=> afterDialogPending, idle: ()=> afterDialogIdle(), b
   edit: (id)=> openEditLibraryTrack(findLibraryTrack(id)), bulk: (ids)=> openBulkEditLibraryTracks(ids), run: (k, f, fn)=> afterDialog(k, f, fn), undo: ()=> doUndo(),
   art: (id)=> artworkUrlCache[id], copyPic: (blob)=>{ copiedArtworkBlob = blob; }};
 // Removing a library can move its folder to the Trash (2.5.032; libtrash.js).
-window.__trash = {fp: (r)=> libraryFingerprint(r), facts: (id)=> libraryTrashFacts(id), shell: ()=> desktopShell, noTrash: ()=>{ desktopShell = Object.assign({}, desktopShell, {trash: false}); }};
+window.__trash = {fp: (r)=> libraryFingerprint(r), facts: (id)=> libraryTrashFacts(id), shell: ()=> desktopShell, noTrash: ()=>{ desktopShell = Object.assign({}, desktopShell, {trash: false}); }, roots: ()=> desktopRoots(true)};
 // A full device with files still to come (fullowned.js, 2.5.044).
 window.__shf = {text: (e)=> sharedFailText(e), st: ()=> sharedStatus, toCome: ()=> sharedStillToComeHere(), pending: (p)=>{ sharedPending = p; },
   dialog: (e)=>{ saveFailing = {since: Date.now(), full: isQuotaError(e), denied: false, text: errText(e)}; openNotSavingDialog(); }, unfail: ()=>{ saveFailing = null; }, render: ()=> renderSharedStatusInto()};
@@ -475,12 +475,13 @@ window.__ana = {on: false, now: 0, max: 0, calls: [], slow: 0};
 }
 window.__queuePeaks = (id)=> sharedQueuePeaks(id);
 window.__dupMeasure = async (tracks)=>{ const keep = dupState, r = renderDuplicatesPage; dupState = {measuring: new Set()}; renderDuplicatesPage = ()=>{}; try{ await dupMeasureNow(tracks); } finally { dupState = keep; renderDuplicatesPage = r; } };
-// Meeting another device (meet.js; 2.13.000). window.__peerPlaying, when set,
+// Meeting another device (meet.js; 2.13.000). `meet` sets what Settings' switch set until 2.13.034 (no screen
+// does now, and a library loses it as it loads); `look` is what the panel's Look now did. window.__peerPlaying, when set,
 // counts as "playing with During playback at Only when not playing".
 window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig()), due: ()=> peerDue(), dueSaid: ()=> peerDueSaid(),
   meet: (on)=>{ const c = sharedConfig(); if(on) c.meet = true; else delete c.meet; return saveState(); },
   connect: (name, o)=> peerConnect(sharedConfig(), name, o).then(l=> ({state: l.state, role: l.role}), e=> ({error: errText(e)})),
-  test: (name)=> peerTest(sharedConfig(), name), look: ()=> peerLookNow(sharedConfig()), board: (body)=> peerBoard(sharedConfig(), body),
+  look: ()=> peerTakeNotes(sharedConfig()).then(()=> true, err=>{ peerLog("looking at the noticeboard: " + errText(err)); return false; }), board: (body)=> peerBoard(sharedConfig(), body),
   said: ()=> peerSaid.slice(), sayNothing: ()=>{ peerSaid.length = 0; }, in: ()=> peerIn,
   links: ()=> [...peerLinks.values()].map(l=> ({name: l.name, state: l.state, role: l.role, busy: l.busy, hello: l.hello})),
   pull: (name, size)=> peerPull(peerLinks.get(name), size).catch(e=> ({error: errText(e), given: !!e.netGivenUp})),
@@ -499,5 +500,90 @@ window.__peer = {cfg: ()=> sharedConfig(), meets: ()=> peerMeets(sharedConfig())
   within: (ms, after)=> peerWithin(after == null ? new Promise(()=>{}) : new Promise(r=> setTimeout(()=> r("answered"), after)), ms),
   slow: (name, ms)=>{ const l = peerLinks.get(name), dc = l.dc; Object.defineProperty(dc, "bufferedAmount", {configurable: true, get: ()=> PEER_BUFFER_HIGH + 1}); l.slowTimer = setInterval(()=> dc.dispatchEvent(new Event("bufferedamountlow")), ms); },
   // what a connection that didn't open says of itself (meet.js: Chrome on Android, 2.13.004)
-  iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}}), chromeStuck: ()=> peerChromeStuck};
+  iceSaid: ()=> peerIceSaid({name: "X", pc: {iceConnectionState: "new", localDescription: null, remoteDescription: null}})};
 { const _csw = convertShouldWait; convertShouldWait = function(){ return window.__peerPlaying ? true : _csw.apply(this, arguments); }; }
+// Nearby, step 1 (nearby.js; 2.13.016): a room, and a recording carried from
+// the giver's device into storage. __nearbyServed: each "file" request a
+// giver answered, [name, from, to, who asked].
+window.__nearbyServed = [];
+{ const _psf = peerServeFile; peerServeFile = function(link, m){ window.__nearbyServed.push([String(m.name), +m.from, +m.to, link.name]); return _psf.apply(this, arguments); }; }
+window.__nearby = {
+  place: (room)=> [...peerRooms.values()].find(p=> p.room === room),
+  rooms: ()=> [...peerRooms.values()].map(p=> ({room: p.room, own: !!p.own, name: p.deviceName, in: p.in, due: peerDue(p), every: p.every, meet: p.meet})),
+  // the giver's: a room held, with what it serves there ({audio: {"<id>.<rev>": track ID}}) and, if given, a pace of its own for its looks
+  give: async (url, own, files, every)=>{ const p = peerRoom({url, own}); p.files = files; p.every = every || 0; await peerRoomLook(p); return window.__nearby.rooms().find(r=> r.own && r.room === p.room) || {error: peerSaid[peerSaid.length - 1]}; },
+  look: (room)=> peerRoomLook(window.__nearby.place(room)).then(r=> !!r),
+  pace: (room, every)=>{ const p = window.__nearby.place(room); p.every = every || 0; clearTimeout(p.timer); p.timer = null; },
+  files: (room, files)=>{ window.__nearby.place(room).files = files; },
+  leave: (room)=> peerRoomLeave(window.__nearby.place(room), "left by the test").then(()=> true),
+  housekeeping: ()=> peerRoomsLook(),
+  token: (url, room)=> nearbyToken(url, room), of: (token)=> nearbyOf(token), file: (id)=> nearbyFile(id), name: ()=> peerRoomName(),
+  // the taker's: a track whose recording is to come from a giving device, listed as an offering's import lists one
+  want: async (track, token, size)=>{
+    const p = await offeringLoadPending(), tr = Object.assign({}, track), an = sharedAudioName(tr);
+    if(!findLibraryTrack(tr.id)) root.library.push(tr);
+    p.audio[tr.id] = sharedRev(tr.audioRev); p.files.audio[an] = ["n|" + token + "|audio|" + an, size]; p.from[tr.id] = token; p.names[token] = "Nearby test"; delete p.ended[tr.id];
+    await offeringSavePending(); await saveState();
+    return an;
+  },
+  fetch: ()=> offeringDownloadPending().then(()=> true, e=> ({error: errText(e)})), busy: ()=> offeringDownloading,
+  pending: async ()=> JSON.parse(JSON.stringify(await offeringLoadPending())),
+  ask: (fileId, range)=> nearbyFetch(nearbyFile(fileId), range ? {headers: {Range: range}} : {}).then(async r=> ({status: r.status, range: r.headers.get("Content-Range"), type: r.headers.get("Content-Type"), bytes: (await r.arrayBuffer()).byteLength}), e=> ({error: errText(e), given: !!e.netGivenUp, refused: e.refused})),
+  links: ()=> [...peerLinks.values()].filter(l=> l.cfg.kind === "room").map(l=> ({name: l.name, state: l.state, role: l.role, busy: l.busy, room: l.cfg.room, giving: !!l.cfg.own, streams: l.streams || 0, cursor: l.cursor ? l.cursor.at : null})),
+  close: (name)=>{ const l = [...peerLinks.values()].find(x=> x.cfg.kind === "room" && x.name === name); if(l) peerClose(l, "closed by the test", {bye: "the test"}); return !!l; },
+  streamed: ()=> storedSlicesEndPage(),
+  stored: async (id)=>{ const rec = await idbGet("audio", id).catch(()=> null); if(!rec || !rec.blob) return null; const buf = await rec.blob.arrayBuffer(); return {size: buf.byteLength, type: rec.blob.type || "", sha: [...new Uint8Array(await crypto.subtle.digest("SHA-256", buf))].map(b=> b.toString(16).padStart(2, "0")).join("")}; },
+  // a stored recording changed where it lies, its size kept: its first and last bytes (a file re-tagged under the same name)
+  alter: async (id)=>{ const rec = await idbGet("audio", id), b = new Uint8Array(await rec.blob.arrayBuffer()); b[40] ^= 255; b[b.length - 40] ^= 255; await idbPut("audio", {id, blob: new Blob([b], {type: rec.blob.type})}); return b.length; },
+  pieces: async ()=> (await libStore.keys("state", "dlpart:")).length,
+  // every room's connection closed, as a network that dropped would; a giver that sends slowly (each piece of a file waits this long first; 0 for as fast as it goes)
+  closeAll: ()=>{ let n = 0; peerLinks.forEach(l=>{ if(l.cfg.kind === "room"){ peerClose(l, "closed by the test", {bye: "the test"}); n++; } }); return n; },
+  slowAll: (ms)=>{ window.__nearbySlow = ms || 0; },
+  // a track and its recording taken off this device again, so it can come once more
+  forget: async (id)=>{ root.library = root.library.filter(t=> t.id !== id); await idbDelete("audio", id).catch(()=>{}); await saveState(); },
+  // one request over the connection to a room's other device, as it stands
+  askRoom: (room, what)=>{ const l = [...peerLinks.values()].find(x=> x.cfg.kind === "room" && x.cfg.room === room && x.state === "open"); return l ? peerAsk(l, what).then(r=> ({head: r.head, end: r.end, bytes: r.bytes}), e=> ({error: errText(e), given: !!e.netGivenUp, refused: e.refused})) : {error: "no connection"}; }};
+// Nearby, step 2 (nearby2.js; 2.13.017): giving. The server its rooms are on and its times, set by the test before the page loads
+// (window.__nearbyServer, __nearbyTimes: {brisk, wait, again, idle}); the giver's record, its room, who is taking, the status bar's lines;
+// a taker's offerings whose giving device is away; a link opened as the app's start opens one.
+if(window.__nearbyServer) NEARBY_SERVER = window.__nearbyServer;
+{ const n = window.__nearbyTimes || {}; if(n.brisk) NEARBY_BRISK_MS = n.brisk; if(n.wait) NEARBY_WAIT_MS = n.wait; if(n.again) NEARBY_AGAIN_MS = n.again; if(n.idle) NEARBY_GIVING_IDLE_MS = n.idle; }
+window.__nearby2 = {
+  give: async ()=> JSON.parse(JSON.stringify(await nearbyGiveLoad())),
+  place: ()=> nearbyPlace ? {room: nearbyPlace.room, every: nearbyPlace.every, in: nearbyPlace.in, meet: nearbyPlace.meet, lastError: nearbyPlace.lastError || "", held: peerRooms.get(nearbyPlace.key) === nearbyPlace} : null,
+  takers: ()=> [...nearbyTakers.values()].map(t=> Object.assign({}, t)),
+  away: ()=> [...nearbyAway.keys()],
+  brisk: ()=> nearbyBrisk(), briskOff: ()=>{ nearbyBriskUntil = 0; try{ sessionStorage.removeItem(libScoped("37player.nearbyBrisk")); }catch(e){} },
+  bar: ()=> [...activeOps.entries()].map(([k, o])=> k + ": " + o.text),
+  open: (token)=>{ offeringOpen(token); }, missing: (id)=>{ const m = offeringMissing(id); return m ? {m, note: sharedMissingNote(m)} : null; },
+  leave: ()=> nearbyPlace ? peerRoomLeave(nearbyPlace, "left by the test").then(()=> true) : false, start: ()=> nearbyGiveStart().then(()=> true),
+  left: (token)=> nearbyLeft(token),
+  // the server All settings names (2.13.019), the one this library's room is on, the one kept with it, and its first live offering's link
+  server: ()=>{ const d = nearbyGive && nearbyGive.list.find(nearbyLive); return {def: defaultServer(), nearby: nearbyServer(), kept: (nearbyGive && nearbyGive.url) || "", link: d ? nearbyLinkOf(d) : ""}; },
+};
+// Nearby, step 3 (nearby3.js; 2.13.022): Follow. An offering made, published and turned off without their dialogs, the
+// giver's looks made brisk; a follower's "the two may have met again", and housekeeping's own run of its line.
+window.__nearby3 = {
+  make: (scope)=>{ try{ localStorage.setItem(OFFERING_SAID_KEY, "1"); }catch(e){} nearbyMake(scope, "none"); },
+  publish: (id)=> nearbyPublish(id, true), end: (id)=> nearbyEnd(id), brisk: ()=> nearbyBriskFor(),
+  met: (why)=> followMetAgain(why || "the test says the two may have met"), metForget: ()=>{ followMetAt = 0; }, metEvery: ()=> FOLLOW_MET_EVERY_MS,
+  turn: ()=> housekeepingTable.find(l=> /followed offering/.test(l.name)).run(), near: ()=> followNear(),
+};
+// a giver whose next n streams of a stored file fail once `after` bytes have been read (nearby.js: a Pixel's Chrome, 24 Dec 2026)
+window.__nearby.failStreams = (n, after)=>{ window.__nearbyFail = {n, after}; };
+{ const _prf = peerRoomFile; peerRoomFile = async function(){
+  const blob = await _prf.apply(this, arguments), f = window.__nearbyFail;
+  if(!blob || !f || f.n <= 0) return blob;
+  return {size: blob.size, type: blob.type, slice: (a, b)=> blob.slice(a, b), stream: ()=>{
+    const real = blob.stream(); if(f.n <= 0) return real;
+    // (Given out 64 KB at most at a time: Chrome may hand a small stored file over in one piece, and then nothing was left to fail on.)
+    f.n--; f.chunks = []; let got = 0, held = null; const r = real.getReader();
+    return {getReader: ()=> ({read: async ()=>{
+      if(got >= f.after) throw new TypeError("network error");
+      if(!held){ const x = await r.read(); if(x.done) return x; f.chunks.push(x.value.byteLength); held = x.value; }
+      const n = Math.min(held.byteLength, 65536), value = held.subarray(0, n); held = n < held.byteLength ? held.subarray(n) : null; got += n;
+      return {done: false, value};
+    }, cancel: ()=> r.cancel()})};
+  }};
+}; }
+{ const _psp = peerSendPiece; peerSendPiece = async function(link){ if(window.__nearbySlow && link.cfg.kind === "room") await new Promise(r=> setTimeout(r, window.__nearbySlow)); return _psp.apply(this, arguments); }; }

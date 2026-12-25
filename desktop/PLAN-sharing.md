@@ -1,13 +1,16 @@
 # Sharing: offerings, Follow and Share (TODO.md #15)
 
 Agreed with kr37 on 19–20 Dec 2026 ("Library Sharing 1"). Step 1 is
-built ("Library Sharing 2", 20 Dec), on `dev` for kr37 to try: making an
+built ("Library Sharing 2", 20 Dec): making an
 offering in 2.11.037, taking one in 2.11.038. What the build settled is
 at the end of step 1's section, and how it works is
-docs/notes/google-drive.md, "Offerings". Step 2 is being built in three
+docs/notes/google-drive.md, "Offerings". Step 2 was built in three
 parts ("Library Sharing 4", 21 Dec): (a), the giver's editions and
 expiry, in 2.12.006; (b), Follow as a read-only library of its own, in
-2.12.008; (c), keeping up, in 2.12.010. Steps 3 to 6 are not built.
+2.12.008; (c), keeping up, in 2.12.010. Steps 3 to 5 are built
+(2.12.015 to 2.12.017), and step 6 on the droplet (2.12.018, 2.12.021);
+step 6 on Drive is not to be built (kr37, 23 Dec). All of it is in
+`main` (#78 to #80).
 This file is the plan as it stands; how it was reached, turn by turn
 and in kr37's words, is in docs/history/2.11.md: "Ways of sharing: the
 talk, in order" (19–20 Dec), "Sharing a library by its Drive link"

@@ -37,6 +37,20 @@ const row = (p, name)=> p.evaluate((name)=>{ const tr = [...document.querySelect
   await p.evaluate(()=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Language'); const s = tr.querySelector('select'); s.value = 'es'; s.dispatchEvent(new Event('change')); }); await sleep(600);
   ok(await p.evaluate(()=> document.querySelector('.settings-h2')?.textContent) === 'Todos los ajustes', 'Language changed here: the page itself is in Spanish now');
   await p.evaluate(()=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Idioma'); const s = tr.querySelector('select'); s.value = 'en'; s.dispatchEvent(new Event('change')); }); await sleep(600);
+  // the server address: a box (2.13.019, for whoever runs their own sync.php); empty is 37player.com's
+  const server = ()=> p.evaluate(()=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Server address'); const i = tr && tr.querySelector('input[type=text]'); return i ? {value: i.value, placeholder: i.placeholder, bad: tr.children[1].querySelector('.settings-note').offsetParent ? tr.children[1].querySelector('.settings-note').textContent : '', about: tr.children[2].innerText, set: window.__dbg.getRoot().settings.serverUrl || '', uses: window.__nearby2.server().def} : null; });
+  const typeServer = async v=>{ await p.evaluate((v)=>{ const tr = [...document.querySelectorAll('.all-settings tbody tr')].find(r=> r.querySelector('.all-name')?.textContent === 'Server address'); const i = tr.querySelector('input[type=text]'); i.value = v; i.dispatchEvent(new Event('change')); }, v); await sleep(250); return server(); };
+  let sv = await server();
+  ok(sv && sv.value === '' && sv.placeholder === 'https://37player.com/sync.php' && sv.uses === 'https://37player.com/sync.php' && /offered when joining a shared library, and where devices find each other for an offering given over local Wi-Fi\. Empty means 37player\.com's/.test(sv.about), 'Server address is a box, empty, showing 37player.com\'s, which is what is used: ' + JSON.stringify(sv && {placeholder: sv.placeholder, uses: sv.uses}));
+  sv = await typeServer('my server');
+  ok(/That isn't an address: one begins with https:\/\/ or http:\/\/\./.test(sv.bad) && sv.set === '' && sv.value === 'my server', 'something that isn\'t an address: said under the box, what was typed left there, and nothing changed');
+  sv = await typeServer(' http://192.168.0.37/my-sync.php ');
+  const kept = await p.evaluate(()=> Object.keys(localStorage).some(k=>{ try{ return JSON.parse(localStorage.getItem(k)).serverUrl === 'http://192.168.0.37/my-sync.php'; }catch(e){ return false; } }));
+  ok(!sv.bad && sv.set === 'http://192.168.0.37/my-sync.php' && sv.value === sv.set && sv.uses === sv.set, 'another server\'s address: taken, and used from now on (' + sv.uses + ')');
+  await sleep(1200);
+  ok(kept || await p.evaluate(()=> Object.keys(localStorage).some(k=>{ try{ return JSON.parse(localStorage.getItem(k)).serverUrl === 'http://192.168.0.37/my-sync.php'; }catch(e){ return false; } })), 'and it is one of the device\'s settings, for every library on it');
+  sv = await typeServer('https://37player.com/sync.php');
+  ok(sv.set === '' && sv.value === '' && sv.uses === 'https://37player.com/sync.php', '37player.com\'s own address typed, or the box emptied, is the setting left empty');
   // the PIN: a link to Library, where it is since 2.11.022 (it had a page of its own)
   r = await row(p, 'PIN');
   ok(r && !r.sel && !r.sw && r.value === 'Not set' && /Change in Library/.test(r.about), 'PIN: shown, changed in Library: ' + JSON.stringify(r));

@@ -727,7 +727,13 @@ the track playable here).
 - **What:** a small tree of what's open (`exportChoices`): the library, an
   album, artists, playlists and folders, the selected tracks; on Playing,
   the playlist chosen on its rail and the folders it is in, chosen to
-  begin with (2.12.012; the offering test). Only the audio used goes in.
+  begin with (2.12.012; the offering test). Playlists, folders and albums
+  say how many tracks they hold, there and in Copy to another library
+  (`exportChoiceText`). Above the list, "Playlists from different folders…"
+  (`exportPickPlaylists`, 2.13.028) opens the picker and comes back with
+  what was picked chosen (scope "pick": `exportPickNodes`), for all three
+  formats; a Portable file keeps each under its folders. Only the audio
+  used goes in.
 - **Native** (a .37p or .zip archive, as a backup is: waveforms, notes,
   silences, stops and artwork exactly; backups.md) or **Portable**: a music folder and a playlists folder for
   other players, with the current details written into each copy
@@ -742,11 +748,13 @@ the track playable here).
   chosen folder where `showDirectoryPicker` exists (`saveUnzipped`: flat; a
   name already there gets " (2)"; each file checked against its size).
   [1.x · 1.4.030]
-- **A link (an offering)** (2.11.037), the third choice: one playlist or
-  one folder of a library shared on Google Drive, offered to other people
-  by a link, nothing sent or saved here (`offeringMake`; google-drive.md,
-  "Offerings"). Where it can't be chosen a line under its row says why, and the button
-  says "Make the link" when it is.
+- **A link (an offering)** (2.11.037), the third choice: playlists and
+  folders offered to other people by a link, nothing saved here
+  (`offeringMake`; google-drive.md, "Offerings"). Chosen, "Its recordings
+  come from" asks which (2.13.017): the shared library, or this device
+  over local Wi-Fi (Nearby; `nearbyMake`, sync.md, "Meeting another
+  device"); one that can't be chosen says why under it, and the button
+  says "Make the link".
 - **Copy to another library** is in Import / Export too (libraries.md).
 
 ### Big files in the desktop app

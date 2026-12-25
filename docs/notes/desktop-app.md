@@ -121,10 +121,13 @@ A change here can reach these; read the other file's part first.
   (the Android app's Save to… screen), `busy` (the Android app's
   notification while busy), `offering` (it can read offerings: only a
   build that was given the apps' key), `links` (links that open the
-  app), and for the Wi-Fi share (2.13.0) `disk_free` (`fs_disk_free`: a
-  library's disk's free and whole size) and `local_network`
-  (`p37_local_network`: Android 17's permission, its state or its
-  question; "none" elsewhere). The page
+  app), and for the Wi-Fi share (2.13.0) "disk_free" (the shell's command for a
+  library's disk's free and whole size; the page asks it nothing since
+  2.13.034, when the panel that showed it went) and `local_network`
+  (`p37_local_network`: Android 17's permission and, from shell 2.13.2,
+  iPadOS's and iOS's Local Network, which has no call of its own, so the
+  app announces a Bonjour service and looks for it: its state or its
+  question; "none" on a computer). The page
   uses a newer call only when the shell says it has it, and otherwise
   behaves as before.
 - **What the page can't do without:** `<meta name="desktop-bridge">`
@@ -600,7 +603,9 @@ A change here can reach these; read the other file's part first.
   127.0.0.1 (oauth.rs); `p37_open_url` opens an https address there.
   [1.x · 1.4.200; google-drive.md]
 - **The Trash** for a removed library's folder, never a deletion
-  (`fs_root_trash`, `canTrashLibraries`, `trashWord`). [2.5 · 2.5.032]
+  (`fs_root_trash`, `canTrashLibraries`, `trashWord`); where there is
+  none (the phone and tablet apps), its folder shown in the file manager
+  (`canShowLibraryFolders`; libraries.md). [2.5 · 2.5.032; 2.13 · 2.13.021]
 - **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
   a d build links to test.37player.com and says it's a test build
   (`aboutTestBuild`), and, like test.37player.com, shows the version in

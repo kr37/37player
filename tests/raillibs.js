@@ -36,7 +36,7 @@ const errors = [];
 // The rail as it's drawn: each header (name, open, greyed, bars, the line under it) and the rows of the open list.
 const railNow = p=> p.evaluate(()=>{
   const rail = document.getElementById('rail');
-  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), grey: h.classList.contains('unreadable'), bars: !!h.querySelector('.playing-marker'), lock: (l=> l ? l.dataset.lock + ':' + l.tagName : '')(h.querySelector('.rail-lib-lock')), why: h.nextElementSibling && h.nextElementSibling.classList.contains('rail-lib-why') ? h.nextElementSibling.textContent : ''}));
+  const heads = [...rail.querySelectorAll('.rail-lib-head')].map(h=>({lib: h.dataset.lib, name: h.querySelector('.rail-lib-name').textContent, open: h.classList.contains('open'), grey: h.classList.contains('unreadable'), bars: !!h.querySelector('.playing-marker'), menu: !!h.querySelector('button.rail-lib-menu'), active: !!h.querySelector('.rail-lib-active'), why: h.nextElementSibling && h.nextElementSibling.classList.contains('rail-lib-why') ? h.nextElementSibling.textContent : ''}));
   const body = rail.querySelector('.rail-lib-body');
   return {libs: rail.classList.contains('has-libs'), flow: rail.classList.contains('flow'), heads, bodyLib: body ? body.dataset.lib : null,
     rows: [...rail.querySelectorAll('.folder-head .fname, .playlist-row .pname')].map(x=> x.textContent), note: (rail.querySelector('.rail-lib-note') || {}).textContent || '',
@@ -44,6 +44,24 @@ const railNow = p=> p.evaluate(()=>{
 });
 const pressHead = (p, name)=> p.evaluate((name)=>{ const h = [...document.querySelectorAll('#rail .rail-lib-head')].find(h=> h.querySelector('.rail-lib-name').textContent === name); if(h) h.click(); return !!h; }, name);
 const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...document.querySelectorAll('#rail .folder-head .fname, #rail .playlist-row .pname')].find(e=> e.textContent === name); if(!el) return false; const row = el.parentElement; row.dispatchEvent(new MouseEvent(dbl ? 'dblclick' : 'click', {bubbles: true})); return true; }, name, !!dbl);
+// A header's ⋯ pressed; its menu's items; one chosen.
+const menuOf = async (p, name)=>{ await p.keyboard.press('Escape'); await p.evaluate((name)=>{ const h = [...document.querySelectorAll('#rail .rail-lib-head')].find(h=> h.querySelector('.rail-lib-name').textContent === name); h.querySelector('button.rail-lib-menu').click(); }, name); await sleep(150); };
+const items = p=> p.evaluate(()=>{ const m = document.getElementById('rowMenu'); return m ? [...m.children].map(x=> x.classList.contains('library-pop-sep') ? '-' : x.dataset.act + ':' + x.textContent).join('|') : ''; });
+const choose = (p, act)=> p.evaluate(act=> document.querySelector('#rowMenu [data-act="' + act + '"]').click(), act);
+// Another library's sharing and PIN, written into its own storage and the list.
+const otherShared = async (p, id, shared, pin)=>{
+  await p.evaluate(async (id, shared, pin)=>{
+    const dbs = (await indexedDB.databases()).map(d=> d.name), name = dbs.find(n=> n.includes(id) && !/files/.test(n));
+    const db = await new Promise((res, rej)=>{ const q = indexedDB.open(name); q.onsuccess = ()=> res(q.result); q.onerror = ()=> rej(q.error); });
+    const tx = db.transaction('state', 'readwrite'), st = tx.objectStore('state');
+    for(const key of ['view', 'root']) await new Promise(r=>{ const g = st.get(key); g.onsuccess = ()=>{ const v = g.result; if(v && v.value && v.value.settings){ if(shared) v.value.settings.sharedLibrary = shared; else delete v.value.settings.sharedLibrary; v.value.settings.pin = pin; st.put(v); } r(); }; g.onerror = ()=> r(); });
+    await new Promise(r=>{ tx.oncomplete = r; }); db.close();
+    const reg = window.__lib.list(), e = reg.list.find(l=> l.id === id);
+    if(shared){ e.shared = shared.libraryName; e.sharedOn = 'gdrive'; } else { delete e.shared; delete e.sharedOn; }
+    localStorage.setItem('37player.libraries', JSON.stringify(reg)); window.__dbg.render();
+  }, id, shared, pin);
+  await sleep(300);
+};
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', ...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean)]});
   const p = await (await b.createBrowserContext()).newPage(); await p.setViewport({width: 1300, height: 900});
@@ -80,12 +98,60 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   ok(r1.libs && r1.heads.length === 2 && r1.heads[0].lib === 'main' && r1.heads[0].open && r1.heads[1].name === 'Two' && !r1.heads[1].open, 'two libraries: a header each, the active one on top and open, the other closed');
   ok(r1.bodyLib === 'main' && r1.rows.join() === 'Morning,Evening' && r1.bodyScrolls === 'auto' && !r1.flow, 'the open library\'s playlists are listed under its header, scrolling between the headers');
   ok((await p.evaluate(()=> window.__playLib.loaded())).length === 0, 'nothing of the other library is read until its header is pressed');
-  ok(r1.heads[0].lock === 'open:SPAN' && r1.heads[1].lock === 'shut:BUTTON', 'a lock at each header\'s right end (2.12.012): open and nothing to press on the active library, shut and a button on the other: ' + r1.heads.map(h=> h.lock).join(', '));
-  const lockAt = await p.evaluate(()=> [...document.querySelectorAll('#rail .rail-lib-head')].map(h=>{ const r = h.getBoundingClientRect(), l = h.querySelector('.rail-lib-lock').getBoundingClientRect(), n = h.querySelector('.rail-lib-name').getBoundingClientRect(); return l.left >= n.right - 1 && l.right <= r.right + 1 && l.width >= 30 && l.height >= 30 && !!h.querySelector('.rail-lib-lock').title; }));
-  ok(lockAt.every(Boolean), 'each lock is right of the name, inside its header, a finger\'s width, and says what it is');
-  await p.evaluate(()=> document.querySelector('#rail .rail-lib-head .rail-lib-lock.is-open').click()); await sleep(300);
+  // The ⋯ at each header's end, and Active (2.13.030).
+  ok(r1.heads.every(h=> h.menu) && r1.heads[0].active && !r1.heads[1].active && await p.evaluate(()=> /^Active\. /.test(document.querySelector('#rail .rail-lib-active').title)), 'a ⋯ at each header\'s right end; a ✓ on the library open here alone');
+  const menuAt = await p.evaluate(()=> [...document.querySelectorAll('#rail .rail-lib-head')].map(h=>{ const r = h.getBoundingClientRect(), l = h.querySelector('.rail-lib-menu').getBoundingClientRect(), n = h.querySelector('.rail-lib-name').getBoundingClientRect(); return l.left >= n.right - 1 && l.right <= r.right + 1 && l.width >= 30 && l.height >= 30 && getComputedStyle(h.querySelector('.rail-lib-menu')).visibility === 'visible'; }));
+  ok(menuAt.every(Boolean), 'each ⋯ is right of the name, inside its header, a finger\'s width, and always shows');
+  await menuOf(p, 'My library');
+  ok(await items(p) === 'info:Info…|sharing:Sharing…|-|rename:Rename…', 'the active library\'s menu: ' + await items(p));
   const r1b = await railNow(p);
-  ok(r1b.heads[0].open && !r1b.heads[1].open && await p.evaluate(()=> window.__lib.id()) === 'main', 'a press on the open lock does nothing: not the header\'s press either');
+  ok(r1b.heads[0].open && !r1b.heads[1].open, 'a press on the ⋯ isn\'t the header\'s');
+  await menuOf(p, 'Two');
+  ok(await items(p) === 'active:Make this the active library|-|info:Info…|sharing:Sharing…|-|rename:Rename…', 'the other\'s begins with making it the active one: ' + await items(p));
+  await p.screenshot({path: 'shots/raillibs-menu.png'});
+  // Info, of a library that isn't open: read without opening it, and let go after.
+  await choose(p, 'info');
+  await until(p, ()=> /MP3/.test((document.getElementById('libInfoTypes') || {}).textContent || ''));
+  const inf = await p.evaluate(()=>{ const g = k=> document.getElementById('libInfo' + k).textContent; return {name: g('Name'), counts: g('Counts'), rec: g('Recordings'), sync: g('Sync'), backup: g('Backup'), kept: g('Kept'), types: g('Types'), storage: g('Storage'), lib: window.__lib.id(), left: /Checking/.test(document.querySelector('.modal').textContent)}; });
+  console.log(JSON.stringify(inf));
+  ok(inf.name === 'Two' && inf.counts === 'Tracks: 2 · Playlists: 2' && inf.rec === '1 / 2' && inf.sync === 'Not shared' && /MP3/.test(inf.types) && !inf.left && inf.lib === 'main', 'Info says what the other library holds and where it is, with this one still the active one');
+  await p.screenshot({path: 'shots/raillibs-info.png'});
+  await clickText(p, '.modal button', '^OK$'); await sleep(200);
+  await p.evaluate(()=>{ window.__dbg.render(); window.__dbg.render(); }); await sleep(200);
+  ok((await p.evaluate(()=> window.__playLib.loaded())).length === 0, 'closed, its copy is let go');
+  await menuOf(p, 'My library'); await choose(p, 'info');
+  await until(p, ()=> /MP3/.test((document.getElementById('libInfoTypes') || {}).textContent || ''));
+  ok(await p.evaluate(()=> document.getElementById('libInfoName').textContent + document.getElementById('libInfoRecordings').textContent) === 'My library1', 'and the active one\'s own');
+  await clickText(p, '.modal button', '^OK$'); await sleep(200);
+  // Sharing: summed up for the other, Settings → Shared library for this one.
+  await menuOf(p, 'Two'); await choose(p, 'sharing');
+  await until(p, ()=> /isn't shared/.test((document.getElementById('libShareBody') || {}).textContent || ''));
+  ok(await p.evaluate(()=> /Settings → Shared library/.test(document.getElementById('libShareBody').textContent) && !!document.getElementById('libShareSwitch')), 'Sharing of a library that isn\'t shared says so and how, with Switch to this library');
+  await clickText(p, '.modal button', '^OK$'); await sleep(200);
+  await otherShared(p, two, {kind: 'gdrive', code: 'abc', folderId: 'f', account: 'someone@example.org', libraryName: 'Big one', partial: true, deviceName: 'Test Mac'}, '');
+  await menuOf(p, 'Two');
+  ok(/sharing:Shared on Google Drive…/.test(await items(p)), 'a shared one says where in the menu itself: ' + await items(p));
+  await choose(p, 'sharing');
+  await until(p, ()=> !!document.querySelector('#libShareBody table'));
+  const sh = await p.evaluate(()=> document.getElementById('libShareBody').innerText.replace(/\s+/g, ' '));
+  ok(await p.evaluate(()=>{ const c = getComputedStyle(document.getElementById('libShareSwitch')); return c.borderTopStyle === 'solid' && !/, 0\)$|transparent/.test(c.borderTopColor); }), 'Switch to this library looks like a button: it has an outline');
+  ok(/Google Drive \(someone@example\.org\): “37 Player – Big one”/.test(sh) && /Only what I choose/.test(sh) && /Test Mac/.test(sh), 'and what its sharing is: ' + sh);
+  await p.screenshot({path: 'shots/raillibs-sharing.png'});
+  await clickText(p, '.modal button', '^OK$'); await sleep(200);
+  await otherShared(p, two, {kind: 'gdrive', code: 'abc', folderId: 'f', account: 'someone@example.org', libraryName: 'Big one'}, '4321');
+  await menuOf(p, 'Two'); await choose(p, 'sharing');
+  await until(p, ()=> !!document.querySelector('#libShareBody table'));
+  ok(await p.evaluate(()=>{ const x = document.getElementById('libShareBody').textContent; return /Big one/.test(x) && !/someone/.test(x); }), 'with a PIN on that library its Google account isn\'t shown here');
+  await clickText(p, '.modal button', '^OK$'); await sleep(200);
+  // Rename: past that library's own PIN.
+  await menuOf(p, 'Two'); await choose(p, 'rename'); await sleep(500);
+  ok(await p.evaluate(()=> !!document.getElementById('otherPinInput')), 'Rename asks for that library\'s PIN');
+  await p.evaluate(()=>{ document.getElementById('otherPinInput').value = '4321'; document.getElementById('otherPinGo').click(); });
+  await until(p, ()=> !!document.getElementById('libNameInput'));
+  await p.evaluate(()=>{ document.getElementById('libNameInput').value = 'Second'; document.getElementById('libNameOk').click(); }); await sleep(400);
+  ok((await railNow(p)).heads[1].name === 'Second', 'then its header has the new name');
+  await otherShared(p, two, null, '');
+  await p.evaluate(two=>{ const reg = window.__lib.list(); const e = reg.list.find(l=> l.id === two); e.name = 'Two'; localStorage.setItem('37player.libraries', JSON.stringify(reg)); window.__dbg.setMode('playing'); }, two); await sleep(400);
   await p.screenshot({path: 'shots/raillibs-1.png'});
 
   // Its header pressed.
@@ -151,7 +217,11 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   ok(g && g.grey && !g.open && /try again/.test(g.why), 'a library that can\'t be read keeps its header, greyed, with a line saying why: ' + (g && g.why));
   ok(r6.heads.find(h=> h.lib === two).open && r6.heads.length === 5, 'the header that was open stays open');
   ok(!r6.flow, 'five headers in a tall rail stay put');
-  ok(!g.lock && r6.heads.find(h=> h.lib === two).lock === 'shut:BUTTON', 'a header that can\'t be read has no lock');
+  ok(g.menu, 'its menu is there too');
+  await menuOf(p, 'Ghost 1'); await choose(p, 'info');
+  await until(p, ()=> /try again/.test((document.getElementById('libInfoCounts') || {}).textContent || ''));
+  ok(await p.evaluate(()=> /try again/.test(document.getElementById('libInfoCounts').textContent) && !/Checking/.test(document.querySelector('.modal').textContent)), 'whose Info says it can\'t be read, nothing left at Checking');
+  await clickText(p, '.modal button', '^OK$'); await sleep(200);
   // The open header pressed with unreadable libraries below it: one not tried yet is tried (and greyed); the greyed are passed over.
   await pressHead(p, 'Two'); await until(p, ()=> document.querySelectorAll('#rail .rail-lib-head.unreadable').length === 2);
   await pressHead(p, 'Two'); await until(p, ()=> document.querySelectorAll('#rail .rail-lib-head.unreadable').length === 3);
@@ -180,17 +250,17 @@ const clickRail = (p, name, dbl)=> p.evaluate((name, dbl)=>{ const el = [...docu
   await p.evaluate(()=> document.getElementById('railScrim').click()); await sleep(500);
   await p.setViewport({width: 1300, height: 900}); await sleep(500);
 
-  // A shut lock pressed (2.12.012): that library becomes the open one, and its lock the open one, on top.
-  await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), p.evaluate(()=>{ const h = [...document.querySelectorAll('#rail .rail-lib-head')].find(h=> h.querySelector('.rail-lib-name').textContent === 'Two'); h.querySelector('button.rail-lib-lock').click(); })]);
+  // Make this the active library: it is then on top, and Active.
+  await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), menuOf(p, 'Two').then(()=> choose(p, 'active'))]);
   await sleep(1500); await settle(p);
   await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(500);
   const rl = await railNow(p);
   console.log(JSON.stringify(rl));
-  ok(await p.evaluate(()=> window.__lib.id()) === two && rl.heads[0].name === 'Two' && rl.heads[0].lock === 'open:SPAN' && rl.heads[1].name === 'My library' && rl.heads[1].lock === 'shut:BUTTON', 'a press on a shut lock opens that library instead: it is on top with the open lock, the other below, shut');
-  await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), p.evaluate(()=>{ const h = [...document.querySelectorAll('#rail .rail-lib-head')].find(h=> h.querySelector('.rail-lib-name').textContent === 'My library'); h.querySelector('button.rail-lib-lock').click(); })]);
+  ok(await p.evaluate(()=> window.__lib.id()) === two && rl.heads[0].name === 'Two' && rl.heads[0].active && rl.heads[1].name === 'My library' && !rl.heads[1].active, 'Make this the active library: it is on top and Active, the other below');
+  await Promise.all([p.waitForNavigation({waitUntil: 'networkidle0'}), menuOf(p, 'My library').then(()=> choose(p, 'active'))]);
   await sleep(1500); await settle(p);
   await p.evaluate(()=> window.__dbg.setMode('playing')); await sleep(500);
-  ok(await p.evaluate(()=> window.__lib.id()) === 'main' && (await railNow(p)).heads[0].lock === 'open:SPAN', 'and back the same way');
+  ok(await p.evaluate(()=> window.__lib.id()) === 'main' && (await railNow(p)).heads[0].active, 'and back the same way');
 
   // Removing the library that's playing: the question says so, and it stops.
   await p.evaluate(()=> document.getElementById('btnPlay').click());

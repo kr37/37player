@@ -210,12 +210,12 @@ it (below). [2.11 · 2.11.020]
   looked at (the rail's open header, `railOpenLib`: screens.md, "Several
   libraries on the rail"; an offering taken opens the active one's,
   google-drive.md; a playlist shown), and the one Edit Playlists'
-  column C shows or copies from (`editorLibC`, `bringIns`). A copy nothing
+  column C shows or copies from (`editorLibC`, `bringIns`; with All
+  libraries, each, while on that tab). A copy nothing
   points to (`otherLibsInUse`) is let go when another header opens, or
   when Playing is next drawn, after one drawing's grace (`otherLibsTidy`:
-  no clock of its own); the background log says when one is read and let
-  go, under that library's own ID (`bgLogLib`: its name goes only with
-  its own logs).
+  no clock); the background log says when one is read and let
+  go, under its own ID (`bgLogLib`).
 - **A library that can't be read** (off the list; its folder or database
   not there, which the read never makes, `libraryStorageThere`; no answer
   within `OTHER_LIB_READ_MS`, 10 s, or `OTHER_LIB_START_MS`, 4 s, at a
@@ -469,17 +469,17 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   the shell doesn't know, the shell looks directly inside the libraries'
   place for folders with a marker (`fs_find_libraries`) and lists them.
   Elsewhere: Settings → Libraries → **Find a library folder…**
-  (`fs_root_choose_library`). A folder without a marker (a backup from
-  before 2.0) isn't a library.
+  (`fs_root_choose_library`; in the phone and tablet apps, which have no
+  folder chooser, the place's library folders that are off the list, by
+  name: `desktopFindInPlace`, 2.13.021). A folder without a marker (a
+  backup from before 2.0) isn't a library.
 - **Copies of one library** in the place (2.2.041): of folders with the
   same ID the shell takes one that can be saved in, then the newest
   (`best_copy`), and the page asks **Copies of “…”**, with each folder's
-  date and a read-only mark (`askWhichLibraryCopy`). A folder isn't
-  renamed beside a copy holding its name. [2.0-2.4 · 2.2.041]
+  date and a read-only mark (`askWhichLibraryCopy`). [2.0-2.4 · 2.2.041]
 - **A folder that can't be found** (a drive unplugged, a folder moved) is
-  asked about before the library opens (`ensureDesktopFolder`: Try again /
-  Find a library folder… / Open another library), never made again
-  empty. [1.x · 1.4.195]
+  asked about before the library opens (`ensureDesktopFolder`), never
+  made again empty. [1.x · 1.4.195]
 - **The webview's storage wiped** (the wipe test, 2.0.004): a library's
   own small values in localStorage are kept in its folder too, as
   `37 Player's own files/local.json` (`libraryMirrorKeys`), and put back as
@@ -562,25 +562,22 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   reference into the folder, is copied too, before the folder is
   forgotten (2.9.075).
 - **Move takes it all to the Trash** (2.10.000 with shell 2.10.0, kr37 17
-  Dec 2026: "maybe everything should be Move to trash"; "if the user is
-  choosing Move, then part of their intention is to clean up their own
-  hard drive"; decided up front, `desktopCanTrashFiles`): each original
+  Dec 2026: "maybe everything should be Move to trash"; decided up
+  front, `desktopCanTrashFiles`): each original
   once its copy is checked; the files the import found identical to one
   the library has (the review's "already in your library": the same size,
   then every byte, `sameFileBytes`), kept as `pendingPlaceImport.dupes` and
   taken where the library's copy is its own and still that size, or, where
   the library had it only as a reference into another folder used in place,
   once the track has taken this copy as its own, the reference dropped and
-  the other folder's file left as it was (`placeTrashDupes`, 2.10.002, kr37:
-  "the user's current wishes should supersede their former wishes"); then the
+  the other folder's file left as it was (`placeTrashDupes`, 2.10.002); then the
   folders that leaves empty (`placeTrashEmptied`): the folder itself when
   nothing of the person's is left, else each topmost emptied folder
-  (`placeEmptiedFolders`, `placeLeftover`: folders that held a file taken,
-  and those above them, holding only the system's leftovers and folders
-  found empty; an empty folder of the person's keeps its parent). All
+  (`placeEmptiedFolders`, `placeLeftover`; an empty folder of the
+  person's keeps its parent). All
   through the shell's `fs_trash`, which takes a folder only when it holds
   nothing more (`only_empty`) and never deletes: where there's no Trash (a
-  network drive, many USB sticks on Windows) the file stays and is counted.
+  network drive) the file stays and is counted.
   A file stored as the library's own at once, with no reference to copy (an
   AIFF comes in as a WAV made from it), has its original taken afterwards
   (`placeNoteTaken`, `placeTrashTaken`, 2.10.004). The review says it
@@ -588,8 +585,7 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
   went, how much space until the Trash is emptied, what stayed for want of
   a Trash, and whatever else is still in the folder (a kind of file it
   doesn't take, `placeLeftInFolder`; videos counted apart, since their
-  sound is offered next and they stay where they are, 2.10.007) join the
-  import's summary
+  sound is offered next, 2.10.007) join the import's summary
   (`placeTrashReport`, `importDoneAdd`).
   A library's own folder inside the folder chosen isn't looked in
   (`placeListFiles`). **An older shell** (no `trash_files`) deletes the
@@ -715,6 +711,11 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   the only copy of this library". The shell's `fs_root_trash` moves only a
   library's own folder holding its marker. Nothing is ever deleted
   outright. [2.5 · 2.5.032]
+- **Where the app can't use the Trash** (the iPad and Android apps;
+  `canShowLibraryFolders`; kr37, 24 Dec 2026): Remove from list… says so,
+  with what to do in Files and **Show its folder** under that line
+  (`fs_root_show`; the question stays open). 37 Player deletes nothing.
+  [2.13 · 2.13.021]
 - **A removed library's folder isn't made again:** `desktopLibraryDir`
   never makes a folder for a library that's off the list and isn't this
   window's. [2.5 · 2.5.032, "Removing no longer makes an empty folder"]

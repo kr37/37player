@@ -106,7 +106,7 @@ const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
   const Q = id=> '~' + two + '~' + id;
   const e1 = await edNow(p);
   console.log(JSON.stringify(e1));
-  ok(e1.pick && e1.options.join() === 'My library,Two' && e1.chosen === 'My library' && !e1.amber, 'two libraries: a choice at C\'s top, the open library first and chosen');
+  ok(e1.pick && e1.options.join() === 'My library,Two,All libraries' && e1.chosen === 'My library' && !e1.amber, 'two libraries: a choice at C\'s top, the open library first and chosen');
   ok(e1.c.join() === 'Morning,Evening' && e1.cMenus === 2 && !(await p.evaluate(()=> window.__playLib.loaded())).length, 'C shows the open library; nothing of the other is read');
 
   // The other library chosen.
@@ -309,6 +309,41 @@ const idle = p=> until(p, ()=> !window.__edLib.jobs().length);
   console.log(JSON.stringify({c: e14.c, note: e14.cNote, d: e14.d}));
   ok(e14.chosen === 'Ghost' && /try again/.test(e14.cNote) && !e14.c.length && !e14.d.length, 'a library that can\'t be read says why in C: ' + e14.cNote);
   ok(!(await p.evaluate(()=> indexedDB.databases().then(l=> l.some(d=> /ghost1/.test(d.name))))), 'and no storage was made for it');
+
+  // All libraries (2.13.031): each under its name, one filter through them all, what's chosen acting by its own library.
+  const parts = ()=> p.evaluate(()=> [...document.querySelectorAll('#editorColCList .ed-lib-head')].map(h=> h.textContent + ': ' + ([...h.nextElementSibling.querySelectorAll('.folder-head .fname, .playlist-row .pname')].map(x=> x.firstChild.textContent).join() || h.nextElementSibling.textContent)));
+  await p.evaluate(()=> document.dispatchEvent(new DragEvent('dragend', {bubbles: true}))); // (the drags begun above never ended: a redraw waits for that)
+  await choose(p, 'All libraries');
+  await until(p, ()=> /try again/.test((document.querySelector('#editorColCList .ed-lib-why') || {}).textContent || '') && [...document.querySelectorAll('#editorColCList .pname')].some(x=> x.textContent === 'Loose'));
+  const a1 = await parts();
+  console.log(JSON.stringify(a1));
+  ok(a1.length === 3 && a1[0] === 'My library: Morning,Evening' && a1[1] === 'Two: Retreat,Session one,Loose' && /^Ghost: .*try again/.test(a1[2]) && (await edNow(p)).amber, 'All: every library\'s playlists under its name, the open one first, and why one can\'t be read');
+  await p.screenshot({path: 'shots/edlibs-all.png'});
+  await clickIn(p, 'editorColCList', 'Morning'); await sleep(250);
+  await clickIn(p, 'editorColD', 'Main tone'); await sleep(250);
+  ok(await p.evaluate(()=> window.__edLib.browsing() === 'plA' && window.__edLib.forEdit('D') === true), 'the open library\'s playlist there is its own: its track can be edited');
+  await clickIn(p, 'editorColCList', 'Loose'); await sleep(250);
+  await clickIn(p, 'editorColD', 'Second'); await sleep(250);
+  ok(await p.evaluate(()=> window.__edLib.browsing()) === Q('plU') && await p.evaluate(()=> window.__edLib.forEdit('D')) === false && !/~/.test(await p.evaluate(()=> window.__edLib.scopes().join(' '))), 'another\'s isn\'t: not to edit, nor offered to Export');
+  await filt('C', 'session');
+  const a2 = await parts();
+  ok(a2.filter(x=> !/^Ghost/.test(x)).join() === 'Two: Retreat,Session one', 'the filter goes through them all; a library with nothing that matches is left out: ' + a2.join(' | '));
+  await filt('C');
+  await p.evaluate(()=> window.__edLib.tab('albums')); await sleep(300);
+  await filt('C', 'zed');
+  const a3 = await parts();
+  ok(a3.some(x=> x === 'Two: Zed album'), 'albums the same: ' + a3.join(' | '));
+  await clickIn(p, 'editorColCList', 'Zed album'); await sleep(300);
+  ok((await edNow(p)).d.map(r=> r.name).sort().join() === 'Another file,Fill me' && await p.evaluate(()=> window.__edLib.forEdit('D')) === false, 'an album found so shows its tracks in D');
+  const alb = await dragStart(p, 'editorColCList', 'Zed album');
+  ok(alb && alb.length === 2 && alb.every(x=> x.startsWith('~' + two + '~')), 'and drags as another library\'s: ' + alb);
+  await filt('C');
+  ok((await parts())[0].startsWith('My library: '), 'closed, every library is back');
+  await p.evaluate(()=> window.__edLib.tab('playlists')); await sleep(200);
+  await p.evaluate(()=>{ window.__dbg.setMode('playing'); window.__dbg.render(); window.__dbg.render(); }); await sleep(300);
+  ok(!(await p.evaluate(()=> window.__playLib.loaded())).length, 'on Playing the copies are let go');
+  await p.evaluate(()=> window.__dbg.setMode('editing')); await until(p, ()=> [...document.querySelectorAll('#editorColCList .pname')].some(x=> x.textContent === 'Loose'));
+  ok((await parts()).length === 3, 'and read again back on Edit Playlists');
   await choose(p, 'Two'); await until(p, ()=> !!document.querySelector('#editorColCList .playlist-row'));
   await p.evaluate((two)=> window.__edLib.release(two), two); await p.evaluate(()=> window.__dbg.setMode('editing')); await sleep(300);
   ok(await p.evaluate(()=> window.__edLib.cur()) === null && (await edNow(p)).c.join() === 'Morning,Evening', 'a library let go of (removed from this device) while chosen puts C back to the open one');

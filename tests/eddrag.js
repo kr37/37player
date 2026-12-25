@@ -88,6 +88,33 @@ const MAIN_TREE = ()=> [{id: 'plA', kind: 'playlist', name: 'Morning', order: 0,
   // Column A doesn't take it; the tree is as it was.
   const d3 = await drag(p, 'editorColCList', 'Set', 'editorColA', 'Morning', 0.3); await sleep(300);
   ok(d3 === 'refused' && (await treeNow(p)) === t2, 'column A doesn\'t take it, and the tree isn\'t changed (' + d3 + ')');
+  // What the pointer carries (2.13.032): a small name tag beside it, not the row's own picture; the row is faded where it is, till the drag ends.
+  const tag = await p.evaluate(async()=>{
+    const real = DataTransfer.prototype.setDragImage; let got = null;
+    DataTransfer.prototype.setDragImage = function(el, x, y){ const s = el.querySelector('span'), r = s.getBoundingClientRect(), o = el.getBoundingClientRect(); got = {x, y, cls: el.className, text: s.textContent, w: r.width, gapX: r.left - o.left, gapY: r.top - o.top, el}; };
+    const go = async row=>{ got = null; row.dispatchEvent(new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer: new DataTransfer()})); const g = got; await new Promise(r=> setTimeout(r, 30));
+      const faded = document.querySelectorAll('.touch-dragging').length, left = document.querySelectorAll('.drag-tag').length; row.dispatchEvent(new DragEvent('dragend', {bubbles: true}));
+      return g && {x: g.x, y: g.y, text: g.text, w: g.w, gapX: g.gapX, gapY: g.gapY, faded, left, after: document.querySelectorAll('.touch-dragging').length}; };
+    const rows = [...document.querySelectorAll('#editorColB .item-row')], colW = rows[0].getBoundingClientRect().width;
+    const out = {colW, name: rows[0].querySelector('.tn').textContent, one: await go(rows[0]), tree: await go(document.querySelector('#editorColA .playlist-row')), c: await go(document.querySelector('#editorColCList .playlist-row'))};
+    rows[0].click(); document.querySelectorAll('#editorColB .item-row')[2].dispatchEvent(new MouseEvent('click', {bubbles: true, shiftKey: true}));
+    out.many = await go(document.querySelectorAll('#editorColB .item-row')[1]);
+    // A picture of it as it looks over the rows.
+    const r2 = document.querySelectorAll('#editorColB .item-row')[3], b = r2.getBoundingClientRect(), src = document.querySelector('#editorColB .item-row');
+    let shown = null; DataTransfer.prototype.setDragImage = function(el){ shown = el.cloneNode(true); };
+    src.dispatchEvent(new DragEvent('dragstart', {bubbles: true, cancelable: true, dataTransfer: new DataTransfer()}));
+    r2.dispatchEvent(new DragEvent('dragover', {bubbles: true, cancelable: true, clientX: b.left + 120, clientY: b.top + 6, dataTransfer: new DataTransfer()}));
+    shown.style.top = b.top + 6 + 'px'; shown.style.left = b.left + 120 + 'px'; shown.id = 'tagShot'; document.body.appendChild(shown);
+    await new Promise(r=> setTimeout(r, 50));
+    DataTransfer.prototype.setDragImage = real;
+    return out;
+  });
+  await p.screenshot({path: 'shots/eddrag-tag.png'});
+  await p.evaluate(()=>{ document.getElementById('tagShot').remove(); const r = document.querySelector('#editorColB .insert-hover'); r.dispatchEvent(new DragEvent('dragleave', {bubbles: true})); document.querySelector('#editorColB .item-row').dispatchEvent(new DragEvent('dragend', {bubbles: true})); });
+  console.log(JSON.stringify(tag));
+  ok([tag.one, tag.tree, tag.c].every(x=> x && x.x === 0 && x.y === 0 && x.gapX >= 15 && x.gapY >= 12 && x.w <= 210) && tag.one.w < tag.colW * 0.7, 'the pointer carries a small tag, below and right of it, not the whole row, from B, A and C alike');
+  ok(tag.one.text === tag.name && tag.tree.text === 'Morning' && tag.many.text === '3 items', 'it says the name, or how many: ' + [tag.one.text, tag.tree.text, tag.many.text].join(' / '));
+  ok(tag.one.faded === 1 && tag.many.faded === 3 && !tag.one.left && !tag.one.after && !tag.many.after, 'what is being moved is faded where it is, until the drag ends');
   await mk(p, MAIN_TRACKS, MAIN_TREE()); await p.evaluate(()=> window.__dbg.setMode('editing')); await sleep(300);
   // An album's row, into a place.
   await p.evaluate(()=> window.__edLib.tab('albums')); await sleep(300);
