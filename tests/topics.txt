@@ -183,6 +183,7 @@ playaddr        desktop-app
 endwatch        testing
 libpreviewcalm  screens
 browsefill      screens
+makeplaylist    screens
 thumbs          screens
 redrawgate      screens
 keepplace       screens

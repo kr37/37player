@@ -529,6 +529,9 @@ A change here can reach these; read the other file's part first.
   bars are refreshed only when its audio loads or changes, not at each
   position update (`canSplitLibraryPreviewNow`). [1.x · 1.4.168;
   2.6-2.7 · 2.7.017]
+- **Make playlist** (Browse's Tracks bar, `libMakePlaylist`): the selected
+  tracks, or all of the selected albums' or artists'; at the end of column
+  A. [2.13 · 2.13.027]
 - **Search** redraws once typing pauses (150 ms). [2.0-2.4 · 2.2.035]
 - **Show → Kept originals** puts the current and original file under each
   name in Browse, and "c: …" over "o: …" in Table where they differ.
@@ -573,11 +576,9 @@ A change here can reach these; read the other file's part first.
   version), the converter's (`aboutConverterLine`), a d build's note that
   it's a test build (`aboutTestBuild`), the site of its own channel
   (`aboutShowSite`), then Check for updates and Send feedback as plain
-  `.btn`s, like Settings → Library's Rename (2.9.054; 2.9.053 had them
-  between two lines, not what kr37 meant).
-  In Settings only, the background log, folded (kr37, 11 Dec 2026: under
-  Shared library it was "multiple steps, opening two dropdowns, and then
-  needing to scroll"; testing.md, "The logs").
+  `.btn`s, like Settings → Library's Rename (2.9.054).
+  In Settings only, the background log, folded (kr37, 11 Dec 2026;
+  testing.md, "The logs").
   [2.0-2.4 · 2.2.031; 2.5 · 2.5.006, 2.5.049; 2.9 · 2.9.052, 2.9.053]
 
 ### Help
