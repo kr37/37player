@@ -490,3 +490,15 @@ step 4:
   check-in on a shared library's sync rounds, by which its devices find
   each other), so **that part of step 4 waits for his answer**; Help,
   privacy.html and the words don't.
+  **kr37, 25 Dec**, having listed what users are offered (a .zip or
+  .37p file; a shared library; an offering that needs a shared library;
+  an offering over local Wi-Fi that needs none): "I guess I'm ok with
+  just that, actually." Read here as: Export's choice stays, and the
+  shortcut isn't built now; he was asked to confirm with step 4's
+  go-ahead. His own case for the shortcut (a 50 GB library to his own
+  devices with the home allowance used up) has a way round already:
+  follow a local Wi-Fi offering, then Copy to another library into the
+  Drive library joined with "Only what I choose"; tracks keep their
+  IDs, so the recordings fill in and nothing is fetched again
+  (docs/notes/libraries.md, "Copy to another library"). Read in the
+  code, not run as a chain.
