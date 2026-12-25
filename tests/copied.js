@@ -10,7 +10,8 @@
 //  - a join from before 2.2.021 (no list) is taken as this install's;
 //  - a copy doesn't meet other devices under the original's name (2.13.008):
 //    nothing of it reaches the noticeboard until it's named, a new device's
-//    switch is off, and the same device's stays on.
+//    switch is off, and the same device's stays on. Since 2.13.034 a load
+//    turns the switch off and no screen has it: the test sets it after each.
 //   node copied.js <code>      (needs both servers from serve.sh)
 const puppeteer = require('puppeteer-core');
 const fs = require('fs'), path = require('path'); const sleep = ms=>new Promise(r=>setTimeout(r,ms));
@@ -52,9 +53,11 @@ const setName = (p, v)=> p.evaluate((v)=>{ const i = document.getElementById('sd
   ok(/Is this another device/.test(m) && /as “Laptop”/.test(m) && /This is still “Laptop”/.test(m), 'another install: asks whether this is another device (' + m.slice(0, 160).replace(/\n/g, ' | ') + ')');
   c = await cfg(p);
   ok(!c.synced, 'and hasn\'t synced meanwhile');
-  // The noticeboard (2.13.008): the copy holds the original's name and switch, and says nothing there.
+  // The noticeboard (2.13.008): a load turns the switch off (2.13.034); on again, the copy, holding the original's name, says nothing there.
+  ok(await p.evaluate(()=> !window.__peer.cfg().meet), 'a load turns the switch off');
+  await p.evaluate(()=> window.__peer.meet(true));
   r = await p.evaluate(async ()=> ({meets: window.__peer.meets(), on: !!window.__peer.cfg().meet, board: await window.__peer.board({}).then(()=> 'answered', e=> e.message)}));
-  ok(r.on && !r.meets && /hasn't been told which device it is/.test(r.board) && !boardSaid.length, 'the copy carries the switch but meets nobody, and the noticeboard hears nothing of it (' + JSON.stringify(r) + ')');
+  ok(r.on && !r.meets && /hasn't been told which device it is/.test(r.board) && !boardSaid.length, 'the copy, its switch on, meets nobody, and the noticeboard hears nothing of it (' + JSON.stringify(r) + ')');
   await setName(p, ''); await clickText(p, '.modal button', '^Another device');
   m = await waitModal(p, /Type a name/, 4000);
   ok(/Type a name for this device/.test(m), 'an empty name isn\'t taken');
@@ -66,11 +69,11 @@ const setName = (p, v)=> p.evaluate((v)=>{ const i = document.getElementById('sd
   c = await cfg(p);
   ok(c.name === 'Desk copy' && JSON.stringify(c.installs) === JSON.stringify(['other-install']) && c.synced > 0, 'a new name: this install alone, and it syncs (' + JSON.stringify(c) + ')');
   ok(await p.evaluate(()=> !window.__peer.cfg().meet && !window.__peer.meets()) && !boardSaid.length && /meeting other devices, switched on where it was copied from, is off here/.test(await p.evaluate(()=> window.__early.log().join('\n'))), 'named as a new device, its switch for meeting others is off, and the log says so');
-  await p.evaluate(()=> window.__peer.meet(true));
 
   // The same device, from another install (another browser, the data cleared).
   await reopen('third-install');
   m = await waitModal(p, /Is this another device/);
+  await p.evaluate(()=> window.__peer.meet(true));
   await clickText(p, '.modal button', '^This is still “Desk copy”');
   await sleep(1500); await waitIdle(p);
   c = await cfg(p);
@@ -94,7 +97,7 @@ const setName = (p, v)=> p.evaluate((v)=>{ const i = document.getElementById('sd
   const st = await p.evaluate(()=> document.getElementById('shStatus')?.textContent || '');
   ok(/Not syncing until you say which device this is/.test(st) && !(await cfg(p)).synced, 'Settings says it isn\'t syncing, and why (' + st + ')');
   await p.evaluate(()=>{ const d = document.getElementById('shMore'); if(d) d.open = true; }); await sleep(300);
-  ok(await p.evaluate(()=> !!document.getElementById('peerHeld') && !document.getElementById('peerMeet') && !document.getElementById('peerLook')), 'and the panel for meeting other devices shows that in place of its switch');
+  ok(await p.evaluate(()=> !!document.getElementById('shMore') && !document.querySelector('#peerHeld, #peerMeet, #peerLook')), 'and More has no panel for meeting other devices (2.13.034)');
   await p.evaluate(()=> document.getElementById('shSyncNow').click());
   m = await waitModal(p, /Is this another device/, 6000);
   ok(/Is this another device/.test(m), 'Sync now asks again');

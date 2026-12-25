@@ -54,7 +54,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   a = await ask(); ok(a.name === 'Ann', 'an artist of two albums: the artist\'s name'); await save();
   tr = await tree(); ok(tr[2] === 'Ann:d1,d2,d3,k1,k2', 'every track of the artist, album by album: ' + tr[2]);
   // Two tracks, the later one clicked first; the artist is still selected
-  await click('.lib-row', 'k1'); await click('.lib-row', 'd2', 'Control');
+  await click('.lib-row', 'k1'); await click('.lib-row', 'd2', process.platform === 'darwin' ? 'Meta' : 'Control'); // (a Mac's Ctrl+click is a right-click)
   a = await ask(); await save('Two of them');
   tr = await tree(); ok(tr[3] === 'Two of them:d2,k1', 'selected tracks only, in the column\'s order: ' + tr[3]);
   // Open in Edit Playlists
