@@ -74,7 +74,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   // ---- Export → "A link (an offering)"
   await G.evaluate(()=>{ window.__dbg.setMode('editing'); window.__edLib.setEditing('pEve'); }); await sleep(300);
   await G.evaluate(()=> window.__exp.dialog()); await sleep(300);
-  await G.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: Evening$/.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); }); await sleep(100);
+  await G.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: Evening · /.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); }); await sleep(100);
   let ex = await G.evaluate(()=>{ const r = document.querySelector('input[name="exportFmt"][value="offering"]'); return {disabled: r.disabled, why: document.getElementById('exportOfferWhy').textContent, from: document.getElementById('exportOfferFrom').offsetParent !== null}; });
   ok(!ex.disabled && !ex.why && !ex.from, 'in a library that isn\'t shared a playlist can be offered now; where its recordings come from isn\'t asked until it is chosen');
   await G.evaluate(()=>{ const r = document.querySelector('input[name="exportFmt"][value="offering"]'); r.checked = true; r.dispatchEvent(new Event('change')); }); await sleep(150);
@@ -278,7 +278,7 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await G.evaluate(async()=>{ const r = window.__dbg.getRoot(); const ev = r.tree.find(n=> n.id === 'pEve'); r.tree.push({id: 'pMor', kind: 'playlist', name: 'Morning', order: 1, items: ev.items.map((it, i)=> ({id: 'mo' + i, kind: 'track', refId: it.refId, order: i}))}); await window.__dbg.saveState(); });
   await G.evaluate(()=>{ window.__dbg.setMode('editing'); window.__edLib.setEditing('pEve'); }); await sleep(300);
   await G.evaluate(()=> window.__exp.dialog()); await sleep(300);
-  await G.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: Evening$/.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); const r = document.querySelector('input[name="exportFmt"][value="offering"]'); r.checked = true; r.dispatchEvent(new Event('change')); }); await sleep(150);
+  await G.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: Evening · /.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); const r = document.querySelector('input[name="exportFmt"][value="offering"]'); r.checked = true; r.dispatchEvent(new Event('change')); }); await sleep(150);
   await G.evaluate(()=> document.getElementById('exportOfferPick').click());
   await until(()=> G.evaluate(()=> !!document.getElementById('offerPickGo')), 5000, 100);
   await G.evaluate(()=>{ const r = [...document.querySelectorAll('#offerPickList .ch-row')].find(r=> r.querySelector('.ch-name').textContent.trim() === 'Morning'); r.querySelector('.ch-box').click(); }); await sleep(100);

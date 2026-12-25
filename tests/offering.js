@@ -122,7 +122,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const one = await node(A, 'One'), retreat = await node(A, 'Retreat'), apart = await node(A, 'Apart');
     ok(one && retreat && apart && retreat.kind === 'folder', 'the library: a folder "Retreat" with two playlists, and "Apart" beside it');
     // Not shared yet: the third choice is there, and says what it needs
-    await openExport(A, one.id, '^Playlist: One$');
+    await openExport(A, one.id, '^Playlist: One · ');
     let row = await offerRow(A);
     // (2.13.017: it can be chosen, to give from this device over local Wi-Fi; the shared library's way is closed there, and says why.)
     ok(row && !row.disabled && !row.why, 'Export, a library that isn\'t shared: "A link (an offering)" is there, and can be chosen');
@@ -159,14 +159,17 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await railRow('Two'); await sleep(500);
     await A.evaluate(()=> window.__exp.dialog()); await sleep(300);
     const ep = await A.evaluate(()=>{ const sel = document.getElementById('exportWhat'); return {opts: [...sel.options].map(o=> o.textContent.trim()), chosen: sel.options[sel.selectedIndex].textContent.trim()}; });
-    ok(ep.opts.join('|') === 'Entire library|All playlists|Folder: Retreat|Playlist: Two' && ep.chosen === 'Playlist: Two', 'Export from Playing lists the playlist chosen on the rail and the folder it is in, the playlist chosen to begin with: ' + ep.opts.join(' | ') + ' (' + ep.chosen + ')');
+    // Each says how many tracks it holds, one in it twice counted once (2.13.026).
+    const want = await A.evaluate(()=>{ const n = {}; (function w(a, inR){ a.forEach(x=>{ if(x.kind === 'playlist'){ const ids = x.items.filter(i=> i.kind === 'track').map(i=> i.refId); if(x.name === 'Two') n.two = new Set(ids).size; if(inR) n.r = (n.r || []).concat(ids); } else w(x.children || [], inR || x.name === 'Retreat'); }); })(window.__dbg.getRoot().tree, false); return {two: n.two, folder: new Set(n.r).size}; });
+    const nTr = k=> k === 1 ? '1 track' : k + ' tracks';
+    ok(ep.opts.join('|') === 'Entire library|All playlists|Folder: Retreat · ' + nTr(want.folder) + '|Playlist: Two · ' + nTr(want.two) && ep.chosen === 'Playlist: Two · ' + nTr(want.two), 'Export from Playing lists the playlist chosen on the rail and the folder it is in, the playlist chosen to begin with: ' + ep.opts.join(' | ') + ' (' + ep.chosen + ')');
     ok(!(await offerRow(A)).disabled, 'and it can be offered from there');
     await A.evaluate(()=> document.querySelector('.modal [data-close]').click()); await sleep(200);
     // ---- Export: what can be offered
     await openExport(A, one.id, '^Entire library$');
     row = await offerRow(A);
     ok(row.disabled && /one playlist or one folder/.test(row.why), 'the entire library can\'t be offered: ' + row.why);
-    await A.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: One$/.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); }); await sleep(100);
+    await A.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: One · /.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); }); await sleep(100);
     row = await offerRow(A);
     ok(!row.disabled && !row.why && row.btn === 'Export', 'a playlist can: the choice is open, and the button still says Export');
     ok(await A.evaluate(()=> document.getElementById('exportOfferWhy').offsetParent === null), 'with nothing to say, the reason\'s line isn\'t there');
@@ -182,7 +185,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(![...g.files.values()].some(f=> f.name === 'Offerings') && !g.shares.length, 'nothing is made or opened before it\'s answered');
     await clickText(A, '.modal button', '^Cancel$'); await sleep(600);
     ok(!g.shares.length && !(await A.evaluate(()=> localStorage.getItem(window.__offer.saidKey))), 'Cancel: nothing made, and it will be said again');
-    await openExport(A, one.id, '^Playlist: One$'); await chooseOffer(A);
+    await openExport(A, one.id, '^Playlist: One · '); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     await waitModal(A, /Before your first offering/);
     await clickText(A, '.modal button', '^Offer it$');
@@ -232,7 +235,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     ok(await A.evaluate(()=> window.__copied) === givAlbums.join('\n') && /^Copied/.test(await A.evaluate(()=> document.getElementById('offerAlbumsCopy').textContent)), 'Copy the list puts the albums on the clipboard, one to a line, and says Copied');
     await clickText(A, '.modal button', '^Close$'); await sleep(300);
     // ---- a second offering: the folder; no sentence this time
-    await openExport(A, one.id, '^Folder: Retreat$'); await chooseOffer(A);
+    await openExport(A, one.id, '^Folder: Retreat · '); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     m = await waitModal(A, /The offering is ready|Before your first/, 30000);
     ok(/The offering is ready/.test(m) && /Retreat/.test(m) && /A folder\. Playlists: 2\. Tracks: 2\./.test(m), 'a folder offered, with no sentence the second time: ' + m.replace(/\n/g, ' | ').slice(0, 160));
@@ -275,7 +278,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // a device that only receives can't make one
     await B.evaluate(async()=>{ window.__dbg.getRoot().settings.sharedLibrary.receiveOnly = true; await window.__dbg.saveState(); });
     const oneB = await node(B, 'One');
-    await openExport(B, oneB.id, '^Playlist: One$');
+    await openExport(B, oneB.id, '^Playlist: One · ');
     row = await offerRow(B);
     await chooseOffer(B); await sleep(100);
     const fromB = await B.evaluate(()=>{ const q = v=> document.querySelector('input[name="offerFrom"][value="' + v + '"]'); return {cloud: q('cloud').disabled, why: document.getElementById('offerFromCloudWhy').textContent, near: q('near').checked}; });
@@ -644,7 +647,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     const apartAudio = inFolder(top.appProperties.au).find(f=> f.name.startsWith(apartTrack));
     const kept = Object.assign({}, apartAudio); g.files.delete(apartAudio.id);
     const before = inFolder(offDir.id).length;
-    await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
+    await openExport(A, apart.id, '^Playlist: Apart · '); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     m = await waitModal(A, /Not all of it is in the shared library yet/, 15000);
     ok(/Not all of it is in the shared library yet/.test(m) && /One of its tracks hasn't reached the shared library yet/.test(m) && /try again when sending has finished/.test(m), 'a track Drive doesn\'t have yet: it says so: ' + m.replace(/\n/g, ' | ').slice(0, 200));
@@ -653,7 +656,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     g.files.set(kept.id, kept);
     // ---- interrupted part-way: shown as unfinished, to finish or remove
     g.shareFailAfter = 1;
-    await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
+    await openExport(A, apart.id, '^Playlist: Apart · '); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     m = await waitModal(A, /The offering wasn't finished/, 20000);
     ok(/The offering wasn't finished/.test(m) && /finished or removed in Settings → Shared library → Offerings/.test(m), 'opening its files fails part-way: it says the offering wasn\'t finished, and where to settle it');
@@ -673,7 +676,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // one left unfinished and removed: its files closed again, unless another offering lists them
     g.shareFailAfter = 1;
     const twoN = await node(A, 'Two');
-    await openExport(A, twoN.id, '^Playlist: Two$'); await chooseOffer(A);
+    await openExport(A, twoN.id, '^Playlist: Two · '); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     await waitModal(A, /The offering wasn't finished/, 20000);
     await clickText(A, '.modal button', '^OK$'); await sleep(300);
@@ -776,7 +779,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await A.screenshot({path: 'shots/offering-ended.png', fullPage: true});
     // ---- the library's folder shared by link in Drive (2.11.044): said before an offering is made, and when Turn off can't close its files
     top.anyone = true; // as a person does in Drive: Share, Anyone with the link
-    await openExport(A, apart.id, '^Playlist: Apart$');
+    await openExport(A, apart.id, '^Playlist: Apart · ');
     await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     m = await waitModal(A, /is shared with anyone who has its link/, 15000);
@@ -804,7 +807,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     await A.evaluate(()=>{ document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()); window.__offerFix.sureWaits([0, 50, 50]); }); await sleep(300);
     // Drive answers "done" for two files and opens nothing: looked at after opening, and opened again
     g.shareLies = 2; g.shares.length = 0;
-    await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
+    await openExport(A, apart.id, '^Playlist: Apart · '); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     m = await waitModal(A, /The offering is ready/, 30000);
     const f6 = inFolder(offDir.id).find(f=> ![f1.id, f2.id, f3.id, f5.id].includes(f.id) && !f.trashed);
@@ -825,7 +828,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // Finish pressed three times runs once
     await A.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click())); await sleep(300);
     g.shareFailAfter = 0;
-    await openExport(A, apart.id, '^Playlist: Apart$'); await chooseOffer(A);
+    await openExport(A, apart.id, '^Playlist: Apart · '); await chooseOffer(A);
     await A.evaluate(()=> document.getElementById('exportGo').click());
     m = await waitModal(A, /is offered already/, 15000);
     ok(/“Apart” is offered already/.test(m) && /Its link gives edition 1, published/.test(m) && await A.evaluate(()=> window.__radioChecked()) === 'Publish edition 2', 'offered again from Export while it is open: asked whether to publish edition 2 under the same link (chosen to begin with) or make a new offering (2.12.006): ' + m.replace(/\n/g, ' | ').slice(0, 220));
@@ -893,7 +896,7 @@ const rows = p=> p.evaluate(()=> [...document.querySelectorAll('#shOfferings tr'
     // (Free up space's test left only Apart's track in the library: "One"'s comes back, its files still on Drive since offerings listed them)
     await A.evaluate(async(sid, t1)=>{ const r = window.__dbg.getRoot(); if(!r.library.some(t=> t.id === t1.id)) r.library.push(t1); r.tree.push({id: 'pDaily', kind: 'playlist', name: 'Daily', order: 9, items: [{id: 'dy1', kind: 'track', refId: sid, order: 0}]}); await window.__dbg.saveState(); }, secondId, d1.tracks[0]);
     // ---- Export: the expiry, "None" to begin with (kr37, 21 Dec 2026)
-    await openExport(A, 'pDaily', '^Playlist: Daily$');
+    await openExport(A, 'pDaily', '^Playlist: Daily · ');
     ok(await A.evaluate(()=> document.getElementById('exportOfferLasts').style.display === 'none'), 'Export: the expiry isn\'t shown until a link is chosen');
     await chooseOffer(A); await sleep(100);
     const lastsUi = await A.evaluate(()=> ({shown: document.getElementById('exportOfferLasts').style.display !== 'none', choices: [...document.querySelectorAll('input[name="offerLasts"]')].map(r=> r.closest('label').textContent.trim()), checked: document.querySelector('input[name="offerLasts"]:checked').value, text: document.getElementById('exportOfferLasts').innerText}));

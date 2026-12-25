@@ -257,11 +257,11 @@ const SENTENCE = /This library is a read-only offering from elsewhere\./;
     await C.evaluate(()=> document.getElementById('ieCopyLib').click()); await sleep(300);
     const cp = await C.evaluate((toName)=>{
       const w = document.getElementById('copyWhat'), to = document.getElementById('copyTo');
-      const wi = [...w.options].findIndex(o=> /^Playlist: Two$/.test(o.textContent.trim())); if(wi >= 0){ w.selectedIndex = wi; w.dispatchEvent(new Event('change')); }
+      const wi = [...w.options].findIndex(o=> /^Playlist: Two · /.test(o.textContent.trim())); if(wi >= 0){ w.selectedIndex = wi; w.dispatchEvent(new Event('change')); }
       const ti = [...to.options].findIndex(o=> o.textContent === toName); to.selectedIndex = ti; to.dispatchEvent(new Event('change'));
       return {what: wi, to: [...to.options].map(o=> o.textContent), choices: [...w.options].map(o=> o.textContent.trim())};
     }, mainName);
-    ok(cp.choices.join('|') === 'Entire library|All playlists|Folder: Retreat|Playlist: Two', 'Copy offers the whole of it, and the playlist looked at with its folder: ' + cp.choices.join(' | '));
+    ok(/^Entire library\|All playlists\|Folder: Retreat · \d+ tracks?\|Playlist: Two · \d+ tracks?$/.test(cp.choices.join('|')), 'Copy offers the whole of it, and the playlist looked at with its folder: ' + cp.choices.join(' | '));
     await C.evaluate(()=> document.getElementById('copyGo').click());
     m = await waitModal(C, /Copied to/, 15000);
     ok(cp.what >= 0 && cp.to.includes(mainName) && /Copied to “My library”\. Tracks: \d\. Playlists: 1\./.test(m), 'the playlist looked at on Playing can be copied into the taker\'s own library, by its name: ' + m.replace(/\n/g, ' | ').slice(0, 120));

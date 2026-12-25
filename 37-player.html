@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.025">
+<meta name="app-version" content="2.13.026">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -54633,8 +54633,9 @@ function selectedTracksForExport(){
 function exportChoices(){
   const out = [];
   let defaultIndex = 0, bestRank = -1;
-  const push = (scope, label, depth, rank)=>{
-    out.push({scope, label, depth});
+  // tracks: how many it holds, for the lists to say (exportChoiceText).
+  const push = (scope, label, depth, rank, tracks)=>{
+    out.push({scope, label, depth, tracks});
     if(rank > bestRank){ bestRank = rank; defaultIndex = out.length - 1; }
   };
   const sel = selectedTracksForExport();
@@ -54647,7 +54648,7 @@ function exportChoices(){
   if(appMode==="editing" && editorTab==="albums" && browsingAlbumKey && !editorLibC){
     const g = getAlbumGroups().find(x=> x.key===browsingAlbumKey);
     if(g && g.tracks.length){
-      push({type:"tracks", ids: g.tracks.map(x=>x.id), name: g.album, fileKind:"album"}, t("exportOptAlbum", {name: albumGroupLabel(g)}), 1, lastActivePane==="D" ? 3.5 : 2);
+      push({type:"tracks", ids: g.tracks.map(x=>x.id), name: g.album, fileKind:"album"}, t("exportOptAlbum", {name: albumGroupLabel(g)}), 1, lastActivePane==="D" ? 3.5 : 2, g.tracks.length);
       if(sel && sel.kind==="album") push(selScope, selLabel, 2, 4);
     }
   }
@@ -54694,12 +54695,22 @@ function exportChoices(){
     const shownFolders = new Set();
     opened.forEach(id=>{
       const chain = ancestorFolderChain(id).slice().reverse(); // outermost first
-      chain.forEach((f, i)=>{ if(!shownFolders.has(f.id)){ shownFolders.add(f.id); push({type:"folder", id: f.id}, t("exportOptFolder", {name: f.name}), i + 1, 1); } });
-      push({type:"playlist", id}, t("exportOptPlaylist", {name: findNode(id).node.name}), chain.length + 1, id===primary ? 3.5 : 3);
+      chain.forEach((f, i)=>{ if(!shownFolders.has(f.id)){ shownFolders.add(f.id); push({type:"folder", id: f.id}, t("exportOptFolder", {name: f.name}), i + 1, 1, chooseRefs(f).size); } });
+      const pl = findNode(id).node;
+      push({type:"playlist", id}, t("exportOptPlaylist", {name: pl.name}), chain.length + 1, id===primary ? 3.5 : 3, chooseRefs(pl).size);
       if(sel && sel.kind==="playlist" && sel.plId===id) push(selScope, selLabel, chain.length + 2, 4);
     });
   }
   return {choices: out, defaultIndex};
+}
+// A choice as Export's and Copy to another library's lists show it: indented
+// with non-breaking spaces, the one kind of indentation a native drop-down
+// reliably shows, and with how many tracks a playlist, folder or album holds
+// (2.13.026: kr37 offered a playlist of 51 for one of 9, its pane filtered
+// to 9 rows by a search). The label alone goes on into the export.
+function exportChoiceText(c){
+  const n = c.tracks;
+  return "\u00A0\u00A0\u00A0\u00A0".repeat(c.depth) + c.label + (n == null ? "" : " · " + (n === 1 ? t("chooseTrackOne") : t("chooseTrackCount", {n: n.toLocaleString()})));
 }
 function openExportDialog(){
   const {choices, defaultIndex} = exportChoices();
@@ -54739,9 +54750,7 @@ function openExportDialog(){
     </div>
   `, "wide");
   const sel = document.getElementById("exportWhat");
-  // Indented with non-breaking spaces — the one kind of indentation a
-  // native drop-down reliably shows.
-  [...sel.options].forEach((o,i)=> o.textContent = "\u00A0\u00A0\u00A0\u00A0".repeat(choices[i].depth) + choices[i].label);
+  [...sel.options].forEach((o,i)=> o.textContent = exportChoiceText(choices[i]));
   sel.selectedIndex = defaultIndex;
   // Not zipped: a single track as just its file, or a selection of tracks
   // as separate files in a folder (where the browser can write to one).
@@ -72081,7 +72090,7 @@ function openCopyToLibraryDialog(){
     </div>
   `, "wide");
   const what = document.getElementById("copyWhat"), to = document.getElementById("copyTo"), go = document.getElementById("copyGo");
-  [...what.options].forEach((o, i)=> o.textContent = "    ".repeat(choices[i].depth) + choices[i].label);
+  [...what.options].forEach((o, i)=> o.textContent = exportChoiceText(choices[i]));
   what.selectedIndex = defaultIndex;
   [...to.options].slice(1).forEach((o, i)=> o.textContent = libraryDisplayName(targets[i]));
   to.addEventListener("change", ()=>{ go.disabled = !to.value; });
