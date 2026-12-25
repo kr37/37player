@@ -174,14 +174,13 @@ const bytes = s=>{ const m = /([\d.,]+)\s*(B|KB|MB|GB)/.exec(s); if(!m) return 0
   await p.setViewport({width: 1300, height: 900}); await sleep(300);
   await p.click('.lib-view-toggle button[data-view="browse"]'); await sleep(500);
   ok(await p.evaluate(()=> getComputedStyle(document.getElementById('libColArtists')).display !== 'none' && getComputedStyle(document.getElementById('libTableWrap')).display === 'none'), 'Browse brings Artists and Albums back');
-  // The same in Browse: Shift-click from the first artist (album) after All to the last.
-  for(const c of ['artist', 'album']){
+  // The same in Browse: Shift-click from the first album to the last, then the artists (which clears the albums).
+  for(const c of ['album', 'artist']){
     const count = (await p.$$('.lib-row-' + c)).length;
-    await (await p.$$('.lib-row-' + c))[1].click(); await sleep(400);
+    await (await p.$$('.lib-row-' + c))[0].click(); await sleep(400);
     await p.keyboard.down('Shift'); await (await p.$$('.lib-row-' + c))[count - 1].click(); await p.keyboard.up('Shift'); await sleep(400);
     const r = await p.evaluate(c=> ({n: document.querySelectorAll('.lib-row-' + c + '.selected').length, text: String(getSelection())}), c);
-    ok(count > 2 && r.n === count - 1 && !r.text, 'Browse: Shift-click selects ' + r.n + ' ' + c + 's and none of their text: ' + JSON.stringify(r.text.slice(0, 60)));
-    await (await p.$$('.lib-row-' + c))[0].click(); await sleep(400); // All again
+    ok(count > 1 && r.n === count && !r.text, 'Browse: Shift-click selects ' + r.n + ' ' + c + 's and none of their text: ' + JSON.stringify(r.text.slice(0, 60)));
   }
   // Every rule that turns text selection off says it WebKit's way too (Chrome can't tell the difference).
   const css = fs.readFileSync(path.join(__dirname, '..', '37-player.html'), 'utf8').split('\n');
