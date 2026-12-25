@@ -22,9 +22,9 @@ const size = async (p, s)=>{ await p.evaluate((s)=>{ document.querySelector('[da
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox']});
   let p = await start(b, true);
-  // Four sizes, 0.85 to 1.3, and a new device on the largest (2.14.003).
+  // Four sizes, 0.85 to 1.3 (2.14.003), and a new device on 1 (2.14.004).
   const sizes = await p.evaluate(()=> ({steps: [...document.querySelectorAll('[data-scale]')].map(x=> x.dataset.scale), set: window.__dbg.getRoot().settings.uiScale}));
-  ok(sizes.steps.join() === '0.85,1,1.15,1.3' && sizes.set === 1.3, 'four sizes, 0.85 to 1.3; a new device starts on 1.3 (' + JSON.stringify(sizes) + ')');
+  ok(sizes.steps.join() === '0.85,1,1.15,1.3' && sizes.set === 1, 'four sizes, 0.85 to 1.3; a new device starts on 1 (' + JSON.stringify(sizes) + ')');
   await p.evaluate(()=>{ window.__dbg.getRoot().settings.uiScale = 1.45; window.__size.apply(); });
   ok(await p.evaluate(()=> window.__dbg.getRoot().settings.uiScale) === 1.3, 'someone on the old largest (1.45) is on 1.3 now');
   await size(p, '1.15');
@@ -49,8 +49,7 @@ const size = async (p, s)=>{ await p.evaluate((s)=>{ document.querySelector('[da
   ok(s.css === '1' && s.zooms[s.zooms.length - 1] === 0.85 && s.kept === '0.5', 'a shell that zooms smaller does the smallest itself (' + JSON.stringify(s) + ')');
   await p.reload({waitUntil:'networkidle0'}); await sleep(1500);
   s = await look(p);
-  // (The very first zoom of a start is the built-in size, 1.3, before the device's own is read: as before this change.)
-  ok(s.css === '1' && s.zooms.length >= 1 && s.zooms[s.zooms.length - 1] === 0.85 && s.zooms.every(z=> z >= 0.85), 'and after a restart: the shell again, the page never (' + JSON.stringify(s) + ')');
+  ok(s.css === '1' && s.zooms.length >= 1 && s.zooms.every(z=> z === 0.85), 'and after a restart, from the start: sized once, at the device\'s own size (' + JSON.stringify(s) + ')');
   await p.close();
   // A shell without it (before 2.4.0): the page's own way, as before.
   p = await start(b, false);

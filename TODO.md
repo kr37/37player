@@ -195,7 +195,6 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
-- **A start sizes twice** (found 25 Dec, tests/shellzoom.js): the built-in Size (1.3) is applied before the device's own is read, so a device on another size zooms twice at a start. Apply once, after.
 - **WebKit refuses one read of a stored recording past about 100 MB**
   (macOS 27.3; platforms.md, "WebKit, everywhere it runs"). Receiving is
   fixed (2.13.005). **Put off** (kr37, 23 Dec: "Maybe we just put those

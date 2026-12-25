@@ -99,7 +99,7 @@ async function launch(withShell, system, zoom){
   await b.close();
   // A Mac, the app at 130%: the print view zoomed by 1 / (1.08 + 0.192 × 0.3).
   ({b, p, alerts} = await launch(true, 'macOS 14.5', true));
-  await p.evaluate(()=> window.__dbg.getRoot().settings.uiScale = 1.3);
+  await p.evaluate(()=>{ window.__dbg.getRoot().settings.uiScale = 1.3; window.__size.apply(); }); await sleep(300); // (a new device is at 100% since 2.14.004)
   await p.evaluate(()=> window.__print.pl('plPrint')); await sleep(600);
   const macZoom = await p.evaluate(()=> (/#p37PrintHost \{[^}]*zoom: ([\d.]+)/.exec(document.getElementById('p37PrintStyle').textContent) || [])[1]);
   ok(macZoom === '0.879' && (await p.evaluate(()=> window.__printCalls.length)) === 1, 'a Mac at 130%: the print view zoomed by ' + macZoom);
