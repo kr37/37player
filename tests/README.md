@@ -235,7 +235,7 @@ By the topic each guards (`topics.txt`, which `run-all.sh` reads; the topic file
 | openwith | Audio files opened with 37 Player (Open with, Android Share): Play it now leaves the library alone, Import imports, Play and import does both; the manifest offers the right types |
 | exportfile | Exporting without a zip: one track as just its file, several as separate files into a chosen folder (a stand-in), a name already there kept |
 | folderpl ⚡ | Folder import making a playlist of each folder: names, nesting, track-number order, re-importing, unticked |
-| samename | Files named like tracks here: nothing decoded before the review (tags and the header's length only), the review's two lengths, Replace and a very different length measured once each after Import |
+| samename | Files named like tracks here: nothing decoded before the review (tags and the header's length only), the review's two lengths, Replace and a very different length measured once each after Import. A track of that name with no recording here (2.13.035): said, Replace chosen for one of the file's album and size or length, not for another album or length; of its exact size, its details and version stay, and against sync.php nothing is sent or fetched |
 | dropfolder ⚡ | A folder dropped from the file manager (1.4.155): every file, sub-folders too, in path order; on the Library tab the import review, on a playlist straight in |
 | plmiss | Playlists whose audio isn't all there: import all, only complete ones, or none |
 | stopimport | Stopping a folder import part-way: complete / all / no playlists, and Carry on |

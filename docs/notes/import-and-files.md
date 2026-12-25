@@ -201,7 +201,15 @@ A change here can reach these; read the other file's part first.
   track here but different has its tags read and its length taken from
   its header (`getDurationViaAudioElement`), so the review shows what it
   would become; a very different length (over twice, or under half)
-  marks it as another track, imported without asking. **Nothing is
+  marks it as another track, imported without asking. A track of that
+  name whose recording isn't on this device is said so, and one of the
+  file's album (`sameAlbumName`; none is no match) and of its size, or
+  its length within 2 s or 1% (`aboutSameLength`), is taken first and
+  starts at Replace, one file to a track; the rest start at a separate
+  track (kr37, 25 Dec 2026: "Dedication is often 1 verse or 2 verses,
+  and could very often be similar length"). Replaced by a file of exactly its size, it keeps
+  its details and its version mark (`fillTrackAudio`), so a shared
+  library neither sends nor fetches it. [2.13 · 2.13.035] **Nothing is
   decoded before the review:** the waveform and loudness of a file that
   comes in are made after Import (report 2026-12-10-231334: a folder of
   long teachings, all named like tracks a library listed, took 20-30

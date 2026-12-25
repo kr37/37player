@@ -153,10 +153,6 @@ Agreed work. kr37 orders and numbers these.
   browser convert up to 4 hours by itself, on the strength of kr37's newer
   iPad (report 2026-12-11-193853-433c16). [import-and-files.md, "Long
   recordings"; 2.9 · 2.9.050]
-- To decide (report 2026-12-10-234248): when a same-name file's library
-  track has no audio here, say so in the review and choose Replace for it?
-  Not built (looked at 25 Dec): the review starts every same-name file at
-  "Import as a separate track". kr37, 25 Dec, thought it was decided yes.
 - To look at (report 2026-12-11-055454): two big imports at once froze the
   app; the first review's same-name list never filled in, and OK and
   Cancel were out of reach. Not looked into yet.
