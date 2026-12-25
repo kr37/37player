@@ -5,7 +5,7 @@
 // Uses tests/www/samename and conv (make-fixtures.sh).
 const puppeteer = require('puppeteer-core'); const path = require('path'), fs = require('fs'); const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(src); const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null && re.test(e.textContent.trim())); if(el){ el.click(); return true; } return false; }, sel, src);
-let fails=0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
+let fails=0; const said=[]; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); said.push((c?'ok   ':'FAIL ')+m); if(!c) fails++; };
 const DIR = n=> path.join(__dirname, 'www', 'samename', n);
 (async()=>{
   const b = await puppeteer.launch({executablePath: process.env.CHROME || '/usr/bin/google-chrome', args:['--no-sandbox', '--autoplay-policy=no-user-gesture-required']});
@@ -97,6 +97,8 @@ const DIR = n=> path.join(__dirname, 'www', 'samename', n);
   } else ok(false, 'a WMA named Session.mp3 is asked about');
   const log = await p.evaluate(()=> window.__bglog().filter(l=> /import review:/.test(l)).slice(-12));
   console.log('      the log: ' + JSON.stringify(log));
+  // Kept apart: run several times in a row, a pass would write over it.
+  if(fails) fs.writeFileSync('shots/reviewlisten-failed-' + Date.now() + '.txt', said.join('\n') + '\n' + JSON.stringify(log, null, 1) + '\n');
   await b.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })().catch(e=>{ console.log('FAIL the test itself: ' + e.stack); process.exit(1); });
