@@ -32,7 +32,7 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n') + '\n' + window.__bg
   await p.evaluate(()=> document.querySelector('.modal [data-close]')?.click());
   await sleep(1500);
   let L = await log(p);
-  ok(/37 Player didn't close normally last time \(app 2\.5\.3, last seen running at .+\); it stopped on an error: called `Option::unwrap\(\)` on a `None` value \(src\/files\.rs:88\)/.test(L), 'the last session ending unexpectedly, with the error, is in the playback log');
+  ok(/PujaPlayer didn't close normally last time \(app 2\.5\.3, last seen running at .+\); it stopped on an error: called `Option::unwrap\(\)` on a `None` value \(src\/files\.rs:88\)/.test(L), 'the last session ending unexpectedly, with the error, is in the playback log');
   ok(/the app's window didn't respond for 31 s, from \S+/.test(L) && /didn't respond for 4 s, from .+ \(in the background\)/.test(L), 'and each time the window didn\'t respond, in front or in the background');
   ok(/; its page had stopped answering the app since .+; its window had stopped answering since /.test(L), 'when it froze: the page\'s silence and the window\'s hang, from running.json (shell 2.7.3)');
   ok(/the page didn't answer the app for 95 s, from /.test(L), 'a silence that ended, when the page answers again');
@@ -55,7 +55,7 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n') + '\n' + window.__bg
   // The window reloaded.
   await p.reload({waitUntil: 'domcontentloaded'}); await sleep(3000);
   L = await log(p);
-  ok(/37 Player opened \(2\.5\.\d+\) —\n?[^\n]*this start was a reload of the window/.test(L) || /this start was a reload of the window/.test(L), 'a reload of the window says so');
+  ok(/PujaPlayer opened \(2\.5\.\d+\) —\n?[^\n]*this start was a reload of the window/.test(L) || /this start was a reload of the window/.test(L), 'a reload of the window says so');
   // The page says when it may sleep (2.7.016, shell 2.7.10): hidden and
   // playing nothing; at once when that changes, not only every 20 s.
   const told = ()=> p.evaluate(()=> (window.__fakeWatchAsks || []).slice(-1)[0]);
@@ -72,7 +72,7 @@ const log = (p)=> p.evaluate(()=> window.__log().join('\n') + '\n' + window.__bg
   await p.evaluate(()=>{ window.__fakeWatch = {stalls: [], last_session: {started: Date.UTC(2026, 10, 26, 21, 20), alive: Date.UTC(2026, 10, 26, 21, 29, 40), version: '2.7.12', closed: Date.UTC(2026, 10, 26, 21, 29, 40), page_silent_since: Date.UTC(2026, 10, 26, 21, 27, 10), stalls: [{at: Date.UTC(2026, 10, 26, 21, 27, 30), ms: 12000, focused: true}]}}; });
   await sleep(21500);
   L = await log(p);
-  ok(/37 Player was closed at .+ \(app 2\.7\.12\) while its page wasn't answering the app, since /.test(L), 'a close while the page wasn\'t answering is said at the next start');
+  ok(/PujaPlayer was closed at .+ \(app 2\.7\.12\) while its page wasn't answering the app, since /.test(L), 'a close while the page wasn\'t answering is said at the next start');
   ok(/before that close, the app's window didn't respond for 12 s, from /.test(L), 'with the window\'s stalls nobody took');
   ok((L.match(/didn't close normally/g) || []).length === 1, 'and it isn\'t called "didn\'t close normally"');
   // How long the app's writes took (2.8.017, shell 2.8.1): the shell's

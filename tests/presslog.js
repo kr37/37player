@@ -57,13 +57,13 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   // Firefox under Playwright: the click is made inside the page once its
   // thread is free, stamped then, so there's no wait to see (18 Dec 2026).
   if(process.env.ENGINE === 'firefox') console.log('skip Next pressed while the page was busy: Firefox stamps an automated click when the page takes it (' + JSON.stringify(l) + ')');
-  else ok(l.length === 1 && /^a press of Next took [12]\.\d s \(playing\); 37 Player saw it 1\.\d s after the press/.test(l[0]), 'Next pressed while the page was busy: logged, and when it was seen (' + JSON.stringify(l) + ')');
+  else ok(l.length === 1 && /^a press of Next took [12]\.\d s \(playing\); PujaPlayer saw it 1\.\d s after the press/.test(l[0]), 'Next pressed while the page was busy: logged, and when it was seen (' + JSON.stringify(l) + ')');
 
   // A press counted from 1.5 s before: Play, then Pause.
   await p.evaluate(()=> window.__presslog.toggle()); await sleep(600);
   await p.evaluate(()=> window.__presslog.timed(1500, 'Play', 'playing', ()=> window.__presslog.toggle())); await sleep(1500);
   l = await lines(/a press of Play/);
-  ok(l.length === 1 && /^a press of Play took 1\.\d s \(playing\); 37 Player saw it 1\.5 s after the press.*; under way now: .*playing/.test(l[0]), 'Play: how long, when seen, what was under way (' + JSON.stringify(l) + ')');
+  ok(l.length === 1 && /^a press of Play took 1\.\d s \(playing\); PujaPlayer saw it 1\.5 s after the press.*; under way now: .*playing/.test(l[0]), 'Play: how long, when seen, what was under way (' + JSON.stringify(l) + ')');
   await p.evaluate(()=> window.__presslog.timed(1500, 'Pause', 'paused', ()=> window.__presslog.toggle())); await sleep(800);
   l = await lines(/a press of Pause/);
   ok(l.length === 1 && /took 1\.\d s \(paused\)/.test(l[0]) && await paused(), 'Pause the same, "(paused)" (' + JSON.stringify(l) + ')');

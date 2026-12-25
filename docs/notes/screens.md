@@ -160,7 +160,7 @@ A change here can reach these; read the other file's part first.
   choice, or else what the device asks for (`effectiveMoreContrast`).
   **Keep screen on** (the Wake Lock API, asked again whenever the page
   comes back) and **Full screen** (touch devices with the Fullscreen API)
-  show only where the browser can. **Size:** four steps, 1 to 1.45.
+  show only where the browser can. **Size:** four, 0.85 to 1.3.
   **Density:** Compact, Normal, Roomy (`--density`, `--hpad…`).
   **Language.** **Reset column widths.** All applied by
   `applyDisplaySettings`.

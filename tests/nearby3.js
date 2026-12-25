@@ -125,10 +125,10 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\.
   ok(f.lookProblem.tries === 2 && Math.abs(due - 480000) < 5000 && count(await log(F), /the device that gives it isn't to be had just now/) === 1, 'still away at the next look: 8 minutes on then, and the log said it once');
 
   // ---- The two may have met again (back in front, back on line)
-  await F.evaluate(()=> window.__nearby3.met('37 Player is back in front'));
+  await F.evaluate(()=> window.__nearby3.met('PujaPlayer is back in front'));
   await until(async ()=> ((await info(F)).lookProblem || {}).tries === 3, 15000, 200);
   f = await info(F);
-  ok(f.lookProblem.tries === 3 && /37 Player is back in front, so this library's is looked for again/.test(await log(F)), 'back in front with the last look having found the device away: it looks again by itself, a moment on');
+  ok(f.lookProblem.tries === 3 && /PujaPlayer is back in front, so this library's is looked for again/.test(await log(F)), 'back in front with the last look having found the device away: it looks again by itself, a moment on');
   await F.evaluate(()=> window.__nearby3.met('this device is back on line')); await sleep(5000);
   f = await info(F);
   ok(f.lookProblem.tries === 3 && count(await log(F), /so this library's is looked for again/) === 1 && await F.evaluate(()=> window.__nearby3.metEvery()) === 300000, 'and not again within five minutes, however often it comes back');
@@ -140,7 +140,7 @@ const AWAY = / ·\w{4} isn't on this local Wi-Fi with PujaPlayer open just now\.
   await until(async ()=> ((await G.evaluate(()=> window.__nearby2.give())).list[0] || {}).edition === 2, 15000, 200);
   await closeModals(G); await G.evaluate(()=> window.__nearby3.brisk());
   ok((await G.evaluate(()=> window.__nearby2.give())).list[0].edition === 2, 'the giver, back in its room, adds the second recording and publishes edition 2');
-  await F.evaluate(()=>{ window.__nearby3.metForget(); window.__nearby3.met('37 Player is back in front'); });
+  await F.evaluate(()=>{ window.__nearby3.metForget(); window.__nearby3.met('PujaPlayer is back in front'); });
   await until(async ()=> ((await info(F)) || {}).edition === 2, 60000, 250);
   f = await info(F);
   ok(f.edition === 2 && !f.lookProblem, 'the follower, back in front: edition 2 is taken by itself, and nothing says it waits any more');

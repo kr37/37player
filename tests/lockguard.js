@@ -35,7 +35,7 @@ const waitFor = async(p, fn, ms)=>{ for(let t=0; t<ms; t+=250){ if(await p.evalu
   await p.evaluate(()=> HTMLMediaElement.prototype.play.call(document.getElementById('audioEl')).catch(()=>{}));
   await sleep(800);
   ok(await p.evaluate(()=> document.getElementById('audioEl').paused), 'a start 37 Player didn\'t ask for is paused again');
-  ok(/the player started without 37 Player asking \(on screen\): paused again\. Playing holds track “ten”/.test(await p.evaluate(()=> window.__log().join('\n'))), 'and logged, with what Playing held');
+  ok(/the player started without PujaPlayer asking \(on screen\): paused again\. Playing holds track “ten”/.test(await p.evaluate(()=> window.__log().join('\n'))), 'and logged, with what Playing held');
   // 37 Player's own play still plays.
   await p.evaluate(()=> window.__pause()); await sleep(800);
   ok(await p.evaluate(()=> !document.getElementById('audioEl').paused), 'Playing\'s own play plays');

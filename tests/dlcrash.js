@@ -61,7 +61,7 @@ async function device(b, name){
   // A clean reload mid-download (2.8.019): not a crash, nothing marked
   await B.reload({waitUntil:'networkidle0'}); await sleep(3000);
   let lb = await log(B);
-  ok(!/37 Player was closed while receiving/.test(lb) && !(await B.evaluate(()=> localStorage.getItem('37player.downloadCrashed'))), 'a clean reload in the middle of a download marks nothing');
+  ok(!/PujaPlayer was closed while receiving/.test(lb) && !(await B.evaluate(()=> localStorage.getItem('37player.downloadCrashed'))), 'a clean reload in the middle of a download marks nothing');
   marker = null;
   for(let i=0; i<60 && !marker; i++){ await sleep(250); marker = await B.evaluate(()=> localStorage.getItem('37player.downloading')); }
   ok(!!marker, 'receiving it again, noted first');
@@ -72,7 +72,7 @@ async function device(b, name){
   await B.reload({waitUntil:'networkidle0'}); await sleep(4000);
   lb = await log(B);
   console.log('B log:\n' + lb);
-  ok(/37 Player was closed while receiving “Spontaneous[^”]*”.*isn't received again on this device until Sync now/.test(lb), 'the next start says which file closed it');
+  ok(/PujaPlayer was closed while receiving “Spontaneous[^”]*”.*isn't received again on this device until Sync now/.test(lb), 'the next start says which file closed it');
   ok(!(await B.evaluate(()=> localStorage.getItem('37player.downloading'))), 'the note is taken back');
   await sleep(33000);
   ok(B.audioGets === 0, 'that file isn\'t received again by itself (' + B.audioGets + ' tries)');

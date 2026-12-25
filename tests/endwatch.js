@@ -50,7 +50,7 @@ async function open(ctx, first){
   ok(/It closed at .+ while it was on screen/.test(m) && /What it was doing: Importing 120 of 240: Long Life Prayer\.mp3/.test(m), 'with the time and what it was doing');
   ok(/Browsers don't say why a page ended/.test(m), 'and, off an iPad, that browsers don\'t say why');
   let L = await p.evaluate(()=> window.__log().join('\n'));
-  ok(/37 Player ended unexpectedly last time, at .+, while on screen, doing: Importing 120 of 240/.test(L), 'in the playback log too (so in feedback)');
+  ok(/PujaPlayer ended unexpectedly last time, at .+, while on screen, doing: Importing 120 of 240/.test(L), 'in the playback log too (so in feedback)');
   await p.evaluate(()=> document.querySelectorAll('.modal [data-close]').forEach(x=> x.click()));
   // Said once.
   await p.reload({waitUntil: 'networkidle0'}); await sleep(2500);

@@ -45,7 +45,7 @@ const log = p=> p.evaluate(()=> JSON.parse(localStorage.getItem('37player.playLo
     console.log('  (the browser kept the page in its back/forward cache)');
     ok(fresh.slice(left).some(l=> /the page came back as it was, by the browser's Back or Forward/.test(l)), 'coming back from the cache says so');
   }else{
-    const opened = fresh.findIndex((l, i)=> i > left && /— 37 Player opened \(/.test(l));
+    const opened = fresh.findIndex((l, i)=> i > left && /— PujaPlayer opened \(/.test(l));
     ok(opened > left, 'then a new start');
     ok(fresh.slice(opened).some(l=> /this start came by the browser's Back or Forward/.test(l)), 'which says it came by Back or Forward');
     ok(!fresh.slice(opened).some(l=> /a reload of the window/.test(l)), 'and not that it was a reload');

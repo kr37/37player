@@ -29,9 +29,9 @@ async function settle(p){
   // 1. A device with no shared library has a background log.
   ok(await p.evaluate(()=> !window.__dbg.getRoot().settings.sharedLibrary), 'no shared library here');
   let bg = await p.evaluate(()=> window.__dlogs.bg());
-  const opened = bg.filter(e=> /— 37 Player opened \(/.test(e.l));
+  const opened = bg.filter(e=> /— PujaPlayer opened \(/.test(e.l));
   ok(opened.length >= 1 && opened.every(e=> !e.b), 'the background log has the opening divider, untagged (' + opened.length + ')');
-  ok((await p.evaluate(()=> window.__dlogs.play())).some(e=> /— 37 Player opened \(/.test(e.l)), 'and so does the playback log');
+  ok((await p.evaluate(()=> window.__dlogs.play())).some(e=> /— PujaPlayer opened \(/.test(e.l)), 'and so does the playback log');
   const n0 = bg.filter(e=> /still running/.test(e.l)).length;
   await p.evaluate(()=> window.__dlogs.still());
   bg = await p.evaluate(()=> window.__dlogs.bg());
@@ -42,7 +42,7 @@ async function settle(p){
 
   // 2. Shown in Settings → About; Send feedback offers both logs.
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('about'); }); await sleep(600);
-  ok(await p.evaluate(()=> !!document.getElementById('bgLog') && /37 Player opened/.test(document.getElementById('bgLog').textContent)), 'Settings → About shows the background log');
+  ok(await p.evaluate(()=> !!document.getElementById('bgLog') && /PujaPlayer opened/.test(document.getElementById('bgLog').textContent)), 'Settings → About shows the background log');
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('shared'); }); await sleep(400);
   ok(await p.evaluate(()=> !document.getElementById('bgLog') && !document.getElementById('shLog')), 'and nowhere else');
   await p.evaluate(()=> window.__logs.feedback()); await sleep(600);
@@ -69,14 +69,14 @@ async function settle(p){
   ok(!/A personal teaching/.test(ex.here) && /converting “Mandala offering”/.test(ex.here) && /checked for a newer page/.test(ex.here), 'what a shared library is sent: this library\'s lines and the untagged ones, not another library\'s');
   ok(!/A personal teaching/.test(ex.playHere) && /A personal teaching/.test(ex.playAll) && /app left the screen/.test(ex.playHere), 'the playback log the same');
   const txt = await p.evaluate(()=> window.__dlogs.exportText('background', true));
-  ok(/^37 Player background log\n/.test(txt) && /only this library's lines/.test(txt), 'the text sent says it holds only this library\'s lines');
+  ok(/^PujaPlayer background log\n/.test(txt) && /only this library's lines/.test(txt), 'the text sent says it holds only this library\'s lines');
 
   // 5. Old logs: a library's sync log is removed when it opens; a plain-text playback log is still read.
   await p.evaluate(()=>{ localStorage.setItem('37player.sharedLog', JSON.stringify(['Dec 1 9:00:00 AM  an old sync line'])); localStorage.setItem('37player.playLog', JSON.stringify(['Dec 1 9:00:00 AM  an old plain line'])); });
   await p.reload({waitUntil:'networkidle0'}); await sleep(1500); await settle(p);
   ok(await p.evaluate(()=> localStorage.getItem('37player.sharedLog') === null), 'the library\'s old sync log is gone once it opened');
   const pl = await p.evaluate(()=> window.__log());
-  ok(/an old plain line/.test(pl[0]) && pl.some(l=> /37 Player opened/.test(l)), 'a playback log kept as plain text is read, its lines first');
+  ok(/an old plain line/.test(pl[0]) && pl.some(l=> /PujaPlayer opened/.test(l)), 'a playback log kept as plain text is read, its lines first');
   ok(!(await p.evaluate(()=> window.__bglog())).some(l=> /an old sync line/.test(l)), 'the background log started fresh, without the old sync log');
 
   // 6. About 1,000 lines, kept.

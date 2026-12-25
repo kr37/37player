@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.002">
+<meta name="app-version" content="2.14.003">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -1663,10 +1663,10 @@
   }
   .seg-control button:hover{ border-color:var(--amber-dim); }
   .seg-control button.active{ background:var(--amber); color:#241A08; border-color:var(--amber); font-weight:600; }
-  .size-control button:nth-child(1){ font-size:14px; }
-  .size-control button:nth-child(2){ font-size:17px; }
-  .size-control button:nth-child(3){ font-size:20px; }
-  .size-control button:nth-child(4){ font-size:23px; }
+  .size-control button:nth-child(1){ font-size:12px; }
+  .size-control button:nth-child(2){ font-size:14px; }
+  .size-control button:nth-child(3){ font-size:17px; }
+  .size-control button:nth-child(4){ font-size:20px; }
 
   .hidden{ display:none !important; }
   /* ☰, the menu, on every screen (2.9.063), big enough to hit with a
@@ -2171,10 +2171,10 @@
         <div class="popover-section">
           <label data-i18n="sizeLabel">Size</label>
           <div class="seg-control size-control">
+            <button data-scale="0.85">A</button>
             <button data-scale="1">A</button>
             <button data-scale="1.15">A</button>
             <button data-scale="1.3">A</button>
-            <button data-scale="1.45">A</button>
           </div>
         </div>
         <div class="popover-section">
@@ -4533,7 +4533,7 @@ async function placeLookThrough(rootId, topName, label, onlyAudio){
     other = backdrop.classList.contains("show") && !modalIsOwn("#placeLookingCount");
     closeOwnModal("#placeLookingCount");
   }
-  bgLog("a folder looked through: " + ctl.folders + " folder" + (ctl.folders === 1 ? "" : "s") + ", " + ctl.files + " file" + (ctl.files === 1 ? "" : "s") + " for 37 Player, " + ((performance.now() - t0) / 1000).toFixed(1) + " s" + (ctl.unread ? "; " + ctl.unread + " couldn't be read" : "") + (ctl.stopped ? "; stopped" : "") + (failed ? "; failed: " + ((failed && failed.message) || failed) : ""));
+  bgLog("a folder looked through: " + ctl.folders + " folder" + (ctl.folders === 1 ? "" : "s") + ", " + ctl.files + " file" + (ctl.files === 1 ? "" : "s") + " for PujaPlayer, " + ((performance.now() - t0) / 1000).toFixed(1) + " s" + (ctl.unread ? "; " + ctl.unread + " couldn't be read" : "") + (ctl.stopped ? "; stopped" : "") + (failed ? "; failed: " + ((failed && failed.message) || failed) : ""));
   if(failed && !ctl.stopped){
     console.error(failed);
     await myModalTurn(t("placeLookFailedTitle"));
@@ -5298,7 +5298,7 @@ function desktopChangedRoots(cmd, args, options){
 }
 function desktopInvoke(cmd, args, options){
   const roots = desktopChangedRoots(cmd, args, options);
-  if(roots && roots.some(id=> typeof id !== "string" || !id || id.startsWith("in-"))) return Promise.reject(new Error("37 Player doesn't change a folder used in place (" + cmd + ")."));
+  if(roots && roots.some(id=> typeof id !== "string" || !id || id.startsWith("in-"))) return Promise.reject(new Error("PujaPlayer doesn't change a folder used in place (" + cmd + ")."));
   if(cmd === "fs_write" && desktopBytesHttp()) return desktopNoteRoute(cmd, desktopPutBytes(args, options));
   if(cmd === "fs_read" && desktopBytesHttp()) return desktopNoteRoute(cmd, desktopGetBytes(args));
   return desktopNoteRoute(cmd, window.__TAURI_INTERNALS__.invoke(cmd, args, options));
@@ -36060,7 +36060,7 @@ function printWindowZoom(mac){
   return Math.round(10000 / (PRINT_MAC_SCALE_AT_100 + PRINT_MAC_SCALE_PER_ZOOM * (pageZoom - 1))) / 10000;
 }
 // The window's zoom (the app's Size) if the app zooms it, else 1.
-function printPageZoom(){ return desktopShellZooms() ? (desktopZoomSet || root.settings.uiScale || 1) : 1; }
+function printPageZoom(){ return desktopShellZooms() ? (desktopZoomSet || Math.max(root.settings.uiScale || 1, desktopShellZoomMin())) : 1; }
 function renderEditorTreeInto(container, nodes, depth, opts){
   sortedChildren(nodes).forEach(node=>{
     if(opts.filter && !edNodeMatches(node, opts.filter)) return; // the column's filter (edFilterQ)
@@ -46894,7 +46894,7 @@ function skipTrackThatCrashed(){
   const tr = findLibraryTrack(m.id);
   if(!tr) return;
   tr.analysisCrashed = APP_VERSION; // kept on this device only; a newer version of 37 Player tries again, once
-  if(typeof bgLog === "function") bgLog("37 Player was closed while analyzing “" + (tr.name || m.name) + "”; this version won't try that one again");
+  if(typeof bgLog === "function") bgLog("PujaPlayer was closed while analyzing “" + (tr.name || m.name) + "”; this version won't try that one again");
   saveState();
 }
 async function repairStandInPeaks(track){
@@ -50328,7 +50328,7 @@ let mainWantsPlaying = false;
   audioEl.addEventListener("play", ()=>{
     if(mainWantsPlaying) return;
     let what = "?"; try{ what = playerStateNote(); }catch(err){}
-    playLog("the player started without 37 Player asking (" + (document.hidden ? "off screen" : "on screen") + "): paused again. " + what, libOfId(currentItemId));
+    playLog("the player started without PujaPlayer asking (" + (document.hidden ? "off screen" : "on screen") + "): paused again. " + what, libOfId(currentItemId));
     pause.call(audioEl); // not through the wrapper: 37 Player still wants it paused
   });
 })();
@@ -50603,7 +50603,7 @@ function endWatchSay(rec){
   const time = !at ? "?" : sameDay ? at.toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}) : at.toLocaleString([], {weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit"});
   const ua = navigator.userAgent, phone = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const otherPlaying = !!(rec.playing && rec.playLib && rec.playLib !== (rec.lib || LIBRARY_ID));
-  playLog("37 Player ended unexpectedly last time, at " + (at ? at.toISOString() : "?") + ", while on screen" + (rec.doing ? ", doing: " + rec.doing : "") + (otherPlaying ? ", playing a track of another library" : rec.playing ? ", playing “" + rec.playing + "”" : "") + (rec.v ? " (" + rec.v + ")" : ""), rec.lib || LIBRARY_ID);
+  playLog("PujaPlayer ended unexpectedly last time, at " + (at ? at.toISOString() : "?") + ", while on screen" + (rec.doing ? ", doing: " + rec.doing : "") + (otherPlaying ? ", playing a track of another library" : rec.playing ? ", playing “" + rec.playing + "”" : "") + (rec.v ? " (" + rec.v + ")" : ""), rec.lib || LIBRARY_ID);
   if(otherPlaying) playLog("the track playing when it ended: “" + rec.playing + "”", rec.playLib);
   const lines = [t("endedAt", {time})];
   if(rec.doing) lines.push(t("endedDoing", {doing: rec.doing}));
@@ -51123,7 +51123,7 @@ function pressTimingEnd(how){
   if(took <= PRESS_SLOW_MS) return;
   const late = pt.seen - pt.at;
   playLog("a press of " + pt.what + " took " + (took / 1000).toFixed(1) + " s (" + how + ")"
-    + (late > 100 ? "; 37 Player saw it " + (late / 1000).toFixed(1) + " s after the press" + (pt.busy ? ", under way: " + pt.busy : "") : "")
+    + (late > 100 ? "; PujaPlayer saw it " + (late / 1000).toFixed(1) + " s after the press" + (pt.busy ? ", under way: " + pt.busy : "") : "")
     + "; under way now: " + pageBusyWhat(), LIBRARY_ID); // (what was under way can name a track)
 }
 audioEl.addEventListener("playing", ()=>{ if(pressTiming && pressTiming.until === "playing") pressTimingEnd("playing"); });
@@ -52049,26 +52049,39 @@ function desktopShellZooms(){
   try{ // (also when called before the desktop app's own variables exist, further down the page)
     if(!IN_DESKTOP_APP || !(window.__TAURI__ && window.__TAURI__.core)) return false;
     if(desktopShell) return desktopShellZoomsReally(desktopShell);
-    return localStorage.getItem(SHELL_ZOOM_KEY) === "1";
+    return !!localStorage.getItem(SHELL_ZOOM_KEY);
   }catch(err){ return false; }
 }
+// The smallest size the shell zooms to: 1 in shells to 2.14.1, which keep a
+// zoom between 1 and 2; a later one says (`zoom_min`). Kept with the key
+// above, as its value, for the start before the shell has answered.
+function desktopShellZoomMin(){
+  try{
+    const m = desktopShell ? desktopShell.zoom_min : parseFloat(localStorage.getItem(SHELL_ZOOM_KEY));
+    return m > 0 && m <= 1 ? m : 1;
+  }catch(err){ return 1; }
+}
 let desktopZoomSet = null;
-function desktopZoom(scale){
+function desktopZoom(scale, whole){
   if(desktopZoomSet === scale) return;
   desktopZoomSet = scale;
   window.__TAURI__.core.invoke("p37_zoom", {scale}).catch(err=>{
     // A shell that can't after all (an older one put back): the page's own way.
     desktopZoomSet = null;
     try{ localStorage.removeItem(SHELL_ZOOM_KEY); }catch(e){}
-    if(!desktopShell){ document.documentElement.style.setProperty("--ui-scale", scale); if(resizableColumnSets && resizableColumnSets.length) reapplyColumnWidths(); }
+    if(!desktopShell){ document.documentElement.style.setProperty("--ui-scale", whole || scale); if(resizableColumnSets && resizableColumnSets.length) reapplyColumnWidths(); }
   });
 }
 function applyDisplaySettings(){
   const theme = effectiveTheme(), themeChoice = root.settings.theme || "dark";
   document.body.classList.toggle("more-contrast", effectiveMoreContrast());
   const mcToggle = document.getElementById("moreContrastToggle"); if(mcToggle) mcToggle.checked = effectiveMoreContrast();
-  // The old smallest size (0.85) was retired; anyone on it moves up to the new smallest.
-  if(!(root.settings.uiScale >= 1)) root.settings.uiScale = 1;
+  // Four sizes, 0.85 to 1.3 (2.14.003; kr37, 25 Dec 2026: what was the third
+  // of four "should be the highest we offer, and we should offer a zoom
+  // that's smaller than the current smallest"). Anyone on the old largest
+  // (1.45) moves to 1.3; a new device starts on 1.3, as before.
+  if(!(root.settings.uiScale >= 0.85)) root.settings.uiScale = 1;
+  if(root.settings.uiScale > 1.3) root.settings.uiScale = 1.3;
   const scale = root.settings.uiScale;
   const density = root.settings.density || 1;
   document.body.classList.toggle("theme-light", theme==="light");
@@ -52079,9 +52092,11 @@ function applyDisplaySettings(){
   // scrollable area's height is always computed at true, unscaled precision.
   // In the desktop app (shell 2.4.0 on) the shell zooms the webview instead,
   // as Ctrl-plus does in a browser, and the page isn't magnified (2.4.000).
-  const byShell = desktopShellZooms();
-  document.documentElement.style.setProperty("--ui-scale", byShell ? 1 : scale);
-  if(byShell) desktopZoom(scale);
+  // A size below the shell's smallest zoom (1 in shells to 2.14.1) is the
+  // shell's smallest and the page's own way for the rest.
+  const byShell = desktopShellZooms(), shellScale = byShell ? Math.max(scale, desktopShellZoomMin()) : 1;
+  document.documentElement.style.setProperty("--ui-scale", byShell ? scale / shellScale : scale);
+  if(byShell) desktopZoom(shellScale, scale);
   if(resizableColumnSets && resizableColumnSets.length) reapplyColumnWidths();
   document.documentElement.style.setProperty("--density", density);
   const dIdx = density < 1 ? 0 : density > 1 ? 2 : 1;
@@ -55959,7 +55974,7 @@ async function runFolderBackupHere(){
     // sets pendingClaim.
     const owner = existing && existing.meta.ownerCopyId;
     if(owner && owner!==backupInfo.copyId && !backupInfo.pendingClaim){
-      bgLog("backup paused: the folder's backup belongs to another copy of 37 Player");
+      bgLog("backup paused: the folder's backup belongs to another copy of PujaPlayer");
       backupInfo.foreignOwner = true;
       await saveBackupInfo();
       backupRunning = false;
@@ -61532,9 +61547,9 @@ function bgLogDevice(msg){ return deviceLogAdd(BG_LOG, msg + logMem()); }
   document.addEventListener("visibilitychange", ()=> playLog(document.hidden ? "app left the screen" + (a.paused ? "" : " (playing" + at().replace(", not on screen", "") + ")") : "app back on screen" + (a.paused ? "" : " (playing" + at() + ")")));
   document.addEventListener("freeze", ()=> playLog("page frozen by the browser"));
   document.addEventListener("resume", ()=> playLog("page unfrozen"));
-  playLog("— 37 Player opened (" + (document.querySelector('meta[name="app-version"]') || {}).content + ") —");
+  playLog("— PujaPlayer opened (" + (document.querySelector('meta[name="app-version"]') || {}).content + ") —");
   // In the background log too, as the divider between sessions (kr37, 11 Dec).
-  bgLogDevice("— 37 Player opened (" + (document.querySelector('meta[name="app-version"]') || {}).content + ") —");
+  bgLogDevice("— PujaPlayer opened (" + (document.querySelector('meta[name="app-version"]') || {}).content + ") —");
   // A reload of the window (Update now, switching libraries, or the page's
   // process having stopped) or a fresh start (2.5.035).
   try{ const nav = performance.getEntriesByType("navigation")[0]; if(nav && nav.type === "reload") playLog("this start was a reload of the window"); else if(nav && nav.type === "back_forward") playLog("this start came by the browser's Back or Forward"); }catch(err){}
@@ -61625,7 +61640,7 @@ const LOG_KINDS = {
       "still playing: written every minute while playing off screen; a gap means the page was stopped.",
       "lock screen / phone: …: a button on the lock screen, headphones or the computer's media keys.",
       "page frozen / unfrozen: the browser suspended the page to save power.",
-      "— 37 Player opened (version) —: the start of a session; \"a reload of the window\" when it was one; \"by the browser's Back or Forward\" when it came that way; \"discarded this tab\" when the browser had thrown it away to save memory.",
+      "— PujaPlayer opened (version) —: the start of a session; \"a reload of the window\" when it was one; \"by the browser's Back or Forward\" when it came that way; \"discarded this tab\" when the browser had thrown it away to save memory.",
       "the page was left: the window or tab closed or reloaded, or the browser went to another page (Back, which a sideways two-finger swipe on a trackpad also does).",
       "page error: one of the page's own errors, with its line.",
       "a press of … took N s / a redraw … took N ms: the page slow to answer.",
@@ -61636,7 +61651,7 @@ const LOG_KINDS = {
     glossary: [
       "checked: nothing new / received changes / saved version N: one sync round with the shared library. Quiet rounds one after another share a line: \"…, 40 times, the last at …\"; so do failed rounds in a row with the same words (\"sync failed: …, 12 times, …\").",
       "sending N files / receiving N files, then sent / received …: audio, artwork and waveforms moving.",
-      "still running: written every 10 minutes while 37 Player is open, on every device (not while quiet or failed rounds are being counted on one line, which says it); a gap means it was closed or stopped.",
+      "still running: written every 10 minutes while PujaPlayer is open, on every device (not while quiet or failed rounds are being counted on one line, which says it); a gap means it was closed or stopped.",
       "starting: … / started: the page ran …: the start waiting on storage or the library's folder, and its timings.",
       "after the start: …: the start's jobs, begun after the first press or 20 s; housekeeping: …: the periodic work, a line only when one failed or ran long.",
       "the notice board wasn't told: …: something that waited (for a dialog to close, a sync round to end, playing to stop) was found free only by the 30 s safety net; a report is missing in the code, worth sending to the developer.",
@@ -61646,7 +61661,7 @@ const LOG_KINDS = {
       "read whole into the page / written through the app: a big file passed between the page and the desktop app.",
       "[N MB] at the end of a line: memory the page was using (Chrome only).",
       "stopped: saved 30 times in 2 minutes: the brake; Sync now starts it again.",
-      "37 Player was closed while receiving / analyzing …: the page died during that file; it isn't tried again until Sync now.",
+      "PujaPlayer was closed while receiving / analyzing …: the page died during that file; it isn't tried again until Sync now.",
       "saving on this device failed / couldn't store: the device is probably full."]},
 };
 function logActionsHtml(kind){
@@ -61684,7 +61699,7 @@ async function logExportText(kind, onlyHere){
   const mb = n=> n==null ? "?" : Math.round(n / 1e6) + " MB";
   let tz = ""; try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; }catch(err){}
   const head = [
-    "37 Player " + k.title,
+    "PujaPlayer " + k.title,
     "Saved: " + now.toLocaleString() + (tz ? " (" + tz + ")" : ""),
     "Version: " + ((document.querySelector('meta[name="app-version"]') || {}).content || "?")
       + (logDeviceName() ? " · Device: " + logDeviceName() : ""),
@@ -61701,7 +61716,7 @@ async function logExportText(kind, onlyHere){
     "How to read it: one line per event, oldest first, in this device's local time. The log is this device's, across its libraries"
       + (onlyHere ? ": only this library's lines, and those that concern no library, are here." : "; a line about another library than the one above names it in [brackets]."),
     ...k.glossary.map(g=> "  " + g),
-    "About 37 Player: https://37player.com · how it works: https://github.com/kr37/37player/blob/main/NOTES.md",
+    "About PujaPlayer: https://37player.com · how it works: https://github.com/kr37/37player/blob/main/NOTES.md",
     "",
     "----",
   ];
@@ -62398,7 +62413,7 @@ async function peerOffer(link, o){
   if(!d) throw new Error(room ? name + " is no longer in the room" : name + " hasn't been open, with this switched on, in the last few minutes");
   const due = Math.max(0, (d.due == null ? (room ? 0 : SHARED_SYNC_EVERY_MS / 1000 - d.ago) : d.due) - (Date.now() - heard.at) / 1000);
   const late = peerOverdue(d, heard), looks = peerLooks(due, o.byHand, late);
-  if(late) peerLog(name + (room ? "'s look at the room" : "'s sync") + " is overdue by " + (late < 100 ? late + " s" : Math.round(late / 60) + " min") + ": it may be busy with a question or in the background, and answers once 37 Player is opened there");
+  if(late) peerLog(name + (room ? "'s look at the room" : "'s sync") + " is overdue by " + (late < 100 ? late + " s" : Math.round(late / 60) + " min") + ": it may be busy with a question or in the background, and answers once PujaPlayer is opened there");
   await peerBoard(cfg, {put: [{to: name, kind: "offer", body: Object.assign({id: link.id, sdp: pc.localDescription.sdp, looks, v: APP_VERSION}, o.back ? {back: true} : {})}]});
   if(link.state === "closed") return;
   link.state = "offered";
@@ -62914,7 +62929,7 @@ async function peerAllowed(ask){
   try{
     let st = (await desktopInvoke("p37_local_network", {ask: false})).state;
     if(st === "ask" && ask){
-      peerLog("the system is asked to let 37 Player use the local network");
+      peerLog("the system is asked to let PujaPlayer use the local network");
       const asked = desktopInvoke("p37_local_network", {ask: true}).then(r=> r.state);
       const got = await peerWithin(asked, PEER_ALLOW_MS);
       if(got.late){
@@ -63078,7 +63093,7 @@ async function driveLibrary(cfg){
   try{ j = await driveJson(cfg, "/drive/v3/files/" + encodeURIComponent(k) + "?fields=id,name,trashed,appProperties"); }
   catch(err){ if(err && err.status === 404){ if(!cfg.peek) driveLibraryGone = true; err.rejected = true; err.gone = true; } throw err; }
   const ap = j.appProperties || {};
-  if(j.trashed || ap.p37 !== "library"){ if(!cfg.peek) driveLibraryGone = true; const e = new Error("not a 37 Player library (or in the trash)"); e.rejected = true; e.gone = true; throw e; }
+  if(j.trashed || ap.p37 !== "library"){ if(!cfg.peek) driveLibraryGone = true; const e = new Error("not a PujaPlayer library (or in the trash)"); e.rejected = true; e.gone = true; throw e; }
   if(!cfg.peek) driveLibraryGone = false;
   const lib = {name: ap.nm || j.name || "", state: ap.st, audio: ap.au, artwork: ap.ar, peaks: ap.pk, logs: ap.lg || null, offerings: ap.of || null};
   driveFolders.set(k, lib);
@@ -65722,7 +65737,7 @@ function sharedNoteDownloadCrash(){
   if(!m || !m.key) return;
   const all = sharedCrashedDownloads(); all[m.key] = APP_VERSION;
   try{ localStorage.setItem(DOWNLOAD_CRASHED_KEY, JSON.stringify(all)); }catch(err){}
-  bgLog("37 Player was closed while receiving " + (m.what || m.key) + (m.size ? " (" + fmtBytes(m.size) + ")" : "") + "; it isn't received again on this device until Sync now");
+  bgLog("PujaPlayer was closed while receiving " + (m.what || m.key) + (m.size ? " (" + fmtBytes(m.size) + ")" : "") + "; it isn't received again on this device until Sync now");
 }
 /* ---- Receiving in pieces (1.4.067) ----
    A whole file read into memory at once (res.blob()) closed 37 Player on
@@ -65900,7 +65915,7 @@ async function sharedFetchFileOnce(cfg, kind, id){
   const map = kind === "audio" ? pending.audio : pending.art;
   const rev = map[id];
   if(rev === undefined) return false;
-  if(sharedDownloadCrashed(kind, id, rev) && !sharedFetchUrgent.has(id)) throw new Error("it closed 37 Player the last time it was received");
+  if(sharedDownloadCrashed(kind, id, rev) && !sharedFetchUrgent.has(id)) throw new Error("it closed PujaPlayer the last time it was received");
   const ft0 = findLibraryTrack(id);
   const what = (kind === "art" ? "artwork of " : "") + "“" + (ft0 && ft0.name || id) + "”";
   const store = kind === "audio" ? "audio" : "artwork", marker = {key: kind + ":" + id + "." + rev, what, size: 0};
@@ -66566,7 +66581,7 @@ async function askSharedDeviceCopy(){
       if(!now || !sharedDeviceUnconfirmed()) return;
       if(c === "same"){
         now.installs = now.installs.concat([installId()]).slice(-10);
-        bgLog("opened by another install of 37 Player on “" + old + "”: confirmed as the same device");
+        bgLog("opened by another install of PujaPlayer on “" + old + "”: confirmed as the same device");
         break;
       }
       const nm = (name || "").trim();
@@ -66601,7 +66616,7 @@ function sharedSyncInit(){
   sharedSyncInited = true;
   const c0 = sharedConfig();
   if(!Array.isArray(c0.installs) || !c0.installs.length){ c0.installs = [installId()]; saveState(); }
-  else if(sharedDeviceUnconfirmed()){ bgLog("opened by an install of 37 Player it wasn't joined on (a copy?): not syncing until this device is named"); askSharedDeviceCopy(); }
+  else if(sharedDeviceUnconfirmed()){ bgLog("opened by an install of PujaPlayer it wasn't joined on (a copy?): not syncing until this device is named"); askSharedDeviceCopy(); }
   sharedNoteDownloadCrash();
   // A line every 10 minutes, so a gap shows when the app stopped: a line
   // of housekeeping (bgStillRunning, on every device since 2.9.052).
@@ -71728,7 +71743,7 @@ function followMetAgain(why){
     catch(err){ bgLog("a followed offering: its look on coming back failed: " + errText(err)); }
   }, FOLLOW_LOOK_AFTER_START_MS);
 }
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) followMetAgain("37 Player is back in front"); });
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) followMetAgain("PujaPlayer is back in front"); });
 window.addEventListener("online", ()=> followMetAgain("this device is back on line"));
 // The start of a followed library that has an edition: its look, 3 s
 // after (not on the start's list: as a shared library's first round).
@@ -71892,7 +71907,7 @@ async function oneWindowOfferPass(){
   page.insertBefore(p, page.querySelector(".modal-actions"));
   const m = await oneWindowAsk(ONE_WINDOW_ANSWER_MS, "offering", {token});
   if(document.getElementById("owOffer")) p.textContent = t(m ? "owOfferPassed" : "owOfferNotPassed");
-  bgLogDevice("one window: this tab was opened by an offering's link; " + (m ? "passed to the window that has 37 Player" : "the other window didn't take it"));
+  bgLogDevice("one window: this tab was opened by an offering's link; " + (m ? "passed to the window that has PujaPlayer" : "the other window didn't take it"));
 }
 function renderSharedSection(body){
   const cfg = sharedConfig();
@@ -72333,7 +72348,7 @@ function oneWindowWarnOnly(){
   if(window.__p37WindowGuard !== "warn") return false;
   oneWindowRole = null;
   window.__p37WouldStandAside = (window.__p37WouldStandAside || 0) + 1;
-  console.warn("37 Player is open in another window: this one would stand aside (the test copy's warn mode)");
+  console.warn("PujaPlayer is open in another window: this one would stand aside (the test copy's warn mode)");
   return true;
 }
 // Safari before 15.4: this window says it has 37 Player now.
@@ -72386,7 +72401,7 @@ function oneWindowOwnerLook(){
   let rec = null; try{ rec = JSON.parse(localStorage.getItem(ONE_WINDOW_KEY + ".owner") || "null"); }catch(err){}
   if(!rec) oneWindowClaim(); // back from the back-forward cache, with nobody else: still this one's
   else if(rec.id !== oneWindowId && !oneWindowReleasing){
-    bgLog("one window: another tab or window took 37 Player while this one wasn't answering (asleep in the background?); this one stands aside" + (oneWindowPlayingHere() ? " once nothing plays here" : ""));
+    bgLog("one window: another tab or window took PujaPlayer while this one wasn't answering (asleep in the background?); this one stands aside" + (oneWindowPlayingHere() ? " once nothing plays here" : ""));
     boardWhen(["nothingPlaying"], ()=> oneWindowStandAside(), "another window has 37 Player now");
   }
 }
@@ -72397,12 +72412,12 @@ async function oneWindowRelease(from){
   const busy = oneWindowBusy();
   if(busy.length){
     oneWindowSay({kind: "busy", to: from, reasons: busy});
-    bgLog("one window: another tab or window asked for 37 Player; this one stays (" + busy.join(", ") + ")");
+    bgLog("one window: another tab or window asked for PujaPlayer; this one stays (" + busy.join(", ") + ")");
     return;
   }
   oneWindowSay({kind: "releasing", to: from});
   if(oneWindowReleasing) return;
-  bgLog("one window: another tab or window asked for 37 Player (“Use it here instead”); saving, then standing aside");
+  bgLog("one window: another tab or window asked for PujaPlayer (“Use it here instead”); saving, then standing aside");
   const why = await oneWindowStandAside();
   if(why) oneWindowSay({kind: "busy", to: from, reasons: [why]});
 }
@@ -72423,7 +72438,7 @@ async function oneWindowStandAside(){
     return why;
   }
   try{ sessionStorage.setItem(ONE_WINDOW_KEY + ".aside", "1"); }catch(err){}
-  bgLog("one window: stood aside; 37 Player is open in another tab or window now");
+  bgLog("one window: stood aside; PujaPlayer is open in another tab or window now");
   playLogFlush();
   leavingOnPurpose = true;
   location.reload();
@@ -72451,7 +72466,7 @@ function oneWindowAsidePage(movedAway, here){
   oneWindowState(here && here.playing ? t("owPlayingThere") : "");
   window.addEventListener("keydown", oneWindowKeys, true);
   try{ btn.focus(); }catch(err){}
-  bgLogDevice("one window: 37 Player is open in another tab or window; this one stands aside" + (movedAway ? " (it moved there)" : "") + (here && here.playing ? " (playing there)" : ""));
+  bgLogDevice("one window: PujaPlayer is open in another tab or window; this one stands aside" + (movedAway ? " (it moved there)" : "") + (here && here.playing ? " (playing there)" : ""));
   if(!movedAway) oneWindowOfferPass(); // opened by an offering's link: passed to the window that has the library
 }
 function oneWindowState(text){
@@ -72469,7 +72484,7 @@ function oneWindowAsideEnd(){
   const el = document.getElementById("oneWindowPage");
   if(el) el.remove();
   oneWindowWaits.forEach(f=> f({kind: "opened"}));
-  bgLogDevice("one window: the other tab or window let go; this one opens 37 Player");
+  bgLogDevice("one window: the other tab or window let go; this one opens PujaPlayer");
 }
 async function oneWindowUseHere(){
   if(oneWindowAskingNow) return;
@@ -73744,7 +73759,7 @@ async function desktopTakeOpenedFiles(){
     try{ files.push(await new DesktopFileHandle(o.root, o.path).getFile()); }
     catch(err){ console.warn("An opened file couldn't be read:", o.path, err); }
   }
-  if(files.length) bgLog("opened with 37 Player: " + files.map(f=> f.name).join(", "));
+  if(files.length) bgLog("opened with PujaPlayer: " + files.map(f=> f.name).join(", "));
   takeOpenedFiles(files);
 }
 function desktopOpenedFilesStart(){
@@ -73848,7 +73863,7 @@ async function desktopShellCheck(){
   if(!IN_DESKTOP_APP || !window.__TAURI__ || !window.__TAURI__.core) return;
   try{ desktopShell = await window.__TAURI__.core.invoke("p37_shell_info"); }catch(err){ desktopShell = {version: "?", bridge: 0}; }
   // Whether it sizes the page itself (the Size setting): kept for the next start, and applied now.
-  try{ if(desktopShellZoomsReally(desktopShell)) localStorage.setItem(SHELL_ZOOM_KEY, "1"); else localStorage.removeItem(SHELL_ZOOM_KEY); }catch(err){}
+  try{ if(desktopShellZoomsReally(desktopShell)) localStorage.setItem(SHELL_ZOOM_KEY, String(desktopShellZoomMin())); else localStorage.removeItem(SHELL_ZOOM_KEY); }catch(err){}
   try{ applyDisplaySettings(); }catch(err){}
   try{ desktopPlayerDiagnostics(); }catch(err){}
   // PujaPlayer's first start where 37 Player was (shell 2.14.0, renamed.rs): what it brought from that app's settings, or why it couldn't.
@@ -74247,10 +74262,10 @@ async function desktopWatchAsk(){
     const last = r && r.last_session;
     // Closed while its page wasn't answering, or with window stalls nobody
     // took (shell 2.7.12): kept by the shell for this start (2.7.025).
-    if(last && last.closed) playLog("37 Player was closed at " + new Date(last.closed).toLocaleString() + " (app " + last.version + ")"
+    if(last && last.closed) playLog("PujaPlayer was closed at " + new Date(last.closed).toLocaleString() + " (app " + last.version + ")"
       + (last.page_silent_since ? " while its page wasn't answering the app, since " + new Date(last.page_silent_since).toLocaleString() : ""));
     for(const s of (last && last.closed && last.stalls) || []) playLog("before that close, the app's window didn't respond for " + Math.round(s.ms / 1000) + " s, from " + new Date(s.at).toLocaleString() + (s.focused ? "" : " (in the background)"));
-    if(last && !last.closed) playLog("37 Player didn't close normally last time (app " + last.version + ", last seen running at " + new Date(last.alive).toLocaleString() + ")" + (last.panic ? "; it stopped on an error: " + last.panic : "")
+    if(last && !last.closed) playLog("PujaPlayer didn't close normally last time (app " + last.version + ", last seen running at " + new Date(last.alive).toLocaleString() + ")" + (last.panic ? "; it stopped on an error: " + last.panic : "")
       // When it froze (shell 2.7.3; the audit's fix 9, I): the page had stopped answering the app, or the app's window was held up, since then.
       + (last.page_silent_since ? "; its page had stopped answering the app since " + new Date(last.page_silent_since).toLocaleString() : "")
       + (last.main_stalled_since ? "; its window had stopped answering since " + new Date(last.main_stalled_since).toLocaleString() : ""));

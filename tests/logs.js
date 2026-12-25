@@ -31,10 +31,10 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
   ok(await p.evaluate(()=> !!document.querySelector('[data-log="play"] [data-log-act="copy"]')), 'playback log has Copy all');
   await p.click('[data-log="play"] [data-log-act="copy"]'); await sleep(600);
   let clip = await p.evaluate(()=> navigator.clipboard.readText());
-  ok(/^37 Player playback log\n/.test(clip), 'the copied text starts with its header');
+  ok(/^PujaPlayer playback log\n/.test(clip), 'the copied text starts with its header');
   ok(/Version: \d+\.\d+\.\d+/.test(clip) && /Browser: /.test(clip) && /Storage: /.test(clip), 'with version, browser and storage');
   ok(/How to read it:/.test(clip) && /NOTES\.md/.test(clip), 'with how to read it and where to read more');
-  ok(/— 37 Player opened \(/.test(clip.split('----')[1] || ''), 'and the log lines after the header');
+  ok(/— PujaPlayer opened \(/.test(clip.split('----')[1] || ''), 'and the log lines after the header');
   ok(await p.evaluate(()=> document.querySelector('[data-log="play"] [data-log-act="copy"]').textContent) === 'Copied ✓', 'the button says Copied ✓');
 
   // Share… falls back to Save as a file in headless Chrome (no file sharing)
@@ -43,16 +43,16 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
   await p.click('[data-log="play"] [data-log-act="share"]');
   let f = null; for(let i=0;i<40 && !f;i++){ await sleep(200); f = fs.readdirSync(dl).find(n=> /^37player-playback-log-.*\.txt$/.test(n)); }
   ok(!!f, 'Save as a file writes 37player-playback-log-….txt (' + f + ')');
-  if(f) ok(/^37 Player playback log\n/.test(fs.readFileSync(path.join(dl, f), 'utf8')), 'with the same header');
+  if(f) ok(/^PujaPlayer playback log\n/.test(fs.readFileSync(path.join(dl, f), 'utf8')), 'with the same header');
 
   // The background log (2.9.052): Settings → About, on every device, joined or not.
   await p.evaluate(()=>{ window.__dbg4.settings(); window.__dbg4.section('about'); }); await sleep(600);
   ok(await p.evaluate(()=> !!document.querySelector('[data-log="background"] [data-log-act="copy"]') && !!document.getElementById('bgLog')), 'the background log is in Settings → About, with Copy all, with no shared library');
   await p.evaluate(()=> document.getElementById('bgLog').closest('details').open = true);
-  ok(/37 Player opened/.test(await p.evaluate(()=> document.getElementById('bgLog').textContent)), 'and shows its lines');
+  ok(/PujaPlayer opened/.test(await p.evaluate(()=> document.getElementById('bgLog').textContent)), 'and shows its lines');
   await p.click('[data-log="background"] [data-log-act="copy"]'); await sleep(600);
   clip = await p.evaluate(()=> navigator.clipboard.readText());
-  ok(/^37 Player background log\n/.test(clip) && /Shared library: not joined/.test(clip), 'its copy has the header, not joined');
+  ok(/^PujaPlayer background log\n/.test(clip) && /Shared library: not joined/.test(clip), 'its copy has the header, not joined');
   if(CODE){
     await p.evaluate(()=> window.__radio && window.__radio('Combine'));
     const j = p.evaluate((c)=> window.__dbg3.join('http://127.0.0.1:8870/sync.php', c, 'Test laptop'), CODE).catch(e=> console.log('join:', e.message));
@@ -65,7 +65,7 @@ let fails = 0; const ok=(c,m)=>{ console.log((c?'ok   ':'FAIL ')+m); if(!c) fail
     await p.click('[data-log="background"] [data-log-act="copy"]'); await sleep(600);
     clip = await p.evaluate(()=> navigator.clipboard.readText());
     if(process.env.SHOW) console.log(clip.split('----')[0] + '----\n' + clip.split('----')[1].split('\n').slice(1,6).join('\n'));
-    ok(/^37 Player background log\n/.test(clip) && /Device: Test laptop/.test(clip) && /Shared library: “/.test(clip), 'once joined, the background log names the device and the shared library');
+    ok(/^PujaPlayer background log\n/.test(clip) && /Device: Test laptop/.test(clip) && /Shared library: “/.test(clip), 'once joined, the background log names the device and the shared library');
     ok(/saved version|received changes|checked: nothing new/.test(clip.split('----')[1] || ''), 'and has the sync rounds');
   }
   await b.close();

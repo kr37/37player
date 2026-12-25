@@ -321,7 +321,7 @@ const open = (p, name)=> until(async ()=> (await links(p)).some(l=> l.name === n
   conn = A.evaluate(()=> window.__peer.connect('iPad', {byHand: true}));
   await until(async ()=> /an offer left for iPad/.test(await said(A)), 8000);
   sa = await said(A);
-  ok(/iPad's sync is overdue by (5\d|6\d) s: it may be busy with a question or in the background, and answers once 37 Player is opened there/.test(sa) && /\); its answer is looked for 8, 18, 30, 45, 60, 90, 120 s from now/.test(sa), 'an offer to a device whose sync is a minute overdue says so, and is looked for over the next two minutes (' + sa.split('\n').pop().replace(/^.*\); /, '') + ')');
+  ok(/iPad's sync is overdue by (5\d|6\d) s: it may be busy with a question or in the background, and answers once PujaPlayer is opened there/.test(sa) && /\); its answer is looked for 8, 18, 30, 45, 60, 90, 120 s from now/.test(sa), 'an offer to a device whose sync is a minute overdue says so, and is looked for over the next two minutes (' + sa.split('\n').pop().replace(/^.*\); /, '') + ')');
   await B.evaluate(()=> window.__peer.look());
   c = await conn;
   ok(c.state === 'open', 'and looked at there, it answers and they connect');

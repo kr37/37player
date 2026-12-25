@@ -37,9 +37,9 @@ async function device(b, name){
     ok(!(await A.evaluate(()=> window.__logs.others())).some(o=> o.device === 'Gompa iPad'), 'A doesn\'t list its own');
     // What reached the shared library: this library's lines and the untagged ones, never another library's.
     const sent = await B.evaluate(async(list)=>{ const out = {}; for(const o of list) out[o.kind] = await window.__dlogs.fetchLog(o.name); return out; }, fromB.filter(o=> o.device === 'Gompa iPad'));
-    ok(/^37 Player background log\n/.test(sent.background || '') && /converting “Center prayer”/.test(sent.background) && /checked for a newer page/.test(sent.background), 'A\'s background log there has this library\'s lines and the device\'s');
+    ok(/^PujaPlayer background log\n/.test(sent.background || '') && /converting “Center prayer”/.test(sent.background) && /checked for a newer page/.test(sent.background), 'A\'s background log there has this library\'s lines and the device\'s');
     ok(!/A personal teaching/.test((sent.background || '') + (sent.play || '')), 'and none of another library\'s, in either log');
-    ok(/start “Center prayer”/.test(sent.play || '') && /37 Player opened/.test(sent.play || ''), 'A\'s playback log there has its lines');
+    ok(/start “Center prayer”/.test(sent.play || '') && /PujaPlayer opened/.test(sent.play || ''), 'A\'s playback log there has its lines');
     ok(!fromB.some(o=> o.kind === 'sync'), 'no sync log is sent any more');
     // half an hour between sends, unless forced
     const t0 = await A.evaluate(()=> localStorage.getItem([...Object.keys(localStorage)].find(k=> /logsSentAt/.test(k))));

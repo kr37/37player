@@ -46,7 +46,7 @@ const waitModal = async (p, re, ms)=>{ for(let i = 0; i < (ms || 15000) / 200; i
   await p.click(share); await sleep(2500);
   let s = await state();
   const f = s.saved[0] || {};
-  ok(s.saved.length === 1 && /^37player-playback-log-.*\.txt$/.test(f.name) && /^37 Player playback log\n/.test(f.text) && f.size > 1500, 'saved: the whole log arrived, named as a download would be (' + f.name + ', ' + f.size + ' bytes)');
+  ok(s.saved.length === 1 && /^37player-playback-log-.*\.txt$/.test(f.name) && /^PujaPlayer playback log\n/.test(f.text) && f.size > 1500, 'saved: the whole log arrived, named as a download would be (' + f.name + ', ' + f.size + ' bytes)');
   ok(s.puts >= Math.ceil(f.size / 500), 'sent by the file server in pieces (' + s.puts + ' PUTs)');
   ok(s.outbox === 0, 'the outbox is empty after');
   ok(/Saved: 37player-playback-log-/.test(s.toast), '"Saved" is said (' + s.toast.trim() + ')');
