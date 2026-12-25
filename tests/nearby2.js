@@ -279,11 +279,13 @@ const pressImport = async p=>{ const had = await until(()=> p.evaluate(()=> !!do
   await G.evaluate(()=>{ window.__dbg.setMode('editing'); window.__edLib.setEditing('pEve'); }); await sleep(300);
   await G.evaluate(()=> window.__exp.dialog()); await sleep(300);
   await G.evaluate(()=>{ const sel = document.getElementById('exportWhat'); sel.selectedIndex = [...sel.options].findIndex(o=> /^Playlist: Evening · /.test(o.textContent.trim())); sel.dispatchEvent(new Event('change')); const r = document.querySelector('input[name="exportFmt"][value="offering"]'); r.checked = true; r.dispatchEvent(new Event('change')); }); await sleep(150);
-  await G.evaluate(()=> document.getElementById('exportOfferPick').click());
+  await G.evaluate(()=> document.getElementById('exportPick').click());
   await until(()=> G.evaluate(()=> !!document.getElementById('offerPickGo')), 5000, 100);
   await G.evaluate(()=>{ const r = [...document.querySelectorAll('#offerPickList .ch-row')].find(r=> r.querySelector('.ch-name').textContent.trim() === 'Morning'); r.querySelector('.ch-box').click(); }); await sleep(100);
   await G.evaluate(()=>{ const n = document.getElementById('offerPickName'); n.value = 'Both'; n.dispatchEvent(new Event('input')); }); await sleep(100);
   await G.evaluate(()=> document.getElementById('offerPickGo').click());
+  await until(()=> G.evaluate(()=> !!document.getElementById('exportGo')), 5000, 100);
+  await G.evaluate(()=> document.getElementById('exportGo').click());
   await until(()=> G.evaluate(()=> !!document.getElementById('offerLink')), 15000, 150);
   const linkP = await G.evaluate(()=> document.getElementById('offerLink').value), TOKENP = linkP.split('#')[1] || '';
   const give4 = await G.evaluate(()=> window.__nearby2.give()), picked = give4.list.find(o=> !o.ended) || {};

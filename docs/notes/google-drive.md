@@ -345,8 +345,8 @@ steps 1 and 2; the whole picture and kr37's words: desktop/PLAN-sharing.md).
   (that message; 2.12.012); Turn off, which asks once. A row says when it
   expires, and, in amber, "Changed since edition N." On a phone its
   buttons go under its words (`.offer-table`, 2.12.034).
-- **The picker** (2.12.017; `offeringPicker`): Export → A link →
-  "Playlists from different folders…" (`offeringPickAndMake`), and
+- **The picker** (2.12.017; `offeringPicker`): Export's
+  "Playlists from different folders…" (`exportPickPlaylists`), and
   What it holds… (`offeringWhatItHolds`), give a tree with tick boxes in
   What's on this device's look, in a dialog (that page holds sync while
   open). What's picked, the fewest nodes, goes into one folder by the

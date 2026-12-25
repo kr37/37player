@@ -729,7 +729,11 @@ the track playable here).
   the playlist chosen on its rail and the folders it is in, chosen to
   begin with (2.12.012; the offering test). Playlists, folders and albums
   say how many tracks they hold, there and in Copy to another library
-  (`exportChoiceText`). Only the audio used goes in.
+  (`exportChoiceText`). Above the list, "Playlists from different folders…"
+  (`exportPickPlaylists`, 2.13.028) opens the picker and comes back with
+  what was picked chosen (scope "pick": `exportPickNodes`), for all three
+  formats; a Portable file keeps each under its folders. Only the audio
+  used goes in.
 - **Native** (a .37p or .zip archive, as a backup is: waveforms, notes,
   silences, stops and artwork exactly; backups.md) or **Portable**: a music folder and a playlists folder for
   other players, with the current details written into each copy
