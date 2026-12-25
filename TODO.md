@@ -29,6 +29,10 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
+- **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
+  branch `pujaplayer` (from `desktop`; the shell, installers, the iPad
+  and Android apps), and on `dev` the manifests, privacy.html, the home
+  page, .well-known.
 - **On `dev`, not yet in `main`:** 2.13.039: the page and Help say PujaPlayer.
   2.13.035 to 2.13.038: an import's
   review says when a same-named track has no recording here (Replace
