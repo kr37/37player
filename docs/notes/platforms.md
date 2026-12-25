@@ -272,6 +272,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 
 ### The iPad and the iPhone
 
+- **A pressed mouse in the Mac app leaves `:hover` on every row it passes**
+  (kr37's picture, 25 Dec 2026), so rows dragged over look chosen.
+  Library's lists select them (`setupMouseDragSelect`) and colour nothing
+  else meanwhile. [2.13 · 2.13.033]
 - **Touch:** no hover, so a row's ⋯ shows once it's selected (its hover
   rule is under `(hover:hover)`: Safari would otherwise take a first tap as
   a hover, 2.9.064). Touch

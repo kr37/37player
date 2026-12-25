@@ -275,8 +275,8 @@ A change here can reach these; read the other file's part first.
   Not on this device; each with its count), Duplicates, **On this
   device** when it holds only what's chosen (2.12.024), the totals. In
   Browse each column has a heading and a bar (`libGroupTop`): Artists and
-  Albums have Delete, then Edit, which reads **Merge** with two or more
-  chosen (`ctxMerge`, `mergeLibraryGroups`); Tracks has the selection's
+  Albums have Delete, then Edit, **Merge** with two or more
+  (`mergeLibraryGroups`); Tracks has the selection's
   count and time, Undo, Redo | Wrap, Player, Loudness | Edit, Split,
   Convert, Delete. Table's lower bar (`buildLibTableViewControls`) is how
   it's shown (Fit / Scroll / Full, Wrap, Columns, Player, Waveforms) and
@@ -528,9 +528,10 @@ A change here can reach these; read the other file's part first.
   position update (`canSplitLibraryPreviewNow`). [1.x · 1.4.168;
   2.6-2.7 · 2.7.017]
 - **Make playlist** (Browse's Tracks bar, `libMakePlaylist`): the selected
-  tracks, or all of the selected albums' or artists'; at the end of column
-  A. [2.13 · 2.13.027]
-- **Search** redraws once typing pauses (150 ms). [2.0-2.4 · 2.2.035]
+  tracks, or all of the selected albums' or artists'. [2.13.027]
+- **The mouse dragged over** Artists, Albums or Table selects
+  (`setupMouseDragSelect`). [2.13.033]
+- **Search** redraws when typing pauses. [2.0-2.4 · 2.2.035]
 - **Show → Kept originals** puts the current and original file under each
   name in Browse, and "c: …" over "o: …" in Table where they differ.
   [1.x · 1.4.097]

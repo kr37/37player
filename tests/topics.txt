@@ -184,6 +184,7 @@ playaddr        desktop-app
 endwatch        testing
 libpreviewcalm  screens
 browsefill      screens
+dragselect      screens            quick         # rows selected by dragging over them (2.13.033)
 makeplaylist    screens
 thumbs          screens
 redrawgate      screens

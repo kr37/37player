@@ -134,6 +134,7 @@ const otherShared = async (p, id, shared, pin)=>{
   await choose(p, 'sharing');
   await until(p, ()=> !!document.querySelector('#libShareBody table'));
   const sh = await p.evaluate(()=> document.getElementById('libShareBody').innerText.replace(/\s+/g, ' '));
+  ok(await p.evaluate(()=>{ const c = getComputedStyle(document.getElementById('libShareSwitch')); return c.borderTopStyle === 'solid' && !/, 0\)$|transparent/.test(c.borderTopColor); }), 'Switch to this library looks like a button: it has an outline');
   ok(/Google Drive \(someone@example\.org\): “37 Player – Big one”/.test(sh) && /Only what I choose/.test(sh) && /Test Mac/.test(sh), 'and what its sharing is: ' + sh);
   await p.screenshot({path: 'shots/raillibs-sharing.png'});
   await clickText(p, '.modal button', '^OK$'); await sleep(200);
