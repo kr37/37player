@@ -444,8 +444,19 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   reaches it. So the shell supplies no address.
 - **The Android app needs Android 17's local network permission,**
   asked for by `peerAllowed` (shell 2.13.0; desktop-app.md), which waits
-  a minute for the answer and then carries on (2.13.013). The Mac and iPad apps were asked
-  nothing.
+  a minute for the answer and then carries on (2.13.013). The Mac app is
+  asked nothing.
+- **The iPad and iPhone app needs iPadOS's Local Network permission
+  for names, and has to ask for it itself** (shell 2.13.2). A web
+  view's traffic needs none (Apple's TN3179), which is why the iPad app
+  reached the Pixel's real addresses on 23 Dec; but without it the web
+  view neither announces its own `.local` name nor finds another's, so
+  it gathered no address and never reached the Mac app, which offers
+  names (kr37's iPad, report 2026-12-25-045753-677ef7). iPadOS doesn't
+  ask on a web view's behalf: the shell does, through the same
+  `peerAllowed`, by using Bonjour once (desktop-app.md). Allowed, it
+  connected to the Mac app in 8 to 17 s. An app at shell 2.13.1 or
+  older can take only from Android. [shell.md · Shell 2.13.2]
 - **Android's Chrome connects only with "Nearby devices" allowed for
   Chrome** in Android's settings (Android 17, Chrome 159). Chrome doesn't
   ask for it: without it the page offers its addresses, takes the answer
