@@ -379,7 +379,7 @@ A change here can reach these; read the other file's part first.
 
 ### PujaPlayer was 37 Player (renamed.rs, shell 2.14.0)
 
-- On branch `pujaplayer`, in no build yet: 37 Player becomes PujaPlayer
+- On branch `pujaplayer` (build 121d on): 37 Player becomes PujaPlayer
   (`com.pujaplayer.app`). Folders' and files' names, the program's name,
   the `player37:` scheme and the addresses stay.
 - **First start:** `carry_over` copies 37 Player's data folder
@@ -394,7 +394,7 @@ A change here can reach these; read the other file's part first.
   (windows/hooks.nsh); the .msi keeps its upgrade code. **Linux:** the
   packages replace `37-player`. **iPad, Android:** a new app; the old
   one's libraries are out of its reach.
-- Tried on a Mac only. [shell.md, "Shell 2.14.0"; 2.14 · 2.14.000]
+- New folder name suggested (shell 2.14.1). [shell.md, "Shell 2.14.0"; 2.14 · 2.14.000]
 
 ### Builds, channels and releases
 
@@ -730,7 +730,7 @@ A change here can reach these; read the other file's part first.
   bytes go by the shell's file server (`bytes_http`; page 2.11.004). The
   web view can't zoom (wry's `zoom` does nothing there), so the page does
   Size (`zoom` false, shell 2.11.2; `desktopShellZoomsReally`). Libraries
-  live in the app's folder in Android › media, "37 Player Libraries"
+  live in the app's folder in Android › media
   (`android_home`), seen in the Files app; Show opens it there, one level
   above a library.
   Uninstalling deletes them unless "Keep app data" is ticked

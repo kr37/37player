@@ -457,8 +457,8 @@ Chrome and Edge folder libraries, the desktop app's, and OPFS in tests.
 - **Every library is a folder** (1.4.193, 1.4.196; `libraryInDesktopFolder`,
   `desktopLibraryDir`: root `lib-<id>`), in the libraries' place, asked at
   the first start: **Where should your libraries live?** with
-  `Music/37 Player Libraries` suggested (**Use this place** / **Choose
-  another place…**). [1.x · 1.4.193, 1.4.195]
+  `Music/PujaPlayer Libraries` suggested ("37 Player Libraries" to shell
+  2.14.0, and still where only that is there). [1.x · 1.4.193, 1.4.195]
 - **A library's folder follows its name:** at a start, before the library
   opens, the shell renames its folder (`fs_root_rename`; " (2)" when the
   name is taken). Not while it's open: Windows won't rename a folder whose
@@ -827,7 +827,7 @@ one with a PIN is asked for it first (`askOtherLibraryPin`, 2.11.022).
   by anything that knows the old one. [as-of, "Opening a library folder
   that's already there"; TODO.md, "For kr37"]
 - **The desktop app: the place is the person's choice,**
-  `Music/37 Player Libraries` suggested (kr37, 5 Nov 2026).
+  a folder in Music suggested (kr37, 5 Nov 2026).
   [1.x · 1.4.195]
 - **No move from the webview's storage** (kr37, 6 Nov 2026): built in
   1.4.195, dropped in 1.4.196, since only kr37 had used the 1.4 desktop
