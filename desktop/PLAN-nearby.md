@@ -381,6 +381,18 @@ chosen in building it, for kr37 before step 4.
   read just now, with Try again; from 2.13.025 it says this device
   can't make that kind of connection, and that the link works in a
   browser such as Firefox or Chrome.
+- **The iPad app couldn't take from the Mac app** (kr37, the same
+  night; report 2026-12-25-045753-677ef7; open). It found the giver and
+  had its answer twelve times in ten minutes, and each time gathered no
+  address of its own ("ICE new; this device's no addresses"), so
+  nothing began. The Mac app offers `.local` names. On 23 Dec the same
+  iPad app connected with the Pixel's app, which offers real addresses
+  and can be reached without a name. So the likely cause is names: the
+  iPad app's web view neither announces one nor (probably) resolves
+  another's, which iPadOS ties to the app's Local Network permission.
+  Not yet known: whether that permission is on for 37 Player on the
+  iPad, and whether the iPhone app is the same. The trial above used
+  the iPad's Safari, which does connect. To settle before step 4.
 - **Size:** about 75 lines in the page (with 4 sentences in nine
   languages, 36 of them); tests/nearby3.js, 214.
 
