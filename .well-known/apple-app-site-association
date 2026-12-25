@@ -2,9 +2,9 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["XFJ6VH3N2M.com.player37.app"],
+        "appIDs": ["XFJ6VH3N2M.com.pujaplayer.app", "XFJ6VH3N2M.com.player37.app"],
         "components": [
-          { "/": "/offering", "comment": "An offering's link opens the 37 Player app where it is installed." }
+          { "/": "/offering", "comment": "An offering's link opens the app (PujaPlayer; 37 Player before it) where it is installed." }
         ]
       }
     ]

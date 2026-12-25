@@ -58,7 +58,7 @@ async function open(b, {standalone, url}){
   const man = async (query)=> (await (await fetch('http://127.0.0.1:8870/manifest.php' + query)).json());
   const m1 = await man(tab.search + '&evil=1');
   const s1 = new URLSearchParams(m1.start_url.split('?')[1] || '');
-  ok(m1.id === './37-player.html' && m1.name === '37 Player' && Array.isArray(m1.file_handlers) && m1.start_url.startsWith('./37-player.html?'), "manifest.php: the website's manifest, id unchanged, the start address carrying choices");
+  ok(m1.id === './37-player.html' && m1.name === 'PujaPlayer' && Array.isArray(m1.file_handlers) && m1.start_url.startsWith('./37-player.html?'), "manifest.php: the website's manifest, id unchanged, the start address carrying choices");
   ok(s1.get('lang') === 'it' && s1.get('sc') === CODE && s1.get('sd') === 'Rz iPhone' && !s1.has('evil') && !s1.has('su'), 'only the checked ones: an unknown one dropped, and a server that isn\'t https (' + m1.start_url.slice(0, 80) + '…)');
   const m2 = await man('?lang=xyz&sk=g&sf=bad%20id&sd=Phone');
   ok(m2.start_url === './37-player.html', 'nothing valid: the plain start address (' + m2.start_url + ')');

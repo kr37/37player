@@ -4,7 +4,7 @@ The big picture as of 30 November 2026 (page 2.8.011, desktop app 2.8.0). Read t
 
 ## What it is
 
-**The name:** since 2.13.039 the page and Help call it **PujaPlayer** (kr37, 25 Dec 2026); the apps, the site, the names of files and folders, the code and these notes still say 37 Player (TODO.md, "Change the app name everywhere").
+**The name:** **PujaPlayer** since 2.13.039 (kr37, 25 Dec 2026): the page, Help, the site and the manifests (2.14.000), and the apps from shell 2.14.0 (`com.pujaplayer.app`; branch `pujaplayer`, docs/notes/desktop-app.md, "PujaPlayer was 37 Player"). The names of files and folders on disks and Drives, 37player.com, the code and these notes still say 37 Player, and so do apps up to shell 2.13.2.
 
 A playlist player for live sessions at Kadampa centers: chanting, prayers, mandala offerings, teachings, with silences and stops between them. It's built for an operator who needs the right audio, in the right order, every time, often on an old computer or an iPad. It came out of IKRC's old and new Macs being unable to share a Music.app library, and Music.app becoming hard for non-technical people to use.
 

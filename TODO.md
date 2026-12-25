@@ -30,10 +30,11 @@ when it finishes, and brings the rest up to date.
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
-  branch `pujaplayer` (from `desktop`; the shell, installers, the iPad
-  and Android apps), and on `dev` the manifests, privacy.html, the home
-  page, .well-known.
-- **On `dev`, not yet in `main`:** 2.13.039: the page and Help say PujaPlayer.
+  branch `pujaplayer` (from `desktop`), written and tried on a Mac;
+  waits for kr37's go to build. Don't start a build from it.
+- **On `dev`, not yet in `main`:** 2.14.000: the site, manifests and
+  .well-known say PujaPlayer (goes out with the first PujaPlayer build).
+  2.13.039: the page and Help say PujaPlayer.
   2.13.035 to 2.13.038: an import's
   review says when a same-named track has no recording here (Replace
   chosen when name, album and size or length match), and plays both
@@ -90,7 +91,7 @@ Agreed work. kr37 orders and numbers these.
   reports and device logs; each one is a missing `boardSay` to fix.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
-(Not numbered yet.) **Change the app name everywhere to PujaPlayer** (kr37, 25 Dec: "or Puja Player": "That's really its specialty, very descriptive, and doesn't make people wonder what 37 is all about."). All of it before #1 (kr37, 25 Dec: "I'm inclined to change everything that way before submitting to the stores"): the stores fix the app's ID (`com.player37.app`) at the first upload; he's inclined toward `com.pujaplayer.app`. Then: a first start copies the old ID's data folder (as the wipe test); the installers replace the old app (Windows, .deb); his iPad and Pixel join again; .well-known's two files. **Done on `dev`, 2.13.039:** the page's title, top bar, dialogs, nine languages and Help. **Left:** the apps' names and icon, manifest.webmanifest and manifest.php, privacy.html, the site. **What must go on working under the old name:** 37player.com (offering links, joining, installed apps' updates, page storage tied to its address), the names data is stored under (`37player-library`, `37player.…`), .37p files, Drive's "37 Player Libraries", a library folder's "37 Player's own files". 25 Dec: pujaplayer.com and .org not registered, no app of the name found.
+(Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page and Help (2.13.039); the site, manifests, privacy.html and .well-known with both IDs (2.14.000, `dev`); the apps as `com.pujaplayer.app`, shell 2.14.0, on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), tried on a Mac in a home folder of its own; Android builds. **Left, in order:** kr37's go for a GitHub build from `pujaplayer` (a d build reaches every d install by itself; hold it until 2.13.2 is on the home page); try the Windows installer on the Surface (hooks.nsh has never been compiled) and the .deb on the Linux box; the iPad build (it registers the new App ID in his Apple account); his iPad and Pixel join again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push); the icon. **His:** pujaplayer.com; Google's consent screen name; deploy the site with the first PujaPlayer build. **Open:** whether names on disks and Drives ever change (recommended: no).
 
 #1. **The App Store and Google Play** (kr37, 22 Dec): the iPhone and iPad app (built from `desktop`, tried on the iPad since 16 Dec: "Playback perfect.") and the Android app, submitted once the features needing shell changes are in. Start now: support@37player.com, the Play account and its 14-day closed test (12+ testers), the App Store record. [desktop/PLAN-stores.md]
 

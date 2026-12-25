@@ -1,6 +1,6 @@
 {
- "name": "37 Player",
- "short_name": "37 Player",
+ "name": "PujaPlayer",
+ "short_name": "PujaPlayer",
  "id": "./37-player.html",
  "start_url": "./37-player.html",
  "scope": "./",

@@ -19,7 +19,8 @@ as of October 2026.
 
 ## 2. The consent screen (Google Auth Platform)
 
-1. **Branding:** app name **37 Player**, a support email, and under
+1. **Branding:** app name **PujaPlayer** (it was set up as 37 Player;
+   the name is changed here), a support email, and under
    *App domain* the home page `https://37player.com/`. Add
    `37player.com` as an authorized domain. A privacy policy link is asked
    for when publishing; a short page on the site saying that 37 Player
@@ -170,9 +171,11 @@ with nobody signed in. That takes two things beside the sign-in above:
   Android app: today only the debug key of the Mac the test builds are
   made on (android-run.sh); a release key's fingerprint is added beside
   it when there is one, and Google Play's, from its console. Apple's
-  names the app by team and identifier (`XFJ6VH3N2M.com.player37.app`).
+  names the app by team and identifier (`XFJ6VH3N2M.com.pujaplayer.app`,
+  and `XFJ6VH3N2M.com.player37.app` while a 37 Player app is still
+  installed anywhere; assetlinks.json has both packages likewise).
   Without these files nothing breaks: the link opens the website, whose
-  card offers "Open in the 37 Player app".
+  card offers "Open in the PujaPlayer app".
 
 ## 7. Several people's own accounts: tried, doesn't work
 

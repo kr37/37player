@@ -452,7 +452,8 @@ pair and its speeds, in desktop/PLAN-wifi-share.md's table).
   a minute for the answer and then carries on (2.13.013). The Mac app is
   asked nothing. Refused, there or on an iPad or iPhone, an offering's
   card and its giver's dialog say where to allow it (`peerDeniedSaid`,
-  2.13.034).
+  2.13.034), naming the app as the system lists it (`appOwnName`: the
+  shell's `app_name`, 37 Player in shells to 2.13.2).
 - **The iPad and iPhone app needs iPadOS's Local Network permission
   for names, and has to ask for it itself** (shell 2.13.2). A web
   view's traffic needs none (Apple's TN3179), which is why the iPad app

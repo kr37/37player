@@ -1,6 +1,6 @@
 <?php
 /*
- * 37 Player — the website's manifest, with choices carried in its start
+ * PujaPlayer — the website's manifest, with choices carried in its start
  * address (page 2.5.051; kr37, 19 Nov 2026).
  *
  * An iPhone or iPad's Home Screen app has storage of its own, apart from

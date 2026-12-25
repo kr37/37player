@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.039">
+<meta name="app-version" content="2.14.000">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -4004,27 +4004,27 @@ async function folderCopyToken(){
 }
 // About how much a library's files take, from what the tracks say.
 function libraryBytesEstimate(){ return root.library.reduce((n, tr)=> n + (tr.fileSize || 0), 0); }
-function folderNameFor(name){ return (name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80) || "37 Player library"; }
-const FOLDER_README = "This folder is a 37 Player library: 37 Player keeps everything about it here.\r\n"
+function folderNameFor(name){ return (name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "").slice(0, 80) || "PujaPlayer library"; }
+const FOLDER_README = "This folder is a PujaPlayer library: PujaPlayer keeps everything about it here.\r\n"
   + "The recordings are in \"music\", in a folder for each artist, then each album,\r\n"
   + "named after their details (\"music/Artist/Album/01 Title.mp3\"); you can play\r\n"
   + "them or copy them elsewhere. \"originals\" has, the same way, the original files of\r\n"
-  + "tracks 37 Player converted, when you chose to keep them (on this " + (window.__p37NativeAudio ? "iPad" : "computer") + " only).\r\n"
+  + "tracks PujaPlayer converted, when you chose to keep them (on this " + (window.__p37NativeAudio ? "iPad" : "computer") + " only).\r\n"
   + "\"playlists\" has each playlist as an .m3u8 file\r\n"
-  + "for other players (37 Player keeps them up to date but doesn't read them).\r\n"
-  + "37 Player's own record of playlists, artwork and settings is in\r\n"
+  + "for other players (PujaPlayer keeps them up to date but doesn't read them).\r\n"
+  + "PujaPlayer's own record of playlists, artwork and settings is in\r\n"
   + "\"37 Player's own files\".\r\n"
-  + "Please don't rename, move, add or remove files here yourself: 37 Player keeps\r\n"
+  + "Please don't rename, move, add or remove files here yourself: PujaPlayer keeps\r\n"
   + "the names in step with the details you edit in it. "
   // The iOS app (2.10.005): the folder is in the Files app (shell 2.10.4), where it isn't moved and found again.
   // Nothing about backups there (2.10.006): an iPad's are made only with iCloud Backup on, or to a computer.
   // kr37's words, as in the shell's README at the top of the app's folder (TOP_README, shell 2.10.5).
   + (window.__p37NativeAudio
-    ? "If you uninstall\r\n37 Player, these files will be deleted. To keep a copy, use 37 Player's Export:\r\n"
-      + "Portable for other players, Native to bring the library back into 37 Player.\r\n"
+    ? "If you uninstall\r\nPujaPlayer, these files will be deleted. To keep a copy, use PujaPlayer's Export:\r\n"
+      + "Portable for other players, Native to bring the library back into PujaPlayer.\r\n"
     : "To keep it safe, back up this\r\n"
-      + "folder along with the rest of your computer, or export a .37p from 37 Player.\r\n"
-      + "To move it, move the whole folder, then open 37 Player and choose \"Find the folder\".\r\n");
+      + "folder along with the rest of your computer, or export a .37p from PujaPlayer.\r\n"
+      + "To move it, move the whole folder, then open PujaPlayer and choose \"Find the folder\".\r\n");
 // Copies this library into a folder the person chooses, then runs it from
 // there (after a reload). The browser's copy stays until the person removes
 // it (offerRemoveBrowserCopy), so nothing is lost if anything goes wrong.
@@ -6726,7 +6726,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "Download .rpm (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Get the desktop app.</strong> On this computer, PujaPlayer is best as an app: the library is ordinary files in a folder, and it doesn't have to repeatedly prompt for permissions.",
     "sgWarnLinux": "<strong>Installing it.</strong> The .deb is for Ubuntu 22.04, Debian 12 or newer and the systems built on them (Mint, Pop!_OS, elementary, Zorin, KDE neon); the .rpm is for Fedora and openSUSE. Open the downloaded file to install it with your software centre, or in a terminal, in the folder it was downloaded to: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (or <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). PujaPlayer's pages keep themselves up to date; for a newer app, download it again now and then.",
-    "sgWarnMac": "<strong>Installing it.</strong> Open the downloaded file and drag <strong>37 Player</strong> into <strong>Applications</strong>, then open it from there. The app is signed and checked by Apple; the first time, macOS asks whether to open an app downloaded from the internet: choose <strong>Open</strong>.",
+    "sgWarnMac": "<strong>Installing it.</strong> Open the downloaded file and drag <strong>PujaPlayer</strong> into <strong>Applications</strong>, then open it from there. The app is signed and checked by Apple; the first time, macOS asks whether to open an app downloaded from the internet: choose <strong>Open</strong>.",
     "sgWarnWin": "<strong>Getting past the warnings.</strong> The app isn't signed yet, so Windows warns about it twice.<br><strong>In Edge's downloads,</strong> the file is marked as not commonly downloaded: point at it, click <strong>…</strong> and choose <strong>Keep</strong>. Then, in <strong>Make sure you trust…</strong>, click the arrow <strong>▾</strong> inside the black <strong>Delete</strong> button and choose <strong>Keep anyway</strong>. (In Chrome, choose to keep the file.)<br><strong>When it opens,</strong> <strong>Windows protected your PC</strong> appears: click <strong>More info</strong>, then <strong>Run anyway</strong>.",
     "sgCantInstall": "I can't install apps on this computer",
     "sgBringShared": "<strong>Bring this library along:</strong> it's in the shared library “{name}”. In {where}, join it too ({how}), and everything arrives there by itself.",
@@ -6994,7 +6994,7 @@ const STRINGS = {
     "sharedServerOld": "Server: a sync.php from before 1.3.043",
     "peerCant": "This device can't make such a connection (no WebRTC here).",
     "peerAndroidDenied": "Android isn't letting PujaPlayer use the local network. Allow “Nearby devices” for PujaPlayer in Android's settings.",
-    "peerAppleDenied": "This iPhone or iPad isn't letting PujaPlayer use the local network. Turn it on in the Settings app: Privacy & Security → Local Network → 37 Player.",
+    "peerAppleDenied": "This iPhone or iPad isn't letting PujaPlayer use the local network. Turn it on in the Settings app: Privacy & Security → Local Network → {app}.",
     "peerChromeAndroid": "If connections never open in Chrome on Android: allow “Nearby devices” for Chrome in Android's settings (Apps, Chrome, Permissions). Chrome doesn't ask for it itself.",
     "sharedLockPaused": "Paused · {what}",
     "stopLockLabel": "Keep the lock screen ready at stops and pauses (mobile devices)",
@@ -9476,7 +9476,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "Descargar .rpm (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Instale la aplicación de escritorio.</strong> En este ordenador, PujaPlayer funciona mejor como aplicación: la biblioteca son archivos normales en una carpeta y no tiene que pedir permisos una y otra vez.",
     "sgWarnLinux": "<strong>Instalarla.</strong> El .deb es para Ubuntu 22.04, Debian 12 o posteriores y los sistemas basados en ellos (Mint, Pop!_OS, elementary, Zorin, KDE neon); el .rpm, para Fedora y openSUSE. Abra el archivo descargado para instalarlo con su centro de software, o en una terminal, en la carpeta donde se descargó: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (o <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). Las páginas de PujaPlayer se actualizan solas; para una aplicación más nueva, descárguela de nuevo de vez en cuando.",
-    "sgWarnMac": "<strong>Instalarla.</strong> Abra el archivo descargado y arrastre <strong>37 Player</strong> a <strong>Aplicaciones</strong>; luego ábrala desde allí. La aplicación está firmada y verificada por Apple; la primera vez, macOS pregunta si desea abrir una aplicación descargada de internet: elija <strong>Abrir</strong>.",
+    "sgWarnMac": "<strong>Instalarla.</strong> Abra el archivo descargado y arrastre <strong>PujaPlayer</strong> a <strong>Aplicaciones</strong>; luego ábrala desde allí. La aplicación está firmada y verificada por Apple; la primera vez, macOS pregunta si desea abrir una aplicación descargada de internet: elija <strong>Abrir</strong>.",
     "sgWarnWin": "<strong>Cómo pasar los avisos.</strong> La app aún no está firmada, así que Windows avisa dos veces.<br><strong>En las descargas de Edge,</strong> el archivo aparece como poco descargado: señálelo, haga clic en <strong>…</strong> y elija <strong>Conservar</strong>. Luego, en <strong>Asegúrese de que confía en…</strong>, haga clic en la flecha <strong>▾</strong> dentro del botón negro <strong>Eliminar</strong> y elija <strong>Conservar de todos modos</strong>. (En Chrome, elija conservar el archivo.)<br><strong>Al abrirla,</strong> aparece <strong>Windows protegió su PC</strong>: haga clic en <strong>Más información</strong> y luego en <strong>Ejecutar de todas formas</strong>.",
     "sgCantInstall": "No puedo instalar apps en este ordenador",
     "sgBringShared": "<strong>Llévese esta biblioteca:</strong> está en la biblioteca compartida “{name}”. En {where}, únase también ({how}) y todo llegará allí solo.",
@@ -9744,7 +9744,7 @@ const STRINGS = {
     "sharedServerOld": "Servidor: un sync.php anterior a 1.3.043",
     "peerCant": "Este dispositivo no puede hacer una conexión así (aquí no hay WebRTC).",
     "peerAndroidDenied": "Android no deja que PujaPlayer use la red local. Permita «Dispositivos cercanos» para PujaPlayer en los ajustes de Android.",
-    "peerAppleDenied": "Este iPhone o iPad no deja que PujaPlayer use la red local. Actívelo en la app Ajustes: Privacidad y seguridad → Red local → 37 Player.",
+    "peerAppleDenied": "Este iPhone o iPad no deja que PujaPlayer use la red local. Actívelo en la app Ajustes: Privacidad y seguridad → Red local → {app}.",
     "peerChromeAndroid": "Si en Chrome para Android las conexiones no se abren: permita «Dispositivos cercanos» para Chrome en los ajustes de Android (Aplicaciones, Chrome, Permisos). Chrome no lo pide por sí mismo.",
     "sharedLockPaused": "En pausa · {what}",
     "stopLockLabel": "Mantener la pantalla de bloqueo lista en paradas y pausas (dispositivos móviles)",
@@ -12225,7 +12225,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "Télécharger le .rpm (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Installez l'application de bureau.</strong> Sur cet ordinateur, PujaPlayer fonctionne mieux comme application : la bibliothèque est faite de fichiers ordinaires dans un dossier, et elle n'a pas à redemander sans cesse des autorisations.",
     "sgWarnLinux": "<strong>L'installer.</strong> Le .deb est pour Ubuntu 22.04, Debian 12 ou plus récents et les systèmes qui en dérivent (Mint, Pop!_OS, elementary, Zorin, KDE neon) ; le .rpm pour Fedora et openSUSE. Ouvrez le fichier téléchargé pour l'installer avec votre logithèque, ou dans un terminal, dans le dossier où il a été téléchargé : <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (ou <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). Les pages de PujaPlayer se mettent à jour d'elles-mêmes ; pour une application plus récente, téléchargez-la de nouveau de temps en temps.",
-    "sgWarnMac": "<strong>L'installer.</strong> Ouvrez le fichier téléchargé et faites glisser <strong>37 Player</strong> dans <strong>Applications</strong>, puis ouvrez-la depuis là. L'application est signée et vérifiée par Apple ; la première fois, macOS demande s'il faut ouvrir une application téléchargée sur Internet : choisissez <strong>Ouvrir</strong>.",
+    "sgWarnMac": "<strong>L'installer.</strong> Ouvrez le fichier téléchargé et faites glisser <strong>PujaPlayer</strong> dans <strong>Applications</strong>, puis ouvrez-la depuis là. L'application est signée et vérifiée par Apple ; la première fois, macOS demande s'il faut ouvrir une application téléchargée sur Internet : choisissez <strong>Ouvrir</strong>.",
     "sgWarnWin": "<strong>Passer les avertissements.</strong> L'application n'est pas encore signée, donc Windows avertit deux fois.<br><strong>Dans les téléchargements d'Edge,</strong> le fichier est signalé comme rarement téléchargé : pointez-le, cliquez sur <strong>…</strong> et choisissez <strong>Conserver</strong>. Puis, dans <strong>Assurez-vous de faire confiance à…</strong>, cliquez sur la flèche <strong>▾</strong> dans le bouton noir <strong>Supprimer</strong> et choisissez <strong>Conserver quand même</strong>. (Dans Chrome, choisissez de conserver le fichier.)<br><strong>À l'ouverture,</strong> <strong>Windows a protégé votre ordinateur</strong> apparaît : cliquez sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.",
     "sgCantInstall": "Je ne peux pas installer d'applications sur cet ordinateur",
     "sgBringShared": "<strong>Emportez cette bibliothèque :</strong> elle est dans la bibliothèque partagée « {name} ». Dans {where}, rejoignez-la aussi ({how}), et tout y arrive tout seul.",
@@ -12493,7 +12493,7 @@ const STRINGS = {
     "sharedServerOld": "Serveur : un sync.php antérieur à 1.3.043",
     "peerCant": "Cet appareil ne peut pas établir une telle connexion (pas de WebRTC ici).",
     "peerAndroidDenied": "Android ne laisse pas PujaPlayer utiliser le réseau local. Autorisez « Appareils à proximité » pour PujaPlayer dans les paramètres d’Android.",
-    "peerAppleDenied": "Cet iPhone ou iPad ne laisse pas PujaPlayer utiliser le réseau local. Activez-le dans l’app Réglages : Confidentialité et sécurité → Réseau local → 37 Player.",
+    "peerAppleDenied": "Cet iPhone ou iPad ne laisse pas PujaPlayer utiliser le réseau local. Activez-le dans l’app Réglages : Confidentialité et sécurité → Réseau local → {app}.",
     "peerChromeAndroid": "Si, dans Chrome sur Android, les connexions ne s’ouvrent pas : autorisez « Appareils à proximité » pour Chrome dans les paramètres d’Android (Applications, Chrome, Autorisations). Chrome ne le demande pas de lui-même.",
     "sharedLockPaused": "En pause · {what}",
     "stopLockLabel": "Garder l’écran verrouillé prêt aux arrêts et aux pauses (appareils mobiles)",
@@ -14974,7 +14974,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "Transferir .rpm (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Instale a aplicação para computador.</strong> Neste computador, o PujaPlayer funciona melhor como aplicação: a biblioteca são ficheiros normais numa pasta e não precisa de pedir permissões repetidamente.",
     "sgWarnLinux": "<strong>Instalá-la.</strong> O .deb é para Ubuntu 22.04, Debian 12 ou mais recentes e os sistemas baseados neles (Mint, Pop!_OS, elementary, Zorin, KDE neon); o .rpm é para Fedora e openSUSE. Abra o ficheiro transferido para o instalar com o seu centro de software, ou num terminal, na pasta para onde foi transferido: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (ou <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). As páginas do PujaPlayer atualizam-se sozinhas; para uma aplicação mais recente, transfira-a de novo de vez em quando.",
-    "sgWarnMac": "<strong>Instalá-la.</strong> Abra o ficheiro transferido e arraste o <strong>37 Player</strong> para <strong>Aplicações</strong>; depois abra-o a partir daí. A aplicação é assinada e verificada pela Apple; na primeira vez, o macOS pergunta se quer abrir uma aplicação transferida da internet: escolha <strong>Abrir</strong>.",
+    "sgWarnMac": "<strong>Instalá-la.</strong> Abra o ficheiro transferido e arraste o <strong>PujaPlayer</strong> para <strong>Aplicações</strong>; depois abra-o a partir daí. A aplicação é assinada e verificada pela Apple; na primeira vez, o macOS pergunta se quer abrir uma aplicação transferida da internet: escolha <strong>Abrir</strong>.",
     "sgWarnWin": "<strong>Ultrapassar os avisos.</strong> A app ainda não está assinada, por isso o Windows avisa duas vezes.<br><strong>Nas transferências do Edge,</strong> o ficheiro aparece como pouco transferido: aponte para ele, clique em <strong>…</strong> e escolha <strong>Manter</strong>. Depois, em <strong>Certifique-se de que confia em…</strong>, clique na seta <strong>▾</strong> dentro do botão preto <strong>Eliminar</strong> e escolha <strong>Manter mesmo assim</strong>. (No Chrome, escolha manter o ficheiro.)<br><strong>Ao abrir,</strong> aparece <strong>O Windows protegeu o seu PC</strong>: clique em <strong>Mais informações</strong> e depois em <strong>Executar mesmo assim</strong>.",
     "sgCantInstall": "Não posso instalar apps neste computador",
     "sgBringShared": "<strong>Leve esta biblioteca consigo:</strong> está na biblioteca partilhada “{name}”. Em {where}, junte-se também ({how}) e tudo chega lá sozinho.",
@@ -15242,7 +15242,7 @@ const STRINGS = {
     "sharedServerOld": "Servidor: um sync.php anterior a 1.3.043",
     "peerCant": "Este dispositivo não consegue fazer uma ligação assim (não há WebRTC aqui).",
     "peerAndroidDenied": "O Android não deixa o PujaPlayer usar a rede local. Permita “Dispositivos próximos” para o PujaPlayer nas definições do Android.",
-    "peerAppleDenied": "Este iPhone ou iPad não deixa o PujaPlayer usar a rede local. Ative-o na app Definições: Privacidade e segurança → Rede local → 37 Player.",
+    "peerAppleDenied": "Este iPhone ou iPad não deixa o PujaPlayer usar a rede local. Ative-o na app Definições: Privacidade e segurança → Rede local → {app}.",
     "peerChromeAndroid": "Se no Chrome para Android as ligações não abrirem: permita “Dispositivos próximos” para o Chrome nas definições do Android (Aplicações, Chrome, Permissões). O Chrome não o pede por si.",
     "sharedLockPaused": "Em pausa · {what}",
     "stopLockLabel": "Manter o ecrã de bloqueio pronto nas paradas e pausas (dispositivos móveis)",
@@ -17723,7 +17723,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": ".rpm laden (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Holen Sie sich die Desktop-App.</strong> Auf diesem Computer ist PujaPlayer als App am besten: Die Bibliothek besteht aus gewöhnlichen Dateien in einem Ordner, und sie muss nicht immer wieder um Berechtigungen bitten.",
     "sgWarnLinux": "<strong>Installieren.</strong> Die .deb ist für Ubuntu 22.04, Debian 12 oder neuer und darauf aufbauende Systeme (Mint, Pop!_OS, elementary, Zorin, KDE neon); die .rpm für Fedora und openSUSE. Öffnen Sie die geladene Datei, um sie mit Ihrer Softwareverwaltung zu installieren, oder in einem Terminal im Ordner, in den sie geladen wurde: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (oder <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). Die Seiten von PujaPlayer halten sich selbst aktuell; für eine neuere App laden Sie sie ab und zu neu.",
-    "sgWarnMac": "<strong>Installieren.</strong> Öffnen Sie die geladene Datei und ziehen Sie <strong>37 Player</strong> in <strong>Programme</strong>, dann öffnen Sie es von dort. Die App ist von Apple signiert und geprüft; beim ersten Mal fragt macOS, ob eine aus dem Internet geladene App geöffnet werden soll: Wählen Sie <strong>Öffnen</strong>.",
+    "sgWarnMac": "<strong>Installieren.</strong> Öffnen Sie die geladene Datei und ziehen Sie <strong>PujaPlayer</strong> in <strong>Programme</strong>, dann öffnen Sie es von dort. Die App ist von Apple signiert und geprüft; beim ersten Mal fragt macOS, ob eine aus dem Internet geladene App geöffnet werden soll: Wählen Sie <strong>Öffnen</strong>.",
     "sgWarnWin": "<strong>An den Warnungen vorbei.</strong> Die App ist noch nicht signiert, daher warnt Windows zweimal.<br><strong>In den Downloads von Edge</strong> ist die Datei als selten heruntergeladen markiert: Zeigen Sie darauf, klicken Sie auf <strong>…</strong> und wählen Sie <strong>Behalten</strong>. Klicken Sie dann unter <strong>Stellen Sie sicher, dass Sie … vertrauen</strong> auf den Pfeil <strong>▾</strong> in der schwarzen Schaltfläche <strong>Löschen</strong> und wählen Sie <strong>Trotzdem beibehalten</strong>. (In Chrome: die Datei behalten.)<br><strong>Beim Öffnen</strong> erscheint <strong>Der Computer wurde durch Windows geschützt</strong>: Klicken Sie auf <strong>Weitere Informationen</strong>, dann <strong>Trotzdem ausführen</strong>.",
     "sgCantInstall": "Ich kann auf diesem Computer keine Apps installieren",
     "sgBringShared": "<strong>Diese Bibliothek mitnehmen:</strong> Sie ist in der geteilten Bibliothek „{name}“. Treten Sie ihr in {where} ebenfalls bei ({how}), dann kommt alles von selbst dort an.",
@@ -17991,7 +17991,7 @@ const STRINGS = {
     "sharedServerOld": "Server: ein sync.php von vor 1.3.043",
     "peerCant": "Dieses Gerät kann eine solche Verbindung nicht herstellen (kein WebRTC hier).",
     "peerAndroidDenied": "Android lässt PujaPlayer das lokale Netzwerk nicht verwenden. Erlauben Sie „Geräte in der Nähe“ für PujaPlayer in den Android-Einstellungen.",
-    "peerAppleDenied": "Dieses iPhone oder iPad lässt PujaPlayer das lokale Netzwerk nicht verwenden. Schalten Sie es in der App „Einstellungen“ ein: Datenschutz & Sicherheit → Lokales Netzwerk → 37 Player.",
+    "peerAppleDenied": "Dieses iPhone oder iPad lässt PujaPlayer das lokale Netzwerk nicht verwenden. Schalten Sie es in der App „Einstellungen“ ein: Datenschutz & Sicherheit → Lokales Netzwerk → {app}.",
     "peerChromeAndroid": "Wenn in Chrome unter Android keine Verbindung zustande kommt: Erlauben Sie „Geräte in der Nähe“ für Chrome in den Android-Einstellungen (Apps, Chrome, Berechtigungen). Chrome fragt nicht von selbst danach.",
     "sharedLockPaused": "Pausiert · {what}",
     "stopLockLabel": "Sperrbildschirm an Stopps und Pausen bereit halten (Mobilgeräte)",
@@ -20472,7 +20472,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "下载 .rpm（Fedora、openSUSE）",
     "sgDesktopStepLinux": "<strong>安装桌面应用。</strong>在这台电脑上，PujaPlayer 作为应用使用最好：曲库就是文件夹中的普通文件，也不必一再请求权限。",
     "sgWarnLinux": "<strong>安装。</strong>.deb 适用于 Ubuntu 22.04、Debian 12 或更新版本，以及基于它们的系统（Mint、Pop!_OS、elementary、Zorin、KDE neon）；.rpm 适用于 Fedora 和 openSUSE。打开下载的文件，用软件中心安装；或者在终端里、在下载所在的文件夹中运行：<code>sudo apt install ./PujaPlayer-linux-amd64.deb</code>（或 <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>）。PujaPlayer 的页面会自动更新；想要更新的应用，请不时重新下载。",
-    "sgWarnMac": "<strong>安装。</strong>打开下载的文件，把 <strong>37 Player</strong> 拖到<strong>“应用程序”</strong>，然后从那里打开它。这个应用经过 Apple 签名和检查；第一次打开时，macOS 会问是否打开从互联网下载的应用：选择<strong>“打开”</strong>。",
+    "sgWarnMac": "<strong>安装。</strong>打开下载的文件，把 <strong>PujaPlayer</strong> 拖到<strong>“应用程序”</strong>，然后从那里打开它。这个应用经过 Apple 签名和检查；第一次打开时，macOS 会问是否打开从互联网下载的应用：选择<strong>“打开”</strong>。",
     "sgWarnWin": "<strong>如何通过警告。</strong>这个应用还没有签名，所以 Windows 会警告两次。<br><strong>在 Edge 的下载列表中，</strong>文件会被标为不常被下载：指向它，点击<strong>…</strong>，选择<strong>保留</strong>。然后在<strong>请确保你信任…</strong>中，点击黑色<strong>删除</strong>按钮里的箭头 <strong>▾</strong>，选择<strong>仍然保留</strong>。（在 Chrome 中，选择保留文件。）<br><strong>打开时，</strong>会出现 <strong>Windows 已保护你的电脑</strong>：点击<strong>更多信息</strong>，然后点击<strong>仍要运行</strong>。",
     "sgCantInstall": "我不能在这台电脑上安装应用",
     "sgBringShared": "<strong>把这个曲库带过去：</strong>它在共享曲库“{name}”中。在{where}里也加入它（{how}），所有内容会自动到达。",
@@ -20740,7 +20740,7 @@ const STRINGS = {
     "sharedServerOld": "服务器：1.3.043 之前的 sync.php",
     "peerCant": "此设备无法建立这种连接（这里没有 WebRTC）。",
     "peerAndroidDenied": "Android 不允许 PujaPlayer 使用本地网络。请在 Android 的设置中为 PujaPlayer 允许“附近的设备”。",
-    "peerAppleDenied": "这台 iPhone 或 iPad 不允许 PujaPlayer 使用本地网络。请在“设置”App 中打开：隐私与安全性 → 本地网络 → 37 Player。",
+    "peerAppleDenied": "这台 iPhone 或 iPad 不允许 PujaPlayer 使用本地网络。请在“设置”App 中打开：隐私与安全性 → 本地网络 → {app}。",
     "peerChromeAndroid": "如果在 Android 的 Chrome 中连接一直打不开：请在 Android 的设置中为 Chrome 允许“附近的设备”（应用、Chrome、权限）。Chrome 不会自己询问。",
     "sharedLockPaused": "已暂停 · {what}",
     "stopLockLabel": "在暂停点和暂停时保持锁屏就绪（移动设备）",
@@ -23221,7 +23221,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "Tải .rpm (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Cài ứng dụng máy tính.</strong> Trên máy tính này, PujaPlayer tốt nhất là dùng dạng ứng dụng: thư viện là các tệp bình thường trong một thư mục, và không phải hỏi quyền nhiều lần.",
     "sgWarnLinux": "<strong>Cài đặt.</strong> Tệp .deb dành cho Ubuntu 22.04, Debian 12 trở lên và các hệ thống dựa trên chúng (Mint, Pop!_OS, elementary, Zorin, KDE neon); tệp .rpm dành cho Fedora và openSUSE. Mở tệp đã tải để cài bằng trung tâm phần mềm, hoặc trong cửa sổ dòng lệnh, ở thư mục chứa tệp đã tải: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (hoặc <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). Các trang của PujaPlayer tự cập nhật; muốn có ứng dụng mới hơn, thỉnh thoảng hãy tải lại.",
-    "sgWarnMac": "<strong>Cài đặt.</strong> Mở tệp đã tải và kéo <strong>37 Player</strong> vào <strong>Ứng dụng</strong>, rồi mở nó từ đó. Ứng dụng đã được Apple ký và kiểm tra; lần đầu, macOS hỏi có mở ứng dụng tải từ internet không: chọn <strong>Mở</strong>.",
+    "sgWarnMac": "<strong>Cài đặt.</strong> Mở tệp đã tải và kéo <strong>PujaPlayer</strong> vào <strong>Ứng dụng</strong>, rồi mở nó từ đó. Ứng dụng đã được Apple ký và kiểm tra; lần đầu, macOS hỏi có mở ứng dụng tải từ internet không: chọn <strong>Mở</strong>.",
     "sgWarnWin": "<strong>Vượt qua các cảnh báo.</strong> Ứng dụng chưa được ký, nên Windows cảnh báo hai lần.<br><strong>Trong danh sách tải xuống của Edge,</strong> tệp bị đánh dấu là ít được tải: trỏ vào nó, bấm <strong>…</strong> và chọn <strong>Giữ</strong>. Sau đó, trong <strong>Hãy đảm bảo bạn tin tưởng…</strong>, bấm mũi tên <strong>▾</strong> bên trong nút đen <strong>Xóa</strong> và chọn <strong>Vẫn giữ</strong>. (Trong Chrome, chọn giữ tệp.)<br><strong>Khi mở,</strong> thấy <strong>Windows đã bảo vệ PC của bạn</strong>: bấm <strong>Thêm thông tin</strong>, rồi <strong>Vẫn chạy</strong>.",
     "sgCantInstall": "Tôi không thể cài ứng dụng trên máy tính này",
     "sgBringShared": "<strong>Mang thư viện này theo:</strong> nó nằm trong thư viện dùng chung “{name}”. Trong {where}, hãy tham gia nó nữa ({how}), và mọi thứ sẽ tự đến đó.",
@@ -23489,7 +23489,7 @@ const STRINGS = {
     "sharedServerOld": "Máy chủ: sync.php cũ hơn 1.3.043",
     "peerCant": "Thiết bị này không thể tạo kết nối như vậy (ở đây không có WebRTC).",
     "peerAndroidDenied": "Android không cho PujaPlayer dùng mạng cục bộ. Hãy cho phép “Thiết bị ở gần” cho PujaPlayer trong cài đặt của Android.",
-    "peerAppleDenied": "iPhone hoặc iPad này không cho PujaPlayer dùng mạng cục bộ. Hãy bật trong ứng dụng Cài đặt: Quyền riêng tư & Bảo mật → Mạng cục bộ → 37 Player.",
+    "peerAppleDenied": "iPhone hoặc iPad này không cho PujaPlayer dùng mạng cục bộ. Hãy bật trong ứng dụng Cài đặt: Quyền riêng tư & Bảo mật → Mạng cục bộ → {app}.",
     "peerChromeAndroid": "Nếu trong Chrome trên Android kết nối không mở được: hãy cho phép “Thiết bị ở gần” cho Chrome trong cài đặt của Android (Ứng dụng, Chrome, Quyền). Chrome không tự hỏi điều này.",
     "sharedLockPaused": "Tạm dừng · {what}",
     "stopLockLabel": "Giữ màn hình khóa sẵn sàng ở điểm dừng và khi tạm dừng (thiết bị di động)",
@@ -25970,7 +25970,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "Λήψη .rpm (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Αποκτήστε την εφαρμογή υπολογιστή.</strong> Σε αυτόν τον υπολογιστή, το PujaPlayer λειτουργεί καλύτερα ως εφαρμογή: η βιβλιοθήκη είναι συνηθισμένα αρχεία σε έναν φάκελο και δεν χρειάζεται να ζητά ξανά και ξανά άδειες.",
     "sgWarnLinux": "<strong>Εγκατάσταση.</strong> Το .deb είναι για Ubuntu 22.04, Debian 12 ή νεότερα και τα συστήματα που βασίζονται σε αυτά (Mint, Pop!_OS, elementary, Zorin, KDE neon)· το .rpm για Fedora και openSUSE. Ανοίξτε το αρχείο που κατεβάσατε για να το εγκαταστήσετε με το κέντρο λογισμικού, ή σε ένα τερματικό, στον φάκελο όπου κατέβηκε: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (ή <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). Οι σελίδες του PujaPlayer ενημερώνονται μόνες τους· για νεότερη εφαρμογή, κατεβάστε την ξανά πού και πού.",
-    "sgWarnMac": "<strong>Εγκατάσταση.</strong> Ανοίξτε το αρχείο που κατεβάσατε και σύρετε το <strong>37 Player</strong> στις <strong>Εφαρμογές</strong>, και ανοίξτε το από εκεί. Η εφαρμογή είναι υπογεγραμμένη και ελεγμένη από την Apple· την πρώτη φορά, το macOS ρωτά αν θέλετε να ανοίξετε μια εφαρμογή που κατεβάσατε από το διαδίκτυο: επιλέξτε <strong>Άνοιγμα</strong>.",
+    "sgWarnMac": "<strong>Εγκατάσταση.</strong> Ανοίξτε το αρχείο που κατεβάσατε και σύρετε το <strong>PujaPlayer</strong> στις <strong>Εφαρμογές</strong>, και ανοίξτε το από εκεί. Η εφαρμογή είναι υπογεγραμμένη και ελεγμένη από την Apple· την πρώτη φορά, το macOS ρωτά αν θέλετε να ανοίξετε μια εφαρμογή που κατεβάσατε από το διαδίκτυο: επιλέξτε <strong>Άνοιγμα</strong>.",
     "sgWarnWin": "<strong>Πώς να περάσετε τις προειδοποιήσεις.</strong> Η εφαρμογή δεν έχει ακόμη υπογραφή, οπότε τα Windows προειδοποιούν δύο φορές.<br><strong>Στις λήψεις του Edge,</strong> το αρχείο σημειώνεται ως σπάνια ληφθέν: δείξτε το, πατήστε <strong>…</strong> και επιλέξτε <strong>Διατήρηση</strong>. Μετά, στο <strong>Βεβαιωθείτε ότι εμπιστεύεστε…</strong>, πατήστε το βελάκι <strong>▾</strong> μέσα στο μαύρο κουμπί <strong>Διαγραφή</strong> και επιλέξτε <strong>Διατήρηση ούτως ή άλλως</strong>. (Στο Chrome, επιλέξτε να κρατήσετε το αρχείο.)<br><strong>Όταν ανοίξει,</strong> εμφανίζεται <strong>Τα Windows προστάτευσαν τον υπολογιστή σας</strong>: πατήστε <strong>Περισσότερες πληροφορίες</strong> και μετά <strong>Εκτέλεση ούτως ή άλλως</strong>.",
     "sgCantInstall": "Δεν μπορώ να εγκαταστήσω εφαρμογές σε αυτόν τον υπολογιστή",
     "sgBringShared": "<strong>Πάρτε μαζί αυτή τη βιβλιοθήκη:</strong> βρίσκεται στην κοινόχρηστη βιβλιοθήκη «{name}». Στην {where} συμμετάσχετε κι εκεί ({how}), και όλα φτάνουν μόνα τους.",
@@ -26238,7 +26238,7 @@ const STRINGS = {
     "sharedServerOld": "Διακομιστής: sync.php παλαιότερο από 1.3.043",
     "peerCant": "Αυτή η συσκευή δεν μπορεί να κάνει τέτοια σύνδεση (δεν υπάρχει WebRTC εδώ).",
     "peerAndroidDenied": "Το Android δεν αφήνει το PujaPlayer να χρησιμοποιήσει το τοπικό δίκτυο. Επιτρέψτε τις «Κοντινές συσκευές» για το PujaPlayer στις ρυθμίσεις του Android.",
-    "peerAppleDenied": "Αυτό το iPhone ή iPad δεν αφήνει το PujaPlayer να χρησιμοποιήσει το τοπικό δίκτυο. Ενεργοποιήστε το στην εφαρμογή Ρυθμίσεις: Απόρρητο και ασφάλεια → Τοπικό δίκτυο → 37 Player.",
+    "peerAppleDenied": "Αυτό το iPhone ή iPad δεν αφήνει το PujaPlayer να χρησιμοποιήσει το τοπικό δίκτυο. Ενεργοποιήστε το στην εφαρμογή Ρυθμίσεις: Απόρρητο και ασφάλεια → Τοπικό δίκτυο → {app}.",
     "peerChromeAndroid": "Αν στο Chrome σε Android οι συνδέσεις δεν ανοίγουν: επιτρέψτε τις «Κοντινές συσκευές» για το Chrome στις ρυθμίσεις του Android (Εφαρμογές, Chrome, Άδειες). Το Chrome δεν το ζητά μόνο του.",
     "sharedLockPaused": "Σε παύση · {what}",
     "stopLockLabel": "Οθόνη κλειδώματος έτοιμη σε στάσεις και παύσεις (κινητές συσκευές)",
@@ -28719,7 +28719,7 @@ const STRINGS = {
     "sgDownloadLinuxRpm": "Scarica il .rpm (Fedora, openSUSE)",
     "sgDesktopStepLinux": "<strong>Installa l'app per computer.</strong> Su questo computer PujaPlayer funziona meglio come app: la libreria è fatta di normali file in una cartella, e non deve chiedere di continuo le autorizzazioni.",
     "sgWarnLinux": "<strong>Installarla.</strong> Il .deb è per Ubuntu 22.04, Debian 12 o successivi e i sistemi basati su di essi (Mint, Pop!_OS, elementary, Zorin, KDE neon); il .rpm per Fedora e openSUSE. Apri il file scaricato per installarlo con il tuo gestore del software, oppure in un terminale, nella cartella dove è stato scaricato: <code>sudo apt install ./PujaPlayer-linux-amd64.deb</code> (o <code>sudo dnf install ./PujaPlayer-linux-x86_64.rpm</code>). Le pagine di PujaPlayer si aggiornano da sole; per un'app più recente, scaricala di nuovo ogni tanto.",
-    "sgWarnMac": "<strong>Installarla.</strong> Apri il file scaricato e trascina <strong>37 Player</strong> in <strong>Applicazioni</strong>, poi aprila da lì. L'app è firmata e verificata da Apple; la prima volta, macOS chiede se aprire un'app scaricata da Internet: scegli <strong>Apri</strong>.",
+    "sgWarnMac": "<strong>Installarla.</strong> Apri il file scaricato e trascina <strong>PujaPlayer</strong> in <strong>Applicazioni</strong>, poi aprila da lì. L'app è firmata e verificata da Apple; la prima volta, macOS chiede se aprire un'app scaricata da Internet: scegli <strong>Apri</strong>.",
     "sgWarnWin": "<strong>Superare gli avvisi.</strong> L'app non è ancora firmata, quindi Windows avvisa due volte.<br><strong>Nei download di Edge,</strong> il file è segnato come scaricato raramente: puntalo, fai clic su <strong>…</strong> e scegli <strong>Mantieni</strong>. Poi, in <strong>Assicurati di considerare attendibile…</strong>, fai clic sulla freccia <strong>▾</strong> dentro il pulsante nero <strong>Elimina</strong> e scegli <strong>Mantieni comunque</strong>. (In Chrome, scegli di mantenere il file.)<br><strong>All'apertura</strong> compare <strong>PC protetto da Windows</strong>: fai clic su <strong>Ulteriori informazioni</strong>, poi su <strong>Esegui comunque</strong>.",
     "sgCantInstall": "Non posso installare app su questo computer",
     "sgBringShared": "<strong>Porta con te questa libreria:</strong> è nella libreria condivisa “{name}”. In {where}, unisciti anche lì ({how}), e tutto arriva da solo.",
@@ -28987,7 +28987,7 @@ const STRINGS = {
     "sharedServerOld": "Server: un sync.php precedente alla 1.3.043",
     "peerCant": "Questo dispositivo non può fare una connessione di questo tipo (qui non c’è WebRTC).",
     "peerAndroidDenied": "Android non permette a PujaPlayer di usare la rete locale. Consenti «Dispositivi nelle vicinanze» per PujaPlayer nelle impostazioni di Android.",
-    "peerAppleDenied": "Questo iPhone o iPad non permette a PujaPlayer di usare la rete locale. Attivalo nell’app Impostazioni: Privacy e sicurezza → Rete locale → 37 Player.",
+    "peerAppleDenied": "Questo iPhone o iPad non permette a PujaPlayer di usare la rete locale. Attivalo nell’app Impostazioni: Privacy e sicurezza → Rete locale → {app}.",
     "peerChromeAndroid": "Se in Chrome su Android le connessioni non si aprono: consenti «Dispositivi nelle vicinanze» per Chrome nelle impostazioni di Android (App, Chrome, Autorizzazioni). Chrome non lo chiede da solo.",
     "sharedLockPaused": "In pausa · {what}",
     "stopLockLabel": "Tieni pronta la schermata di blocco a pause e interruzioni (dispositivi mobili)",
@@ -51307,7 +51307,7 @@ const HELP_TOPICS = [
   {
     "id": "setup",
     "title": "Setup",
-    "bodyHtml": "\u003cp>The first time PujaPlayer opens, it asks for your language, then \u003cstrong>Try it out\u003c/strong> or \u003cstrong>Install\u003c/strong>. The home page (37player.com) offers the same two.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Try it out\u003c/strong> starts straight away, with nothing to set up. For two days, or until your fifth import, PujaPlayer asks nothing about where the library is kept or about backups. Then it asks once, \u003cstrong>Done trying it out?\u003c/strong>, and shows the way to set it up on this device. On a computer in Safari or Firefox it first suggests Chrome or Edge, since a library doesn't move from one browser to another by itself.\u003c/li>\n\u003cli>\u003cstrong>Install\u003c/strong> looks at the device you're using and shows only the best way to keep a library on it, a step at a time.\u003c/li>\n\u003c/ul>\n\u003cp>Wherever PujaPlayer isn't installed, an \u003cstrong>Install\u003c/strong> button stays in the top bar and opens the same steps. For why they matter, see 'Reliability'.\u003c/p>\n\u003ch3>Mac, Windows and Linux: the desktop app\u003c/h3>\n\u003cp>On a Mac, a Windows computer or Linux, Install offers the \u003cstrong>desktop app\u003c/strong>, downloaded straight from the steps. Its library is ordinary files in a folder, it updates itself, and it doesn't have to repeatedly prompt for permissions.\u003c/p>\n\u003cp>The first time:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Mac:\u003c/strong> open the downloaded file and drag \u003cstrong>37 Player\u003c/strong> into \u003cstrong>Applications\u003c/strong>, then open it from there. The app is signed and checked by Apple, so macOS only asks whether to open an app downloaded from the internet: choose \u003cstrong>Open\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Windows:\u003c/strong> the app isn't signed yet, so Windows warns twice. First, in Edge's downloads the file is marked as not commonly downloaded: point at it, click \u003cstrong>…\u003c/strong> and choose \u003cstrong>Keep\u003c/strong>; then, in \u003cstrong>Make sure you trust…\u003c/strong>, click the arrow \u003cstrong>▾\u003c/strong> inside the black \u003cstrong>Delete\u003c/strong> button and choose \u003cstrong>Keep anyway\u003c/strong>. (In Chrome, choose to keep the file.) Then, when it opens, \u003cstrong>Windows protected your PC\u003c/strong> appears: click \u003cstrong>More info\u003c/strong>, then \u003cstrong>Run anyway\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Linux:\u003c/strong> open the .deb (Ubuntu 22.04, Debian 12 or newer, Mint and the like) or the .rpm (Fedora, openSUSE) to install it with the software centre, or in a terminal: \u003ccode>sudo apt install ./PujaPlayer-linux-amd64.deb\u003c/code>. The app's pages keep themselves up to date; for a newer app itself, download it again now and then.\u003c/li>\n\u003c/ul>\n\u003cp>A computer where apps can't be installed: choose \u003cstrong>I can't install apps on this computer\u003c/strong>, and the steps show the Chrome or Edge way instead.\u003c/p>\n\u003ch3>Other computers: Chrome or Edge\u003c/h3>\n\u003cp>On Linux or a Chromebook (or a computer that can't install apps), PujaPlayer keeps its library safely only in \u003cstrong>Chrome or Edge\u003c/strong>. Most browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags. From Firefox or Safari, the steps copy the address to paste into Chrome or Edge, and carry on there. Then:\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Install PujaPlayer\u003c/strong> as an app from the browser (the install icon in the address bar, or the browser's menu). The installed app keeps its permission for the library's folder, and the browser doesn't clear its storage when space runs low. The steps carry on in the app's window.\u003c/li>\n\u003cli>\u003cstrong>Keep the library in a folder:\u003c/strong> one copy, as ordinary files, in a folder you choose. Back that folder up with the rest of the computer.\u003c/li>\n\u003cli>\u003cstrong>A shared library,\u003c/strong> if you like: it works well for multiple devices, and keeps a copy away from this one.\u003c/li>\n\u003c/ol>\n\u003cp>A library kept in the browser's storage can still have an automatic backup folder: Settings → \u003cstrong>Backups\u003c/strong>.\u003c/p>\n\u003ch3>iPad and iPhone: the Home Screen\u003c/h3>\n\u003cp>On an iPad or iPhone, Safari erases a website's data after 7 days without a visit, so a Safari tab is for testing only. Added to the Home Screen, PujaPlayer keeps its library. The Home Screen app has a library of its own, separate from Safari's, so add it \u003cstrong>before\u003c/strong> importing anything; if there's already something to keep in Safari, the steps say how to bring it along. In the Home Screen app, choose Install again to finish: a shared library in Google Drive if you use it, or backups by hand, kept few. See 'Phones and tablets'.\u003c/p>\n\u003ch3>Android: install it as an app\u003c/h3>\n\u003cp>On Android, Install offers to install PujaPlayer as an app (or use Chrome's ⋮ menu → Add to Home screen). Chrome then keeps the library safe rather than clearing it when space runs low. The app and the website share one library, so it can be done at any time. Then, as on an iPad: Google Drive, or backups by hand.\u003c/p>\n\u003ch3>Choose one home for your library\u003c/h3>\n\u003cp>Your library lives in one place, so decide where PujaPlayer will live and stay with it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>One browser.\u003c/strong> Chrome, Edge, Firefox and Safari each keep their own library. So do two installations of the same browser: on Linux, for example, a Flatpak Chrome and a Chrome installed from a .deb package are two separate browsers.\u003c/li>\n\u003cli>\u003cstrong>One address.\u003c/strong> The website (37player.com) and a 37-player.html file opened from your disk are separate libraries, with separate backups.\u003c/li>\n\u003c/ul>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> shows where the library you're looking at lives: the folder or browser it's kept in, the shared library it syncs with, and where it's backed up. To move a library somewhere else later, see 'Multiple instances'.\u003c/p>\n\u003cp>Browsers are more likely to mark an installed app's storage \u003cstrong>persistent\u003c/strong>, protected from being cleared when the disk fills up. PujaPlayer asks for persistent storage every time it starts; if the browser shows a prompt about it, choose \u003cstrong>Allow\u003c/strong>. To check whether it's been granted, open Settings → \u003cstrong>Library info\u003c/strong>.\u003c/p>\n\u003ch3>Opening audio files with PujaPlayer\u003c/h3>\n\u003cp>Installed as an app, PujaPlayer can open audio files from outside it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>On a computer\u003c/strong> (Chrome, Edge or Brave): it's offered under \u003cstrong>Open with\u003c/strong> for MP3, M4A, WAV, FLAC and the other audio types. It can be made the default for a type the usual way: Default apps on Windows, Get Info → Open with → Change All on a Mac, or the file manager's settings on Linux. The first time, the browser asks once whether to allow it.\u003c/li>\n\u003cli>\u003cstrong>On Android:\u003c/strong> it's in the \u003cstrong>Share\u003c/strong> menu, so a recording can be shared to it from Files, a chat, or a recorder app.\u003c/li>\n\u003c/ul>\n\u003cp>Either way, PujaPlayer asks: \u003cstrong>Play it now\u003c/strong> (in a little player of its own; the library stays as it is, and anything playing in PujaPlayer is paused first), \u003cstrong>Import\u003c/strong> (the usual import, behind the PIN), or \u003cstrong>Play and import\u003c/strong> (imported, then played from the Library). This isn't possible on an iPad or iPhone, in Safari on a Mac, or in Firefox.\u003c/p>\n\u003ch3>The new address\u003c/h3>\n\u003cp>37 Player moved from player.37dakinis.net to \u003cstrong>37player.com\u003c/strong> in October 2026. Because the browser keeps a library separately for each address, a device that used the old address still has its library there. The old address shows \u003cstrong>37 Player has moved\u003c/strong> in the top bar, with the way across for the open library: a shared library is simply joined again at 37player.com; any other library is exported there and imported at 37player.com, or restored from its backup folder. On an iPad or phone, the Home Screen app is then removed and added again from the new address.\u003c/p>"
+    "bodyHtml": "\u003cp>The first time PujaPlayer opens, it asks for your language, then \u003cstrong>Try it out\u003c/strong> or \u003cstrong>Install\u003c/strong>. The home page (37player.com) offers the same two.\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Try it out\u003c/strong> starts straight away, with nothing to set up. For two days, or until your fifth import, PujaPlayer asks nothing about where the library is kept or about backups. Then it asks once, \u003cstrong>Done trying it out?\u003c/strong>, and shows the way to set it up on this device. On a computer in Safari or Firefox it first suggests Chrome or Edge, since a library doesn't move from one browser to another by itself.\u003c/li>\n\u003cli>\u003cstrong>Install\u003c/strong> looks at the device you're using and shows only the best way to keep a library on it, a step at a time.\u003c/li>\n\u003c/ul>\n\u003cp>Wherever PujaPlayer isn't installed, an \u003cstrong>Install\u003c/strong> button stays in the top bar and opens the same steps. For why they matter, see 'Reliability'.\u003c/p>\n\u003ch3>Mac, Windows and Linux: the desktop app\u003c/h3>\n\u003cp>On a Mac, a Windows computer or Linux, Install offers the \u003cstrong>desktop app\u003c/strong>, downloaded straight from the steps. Its library is ordinary files in a folder, it updates itself, and it doesn't have to repeatedly prompt for permissions.\u003c/p>\n\u003cp>The first time:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>Mac:\u003c/strong> open the downloaded file and drag \u003cstrong>PujaPlayer\u003c/strong> into \u003cstrong>Applications\u003c/strong>, then open it from there. The app is signed and checked by Apple, so macOS only asks whether to open an app downloaded from the internet: choose \u003cstrong>Open\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Windows:\u003c/strong> the app isn't signed yet, so Windows warns twice. First, in Edge's downloads the file is marked as not commonly downloaded: point at it, click \u003cstrong>…\u003c/strong> and choose \u003cstrong>Keep\u003c/strong>; then, in \u003cstrong>Make sure you trust…\u003c/strong>, click the arrow \u003cstrong>▾\u003c/strong> inside the black \u003cstrong>Delete\u003c/strong> button and choose \u003cstrong>Keep anyway\u003c/strong>. (In Chrome, choose to keep the file.) Then, when it opens, \u003cstrong>Windows protected your PC\u003c/strong> appears: click \u003cstrong>More info\u003c/strong>, then \u003cstrong>Run anyway\u003c/strong>.\u003c/li>\n\u003cli>\u003cstrong>Linux:\u003c/strong> open the .deb (Ubuntu 22.04, Debian 12 or newer, Mint and the like) or the .rpm (Fedora, openSUSE) to install it with the software centre, or in a terminal: \u003ccode>sudo apt install ./PujaPlayer-linux-amd64.deb\u003c/code>. The app's pages keep themselves up to date; for a newer app itself, download it again now and then.\u003c/li>\n\u003c/ul>\n\u003cp>A computer where apps can't be installed: choose \u003cstrong>I can't install apps on this computer\u003c/strong>, and the steps show the Chrome or Edge way instead.\u003c/p>\n\u003ch3>Other computers: Chrome or Edge\u003c/h3>\n\u003cp>On Linux or a Chromebook (or a computer that can't install apps), PujaPlayer keeps its library safely only in \u003cstrong>Chrome or Edge\u003c/strong>. Most browsers built on the same engine can too; in Brave, first turn on \"File System Access API\" at brave://flags. From Firefox or Safari, the steps copy the address to paste into Chrome or Edge, and carry on there. Then:\u003c/p>\n\u003col>\n\u003cli>\u003cstrong>Install PujaPlayer\u003c/strong> as an app from the browser (the install icon in the address bar, or the browser's menu). The installed app keeps its permission for the library's folder, and the browser doesn't clear its storage when space runs low. The steps carry on in the app's window.\u003c/li>\n\u003cli>\u003cstrong>Keep the library in a folder:\u003c/strong> one copy, as ordinary files, in a folder you choose. Back that folder up with the rest of the computer.\u003c/li>\n\u003cli>\u003cstrong>A shared library,\u003c/strong> if you like: it works well for multiple devices, and keeps a copy away from this one.\u003c/li>\n\u003c/ol>\n\u003cp>A library kept in the browser's storage can still have an automatic backup folder: Settings → \u003cstrong>Backups\u003c/strong>.\u003c/p>\n\u003ch3>iPad and iPhone: the Home Screen\u003c/h3>\n\u003cp>On an iPad or iPhone, Safari erases a website's data after 7 days without a visit, so a Safari tab is for testing only. Added to the Home Screen, PujaPlayer keeps its library. The Home Screen app has a library of its own, separate from Safari's, so add it \u003cstrong>before\u003c/strong> importing anything; if there's already something to keep in Safari, the steps say how to bring it along. In the Home Screen app, choose Install again to finish: a shared library in Google Drive if you use it, or backups by hand, kept few. See 'Phones and tablets'.\u003c/p>\n\u003ch3>Android: install it as an app\u003c/h3>\n\u003cp>On Android, Install offers to install PujaPlayer as an app (or use Chrome's ⋮ menu → Add to Home screen). Chrome then keeps the library safe rather than clearing it when space runs low. The app and the website share one library, so it can be done at any time. Then, as on an iPad: Google Drive, or backups by hand.\u003c/p>\n\u003ch3>Choose one home for your library\u003c/h3>\n\u003cp>Your library lives in one place, so decide where PujaPlayer will live and stay with it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>One browser.\u003c/strong> Chrome, Edge, Firefox and Safari each keep their own library. So do two installations of the same browser: on Linux, for example, a Flatpak Chrome and a Chrome installed from a .deb package are two separate browsers.\u003c/li>\n\u003cli>\u003cstrong>One address.\u003c/strong> The website (37player.com) and a 37-player.html file opened from your disk are separate libraries, with separate backups.\u003c/li>\n\u003c/ul>\n\u003cp>Settings → \u003cstrong>Library\u003c/strong> shows where the library you're looking at lives: the folder or browser it's kept in, the shared library it syncs with, and where it's backed up. To move a library somewhere else later, see 'Multiple instances'.\u003c/p>\n\u003cp>Browsers are more likely to mark an installed app's storage \u003cstrong>persistent\u003c/strong>, protected from being cleared when the disk fills up. PujaPlayer asks for persistent storage every time it starts; if the browser shows a prompt about it, choose \u003cstrong>Allow\u003c/strong>. To check whether it's been granted, open Settings → \u003cstrong>Library info\u003c/strong>.\u003c/p>\n\u003ch3>Opening audio files with PujaPlayer\u003c/h3>\n\u003cp>Installed as an app, PujaPlayer can open audio files from outside it:\u003c/p>\n\u003cul>\n\u003cli>\u003cstrong>On a computer\u003c/strong> (Chrome, Edge or Brave): it's offered under \u003cstrong>Open with\u003c/strong> for MP3, M4A, WAV, FLAC and the other audio types. It can be made the default for a type the usual way: Default apps on Windows, Get Info → Open with → Change All on a Mac, or the file manager's settings on Linux. The first time, the browser asks once whether to allow it.\u003c/li>\n\u003cli>\u003cstrong>On Android:\u003c/strong> it's in the \u003cstrong>Share\u003c/strong> menu, so a recording can be shared to it from Files, a chat, or a recorder app.\u003c/li>\n\u003c/ul>\n\u003cp>Either way, PujaPlayer asks: \u003cstrong>Play it now\u003c/strong> (in a little player of its own; the library stays as it is, and anything playing in PujaPlayer is paused first), \u003cstrong>Import\u003c/strong> (the usual import, behind the PIN), or \u003cstrong>Play and import\u003c/strong> (imported, then played from the Library). This isn't possible on an iPad or iPhone, in Safari on a Mac, or in Firefox.\u003c/p>\n\u003ch3>The new address\u003c/h3>\n\u003cp>37 Player moved from player.37dakinis.net to \u003cstrong>37player.com\u003c/strong> in October 2026. Because the browser keeps a library separately for each address, a device that used the old address still has its library there. The old address shows \u003cstrong>37 Player has moved\u003c/strong> in the top bar, with the way across for the open library: a shared library is simply joined again at 37player.com; any other library is exported there and imported at 37player.com, or restored from its backup folder. On an iPad or phone, the Home Screen app is then removed and added again from the new address.\u003c/p>"
   },
   {
     "id": "itunes-music-app",
@@ -56125,9 +56125,9 @@ async function writeAppCopyIfNeeded(dir){
 function readmeAppSection(){
   const own = ownPathInBackupFolder();
   if(own && own.length===2) return [
-    "RUNNING 37 PLAYER WITHOUT THE WEBSITE",
-    "-------------------------------------",
-    "The \"app\" folder contains a copy of 37 Player itself, and this backup",
+    "RUNNING PUJAPLAYER WITHOUT THE WEBSITE",
+    "------------------------------------",
+    "The \"app\" folder contains a copy of PujaPlayer itself, and this backup",
     "belongs to it. Open app/index.html in Chrome or Edge; it runs without an",
     "internet connection, and when a newer version is published and there's a",
     "connection, it shows an Update button.",
@@ -56135,17 +56135,17 @@ function readmeAppSection(){
   ];
   const name = own ? own[0] : APP_FILE_NAME;
   return [
-    "37 PLAYER ITSELF",
-    "----------------",
-    name + ", in this folder, is 37 Player itself. Open it in Chrome or Edge",
-    "to run 37 Player without the website or an internet connection. Keep it",
+    "PUJAPLAYER ITSELF",
+    "-----------------",
+    name + ", in this folder, is PujaPlayer itself. Open it in Chrome or Edge",
+    "to run PujaPlayer without the website or an internet connection. Keep it",
     "here, next to its backup: that's what lets it update itself — when a newer",
     "version is published and there's an internet connection, it shows an",
     "Update button.",
     "",
     ...(own ? [] : [
-      "This backup was made by another copy of 37 Player (such as the website).",
-      "Opened from this file, 37 Player may start with an empty library of its",
+      "This backup was made by another copy of PujaPlayer (such as the website).",
+      "Opened from this file, PujaPlayer may start with an empty library of its",
       "own; if so, restore from this folder as described above.",
       "",
     ]),
@@ -56153,36 +56153,36 @@ function readmeAppSection(){
 }
 function buildBackupReadme(){
   return [
-    "37 PLAYER BACKUP",
-    "================",
+    "PUJAPLAYER BACKUP",
+    "=================",
     "",
-    "This folder is a complete backup of a 37 Player library, kept up to date",
-    "automatically by 37 Player a few seconds after every change.",
+    "This folder is a complete backup of a PujaPlayer library, kept up to date",
+    "automatically by PujaPlayer a few seconds after every change.",
     "",
     "PLEASE DON'T EDIT, RENAME, OR REARRANGE ANYTHING IN",
     "\"" + BACKUP_LIB_DIR + "\".",
-    "37 Player relies on it exactly as it is. The files there are named by",
-    "37 Player's internal IDs, not by title — to find a particular recording,",
+    "PujaPlayer relies on it exactly as it is. The files there are named by",
+    "PujaPlayer's internal IDs, not by title — to find a particular recording,",
     "open contents.csv (in any spreadsheet program), which lists every track",
     "with its artist, album, name, and the playlists it's in.",
     "",
-    "This backup is a mirror, not a history: something deleted in 37 Player is",
+    "This backup is a mirror, not a history: something deleted in PujaPlayer is",
     "removed from here too. For a snapshot you can go back to, use Export in",
-    "37 Player now and then, and keep the file somewhere else.",
+    "PujaPlayer now and then, and keep the file somewhere else.",
     "",
     "TO RESTORE",
     "----------",
-    "Open 37 Player, then either:",
+    "Open PujaPlayer, then either:",
     "  - Settings -> Backups -> Choose folder..., choose this folder, and",
     "    pick \"Restore this backup\"; or",
     "  - Import / Export -> Restore backup from folder, and choose this folder.",
     "",
     "Choosing this folder as the backup folder hands it over to that copy of",
-    "37 Player. Whatever is in this folder at that moment is what gets restored;",
+    "PujaPlayer. Whatever is in this folder at that moment is what gets restored;",
     "changes another copy made but never backed up here stay in that copy.",
     "",
     ...readmeAppSection(),
-    "Last written by 37 Player " + APP_VERSION + " on " + new Date().toLocaleString() + ".",
+    "Last written by PujaPlayer " + APP_VERSION + " on " + new Date().toLocaleString() + ".",
     "",
   ].join("\r\n");
 }
@@ -62924,7 +62924,7 @@ async function peerAllowed(ask){
 }
 // The system has refused 37 Player the local network (the Android app, and the iPad's and iPhone's from shell 2.13.2): where to
 // allow it, for an offering's card and its giver's dialog ("" when it hasn't). Without it nothing connects, and nothing else says why.
-function peerDeniedSaid(){ return peerNetState === "denied" ? t(setupEnvironment().android ? "peerAndroidDenied" : "peerAppleDenied") : ""; }
+function peerDeniedSaid(){ return peerNetState === "denied" ? t(setupEnvironment().android ? "peerAndroidDenied" : "peerAppleDenied", {app: appOwnName()}) : ""; }
 // A promise's value if it settles within `ms` ({value}), or {late: true}: one timeout, cleared when the promise settles first.
 function peerWithin(promise, ms){
   return new Promise((resolve, reject)=>{
@@ -73836,6 +73836,10 @@ if(IN_DESKTOP_APP){
 }
 const DESKTOP_BRIDGE_NEEDED = +((document.querySelector('meta[name="desktop-bridge"]') || {}).content || 1);
 let desktopShell = null; // {version, bridge, pages, device, updates, zoom, trash (2.5.2), watch (2.5.3), append_range (2.5.3), files_http, bytes_http (Android, 2.11.004: fs_read and fs_write by the file server), typed_path (2.5.6), opened (2.6.0), slow_route (2.7.0), close_seen (2.7.1), silence (2.7.4), append_at (2.7.5), page_progress (2.7.6), update_progress (2.7.7), system (2.7.8: the system's name and version, "macOS 12.7.6"; only on a Mac), mp3_gain (2.8.0: fs_mp3_turnable, and an MP3 turned as it's served at its address with "/.p37gain.<n>.mp3"), trash_files (2.10.0: fs_trash), files_choose (2.11.0: fs_files_choose, Choose files… by path)}
+/* What the app is called on this device, where a sentence has to name the app
+   as the system lists it (an iPad's Settings → Local Network). The apps were
+   37 Player up to shell 2.13.2, and say their name from 2.14.0 (`app_name`). */
+function appOwnName(){ return (desktopShell && desktopShell.app_name) || "37 Player"; }
 async function desktopShellCheck(){
   if(!IN_DESKTOP_APP || !window.__TAURI__ || !window.__TAURI__.core) return;
   try{ desktopShell = await window.__TAURI__.core.invoke("p37_shell_info"); }catch(err){ desktopShell = {version: "?", bridge: 0}; }
@@ -73843,6 +73847,8 @@ async function desktopShellCheck(){
   try{ if(desktopShellZoomsReally(desktopShell)) localStorage.setItem(SHELL_ZOOM_KEY, "1"); else localStorage.removeItem(SHELL_ZOOM_KEY); }catch(err){}
   try{ applyDisplaySettings(); }catch(err){}
   try{ desktopPlayerDiagnostics(); }catch(err){}
+  // PujaPlayer's first start where 37 Player was (shell 2.14.0, renamed.rs): what it brought from that app's settings, or why it couldn't.
+  if(desktopShell.carried && typeof bgLog === "function") bgLog("the app: " + desktopShell.carried);
   if(desktopShell.watch) desktopWatchPoll();
   if(desktopShell.opened) desktopOpenedFilesStart();
   if(desktopShell.links) desktopLinksStart(); // an offering's link that opened the app (shell 2.12.1)

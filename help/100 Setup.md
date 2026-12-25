@@ -13,7 +13,7 @@ On a Mac, a Windows computer or Linux, Install offers the **desktop app**, downl
 
 The first time:
 
-- **Mac:** open the downloaded file and drag **37 Player** into **Applications**, then open it from there. The app is signed and checked by Apple, so macOS only asks whether to open an app downloaded from the internet: choose **Open**.
+- **Mac:** open the downloaded file and drag **PujaPlayer** into **Applications**, then open it from there. The app is signed and checked by Apple, so macOS only asks whether to open an app downloaded from the internet: choose **Open**.
 - **Windows:** the app isn't signed yet, so Windows warns twice. First, in Edge's downloads the file is marked as not commonly downloaded: point at it, click **…** and choose **Keep**; then, in **Make sure you trust…**, click the arrow **▾** inside the black **Delete** button and choose **Keep anyway**. (In Chrome, choose to keep the file.) Then, when it opens, **Windows protected your PC** appears: click **More info**, then **Run anyway**.
 - **Linux:** open the .deb (Ubuntu 22.04, Debian 12 or newer, Mint and the like) or the .rpm (Fedora, openSUSE) to install it with the software centre, or in a terminal: `sudo apt install ./PujaPlayer-linux-amd64.deb`. The app's pages keep themselves up to date; for a newer app itself, download it again now and then.
 
