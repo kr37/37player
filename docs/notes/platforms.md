@@ -231,6 +231,10 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
 - **Player errors come more readily:** a passing error once left Pause
   playing instead (2.3.001); only a track used in place, in the desktop
   app, is ever marked stuck. [playback.md]
+- **It reads only `-webkit-user-select`:** `user-select: none` alone does
+  nothing there, so Shift-click on rows selected their text too. The style
+  sheet always says both, and tests/table.js checks that it does.
+  [2.13 · 2.13.024]
 - **No folder access** (`showDirectoryPicker`) in any WebKit browser.
 - **Timers in a hidden or covered window run late,** so a silence is timed
   by a silent recording's `ended` (`runSilenceClock`). [playback.md]

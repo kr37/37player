@@ -82,6 +82,8 @@ const bytes = s=>{ const m = /([\d.,]+)\s*(B|KB|MB|GB)/.exec(s); if(!m) return 0
   ok(JSON.stringify(await selected(p)) === JSON.stringify([all[0]]), 'a click selects one row');
   await p.keyboard.down('Shift'); await p.click(`#libTableWrap tr.lt-row[data-id="${all[2]}"] td.c-name`); await p.keyboard.up('Shift'); await sleep(450);
   ok((await selected(p)).length === 3, 'Shift-click selects the rows between');
+  // The rows' text isn't selected with them (kr37, 24 Dec 2026: on the Mac it was; WebKit reads only -webkit-user-select).
+  ok(await p.evaluate(()=> !String(getSelection())), 'and none of their text');
   await p.keyboard.down('Control'); await p.keyboard.press('a'); await p.keyboard.up('Control'); await sleep(400);
   ok((await selected(p)).length === n, 'Ctrl-A selects every row shown');
   await p.keyboard.press('Delete'); await sleep(500);
@@ -172,6 +174,19 @@ const bytes = s=>{ const m = /([\d.,]+)\s*(B|KB|MB|GB)/.exec(s); if(!m) return 0
   await p.setViewport({width: 1300, height: 900}); await sleep(300);
   await p.click('.lib-view-toggle button[data-view="browse"]'); await sleep(500);
   ok(await p.evaluate(()=> getComputedStyle(document.getElementById('libColArtists')).display !== 'none' && getComputedStyle(document.getElementById('libTableWrap')).display === 'none'), 'Browse brings Artists and Albums back');
+  // The same in Browse: Shift-click from the first artist (album) after All to the last.
+  for(const c of ['artist', 'album']){
+    const count = (await p.$$('.lib-row-' + c)).length;
+    await (await p.$$('.lib-row-' + c))[1].click(); await sleep(400);
+    await p.keyboard.down('Shift'); await (await p.$$('.lib-row-' + c))[count - 1].click(); await p.keyboard.up('Shift'); await sleep(400);
+    const r = await p.evaluate(c=> ({n: document.querySelectorAll('.lib-row-' + c + '.selected').length, text: String(getSelection())}), c);
+    ok(count > 2 && r.n === count - 1 && !r.text, 'Browse: Shift-click selects ' + r.n + ' ' + c + 's and none of their text: ' + JSON.stringify(r.text.slice(0, 60)));
+    await (await p.$$('.lib-row-' + c))[0].click(); await sleep(400); // All again
+  }
+  // Every rule that turns text selection off says it WebKit's way too (Chrome can't tell the difference).
+  const css = fs.readFileSync(path.join(__dirname, '..', '37-player.html'), 'utf8').split('\n');
+  const bare = css.filter(l=> /[^-]user-select:\s*none/.test(l) && !/-webkit-user-select:\s*none/.test(l)).map(l=> l.trim().slice(0, 60));
+  ok(!bare.length, 'user-select:none never without -webkit-user-select: ' + JSON.stringify(bare));
   console.log(fails ? fails+' FAILED' : 'ALL OK');
   await b.close();
 })();

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.13.022">
+<meta name="app-version" content="2.13.024">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">37 Player</title>
@@ -479,11 +479,11 @@
   .lib-view-toggle{ flex-shrink:0; }
   .lib-table-totals{ position:sticky; left:0; display:flex; align-items:center; gap:14px; padding:4px 16px; font-size:12.5px; color:var(--text-dim); font-variant-numeric:tabular-nums; }
   table.lib-table{ border-collapse:separate; border-spacing:0; width:100%; font-size:14px; }
-  .lib-table th{ position:sticky; top:0; z-index:2; background:var(--bg-panel); text-align:left; font-weight:600; font-size:12.5px; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; user-select:none; }
+  .lib-table th{ position:sticky; top:0; z-index:2; background:var(--bg-panel); text-align:left; font-weight:600; font-size:12.5px; padding:7px 8px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; -webkit-user-select:none; user-select:none; }
   .lib-table th[data-sorted]::after{ content:"\00a0▾"; color:var(--text-dim); } /* (no-break: with Wrap on a heading wraps, and its arrow stays with its last word) */
   .lib-table th[data-sorted="up"]::after{ content:"\00a0▴"; }
   .lib-table th.num, .lib-table td.num{ text-align:right; }
-  .lib-table td{ padding:calc(6px * var(--density)) 8px; background:var(--bg-deep); border-bottom:1px solid var(--line-row); white-space:nowrap; max-width:300px; overflow:hidden; text-overflow:ellipsis; user-select:none; cursor:default; }
+  .lib-table td{ padding:calc(6px * var(--density)) 8px; background:var(--bg-deep); border-bottom:1px solid var(--line-row); white-space:nowrap; max-width:300px; overflow:hidden; text-overflow:ellipsis; -webkit-user-select:none; user-select:none; cursor:default; }
   .lib-table td.num{ font-variant-numeric:tabular-nums; }
   .lib-table td.c-name{ max-width:360px; }
   .lib-table td.c-path{ max-width:480px; }
@@ -518,7 +518,7 @@
   .lib-preview-row .lib-preview-toolbar{ flex:1 1 auto; }
   .lib-preview-time{ font-size:11px; color:var(--text-dim); flex-shrink:0; font-variant-numeric:tabular-nums; }
   .lib-row.previewing{ color:var(--sage); }
-  .lib-row-artist, .lib-row-album{ display:flex; align-items:center; gap:8px; padding:calc(9px * var(--density)) calc(14px * var(--hpad)); cursor:pointer; font-size:15.5px; border-left:4px solid transparent; user-select:none; }
+  .lib-row-artist, .lib-row-album{ display:flex; align-items:center; gap:8px; padding:calc(9px * var(--density)) calc(14px * var(--hpad)); cursor:pointer; font-size:15.5px; border-left:4px solid transparent; -webkit-user-select:none; user-select:none; }
   .lib-row-artist:hover, .lib-row-album:hover{ background:var(--bg-panel-raised); }
   .lib-row-artist.selected, .lib-row-album.selected{ border-left-color:var(--amber); background:rgba(217,164,65,0.45); color:var(--amber); }
   /* A selection lingering in a list that ISN'T the one currently focused —
@@ -647,7 +647,7 @@
   .playlist-row{
     display:flex; align-items:center; gap:8px;
     padding:calc(7px * var(--density)) calc(14px * var(--hpad)); cursor:pointer; font-size:15.5px; color:var(--amber);
-    border-left:2px solid transparent; user-select:none;
+    border-left:2px solid transparent; -webkit-user-select:none; user-select:none;
   }
   .playlist-row:hover{ background:var(--bg-panel-raised); }
   .playlist-row.active{ border-left-color:var(--amber); background:var(--bg-panel-raised); }
@@ -703,7 +703,7 @@
   @media(max-width:600px){ .plov-player{ flex-wrap:wrap; } .plov-track{ flex-basis:100%; } }
   .plov-titles{ flex:1; min-width:0; }
   .plov-title{ font-family:var(--font-display); font-size:22px; overflow-wrap:anywhere; }
-  .plov-title.clickable{ cursor:pointer; user-select:none; border-radius:6px; }
+  .plov-title.clickable{ cursor:pointer; -webkit-user-select:none; user-select:none; border-radius:6px; }
   .plov-title.clickable:hover{ text-decoration:underline; text-decoration-color:var(--gold, #D9A441); text-underline-offset:4px; }
   .plov-meta{ font-size:12.5px; color:var(--text-dim); margin-top:2px; }
   .plov-close{ background:none; border:1px solid var(--line); color:var(--text); border-radius:6px; font-size:15px; padding:3px 9px; cursor:pointer; flex-shrink:0; }
@@ -790,7 +790,7 @@
   .ch-section{ display:flex; align-items:center; gap:4px; margin:22px 0 6px; }
   .ch-section-title{ font-weight:600; cursor:pointer; }
   .ch-count{ color:var(--text-dim); font-weight:400; font-size:13px; margin-left:8px; }
-  .ch-row{ display:flex; align-items:center; gap:10px; padding:4px 12px; min-height:44px; border-top:1px solid var(--line); user-select:none; }
+  .ch-row{ display:flex; align-items:center; gap:10px; padding:4px 12px; min-height:44px; border-top:1px solid var(--line); -webkit-user-select:none; user-select:none; }
   .ch-row[data-node], .ch-row[data-album], .ch-row[data-track]{ cursor:pointer; }
   .ch-track{ min-height:38px; }
   .ch-track .ch-name{ font-size:14px; }
@@ -1203,7 +1203,7 @@
   .fmt-list th:first-child{ border-top-left-radius:8px; }
   .fmt-list th:last-child{ border-top-right-radius:8px; }
   #fmtEffect > .btn{ margin-top:8px; }
-  .fmt-list th{ background:var(--bg-panel); text-align:left; font-weight:600; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; user-select:none; }
+  .fmt-list th{ background:var(--bg-panel); text-align:left; font-weight:600; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; cursor:pointer; -webkit-user-select:none; user-select:none; }
   .fmt-list th[data-sorted]::after{ content:" ▾"; color:var(--text-dim); }
   .fmt-list th[data-sorted="up"]::after{ content:" ▴"; }
   .fmt-list td{ padding:5px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
@@ -1360,7 +1360,7 @@
   .scroll-area{ flex:1; min-height:0; overflow-y:auto; padding:calc(10px * var(--density)) calc(34px * var(--hpad-play)) calc(48px * var(--density)) calc(34px * var(--hpad-play)); }
 
   .tracklist{ border-top:1px solid var(--line); }
-  .item-row{ display:flex; align-items:center; gap:12px; padding:calc(8px * var(--density)) 7px calc(8px * var(--density)) 4px; border-bottom:1px solid var(--line-row); border-left:4px solid transparent; cursor:pointer; font-size:15.5px; user-select:none; }
+  .item-row{ display:flex; align-items:center; gap:12px; padding:calc(8px * var(--density)) 7px calc(8px * var(--density)) 4px; border-bottom:1px solid var(--line-row); border-left:4px solid transparent; cursor:pointer; font-size:15.5px; -webkit-user-select:none; user-select:none; }
   .item-row.track-waveform-bg{ background-repeat:no-repeat; background-position:left bottom; background-size:100% 42%; }
   .item-row:hover{ background-color:var(--bg-panel); }
   .item-row.playing{ color:var(--sage); background-color:rgba(217,164,65,0.28); }
@@ -1508,7 +1508,7 @@
   .switch input:checked + .track{ background:var(--amber); }
   .switch input:checked + .track:before{ transform:translateX(16px); background:var(--text); }
 
-  .lib-row{ display:flex; align-items:center; gap:10px; padding:calc(7px * var(--density)) 2px; border-bottom:1px solid var(--line-row); border-left:4px solid transparent; font-size:15.5px; user-select:none; }
+  .lib-row{ display:flex; align-items:center; gap:10px; padding:calc(7px * var(--density)) 2px; border-bottom:1px solid var(--line-row); border-left:4px solid transparent; font-size:15.5px; -webkit-user-select:none; user-select:none; }
   /* A row not yet filled in (renderLibraryTracks): empty, at a filled row's height. The column is a flex column, which would squeeze an empty row. */
   .lib-row.lib-shell{ flex:none; }
   .lib-row.selected{ background-color:rgba(217,164,65,0.45); border-left-color:var(--amber); }
@@ -59840,7 +59840,7 @@ function setupResizableColumns(columns){
       }
       handle.classList.add("dragging");
       document.body.style.cursor = "col-resize";
-      document.body.style.userSelect = "none";
+      document.body.style.webkitUserSelect = document.body.style.userSelect = "none";
     }
     function onMove(clientX){
       if(!dragging) return;
@@ -59862,7 +59862,7 @@ function setupResizableColumns(columns){
       dragging = false;
       if(narrow){ nd.up(); narrow = false; return; }
       handle.classList.remove("dragging");
-      document.body.style.cursor = ""; document.body.style.userSelect = "";
+      document.body.style.cursor = ""; document.body.style.webkitUserSelect = document.body.style.userSelect = "";
       root.settings.columnWidths = root.settings.columnWidths || {};
       root.settings.columnWidths[col.key] = Math.round(col.el.getBoundingClientRect().width); // screen pixels (see reapplyColumnWidths)
       if(nextCol) root.settings.columnWidths[nextCol.key] = Math.round(nextCol.el.getBoundingClientRect().width);

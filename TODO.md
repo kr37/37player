@@ -29,11 +29,8 @@ when it finishes, and brings the rest up to date.
 - **In progress:** Android (Tauri 2), in `desktop` since shell 2.11.1,
   on kr37's Pixel 6a. Next: release signing, Play's closed test
   (desktop/PLAN-stores.md).
-- **In progress:** Library selection and Export (kr37, 24 Dec), on `dev`,
-  in `37-player.html`: rows' text no longer selected with the rows (the
-  style sheet); then, once kr37 has answered, a Make playlist button in
-  Library → Browse, and "Playlists from different folders…" beside What
-  to export (`openExportDialog`).
+- **In progress:** Library → Browse's Make playlist button; Export's
+  "Playlists from different folders…" up top (kr37, 24 Dec; `dev`).
 - **On `dev`, not yet in `main`:** 2.13.016 to 2.13.022, Nearby's steps
   1 to 3 (desktop/PLAN-nearby.md): Give, and Follow (2.13.022: the
   card's "Follow it"; the next edition taken when the two devices
