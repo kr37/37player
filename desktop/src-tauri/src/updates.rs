@@ -63,7 +63,7 @@ pub struct ShellUpdate { version: String, current: String, notes: Option<String>
 // Where this build's channel keeps its latest.json.
 pub fn endpoint(channel: &str) -> String {
     let release = if channel == "test" { "desktop-latest-dev" } else { "desktop-latest" };
-    format!("https://github.com/kr37/37player/releases/download/{release}/latest.json")
+    format!("https://github.com/kr37/PujaPlayer/releases/download/{release}/latest.json")
 }
 
 #[cfg(mobile)]
@@ -153,7 +153,7 @@ mod tests {
     }
     #[test]
     fn each_channel_reads_its_own_release() {
-        assert_eq!(endpoint("test"), "https://github.com/kr37/37player/releases/download/desktop-latest-dev/latest.json");
-        assert_eq!(endpoint("latest"), "https://github.com/kr37/37player/releases/download/desktop-latest/latest.json");
+        assert_eq!(endpoint("test"), "https://github.com/kr37/PujaPlayer/releases/download/desktop-latest-dev/latest.json");
+        assert_eq!(endpoint("latest"), "https://github.com/kr37/PujaPlayer/releases/download/desktop-latest/latest.json");
     }
 }

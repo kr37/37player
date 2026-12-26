@@ -431,3 +431,12 @@ Topics: desktop-app, google-drive
 - **Stability:** none touched.
 - **Tests:** cargo test, 106 passed (links.rs: the new names kept, `http://`, `www.` and look-alikes refused).
 - **On the devices, 26 Dec:** built at the desk (debug, page 2.14.009) and installed on kr37's new Pixel 6a and his iPad (over Wi-Fi). The Pixel's own check of test.pujaplayer.com says verified, and `https://test.pujaplayer.com/offering` given to it went straight to the app, which logged "opened by a link that isn't an offering's" (no offering in it). pujaplayer.com and 37player.com don't verify there yet: the main site's `assetlinks.json` still names only `com.player37.app` until it has this page's files. Apple's copy of test.pujaplayer.com's file names the new app; the iPad app, started with the same link, logged the same line. A real offering's link tapped in another app wasn't tried.
+
+### Shell 2.14.4 · 26 Dec 2026 · The repository is kr37/PujaPlayer
+Topics: desktop-app
+- **Asked:** kr37, 26 Dec: "How best to change the github repo to pujaplayer?", and renamed it himself that morning (`kr37/37player` became `kr37/PujaPlayer`).
+- **Changed:** the addresses the shell fetches from name the repository as it is now: a newer page (`page_source` in lib.rs), a newer app (`endpoint` in updates.rs), and the build's own fetches of dev's page and the signed release (copy-app.mjs).
+- **Every build before this one keeps the old name** and works through GitHub's redirect, checked from outside after the rename: both `latest.json` files answer 301 and then the file; the API answers 301; the raw address answers under either name; `git ls-remote` at the old address works. The redirect ends if a repository named `37player` is ever made again under kr37: never make one.
+- **Not changed:** `37player-reports` (private, its own name; feedback.php writes to it by name), and the comment in desktop-latest.yml (a workflow file, pushed only by kr37).
+- **Stability:** none touched.
+- **Tests:** cargo test (updates.rs's two addresses).

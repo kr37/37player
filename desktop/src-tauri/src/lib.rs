@@ -627,7 +627,7 @@ pub fn run() {
     // straight in pages/, are left alone and not used.)
     let pages_dir = pages::data_dir(&context.config().identifier).map(|d| d.join("pages").join(PAGE_CHANNEL)).unwrap_or_else(|| std::path::PathBuf::from("pages").join(PAGE_CHANNEL));
     let verifier = if PAGE_KEY.trim() == "none" { pages::Verifier::none() } else { pages::Verifier::new(PAGE_KEY) };
-    let page_source = format!("https://github.com/kr37/37player/releases/download/page-{PAGE_CHANNEL}");
+    let page_source = format!("https://github.com/kr37/PujaPlayer/releases/download/page-{PAGE_CHANNEL}");
     // iOS too (shell 2.10.3): pages since 2.10.003 have the iOS app's player
     // in them; the app itself updates only through the App Store.
     let pages = Arc::new(pages::Pages::new(pages_dir, &bundled, BRIDGE, verifier, Some(page_source), PAGE_CHANNEL));

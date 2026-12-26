@@ -27,7 +27,7 @@ mkdirSync(join(dist, "libraries"), { recursive: true });
 const pageBranch = process.env.P37_PAGE_BRANCH || "";
 if (pageBranch) {
   for (const [from, to] of [["37-player.html", "index.html"], ["help.json", "help.json"]]) {
-    const r = await fetch(`https://raw.githubusercontent.com/kr37/37player/${pageBranch}/${from}`);
+    const r = await fetch(`https://raw.githubusercontent.com/kr37/PujaPlayer/${pageBranch}/${from}`);
     if (!r.ok) throw new Error(`fetching ${from} from ${pageBranch}: ${r.status}`);
     writeFileSync(join(dist, to), Buffer.from(await r.arrayBuffer()));
   }
@@ -60,7 +60,7 @@ const versionFile = join(ffmpegDir, "VERSION");
 const have = existsSync(versionFile) ? readFileSync(versionFile, "utf8").trim() : "";
 if (have !== version || Object.keys(sums).some((n) => !existsSync(join(ffmpegDir, n)))) {
   for (const [name, sum] of Object.entries(sums)) {
-    const r = await fetch(`https://github.com/kr37/37player/releases/download/${tag}/${name}`);
+    const r = await fetch(`https://github.com/kr37/PujaPlayer/releases/download/${tag}/${name}`);
     if (!r.ok) throw new Error(`ffmpeg/${name}: ${r.status}`);
     const bytes = Buffer.from(await r.arrayBuffer());
     const got = createHash("sha256").update(bytes).digest("hex");
