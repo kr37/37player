@@ -459,6 +459,15 @@ never touches the rest of the site.
   8 s (`NAV_TIMEOUT_MS`), or a page whose last line isn't
   `<!-- 37 Player: end of file -->` (`END_MARK`, deliberately without a
   version).
+- **"Loading library…" while a start is slow** (2.14.009; kr37, 22 Dec
+  2026, after 10 s on his Pixel: "so people don't try to poke around
+  looking for something"): the small script at the top of the page sets
+  `html[data-starting]` before anything is drawn, on a device that has
+  used PujaPlayer, in the device's language (its own nine sentences: the
+  strings aren't read yet). The style sheet shows it from 1.2 s, so an
+  ordinary start never does and nothing has to run for it to appear.
+  `signalAppUp` takes it away; a dialog hides it; a window standing aside
+  for another doesn't say it. [tests/startnote.js]
 - **"Up":** the page says it started (`signalAppUp`, once the screen is
   drawn; also from "storage isn't responding"), and that version becomes
   "good". **The watchdog**, a small script at the top of the page that

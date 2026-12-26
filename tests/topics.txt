@@ -131,6 +131,7 @@ deltidy         history-and-undo
 switchsend      sync
 swfallback      backups            quick
 pagename        backups
+startnote       screens
 p37             backups            quick
 restore         backups
 copylib         libraries

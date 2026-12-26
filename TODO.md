@@ -208,8 +208,6 @@ Agreed work. kr37 orders and numbers these.
   and naming a format's fault (`describeFormatProblem`). Not looked at
   one by one: some may already be kept from big files by their own
   limits. [2.13 · 2.13.005]
-- **"Loading library" mid-screen at the very first paint,** for a slow
-  start. kr37, 22 Dec. [2.12 · 2.12.009]
 - **The desktop app's folder look-through reads every picture** under
   64 MB as it goes (`placeFileAt`, for covers): a folder of images is
   slow. One per folder can be a cover. Found 19 Dec (2.11.030).

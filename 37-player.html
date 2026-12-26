@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.008">
+<meta name="app-version" content="2.14.009">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -35,6 +35,25 @@
     const m = JSON.parse(atob(link.href.split(",")[1]));
     m.start_url = here; m.id = here; m.scope = new URL("./", here).href;
     link.href = "data:application/manifest+json;base64," + btoa(JSON.stringify(m));
+  }catch(err){}
+})();
+// "Loading library…" in the middle of the screen while a start is slow
+// (2.14.009; kr37, 22 Dec 2026, after a start of 10 s on his Pixel: "at the
+// very first paint of the page, the middle of the screen could say "Loading
+// library" so people don't try to poke around looking for something"). Set
+// here, before anything is drawn, and shown by the style sheet alone after
+// 1.2 s (html[data-starting]), so nothing has to run for it to appear and an
+// ordinary start never shows it. Only on a device that has used PujaPlayer
+// (a first run has its welcome), in the device's language. It goes when the
+// screen is drawn (signalAppUp) or the window stands aside for another; a
+// dialog open meanwhile hides it.
+(function(){
+  try{
+    const dev = localStorage.getItem("37player.device");
+    if(!dev && !localStorage.getItem("37player.libraries")) return;
+    let lang = ""; try{ lang = (JSON.parse(dev || "{}") || {}).language || ""; }catch(err){}
+    const words = {en: "Loading library…", es: "Cargando la biblioteca…", fr: "Chargement de la bibliothèque…", pt: "Carregando a biblioteca…", de: "Bibliothek wird geladen…", zh: "正在载入曲库…", vi: "Đang tải thư viện…", el: "Φόρτωση βιβλιοθήκης…", it: "Caricamento della libreria…"};
+    document.documentElement.dataset.starting = words[lang] || words.en;
   }catch(err){}
 })();
 // The watchdog (1.4.091). The rest of the page tells the service worker
@@ -1296,6 +1315,10 @@
   .backup-indicator.urgent{ background:#FF3B30; color:#fff; }
   /* Install (2.2.023): an outlined pill, so it reads as a button, not a label. */
   #btnInstall{ border-color:var(--text-dim); color:var(--text); }
+  /* "Loading library…" while a start is slow (2.14.009): set by the small script at the top, shown from 1.2 s, taken away when the screen is drawn. A dark pill, as a toast is: the theme isn't known yet, and it must read over anything. */
+  html[data-starting]::after{ content:attr(data-starting); position:fixed; left:0; right:0; top:44%; width:fit-content; margin:0 auto; padding:10px 20px; border-radius:999px; background:rgba(24,26,34,0.9); color:#fff; text-align:center; font:500 16px system-ui, -apple-system, "Segoe UI", sans-serif; pointer-events:none; z-index:40; opacity:0; animation:startingShow 0.25s linear 1.2s forwards; }
+  @keyframes startingShow{ to{ opacity:1; } }
+  html[data-starting]:has(.modal-backdrop.show)::after{ display:none; }
   /* The first run (1.4.092): ▶, Import / Export and the display button glow until each is clicked once. */
   @keyframes firstGlow{ 0%,100%{ box-shadow:0 0 0 0 rgba(217,164,65,0); } 50%{ box-shadow:0 0 0 6px rgba(217,164,65,0.55), 0 0 16px 4px rgba(217,164,65,0.45); } }
   body[data-glow~="play"] #btnPlay, body[data-glow~="import"] #btnImportExport, body[data-glow~="display"] #btnDisplaySettings{ animation:firstGlow 1.8s ease-in-out infinite; border-radius:50%; }
@@ -31104,6 +31127,7 @@ function libraryNotLoadedHold(){
 // app is running, the version isn't at fault. The service worker answers
 // whether an earlier version had to be opened instead of a newer one.
 function signalAppUp(){
+  delete document.documentElement.dataset.starting; // "Loading library…" (the script at the top)
   if(window.__37up) return;
   window.__37up = true;
   if(IN_DESKTOP_APP) desktopPageUp();
@@ -72555,6 +72579,7 @@ async function oneWindowStandAside(){
    language and theme (the library's own settings aren't read). */
 function oneWindowAsidePage(movedAway, here){
   window.__37aside = true; // the watchdog at the top: waiting on a person isn't a version that failed to start
+  delete document.documentElement.dataset.starting; // not loading: waiting for the other window
   applyDeviceSettings(root.settings);
   document.body.classList.toggle("theme-light", effectiveTheme() === "light");
   document.body.classList.toggle("more-contrast", effectiveMoreContrast());
