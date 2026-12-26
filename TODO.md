@@ -41,6 +41,10 @@ when it finishes, and brings the rest up to date.
   becomes pujaplayer.com; Apple's `apple-domain` row and
   support@pujaplayer.com. pujaplayer.html (2.14.007) is a link: check
   from outside that the site follows it, once dev is pulled.
+- **In progress:** in the iPad and iPhone app the page does Size itself,
+  not the web view's zoom, which put dialogs down and to the right above
+  100% (report 2026-12-26-133450-4504e2): straight on `dev`, the page's
+  `applyDisplaySettings` and `desktopShellZooms`.
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say
