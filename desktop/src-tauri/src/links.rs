@@ -11,7 +11,8 @@
 //    and Android the plugin's build script writes it into the Info.plist
 //    and the manifest.
 //  - on iOS and Android, the offering's ordinary link itself,
-//    https://37player.com/offering#g.<…> (and test.37player.com's), where
+//    https://pujaplayer.com/offering#g.<…> (and test.pujaplayer.com's, and
+//    the same at the site's former names, 37player.com's two), where
 //    the site says this app may open it: /.well-known/apple-app-site-association
 //    and /.well-known/assetlinks.json there (in the repository under
 //    well-known/, for kr37 to deploy).
@@ -64,13 +65,16 @@ impl Links {
     pub fn take(&self) -> Vec<String> { std::mem::take(&mut *self.waiting.lock().unwrap()) }
 }
 
+// The site's addresses: pujaplayer.com's from shell 2.14.3, and 37player.com's,
+// which it had before and which links already given out still carry.
+const SITES: [&str; 4] = ["https://pujaplayer.com/", "https://test.pujaplayer.com/", "https://37player.com/", "https://test.37player.com/"];
 // The app's own scheme, or an https address of the site's (iOS and Android
 // hand over only what the site's files and the app's own list allow; this is
 // a second look, since a command line can carry anything).
 fn ours(url: &str) -> bool {
     if url.len() > LINK_MAX || url.chars().any(|c| c.is_control()) { return false; }
     let lower = url.to_ascii_lowercase();
-    lower.starts_with("player37:") || ["https://37player.com/", "https://test.37player.com/"].iter().any(|h| lower.starts_with(h))
+    lower.starts_with("player37:") || SITES.iter().any(|h| lower.starts_with(h))
 }
 
 fn came(app: &tauri::AppHandle, urls: Vec<String>) {
@@ -129,11 +133,13 @@ mod tests {
         assert!(l.keep("https://37player.com/offering#g.1AbC_def-123"));
         assert!(l.keep("https://test.37player.com/offering#g.1AbC_def-123"));
         assert!(l.keep("PLAYER37://offering/g.2"));
-        for no in ["https://example.com/offering#g.1", "http://37player.com/offering#g.1", "https://37player.com.example.com/x", "file:///etc/passwd", "/home/someone/Talk.mp3", "--flag", "player37://x\n"] {
+        assert!(l.keep("https://pujaplayer.com/offering#g.3"), "the site's address from shell 2.14.3");
+        assert!(l.keep("https://test.pujaplayer.com/offering#g.3"));
+        for no in ["https://example.com/offering#g.1", "http://37player.com/offering#g.1", "https://37player.com.example.com/x", "http://pujaplayer.com/offering#g.1", "https://pujaplayer.com.example.com/x", "https://www.pujaplayer.com/offering#g.1", "file:///etc/passwd", "/home/someone/Talk.mp3", "--flag", "player37://x\n"] {
             assert!(!l.keep(no), "{no}");
         }
         assert!(!l.keep(&format!("player37://offering/{}", "a".repeat(LINK_MAX))));
-        assert_eq!(l.take(), vec!["player37://offering/g.1AbC_def-123", "https://37player.com/offering#g.1AbC_def-123", "https://test.37player.com/offering#g.1AbC_def-123", "PLAYER37://offering/g.2"]);
+        assert_eq!(l.take(), vec!["player37://offering/g.1AbC_def-123", "https://37player.com/offering#g.1AbC_def-123", "https://test.37player.com/offering#g.1AbC_def-123", "PLAYER37://offering/g.2", "https://pujaplayer.com/offering#g.3", "https://test.pujaplayer.com/offering#g.3"]);
         assert!(l.take().is_empty(), "taken once");
     }
     #[test]

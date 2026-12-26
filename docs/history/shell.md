@@ -422,3 +422,11 @@ Topics: desktop-app, screens
 - **Changed:** `zoom_within` keeps the zoom between `ZOOM_MIN` (0.5) and 2; it was 1 to 2, so the page's new smallest would have been drawn at 1. `p37_shell_info` says `zoom_min`, and the page then leaves the whole size to the shell; with a shell that doesn't say, it sets the shell to 1 and shrinks itself. The shell's own lines (pages.rs's messages) and the name it gives GitHub and Google when it fetches (`user_agent`) say PujaPlayer.
 - **Stability:** none touched.
 - **Tests:** cargo test, 106 passed. The page's side: tests/shellzoom.js on `dev`.
+
+### Shell 2.14.3 · 26 Dec 2026 · Links at pujaplayer.com open the app
+Topics: desktop-app, google-drive
+- **Asked:** kr37, 26 Dec: "I'd prefer to phase out 37player.com." The site's address becomes pujaplayer.com (page 2.14.005; docs/notes/platforms.md, "The site's address"), so an offering's link is `https://pujaplayer.com/offering#…` from then on.
+- **Changed:** the phone and tablet apps take an offering's https link at pujaplayer.com and test.pujaplayer.com beside 37player.com's two, which links already given out carry: tauri.conf.json's `deep-link` hosts, the Android manifest's intent filters, the iOS entitlements' `applinks:`, and links.rs's second look (`SITES`). `homepage` is pujaplayer.com. The site's `.well-known` files name the apps, not the site, so the same two files serve every name.
+- **Not changed:** the `player37:` scheme, and everything the apps fetch from GitHub.
+- **Stability:** none touched.
+- **Tests:** cargo test, 106 passed (links.rs: the new names kept, `http://`, `www.` and look-alikes refused). Not yet tried on a device: Apple's and Google's look at the new names' `.well-known` files needs the site up at them.
