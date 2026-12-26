@@ -40,10 +40,6 @@ when it finishes, and brings the rest up to date.
   sites; `ALLOWED_ORIGINS` on the droplet), then `DRIVE_SIGNIN_HOST`
   becomes pujaplayer.com; Apple's `apple-domain` row and
   support@pujaplayer.com.
-- **In progress:** the repository is `kr37/PujaPlayer` (kr37, 26 Dec).
-  Old addresses redirect: never make a `37player` again. The shell names
-  it (2.14.4); the page, index.html and the notes say
-  `kr37/37player`, to change after the iPad Size work.
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say

@@ -31,7 +31,7 @@ On the T470 (needs Node):
 
 It asks for a password (choose one and keep it with the key). It writes
 `37player-pages.key` (private) and `37player-pages.key.pub` (public). Then on
-GitHub, kr37/37player → Settings → Secrets and variables → Actions → New
+GitHub, kr37/PujaPlayer → Settings → Secrets and variables → Actions → New
 repository secret, twice:
 - `TAURI_SIGNING_PRIVATE_KEY`: the whole contents of `37player-pages.key`;
 - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the password.

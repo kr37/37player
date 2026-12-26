@@ -19,7 +19,7 @@ TAG=ffmpeg-core-0.12.10-nosimd
 VERSION=0.12.10-nosimd
 JS_SHA256=c7306ec4ff9a929cf28695d3ffdf52bfd79f2bb4cc19673335ea297d425ce081
 WASM_SHA256=153b85030fc924a0a767ca2a59cdccdaf8d29e0a2c1c72bbae837bb74d11ed06
-BASE="https://github.com/kr37/37player/releases/download/$TAG"
+BASE="https://github.com/kr37/PujaPlayer/releases/download/$TAG"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 # Tried again on a failed connection (a GitHub machine's download once waited
