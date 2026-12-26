@@ -30,7 +30,7 @@ async function page(ctx, moved){
   let ctx = await b.createBrowserContext();
   let p = await page(ctx, OLD);
   await p.goto(APP + '?x=1', {waitUntil: 'networkidle0'}).catch(()=>{}); await sleep(800);
-  ok(p.url() === 'http://localhost:8861/landing/37-player.html?x=1', 'never used here: sent on to the new address, keeping the query (' + p.url() + ')');
+  ok(p.url() === 'http://localhost:8861/landing/pujaplayer.html?x=1', 'never used here: sent on to the new address (the page\'s name there, 2.14.007), keeping the query (' + p.url() + ')');
   await ctx.close();
 
   // ---- A browser with a library at the old address stays
@@ -52,7 +52,7 @@ async function page(ctx, moved){
   await p2.goto(APP, {waitUntil: 'networkidle0'}); await sleep(1200);
   ok(p2.url() === APP, 'used here: stays at the old address');
   const s = await p2.evaluate(()=> window.__dbg.getRoot().settings);
-  ok(s.sharedLastUrl === 'https://pujaplayer.com/sync.php' && s.serverUrl === 'https://pujaplayer.com/sync.php' && s.updateUrl === 'https://test.pujaplayer.com/37-player.html' && s.librariesUrl === 'https://example.org/libraries/', 'saved addresses follow the move, from either old name: ' + [s.sharedLastUrl, s.serverUrl, s.updateUrl, s.librariesUrl].join(', '));
+  ok(s.sharedLastUrl === 'https://pujaplayer.com/sync.php' && s.serverUrl === 'https://pujaplayer.com/sync.php' && s.updateUrl === 'https://test.pujaplayer.com/pujaplayer.html' && s.librariesUrl === 'https://example.org/libraries/', 'saved addresses follow the move, from either old name: ' + [s.sharedLastUrl, s.serverUrl, s.updateUrl, s.librariesUrl].join(', '));
   ok(!(await modal(p2)), 'nothing pops up by itself: just the button in the top bar');
   ok(await p2.evaluate(()=> document.getElementById('btnMoved').textContent) === 'PujaPlayer has moved', 'the top bar says "PujaPlayer has moved"');
   await p2.evaluate(()=> document.getElementById('btnMoved').click()); await sleep(400);
@@ -94,6 +94,10 @@ async function page(ctx, moved){
     'https://37player.com/sync.php', 'http://37PLAYER.com', 'https://test.37player.com/libraries/', 'https://www.37player.com/x', 'https://37player.com.evil.com/', 'https://my37player.com/sync.php', 'https://pujaplayer.com/sync.php', 'https://example.org/?u=https://37player.com/'].map(window.__moved.newAddress));
   ok(a[0] === 'https://pujaplayer.com/sync.php' && a[1] === 'https://pujaplayer.com' && a[2] === 'https://test.pujaplayer.com/token.php?op=status' && a[3] === 'https://myplayer.37dakinis.net/x' && a[4] === 'https://player.37dakinis.net.evil.com/', 'the two oldest names are rewritten, and only they: ' + a.slice(0, 5).join(' | '));
   ok(a[5] === 'https://pujaplayer.com/sync.php' && a[6] === 'https://pujaplayer.com' && a[7] === 'https://test.pujaplayer.com/libraries/' && a[8] === 'https://www.37player.com/x' && a[9] === 'https://37player.com.evil.com/' && a[10] === 'https://my37player.com/sync.php' && a[11] === 'https://pujaplayer.com/sync.php' && a[12] === 'https://example.org/?u=https://37player.com/', '37player.com\'s two as well, and nothing that only looks like them: ' + a.slice(5).join(' | '));
+  // The page itself (a saved update address): its name at the site, 2.14.007.
+  const pg = await p2.evaluate(()=> ['https://37player.com/37-player.html', 'https://test.37player.com/37-player.html?nosync', 'https://pujaplayer.com/37-player.html#try', 'https://pujaplayer.com/37-player.html.bak', 'https://pujaplayer.com/old/37-player.html', 'https://example.org/37-player.html', 'https://pujaplayer.com/pujaplayer.html'].map(window.__moved.newAddress));
+  ok(pg[0] === 'https://pujaplayer.com/pujaplayer.html' && pg[1] === 'https://test.pujaplayer.com/pujaplayer.html?nosync' && pg[2] === 'https://pujaplayer.com/pujaplayer.html#try', 'the page\'s own address: pujaplayer.html at the site (' + pg.slice(0, 3).join(' | ') + ')');
+  ok(pg[3] === 'https://pujaplayer.com/37-player.html.bak' && pg[4] === 'https://pujaplayer.com/old/37-player.html' && pg[5] === 'https://example.org/37-player.html' && pg[6] === 'https://pujaplayer.com/pujaplayer.html', 'and only that file, only there (' + pg.slice(3).join(' | ') + ')');
   // "No server named" is the same server under either name (tokens and links made by a page before 2.14.005).
   const d = await p2.evaluate(()=> ['https://pujaplayer.com/sync.php', 'https://37player.com/sync.php', 'https://player.37dakinis.net/sync.php', 'https://test.37player.com/sync.php', 'https://example.org/sync.php', ''].map(window.__moved.isDefault));
   ok(d.join() === 'true,true,true,false,false,false', 'the site\'s sync.php is the default server under its new name and its old ones: ' + d.join());

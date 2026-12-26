@@ -130,6 +130,7 @@ delplaying      playback
 deltidy         history-and-undo
 switchsend      sync
 swfallback      backups            quick
+pagename        backups
 p37             backups            quick
 restore         backups
 copylib         libraries

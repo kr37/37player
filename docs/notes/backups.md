@@ -476,7 +476,11 @@ never touches the rest of the site.
   different file on the server is tried afresh. [2.9 · 2.9.006]
 - **A hard reload** skips the worker; when that version starts and is
   what the server has, it becomes the good copy.
-- State: `__37player-sw-state` ({good, fresh, bad, reverted}); cache
+- State: `__37player-sw-state` ({good, fresh, bad, reverted}), one for
+  each page name since 2.14.007 (the site serves the page as
+  pujaplayer.html and 37-player.html, each with its worker and copies;
+  with one state, the name looked at second found a new version "already
+  saved" and kept its old copy: `STATE_KEY`, tests/pagename.js); cache
   `37player-shell-v5` (`CACHE_NAME`). [1.x · 1.4.090, 1.4.104]
 
 ### A copy opened from a file

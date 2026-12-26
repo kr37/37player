@@ -84,6 +84,20 @@ A change here can reach these; read the other file's part first.
   server is the same one, so a device on an older page and one on a newer
   meet as before, and "no server named" in a link or a token means the
   site's under any of its names (`isDefaultServer`).
+- **The page's name there is pujaplayer.html** since 2.14.007 (kr37, 26
+  Dec 2026: "Make it pujaplayer.html", over puja-player.html: one word,
+  as the name and the address are). It is a link to 37-player.html, in
+  the repository, so a site that pulls has both; 37-player.html stays the
+  file's name here (the workflows, the tests and every older install,
+  bookmark and update check ask for it) and stays served. One address has
+  one library whichever name opened it. Each name has a service worker and
+  an install of its own (sw.js's state is per page; manifest.php with
+  `app=pujaplayer.html` gives the manifest under that name, so the site
+  needs PHP for it). The page seldom names itself: `PAGE_HERE` for an
+  offering's link (pujaplayer.html at the site, 37-player.html anywhere
+  else), `SITE_PAGE` in the update address and in `movedUrl`,
+  `newAddressFor` for a saved one. The copy in a backup folder is still
+  37-player.html (`writeAppCopyIfNeeded`).
 - **Not Drive's sign-in:** Google knows each token.php by its address
   (google-drive.md, "Which token.php").
 - **The apps** have no address of their own (their libraries aren't the
