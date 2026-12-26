@@ -4,7 +4,7 @@
 
 ## 1. Put sync.php on the site
 
-Copy `sync.php` next to `37-player.html`, so it's at `https://37player.com/sync.php`. That's the address 37 Player suggests by default.
+Copy `sync.php` next to `37-player.html`, so it's at `https://pujaplayer.com/sync.php`. That's the address 37 Player suggests by default.
 
 ## 2. Make the data folder (outside the web root)
 
@@ -27,7 +27,7 @@ Updating `sync.php` later never touches that file.
 ## 3. Create a library and get its join code
 
 ```
-sudo -u www-data php /var/www/37player.com/html/sync.php create ikrc "IKRC Library" "Death comes to us all!"
+sudo -u www-data php /var/www/pujaplayer.com/html/sync.php create ikrc "IKRC Library" "Death comes to us all!"
 # → Join code for ikrc: ikrc Death comes to us all!
 ```
 
@@ -52,7 +52,7 @@ php sync.php cleanup                             # prune old versions and unused
 ## 4. Check it
 
 ```
-curl -i -H "X-Library: ikrc%20Death%20comes%20to%20us%20all" "https://37player.com/sync.php?op=state"
+curl -i -H "X-Library: ikrc%20Death%20comes%20to%20us%20all" "https://pujaplayer.com/sync.php?op=state"
 ```
 
 You should see `X-Version: 0` and `null`. A wrong code gives a 403.
@@ -64,7 +64,7 @@ Then in 37 Player, go to Settings → **Shared library**, enter the code and a d
 Copy `restore.php` next to `37-player.html` too. It needs nothing else: the first time a device turns on **Settings → Backups → Automatic restore**, it makes a key, `restore.key`, in the same data folder (mode 0600). Check it with:
 
 ```
-curl -s https://37player.com/restore.php?op=status
+curl -s https://pujaplayer.com/restore.php?op=status
 ```
 
 `{"available":true}` means it's working; `false` means the web server can't write the data folder. Nothing is stored on the server: each device's details are sealed with that key and kept in a cookie only restore.php can read. A new key (deleting `restore.key`) forgets every device's details. The backup to the T470 (section 6) leaves the key out: only the web server can read it, and it's better kept on the droplet alone. To keep the key elsewhere, set `P37_RESTORE_KEY_FILE` in the vhost.
@@ -76,7 +76,7 @@ Every saved change is kept as a version, so mistakes can be traced and, later, u
 `/etc/cron.d/37player`:
 
 ```
-15 4 * * * www-data php /var/www/37player.com/html/sync.php cleanup >/dev/null
+15 4 * * * www-data php /var/www/pujaplayer.com/html/sync.php cleanup >/dev/null
 ```
 
 ## 6. Backup to the T470
@@ -189,8 +189,8 @@ GitHub doesn't hold the person's dialog up).
    sudo tail /var/log/mail.log
    ```
 
-   It's sent from `feedback@37player.com`. Without SPF (and ideally DKIM)
-   for 37player.com, it may land in spam: add `v=spf1 ip4:<droplet IP> ~all`
+   It's sent from `feedback@pujaplayer.com`. Without SPF (and ideally DKIM)
+   for pujaplayer.com, it may land in spam: add `v=spf1 ip4:<droplet IP> ~all`
    as a TXT record at Namecheap, or set `FEEDBACK_FROM` in
    `sync-config.php` to an address the droplet may already send for.
 
@@ -213,5 +213,5 @@ Limits: 6 messages an hour and 20 a day from one address; 3 MB a message.
 
 The desktop app's page isn't at a web address (`tauri://localhost` on the
 Mac, `https://tauri.localhost` on Windows), so it sends to
-`https://37player.com/feedback.php`, which (from 1.4.187) lets those two
+`https://pujaplayer.com/feedback.php`, which (from 1.4.187) lets those two
 origins in, with CORS headers. Any other site is still refused.
