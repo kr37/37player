@@ -45,6 +45,11 @@ when it finishes, and brings the rest up to date.
   not the web view's zoom, which put dialogs down and to the right above
   100% (report 2026-12-26-133450-4504e2): straight on `dev`, the page's
   `applyDisplaySettings` and `desktopShellZooms`.
+- **In progress:** the repository is `kr37/PujaPlayer` (kr37 renamed
+  it, 26 Dec). Old addresses redirect while no `37player` is made again
+  under kr37: never make one. The shell names it (2.14.4, `pujaplayer`);
+  the page's sentences and links, index.html and the notes still say
+  `kr37/37player`, to change once the iPad Size work has landed.
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say
