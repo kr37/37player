@@ -140,6 +140,8 @@ window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedD
   setFolder: (name)=>{ const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID); if(name) e.folder = name; else delete e.folder; writeLibraryList(reg); }};
 // the page's name (pagename.js)
 window.__pageName = {here: PAGE_HERE, carryOn: ()=> setupAddress("#try"), update: DEFAULT_UPDATE_URL};
+// the room on the library's disk (diskfree.js)
+window.__diskFree = {get: libraryDiskFree, html: partialOffHtml, root: ()=> desktopRootOf(LIBRARY_ID)};
 // what WebKit stores as bytes of its own (webkitkeep.js)
 window.__wkKeep = {engine: ()=> WEBKIT_ENGINE};
 // A read WebKit refuses for its size alone (bigread.js; 2.13.005).

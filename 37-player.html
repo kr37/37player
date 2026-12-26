@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.007">
+<meta name="app-version" content="2.14.008">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -5875,6 +5875,24 @@ async function filesRootDir(create){ return folderChild(await navigator.storage.
 let desktopRootsCache = null;
 async function desktopRoots(fresh){ if(fresh || !desktopRootsCache) desktopRootsCache = await desktopInvoke("fs_roots"); return desktopRootsCache; }
 function desktopRootOf(id){ return "lib-" + id; }
+// The room left on the disk this library's folder is on, in bytes: the apps
+// only (the shell's fs_disk_free, shell 2.13.0, `disk_free`). A browser
+// knows only its own allowance, so there, in an older shell, or with no
+// answer in 3 s, null: nothing is said (kr37, 23 Dec 2026).
+async function libraryDiskFree(){
+  if(!IN_DESKTOP_APP || !desktopShell || !desktopShell.disk_free) return null;
+  try{
+    const r = await Promise.race([desktopInvoke("fs_disk_free", {root: desktopRootOf(LIBRARY_ID)}), new Promise(res=> setTimeout(()=> res(null), 3000))]);
+    return r && typeof r.free === "number" && r.free >= 0 ? r.free : null;
+  }catch(err){ return null; }
+}
+// "Bring everything here?": how much will come, and in the apps how much
+// room there is for it (2.14.008); when it's more than the room, that.
+function partialOffHtml(n, size, free){
+  let html = `<p>${escapeHtmlText(t("partialOffBody", {n, size: fmtBytes(size)}))}</p>`;
+  if(free != null) html += `<p>${escapeHtmlText(t(size > free ? "partialOffShort" : "partialOffFree", {free: fmtBytes(free)}))}</p>`;
+  return html;
+}
 function libraryEntry(id){ return readLibraryList().list.find(l=> l.id === id) || null; }
 async function desktopLibraryDir(id, create, nameHint){
   const rid = desktopRootOf(id);
@@ -7080,6 +7098,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Keep them for those playlists",
     "partialOffTitle": "Bring everything here?",
     "partialOffBody": "This device will then receive the whole shared library: {n} more tracks, about {size}.",
+    "partialOffFree": "Free space where this library is kept: {free}.",
+    "partialOffShort": "That is more than the free space where this library is kept ({free}): it won't all fit.",
     "partialOffBtn": "Bring everything",
     "chooseBtn": "What's on this device…",
     "chooseTitle": "What's on this device",
@@ -9831,6 +9851,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Conservarlas para esas listas",
     "partialOffTitle": "¿Traer todo aquí?",
     "partialOffBody": "Este dispositivo recibirá entonces toda la biblioteca compartida: {n} pistas más, unos {size}.",
+    "partialOffFree": "Espacio libre donde se guarda esta biblioteca: {free}.",
+    "partialOffShort": "Es más que el espacio libre donde se guarda esta biblioteca ({free}): no cabrá todo.",
     "partialOffBtn": "Traer todo",
     "chooseBtn": "Qué hay en este dispositivo…",
     "chooseTitle": "Qué hay en este dispositivo",
@@ -12581,6 +12603,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Les garder pour ces playlists",
     "partialOffTitle": "Tout apporter ici ?",
     "partialOffBody": "Cet appareil recevra alors toute la bibliothèque partagée : {n} pistes de plus, environ {size}.",
+    "partialOffFree": "Espace libre là où cette bibliothèque est conservée : {free}.",
+    "partialOffShort": "C'est plus que l'espace libre là où cette bibliothèque est conservée ({free}) : tout ne tiendra pas.",
     "partialOffBtn": "Tout apporter",
     "chooseBtn": "Ce qui est sur cet appareil…",
     "chooseTitle": "Ce qui est sur cet appareil",
@@ -15331,6 +15355,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Mantê-las para essas playlists",
     "partialOffTitle": "Trazer tudo para cá?",
     "partialOffBody": "Este dispositivo vai receber a biblioteca compartilhada inteira: mais {n} faixas, cerca de {size}.",
+    "partialOffFree": "Espaço livre onde esta biblioteca fica guardada: {free}.",
+    "partialOffShort": "É mais do que o espaço livre onde esta biblioteca fica guardada ({free}): não vai caber tudo.",
     "partialOffBtn": "Trazer tudo",
     "chooseBtn": "O que há neste dispositivo…",
     "chooseTitle": "O que há neste dispositivo",
@@ -18081,6 +18107,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Für diese Playlists behalten",
     "partialOffTitle": "Alles hierher holen?",
     "partialOffBody": "Dieses Gerät erhält dann die ganze gemeinsame Bibliothek: {n} weitere Titel, etwa {size}.",
+    "partialOffFree": "Freier Speicher dort, wo diese Bibliothek liegt: {free}.",
+    "partialOffShort": "Das ist mehr als der freie Speicher dort, wo diese Bibliothek liegt ({free}): Es passt nicht alles.",
     "partialOffBtn": "Alles holen",
     "chooseBtn": "Was auf diesem Gerät ist…",
     "chooseTitle": "Was auf diesem Gerät ist",
@@ -20831,6 +20859,8 @@ const STRINGS = {
     "partialElsewhereKeep": "为这些播放列表保留",
     "partialOffTitle": "把所有内容都带到这里？",
     "partialOffBody": "此设备将接收整个共享资料库：另外 {n} 首曲目，约 {size}。",
+    "partialOffFree": "此资料库所在位置的可用空间：{free}。",
+    "partialOffShort": "这超过了此资料库所在位置的可用空间（{free}）：无法全部放下。",
     "partialOffBtn": "全部带来",
     "chooseBtn": "此设备上的内容…",
     "chooseTitle": "此设备上的内容",
@@ -23581,6 +23611,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Giữ lại cho các danh sách đó",
     "partialOffTitle": "Mang mọi thứ về đây?",
     "partialOffBody": "Thiết bị này sẽ nhận toàn bộ thư viện dùng chung: thêm {n} bản, khoảng {size}.",
+    "partialOffFree": "Dung lượng trống ở nơi lưu thư viện này: {free}.",
+    "partialOffShort": "Nhiều hơn dung lượng trống ở nơi lưu thư viện này ({free}): sẽ không chứa hết.",
     "partialOffBtn": "Mang tất cả",
     "chooseBtn": "Trên thiết bị này có gì…",
     "chooseTitle": "Trên thiết bị này có gì",
@@ -26331,6 +26363,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Να μείνουν για αυτές τις λίστες",
     "partialOffTitle": "Να έρθουν όλα εδώ;",
     "partialOffBody": "Αυτή η συσκευή θα λάβει τότε ολόκληρη την κοινή βιβλιοθήκη: {n} ακόμη κομμάτια, περίπου {size}.",
+    "partialOffFree": "Ελεύθερος χώρος εκεί όπου φυλάσσεται αυτή η βιβλιοθήκη: {free}.",
+    "partialOffShort": "Είναι περισσότερα από τον ελεύθερο χώρο εκεί όπου φυλάσσεται αυτή η βιβλιοθήκη ({free}): δεν θα χωρέσουν όλα.",
     "partialOffBtn": "Να έρθουν όλα",
     "chooseBtn": "Τι υπάρχει σε αυτή τη συσκευή…",
     "chooseTitle": "Τι υπάρχει σε αυτή τη συσκευή",
@@ -29081,6 +29115,8 @@ const STRINGS = {
     "partialElsewhereKeep": "Tienili per quelle playlist",
     "partialOffTitle": "Portare tutto qui?",
     "partialOffBody": "Questo dispositivo riceverà allora l’intera libreria condivisa: {n} brani in più, circa {size}.",
+    "partialOffFree": "Spazio libero dove è conservata questa libreria: {free}.",
+    "partialOffShort": "È più dello spazio libero dove è conservata questa libreria ({free}): non ci starà tutto.",
     "partialOffBtn": "Porta tutto",
     "chooseBtn": "Cosa c'è su questo dispositivo…",
     "chooseTitle": "Cosa c'è su questo dispositivo",
@@ -53613,13 +53649,50 @@ async function checkLibrary(chosen){
 // its own tags, its length and size, a play button, and Add or Delete for
 // that one. The first 40; the rest are still in the "Add all" count.
 let orphanAudioEl = null;
+// The section's sentence and its "Add all" button, for the files left.
+function fillOrphanNote(ids){
+  const note = document.getElementById("orphanNote"); if(!note) return;
+  note.textContent = ids.length ? t(ids.length===1 ? "orphanBodyOne" : "orphanBody", {n: ids.length}) + " " : t("orphanNone");
+  if(!ids.length) return;
+  const b = document.createElement("button"); b.className = "btn ghost"; b.style.marginLeft = "4px";
+  b.textContent = t(ids.length===1 ? "orphanAddBtnOne" : "orphanAddBtn", {n: ids.length});
+  b.addEventListener("click", async ()=>{ await rebuildFromStoredAudio(ids.slice()); renderSettingsSection(); });
+  note.appendChild(b);
+}
+// One deleted: its row goes where it stands, the next file not yet shown
+// takes the list's last place, and the counts go down (2.14.008, as Tracks
+// with missing audio since 2.9.073 and Tracks that can't be played since
+// 2.12.028); only when the last one goes is the section drawn again, to
+// say None. Adding one still draws the section again: the library changed.
 async function renderOrphanList(ids){
   const list = document.getElementById("orphanList"); if(!list) return;
   list.innerHTML = "";
-  for(const id of ids.slice(0, 40)){
+  ids = ids.slice();
+  const tried = new Set();
+  const more = document.createElement("p"); more.className = "settings-note"; list.appendChild(more);
+  const sayCounts = ()=>{ const left = ids.filter(x=> !tried.has(x)).length; more.textContent = left ? t("orphanMore", {n: left}) : ""; more.style.display = left ? "" : "none"; };
+  const removed = async (id, row)=>{
+    row.remove();
+    ids = ids.filter(x=> x !== id);
+    if(!ids.length){ renderSettingsSection(); return; }
+    fillOrphanNote(ids);
+    await showNext(); sayCounts();
+  };
+  const showNext = async ()=>{
+    for(;;){
+      const id = ids.find(x=> !tried.has(x)); if(id == null) return false;
+      tried.add(id);
+      const row = await orphanRow(id, removed);
+      if(!list.isConnected) return false; // the section was closed meanwhile
+      if(row && ids.includes(id)){ list.insertBefore(row, more); return true; }
+    }
+  };
+  sayCounts();
+  for(let i = 0; i < 40; i++){ if(!(await showNext())) break; sayCounts(); }
+}
+async function orphanRow(id, removed){
     let rec = null; try{ rec = await idbGet("audio", id); }catch(err){}
-    if(!document.getElementById("orphanList")) return; // the section was closed meanwhile
-    if(!rec || !rec.blob) continue;
+    if(!rec || !rec.blob) return null;
     let tags = null; try{ tags = await parseAudioTags(rec.blob); }catch(err){}
     let dur = 0; try{ dur = await recordingLengthAsSaid(rec.blob); }catch(err){}
     const row = document.createElement("div"); row.className = "cleanup-row orphan-row";
@@ -53641,13 +53714,12 @@ async function renderOrphanList(ids){
     row.querySelector('[data-act="add"]').addEventListener("click", async ()=>{ if(orphanAudioEl) orphanAudioEl.pause(); await rebuildFromStoredAudio([id]); renderSettingsSection(); });
     del.addEventListener("click", async ()=>{
       if(!del.classList.contains("sure")){ del.classList.add("sure"); del.textContent = t("orphanDeleteSure"); return; } // a second press deletes
+      if(del.disabled) return; del.disabled = true;
       if(orphanAudioEl && orphanAudioEl._id === id) orphanAudioEl.pause();
       try{ await idbDelete("audio", id); await idbDelete("artwork", id); }catch(err){}
-      renderSettingsSection();
+      removed(id, row);
     });
-    list.appendChild(row);
-  }
-  if(ids.length > 40){ const more = document.createElement("p"); more.className = "settings-note"; more.textContent = t("orphanMore", {n: ids.length - 40}); list.appendChild(more); }
+    return row;
 }
 // Library cleanup's missing recordings, in groups that fold (2.5.053; kr37,
 // 19 Nov 2026: 200+ in one list on his MacBook, most of them simply not here
@@ -54130,10 +54202,9 @@ async function renderSettingsSection(fromTimer){
     if(zero.length) cleanupShowLink(document.getElementById("zeroNote"), "cantPlay");
     renderCheckLibrarySteps();
     orphanAudioIds().then(ids=>{
-      const note = document.getElementById("orphanNote"); if(!note) return;
-      note.textContent = ids.length ? t(ids.length===1 ? "orphanBodyOne" : "orphanBody", {n: ids.length}) + " " : t("orphanNone");
+      if(!document.getElementById("orphanNote")) return;
+      fillOrphanNote(ids);
       if(ids.length) renderOrphanList(ids);
-      if(ids.length){ const b = document.createElement("button"); b.className = "btn ghost"; b.style.marginLeft = "4px"; b.textContent = t(ids.length===1 ? "orphanAddBtnOne" : "orphanAddBtn", {n: ids.length}); b.addEventListener("click", async ()=>{ await rebuildFromStoredAudio(ids); renderSettingsSection(); }); note.appendChild(b); }
     }).catch(()=>{});
     {
       const n = findDuplicateGroups(null).length, note = document.getElementById("dupCleanupNote");
@@ -72071,7 +72142,7 @@ function renderSharedSection(body){
       const remote = await sharedGetState(cfg), have = new Set(root.library.map(x=> x.id));
       remote.doc.tracks.forEach(x=>{ if(!have.has(x.id)){ size += x.fileSize || 0; n++; } });
     }catch(err){}
-    const ok = await askChoice(t("partialOffTitle"), `<p>${escapeHtmlText(t("partialOffBody", {n, size: fmtBytes(size)}))}</p>`, [{label: t("partialOffBtn"), value: "off", kind: "primary"}, {label: t("cancel"), value: null}]);
+    const ok = await askChoice(t("partialOffTitle"), partialOffHtml(n, size, await libraryDiskFree()), [{label: t("partialOffBtn"), value: "off", kind: "primary"}, {label: t("cancel"), value: null}]);
     if(ok !== "off") return;
     delete cfg.partial; delete cfg.deleteEverywhere; delete cfg.autoNew;
     sharedSetStatus({partialNew: 0, reviewCount: sharedStatus.reviewCount});
@@ -74222,7 +74293,8 @@ async function iosNativeSync(){
       silenceState.elapsedMs = (n.position || 0) * 1000; silenceState.lastTick = performance.now();
       if(!!n.playing !== !!silenceState.active){
         silenceState.active = !!n.playing;
-        if(silenceState.active) tickSilence(); else { if(silenceState.raf){ cancelAnimationFrame(silenceState.raf); silenceState.raf = null; } updateSilenceUI(); }
+        // (paused by the app's player: said, as everywhere a silence stops; it has no player of its own to say so. 2.14.008)
+        if(silenceState.active) tickSilence(); else { if(silenceState.raf){ cancelAnimationFrame(silenceState.raf); silenceState.raf = null; } updateSilenceUI(); setTimeout(sayPlaying, 0); }
         updatePlayIcon();
       }
     }

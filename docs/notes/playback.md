@@ -23,7 +23,8 @@ A change here can reach these; read the other file's part first.
   after (`playingLately`). Other windows counted until 2.11.018 (one
   window at a time). `sayPlaying` must be called wherever that
   changes: each player's events (`playerSaysPlaying`), a silence
-  starting, pausing and ending, the bridge. A change it isn't told of is
+  starting, pausing and ending (by the iOS app's player too,
+  `iosNativeSync`, 2.14.008), the bridge. A change it isn't told of is
   found by the board's net (a 4 s clock while playing also looked until
   2.11.018), and logged ("the notice board wasn't told: playing …").
   "still playing" has its minute only while Playing's player plays. A track pressed while its audio is still in

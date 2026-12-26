@@ -67,6 +67,11 @@ Agreed work. kr37 orders and numbers these.
   the background log). kr37, 12 Dec: "if the log seems clean, first make
   the net less frequent and then maybe remove it". Look for that line in
   reports and device logs; each one is a missing `boardSay` to fix.
+  **Looked 26 Dec** (239 reports): not clean. Since 2.11.018 one case,
+  report 2026-12-23-200808-6db984 (an iPhone, Safari installed, 2.12.004,
+  21 Dec 10:28 PM): playing stopped with the screen off and nothing said
+  it, as "screen-off syncing couldn't start: NotAllowedError" was logged
+  (the phone had taken the sound?). Not found by reading; the net stays.
   [2.9 · 2.9.055; docs/notes/screens.md, "Redraws"]
 
 (Not numbered yet.) **PujaPlayer everywhere** (kr37, 25 Dec; all of it before #1, since the stores fix the app's ID at the first upload). **Done:** the page and Help (2.13.039); the site, manifests, privacy.html and .well-known with both IDs (2.14.000, `dev`); the apps as `com.pujaplayer.app`, shell 2.14.0, on branch `pujaplayer` (docs/notes/desktop-app.md, "PujaPlayer was 37 Player"), tried on a Mac in a home folder of its own; Android builds. **Left, in order:** kr37 takes 121d's update on his Mac app and the Surface (hooks.nsh compiled; never yet run) and installs the .deb on the Linux box; the iPad build (it registers the new App ID in his Apple account); his iPad and Pixel join again, Export/Import for the rest; merge `pujaplayer` into `desktop`; the releases' and downloads' names (desktop-mac.yml, which only kr37 can push); the icon. **His:** Google's consent screen name; pujaplayer.com (his at Namecheap since 25 Dec; its A record is the droplet's, 26 Dec) becomes the site's address (kr37, 26 Dec: "I'd prefer to phase out 37player.com."), as 37player.com did after player.37dakinis.net (`OLD_HOSTS`, "has moved"): the droplet serves both names, the page's built-in addresses change, the apps take links at both; 37player.com stays registered and answering (shared libraries keep its address). See Right now; support@pujaplayer.com (kr37, 26 Dec; iCloud+ as before, the old address kept), then desktop/PLAN-stores.md says it; deploy the site with the first PujaPlayer build. **Open:** whether names on disks and Drives ever change (recommended: no).
@@ -96,9 +101,8 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
-- To do: delete the branches `fixes`, `tests`, `swipeback` and
-  `notes-structure`, all wholly in `main` (kr37 agreed, 25 Dec; a cloud
-  session isn't allowed to delete branches).
+- To send, if wanted: the message to pCloud's developers, drafted in
+  docs/DRAFT-pcloud-request.md (asked in the Inbox, 16 Dec).
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
   folder shown in Files, and Find a library folder… there.
   [2.13 · 2.13.020, 2.13.021]
@@ -288,15 +292,8 @@ Agreed work. kr37 orders and numbers these.
   go back to just the glass. [2.0-2.4 · 7 Nov]
 - Drag an album onto column A to start a new playlist with its name.
   kr37, 6 Nov. [1.x · 6 Nov]
-- Switching from partial to full sync: say how much disk space is free.
-  Decided (kr37, 23 Dec): in the apps only, the disk's real number (a
-  browser knows only its own allowance). The shell gives it since
-  2.13.0 (`fs_disk_free`); left: saying it at the switch. [list 11 Nov]
 - Edit Playlists: sort column B by track number or title; arrange column A
   alphabetically. [list 11 Nov]
-- Library cleanup redraws itself whole after each delete: done for Tracks
-  with missing audio (2.9.073) and Tracks that can't be played (2.12.028);
-  Audio not in the library still does. [list 11 Nov; 2.9 · 2.9.073]
 - Reconsider converting WAV to MP3 by default in a library used in place.
   [2.0-2.4 · 8 Nov, "From the Mac mini"; list 11 Nov]
 - The Mac app's menu bar: a Settings… item. kr37, 15 Nov, for later.
@@ -394,12 +391,6 @@ section above, or deletes it.
 
     ### <the conversation's name> (date)
     - …
-
-### Next #8, 5, 6, 7 (16 Dec 2026)
-- From the Inbox (kr37): "What message could I give to pCloud developers
-  asking them to fix their service so that we could use it?" Not drafted
-  yet: what pCloud would have to change is in [1.x · 1 Nov, "pCloud"]
-  (it can't serve files back to a web page).
 
 ### Cleanup 9p (11 Dec 2026)
 - **Big files on a phone or tablet, the import's side** (agreed with kr37,

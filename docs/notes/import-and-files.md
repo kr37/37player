@@ -656,9 +656,10 @@ Settings → Library cleanup, in order:
   in" kept up to date), so the rest stays where it was and nothing is
   checked again (kr37, 16 Dec 2026: "It's disconcerting to have them all
   disappear and have to get reoriented"). Tracks that can't be played does
-  the same since 2.12.028 (drawn again only when its last one goes); Audio
-  not in the library is still drawn again after an Add or a Delete.
-  [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028]
+  the same since 2.12.028 (drawn again only when its last one goes), and
+  Audio not in the library since 2.14.008 for a Delete (`renderOrphanList`:
+  the next file not yet shown takes the last place); an Add draws it again.
+  [2.5 · 2.5.053; 2.9 · 2.9.073; 2.12 · 2.12.028; 2.14 · 2.14.008]
 - **Damaged files** (above). **Duplicates** (`findDuplicateGroups`,
   `openDuplicatesPage`; also on the Library page): two tracks of one album
   with different track numbers are never one group; the copy suggested

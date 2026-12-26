@@ -260,6 +260,8 @@ phonetab        screens
 mainmenu        screens            quick
 rowmenu         screens            chrome        # a mouse's hover from Blink's settings flag
 cleanrow        import-and-files
+orphanrow       import-and-files
+diskfree        sync
 tabletouch      screens            chrome        # touch gestures
 fmtpage         screens
 chksteps        import-and-files
