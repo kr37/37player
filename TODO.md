@@ -87,6 +87,9 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
+- To do: delete the branches `fixes`, `tests`, `swipeback` and
+  `notes-structure`, all wholly in `main` (kr37 agreed, 25 Dec; a cloud
+  session isn't allowed to delete branches).
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
   folder shown in Files, and Find a library folder… there.
   [2.13 · 2.13.020, 2.13.021]
