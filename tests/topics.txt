@@ -282,6 +282,7 @@ dlgfast         screens
 emptyplay       screens
 fullowned       libraries
 libtrash        libraries
+lostfolder      libraries
 artshrink       import-and-files
 iosnative       playback
 placeconv       libraries

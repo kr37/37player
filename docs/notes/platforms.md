@@ -386,6 +386,13 @@ Safari on a Mac, iPads and iPhones, the Mac app; WebKitGTK too.
   Android has them too: kr37's Pixel 6a (Chrome 158) kept a library in a
   folder in Music, and on 4 Dec 2026 its start's folder check never
   answered (TODO.md, "The Pixel's libraries out of reach").
+- **Android's copy to a new phone brings a library's recordings and
+  pictures only** (kr37's new Pixel 6a, Android 17, 26 Dec 2026): the old
+  phone's `Android/media/com.player37.app` came across with every `.mp3`,
+  `.m4a` and `.jpg` in its folders and no other file, so with no marker,
+  records or playlists. Such a folder isn't a library (libraries.md,
+  "Found again"); a whole one goes across as a .37p, by joining its shared
+  library again, or as its folder copied by a computer. [2.14 · 2.14.010]
 - **Copy a file input's files before clearing its value:** Chromium 141
   empties the input's FileList in place when its value is cleared
   (`Array.from()` first).
