@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.005">
+<meta name="app-version" content="2.14.006">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -1293,10 +1293,10 @@
   /* The first run (1.4.092): ▶, Import / Export and the display button glow until each is clicked once. */
   @keyframes firstGlow{ 0%,100%{ box-shadow:0 0 0 0 rgba(217,164,65,0); } 50%{ box-shadow:0 0 0 6px rgba(217,164,65,0.55), 0 0 16px 4px rgba(217,164,65,0.45); } }
   body[data-glow~="play"] #btnPlay, body[data-glow~="import"] #btnImportExport, body[data-glow~="display"] #btnDisplaySettings{ animation:firstGlow 1.8s ease-in-out infinite; border-radius:50%; }
-  /* Import starts at the Library tab: it glows until Library (or Edit Playlists) is open, then Import / Export does. */
-  body[data-glow~="play"] #btnStartPlaylist, body[data-glow~="import"] .mode-tabs:has(#tabPlaying.active) #tabLibrary{ animation:firstGlow 1.8s ease-in-out infinite; }
+  /* The Library tab glowed on Playing until 2.14.006, as the way to Import / Export; that is in the ☰ menu on every tab since 2.9.063 (kr37, 26 Dec 2026). */
+  body[data-glow~="play"] #btnStartPlaylist{ animation:firstGlow 1.8s ease-in-out infinite; }
   body[data-glow~="import"] #railToggle, body[data-glow~="display"] #railToggle, body[data-glow~="import"] .mm-item[data-act="import"], body[data-glow~="display"] .mm-item[data-act="display"]{ animation:firstGlow 1.8s ease-in-out infinite; } /* in the ☰ menu since 2.9.063 */
-  @media (prefers-reduced-motion: reduce){ body[data-glow~="play"] #btnPlay, body[data-glow~="import"] #btnImportExport, body[data-glow~="display"] #btnDisplaySettings, body[data-glow~="play"] #btnStartPlaylist, body[data-glow~="import"] .mode-tabs:has(#tabPlaying.active) #tabLibrary{ animation:none; box-shadow:0 0 0 3px rgba(217,164,65,0.8); } }
+  @media (prefers-reduced-motion: reduce){ body[data-glow~="play"] #btnPlay, body[data-glow~="import"] #btnImportExport, body[data-glow~="display"] #btnDisplaySettings, body[data-glow~="play"] #btnStartPlaylist{ animation:none; box-shadow:0 0 0 3px rgba(217,164,65,0.8); } }
   /* The Heads-up at the first import */
   .modal.heads-up .heads-up-title{ font-family:var(--font-display); font-size:30px; font-weight:normal; margin:0 0 8px; }
   .heads-up-steps{ display:flex; flex-direction:column; gap:12px; margin:6px 0 18px; }
@@ -57294,8 +57294,8 @@ async function finishSetup(){
   updateBackupIndicator();
 }
 // The end of the first run: the Heads-up is due at the first import (unless
-// joined), and ▶ (and the big ▶ Play), the Library tab then Import / Export,
-// and the display button glow until each has been clicked once.
+// joined), and ▶ (and the big ▶ Play), Import / Export and the display
+// button (☰ and their rows in its menu) glow until each has been clicked once.
 async function firstRunDone(){
   backupInfo.headsUpPending = !sharedConfig();
   // The glow is for someone new to 37 Player: not again for a second or third
