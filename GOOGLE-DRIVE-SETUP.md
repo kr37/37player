@@ -21,8 +21,9 @@ as of October 2026.
 
 1. **Branding:** app name **PujaPlayer** (it was set up as 37 Player;
    the name is changed here), a support email, and under
-   *App domain* the home page `https://37player.com/`. Add
-   `37player.com` as an authorized domain. A privacy policy link is asked
+   *App domain* the home page `https://pujaplayer.com/`. Add
+   `pujaplayer.com` as an authorized domain, and keep `37player.com`
+   (the site's address until 2.14.005, still served). A privacy policy link is asked
    for when publishing; a short page on the site saying that 37 Player
    keeps libraries in the person's own Drive and nothing on the server is
    enough.
@@ -40,12 +41,16 @@ as of October 2026.
 **Clients → Create client**, type **Web application**, name **37 Player**:
 
 - **Authorized redirect URIs:**
-  - `https://37player.com/token.php`
-  - `https://test.37player.com/token.php` 
+  - `https://pujaplayer.com/token.php`
+  - `https://test.pujaplayer.com/token.php`
+  - `https://37player.com/token.php` and
+    `https://test.37player.com/token.php`: the site's former names, where
+    browsers with a library still sign in, and which the apps use until
+    the page's `DRIVE_SIGNIN_HOST` changes
 
   Exactly these, with no `?` or anything after them.
 - *Authorized JavaScript origins* aren't needed (sign-in is a redirect, not
-  a popup), but adding `https://37player.com` does no harm.
+  a popup), but adding `https://pujaplayer.com` does no harm.
 
 Create it, and copy the **Client ID** and **Client secret**.
 
@@ -62,11 +67,12 @@ sudo nano /etc/37player/google-config.php
 <?php
 define('GOOGLE_CLIENT_ID', '1234567890-abc...apps.googleusercontent.com');
 define('GOOGLE_CLIENT_SECRET', 'GOCSPX-...');
-define('ALLOWED_ORIGINS', ['https://37player.com', 'https://test.37player.com',
+define('ALLOWED_ORIGINS', ['https://pujaplayer.com', 'https://test.pujaplayer.com',
     // the old addresses, while devices are still moving from them:
+    'https://37player.com', 'https://test.37player.com',
     'https://player.37dakinis.net', 'https://playertest.37dakinis.net']);
 // Only if token.php can't work out its own address (behind a proxy, say):
-// define('TOKEN_URL', 'https://37player.com/token.php');
+// define('TOKEN_URL', 'https://pujaplayer.com/token.php');
 ```
 
 ```
@@ -125,7 +131,8 @@ with nobody signed in. That takes two things beside the sign-in above:
 - **An API key** in the same Google Cloud project (APIs & Services →
   Credentials → Create credentials → API key), restricted to the **Google
   Drive API** and, under Website restrictions, to the sites that serve
-  37 Player (`https://37player.com/*`, `https://test.37player.com/*`). It
+  PujaPlayer (`https://pujaplayer.com/*`, `https://test.pujaplayer.com/*`,
+  and the former `https://37player.com/*`, `https://test.37player.com/*`). It
   is in the page (`OFFERING_KEY`) and is public by design: it can only
   read files already shared "Anyone with the link". Google refuses it from
   the desktop and phone apps' page, so the apps read with a second key of
@@ -150,8 +157,9 @@ with nobody signed in. That takes two things beside the sign-in above:
   link** (2.12.001): `.well-known/apple-app-site-association` (iPhone and
   iPad) and `.well-known/assetlinks.json` (Android), in this repository's
   `.well-known/` folder, to be served at
-  `https://37player.com/.well-known/…` and
-  `https://test.37player.com/.well-known/…`, over https with no
+  `https://pujaplayer.com/.well-known/…` and
+  `https://test.pujaplayer.com/.well-known/…` (and at the former
+  37player.com names, for apps up to shell 2.14.2), over https with no
   redirect. Apple's file has no extension and must come as
   `application/json`: the folder's `.htaccess` says so where overrides
   are on; otherwise, in the site's `<VirtualHost>`:
@@ -162,7 +170,7 @@ with nobody signed in. That takes two things beside the sign-in above:
   </Location>
   ```
 
-  To check: `curl -sI https://37player.com/.well-known/apple-app-site-association`
+  To check: `curl -sI https://pujaplayer.com/.well-known/apple-app-site-association`
   answers 200 with `Content-Type: application/json`, and the same for
   `assetlinks.json`. Apple's devices read its file through Apple's own
   servers, which keep a copy for a day or so; an app looks when it is

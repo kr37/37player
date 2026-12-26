@@ -108,7 +108,7 @@ the newest one a session has read.
 
 ## The droplet is off limits
 
-The droplet (37player.com, kr37.net) is the production server: it serves
+The droplet (pujaplayer.com, 37player.com, kr37.net) is the production server: it serves
 the website and the Centers' shared libraries. **Never connect to it** (SSH,
 sshfs, scp, rsync, its web root), even to pass a file along. kr37 deploys.
 - Test builds of the desktop app come from GitHub Actions, as pre-releases
@@ -119,7 +119,7 @@ sshfs, scp, rsync, its web root), even to pass a file along. kr37 deploys.
 ## Branches and commits
 
 - `main` is what kr37 has approved; `dev` is where work lands for him to try
-  on test.37player.com. Small fixes may go straight to `main`; bigger work
+  on test.pujaplayer.com. Small fixes may go straight to `main`; bigger work
   goes to `dev`. Keep `dev` level with `main` after a merge.
 - Commit as kr37 (`kr37 <kr37@users.noreply.github.com>`), with the
   session's Co-Authored-By line.

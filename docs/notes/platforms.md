@@ -57,8 +57,41 @@ A change here can reach these; read the other file's part first.
 - **Testing** (testing.md): the engines workflow runs the tests in WebKit
   and Firefox, and where the engines really differ; an iPad, an old Mac and
   the Linux app are tried by hand.
+- **Sharing and Drive** (sync.md, google-drive.md): the site's address is
+  in the default server, every link, and Google's settings (below, "The
+  site's address").
 
 ## How it works now
+
+### The site's address
+
+- **pujaplayer.com** (test.pujaplayer.com) since 2.14.005 (kr37, 26 Dec
+  2026: "I'd prefer to phase out 37player.com."). It was 37player.com
+  from 1.4.010, and player.37dakinis.net before. The droplet serves the
+  same files under every name (`SITE_HOST`, `OLD_HOSTS`).
+- **A browser keeps a library for each address,** so an old address never
+  redirects by itself. There, a browser that has nothing is sent on to the
+  new address before anything is read (`neverUsedHere`, `movedUrl`); one
+  that has a library stays, with **PujaPlayer has moved** in the top bar
+  (`updateMovedIndicator`, `openMovedDialog`): a shared library is joined
+  again at the new address, one kept in a folder is opened there with
+  Find a library folder… (`movedFolder`), any other is exported and
+  imported, or restored from its backup folder. Nothing opens by itself.
+  The home page at an old address says where the site is now and doesn't
+  redirect, for the same reason (index.html).
+- **Saved addresses follow** (`newAddressFor`, `moveOldAddresses`): a
+  joined library's sync.php, the server address, the update check. The
+  server is the same one, so a device on an older page and one on a newer
+  meet as before, and "no server named" in a link or a token means the
+  site's under any of its names (`isDefaultServer`).
+- **Not Drive's sign-in:** Google knows each token.php by its address
+  (google-drive.md, "Which token.php").
+- **The apps** have no address of their own (their libraries aren't the
+  site's), so nothing moves there; they take links at the old names and,
+  from shell 2.14.3, the new.
+- **37player.com stays registered and served** for as long as a browser
+  may hold a library there: whoever held a lapsed name could serve a page
+  to it.
 
 ### The ways to run it
 

@@ -96,7 +96,7 @@ A change here can reach these; read the other file's part first.
 
 ### The shared library
 
-- **Where it's kept:** on a server running `sync.php` (37player.com's
+- **Where it's kept:** on a server running `sync.php` (pujaplayer.com's
   droplet, for Centers) or in a folder of a Google Drive (`cfg.kind`
   "gdrive"). sync.php is one plain PHP file, no framework or database; a
   library is a folder under DATA_DIR (`/var/lib/37player/<library>/`):
@@ -269,8 +269,8 @@ Comparing each with the base says who changed what.
   [1.x · 1.4.071, 1.4.075; 2.0-2.4 · 2.2.009]
 - **Which sync.php:** the dialog's Server address, offering All settings'
   (`defaultServer`, `setServerUrl`: a device setting, empty for
-  37player.com's; 2.13.019), else the last one joined. A link or code
-  that names none means 37player.com's.
+  pujaplayer.com's; 2.13.019), else the last one joined. A link or code
+  that names none means the site's (`isDefaultServer`).
 - **From a library that has tracks** (`askJoinWhere`): having looked at the
   shared library with the code, it names and counts both, and offers **Make
   a new library on this device for “X”** (recommended) or **Join from “My
@@ -783,7 +783,7 @@ shown paused (said again as the loop plays: 2.11.013); play resumes it.
   or past its expiry (sync.php keeps the date, so nothing has to close
   one), only that it ended and when. Nothing else of the library is read
   so. The link is `d.<id>_<library>`, plus `_<the server's address>` in
-  base64url when it isn't 37player.com's (`offeringToken`,
+  base64url when it isn't the site's (`offeringToken`,
   `offeringDropletOf`). A taker needs no sign-in, key or shell change
   (`offeringReadDroplet`, `offeringKeyFetch`).
   `cleanup` keeps what a current offering lists. An older sync.php: making

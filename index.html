@@ -96,6 +96,20 @@
 
 <body>
     <div id="bodyDiv">
+        <!-- At one of the site's former addresses (37player.com until
+             2.14.005): say where it is now. Not a redirect: a browser that
+             has a library keeps it at the address it was made at, and the
+             player there (the links below) shows the way across. -->
+        <p id="movedNote" style="display:none; border:1px solid #c9a; background:#fff6e8; color:#222; padding:.6em .9em; max-width:40em;"></p>
+        <script>
+            (function(){
+                var to = {"37player.com": "pujaplayer.com", "test.37player.com": "test.pujaplayer.com", "player.37dakinis.net": "pujaplayer.com", "playertest.37dakinis.net": "test.pujaplayer.com"}[location.hostname];
+                if(!to) return;
+                var p = document.getElementById("movedNote");
+                p.innerHTML = 'PujaPlayer has a new address: <b><a href="https://' + to + '/">' + to + '</a></b>. If you have used it in this browser, your library is still at this old address: open it from the links below, and it shows the way across.';
+                p.style.display = "";
+            })();
+        </script>
         <div id="getIt" >
             <!-- Try it out / Install (2.2.023): the app's own guide works out
                  the best way for this device (the desktop app on a Mac or
@@ -181,14 +195,15 @@
         </ul>
         <p style="font-size:small;">On a Mac: drag PujaPlayer into Applications and open it; the app is signed and checked by Apple, so the first time macOS only asks whether to open an app from the internet (<b>Open</b>). Windows' isn't signed yet. On Windows: in Edge's downloads, … → <b>Keep</b>, then ▾ beside <b>Delete</b> → <b>Keep anyway</b>; when it opens, <b>More info</b> → <b>Run anyway</b>.</p>
         <script>
-            // test.37player.com offers the build whose pages follow dev
-            // (desktop-latest-dev); 37player.com the one following main.
+            // test.pujaplayer.com (and its former address, test.37player.com) offers
+            // the build whose pages follow dev (desktop-latest-dev);
+            // pujaplayer.com the one following main.
             const desktopRelease = /^test\./.test(location.hostname) ? "desktop-latest-dev" : "desktop-latest";
             document.querySelectorAll('a[href*="/releases/download/desktop-latest/"]').forEach(a=>{ a.href = a.href.replace("/desktop-latest/", "/" + desktopRelease + "/"); });
             // The version on offer, from GitHub (the downloads above always point to it).
             fetch("https://api.github.com/repos/kr37/37player/releases/tags/" + desktopRelease).then(r=> r.ok ? r.json() : null).then(j=>{
                 const v = j && /(?:37 Player|PujaPlayer) ([0-9.]+)/.exec(j.name || "");
-                if(v) document.getElementById("desktopVersion").textContent = "(version " + v[1] + (desktopRelease === "desktop-latest-dev" ? ", following test.37player.com" : "") + ")";
+                if(v) document.getElementById("desktopVersion").textContent = "(version " + v[1] + (desktopRelease === "desktop-latest-dev" ? ", following test.pujaplayer.com" : "") + ")";
             }).catch(()=>{});
         </script>
 

@@ -29,9 +29,10 @@
  *     <?php
  *     define('GOOGLE_CLIENT_ID', '1234-abc.apps.googleusercontent.com');
  *     define('GOOGLE_CLIENT_SECRET', 'GOCSPX-...');
- *     define('ALLOWED_ORIGINS', ['https://37player.com', 'https://test.37player.com']);
+ *     define('ALLOWED_ORIGINS', ['https://pujaplayer.com', 'https://test.pujaplayer.com',
+ *         'https://37player.com', 'https://test.37player.com']);   // the former names too
  *     // optional: this script's address, if it can't be worked out
- *     define('TOKEN_URL', 'https://37player.com/token.php');
+ *     define('TOKEN_URL', 'https://pujaplayer.com/token.php');
  */
 
 $config = getenv('P37_GOOGLE_CONFIG') ?: '/etc/37player/google-config.php';
@@ -41,7 +42,7 @@ if (!defined('GOOGLE_TOKEN_ENDPOINT')) define('GOOGLE_TOKEN_ENDPOINT', getenv('P
 if (!defined('GOOGLE_AUTH_ENDPOINT')) define('GOOGLE_AUTH_ENDPOINT', getenv('P37_GOOGLE_AUTH_ENDPOINT') ?: 'https://accounts.google.com/o/oauth2/v2/auth');
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
-$allowed = defined('ALLOWED_ORIGINS') ? ALLOWED_ORIGINS : ['https://37player.com'];
+$allowed = defined('ALLOWED_ORIGINS') ? ALLOWED_ORIGINS : ['https://pujaplayer.com', 'https://37player.com'];
 // The desktop app's page (Mac and Linux, Windows), always: it refreshes its
 // access the same way.
 $allowed = array_merge($allowed, ['tauri://localhost', 'http://tauri.localhost', 'https://tauri.localhost']);

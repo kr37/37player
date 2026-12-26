@@ -27,7 +27,7 @@ On the left is the list of points to go back to, newest first, grouped by day. C
 
 **A library that isn't shared** lists the changes Undo has kept on this device (the last 30), and at the bottom **Before these changes**, the point before all of them.
 
-**A shared library** lists its **versions**: every time a device saves a change, the shared library keeps that version, on 37player.com for 30 days, on Google Drive all of them. Each shows its time, the device that saved it and what it changed, for example "1 track changed · changed “Heart Jewel”". If this device has changes it hasn't sent yet, they're listed above the versions, under "This device, not yet synced" (usually there are none: History sends anything waiting when it opens). Offline, only those are listed: the versions need a connection.
+**A shared library** lists its **versions**: every time a device saves a change, the shared library keeps that version, on pujaplayer.com for 30 days, on Google Drive all of them. Each shows its time, the device that saved it and what it changed, for example "1 track changed · changed “Heart Jewel”". If this device has changes it hasn't sent yet, they're listed above the versions, under "This device, not yet synced" (usually there are none: History sends anything waiting when it opens). Offline, only those are listed: the versions need a connection.
 
 A shared library's History has two tabs: **Roll back the library** and **Bring back tracks or playlists**.
 
@@ -75,4 +75,4 @@ Each one is saved as a new version of the shared library, and the other devices 
 
 ### Going further back
 
-Versions older than 30 days on 37player.com are gone. A backup kept by one of the devices (see 'Backing up') goes further back.
+Versions older than 30 days on pujaplayer.com are gone. A backup kept by one of the devices (see 'Backing up') goes further back.

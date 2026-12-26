@@ -16,7 +16,7 @@
  * through, each checked; anything else is dropped:
  *   lang  the language (two letters)
  *   sk    a shared library's kind: s (a join code) or g (Google Drive)
- *   sc    its join code;  su  its server, when not 37player.com's
+ *   sc    its join code;  su  its server, when not pujaplayer.com's
  *   sf    the Google Drive library's folder ID
  *   sd    this device's name in it;  sn  the shared library's name
  * No sign-in or account is ever passed: the address ends up in the Home

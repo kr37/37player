@@ -134,8 +134,9 @@ const N = p=> ({
   const R = held.room;
   ok(/^[0-9a-f]{32}$/.test(R || '') && roomDirs().includes(R) && held.due <= 2 && / ·[A-Za-z0-9]{4}$/.test(held.name), 'the giver holds a room, saying it looks again in 2 s; its name there ends in a few letters of its own (' + JSON.stringify(held) + ')');
   const TOKEN = await T.evaluate((u, room)=> window.__nearby.token(u, room), URL_SYNC, R);
-  const tk = await T.evaluate((tk, room)=> [window.__nearby.of(tk), window.__nearby.token('https://37player.com/sync.php', room), window.__nearby.of('n.' + room), window.__nearby.file('n|' + tk + '|audio|a.0'), window.__nearby.of('n.nothex'), window.__nearby.file('d|' + tk + '|audio|a.0')], TOKEN, R);
-  ok(tk[0] && tk[0].room === R && tk[0].url === URL_SYNC && tk[1] === 'n.' + R && tk[2].url === 'https://37player.com/sync.php' && tk[3] && tk[3].kind === 'audio' && tk[3].name === 'a.0' && tk[4] === null && tk[5] === null, 'a token names the room and, when it isn\'t 37player.com\'s, the server; a file\'s entry names the token, the kind and the file');
+  const tk = await T.evaluate((tk, room)=> [window.__nearby.of(tk), window.__nearby.token('https://pujaplayer.com/sync.php', room), window.__nearby.of('n.' + room), window.__nearby.file('n|' + tk + '|audio|a.0'), window.__nearby.of('n.nothex'), window.__nearby.file('d|' + tk + '|audio|a.0'), window.__nearby.token('https://37player.com/sync.php', room)], TOKEN, R);
+  ok(tk[0] && tk[0].room === R && tk[0].url === URL_SYNC && tk[1] === 'n.' + R && tk[2].url === 'https://pujaplayer.com/sync.php' && tk[3] && tk[3].kind === 'audio' && tk[3].name === 'a.0' && tk[4] === null && tk[5] === null, 'a token names the room and, when it isn\'t pujaplayer.com\'s, the server; a file\'s entry names the token, the kind and the file');
+  ok(tk[6] === 'n.' + R, 'the site\'s former address, 37player.com\'s, is the same server: not named either');
 
   // A track comes: in pieces, in turn, checked, stored.
   const want = (p, tr, size)=> p.evaluate((tr, tk, size)=> window.__nearby.want(tr, tk, size), tr, TOKEN, size);

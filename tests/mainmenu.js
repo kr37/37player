@@ -27,7 +27,7 @@ const clickText = (p, sel, src) => p.evaluate((sel, src)=>{ const re=new RegExp(
   ok(box.w >= 44 && box.h >= 40 && box.x < 30, '☰ at the far left, ' + box.w + '×' + box.h + ' px');
   let gone = true; for(const id of ['appVersion','btnLibrary','btnImportExport','btnSettings','btnDisplaySettings']) if(await vis(id)){ gone = false; console.log('  still shown:', id); }
   ok(gone, 'the version, the library, ⇄, ⚙ and ◐ are gone from the top bar');
-  // A test copy (test.37player.com, or the desktop app's test channel) shows
+  // A test copy (test.pujaplayer.com, or the desktop app's test channel) shows
   // the version in the top bar again, phones too, right of ☰ (2.9.071).
   const testVer = async()=> p.evaluate(()=>{ window.__p37TestChannel = true; window.__renderVersion(); const v = document.getElementById('appVersion'), m = document.getElementById('railToggle').getBoundingClientRect(), r = v.getBoundingClientRect(); return {shown: v.getClientRects().length > 0 && r.width > 0, text: v.textContent, right: r.left >= m.right, row: r.top < m.bottom && r.bottom > m.top}; });
   const tvWide = await testVer();

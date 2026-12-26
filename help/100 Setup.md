@@ -1,6 +1,6 @@
 Setup
 
-The first time PujaPlayer opens, it asks for your language, then **Try it out** or **Install**. The home page (37player.com) offers the same two.
+The first time PujaPlayer opens, it asks for your language, then **Try it out** or **Install**. The home page (pujaplayer.com) offers the same two.
 
 - **Try it out** starts straight away, with nothing to set up. For two days, or until your fifth import, PujaPlayer asks nothing about where the library is kept or about backups. Then it asks once, **Done trying it out?**, and shows the way to set it up on this device. On a computer in Safari or Firefox it first suggests Chrome or Edge, since a library doesn't move from one browser to another by itself.
 - **Install** looks at the device you're using and shows only the best way to keep a library on it, a step at a time.
@@ -42,7 +42,7 @@ On Android, Install offers to install PujaPlayer as an app (or use Chrome's ⋮ 
 Your library lives in one place, so decide where PujaPlayer will live and stay with it:
 
 - **One browser.** Chrome, Edge, Firefox and Safari each keep their own library. So do two installations of the same browser: on Linux, for example, a Flatpak Chrome and a Chrome installed from a .deb package are two separate browsers.
-- **One address.** The website (37player.com) and a 37-player.html file opened from your disk are separate libraries, with separate backups.
+- **One address.** The website (pujaplayer.com) and a 37-player.html file opened from your disk are separate libraries, with separate backups.
 
 Settings → **Library** shows where the library you're looking at lives: the folder or browser it's kept in, the shared library it syncs with, and where it's backed up. To move a library somewhere else later, see 'Multiple instances'.
 
@@ -59,4 +59,4 @@ Either way, PujaPlayer asks: **Play it now** (in a little player of its own; the
 
 ### The new address
 
-37 Player moved from player.37dakinis.net to **37player.com** in October 2026. Because the browser keeps a library separately for each address, a device that used the old address still has its library there. The old address shows **37 Player has moved** in the top bar, with the way across for the open library: a shared library is simply joined again at 37player.com; any other library is exported there and imported at 37player.com, or restored from its backup folder. On an iPad or phone, the Home Screen app is then removed and added again from the new address.
+PujaPlayer moved to **pujaplayer.com** in December 2026, when it took that name. It was 37 Player at 37player.com before, and at player.37dakinis.net until October 2026. Because the browser keeps a library separately for each address, a device that used an old address still has its library there. The old address shows **PujaPlayer has moved** in the top bar, with the way across for the open library: a shared library is simply joined again at pujaplayer.com; a library kept in a folder is opened there with **Find a library folder…**; any other library is exported at the old address and imported at pujaplayer.com, or restored from its backup folder. On an iPad or phone, the Home Screen app is then removed and added again from the new address. The apps for computers, phones and tablets aren't affected.

@@ -134,9 +134,10 @@ window.__share.missingNote = ()=> sharedMissingNote({waiting: false, from: "Lapt
 window.openImportExportForTest = openImportExportDialog;
 window.__choose = {open: openSharedChoose, markAllSeen: sharedMarkAllSeen, cfg: ()=> sharedConfig()};
 window.__drive = {fetch: (params, init)=> driveFetch(sharedConfig(), params, init || {}), doc: ()=> sharedDocFromLibrary(), forget: ()=> driveFolders.clear()};
-// the move to 37player.com (moved.js)
-window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedDialog,
-  setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; }};
+// the move to pujaplayer.com (moved.js)
+window.__moved = {to: ()=> MOVED_TO, newAddress: newAddressFor, open: openMovedDialog, isDefault: isDefaultServer, settings: moveOldAddresses,
+  setShared: (cfg)=>{ root.settings.sharedLibrary = cfg; },
+  setFolder: (name)=>{ const reg = readLibraryList(), e = reg.list.find(l=> l.id === LIBRARY_ID); if(name) e.folder = name; else delete e.folder; writeLibraryList(reg); }};
 // what WebKit stores as bytes of its own (webkitkeep.js)
 window.__wkKeep = {engine: ()=> WEBKIT_ENGINE};
 // A read WebKit refuses for its size alone (bigread.js; 2.13.005).

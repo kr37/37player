@@ -412,8 +412,8 @@ A change here can reach these; read the other file's part first.
   [2.0-2.4 · 2.2.000, "the middle number is the bridge"; 2.2.017, "Builds 32d and 33m"]
 - **`desktop-latest.yml`** (on `main`, since GitHub runs `workflow_run`
   from the default branch): copies a build's installers to fixed names on
-  `desktop-latest` (37player.com's home page; m builds, run by hand with
-  the build number) or `desktop-latest-dev` (test.37player.com's; the
+  `desktop-latest` (the home page's; m builds, run by hand with
+  the build number) or `desktop-latest-dev` (the test site's; the
   newest d build by itself after each build), and writes `latest.json`,
   with no Linux entry. The home page links to those fixed addresses and
   reads the version from GitHub. [2.0-2.4 · 7 Nov, "The desktop app on the home page"]
@@ -624,8 +624,8 @@ A change here can reach these; read the other file's part first.
   none (the phone and tablet apps), its folder shown in the file manager
   (`canShowLibraryFolders`; libraries.md). [2.5 · 2.5.032; 2.13 · 2.13.021]
 - **About names the channel** (`p37_page_info`'s channel, `desktopPageChannel`):
-  a d build links to test.37player.com and says it's a test build
-  (`aboutTestBuild`), and, like test.37player.com, shows the version in
+  a d build links to test.pujaplayer.com and says it's a test build
+  (`aboutTestBuild`), and, like the test site, shows the version in
   the top bar (`onTestChannel`). [2.5 · 2.5.049; 2.9 · 2.9.071]
 - **The Mac's version** (`system`, from the kernel), so the page tries
   again what this device can play after a macOS update (`playableHereKey`).

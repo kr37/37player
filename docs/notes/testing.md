@@ -653,7 +653,7 @@ locks, backups and files in the background log.
   (the last 20, `FEEDBACK_SENT_KEY`). Shown on the website and in the
   desktop app (`feedbackAvailable`); a copy opened from a file has no
   feedback.php beside it. The desktop app sends to
-  `https://37player.com/feedback.php` (`feedbackUrl`).
+  `https://pujaplayer.com/feedback.php` (`feedbackUrl`).
   [1.x · 1.4.136, 1.4.187; 1.x · 23 Oct, "Feedback and logs"]
 - **feedback.php:** mails only `FEEDBACK_TO` (kr37), through the droplet's
   own Postfix, subject "37-Player: <first line>", logs attached, a reply

@@ -26,7 +26,7 @@ Firefox, Safari, and browsers on phones and tablets can't write to a folder, so 
 
 Browsers save downloads to their Downloads folder unless told otherwise, and PujaPlayer can't choose the folder for them. So set your browser to ask where to save — in Firefox, Settings → General → **Always ask you where to save files**; in Safari, Settings → General → File download location → **Ask for each download** — then choose your backups folder once, and the browser remembers it next time.
 
-It's also worth keeping a copy of PujaPlayer itself in that folder, so your backups never depend on the website: download **37-player.html** from 37player.com, or use **Set up locally** in Help's 'Runs in a browser'. Opened from the file, it keeps a library of its own — restore into it from your backups.
+It's also worth keeping a copy of PujaPlayer itself in that folder, so your backups never depend on the website: download **37-player.html** from pujaplayer.com, or use **Set up locally** in Help's 'Runs in a browser'. Opened from the file, it keeps a library of its own — restore into it from your backups.
 
 If the library isn't protected (no shared library, no automatic backups), has changes that aren't backed up, and hasn't been backed up for over a day, PujaPlayer asks once a day, the first time you open 'Edit Playlists' or 'Library': **Time for a backup**, with the ways to stop needing it. Nothing asks when you leave those screens: the red button says it instead.
 
@@ -51,9 +51,9 @@ If the browser's data is ever cleared, PujaPlayer starts as if new. Choose the s
 
 You can also restore at any time, in any browser, from 'Import / Export' → **Restore backup from folder**.
 
-### Automatic restore (on 37player.com)
+### Automatic restore (on pujaplayer.com)
 
-Turn on **Automatic restore** in Settings → Backups, and PujaPlayer keeps a note, with the website, of how each library on this device could be brought back: its shared library (the join code, or which Google Drive library) and where its backups went (the folder's name — browsers never tell a website a folder's full location — or the last backup file's, with the date). The note is sealed so only 37player.com can read it, and kept in a cookie the browser holds apart from the library, so it survives what usually erases a library: Safari's one-week rule and the browser making room. Clearing the browser's data on purpose removes it too.
+Turn on **Automatic restore** in Settings → Backups, and PujaPlayer keeps a note, with the website, of how each library on this device could be brought back: its shared library (the join code, or which Google Drive library) and where its backups went (the folder's name — browsers never tell a website a folder's full location — or the last backup file's, with the date). The note is sealed so only pujaplayer.com can read it, and kept in a cookie the browser holds apart from the library, so it survives what usually erases a library: Safari's one-week rule and the browser making room. Clearing the browser's data on purpose removes it too.
 
 If PujaPlayer then opens with nothing in it, it asks **Bring your library back?**, naming what it found. **Bring it back** joins the shared library again in one tap; for a Google Drive library it asks you to sign in to Google again; for backups, it says where they were and opens the folder or file picker. **Start fresh** carries on with an empty library and doesn't ask again there. Turning the switch off forgets the note. It's only on the website, not in a copy opened from a file.
 

@@ -34,7 +34,7 @@ The copy the browser keeps also protects you from the website itself. Whenever w
 - **Private or incognito windows** keep nothing once they're closed. Never build a library in one.
 - **Uninstalling or resetting the browser**, deleting the browser's user profile, or the computer failing or being lost.
 
-On 37player.com, **Automatic restore** (Settings → Backups) adds a safety net for the first three: when PujaPlayer opens empty, it offers to bring each library back from its shared library or says where its backups were. See 'Backing up'.
+On pujaplayer.com, **Automatic restore** (Settings → Backups) adds a safety net for the first three: when PujaPlayer opens empty, it offers to bring each library back from its shared library or says where its backups were. See 'Backing up'.
 
 A library **kept in a folder** (Chrome and Edge on a computer; see 'Libraries') is out of the browser's reach altogether: none of the above erases it.
 
