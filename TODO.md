@@ -32,50 +32,20 @@ when it finishes, and brings the rest up to date.
 - **In progress:** the apps become PujaPlayer, `com.pujaplayer.app`:
   branch `pujaplayer` (from `desktop`). Its first build is 121d (25
   Dec, on kr37's go), offered to every d install; not yet tried there.
-- **On `dev`, not yet in `main`:** 2.14.000: the site, manifests and
-  .well-known say PujaPlayer (goes out with the first PujaPlayer build).
-  2.13.039: the page and Help say PujaPlayer.
-  2.13.035 to 2.13.038: an import's
-  review says when a same-named track has no recording here (Replace
-  chosen when name, album and size or length match), and plays both
-  sides. To try: listening there on the iPad and the Pixel.
-- **Released:** #84, 2.13.016–034, 25 Dec: Nearby's steps 1 to 4
-  (desktop/PLAN-nearby.md): Give, and Follow (tried across the Mac, the
-  Pixel and the iPad), Server address in All settings (2.13.019),
-  Edit Playlists' All libraries, Make Playlist, mouse selection in
-  Library. sync.php 2.13.016 is on 37player.com (24 Dec), and needs
-  nothing more. **To deploy:** the page, help.json, privacy.html. To try:
-  2.13.020–021, a removed library's folder shown in Files, and Find a
-  library folder… there (iPad and Android apps).
-- #83, 2.13.005–015, 24 Dec: the Wi-Fi share audit's fixes
-  F1 to F11 and tests; sync.php 2.13.012 is on both sites (kr37, 24 Dec).
-  #82, 2.12.029–2.13.004, 23 Dec (the old #11's list as kr37 decided
-  it; the Wi-Fi share's step 1). #81, 2.12.022–028 (seven fixes from this list that needed
-  no decision), 23 Dec. #80, 2.12.015–021 (#15's steps 3–6, track lengths), 23 Dec:
-  sync.php 2.12.021 is on the droplet (kr37, 23 Dec). A new read-only code
-  is only for seeing it in Settings; it stops the earlier one working.
-  #79, 2.12.005–014 (step 2), 22 Dec. #78, 2.11.037–2.12.004 (step 1), 21 Dec.
-  `desktop` has shell 2.13.2 (25 Dec) of its own and
-  `main` as of shell 2.8.0; the shell's own log is in docs/history/shell.md
-  there.
-- **Open:** the newest test build is 121d (PujaPlayer, shell 2.14.0, from `pujaplayer`; 25 Dec). Not yet tried: Windows and Linux
-  114d on, an https offering link opening the iPad app.
-- **Builds:** on the Releases page; 37player.com's home page offers
-  120m (app 2.13.2, page 2.13.034) since 25 Dec.
-- **The Wi-Fi share is put aside for Nearby** (kr37, 24 Dec). What was
-  built stays until Nearby's step 4 tidies it: step 0 in the apps (shell
-  2.13.0), step 1 and the audit's fixes in `main` (2.13.000 to 2.13.014:
-  the noticeboard, the connection, Settings → Shared library → More,
-  off unless switched on). [desktop/PLAN-wifi-share.md,
-  desktop/AUDIT-wifi-share.md]
-- **Branches not merged:** `wifitest` (the Wi-Fi share's old test
-  page; its design is now in desktop/PLAN-wifi-share.md), `driveshare`
-  (a test page, 5 Dec), `chat` and
-  `ffmpeg-nosimd` (old; nothing waits on them). Wholly in `main`, to
-  delete when kr37 says: `fixes`, `tests`, `swipeback`,
-  `notes-structure`. `ios` and
-  `android` were deleted on 18 Dec, all in `desktop`; tag `ios-archive`
-  keeps `ios` step by step.
+- **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
+  knows a track with no recording here and plays both sides (tried by
+  kr37, 25 Dec); the page, Help, site, manifests and .well-known say
+  PujaPlayer (the site goes out with the first PujaPlayer build); Size
+  is 0.85 to 1.3, a new device at 100%.
+- **Released:** #84, 2.13.034, 25 Dec, live on 37player.com with sync.php
+  2.13.016. Earlier ones: docs/history/.
+- **Builds** (Releases page): the newest test build is 121d (PujaPlayer,
+  shell 2.14.0, from `pujaplayer`); 37player.com's home page offers 120m
+  (app 2.13.2, page 2.13.034). `desktop` has shell 2.13.2 and `main` as of
+  shell 2.8.0; the shell's log is docs/history/shell.md there.
+- **Branches not merged:** `wifitest`, `driveshare` (test pages), `chat`
+  and `ffmpeg-nosimd` (old); nothing waits on them. Tag `ios-archive`
+  keeps the old `ios` step by step.
 
 ## Next
 
@@ -104,7 +74,7 @@ Agreed work. kr37 orders and numbers these.
 
 #15. **Ways of sharing** (assessed 19–20 Dec): steps 1 and 2 released (#78, #79; in the apps, shell 2.12.0–1); 3–5 and 6 on the droplet released (#80, 2.12.015–021; sync.php 2.12.021 deployed 23 Dec); 6 on Drive not to be built (kr37, 23 Dec; the plan says why). [desktop/PLAN-sharing.md; google-drive.md, "Offerings"]
 
-(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built (Right now). Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
+(Not numbered yet.) **Nearby: an offering given from one device over the same Wi-Fi** (kr37, 24 Dec), in place of the Wi-Fi share, whose two-way library with no cloud copy is not to be built ("OK, option 1 and 2 are out"). Give and Follow as today's offerings, the recordings coming from the giver's device. Steps 1 to 4 are built and released (#84). Left open by step 2: "What it holds…" on its rows, a QR code of the link. [desktop/PLAN-nearby.md, "Step 2, as built"]
 
 (Not numbered yet.) **Free up space now, from recent deletions** (kr37, 17 Dec 2026): "I've had the experience of wanting to free up disk space because my Docs1 was full, but deleting tracks from 37 Player doesn't actually free up any space for days. So, I think that, in a way similar to how we can assist users cleaning up old versions of their shared Google drive library, we might want to add some ability to 'Free up space now' from recent deletions." A deleted track's files wait 36 hours for Undo (`UNDO_TRASH_MS`), then a day on the files' waiting list (`FILES_GRACE_MS`) before they go; replaced recordings and artwork, and conversions' originals, wait too. Something like Drive's Free up space: how much is waiting, and a button that lets it go now (giving up Undo for those). [docs/notes/history-and-undo.md; docs/notes/libraries.md, "Every write gives a file a new name"]
 
@@ -116,6 +86,12 @@ Agreed work. kr37 orders and numbers these.
   To try (build 118d, F13): the Mac app left behind other windows for
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
+
+- To try, the iPad and Android apps (2.13.020–021): a removed library's
+  folder shown in Files, and Find a library folder… there.
+  [2.13 · 2.13.020, 2.13.021]
+- To try: the Windows and Linux apps, not tried since build 114d (the
+  newest is 121d); an https offering link opening the iPad app.
 
 - `.well-known/` is on both sites (checked 22 Dec), so an offering's
   link can open the phone apps. To try (2.12.001):
@@ -195,6 +171,13 @@ Agreed work. kr37 orders and numbers these.
 
 ## Fixes and small changes
 
+- **A recording deleted in Finder or Files isn't noticed** (found by
+  reading the code, 25 Dec 2026; not tried): in a library kept as a
+  folder, `storedAudioIds` lists the tracks' .json records, not the
+  recordings, so `sharedFindAbsentAudio` counts it as here and Sync now
+  doesn't fetch it again, though its comment says it repairs "a file
+  deleted from the folder"; an import's review doesn't say it's missing
+  either. Library cleanup's Missing audio does look at the file.
 - **WebKit refuses one read of a stored recording past about 100 MB**
   (macOS 27.3; platforms.md, "WebKit, everywhere it runs"). Receiving is
   fixed (2.13.005). **Put off** (kr37, 23 Dec: "Maybe we just put those
