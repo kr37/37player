@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="2.14.010">
+<meta name="app-version" content="2.14.011">
 <meta name="desktop-bridge" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title data-i18n="appTitle">PujaPlayer</title>
@@ -52190,13 +52190,23 @@ function effectiveMoreContrast(){ const v = root.settings.moreContrast; return v
 // and answers as if it had): Size did nothing on kr37's Pixel. Shells up to
 // 2.11.1 said `zoom` there all the same (2.11.2 doesn't), so a shell that
 // says `save_out` (only Android's does) sizes nothing: the page's own way.
+// (2.14.011) The iPad and iPhone app: there the web view's zoom (WKWebView's
+// pageZoom) put every dialog down and to the right above 100%, further the
+// larger the Size (kr37's iPad, report 2026-12-26-133450-4504e2), most likely
+// iPadOS laying a fixed layer out at the unzoomed size. So the page sizes
+// itself there, as in iPad Safari, and a zoom an earlier page left in the web
+// view is put back to 1. The test is the page's own (an Apple touch screen),
+// so it holds before the shell has answered.
 const SHELL_ZOOM_KEY = "37player.shellZoom";
-function desktopShellZoomsReally(info){ return !!info.zoom && !info.save_out; }
+function shellZoomOffCentre(){
+  try{ const ua = navigator.userAgent || ""; return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); }catch(err){ return false; }
+}
+function desktopShellZoomsReally(info){ return !!info.zoom && !info.save_out && !shellZoomOffCentre(); }
 function desktopShellZooms(){
   try{ // (also when called before the desktop app's own variables exist, further down the page)
     if(!IN_DESKTOP_APP || !(window.__TAURI__ && window.__TAURI__.core)) return false;
     if(desktopShell) return desktopShellZoomsReally(desktopShell);
-    return !!localStorage.getItem(SHELL_ZOOM_KEY);
+    return !!localStorage.getItem(SHELL_ZOOM_KEY) && !shellZoomOffCentre();
   }catch(err){ return false; }
 }
 // The smallest size the shell zooms to: 1 in shells to 2.14.1, which keep a
@@ -52238,12 +52248,14 @@ function applyDisplaySettings(){
   // bottom at the larger sizes. Transform only affects the final paint, so the
   // scrollable area's height is always computed at true, unscaled precision.
   // In the desktop app (shell 2.4.0 on) the shell zooms the webview instead,
-  // as Ctrl-plus does in a browser, and the page isn't magnified (2.4.000).
+  // as Ctrl-plus does in a browser, and the page isn't magnified (2.4.000);
+  // not in the iPad and iPhone app (2.14.011, `shellZoomOffCentre`).
   // A size below the shell's smallest zoom (1 in shells to 2.14.1) is the
   // shell's smallest and the page's own way for the rest.
   const byShell = desktopShellZooms(), shellScale = byShell ? Math.max(scale, desktopShellZoomMin()) : 1;
   document.documentElement.style.setProperty("--ui-scale", byShell ? scale / shellScale : scale);
   if(byShell) desktopZoom(shellScale, scale);
+  else if(shellZoomOffCentre() && IN_DESKTOP_APP && window.__TAURI__ && window.__TAURI__.core && !(desktopShell && (!desktopShell.zoom || desktopShell.save_out))) desktopZoom(1, scale); // (the iPad app: a zoom an earlier page set stays in its web view)
   if(resizableColumnSets && resizableColumnSets.length) reapplyColumnWidths();
   document.documentElement.style.setProperty("--density", density);
   const dIdx = density < 1 ? 0 : density > 1 ? 2 : 1;

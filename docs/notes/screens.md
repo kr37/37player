@@ -52,7 +52,7 @@ A change here can reach these; read the other file's part first.
   The watchdog at the top of the page reads the dialogs' backdrop
   (`modalBackdrop`, its `show`) as "a question is open" (2.9.006).
 - **The desktop app** (desktop-app.md): the Size setting is the webview's
-  zoom there (`p37_zoom`); the device's settings are kept by the shell too
+  zoom there (`p37_zoom`; not on an iPad); the device's settings are kept by the shell too
   (`DEVICE_MIRROR_KEYS`); About names the channel; a drag must carry data
   for the Linux app; the shell's watch logs a window that didn't respond;
   Print on Edit Playlists prints from the window there, not from a hidden
@@ -148,9 +148,8 @@ A change here can reach these; read the other file's part first.
   on `pagehide` the tab, the Settings section or the Help topic go into
   sessionStorage (`PLACE_KEY`) and come back through `requestAppMode`, so
   the PIN is still asked after a refresh. A switch into a library that
-  has a PIN drops the place instead and opens on Playing with nothing
-  asked (`restorePlace`, `placeSwitching`; kr37, 19 Dec 2026); into one with no PIN the place comes back as
-  before. A session put back shows its own item's playlist
+  has a PIN opens on Playing instead, nothing asked (`restorePlace`,
+  `placeSwitching`; kr37, 19 Dec 2026); with no PIN the place comes back. A session put back shows its own item's playlist
   (`restoreSession`, 2.7.028). [2.11 · 2.11.025]
 
 ### The display menu (◐) and the device's settings
@@ -167,9 +166,10 @@ A change here can reach these; read the other file's part first.
 - **Size in a browser** magnifies `#app` with a transform (`--ui-scale`),
   not CSS zoom, which made scrolling stop short of the bottom. Settings,
   Help and dialogs sit outside `#app` and don't follow it; menus lifted to
-  the top level are scaled by hand (`currentZoom()`). **In the desktop
-  app** the shell zooms the webview (`desktopShellZooms`, `desktopZoom`),
-  everything grows together and `--ui-scale` stays 1. [2.0-2.4 · 2.4.000]
+  the top level are scaled by hand (`currentZoom()`). **In the apps** the
+  shell zooms the webview (`desktopShellZooms`), all grows together and
+  `--ui-scale` stays 1 [2.0-2.4 · 2.4.000]; not on Android or an iPad
+  (`shellZoomOffCentre`, 2.14.011).
 - **Switches that moved to the toolbars** (Wrap, Album column, track
   waveforms, Library's loudness) are still in the menu's markup, hidden
   (`.popover-section.moved-out`): the bars click them, so their handlers

@@ -568,9 +568,10 @@ A change here can reach these; read the other file's part first.
 - **Size** is the webview's zoom (`p37_zoom`, `desktopShellZooms`), so
   all grows together and stays sharp: 1 to 2 in shells to 2.14.1, below
   which the page shrinks itself (`desktopShellZoomMin`, the shell's
-  `zoom_min`). [2.0-2.4 · 2.4.000; 2.14.003] Not on Android (wry's zoom
-  does nothing there): the page sizes itself; a shell saying `save_out`
-  is never taken as zooming (`desktopShellZoomsReally`). [2.11.008]
+  `zoom_min`). [2.0-2.4 · 2.4.000; 2.14.003] The page sizes itself on
+  Android (wry's zoom does nothing; `save_out`: no zoom,
+  `desktopShellZoomsReally`, 2.11.008) and on an iPad or iPhone, where
+  dialogs went off centre (`shellZoomOffCentre`, 2.14.011).
 - **Offerings are read by the shell** (offering.rs, shell 2.12.0;
   google-drive.md, "Taking one"): Google refuses the site's key from the
   apps' page, so `p37_offering_read` asks Google's Drive API for one file

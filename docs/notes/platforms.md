@@ -476,7 +476,10 @@ the engine's.
 - **A drag with nothing in it** (`dataTransfer`) is offered to no one, so
   every drag carries at least a name. [2.6-2.7 · 2.7.033]
 - **A CSS transform blurs,** so Size is the webview's zoom in the app.
-  [screens.md]
+  [screens.md] On an iPad or iPhone the web view's zoom (`pageZoom`)
+  put fixed layers (every dialog) off centre, down and to the right, so
+  the iPad app sizes the page itself (`shellZoomOffCentre`).
+  [2.14 · 2.14.011]
 - **No WebRTC** (`RTCPeerConnection` isn't there: kr37's T470 on
   Debian, 25 Dec 2026, report 2026-12-25-045242-9bd172). WebKitGTK
   needs it compiled in and then switched on (`enable-webrtc`), and

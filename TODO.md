@@ -40,10 +40,6 @@ when it finishes, and brings the rest up to date.
   sites; `ALLOWED_ORIGINS` on the droplet), then `DRIVE_SIGNIN_HOST`
   becomes pujaplayer.com; Apple's `apple-domain` row and
   support@pujaplayer.com.
-- **In progress:** in the iPad and iPhone app the page does Size itself,
-  not the web view's zoom, which put dialogs down and to the right above
-  100% (report 2026-12-26-133450-4504e2): straight on `dev`, the page's
-  `applyDisplaySettings` and `desktopShellZooms`.
 - **In progress:** the repository is `kr37/PujaPlayer` (kr37, 26 Dec).
   Old addresses redirect: never make a `37player` again. The shell names
   it (2.14.4); the page, index.html and the notes say
@@ -115,6 +111,8 @@ Agreed work. kr37 orders and numbers these.
   phone takes the app's data folder but only audio and pictures from
   Android › media, so a library arrives without its records. A copy of
   its small files in the data folder could rebuild them. [2.14 · 2.14.010]
+- To try (2.14.011), the iPad app at 130%: a dialog in the middle, and
+  the text sharp. [2.14 · 2.14.011]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
   folder shown in Files, and Find a library folder… there.
   [2.13 · 2.13.020, 2.13.021]
