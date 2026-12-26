@@ -103,6 +103,12 @@ Agreed work. kr37 orders and numbers these.
 
 - To send, if wanted: the message to pCloud's developers, drafted in
   docs/DRAFT-pcloud-request.md (asked in the Inbox, 16 Dec).
+
+- To decide, before Google Play (kr37 asked 26 Dec): Android's copy to a
+  new phone takes an app's own data folder but, of Android › media, only
+  audio and pictures, so a library would arrive without its records. A
+  copy of each library's small files in the app's data folder would let
+  it rebuild them. [2.14 · 2.14.010; platforms.md]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
   folder shown in Files, and Find a library folder… there.
   [2.13 · 2.13.020, 2.13.021]
