@@ -38,8 +38,9 @@ when it finishes, and brings the rest up to date.
   `pujaplayer` (shell 2.14.3, not built). **Left, kr37's:** Google
   (GOOGLE-DRIVE-SETUP.md: redirect URIs, authorized domain, the key's
   sites; `ALLOWED_ORIGINS` on the droplet), then `DRIVE_SIGNIN_HOST`
-  becomes pujaplayer.com; whether the page's file is renamed
-  (`puja-player.html`); port 80 of the old test names answers 403.
+  becomes pujaplayer.com; Apple's `apple-domain` row and
+  support@pujaplayer.com; whether the page's file is renamed
+  (`puja-player.html`).
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say
