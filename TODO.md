@@ -34,22 +34,20 @@ when it finishes, and brings the rest up to date.
   Dec, on kr37's go), offered to every d install; not yet tried there.
 - **In progress:** the site moves to pujaplayer.com (kr37, 26 Dec;
   platforms.md, "The site's address"). The droplet serves both names
-  (26 Dec). The page is on `dev` (2.14.005); the apps' links on
-  `pujaplayer` (shell 2.14.3, not built). **Left, kr37's:** Google
+  (26 Dec). Done: the page (2.14.005), the apps' links (shell 2.14.3).
+  **Left, kr37's:** Google
   (GOOGLE-DRIVE-SETUP.md: redirect URIs, authorized domain, the key's
   sites; `ALLOWED_ORIGINS` on the droplet), then `DRIVE_SIGNIN_HOST`
   becomes pujaplayer.com; Apple's `apple-domain` row and
-  support@pujaplayer.com. pujaplayer.html (2.14.007) is a link: check
-  from outside that the site follows it, once dev is pulled.
+  support@pujaplayer.com.
 - **In progress:** in the iPad and iPhone app the page does Size itself,
   not the web view's zoom, which put dialogs down and to the right above
   100% (report 2026-12-26-133450-4504e2): straight on `dev`, the page's
   `applyDisplaySettings` and `desktopShellZooms`.
-- **In progress:** the repository is `kr37/PujaPlayer` (kr37 renamed
-  it, 26 Dec). Old addresses redirect while no `37player` is made again
-  under kr37: never make one. The shell names it (2.14.4, `pujaplayer`);
-  the page's sentences and links, index.html and the notes still say
-  `kr37/37player`, to change once the iPad Size work has landed.
+- **In progress:** the repository is `kr37/PujaPlayer` (kr37, 26 Dec).
+  Old addresses redirect: never make a `37player` again. The shell names
+  it (2.14.4); the page, index.html and the notes say
+  `kr37/37player`, to change after the iPad Size work.
 - **On `dev`, not yet in `main`:** 2.13.035–2.14.004: an import's review
   knows a track with no recording here and plays both sides (tried by
   kr37, 25 Dec); the page, Help, site, manifests and .well-known say
@@ -110,14 +108,13 @@ Agreed work. kr37 orders and numbers these.
   an evening still syncs (its log has rounds all through).
   [2.13 · 23 Dec, "The Wi-Fi share: the audit of the connection"]
 
-- To send, if wanted: the message to pCloud's developers, drafted in
-  docs/DRAFT-pcloud-request.md (asked in the Inbox, 16 Dec).
+- To send, if wanted: docs/DRAFT-pcloud-request.md, a note to
+  pCloud's developers (Inbox, 16 Dec).
 
-- To decide, before Google Play (kr37 asked 26 Dec): Android's copy to a
-  new phone takes an app's own data folder but, of Android › media, only
-  audio and pictures, so a library would arrive without its records. A
-  copy of each library's small files in the app's data folder would let
-  it rebuild them. [2.14 · 2.14.010; platforms.md]
+- To decide, before Google Play (kr37, 26 Dec): Android's copy to a new
+  phone takes the app's data folder but only audio and pictures from
+  Android › media, so a library arrives without its records. A copy of
+  its small files in the data folder could rebuild them. [2.14 · 2.14.010]
 - To try, the iPad and Android apps (2.13.020–021): a removed library's
   folder shown in Files, and Find a library folder… there.
   [2.13 · 2.13.020, 2.13.021]
